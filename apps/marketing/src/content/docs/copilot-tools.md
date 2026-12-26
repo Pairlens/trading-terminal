@@ -1,12 +1,12 @@
 ---
 title: Assistant tool reference
-description: All 113 tools the Pairlens assistant can call, by category, plus the workspace and board actions the screen publishes on top, with what each one reads or does and which need your confirmation.
+description: All 116 tools the Pairlens assistant can call, by category, plus the workspace and board actions the screen publishes on top, with what each one reads or does and which need your confirmation.
 group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
 updated: 26 DEC 2026
-readTime: 14 min read
+readTime: 15 min read
 ---
 
 The assistant's agentic loop runs in the terminal, not on a server. These are
@@ -99,6 +99,21 @@ says which can and what it costs. Whatever it finds is attributed: an answer bui
 search carries a source count under it that opens into the list of pages. The
 rest of this family reads from the App Server and is unavailable in
 [standalone mode](/docs/self-hosting#standalone-mode).
+
+## Memory
+
+| Tool          | What it does                                                                           |
+| ------------- | -------------------------------------------------------------------------------------- |
+| `remember`    | Asks you to keep a rule, a preference or an idea. A card; only your yes writes it down |
+| `read_memory` | Reads the whole list, the ideas about other coins included                             |
+| `forget`      | Takes lines off the list, when your last message asks for it                           |
+
+`remember` takes a `quote`: your own words, copied from one of your messages. The
+terminal looks them up before it shows the card and refuses anything you did not
+type, so a web page cannot plant a memory. It also refuses keys, passwords and
+addresses. None of the three is offered while the memory is off, or in a
+conversation you started without it. See
+[what it remembers](/docs/ai-copilot#what-it-remembers).
 
 ## Prediction markets
 
@@ -397,7 +412,7 @@ be gated behind the terminal lock.
 
 ## Surface actions
 
-The 113 above are the fixed set. Anything mounted can publish tools of its own,
+The 116 above are the fixed set. Anything mounted can publish tools of its own,
 and they exist for exactly as long as it is on screen.
 
 The workspace board is the built-in example. It publishes these, and withdraws

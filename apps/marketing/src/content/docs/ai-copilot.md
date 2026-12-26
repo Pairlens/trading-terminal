@@ -5,7 +5,7 @@ group: traders
 order: 4
 eyebrow: For traders
 updated: 26 DEC 2026
-readTime: 11 min read
+readTime: 14 min read
 ---
 
 Most "AI in a trading app" is a chatbot in a sidebar that cannot see anything you
@@ -166,7 +166,7 @@ model, and who runs it, is your choice. See [AI providers](/docs/ai-providers).
 
 ## What it can do
 
-113 tools, and one turn can chain up to 28 of them: enough to read your chart,
+116 tools, and one turn can chain up to 28 of them: enough to read your chart,
 pull two more timeframes, write a strategy, backtest it and deploy it without
 coming back to you in between.
 
@@ -206,8 +206,9 @@ Full list in the [assistant tool reference](/docs/copilot-tools).
 
 Two short notes in your own words, under **Settings → Assistant**. The assistant
 reads both with every question, so you say it once instead of in every
-conversation. The empty chat has a shortcut to them, and under each note are a few
-common phrases to tap if a blank box is a hard place to start.
+conversation. An empty chat leads to them too, through **What it knows about you**.
+In Settings each note has a few common phrases to tap, if a blank box is a hard
+place to start.
 
 **How I trade.** Your markets, your timeframes, the rules you keep. "BTC and ETH
 perps on the 4h chart, 1% per trade, flat before the weekend" is enough for it to
@@ -228,6 +229,76 @@ so nothing you write there can raise a limit, switch you to live trading or
 approve an order. Limits that must hold belong in **Settings → Risk management**.
 
 Leave out what an AI has no use for: account numbers, passwords, keys.
+
+## What it remembers
+
+The notes are what you write down. The rest comes up while you talk, and the
+assistant can remember that too. It keeps three kinds of things:
+
+- **A rule you trade by.** "Never risk more than 1% on a trade."
+- **How you like your answers.** "Levels in USDT, not in percentages."
+- **An idea you are following.** "Long SOL above 63, wrong below 56."
+
+**It asks first, every time.** When you say something worth keeping, a card under
+the answer asks **Remember this?** The words it comes from are underlined in your
+own message. Change them, say yes, or say no and it does not ask that again. A yes
+folds into a small bubble with **Undo** on it.
+
+Only something you typed can be remembered. The terminal looks the words up in your
+own messages before the card appears, so nothing the assistant read on a web page
+can end up in there.
+
+When an answer leans on something you said, a small violet bubble stands behind the
+sentence. Open it to see what it was and when you said it, and to change or forget
+it.
+
+### A rule that can stop you
+
+A memory only reminds the assistant. When a rule says when you are done for the day
+("when I lose 3% in a day, I stop", or a number of trades), one more card asks
+**Remind you, or stop you?** The second answer sets the real limit in
+[Risk management](/docs/risk-guardrails), the one that blocks orders. Only your tap
+does that. Forgetting the rule later leaves the limit where it is.
+
+### An idea with a price that proves it wrong
+
+An idea belongs to one coin and has up to two prices: the one you are waiting for,
+and the one that proves you wrong. On the card you can change both, the size of the
+candles that count, and how long to follow it. If you did not name a price and the
+assistant worked it out, the card says so.
+
+- **On the chart** the two prices are dashed violet lines, **Long above** and
+  **Wrong below**.
+- **The terminal does the checking**, on closed candles from the exchange you were
+  looking at. No AI is asked and nothing is sent. A wick through your price does not
+  count.
+- **When a price is reached** the bubble in the rail says so, and the assistant opens
+  on it: what happened, what you had said, and what you could do next. On a phone a
+  message at the top of the screen says it. If you allow system notifications, one of
+  those comes too.
+- **Nothing is ordered for you.** Not when it turns on and not when it is wrong.
+
+Ideas are followed while Pairlens is open. When you open it again, it goes through
+the candles that closed in the meantime. An idea ends after 30 days unless you keep
+it longer.
+
+### See it, change it, leave it out
+
+Everything is in one list: **What it knows about you**, on the first screen of a new
+conversation and under **Settings → Assistant**. Change a line, forget it, or add
+one yourself. Telling the assistant "forget the 1% rule" works too. The list holds
+60 things.
+
+Your rules and how you like your answers go to the AI you connected, along with your
+questions. An idea only goes along while its own coin is on screen. **Not this time**
+starts one conversation without any of it, and the switch at the top of the list
+turns it off everywhere.
+
+All of it stays on this device. It reaches your Pairlens account only if you sync the
+assistant, which is [off until you turn it on](#where-they-are-stored).
+
+The same boundary holds as for the notes: nothing that checks, sizes or sends an
+order ever reads the list.
 
 ## Three personas
 
@@ -313,11 +384,12 @@ an alert, and it tells you when it makes one.
 When a decision is genuinely yours, it asks with buttons rather than a paragraph,
 and waits.
 
-## What it knows about you
+## What it can see
 
-It sees market data your terminal already has, the panels you have open, and
-whatever your prompt includes. Chat history is local by default and synced only
-if you turn that on.
+It sees market data your terminal already has, the panels you have open, whatever
+your prompt includes, your two notes, and [what you let it
+remember](#what-it-remembers). Chat history is local by default and synced only if
+you turn that on.
 
 **It never receives your API keys or private keys.** Those live in your OS
 keychain or encrypted vault and are read only by the connector signing a request.
@@ -351,7 +423,7 @@ Claude or Grok plan can and cannot do.
 
 ## Related
 
-- [Assistant tool reference](/docs/copilot-tools) for all 113 tools
+- [Assistant tool reference](/docs/copilot-tools) for all 116 tools
 - [Research reports](/docs/research-reports) for the long-form sourced write-up
 - [AI providers](/docs/ai-providers) for keys, plans and local models
 - [Risk guardrails](/docs/risk-guardrails) for the limits the AI cannot move

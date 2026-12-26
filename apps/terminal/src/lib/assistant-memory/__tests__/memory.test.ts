@@ -6,16 +6,23 @@ import {
   MEMORY_COUNT_LIMIT,
   MEMORY_TEXT_LIMIT,
   NO_MEMORY,
+  answerLimit,
   decline,
   forget,
   ideaTimeframe,
+  ideaTimeframes,
   isUsedIn,
   keep,
   mergeMemory,
+  newsIn,
   readMemory,
   renew,
   restore,
+  reviseIdea,
+  reword,
+  seen,
   setWithout,
+  unkeep,
 } from '../memory'
 import type { AssistantMemory, Idea, IdeaMemory } from '../memory'
 
@@ -76,6 +83,70 @@ describe('keeping, changing and forgetting', () => {
     expect(forget(memory, ['nope'], NOW)).toBe(memory)
   })
 
+  test('and in its own place, when the list is known', () => {
+    const memory = ['One', 'Two', 'Three', 'Four'].reduce(
+      (all, text) => rule(all, text),
+      NO_MEMORY,
+    )
+    const order = memory.items.map(({ id }) => id)
+    const leaving = memory.items.slice(1, 3)
+    const without = forget(memory, order.slice(1, 3), NOW + 1)
+    // Something new came in meanwhile: it has no place in the old order.
+    const back = restore(rule(without, 'Five'), leaving, NOW + 2, order)
+    expect(texts(back)).toEqual(['One', 'Two', 'Three', 'Four', 'Five'])
+  })
+
+  test('taking back a yes asks again, forgetting it later does not', () => {
+    const asked = keep(
+      NO_MEMORY,
+      { kind: 'rule', text: 'Risk 1%', ask: 'call-1' },
+      NOW,
+    )
+    const id = asked.items[0]?.id ?? ''
+    const undone = unkeep(asked, id, undefined, NOW + 1)
+    expect(undone.items).toEqual([])
+    expect(undone.declined).toEqual([])
+    // Forgotten later on, the card it came from has had its answer.
+    expect(forget(asked, [id], NOW + 1).declined).toEqual([
+      { ask: 'call-1', words: '' },
+    ])
+  })
+
+  test('taking back a change brings back the old words', () => {
+    const memory = rule(NO_MEMORY, 'Risk 1%')
+    const [old] = memory.items
+    const changed = keep(
+      memory,
+      { kind: 'rule', text: 'Risk 2%', ask: 'call-2' },
+      NOW + 1,
+      old?.id,
+    )
+    expect(texts(changed)).toEqual(['Risk 2%'])
+    const undone = unkeep(changed, old?.id ?? '', old, NOW + 2)
+    expect(texts(undone)).toEqual(['Risk 1%'])
+    expect(undone.gone).toEqual([])
+  })
+
+  test('other words are the same memory, no words are no change', () => {
+    const memory = rule(NO_MEMORY, 'Risk 1%')
+    const id = memory.items[0]?.id ?? ''
+    const next = reword(memory, id, '  Risk  0.5% ', NOW + 1)
+    expect(next.items[0]).toMatchObject({ id, text: 'Risk 0.5%' })
+    expect(reword(memory, id, '  ', NOW + 1)).toBe(memory)
+  })
+
+  test('what they said to the limit is kept with the rule', () => {
+    const memory = rule(NO_MEMORY, 'At 3% down I stop')
+    const id = memory.items[0]?.id ?? ''
+    expect(memory.items[0]).toMatchObject({ limit: null })
+    const limit = { kind: 'daily_loss_percent', value: 3 } as const
+    for (const answer of [limit, 'reminds'] as const) {
+      const next = answerLimit(memory, id, answer, NOW + 1)
+      expect(readMemory(JSON.parse(JSON.stringify(next)))).toEqual(next)
+      expect(next.items[0]).toMatchObject({ limit: answer })
+    }
+  })
+
   test('a conversation can go without it', () => {
     const memory = setWithout(NO_MEMORY, 'c1', true)
     expect(isUsedIn(memory, 'c1')).toBe(false)
@@ -112,6 +183,66 @@ describe('an idea', () => {
     const later = NOW + 1_000_000
     const next = renew(memory, memory.items[0]?.id ?? '', later)
     expect((next.items[0] as IdeaMemory).idea.until).toBe(later + IDEA_LIFE_MS)
+  })
+
+  test('starts waiting again when its prices move', () => {
+    const memory = keep(NO_MEMORY, { kind: 'idea', text: 'x', idea: idea() }, 1)
+    const [first] = memory.items as Array<IdeaMemory>
+    const wrong: AssistantMemory = {
+      ...memory,
+      items: [
+        {
+          ...first,
+          state: 'wrong',
+          turned: { at: NOW, close: 55 },
+          news: true,
+        },
+      ],
+    }
+    const moved = reviseIdea(wrong, first.id, idea({ wrongAt: 52 }), 'y', NOW)
+    expect(moved.items[0]).toMatchObject({
+      id: first.id,
+      text: 'y',
+      state: 'waiting',
+      turned: null,
+      checkedTo: NOW,
+      news: false,
+    })
+    // Wrong from the start is not an idea.
+    const upside = idea({ wrongAt: 70 })
+    expect(reviseIdea(wrong, first.id, upside, 'y', NOW)).toBe(wrong)
+  })
+
+  test('is news until they have seen it, the last one first', () => {
+    let memory = NO_MEMORY
+    for (const text of ['a', 'b', 'c'])
+      memory = keep(memory, { kind: 'idea', text, idea: idea() }, NOW)
+    const turned = [5, 9, 0]
+    memory = {
+      ...memory,
+      items: (memory.items as Array<IdeaMemory>).map((item, i) => ({
+        ...item,
+        news: turned[i] > 0,
+        turned: { at: NOW + turned[i], close: 61 },
+      })),
+    }
+    const [a, b, c] = memory.items
+    expect(newsIn(memory)?.id).toBe(b.id)
+    expect(newsIn({ ...memory, on: false })).toBeNull()
+    memory = seen(memory, [b.id], NOW)
+    expect(newsIn(memory)?.id).toBe(a.id)
+    memory = seen(memory, [a.id], NOW)
+    expect(newsIn(memory)).toBeNull()
+    expect(seen(memory, [a.id, b.id, c.id], NOW)).toBe(memory)
+  })
+
+  test('offers no candle so short that a wick decides', () => {
+    expect(ideaTimeframes(['1d', '1m', '4h', '15m', '1w', '2x'])).toEqual([
+      '15m',
+      '4h',
+      '1d',
+    ])
+    expect(ideaTimeframes()).not.toContain('5m')
   })
 
   test('waits for candles its venue has', () => {

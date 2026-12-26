@@ -5,7 +5,7 @@ group: traders
 order: 10
 eyebrow: For traders
 updated: 26 DEC 2026
-readTime: 13 min read
+readTime: 14 min read
 ---
 
 Open settings with <kbd>⌘,</kbd>, from the user menu, or by searching for a
@@ -46,6 +46,12 @@ on this device, or also in your account when you sync the assistant. A note neve
 changes a limit and never approves an order. See
 [tell it how you trade](/docs/ai-copilot#tell-it-how-you-trade).
 
+**What it remembers.** The rules, preferences and ideas you agreed to keep while
+talking to the assistant. Change a line, forget it, add one yourself, or forget them
+all. With the switch off your AI gets none of it and the assistant stops asking to
+keep things; your list stays where it is. See
+[what it remembers](/docs/ai-copilot#what-it-remembers).
+
 **Persona.** Mentor, Balanced, or Technical: how much the assistant explains
 when it answers. Each one shows the same answer in its own words, so you can read
 the difference before you pick. A change applies to your next message.
@@ -60,8 +66,8 @@ to notice, and the only one that overlaps your layout. The bubble moves as soon 
 you pick, no reload. Whichever you pick, the chat window drags anywhere you want
 it by its header. See [the AI assistant](/docs/ai-copilot).
 
-The persona rides the **Settings and preferences** sync domain below, and your two
-notes ride **Assistant**. The
+The persona rides the **Settings and preferences** sync domain below. Your two notes
+and what it remembers ride **Assistant**. The
 placement and wherever you dragged the window do not: they describe this screen,
 so every device keeps its own.
 
@@ -88,7 +94,7 @@ Then one switch per domain:
 | **Workspaces and layouts**   | Custom workspaces, folders, panel layouts, and workspace variables                                                        |
 | **Workflows and alerts**     | Automation workflows, alert rules, and the pairs they watch                                                               |
 | **Plugins**                  | Which plugins are enabled, their settings, and your provider pins                                                         |
-| **Assistant**                | Your chat threads with the assistant, everything in them, and your notes about how you trade                              |
+| **Assistant**                | Your chat threads with the assistant, your notes about how you trade, and what it remembers                               |
 | **Trade journal**            | Trades you or the assistant log                                                                                           |
 
 Three things about these switches are worth knowing before you flip one.
@@ -102,7 +108,7 @@ has it.
 **Assistant is the one domain that ships off.** Every other
 switch here starts on and turning it off is the opt-out; this one starts off and
 you turn it on. The assistant's list of conversations asks once, and the switch
-here is where you change your mind. While it is off, threads and notes are kept on the device that made
+here is where you change your mind. While it is off, threads, notes and what it remembers are kept on the device that made
 them and nothing is uploaded. See
 [the assistant](/docs/ai-copilot#where-they-are-stored).
 
