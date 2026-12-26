@@ -104,7 +104,7 @@ describe('the brand colours, which no theme may touch', () => {
     const sections = Object.keys(root).filter((name) =>
       name.startsWith('--section-'),
     )
-    expect(sections.length).toBe(9)
+    expect(sections.length).toBe(10)
     for (const section of sections) {
       expect(ratio(root, '--ink', section)).toBeGreaterThan(AA)
     }

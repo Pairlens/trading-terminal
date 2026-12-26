@@ -19,6 +19,7 @@ import { Route as TerminalBotsRouteImport } from './routes/_terminal/bots'
 import { Route as TerminalIndicatorsRouteImport } from './routes/_terminal/indicators'
 import { Route as TerminalNotificationsRouteImport } from './routes/_terminal/notifications'
 import { Route as TerminalPluginsRouteImport } from './routes/_terminal/plugins'
+import { Route as TerminalResearchRouteImport } from './routes/_terminal/research'
 import { Route as TerminalWorkflowsRouteImport } from './routes/_terminal/workflows'
 import { Route as TerminalWorkspaceStoreRouteImport } from './routes/_terminal/workspace-store'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
@@ -76,6 +77,11 @@ const TerminalPluginsRoute = TerminalPluginsRouteImport.update({
   path: '/plugins',
   getParentRoute: () => TerminalRoute,
 } as any)
+const TerminalResearchRoute = TerminalResearchRouteImport.update({
+  id: '/research',
+  path: '/research',
+  getParentRoute: () => TerminalRoute,
+} as any)
 const TerminalWorkflowsRoute = TerminalWorkflowsRouteImport.update({
   id: '/workflows',
   path: '/workflows',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/indicators': typeof TerminalIndicatorsRoute
   '/notifications': typeof TerminalNotificationsRoute
   '/plugins': typeof TerminalPluginsRoute
+  '/research': typeof TerminalResearchRoute
   '/workflows': typeof TerminalWorkflowsRoute
   '/workspace-store': typeof TerminalWorkspaceStoreRoute
   '/checkout/success': typeof CheckoutSuccessRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/indicators': typeof TerminalIndicatorsRoute
   '/notifications': typeof TerminalNotificationsRoute
   '/plugins': typeof TerminalPluginsRoute
+  '/research': typeof TerminalResearchRoute
   '/workflows': typeof TerminalWorkflowsRoute
   '/workspace-store': typeof TerminalWorkspaceStoreRoute
   '/checkout/success': typeof CheckoutSuccessRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/_terminal/indicators': typeof TerminalIndicatorsRoute
   '/_terminal/notifications': typeof TerminalNotificationsRoute
   '/_terminal/plugins': typeof TerminalPluginsRoute
+  '/_terminal/research': typeof TerminalResearchRoute
   '/_terminal/workflows': typeof TerminalWorkflowsRoute
   '/_terminal/workspace-store': typeof TerminalWorkspaceStoreRoute
   '/checkout/success': typeof CheckoutSuccessRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/indicators'
     | '/notifications'
     | '/plugins'
+    | '/research'
     | '/workflows'
     | '/workspace-store'
     | '/checkout/success'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/indicators'
     | '/notifications'
     | '/plugins'
+    | '/research'
     | '/workflows'
     | '/workspace-store'
     | '/checkout/success'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/_terminal/indicators'
     | '/_terminal/notifications'
     | '/_terminal/plugins'
+    | '/_terminal/research'
     | '/_terminal/workflows'
     | '/_terminal/workspace-store'
     | '/checkout/success'
@@ -308,6 +320,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TerminalPluginsRouteImport
       parentRoute: typeof TerminalRoute
     }
+    '/_terminal/research': {
+      id: '/_terminal/research'
+      path: '/research'
+      fullPath: '/research'
+      preLoaderRoute: typeof TerminalResearchRouteImport
+      parentRoute: typeof TerminalRoute
+    }
     '/_terminal/workflows': {
       id: '/_terminal/workflows'
       path: '/workflows'
@@ -366,6 +385,7 @@ interface TerminalRouteChildren {
   TerminalIndicatorsRoute: typeof TerminalIndicatorsRoute
   TerminalNotificationsRoute: typeof TerminalNotificationsRoute
   TerminalPluginsRoute: typeof TerminalPluginsRoute
+  TerminalResearchRoute: typeof TerminalResearchRoute
   TerminalWorkflowsRoute: typeof TerminalWorkflowsRoute
   TerminalWorkspaceStoreRoute: typeof TerminalWorkspaceStoreRoute
   TerminalIndexRoute: typeof TerminalIndexRoute
@@ -380,6 +400,7 @@ const TerminalRouteChildren: TerminalRouteChildren = {
   TerminalIndicatorsRoute: TerminalIndicatorsRoute,
   TerminalNotificationsRoute: TerminalNotificationsRoute,
   TerminalPluginsRoute: TerminalPluginsRoute,
+  TerminalResearchRoute: TerminalResearchRoute,
   TerminalWorkflowsRoute: TerminalWorkflowsRoute,
   TerminalWorkspaceStoreRoute: TerminalWorkspaceStoreRoute,
   TerminalIndexRoute: TerminalIndexRoute,

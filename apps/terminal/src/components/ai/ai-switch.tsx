@@ -61,7 +61,7 @@ export type AiSwitchProps = {
   busy: boolean
   /** `md` is the phone, where it is a sheet over the whole screen. */
   size?: 'sm' | 'md'
-  surface: 'dock' | 'mobile'
+  surface: 'dock' | 'mobile' | 'research'
 }
 
 export function AiSwitch({

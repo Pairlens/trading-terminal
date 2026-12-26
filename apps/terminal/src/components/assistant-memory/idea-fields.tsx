@@ -20,19 +20,19 @@ import {
 import { Switch } from '@pairlens/ui/components/ui/switch'
 
 import { IdeaRuler } from './idea-ruler'
-import { Words, slot } from './words'
 import type { CSSProperties } from 'react'
 import type { Idea } from '@/lib/assistant-memory/memory'
+import { Words, slot } from '@/components/chrome/words'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { useScrub } from '@/components/chrome/use-scrub'
 import { flipIdea, priceStep } from '@/lib/assistant-memory/idea-draft'
 import {
-  dayText,
   daysAway,
   ideaLabels,
   ideaStart,
   ideaWrong,
 } from '@/lib/assistant-memory/idea-words'
+import { dayText } from '@/lib/format-time'
 import { ideaTimeframes } from '@/lib/assistant-memory/memory'
 import { useMarketData } from '@/lib/market-data-provider'
 import { readAmount } from '@/lib/read-number'

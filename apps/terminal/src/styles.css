@@ -14,6 +14,7 @@
    the mobile Assistant tab, which mounts the same conversation. */
 @import './components/assistant-dock/assistant.css';
 @import './components/assistant-memory/memory.css';
+@import './components/research-page/research.css';
 @import './components/ai/ai-switch.css';
 /* Assistant spotlight — the glow it puts on a pane, the shell or an editor to
    point at what it just did. Attached anywhere via <AiSpotlight>. */

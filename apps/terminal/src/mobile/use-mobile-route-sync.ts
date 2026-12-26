@@ -87,7 +87,13 @@ export function useMobileRouteSync(): void {
 
   const pathname = location.pathname
   const search = location.search as
-    | { connect?: unknown; connectChain?: unknown; add?: unknown; o?: unknown }
+    | {
+        connect?: unknown
+        connectChain?: unknown
+        add?: unknown
+        o?: unknown
+        report?: unknown
+      }
     | undefined
   const connectMarket =
     typeof search?.connect === 'string' ? search.connect : undefined
@@ -99,6 +105,8 @@ export function useMobileRouteSync(): void {
   // `?add=true` starts the connect flow at the account-type picker, with no
   // venue chosen yet. The Get started card's Connect row sends it.
   const connectStart = search?.add === true
+
+  const report = typeof search?.report === 'string' ? search.report : undefined
 
   // One redirect per visit to a non-canonical path. Without the guard the
   // effect re-runs on the focus change it just caused and toasts twice.
@@ -236,6 +244,12 @@ export function useMobileRouteSync(): void {
       return
     }
 
+    if (pathname.startsWith('/research')) {
+      // In the same order as above, and for the same reason.
+      void goCanonical().then(() => pushOverlay({ kind: 'research', report }))
+      return
+    }
+
     if (DESKTOP_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
       // Only for a session that STARTED on a phone. A desktop browser dragged
       // (or zoomed) under 768px keeps its URL: the mobile shell renders over
@@ -257,6 +271,7 @@ export function useMobileRouteSync(): void {
     connectChain,
     connectMarket,
     connectStart,
+    report,
     focusedInstrument,
     focusedClass,
     focusedVenue,

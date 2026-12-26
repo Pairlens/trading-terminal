@@ -16,6 +16,7 @@ import { BellRing } from 'lucide-react'
 import { IDEA_EVENT } from '@/lib/assistant-memory/idea-watch'
 import { MESSAGE_ALERT_MS, say } from '@/lib/messages'
 import { startFillMessages } from '@/lib/messages/order-messages'
+import { RESEARCH_EVENT } from '@/lib/research/news'
 import { useNotificationLogStore } from '@/stores/notification-log-store'
 
 export function MessageNews() {
@@ -38,6 +39,8 @@ export function MessageNews() {
         if (entry.event === 'order-executed') continue
         // The assistant says this one itself.
         if (entry.event === IDEA_EVENT) continue
+        // And Research tells it from the rail, or from its own screen.
+        if (entry.event === RESEARCH_EVENT) continue
         const { pair } = entry
         say(
           {

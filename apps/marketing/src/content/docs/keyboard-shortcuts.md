@@ -4,7 +4,7 @@ description: Every shortcut in the terminal, on macOS, Windows and Linux, plus t
 group: reference
 order: 3
 eyebrow: Reference
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 3 min read
 ---
 
@@ -48,6 +48,7 @@ and Firefox spend on their own Downloads panel before the page ever sees it.
 | <kbd>⌥7</kbd> | Plugins                 |
 | <kbd>⌥8</kbd> | Your workspaces         |
 | <kbd>⌥9</kbd> | Workspace Store         |
+| <kbd>⌥0</kbd> | Research                |
 | <kbd>⌥B</kbd> | Bots                    |
 
 ## Workspace

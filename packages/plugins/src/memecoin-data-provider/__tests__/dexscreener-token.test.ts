@@ -13,7 +13,11 @@
  */
 import { describe, expect, it } from 'bun:test'
 
-import { parseDexscreenerToken, poolsForToken } from '../dexscreener-token.ts'
+import {
+  parseDexscreenerSearch,
+  parseDexscreenerToken,
+  poolsForToken,
+} from '../dexscreener-token.ts'
 
 const SHIB = '0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE'
 const WOOF = '0x8cDDd6EeA1067b78B77255e49861843F69D4703D'
@@ -170,5 +174,49 @@ describe('parseDexscreenerToken', () => {
     expect(token.socials.website).toBe('https://shibatoken.com')
     expect(token.socials.telegram).toBeNull()
     expect(token.iconUrl).toBe('https://cdn.dexscreener.com/shib.png')
+  })
+})
+
+describe('parseDexscreenerSearch', () => {
+  const named = (name: string, symbol: string, over = {}) =>
+    pool({ baseToken: { address: `0x${symbol}`, name, symbol }, ...over })
+
+  it('finds a word in the name or in the symbol, however it is spelled', () => {
+    const rows = [
+      named('Pudgy Penguins', 'PENGU'),
+      named('Something Else', 'PEN-GUIN'),
+      named('Shiba Inu', 'SHIB'),
+    ]
+    expect(
+      parseDexscreenerSearch(rows, 'penguin').map(({ symbol }) => symbol),
+    ).toEqual(['PENGU', 'PEN-GUIN'])
+  })
+
+  it('leaves out a coin that only trades against the one asked for', () => {
+    const rows = [
+      pool({
+        baseToken: { address: '0xwoof', name: 'Woof', symbol: 'WOOF' },
+        quoteToken: { address: '0xpengu', name: 'Penguin', symbol: 'PENGU' },
+      }),
+    ]
+    expect(parseDexscreenerSearch(rows, 'penguin')).toEqual([])
+  })
+
+  it('counts a token once, with all of its pools, the deepest first', () => {
+    const rows = [
+      named('Small Penguin', 'SMALL', { liquidity: { usd: 900 } }),
+      named('Penguin', 'PENGU', { liquidity: { usd: 1_000 } }),
+      named('Penguin', 'PENGU', { liquidity: { usd: 2_000 } }),
+      named('Penguin', 'PENGU', { chainId: 'solana', liquidity: { usd: 10 } }),
+    ]
+    expect(
+      parseDexscreenerSearch(rows, 'penguin').map(
+        ({ chain, symbol, liquidityUsd }) => [chain, symbol, liquidityUsd],
+      ),
+    ).toEqual([
+      ['ethereum', 'PENGU', 3_000],
+      ['ethereum', 'SMALL', 900],
+      ['solana', 'PENGU', 10],
+    ])
   })
 })

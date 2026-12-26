@@ -15,6 +15,7 @@ import {
   Sparkles,
   SquareFunction,
   Store,
+  Telescope,
   Workflow,
 } from 'lucide-react'
 
@@ -37,6 +38,11 @@ export const ABOUT = {
     icon: SquareFunction,
     color: 'var(--section-indicators)',
     home: 'indicators',
+  },
+  research: {
+    icon: Telescope,
+    color: 'var(--section-research)',
+    home: 'research',
   },
   bots: { icon: Bot, color: 'var(--section-bots)', home: 'bots' },
   plugins: { icon: Plug, color: 'var(--section-plugins)', home: 'plugins' },

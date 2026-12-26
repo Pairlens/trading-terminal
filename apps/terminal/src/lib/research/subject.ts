@@ -91,9 +91,12 @@ export function baseOf({ cls, id }: MarketRef): string {
     : id.split('-')[0]
 }
 
-/** What to put in front of a price. A pair names it, the rest have one. */
-export function priceUnit({ cls, id }: MarketRef): string {
-  if (cls === 'nft') return ''
+/** What a collection is priced in on each chain. Ethereum's coin on the rest. */
+const CHAIN_COIN: Record<string, string> = { solana: 'SOL', polygon: 'POL' }
+
+/** What a price is counted in. A pair names it, the rest have one. */
+export function priceUnit({ cls, market, id }: MarketRef): string {
+  if (cls === 'nft') return CHAIN_COIN[market] ?? 'ETH'
   const quote =
     cls === 'spot' || cls === 'perp' ? (id.split('-')[1] ?? 'USD') : 'USD'
   if (/USD/.test(quote)) return '$'

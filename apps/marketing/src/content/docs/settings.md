@@ -41,7 +41,7 @@ An account that still has a plan sees it here, with a link to the billing portal
 
 **What it should know about you.** Two notes in your own words: **How I trade**
 and **How to answer me**. The assistant reads both with every question, and
-research reports read the first. The line under them says where they are kept:
+[research](/docs/research-reports) reads the first. The line under them says where they are kept:
 on this device, or also in your account when you sync the assistant. A note never
 changes a limit and never approves an order. See
 [tell it how you trade](/docs/ai-copilot#tell-it-how-you-trade).

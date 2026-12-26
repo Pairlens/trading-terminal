@@ -4,7 +4,7 @@ description: What Pairlens is, who it is for, and how a trading terminal differs
 group: get-started
 order: 1
 eyebrow: Get started
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 5 min read
 ---
 
@@ -95,10 +95,13 @@ your machine. Optional, and nothing else depends on it. See
 [Python scripts](/docs/python-scripts).
 
 **An AI assistant.** One assistant across the whole terminal that can read your
-charts, explain what a panel is showing, research an asset with cited sources,
-and propose trades you approve or reject. It can never place an order on its
+charts, explain what a panel is showing, and propose trades you approve or reject. It can never place an order on its
 own and it can never move your risk limits. See
 [the AI assistant](/docs/ai-copilot).
+
+**Research.** Ask about a company, a coin, an NFT collection or a whole sector and get
+an answer with its sources, which tells you when it is out of date. See
+[research](/docs/research-reports).
 
 ## Three ways to run it
 

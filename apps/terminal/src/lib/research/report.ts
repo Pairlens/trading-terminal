@@ -1,0 +1,304 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * A finished report: an answer, how long it holds, and the blocks it is made of.
+ *
+ * A block is one thing to look at, a chart with a box in it or a list of what
+ * speaks for and against. Which ones a report has depends on what was asked.
+ * The words in them are the model's. Prices, candles and moves are not: the
+ * terminal works those out and the model only says what to show
+ * (figures.ts). See draft.ts for what a model may send and what is dropped
+ * from it.
+ */
+import type { AiEffort } from '@pairlens/shared/ai-models'
+import type { Timeframe } from '@pairlens/shared/types'
+import type { AskInstrument, ResearchAsk } from './ask'
+import type { ResearchSource } from './web'
+
+// ── The blocks ───────────────────────────────────────────────────────
+
+/** Where a claim comes from: a page, or the terminal's own data. */
+export type Cited = {
+  /** An address among the report's sources, or `terminal`. */
+  from: string
+  /** A sentence of that page, word for word. The terminal checked it. */
+  quote?: string
+}
+
+/** The small drawing next to a claim. */
+export type SmallFigure =
+  | { kind: 'bars'; values: Array<{ label: string; value: number }> }
+  /** Prices in order, with the line they ran into. */
+  | { kind: 'points'; values: Array<number>; line?: number }
+  | { kind: 'step'; from: string; to: string }
+  | { kind: 'number'; value: string; label: string }
+
+export type Claim = {
+  title: string
+  text: string
+  figure?: SmallFigure
+  cited: Array<Cited>
+}
+
+/** One bar of a chart kept with the report: [opened at, o, h, l, c, volume]. */
+export type Bar = [number, number, number, number, number, number]
+
+/** The chart, with the box the answer holds in. */
+export type ChartBlock = {
+  kind: 'chart'
+  frame: Timeframe
+  bars: Array<Bar>
+  /** The box: places where the price turned, on both sides of the last one. */
+  top: number
+  bottom: number
+  /** The three words in the box and above and under it. */
+  labels: { above: string; inside: string; below: string }
+  /** What it means when the price leaves on each side. */
+  above: string
+  below: string
+  onDay: string
+  /** Averages of the last closes, one value per bar. */
+  averages: Array<{ days: number; values: Array<number | null> }>
+  /** Turning points that say something together: rising lows, a flat top. */
+  joined: Array<{ at: number; price: number }>
+  volume: boolean
+}
+
+export type BarsBlock = {
+  kind: 'bars'
+  title: string
+  unit: string
+  values: Array<{ label: string; value: number; expected?: boolean }>
+  cited: Array<Cited>
+}
+
+export type SplitBlock = {
+  kind: 'split'
+  title: string
+  note: string
+  unit: string
+  parts: Array<{ name: string; note: string; value: number }>
+  cited: Array<Cited>
+}
+
+/** A year of closes, with what happened written next to it. */
+export type LineBlock = {
+  kind: 'line'
+  title: string
+  closes: Array<[number, number]>
+  events: Array<{ at: number; price: number; title: string; text: string }>
+}
+
+export type ClaimsBlock = {
+  kind: 'claims'
+  sides: Array<{ title: string; claims: Array<Claim> }>
+}
+
+export type FlowSide = Array<{
+  name: string
+  symbol?: string
+  note: string
+  /** How much of it: 1 a little, 3 most of it. */
+  weight: number
+}>
+
+/** Who pays it, and whom it pays. */
+export type FlowBlock = {
+  kind: 'flow'
+  title: string
+  note: string
+  centre: { name: string; symbol?: string; note: string }
+  payers: FlowSide
+  suppliers: FlowSide
+  cited: Array<Cited>
+}
+
+/** What each of them did since a day. Worked out here. */
+export type MovesBlock = {
+  kind: 'moves'
+  title: string
+  since: number
+  rows: Array<{
+    name: string
+    symbol: string
+    percent: number
+    side?: 'own' | 'payer' | 'supplier'
+  }>
+  notes: Array<{ title: string; text: string }>
+}
+
+/** A whole group in one picture. Worked out here. */
+export type RankBlock = {
+  kind: 'rank'
+  title: string
+  by: 'recovered' | 'traded' | 'follows'
+  rows: Array<{
+    name: string
+    symbol: string
+    /** The bar, from 0 to 1. More than 1 when it came back past where it was. */
+    share: number
+    /** Percent, dollars or a correlation, by what the block is about. */
+    value: number
+    /** A second figure: how far it fell, what it traded before. */
+    before?: number
+  }>
+}
+
+/** What something cost over the years, from the prices that were found. */
+export type StoryBlock = {
+  kind: 'story'
+  title: string
+  unit: string
+  points: Array<{ at: number; price: number; label: string; note: string }>
+  cited: Array<Cited>
+}
+
+export type TimelineBlock = {
+  kind: 'timeline'
+  title: string
+  rows: Array<{
+    when: string
+    title: string
+    text: string
+    value?: string
+    note?: string
+    cited: Array<Cited>
+  }>
+}
+
+export type FoundToken = {
+  chain: string
+  address: string
+  symbol: string
+  name: string
+  iconUrl?: string
+  poolUsd: number
+  worthUsd: number | null
+  tradesDay: number
+  since: number | null
+}
+
+/** Everything a search for coins found, and the few worth a card. */
+export type FindsBlock = {
+  kind: 'finds'
+  title: string
+  /** The words it was searched with. */
+  words: Array<string>
+  found: Array<FoundToken>
+  picks: Array<{ chain: string; address: string; text: string }>
+}
+
+export type FactsBlock = {
+  kind: 'facts'
+  facts: Array<{ label: string; value: string; text: string }>
+}
+
+export type TextBlock = {
+  kind: 'text'
+  title: string
+  text: string
+  cited: Array<Cited>
+}
+
+export type TableBlock = {
+  kind: 'table'
+  title: string
+  columns: Array<string>
+  rows: Array<{ name: string; cells: Array<string> }>
+  cited: Array<Cited>
+}
+
+/** Every outcome with its price, and what the evidence says it is worth. */
+export type OddsBlock = {
+  kind: 'odds'
+  title: string
+  rows: Array<{ name: string; price: number; worth?: number }>
+}
+
+export type ReportBlock =
+  | ChartBlock
+  | BarsBlock
+  | SplitBlock
+  | LineBlock
+  | ClaimsBlock
+  | FlowBlock
+  | MovesBlock
+  | RankBlock
+  | StoryBlock
+  | TimelineBlock
+  | FindsBlock
+  | FactsBlock
+  | TextBlock
+  | TableBlock
+  | OddsBlock
+
+export type BlockKind = ReportBlock['kind']
+
+// ── How long it holds ────────────────────────────────────────────────
+
+export type GoodUntil = {
+  /** The end of that day. There always is one: nothing holds for ever. */
+  day: number
+  /** What makes it that day, for whoever wonders. */
+  because: 'age' | 'numbers' | 'event'
+  /** The event in the model's words. Only with `because: 'event'`. */
+  event?: string
+  /** Prices that end it sooner, on closed candles of one venue. */
+  price?: {
+    ref: AskInstrument['ref']
+    /** What to ask the venue for. An event's price is one of its outcomes. */
+    pair: string
+    frame: Timeframe
+    above?: number
+    below?: number
+  }
+}
+
+export type OutOfDate = {
+  /** When it stopped being true: the close, or the day. */
+  at: number
+  by: 'day' | 'above' | 'below'
+  close?: number
+}
+
+// ── The report ───────────────────────────────────────────────────────
+
+/** Who wrote it, by the names it had that day. */
+export type ReportAi = {
+  provider: string
+  providerName: string
+  model: string
+  modelName: string
+  effort: AiEffort | null
+}
+
+export type ReportBody = {
+  /** The answer, in a few words. */
+  headline: string
+  summary: string
+  blocks: Array<ReportBlock>
+  /** What to look at the next time. */
+  checks: Array<string>
+  dates: Array<{ at: number; text: string }>
+  missing: Array<string>
+  /** Something to be careful with, when there is. */
+  careful?: string
+  /** Where to go from here, as asks. */
+  next: Array<ResearchAsk>
+  /** The day it was written, what it cost. Null when it has no price. */
+  price: { value: number; unit: string } | null
+  /** How each point of the one before it fared. */
+  compared?: Array<{
+    state: 'still' | 'gone' | 'new'
+    claim: string
+    text: string
+  }>
+  /** Only when the model did not manage the blocks: the report as text. */
+  plain?: string
+}
+
+export type ResearchReport = ReportBody & {
+  sources: Array<ResearchSource>
+  /** The things around the subject that trade here. */
+  members: Array<AskInstrument>
+}

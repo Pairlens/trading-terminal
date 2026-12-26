@@ -29,7 +29,6 @@ import type { WorkItem } from './work'
 import type { ToolLabelMap } from '@/lib/copilot/tool-labels'
 import { track } from '@/lib/analytics-events'
 import { useAssistantStore } from '@/stores/assistant-store'
-import { useResearchProgress } from '@/stores/research-progress-store'
 
 /** How long the live line keeps one thing on it, at least. */
 const READABLE_MS = 800
@@ -68,14 +67,9 @@ export function AssistantWork({ items, toolLabels, live }: AssistantWorkProps) {
   }, [live, watching])
 
   const current = live ? currentTool(items) : null
-  const research = useResearchProgress(({ steps }) =>
-    current?.toolCallId ? steps[current.toolCallId] : undefined,
-  )
   const doing = useSteady(
     current
-      ? research
-        ? t(`assistantDock.researchSteps.${research}`)
-        : toolLine(current, 'running', toolLabels)
+      ? toolLine(current, 'running', toolLabels)
       : t('assistantDock.statusThinking'),
   )
 

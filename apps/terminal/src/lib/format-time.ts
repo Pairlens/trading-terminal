@@ -73,3 +73,9 @@ export function shortDay(ts: number, language: string): string {
     timeZone: 'UTC',
   }).format(ts)
 }
+
+/** "24 December", where the reader is. */
+export const dayText = (at: number, language: string): string =>
+  new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' }).format(
+    at,
+  )

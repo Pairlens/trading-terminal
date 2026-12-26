@@ -1,125 +1,180 @@
 ---
-title: Research reports
-description: A full write-up on one coin, stock, token, prediction market or NFT collection, built from your own live market data and cited web pages. What is in it, what it costs, and why live data always wins a disagreement.
+title: Research
+description: Ask about a company, a coin, an NFT collection, a whole sector or a topic, and get an answer built from your own market data and pages you can check. Every report says how long it holds and tells you when it no longer does.
 group: traders
 parent: ai-copilot
 order: 1
 eyebrow: For traders
 updated: 26 DEC 2026
-readTime: 6 min read
+readTime: 10 min read
 ---
 
-Ask the assistant to research something and you get a proper write-up rather than
-a chat reply: what the price did and where it turned, what is happening to the
-asset with sources you can click, a trade setup with levels, and what would prove
-the whole idea wrong.
+Research answers one question properly. You name something, pick what you want to
+know about it, and your AI reads for a few minutes: the prices and books in the
+terminal, then the web. You get an answer in one line, the evidence under it as
+charts and pictures, what speaks against it, and the day it stops being good.
 
-"Research SOL" is enough. A question makes it better: "research NVDA, is the
-export ban priced in?" is answered in the first section. Name an exchange if you
-want a specific market; otherwise it uses whatever is on screen.
+Open it with the telescope in the left rail, or press <kbd>⌥0</kbd>. On a phone it
+is in the [Assistant tab](/docs/mobile-terminal#research). You can also
+[ask for it in the chat](#from-the-chat).
 
-It takes one to three minutes, and the line in the chat says what it is doing.
-You can minimize the window and keep working.
+## Ask
 
-## How it is built
+**Name anything.** A company, a coin, a token by its address, an NFT collection, a
+prediction, your watchlist, a sector or a topic. Or type the whole question, such as
+"Is SOL done falling?", and choose **Ask exactly this**.
 
-**It reads the market.** Two charts straight from your own connector, with the
-highs, lows and turning points worked out by the terminal and not guessed by the
-AI. What else it reads depends on what you asked about:
+**Say what you want to know.** The choices depend on what you named, because nobody
+needs the suppliers of a coin:
 
-| You ask about     | It also reads                                                                                                    |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Crypto, perps     | Order book, funding and open interest, liquidations of the last 72 hours, Fear & Greed, Bitcoin as the yardstick |
-| Stocks            | Company figures, insider filings, the next earnings date, the trading session, SPY as the yardstick              |
-| Tokens, memecoins | The pool, who holds it, and the same checks the [memecoin board](/docs/memecoins) runs                           |
-| Predictions       | Every outcome with its price, the book, and the rule that settles it                                             |
-| NFT collections   | Floor, offers, listings and sales                                                                                |
+| You name          | You can ask                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------- |
+| A company         | Understand it, who supplies it and who pays it, its chart, its next numbers, against its rivals |
+| A coin            | Why it moves, its chart, how it earns money, against others                                     |
+| A token           | Who holds it, its chart, why it moves, whether anyone still talks about it                      |
+| An NFT collection | Its story, what its traits are worth, who owns it, against others                               |
+| A prediction      | How likely it is, what could still change it, how it is decided                                 |
+| A group           | Which ones came back from the last fall, which ones are traded most, what they have in common   |
+| A topic           | Which memecoins are about it, which NFTs are, whether people talk about it                      |
 
-**It searches the web**, when your AI can or you connected a
-[search provider](/docs/ai-providers#web-search). Without one, the report is built
-from market data alone and says so.
+**Choose what goes in.** Each question comes with its parts, and the shape of the
+report is beside them. Take one out, add another, or write something of your own.
 
-**It follows up.** The AI reads all of that and goes after what is missing: the
-filing behind a headline, the date of an unlock, what a prediction market says
-about the thing everybody is waiting for. Up to five more searches, and up to five
-whole pages when Tavily or Exa is connected.
+**Check the last line before you start.** It says who does the work and what it
+reads:
 
-**It writes**, from what was found and nothing else. The report is a tool result,
-so the assistant sums it up in the chat and can act on it: draw the levels the
-report named, set an alert where the idea fails, add the pair to your watchlist.
+> It takes **Opus 5.6, medium effort** about 4 minutes, and reads **the terminal and
+> the whole web**
 
-**Live data wins a disagreement.** Where a web page conflicts with the price
-your connector is streaming, the report trusts the live data and says that they
-differ. That is the failure mode a research tool most needs to get right: a
-confident report built on a stale quote is worse than no report.
+Both bold parts are buttons. The first opens the same AI panel as the chat, with the
+provider, the model and the effort. The second decides where it reads: everything,
+official sources only, sites you type in, or only the terminal.
 
-## What is in it
+**Effort sets how much it reads**, not just how long it thinks:
 
-The report lands as a card in the conversation, collapsed, with the assistant's
-own summary underneath it, which is often enough on its own. Expand it and each
-section is laid out rather than dumped as text. It is written in the language you
-asked in.
+| Effort     | Searches and pages | About      |
+| ---------- | ------------------ | ---------- |
+| Low        | up to 3 of each    | 2 minutes  |
+| Medium     | up to 5 of each    | 4 minutes  |
+| High       | up to 9 of each    | 7 minutes  |
+| Extra high | up to 14 of each   | 12 minutes |
+| Max        | up to 22 of each   | 20 minutes |
 
-**Summary.** The verdict, bullish, bearish or neutral, as a badge, then the
-strongest fact for it and the strongest one against it.
+The two highest read their own report again before you see it, against what it was made
+of. A chart question reads prices only and takes a minute or so.
 
-**Price and structure.** Trend, volume, moving averages and volatility, above a
-small chart of the last few months with the support and resistance the report
-named drawn across it. Every level is a price the chart really turned at, an
-average, a high or a low. Those levels repeat as chips, so you can read them
-without reading the paragraph.
+## While it works
 
-**What moves it.** What happened and what is coming, each with its date, and
-numbered citations wired to the pages they came from.
+You see the pages as it opens them and the figures as they come in. Go on trading: it
+keeps working while Pairlens is open, and the telescope in the rail says when it is
+done. Two reports can be written at the same time.
 
-**What belongs to its kind.** Positioning for a perp, business and valuation for a
-stock, token and liquidity for a coin, floor and offers for a collection. A
-prediction gets the odds, the case for, the case against, and how it settles.
+- **Also find out** adds a question while it is still reading.
+- **Stop here** ends the reading, and it writes with what it has.
 
-**Market context.** The releases that are due, the mood of the market, and how the
-asset did against its yardstick.
+If Pairlens closes, your AI runs out of credit or the connection drops, the pages it
+had read are kept. It goes on from there, with another AI if you like.
 
-**Trade setup.** A card rather than a paragraph: bias, entry, the price that
-proves it wrong, targets, and reward against risk. When nothing looks attractive,
-it says what would have to happen first instead of inventing levels, which is the
-honest answer most of the time.
+## What is in a report
 
-**What would prove it wrong.** Two to four things you can check without the AI: a
-price and the bar it has to close beyond, a date, a figure and its limit. Read this
-one first if you already like the idea.
+The answer is the headline. Under it, the report is made of the blocks that fit the
+question. A chart question gets a chart with a box drawn in it. "Who pays NVIDIA" gets
+the money, from who pays to who gets paid. The story of a collection gets a line of
+time with prices on it. A search for memecoins gets every coin it found as a dot, with
+the few you could sell again marked.
 
-**Risks and sources.** The sources are numbered to match the citations. The
-terminal takes out every link to a page the report did not read, so a citation
-always leads to something it really had in front of it.
+Some parts are in all of them:
 
-Reports run 700 to 1,500 words and end with an explicit note that they are
-informational and not financial advice.
+**What speaks for it and what speaks against it.** The names under a claim are where it
+comes from. Press one to read that page's sentence, word for word, and to open the page.
 
-The little chart inside the report is a picture of the report, not your chart. To
-get the levels onto the real one, say "draw those levels" and the assistant puts
-support, resistance, entry, stop and target on it as drawings you can drag or
-delete.
+**What it could not find.** A gap it tells you about is worth more than a paragraph
+that hides one.
+
+**Dates to know** and **what it checks next time.**
+
+**Go on from here.** Questions that follow from this one, ready to press.
+
+The blocks do things, too. Put the box and the turning points on your real chart as
+drawings you can move. Open everything the report named as a board of charts, or add it
+to your watchlist. Copy the report as text. Or ask about it in the field at the bottom:
+the assistant has read it.
+
+## Why you can check it
+
+A model writes the words. The terminal does the numbers and holds the rest against what
+was read:
+
+- **Prices, candles and moves are your connector's.** A level that the AI names is moved
+  to the nearest price where the chart really turned.
+- **A link stays only if that page was read.** A quote stays only if the sentence is on
+  the page.
+- **A figure without a source is left out.**
+
+Where a page and the price on your screen disagree, the report goes with the price on
+your screen.
+
+## How long it holds
+
+Every report ends its first screen with a sentence like this:
+
+> Good until 9 January, or until a day closes above $72.20 or below $63.45.
+
+The day depends on the question: a month for a company or a group, two weeks for a chart,
+a week for who holds a token or how likely an event is. It ends sooner when something is due sooner, such as the company's
+next numbers, and a report on something with a chart can end on a price as well.
+
+The terminal watches both by itself, with the calendar and closed candles. That uses no
+AI and costs nothing. Candles that closed while Pairlens was shut are checked when you
+open it again.
+
+**When a report is out of date, it tells you, and waits.** You see which price closed
+where, or which day has passed. Press **Look again** and your AI checks what it said: what
+is still true, what is no longer true, and what is new. The old report stays, one
+press away.
+
+**Look again by itself** is a switch on each report, off until you turn it on. With it on,
+a report that goes out of date starts the next look on its own. That uses your AI without
+asking you first, which is why nobody turns it on but you. It never places an order.
+
+## You are not charged twice for one question
+
+Ask something you have a report about that still holds, and you get that report with **You
+have this already**. SOL on OKX and SOL on Kraken count as the same coin. **Write a new
+one anyway** is right there when you want a fresh one.
+
+Research runs on the AI you connected, so what it uses is between you and that provider,
+and a [local model](/docs/ai-providers) costs nothing. Free tiers are rate limited
+and can stop partway through. What was read is kept for when you go on.
+
+## From the chat
+
+Say "research SOL" to [the assistant](/docs/ai-copilot) and it hands the question to the
+same place, with the AI and the effort of that conversation. A card under your question
+shows how far it is, and the finished report is on your Research page with the others.
+
+It starts one only when you ask for research, a report or a deep look. An ordinary
+question gets an ordinary answer. If you have a report that still holds, the assistant
+answers from it, says which day it is from, and uses nothing.
 
 ## What it can not do
 
-Research reads and never trades. The part that reads web pages has no order tool,
-no account and none of your notes in reach, because a page can be written to steer
-an AI. After a report, every order in that conversation waits for your tap, even if
-you chose "Don't ask again" before. See
-[risk guardrails](/docs/risk-guardrails).
+Research reads and never trades. The part that reads web pages has no order tool, no
+account and none of your notes in reach, because a page can be written to steer an AI.
+Once a report is in a conversation, every order there waits for your tap, even if you
+chose "Don't ask again" before. See [risk guardrails](/docs/risk-guardrails).
 
-Your note on [how you trade](/docs/ai-copilot) reaches only the part that writes.
-It picks the timeframe and shapes the setup. The verdict comes from the evidence
-alone.
+Your note on [how you trade](/docs/ai-copilot#tell-it-how-you-trade) reaches only the part
+that writes. It picks what to look at, never the answer.
 
-## What it costs
+**It needs an AI, and works better with one that can search.** Without a
+[web search](/docs/ai-providers#web-search) it works from your market data alone and says
+so. Without any AI your question is kept, and it starts when you connect one.
 
-Research is the most expensive thing the AI does: several rounds of reading, a
-long text, and web searches. It runs on the AI you connected, so it costs whatever
-that provider charges, and nothing on a local model. The answer shows what it took.
-Free tiers are rate limited and can stall partway through a long report.
+**Reports stay on this device.** The last 60 are kept, and they do not sync between
+devices yet.
 
-Ask for one per asset per session, not one per idle moment.
+A report is information, not financial advice.
 
 ## Related
 

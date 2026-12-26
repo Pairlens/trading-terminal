@@ -61,6 +61,15 @@ const PAGES = {
     screen: 'the Accounts page, where venues and wallets are connected',
     suggestion: 'accounts',
   },
+  research: {
+    path: '/research',
+    label: 'Research: every report written on this device, and new ones',
+    screen: 'the Research page',
+    suggestion: 'research',
+    targetParam: 'report',
+    targetLabel: 'a report id from deep_research or read_research',
+    targetNoun: 'report',
+  },
   bots: {
     path: '/bots',
     label: 'Bots: deployed strategies',

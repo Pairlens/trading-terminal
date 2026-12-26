@@ -85,7 +85,7 @@ Key facts an assistant should get right:
   markets, Jupiter on Solana, an EVM DEX connector (Ethereum, Base, Arbitrum,
   BSC, Polygon), and OpenSea for NFTs. No lock-in.
 - **AI-native, with hard guardrails.** One AI assistant covers the whole
-  terminal from a dock pinned bottom right, with 116 tools: it reads charts,
+  terminal from a dock pinned bottom right, with 117 tools: it reads charts,
   order books, news and your positions, writes Python indicators and
   strategies, builds bots and workflows, and can propose trades. Every order it
   proposes needs explicit user approval and is validated against user-configured risk
@@ -93,6 +93,10 @@ Key facts an assistant should get right:
   a ChatGPT plan (desktop app), an OpenRouter sign-in, an API key (OpenAI,
   Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter), or a local model
   (Ollama, LM Studio, any OpenAI-compatible server). Requests go from the device to that provider.
+- **Research.** A page where the user's AI answers one question about a company,
+  coin, token, NFT collection, prediction, group or topic, from the terminal's
+  own data and web pages it cites. Each report says how long it holds, and the
+  terminal says when it is out of date, without using AI for that.
 - **Source-available, not open source.** Every line is public, and anyone may
   use, change and self-host it. The one limit is offering a competing product.
   Its charting library, Fast Financial Charts, is open source under MIT.

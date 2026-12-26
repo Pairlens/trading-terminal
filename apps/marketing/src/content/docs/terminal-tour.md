@@ -4,7 +4,7 @@ description: A guided walk around the screen. What the left rail does, what a wo
 group: get-started
 order: 3
 eyebrow: Get started
-updated: 24 DEC 2026
+updated: 26 DEC 2026
 readTime: 8 min read
 ---
 
@@ -41,6 +41,7 @@ and orange on a perpetual, the same colour as the tab in the top bar.
 | --------------------------- | ---------------------------------------------------------------------------- |
 | **Pairs**                   | Every market your connectors can reach, plus the ones you looked at recently |
 | **Charts**                  | Your workspaces and workspace folders                                        |
+| **Research**                | Reports on a company, a coin or a topic, written by your AI                  |
 | **Accounts**                | Exchange keys, broker keys, and wallets, plus a portfolio overview           |
 | **Notifications**           | Your alerts, what they delivered, and the builder for the complex ones       |
 | **Workflows**               | The order-automation canvas                                                  |

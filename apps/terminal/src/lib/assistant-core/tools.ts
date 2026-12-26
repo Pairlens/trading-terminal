@@ -13,7 +13,8 @@
 // dropping the handoff tool that a single assistant has no use for,
 // and folding in whatever the mounted surfaces are publishing.
 
-import { buildNavigationTools, buildResearchTools } from './terminal-tools'
+import { buildResearchTools } from './research-tools'
+import { buildNavigationTools } from './terminal-tools'
 import { buildDataTools } from './data-tools'
 import { buildNftTools } from './nft-tools'
 import { buildPredictionTools } from './prediction-tools'

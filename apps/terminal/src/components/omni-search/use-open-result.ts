@@ -48,6 +48,7 @@ const PAGE_MARK: Record<string, MessageHome | 'pairs'> = {
   '/plugins': 'plugins',
   '/accounts': 'accounts',
   '/workflows': 'workflows',
+  '/research': 'research',
   '/bots': 'bots',
   '/notifications': 'notifications',
   '/indicators': 'indicators',

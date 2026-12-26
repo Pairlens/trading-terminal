@@ -16,6 +16,7 @@ import {
   Shapes,
   SquareFunction,
   Store,
+  Telescope,
   Wallet,
   Workflow,
 } from 'lucide-react'
@@ -30,6 +31,7 @@ import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 
 const SECTION_ICONS: Record<ColouredSection, LucideIcon> = {
   pairs: Shapes,
+  research: Telescope,
   notifications: Bell,
   workflows: Workflow,
   indicators: SquareFunction,

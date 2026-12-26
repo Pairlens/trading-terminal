@@ -63,6 +63,8 @@
      open, with --ink on it. One per place on the rail, in both modes and in
      every theme. Charts has none, it takes the colour of what is traded. */
   --section-pairs: #63b7f3;
+  /* Research is the assistant at a desk of its own, so it wears its colour. */
+  --section-research: var(--field-iris);
   --section-notifications: var(--field-orange);
   --section-workflows: #add658;
   --section-indicators: var(--field-gold);
