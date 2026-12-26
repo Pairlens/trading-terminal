@@ -15,6 +15,8 @@ const { balanceScopeFor, setCredentialAliases } =
   await import('@/lib/venues/credential-alias')
 const { clearBalances, upsertBalance } = await import('@/stores/balances-store')
 const { useRiskConfigStore } = await import('@/stores/risk-config-store')
+const { __resetVaultSessionForTests: forgetTheVault } =
+  await import('@/lib/security/vault/vault-session')
 
 const market = 'kucoin-futures'
 const pair = 'BTC-USDT-USDT'
@@ -61,6 +63,8 @@ beforeEach(() => {
     LEGAL_ACK_KEY,
     JSON.stringify({ version: LEGAL_VERSION, at: '2026-12-25T00:00:00.000Z' }),
   )
+  // Another test file may have left it locked, and a locked vault sends nothing.
+  forgetTheVault()
   clearBalances()
   useRiskConfigStore.setState(risk)
 })

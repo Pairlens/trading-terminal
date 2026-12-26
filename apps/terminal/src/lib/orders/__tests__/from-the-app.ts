@@ -42,6 +42,8 @@ const { WORKFLOW_TEMPLATES, workflowTemplateGraph } =
   await import('@/components/workflows/workflow-templates')
 const { COUNTRY_KEY } = await import('@/lib/region-settings')
 const { LEGAL_ACK_KEY, LEGAL_VERSION } = await import('@/lib/onboarding-state')
+const { __resetVaultSessionForTests: forgetTheVault } =
+  await import('@/lib/security/vault/vault-session')
 
 export type Mode = 'paper' | 'live'
 
@@ -54,6 +56,8 @@ export function openTheApp() {
     LEGAL_ACK_KEY,
     JSON.stringify({ version: LEGAL_VERSION, at: '2026-12-25T00:00:00.000Z' }),
   )
+  // Another test file may have left it locked, and a locked vault sends nothing.
+  forgetTheVault()
   clearRegistry()
   registerStepTypes(getCoreStepTypes())
 }
