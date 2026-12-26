@@ -25,8 +25,13 @@
      desktop rule reads them. */
   :root,
   .pl-mobile-root {
-    --pl-safe-top: env(safe-area-inset-top, 0px);
+    /* What lies over the top edge, and where our own things may begin: the
+       same line, until the install strip is there and wants some air. */
+    --pl-lid: env(safe-area-inset-top, 0px);
+    --pl-safe-top: var(--pl-lid);
     --pl-safe-bottom: env(safe-area-inset-bottom, 0px);
+    /* The strip that offers to install it, while it is there. */
+    --pl-banner-h: 44px;
 
     /* The row with the market, the venue and you. */
     --pl-ctx-h: 46px;

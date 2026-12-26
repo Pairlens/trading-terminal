@@ -33,7 +33,7 @@ import {
 } from './mobile-focus-context'
 import { useMobileRouteSync } from './use-mobile-route-sync'
 import { litTab } from './lib/overlay-tabs'
-import { InstallHint } from './install/install-hint'
+import { InstallBanner, useInstallBanner } from './install/install-banner'
 import { ContextBar } from './primitives/context-bar'
 import { MobileTabBar } from './primitives/mobile-tab-bar'
 import { MobileChartSurface } from './chart/mobile-chart-surface'
@@ -327,6 +327,8 @@ export function MobileSurface() {
     useMobileActions()
   const { markets } = useAvailableMarkets()
 
+  const banner = useInstallBanner()
+
   const { stage, played } = useStage(activeTab)
   const movesRef = useRef<StageMoves | null>(null)
   const deskRef = useRef<HTMLDivElement | null>(null)
@@ -433,7 +435,8 @@ export function MobileSurface() {
     <StageRoot
       movesRef={movesRef}
       onPlayed={played}
-      pose={`${small}${strip}`}
+      banner={banner.up}
+      pose={`${small}${strip}${banner.up}`}
       tab={stage.tab}
     >
       {/* Renders nothing. It publishes the chart into the ServiceRegistry so
@@ -484,6 +487,7 @@ export function MobileSurface() {
         </Suspense>
       ) : null}
 
+      <InstallBanner onClose={banner.close} up={banner.up} />
       <ContextBar
         onOpenPairPicker={openPairPicker}
         onOpenSettings={openSettings}
@@ -546,7 +550,6 @@ export function MobileSurface() {
         }
       </StagePanel>
 
-      <InstallHint />
       <MobileTabBar active={lit} onAgain={backToTop} onChange={selectTab} />
 
       {/* Always mounted, empty or not: only a boundary that predates the

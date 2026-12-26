@@ -172,14 +172,6 @@ export function markPromptShown(
   writePromptState(state)
 }
 
-/**
- * Something else has just asked for a favour (the phone's install hint), which
- * takes up the same fortnight.
- */
-export function noteOtherAsk(now: number = Date.now()): void {
-  writePromptState({ ...readPromptState(), lastPromptAt: now })
-}
-
 /** The CTA was clicked. Taken on faith — we never verify the star. */
 export function markPromptDone(id: GrowthActionId): void {
   const state = readPromptState()

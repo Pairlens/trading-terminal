@@ -12,6 +12,8 @@ import { useSyncExternalStore } from 'react'
 
 import { installWay } from './install-way'
 import type { InstallWay } from './install-way'
+import { track } from '@/lib/analytics-events'
+import { haptic } from '@/lib/haptics'
 
 type InstallPrompt = Event & {
   prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }>
@@ -85,8 +87,15 @@ export function useInstallWay(): InstallWay | null {
   return useSyncExternalStore(subscribe, currentWay, () => null)
 }
 
-/** True once the person has said yes to Android's own question. */
-export async function promptInstall(): Promise<boolean> {
+/** Android's own question, asked now. */
+export async function askToInstall(): Promise<void> {
+  const accepted = await promptInstall().catch(() => false)
+  track('install_prompt_answered', { accepted })
+  if (accepted) haptic('success')
+}
+
+/** True once the person has said yes to it. */
+async function promptInstall(): Promise<boolean> {
   const caught = window.__pairlensInstall
   if (!caught?.prompt) return false
   const { outcome } = await caught.prompt.prompt()

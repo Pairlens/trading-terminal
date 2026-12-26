@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 import { isTokenAddress } from '@pairlens/shared/market-ref'
+import { InstallStrip, useInstallBanner } from '../install/install-banner'
 import { MobileTabBar } from '../primitives/mobile-tab-bar'
 import type { CSSProperties } from 'react'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
@@ -59,13 +60,16 @@ export const StageGhost = memo(function StageGhost({
   const { t } = useTranslation()
   const visual = assetClassVisual(cls)
   const Icon = assetClassIcon(cls)
+  const { up } = useInstallBanner()
 
   return (
     <div
       aria-busy
       className="pl-mobile-root relative h-svh w-full overflow-hidden bg-background"
+      data-banner={up ? '' : undefined}
       inert
     >
+      <InstallStrip up={up} />
       <div className="pl-top">
         <div
           className={cn(

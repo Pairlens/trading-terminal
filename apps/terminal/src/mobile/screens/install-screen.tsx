@@ -45,9 +45,8 @@ import { useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import { markHintOver } from '../install/hint-pacing'
 import { AppIcon, InstallFilm } from '../install/install-film'
-import { promptInstall, useInstallWay } from '../install/install-prompt'
+import { askToInstall, useInstallWay } from '../install/install-prompt'
 import { INSTALL_STEPS, scenesOf } from '../install/install-steps'
 import { isSafari, startsEmpty } from '../install/install-way'
 import { useOverlayMotion } from '../primitives/full-screen-overlay'
@@ -67,7 +66,7 @@ const TITLE = { size: 58, width: 270, height: 101, leading: 0.86 }
 const STEP_MS = 2300
 const LANDED_MS = 3400
 
-export type InstallGuideFrom = 'hint' | 'settings' | 'search'
+export type InstallGuideFrom = 'banner' | 'settings' | 'search'
 
 export default memo(function InstallScreen({
   from,
@@ -85,7 +84,6 @@ export default memo(function InstallScreen({
   const title = t(way ? 'mobile.install.title' : 'mobile.install.doneTitle')
 
   useEffect(() => {
-    markHintOver()
     if (asked) track('install_guide_opened', { from, way: asked })
   }, [asked, from])
 
@@ -326,17 +324,12 @@ function StepMark({ icon, current }: { icon: StepIcon; current: boolean }) {
 /** Chrome on Android asks by itself, once somebody presses this. */
 function AndroidAsk() {
   const { t } = useTranslation()
-  const install = async () => {
-    const accepted = await promptInstall().catch(() => false)
-    track('install_prompt_answered', { accepted })
-    if (accepted) haptic('success')
-  }
   return (
     <>
       <Lead>{t('mobile.install.androidLead')}</Lead>
       <BigButton
         className="mt-4 bg-ink text-cream"
-        onClick={() => void install()}
+        onClick={() => void askToInstall()}
       >
         <Download aria-hidden className="size-5" />
         {t('mobile.install.installPairlens')}

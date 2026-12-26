@@ -315,31 +315,73 @@
     }
   }
 
-  /* The card that offers it, over the tab bar. */
-  .install-hint {
-    bottom: calc(var(--pl-tabbar-total) + 8px);
-    animation: install-hint-in 0.5s var(--ease-drop);
+  /* The strip on top. Its room comes out of the stage's own measure of where
+     the screen begins, so the chart, the sheets and the assistant all stand
+     below it. A screen pushed over the terminal covers it and has the whole
+     height; a picker stops under it. A phone on its side has none to give. */
+  .install-banner {
+    position: absolute;
+    z-index: 56;
+    inset: 0 0 auto;
+    height: calc(env(safe-area-inset-top, 0px) + var(--pl-banner-h));
+    background: var(--field-cyan);
+    color: var(--ink);
   }
-  .install-hint[data-leaving] {
-    animation: install-hint-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+  .install-banner-open {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 0 48px 0 14px;
+    text-align: start;
   }
-  @keyframes install-hint-in {
-    from {
-      opacity: 0;
-      transform: translateY(70px);
+  .install-banner-open > * {
+    margin-block: auto calc((var(--pl-banner-h) - 28px) / 2);
+  }
+  .install-banner-open > span {
+    margin-inline-start: 10px;
+    font-family: var(--font-display);
+    font-size: clamp(14px, 4.1vw, 17px);
+    font-weight: 600;
+    line-height: 28px;
+    letter-spacing: -0.035em;
+  }
+  .install-banner-open[data-pressed] > * {
+    opacity: 0.6;
+  }
+  .install-banner[data-leaving] {
+    transform: translateY(-100%);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 1, 1);
+  }
+  @media (min-height: 421px) {
+    .pl-mobile-root[data-banner] {
+      --pl-lid: calc(env(safe-area-inset-top, 0px) + var(--pl-banner-h));
+      --pl-safe-top: calc(var(--pl-lid) + 8px);
+    }
+    .pl-mobile-root[data-banner] .pl-overlay:not(.pl-picker) {
+      --pl-lid: env(safe-area-inset-top, 0px);
+      --pl-safe-top: var(--pl-lid);
     }
   }
-  @keyframes install-hint-out {
-    to {
-      opacity: 0;
-      transform: translateY(40px);
+  /* The assistant's big line needs what the strip took: a short phone shows
+     fewer starters instead of cutting it. */
+  @media (max-height: 625px) {
+    .pl-mobile-root[data-banner] .assistant-ask:nth-child(n + 4) {
+      display: none;
+    }
+  }
+  @media (max-height: 565px) {
+    .pl-mobile-root[data-banner] .assistant-ask:nth-child(n + 3) {
+      display: none;
+    }
+  }
+  @media (max-height: 420px) {
+    .install-banner {
+      display: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .install-hint {
-      animation: none;
-    }
-    .install-hint[data-leaving] {
+    .install-banner[data-leaving] {
       display: none;
     }
   }

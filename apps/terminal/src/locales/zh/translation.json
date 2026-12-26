@@ -6619,7 +6619,7 @@
       "removePhoto": "移除你的照片"
     },
     "install": {
-      "offerTitle": "把 Pairlens 添加到手机",
+      "offerTitle": "在手机上安装 Pairlens",
       "offerBody": "独立图标，整个屏幕都留给图表。",
       "offerFirst": "最好在连接账户之前完成：在 iPhone 上，App 单独保存自己的账户。",
       "title": "把它变成 App。",

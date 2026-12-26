@@ -1,22 +1,10 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
+import { describe, expect, it } from 'bun:test'
 
-import {
-  ASK_SPACING_MS,
-  SETTLE_MS,
-  isHintDue,
-  markHintOver,
-  markHintShown,
-} from '../install/hint-pacing'
 import { INSTALL_STEPS, scenesOf } from '../install/install-steps'
 import { installWay, isSafari, startsEmpty } from '../install/install-way'
 import type { InstallWay } from '../install/install-way'
-import {
-  GLOBAL_SPACING_MS,
-  markPromptShown,
-  readPromptState,
-} from '@/lib/growth/growth-prompt'
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)'
@@ -107,72 +95,5 @@ describe('the steps', () => {
       'safari-dots',
       'safari-share',
     ])
-  })
-})
-
-describe('the card that offers it', () => {
-  const saved = globalThis.localStorage
-  const stored = new Map<string, string>()
-  const T0 = 1_800_000_000_000
-  const later = T0 + SETTLE_MS
-
-  const activeDays = (days: number) =>
-    stored.set(
-      'pairlens:growth-engagement',
-      JSON.stringify({
-        v: 1,
-        days: Array.from({ length: days }, (_, i) => `2026-12-0${i + 1}`),
-        pairs: [],
-        trades: 0,
-        edits: 0,
-        builds: 0,
-        copilot: 0,
-      }),
-    )
-
-  beforeEach(() => {
-    stored.clear()
-    globalThis.localStorage = {
-      getItem: (key: string) => stored.get(key) ?? null,
-      setItem: (key: string, value: string) => void stored.set(key, value),
-      removeItem: (key: string) => void stored.delete(key),
-    } as Storage
-  })
-  afterEach(() => {
-    globalThis.localStorage = saved
-  })
-
-  it('waits for a second day, and for a minute', () => {
-    activeDays(1)
-    expect(isHintDue(T0, later)).toBe(false)
-    activeDays(2)
-    expect(isHintDue(T0, later - 1)).toBe(false)
-    expect(isHintDue(T0, later)).toBe(true)
-  })
-
-  it('comes twice at most, weeks apart', () => {
-    activeDays(2)
-    markHintShown(later)
-    expect(isHintDue(T0, later + ASK_SPACING_MS - 1)).toBe(false)
-    expect(isHintDue(T0, later + ASK_SPACING_MS)).toBe(true)
-    markHintShown(later + ASK_SPACING_MS)
-    expect(isHintDue(T0, later + 10 * ASK_SPACING_MS)).toBe(false)
-  })
-
-  it('never comes back once the guide was opened', () => {
-    activeDays(2)
-    markHintOver()
-    expect(isHintDue(T0, later)).toBe(false)
-  })
-
-  it('shares its fortnight with the growth prompt, both ways', () => {
-    activeDays(2)
-    markPromptShown('github-star', later)
-    expect(isHintDue(T0, later + GLOBAL_SPACING_MS - 1)).toBe(false)
-    expect(isHintDue(T0, later + GLOBAL_SPACING_MS)).toBe(true)
-
-    markHintShown(later + GLOBAL_SPACING_MS)
-    expect(readPromptState().lastPromptAt).toBe(later + GLOBAL_SPACING_MS)
-    expect(readPromptState().actions['github-star']?.asks).toBe(1)
   })
 })

@@ -903,15 +903,15 @@ export interface AnalyticsEvents {
     installed: boolean
   }
   /**
-   * The way from the browser onto the phone's Home Screen: the card that
-   * offers it, the guide, and Android's own question (an iPhone never tells).
+   * The way from the browser onto the phone's Home Screen: the strip at
+   * the top, the guide, and Android's own question (an iPhone never tells).
    * `way` is the kind of browser (`mobile/install/install-way.ts`), which says
    * which set of steps people get stuck on. Whether they made it is
    * `mobile_terminal_opened` with `installed`.
    */
-  install_hint_shown: { way: string }
+  install_banner_closed: { way: string }
   install_guide_opened: {
-    from: 'hint' | 'settings' | 'search'
+    from: 'banner' | 'settings' | 'search'
     way: string
   }
   install_prompt_answered: { accepted: boolean }

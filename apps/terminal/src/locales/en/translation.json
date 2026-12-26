@@ -6624,7 +6624,7 @@
       "removePhoto": "Remove your photo"
     },
     "install": {
-      "offerTitle": "Add Pairlens to your phone",
+      "offerTitle": "Install Pairlens on your phone",
       "offerBody": "Its own icon, and the whole screen for the chart.",
       "offerFirst": "Best done before you connect an account: on an iPhone the app keeps its own.",
       "title": "Make it an app.",

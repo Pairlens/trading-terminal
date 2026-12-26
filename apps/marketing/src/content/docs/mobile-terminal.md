@@ -38,9 +38,13 @@ then leaves.
 
 ## Put it on your Home Screen
 
-Open Settings and tap **Add Pairlens to your phone**. The guide looks at which
-browser you are in, names the buttons that browser really has, and plays the steps
-on a small drawing of a phone. Tap a step to see its picture again.
+Tap **Install Pairlens on your phone**, the strip at the top of the terminal. The
+guide looks at which browser you are in, names the buttons that browser really has,
+and plays the steps on a small drawing of a phone. Tap a step to see its picture
+again.
+
+The strip is gone once you open Pairlens from its icon. You can also close it, and
+then the guide waits in Settings and in search.
 
 **On an iPhone, in Safari:**
 
@@ -54,10 +58,9 @@ on a small drawing of a phone. Tap a step to see its picture again.
 In Chrome or Firefox on an iPhone, the Share button is next to the address, and
 steps 3 and 4 are the same.
 
-**On Android,** the guide has an **Install Pairlens** button where the browser
-offers one, and your phone asks you once. Otherwise open the browser's menu and tap
-**Install and create shortcut**, then **Install**. Some browsers call it **Add to
-Home screen**.
+**On Android,** the strip installs it right there where the browser allows it: your
+phone asks you once. Otherwise open the browser's menu and tap **Install and create
+shortcut**, then **Install**. Some browsers call it **Add to Home screen**.
 
 A page that is open inside another app, such as Instagram, cannot be installed.
 Copy the link and open it in Safari or Chrome.
