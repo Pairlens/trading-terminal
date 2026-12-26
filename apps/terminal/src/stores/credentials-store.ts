@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { create } from 'zustand'
 
+import { assertListRead } from './assert-list-read'
 import { deleteCredential, getCredential, saveCredential } from '@/lib/keychain'
 import { isVaultSealed } from '@/lib/security/vault/vault-errors'
 import { assertCanAddCredential } from '@/lib/security/vault/vault-policy'
@@ -389,6 +390,7 @@ export const useCredentialsStore = create<CredentialsState>((set, get) => ({
     // data-only keys included: one rule for every stored credential.
     assertTradingReady()
     await assertCanAddCredential()
+    await assertListRead(get)
     const id = generateId()
     const entry: ExchangeCredential = {
       ...cred,

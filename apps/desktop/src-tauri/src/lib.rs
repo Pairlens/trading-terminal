@@ -8,6 +8,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindo
 
 mod awake;
 mod biometric;
+mod credentials;
 mod csp;
 mod oauth_loopback;
 mod security_check;
@@ -306,53 +307,6 @@ async fn open_terminal_window(
     Ok(label)
 }
 
-// ── OS keychain credential storage ──────────────────────────────────
-//
-// Exchange API keys and wallet secrets are stored in the OS keychain
-// (macOS Keychain / Windows Credential Manager / Linux Secret Service)
-// via the `keyring` crate. The frontend calls these commands through
-// `apps/terminal/src/lib/keychain.ts`. Keychain access can block (Secret
-// Service goes over D-Bus, macOS may consult security policy), so every
-// command hops to a blocking thread.
-
-const KEYCHAIN_SERVICE: &str = "finance.pairlens.desktop";
-
-fn keychain_entry(key: &str) -> Result<keyring::Entry, String> {
-    keyring::Entry::new(KEYCHAIN_SERVICE, key).map_err(|e| e.to_string())
-}
-
-#[tauri::command]
-async fn keychain_set(key: String, value: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        keychain_entry(&key)?
-            .set_password(&value)
-            .map_err(|e| e.to_string())
-    })
-    .await
-    .map_err(|e| e.to_string())?
-}
-
-#[tauri::command]
-async fn keychain_get(key: String) -> Result<Option<String>, String> {
-    tauri::async_runtime::spawn_blocking(move || match keychain_entry(&key)?.get_password() {
-        Ok(value) => Ok(Some(value)),
-        Err(keyring::Error::NoEntry) => Ok(None),
-        Err(e) => Err(e.to_string()),
-    })
-    .await
-    .map_err(|e| e.to_string())?
-}
-
-#[tauri::command]
-async fn keychain_delete(key: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || match keychain_entry(&key)?.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(e.to_string()),
-    })
-    .await
-    .map_err(|e| e.to_string())?
-}
-
 // ── Local plugins directory ─────────────────────────────────────────
 //
 // Plugins live under `<app-data>/plugins/<id>/` as a folder containing
@@ -649,9 +603,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             close_splashscreen,
             open_terminal_window,
-            keychain_set,
-            keychain_get,
-            keychain_delete,
+            credentials::keychain_set,
+            credentials::keychain_get,
+            credentials::keychain_delete,
             biometric::biometric_available,
             biometric::biometric_create,
             biometric::biometric_read,

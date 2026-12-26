@@ -33,8 +33,9 @@ to or stored on a Pairlens server, in any deployment, signed in or not.
 
 **Enforcement.** On desktop they are written to the OS keychain (macOS
 Keychain, Windows Credential Manager, Linux Secret Service) through Tauri
-commands backed by the Rust `keyring` crate. In a browser they live in the
-credential vault: AES-256-GCM ciphertext in localStorage under a single data
+commands. From desktop 0.11, on macOS that is the data protection keychain,
+which opens an item only to apps signed by us for that purpose. In a browser
+they live in the credential vault: AES-256-GCM ciphertext in localStorage under a single data
 key, which every protector the user enrolls (a vault password, a passkey via
 PRF, or Touch ID on macOS) wraps a copy of. Enrolling a protector is a
 precondition for storing the first credential, and a sealed vault throws

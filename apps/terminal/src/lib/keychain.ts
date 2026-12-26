@@ -5,8 +5,8 @@
  *
  * Desktop (Tauri): stored in the OS keychain (macOS Keychain / Windows
  * Credential Manager / Linux Secret Service) via the `keychain_*` commands
- * in apps/desktop/src-tauri, backed by the `keyring` crate. Keychain
- * failures propagate — desktop never silently falls back to weaker storage.
+ * in apps/desktop/src-tauri (credentials.rs). Keychain failures propagate —
+ * desktop never silently falls back to weaker storage.
  *
  * Browser (the hosted web terminal and the mobile terminal — a shipped
  * surface, not a dev harness): every credential lives inside the vault, as

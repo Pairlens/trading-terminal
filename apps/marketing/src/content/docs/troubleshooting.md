@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: 'Fixes for the problems people actually hit: a venue that will not connect, frozen market data, gaps in a stock chart, a missing panel, a sealed vault, orders that will not submit, and indicators that will not run.'
+description: 'Fixes for the problems people actually hit: a venue that will not connect, frozen market data, gaps in a stock chart, a missing panel, a sealed vault, macOS asking for your password, orders that will not submit, and indicators that will not run.'
 group: reference
 order: 2
 eyebrow: Reference
@@ -183,6 +183,27 @@ sign in again. Keys never do, because they were only ever here. See
 **Touch ID stopped working on macOS.** macOS invalidates the key whenever the
 fingerprints on the Mac change. Your password still works, and Touch ID can be
 re-enrolled. This is why Touch ID can never be your only way in.
+
+## macOS keeps asking for my login password
+
+Desktop versions before 0.11 keep each key in the part of Keychain where every
+item has its own list of apps that may read it. When Pairlens is not on an
+item's list, macOS asks for your login password, once or twice for each key, and
+again at the next start. The usual reason is that another copy of Pairlens saved
+the key first, such as one built from source.
+
+**Before 0.11,** click **Always Allow** with the mouse. Pressing Return chooses
+**Allow**, which counts once.
+
+**From 0.11 on,** your keys move to the part of Keychain that goes by the app's
+signature and never asks. macOS may ask one last time for a key as it moves. If
+you press **Deny**, nothing is lost: the key stays where it was, and the app asks
+again the next time it starts.
+
+The Keychain Access app does not list keys that have moved. You see them on the
+[Accounts page](/docs/connect-an-exchange) in Pairlens. If you go back to a
+version before 0.11, it does not see them either. They are still there when you
+update again.
 
 ## My accounts are gone from my iPhone
 

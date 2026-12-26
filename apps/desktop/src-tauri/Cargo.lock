@@ -2647,11 +2647,13 @@ name = "pairlens-desktop"
 version = "0.10.1"
 dependencies = [
  "base64 0.22.1",
+ "core-foundation 0.10.1",
  "getrandom 0.2.17",
  "keepawake",
  "keyring",
  "objc2-local-authentication",
  "security-framework 3.7.0",
+ "security-framework-sys",
  "serde",
  "serde_json",
  "tauri",
