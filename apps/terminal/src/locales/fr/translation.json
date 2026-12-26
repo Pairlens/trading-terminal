@@ -6617,6 +6617,74 @@
       "onDesktop": "Pairlens {{version}}, application de bureau",
       "choosePhoto": "Choisir une photo",
       "removePhoto": "Retirer votre photo"
+    },
+    "install": {
+      "offerTitle": "Installez Pairlens sur votre mobile",
+      "offerBody": "Sa propre icône et tout l’écran pour le graphique.",
+      "offerFirst": "De préférence avant de connecter un compte : sur iPhone, l’app garde les siens à part.",
+      "title": "Faites-en une app.",
+      "doneTitle": "C’est sur votre téléphone.",
+      "doneBody": "Désormais, ouvrez Pairlens depuis l’écran d’accueil.",
+      "tap": "Touchez {{button}}",
+      "steps": {
+        "menuLeft": "Touchez le menu, à gauche de l’adresse",
+        "dotsRight": "Touchez les trois points, à droite de l’adresse",
+        "shareInSafari": "Touchez Partager dans la barre de Safari",
+        "shareInAddress": "Touchez Partager, à côté de l’adresse",
+        "browserMenu": "Ouvrez le menu de votre navigateur"
+      },
+      "hints": {
+        "shareInBar": "Partager est déjà dans la barre ? Touchez-le, puis passez à l’étape 3.",
+        "further": "S’il n’apparaît pas, faites défiler vers le bas.",
+        "openAsApp": "Laissez « {{button}} » activé.",
+        "otherBrowsers": "Certains navigateurs disent « Ajouter à l’écran d’accueil »."
+      },
+      "buttons": {
+        "share": "Partager",
+        "addToHome": "Sur l’écran d’accueil",
+        "openAsApp": "Ouvrir comme app web",
+        "add": "Ajouter",
+        "installAndShortcut": "Installer et créer un raccourci",
+        "install": "Installer"
+      },
+      "pause": "Mettre l’animation en pause",
+      "play": "Lire l’animation",
+      "androidLead": "Votre téléphone demande une fois, et c’est fait.",
+      "installPairlens": "Installer Pairlens",
+      "inAppLead": "Vous avez ouvert cette page dans une autre app, d’où elle ne peut pas être installée. Copiez le lien et ouvrez-le dans Safari ou Chrome.",
+      "copyLink": "Copier le lien",
+      "linkCopied": "Lien copié. Ouvrez-le dans votre navigateur.",
+      "gains": {
+        "title": "Ce que vous y gagnez",
+        "screen": {
+          "title": "Tout l’écran",
+          "body": "Ni barre d’adresse ni onglets. La place revient au graphique."
+        },
+        "icon": {
+          "title": "À portée de pouce",
+          "body": "Sa propre icône, à côté des apps que vous ouvrez chaque jour."
+        },
+        "keeps": {
+          "title": "Elle n’oublie rien",
+          "body": "Après sept jours sans visite, Safari peut effacer ce qu’un site a enregistré, comptes connectés compris. L’app les garde."
+        }
+      },
+      "moves": {
+        "title": "Ce qui vous suit",
+        "empty": "Un iPhone sépare l’app du navigateur : l’app démarre donc à vide.",
+        "signIn": {
+          "title": "Connectez-vous une fois",
+          "body": "Vos listes de suivi, dessins et réglages arrivent de votre compte Pairlens."
+        },
+        "connect": {
+          "title": "Reconnectez vos comptes",
+          "body": "Les clés restent là où vous les avez saisies : exchanges, portefeuilles et votre IA. Ce que vous avez dans le navigateur y reste."
+        },
+        "shared": {
+          "title": "Tout y est déjà",
+          "body": "Sur Android, l’app et votre navigateur partagent ce qu’ils enregistrent : session, comptes, listes de suivi et dessins."
+        }
+      }
     }
   },
   "events": {

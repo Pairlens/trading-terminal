@@ -6622,6 +6622,74 @@
       "onDesktop": "Pairlens {{version}}, desktop app",
       "choosePhoto": "Choose a photo",
       "removePhoto": "Remove your photo"
+    },
+    "install": {
+      "offerTitle": "Install Pairlens on your phone",
+      "offerBody": "Its own icon, and the whole screen for the chart.",
+      "offerFirst": "Best done before you connect an account: on an iPhone the app keeps its own.",
+      "title": "Make it an app.",
+      "doneTitle": "It’s on your phone.",
+      "doneBody": "From now on, open Pairlens from your Home Screen.",
+      "tap": "Tap {{button}}",
+      "steps": {
+        "menuLeft": "Tap the menu, left of the address",
+        "dotsRight": "Tap the three dots, right of the address",
+        "shareInSafari": "Tap Share in Safari’s bar",
+        "shareInAddress": "Tap Share, next to the address",
+        "browserMenu": "Open your browser’s menu"
+      },
+      "hints": {
+        "shareInBar": "Share in the bar instead? Tap it, then go to step 3.",
+        "further": "Scroll down if you don’t see it.",
+        "openAsApp": "Leave “{{button}}” on.",
+        "otherBrowsers": "Some browsers say “Add to Home screen”."
+      },
+      "buttons": {
+        "share": "Share",
+        "addToHome": "Add to Home Screen",
+        "openAsApp": "Open as Web App",
+        "add": "Add",
+        "installAndShortcut": "Install and create shortcut",
+        "install": "Install"
+      },
+      "pause": "Pause the animation",
+      "play": "Play the animation",
+      "androidLead": "Your phone asks you once, and it’s there.",
+      "installPairlens": "Install Pairlens",
+      "inAppLead": "You opened this page inside another app, and from there it can’t be installed. Copy the link and open it in Safari or Chrome.",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied. Open it in your browser.",
+      "gains": {
+        "title": "What you get",
+        "screen": {
+          "title": "The whole screen",
+          "body": "No address bar and no tabs. The chart gets the room."
+        },
+        "icon": {
+          "title": "One tap away",
+          "body": "Its own icon, next to the apps you open every day."
+        },
+        "keeps": {
+          "title": "It doesn’t forget",
+          "body": "Safari can delete what a site saved after seven days without a visit, connected accounts included. The app keeps them."
+        }
+      },
+      "moves": {
+        "title": "What comes along",
+        "empty": "An iPhone keeps the app apart from the browser, so the app starts fresh.",
+        "signIn": {
+          "title": "Sign in once",
+          "body": "Your watchlists, drawings and settings come from your Pairlens account."
+        },
+        "connect": {
+          "title": "Connect your accounts again",
+          "body": "Keys stay where you typed them. That goes for exchanges, wallets and your AI. What you have in the browser stays there."
+        },
+        "shared": {
+          "title": "Everything is there already",
+          "body": "On Android the app and your browser share what they save: your sign-in, accounts, watchlists and drawings."
+        }
+      }
     }
   },
   "events": {

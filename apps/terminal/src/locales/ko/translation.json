@@ -6617,6 +6617,74 @@
       "onDesktop": "Pairlens {{version}}, 데스크톱 앱",
       "choosePhoto": "사진 선택",
       "removePhoto": "내 사진 삭제"
+    },
+    "install": {
+      "offerTitle": "휴대폰에 Pairlens 설치",
+      "offerBody": "전용 아이콘과 화면을 가득 채우는 차트.",
+      "offerFirst": "계정을 연결하기 전에 하는 것이 좋습니다. iPhone에서는 앱이 계정을 따로 보관합니다.",
+      "title": "앱으로 만드세요.",
+      "doneTitle": "휴대폰에 추가됐습니다.",
+      "doneBody": "이제 홈 화면에서 Pairlens를 여세요.",
+      "tap": "{{button}} 탭하기",
+      "steps": {
+        "menuLeft": "주소 왼쪽의 메뉴 탭하기",
+        "dotsRight": "주소 오른쪽의 점 세 개 탭하기",
+        "shareInSafari": "Safari 막대에서 공유 탭하기",
+        "shareInAddress": "주소 옆의 공유 탭하기",
+        "browserMenu": "브라우저 메뉴 열기"
+      },
+      "hints": {
+        "shareInBar": "막대에 공유 버튼이 있나요? 탭한 다음 3단계로 가세요.",
+        "further": "보이지 않으면 아래로 스크롤하세요.",
+        "openAsApp": "‘{{button}}’은 켜 두세요.",
+        "otherBrowsers": "일부 브라우저에서는 ‘홈 화면에 추가’라고 표시됩니다."
+      },
+      "buttons": {
+        "share": "공유",
+        "addToHome": "홈 화면에 추가",
+        "openAsApp": "웹 앱으로 열기",
+        "add": "추가",
+        "installAndShortcut": "설치 및 바로가기 만들기",
+        "install": "설치"
+      },
+      "pause": "애니메이션 일시 정지",
+      "play": "애니메이션 재생",
+      "androidLead": "휴대폰이 한 번만 물어보면 끝입니다.",
+      "installPairlens": "Pairlens 설치",
+      "inAppLead": "다른 앱 안에서 이 페이지를 열었고, 거기서는 설치할 수 없습니다. 링크를 복사해 Safari나 Chrome에서 여세요.",
+      "copyLink": "링크 복사",
+      "linkCopied": "링크를 복사했습니다. 브라우저에서 여세요.",
+      "gains": {
+        "title": "이런 점이 좋습니다",
+        "screen": {
+          "title": "화면 전체",
+          "body": "주소 표시줄도 탭도 없습니다. 그 자리는 차트가 씁니다."
+        },
+        "icon": {
+          "title": "한 번의 탭",
+          "body": "매일 여는 앱 옆에 놓이는 전용 아이콘."
+        },
+        "keeps": {
+          "title": "잊지 않습니다",
+          "body": "Safari는 7일 동안 방문하지 않은 사이트의 저장 데이터를 연결된 계정까지 삭제할 수 있습니다. 앱은 그대로 보관합니다."
+        }
+      },
+      "moves": {
+        "title": "함께 옮겨지는 것",
+        "empty": "iPhone은 앱과 브라우저를 분리하므로 앱은 처음부터 시작합니다.",
+        "signIn": {
+          "title": "한 번만 로그인",
+          "body": "관심 목록, 드로잉, 설정은 Pairlens 계정에서 가져옵니다."
+        },
+        "connect": {
+          "title": "계정을 다시 연결",
+          "body": "키는 입력한 곳에 그대로 남습니다. 거래소, 지갑, AI 모두 마찬가지입니다. 브라우저에 있는 것은 그대로 있습니다."
+        },
+        "shared": {
+          "title": "이미 모두 있습니다",
+          "body": "Android에서는 앱과 브라우저가 로그인, 계정, 관심 목록, 드로잉을 함께 씁니다."
+        }
+      }
     }
   },
   "events": {

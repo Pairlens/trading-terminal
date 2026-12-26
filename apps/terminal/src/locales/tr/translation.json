@@ -6617,6 +6617,74 @@
       "onDesktop": "Pairlens {{version}}, masaüstü uygulaması",
       "choosePhoto": "Fotoğraf seç",
       "removePhoto": "Fotoğrafını kaldır"
+    },
+    "install": {
+      "offerTitle": "Pairlens’i telefonuna yükle",
+      "offerBody": "Kendi simgesi ve grafik için ekranın tamamı.",
+      "offerFirst": "En iyisi bir hesap bağlamadan önce: iPhone’da uygulama kendi hesaplarını ayrı tutar.",
+      "title": "Uygulamaya dönüştür.",
+      "doneTitle": "Artık telefonunda.",
+      "doneBody": "Bundan sonra Pairlens’i ana ekranından aç.",
+      "tap": "{{button}} öğesine dokun",
+      "steps": {
+        "menuLeft": "Adresin solundaki menüye dokun",
+        "dotsRight": "Adresin sağındaki üç noktaya dokun",
+        "shareInSafari": "Safari çubuğundaki Paylaş’a dokun",
+        "shareInAddress": "Adresin yanındaki Paylaş’a dokun",
+        "browserMenu": "Tarayıcının menüsünü aç"
+      },
+      "hints": {
+        "shareInBar": "Paylaş zaten çubukta mı? Ona dokun, sonra 3. adıma geç.",
+        "further": "Görmüyorsan aşağı kaydır.",
+        "openAsApp": "“{{button}}” açık kalsın.",
+        "otherBrowsers": "Bazı tarayıcılarda “Ana ekrana ekle” yazar."
+      },
+      "buttons": {
+        "share": "Paylaş",
+        "addToHome": "Ana Ekrana Ekle",
+        "openAsApp": "Web Uygulaması Olarak Aç",
+        "add": "Ekle",
+        "installAndShortcut": "Yükle ve kısayol oluştur",
+        "install": "Yükle"
+      },
+      "pause": "Animasyonu duraklat",
+      "play": "Animasyonu oynat",
+      "androidLead": "Telefonun bir kez sorar, sonra hazır.",
+      "installPairlens": "Pairlens’i yükle",
+      "inAppLead": "Bu sayfayı başka bir uygulamanın içinde açtın ve oradan yüklenemiyor. Bağlantıyı kopyalayıp Safari veya Chrome’da aç.",
+      "copyLink": "Bağlantıyı kopyala",
+      "linkCopied": "Bağlantı kopyalandı. Tarayıcında aç.",
+      "gains": {
+        "title": "Ne kazanırsın",
+        "screen": {
+          "title": "Ekranın tamamı",
+          "body": "Adres çubuğu yok, sekme yok. Yer grafiğin."
+        },
+        "icon": {
+          "title": "Tek dokunuş",
+          "body": "Her gün açtığın uygulamaların yanında kendi simgesi."
+        },
+        "keeps": {
+          "title": "Unutmaz",
+          "body": "Safari, yedi gün ziyaret edilmeyen bir sitenin kaydettiklerini silebilir, bağlı hesaplar dahil. Uygulama onları saklar."
+        }
+      },
+      "moves": {
+        "title": "Yanında ne gelir",
+        "empty": "iPhone uygulamayı tarayıcıdan ayrı tutar, bu yüzden uygulama sıfırdan başlar.",
+        "signIn": {
+          "title": "Bir kez giriş yap",
+          "body": "İzleme listelerin, çizimlerin ve ayarların Pairlens hesabından gelir."
+        },
+        "connect": {
+          "title": "Hesaplarını yeniden bağla",
+          "body": "Anahtarlar yazdığın yerde kalır. Borsalar, cüzdanlar ve yapay zekân için de öyle. Tarayıcıda olan orada kalır."
+        },
+        "shared": {
+          "title": "Her şey zaten orada",
+          "body": "Android’de uygulama ve tarayıcın kaydettiklerini paylaşır: girişin, hesapların, izleme listelerin ve çizimlerin."
+        }
+      }
     }
   },
   "events": {

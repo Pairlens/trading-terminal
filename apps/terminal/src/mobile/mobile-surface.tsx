@@ -33,6 +33,7 @@ import {
 } from './mobile-focus-context'
 import { useMobileRouteSync } from './use-mobile-route-sync'
 import { litTab } from './lib/overlay-tabs'
+import { InstallBanner, useInstallBanner } from './install/install-banner'
 import { ContextBar } from './primitives/context-bar'
 import { MobileTabBar } from './primitives/mobile-tab-bar'
 import { MobileChartSurface } from './chart/mobile-chart-surface'
@@ -107,6 +108,7 @@ const importAccountDetailScreen = () =>
   import('./screens/account-detail-screen')
 const importFearGreedScreen = () => import('./screens/fear-greed-screen')
 const importPnlScreen = () => import('./screens/pnl-screen')
+const importInstallScreen = () => import('./screens/install-screen')
 
 const OrderbookScreen = lazyChunk(importOrderbookScreen)
 const PairPickerScreen = lazyChunk(importPairPickerScreen)
@@ -121,6 +123,7 @@ const OutcomeLadderScreen = lazyChunk(importOutcomeLadderScreen)
 const AccountDetailScreen = lazyChunk(importAccountDetailScreen)
 const FearGreedScreen = lazyChunk(importFearGreedScreen)
 const PnlScreen = lazyChunk(importPnlScreen)
+const InstallScreen = lazyChunk(importInstallScreen)
 
 /** What stands on the chart itself. */
 const importChartTools = () => import('./chart/drawing-toolbar')
@@ -164,6 +167,7 @@ const SCREENS_BY_USE: Array<() => Promise<unknown>> = [
   importEventsScreen,
   importPredictionEventScreen,
   importOutcomeLadderScreen,
+  importInstallScreen,
 ]
 
 /** `requestIdleCallback`, with the timeout every Safari release still needs. */
@@ -323,6 +327,8 @@ export function MobileSurface() {
     useMobileActions()
   const { markets } = useAvailableMarkets()
 
+  const banner = useInstallBanner()
+
   const { stage, played } = useStage(activeTab)
   const movesRef = useRef<StageMoves | null>(null)
   const deskRef = useRef<HTMLDivElement | null>(null)
@@ -429,7 +435,8 @@ export function MobileSurface() {
     <StageRoot
       movesRef={movesRef}
       onPlayed={played}
-      pose={`${small}${strip}`}
+      banner={banner.up}
+      pose={`${small}${strip}${banner.up}`}
       tab={stage.tab}
     >
       {/* Renders nothing. It publishes the chart into the ServiceRegistry so
@@ -480,6 +487,7 @@ export function MobileSurface() {
         </Suspense>
       ) : null}
 
+      <InstallBanner onClose={banner.close} up={banner.up} />
       <ContextBar
         onOpenPairPicker={openPairPicker}
         onOpenSettings={openSettings}
@@ -609,6 +617,8 @@ const OverlayHost = memo(function OverlayHost({
       return <FearGreedScreen onClose={onClose} overlay={overlay} />
     case 'pnl':
       return <PnlScreen onClose={onClose} overlay={overlay} />
+    case 'install':
+      return <InstallScreen from={overlay.from} onClose={onClose} />
   }
 })
 

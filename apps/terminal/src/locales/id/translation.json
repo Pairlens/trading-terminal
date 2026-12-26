@@ -6617,6 +6617,74 @@
       "onDesktop": "Pairlens {{version}}, aplikasi desktop",
       "choosePhoto": "Pilih foto",
       "removePhoto": "Hapus foto Anda"
+    },
+    "install": {
+      "offerTitle": "Instal Pairlens di ponsel Anda",
+      "offerBody": "Ikon sendiri, dan seluruh layar untuk grafik.",
+      "offerFirst": "Sebaiknya sebelum menghubungkan akun: di iPhone, aplikasi menyimpan akunnya sendiri.",
+      "title": "Jadikan aplikasi.",
+      "doneTitle": "Sudah ada di ponsel Anda.",
+      "doneBody": "Mulai sekarang, buka Pairlens dari Layar Utama.",
+      "tap": "Ketuk {{button}}",
+      "steps": {
+        "menuLeft": "Ketuk menu di sebelah kiri alamat",
+        "dotsRight": "Ketuk tiga titik di sebelah kanan alamat",
+        "shareInSafari": "Ketuk Bagikan di bilah Safari",
+        "shareInAddress": "Ketuk Bagikan di samping alamat",
+        "browserMenu": "Buka menu browser Anda"
+      },
+      "hints": {
+        "shareInBar": "Bagikan sudah ada di bilah? Ketuk itu, lalu lanjut ke langkah 3.",
+        "further": "Gulir ke bawah kalau tidak terlihat.",
+        "openAsApp": "Biarkan “{{button}}” aktif.",
+        "otherBrowsers": "Di sebagian browser tulisannya “Tambahkan ke layar utama”."
+      },
+      "buttons": {
+        "share": "Bagikan",
+        "addToHome": "Tambah ke Layar Utama",
+        "openAsApp": "Buka sebagai App Web",
+        "add": "Tambah",
+        "installAndShortcut": "Instal dan buat pintasan",
+        "install": "Instal"
+      },
+      "pause": "Jeda animasi",
+      "play": "Putar animasi",
+      "androidLead": "Ponsel Anda bertanya sekali, lalu selesai.",
+      "installPairlens": "Instal Pairlens",
+      "inAppLead": "Halaman ini terbuka di dalam aplikasi lain, dan dari sana tidak bisa dipasang. Salin tautannya lalu buka di Safari atau Chrome.",
+      "copyLink": "Salin tautan",
+      "linkCopied": "Tautan disalin. Buka di browser Anda.",
+      "gains": {
+        "title": "Yang Anda dapat",
+        "screen": {
+          "title": "Seluruh layar",
+          "body": "Tanpa bilah alamat, tanpa tab. Ruangnya untuk grafik."
+        },
+        "icon": {
+          "title": "Sekali ketuk",
+          "body": "Ikon sendiri, di samping aplikasi yang Anda buka tiap hari."
+        },
+        "keeps": {
+          "title": "Tidak lupa",
+          "body": "Setelah tujuh hari tanpa kunjungan, Safari bisa menghapus yang disimpan sebuah situs, termasuk akun yang terhubung. Aplikasi menyimpannya."
+        }
+      },
+      "moves": {
+        "title": "Yang ikut serta",
+        "empty": "iPhone memisahkan aplikasi dari browser, jadi aplikasi mulai dari kosong.",
+        "signIn": {
+          "title": "Masuk sekali",
+          "body": "Daftar pantauan, gambar, dan pengaturan datang dari akun Pairlens Anda."
+        },
+        "connect": {
+          "title": "Hubungkan lagi akun Anda",
+          "body": "Kunci tetap di tempat Anda mengetiknya. Ini berlaku untuk bursa, dompet, dan AI Anda. Yang ada di browser tetap di sana."
+        },
+        "shared": {
+          "title": "Semuanya sudah ada",
+          "body": "Di Android, aplikasi dan browser berbagi yang disimpan: login, akun, daftar pantauan, dan gambar."
+        }
+      }
     }
   },
   "events": {

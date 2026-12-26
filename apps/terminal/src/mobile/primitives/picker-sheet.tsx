@@ -251,7 +251,7 @@ export function PickerSheet({
     <div
       aria-label={label}
       className={cn(
-        'pl-overlay fixed inset-x-0 flex flex-col overflow-hidden rounded-t-[28px] bg-card',
+        'pl-overlay pl-picker fixed inset-x-0 flex flex-col overflow-hidden rounded-t-[28px] bg-card',
         className,
       )}
       ref={motion.rootRef}

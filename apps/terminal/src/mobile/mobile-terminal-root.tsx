@@ -30,6 +30,7 @@ import { MobileFocusProvider } from './mobile-focus-context'
 import { MobilePredictionDesk } from './mobile-prediction-desk'
 import { MobileSurface } from './mobile-surface'
 import { StageGhost } from './stage/stage-ghost'
+import { runsAsApp } from './install/install-prompt'
 import { isDesktopOnlyClass } from './lib/desktop-only-classes'
 import { marketRefFromPath } from './use-mobile-route-sync'
 import {
@@ -121,6 +122,7 @@ export function MobileTerminalRoot() {
   useEffect(() => {
     track('mobile_terminal_opened', {
       entry: getInitialViewportMode() === 'mobile' ? 'direct' : 'resize',
+      installed: runsAsApp(),
     })
   }, [])
 

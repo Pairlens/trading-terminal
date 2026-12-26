@@ -205,6 +205,20 @@ The Keychain Access app does not list keys that have moved. You see them on the
 version before 0.11, it does not see them either. They are still there when you
 update again.
 
+## My accounts are gone from my iPhone
+
+Two things look like this, and neither is a fault in your account.
+
+**You opened Pairlens from the Home Screen for the first time.** On an iPhone the app
+has its own storage, apart from Safari's. Your accounts are still in Safari. Connect
+them once more in the app.
+
+**You had not opened Pairlens in Safari for a week or more.** Safari deletes what a
+website saved after seven days of use without a visit. Pairlens keeps your keys only
+on your device, so there is no copy to bring back. Connect the account again, and
+[put Pairlens on your Home Screen](/docs/mobile-terminal#put-it-on-your-home-screen)
+first: Apple leaves those apps out of that rule.
+
 ## My account could not be read
 
 The notice **Couldn't read your account** means the exchange did not answer when
