@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { defineConfig } from 'astro/config'
+import { satteri } from '@astrojs/markdown-satteri'
 import mdx from '@astrojs/mdx'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
+import { docsHast } from './src/lib/docs-hast.ts'
 import { LEGAL_ENTITY } from './src/lib/legal.ts'
 
 const marketingPort = Number.parseInt(process.env.MARKETING_PORT ?? '', 10)
@@ -28,6 +30,11 @@ export default defineConfig({
   // real redirect (vercel.json); this covers any other static host.
   redirects: {
     '/intelligence': '/ai',
+  },
+  markdown: {
+    processor: satteri({ hastPlugins: [docsHast] }),
+    // The code block's own four tints, mapped in styles/pages/docs.css.
+    shikiConfig: { theme: 'css-variables' },
   },
   integrations: [react(), mdx(), sitemap({ filter: sitemapFilter })],
   vite: {

@@ -1,57 +1,39 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect, useMemo, useRef, useState } from 'react'
+/**
+ * Fear and Greed with its past: one bar a day, today last.
+ *
+ * A gauge says 35. Ninety bars say that 35 is the calmest the market has been
+ * in a month, which is the part that is worth a panel. Pointing at a day, or
+ * dragging across them, turns the number into that day's; the three buttons
+ * are the days people ask about.
+ *
+ * No red and no green: a mood is not money moving.
+ */
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Gauge } from 'lucide-react'
-import {
-  Area,
-  AreaChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
 
+import { cn } from '@pairlens/ui'
 import { usePluginFetch, usePluginQuery } from '@pairlens/plugin-sdk'
 import type { FearGreedResponse } from '@pairlens/shared/instrument-types'
 
+import type { FearGreedDay } from '@/lib/fear-greed'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
+import { classificationKey, fearGreedDays } from '@/lib/fear-greed'
 import { formatRelativeTime } from '@/lib/format-time'
 import { fetchFearGreedWithFallback } from '@/lib/public-market-data'
 
-function getValueColor(value: number): string {
-  if (value <= 25) return '#ef4444' // red-500 — Extreme Fear
-  if (value <= 45) return '#f97316' // orange-500 — Fear
-  if (value <= 55) return '#eab308' // yellow-500 — Neutral
-  if (value <= 75) return '#84cc16' // lime-500 — Greed
-  return '#22c55e' // green-500 — Extreme Greed
-}
+/** Days ago, and the words for it. Oldest first, the way the bars run. */
+const AGO = [
+  { days: 30, key: 'fearGreed.lastMonth' },
+  { days: 7, key: 'fearGreed.lastWeek' },
+  { days: 1, key: 'fearGreed.yesterday' },
+] as const
 
-/** Map an API classification ("Extreme Fear", "Neutral", …) to a catalog key slug. */
-function classificationKey(classification: string): string {
-  const slug = classification
-    .split(/\s+/)
-    .map((w, i) =>
-      i === 0 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase(),
-    )
-    .join('')
-  return `fearGreed.classification.${slug}`
-}
-
-function formatDate(timestamp: string): string {
-  const n = Number(timestamp)
-  const d = Number.isFinite(n) ? new Date(n * 1000) : new Date(timestamp)
-  if (isNaN(d.getTime())) return ''
-  return `${d.getMonth() + 1}/${d.getDate()}`
-}
-
-type ChartPoint = {
-  date: string
-  value: number
-  classification: string
-}
+/** Of a day's slot, how much its bar fills. */
+const BAR_SHARE = 0.7
 
 export function FearGreedPane() {
   const { t } = useTranslation()
@@ -64,31 +46,18 @@ export function FearGreedPane() {
     gcTime: 30 * 60_000,
   })
 
-  const latest = data?.latest ?? null
-  const historical = data?.historical
-  const fetchedAt = data?.fetchedAt ?? null
+  const days = useMemo(() => fearGreedDays(data), [data])
 
-  const chartData = useMemo(() => {
-    if (!historical?.length) return []
-    return [...historical].reverse().map((p): ChartPoint => ({
-      date: formatDate(p.timestamp),
-      value: p.value,
-      classification: p.valueClassification,
-    }))
-  }, [historical])
-
-  // Three states, and the header strip each of them used to draw is now the
-  // shell's single 20px row, so each state renders only what it is about.
   if (isLoading) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
-        <div className="size-16 animate-pulse rounded-full bg-muted" />
-        <div className="h-3 w-24 animate-pulse rounded bg-muted" />
+      <div className="flex h-full flex-col gap-3 pt-3">
+        <div className="h-10 w-32 animate-pulse rounded-chip bg-well" />
+        <div className="max-h-[380px] min-h-10 flex-1 animate-pulse rounded-chip bg-well" />
       </div>
     )
   }
 
-  if (error || !latest) {
+  if (error || days.length === 0) {
     return (
       <PaneEmpty
         icon={Gauge}
@@ -98,168 +67,166 @@ export function FearGreedPane() {
     )
   }
 
-  const color = getValueColor(latest.value)
-
-  return (
-    <div className="flex h-full flex-col">
-      {fetchedAt && (
-        <PaneHeaderMetric>
-          {t('common.updated', { time: formatRelativeTime(fetchedAt) })}
-        </PaneHeaderMetric>
-      )}
-
-      <div className="pb-3">
-        <div className="mb-1.5 flex items-baseline justify-between">
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold" style={{ color }}>
-              {latest.value}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {t(
-                classificationKey(latest.valueClassification),
-                latest.valueClassification,
-              )}
-            </span>
-          </div>
-        </div>
-        <div className="relative">
-          <div
-            className="h-2.5 w-full rounded-full"
-            style={{
-              background:
-                'linear-gradient(to right, #ef4444, #f97316, #eab308, #84cc16, #22c55e)',
-            }}
-          />
-          <div
-            className="absolute top-0 -translate-x-1/2"
-            style={{ left: `${latest.value}%` }}
-          >
-            <div
-              className="mx-auto h-2.5 w-1 rounded-sm"
-              style={{
-                backgroundColor: 'var(--color-background)',
-                boxShadow: '0 0 0 1px var(--color-foreground)',
-              }}
-            />
-            <div
-              className="mx-auto -mt-px size-0"
-              style={{
-                borderLeft: '4px solid transparent',
-                borderRight: '4px solid transparent',
-                borderTop: `5px solid ${color}`,
-              }}
-            />
-          </div>
-        </div>
-        <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
-          <span>
-            <span className="@xs/pane:hidden">{t('fearGreed.fear')}</span>
-            <span className="hidden @xs/pane:inline">
-              {t('fearGreed.extremeFear')}
-            </span>
-          </span>
-          <span>
-            <span className="@xs/pane:hidden">{t('fearGreed.greed')}</span>
-            <span className="hidden @xs/pane:inline">
-              {t('fearGreed.extremeGreed')}
-            </span>
-          </span>
-        </div>
-      </div>
-
-      {chartData.length > 0 && (
-        <FearGreedChart chartData={chartData} color={color} />
-      )}
-    </div>
-  )
+  return <FearGreedHistory days={days} fetchedAt={data?.fetchedAt ?? null} />
 }
 
-function FearGreedChart({
-  chartData,
-  color,
+function FearGreedHistory({
+  days,
+  fetchedAt,
 }: {
-  chartData: Array<ChartPoint>
-  color: string
+  days: Array<FearGreedDay>
+  fetchedAt: string | null
 }) {
-  const { t } = useTranslation()
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [showYAxis, setShowYAxis] = useState(true)
+  const { t, i18n } = useTranslation()
+  const last = days.length - 1
+  // Null is today, whichever day that becomes while the panel is open.
+  const [picked, setPicked] = useState<number | null>(null)
+  const dragging = useRef(false)
+  const at = picked === null ? last : Math.min(picked, last)
+  const day = days[at]
+  const today = at === last
 
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-    const ro = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width ?? 0
-      setShowYAxis(width >= 300)
-    })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+  const top = Math.max(...days.map((d) => d.value), 1)
+  const word = t(classificationKey(day.classification), day.classification)
+  const date = today
+    ? t('fearGreed.today')
+    : new Date(day.at).toLocaleDateString(i18n.language, {
+        day: 'numeric',
+        month: 'long',
+      })
+
+  const pointTo = (event: React.PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect()
+    const index = Math.floor(
+      ((event.clientX - box.left) / box.width) * days.length,
+    )
+    setPicked(Math.min(last, Math.max(0, index)))
+  }
+  const rest = () => {
+    dragging.current = false
+    setPicked(null)
+  }
+
+  // Never narrower than the bar it stands on, and wider than one in a narrow
+  // panel. Its travel is the width minus itself, which is how the bars are
+  // laid out too.
+  const width = `max(9px, ${((BAR_SHARE / days.length) * 100).toFixed(3)}%)`
+  const left = `calc((100% - ${width}) * ${last === 0 ? 1 : at / last})`
+  const step = last === 0 ? 0 : (days.length - BAR_SHARE) / last
 
   return (
-    <div ref={containerRef} className="min-h-0 flex-1">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart accessibilityLayer={false} data={chartData}>
-          <defs>
-            <linearGradient id="fgGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity={0.3} />
-              <stop offset="100%" stopColor={color} stopOpacity={0.05} />
-            </linearGradient>
-          </defs>
-          <XAxis
-            dataKey="date"
-            tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)' }}
-            axisLine={false}
-            tickLine={false}
-            interval="preserveStartEnd"
-          />
-          {showYAxis && (
-            <YAxis
-              domain={[0, 100]}
-              tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)' }}
-              axisLine={false}
-              tickLine={false}
-              width={28}
-            />
-          )}
-          <ReferenceLine
-            y={50}
-            stroke="var(--color-muted-foreground)"
-            strokeDasharray="3 3"
-            strokeOpacity={0.4}
-          />
-          <Tooltip
-            content={({ active, payload }) => {
-              if (!active || !payload?.[0]) return null
-              const p = payload[0].payload as ChartPoint
-              return (
-                <div className="rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
-                  <div className="font-medium">{p.date}</div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="font-bold"
-                      style={{ color: getValueColor(p.value) }}
-                    >
-                      {p.value}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {t(classificationKey(p.classification), p.classification)}
-                    </span>
-                  </div>
-                </div>
-              )
-            }}
-          />
-          <Area
-            type="monotone"
-            dataKey="value"
-            stroke={color}
-            strokeWidth={2}
-            fill="url(#fgGradient)"
-            isAnimationActive={false}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
+    <div className="flex h-full min-h-0 flex-col">
+      <PaneHeaderMetric>
+        {today && fetchedAt
+          ? t('common.updated', { time: formatRelativeTime(fetchedAt) })
+          : date}
+      </PaneHeaderMetric>
+
+      <p className="mt-2.5 flex shrink-0 items-baseline gap-2.5">
+        <span className="font-display text-[48px] leading-[0.8] font-semibold tracking-[-0.05em] @min-[560px]/pane:text-[64px]">
+          {day.value}
+        </span>
+        <span className="truncate font-display text-[19px] leading-none font-semibold tracking-[-0.035em] @min-[560px]/pane:text-[26px]">
+          {word}
+        </span>
+      </p>
+
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label={t('fearGreed.daysLabel', { count: days.length })}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={day.value}
+        aria-valuetext={`${day.value}, ${word}, ${date}`}
+        className="relative mt-3 max-h-[380px] min-h-9 flex-1 cursor-crosshair touch-none rounded-[4px] outline-hidden select-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-card"
+        onPointerDown={(event) => {
+          dragging.current = true
+          event.currentTarget.setPointerCapture(event.pointerId)
+          pointTo(event)
+        }}
+        onPointerMove={(event) => {
+          if (dragging.current || event.pointerType === 'mouse') pointTo(event)
+        }}
+        onPointerUp={rest}
+        onPointerCancel={rest}
+        onPointerLeave={rest}
+        onBlur={rest}
+        onKeyDown={(event) => {
+          const to = {
+            ArrowLeft: at - 1,
+            ArrowRight: at + 1,
+            Home: 0,
+            End: last,
+          }[event.key]
+          if (to === undefined) return
+          event.preventDefault()
+          setPicked(Math.min(last, Math.max(0, to)))
+        }}
+      >
+        <span
+          aria-hidden
+          className="fear-greed-mark absolute inset-y-0 rounded-[3px] bg-raised"
+          style={{ left, width }}
+        />
+        <svg
+          viewBox={`0 0 ${days.length} 100`}
+          preserveAspectRatio="none"
+          aria-hidden
+          className="absolute inset-0 size-full overflow-visible text-foreground/35"
+        >
+          {days.map((d, i) => {
+            const height = (d.value / top) * 100
+            return (
+              <rect
+                key={d.at}
+                className="fear-greed-bar"
+                x={i * step}
+                y={100 - height}
+                width={BAR_SHARE}
+                height={height}
+                fill="currentColor"
+                style={{ animationDelay: `${i * 4}ms` }}
+              />
+            )
+          })}
+        </svg>
+        <span
+          aria-hidden
+          className="fear-greed-mark absolute bottom-0 rounded-[3px] bg-solid"
+          style={{
+            left,
+            width,
+            height: `${((day.value / top) * 100).toFixed(1)}%`,
+          }}
+        />
+      </div>
+
+      <div className="-mx-[7px] mt-2 flex shrink-0 flex-wrap justify-between">
+        {AGO.filter((ago) => ago.days <= last).map((ago) => {
+          const index = last - ago.days
+          return (
+            <button
+              key={ago.days}
+              type="button"
+              className={cn(
+                'h-6 cursor-pointer rounded-[7px] px-[7px] text-[12.5px] whitespace-nowrap text-muted-foreground outline-hidden transition-colors hover:bg-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+                picked === index && 'bg-raised text-foreground',
+              )}
+              onPointerEnter={() => setPicked(index)}
+              onPointerLeave={rest}
+              onFocus={() => setPicked(index)}
+              onBlur={rest}
+              onClick={() => setPicked(index)}
+            >
+              {t(ago.key)}{' '}
+              <b className="font-semibold text-foreground tabular-nums">
+                {days[index].value}
+              </b>
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }

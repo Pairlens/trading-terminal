@@ -14,6 +14,7 @@
 import { cn } from '@pairlens/ui/lib/utils'
 import type { LucideIcon } from 'lucide-react'
 
+import { TrackBar } from '@/components/panes/figures'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 
 /** A number and its label. `sub` carries the qualifier under the value. */
@@ -35,17 +36,17 @@ export function StatCell({
     // neighbours with a gap, and the column's own inset already holds it off
     // the pane edge.
     <div className={cn('min-w-0 py-1.5', className)}>
-      <p className="truncate text-[10px] text-muted-foreground">{label}</p>
-      <p className="mt-0.5 truncate font-mono text-[15px] font-semibold [font-variant-numeric:tabular-nums]">
+      <p className="truncate text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 truncate font-display text-[19px] leading-none font-semibold tracking-[-0.035em] tabular-nums">
         {value}
       </p>
       {sub ? (
         <p
           className={cn(
-            'truncate text-[10px] [font-variant-numeric:tabular-nums]',
+            'mt-1 line-clamp-2 text-xs leading-snug text-pretty tabular-nums',
             subTone === 'up' && 'text-up',
             subTone === 'down' && 'text-down',
-            subTone === 'caution' && 'text-[var(--chart-4)]',
+            subTone === 'caution' && 'text-caution',
             subTone === 'muted' && 'text-muted-foreground',
           )}
         >
@@ -56,7 +57,7 @@ export function StatCell({
   )
 }
 
-/** A route leg's share of the input, drawn as a proportional bar. */
+/** A share of a whole, drawn as a bar. Iris is the on-chain colour. */
 export function ShareBar({
   fraction,
   tone = 'accent',
@@ -64,28 +65,22 @@ export function ShareBar({
   fraction: number
   tone?: 'accent' | 'up' | 'down' | 'caution' | 'muted'
 }) {
-  const width = `${Math.min(100, Math.max(0, fraction * 100))}%`
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-      <div
-        className="h-full rounded-full"
-        style={{
-          width,
-          background:
-            tone === 'up'
-              ? 'var(--chart-2)'
-              : tone === 'down'
-                ? 'var(--destructive)'
-                : tone === 'caution'
-                  ? 'var(--chart-4)'
-                  : tone === 'muted'
-                    ? 'var(--muted-foreground)'
-                    : 'var(--primary)',
-        }}
-      />
-    </div>
+    <TrackBar
+      className="w-full"
+      fill={BAR_FILL[tone]}
+      percent={fraction * 100}
+    />
   )
 }
+
+const BAR_FILL = {
+  accent: 'bg-field-iris',
+  up: 'bg-up',
+  down: 'bg-down',
+  caution: 'bg-caution',
+  muted: 'bg-foreground/45',
+} as const
 
 /**
  * A pane whose subject exists but whose data source does not.
@@ -114,7 +109,7 @@ export function PaneAwaitingSource({
         {body}
       </p>
       {reads ? (
-        <p className="mt-3 max-w-xs rounded-lg bg-muted/40 px-2.5 py-1.5 font-mono text-[10px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 max-w-xs rounded-chip bg-well px-3 py-2 font-mono text-xs leading-relaxed text-muted-foreground">
           {reads}
         </p>
       ) : null}

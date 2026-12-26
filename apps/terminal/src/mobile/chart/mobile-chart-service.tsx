@@ -29,6 +29,7 @@ import { useMobileFocus } from '../mobile-focus-context'
 import type { ChartServiceHandle } from '@/lib/assistant-core/chart-service'
 import type { CopilotMarketContext } from '@/lib/copilot/tool-deps'
 import { CHART_SERVICE_NAME } from '@/lib/assistant-core/chart-service'
+import { useChartInView } from '@/lib/assistant-core/use-chart-in-view'
 import { buildChartSnapshot } from '@/lib/assistant-core/client-tools'
 import { useServiceRegistry } from '@/lib/service-registry-context'
 import {
@@ -114,6 +115,7 @@ export function MobileChartService() {
     () => servicesRef.current.register(OWNER, CHART_SERVICE_NAME, chartService),
     [chartService],
   )
+  useChartInView(chartConfig.market, focusedPair, chartConfig.timeframe)
 
   return null
 }

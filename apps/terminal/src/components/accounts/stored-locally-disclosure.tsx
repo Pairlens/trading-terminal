@@ -1,77 +1,73 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useState } from 'react'
+/**
+ * Where the keys are, in one line, with the whole story behind it.
+ *
+ * The story depends on the platform because the mechanism does: a browser has
+ * no OS keychain, and saying that a key went into one when it went into the
+ * vault would be the one claim on the screen that is not true.
+ */
+import { useId, useState } from 'react'
+import { ChevronDown, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'motion/react'
-import { ChevronLeft, Shield } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 
 import { isStandalone } from '@/lib/platform'
 
-// ---------------------------------------------------------------------------
-// Stored Locally Disclosure
-//
-// Expanded inline where an API key is actually pasted, so the promise is
-// legible at the moment it matters. The detail is platform-specific because
-// the mechanism is: there is no OS keychain in a browser, and telling someone
-// their key went into one when it went into a vault would be the one claim on
-// this screen that is not true.
-// ---------------------------------------------------------------------------
-
-export function StoredLocallyDisclosure() {
-  const [expanded, setExpanded] = useState(false)
+export function StoredLocallyDisclosure({ className }: { className?: string }) {
   const { t } = useTranslation()
+  const id = useId()
+  const [open, setOpen] = useState(false)
 
-  // Split the detail text around the "never" clause to bold it
-  const detail = isStandalone
-    ? t('accounts.storedSecurelyDetail')
-    : t('accounts.storedSecurelyDetailBrowser')
-  const neverClause = t('accounts.storedSecurelyNever')
-  const neverIdx = detail.indexOf(neverClause)
+  const detail = t(
+    isStandalone
+      ? 'accounts.storedSecurelyDetail'
+      : 'accounts.storedSecurelyDetailBrowser',
+  )
+  const promise = t('accounts.storedSecurelyNever')
+  const at = detail.indexOf(promise)
 
   return (
-    <button
-      type="button"
-      onClick={() => setExpanded((v) => !v)}
-      className="w-full text-left"
-    >
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Shield className="size-3 shrink-0" />
-        <span>{t('accounts.storedSecurely')}</span>
-        <ChevronLeft
+    <div className={cn('text-sm text-quiet', className)}>
+      <button
+        aria-controls={id}
+        aria-expanded={open}
+        className="flex min-h-11 w-full items-center gap-2.5 text-left outline-hidden focus-visible:text-foreground"
+        onClick={() => setOpen((was) => !was)}
+        type="button"
+      >
+        <Lock aria-hidden className="size-[17px] shrink-0" />
+        <span className="min-w-0 flex-1">{t('accounts.storedSecurely')}</span>
+        <ChevronDown
+          aria-hidden
           className={cn(
-            'ml-auto size-3 transition-transform duration-200',
-            expanded ? 'rotate-90' : '-rotate-90',
+            'size-4 shrink-0 transition-transform duration-250 ease-settle motion-reduce:transition-none',
+            open && 'rotate-180',
           )}
         />
-      </div>
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            key="disclosure"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="overflow-hidden"
-          >
-            <p className="pt-2 text-[11px] leading-relaxed text-muted-foreground">
-              {neverIdx >= 0 ? (
-                <>
-                  {detail.slice(0, neverIdx)}
-                  <span className="font-medium text-foreground">
-                    {neverClause}
-                  </span>
-                  {detail.slice(neverIdx + neverClause.length)}
-                </>
-              ) : (
-                detail
-              )}
-            </p>
-          </motion.div>
+      </button>
+      <div
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-250 ease-settle motion-reduce:transition-none',
+          open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0',
         )}
-      </AnimatePresence>
-    </button>
+        id={id}
+        inert={!open}
+      >
+        <p className="overflow-hidden leading-[1.45] text-pretty">
+          {at < 0 ? (
+            detail
+          ) : (
+            <>
+              {detail.slice(0, at)}
+              <b className="font-semibold text-foreground">{promise}</b>
+              {detail.slice(at + promise.length)}
+            </>
+          )}
+          <span aria-hidden className="block h-1.5" />
+        </p>
+      </div>
+    </div>
   )
 }

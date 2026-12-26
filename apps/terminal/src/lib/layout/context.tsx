@@ -8,18 +8,30 @@ import {
   useMemo,
   useReducer,
   useRef,
-  useState,
 } from 'react'
 
-import { layoutReducer } from './reducer'
+import { Undo2 } from 'lucide-react'
+
+import {
+  canAddPane,
+  createPaneInstance,
+  layoutReducer,
+  sameBoard,
+} from './reducer'
+import { MOVE_KIND, findPane } from './moves'
 import { loadLayout, saveLayoutDebounced } from './persistence'
 import { normalizeLayout } from './utils'
 import { useWorkspace } from './workspace-context'
 import { usePaneRegistry } from './pane-registry'
 import { LayoutAssistantSurface } from './layout-assistant-surface'
-import type { ReactNode } from 'react'
-import type { DropZone, LayoutAction, TerminalLayout } from './types'
+import type { ReactNode, RefObject } from 'react'
+import type { DropTarget } from './moves'
+import type { LayoutAction, PaneInstance, TerminalLayout } from './types'
+import { MOVE_COLOR, MOVE_ICON } from '@/components/layout/board/move-picture'
 import { track } from '@/lib/analytics-events'
+import i18n from '@/lib/i18n'
+import { localizedText } from '@/lib/plugin-text'
+import { MESSAGE_UNDO_MS, say } from '@/lib/messages'
 import {
   reportLayoutSnapshot,
   reportVisiblePanes,
@@ -28,16 +40,48 @@ import {
 } from '@/lib/analytics-panels'
 import { usePaneAddRequestStore } from '@/stores/pane-add-request-store'
 
+/** Panels on their way to a place, off wherever they were. */
+export type PanelMove = {
+  panes: ReadonlyArray<PaneInstance>
+  /** Which of them is open where they land. */
+  lead: string
+  target: DropTarget
+  ids: { cellId: string; columnId: string }
+  /** It was not on the board yet. */
+  fresh?: boolean
+}
+
+/** What the board on screen does for whoever adds a panel. */
+export type BoardDoor = {
+  /** It is in your hand from here on: at the pointer, or at a given spot. */
+  take: (
+    pane: PaneInstance,
+    at: { x: number; y: number } | null,
+    sticky: boolean,
+  ) => void
+}
+
+/** One at a time: a new move takes the place of the last one's message. */
+export const MOVED_MESSAGE = 'pane-moved'
+
 type LayoutContextValue = {
   layout: TerminalLayout
   dispatch: (action: LayoutAction) => void
-  pendingAddPaneType: string | null
-  startAddPane: (type: string) => void
-  cancelAddPane: () => void
-  confirmAddPane: (cellId: string, zone?: DropZone['zone']) => void
+  /** Put panels in a place, and say so with a way back. */
+  movePanes: (move: PanelMove) => void
+  /**
+   * Hand somebody a new panel. It stays in the hand until a place is clicked,
+   * or, dragged out of a list, until it is let go over one.
+   */
+  addPane: (
+    type: string,
+    options?: { at?: { x: number; y: number }; dragged?: boolean },
+  ) => void
+  /** Filled in by the board while there is one. */
+  board: RefObject<BoardDoor | null>
 }
 
-const LayoutContext = createContext<LayoutContextValue | null>(null)
+export const LayoutContext = createContext<LayoutContextValue | null>(null)
 
 export function LayoutProvider({ children }: { children: ReactNode }) {
   const workspace = useWorkspace()
@@ -47,7 +91,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     (state: TerminalLayout, action: LayoutAction) =>
       layoutReducer(state, action, registry.getDefinitions(), workspace),
     null,
-    () => loadLayout(workspace.storageKey, workspace.defaultPreset),
+    () => loadLayout(workspace),
   )
 
   // Pre-action layout for analytics lookups inside the stable dispatch
@@ -55,27 +99,68 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   // against the previous state is safe).
   const layoutRef = useRef(layout)
   layoutRef.current = layout
+  const registryRef = useRef(registry)
+  registryRef.current = registry
 
-  const dispatch = useCallback((action: LayoutAction) => {
-    if (action.type === 'SET_ACTIVE_TAB') {
-      const cell = layoutRef.current.columns
-        .flatMap((c) => c.cells)
-        .find((c) => c.id === action.cellId)
-      const pane = cell?.panes[action.tabIndex]
-      if (pane && cell.activeTabIndex !== action.tabIndex) {
-        track('panel_focused', { pane_type: pane.type })
-      }
-    } else if (
-      action.type === 'ADD_PANE' ||
-      action.type === 'ADD_PANE_NEW_CELL' ||
-      action.type === 'ADD_PANE_NEW_COLUMN'
-    ) {
-      track('panel_added', { pane_type: action.paneType })
-    } else if (action.type === 'REMOVE_PANE') {
-      track('panel_removed')
-    }
-    rawDispatch(action)
+  const nameOf = useCallback((type: string) => {
+    const definition = registryRef.current.getDefinition(type)
+    return definition
+      ? i18n.t(definition.labelKey, {
+          defaultValue: localizedText(definition.label) ?? type,
+        })
+      : type
   }, [])
+
+  // Every close can be taken back, whoever closed it: the cross, the menu or
+  // the assistant.
+  const sayPaneClosed = useCallback(
+    (paneId: string, before: TerminalLayout) => {
+      const type = findPane(before, paneId)?.pane.type
+      if (!type) return
+      say(
+        {
+          icon: Undo2,
+          color: 'var(--field-cyan)',
+          title: i18n.t('messages.paneClosed', { pane: nameOf(type) }),
+          ms: MESSAGE_UNDO_MS,
+          actions: [
+            {
+              label: i18n.t('messages.undo'),
+              drains: true,
+              onPress: () =>
+                rawDispatch({ type: 'RESTORE_PANE', paneId, before }),
+            },
+          ],
+        },
+        `pane-closed-${paneId}`,
+      )
+    },
+    [nameOf],
+  )
+
+  const dispatch = useCallback(
+    (action: LayoutAction) => {
+      if (action.type === 'SET_ACTIVE_TAB') {
+        const cell = layoutRef.current.columns
+          .flatMap((c) => c.cells)
+          .find((c) => c.id === action.cellId)
+        const pane = cell?.panes[action.tabIndex]
+        if (pane && cell.activeTabIndex !== action.tabIndex) {
+          track('panel_focused', { pane_type: pane.type })
+        }
+      } else if (
+        action.type === 'ADD_PANE' ||
+        action.type === 'ADD_PANE_NEW_COLUMN'
+      ) {
+        track('panel_added', { pane_type: action.paneType })
+      } else if (action.type === 'REMOVE_PANE') {
+        track('panel_removed')
+        sayPaneClosed(action.paneId, layoutRef.current)
+      }
+      rawDispatch(action)
+    },
+    [sayPaneClosed],
+  )
 
   // Workspace & panel observability: which surface is open, what it's
   // composed of, and how long each pane type is actually on screen. All
@@ -97,57 +182,70 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     return () => reportVisiblePanes(workspaceKind, [])
   }, [workspaceKind])
 
-  const [pendingAddPaneType, setPendingAddPaneType] = useState<string | null>(
-    null,
+  const workspaceRef = useRef(workspace)
+  workspaceRef.current = workspace
+
+  const movePanes = useCallback(
+    ({ panes, lead, target, ids, fresh = false }: PanelMove) => {
+      const before = layoutRef.current
+      const paneIds = panes.map((pane) => pane.id)
+      const action: LayoutAction = fresh
+        ? { type: 'PLACE_PANE', pane: panes[0], target, ids }
+        : { type: 'MOVE_PANES', paneIds, lead, target, ids }
+      const after = layoutReducer(
+        before,
+        action,
+        registryRef.current.getDefinitions(),
+        workspaceRef.current,
+      )
+      // Let go in the very place it was picked up from.
+      if (sameBoard(before, after)) return
+      rawDispatch(action)
+
+      const kind = MOVE_KIND[target.zone]
+      const pane = panes.find((entry) => entry.id === lead) ?? panes[0]
+      if (fresh) track('panel_added', { pane_type: pane.type })
+      else track('panel_moved', { pane_type: pane.type, move: kind })
+
+      const from = findPane(before, lead)?.cell
+      const words = fresh
+        ? 'messages.paneAdded'
+        : panes.length > 1
+          ? 'messages.panesMoved'
+          : kind !== 'tab' && from && from.panes.length > 1
+            ? 'messages.paneOnItsOwn'
+            : 'messages.paneMoved'
+      say(
+        {
+          icon: MOVE_ICON[kind],
+          color: MOVE_COLOR[kind],
+          title: i18n.t(words, { pane: nameOf(pane.type) }),
+          ms: MESSAGE_UNDO_MS,
+          actions: [
+            {
+              label: i18n.t('messages.undo'),
+              drains: true,
+              onPress: () =>
+                rawDispatch({ type: 'UNDO_MOVE', paneIds, before, after }),
+            },
+          ],
+        },
+        MOVED_MESSAGE,
+      )
+    },
+    [nameOf],
   )
 
-  const startAddPane = useCallback((type: string) => {
-    setPendingAddPaneType(type)
-  }, [])
-
-  const cancelAddPane = useCallback(() => {
-    setPendingAddPaneType(null)
-  }, [])
-
-  const confirmAddPane = useCallback(
-    (cellId: string, zone?: DropZone['zone']) => {
-      if (!pendingAddPaneType) return
-
-      if (!zone || zone === 'center') {
-        dispatch({
-          type: 'ADD_PANE',
-          paneType: pendingAddPaneType,
-          targetCellId: cellId,
-        })
-      } else if (zone === 'top' || zone === 'bottom') {
-        for (const col of layout.columns) {
-          const cellIdx = col.cells.findIndex((c) => c.id === cellId)
-          if (cellIdx !== -1) {
-            dispatch({
-              type: 'ADD_PANE_NEW_CELL',
-              paneType: pendingAddPaneType,
-              targetColumnId: col.id,
-              cellIndex: zone === 'top' ? cellIdx : cellIdx + 1,
-            })
-            break
-          }
-        }
-      } else {
-        const colIdx = layout.columns.findIndex((col) =>
-          col.cells.some((c) => c.id === cellId),
-        )
-        if (colIdx !== -1) {
-          dispatch({
-            type: 'ADD_PANE_NEW_COLUMN',
-            paneType: pendingAddPaneType,
-            columnIndex: zone === 'left' ? colIdx : colIdx + 1,
-          })
-        }
-      }
-
-      setPendingAddPaneType(null)
+  const board = useRef<BoardDoor | null>(null)
+  const addPane = useCallback<LayoutContextValue['addPane']>(
+    (type, { at, dragged = false } = {}) => {
+      const defs = registryRef.current.getDefinitions()
+      const now = layoutRef.current
+      if (!canAddPane(type, defs, workspaceRef.current, now)) return
+      const pane = createPaneInstance(type, defs, workspaceRef.current, now)
+      board.current?.take(pane, at ?? null, !dragged)
     },
-    [pendingAddPaneType, dispatch, layout.columns],
+    [],
   )
 
   // Persist layout changes
@@ -159,29 +257,13 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   const requestedPaneType = usePaneAddRequestStore((s) => s.requestedPaneType)
   useEffect(() => {
     if (!requestedPaneType) return
-    if (registry.getDefinitions()[requestedPaneType]) {
-      setPendingAddPaneType(requestedPaneType)
-    }
+    if (registry.getDefinitions()[requestedPaneType]) addPane(requestedPaneType)
     usePaneAddRequestStore.getState().clear()
-  }, [requestedPaneType, registry])
+  }, [requestedPaneType, registry, addPane])
 
   const contextValue = useMemo(
-    () => ({
-      layout,
-      dispatch,
-      pendingAddPaneType,
-      startAddPane,
-      cancelAddPane,
-      confirmAddPane,
-    }),
-    [
-      layout,
-      dispatch,
-      pendingAddPaneType,
-      startAddPane,
-      cancelAddPane,
-      confirmAddPane,
-    ],
+    () => ({ layout, dispatch, movePanes, addPane, board }),
+    [layout, dispatch, movePanes, addPane],
   )
 
   return (

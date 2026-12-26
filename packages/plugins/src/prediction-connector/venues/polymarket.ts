@@ -101,7 +101,6 @@ export const polymarketMarketConnectorManifest: PluginManifest =
     description: 'Event contracts on the Polymarket CLOB, settled in USDC',
     marketId: 'polymarket',
     icon: ICON_URL,
-    gradient: 'from-indigo-500 to-blue-600',
     abbr: 'PM',
     timeframes: [...POLYMARKET_TIMEFRAMES],
     walletChain: 'ethereum',

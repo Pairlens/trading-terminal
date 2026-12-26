@@ -365,6 +365,106 @@ describe('PluginResolver', () => {
   })
 
   // -------------------------------------------------------------------------
+  // The user's own order
+  // -------------------------------------------------------------------------
+
+  describe('resolve: the user puts them in order', () => {
+    const line = (market?: string) => {
+      const found = resolver.resolve({
+        capability: 'market-data:discovery',
+        market,
+      })
+      return found
+        ? [found.plugin, ...found.fallbacks].map((p) => p.manifest.id)
+        : []
+    }
+    const venues = () => {
+      resolver.registerPlugin(
+        makePlugin('okx', [{ priority: 1, markets: ['okx'] }]),
+      )
+      resolver.registerPlugin(makePlugin('gecko', [{ priority: 5 }]))
+      resolver.registerPlugin(makePlugin('paprika', [{ priority: 6 }]))
+      resolver.registerPlugin(makePlugin('screener', [{ priority: 7 }]))
+    }
+
+    it('asks them in that order, not only the first one', () => {
+      venues()
+      resolver.setUserOrder('market-data:discovery', '*', [
+        'screener',
+        'paprika',
+        'gecko',
+      ])
+      expect(line()).toEqual(['screener', 'paprika', 'gecko'])
+    })
+
+    it('puts whoever the order does not name behind it, by priority', () => {
+      venues()
+      resolver.setUserOrder('market-data:discovery', '*', ['screener'])
+      expect(line()).toEqual(['screener', 'gecko', 'paprika'])
+    })
+
+    it('counts for a market too, behind the plugin that names it', () => {
+      venues()
+      resolver.setUserOrder('market-data:discovery', '*', [
+        'paprika',
+        'gecko',
+        'okx',
+      ])
+      expect(line('ethereum')).toEqual(['paprika', 'gecko', 'screener'])
+      expect(line('okx')).toEqual(['okx', 'paprika', 'gecko', 'screener'])
+    })
+
+    it('orders the plugins that name the same market among themselves', () => {
+      venues()
+      resolver.registerPlugin(
+        makePlugin('okx-too', [{ priority: 2, markets: ['okx'] }]),
+      )
+      resolver.setUserOrder('market-data:discovery', '*', ['okx-too', 'okx'])
+      expect(line('okx').slice(0, 3)).toEqual(['okx-too', 'okx', 'gecko'])
+    })
+
+    it('takes the order made for one market as it is', () => {
+      venues()
+      resolver.setUserOrder('market-data:discovery', '*', ['paprika'])
+      resolver.setUserOrder('market-data:discovery', 'okx', ['gecko', 'okx'])
+      expect(line('okx')).toEqual(['gecko', 'okx', 'paprika', 'screener'])
+      expect(line('kraken')).toEqual(['paprika', 'gecko', 'screener'])
+    })
+
+    it('goes on to the next one of the order while the first is off', () => {
+      resolver.registerPlugin(makePlugin('a', [{ priority: 1 }]))
+      resolver.registerPlugin(makePlugin('b', [{ priority: 2 }]))
+      resolver.registerPlugin(makePlugin('c', [{ priority: 3 }], 'disabled'))
+      resolver.setUserOrder('market-data:discovery', '*', ['c', 'b', 'a'])
+      expect(line()).toEqual(['b', 'a'])
+    })
+
+    it('a pin moves one to the front and keeps the rest', () => {
+      venues()
+      const order = ['screener', 'paprika', 'gecko']
+      resolver.setUserOrder('market-data:discovery', '*', order)
+      resolver.setUserPin('market-data:discovery', '*', 'gecko')
+      expect(resolver.getUserOrder('market-data:discovery', '*')).toEqual([
+        'gecko',
+        'screener',
+        'paprika',
+      ])
+      expect(resolver.isPinned('market-data:discovery', '*')).toBe('gecko')
+      expect(resolver.getUserPins()).toEqual([
+        { capability: 'market-data:discovery', market: '*', pluginId: 'gecko' },
+      ])
+    })
+
+    it('an empty order is no order', () => {
+      venues()
+      resolver.setUserOrder('market-data:discovery', '*', ['screener'])
+      resolver.setUserOrder('market-data:discovery', '*', [])
+      expect(line()).toEqual(['gecko', 'paprika', 'screener'])
+      expect(resolver.getUserOrders()).toEqual([])
+    })
+  })
+
+  // -------------------------------------------------------------------------
   // resolveAll
   // -------------------------------------------------------------------------
 

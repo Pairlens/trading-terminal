@@ -3,7 +3,8 @@
 import { memo, useCallback, useMemo, useRef } from 'react'
 import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
 import { ChartHud } from './chart-hud'
-import { ChartIndicatorsBar } from './chart-indicators-bar'
+import { IndicatorNames } from './indicators/indicator-names'
+import { useChartEvents } from './indicators/chart-readings'
 import type { RefObject } from 'react'
 
 import type {
@@ -52,7 +53,9 @@ type TerminalChartProps = {
   onContextMenu: (
     payload: ChartContextMenuPayload & { clientX: number; clientY: number },
   ) => void
-  onRemoveIndicator: (id: string) => void
+  /** The indicator whose settings are open, hanging from its name. */
+  setupId: string | null
+  onSetup: (id: string | null) => void
   onActiveToolChange?: (tool: DrawingToolType | null) => void
   onRequestTextInput?: (drawingId: string, currentText: string) => void
   onViewportChange?: (viewport: {
@@ -82,14 +85,22 @@ export const TerminalChart = memo(function TerminalChart({
   pairKey,
   predictionPrices = false,
   onContextMenu,
-  onRemoveIndicator,
+  setupId,
+  onSetup,
   onActiveToolChange,
   onRequestTextInput,
   onViewportChange,
   onDrawingsChange,
   onChartReady,
 }: TerminalChartProps) {
-  const theme = usePairlensChartTheme()
+  const board = usePairlensChartTheme()
+  // The names of the indicators are drawn here, hanging where each one is, so
+  // the engine keeps its own titles to itself.
+  const theme = useMemo(
+    () => ({ ...board, layout: { ...board.layout, indicatorTitles: false } }),
+    [board],
+  )
+  const events = useChartEvents()
 
   // Shift+drag measures without arming the Measure tool, and leaves nothing
   // behind on release. Off while a drawing tool is in hand.
@@ -116,7 +127,7 @@ export const TerminalChart = memo(function TerminalChart({
   )
 
   const priceScale = useMemo(
-    () => ({ inverted: invertedScale }),
+    () => ({ inverted: invertedScale, borderVisible: false }),
     [invertedScale],
   )
 
@@ -125,7 +136,12 @@ export const TerminalChart = memo(function TerminalChart({
   // whole canvas.
   const watermarkText = usePairDisplayLabel(pairKey)
   const watermark = useMemo(
-    () => ({ text: watermarkText, color: '#ffffff06', fontSize: 48 }),
+    () => ({
+      text: watermarkText,
+      color: '#ffffff06',
+      fontSize: 48,
+      fontFamily: "'Space Grotesk Variable', sans-serif",
+    }),
     [watermarkText],
   )
 
@@ -178,7 +194,7 @@ export const TerminalChart = memo(function TerminalChart({
   return (
     <div
       ref={containerRef}
-      className="relative min-h-0 flex-1 overflow-hidden bg-background"
+      className="relative min-h-0 flex-1 overflow-hidden bg-card"
     >
       <FastFinancialChart
         ref={chartRef}
@@ -202,15 +218,22 @@ export const TerminalChart = memo(function TerminalChart({
         interaction={interaction}
         onDrawingsChange={onDrawingsChange ?? noop}
         onReady={onChartReady}
+        onEvent={events.emit}
         onViewportChange={onViewportChange}
         onActiveToolChange={onActiveToolChange}
         onRequestTextInput={onRequestTextInput}
         onContextMenu={handleContextMenu}
         renderHud={(hud) => <ChartHud hud={hud} />}
         renderTopBar={(topbar) => (
-          <ChartIndicatorsBar
-            topbar={topbar}
-            onRemoveIndicator={onRemoveIndicator}
+          <IndicatorNames
+            indicators={topbar.indicators}
+            chartRef={chartRef}
+            events={events}
+            formatPrice={
+              predictionPrices ? formatPredictionChartPrice : formatChartPrice
+            }
+            setupId={setupId}
+            onSetup={onSetup}
           />
         )}
       />

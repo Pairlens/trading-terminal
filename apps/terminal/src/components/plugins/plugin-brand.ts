@@ -1,13 +1,11 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Per-plugin brand identity for the storefront: monogram initials, brand tint
- * (poster fill + monogram tile), and hero treatments (gradient wash, glow,
- * orb colors) for spotlight-grade plugins.
+ * What a plugin looks like in the store: its logo, and the letters on a flat
+ * tile that stand in when there is none.
  *
- * Keyed by manifest id. Unknown plugins (third-party installs) get a
- * deterministic hue derived from their id so every poster still reads as a
- * designed card.
+ * Keyed by manifest id. A plugin we do not know (a third-party install) gets a
+ * hue worked out from its id, so it keeps the same one everywhere.
  */
 
 import { BUNDLED_POSTERS } from './plugin-posters'
@@ -38,78 +36,66 @@ export function pluginIconSrc(id: string, icon?: string): string | undefined {
   return BUNDLED_POSTERS[id] ?? icon
 }
 
+/**
+ * The logos that do not fill a square. `fill` is what goes behind one: the
+ * colour of its own circle, so the circle becomes the tile. `bare` is a shape
+ * with nothing around it, which gets a ground it reads on and room to breathe.
+ */
+export const MARK_GROUNDS: Record<string, { fill: string; bare?: boolean }> = {
+  '/posters/alpaca-market-connector.png': { fill: '#fcd700' },
+  '/posters/arbitrum-dex-connector.png': { fill: '#2c374b' },
+  '/posters/base-dex-connector.png': { fill: '#0052ff' },
+  '/posters/bsc-dex-connector.png': { fill: '#0b0e11' },
+  '/posters/coinglass-liquidations.png': { fill: '#000000' },
+  '/posters/groq-inference.png': { fill: '#f43e01' },
+  '/posters/jupiter-dex-connector.png': { fill: '#141726' },
+  '/posters/kraken-market-connector.png': { fill: '#7132f5' },
+  '/posters/opensea-nft-connector.png': { fill: '#0086ff' },
+  '/posters/polygon-dex-connector.png': { fill: '#6100ff' },
+  // Its arrows are holes in the picture: white behind them, not in the corners.
+  '/posters/tavily-search.png': {
+    // look-ok: a white disc
+    fill: 'radial-gradient(#ffffff 64%, #1f1e1e 65%)',
+  },
+  '/posters/xai-inference.png': { fill: '#050505' },
+  '/posters/binance-market-connector.png': { fill: '#1e2026', bare: true },
+  '/posters/bitvavo-market-connector.png': { fill: '#ffffff', bare: true },
+  '/posters/coinbase-market-connector.png': { fill: '#ffffff', bare: true },
+  '/posters/cryptocom-market-connector.png': { fill: '#ffffff' },
+  '/posters/ethereum-dex-connector.png': { fill: '#ffffff', bare: true },
+  '/posters/gemini-inference.png': { fill: '#ffffff', bare: true },
+  '/posters/mexc-market-connector.png': { fill: '#ffffff', bare: true },
+}
+
 export type PluginBrand = {
-  /** 2–3 letter monogram shown on the poster tile. */
+  /** 2 to 3 letters, for a plugin whose picture does not load. */
   mono: string
-  /** Brand tint — poster gradient + monogram tile background. */
+  /** The brand's own colour: a flat tile behind the letters. */
   tint: string
-  /** Foreground color for the monogram initials on the tint. */
+  /** What the letters are written in on that tile. */
   fg: string
-  /** Diagonal hero-band wash (spotlight + product hero). */
-  heroWash: string
-  /** Radial glow behind the orb. */
-  glow: string
-  /** AiOrb color overrides. */
-  orbColors?: { c1: string; c2: string; c3: string }
 }
 
-type BrandSeed = {
-  mono: string
-  tint: string
-  fg: string
-  heroWash?: string
-  glow?: string
-  orbColors?: { c1: string; c2: string; c3: string }
-}
-
-const BRANDS: Record<string, BrandSeed> = {
+const BRANDS: Record<string, PluginBrand> = {
   'pairlens-core': {
     mono: 'PL',
     tint: '#3b6fed',
     fg: '#ffffff',
-    heroWash: 'oklch(20% .1 265)',
-    glow: 'oklch(60% .2 265 / .55)',
-    orbColors: {
-      c1: 'oklch(72% .15 265)',
-      c2: 'oklch(60% .2 250)',
-      c3: 'oklch(64% .13 290)',
-    },
   },
   'pairlens-intelligence': {
     mono: 'IQ',
     tint: '#8b5cf6',
     fg: '#ffffff',
-    heroWash: 'oklch(20% .12 315)',
-    glow: 'oklch(60% .2 320 / .5)',
-    orbColors: {
-      c1: 'oklch(72% .16 300)',
-      c2: 'oklch(64% .2 322)',
-      c3: 'oklch(60% .18 275)',
-    },
   },
   'groq-inference': {
     mono: 'GQ',
     tint: '#f55036',
     fg: '#ffffff',
-    heroWash: 'oklch(22% .12 40)',
-    glow: 'oklch(64% .2 40 / .5)',
-    orbColors: {
-      c1: 'oklch(74% .16 45)',
-      c2: 'oklch(66% .2 30)',
-      c3: 'oklch(72% .15 65)',
-    },
   },
   'alpaca-market-connector': {
     mono: 'AL',
     tint: '#fcd535',
     fg: '#1a1400',
-    heroWash: 'oklch(22% .1 90)',
-    glow: 'oklch(72% .16 90 / .5)',
-    orbColors: {
-      c1: 'oklch(82% .14 92)',
-      c2: 'oklch(72% .16 78)',
-      c3: 'oklch(80% .12 105)',
-    },
   },
   'okx-market-connector': { mono: 'OKX', tint: '#12161f', fg: '#e8ecf4' },
   'binance-market-connector': { mono: 'BN', tint: '#f0b90b', fg: '#1a1400' },
@@ -158,7 +144,11 @@ const BRANDS: Record<string, BrandSeed> = {
 }
 
 /** Per-chain EVM DEX connectors share one visual identity. */
-const EVM_DEX_BRAND: BrandSeed = { mono: 'EVM', tint: '#627eea', fg: '#ffffff' }
+const EVM_DEX_BRAND: PluginBrand = {
+  mono: 'EVM',
+  tint: '#627eea',
+  fg: '#ffffff',
+}
 
 /**
  * Pairlens's own plugins wear the product's identity — the asset-class family
@@ -193,21 +183,12 @@ function monogramFor(name: string): string {
   return name.slice(0, 2).toUpperCase()
 }
 
-function withHero(seed: BrandSeed): PluginBrand {
-  return {
-    ...seed,
-    heroWash:
-      seed.heroWash ?? `color-mix(in oklch, ${seed.tint} 30%, oklch(12% 0 0))`,
-    glow: seed.glow ?? `color-mix(in oklch, ${seed.tint} 55%, transparent)`,
-  }
-}
-
 /**
- * Seeds that follow from the id rather than being spelled out: every EVM chain
+ * Brands that follow from the id rather than being spelled out: every EVM chain
  * connector, every Pairlens-owned plugin, and every perpetual-futures venue,
  * which is the same brand as the spot venue it settles against.
  */
-function derivedSeed(id: string): BrandSeed | null {
+function derivedBrand(id: string): PluginBrand | null {
   if (id.endsWith('-dex-connector')) return EVM_DEX_BRAND
   const mono = PAIRLENS_MONO[id]
   if (mono) return { ...BRANDS['pairlens-core'], mono }
@@ -218,12 +199,11 @@ function derivedSeed(id: string): BrandSeed | null {
 
 /** Resolve the brand identity for a plugin. Always returns something usable. */
 export function pluginBrand(id: string, name: string): PluginBrand {
-  const seed = BRANDS[id] ?? derivedSeed(id)
-  if (seed) return withHero(seed)
-  const hue = hashHue(id)
-  return withHero({
+  const brand = BRANDS[id] ?? derivedBrand(id)
+  if (brand) return brand
+  return {
     mono: monogramFor(name),
-    tint: `oklch(58% .16 ${hue})`,
+    tint: `oklch(58% .16 ${hashHue(id)})`,
     fg: '#ffffff',
-  })
+  }
 }

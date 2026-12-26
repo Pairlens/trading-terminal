@@ -24,13 +24,14 @@ import type { PoolTrade } from '@pairlens/shared/instrument-types'
 
 import {
   PANE_COLUMN_HEADER,
-  PANE_FOOTNOTE,
   PaneEmpty,
   PaneErrorBanner,
 } from '@/components/panes/pane-primitives'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { PaneDataUnavailable } from '@/components/layout/pane-data-unavailable'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { usePoolTrades } from '@/hooks/use-pool-stats'
+import { clockTime } from '@/lib/dex/clock'
 import { dexChain, explorerTxUrl } from '@/lib/dex/chain-catalog'
 import { truncateAddress } from '@/lib/dex/pool-math'
 import { formatCompactUsd } from '@/lib/format-price'
@@ -40,14 +41,9 @@ const MAX_ROWS = 200
 /** The "large prints only" filter, in USD. */
 const LARGE_TRADE_USD = 50_000
 
-/**
- * The row geometry, shared by the column header and every print.
- *
- * `px-1.5` and no more: a row carries a side-tinted fill, and text that starts
- * flush against the edge of its own fill is what makes a tape look clipped.
- */
+/** The row geometry, shared by the column header and every print. */
 const GRID =
-  'grid grid-cols-[3rem_2.75rem_1fr_1fr] gap-1.5 px-1.5 @min-[19rem]/pane:grid-cols-[3rem_2.75rem_1fr_1fr_5.5rem]'
+  'grid grid-cols-[3.25rem_1fr_1.15fr_3rem] gap-2 @min-[21rem]/pane:grid-cols-[3.25rem_1fr_1.15fr_6rem_3rem]'
 
 export function OnchainTradesPane() {
   const activePair = usePanePair()
@@ -81,6 +77,12 @@ function OnchainTradesPaneInner({
 
   const rows = useMemo(() => trades.slice(0, MAX_ROWS), [trades])
 
+  // The bar behind a print is its share of the largest one on screen.
+  const largest = useMemo(
+    () => rows.reduce((max, trade) => Math.max(max, trade.amountUsd), 0),
+    [rows],
+  )
+
   const net1h = useMemo(() => {
     const cutoff = Date.now() - 3_600_000
     let net = 0
@@ -108,18 +110,34 @@ function OnchainTradesPaneInner({
   return (
     <div className="flex h-full min-h-0 flex-col text-xs">
       <div className="flex shrink-0 items-center gap-1.5 pb-1.5">
-        <FilterChip
-          active={!largeOnly}
-          onClick={() => setLargeOnly(false)}
-          label={t('onchainTrades.filterAll')}
-        />
-        <FilterChip
-          active={largeOnly}
-          onClick={() => setLargeOnly(true)}
-          label={t('onchainTrades.filterLarge', {
-            value: formatCompactUsd(LARGE_TRADE_USD),
-          })}
-        />
+        {[false, true].map((large) => (
+          <button
+            key={String(large)}
+            type="button"
+            onClick={() => setLargeOnly(large)}
+            aria-pressed={large === largeOnly}
+            className={cn(PICK, large === largeOnly && PICK_ON)}
+          >
+            {large
+              ? t('onchainTrades.filterLarge', {
+                  value: formatCompactUsd(LARGE_TRADE_USD),
+                })
+              : t('onchainTrades.filterAll')}
+          </button>
+        ))}
+        <span className="ml-auto truncate text-muted-foreground">
+          {t('onchainTrades.net1h')}{' '}
+          <span
+            className={cn(
+              'font-mono font-medium tabular-nums',
+              net1h > 0 && 'text-up',
+              net1h < 0 && 'text-down',
+            )}
+          >
+            {net1h > 0 ? '+' : net1h < 0 ? '-' : ''}
+            {formatCompactUsd(Math.abs(net1h))}
+          </span>
+        </span>
       </div>
 
       {error ? (
@@ -128,17 +146,18 @@ function OnchainTradesPaneInner({
         </div>
       ) : null}
 
-      <div className={cn(GRID, 'shrink-0 pb-1.5', PANE_COLUMN_HEADER)}>
-        <span>{t('onchainTrades.columns.time')}</span>
+      <div className={cn(GRID, 'shrink-0 pb-1', PANE_COLUMN_HEADER)}>
         <span>{t('onchainTrades.columns.side')}</span>
         <span className="text-right">{t('onchainTrades.columns.value')}</span>
         <span className="text-right">{t('onchainTrades.columns.price')}</span>
-        <span className="hidden text-right @min-[19rem]/pane:block">
+        <span className="hidden text-right @min-[21rem]/pane:block">
           {t('onchainTrades.columns.wallet')}
         </span>
+        <span className="text-right">{t('onchainTrades.columns.time')}</span>
       </div>
 
-      {rows.length === 0 ? (
+      {/* A read that failed found nothing out, so it is not "no swaps". */}
+      {rows.length === 0 && error ? null : rows.length === 0 ? (
         <PaneEmpty
           icon={Receipt}
           title={
@@ -155,59 +174,28 @@ function OnchainTradesPaneInner({
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto">
           {rows.map((trade) => (
-            <TradeRow key={trade.id} trade={trade} market={market} />
+            <TradeRow
+              key={trade.id}
+              trade={trade}
+              market={market}
+              largest={largest}
+            />
           ))}
         </div>
       )}
-
-      <div
-        className={cn(
-          'flex shrink-0 items-center justify-between gap-2 px-1.5 pt-1.5',
-          PANE_FOOTNOTE,
-        )}
-      >
-        <span>{t('onchainTrades.net1h')}</span>
-        <span
-          className={cn(
-            '[font-variant-numeric:tabular-nums]',
-            net1h >= 0 ? 'text-up' : 'text-down',
-          )}
-        >
-          {net1h >= 0 ? '+' : '-'}
-          {formatCompactUsd(Math.abs(net1h))}
-        </span>
-      </div>
     </div>
   )
 }
 
-function FilterChip({
-  active,
-  onClick,
-  label,
+function TradeRow({
+  trade,
+  market,
+  largest,
 }: {
-  active: boolean
-  onClick: () => void
-  label: string
+  trade: PoolTrade
+  market: string
+  largest: number
 }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        'rounded-md px-2 py-0.5 text-[11px] transition-colors',
-        active
-          ? 'bg-primary text-primary-foreground'
-          : 'border border-border text-muted-foreground hover:text-foreground',
-      )}
-    >
-      {label}
-    </button>
-  )
-}
-
-function TradeRow({ trade, market }: { trade: PoolTrade; market: string }) {
   const { t } = useTranslation()
   const buy = trade.side === 'buy'
   const url = explorerTxUrl(market, trade.txHash)
@@ -216,19 +204,34 @@ function TradeRow({ trade, market }: { trade: PoolTrade; market: string }) {
     <div
       className={cn(
         GRID,
-        'items-center border-b border-border/40 py-[3px] font-mono text-[11px] [font-variant-numeric:tabular-nums]',
-        buy ? 'bg-up/5' : 'bg-down/5',
+        'relative h-[22px] items-center font-mono text-xs tabular-nums',
       )}
     >
-      <span className="text-muted-foreground">{clockTime(trade.ts)}</span>
-      <span className={buy ? 'text-up' : 'text-down'}>
+      <span
+        aria-hidden
+        className={cn(
+          'absolute inset-y-px left-0 rounded-[4px]',
+          buy ? 'bg-up/20' : 'bg-down/20',
+        )}
+        style={{
+          width: `${largest > 0 ? (trade.amountUsd / largest) * 100 : 0}%`,
+        }}
+      />
+      <span
+        className={cn(
+          'relative pl-1 font-sans text-[13px]',
+          buy ? 'text-up' : 'text-down',
+        )}
+      >
         {buy ? t('onchainTrades.buy') : t('onchainTrades.sell')}
       </span>
-      <span className="text-right">{formatCompactUsd(trade.amountUsd)}</span>
-      <span className="text-right text-foreground/70">
-        {trade.priceUsd === null ? '—' : formatSwapPrice(trade.priceUsd)}
+      <span className="relative text-right">
+        {formatCompactUsd(trade.amountUsd)}
       </span>
-      <span className="hidden justify-self-end @min-[19rem]/pane:block">
+      <span className="relative truncate text-right text-foreground/70">
+        {trade.priceUsd === null ? '--' : formatSwapPrice(trade.priceUsd)}
+      </span>
+      <span className="relative hidden justify-self-end @min-[21rem]/pane:block">
         {url ? (
           <a
             href={url}
@@ -246,13 +249,11 @@ function TradeRow({ trade, market }: { trade: PoolTrade; market: string }) {
           </span>
         )}
       </span>
+      <span className="relative text-right text-muted-foreground">
+        {clockTime(trade.ts)}
+      </span>
     </div>
   )
-}
-
-function clockTime(ts: number): string {
-  const date = new Date(ts)
-  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
 
 /** A swap price, which on a memecoin pair runs to eight leading zeros. */

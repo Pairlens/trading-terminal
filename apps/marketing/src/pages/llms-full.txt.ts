@@ -6,6 +6,7 @@
 import { getCollection } from 'astro:content'
 import type { APIRoute } from 'astro'
 import { flattenDocs } from '@/lib/docs'
+import { plainMarkdown } from '@/lib/plain-markdown'
 import { SITE } from '@/lib/site'
 
 export const GET: APIRoute = async () => {
@@ -21,15 +22,7 @@ export const GET: APIRoute = async () => {
       `Canonical URL: ${SITE.url}/docs/${doc.id}`,
       '',
     ].join('\n')
-    // Raw markdown body; MDX component/import lines are stripped since they
-    // are meaningless outside the site.
-    const bodyText = (doc.body ?? '')
-      .split('\n')
-      .filter((line) => !/^\s*import\s.+\sfrom\s/.test(line))
-      .join('\n')
-      .replace(/<[A-Z][\s\S]*?\/>/g, '')
-      .replace(/<([A-Z]\w*)[\s\S]*?<\/\1>/g, '')
-      .trim()
+    const bodyText = plainMarkdown(doc.body ?? '')
     return `${header}\n${bodyText}\n`
   })
 

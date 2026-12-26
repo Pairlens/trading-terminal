@@ -47,7 +47,8 @@ import {
   NO_AI_PROVIDER_MESSAGE,
   NO_TOOL_MODEL_MESSAGE,
 } from '@/lib/ai/messages'
-import { resolveAiProvider } from '@/lib/ai/preferred-provider'
+import { answererOf } from '@/lib/ai/answered-by'
+import { resolveAiChoice, settleAiChoice } from '@/lib/ai/ai-choice'
 import { providerErrorMessage } from '@/lib/ai/provider-error'
 
 /**
@@ -71,14 +72,18 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
 
   sendMessages: ChatTransport<UIMessage>['sendMessages'] = async (options) => {
     const deps = this.opts.getDeps()
-    const provider = resolveAiProvider(deps.pluginManager)
-    if (!provider) {
+    const ai = resolveAiChoice(deps.pluginManager, options.chatId)
+    if (!ai) {
       throw new Error(NO_AI_PROVIDER_MESSAGE)
     }
+    settleAiChoice(options.chatId, ai)
+    const { provider } = ai
 
     // Awaited: the bundled providers load their AI SDK on first use rather
     // than at boot, so the model arrives a promise the first time round.
-    const model = await provider.getLanguageModel?.()
+    const model = await provider.getLanguageModel?.('chat', {
+      model: ai.model.id || undefined,
+    })
     if (!model) {
       // No silent text-only degradation. An assistant that can see the
       // terminal but cannot act in it would narrate work it never did,
@@ -94,13 +99,16 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
         typeof model === 'object' && 'modelId' in model
           ? String(model.modelId)
           : String(model),
+      ...(ai.effort ? { effort: ai.effort } : {}),
     })
 
-    const tools = buildAssistantToolSet(deps)
+    const tools = buildAssistantToolSet({ ...deps, ai })
     const toolNames = Object.keys(tools)
 
     const result = streamText({
       model: model as LanguageModel,
+      // One word for every provider; each plugin says it its own way.
+      reasoning: ai.effort ?? undefined,
       instructions: buildAssistantSystemPrompt({
         persona,
         screen: buildScreenContextBlock(deps.registry),
@@ -133,6 +141,12 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
     return toUIMessageStream({
       stream: result.stream,
       tools,
+      messageMetadata: ({ part }) =>
+        part.type === 'start'
+          ? { ai: answererOf(ai) }
+          : part.type === 'finish' && part.finishReason === 'content-filter'
+            ? { declined: true }
+            : undefined,
       onError: providerErrorMessage,
     }).pipeThrough(withoutProviderParts())
   }

@@ -1,0 +1,322 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer page {
+  .aff-hero {
+    padding: 26px var(--space-gutter) 40px;
+  }
+  .aff-hero .pds-answer {
+    margin: 26px 0 30px;
+    font: 700 clamp(88px, 20vw, 300px) / 0.8 var(--font-display);
+    letter-spacing: -0.075em;
+  }
+  .aff-hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+  }
+  .aff-hero-foot > p {
+    flex: 0 1 690px;
+    margin: 0;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .aff-logos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 18px 12px;
+    margin: 44px 0 0;
+    padding: 22px 0 0;
+    border-top: var(--rule) solid var(--ink);
+    font: 600 15px / 1 var(--font-text);
+    list-style: none;
+  }
+  .aff-logos > li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .aff-not {
+    margin: 24px 0 0;
+    font: 500 17px / 1.45 var(--font-text);
+  }
+
+  /* ── The tiers, as wide as what they give ── */
+  .aff-tiers {
+    display: grid;
+    grid-template-columns: 4fr 5fr 6fr;
+    gap: var(--space-tile);
+    margin-top: 40px;
+  }
+  .aff-tier {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 28px 28px;
+    border-radius: var(--radius-tile);
+    color: var(--ink);
+  }
+  .aff-bronze {
+    background: var(--field-orange);
+  }
+  .aff-silver {
+    background: var(--cream);
+  }
+  .aff-gold {
+    background: var(--field-gold);
+  }
+  .aff-tier > h3 {
+    margin: 0;
+    font: 700 clamp(30px, 3vw, 42px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .aff-tier > p {
+    max-width: 380px;
+    margin: 0;
+    font: 500 19px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .aff-tier > p + p + p {
+    margin-top: 0.5em;
+  }
+  .aff-tier > .aff-count {
+    max-width: none;
+    margin: auto 0 26px;
+    padding-top: 40px;
+    font: 700 clamp(130px, 17vw, 250px) / 0.76 var(--font-display);
+    letter-spacing: -0.08em;
+    white-space: nowrap;
+  }
+  .aff-count > span {
+    font-size: clamp(24px, 2.4vw, 34px);
+    letter-spacing: -0.045em;
+  }
+
+  /* ── The claim ── */
+  .aff-claim {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: start;
+    gap: 0 64px;
+    margin-top: 44px;
+    font: 500 18px / 1.45 var(--font-text);
+  }
+  .aff-claim p {
+    margin: 0;
+  }
+  .aff-claim > div > section {
+    padding: 34px 0 40px;
+    border-top: var(--rule) solid var(--ink);
+  }
+  .aff-claim .pds-step {
+    margin-bottom: 24px;
+  }
+  .aff-claim .pds-chips {
+    gap: 8px;
+  }
+  .aff-claim .pds-chip {
+    height: 52px;
+    padding: 0 20px;
+    font: 600 18px / 1 var(--font-text);
+  }
+  .aff-code {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 24px;
+    margin-top: 24px;
+  }
+  .aff-code > .aff-field {
+    flex: 0 1 340px;
+  }
+  .aff-code > p {
+    padding: 13px 0;
+  }
+  .aff-venues {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .aff-venues > button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 60px;
+    padding: 0 16px 0 12px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--paper);
+    color: var(--ink);
+    font: 600 18px / 1 var(--font-text);
+    cursor: pointer;
+    transition: transform var(--time-press);
+  }
+  .aff-venues > button:active {
+    transform: translateY(var(--press));
+  }
+  .aff-venues > button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .aff-venues > button:disabled {
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
+  }
+  .aff-venues svg {
+    margin-left: auto;
+  }
+  .aff-venue {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 8px 20px;
+    padding: 18px 0;
+  }
+  .aff-venue + .aff-venue {
+    border-top: 1px solid rgb(20 17 13 / 0.25);
+  }
+  .aff-venue h4 {
+    margin: 0;
+    padding-top: 40px;
+    font: 700 23px / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+  .aff-venue > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .aff-venue > div > .aff-field {
+    flex: 1 1 200px;
+  }
+  .aff-venue > p {
+    grid-column: 2;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+  }
+  .aff-field > label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .aff-field > input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--paper);
+    color: var(--ink);
+    font: 500 17px var(--font-mono);
+  }
+  .aff-field > input::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+  }
+  .aff-field > p {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  /* The message stays in sight while the form next to it fills up. */
+  .aff-send {
+    position: sticky;
+    top: calc(24px + var(--bar-back));
+    transition: top var(--time-switch) var(--ease-settle);
+    padding: 34px 0 40px;
+    border-top: var(--rule) solid var(--ink);
+  }
+  .aff-message {
+    padding: 24px 26px 28px;
+    border-radius: var(--radius-bubble) var(--radius-bubble)
+      var(--radius-bubble) var(--radius-bubble-tail);
+    font: 600 20px / 1.4 var(--font-text);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .aff-send > .pds-row {
+    gap: 8px;
+    margin: 20px 0 14px;
+  }
+  .aff-send > .aff-field + .aff-field,
+  .aff-message + .aff-field {
+    margin-top: 16px;
+  }
+  .aff-send > .aff-before {
+    margin-bottom: 18px;
+  }
+  .aff-send > .aff-returning {
+    margin-top: 14px;
+  }
+  .aff-returning > button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* ── Who pays ── */
+  .aff-path {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 40px 48px;
+    margin-top: 44px;
+  }
+  .aff-path .pds-lead {
+    margin-top: 0;
+  }
+  .aff-path .pds-lead + .pds-lead {
+    margin-top: 0.8em;
+  }
+
+  @media (max-width: 1100px) {
+    .aff-claim {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .aff-send {
+      position: static;
+    }
+    .aff-message {
+      max-width: 620px;
+    }
+  }
+  @media (max-width: 860px) {
+    .aff-logos {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      font-size: 13px;
+    }
+    .aff-tiers,
+    .aff-path {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .aff-tier {
+      padding: 22px 22px 24px;
+    }
+    .aff-venues {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .aff-venues > button {
+      gap: 9px;
+      padding: 0 12px 0 10px;
+      font-size: 16px;
+    }
+    .aff-venue {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .aff-venue h4 {
+      padding: 0;
+    }
+    .aff-venue > p {
+      grid-column: 1;
+    }
+  }
+}

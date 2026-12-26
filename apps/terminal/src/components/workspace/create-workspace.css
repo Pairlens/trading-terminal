@@ -1,0 +1,52 @@
+/* Copyright (c) 2026 Juan Ignacio Molina Estrada */
+/* SPDX-License-Identifier: FSL-1.1-Apache-2.0 */
+/* The board in the "new workspace" window arrives the way a board is made:
+   one panel after another. */
+.new-workspace-stage svg > g,
+.new-workspace-empty > svg {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: new-workspace-panel 0.42s cubic-bezier(0.24, 1.4, 0.36, 1) both;
+}
+
+.new-workspace-stage svg > g:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.new-workspace-stage svg > g:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.new-workspace-stage svg > g:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.new-workspace-stage svg > g:nth-child(5) {
+  animation-delay: 0.2s;
+}
+.new-workspace-stage svg > g:nth-child(n + 6) {
+  animation-delay: 0.25s;
+}
+
+/* The names come once the panels are down. */
+.new-workspace-stage svg ~ p {
+  animation: new-workspace-name 0.25s ease-out 0.3s both;
+}
+
+@keyframes new-workspace-panel {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes new-workspace-name {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-workspace-stage svg > g,
+  .new-workspace-empty > svg,
+  .new-workspace-stage svg ~ p {
+    animation: none;
+  }
+}

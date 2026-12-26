@@ -1,0 +1,1084 @@
+diff --git a/dist/cjs/core/engine/chart-engine.js b/dist/cjs/core/engine/chart-engine.js
+index 51ce453868bee8612718bf7f32c46444d627ffe9..9acc6615afe2a869a9b0d94cb6c959918dec03db 100644
+--- a/dist/cjs/core/engine/chart-engine.js
++++ b/dist/cjs/core/engine/chart-engine.js
+@@ -469,6 +469,10 @@ class ChartEngine {
+     setupResizeObserver() {
+         this.resizeObserver = new ResizeObserver(() => {
+             this.resize();
++            // Sizing a canvas empties it, and this runs after the frame's
++            // callbacks. Paint here, or a chart blinks for as long as its box
++            // is being resized.
++            this.renderFrame();
+         });
+         this.resizeObserver.observe(this.elements.container);
+     }
+diff --git a/dist/cjs/core/engine/chart-store.js b/dist/cjs/core/engine/chart-store.js
+--- a/dist/cjs/core/engine/chart-store.js
++++ b/dist/cjs/core/engine/chart-store.js
+@@ -343,7 +343,8 @@ class ChartStore {
+             },
+             ...this.state.indicators.slice(index + 1),
+         ];
+-        this.state.indicatorResults.delete(id);
++        // The last result stays until the new one is computed, so a change of
++        // settings never blinks the line off the chart.
+         this.emitEvent({
+             type: 'indicatorsChange',
+             payload: {
+diff --git a/dist/cjs/core/engine/pane-manager.js b/dist/cjs/core/engine/pane-manager.js
+--- a/dist/cjs/core/engine/pane-manager.js
++++ b/dist/cjs/core/engine/pane-manager.js
+@@ -23,6 +23,8 @@ class PaneManager {
+     cachedLayout = null;
+     /** Fraction of total height reserved for user panes (default 0.28) */
+     userPanesRatio = 0.28;
++    /** True once the user has dragged the divider: their size wins from then on. */
++    userSized = false;
+     // ── Public API ────────────────────────────────────────────────
+     addPane(input) {
+         const id = input?.id ?? createPaneId();
+@@ -90,6 +92,7 @@ class PaneManager {
+     }
+     setUserPanesRatio(ratio) {
+         this.userPanesRatio = Math.max(0.12, Math.min(0.65, ratio));
++        this.userSized = true;
+         this.invalidateLayout();
+     }
+     /**
+diff --git a/dist/cjs/core/indicators/presenters/parabolic-sar-presenter.js b/dist/cjs/core/indicators/presenters/parabolic-sar-presenter.js
+--- a/dist/cjs/core/indicators/presenters/parabolic-sar-presenter.js
++++ b/dist/cjs/core/indicators/presenters/parabolic-sar-presenter.js
+@@ -30,7 +30,10 @@ const parabolicSarPresenter = (context) => {
+             bearPoints.push({ x, y });
+         }
+     }
+-    (0, utils_js_1.drawDots)(ctx, bullPoints, theme.indicator.supertrend.up, 2);
+-    (0, utils_js_1.drawDots)(ctx, bearPoints, theme.indicator.supertrend.down, 2);
++    // 'line': one colour, the indicator's own. Which side of the price the dots
++    // are on already says which way.
++    const own = theme.indicator.supertrend.up === 'line' ? context.indicator.color : null;
++    (0, utils_js_1.drawDots)(ctx, bullPoints, own ?? theme.indicator.supertrend.up, 2);
++    (0, utils_js_1.drawDots)(ctx, bearPoints, own ?? theme.indicator.supertrend.down, 2);
+ };
+ exports.parabolicSarPresenter = parabolicSarPresenter;
+diff --git a/dist/cjs/core/indicators/presenters/supertrend-presenter.js b/dist/cjs/core/indicators/presenters/supertrend-presenter.js
+--- a/dist/cjs/core/indicators/presenters/supertrend-presenter.js
++++ b/dist/cjs/core/indicators/presenters/supertrend-presenter.js
+@@ -28,7 +28,21 @@ const supertrendPresenter = (context) => {
+             : theme.indicator.supertrend.down;
+         points.push({ x, y, color });
+     }
+-    (0, utils_js_1.strokeColorSwitchingLine)(ctx, points, 2);
++    // 'line': one colour, the indicator's own, broken where the side changes.
++    if (theme.indicator.supertrend.up === 'line') {
++        let run = [];
++        for (const point of points) {
++            if (run.length > 0 && run[0].color !== point.color) {
++                (0, utils_js_1.strokeLine)(ctx, run, indicator.color, 2);
++                run = [];
++            }
++            run.push(point);
++        }
++        (0, utils_js_1.strokeLine)(ctx, run, indicator.color, 2);
++    }
++    else {
++        (0, utils_js_1.strokeColorSwitchingLine)(ctx, points, 2);
++    }
+     const period = indicator.params.period ?? 10;
+     const mult = indicator.params.multiplier ?? 3;
+     (0, utils_js_1.drawTitleLabel)(ctx, `ST(${period},${mult})`, indicator.color, theme);
+diff --git a/dist/cjs/core/indicators/presenters/utils.js b/dist/cjs/core/indicators/presenters/utils.js
+--- a/dist/cjs/core/indicators/presenters/utils.js
++++ b/dist/cjs/core/indicators/presenters/utils.js
+@@ -97,6 +97,9 @@ const drawGuideLines = (ctx, levels, range, width, height, color, theme) => {
+ exports.drawGuideLines = drawGuideLines;
+ /** Draw an indicator title label in the top-left corner of a pane. */
+ const drawTitleLabel = (ctx, text, color, theme) => {
++    // The host names its indicators itself.
++    if (theme.layout?.indicatorTitles === false)
++        return;
+     ctx.save();
+     ctx.textAlign = 'left';
+     ctx.fillStyle = color;
+diff --git a/dist/cjs/core/mcp/executor.js b/dist/cjs/core/mcp/executor.js
+index d8a015c45632c2415aeee6faa8bce186d4cd952c..da1d912084f3fbb91611e65a6e2f102938df6f48 100644
+--- a/dist/cjs/core/mcp/executor.js
++++ b/dist/cjs/core/mcp/executor.js
+@@ -407,6 +407,91 @@ class ChartMcpExecutor {
+                             includeOverlays: payload.includeOverlays,
+                         },
+                     });
++                // Panes, primitives and custom series: the engine checks what is
++                // in them, so only what the schema calls required is checked here.
++                case 'addPane':
++                    return this.controller?.executeCommand({
++                        type: 'addPane',
++                        payload: payload,
++                    });
++                case 'removePane':
++                    return this.controller?.executeCommand({
++                        type: 'removePane',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'swapPanes':
++                    return this.controller?.executeCommand({
++                        type: 'swapPanes',
++                        payload: {
++                            paneId1: asString(payload.paneId1, 'paneId1', toolName, {
++                                required: true,
++                            }),
++                            paneId2: asString(payload.paneId2, 'paneId2', toolName, {
++                                required: true,
++                            }),
++                        },
++                    });
++                case 'updatePane':
++                    return this.controller?.executeCommand({
++                        type: 'updatePane',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                            patch: assertObject(payload.patch, toolName),
++                        },
++                    });
++                case 'getPaneLayout':
++                    return this.controller?.executeCommand({
++                        type: 'getPaneLayout',
++                        payload: {},
++                    });
++                case 'addPrimitive':
++                    asString(payload.seriesId, 'seriesId', toolName, { required: true });
++                    return this.controller?.executeCommand({
++                        type: 'addPrimitive',
++                        payload: payload,
++                    });
++                case 'removePrimitive':
++                    return this.controller?.executeCommand({
++                        type: 'removePrimitive',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'listPrimitives':
++                    return this.controller?.executeCommand({
++                        type: 'listPrimitives',
++                        payload: {},
++                    });
++                case 'addCustomSeries':
++                    asString(payload.id, 'id', toolName, { required: true });
++                    asString(payload.type, 'type', toolName, { required: true });
++                    asArray(payload.bars, 'bars', toolName, (bar) => assertObject(bar, toolName));
++                    return this.controller?.executeCommand({
++                        type: 'addCustomSeries',
++                        payload: payload,
++                    });
++                case 'removeCustomSeries':
++                    return this.controller?.executeCommand({
++                        type: 'removeCustomSeries',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'updateCustomSeriesData':
++                    return this.controller?.executeCommand({
++                        type: 'updateCustomSeriesData',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                            bars: asArray(payload.bars, 'bars', toolName, (bar) => assertObject(bar, toolName)),
++                        },
++                    });
++                case 'listCustomSeries':
++                    return this.controller?.executeCommand({
++                        type: 'listCustomSeries',
++                        payload: {},
++                    });
+                 default:
+                     throw new Error(`Unsupported MCP tool: ${toolName}`);
+             }
+diff --git a/dist/cjs/core/render/canvas2d/grid-pass.js b/dist/cjs/core/render/canvas2d/grid-pass.js
+--- a/dist/cjs/core/render/canvas2d/grid-pass.js
++++ b/dist/cjs/core/render/canvas2d/grid-pass.js
+@@ -1,21 +1,6 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.renderGridPass = void 0;
+-/** #rgb / #rrggbb → `rgba(r,g,b,a)`; passes through anything already non-hex. */
+-const withAlpha = (color, alpha) => {
+-    if (color[0] !== '#')
+-        return color;
+-    let hex = color.slice(1);
+-    if (hex.length === 3) {
+-        hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+-    }
+-    if (hex.length !== 6)
+-        return color;
+-    const r = parseInt(hex.slice(0, 2), 16);
+-    const g = parseInt(hex.slice(2, 4), 16);
+-    const b = parseInt(hex.slice(4, 6), 16);
+-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+-};
+ /**
+  * Renders the background fill and grid lines on a dedicated canvas layer
+  * that sits BEHIND the WebGL price data (z-index 5 vs WebGL z-index 10).
+@@ -35,29 +20,19 @@ const renderGridPass = (input) => {
+     // Base background (covers entire canvas including axis areas)
+     ctx.fillStyle = theme.background;
+     ctx.fillRect(0, 0, width, height);
+-    // Warm Precision depth — a soft accent glow off the top-right corner and a
+-    // gentle bottom vignette so the tape reads as lit graphite, not a flat void.
+-    // Confined to the chart area (not the axis strips). Both are whisper-subtle.
+-    const glow = ctx.createRadialGradient(chartWidth * 0.86, chartHeight * -0.08, 0, chartWidth * 0.86, chartHeight * -0.08, Math.max(chartWidth, chartHeight) * 0.9);
+-    glow.addColorStop(0, withAlpha(theme.selection, 0.1));
+-    glow.addColorStop(1, withAlpha(theme.selection, 0));
+-    ctx.fillStyle = glow;
+-    ctx.fillRect(0, 0, chartWidth, chartHeight);
+-    const vignette = ctx.createLinearGradient(0, chartHeight * 0.72, 0, chartHeight);
+-    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+-    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.07)');
+-    ctx.fillStyle = vignette;
+-    ctx.fillRect(0, 0, chartWidth, chartHeight);
+     // Grid lines (chart area only, not axis areas)
+     ctx.strokeStyle = theme.grid;
+     ctx.lineWidth = 1;
+-    for (let row = 0; row <= gridRows; row += 1) {
++    for (let row = 1; row < gridRows; row += 1) {
+         const y = (row / gridRows) * chartHeight;
+         ctx.beginPath();
+         ctx.moveTo(0, y);
+         ctx.lineTo(chartWidth, y);
+         ctx.stroke();
+     }
++    // No columns asked for: price lines only.
++    if (gridColumns === 0)
++        return;
+     const ticks = input.timeTicks;
+     if (ticks && ticks.length > 0) {
+         for (const tick of ticks) {
+diff --git a/dist/cjs/core/render/canvas2d/markers-pass.js b/dist/cjs/core/render/canvas2d/markers-pass.js
+--- a/dist/cjs/core/render/canvas2d/markers-pass.js
++++ b/dist/cjs/core/render/canvas2d/markers-pass.js
+@@ -98,7 +98,7 @@ const renderMarkersPass = (input) => {
+         // Text label below/above the shape
+         if (marker.text) {
+             ctx.fillStyle = marker.color;
+-            ctx.font = `${Math.max(8, theme.fontSizeAxis - 2)}px ${theme.fontFamilyMono}`;
++            ctx.font = `${Math.max(8, (theme.fontSizeLabel ?? theme.fontSizeAxis - 1) - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
+             ctx.textAlign = 'center';
+             const textY = marker.position === 'belowBar' ? y + size / 2 + 12 : y - size / 2 - 4;
+             ctx.fillText(marker.text, x, textY);
+diff --git a/dist/cjs/core/render/canvas2d/text-overlay-pass.js b/dist/cjs/core/render/canvas2d/text-overlay-pass.js
+--- a/dist/cjs/core/render/canvas2d/text-overlay-pass.js
++++ b/dist/cjs/core/render/canvas2d/text-overlay-pass.js
+@@ -179,14 +179,16 @@ const renderTextOverlayPass = (input) => {
+             // Title label
+             if (priceLine.title) {
+                 ctx.fillStyle = priceLine.color;
+-                ctx.font = `${Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyMono}`;
++                ctx.font = `${theme.fontSizeLabel ?? Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
+                 ctx.textAlign = 'left';
+                 ctx.fillText(priceLine.title, 4, y - 4);
+             }
+             // Axis label
+             if (priceAxisVisible && priceLine.axisLabelVisible !== false) {
+                 ctx.fillStyle = priceLine.color;
+-                ctx.fillRect(chartWidth + 1, y - 8, priceAxisWidth - 2, 16);
++                ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, y - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
+                 ctx.fillStyle = theme.axisBackground;
+                 ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+                 ctx.textAlign = 'right';
+@@ -209,17 +211,19 @@ const renderTextOverlayPass = (input) => {
+         ctx.stroke();
+     }
+     // Time axis border (horizontal separator between chart and time axis)
+-    ctx.strokeStyle = theme.grid;
+-    ctx.beginPath();
+-    ctx.moveTo(0, chartHeight);
+-    ctx.lineTo(chartWidth, chartHeight);
+-    ctx.stroke();
++    if (theme.layout.gridColumns > 0) {
++        ctx.strokeStyle = theme.grid;
++        ctx.beginPath();
++        ctx.moveTo(0, chartHeight);
++        ctx.lineTo(chartWidth, chartHeight);
++        ctx.stroke();
++    }
+     // ── Price axis labels ──
+     if (priceAxisVisible && ps?.ticksVisible !== false) {
+         ctx.fillStyle = theme.axisText;
+         ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+         ctx.textAlign = 'right';
+-        for (let tick = 0; tick <= gridRows; tick += 1) {
++        for (let tick = 1; tick < gridRows; tick += 1) {
+             const ratio = tick / gridRows;
+             const y = ratio * chartHeight;
+             // Compute the display-space price from the Y position
+@@ -240,7 +244,9 @@ const renderTextOverlayPass = (input) => {
+             if (!resolved)
+                 continue;
+             ctx.fillStyle = color;
+-            ctx.fillRect(chartWidth + 1, resolved.y - 8, priceAxisWidth - 2, 16);
++            ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, resolved.y - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
+             ctx.fillStyle = theme.axisBackground;
+             ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+             ctx.textAlign = 'right';
+@@ -257,8 +263,10 @@ const renderTextOverlayPass = (input) => {
+         const lastCloseYLC = (0, scales_js_1.valueToYScaled)(lastCloseDisplayLC, yRange, chartHeight, mode);
+         if (lastCloseYLC >= 0 && lastCloseYLC <= chartHeight) {
+             ctx.fillStyle = lastCloseColor;
+-            ctx.fillRect(chartWidth + 1, lastCloseYLC - 8, priceAxisWidth - 2, 16);
+-            ctx.fillStyle = '#ffffff';
++            ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, lastCloseYLC - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
++            ctx.fillStyle = theme.axisBackground;
+             ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+             ctx.textAlign = 'right';
+             ctx.fillText(formatPrice(lastCloseDisplayLC, precision, mode, customPriceFmt), width - 6, lastCloseYLC + 4);
+diff --git a/dist/cjs/core/render/canvas2d/time-ticks.js b/dist/cjs/core/render/canvas2d/time-ticks.js
+--- a/dist/cjs/core/render/canvas2d/time-ticks.js
++++ b/dist/cjs/core/render/canvas2d/time-ticks.js
+@@ -114,7 +114,7 @@ const getMonthNames = (locale) => {
+ const textWidthCache = new Map();
+ const MAX_WIDTH_CACHE = 512;
+ /** Font used for time-axis labels. Shared so measurement matches rendering. */
+-const timeAxisFont = (theme) => `${Math.max(8, theme.fontSizeAxis - 1)}px ${theme.fontFamilyMono}`;
++const timeAxisFont = (theme) => `${theme.fontSizeLabel ?? Math.max(8, theme.fontSizeAxis - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
+ exports.timeAxisFont = timeAxisFont;
+ /**
+  * Builds a memoized `measureText` for one font. The axis redraws on every live
+diff --git a/dist/cjs/core/render/canvas2d/ui-overlay-pass.js b/dist/cjs/core/render/canvas2d/ui-overlay-pass.js
+--- a/dist/cjs/core/render/canvas2d/ui-overlay-pass.js
++++ b/dist/cjs/core/render/canvas2d/ui-overlay-pass.js
+@@ -97,7 +97,9 @@ const renderUiOverlayPass = (input) => {
+         const crossPrice = (0, scales_js_1.yToValueScaled)(input.crosshair.y, input.range, chartHeight, mode);
+         input.ctx.fillStyle =
+             horzLine?.labelBackgroundColor ?? `${input.theme.crosshair}cc`;
+-        input.ctx.fillRect(chartWidth + 1, input.crosshair.y - 8, priceAxisW - 2, 16);
++        input.ctx.beginPath();
++        input.ctx.roundRect(chartWidth + 1, input.crosshair.y - 10, priceAxisW - 2, 20, 5);
++        input.ctx.fill();
+         input.ctx.fillStyle = input.theme.hudText;
+         input.ctx.font = `${input.theme.fontSizeAxis}px ${input.theme.fontFamilyMono}`;
+         input.ctx.textAlign = 'right';
+@@ -124,13 +126,17 @@ const renderUiOverlayPass = (input) => {
+         const lastBarVis = input.bars[visible.end];
+         const spanMs = firstBar && lastBarVis ? Math.abs(lastBarVis.ts - firstBar.ts) : 0;
+         const label = formatCrosshairTime(bar, spanMs, input.tickMarkFormatter, input.timeFormatter);
+-        input.ctx.font = `${Math.max(8, input.theme.fontSizeAxis - 1)}px ${input.theme.fontFamilyMono}`;
+-        const labelWidth = input.ctx.measureText(label).width + 8;
++        input.ctx.font = `${input.theme.fontSizeLabel ?? Math.max(8, input.theme.fontSizeAxis - 1)}px ${input.theme.fontFamilyLabel ?? input.theme.fontFamilyMono}`;
++        const labelWidth = input.ctx.measureText(label).width + 12;
+         input.ctx.fillStyle = `${input.theme.crosshair}cc`;
+-        input.ctx.fillRect(input.crosshair.x - labelWidth / 2, chartHeight + 1, labelWidth, timeAxisH - 2);
++        input.ctx.beginPath();
++        input.ctx.roundRect(input.crosshair.x - labelWidth / 2, chartHeight + 1, labelWidth, timeAxisH - 2, 5);
++        input.ctx.fill();
+         input.ctx.fillStyle = input.theme.hudText;
+         input.ctx.textAlign = 'center';
+-        input.ctx.fillText(label, input.crosshair.x, input.height - 6);
++        input.ctx.textBaseline = 'middle';
++        input.ctx.fillText(label, input.crosshair.x, chartHeight + timeAxisH / 2);
++        input.ctx.textBaseline = 'alphabetic';
+     }
+     if (input.hoveredDrawing) {
+         const pointAnchor = input.hoveredDrawing.type === 'line' ||
+@@ -156,7 +162,7 @@ const renderUiOverlayPass = (input) => {
+         input.ctx.fillStyle = input.theme.hudBg;
+         input.ctx.fillRect(x + 6, y - 16, 72, 14);
+         input.ctx.fillStyle = input.theme.hudText;
+-        input.ctx.font = `${input.theme.fontSizeHud}px ${input.theme.fontFamilyMono}`;
++        input.ctx.font = `${input.theme.fontSizeHud}px ${input.theme.fontFamilyLabel ?? input.theme.fontFamilyMono}`;
+         input.ctx.textAlign = 'left';
+         input.ctx.fillText(input.hoveredDrawing.type.toUpperCase(), x + 9, y - 6);
+     }
+diff --git a/dist/cjs/core/render/pane-layout.js b/dist/cjs/core/render/pane-layout.js
+--- a/dist/cjs/core/render/pane-layout.js
++++ b/dist/cjs/core/render/pane-layout.js
+@@ -39,8 +39,8 @@ const computeMultiPaneLayout = (totalHeight, indicators, paneManager) => {
+         };
+     }
+     // Otherwise check if any indicators need a 'separate' pane (legacy behavior)
+-    const hasSeparate = indicators.some((indicator) => indicator.visible && indicator.pane === 'separate');
+-    if (!hasSeparate) {
++    const separateCount = indicators.filter((indicator) => indicator.visible && indicator.pane === 'separate').length;
++    if (separateCount === 0) {
+         return {
+             mainHeight: Math.max(1, totalHeight),
+             indicatorHeight: 0,
+@@ -49,7 +49,10 @@ const computeMultiPaneLayout = (totalHeight, indicators, paneManager) => {
+     }
+     // Auto-create a default pane when legacy 'separate' indicators exist
+     // but no explicit panes were configured
+-    const ratio = paneManager.getUserPanesRatio();
++    // Room for each of them, until the user drags the divider.
++    const ratio = paneManager.userSized
++        ? paneManager.getUserPanesRatio()
++        : Math.min(0.56, 0.08 + 0.16 * separateCount);
+     const clampedRatio = Math.max(0.12, Math.min(0.65, ratio));
+     const indicatorHeight = Math.max(120, Math.floor(totalHeight * clampedRatio));
+     return {
+diff --git a/dist/cjs/react/FastFinancialChartCanvas.js b/dist/cjs/react/FastFinancialChartCanvas.js
+--- a/dist/cjs/react/FastFinancialChartCanvas.js
++++ b/dist/cjs/react/FastFinancialChartCanvas.js
+@@ -275,7 +275,7 @@ exports.FastFinancialChartCanvas = (0, react_1.memo)((0, react_1.forwardRef)(fun
+                     left: 0,
+                     top: 0,
+                     zIndex: 20,
+-                }, ref: overlayCanvasRef }), (0, jsx_runtime_1.jsx)("canvas", { style: { position: 'absolute', left: 0, top: 0, zIndex: 30 }, ref: uiCanvasRef }), (0, jsx_runtime_1.jsxs)("div", { style: {
++                }, ref: overlayCanvasRef }), (0, jsx_runtime_1.jsx)("canvas", { style: { position: 'absolute', left: 0, top: 0, zIndex: 30 }, ref: uiCanvasRef }), (0, jsx_runtime_1.jsxs)("div", { "data-chart-panes": "", style: {
+                     position: 'absolute',
+                     bottom: 0,
+                     left: 0,
+diff --git a/dist/cjs/types/theme.d.ts b/dist/cjs/types/theme.d.ts
+--- a/dist/cjs/types/theme.d.ts
++++ b/dist/cjs/types/theme.d.ts
+@@ -49,6 +49,8 @@ export type ChartLayoutConfig = {
+     timeAxisHeight: number;
+     gridRows: number;
+     gridColumns: number;
++    /** False when the host shows its own indicator names. Default true. */
++    indicatorTitles?: boolean;
+ };
+ export type ChartTheme = {
+     background: string;
+@@ -63,6 +65,10 @@ export type ChartTheme = {
+     hudBg: string;
+     hudText: string;
+     fontFamilyMono: string;
++    /** Face for words and dates: the time axis, line titles, markers. Falls back to `fontFamilyMono`. */
++    fontFamilyLabel?: string;
++    /** Size for the same, in CSS pixels. Falls back to one under `fontSizeAxis`. */
++    fontSizeLabel?: number;
+     fontSizeAxis: number;
+     fontSizeHud: number;
+     menuZ: number;
+diff --git a/dist/esm/core/engine/chart-engine.js b/dist/esm/core/engine/chart-engine.js
+index efb52749a77203e9b7660d84f15375f283189383..d389a8dc10a3298699e7ab7ded446b454eb25c0a 100644
+--- a/dist/esm/core/engine/chart-engine.js
++++ b/dist/esm/core/engine/chart-engine.js
+@@ -466,6 +466,10 @@ export class ChartEngine {
+     setupResizeObserver() {
+         this.resizeObserver = new ResizeObserver(() => {
+             this.resize();
++            // Sizing a canvas empties it, and this runs after the frame's
++            // callbacks. Paint here, or a chart blinks for as long as its box
++            // is being resized.
++            this.renderFrame();
+         });
+         this.resizeObserver.observe(this.elements.container);
+     }
+diff --git a/dist/esm/core/engine/chart-store.js b/dist/esm/core/engine/chart-store.js
+--- a/dist/esm/core/engine/chart-store.js
++++ b/dist/esm/core/engine/chart-store.js
+@@ -340,7 +340,8 @@ export class ChartStore {
+             },
+             ...this.state.indicators.slice(index + 1),
+         ];
+-        this.state.indicatorResults.delete(id);
++        // The last result stays until the new one is computed, so a change of
++        // settings never blinks the line off the chart.
+         this.emitEvent({
+             type: 'indicatorsChange',
+             payload: {
+diff --git a/dist/esm/core/engine/pane-manager.js b/dist/esm/core/engine/pane-manager.js
+--- a/dist/esm/core/engine/pane-manager.js
++++ b/dist/esm/core/engine/pane-manager.js
+@@ -20,6 +20,8 @@ export class PaneManager {
+     cachedLayout = null;
+     /** Fraction of total height reserved for user panes (default 0.28) */
+     userPanesRatio = 0.28;
++    /** True once the user has dragged the divider: their size wins from then on. */
++    userSized = false;
+     // ── Public API ────────────────────────────────────────────────
+     addPane(input) {
+         const id = input?.id ?? createPaneId();
+@@ -87,6 +89,7 @@ export class PaneManager {
+     }
+     setUserPanesRatio(ratio) {
+         this.userPanesRatio = Math.max(0.12, Math.min(0.65, ratio));
++        this.userSized = true;
+         this.invalidateLayout();
+     }
+     /**
+diff --git a/dist/esm/core/indicators/presenters/parabolic-sar-presenter.js b/dist/esm/core/indicators/presenters/parabolic-sar-presenter.js
+--- a/dist/esm/core/indicators/presenters/parabolic-sar-presenter.js
++++ b/dist/esm/core/indicators/presenters/parabolic-sar-presenter.js
+@@ -27,7 +27,10 @@ export const parabolicSarPresenter = (context) => {
+             bearPoints.push({ x, y });
+         }
+     }
+-    drawDots(ctx, bullPoints, theme.indicator.supertrend.up, 2);
+-    drawDots(ctx, bearPoints, theme.indicator.supertrend.down, 2);
++    // 'line': one colour, the indicator's own. Which side of the price the dots
++    // are on already says which way.
++    const own = theme.indicator.supertrend.up === 'line' ? context.indicator.color : null;
++    drawDots(ctx, bullPoints, own ?? theme.indicator.supertrend.up, 2);
++    drawDots(ctx, bearPoints, own ?? theme.indicator.supertrend.down, 2);
+ };
+ //# sourceMappingURL=parabolic-sar-presenter.js.map
+\ No newline at end of file
+diff --git a/dist/esm/core/indicators/presenters/supertrend-presenter.js b/dist/esm/core/indicators/presenters/supertrend-presenter.js
+--- a/dist/esm/core/indicators/presenters/supertrend-presenter.js
++++ b/dist/esm/core/indicators/presenters/supertrend-presenter.js
+@@ -1,6 +1,6 @@
+ import { findBarIndexByTs } from '../../data/binary-search.js';
+ import { computePriceRange, valueToY } from '../../data/scales.js';
+-import { drawTitleLabel, strokeColorSwitchingLine } from './utils.js';
++import { drawTitleLabel, strokeColorSwitchingLine, strokeLine } from './utils.js';
+ import { getVisibleBars, isIndexVisible } from '../../data/viewport-slicer.js';
+ export const supertrendPresenter = (context) => {
+     const { ctx, width, height, theme, indicator } = context;
+@@ -25,7 +25,21 @@ export const supertrendPresenter = (context) => {
+             : theme.indicator.supertrend.down;
+         points.push({ x, y, color });
+     }
+-    strokeColorSwitchingLine(ctx, points, 2);
++    // 'line': one colour, the indicator's own, broken where the side changes.
++    if (theme.indicator.supertrend.up === 'line') {
++        let run = [];
++        for (const point of points) {
++            if (run.length > 0 && run[0].color !== point.color) {
++                strokeLine(ctx, run, indicator.color, 2);
++                run = [];
++            }
++            run.push(point);
++        }
++        strokeLine(ctx, run, indicator.color, 2);
++    }
++    else {
++        strokeColorSwitchingLine(ctx, points, 2);
++    }
+     const period = indicator.params.period ?? 10;
+     const mult = indicator.params.multiplier ?? 3;
+     drawTitleLabel(ctx, `ST(${period},${mult})`, indicator.color, theme);
+diff --git a/dist/esm/core/indicators/presenters/utils.js b/dist/esm/core/indicators/presenters/utils.js
+--- a/dist/esm/core/indicators/presenters/utils.js
++++ b/dist/esm/core/indicators/presenters/utils.js
+@@ -90,6 +90,9 @@ export const drawGuideLines = (ctx, levels, range, width, height, color, theme)
+ };
+ /** Draw an indicator title label in the top-left corner of a pane. */
+ export const drawTitleLabel = (ctx, text, color, theme) => {
++    // The host names its indicators itself.
++    if (theme.layout?.indicatorTitles === false)
++        return;
+     ctx.save();
+     ctx.textAlign = 'left';
+     ctx.fillStyle = color;
+diff --git a/dist/esm/core/mcp/executor.js b/dist/esm/core/mcp/executor.js
+index 00151318cd04ca9009f409f780f70b114d0c4c0e..0b4f2f513521bbebd606c122dedbe5d58ad441a3 100644
+--- a/dist/esm/core/mcp/executor.js
++++ b/dist/esm/core/mcp/executor.js
+@@ -404,6 +404,91 @@ export class ChartMcpExecutor {
+                             includeOverlays: payload.includeOverlays,
+                         },
+                     });
++                // Panes, primitives and custom series: the engine checks what is
++                // in them, so only what the schema calls required is checked here.
++                case 'addPane':
++                    return this.controller?.executeCommand({
++                        type: 'addPane',
++                        payload: payload,
++                    });
++                case 'removePane':
++                    return this.controller?.executeCommand({
++                        type: 'removePane',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'swapPanes':
++                    return this.controller?.executeCommand({
++                        type: 'swapPanes',
++                        payload: {
++                            paneId1: asString(payload.paneId1, 'paneId1', toolName, {
++                                required: true,
++                            }),
++                            paneId2: asString(payload.paneId2, 'paneId2', toolName, {
++                                required: true,
++                            }),
++                        },
++                    });
++                case 'updatePane':
++                    return this.controller?.executeCommand({
++                        type: 'updatePane',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                            patch: assertObject(payload.patch, toolName),
++                        },
++                    });
++                case 'getPaneLayout':
++                    return this.controller?.executeCommand({
++                        type: 'getPaneLayout',
++                        payload: {},
++                    });
++                case 'addPrimitive':
++                    asString(payload.seriesId, 'seriesId', toolName, { required: true });
++                    return this.controller?.executeCommand({
++                        type: 'addPrimitive',
++                        payload: payload,
++                    });
++                case 'removePrimitive':
++                    return this.controller?.executeCommand({
++                        type: 'removePrimitive',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'listPrimitives':
++                    return this.controller?.executeCommand({
++                        type: 'listPrimitives',
++                        payload: {},
++                    });
++                case 'addCustomSeries':
++                    asString(payload.id, 'id', toolName, { required: true });
++                    asString(payload.type, 'type', toolName, { required: true });
++                    asArray(payload.bars, 'bars', toolName, (bar) => assertObject(bar, toolName));
++                    return this.controller?.executeCommand({
++                        type: 'addCustomSeries',
++                        payload: payload,
++                    });
++                case 'removeCustomSeries':
++                    return this.controller?.executeCommand({
++                        type: 'removeCustomSeries',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'updateCustomSeriesData':
++                    return this.controller?.executeCommand({
++                        type: 'updateCustomSeriesData',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                            bars: asArray(payload.bars, 'bars', toolName, (bar) => assertObject(bar, toolName)),
++                        },
++                    });
++                case 'listCustomSeries':
++                    return this.controller?.executeCommand({
++                        type: 'listCustomSeries',
++                        payload: {},
++                    });
+                 default:
+                     throw new Error(`Unsupported MCP tool: ${toolName}`);
+             }
+diff --git a/dist/esm/core/render/canvas2d/grid-pass.js b/dist/esm/core/render/canvas2d/grid-pass.js
+--- a/dist/esm/core/render/canvas2d/grid-pass.js
++++ b/dist/esm/core/render/canvas2d/grid-pass.js
+@@ -1,18 +1,3 @@
+-/** #rgb / #rrggbb → `rgba(r,g,b,a)`; passes through anything already non-hex. */
+-const withAlpha = (color, alpha) => {
+-    if (color[0] !== '#')
+-        return color;
+-    let hex = color.slice(1);
+-    if (hex.length === 3) {
+-        hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+-    }
+-    if (hex.length !== 6)
+-        return color;
+-    const r = parseInt(hex.slice(0, 2), 16);
+-    const g = parseInt(hex.slice(2, 4), 16);
+-    const b = parseInt(hex.slice(4, 6), 16);
+-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+-};
+ /**
+  * Renders the background fill and grid lines on a dedicated canvas layer
+  * that sits BEHIND the WebGL price data (z-index 5 vs WebGL z-index 10).
+@@ -32,29 +17,19 @@ export const renderGridPass = (input) => {
+     // Base background (covers entire canvas including axis areas)
+     ctx.fillStyle = theme.background;
+     ctx.fillRect(0, 0, width, height);
+-    // Warm Precision depth — a soft accent glow off the top-right corner and a
+-    // gentle bottom vignette so the tape reads as lit graphite, not a flat void.
+-    // Confined to the chart area (not the axis strips). Both are whisper-subtle.
+-    const glow = ctx.createRadialGradient(chartWidth * 0.86, chartHeight * -0.08, 0, chartWidth * 0.86, chartHeight * -0.08, Math.max(chartWidth, chartHeight) * 0.9);
+-    glow.addColorStop(0, withAlpha(theme.selection, 0.1));
+-    glow.addColorStop(1, withAlpha(theme.selection, 0));
+-    ctx.fillStyle = glow;
+-    ctx.fillRect(0, 0, chartWidth, chartHeight);
+-    const vignette = ctx.createLinearGradient(0, chartHeight * 0.72, 0, chartHeight);
+-    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+-    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.07)');
+-    ctx.fillStyle = vignette;
+-    ctx.fillRect(0, 0, chartWidth, chartHeight);
+     // Grid lines (chart area only, not axis areas)
+     ctx.strokeStyle = theme.grid;
+     ctx.lineWidth = 1;
+-    for (let row = 0; row <= gridRows; row += 1) {
++    for (let row = 1; row < gridRows; row += 1) {
+         const y = (row / gridRows) * chartHeight;
+         ctx.beginPath();
+         ctx.moveTo(0, y);
+         ctx.lineTo(chartWidth, y);
+         ctx.stroke();
+     }
++    // No columns asked for: price lines only.
++    if (gridColumns === 0)
++        return;
+     const ticks = input.timeTicks;
+     if (ticks && ticks.length > 0) {
+         for (const tick of ticks) {
+diff --git a/dist/esm/core/render/canvas2d/markers-pass.js b/dist/esm/core/render/canvas2d/markers-pass.js
+--- a/dist/esm/core/render/canvas2d/markers-pass.js
++++ b/dist/esm/core/render/canvas2d/markers-pass.js
+@@ -95,7 +95,7 @@ export const renderMarkersPass = (input) => {
+         // Text label below/above the shape
+         if (marker.text) {
+             ctx.fillStyle = marker.color;
+-            ctx.font = `${Math.max(8, theme.fontSizeAxis - 2)}px ${theme.fontFamilyMono}`;
++            ctx.font = `${Math.max(8, (theme.fontSizeLabel ?? theme.fontSizeAxis - 1) - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
+             ctx.textAlign = 'center';
+             const textY = marker.position === 'belowBar' ? y + size / 2 + 12 : y - size / 2 - 4;
+             ctx.fillText(marker.text, x, textY);
+diff --git a/dist/esm/core/render/canvas2d/text-overlay-pass.js b/dist/esm/core/render/canvas2d/text-overlay-pass.js
+--- a/dist/esm/core/render/canvas2d/text-overlay-pass.js
++++ b/dist/esm/core/render/canvas2d/text-overlay-pass.js
+@@ -175,14 +175,16 @@ export const renderTextOverlayPass = (input) => {
+             // Title label
+             if (priceLine.title) {
+                 ctx.fillStyle = priceLine.color;
+-                ctx.font = `${Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyMono}`;
++                ctx.font = `${theme.fontSizeLabel ?? Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
+                 ctx.textAlign = 'left';
+                 ctx.fillText(priceLine.title, 4, y - 4);
+             }
+             // Axis label
+             if (priceAxisVisible && priceLine.axisLabelVisible !== false) {
+                 ctx.fillStyle = priceLine.color;
+-                ctx.fillRect(chartWidth + 1, y - 8, priceAxisWidth - 2, 16);
++                ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, y - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
+                 ctx.fillStyle = theme.axisBackground;
+                 ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+                 ctx.textAlign = 'right';
+@@ -205,17 +207,19 @@ export const renderTextOverlayPass = (input) => {
+         ctx.stroke();
+     }
+     // Time axis border (horizontal separator between chart and time axis)
+-    ctx.strokeStyle = theme.grid;
+-    ctx.beginPath();
+-    ctx.moveTo(0, chartHeight);
+-    ctx.lineTo(chartWidth, chartHeight);
+-    ctx.stroke();
++    if (theme.layout.gridColumns > 0) {
++        ctx.strokeStyle = theme.grid;
++        ctx.beginPath();
++        ctx.moveTo(0, chartHeight);
++        ctx.lineTo(chartWidth, chartHeight);
++        ctx.stroke();
++    }
+     // ── Price axis labels ──
+     if (priceAxisVisible && ps?.ticksVisible !== false) {
+         ctx.fillStyle = theme.axisText;
+         ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+         ctx.textAlign = 'right';
+-        for (let tick = 0; tick <= gridRows; tick += 1) {
++        for (let tick = 1; tick < gridRows; tick += 1) {
+             const ratio = tick / gridRows;
+             const y = ratio * chartHeight;
+             // Compute the display-space price from the Y position
+@@ -236,7 +240,9 @@ export const renderTextOverlayPass = (input) => {
+             if (!resolved)
+                 continue;
+             ctx.fillStyle = color;
+-            ctx.fillRect(chartWidth + 1, resolved.y - 8, priceAxisWidth - 2, 16);
++            ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, resolved.y - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
+             ctx.fillStyle = theme.axisBackground;
+             ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+             ctx.textAlign = 'right';
+@@ -253,8 +259,10 @@ export const renderTextOverlayPass = (input) => {
+         const lastCloseYLC = valueToYScaled(lastCloseDisplayLC, yRange, chartHeight, mode);
+         if (lastCloseYLC >= 0 && lastCloseYLC <= chartHeight) {
+             ctx.fillStyle = lastCloseColor;
+-            ctx.fillRect(chartWidth + 1, lastCloseYLC - 8, priceAxisWidth - 2, 16);
+-            ctx.fillStyle = '#ffffff';
++            ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, lastCloseYLC - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
++            ctx.fillStyle = theme.axisBackground;
+             ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+             ctx.textAlign = 'right';
+             ctx.fillText(formatPrice(lastCloseDisplayLC, precision, mode, customPriceFmt), width - 6, lastCloseYLC + 4);
+diff --git a/dist/esm/core/render/canvas2d/time-ticks.js b/dist/esm/core/render/canvas2d/time-ticks.js
+--- a/dist/esm/core/render/canvas2d/time-ticks.js
++++ b/dist/esm/core/render/canvas2d/time-ticks.js
+@@ -111,7 +111,7 @@ const getMonthNames = (locale) => {
+ const textWidthCache = new Map();
+ const MAX_WIDTH_CACHE = 512;
+ /** Font used for time-axis labels. Shared so measurement matches rendering. */
+-export const timeAxisFont = (theme) => `${Math.max(8, theme.fontSizeAxis - 1)}px ${theme.fontFamilyMono}`;
++export const timeAxisFont = (theme) => `${theme.fontSizeLabel ?? Math.max(8, theme.fontSizeAxis - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
+ /**
+  * Builds a memoized `measureText` for one font. The axis redraws on every live
+  * tick, and the same handful of label strings recur frame after frame, so the
+diff --git a/dist/esm/core/render/canvas2d/ui-overlay-pass.js b/dist/esm/core/render/canvas2d/ui-overlay-pass.js
+--- a/dist/esm/core/render/canvas2d/ui-overlay-pass.js
++++ b/dist/esm/core/render/canvas2d/ui-overlay-pass.js
+@@ -94,7 +94,9 @@ export const renderUiOverlayPass = (input) => {
+         const crossPrice = yToValueScaled(input.crosshair.y, input.range, chartHeight, mode);
+         input.ctx.fillStyle =
+             horzLine?.labelBackgroundColor ?? `${input.theme.crosshair}cc`;
+-        input.ctx.fillRect(chartWidth + 1, input.crosshair.y - 8, priceAxisW - 2, 16);
++        input.ctx.beginPath();
++        input.ctx.roundRect(chartWidth + 1, input.crosshair.y - 10, priceAxisW - 2, 20, 5);
++        input.ctx.fill();
+         input.ctx.fillStyle = input.theme.hudText;
+         input.ctx.font = `${input.theme.fontSizeAxis}px ${input.theme.fontFamilyMono}`;
+         input.ctx.textAlign = 'right';
+@@ -121,13 +123,17 @@ export const renderUiOverlayPass = (input) => {
+         const lastBarVis = input.bars[visible.end];
+         const spanMs = firstBar && lastBarVis ? Math.abs(lastBarVis.ts - firstBar.ts) : 0;
+         const label = formatCrosshairTime(bar, spanMs, input.tickMarkFormatter, input.timeFormatter);
+-        input.ctx.font = `${Math.max(8, input.theme.fontSizeAxis - 1)}px ${input.theme.fontFamilyMono}`;
+-        const labelWidth = input.ctx.measureText(label).width + 8;
++        input.ctx.font = `${input.theme.fontSizeLabel ?? Math.max(8, input.theme.fontSizeAxis - 1)}px ${input.theme.fontFamilyLabel ?? input.theme.fontFamilyMono}`;
++        const labelWidth = input.ctx.measureText(label).width + 12;
+         input.ctx.fillStyle = `${input.theme.crosshair}cc`;
+-        input.ctx.fillRect(input.crosshair.x - labelWidth / 2, chartHeight + 1, labelWidth, timeAxisH - 2);
++        input.ctx.beginPath();
++        input.ctx.roundRect(input.crosshair.x - labelWidth / 2, chartHeight + 1, labelWidth, timeAxisH - 2, 5);
++        input.ctx.fill();
+         input.ctx.fillStyle = input.theme.hudText;
+         input.ctx.textAlign = 'center';
+-        input.ctx.fillText(label, input.crosshair.x, input.height - 6);
++        input.ctx.textBaseline = 'middle';
++        input.ctx.fillText(label, input.crosshair.x, chartHeight + timeAxisH / 2);
++        input.ctx.textBaseline = 'alphabetic';
+     }
+     if (input.hoveredDrawing) {
+         const pointAnchor = input.hoveredDrawing.type === 'line' ||
+@@ -153,7 +159,7 @@ export const renderUiOverlayPass = (input) => {
+         input.ctx.fillStyle = input.theme.hudBg;
+         input.ctx.fillRect(x + 6, y - 16, 72, 14);
+         input.ctx.fillStyle = input.theme.hudText;
+-        input.ctx.font = `${input.theme.fontSizeHud}px ${input.theme.fontFamilyMono}`;
++        input.ctx.font = `${input.theme.fontSizeHud}px ${input.theme.fontFamilyLabel ?? input.theme.fontFamilyMono}`;
+         input.ctx.textAlign = 'left';
+         input.ctx.fillText(input.hoveredDrawing.type.toUpperCase(), x + 9, y - 6);
+     }
+diff --git a/dist/esm/core/render/pane-layout.js b/dist/esm/core/render/pane-layout.js
+--- a/dist/esm/core/render/pane-layout.js
++++ b/dist/esm/core/render/pane-layout.js
+@@ -35,8 +35,8 @@ export const computeMultiPaneLayout = (totalHeight, indicators, paneManager) =>
+         };
+     }
+     // Otherwise check if any indicators need a 'separate' pane (legacy behavior)
+-    const hasSeparate = indicators.some((indicator) => indicator.visible && indicator.pane === 'separate');
+-    if (!hasSeparate) {
++    const separateCount = indicators.filter((indicator) => indicator.visible && indicator.pane === 'separate').length;
++    if (separateCount === 0) {
+         return {
+             mainHeight: Math.max(1, totalHeight),
+             indicatorHeight: 0,
+@@ -45,7 +45,10 @@ export const computeMultiPaneLayout = (totalHeight, indicators, paneManager) =>
+     }
+     // Auto-create a default pane when legacy 'separate' indicators exist
+     // but no explicit panes were configured
+-    const ratio = paneManager.getUserPanesRatio();
++    // Room for each of them, until the user drags the divider.
++    const ratio = paneManager.userSized
++        ? paneManager.getUserPanesRatio()
++        : Math.min(0.56, 0.08 + 0.16 * separateCount);
+     const clampedRatio = Math.max(0.12, Math.min(0.65, ratio));
+     const indicatorHeight = Math.max(120, Math.floor(totalHeight * clampedRatio));
+     return {
+diff --git a/dist/esm/react/FastFinancialChartCanvas.js b/dist/esm/react/FastFinancialChartCanvas.js
+--- a/dist/esm/react/FastFinancialChartCanvas.js
++++ b/dist/esm/react/FastFinancialChartCanvas.js
+@@ -272,7 +272,7 @@ export const FastFinancialChartCanvas = memo(forwardRef(function FastFinancialCh
+                     left: 0,
+                     top: 0,
+                     zIndex: 20,
+-                }, ref: overlayCanvasRef }), _jsx("canvas", { style: { position: 'absolute', left: 0, top: 0, zIndex: 30 }, ref: uiCanvasRef }), _jsxs("div", { style: {
++                }, ref: overlayCanvasRef }), _jsx("canvas", { style: { position: 'absolute', left: 0, top: 0, zIndex: 30 }, ref: uiCanvasRef }), _jsxs("div", { "data-chart-panes": "", style: {
+                     position: 'absolute',
+                     bottom: 0,
+                     left: 0,
+diff --git a/dist/esm/types/theme.d.ts b/dist/esm/types/theme.d.ts
+--- a/dist/esm/types/theme.d.ts
++++ b/dist/esm/types/theme.d.ts
+@@ -49,6 +49,8 @@ export type ChartLayoutConfig = {
+     timeAxisHeight: number;
+     gridRows: number;
+     gridColumns: number;
++    /** False when the host shows its own indicator names. Default true. */
++    indicatorTitles?: boolean;
+ };
+ export type ChartTheme = {
+     background: string;
+@@ -63,6 +65,10 @@ export type ChartTheme = {
+     hudBg: string;
+     hudText: string;
+     fontFamilyMono: string;
++    /** Face for words and dates: the time axis, line titles, markers. Falls back to `fontFamilyMono`. */
++    fontFamilyLabel?: string;
++    /** Size for the same, in CSS pixels. Falls back to one under `fontSizeAxis`. */
++    fontSizeLabel?: number;
+     fontSizeAxis: number;
+     fontSizeHud: number;
+     menuZ: number;
+diff --git a/dist/cjs/core/data/scales.js b/dist/cjs/core/data/scales.js
+index 7baa86f..2c73307 100644
+--- a/dist/cjs/core/data/scales.js
++++ b/dist/cjs/core/data/scales.js
+@@ -39,6 +39,18 @@ exports.computePriceRange = computePriceRange;
+  * before computing min/max.
+  */
+ const computePriceRangeForMode = (bars, mode, paddingRatio = 0.05) => {
++    if (mode === 'logarithmic') {
++        // The padding is a share of what is drawn, and that is the logarithm. A
++        // share of the prices ends below zero once they span enough.
++        const range = (0, exports.computePriceRange)(bars, 0);
++        if (range.min > 0) {
++            const padding = Math.log(range.max / range.min) * paddingRatio;
++            return {
++                min: range.min * Math.exp(-padding),
++                max: range.max * Math.exp(padding),
++            };
++        }
++    }
+     if (mode === 'normal' || mode === 'logarithmic') {
+         return (0, exports.computePriceRange)(bars, paddingRatio);
+     }
+@@ -218,18 +230,27 @@ exports.inverseScaleTransform = inverseScaleTransform;
+  * This makes the data occupy only the middle portion of the chart.
+  * When inverted, the range is flipped (min > max) so higher prices appear at the bottom.
+  */
+-const expandRangeForMargins = (range, margins, inverted) => {
++const expandRangeForMargins = (range, margins, inverted, mode = 'normal') => {
+     let result = range;
+     if (margins) {
+         const topRatio = Math.max(0, Math.min(0.5, margins.top));
+         const bottomRatio = Math.max(0, Math.min(0.5, margins.bottom));
+         if (topRatio !== 0 || bottomRatio !== 0) {
+-            const spread = range.max - range.min;
+             const usable = Math.max(0.1, 1 - topRatio - bottomRatio);
+-            result = {
+-                min: range.min - spread * (bottomRatio / usable),
+-                max: range.max + spread * (topRatio / usable),
+-            };
++            if (mode === 'logarithmic' && range.min > 0) {
++                const spread = Math.log(range.max / range.min);
++                result = {
++                    min: range.min * Math.exp(-spread * (bottomRatio / usable)),
++                    max: range.max * Math.exp(spread * (topRatio / usable)),
++                };
++            }
++            else {
++                const spread = range.max - range.min;
++                result = {
++                    min: range.min - spread * (bottomRatio / usable),
++                    max: range.max + spread * (topRatio / usable),
++                };
++            }
+         }
+     }
+     if (inverted) {
+diff --git a/dist/cjs/core/render/webgl/passes/price-pass.js b/dist/cjs/core/render/webgl/passes/price-pass.js
+index 3e7259e..2c535ea 100644
+--- a/dist/cjs/core/render/webgl/passes/price-pass.js
++++ b/dist/cjs/core/render/webgl/passes/price-pass.js
+@@ -521,7 +521,7 @@ const renderPricePass = (input) => {
+     const primaryVisibleBars = (0, viewport_slicer_js_1.getVisibleBars)(primarySeries.bars, input.viewport);
+     // For percentage/indexed modes, compute the range in the transformed space
+     const computedPrimaryRange = (0, scales_js_1.computePriceRangeForMode)(primaryVisibleBars, mode);
+-    const marginedRange = (0, scales_js_1.expandRangeForMargins)(computedPrimaryRange, input.scaleMargins, input.inverted);
++    const marginedRange = (0, scales_js_1.expandRangeForMargins)(computedPrimaryRange, input.scaleMargins, input.inverted, mode);
+     const yRange = input.yRangeOverride ?? marginedRange;
+     // Base price for percentage/indexed transforms (first visible bar's close)
+     const basePrice = primaryVisibleBars[0]?.close ?? 0;
+@@ -602,7 +602,7 @@ const renderPricePass = (input) => {
+             : [];
+         const transformedRange = (0, scales_js_1.computePriceRangeForMode)(transformedVisibleBars, mode);
+         const transformedYRange = input.yRangeOverride ??
+-            (0, scales_js_1.expandRangeForMargins)(transformedRange, input.scaleMargins, input.inverted);
++            (0, scales_js_1.expandRangeForMargins)(transformedRange, input.scaleMargins, input.inverted, mode);
+         const transformedUniforms = (0, viewport_uniforms_js_1.computeViewportUniforms)(input.viewport, transformedYRange, mode, transformedVisibleBars[0]?.close ?? basePrice, input.canvasPixelWidth, input.canvasPixelHeight);
+         if (!isViewportOnly) {
+             state.cachedCandleInstanceCount = fillCandleInstances(transformedBars, 'candles', input.candleProgram, indexOffset);
+diff --git a/dist/esm/core/data/scales.js b/dist/esm/core/data/scales.js
+index 9825eec..e0e1799 100644
+--- a/dist/esm/core/data/scales.js
++++ b/dist/esm/core/data/scales.js
+@@ -34,6 +34,18 @@ export const computePriceRange = (bars, paddingRatio = 0.05) => {
+  * before computing min/max.
+  */
+ export const computePriceRangeForMode = (bars, mode, paddingRatio = 0.05) => {
++    if (mode === 'logarithmic') {
++        // The padding is a share of what is drawn, and that is the logarithm. A
++        // share of the prices ends below zero once they span enough.
++        const range = computePriceRange(bars, 0);
++        if (range.min > 0) {
++            const padding = Math.log(range.max / range.min) * paddingRatio;
++            return {
++                min: range.min * Math.exp(-padding),
++                max: range.max * Math.exp(padding),
++            };
++        }
++    }
+     if (mode === 'normal' || mode === 'logarithmic') {
+         return computePriceRange(bars, paddingRatio);
+     }
+@@ -202,18 +214,27 @@ export const inverseScaleTransform = (screenY, height, margins, inverted) => {
+  * This makes the data occupy only the middle portion of the chart.
+  * When inverted, the range is flipped (min > max) so higher prices appear at the bottom.
+  */
+-export const expandRangeForMargins = (range, margins, inverted) => {
++export const expandRangeForMargins = (range, margins, inverted, mode = 'normal') => {
+     let result = range;
+     if (margins) {
+         const topRatio = Math.max(0, Math.min(0.5, margins.top));
+         const bottomRatio = Math.max(0, Math.min(0.5, margins.bottom));
+         if (topRatio !== 0 || bottomRatio !== 0) {
+-            const spread = range.max - range.min;
+             const usable = Math.max(0.1, 1 - topRatio - bottomRatio);
+-            result = {
+-                min: range.min - spread * (bottomRatio / usable),
+-                max: range.max + spread * (topRatio / usable),
+-            };
++            if (mode === 'logarithmic' && range.min > 0) {
++                const spread = Math.log(range.max / range.min);
++                result = {
++                    min: range.min * Math.exp(-spread * (bottomRatio / usable)),
++                    max: range.max * Math.exp(spread * (topRatio / usable)),
++                };
++            }
++            else {
++                const spread = range.max - range.min;
++                result = {
++                    min: range.min - spread * (bottomRatio / usable),
++                    max: range.max + spread * (topRatio / usable),
++                };
++            }
+         }
+     }
+     if (inverted) {
+diff --git a/dist/esm/core/render/webgl/passes/price-pass.js b/dist/esm/core/render/webgl/passes/price-pass.js
+index ad35dc8..5123429 100644
+--- a/dist/esm/core/render/webgl/passes/price-pass.js
++++ b/dist/esm/core/render/webgl/passes/price-pass.js
+@@ -516,7 +516,7 @@ export const renderPricePass = (input) => {
+     const primaryVisibleBars = getVisibleBars(primarySeries.bars, input.viewport);
+     // For percentage/indexed modes, compute the range in the transformed space
+     const computedPrimaryRange = computePriceRangeForMode(primaryVisibleBars, mode);
+-    const marginedRange = expandRangeForMargins(computedPrimaryRange, input.scaleMargins, input.inverted);
++    const marginedRange = expandRangeForMargins(computedPrimaryRange, input.scaleMargins, input.inverted, mode);
+     const yRange = input.yRangeOverride ?? marginedRange;
+     // Base price for percentage/indexed transforms (first visible bar's close)
+     const basePrice = primaryVisibleBars[0]?.close ?? 0;
+@@ -597,7 +597,7 @@ export const renderPricePass = (input) => {
+             : [];
+         const transformedRange = computePriceRangeForMode(transformedVisibleBars, mode);
+         const transformedYRange = input.yRangeOverride ??
+-            expandRangeForMargins(transformedRange, input.scaleMargins, input.inverted);
++            expandRangeForMargins(transformedRange, input.scaleMargins, input.inverted, mode);
+         const transformedUniforms = computeViewportUniforms(input.viewport, transformedYRange, mode, transformedVisibleBars[0]?.close ?? basePrice, input.canvasPixelWidth, input.canvasPixelHeight);
+         if (!isViewportOnly) {
+             state.cachedCandleInstanceCount = fillCandleInstances(transformedBars, 'candles', input.candleProgram, indexOffset);

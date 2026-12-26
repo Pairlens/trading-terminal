@@ -40,6 +40,8 @@ import {
   readDiscoverySnapshot,
   writeDiscoverySnapshot,
 } from '@/lib/dex/discovery-cache'
+import { noteCoins } from '@/stores/coin-points-store'
+
 /**
  * How often each column re-reads.
  *
@@ -107,7 +109,10 @@ export function useLaunchpadColumn(
       const result = await pluginManager.execute('market-data:launchpad', {
         action: stage,
       })
-      return (result as LaunchpadListing | null) ?? null
+      const listing = (result as LaunchpadListing | null) ?? null
+      // Every read is one more point on the line of each coin.
+      if (listing) noteCoins(listing.tokens, Date.now())
+      return listing
     },
     refetchInterval: REFRESH_MS[stage],
     staleTime: REFRESH_MS[stage] / 2,

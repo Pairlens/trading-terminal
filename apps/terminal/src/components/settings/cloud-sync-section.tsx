@@ -6,6 +6,7 @@ import {
   CircleCheck,
   Cloud,
   CloudOff,
+  Info,
   LayoutGrid,
   NotebookPen,
   Puzzle,
@@ -14,10 +15,21 @@ import {
   TriangleAlert,
   Workflow,
 } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '@pairlens/ui'
+import { Button } from '@pairlens/ui/components/ui/button'
 import { Switch } from '@pairlens/ui/components/ui/switch'
 
+import {
+  SettingsBlock,
+  SettingsNote,
+  SettingsPage,
+  SettingsRow,
+  SettingsRows,
+  SettingsTitle,
+} from './settings-kit'
 import type { SyncDomainId } from '@/lib/sync/sync-domains'
 import { SYNC_DOMAINS } from '@/lib/sync/sync-domains'
 import {
@@ -27,9 +39,12 @@ import {
 import { useCloudSyncPreferences, useSyncStatus } from '@/hooks/use-cloud-sync'
 import { useOptimisticSession } from '@/lib/session'
 import { track } from '@/lib/analytics-events'
+import { acceptMandatoryUpdate, updateButtonKey } from '@/lib/update-prompt'
+import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
+import { useUpdateRequired } from '@/stores/update-store'
 
 /**
- * Cloud Sync — what this device is willing to put in the account.
+ * Cloud sync: what this device is willing to put in the account.
  *
  * The copy carries as much weight as the switches. Turning something off never
  * deletes the copy already in the account, it just stops updating it; turning
@@ -52,26 +67,29 @@ export function CloudSyncSection() {
   const { t } = useTranslation()
   const { session } = useOptimisticSession()
   const preferences = useCloudSyncPreferences()
+  const outdated = useUpdateRequired()
+  const navigate = useNavigate()
+
+  const signIn = () => {
+    useSettingsDialogStore.getState().close()
+    void navigate({ to: '/sign-in' })
+  }
 
   // The nav entry is hidden without an App Server, so the only way to land
   // here with nothing to sync is being signed out.
   if (!session) {
     return (
-      <div className="max-w-4xl space-y-5">
-        <section className="rounded-xl border border-dashed p-5">
-          <div className="flex items-start gap-3">
-            <CloudOff className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-            <div>
-              <h3 className="font-medium">
-                {t('settings.cloudSync.signedOutTitle')}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t('settings.cloudSync.signedOut')}
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
+      <SettingsPage>
+        <SettingsTitle
+          title={t('settings.cloudSync.signedOutTitle')}
+          description={t('settings.cloudSync.signedOut')}
+        />
+        <div className="mt-5">
+          <Button size="lg" onClick={signIn}>
+            {t('settings.profile.signInButton')}
+          </Button>
+        </div>
+      </SettingsPage>
     )
   }
 
@@ -88,135 +106,139 @@ export function CloudSyncSection() {
   }
 
   return (
-    <div className="max-w-4xl space-y-5">
-      <section className="rounded-xl border p-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h3 className="font-medium">
-              {t('settings.cloudSync.masterTitle')}
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t('settings.cloudSync.masterDescription')}
-            </p>
-          </div>
-          <Switch checked={master} onCheckedChange={onMasterChange} />
-        </div>
-        <SyncStatusLine paused={!master} />
-      </section>
+    <SettingsPage>
+      <SettingsTitle
+        title={t('settings.cloudSync.masterTitle')}
+        description={t('settings.cloudSync.masterDescription')}
+      />
+      <SettingsRows>
+        <SettingsRow
+          title={<SyncStatusLine paused={!master} outdated={outdated} />}
+          labelFor="cloud-sync"
+          below={
+            outdated ? (
+              <Button className="mt-2.5" onClick={acceptMandatoryUpdate}>
+                {t(updateButtonKey)}
+              </Button>
+            ) : null
+          }
+        >
+          <Switch
+            id="cloud-sync"
+            aria-label={t('settings.cloudSync.masterTitle')}
+            checked={master}
+            onCheckedChange={onMasterChange}
+          />
+        </SettingsRow>
+      </SettingsRows>
 
-      <section className="rounded-xl border p-4">
-        <h3 className="font-medium">{t('settings.cloudSync.title')}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('settings.cloudSync.description')}
-        </p>
-
-        <div className="mt-4 space-y-2">
+      <SettingsBlock
+        title={t('settings.cloudSync.title')}
+        description={t('settings.cloudSync.description')}
+      >
+        <SettingsRows>
           {SYNC_DOMAINS.map((domain) => {
-            const Icon = DOMAIN_ICONS[domain.id]
             const on = preferences.domains[domain.id] !== false
             return (
-              <div
+              <SettingsRow
                 key={domain.id}
-                className={`flex items-start gap-3 rounded-lg border px-4 py-3 ${
-                  master ? '' : 'opacity-50'
-                }`}
+                icon={DOMAIN_ICONS[domain.id]}
+                title={t(domain.labelKey)}
+                description={t(domain.descriptionKey)}
+                labelFor={`sync-${domain.id}`}
+                className={master ? undefined : 'opacity-50'}
+                below={
+                  <>
+                    {/* Shown whether the row is on or off: the point is to
+                        warn before the switch is flipped, not to explain
+                        afterwards. */}
+                    {domain.cloudOnly ? (
+                      <SettingsNote
+                        icon={TriangleAlert}
+                        tone={!on && master ? 'caution' : 'quiet'}
+                        className="mt-1.5"
+                      >
+                        {t('settings.cloudSync.cloudOnlyWarning')}
+                      </SettingsNote>
+                    ) : null}
+                    {/* Only meaningful while the row is off: it says what
+                        deletions do NOT reach while syncing is paused. */}
+                    {domain.caveatKey && !on && master ? (
+                      <SettingsNote
+                        icon={TriangleAlert}
+                        tone="caution"
+                        className="mt-1.5"
+                      >
+                        {t(domain.caveatKey)}
+                      </SettingsNote>
+                    ) : null}
+                  </>
+                }
               >
-                <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{t(domain.labelKey)}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {t(domain.descriptionKey)}
-                  </p>
-                  {/* Shown whether the row is on or off: the point is to warn
-                    before the switch is flipped, not to explain afterwards. */}
-                  {domain.cloudOnly ? (
-                    <p
-                      className={`mt-1.5 flex items-start gap-1.5 text-xs ${
-                        !on && master
-                          ? 'text-amber-600 dark:text-amber-400'
-                          : 'text-muted-foreground'
-                      }`}
-                    >
-                      <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-                      <span>{t('settings.cloudSync.cloudOnlyWarning')}</span>
-                    </p>
-                  ) : null}
-                  {/* Only meaningful while the row is off — it describes what
-                    deletions do NOT reach while syncing is paused. */}
-                  {domain.caveatKey && !on && master ? (
-                    <p className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
-                      <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-                      <span>{t(domain.caveatKey)}</span>
-                    </p>
-                  ) : null}
-                </div>
                 <Switch
-                  className="mt-0.5"
+                  id={`sync-${domain.id}`}
                   checked={on}
                   disabled={!master}
                   onCheckedChange={(next) => onDomainChange(domain.id, next)}
                 />
-              </div>
+              </SettingsRow>
             )
           })}
-        </div>
-
-        <div className="mt-4 space-y-1.5 border-t pt-3 text-xs text-muted-foreground">
-          <p>{t('settings.cloudSync.deviceOnly')}</p>
-          <p>{t('settings.cloudSync.nothingDeleted')}</p>
-          <p>{t('settings.cloudSync.resumeNote')}</p>
-        </div>
-      </section>
-    </div>
+        </SettingsRows>
+        <SettingsNote icon={Info} className="mt-4">
+          <span className="grid gap-2">
+            <span>{t('settings.cloudSync.deviceOnly')}</span>
+            <span>{t('settings.cloudSync.nothingDeleted')}</span>
+            <span>{t('settings.cloudSync.resumeNote')}</span>
+          </span>
+        </SettingsNote>
+      </SettingsBlock>
+    </SettingsPage>
   )
 }
 
 /**
  * What the transport is doing right now. Paused wins over the last status:
  * "Synced" under a switch the user just turned off would read as a promise
- * that it is still keeping up.
+ * that it is still keeping up. An account that refuses this version comes
+ * next: nothing syncs until the update, whatever the last request said.
  */
-function SyncStatusLine({ paused }: { paused: boolean }) {
+function SyncStatusLine({
+  paused,
+  outdated,
+}: {
+  paused: boolean
+  outdated: boolean
+}) {
   const { t } = useTranslation()
   const status = useSyncStatus()
-
-  if (paused) {
-    return (
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <CloudOff className="size-3.5 shrink-0" />
-        {t('settings.cloudSync.pausedNotice')}
-      </p>
-    )
-  }
-
-  if (status === 'error') {
-    return (
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
-        <TriangleAlert className="size-3.5 shrink-0" />
-        {t('settings.cloudSync.status.error')}
-      </p>
-    )
-  }
-
-  if (status === 'syncing') {
-    return (
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <RefreshCw className="size-3.5 shrink-0 animate-spin" />
-        {t('settings.cloudSync.status.syncing')}
-      </p>
-    )
-  }
+  const [Icon, text] = paused
+    ? [CloudOff, t('settings.cloudSync.pausedNotice')]
+    : outdated
+      ? [CloudOff, t('updater.syncPaused')]
+      : status === 'error'
+        ? [TriangleAlert, t('settings.cloudSync.status.error')]
+        : status === 'syncing'
+          ? [RefreshCw, t('settings.cloudSync.status.syncing')]
+          : status === 'synced'
+            ? [CircleCheck, t('settings.cloudSync.status.synced')]
+            : [Cloud, t('settings.cloudSync.status.idle')]
 
   return (
-    <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-      {status === 'synced' ? (
-        <CircleCheck className="size-3.5 shrink-0" />
-      ) : (
-        <Cloud className="size-3.5 shrink-0" />
+    <span
+      className={cn(
+        'flex items-center gap-2.5',
+        !paused && (outdated || status === 'error') && 'text-caution',
       )}
-      {status === 'synced'
-        ? t('settings.cloudSync.status.synced')
-        : t('settings.cloudSync.status.idle')}
-    </p>
+    >
+      <Icon
+        aria-hidden
+        className={cn(
+          'size-[18px] shrink-0',
+          !paused && !outdated && status === 'syncing' && 'animate-spin',
+        )}
+      />
+      {text}
+    </span>
   )
 }

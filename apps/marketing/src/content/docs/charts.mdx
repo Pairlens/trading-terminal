@@ -1,10 +1,10 @@
 ---
 title: Fast Financial Charts
-description: Use the WebGL2 charting engine that powers Pairlens in your own app. Free, MIT-licensed, with 90 indicators, drawings, multi-pane layouts, and an MCP tool surface.
+description: Use the WebGL2 charting engine that powers Pairlens in your own app. Free, MIT-licensed, with 91 indicators, drawings, multi-pane layouts, and an MCP tool surface.
 group: builders
 order: 5
 eyebrow: For builders
-updated: 15 AUG 2026
+updated: 25 DEC 2026
 readTime: 3 min read
 ---
 
@@ -100,12 +100,13 @@ chartRef.current?.applyTicks(batchOfTicks) // burst ingestion for batched feeds
 
 ## What's in the box
 
-- **Sixteen chart types**, all GPU-accelerated: candles, Heikin-Ashi, hollow
+- **[Sixteen chart types](/charts/chart-types)**, all GPU-accelerated: candles, Heikin-Ashi, hollow
   candles, OHLC bars, high-low, line, step line, area, HLC area, baseline,
   histogram, column, Renko, line break, Kagi, point and figure.
-- **90 built-in indicators** computed off the main thread in a Web Worker:
+- **91 built-in indicators** computed off the main thread in a Web Worker:
   moving averages, oscillators, bands, trend, volume, volatility, statistical.
-- **Drawings** with magnet snapping, measurement labels, and undo/redo; custom
+  [See all of them on a live chart](/charts/indicators).
+- **[42 drawing tools](/charts/drawing-tools)** with magnet snapping, measurement labels, and undo/redo; custom
   shapes via `DrawingShapeDefinition`.
 - **Multi-pane layouts** with resizable separators and per-pane price scales.
 - **Four price-scale modes** (linear, log, percentage, indexed-to-100),
@@ -115,7 +116,8 @@ chartRef.current?.applyTicks(batchOfTicks) // burst ingestion for batched feeds
   (`addIndicator`, `setViewport`, `getVisibleData`, `screenshot`, …) so an AI
   agent or your automation can drive the chart the way a user does. This is
   the same surface the Pairlens assistant uses. See
-  [the MCP tool surface](/docs/chart-mcp).
+  [the MCP tool surface](/docs/chart-mcp), or
+  [run the tools in your browser](/charts/ai-tools).
 
 ## Entry points
 
@@ -150,26 +152,28 @@ Runtime theme updates only trigger the relevant overlay redraw paths.
   SDK](/docs/plugin-sdk).
 </Callout>
 
+## Where next?
+
 <NextSteps
   items={[
     {
-      tag: 'AI',
-      title: 'Drive the chart with the MCP tool surface',
+      title: 'Hand it to an agent',
+      note: 'The MCP tools of a chart',
       href: '/docs/chart-mcp',
     },
     {
-      tag: 'GitHub',
-      title: 'Full API docs in the README',
+      title: 'Read the full API',
+      note: 'In the README on GitHub',
       href: 'https://github.com/Pairlens/fast-financial-charts#readme',
     },
     {
-      tag: 'Live demo',
-      title: 'See the engine running on /charts',
+      title: 'See it running',
+      note: 'The live demo',
       href: '/charts',
     },
     {
-      tag: 'Builders',
-      title: 'Extend the terminal with the Plugin SDK',
+      title: 'Extend the terminal',
+      note: 'With the Plugin SDK',
       href: '/docs/plugin-sdk',
     },
   ]}

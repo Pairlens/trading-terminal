@@ -1,0 +1,115 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer components {
+  /* The assistant as one sentence you can type into. */
+  .pds-ask {
+    --hue-now: var(--hue, var(--field-iris));
+    position: relative;
+    isolation: isolate;
+    display: block;
+    margin: 0;
+    padding: var(--space-ask);
+    border-radius: var(--radius-ask);
+    background: var(--hue-now);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .pds-ask:focus-within::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 calc(var(--focus) + 1px) var(--ink);
+    pointer-events: none;
+  }
+  .pds-ask-text {
+    display: block;
+    width: 100%;
+    min-height: 2.06em;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: var(--type-ask);
+    letter-spacing: var(--track-ask);
+    resize: none;
+    outline: 0;
+    field-sizing: content;
+  }
+  .pds-ask-text::placeholder {
+    color: inherit;
+    opacity: 1;
+  }
+  /* Large display words may fade. Small ones on a field may not. */
+  .pds-ask-text:focus::placeholder {
+    opacity: 0.45;
+  }
+  .pds-caret {
+    display: inline-block;
+    width: 0.09em;
+    height: 0.84em;
+    margin-left: 0.06em;
+    border-radius: 3px;
+    background: currentColor;
+    vertical-align: -0.1em;
+    animation: pds-blink 1.1s steps(1) infinite;
+  }
+  .pds-ask-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-row);
+    margin-top: calc(var(--space-row) * 1.5);
+    font: var(--type-body);
+    font-weight: 500;
+  }
+  .pds-ask-send {
+    margin-left: auto;
+    background: var(--ink);
+    color: var(--white);
+  }
+  /* Rests on the field: the model picker. */
+  .pds-ask-pick {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65em;
+    height: var(--size-control);
+    padding: 0 1em 0 0.65em;
+    border: 0;
+    border-radius: var(--radius-tile);
+    background: var(--field-well);
+    color: inherit;
+    font: var(--type-control);
+    cursor: pointer;
+  }
+  /* A new request brings its own colour, poured out of the send button. */
+  .pds-pour {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--pour, transparent);
+  }
+  .pds-pour-on {
+    animation: pds-pour var(--time-pour) var(--ease-pour) both;
+  }
+}
+@keyframes pds-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes pds-pour {
+  from {
+    clip-path: circle(
+      0 at calc(100% - var(--size-round-large)) calc(100% - 60px)
+    );
+  }
+  to {
+    clip-path: circle(
+      150% at calc(100% - var(--size-round-large)) calc(100% - 60px)
+    );
+  }
+}

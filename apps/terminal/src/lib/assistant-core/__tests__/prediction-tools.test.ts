@@ -25,6 +25,7 @@ const EVENT: PredictionEventSummary = {
   volume: 1_300_000_000,
   liquidity: 79_800_000,
   endMs: Date.UTC(2028, 10, 7),
+  exclusive: true,
   markets: [
     {
       id: 'm-aoc',

@@ -1,0 +1,111 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/*
+ * The big, coloured pages you meet before the terminal itself: signing in, the
+ * lock, the tour. They are drawn on a 1440 by 900 page (402 wide on a phone)
+ * and grow with whatever holds them, a window or a dialog. One drawn pixel is
+ * `--u`, so `calc(var(--u) * 118)` is a 118px title at the size of the drawing.
+ */
+@property --u {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 1px;
+}
+
+.entry-stage {
+  container: entry / size;
+}
+
+.entry-stage > * {
+  --u: clamp(0.5px, min(100cqw / 1440, 100cqh / 900), 1.6px);
+}
+
+@container entry (width < 640px) {
+  .entry-stage > * {
+    --u: clamp(0.78px, min(100cqw / 402, 100cqh / 780), 1.35px);
+  }
+}
+
+/* A page wipes over the one before it, from the side you are going to. */
+.entry-wipe {
+  animation: entry-wipe 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.entry-wipe[data-back] {
+  animation-name: entry-wipe-back;
+}
+
+@keyframes entry-wipe {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes entry-wipe-back {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.entry-rise {
+  animation: entry-rise 0.55s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+@keyframes entry-rise {
+  from {
+    transform: translateY(calc(var(--u) * 46));
+  }
+}
+
+.entry-pop {
+  animation: entry-pop 0.3s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+@keyframes entry-pop {
+  from {
+    transform: scale(0.8) rotate(-2deg);
+  }
+}
+
+/* The keyhole closing behind you: from the whole screen to its own size. */
+.entry-shut {
+  animation: entry-shut 0.62s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes entry-shut {
+  from {
+    scale: 9;
+  }
+}
+
+/* The picture of a page that is being left: nothing in it starts over. */
+.entry-still,
+.entry-still * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Walking in through the glasses. The moves are set by lib/motion/walk-in. */
+html[data-walk-in]::view-transition-old(root),
+html[data-walk-in]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-wipe,
+  .entry-rise,
+  .entry-pop,
+  .entry-shut {
+    animation: none;
+  }
+}

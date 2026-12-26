@@ -26,18 +26,16 @@
 // Anything richer than this a page or pane publishes for itself with
 // `useAssistantSurface`.
 
-import { useCallback, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { useLocation } from '@tanstack/react-router'
 
 import { parseMarketRefPath } from '@pairlens/shared/market-ref'
 
-import { CHART_SERVICE_NAME } from './chart-service'
 import { useAssistantSurface } from './use-assistant-surface'
 import { WorkspaceAuthoringSurface } from './workspace-authoring-surface'
 import type { MarketRef } from '@pairlens/shared/market-ref'
-import type { ChartServiceHandle } from './chart-service'
 import type { AssistantSuggestion, AssistantSurfaceFocus } from './types'
-import { useServiceRegistry } from '@/lib/service-registry-context'
+import { useChartService } from '@/hooks/use-chart-service'
 import { customIndicatorRegistry } from '@/lib/indicators/custom-indicator-registry'
 import { TERMINAL_PAGES, pageForPath } from '@/lib/routing/pages'
 
@@ -137,19 +135,6 @@ function RouteSurface() {
 }
 
 // ── The chart ────────────────────────────────────────────────────────
-
-function useChartService(): ChartServiceHandle | null {
-  const services = useServiceRegistry()
-  const read = useCallback(
-    () => services.get<ChartServiceHandle>(CHART_SERVICE_NAME),
-    [services],
-  )
-  return useSyncExternalStore(
-    (listener) => services.onChange(CHART_SERVICE_NAME, listener),
-    read,
-    read,
-  )
-}
 
 /** The script-defined indicators this chart can render, title → type. */
 function customIndicatorEntries(): Array<{ title: string; type: string }> {

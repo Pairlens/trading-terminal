@@ -13,14 +13,13 @@
  * order. The templates are order plans (bracket, ladder, scale-out), not price
  * watchers. Price watchers are Notifications, one section up.
  */
-import { ArrowDownWideNarrow, Layers, Timer, Wallet } from 'lucide-react'
-
 import type { StarterTemplate } from '../starter-empty-state'
 import type {
   WorkflowEdgeDSL,
   WorkflowStepDSL,
 } from '@pairlens/workflow-engine/types'
 import type { TFunction } from 'i18next'
+import { layoutGraph } from '@/lib/assistant/graph-apply'
 import { useWorkflowStore } from '@/stores/workflow-store'
 import i18n from '@/lib/i18n'
 
@@ -31,7 +30,6 @@ type TemplateStep = {
   /** Local id, namespaced on apply so two templates never collide. */
   id: string
   type: string
-  position: { x: number; y: number }
   data: Record<string, unknown>
 }
 
@@ -43,35 +41,32 @@ type TemplateEdge = {
 }
 
 export type WorkflowTemplate = StarterTemplate & {
-  /** Where the seeded trigger goes, so the graph reads top-down. */
-  triggerPosition: { x: number; y: number }
   steps: Array<TemplateStep>
   edges: Array<TemplateEdge>
 }
 
-/** Buys or sells what the ticket says. Exits close what this order sent. */
-const entry = (position: { x: number; y: number }): TemplateStep => ({
+/**
+ * The order that opens the trade. The ticket only brings a side and an amount
+ * and places nothing by itself, so a plan with exits starts with this.
+ */
+const ENTRY: TemplateStep = {
   id: 'entry',
   type: 'market-order',
-  position,
   data: { side: 'inherit', sizeMode: 'percent', size: 100 },
-})
+}
 
 export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
   {
     id: 'bracket',
     title: 'Bracket the fill',
     description:
-      'The one every position wants: an exit above and an exit below, both resting the moment the order fills.',
-    icon: Layers,
+      'The one every position wants: a market order to get in, then an exit above it and an exit below it.',
     chips: ['Take profit +5%', 'Stop loss -3%'],
-    triggerPosition: { x: 250, y: 40 },
     steps: [
-      entry({ x: 250, y: 240 }),
+      ENTRY,
       {
         id: 'tp',
         type: 'take-profit',
-        position: { x: 20, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 5,
@@ -83,7 +78,6 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       {
         id: 'sl',
         type: 'stop-loss',
-        position: { x: 480, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 3,
@@ -95,8 +89,8 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     ],
     edges: [
       { source: TRIGGER_ID, target: 'entry' },
-      // The stop first: an exchange that holds the coins for one exit refuses
-      // the next, and that must not be the stop.
+      // The stop goes out first: where a venue holds the coins for one exit
+      // and refuses the other, it is not the stop that is missing.
       { source: 'entry', target: 'sl' },
       { source: 'entry', target: 'tp' },
     ],
@@ -106,15 +100,12 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     title: 'Scale out in three',
     description:
       'Take a third off at each of three levels instead of guessing one exit and living with it.',
-    icon: ArrowDownWideNarrow,
     chips: ['+2% / 33%', '+5% / 33%', '+10% / 34%'],
-    triggerPosition: { x: 250, y: 40 },
     steps: [
-      entry({ x: 250, y: 240 }),
+      ENTRY,
       {
         id: 'tp1',
         type: 'take-profit',
-        position: { x: -60, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 2,
@@ -126,7 +117,6 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       {
         id: 'tp2',
         type: 'take-profit',
-        position: { x: 250, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 5,
@@ -138,7 +128,6 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       {
         id: 'tp3',
         type: 'take-profit',
-        position: { x: 560, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 10,
@@ -160,14 +149,11 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     title: 'Ladder the entry',
     description:
       'Rest half the size 1% under the current price and half 2.5% under it, so a dip adds instead of hurting.',
-    icon: Wallet,
     chips: ['50% at -1%', '50% at -2.5%'],
-    triggerPosition: { x: 250, y: 40 },
     steps: [
       {
         id: 'rung1',
         type: 'limit-order',
-        position: { x: 20, y: 240 },
         data: {
           side: 'inherit',
           sizeMode: 'percent',
@@ -179,7 +165,6 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       {
         id: 'rung2',
         type: 'limit-order',
-        position: { x: 480, y: 240 },
         data: {
           side: 'inherit',
           sizeMode: 'percent',
@@ -199,27 +184,22 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     title: 'Cut it if it stalls',
     description:
       'Wait fifteen minutes, and if the trade is underwater by then, close it at market and move on.',
-    icon: Timer,
     chips: ['Wait 15m', 'Down 1%', 'Market out'],
-    triggerPosition: { x: 250, y: 20 },
     steps: [
-      entry({ x: 250, y: 200 }),
+      ENTRY,
       {
         id: 'pause',
         type: 'wait',
-        position: { x: 250, y: 400 },
         data: { duration: 15, unit: 'minutes' },
       },
       {
         id: 'check',
         type: 'condition',
-        position: { x: 250, y: 580 },
         data: { conditionType: 'percent-change', value: -1 },
       },
       {
         id: 'exit',
         type: 'market-order',
-        position: { x: 130, y: 800 },
         data: { side: 'opposite', sizeMode: 'percent', size: 100 },
       },
     ],
@@ -298,27 +278,27 @@ export function workflowTemplateGraph(template: WorkflowTemplate): {
   const resolve = (ref: string) =>
     ref === TRIGGER_ID ? TRIGGER_ID : stepId(ref)
 
-  return {
-    steps: [
-      {
-        id: TRIGGER_ID,
-        type: 'trigger',
-        position: template.triggerPosition,
-        data: {},
-      },
-      ...template.steps.map((step) => ({
-        id: stepId(step.id),
-        type: step.type,
-        position: step.position,
-        data: step.data,
-      })),
-    ],
-    edges: template.edges.map((edge, index) => ({
-      id: `tpl-${template.id}-e${index}`,
-      source: resolve(edge.source),
-      sourceHandle: edge.sourceHandle,
-      target: resolve(edge.target),
+  const steps = [
+    { id: TRIGGER_ID, type: 'trigger', data: {} },
+    ...template.steps.map(({ id, type, data }) => ({
+      id: stepId(id),
+      type,
+      data,
     })),
+  ]
+  const edges = template.edges.map((edge, index) => ({
+    id: `tpl-${template.id}-e${index}`,
+    source: resolve(edge.source),
+    sourceHandle: edge.sourceHandle,
+    target: resolve(edge.target),
+  }))
+  const spots = layoutGraph(steps, edges)
+  return {
+    steps: steps.map((step) => ({
+      ...step,
+      position: spots.get(step.id) ?? { x: 0, y: 0 },
+    })),
+    edges,
   }
 }
 
@@ -343,11 +323,10 @@ export function applyWorkflowTemplate(template: WorkflowTemplate): string {
 
   const { steps, edges } = workflowTemplateGraph(template)
 
-  // `createWorkflow` already seeded the trigger; only move it.
-  store.updateStepPosition(TRIGGER_ID, template.triggerPosition)
   for (const step of steps) {
-    if (step.id === TRIGGER_ID) continue
-    store.addStep(step)
+    // `createWorkflow` already seeded the trigger; only move it.
+    if (step.id === TRIGGER_ID) store.updateStepPosition(step.id, step.position)
+    else store.addStep(step)
   }
   for (const edge of edges) store.addEdge(edge)
 

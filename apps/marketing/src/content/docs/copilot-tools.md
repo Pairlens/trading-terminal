@@ -13,8 +13,9 @@ The assistant's agentic loop runs in the terminal, not on a server. These are
 the tools it can call. Every one of them executes on your machine, against data
 your connectors already hold or your credentials can reach.
 
-Tool calls are visible in the chat as labelled chips, so you can always see what
-was read and in what order. A turn runs up to 28 steps before it stops.
+Tool calls are visible in the chat: one line says how many it used and opens into
+the list, so you can always see what was read and in what order. A turn runs up
+to 28 steps before it stops.
 
 Two rules govern which of the 113 are actually on the table for a given step, and
 both are re-read on every step rather than fixed when the turn started:
@@ -59,18 +60,17 @@ pure deterministic math. The model reads its output; it does not invent it.
 | -------------------- | --------------------------------------------------------------- |
 | `get_top_coins`      | Top coins by market cap with 1h, 24h, and 7d change             |
 | `get_news`           | Recent news with sentiment, filterable by ticker                |
-| `get_fear_greed`     | The Fear and Greed index, current and recent                    |
+| `get_fear_greed`     | The Fear & Greed index, current and recent                      |
 | `get_asset_overview` | Fundamentals for an asset: description, supply, category, links |
 | `get_trade_journal`  | Your own logged trades and the reasoning attached to them       |
 | `web_search`         | Live web search, through your configured search provider        |
 | `deep_research`      | A full sourced report on one instrument, rendered as a card     |
 
-`deep_research` is what used to be the Research panel, and the panel's
-rendering came with it. It searches the web, pulls 200 daily and 200 hourly bars
-plus signals, and writes a structured report with citations, which lands in the
-chat as a collapsible card that keeps the per-section presentation: verdict
-badge, sparkline with levels, trade-setup card, source cards. It takes tens of
-seconds and costs accordingly. See [research reports](/docs/research-reports).
+`deep_research` searches the web, pulls 200 daily and 200 hourly bars plus
+signals, and writes a structured report with citations. It lands in the chat as a
+card you can open: verdict, sparkline with levels, trade setup, sources. It takes
+tens of seconds and costs accordingly. See
+[research reports](/docs/research-reports).
 
 `web_search` needs an `ai:web-search` provider: Tavily or Exa, with your own
 key. Whatever it finds is attributed: an answer built on a
@@ -90,11 +90,14 @@ sees an event at all.
 | `get_prediction_event`     | One event in full: question, category, resolution date and criteria, volume, liquidity, and every outcome with its probability, bid, ask and 24h move |
 | `search_prediction_events` | Search events across every active venue by text or category, with each one's leading outcomes                                                         |
 
-On a race, `get_prediction_event` also returns **what the whole field costs**:
-the sum of every Yes price, and how far that sits from a fair 100%. Buying every
-answer of a field priced at 103.4% is a guaranteed 3.4% loss. A binary market
-gets no such number, because its two legs sum to a dollar by construction and
-reporting that as a reading would invent an edge.
+On a race with one winner, `get_prediction_event` also returns **what the whole
+field costs**: the sum of every Yes price, and how far that sits from a fair
+100%. Buying every answer of a field priced at 103.4% is a guaranteed 3.4% loss.
+A binary market gets no such number, because its two legs sum to a dollar by
+construction and reporting that as a reading would invent an edge. Neither does
+an event where several answers can come true, like price levels or dates: each one
+pays on its own, so the assistant is told that instead, and how many are already
+decided.
 
 Prices come back as probabilities in collateral units, 0 to 1, with the
 percentage alongside. Every outcome carries the `pairKey` an order takes, which
@@ -196,7 +199,9 @@ anything the assistant draws is a real drawing you can edit or delete.
 the built-in catalog, and you can name one by its title: "add Memecoin Pulse to
 this chart" works without anyone spelling out an id. Whatever it adds lands in
 the pane the indicator declares, with the author's default inputs, so the
-assistant's chart looks like the one you would have built from the picker.
+assistant's chart looks like the one you would have built from the picker. A name
+that is neither yours nor in the catalog is refused with the closest ones, and the
+chat shows that nothing was added.
 
 **Drawings (14).** `draw_horizontal_line`, `draw_vertical_line`, `draw_trendline`,
 `draw_rectangle`, `draw_circle`, `draw_fibonacci`, `annotate_chart`,
@@ -271,8 +276,7 @@ frame on its own, so a page change you did not make is always attributable.
 
 ## Scripts and bots
 
-Fifteen tools, the ones that used to belong to the builder rail on
-**Indicators & Strategies** and **Bots**.
+Fifteen tools for the **Indicators & Strategies** workbench and **Bots**.
 
 | Tool                                               | What it does                                                                  |
 | -------------------------------------------------- | ----------------------------------------------------------------------------- |

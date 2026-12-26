@@ -34,14 +34,14 @@ rather than presenting a dead chart, and on the futures and predictions
 discovery boards the venue's own row says so instead of going blank.
 [Install the desktop app](/docs/desktop-app) or use one of the other fourteen.
 
-**Check the connection page.** [Settings → Connection](/docs/settings#connection)
-shows which sockets are actually up.
+**Read the dot above the price.** Hover it and it says whether data is arriving from
+the venue, and how long ago the last update came in.
 
 ## Market data looks frozen
 
-The connection dot in the pair header is the source of truth, and it carries
-two warnings rather than one. Hover it for the reason and for how long it has
-been since anything arrived.
+The dot above the price is the source of truth, and it carries two warnings rather
+than one. Hover it for the reason and for how long it has been since anything
+arrived.
 
 **Delayed** means the socket is still open but the feed has fallen behind the
 rhythm it had been keeping. Every stream is judged against its own cadence, so
@@ -56,7 +56,7 @@ the terminal detects and recovers from on its own. Give it a few seconds. If it
 stays reconnecting, the venue is likely having an incident.
 
 If the dot is green but nothing moves, check
-[Data Rate](/docs/settings#data-rate): Energy Saver caps the book and ticker at
+[Data rate](/docs/settings#performance): Energy saver caps the book and ticker at
 one update per second, which on a quiet pair genuinely looks static.
 
 ## The chart shows only the newest candle
@@ -92,9 +92,9 @@ vault is sealed, which is what happens in a browser after every reload. One
 unlock and the chart, the book, and the watchlist quotes fill in without a
 refresh.
 
-Account panels word it differently on purpose. **Your Position** asks you to
+Account panels word it differently on purpose. **Your position** asks you to
 connect Alpaca to see your account, because what a key unlocks there is your own
-shares, cost basis and P&L rather than a price feed. Margin Health does the same
+shares, cost basis and P&L rather than a price feed. Margin health does the same
 on the futures boards.
 
 In a browser you can make that unlock a single touch by enrolling a passkey in
@@ -127,17 +127,17 @@ same feed either way.
 Panels declare requirements and say which one is unmet rather than rendering
 blank.
 
-| Message                  | Fix                                                                       |
-| ------------------------ | ------------------------------------------------------------------------- |
-| Needs an active pair     | Pick one, or bind the [workspace variable](/docs/workspaces#variables)    |
-| Needs a wallet           | [Connect an account](/docs/connect-an-exchange) and select it             |
-| Needs an AI provider     | Connect one. See [Connect your AI](/docs/ai-providers)                    |
-| Desktop only             | The Web panel takes a native window. See [desktop app](/docs/desktop-app) |
-| Not listed on this venue | The pair is real, this venue does not carry it. Switch venue              |
+| Message                           | Fix                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------- |
+| Which market goes here?           | Pick one, or bind the [workspace variable](/docs/workspaces#variables)    |
+| Connect a wallet                  | [Connect an account](/docs/connect-an-exchange) and select it             |
+| Unlock to load Alpaca data        | The vault is locked. Unlock it and the panel fills in                     |
+| Desktop only                      | The Web panel takes a native window. See [desktop app](/docs/desktop-app) |
+| BTC-USDT isn't available on Upbit | The pair is real, this venue does not carry it. Switch venue              |
 
-## Panels are missing from the catalogue
+## Panels are missing from the Add panel list
 
-News, Top Coins, Heatmap, and Fear and Greed read from the App Server. In
+News, Top coins, Heatmap, and Fear & Greed read from the App Server. In
 [standalone mode](/docs/self-hosting#standalone-mode), or with
 `VITE_APP_SERVER_URL` explicitly empty, they are hidden rather than broken.
 
@@ -158,8 +158,12 @@ and it is there because scripts once used the sign-in form to burn through the
 day's email allowance. In the browser it runs inside the sign-in form and only
 asks for a click when Cloudflare is unsure. The desktop app opens a small
 Security check window that closes by itself. If the check cannot load, a content
-blocker is the usual cause: allow `challenges.cloudflare.com` and try again. A
-desktop app too old to run the check is told to update.
+blocker is the usual cause: allow `challenges.cloudflare.com` and try again.
+
+**"Update to sign in"** means this version is too old for an account. Update with
+the button on that page. If it says the new version is not out yet, try again in
+a few minutes. You can keep charting and trading without an account meanwhile.
+See [updates](/docs/desktop-app#updates).
 
 ## The vault will not open
 

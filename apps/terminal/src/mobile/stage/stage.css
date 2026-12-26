@@ -1,0 +1,855 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * The stage: the row on top, the price, the chart, what opens over it and the
+ * five tabs. What moves between tabs is in stage-moves.ts; everything here is
+ * a place to rest.
+ *
+ * Layers, from the back: chart 0, price 20, top row 30, limit line 35, picker
+ * sheets 40, this sheet 41, Discover 42, assistant 43, tabs 50, what is on its
+ * way somewhere 55, full-screen overlays 60, the app's dialogs 70.
+ */
+@layer components {
+  .pl-mobile-root {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── The row on top ─────────────────────────────────────────────── */
+  .pl-top {
+    position: absolute;
+    z-index: 30;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--pl-chart-top);
+    padding: max(var(--pl-safe-top), 8px) 12px 6px;
+    background: var(--background);
+  }
+  .pl-top-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: var(--pl-ctx-h);
+    padding: 0 12px 0 10px;
+    border-radius: 14px;
+    background: var(--card);
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pl-top-chip > svg:last-child {
+    margin-left: auto;
+  }
+
+  /* ── The price ──────────────────────────────────────────────────
+     One number in two sizes. `--pl-ems` is how wide the text is in ems, so a
+     memecoin's 0.000001932 gets as small as it must and nothing is measured. */
+  .pl-hero {
+    position: absolute;
+    z-index: 20;
+    inset: var(--pl-chart-top) 0 auto;
+  }
+  .pl-price {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transform-origin: 0 0;
+  }
+  .pl-hero[data-size='big'] {
+    height: var(--pl-hero-h);
+    padding: 10px 14px 0;
+  }
+  .pl-hero[data-size='big'] .pl-price {
+    height: calc(var(--pl-price-size) * 0.845);
+    margin-left: -0.05em;
+    font-size: min(
+      var(--pl-price-size),
+      calc((100vw - 30px) / var(--pl-ems, 4))
+    );
+    line-height: 0.84;
+    letter-spacing: -0.065em;
+    --figures: -0.065em;
+  }
+  .pl-hero[data-size='small'] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--pl-price-h);
+    padding: 0 16px;
+    background: var(--background);
+  }
+  .pl-hero[data-size='small'] .pl-price {
+    height: 44px;
+    font-size: min(36px, calc((100vw - 190px) / var(--pl-ems, 4)));
+    line-height: 1;
+    letter-spacing: -0.045em;
+    --figures: -0.045em;
+  }
+  .pl-hero-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 24px;
+    margin-top: 8px;
+    white-space: nowrap;
+  }
+  .pl-hero[data-size='small'] .pl-hero-line {
+    margin: 0;
+  }
+  .pl-change {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    --figures: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pl-hero[data-size='small'] .pl-change {
+    font-size: 17px;
+  }
+  .pl-day {
+    display: flex;
+    min-width: 0;
+    gap: 14px;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .pl-hero[data-size='small'] .pl-day {
+    display: none;
+  }
+
+  /* ── Timeframes ─────────────────────────────────────────────────── */
+  .pl-times {
+    position: absolute;
+    z-index: 20;
+    inset: calc(var(--pl-chart-top) + var(--pl-hero-h)) 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--pl-times-h);
+    padding: 0 10px;
+  }
+  .pl-times[data-off] {
+    visibility: hidden;
+  }
+  .pl-time {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--quiet);
+  }
+  .pl-time[data-on] {
+    background: var(--raised);
+    color: var(--foreground);
+  }
+  .pl-time[data-more] {
+    flex: none;
+    width: 40px;
+  }
+  /* The timeframe beside the small price. */
+  .pl-time-chip {
+    position: absolute;
+    z-index: 21;
+    top: calc(var(--pl-chart-top) + 9px);
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 13px;
+    border-radius: 12px;
+    background: var(--card);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .pl-time-chip[aria-expanded='true'] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  .pl-times-away {
+    position: absolute;
+    z-index: 45;
+    inset: 0;
+  }
+  .pl-times-panel {
+    position: absolute;
+    z-index: 46;
+    top: calc(var(--pl-chart-top) + var(--pl-hero-h) + var(--pl-times-h) + 2px);
+    right: 10px;
+    left: 10px;
+    padding: 6px 14px 14px;
+    border-radius: 20px;
+    background: var(--float);
+    transform-origin: 50% 0;
+    transition:
+      opacity 120ms ease-out,
+      scale 260ms cubic-bezier(0.2, 1.2, 0.35, 1);
+    @starting-style {
+      opacity: 0;
+      scale: 1 0.6;
+    }
+  }
+  .pl-times-panel[data-small] {
+    top: calc(var(--pl-chart-top) + var(--pl-price-h) + 2px);
+    transform-origin: 90% 0;
+  }
+  .pl-times-panel p {
+    margin: 10px 2px 8px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .pl-times-panel section > div {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .pl-times-panel section button {
+    height: 56px;
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--foreground) 9%, var(--float));
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+  .pl-times-panel section button[aria-pressed='true'] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  /* ── The chart ──────────────────────────────────────────────────── */
+  .pl-chart-zone {
+    position: absolute;
+    inset: calc(var(--pl-chart-top) + var(--pl-hero-h) + var(--pl-times-h)) 0
+      var(--pl-tabbar-total);
+    display: flex;
+    flex-direction: column;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  /* The assistant or Discover stands on top of all of it. */
+  .pl-chart-zone[data-covered] {
+    visibility: hidden;
+  }
+  /* What is picked from the indicators is seen on the candles above them. */
+  .pl-chart-zone[data-tool='indicators'] {
+    top: calc(var(--pl-chart-top) + var(--pl-price-h));
+    bottom: calc(var(--pl-tabbar-total) + var(--pl-indicators-h) - 24px);
+  }
+  .pl-chart-zone[data-tool='indicators'] .pl-tools {
+    display: none;
+  }
+  .pl-plot {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    min-height: 0;
+    transform-origin: 0 0;
+    transition: opacity 200ms ease-out;
+  }
+  .pl-plot[data-waiting] {
+    opacity: 0.55;
+  }
+  /* While it folds into its row the chart is a drawing on whatever is under
+     it, so its own ground may not show. */
+  .pl-plot[data-lifted] {
+    z-index: 55;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  .dark .pl-plot[data-lifted] {
+    mix-blend-mode: lighten;
+  }
+  /* A price waiting to be reached is set on the chart, so a strip of it stays
+     above the ticket: the chart walks up under the price. */
+  .pl-chart-zone[data-strip] {
+    translate: 0 var(--pl-strip-shift, 0px);
+    transition: translate 360ms cubic-bezier(0.3, 1.05, 0.4, 1);
+    @starting-style {
+      translate: 0 0;
+    }
+  }
+  /* Placing a drawing: the chart takes the room of the live price and the
+     timeframes, and leaves its own to the price you point at. */
+  html.pl-chart-placing .pl-chart-zone {
+    translate: 0 calc(-1 * (var(--pl-hero-h) + var(--pl-times-h)));
+    transition: translate 360ms cubic-bezier(0.3, 1.05, 0.4, 1);
+  }
+  html.pl-chart-placing :is(.pl-hero, .pl-times, .pl-tools) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pl-hero,
+  .pl-times {
+    transition: opacity 160ms ease-out;
+  }
+  .pl-placing {
+    position: fixed;
+    z-index: 36;
+    right: 0;
+    bottom: var(--pl-tabbar-total);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: calc(var(--pl-hero-h) + var(--pl-times-h) + var(--pl-tools-h));
+    padding: 20px 16px 16px;
+    border-radius: 26px 26px 0 0;
+    background: var(--card);
+    transition: translate 360ms cubic-bezier(0.3, 1.05, 0.4, 1);
+    @starting-style {
+      translate: 0 100%;
+    }
+  }
+  .pl-point-set {
+    animation: pl-hop 320ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  /* All that is left of the chart beside a sheet is one big way back. */
+  .pl-plot-back {
+    position: absolute;
+    z-index: 31;
+    inset: 0;
+  }
+  .pl-chart-waiting {
+    position: absolute;
+    z-index: 3;
+    bottom: calc(var(--pl-tools-h) + 38px);
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    padding: 0 14px 0 10px;
+    border-radius: 13px;
+    background: var(--key);
+    font-size: 13.5px;
+    font-weight: 500;
+    pointer-events: none;
+    /* A chart that is here at once never says it is coming. */
+    animation: pl-late 1ms 350ms backwards;
+  }
+  .pl-chart-waiting img {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    animation: pl-hop 1.15s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+  }
+  @keyframes pl-late {
+    from {
+      visibility: hidden;
+    }
+  }
+  @keyframes pl-hop {
+    0%,
+    55%,
+    100% {
+      transform: none;
+    }
+    20% {
+      transform: translateY(-6px) scale(0.95, 1.06);
+    }
+    40% {
+      transform: scale(1.1, 0.88);
+    }
+  }
+
+  /* ── No chart here ──────────────────────────────────────────────── */
+  .pl-chart-notice {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 16px 24px;
+    background: var(--background);
+  }
+  .pl-chart-notice h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: max(0.95, var(--line-tight, 0));
+    letter-spacing: -0.055em;
+    overflow-wrap: anywhere;
+  }
+  .pl-chart-notice p {
+    max-width: 340px;
+    margin: 6px 0 14px;
+    font-size: 15.5px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .pl-notice-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 15px;
+    background: var(--solid);
+    color: var(--solid-foreground);
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .pl-notice-action > svg {
+    width: 19px;
+    height: 19px;
+  }
+  .pl-notice-action[data-quiet] {
+    background: var(--raised);
+    color: var(--foreground);
+  }
+  .pl-venue-wall {
+    position: absolute;
+    inset: var(--pl-chart-top) 0 var(--pl-tabbar-total);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 16px 12px 10px;
+  }
+  .pl-venue-wall h2 {
+    margin: 0 4px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: max(0.92, var(--line-tight, 0));
+    letter-spacing: -0.065em;
+    overflow-wrap: anywhere;
+  }
+  .pl-venue-wall > p {
+    margin: 16px 4px 24px;
+    font-size: 15.5px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .pl-venue-wall > p button {
+    color: var(--foreground);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .pl-venue-wall h3 {
+    margin: auto 4px 11px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: max(1.05, var(--line-tight, 0));
+    letter-spacing: -0.04em;
+  }
+  .pl-venue-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .pl-venue-tiles button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    height: clamp(118px, 17svh, 150px);
+    padding: 13px;
+    border-radius: 18px;
+    text-align: left;
+  }
+  .pl-venue-tiles button:not([class*='bg-']) {
+    background: var(--card);
+  }
+  .pl-venue-tiles img {
+    width: 34px;
+    height: 34px;
+    margin-bottom: auto;
+    border-radius: 9px;
+  }
+  .pl-venue-tiles span {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pl-venue-tiles b {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    --figures: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pl-tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--pl-tools-h);
+    padding: 0 12px;
+  }
+  .pl-tool {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    color: var(--quiet);
+  }
+  .pl-tool[data-on] {
+    background: var(--raised);
+    color: var(--foreground);
+  }
+  .pl-tool:disabled {
+    opacity: 0.35;
+  }
+  .pl-tool-count {
+    position: absolute;
+    top: 5px;
+    right: 3px;
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: 6px;
+    background: var(--foreground);
+    color: var(--background);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  /* ── What the tools open ────────────────────────────────────────── */
+  .pl-tool-sheet {
+    position: absolute;
+    z-index: 41;
+    right: 0;
+    bottom: calc(var(--pl-tabbar-total) - 24px);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: 14px;
+    border-radius: 28px 28px 0 0;
+    background: var(--card);
+    padding-bottom: 24px;
+    translate: 0 calc(100% + var(--pl-tabbar-total));
+    visibility: hidden;
+    transition:
+      translate 360ms cubic-bezier(0.32, 0.72, 0, 1),
+      bottom 280ms cubic-bezier(0.2, 0.9, 0.25, 1),
+      height 280ms cubic-bezier(0.2, 0.9, 0.25, 1),
+      visibility 0s 360ms;
+  }
+  .pl-tool-sheet[data-up] {
+    translate: 0 0;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .pl-tool-sheet[data-view='tools'] {
+    top: calc(var(--pl-chart-top) + var(--pl-price-h));
+  }
+  .pl-tool-sheet[data-view='indicators'] {
+    height: var(--pl-indicators-h);
+  }
+  .pl-tool-sheet[data-keyboard] {
+    z-index: 51;
+    bottom: calc(var(--pl-keyboard) - 24px);
+    height: min(344px, calc(100% - var(--pl-keyboard) - var(--pl-chart-top)));
+  }
+  .pl-draw-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    height: 78px;
+    padding: 11px 4px 9px;
+    border-radius: 14px;
+    background: var(--well);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+  .pl-draw-tile[aria-pressed='true'] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  /* ── The sheet of Watchlist and Trade ───────────────────────────── */
+  .pl-desk {
+    position: absolute;
+    z-index: 41;
+    right: 0;
+    bottom: calc(var(--pl-tabbar-total) - 24px);
+    left: 0;
+    overflow: hidden;
+    border-radius: 28px 28px 0 0;
+    background: var(--card);
+  }
+  .pl-desk[data-pane='watchlist'] {
+    top: calc(var(--pl-chart-top) + 12px);
+  }
+  .pl-desk[data-pane='trade'] {
+    top: calc(var(--pl-chart-top) + var(--pl-price-h));
+  }
+  .pl-desk[data-pane='trade'][data-strip] {
+    top: calc(var(--pl-chart-top) + var(--pl-price-h) + var(--pl-strip));
+  }
+  .pl-desk[data-off] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .pl-grip {
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    left: 16px;
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--raised);
+  }
+  .pl-pane {
+    position: absolute;
+    inset: 14px 0 24px;
+  }
+  .pl-pane-scroll {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .pl-pane-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ── Discover and the assistant ─────────────────────────────────── */
+  .pl-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .pl-layer[data-off] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .pl-layer[data-layer='discover'] {
+    z-index: 42;
+  }
+  .pl-layer[data-layer='copilot'] {
+    z-index: 43;
+    background: var(--field-iris);
+    color: var(--ink);
+  }
+  .pl-layer-ground {
+    position: absolute;
+    inset: 0;
+    background: var(--background);
+  }
+  .pl-layer-body {
+    position: absolute;
+    inset: 0 0 var(--pl-tabbar-total);
+  }
+  .pl-leaving {
+    pointer-events: none;
+  }
+
+  /* ── The five tabs ──────────────────────────────────────────────── */
+  .pl-tabs {
+    position: absolute;
+    z-index: 50;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--pl-tabbar-total);
+    padding: 12px 10px var(--pl-bottom-inset);
+    background: var(--card);
+  }
+  .pl-tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+    height: var(--pl-tabbar-h);
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--quiet);
+    transition: color 160ms ease-out;
+  }
+  .pl-tab[data-on] {
+    flex: none;
+    max-width: 52%;
+    padding: 0 18px;
+    color: var(--foreground);
+  }
+  .pl-tab[data-on][data-tab='copilot'] {
+    color: var(--ink);
+  }
+  .pl-tab-name {
+    white-space: nowrap;
+  }
+  .pl-tab-name i {
+    display: inline-block;
+    font-style: normal;
+    white-space: pre;
+  }
+  .pl-tab-icon {
+    display: flex;
+    flex: none;
+  }
+  .pl-tab-icon svg {
+    overflow: visible;
+  }
+  .pl-tab-icon svg * {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  .pl-tab-icon .assistant-mark {
+    transition: background-color 200ms ease-out;
+  }
+  .pl-tab[data-on] .pl-tab-icon .assistant-mark {
+    background-color: var(--ink);
+  }
+  .pl-tabs-pill {
+    position: absolute;
+    z-index: 0;
+    top: 12px;
+    left: 0;
+    height: var(--pl-tabbar-h);
+    border-radius: 16px;
+    background: var(--raised);
+  }
+  .pl-tabs-pill[data-tab='copilot'] {
+    background: var(--field-iris);
+  }
+  .pl-tabs-pill[data-off] {
+    opacity: 0;
+  }
+
+  /* ── On its way somewhere ───────────────────────────────────────── */
+  .pl-flying {
+    position: absolute;
+    z-index: 55;
+    pointer-events: none;
+    transform-origin: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-chart-zone[data-strip],
+  .pl-tool-sheet,
+  .pl-times-panel,
+  .pl-plot {
+    transition: none;
+  }
+  .pl-chart-waiting img {
+    animation: none;
+  }
+}
+
+/* ── Before the connectors are up ──────────────────────────────────
+   Quiet for a blink, so a start that takes no time shows no waiting. */
+@layer components {
+  .pl-ghost {
+    --ghost: color-mix(in oklab, var(--foreground) 9%, var(--background));
+
+    position: absolute;
+    inset: var(--pl-chart-top) 0 var(--pl-tabbar-total);
+    display: flex;
+    flex-direction: column;
+    animation: pl-ghost-in 500ms 200ms ease-out both;
+  }
+  .pl-ghost-price {
+    width: 74%;
+    height: calc(var(--pl-price-size) * 0.72);
+    margin: 14px 14px 0;
+    border-radius: 14px;
+    background: var(--ghost);
+  }
+  .pl-ghost-line {
+    width: 38%;
+    height: 14px;
+    margin: 16px 14px 0;
+    border-radius: 7px;
+    background: var(--ghost);
+  }
+  .pl-ghost-plot {
+    position: relative;
+    display: flex;
+    flex: 1;
+    gap: 3.2%;
+    align-items: stretch;
+    padding: 0 14px;
+    margin: 40px 0 72px;
+  }
+  .pl-ghost-plot i {
+    position: relative;
+    flex: 1;
+    animation: pl-ghost-sway 2.4s calc(var(--i) * -110ms) ease-in-out infinite
+      alternate;
+  }
+  .pl-ghost-plot i::before,
+  .pl-ghost-plot i::after {
+    position: absolute;
+    top: var(--from);
+    background: var(--ghost);
+    content: '';
+  }
+  .pl-ghost-plot i::before {
+    right: 0;
+    left: 0;
+    height: var(--body);
+    border-radius: 3px;
+  }
+  .pl-ghost-plot i::after {
+    left: calc(50% - 1px);
+    width: 2px;
+    top: calc(var(--from) - 6%);
+    height: calc(var(--body) + 13%);
+  }
+  @keyframes pl-ghost-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pl-ghost-sway {
+    from {
+      transform: translateY(-9px);
+    }
+    to {
+      transform: translateY(9px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pl-ghost,
+    .pl-ghost-plot i {
+      animation: none;
+    }
+  }
+}

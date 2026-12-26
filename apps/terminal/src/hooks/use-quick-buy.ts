@@ -15,11 +15,12 @@
  * a gas model the EVM connector does not expose.
  */
 import { useCallback, useMemo, useState } from 'react'
-import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { useSwapPresets } from './use-swap-presets'
 import type { LaunchpadToken } from '@pairlens/shared/instrument-types'
+import { toast } from '@/lib/messages'
+import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { useMarketData } from '@/lib/market-data-provider'
 import { useActiveWallet } from '@/lib/active-wallet-context'
 import { useWalletsStore } from '@/stores/wallets-store'
@@ -95,6 +96,7 @@ export function useQuickBuy(): {
       }
       if (!(sol > 0) || !Number.isFinite(sol)) return
       const pair = `${token.address}-${QUICK_BUY_QUOTE}`
+      clearOrderTrouble()
       setInflight((prev) => new Set(prev).add(token.address))
       try {
         const result = await placeOrder({
@@ -119,14 +121,16 @@ export function useQuickBuy(): {
           )
           refreshWalletBalances(QUICK_BUY_MARKET, wallet.id, pair)
         } else {
-          toast.error(t('memecoins.quickBuy.failed'), {
-            description: result.error ?? t('common.unknownError'),
-          })
+          orderTrouble(
+            t('memecoins.quickBuy.failed'),
+            result.error ?? t('common.unknownError'),
+          )
         }
       } catch (err) {
-        toast.error(t('memecoins.quickBuy.failed'), {
-          description: err instanceof Error ? err.message : String(err),
-        })
+        orderTrouble(
+          t('memecoins.quickBuy.failed'),
+          err instanceof Error ? err.message : String(err),
+        )
       } finally {
         setInflight((prev) => {
           const next = new Set(prev)
@@ -143,5 +147,9 @@ export function useQuickBuy(): {
     [inflight],
   )
 
-  return { readiness, isBuying, buy, explain }
+  // One object per change, so a row that did not change does not draw again.
+  return useMemo(
+    () => ({ readiness, isBuying, buy, explain }),
+    [readiness, isBuying, buy, explain],
+  )
 }

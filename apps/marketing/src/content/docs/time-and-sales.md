@@ -5,7 +5,7 @@ group: traders
 parent: market-data
 order: 2
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 6 min read
 ---
 
@@ -22,7 +22,7 @@ This is the tape's whole value. The [order book](/docs/order-book) shows offers
 that can be cancelled a second later. The tape shows money that has already
 changed hands. Nothing on it can be withdrawn or faked.
 
-## The four columns
+## The five columns
 
 | Column    | What it holds                                        |
 | --------- | ---------------------------------------------------- |
@@ -30,6 +30,7 @@ changed hands. Nothing on it can be withdrawn or faked.
 | **Price** | What it traded at                                    |
 | **Size**  | How much, in the asset itself                        |
 | **Value** | The same trade in money                              |
+| **Time**  | When it happened, to the second                      |
 
 Narrow the panel and it drops columns rather than squashing them: Value goes
 first, then the word beside the side arrow.
@@ -53,7 +54,7 @@ same way here regardless of which exchange it came from.
 ## Sorting
 
 Every heading sorts. Click once for that column's natural direction, click again
-to flip it. Time descending is the default, which is the tape's own order.
+to flip it. Time, newest first, is the default, which is the tape's own order.
 
 Size and Value open descending, because the question behind clicking them is
 "what were the big trades", not "what was the dust". Side opens ascending, so
@@ -63,15 +64,15 @@ Your choice sticks across a reload.
 
 ## Size intensity
 
-Rows are tinted by how large the trade is compared to the other trades currently
-on screen.
+A coloured bar behind each row shows how large the trade is compared to the other
+trades currently on screen. The longer the bar, the bigger the trade.
 
 That comparison is deliberately relative. A 2 BTC print is enormous on a
 micro-cap and unremarkable on Bitcoin, so "big" here means big for this market,
-right now. Switch from BTC to a small token and the tinting recalibrates itself.
+right now. Switch from BTC to a small token and the bars recalibrate themselves.
 
-One consequence: a quiet market still shows bright rows, because the yardstick
-falls with it. Bright means "bigger than what else is happening", not "big in
+One consequence: a quiet market still shows long bars, because the yardstick
+falls with it. Long means "bigger than what else is happening", not "big in
 dollars".
 
 ## What to actually read
@@ -110,7 +111,7 @@ instead, which is a different problem with a different fix.
 
 A busy market can print dozens of trades a second. The panel keeps up and stays
 readable, and unlike the other market panels it is never slowed down by the
-[Data Rate](/docs/settings#data-rate) setting. A tape with trades removed from
+[Data rate](/docs/settings#performance) setting. A tape with trades removed from
 it is a different instrument, not a cheaper one.
 
 ## Where to next

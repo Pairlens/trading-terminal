@@ -103,6 +103,16 @@ export function usePredictionDesk(): PredictionDesk | null {
 }
 
 /**
+ * True when the answer the book is pointed at has stopped trading while the
+ * board around it is still open. The venue publishes no book for it any more,
+ * so a panel that waits for one would wait for good.
+ */
+export function useSelectedTradingOver(): boolean {
+  const status = usePredictionDesk()?.selected?.market.status
+  return status === 'closed' || status === 'resolved'
+}
+
+/**
  * Every tradeable leg of a runner, favourite side first.
  *
  * A race row publishes a Yes and sometimes a No; a binary market publishes

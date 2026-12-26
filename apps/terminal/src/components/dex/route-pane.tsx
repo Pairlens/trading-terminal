@@ -25,11 +25,18 @@ import type { SwapRouteLeg } from '@pairlens/market-engine/types'
 
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { Caption, Figure, StatRow } from '@/components/panes/figures'
 import { ShareBar } from '@/components/dex/dex-pane-primitives'
 import { usePoolStats } from '@/hooks/use-pool-stats'
 import { useSwapRoute } from '@/hooks/use-swap-route'
 import { dexChain } from '@/lib/dex/chain-catalog'
-import { impactTier, usdToQuoteUnits } from '@/lib/dex/pool-math'
+import {
+  impactTier,
+  titleCaseVenue,
+  usdToQuoteUnits,
+} from '@/lib/dex/pool-math'
+import { formatMoneyPrecise } from '@/lib/equities/company-format'
 import { formatAmount, formatCompactUsd } from '@/lib/format-price'
 
 /** Probe sizes the pane offers. The first is the default. */
@@ -56,13 +63,22 @@ function RoutePaneInner({
 
   // The pool's own quote-leg price is what turns a dollar probe into units of
   // the token being spent. Without it there is no honest size to quote.
-  const { stats } = usePoolStats(market, pairKey, Boolean(chain))
+  const {
+    stats,
+    isLoading: isPriceLoading,
+    error: priceError,
+  } = usePoolStats(market, pairKey, Boolean(chain))
   const size = usdToQuoteUnits(sizeUsd, stats?.quotePriceUsd ?? null)
 
-  const { quote, isLoading, noRoute, error } = useSwapRoute(
-    { market, pairKey, side: 'buy', size },
-    Boolean(chain),
-  )
+  const {
+    quote,
+    isLoading: isQuoteLoading,
+    noRoute,
+    error,
+  } = useSwapRoute({ market, pairKey, side: 'buy', size }, Boolean(chain))
+  const isLoading = isQuoteLoading || (size === null && isPriceLoading)
+  // Nobody said the token has no price. The provider did not answer.
+  const priceUnanswered = size === null && priceError !== null
 
   const legs = useMemo(() => quote?.legs ?? [], [quote])
   const level = impactTier(quote?.priceImpact ?? null)
@@ -80,7 +96,7 @@ function RoutePaneInner({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 items-center justify-between gap-2 pb-1.5">
-        <span className="truncate text-[10px] text-muted-foreground">
+        <span className="truncate text-xs text-muted-foreground">
           {t('swapRoute.probeLabel')}
         </span>
         <div className="flex shrink-0 gap-1">
@@ -90,12 +106,7 @@ function RoutePaneInner({
               type="button"
               onClick={() => setSizeUsd(usd)}
               aria-pressed={usd === sizeUsd}
-              className={cn(
-                'rounded-md px-1.5 py-0.5 font-mono text-[10.5px] transition-colors',
-                usd === sizeUsd
-                  ? 'bg-primary text-primary-foreground'
-                  : 'border border-border text-muted-foreground hover:text-foreground',
-              )}
+              className={cn(PICK, usd === sizeUsd && PICK_ON)}
             >
               {formatCompactUsd(usd)}
             </button>
@@ -109,76 +120,64 @@ function RoutePaneInner({
         </div>
       ) : null}
 
+      {quote ? (
+        <div className="shrink-0 pt-1 pb-2">
+          <Figure className="block truncate text-[28px] tracking-[-0.045em]">
+            {formatAmount(quote.amountOut)} {quote.outputSymbol}
+          </Figure>
+          <Caption>{t('swapRoute.youReceive')}</Caption>
+          <StatRow className="mt-1.5" label={t('swapRoute.priceImpact')}>
+            <span
+              className={cn(
+                level === 'high' && 'text-down',
+                level === 'moderate' && 'text-caution',
+              )}
+            >
+              {quote.priceImpact === null
+                ? '--'
+                : `${(quote.priceImpact * 100).toFixed(2)}%`}
+            </span>
+          </StatRow>
+          {quote.gasUsd !== null ? (
+            <StatRow label={t('swapRoute.networkFee')}>
+              {formatMoneyPrecise(quote.gasUsd, 'USD')}
+            </StatRow>
+          ) : null}
+        </div>
+      ) : null}
+
       {legs.length === 0 ? (
         <PaneEmpty
           icon={Waypoints}
           title={
             isLoading
               ? t('swapRoute.loadingTitle')
-              : noRoute || size === null
+              : !priceUnanswered && (noRoute || size === null)
                 ? t('swapRoute.noRouteTitle')
                 : t('swapRoute.emptyTitle')
           }
           body={
             isLoading
               ? t('swapRoute.loadingBody')
-              : size === null
-                ? t('swapRoute.noQuotePriceBody')
-                : t('swapRoute.noRouteBody')
+              : priceUnanswered
+                ? t('poolStats.emptyBody')
+                : size === null
+                  ? t('swapRoute.noQuotePriceBody')
+                  : t('swapRoute.noRouteBody')
           }
         />
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto py-1.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto py-1.5">
           {legs.map((leg, index) => (
             <RouteLegRow
               key={`${leg.venue}-${index}`}
               leg={leg}
               outputSymbol={quote?.outputSymbol ?? ''}
-              tone={index === 0 ? 'accent' : index === 1 ? 'up' : 'caution'}
+              tone={index === 0 ? 'accent' : 'muted'}
             />
           ))}
         </div>
       )}
-
-      {quote ? (
-        <div className="shrink-0 pt-2">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[11px] text-muted-foreground">
-              {t('swapRoute.youReceive')}
-            </span>
-            <span className="font-mono text-[11.5px] [font-variant-numeric:tabular-nums]">
-              {formatAmount(quote.amountOut)} {quote.outputSymbol}
-            </span>
-          </div>
-          <div className="mt-0.5 flex items-baseline justify-between gap-2">
-            <span className="text-[11px] text-muted-foreground">
-              {t('swapRoute.priceImpact')}
-            </span>
-            <span
-              className={cn(
-                'font-mono text-[11.5px] [font-variant-numeric:tabular-nums]',
-                level === 'high' && 'text-down',
-                level === 'moderate' && 'text-[var(--chart-4)]',
-                level === 'low' && 'text-up',
-              )}
-            >
-              {quote.priceImpact === null
-                ? '—'
-                : `${(quote.priceImpact * 100).toFixed(2)}%`}
-            </span>
-          </div>
-          {quote.gasUsd !== null ? (
-            <div className="mt-0.5 flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-muted-foreground">
-                {t('swapRoute.networkFee')}
-              </span>
-              <span className="font-mono text-[11.5px] [font-variant-numeric:tabular-nums]">
-                {formatCompactUsd(quote.gasUsd)}
-              </span>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   )
 }
@@ -190,24 +189,26 @@ function RouteLegRow({
 }: {
   leg: SwapRouteLeg
   outputSymbol: string
-  tone: 'accent' | 'up' | 'caution'
+  tone: 'accent' | 'muted'
 }) {
   return (
     <div className="flex flex-col gap-1">
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="truncate text-[13px] font-medium">
+          {titleCaseVenue(leg.venue)}
+        </span>
+        <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
+          {leg.amountOut === null
+            ? ''
+            : `${formatAmount(leg.amountOut)} ${outputSymbol}`}
+        </span>
+      </div>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <ShareBar fraction={leg.share} tone={tone} />
         </div>
-        <span className="w-9 shrink-0 text-right font-mono text-[10.5px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+        <span className="w-9 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">
           {`${Math.round(leg.share * 100)}%`}
-        </span>
-      </div>
-      <div className="flex items-baseline justify-between gap-2 text-[11px]">
-        <span className="truncate">{leg.venue}</span>
-        <span className="shrink-0 font-mono text-muted-foreground [font-variant-numeric:tabular-nums]">
-          {leg.amountOut === null
-            ? ''
-            : `${formatAmount(leg.amountOut)} ${outputSymbol}`}
         </span>
       </div>
     </div>

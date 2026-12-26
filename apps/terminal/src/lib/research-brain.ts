@@ -3,7 +3,9 @@
 import { streamText } from 'ai'
 import { summarizeCandles } from './copilot/tool-deps'
 import { NO_AI_PROVIDER_MESSAGE } from './ai/messages'
-import { resolveAiProvider } from './ai/preferred-provider'
+import { resolveAiChoice } from './ai/ai-choice'
+import type { AiEffort } from '@pairlens/shared/ai-models'
+import type { AiChoice } from './ai/ai-choice'
 import type { LanguageModel } from 'ai'
 import type { CopilotCandle } from './copilot/tool-deps'
 import type { PluginInstance, PluginManager } from '@pairlens/plugin-system'
@@ -314,6 +316,8 @@ export type RunResearchOptions = {
   pair: string
   marketData: ResearchMarketData
   pluginManager: PluginManager
+  /** Who writes it. Left out, whoever would answer a new conversation. */
+  ai?: AiChoice
   abortSignal?: AbortSignal
   // Fires when the web-search phase resolves (possibly with zero sources)
   onSources?: (sources: Array<ResearchSource>) => void
@@ -325,8 +329,8 @@ export async function runResearch(
 ): Promise<{ report: string; sources: Array<ResearchSource> }> {
   const { market, pair, marketData, pluginManager, abortSignal } = opts
 
-  const inferenceProvider = resolveAiProvider(pluginManager)
-  if (!inferenceProvider) {
+  const ai = opts.ai ?? resolveAiChoice(pluginManager)
+  if (!ai) {
     throw new Error(NO_AI_PROVIDER_MESSAGE)
   }
 
@@ -369,10 +373,18 @@ export async function runResearch(
 
   // Awaited: the bundled providers load their AI SDK on first use rather
   // than at boot, so the model arrives a promise the first time round.
-  const model = await inferenceProvider.getLanguageModel?.('research')
+  const model = await ai.provider.getLanguageModel?.('research', {
+    model: ai.model.id || undefined,
+  })
   const report = model
-    ? await streamReport(model as LanguageModel, system, prompt, opts)
-    : await streamReportViaPlugin(inferenceProvider, system, prompt, opts)
+    ? await streamReport(
+        model as LanguageModel,
+        ai.effort,
+        system,
+        prompt,
+        opts,
+      )
+    : await streamReportViaPlugin(ai.provider, system, prompt, opts)
 
   if (report.length === 0) {
     throw new Error('The AI provider returned an empty report')
@@ -382,6 +394,7 @@ export async function runResearch(
 
 async function streamReport(
   model: LanguageModel,
+  effort: AiEffort | null,
   system: string,
   prompt: string,
   opts: RunResearchOptions,
@@ -392,6 +405,7 @@ async function streamReport(
   let streamErr: unknown = null
   const result = streamText({
     model,
+    reasoning: effort ?? undefined,
     instructions: system,
     prompt,
     abortSignal: opts.abortSignal,

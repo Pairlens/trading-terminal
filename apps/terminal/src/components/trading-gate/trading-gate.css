@@ -1,0 +1,145 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/*
+ * "Before you trade" is drawn as a 1160 by 760 window on a 1440 by 900 page,
+ * and as a whole page on a phone. One drawn pixel is `--u`, as on the other
+ * pages you meet before the terminal (components/entry/entry.css).
+ */
+.gate {
+  --u: clamp(0.55px, min(100vw / 1440, 100dvh / 900), 1.35px);
+}
+
+@media (width < 48rem) {
+  .gate {
+    --u: clamp(0.78px, min(100vw / 402, 100dvh / 820), 1.3px);
+  }
+}
+
+/* A small phone with the browser's own bars: the picture stands beside its
+   words, where above them it pushed the last line out of its band. */
+@media (width < 48rem) and (height < 40rem) {
+  .gate-band {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: calc(var(--u) * 16);
+  }
+}
+
+@media (width >= 48rem) {
+  .gate[data-step='country'] {
+    /* look-ok: two halves, one colour each */
+    background-image: linear-gradient(
+      90deg,
+      var(--cream) 50%,
+      var(--float) 50%
+    );
+  }
+}
+
+.gate-step {
+  animation: gate-step 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.gate-step[data-back] {
+  animation-name: gate-step-back;
+}
+
+@keyframes gate-step {
+  from {
+    transform: translateX(36px);
+  }
+}
+
+@keyframes gate-step-back {
+  from {
+    transform: translateX(-36px);
+  }
+}
+
+/* What is coming slides in, one band after the other. */
+.gate-band {
+  animation: gate-band 0.5s calc(var(--i) * 0.09s) cubic-bezier(0.2, 1, 0.3, 1)
+    backwards;
+}
+
+.gate-band > svg {
+  animation: gate-band-icon 0.5s calc(var(--i) * 0.09s + 0.28s)
+    cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+}
+
+@keyframes gate-band {
+  from {
+    transform: translateX(104%);
+  }
+}
+
+@keyframes gate-band-icon {
+  from {
+    transform: scale(0.2) rotate(-30deg);
+  }
+}
+
+.gate-pop {
+  animation: gate-pop 0.36s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes gate-pop {
+  from {
+    transform: scale(0.86);
+  }
+}
+
+/* All eight are in: the button breathes until it is pressed. */
+.gate-ready {
+  animation: gate-ready 2.4s 1.5s ease-in-out infinite;
+}
+
+.gate-ready .gate-arrow {
+  animation: gate-arrow 2.4s 1.5s ease-in-out infinite;
+}
+
+@keyframes gate-ready {
+  0%,
+  22%,
+  72%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(2px) scale(1.012, 0.95);
+  }
+  45% {
+    transform: translateY(-7px) scale(0.995, 1.03);
+  }
+  62% {
+    transform: translateY(1px) scale(1.006, 0.98);
+  }
+}
+
+@keyframes gate-arrow {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateX(9px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-step,
+  .gate-band,
+  .gate-band > svg,
+  .gate-pop,
+  .gate-ready,
+  .gate-ready .gate-arrow {
+    animation: none;
+  }
+}

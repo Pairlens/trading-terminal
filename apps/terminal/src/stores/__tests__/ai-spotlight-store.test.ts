@@ -12,6 +12,7 @@ import {
 
 import {
   SPOTLIGHT_DURATION_MS,
+  WORD_WAIT_MS,
   listSpotlightTargets,
   requestPendingSpotlight,
   useAiSpotlightStore,
@@ -34,7 +35,7 @@ const isLit = (id: string) => store().request?.targetId === id
 // together.
 beforeEach(() => {
   jest.useFakeTimers()
-  useAiSpotlightStore.setState({ targets: {}, request: null })
+  useAiSpotlightStore.setState({ targets: {}, request: null, waiting: null })
 })
 
 afterEach(() => {
@@ -123,7 +124,7 @@ describe('highlight', () => {
     // `expiresAt`, and the runner's wall clock read a moment short.
     // Timers run on a monotonic clock and `Date.now()` on the wall
     // clock, which NTP steps. A miss there was never retried, so the
-    // glow stayed up for good.
+    // light stayed up for good.
     store().registerTarget('a', target('pane:chart'))
     store().highlight('pane:chart', { durationMs: 30 })
     const expiresAt = store().request?.expiresAt ?? 0
@@ -180,9 +181,62 @@ describe('pending requests', () => {
 
 describe('duration', () => {
   it('is long enough to notice and short enough to not become decoration', () => {
-    // The CSS keyframes are handed this exact number, so the overlay
-    // unmounts on the frame its fade-out ends. A change here without a
-    // matching look at assistant-spotlight.css desyncs the two.
     expect(SPOTLIGHT_DURATION_MS).toBe(6000)
+  })
+})
+
+describe('point, the tool the model calls', () => {
+  it('holds until the answer names the place', () => {
+    store().registerTarget('a', target('pane:chart'))
+    expect(store().point('pane:chart')).toBe(true)
+    expect(store().waiting).toBe('pane:chart')
+    expect(store().request).toBeNull()
+
+    // What the word does once it is on screen.
+    store().highlight('pane:chart', { from: { x: 10, y: 20 } })
+    expect(store().waiting).toBeNull()
+    expect(store().request?.from).toEqual({ x: 10, y: 20 })
+    jest.advanceTimersByTime(WORD_WAIT_MS)
+    // The wait does not light it a second time.
+    expect(store().request?.from).toEqual({ x: 10, y: 20 })
+  })
+
+  it('lights it anyway when the answer never does', () => {
+    store().registerTarget('a', target('pane:chart'))
+    store().point('pane:chart')
+    jest.advanceTimersByTime(WORD_WAIT_MS)
+    expect(isLit('pane:chart')).toBe(true)
+    expect(store().request?.from).toBeNull()
+    expect(store().waiting).toBeNull()
+  })
+
+  it('refuses right away what is not on screen', () => {
+    expect(store().point('pane:nowhere')).toBe(false)
+    expect(store().waiting).toBeNull()
+  })
+})
+
+describe('a pane behind another tab', () => {
+  it('comes to the front when it is pointed at', () => {
+    let opened = 0
+    store().registerTarget('tab', {
+      ...target('pane:orders'),
+      reveal: () => (opened += 1),
+    })
+    expect(store().highlight('pane:orders')).toBe(true)
+    expect(opened).toBe(1)
+    expect(isLit('pane:orders')).toBe(true)
+  })
+
+  it('stays where it is while the same pane is in view elsewhere', () => {
+    let opened = 0
+    store().registerTarget('tab', {
+      ...target('pane:orders'),
+      reveal: () => (opened += 1),
+    })
+    store().registerTarget('b', target('pane:orders'))
+    store().highlight('pane:orders')
+    expect(opened).toBe(0)
+    expect(listSpotlightTargets()[0].reveal).toBeUndefined()
   })
 })

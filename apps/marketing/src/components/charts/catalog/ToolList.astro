@@ -1,0 +1,48 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// The 52 tools of an agent, and the chart they run on. The chart stays where it
+// is while the list goes by. AiBench.tsx listens for a press.
+import { Answer, Ground, PlayIcon } from '@pairlens/design-system'
+import AiBench from './AiBench'
+import { shelfId } from './shelves'
+import { AI_TOOLS } from './tools'
+---
+
+<div class="ai-tools">
+  <div class="ai-rail"><AiBench client:load /></div>
+  {
+    AI_TOOLS.map((shelf) => {
+      const id = shelfId(shelf)
+      return (
+        <Ground
+          on={shelf.on}
+          band
+          id={id}
+          className="catalog-shelf"
+          data-shelf={shelf.name}
+          aria-labelledby={`${id}-title`}
+        >
+          <Answer id={`${id}-title`} question={shelf.question}>
+            {shelf.answer}
+          </Answer>
+          <ul class="ai-list">
+            {shelf.tools.map(({ name, says }) => (
+              <li id={name} data-item={name}>
+                <button type="button" data-run={name}>
+                  <span>
+                    <code>{name}</code>
+                    <span class="ai-says">{says}</span>
+                  </span>
+                  <span class="ai-go">
+                    <PlayIcon />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Ground>
+      )
+    })
+  }
+</div>

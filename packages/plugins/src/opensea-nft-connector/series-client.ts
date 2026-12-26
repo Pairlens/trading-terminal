@@ -27,9 +27,14 @@
  * and a truncated one look identical on a chart, and only one of them is a hole
  * worth telling the user about.
  */
+import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 import { openSeaFetch, unsupported } from './http'
 import { fetchCollectionDetail, usdRateFor } from './collections-client'
-import { parseFloorPoints, parseSaleEvents } from './parsers'
+import {
+  isSettlementCurrency,
+  parseFloorPoints,
+  parseSaleEvents,
+} from './parsers'
 import { resolveSlug } from './slug-resolver'
 
 import type { Candle } from '@pairlens/shared/types'
@@ -265,6 +270,24 @@ async function fetchFloorPoints(
 }
 
 /**
+ * The sales of a window that can share one axis.
+ *
+ * One Pudgy Penguin sold for 27,750 USDC, and drawn beside the others it was a
+ * 27,750 ETH bar with a week of trading flat along the bottom.
+ */
+export function salesInOneMoney(
+  sales: ReadonlyArray<NftSale>,
+  ctx: Pick<ParseContext, 'priceCurrency'>,
+  sinceMs: number,
+): Array<NftSale> {
+  return sales.filter(
+    (sale) =>
+      sale.timestampMs >= sinceMs &&
+      isSettlementCurrency(sale.priceCurrency, ctx.priceCurrency),
+  )
+}
+
+/**
  * Sales, paged backwards until the window is covered or the cap is hit.
  *
  * `after` is sent so the server stops at the window rather than handing back a
@@ -303,34 +326,61 @@ async function pageSales(
     }
   }
 
-  return { sales: sales.filter((sale) => sale.timestampMs >= sinceMs), covered }
+  return { sales: salesInOneMoney(sales, ctx, sinceMs), covered }
+}
+
+/**
+ * The part of a floor history from `sinceMs` on.
+ *
+ * OpenSea writes a point when the floor moves, so a quiet collection's window
+ * can open days before its first one. The floor was not unknown in between: it
+ * was the last one written, and that is where the line starts.
+ */
+export function pointsSince(
+  points: Array<NftPricePoint>,
+  sinceMs: number,
+): Array<NftPricePoint> {
+  const inside = points.filter((point) => point.timestampMs >= sinceMs)
+  const before = points[points.length - inside.length - 1]
+  return before ? [{ ...before, timestampMs: sinceMs }, ...inside] : inside
 }
 
 /**
  * The `series` action: a floor history where OpenSea tracks one, bucketed sales
  * where it does not.
+ *
+ * `priceCurrency` is for a caller that already knows it. The history itself
+ * does not name one, and a board drawing a line for each of twenty ranked
+ * collections would otherwise pay for twenty collection records to learn a
+ * word that is on every row it holds.
  */
 export async function fetchSeries(
   apiKey: string,
   chain: NftChain,
   contract: string,
   days: number,
+  priceCurrency?: string,
 ): Promise<NftPriceSeries> {
   const slug = await resolveSlug(apiKey, chain, contract)
-  const ctx = await contextFor(apiKey, chain, contract, slug)
   const spanMs = Math.max(1, days) * 86_400_000
   // Roughly a point every few minutes on a short window, daily on a long one.
   const bucketMs = days <= 2 ? 300_000 : days <= 14 ? 3_600_000 : 86_400_000
   const sinceMs = Date.now() - spanMs
 
   const floor = await fetchFloorPoints(apiKey, slug, spanMs, bucketMs).catch(
-    () => null,
+    (error: unknown) => {
+      // Paging six pages of sales is no way to answer "too many requests".
+      if (isProviderThrottledError(error)) throw error
+      return null
+    },
   )
   if (floor && floor.points.length > 1) {
-    const points = floor.points.filter((point) => point.timestampMs >= sinceMs)
+    const points = pointsSince(floor.points, sinceMs)
     const series: NftPriceSeries = {
       basis: 'floor',
-      priceCurrency: ctx.priceCurrency,
+      priceCurrency:
+        priceCurrency ??
+        (await contextFor(apiKey, chain, contract, slug)).priceCurrency,
       points: points.length > 0 ? points : floor.points,
     }
     // The window OpenSea serves is a fixed set of sizes, so a 20-day request is
@@ -347,6 +397,7 @@ export async function fetchSeries(
     return series
   }
 
+  const ctx = await contextFor(apiKey, chain, contract, slug)
   const { sales, covered } = await pageSales(apiKey, slug, ctx, sinceMs)
   const points = bucketSalePoints(sales, days <= 3 ? 3_600_000 : 86_400_000)
   const series: NftPriceSeries = {

@@ -81,6 +81,38 @@ export function fundingCost(
   return side === 'long' ? cost : -cost
 }
 
+/**
+ * One axis for a list of bases: where zero sits, and how far a basis point
+ * reaches, both in percent of the track.
+ *
+ * Zero takes one of three places rather than the exact split, so it does not
+ * wander every time a price moves: the middle, or 30/70 when one side is much
+ * larger. The scale follows the widest bar but never drops below 10 bps, which
+ * keeps a flat board looking flat, nor goes past 80, which keeps one broken
+ * contract from flattening everyone else.
+ */
+export function basisAxis(values: Array<number | null>): {
+  zero: number
+  perBps: number
+} {
+  let premium = 0
+  let discount = 0
+  for (const value of values) {
+    if (value === null || !Number.isFinite(value)) continue
+    const capped = Math.min(Math.abs(value), 80)
+    if (value >= 0) premium = Math.max(premium, capped)
+    else discount = Math.max(discount, capped)
+  }
+  const zero =
+    discount > premium * 1.5 ? 70 : premium > discount * 1.5 ? 30 : 50
+  const reach = Math.min(
+    (100 - zero) / Math.max(premium, 1e-9),
+    zero / Math.max(discount, 1e-9),
+    Math.max(zero, 100 - zero) / 10,
+  )
+  return { zero, perBps: reach }
+}
+
 export type FundingPoint = { ts: number; rate: number }
 
 /**

@@ -17,7 +17,6 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import { Label } from '@pairlens/ui/components/ui/label'
 import { Switch } from '@pairlens/ui/components/ui/switch'
 
 import {
@@ -28,16 +27,7 @@ import {
   subscribeKeepAwake,
 } from '@/lib/keep-awake'
 
-type KeepAwakeToggleProps = {
-  armed: boolean
-  /** Sidebar variant: the hint stacks under the switch instead of beside it. */
-  compact?: boolean
-}
-
-export function KeepAwakeToggle({
-  armed,
-  compact = false,
-}: KeepAwakeToggleProps) {
+export function KeepAwakeToggle({ armed }: { armed: boolean }) {
   const { t } = useTranslation()
   const [enabled, setEnabled] = useState(isKeepAwakeEnabled)
 
@@ -60,42 +50,30 @@ export function KeepAwakeToggle({
     : t('botsPage.keepAwakeUnsupported')
 
   return (
-    <div
+    <label
       className={cn(
-        compact
-          ? 'grid gap-1'
-          : 'mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1',
+        'flex items-center gap-3 px-2',
+        canBlockSleep && 'cursor-pointer',
       )}
     >
-      <div className="flex items-center gap-2">
-        <Switch
-          id="bots-keep-awake"
-          checked={canBlockSleep && enabled}
-          disabled={!canBlockSleep}
-          onCheckedChange={(next) => setKeepAwakeEnabled(next === true)}
-          aria-label={label}
-        />
-        <Label
-          htmlFor="bots-keep-awake"
-          className={cn(
-            'cursor-pointer font-medium',
-            compact ? 'text-[11px] leading-tight' : 'text-xs',
-          )}
-        >
-          {label}
-        </Label>
-      </div>
       {/* The hint carries the "why" for the disabled case too, so a disabled
-          switch needs no tooltip — which is just as well, since tooltips on
-          disabled controls often never fire. */}
-      <span
-        className={cn(
-          'text-muted-foreground',
-          compact ? 'text-[10px] leading-snug' : 'text-xs',
-        )}
-      >
-        {hint}
+          switch needs no tooltip, which is just as well: tooltips on disabled
+          controls often never fire. */}
+      <span className="min-w-0 flex-1">
+        <b className="block text-[13px] leading-[1.35] font-semibold">
+          {label}
+        </b>
+        <span className="block text-[12.5px] leading-[1.4] text-pretty text-muted-foreground">
+          {hint}
+        </span>
       </span>
-    </div>
+      <Switch
+        checked={canBlockSleep && enabled}
+        disabled={!canBlockSleep}
+        onCheckedChange={(next) => setKeepAwakeEnabled(next === true)}
+        aria-label={label}
+        className="shrink-0 data-checked:bg-(--section-bots)"
+      />
+    </label>
   )
 }

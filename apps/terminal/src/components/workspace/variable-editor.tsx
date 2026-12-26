@@ -96,7 +96,7 @@ function VariableRow({
   const { def } = row
 
   return (
-    <div className="grid gap-1.5 rounded-md border p-2">
+    <div className="grid gap-1.5 rounded-chip bg-raised/50 p-2.5">
       <div className="flex items-center gap-2">
         <Input
           value={def.label}
@@ -137,7 +137,7 @@ function VariableRow({
         <RemoveVariableButton usageCount={usageCount} onRemove={onRemove} />
       </div>
 
-      <div className="flex min-h-5 items-center gap-2 text-[10px] text-muted-foreground/70">
+      <div className="flex min-h-5 items-center gap-2 text-[11px] text-muted-foreground">
         <span className="font-mono">{def.name}</span>
         {usageCount > 0 && (
           <span className="flex items-center gap-1">
@@ -172,7 +172,7 @@ function DefaultValueControl({
             if (v) onUpdate({ defaultValue: v })
           }}
         >
-          <SelectTrigger className="h-6 w-16 text-[10px]">
+          <SelectTrigger className="h-6 w-16 text-[11px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -196,8 +196,8 @@ function DefaultValueControl({
           onChange={(e) =>
             onUpdate({ defaultValue: e.target.value || undefined })
           }
-          className="h-6 w-24 text-[10px]"
-          placeholder="—"
+          className="h-6 w-24 text-[11px]"
+          placeholder="--"
         />
       </span>
     )
@@ -250,7 +250,7 @@ function RemoveVariableButton({
       <Button
         variant="destructive"
         size="sm"
-        className="h-7 px-2 text-[10px]"
+        className="h-7 px-2 text-[11px]"
         onClick={onRemove}
       >
         {t('workspace.variables.confirmRemove')}

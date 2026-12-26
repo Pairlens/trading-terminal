@@ -4,7 +4,7 @@ description: The free desktop app for macOS, Windows and Linux. Why it is the sa
 group: get-started
 order: 4
 eyebrow: Get started
-updated: 22 AUG 2026
+updated: 25 DEC 2026
 readTime: 3 min read
 ---
 
@@ -51,9 +51,25 @@ choose.
 
 ## Updates
 
-The app checks for new versions and installs them itself. Every build is signed,
-and the app verifies that signature before installing anything, so a tampered
-update cannot get in. You can also check by hand from the app menu.
+The app looks for new versions by itself, and you decide when to install one.
+Every build is signed, and the app verifies that signature before installing
+anything, so a tampered update cannot get in. You can also check by hand from
+the app menu. There are two kinds of update.
+
+**Recommended.** This is nearly every release. A message in the corner offers
+**Restart & update**. Close it and it stays away for a day.
+
+**Mandatory.** Now and then a version becomes too old for Pairlens accounts, for
+example when sign-in gets a new security check that the old version cannot run.
+Until you update, everything that needs your account is paused: signing in, cloud
+sync, and sharing workspaces. Charts, exchanges and orders keep working, and so
+does everything stored on your device.
+
+Neither kind restarts the app by itself, so an update never interrupts an order.
+The terminal in the browser works the same way, with a **Refresh** button.
+
+If you installed the `.deb` or `.rpm` package on Linux, get the new version from
+the [install page](/install).
 
 ## Get it
 

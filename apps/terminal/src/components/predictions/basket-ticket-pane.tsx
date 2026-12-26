@@ -31,7 +31,6 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { ShoppingBasket, X } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
@@ -39,9 +38,11 @@ import { Input } from '@pairlens/ui/components/ui/input'
 
 import type { PredictionEventContext } from '@/hooks/use-prediction-event'
 import type { PredictionRunner } from '@/lib/predictions/race'
+import { toast } from '@/lib/messages'
+import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
-import { TradeConfirmButton } from '@/components/terminal/trade-confirm-button'
+import { OrderButton } from '@/components/terminal/order-button/order-button'
 import { usePanePair } from '@/lib/layout/pane-context'
 import { usePredictionEventContext } from '@/hooks/use-prediction-event'
 import { useMarketData } from '@/lib/market-data-provider'
@@ -54,7 +55,7 @@ import {
   useBasketStore,
 } from '@/lib/predictions/basket-store'
 import { runnerColorIndex, runnerToken } from '@/lib/predictions/palette'
-import { eventOverround } from '@/lib/predictions/race'
+import { eventOverround, hasOneWinner } from '@/lib/predictions/race'
 import { formatPredictionPrice } from '@/lib/format-price'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 
@@ -129,13 +130,14 @@ function Basket({ context }: { context: PredictionEventContext }) {
     return value > 0 && value < 1 ? value : null
   }
 
+  const oneWinner = context.event !== null && hasOneWinner(context.event)
   const math = useMemo(
-    () => basketMath(ownLegs, priceOf),
+    () => basketMath(ownLegs, priceOf, oneWinner),
     // priceOf closes over the runner map, which is what actually changes.
 
-    [ownLegs, byPairKey],
+    [ownLegs, byPairKey, oneWinner],
   )
-  const overround = eventOverround(context.runners)
+  const overround = oneWinner ? eventOverround(context.runners) : null
 
   const info = availableMarkets.find((m) => m.marketId === context.venue)
   const usesWallet = info?.walletChain != null
@@ -151,7 +153,17 @@ function Basket({ context }: { context: PredictionEventContext }) {
     return (
       <PaneCredentialsRequired
         compact
+        kind={usesWallet ? 'wallet' : 'account'}
         market={context.venue}
+        // The prices are public: what is missing is somebody to sign.
+        says={{
+          title: usesWallet
+            ? t('terminal.wallet.connectHintWalletAny')
+            : t('terminal.wallet.connectHintAccount', {
+                venue: context.venueLabel,
+              }),
+          body: t('basketTicket.emptyBody'),
+        }}
         state={sealed ? 'sealed' : 'missing'}
         venueLabel={context.venueLabel}
       />
@@ -172,8 +184,9 @@ function Basket({ context }: { context: PredictionEventContext }) {
     (leg) => (math.contracts[leg.pairKey] ?? 0) > 0,
   )
 
-  const submit = async () => {
-    if (!account || placeable.length === 0 || submitting) return
+  const submit = async (): Promise<boolean> => {
+    clearOrderTrouble()
+    if (!account || placeable.length === 0 || submitting) return false
     setSubmitting(true)
     const placed: Array<string> = []
     try {
@@ -192,23 +205,25 @@ function Basket({ context }: { context: PredictionEventContext }) {
           analyticsSource: 'basket',
         })
         if (!result.success) {
-          toast.error(t('basketTicket.partialTitle'), {
-            description: t('basketTicket.partialBody', {
+          orderTrouble(
+            t('basketTicket.partialTitle'),
+            t('basketTicket.partialBody', {
               placed: placed.length,
               total: placeable.length,
               outcome: leg.label,
               reason: result.error ?? t('common.unknownError'),
             }),
-          })
-          return
+          )
+          return false
         }
         placed.push(leg.pairKey)
       }
       toast.success(t('basketTicket.placedTitle', { count: placed.length }), {
         description: t('basketTicket.placedBody'),
       })
+      return true
     } catch (err) {
-      toast.error(t('basketTicket.failedTitle'), { description: String(err) })
+      orderTrouble(t('basketTicket.failedTitle'), String(err))
     } finally {
       // Whatever filled leaves the basket, whether the run finished or not:
       // a retry after a rejection must never re-place an order that already
@@ -217,6 +232,7 @@ function Basket({ context }: { context: PredictionEventContext }) {
       else for (const pairKey of placed) removeLeg(pairKey)
       setSubmitting(false)
     }
+    return false
   }
 
   const totalStake = math.totalStake
@@ -227,15 +243,15 @@ function Basket({ context }: { context: PredictionEventContext }) {
   )
 
   return (
-    <div className="flex h-full flex-col gap-1.5 py-1">
+    <div className="flex h-full flex-col gap-2">
       <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto">
         {ownLegs.map((leg) => {
           const price = priceOf(leg.pairKey)
           const contracts = math.contracts[leg.pairKey] ?? 0
           return (
-            <div className="flex items-center gap-1.5" key={leg.pairKey}>
+            <div className="flex items-center gap-2" key={leg.pairKey}>
               <span
-                className="size-2 shrink-0 rounded-[2px]"
+                className="size-2.5 shrink-0 rounded-[3px]"
                 style={{
                   background: runnerToken(
                     runnerColorIndex(context.runners, leg.pairKey),
@@ -243,17 +259,17 @@ function Basket({ context }: { context: PredictionEventContext }) {
                 }}
               />
               <span
-                className="min-w-0 flex-1 truncate text-[11.5px]"
+                className="min-w-0 flex-1 truncate text-[13px] font-medium"
                 title={leg.label}
               >
                 {leg.label}
               </span>
-              <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground">
-                {price === null ? '—' : formatPredictionPrice(price)}
+              <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                {price === null ? '--' : formatPredictionPrice(price)}
               </span>
               <Input
                 aria-label={t('basketTicket.stakeFor', { name: leg.label })}
-                className="h-6 w-14 shrink-0 rounded-md border-transparent bg-muted/40 px-1.5 text-right font-mono text-[11px] tabular-nums"
+                className="h-7 w-16 shrink-0 rounded-pick px-2 text-right font-mono text-xs tabular-nums"
                 inputMode="decimal"
                 onChange={(e) => setStake(leg.pairKey, e.target.value)}
                 placeholder="0"
@@ -261,19 +277,19 @@ function Basket({ context }: { context: PredictionEventContext }) {
               />
               <span
                 className={cn(
-                  'w-11 shrink-0 text-right font-mono text-[11.5px] tabular-nums',
+                  'w-12 shrink-0 text-right font-mono text-xs tabular-nums',
                   contracts > 0 ? 'text-up' : 'text-muted-foreground',
                 )}
               >
-                {contracts > 0 ? `$${contracts}` : '—'}
+                {contracts > 0 ? `$${contracts}` : '--'}
               </span>
               <button
                 aria-label={t('basketTicket.removeLeg', { name: leg.label })}
-                className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+                className="-mr-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-pick text-muted-foreground transition-colors hover:bg-raised hover:text-foreground"
                 onClick={() => removeLeg(leg.pairKey)}
                 type="button"
               >
-                <X className="size-3" />
+                <X className="size-3.5" />
               </button>
             </div>
           )
@@ -281,7 +297,7 @@ function Basket({ context }: { context: PredictionEventContext }) {
       </div>
 
       {barTotal > 0 && (
-        <div className="mt-0.5 flex h-[7px] overflow-hidden rounded-full">
+        <div className="mt-0.5 flex h-2 gap-px overflow-hidden rounded-full">
           {ownLegs.map((leg) => {
             const spent =
               (math.contracts[leg.pairKey] ?? 0) * (priceOf(leg.pairKey) ?? 0)
@@ -303,15 +319,17 @@ function Basket({ context }: { context: PredictionEventContext }) {
 
       <div className="min-h-0 flex-1" />
 
-      <dl className="flex flex-col gap-[3px] rounded-lg bg-muted/40 px-2 py-1.5 text-[11px] text-muted-foreground">
+      <dl className="flex flex-col gap-1.5 rounded-xl bg-well px-3 py-2.5 text-[13px] text-muted-foreground">
         <SummaryRow
           label={t('basketTicket.totalCost')}
           value={`$${totalStake.toFixed(2)}`}
         />
-        <SummaryRow
-          label={t('basketTicket.covers')}
-          value={`${(math.coverage * 100).toFixed(1)}%`}
-        />
+        {oneWinner && (
+          <SummaryRow
+            label={t('basketTicket.covers')}
+            value={`${(math.coverage * 100).toFixed(1)}%`}
+          />
+        )}
         {overround && (
           <SummaryRow
             label={
@@ -320,38 +338,38 @@ function Basket({ context }: { context: PredictionEventContext }) {
                 : t('basketTicket.overroundLast')
             }
             value={`${(overround.total * 100).toFixed(1)}%`}
-            valueClassName={
-              overround.edge > 0 ? 'text-[var(--chart-4)]' : 'text-up'
-            }
+            valueClassName={overround.edge > 0 ? 'text-caution' : undefined}
           />
         )}
         <SummaryRow
-          label={t('basketTicket.maxPayout')}
-          value={math.bestPayout > 0 ? `$${math.bestPayout.toFixed(2)}` : '—'}
+          label={t(
+            oneWinner ? 'basketTicket.maxPayout' : 'basketTicket.payoutIfAll',
+          )}
+          value={math.bestPayout > 0 ? `$${math.bestPayout.toFixed(2)}` : '--'}
           valueClassName="text-up"
         />
         <SummaryRow
           label={t('basketTicket.maxLoss')}
-          value={totalStake > 0 ? `$${totalStake.toFixed(2)}` : '—'}
+          value={totalStake > 0 ? `$${totalStake.toFixed(2)}` : '--'}
           valueClassName="text-down"
         />
       </dl>
 
       {math.unusable.length > 0 && (
-        <p className="text-[10px] leading-snug text-muted-foreground">
+        <p className="text-[12.5px] leading-snug text-muted-foreground">
           {t('basketTicket.unusable', { count: math.unusable.length })}
         </p>
       )}
 
-      <TradeConfirmButton
-        busy={submitting}
-        busyLabel={t('basketTicket.placing')}
+      <OrderButton
         disabled={placeable.length === 0 || !account}
         holdMs={tradeHoldMs(true)}
         hint={t('basketTicket.hint')}
         label={t('basketTicket.place', { count: placeable.length })}
-        onConfirm={() => void submit()}
-        side="buy"
+        onConfirm={submit}
+        sentLabel={t('terminal.trade.sentTo', { venue: context.venueLabel })}
+        tone="buy"
+        waitLabel={t('basketTicket.placing')}
       />
     </div>
   )

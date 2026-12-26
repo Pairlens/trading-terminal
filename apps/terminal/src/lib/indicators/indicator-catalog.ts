@@ -4,12 +4,9 @@
  * The indicator catalog — the 91 built-in chart indicators, their categories
  * and their default params.
  *
- * It used to live inside `indicator-picker.tsx`, a 1300-line Radix dialog.
- * That was fine while the desktop picker was the only door to it; the mobile
- * indicators sheet is a second one, and importing a desktop dialog to read a
- * data table would have pulled the dialog, the templates store and the whole
- * ScrollArea tree into the phone's chart chunk. The picker now imports from
- * here and re-exports for anything still reaching through it.
+ * Its own module because it has several readers: the panel beside the chart, the
+ * phone's sheet, the search and the assistant. None of them should have to
+ * import another one's surface to read a table.
  *
  * Every `labelKey` and `categoryKey` is already translated in all 17 locales —
  * a new surface reuses them and never mints an indicator name of its own.

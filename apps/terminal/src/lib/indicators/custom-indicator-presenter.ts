@@ -27,6 +27,7 @@ import type {
   CustomIndicatorMarkerSpec,
   CustomIndicatorSeriesSpec,
 } from '@pairlens/shared/plugin-types'
+import { INDICATOR_HUES } from '@/lib/indicators/indicator-hues'
 
 export type CustomIndicatorRenderSpec = {
   series: Array<CustomIndicatorSeriesSpec>
@@ -39,16 +40,6 @@ export type CustomIndicatorRenderSpec = {
 
 type NumericRange = { min: number; max: number }
 type ScreenPoint = { x: number; y: number }
-
-/** Colors for series that declared none, indexed by position in the spec. */
-const DEFAULT_SERIES_PALETTE = [
-  '#4aa8ff',
-  '#f5a623',
-  '#a78bfa',
-  '#2dd4bf',
-  '#f472b6',
-  '#facc15',
-]
 
 const LINE_DASH_SOLID: Array<number> = []
 const LINE_DASH_DASHED = [6, 4]
@@ -146,8 +137,8 @@ export type SeriesColorTheme = {
   upCandle?: string
   downCandle?: string
   axisText?: string
-  crosshair?: string
-  indicator?: { macd?: { signal?: string } }
+  selection?: string
+  indicator?: { ichimoku?: { kijun?: string } }
 }
 
 /**
@@ -160,10 +151,7 @@ export const resolveSeriesColor = (
   seriesIndex: number,
   theme: SeriesColorTheme,
 ): string => {
-  const fallback =
-    DEFAULT_SERIES_PALETTE[
-      Math.abs(seriesIndex) % DEFAULT_SERIES_PALETTE.length
-    ]
+  const fallback = INDICATOR_HUES[Math.abs(seriesIndex) % INDICATOR_HUES.length]
   if (!color) return fallback
   if (!color.startsWith('token:')) return color
   switch (color) {
@@ -173,10 +161,14 @@ export const resolveSeriesColor = (
       return theme.downCandle || fallback
     case 'token:muted':
       return theme.axisText || fallback
+    // The chart theme names no primary and no accent. The first is what a
+    // selection is drawn in, the second the one line colour it keeps that is
+    // neither money nor grey: the crosshair and the signal lines are grey now,
+    // and a script asking for three colours would have got three greys.
     case 'token:primary':
-      return theme.crosshair || fallback
+      return theme.selection || fallback
     case 'token:accent':
-      return theme.indicator?.macd?.signal || fallback
+      return theme.indicator?.ichimoku?.kijun || fallback
     default:
       return fallback
   }

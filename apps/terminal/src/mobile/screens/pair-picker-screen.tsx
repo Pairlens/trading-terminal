@@ -1,93 +1,94 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Pair picker (design flow D) — the most-used control on the phone, so it gets
- * the whole screen.
+ * The phone's search: markets first, and from the second letter on also the
+ * places of the app, the venues and the indicators.
  *
- * Search order is the desktop's and is not re-derived: `usePairSearchData` is
- * the same hook `PairSearchResults` uses, so results → recent → watched, the
- * ≥2-char server search, the 1-char client filter and the 8-item recents cap
- * all behave identically. What is NOT reused is `PairSearchResults` itself —
- * its row is a 28px desk row with no venue line and no room for the callout.
+ * What is on the device shows at once and grows its best match into a card.
+ * Chains and prediction venues answer later and only ever ADD rows under it,
+ * under their own name. The last line says who is still being asked and who
+ * did not answer, so the list itself never has to.
  *
- * Mobile's addition is venue awareness. Because one venue is always in focus,
- * every result says which venue it would trade on, and a pair the focused
- * venue does not list says so BEFORE it is picked. That answer comes from the
- * venues' own bulk ticker snapshots (each one is the complete list of what a
- * venue trades) rather than from a discovery query filtered by market:
- * `pluginManager.execute` falls back to wildcard providers when a venue's call
- * fails, so a discovery read cannot answer a question *about a venue*.
+ * "Nothing has that name" is a claim about everybody, and it is only made once
+ * everybody has answered: the naive `results.length === 0` said it on the way
+ * to finding them, the most reported bug this screen ever had.
  *
- * "No results" is a claim, and the screen only makes it once the search has
- * settled. Server search fans out across every DEX connector plus the catalog
- * and lands hundreds of milliseconds after the keystroke, so the naive
- * `results.length === 0` said "No pairs found" on the way to finding them —
- * the single most-reported bug on this screen. `searching` below is the
- * in-flight signal, and it drives skeleton rows instead.
+ * The search order is the desktop's: `usePairSearchData` is the same hook. The
+ * phone adds the venue, because one is always in focus (`use-pair-routing.ts`).
  */
-import { memo, useCallback, useEffect, useMemo, useState } from 'react'
-import { Search, Star, TriangleAlert, X } from 'lucide-react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Repeat, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import { Skeleton } from '@pairlens/ui/components/ui/skeleton'
+import { useKeyboardInset } from '../lib/use-keyboard-inset'
+import { VENUE_KIND_CLASS, venueKindOf } from '../lib/venue-kind'
 import { useMobileActions, useMobileFocus } from '../mobile-focus-context'
-import { useVenueTradePermission } from '../lib/venue-permission'
-import {
-  VENUE_KIND_CLASS,
-  VENUE_KIND_KEY,
-  venueKindOf,
-} from '../lib/venue-kind'
-import { MobileRow } from '../primitives/mobile-row'
-import {
-  MobileSheet,
-  useSheetExit,
-  useSheetScrollRef,
-} from '../primitives/mobile-sheet'
+import { PickerSheet, usePickerMotion } from '../primitives/picker-sheet'
 import { PRESS } from '../primitives/press'
-import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
+import { flyToChip } from './search/fly-to-chip'
+import {
+  PairCard,
+  PairRow,
+  RowsWaiting,
+  ThingCard,
+  ThingRow,
+  foundPair,
+} from './search/search-rows'
+import { SearchAsk, SearchSeek } from './search/search-seek'
+import { GRID_PLACES, ThingFace, useSearchThings } from './search/search-things'
+import { useGlide } from './search/use-glide'
+import { useLateBelow } from './search/use-late-below'
+import { useOpenThing } from './search/use-open-thing'
+import { usePairRouting } from './search/use-pair-routing'
+import type { InstrumentClass } from '@pairlens/shared/market-ref'
+import type { TFunction } from 'i18next'
+import type { FormEvent, MouseEvent, ReactNode } from 'react'
 import type { MobileOverlay } from '../mobile-focus-context'
 import type { VenueKind } from '../lib/venue-kind'
-import { SnapshotAgeFooter } from '@/components/pair-picker/snapshot-age-footer'
+import type { FoundPair } from './search/search-rows'
+import type { Place, SearchThing } from './search/search-things'
+import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
 import {
+  SourceLogo,
+  useSourceNames,
+} from '@/components/omni-search/search-sources'
+import { SearchTail, tailState } from '@/components/omni-search/search-tail'
+import { useSearchPrices } from '@/components/omni-search/use-search-prices'
+import {
+  ASSET_CLASS_FILTER_FOR,
   crossClassPairFor,
   instrumentToPairEntry,
   pinSelectedEntry,
-  predictionQuestionOf,
 } from '@/components/pair-picker/pair-picker-data'
-import { haptic } from '@/lib/haptics'
-import { track } from '@/lib/analytics-events'
-import { isSearchInFlight } from '@/components/pair-picker/search-progress'
 import { usePairSearchData } from '@/components/pair-picker/pair-search-results'
-import {
-  PairAvatar,
-  PairSymbol,
-  PredictionAvatar,
-} from '@/components/pair-picker/pair-avatar'
-import { usePairDisplayLabel } from '@/hooks/use-prediction-pair'
-import { useWatchlistsStore } from '@/stores/watchlists-store'
-import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
-import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
-import { useAvailableMarkets } from '@/hooks/use-available-markets'
-import { useMarketData } from '@/lib/market-data-provider'
-import { usePersistedState } from '@/hooks/use-persisted-state'
-import { useRecentPairs } from '@/lib/recent-tickers'
-import { normalizePairKey } from '@/lib/pairs'
+import { isSearchInFlight } from '@/components/pair-picker/search-progress'
+import { SnapshotAgeFooter } from '@/components/pair-picker/snapshot-age-footer'
 import { useInstrumentSearch } from '@/hooks/use-instrument-search'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
-import { usePairlens } from '@/lib/pairlens-provider'
-import { entryToInstrumentRef, entryToMarketRef } from '@/lib/market-ref/entry'
+import { usePersistedState } from '@/hooks/use-persisted-state'
+import { usePairDisplayLabel } from '@/hooks/use-prediction-pair'
+import { track } from '@/lib/analytics-events'
+import { assetClassIcon } from '@/lib/asset-class/icons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
+import { haptic } from '@/lib/haptics'
+import {
+  entryToInstrumentRef,
+  entryToMarketRef,
+  isEntryWatched,
+} from '@/lib/market-ref/entry'
+import { useMarketData } from '@/lib/market-data-provider'
+import { usePairlens } from '@/lib/pairlens-provider'
+import { useRecentPairs } from '@/lib/recent-tickers'
+import { askAssistant } from '@/stores/assistant-store'
+import { useWatchlistsStore } from '@/stores/watchlists-store'
 
 type PairPickerScreenProps = {
   overlay: Extract<MobileOverlay, { kind: 'pairPicker' }>
   onClose: () => void
 }
 
-type PairFilter = 'all' | VenueKind
-
-const FILTERS: Array<{ id: PairFilter; labelKey: string }> = [
-  { id: 'all', labelKey: 'markets.assetClass.all' },
+const KINDS: Array<{ id: VenueKind; labelKey: string }> = [
   { id: 'cex', labelKey: 'mobile.pickers.filterCex' },
   { id: 'dex', labelKey: 'mobile.pickers.filterDex' },
   { id: 'equities', labelKey: 'mobile.pickers.filterEquities' },
@@ -96,18 +97,19 @@ const FILTERS: Array<{ id: PairFilter; labelKey: string }> = [
 ]
 
 const MAX_RESULTS = 24
+const MAX_PER_SOURCE = 8
+const MAX_RECENT = 5
+/** Long enough to see what was found before it opens by itself. */
+const EAGER_MS = 560
 
-/** What a row needs to say about the venue it would trade on. */
-type VenueRouting = {
-  market: string
-  label: string
-  kind: VenueKind
-  /**
-   * The focused venue published everything it trades and this was not on it.
-   * Carries that venue's own label, because the row says "not on OKX" while
-   * `label` above has already moved on to where it *would* trade.
-   */
-  unlistedOn: string | null
+/** Six letters stand as big as the word Search does; more letters, smaller. */
+const fieldSize = (length: number) =>
+  Math.max(30, Math.min(68, (68 * 6.2) / Math.max(6.2, length)))
+
+/** The same market can come from two lists. It stands where it came first. */
+function once(...lists: Array<Array<FoundPair>>): Array<FoundPair> {
+  const seen = new Set<string>()
+  return lists.flat().filter(({ id }) => !seen.has(id) && seen.add(id))
 }
 
 export default memo(function PairPickerScreen({
@@ -117,43 +119,46 @@ export default memo(function PairPickerScreen({
   const { t } = useTranslation()
   const { focusedPair, focusedInstrument, focusedClass, focusedVenue } =
     useMobileFocus()
-  const { setFocusedPair, setFocusedVenue } = useMobileActions()
-  // Every dismiss routes through `requestClose` so the sheet gets to play its
-  // exit before the overlay stack unmounts this screen. `overlay` is the
-  // reopen key: a second tap on the pair chip during that exit pushes a new
-  // one, and the sheet has to come back rather than stay shut behind it.
-  const { open, isClosing, requestClose } = useSheetExit(onClose, overlay)
+  const { setActiveTab, setFocusedPair, setFocusedVenue } = useMobileActions()
+  const motion = usePickerMotion(onClose, overlay)
+  const { close, isClosing } = motion
+  const keyboard = useKeyboardInset(true)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<PairFilter>('all')
+  const [query, setQueryState] = useState('')
+  const [kind, setKind] = useState<VenueKind | null>(null)
+  // "Open the first one found" was pressed. It was about those letters.
+  const [eager, setEager] = useState(false)
+  const setQuery = (next: string) => {
+    setQueryState(next)
+    setEager(false)
+  }
+  const words = query.trim()
 
   const watchedSymbols = useWatchlistsStore((s) => s.allSymbolsSet)
+  const watchedRefs = useWatchlistsStore((s) => s.watchedRefs)
   const activeListId = useWatchlistsStore((s) => s.state.activeListId)
   const addToWatchlist = useWatchlistsStore((s) => s.addToWatchlist)
+  const isAdd = overlay.mode === 'watchlistAdd'
 
-  // `showSearchResults` is deliberately not read: it is `showResults.length >
-  // 0` before the venue-kind filter runs, and the section here is driven by
-  // what survives that filter.
   const { showResults, recentEntries, watchedEntries, hasQuery } =
     usePairSearchData(query, watchedSymbols)
-
-  // The same two queries `usePairSearchData` reads, asked again for their
-  // status. Both are react-query hooks keyed identically, so this is a cache
-  // read and not a second fetch — and it is the only way to know the search is
-  // still running, which the data-only hook cannot say.
+  // The queries `usePairSearchData` reads, asked again for who has answered.
+  // Same keys, so this is a cache read and not a second request.
   const {
     isSearchActive,
     isFetching: searchFetching,
     isPending: searchPending,
     hasLocalResults,
+    sources,
+    retryFailed,
   } = useInstrumentSearch(query)
   const { items: instruments, isLoading: catalogLoading } =
     useMarketInstruments()
 
-  // A one-character query is filtered client-side out of the catalog, and a
-  // query the server answers needs a provider to answer it. Without this
-  // guard, a build with no discovery-search plugin would hold the skeleton
-  // open forever, because that query never leaves `pending`.
+  // Without a provider that query never leaves `pending`, and the screen would
+  // wait for good.
   const { pluginManager, pluginStateVersion } = usePairlens()
   const hasSearchProvider = useMemo(
     () =>
@@ -163,20 +168,14 @@ export default memo(function PairPickerScreen({
     [pluginManager, pluginStateVersion],
   )
 
-  const searching = isSearchInFlight({
-    hasQuery,
-    isSearchActive,
-    hasSearchProvider,
-    searchFetching,
-    searchPending,
-    catalogLoading,
-    hasLocalResults,
-  })
-
-  const { markets } = useAvailableMarkets()
-  const { availableMarkets: adapterInfos } = useMarketData()
-  const resolveMarket = usePreferredMarketResolver()
-  const snapshots = useBulkTickerSnapshots()
+  const route = usePairRouting()
+  const marketOf = useCallback(
+    (entry: PairEntry) => route(entry).market,
+    [route],
+  )
+  const prices = useSearchPrices(marketOf)
+  const sourceName = useSourceNames()
+  const { availableMarkets: adapters } = useMarketData()
 
   const [, trackRecent] = useRecentPairs()
   const [, setAssetClassMap] = usePersistedState<Record<string, string>>(
@@ -184,120 +183,222 @@ export default memo(function PairPickerScreen({
     {},
   )
 
-  /** Every venue's complete listing, from the snapshot it already publishes. */
-  const listings = useMemo(() => {
-    const byMarket = new Map<string, Set<string>>()
-    for (const snapshot of snapshots) {
-      byMarket.set(
-        snapshot.market,
-        new Set(
-          snapshot.tickers.map((entry) => normalizePairKey(entry.symbol)),
+  // ── What there is to show ──────────────────────────────────────────
+
+  const find = useCallback(
+    (entries: Array<PairEntry>): Array<FoundPair> =>
+      entries
+        .map((entry) => foundPair(entry, route(entry)))
+        .filter(({ routing }) => kind === null || routing.kind === kind),
+    [route, kind],
+  )
+  const catalog = useMemo(
+    () => instruments.map(instrumentToPairEntry),
+    [instruments],
+  )
+  // One kind and nothing typed: the first page of the catalog's own list.
+  const { items: ofKind, isLoading: ofKindLoading } = useMarketInstruments({
+    assetClass: kind
+      ? ASSET_CLASS_FILTER_FOR[VENUE_KIND_CLASS[kind]]
+      : undefined,
+  })
+
+  /** Who is asked beyond this phone, of the kind that is picked. */
+  const asked = useMemo(
+    () =>
+      hasQuery
+        ? sources.filter(
+            ({ id }) => kind === null || venueKindOf(id, adapters) === kind,
+          )
+        : [],
+    [hasQuery, sources, kind, adapters],
+  )
+
+  const late = useMemo(() => {
+    const seen = new Set<string>()
+    return asked
+      .map(({ id, items }) => ({
+        id,
+        rows: find(items.map(instrumentToPairEntry))
+          .filter((row) => !seen.has(row.id) && seen.add(row.id))
+          .slice(0, MAX_PER_SOURCE),
+      }))
+      .filter(({ rows }) => rows.length > 0)
+  }, [asked, find])
+
+  // Filtered BEFORE it is cut: a kind has to see every match, or the ones
+  // ranked past the cut read as "nothing" while they exist.
+  const known = useMemo(() => {
+    if (hasQuery) {
+      const later = new Set(
+        sources.flatMap(({ items }) =>
+          items.map((item) => {
+            const entry = instrumentToPairEntry(item)
+            return foundPair(entry, route(entry)).id
+          }),
         ),
       )
+      return once(find(showResults))
+        .filter(({ id }) => !later.has(id))
+        .slice(0, MAX_RESULTS)
     }
-    return byMarket
-  }, [snapshots])
+    if (kind === null) return []
+    return once(find(catalog), find(recentEntries), find(watchedEntries)).slice(
+      0,
+      MAX_RESULTS,
+    )
+  }, [
+    hasQuery,
+    kind,
+    sources,
+    route,
+    find,
+    showResults,
+    ofKind,
+    recentEntries,
+    watchedEntries,
+  ])
 
-  const labelFor = useCallback(
-    (market: string) =>
-      markets.find((m) => m.value === market)?.label ?? market.toUpperCase(),
-    [markets],
-  )
+  const { things: allThings, named } = useSearchThings(words, focusedVenue)
+  const things = kind === null && !isAdd ? allThings : NO_THINGS
 
-  const route = useCallback(
-    (entry: PairEntry): VenueRouting => {
-      const market = resolveMarket(entry.assetClass)
-      const symbol = normalizePairKey(entry.symbol)
-      const focusedListing = listings.get(focusedVenue)
-      // Only a venue that actually published a listing can say "no".
-      const unlisted =
-        market === focusedVenue &&
-        focusedListing !== undefined &&
-        !focusedListing.has(symbol)
-
-      let alternative: string | null = null
-      if (unlisted) {
-        for (const option of markets) {
-          if (option.desktopOnly || option.value === focusedVenue) continue
-          if (listings.get(option.value)?.has(symbol)) {
-            alternative = option.value
-            break
-          }
-        }
-      }
-
-      const effective = alternative ?? market
+  const { hit, thingHit, rows, thingRows, lateRows } = useMemo(() => {
+    const q = words.toLowerCase()
+    const isTicker = known.some(
+      ({ entry }) =>
+        entry.base.toLowerCase() === q || entry.symbol.toLowerCase() === q,
+    )
+    const venueNamed = things[0] !== undefined && 'venue' in things[0].does
+    if (things.length > 0 && named && (venueNamed || !isTicker)) {
       return {
-        market: effective,
-        label: labelFor(effective),
-        kind: venueKindOf(effective, adapterInfos),
-        unlistedOn: unlisted ? labelFor(focusedVenue) : null,
+        hit: null,
+        thingHit: things[0],
+        rows: known,
+        thingRows: things.slice(1),
+        lateRows: late,
       }
-    },
-    [resolveMarket, listings, focusedVenue, markets, labelFor, adapterInfos],
+    }
+    if (known.length > 0) {
+      return {
+        hit: known[0],
+        thingHit: null,
+        rows: known.slice(1),
+        thingRows: things,
+        lateRows: late,
+      }
+    }
+    // Nothing here: the first answer from outside is the answer.
+    const first = late.at(0)
+    return {
+      hit: first?.rows.at(0) ?? null,
+      thingHit: null,
+      rows: NO_ROWS,
+      thingRows: things,
+      lateRows: first
+        ? [{ ...first, rows: first.rows.slice(1) }, ...late.slice(1)].filter(
+            (group) => group.rows.length > 0,
+          )
+        : late,
+    }
+  }, [known, late, things, named, words])
+
+  const browsing = !hasQuery && kind === null
+  const recents = useMemo(
+    () => (browsing ? once(find(recentEntries)).slice(0, MAX_RECENT) : NO_ROWS),
+    [browsing, find, recentEntries],
   )
-
-  const apply = useCallback(
-    (entries: Array<PairEntry>) =>
-      entries
-        .map((entry) => ({ entry, routing: route(entry) }))
-        .filter(({ routing }) => filter === 'all' || routing.kind === filter),
-    [route, filter],
+  const crossClass = useMemo(
+    () =>
+      crossClassPairFor(
+        { cls: focusedClass, id: focusedInstrument },
+        new Map(catalog.map((entry) => [entry.symbol, entry])),
+      ),
+    [catalog, focusedClass, focusedInstrument],
   )
-
-  // The pair on screen under its other class, when it has one. The catalog's
-  // own row is preferred, so this map is what it is looked up in.
-  const crossClass = useMemo(() => {
-    const bySymbol = new Map(
-      instruments.map((i) => {
-        const entry = instrumentToPairEntry(i)
-        return [entry.symbol, entry] as const
-      }),
-    )
-    return crossClassPairFor(
-      { cls: focusedClass, id: focusedInstrument },
-      bySymbol,
-    )
-  }, [instruments, focusedClass, focusedInstrument])
-
-  // Through `apply` like every other row, so the venue-kind chips filter it
-  // too: a row the current chip excludes should not reappear under a heading.
-  // Skipped when the recents already hold it — a trader who just came from
-  // the perp does not need it named twice, one row apart.
-  const crossClassRows = useMemo(() => {
-    if (!crossClass) return []
-    if (recentEntries.some((e) => e.symbol === crossClass.entry.symbol))
-      return []
-    return apply([crossClass.entry])
-  }, [crossClass, recentEntries, apply])
-
-  // Filter BEFORE truncating: a venue-kind chip must see the whole result
-  // set, or matches ranked past MAX_RESULTS read as a settled "No pairs
-  // found" while they exist. route() is map lookups, cheap over the full set.
-  const results = useMemo(
-    () => apply(showResults).slice(0, MAX_RESULTS),
-    [apply, showResults],
+  const shownAbove = useMemo(
+    () => new Set(recents.map(({ id }) => id)),
+    [recents],
   )
-  const recents = useMemo(() => apply(recentEntries), [apply, recentEntries])
-  const watched = useMemo(() => apply(watchedEntries), [apply, watchedEntries])
+  const crossRows = useMemo(
+    () =>
+      browsing && crossClass
+        ? find([crossClass.entry]).filter(({ id }) => !shownAbove.has(id))
+        : NO_ROWS,
+    [browsing, crossClass, find, shownAbove],
+  )
+  const watchedRows = useMemo(
+    () =>
+      browsing
+        ? once(find(watchedEntries)).filter(
+            ({ id }) =>
+              !shownAbove.has(id) && !crossRows.some((row) => row.id === id),
+          )
+        : NO_ROWS,
+    [browsing, find, watchedEntries, shownAbove, crossRows],
+  )
+  const topRows = useMemo(() => {
+    if (!browsing || recents.length > 0 || watchedRows.length > 0) {
+      return NO_ROWS
+    }
+    const featured = catalog.filter((entry) => entry.featured)
+    return once(find(featured.length > 0 ? featured : catalog)).slice(0, 8)
+  }, [browsing, recents, watchedRows, catalog, find])
 
-  const isAdd = overlay.mode === 'watchlistAdd'
+  // ── Whether that is all ────────────────────────────────────────────
 
-  const handleSelect = useCallback(
-    (entry: PairEntry, routing: VenueRouting) => {
-      // A row tapped while the sheet is already leaving is not a choice — see
-      // `isClosing`.
+  // Offline nobody is asked, so nobody is waited for.
+  const searching =
+    prices.online &&
+    (asked.some(({ status }) => status === 'waiting') ||
+      (kind === null &&
+        isSearchInFlight({
+          hasQuery,
+          isSearchActive,
+          hasSearchProvider,
+          searchFetching,
+          searchPending,
+          catalogLoading,
+          hasLocalResults,
+        })))
+  const empty =
+    hasQuery &&
+    !hit &&
+    !thingHit &&
+    thingRows.length === 0 &&
+    lateRows.length === 0
+  const seeking = empty && searching
+
+  const stamp = [
+    hit?.id ?? thingHit?.id,
+    ...thingRows.map(({ id }) => id),
+    ...rows.map(({ id }) => id),
+    ...lateRows.map((group) => group.rows.map(({ id }) => id).join('|')),
+    ...recents.map(({ id }) => id),
+    ...crossRows.map(({ id }) => id),
+    ...watchedRows.map(({ id }) => id),
+    ...topRows.map(({ id }) => id),
+    seeking,
+    empty,
+  ].join('|')
+  useGlide(scrollerRef, stamp, `${kind}|${words.toLowerCase()}`)
+  const below = useLateBelow(scrollerRef, stamp)
+
+  // ── Picking ────────────────────────────────────────────────────────
+
+  const pick = useCallback(
+    ({ entry, routing }: FoundPair, from: HTMLElement) => {
+      // A row pressed while the sheet is already leaving is not a choice.
       if (isClosing()) return
       haptic('selection')
-      // Pin BEFORE navigation: a selected token's exact address must be in
-      // the directory before anything downstream resolves the symbol.
+      // Pin BEFORE navigation: a token's exact address has to be in the
+      // directory before anything downstream resolves the symbol.
       pinSelectedEntry(entry)
       if (isAdd) {
         addToWatchlist(entryToInstrumentRef(entry), [activeListId])
         return
       }
-      // Picking a pair the focused venue does not list takes the venue with it
-      // — the callout said so before the tap.
+      // A pair the venue in focus does not list takes the venue with it, as
+      // the note under it said.
       const ref = entryToMarketRef(entry, routing.market)
       if (ref.cls !== focusedClass) {
         track('venue_class_switched', {
@@ -307,6 +408,7 @@ export default memo(function PairPickerScreen({
           source: 'mobile-pair-picker',
         })
       }
+      flyToChip(from, `var(--${assetClassVisual(ref.cls).hue})`)
       if (routing.market !== focusedVenue) setFocusedVenue(routing.market)
       setFocusedPair(entry.symbol, ref.cls)
       trackRecent(ref)
@@ -316,10 +418,8 @@ export default memo(function PairPickerScreen({
           [entry.symbol]: entry.assetClass as string,
         }))
       }
-      // The selection lands NOW and only the hand-off waits: the chart behind
-      // the sheet is already on the new pair by the time it has slid away,
-      // which is the whole point of animating the exit rather than cutting it.
-      requestClose()
+      // The chart is already on the new pair while the sheet goes down.
+      close('down')
     },
     [
       isClosing,
@@ -332,363 +432,394 @@ export default memo(function PairPickerScreen({
       setFocusedPair,
       trackRecent,
       setAssetClassMap,
-      requestClose,
+      close,
     ],
   )
-
-  /**
-   * The first result the focused venue does not list AND that some other
-   * reachable venue does — the callout explains the venue switch, so a pair
-   * nobody else lists has nothing to explain and keeps only its inline tag.
-   */
-  const callout = results.find(
-    ({ routing }) =>
-      routing.unlistedOn !== null && routing.market !== focusedVenue,
+  const { endOf, lineOf, open } = useOpenThing(motion, overlay)
+  const openPlace = useCallback(
+    (place: Place, from: HTMLElement) =>
+      open(
+        {
+          id: place.id,
+          label: '',
+          hint: '',
+          fill: place.fill,
+          face: { icon: place.icon },
+          does: { place },
+        },
+        from,
+      ),
+    [open],
   )
-  // The callout names the pair inside a translated sentence, so it needs the
-  // plain-text reading rather than the component one. Called unconditionally
-  // (a hook cannot hide behind `callout`); an empty key is not pinned and
-  // returns itself.
-  const calloutPair = usePairDisplayLabel(callout?.entry.symbol ?? '')
 
-  return (
-    <MobileSheet
-      band="full"
-      header={
-        <div className="px-4 pb-2.5">
-          <div className="flex items-center gap-3">
-            <div className="pl-field flex h-[38px] min-w-0 flex-1 items-center gap-2 rounded-[11px] px-3">
-              <Search className="size-4 shrink-0 text-muted-foreground" />
-              <input
-                aria-label={t('mobile.pickers.searchPlaceholder')}
-                autoCapitalize="characters"
-                autoComplete="off"
-                autoCorrect="off"
-                autoFocus={overlay.autoFocus}
-                // 16px, not the design's 14: any focusable field under 16px
-                // makes iOS Safari auto-zoom the page on focus, and the zoom
-                // survives dismissal. The meta-viewport alternative
-                // (maximum-scale=1) kills Android pinch-zoom, so the font is
-                // the accessible fix.
-                className="min-w-0 flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground"
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('mobile.pickers.searchPlaceholder')}
-                spellCheck={false}
-                value={query}
-              />
-              {query ? (
-                <button
-                  aria-label={t('common.clear')}
-                  className="pl-hit-44 pl-press-soft flex size-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--pl-wash-heavy)] text-muted-foreground"
-                  onClick={() => setQuery('')}
-                  type="button"
-                  {...PRESS}
-                >
-                  <X className="size-3" />
-                </button>
-              ) : null}
-            </div>
-            <button
-              className="pl-hit-44 pl-press-text shrink-0 text-[13.5px] font-medium text-foreground"
-              onClick={requestClose}
-              type="button"
-              {...PRESS}
-            >
-              {t('common.cancel')}
-            </button>
-          </div>
+  const ask = () => {
+    if (isClosing()) return
+    haptic('selection')
+    setActiveTab('copilot')
+    askAssistant(words)
+    close('down')
+  }
 
-          {/* Selected chips wear their asset class's own colour, the same one
-              the Discovery tabs and the pair badge use on the desktop. `all`
-              has no class and keeps the plain inverted pill. */}
-          <div className="mt-2.5 flex gap-1.5">
-            {FILTERS.map((option) => {
-              const visual =
-                option.id === 'all'
-                  ? null
-                  : assetClassVisual(VENUE_KIND_CLASS[option.id])
-              const selected = option.id === filter
-              return (
-                <button
-                  className={cn(
-                    'pl-press flex h-7 items-center rounded-full border border-transparent px-3 text-[12.5px] font-medium',
-                    selected
-                      ? visual
-                        ? [visual.activeBg, visual.border, visual.text]
-                        : 'bg-foreground text-background'
-                      : 'pl-field text-muted-foreground',
-                  )}
-                  key={option.id}
-                  onClick={() => setFilter(option.id)}
-                  type="button"
-                  {...PRESS}
-                >
-                  {t(option.labelKey)}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      }
-      label={t('mobile.shell.overlays.pairPicker')}
-      onOpenChange={(next) => {
-        if (!next) requestClose()
-      }}
-      open={open}
-    >
-      {/* The tab bar floats above the sheet, so the list ends where it starts. */}
-      <ListScrollReset filter={filter} query={query} />
-      <div className="pb-[var(--pl-tabbar-total)]">
-        {/* Stale results outlive a keystroke on purpose: react-query hands
-            back the previous query's items while the new one is in flight, so
-            the list holds still instead of blanking. The skeleton is only for
-            the case where there is genuinely nothing to hold. */}
-        {hasQuery && results.length > 0 ? (
-          <PickerSection label={t('search.results')}>
-            {results.map(({ entry, routing }) => (
-              <PairResultRow
-                entry={entry}
-                focused={entry.symbol === focusedPair}
-                key={entry.id}
-                onSelect={handleSelect}
-                routing={routing}
-                watched={watchedSymbols.has(entry.symbol)}
-              />
-            ))}
-          </PickerSection>
-        ) : searching ? (
-          <PickerSection label={t('search.results')}>
-            <PairResultSkeletons />
-          </PickerSection>
-        ) : null}
+  const card = () =>
+    scrollerRef.current?.querySelector<HTMLElement>('[data-glide-big]')
 
-        <SnapshotAgeFooter visible={hasQuery && results.length > 0} />
-
-        {callout ? (
-          <div className="mx-4 mt-3 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5">
-            <TriangleAlert className="mt-px size-4 shrink-0 text-amber-500" />
-            <p className="text-[12px] leading-[1.45] text-amber-200/90">
-              {t('mobile.pickers.notListedCallout', {
-                pair: calloutPair,
-                venue: callout.routing.unlistedOn,
-                other: callout.routing.label,
-              })}
-            </p>
-          </div>
-        ) : null}
-
-        {!hasQuery && recents.length > 0 ? (
-          <PickerSection label={t('search.recent')}>
-            {recents.map(({ entry, routing }) => (
-              <PairResultRow
-                entry={entry}
-                focused={entry.symbol === focusedPair}
-                key={entry.id}
-                onSelect={handleSelect}
-                routing={routing}
-                watched={watchedSymbols.has(entry.symbol)}
-              />
-            ))}
-          </PickerSection>
-        ) : null}
-
-        {/* After the recents, so the list still opens on what you were last
-            looking at, and before the watchlist, which is a standing set
-            rather than an answer about the pair on screen. */}
-        {!hasQuery && crossClass && crossClassRows.length > 0 ? (
-          <PickerSection
-            label={t('pairPicker.otherClass', {
-              cls: t(assetClassVisual(crossClass.cls).labelKey),
-            })}
-          >
-            {crossClassRows.map(({ entry, routing }) => (
-              <PairResultRow
-                entry={entry}
-                focused={false}
-                key={entry.id}
-                onSelect={handleSelect}
-                routing={routing}
-                watched={watchedSymbols.has(entry.symbol)}
-              />
-            ))}
-          </PickerSection>
-        ) : null}
-
-        {!hasQuery && watched.length > 0 ? (
-          <PickerSection label={t('search.watched')}>
-            {watched.map(({ entry, routing }) => (
-              <PairResultRow
-                entry={entry}
-                focused={entry.symbol === focusedPair}
-                key={entry.id}
-                onSelect={handleSelect}
-                routing={routing}
-                watched
-              />
-            ))}
-          </PickerSection>
-        ) : null}
-
-        {/* Only once the search has settled. Saying "no pairs" while a request
-            is still out is the bug this screen was reported for. */}
-        {hasQuery && !searching && results.length === 0 ? (
-          <p className="px-4 py-10 text-center text-[12.5px] text-muted-foreground">
-            {t('pairPicker.noPairsFound')}
-          </p>
-        ) : null}
-
-        {!hasQuery && recents.length === 0 && watched.length === 0 ? (
-          <p className="px-4 py-10 text-center text-[12.5px] text-muted-foreground">
-            {t('pairPicker.startTyping')}
-          </p>
-        ) : null}
-      </div>
-    </MobileSheet>
-  )
-})
-
-/**
- * A new query (or venue-kind filter) starts a new list, so it starts at the
- * top — the desktop pickers make the same reset. A child of the sheet rather
- * than an effect in the screen because the scroll region belongs to
- * `MobileSheet` and is only published through context to what it wraps.
- * Keyed on the query and filter only: async search waves appending rows must
- * not yank a scroll the user owns.
- */
-function ListScrollReset({ query, filter }: { query: string; filter: string }) {
-  const scrollRef = useSheetScrollRef()
+  const latest = useRef({ pick, hit })
+  latest.current = { pick, hit }
+  const found = hit !== null
   useEffect(() => {
-    scrollRef?.current?.scrollTo({ top: 0 })
-  }, [scrollRef, query, filter])
-  return null
-}
+    if (!eager || !found) return
+    const timer = setTimeout(() => {
+      const now = latest.current
+      const from = card()
+      if (now.hit && from) now.pick(now.hit, from)
+    }, EAGER_MS)
+    return () => clearTimeout(timer)
+  }, [eager, found])
 
-/** Rows the settled list will occupy, so the section does not jump on arrival. */
-const SKELETON_ROWS = [0, 1, 2, 3, 4]
+  /** The keyboard's own key opens the card, or says it when there is none. */
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    const from = card()
+    if (hit && from) pick(hit, from)
+    else if (thingHit && from) open(thingHit, from)
+    else if (seeking) setEager(true)
+    else if (empty && !isAdd && prices.online) ask()
+  }
 
-/**
- * Deliberately shaped like `PairResultRow`: the same 44px row box, the same
- * 32px avatar slot, the same two text lines. A generic spinner would tell the
- * user something is happening; this tells them what is about to be there, and
- * the list does not reflow when it lands.
- */
-function PairResultSkeletons() {
-  return (
-    <div aria-hidden>
-      {SKELETON_ROWS.map((row) => (
-        <div
-          className="flex min-h-[44px] w-full items-center gap-[11px] border-t border-t-[color:var(--pl-hairline)] px-4 py-2.5"
-          key={row}
-        >
-          {/* `bg-muted` is nearly the sheet's own colour on this theme, so the
-              placeholder reads as an empty list. The sheet's own hairline
-              tint is the contrast that works over it. */}
-          <Skeleton className="size-8 shrink-0 rounded-full bg-[color:var(--pl-wash-strong)]" />
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <Skeleton className="h-3.5 w-[92px] bg-[color:var(--pl-wash-strong)]" />
-            <Skeleton className="h-2.5 w-[132px] bg-[color:var(--pl-wash-strong)]" />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
+  // ── Drawing ────────────────────────────────────────────────────────
 
-function PickerSection({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <section>
-      <h3 className="px-4 pb-1 pt-3.5 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
-        {label}
-      </h3>
-      {children}
-    </section>
-  )
-}
-
-const PairResultRow = memo(function PairResultRow({
-  entry,
-  routing,
-  watched,
-  focused,
-  onSelect,
-}: {
-  entry: PairEntry
-  routing: VenueRouting
-  watched: boolean
-  focused: boolean
-  onSelect: (entry: PairEntry, routing: VenueRouting) => void
-}) {
-  const { t } = useTranslation()
-  const permission = useVenueTradePermission(routing.market)
-
-  const capability =
-    routing.kind === 'dex'
-      ? t(VENUE_KIND_KEY.dex)
-      : permission === 'trade'
-        ? t('mobile.panels.trading')
-        : t('mobile.shell.readOnly')
-
-  // A prediction outcome has no ticker: its routing key is an event slug, so
-  // every outcome of one event read `DEMOCRATIC-PRESIDE…` and every avatar
-  // lettered `DEM`. The row keeps the symbol-first shape the rest of the phone
-  // uses (the watchlist and markets rows this picker feeds are built the same
-  // way) and lets the two components that know how to read an outcome do it:
-  // `PairSymbol` resolves the pin to subject + side, `PredictionAvatar` draws
-  // the class mark instead of three letters of slug.
-  const isPrediction = entry.assetClass === 'prediction'
-  // The title already carries the side, so the line under it carries the
-  // question ALONE — `entry.name` is `"<question> - <outcome>"`, and printing
-  // the outcome twice is what the row has room for least.
-  const description = isPrediction ? predictionQuestionOf(entry) : entry.name
-
-  return (
-    <MobileRow
-      leading={
-        isPrediction ? (
-          <PredictionAvatar className="size-8" size="md" />
-        ) : (
-          <PairAvatar
-            assetClass={entry.assetClass}
-            base={entry.base}
-            className="size-8"
-            size="md"
-          />
-        )
+  const row = (one: FoundPair, isLate?: boolean) => (
+    <PairRow
+      current={
+        one.entry.symbol === focusedPair &&
+        one.cls === focusedClass &&
+        one.routing.market === focusedVenue
       }
-      onPress={() => onSelect(entry, routing)}
-      selected={focused}
-      subtitle={
-        routing.unlistedOn ? (
-          <>
-            {description}
-            <span className="pl-2 text-amber-500/90">
-              {t('mobile.pickers.notListed', { venue: routing.unlistedOn })}
-            </span>
-          </>
-        ) : (
-          `${description} · ${routing.label} · ${capability}`
-        )
-      }
-      title={
-        // Mono is the ticker face and a subject is prose — the context bar
-        // makes the same swap on the pair chip.
-        <PairSymbol
-          assetClass={entry.assetClass}
-          className={isPrediction ? undefined : 'font-mono'}
-          symbol={entry.symbol}
-        />
-      }
-      trailing={
-        watched ? (
-          <Star className="size-4 fill-amber-400 text-amber-400" />
-        ) : undefined
-      }
+      found={one}
+      key={one.id}
+      late={isLate}
+      onPick={pick}
+      price={prices.priceOf(one.entry)}
+      query={query}
+      watched={isEntryWatched(one.entry, watchedRefs)}
     />
   )
+
+  const tail = tailState({
+    online: prices.online,
+    pricedAt: prices.pricedAt,
+    sources: asked,
+    below: { ids: lateRows.map(({ id }) => id), count: below.count },
+  })
+  const kindFill = kind
+    ? assetClassVisual(VENUE_KIND_CLASS[kind]).fill
+    : undefined
+
+  return (
+    <PickerSheet
+      className="z-[60]"
+      label={t('search.short')}
+      motion={motion}
+      style={{ top: 'max(var(--pl-safe-top), 8px)', bottom: keyboard }}
+    >
+      <form
+        className="flex h-[92px] shrink-0 items-center gap-2 px-4 pt-2"
+        onSubmit={submit}
+      >
+        <input
+          aria-label={t('mobile.pickers.searchPlaceholder')}
+          autoCapitalize="off"
+          autoComplete="off"
+          autoCorrect="off"
+          autoFocus
+          className="h-20 min-w-0 flex-1 bg-transparent font-display leading-[80px] font-semibold tracking-[-0.065em] text-foreground caret-field-gold outline-none placeholder:text-raised placeholder:opacity-100"
+          enterKeyHint="go"
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t('search.short')}
+          ref={inputRef}
+          spellCheck={false}
+          style={{ fontSize: fieldSize(query.length) }}
+          value={query}
+        />
+        {query ? (
+          <button
+            aria-label={t('common.clear')}
+            className="pl-press pl-hit-44 flex size-8 shrink-0 items-center justify-center rounded-chip bg-well text-muted-foreground"
+            onClick={() => {
+              setQuery('')
+              inputRef.current?.focus()
+            }}
+            onMouseDown={keepKeyboard}
+            type="button"
+            {...PRESS}
+          >
+            <X className="size-4" />
+          </button>
+        ) : null}
+        <button
+          className="pl-press-text flex h-11 shrink-0 items-center px-1 text-base font-medium text-muted-foreground"
+          onClick={() => close()}
+          type="button"
+          {...PRESS}
+        >
+          {t(isAdd ? 'common.done' : 'common.cancel')}
+        </button>
+      </form>
+
+      <div
+        aria-label={t('search.kinds')}
+        className="flex shrink-0 gap-1.5 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        role="group"
+      >
+        {KINDS.map(({ id, labelKey }) => (
+          <button
+            aria-pressed={id === kind}
+            className={cn(
+              'pl-press flex h-11 shrink-0 items-center rounded-xl px-[15px] text-[15px] font-medium',
+              id === kind ? kindFill : 'bg-well text-foreground',
+            )}
+            key={id}
+            onClick={() => {
+              setKind(id === kind ? null : id)
+              setEager(false)
+            }}
+            onMouseDown={keepKeyboard}
+            type="button"
+            {...PRESS}
+          >
+            {t(labelKey)}
+          </button>
+        ))}
+      </div>
+
+      <div
+        className="pl-pane-scroll relative mt-3.5 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pb-4"
+        ref={scrollerRef}
+      >
+        {hit ? (
+          <PairCard
+            adding={isAdd}
+            found={hit}
+            key={hit.id}
+            onPick={pick}
+            prices={prices}
+            query={query}
+            watched={isEntryWatched(hit.entry, watchedRefs)}
+          />
+        ) : null}
+        {hit ? <OpensElsewhere found={hit} here={focusedVenue} /> : null}
+        {thingHit ? (
+          <ThingCard
+            key={thingHit.id}
+            line={lineOf(thingHit)}
+            onPick={open}
+            query={query}
+            thing={thingHit}
+          />
+        ) : null}
+        {hit || thingHit ? <div className="h-1.5" /> : null}
+
+        {thingRows.map((thing) => (
+          <ThingRow
+            end={endOf(thing)}
+            key={thing.id}
+            onPick={open}
+            query={query}
+            thing={thing}
+          />
+        ))}
+        {rows.map((one) => row(one))}
+        {lateRows.map((group) => (
+          <section key={group.id}>
+            <Heading>
+              <SourceLogo className="size-[18px]" id={group.id} />
+              {t('search.onSource', { name: sourceName(group.id) })}
+            </Heading>
+            {group.rows.map((one) => row(one, true))}
+          </section>
+        ))}
+
+        {seeking ? (
+          asked.length > 0 ? (
+            <SearchSeek
+              eager={eager}
+              onEager={() => setEager(true)}
+              query={words}
+              sources={asked}
+            />
+          ) : (
+            <RowsWaiting count={5} />
+          )
+        ) : empty ? (
+          isAdd || !prices.online ? (
+            <p className="py-6 text-base text-muted-foreground">
+              {t(
+                prices.online
+                  ? 'pairPicker.noPairsFound'
+                  : 'mobile.search.notOnPhone',
+              )}
+            </p>
+          ) : (
+            <SearchAsk onAsk={ask} words={words} />
+          )
+        ) : null}
+        {!hasQuery && kind !== null && known.length === 0 ? (
+          ofKindLoading ? (
+            <RowsWaiting count={5} />
+          ) : isAdd ? (
+            <p className="py-6 text-base text-muted-foreground">
+              {t('pairPicker.startTyping')}
+            </p>
+          ) : (
+            <ThingCard
+              line={t('mobile.search.wholeList')}
+              onPick={open}
+              query=""
+              thing={listOf(VENUE_KIND_CLASS[kind], t)}
+            />
+          )
+        ) : null}
+
+        {recents.length > 0 ? (
+          <section>
+            <Heading>{t('search.recent')}</Heading>
+            {recents.map((one) => row(one))}
+          </section>
+        ) : null}
+        {crossClass && crossRows.length > 0 ? (
+          <section>
+            <Heading>
+              {t('pairPicker.otherClass', {
+                cls: t(assetClassVisual(crossClass.cls).labelKey),
+              })}
+            </Heading>
+            {crossRows.map((one) => row(one))}
+          </section>
+        ) : null}
+        {topRows.length > 0 || (browsing && catalogLoading) ? (
+          <section>
+            <Heading>{t('search.topMarkets')}</Heading>
+            {topRows.length > 0 ? (
+              topRows.map((one) => row(one))
+            ) : (
+              <RowsWaiting count={5} />
+            )}
+          </section>
+        ) : null}
+        {browsing && !isAdd ? (
+          <section>
+            <Heading>{t('mobile.search.goTo')}</Heading>
+            <div className="grid grid-cols-4 gap-x-1 gap-y-3.5 pt-2.5 pb-2">
+              {GRID_PLACES.map((place) => (
+                <button
+                  className="pl-press grid content-start justify-items-center gap-2 text-center text-[12.5px] leading-[1.15] font-medium [overflow-wrap:anywhere]"
+                  key={place.id}
+                  onClick={(event) => openPlace(place, event.currentTarget)}
+                  type="button"
+                  {...PRESS}
+                >
+                  <span className="flex" data-glide-face>
+                    <ThingFace
+                      face={{ icon: place.icon }}
+                      fill={place.fill}
+                      quiet={place.quiet}
+                      size={44}
+                    />
+                  </span>
+                  {t(place.labelKey)}
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : null}
+        {watchedRows.length > 0 ? (
+          <section>
+            <Heading>{t('search.watched')}</Heading>
+            {watchedRows.map((one) => row(one))}
+          </section>
+        ) : null}
+        <SnapshotAgeFooter visible={hasQuery && known.length > 0} />
+      </div>
+
+      <div
+        className="shrink-0 px-3"
+        style={{
+          paddingBottom: keyboard > 0 ? 8 : 'max(var(--pl-safe-bottom), 10px)',
+        }}
+      >
+        {tail ? (
+          <SearchTail
+            onMore={below.goTo}
+            onRetry={retryFailed}
+            phone
+            state={tail}
+          />
+        ) : null}
+      </div>
+    </PickerSheet>
+  )
 })
+
+/** A key beside the field does not take the keyboard away. */
+const keepKeyboard = (event: MouseEvent) => event.preventDefault()
+
+/** The list Discover has for a kind, for when none of it is known here. */
+function listOf(cls: InstrumentClass, t: TFunction): SearchThing {
+  const icon = assetClassIcon(cls)
+  const { nameKey: labelKey, hue } = assetClassVisual(cls)
+  const place: Place = {
+    id: `list-${cls}`,
+    icon,
+    fill: `var(--${hue})`,
+    labelKey,
+    hintKey: 'mobile.search.wholeList',
+    keywords: [],
+    to: {
+      overlay:
+        cls === 'prediction' ? { kind: 'events' } : { kind: 'markets', cls },
+    },
+  }
+  return {
+    id: place.id,
+    label: t(labelKey),
+    hint: '',
+    fill: place.fill,
+    face: { icon },
+    does: { place },
+  }
+}
+
+const NO_ROWS: Array<FoundPair> = []
+const NO_THINGS: Array<SearchThing> = []
+
+function Heading({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-2 pt-3 pb-0.5 text-[15px] leading-tight font-medium">
+      {children}
+    </h2>
+  )
+}
+
+/**
+ * The venue in focus does not list it and another one does. A pair nobody else
+ * lists has nothing to explain: its own line already says so.
+ */
+function OpensElsewhere({ found, here }: { found: FoundPair; here: string }) {
+  const { t } = useTranslation()
+  const { entry, routing } = found
+  const pair = usePairDisplayLabel(entry.symbol)
+  if (routing.unlistedOn === null || routing.market === here) return null
+  return (
+    <p className="mt-2 mb-1.5 flex gap-2.5 rounded-[14px] bg-well px-3.5 py-3 text-sm leading-[1.4]">
+      <Repeat
+        aria-hidden
+        className="mt-0.5 size-[17px] shrink-0 text-muted-foreground"
+      />
+      {t('mobile.pickers.notListedCallout', {
+        pair,
+        venue: routing.unlistedOn,
+        other: routing.label,
+      })}
+    </p>
+  )
+}

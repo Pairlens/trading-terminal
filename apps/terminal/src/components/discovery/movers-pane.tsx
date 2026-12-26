@@ -36,10 +36,6 @@ import {
   TabsTrigger,
 } from '@pairlens/ui/components/ui/tabs'
 import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@pairlens/ui/components/ui/toggle-group'
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -63,28 +59,37 @@ import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
 import { useDiscoverySection } from '@/lib/discovery-section-context'
 import { useEquityReasonTags } from '@/hooks/use-equity-reason-tags'
+import { useEquitySessionPhase } from '@/hooks/use-equity-session'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { usePriceTick } from '@/hooks/use-price-tick'
+import { useRoom } from '@/hooks/use-room'
 import { useSectorMembership } from '@/hooks/use-sector-membership'
 import {
   useTopCoinsSnapshot,
   useTopCoinsSnapshotState,
 } from '@/hooks/use-top-coins-snapshot'
+import { useWatchedEquities } from '@/hooks/use-watched-equities'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
+import { NoticePile } from '@/components/panes/pane-notice'
+import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PaneColumnHeader, PaneEmpty } from '@/components/panes/pane-primitives'
 import { TickArrow } from '@/components/tick-arrow'
+import { usePaneView } from '@/lib/layout/pane-context'
 import { entryToMarketRef } from '@/lib/market-ref/entry'
 import { chartLinkProps } from '@/lib/market-ref/link'
+import { formatMoneyPrecise } from '@/lib/equities/company-format'
 import { formatCompactUsd, formatPrice } from '@/lib/format-price'
+import { formatMove, moveClass, moveTone } from '@/lib/format-move'
 import { formatRelativeTime } from '@/lib/format-time'
 import { dexChain } from '@/lib/dex/chain-catalog'
 import { poolChartTarget } from '@/lib/dex/pool-link'
 import { useNewListings } from '@/hooks/use-new-listings'
 import { track } from '@/lib/analytics-events'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
 
 // Ordered by how often a tab is opened, not by how it was built: the two
 // directional lists lead, then the two that rank size and speed, then the two
@@ -114,20 +119,28 @@ const ROW_LIMIT = 50
 const SECTOR_CATEGORY_KEY = 'pair-picker.category'
 
 /** What an unpublished figure renders as, matching the other panes. */
-const DASH = '—'
+const DASH = '--'
 
-// Rank, pair, change, price, volume, trend. Columns join as the pane widens:
-// the change percentage is the point, price is the next thing anyone checks,
-// and volume and the trend line are the two that need real width to say
-// anything.
+// Ticker, change, trend, price, volume. Columns join as the pane widens: the
+// change is the point, price is the next thing anyone checks, and the trend
+// line and the volume are the two that need real width to say anything.
 const MOVERS_GRID =
-  'grid grid-cols-[1.25rem_minmax(0,1fr)_4.75rem] items-center gap-x-2.5 @min-[24rem]/pane:grid-cols-[1.25rem_minmax(0,1fr)_7rem_5rem] @min-[33rem]/pane:grid-cols-[1.25rem_minmax(0,1fr)_7.5rem_5.25rem_6.5rem] @min-[41rem]/pane:grid-cols-[1.25rem_minmax(0,1fr)_7.5rem_5.25rem_6.5rem_4.5rem]'
+  'grid grid-cols-[78px_minmax(0,1fr)] items-center gap-x-3 @min-[24rem]/pane:grid-cols-[78px_minmax(0,1fr)_88px] @min-[33rem]/pane:grid-cols-[78px_minmax(0,1fr)_72px_88px] @min-[37rem]/pane:grid-cols-[78px_minmax(0,1fr)_72px_88px_118px]'
+
+// A stock's second line is a sentence ("Reports tonight"), so its first column
+// is the wide one.
+const EQUITY_GRID =
+  'grid grid-cols-[104px_minmax(0,1fr)] items-center gap-x-3 @min-[24rem]/pane:grid-cols-[116px_minmax(0,1fr)_88px] @min-[33rem]/pane:grid-cols-[136px_minmax(0,1fr)_72px_88px] @min-[37rem]/pane:grid-cols-[136px_minmax(0,1fr)_72px_88px_118px]'
+
+/** A row, and what it looks like when you reach for it. */
+const ROW =
+  '-mx-2 h-[39px] rounded-chip px-2 outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
 
 // Listed-ago first: on this tab the age IS the ranking, so it reads before the
 // name rather than trailing it. Venue, price and liquidity join as the pane
 // widens, in the order somebody vetting a fresh listing asks for them.
 const LISTINGS_GRID =
-  'grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-x-2.5 @min-[24rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem] @min-[33rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem_5.25rem] @min-[41rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem_5.25rem_5.5rem]'
+  'grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-x-2.5 @min-[24rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem] @min-[33rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem_5.25rem] @min-[37rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem_5.25rem_5.5rem]'
 
 export function MoversPane() {
   const section = useDiscoverySection()
@@ -143,7 +156,10 @@ function CryptoMovers() {
   const membership = useSectorMembership()
   const market = usePreferredMarketResolver()('crypto')
 
-  const [tab, setTab] = usePersistedState<MoverTab>('movers.tab', 'gainers')
+  const [view, setTab] = usePaneView()
+  // The tab every list shared before each kept its own. Nothing writes it now.
+  const [lastTab] = usePersistedState<MoverTab>('movers.tab', 'gainers')
+  const tab = CRYPTO_TABS.find((id) => id === view) ?? lastTab
   const [window, setWindow] = usePersistedState<MoverWindow>(
     'movers.window',
     '24h',
@@ -206,6 +222,36 @@ function CryptoMovers() {
 // ── Equities ────────────────────────────────────────────────────────
 
 /**
+ * Logos for the panel nobody has connected yet: stocks everybody knows, in no
+ * order. They carry no price and no name, so nothing in the drawing can be
+ * read as today's ranking.
+ */
+const KNOWN_STOCKS = [
+  'AAPL',
+  'NVDA',
+  'TSLA',
+  'MSFT',
+  'AMZN',
+  'NFLX',
+  'META',
+  'GOOGL',
+  'AMD',
+  'DIS',
+  'NKE',
+  'COIN',
+  'SBUX',
+  'UBER',
+  'PLTR',
+  'KO',
+  'BA',
+  'JPM',
+  'MCD',
+  'INTC',
+  'ABNB',
+  'V',
+]
+
+/**
  * The same table over a broker's bulk snapshot.
  *
  * A stock has one venue, and that venue serves nothing without the user's own
@@ -220,10 +266,20 @@ function EquityMovers() {
   const { markets } = useAvailableMarkets()
   const snapshots = useBulkTickerSnapshots()
   const reasonOf = useEquityReasonTags()
-  const [tab, setTab] = usePersistedState<MoverTab>(
+  const watched = useWatchedEquities()
+  // Null until somebody picks: the names you follow lead when there are any,
+  // and a tab that would open empty does not.
+  const [picked, setTab] = usePersistedState<MoverTab | null>(
     'movers.equityTab',
-    'gainers',
+    null,
   )
+  const tab =
+    picked && EQUITY_MOVER_TABS.includes(picked)
+      ? picked
+      : watched.length > 0
+        ? 'watchlist'
+        : 'gainers'
+  const phase = useEquitySessionPhase()
 
   const venue = useMemo(
     () => markets.find((m) => m.assetClasses.includes('stocks')),
@@ -238,8 +294,8 @@ function EquityMovers() {
   }, [snapshots, venue])
 
   const rows = useMemo(
-    () => rankEquityMovers(entries, tab, ROW_LIMIT),
-    [entries, tab],
+    () => rankEquityMovers(entries, tab, ROW_LIMIT, new Set(watched)),
+    [entries, tab, watched],
   )
 
   if (!venue) {
@@ -257,24 +313,44 @@ function EquityMovers() {
       <PaneCredentialsRequired
         state={gate.state}
         market={venue.value}
-        variant="compact"
+        says={{
+          title: t('movers.connectTitle'),
+          body: t('movers.connectBody', { venue: gate.venueLabel }),
+          art: (
+            <NoticePile>
+              {KNOWN_STOCKS.map((ticker) => (
+                <PairAvatar
+                  assetClass="stocks"
+                  base={ticker}
+                  className="size-full rounded-none"
+                  key={ticker}
+                />
+              ))}
+            </NoticePile>
+          ),
+        }}
         venueLabel={gate.venueLabel}
       />
     )
   }
 
   return (
-    <MoversTable
-      tabs={EQUITY_MOVER_TABS}
-      tab={EQUITY_MOVER_TABS.includes(tab) ? tab : 'gainers'}
-      onTabChange={setTab}
-      window="24h"
-      rows={rows}
-      loading={entries.length === 0}
-      market={venue.value}
-      assetClass="stocks"
-      categoryOf={reasonOf}
-    />
+    <>
+      {phase === 'closed' && (
+        <PaneHeaderMetric>{t('movers.atTheClose')}</PaneHeaderMetric>
+      )}
+      <MoversTable
+        tabs={EQUITY_MOVER_TABS}
+        tab={tab}
+        onTabChange={setTab}
+        window="24h"
+        rows={rows}
+        loading={entries.length === 0}
+        market={venue.value}
+        assetClass="stocks"
+        categoryOf={reasonOf}
+      />
+    </>
   )
 }
 
@@ -324,6 +400,10 @@ function MoversTable({
   // one-word category, so it gets the row's second line instead of a chip
   // squeezed in beside the ticker.
   const stacked = assetClass === 'stocks'
+  // A column's worth of stocks is drawn around a middle line. With more width
+  // than that the table says more.
+  const [room, wide] = useRoom({ width: 460 })
+  const diverging = stacked && !wide
 
   return (
     // One panel, always the active tab: the table below is what every tab
@@ -337,34 +417,20 @@ function MoversTable({
         onTabChange(value as MoverTab)
       }}
       className="flex h-full flex-col gap-0 overflow-hidden"
+      ref={room}
     >
-      {/* The same row the board draws over a stacked cell, down to the class
-          list: these tabs and the shell's tab header are the same control at
-          two depths, and two different type scales for it was the thing that
-          made a board of panes look assembled rather than designed. Keep this
-          in step with `layout/layout-tab-group.tsx`. */}
-      <div className="flex h-5 shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2 pt-1 pb-1">
         <TabsList
           variant="line"
-          className="h-5 min-w-0 gap-3 overflow-x-auto rounded-none p-0"
+          aria-label={t('movers.rankings')}
+          className="no-scrollbar min-w-0 flex-1 justify-start overflow-x-auto"
         >
           {tabs.map((id) => (
-            <TabsTrigger
-              key={id}
-              value={id}
-              className={cn(
-                'h-5 min-w-0 flex-none rounded-none border-0 px-0 py-0',
-                'text-[11.5px] leading-none font-normal text-muted-foreground',
-                'data-active:bg-transparent data-active:text-[12.5px] data-active:font-medium data-active:tracking-[-0.005em] data-active:text-foreground',
-                'dark:data-active:border-transparent dark:data-active:bg-transparent',
-                'after:hidden',
-              )}
-            >
+            <TabsTrigger key={id} value={id} className="flex-none">
               {t(`movers.tabs.${id}`)}
             </TabsTrigger>
           ))}
         </TabsList>
-        <div className="flex-1" />
         {/* Where the sector tape's click surfaces. Without it the table is
             narrowed by a pane the user may have scrolled past, with nothing on
             it saying so and no way back except finding that pane again. */}
@@ -374,43 +440,36 @@ function MoversTable({
             onClick={onClearSector}
             aria-label={t('movers.clearSector')}
             title={t('movers.clearSector')}
-            className="flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-muted/60 pr-1 pl-2 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className={cn(PICK, PICK_ON, 'pr-2')}
           >
             <span className="max-w-24 truncate">{sectorLabel}</span>
-            <X className="size-3" />
+            <X className="size-3.5" />
           </button>
         )}
         {onWindowChange && !listings && (
-          <ToggleGroup
+          <div
+            role="group"
             aria-label={t('movers.window')}
-            multiple={false}
-            size="sm"
-            value={[window]}
-            variant="outline"
-            className="shrink-0"
-            onValueChange={(next) => {
-              const value = next[0]
-              if (value && WINDOWS.includes(value as MoverWindow)) {
-                onWindowChange(value as MoverWindow)
-              }
-            }}
+            className="-mr-1 flex shrink-0 gap-0.5"
           >
             {WINDOWS.map((id) => (
-              <ToggleGroupItem
+              <button
                 key={id}
-                value={id}
-                className="h-6 min-w-6 px-1.5 font-mono text-[10px]"
+                type="button"
+                aria-pressed={window === id}
+                className={cn(PICK, window === id && PICK_ON)}
+                onClick={() => onWindowChange(id)}
               >
                 {id}
-              </ToggleGroupItem>
+              </button>
             ))}
-          </ToggleGroup>
+          </div>
         )}
       </div>
 
       {/* Column header */}
       {listings ? (
-        <PaneColumnHeader className={cn('px-1.5 pt-2', LISTINGS_GRID)}>
+        <PaneColumnHeader className={cn('pt-0.5', LISTINGS_GRID)}>
           <span className="truncate">{t('movers.columns.listed')}</span>
           <span className="truncate">{t('movers.columns.asset')}</span>
           <span className="hidden truncate @min-[24rem]/pane:inline">
@@ -419,27 +478,37 @@ function MoversTable({
           <span className="hidden text-right @min-[33rem]/pane:inline">
             {t('movers.columns.price')}
           </span>
-          <span className="hidden text-right @min-[41rem]/pane:inline">
+          <span className="hidden text-right @min-[37rem]/pane:inline">
             {t('movers.columns.liquidity')}
           </span>
         </PaneColumnHeader>
-      ) : (
-        <PaneColumnHeader className={cn('px-1.5 pt-2', MOVERS_GRID)}>
-          <span>#</span>
-          <span className="truncate">{t('movers.columns.pair')}</span>
+      ) : diverging ? null : (
+        <PaneColumnHeader
+          className={cn('pt-0.5', stacked ? EQUITY_GRID : MOVERS_GRID)}
+        >
+          <span className="truncate">
+            {quote
+              ? t('movers.columns.pairIn', { quote })
+              : t('movers.columns.pair')}
+          </span>
           <span className="truncate">
             {t('movers.columns.change', { window })}
           </span>
-          <span className="hidden text-right @min-[24rem]/pane:inline">
+          <span className="hidden truncate @min-[33rem]/pane:inline">
+            {t('movers.columns.trend')}
+          </span>
+          <span className="hidden truncate text-right @min-[24rem]/pane:inline">
             {t('movers.columns.price')}
           </span>
           <Tooltip>
             <TooltipTrigger
               render={
-                <span className="hidden truncate text-right @min-[33rem]/pane:inline" />
+                <span className="hidden truncate text-right @min-[37rem]/pane:inline" />
               }
             >
-              {t('movers.columns.volume')}
+              {stacked
+                ? t('movers.columns.volume')
+                : t('movers.columns.volumeUsual')}
             </TooltipTrigger>
             <TooltipContent className="max-w-64">
               {t(
@@ -449,13 +518,13 @@ function MoversTable({
               )}
             </TooltipContent>
           </Tooltip>
-          <span className="hidden text-right @min-[41rem]/pane:inline">
-            {t('movers.columns.trend')}
-          </span>
         </PaneColumnHeader>
       )}
 
-      <TabsContent value={tab} className="min-h-0 flex-1 overflow-y-auto">
+      <TabsContent
+        value={tab}
+        className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2"
+      >
         {listings ? (
           <NewListingsTab />
         ) : snapshotUnavailable ? (
@@ -472,12 +541,22 @@ function MoversTable({
               ? t('movers.emptySector', { sector: sectorLabel })
               : t(`movers.empty.${tab}`)}
           </p>
+        ) : diverging ? (
+          rows.map((row) => (
+            <DivergingRow
+              key={row.symbol}
+              row={row}
+              barFraction={changeBarFraction(row, rows)}
+              market={market}
+              tag={categoryOf(row.symbol)}
+            />
+          ))
         ) : (
           rows.map((row, index) => (
             <MoverTableRow
               key={row.symbol}
               row={row}
-              rank={index + 1}
+              first={index === 0}
               barFraction={changeBarFraction(row, rows)}
               market={market}
               assetClass={assetClass}
@@ -494,13 +573,17 @@ function MoversTable({
 
 function MoversSkeleton() {
   return (
-    <div className="space-y-2 py-2.5">
+    <div>
       {Array.from({ length: 8 }, (_, i) => (
-        <div key={i} className="flex items-center gap-3">
-          <div className="size-5 shrink-0 animate-pulse rounded-full bg-muted" />
-          <div className="h-3 w-20 animate-pulse rounded bg-muted" />
-          <div className="h-2 flex-1 animate-pulse rounded bg-muted" />
-          <div className="h-3 w-14 animate-pulse rounded bg-muted" />
+        <div key={i} className={cn('h-[39px]', MOVERS_GRID)}>
+          <span className="h-3.5 w-12 animate-pulse rounded bg-well" />
+          <span
+            className="h-7 animate-pulse rounded-full bg-well"
+            style={{ width: `${78 - i * 8}%` }}
+          />
+          <span className="hidden h-3.5 animate-pulse rounded bg-well @min-[33rem]/pane:block" />
+          <span className="hidden h-3.5 animate-pulse rounded bg-well @min-[24rem]/pane:block" />
+          <span className="hidden h-3.5 animate-pulse rounded bg-well @min-[37rem]/pane:block" />
         </div>
       ))}
     </div>
@@ -509,7 +592,7 @@ function MoversSkeleton() {
 
 const MoverTableRow = memo(function MoverTableRow({
   row,
-  rank,
+  first,
   barFraction,
   market,
   assetClass,
@@ -518,13 +601,14 @@ const MoverTableRow = memo(function MoverTableRow({
   stacked = false,
 }: {
   row: MoverRow
-  rank: number
+  /** The top of the ranking: the one bar in full colour. */
+  first: boolean
   barFraction: number
   market: string
   assetClass: string
   quote?: string
   category: string | null
-  /** Put the label on its own line under the ticker instead of beside it. */
+  /** The label is a sentence, so the row gives it the wide first column. */
   stacked?: boolean
 }) {
   const tick = usePriceTick(row.price)
@@ -538,74 +622,58 @@ const MoverTableRow = memo(function MoverTableRow({
   return (
     <Link
       {...chartLinkProps(target)}
-      className={cn(
-        'rounded-[5px] px-1.5 py-1.5 text-xs transition-colors hover:bg-accent/40',
-        MOVERS_GRID,
-      )}
+      className={cn(ROW, stacked ? EQUITY_GRID : MOVERS_GRID)}
     >
-      <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-        {rank}
-      </span>
-
-      <span className="flex min-w-0 items-center gap-2">
-        <PairAvatar
-          base={row.symbol}
-          logoUrl={row.logoUrl}
-          assetClass={assetClass}
-          size="sm"
-          className="size-[22px] text-[9px]"
-        />
-        {stacked ? (
-          <span className="min-w-0">
-            <span className="block truncate whitespace-nowrap font-mono text-[12px] font-semibold">
-              {row.symbol}
-            </span>
-            {category && (
-              <span className="block truncate text-[10.5px] text-muted-foreground">
-                {category}
-              </span>
-            )}
+      <span className="min-w-0">
+        <span className="block truncate font-display text-[15px] leading-none font-semibold tracking-[-0.02em]">
+          {row.symbol}
+        </span>
+        {category && (
+          <span className="mt-[3px] block truncate text-[11px] leading-none text-muted-foreground">
+            {category}
           </span>
-        ) : (
-          <>
-            <span className="truncate whitespace-nowrap font-mono text-[12px] font-semibold">
-              {row.symbol}
-              {quote && (
-                <span className="font-normal text-muted-foreground">
-                  -{quote}
-                </span>
-              )}
-            </span>
-            {category && (
-              <span className="hidden shrink-0 rounded-sm bg-secondary px-1.5 py-px text-[10px] font-normal text-muted-foreground @min-[30rem]/pane:inline">
-                {category}
-              </span>
-            )}
-          </>
         )}
       </span>
 
-      <span className="flex items-center gap-2">
-        <span className="hidden h-1.5 min-w-0 flex-1 overflow-hidden rounded-sm bg-muted @min-[24rem]/pane:block">
-          <span
-            className={cn('block h-full', up ? 'bg-up' : 'bg-down')}
-            style={{ width: `${(barFraction * 100).toFixed(1)}%` }}
+      {/* The bar carries the logo at its end, so the longest one is the first
+          thing the eye lands on and the coin is what it lands on. */}
+      <span className="flex min-w-0 items-center gap-[9px]">
+        <span
+          className={cn(
+            'fill-grow flex h-7 min-w-7 shrink-0 justify-end rounded-full',
+            first ? (up ? 'bg-up' : 'bg-down') : up ? 'bg-up/20' : 'bg-down/20',
+          )}
+          style={{
+            width: `calc(28px + (100% - 28px - 5.25rem) * ${barFraction.toFixed(3)})`,
+          }}
+        >
+          <PairAvatar
+            base={row.symbol}
+            logoUrl={row.logoUrl}
+            assetClass={assetClass}
+            size="sm"
           />
         </span>
         <span
           className={cn(
-            'ml-auto shrink-0 font-mono text-[11.5px] tabular-nums',
-            up ? 'text-up' : 'text-down',
+            'shrink-0 font-mono text-[14px] leading-none font-semibold tabular-nums',
+            moveClass(row.changePct),
           )}
         >
-          {up ? '+' : ''}
-          {row.changePct.toFixed(2)}%
+          {formatMove(row.changePct)}
         </span>
       </span>
 
+      <MiniPriceChart
+        market={market}
+        pair={symbol}
+        className="hidden w-full @min-[33rem]/pane:block"
+        tone={moveTone(row.changePct)}
+      />
+
       <span
         className={cn(
-          'tick-cell hidden justify-end font-mono text-[11.5px] tabular-nums transition-colors duration-700 @min-[24rem]/pane:flex',
+          'tick-cell hidden justify-end font-mono text-[12.5px] leading-none tabular-nums transition-colors duration-700 @min-[24rem]/pane:flex',
           tick === 'up' ? 'tick-up' : tick === 'down' ? 'tick-down' : undefined,
         )}
       >
@@ -613,33 +681,133 @@ const MoverTableRow = memo(function MoverTableRow({
         {formatPrice(row.price)}
       </span>
 
-      <span className="hidden justify-self-end whitespace-nowrap font-mono text-[11px] tabular-nums text-muted-foreground @min-[33rem]/pane:inline">
-        {row.volume24h === null ? (
-          '—'
-        ) : (
-          <>
-            {formatCompactUsd(row.volume24h)}
-            {row.turnoverMultiple !== null && (
-              <>
-                {' · '}
-                <span
-                  className={
-                    row.turnoverMultiple >= UNUSUAL_TURNOVER
-                      ? '[color:var(--chart-4)]'
-                      : undefined
-                  }
-                >
-                  {row.turnoverMultiple.toFixed(1)}×
-                </span>
-              </>
+      <span className="hidden justify-end font-mono text-[12.5px] leading-none whitespace-nowrap tabular-nums @min-[37rem]/pane:flex">
+        {row.volume24h === null ? DASH : formatCompactUsd(row.volume24h)}
+        {!stacked && (
+          <span
+            className={cn(
+              'w-[52px] text-right text-muted-foreground',
+              row.turnoverMultiple !== null &&
+                row.turnoverMultiple >= UNUSUAL_TURNOVER &&
+                'font-semibold text-asset-spot-text',
             )}
-          </>
+          >
+            {row.turnoverMultiple !== null &&
+              `${row.turnoverMultiple.toFixed(1)}×`}
+          </span>
         )}
       </span>
+    </Link>
+  )
+})
 
-      <span className="hidden @min-[41rem]/pane:block">
-        <MiniPriceChart market={market} pair={symbol} className="h-5 w-full" />
+/**
+ * A stock around the middle line: up leans right, down leans left.
+ *
+ * The logo rides at the end of its bar, so a glance at the shape of the column
+ * says how the list is doing before a single number is read. The name sits
+ * against the line on the other side, where it never moves.
+ */
+const DivergingRow = memo(function DivergingRow({
+  row,
+  barFraction,
+  market,
+  tag,
+}: {
+  row: MoverRow
+  barFraction: number
+  market: string
+  tag: string | null
+}) {
+  const tick = usePriceTick(row.price)
+  const up = row.changePct >= 0
+  const target = entryToMarketRef(
+    { symbol: row.symbol, assetClass: 'stocks' },
+    market,
+  )
+  const width = `calc(36px + (50% - 62px) * ${barFraction.toFixed(3)})`
+
+  return (
+    <Link
+      {...chartLinkProps(target)}
+      className="relative -mx-2 block h-[65px] rounded-chip outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+    >
+      <span
+        className={cn(
+          'fill-grow absolute top-[11px] flex h-9 min-w-9 rounded-[9px]',
+          up ? 'left-1/2 justify-end bg-up/20' : 'right-1/2 bg-down/20',
+        )}
+        style={{ width }}
+      >
+        <PairAvatar
+          base={row.symbol}
+          logoUrl={row.logoUrl}
+          assetClass="stocks"
+          size="md"
+          className="rounded-[9px]"
+        />
       </span>
+
+      <span
+        className={cn(
+          'absolute top-[14px] w-[72px]',
+          up
+            ? 'right-[calc(50%+12px)] text-right'
+            : 'left-[calc(50%+12px)] text-left',
+        )}
+      >
+        <span className="block truncate font-display text-[16px] leading-none font-semibold tracking-[-0.03em]">
+          {row.symbol}
+        </span>
+        <span
+          className={cn(
+            'mt-1 block font-mono text-[13px] leading-none font-semibold tabular-nums',
+            moveClass(row.changePct),
+          )}
+        >
+          {formatMove(row.changePct)}
+        </span>
+      </span>
+
+      <span
+        className={cn(
+          'absolute top-[9px] w-[60px]',
+          up ? 'left-2' : 'right-2 text-right',
+        )}
+      >
+        <MiniPriceChart
+          market={market}
+          pair={row.symbol}
+          className="block w-full"
+          tone={moveTone(row.changePct)}
+        />
+        <span
+          className={cn(
+            'tick-cell mt-[3px] flex font-mono text-[12.5px] leading-none text-muted-foreground tabular-nums transition-colors duration-700',
+            up ? 'flex-row-reverse justify-end' : 'justify-end',
+            tick === 'up'
+              ? 'tick-up'
+              : tick === 'down'
+                ? 'tick-down'
+                : undefined,
+          )}
+        >
+          <TickArrow direction={tick} />
+          {formatMoneyPrecise(row.price)}
+        </span>
+      </span>
+
+      {/* Why it is on somebody's screen today, under the bar it belongs to. */}
+      {tag && (
+        <span
+          className={cn(
+            'absolute bottom-[3px] max-w-[calc(50%-10px)] truncate text-[11px] leading-none text-muted-foreground',
+            up ? 'left-1/2' : 'right-1/2 text-right',
+          )}
+        >
+          {tag}
+        </span>
+      )}
     </Link>
   )
 })
@@ -727,7 +895,7 @@ function NewListingsFooter({ feed }: { feed: NewListingsFeed }) {
   if (!feed.cexUnavailable && feed.trackingSince === null) return null
 
   return (
-    <p className="py-2.5 text-[10px] leading-relaxed text-muted-foreground">
+    <p className="py-2.5 text-xs leading-relaxed text-muted-foreground">
       {feed.cexUnavailable
         ? t('movers.newListings.cexOff')
         : t('movers.newListings.trackingSince', {
@@ -784,42 +952,35 @@ const NewListingTableRow = memo(function NewListingTableRow({
 
   const cells = (
     <>
-      <span className="whitespace-nowrap font-mono text-[10.5px] tabular-nums text-muted-foreground">
+      <span className="text-[12px] whitespace-nowrap text-muted-foreground tabular-nums">
         {formatRelativeTime(row.listedAt)}
       </span>
 
-      <span className="flex min-w-0 items-center gap-2">
+      <span className="flex min-w-0 items-center gap-2.5">
         <PairAvatar
           base={row.base ?? row.label}
           logoUrl={logoUrl}
           assetClass={row.kind === 'dex' ? 'dex' : 'crypto'}
           size="sm"
-          className="size-5 text-[9px]"
+          className="size-[26px]"
         />
-        <span className="truncate whitespace-nowrap font-mono text-[12px] font-semibold">
+        <span className="truncate font-display text-[15px] leading-tight font-semibold tracking-[-0.02em] whitespace-nowrap">
           {row.label}
         </span>
-        <span
-          className={cn(
-            'shrink-0 rounded-sm px-1.5 py-px text-[10px] font-normal',
-            row.kind === 'dex'
-              ? 'bg-secondary text-muted-foreground'
-              : 'bg-primary/10 text-primary',
-          )}
-        >
+        <span className="shrink-0 text-[12px] text-muted-foreground">
           {row.kind === 'dex'
             ? t('movers.newListings.onChain')
             : t('movers.newListings.venue')}
         </span>
       </span>
 
-      <span className="hidden truncate text-[11px] text-muted-foreground @min-[24rem]/pane:inline">
+      <span className="hidden truncate text-[12.5px] text-muted-foreground @min-[24rem]/pane:inline">
         {row.kind === 'dex'
           ? (dexChain(row.market)?.displayName ?? row.market)
           : (venueLabel ?? row.market)}
       </span>
 
-      <span className="hidden justify-end font-mono text-[11.5px] tabular-nums @min-[33rem]/pane:flex">
+      <span className="hidden justify-end font-mono text-[12.5px] tabular-nums @min-[33rem]/pane:flex">
         {priceUsd === null ? (
           <span className="text-muted-foreground">{DASH}</span>
         ) : (
@@ -827,17 +988,13 @@ const NewListingTableRow = memo(function NewListingTableRow({
         )}
       </span>
 
-      <span className="hidden justify-end whitespace-nowrap font-mono text-[11px] tabular-nums text-muted-foreground @min-[41rem]/pane:flex">
+      <span className="hidden justify-end font-mono text-[12.5px] whitespace-nowrap text-muted-foreground tabular-nums @min-[37rem]/pane:flex">
         {row.liquidityUsd === null ? DASH : formatCompactUsd(row.liquidityUsd)}
       </span>
     </>
   )
 
-  const className = cn(
-    'rounded-[5px] px-1.5 py-1.5 text-xs transition-colors',
-    LISTINGS_GRID,
-    target && 'hover:bg-accent/40',
-  )
+  const className = cn(ROW, LISTINGS_GRID, !target && 'hover:bg-transparent')
 
   return target ? (
     <Link {...target} className={className}>

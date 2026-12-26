@@ -1,23 +1,20 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useEffect, useState } from 'react'
-import { formatDistanceToNow } from 'date-fns'
 import {
   Bot,
   Download,
-  FileCode2,
   FilePlus2,
   History,
   MoreHorizontal,
   Package,
   Pencil,
   Plus,
-  Sparkles,
+  Search,
   SquareFunction,
   Trash2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import {
@@ -48,22 +45,19 @@ import {
   DropdownMenuTrigger,
 } from '@pairlens/ui/components/ui/dropdown-menu'
 import { Input } from '@pairlens/ui/components/ui/input'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@pairlens/ui/components/ui/tooltip'
 
-import {
-  MASTER_DETAIL_LIST_CLASS,
-  MASTER_DETAIL_LIST_HEADER_CLASS,
-  MASTER_DETAIL_LIST_TITLE_CLASS,
-} from '../master-detail'
-
+import type { ReactNode } from 'react'
 import type {
   IndicatorModule,
   IndicatorScript,
 } from '@/stores/indicator-scripts-store'
+import { AssistantMark } from '@/components/assistant-dock/assistant-mark'
+import { HEADER_ICON } from '@/components/chrome/header-chrome'
+import { PAGE_COLUMN_FLUSH } from '@/components/chrome/page-chrome'
+import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
+import { formatRelativeTime } from '@/lib/format-time'
+import { resolveSeriesColor } from '@/lib/indicators/custom-indicator-presenter'
+import { ABOUT, toast } from '@/lib/messages'
 import { BLANK_SCRIPT, EXAMPLE_SCRIPTS } from '@/lib/python/examples'
 import { askAssistant } from '@/stores/assistant-store'
 import { botsUsingScript } from '@/lib/bots/bot-script-link'
@@ -79,59 +73,6 @@ type ScriptListProps = {
   onShowHistory: (script: IndicatorScript) => void
   /** Open the import/fork dialog. */
   onImport: () => void
-}
-
-/**
- * The row's leading glyph. It answers "what is this?" — strategy, indicator, or
- * a draft that hasn't run yet and so hasn't declared itself. Health rides along
- * as tint rather than as a second glyph: a script whose last run failed is rare
- * and worth a colour, whereas the healthy state was previously a green dot on
- * nearly every row, which is a lot of pixels spent saying "normal".
- */
-function KindIcon({ script }: { script: IndicatorScript }) {
-  const { t } = useTranslation()
-  const kind = !script.meta
-    ? 'draft'
-    : script.meta.strategy
-      ? 'strategy'
-      : 'indicator'
-  const failed = script.metaError !== null
-  const Icon =
-    kind === 'strategy'
-      ? Bot
-      : kind === 'indicator'
-        ? SquareFunction
-        : FileCode2
-
-  const kindLabel =
-    kind === 'strategy'
-      ? t('indicatorsPage.kindStrategy')
-      : kind === 'indicator'
-        ? t('indicatorsPage.kindIndicator')
-        : t('indicatorsPage.kindDraft')
-  const healthLabel = failed
-    ? t('indicatorsPage.statusError')
-    : kind === 'draft'
-      ? t('indicatorsPage.neverRun')
-      : t('indicatorsPage.statusReady')
-
-  const label = `${kindLabel} · ${healthLabel}`
-
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Icon
-            aria-label={label}
-            // Healthy icons inherit the row's own colour so they brighten with
-            // it on hover and selection; only a failure overrides that.
-            className={cn('size-3.5 shrink-0', failed && 'text-destructive')}
-          />
-        }
-      />
-      <TooltipContent side="right">{label}</TooltipContent>
-    </Tooltip>
-  )
 }
 
 /** Pick a name that doesn't collide with existing scripts ("RSI 2", ...). */
@@ -162,6 +103,7 @@ export function ScriptList({
   const deleteBot = useBotsStore((s) => s.deleteBot)
   const resetRun = useBotRunsStore((s) => s.resetRun)
 
+  const [query, setQuery] = useState('')
   const [renameId, setRenameId] = useState<string | null>(null)
   const [renameName, setRenameName] = useState('')
   const [deleteId, setDeleteId] = useState<string | null>(null)
@@ -193,6 +135,10 @@ export function ScriptList({
     setRenameId(null)
   }
 
+  const wanted = query.trim().toLowerCase()
+  const shown = scripts.filter((script) =>
+    script.name.toLowerCase().includes(wanted),
+  )
   const deleteTarget = scripts.find((s) => s.id === deleteId)
   const deleteBots = deleteId ? botsUsingScript(bots, deleteId) : []
 
@@ -218,28 +164,37 @@ export function ScriptList({
     if (deleteBots.length > 0) {
       toast.success(
         t('indicatorsPage.deleteBotsDone', { count: deleteBots.length }),
+        ABOUT.indicators,
       )
     }
   }
 
   return (
-    <div className={MASTER_DETAIL_LIST_CLASS}>
-      <div className={MASTER_DETAIL_LIST_HEADER_CLASS}>
-        <span className={MASTER_DETAIL_LIST_TITLE_CLASS}>
+    <div
+      className={cn(
+        PAGE_COLUMN_FLUSH,
+        'flex w-[208px] shrink-0 flex-col px-2.5 pt-3 pb-2.5',
+      )}
+    >
+      <div className="flex h-8 shrink-0 items-center gap-1.5 pl-1.5">
+        <h2 className="mr-auto truncate text-sm font-semibold">
           {t('indicatorsPage.scripts')}
-        </span>
+        </h2>
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-6"
+              <button
+                type="button"
+                className={cn(
+                  HEADER_ICON,
+                  'hover:bg-raised data-popup-open:bg-raised',
+                )}
                 aria-label={t('indicatorsPage.newIndicator')}
+                title={t('indicatorsPage.newIndicator')}
               />
             }
           >
-            <Plus className="size-3.5" />
+            <Plus className="size-[18px]" strokeWidth={2.25} />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {/* First in the create menu because "describe it" is the fastest
@@ -250,13 +205,10 @@ export function ScriptList({
                 askAssistant(t('assistantDock.suggest.indicators'))
               }
             >
-              <Sparkles
-                className="size-3.5"
-                style={{ color: 'var(--magic-1)' }}
-              />
+              <AssistantMark className="size-4 text-field-iris" />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate">{t('assistant.buildWithAi')}</span>
-                <span className="truncate text-[10px] text-muted-foreground">
+                <span className="truncate text-xs text-muted-foreground">
                   {t('assistant.buildWithAiHint')}
                 </span>
               </span>
@@ -303,7 +255,7 @@ export function ScriptList({
                       )}
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate">{example.name}</span>
-                        <span className="truncate text-[10px] text-muted-foreground">
+                        <span className="truncate text-xs text-muted-foreground">
                           {example.hint}
                         </span>
                       </span>
@@ -316,87 +268,59 @@ export function ScriptList({
         </DropdownMenu>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-1.5">
-        {scripts.length === 0 && (
-          <p className="px-2 py-4 text-center text-xs text-muted-foreground">
-            {t('indicatorsPage.sidebarEmpty')}
+      <label className="mt-0.5 mb-2 flex h-9 shrink-0 items-center gap-2 rounded-chip bg-raised px-[11px] text-muted-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring">
+        <Search aria-hidden className="size-4 shrink-0" strokeWidth={2.25} />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => event.key === 'Escape' && setQuery('')}
+          placeholder={t('search.short')}
+          aria-label={t('indicatorsPage.searchScripts')}
+          autoComplete="off"
+          spellCheck={false}
+          className="min-w-0 flex-1 bg-transparent text-[13.5px] font-medium text-foreground outline-hidden placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        />
+      </label>
+
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-[3px] overflow-y-auto [scrollbar-width:none]">
+        {scripts.length === 0 || shown.length === 0 ? (
+          <p className="px-[11px] py-2 text-[13px] text-pretty text-muted-foreground">
+            {scripts.length === 0
+              ? t('indicatorsPage.sidebarEmpty')
+              : t('indicatorsPage.noScriptFound')}
           </p>
-        )}
-        {scripts.map((script) => (
-          <div
+        ) : null}
+        {shown.map((script) => (
+          <ScriptRow
             key={script.id}
-            className={cn(
-              'group flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 transition-colors',
-              selectedId === script.id
-                ? 'bg-accent text-accent-foreground'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-            )}
-            onClick={() => onSelect(script.id)}
+            script={script}
+            selected={script.id === selectedId}
+            onSelect={() => onSelect(script.id)}
           >
-            <KindIcon script={script} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm">{script.name}</div>
-              {/* The kind leads the subtitle because it is the one property
-                  that decides what the script can DO — only a strategy can be
-                  deployed as a bot, and there was previously nothing on screen
-                  that said which kind you were looking at. */}
-              <div className="truncate text-[10px] text-muted-foreground">
-                {!script.meta
-                  ? t('indicatorsPage.kindDraft')
-                  : script.meta.strategy
-                    ? t('indicatorsPage.kindStrategy')
-                    : t('indicatorsPage.kindIndicator')}
-                {' · '}
-                {t('indicatorsPage.updated', {
-                  time: formatDistanceToNow(script.updatedAt, {
-                    addSuffix: true,
-                  }),
-                })}
-              </div>
-            </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 data-popup-open:opacity-100"
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={t('indicatorsPage.scriptActions')}
-                  />
-                }
-              >
-                <MoreHorizontal className="size-3.5" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="start"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <DropdownMenuItem onClick={() => setRenameId(script.id)}>
-                  <Pencil className="size-3.5" />
-                  {t('indicatorsPage.rename')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onShowHistory(script)}>
-                  <History className="size-3.5" />
-                  {t('indicatorsPage.versionHistory')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  disabled={!script.meta}
-                  onClick={() => onExport(script)}
-                >
-                  <Package className="size-3.5" />
-                  {t('indicatorsPage.export')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={() => setDeleteId(script.id)}
-                >
-                  <Trash2 className="size-3.5" />
-                  {t('indicatorsPage.delete')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+            <DropdownMenuItem onClick={() => setRenameId(script.id)}>
+              <Pencil className="size-3.5" />
+              {t('indicatorsPage.rename')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onShowHistory(script)}>
+              <History className="size-3.5" />
+              {t('indicatorsPage.versionHistory')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={!script.meta}
+              onClick={() => onExport(script)}
+            >
+              <Package className="size-3.5" />
+              {t('indicatorsPage.export')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setDeleteId(script.id)}
+            >
+              <Trash2 className="size-3.5" />
+              {t('indicatorsPage.delete')}
+            </DropdownMenuItem>
+          </ScriptRow>
         ))}
       </div>
 
@@ -411,7 +335,6 @@ export function ScriptList({
           </DialogHeader>
           <Input
             placeholder={t('indicatorsPage.namePlaceholder')}
-            className="h-8 text-sm"
             value={renameName}
             onChange={(e) => setRenameName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleRename()}
@@ -460,21 +383,21 @@ export function ScriptList({
               of them might be the live one. Outside the description because a
               list cannot live inside a paragraph. */}
           {deleteBots.length > 0 && (
-            <ul className="grid gap-1 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5 text-xs">
+            <ul className="grid gap-1.5 rounded-xl bg-down-wash p-3 text-[13px]">
               {deleteBots.map((bot) => (
                 <li key={bot.id} className="flex items-center gap-2">
                   <Bot className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="truncate">{bot.name}</span>
-                  <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
-                    {bot.pair} · {bot.timeframe}
+                  <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground">
+                    {bot.pair} {bot.timeframe}
                   </span>
                   {bot.mode === 'live' && (
-                    <span className="shrink-0 text-[10px] uppercase tracking-wide text-destructive">
+                    <span className="shrink-0 text-xs font-semibold text-down-text">
                       {t('botsPage.modeLive')}
                     </span>
                   )}
                   {bot.enabled && (
-                    <span className="shrink-0 text-[10px] uppercase tracking-wide text-amber-500">
+                    <span className="shrink-0 text-xs font-semibold text-caution">
                       {t('botsPage.statusRunning')}
                     </span>
                   )}
@@ -498,6 +421,119 @@ export function ScriptList({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  )
+}
+
+/** The colours a script draws in, once each. */
+export function scriptColors(
+  script: IndicatorScript,
+  theme: Parameters<typeof resolveSeriesColor>[2],
+): Array<string> {
+  const colors = (script.meta?.series ?? [])
+    .filter((series) => series.style !== 'background')
+    .map((series, at) => resolveSeriesColor(series.color, at, theme))
+  return [...new Set(colors)].slice(0, 4)
+}
+
+/**
+ * One script. Under its name, what it is: only a strategy can be tested and
+ * run as a bot, so that is the one thing worth reading in every row. What went
+ * wrong follows it, and the colours are the ones it draws in.
+ */
+function ScriptRow({
+  script,
+  selected,
+  onSelect,
+  children,
+}: {
+  script: IndicatorScript
+  selected: boolean
+  onSelect: () => void
+  /** The items of its menu. */
+  children: ReactNode
+}) {
+  const { t } = useTranslation()
+  const theme = usePairlensChartTheme('card')
+  const failed = script.metaError !== null
+  const kind =
+    !script.meta || failed
+      ? null
+      : script.meta.strategy
+        ? t('indicatorsPage.kindStrategy')
+        : t('indicatorsPage.kindIndicator')
+  const state = failed
+    ? t('indicatorsPage.statusError')
+    : script.meta
+      ? null
+      : t('indicatorsPage.neverRun')
+  return (
+    <div
+      className={cn(
+        'group/script relative rounded-[11px] transition-colors',
+        selected
+          ? 'bg-(--section-indicators) text-ink'
+          : 'hover:bg-well has-data-popup-open:bg-well',
+      )}
+    >
+      <button
+        type="button"
+        aria-current={selected || undefined}
+        onClick={onSelect}
+        className="block w-full cursor-pointer rounded-[11px] px-[11px] pt-[9px] pb-2.5 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-foreground"
+      >
+        <b className="block truncate pr-5 font-display text-[15px] leading-[1.2] font-semibold tracking-[-0.03em]">
+          {script.name}
+        </b>
+        <span className="mt-0.5 flex items-center gap-2 text-[12.3px] leading-[1.3]">
+          <span
+            className={cn(
+              'min-w-0 flex-1 truncate',
+              selected ? 'opacity-75' : 'text-muted-foreground',
+            )}
+          >
+            {kind}
+            {kind && state ? ', ' : null}
+            {state ? (
+              <span className={cn(failed && !selected && 'text-down-text')}>
+                {state}
+              </span>
+            ) : null}
+          </span>
+          <span aria-hidden className="flex shrink-0 gap-[3px]">
+            {scriptColors(script, theme).map((color) => (
+              <i
+                key={color}
+                className="size-[9px] rounded-[3px]"
+                style={{ backgroundColor: selected ? 'var(--ink)' : color }}
+              />
+            ))}
+          </span>
+        </span>
+      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <button
+              type="button"
+              aria-label={t('indicatorsPage.scriptActions')}
+              className="absolute top-1.5 right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md opacity-0 outline-hidden transition-opacity group-hover/script:opacity-100 hover:bg-current/15 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-current data-popup-open:opacity-100"
+            />
+          }
+        >
+          <MoreHorizontal className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+              {t('indicatorsPage.updated', {
+                time: formatRelativeTime(script.updatedAt),
+              })}
+            </DropdownMenuLabel>
+            {children}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   )
 }

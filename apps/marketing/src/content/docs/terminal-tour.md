@@ -1,10 +1,10 @@
 ---
 title: Terminal tour
-description: A guided walk around the screen. What the left nav does, what a workspace is, how to read the pair header, and the one keyboard shortcut worth learning first.
+description: A guided walk around the screen. What the left rail does, what a workspace is, how to read the price header, and the one keyboard shortcut worth learning first.
 group: get-started
 order: 3
 eyebrow: Get started
-updated: 26 AUG 2026
+updated: 24 DEC 2026
 readTime: 8 min read
 ---
 
@@ -29,11 +29,13 @@ your positions.
 **Workspace.** A saved arrangement of panels. You will build a few, one per way
 you trade.
 
-## The left nav
+## The left rail
 
-The rail down the left edge is how you move between the big surfaces. Each
-section keeps its own colour, so after a week you stop reading labels and just
-look at where the colour is.
+The rail down the left edge is how you move between the big surfaces. The page
+you are on is a solid block, and each page keeps its own colour, so after a week
+you stop reading labels and just look at where the colour is. **Charts** is the
+exception: it wears the colour of whatever you are trading, gold on a spot pair
+and orange on a perpetual, the same colour as the tab in the top bar.
 
 | Entry                       | What lives there                                                             |
 | --------------------------- | ---------------------------------------------------------------------------- |
@@ -46,15 +48,19 @@ look at where the colour is.
 | **Bots**                    | Strategies deployed to a market, running on paper or live                    |
 | **Plugins**                 | The Plugin Store and everything you have installed                           |
 
-Below those sit your workspaces, your recent pairs, and the Workspace Store.
+Click **Charts** for your recent pairs. Below the plugins sit **Workspaces**,
+which opens the list of the ones you saved, and the Workspace Store. At the foot
+are feedback and your account.
 
 ## The workspace grid
 
 The middle of the window is your workspace: panels tiled into a grid you
-arrange. Drag a separator to resize. Use the menu on a panel's header to split
-it, replace it, or close it.
+arrange. Drag the gap between two of them to resize. Drag a panel by its title
+to move it: the board opens the place it would land in and says what will
+happen, a new column, a split or a tab. **Panels** in the top bar lists everything
+you can add.
 
-Sixty-eight panels ship in the box. You will use six of them daily. Broadly:
+Ninety-two panels ship in the box. You will use six of them daily. Broadly:
 
 **Finding something to trade.** Scanner, watchlist, movers, heatmaps, the
 funding and basis scanners for perps, the launchpad columns for memecoins, the
@@ -67,7 +73,7 @@ stats on-chain, the session clock on a stock, the probability chart on an event.
 **Trading it.** Trade entry, positions, portfolio, risk, and the class-specific
 tickets like the NFT sweep ticket or the prediction basket.
 
-**Context.** News, symbol news, social, and What Moved It.
+**Context.** News, symbol news, the pair dossier, and What moved it.
 
 Full catalogue in [panels](/docs/panels); the layout model in
 [workspaces](/docs/workspaces).
@@ -80,21 +86,42 @@ stocks, Race on predictions.
 
 ## Discovery: where to look when you do not know what to trade
 
-The Discovery page is the market-wide view, and it changes completely depending
-on which tab you pick. Only one of them is a plain list of pairs. Futures opens
-on funding and basis, on-chain opens on chains and pools, memecoins on four
-columns of launchpad tokens, NFTs on collections, equities on the session and
-the calendars, predictions on the event board.
+**Pairs** opens Discovery, the market-wide view, and it changes completely
+depending on which tab you pick at the top: Spot, Stocks, Perps, On-chain,
+Predictions, Memecoins or NFTs. Perps opens on funding and basis, on-chain on
+chains and pools, memecoins on four columns of launchpad tokens, NFTs on
+collections, stocks on the session and the calendars, predictions on the event
+board. Drag the tabs into the order you work in.
 
 That is deliberate. What you want to see first is different for each market:
 on a perp it is who is paying whom to hold a position, on a stock it is whether
 the market is even open.
 
-## The pair header
+## Your open markets
 
-The strip above the grid names what you are looking at: the symbol, the current
-price, the 24-hour change, and the venue streaming it. Click the symbol to
-switch markets. A connection dot shows stream health on a scale rather than a
+Every market you open stays as a tab in the top bar, with its live price. The
+one on screen is a solid block in the colour of its market type, with the type
+beside the name: **Spot**, **Perp**, **On-chain**, **Meme**, **Stock** or
+**Event**. Click it to change market, press the plus for another one, and close
+a tab from its corner or with a middle click.
+
+The market type matters more than it looks. Buying $100 of a spot pair and
+buying $100 of a perpetual are different trades with different ways to lose, so
+the tab says which one you are on rather than leaving you to decode the ticker.
+Two of them add the detail that changes the answer: a token names its chain, and
+a stock names the session when you are outside regular hours. Rest on the tab
+for a one-line explanation.
+
+Prefer to see only the market you are on? Turn off **Markets as tabs** in
+**Settings → Appearance**.
+
+## The price header
+
+The top of the chart is the loudest thing on the board, on purpose: what you are
+trading, what it costs, and how its day is going. Beside it sit the venue, the
+account you trade from, a star for your watchlist and a bell for alerts.
+
+A dot shows stream health on a scale rather than a
 switch: **Live** while data is arriving, **Delayed** once a feed falls behind
 the rhythm it had been keeping with its socket still open, **Reconnecting**
 once it goes quiet altogether. Hover it for the reason and for how long it has
@@ -102,43 +129,31 @@ been since anything arrived. Delayed is the one worth knowing about, because a
 weak connection does not fail cleanly. It keeps trickling frames in late, and a
 green dot over a tape running seconds behind is the reading that costs you.
 
-Beside the symbol sits a coloured badge naming the market type: **SPOT**,
-**PERP**, **DEX**, **MEME**, **STOCK** or **EVENT**. This matters more than it
-looks. Buying $100 of a spot pair and buying $100 of a perpetual are different
-trades with different ways to lose, so the badge says which one you are on
-rather than leaving you to decode the ticker. Three of them add the detail that
-changes the answer: a pool names its chain, a stock names the session when you
-are outside regular hours, an event says whether it is a yes-or-no question or a
-field of several answers. Hover for a one-line explanation.
-
-The venue button next to it lists only the venues that can serve what you are
+The venue button lists only the venues that can serve what you are
 looking at. Spot exchanges under a spot pair, perpetual venues under a perp,
 your broker under a stock. Tokens and event contracts carry their venue inside
 their own identity, so there the button is a label rather than a menu: a
 Polymarket contract does not exist on Kalshi, and the same address on a
 different chain is a different asset.
 
-That same button sits on the **CEX Spot** Discovery board, so you can change
+That same button sits on the **Spot** Discovery board, so you can change
 exchange while browsing rather than opening a pair you did not want. It is one
 choice across the app: pick Binance there and the scanner, the movers table, the
 heatmap and every watchlist row price on Binance from then on.
 
-Want a running strip of live prices for pairs you have been watching? Turn on
-the marquee in **Settings → Appearance**.
-
 ## The assistant
 
-An orb sits in the nav rail with a line of text that changes with the page:
+A speech bubble sits in the rail with a line of text that changes with the page:
 **Analyze the chart of BTC/USDT** on a chart, **Build a workflow** on the
 workflows page. Click it, or press <kbd>⌘/</kbd>, and a chat opens over the
-terminal.
+terminal. Its first line says what it is looking at.
 
 Ask it what a panel is telling you, to add an indicator, to research an asset,
 or to draft an order. It reads what is on your screen, so "why is this moving?"
 is a complete question. It can propose a trade but never place one: those arrive
 as a card you approve or reject.
 
-Prefer it in the corner? **Settings → Assistant** moves the orb to the bottom
+Prefer it in the corner? **Settings → Assistant** moves the bubble to the bottom
 right. The chat window drags anywhere by its header and stays where you drop
 it. It sits outside the workspace grid, so it takes no layout space and
 minimizing it never stops work already running. See
@@ -161,16 +176,16 @@ Switching venue changes the address, so the back button returns you to the
 previous venue with the drawings you made there, and a link you send someone
 opens the exact market you were looking at.
 
-The venue chip beside the pair lists the exchanges that carry what you are
+The venue button lists the exchanges that carry what you are
 looking at, and one more group when there is one. A spot pair carries a
-**PERP** section holding the five futures venues, headed by the contract key
+**Perp** section holding the five futures venues, headed by the contract key
 you would land on: pick Binance Futures under BTC-USDT and the address, the
 board and the ticket all become BTC-USDT-USDT. It works in reverse from a
 contract, and it is the same on the phone, where the venue sheet grows an
-**As PERP** section under the exchange list.
+**As Perp** section under the exchange list.
 
-The pair chip answers the same question from the other side. Open it on a spot
-pair and an **Also as PERP** row sits under your recents, holding that pair's
+The tab answers the same question from the other side. Click it on a spot
+pair and an **Also as Perp** row sits under your recents, holding that pair's
 own contract; open it on a contract and the row is the spot pair. One click
 either way, and the board follows.
 
@@ -188,10 +203,17 @@ the shortcut to learn. It searches:
 - Pages, workspaces, workflows, and alert rules
 - Panels you can add to the current layout
 - Plugins
-- Actions such as switching theme, opening settings, or opening a new window
+- Indicators, and actions such as switching theme, opening settings, or opening
+  a new window
 
-Picking a venue here does what the venue chip does, with one difference: the
-chip only lists venues that can take the instrument, while search lists every
+The result you are on opens into a coloured block that answers before you press
+Enter: the price and the day of a pair, what a page is for, a theme you can try
+on the spot. When nothing on your device has that name, search asks the chains
+and the prediction markets, says which ones it is still waiting on, and offers
+the question to the assistant.
+
+Picking a venue here does what the venue button does, with one difference: the
+button only lists venues that can take the instrument, while search lists every
 connector you have. Choose one that cannot trade what is charted, a stock
 broker while you are on a crypto pair, and it says so and leaves the chart
 alone rather than opening a market that does not exist.

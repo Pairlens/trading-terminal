@@ -5,7 +5,7 @@ group: traders
 parent: automation
 order: 2
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 7 min read
 ---
 
@@ -17,45 +17,56 @@ The obvious use is a price level: tell me when Bitcoin crosses 100,000. The less
 obvious and often more useful one is a percentage move: tell me when anything
 moves 5% in an hour, which catches the thing you were not watching.
 
-Both take two fields and no setup. Flows, with conditions and branches on a
+Both are one sentence and no setup. Flows, with conditions and branches on a
 canvas, are there for everything else, one click away and never in your way.
 
 ## Or just say it
 
-The assistant takes the sentence directly, from the sparkle above the alert
-list or from its dock on any page. "Tell me when BTC crosses 100,000 on OKX"
-creates the alert, picks a cooldown that suits the kind, and arms it on that
-pair, and you can see the result in the list before you reply. It knows which of the two shapes it is building: a
-level or a percent move stays a two-field alert, and only a request the simple
-form cannot express (a condition, an order filling, a webhook) becomes a flow
-on the canvas.
+The assistant takes your own words, from **Build with AI** above the alert list
+or from its bubble on any page. "Tell me when BTC crosses 100,000 on OKX" creates
+the alert, picks how often it may ring, and arms it on that pair, and you can see
+the result in the list before you reply. It knows which of the two shapes it is
+building: a level or a percent move stays a simple alert, and only a request that
+one sentence cannot express (a condition, an order filling, a webhook) becomes a
+flow on the canvas.
 
 A flow it builds lands as pending changes for you to commit, the same as one
 you drew. Delivery stays conservative: in-app and OS notifications by default,
 Telegram only when you ask and only when you have already connected a bot
 token, and never a webhook URL it made up.
 
-## Set one in two fields
+## Set one in one sentence
 
 Press the bell above the chart and choose **New alert**, or open
-**Notifications** in the left nav. Either way you get the same small dialog:
-pick the pair and venue (prefilled with whatever you were looking at), pick
-what to watch, pick how to hear about it. It is armed the moment you press
-Create, on the pair it names. There is nothing to save afterwards.
+**Notifications** in the left nav. Either way an alert is a sentence, and you
+change it by pressing its words:
 
-**Price level.** Rises above or drops below a number. The level starts near the
-market so you are editing a real price rather than typing one from scratch, and
-the current price sits under the field as a one-click reset. It fires on the
-crossing, not on every tick that happens to sit on the wrong side, so a level
-that is already breached does not spam you. One firing per five minutes at
-most.
+> Tell me when **BTC-USDT** on **OKX** **rises above** **100,000**
 
-**Price move.** Up, down, or either, by a percentage, inside a window: 5m, 15m,
-1h, 4h, or 24h. This is a genuinely rolling measurement, not a candle body, so
-"5% in an hour" means the last sixty minutes from right now, checked on every
-tick rather than at the close. It fires when the move crosses your threshold
-and then holds its tongue for the length of the window, because a 6% hour that
-is still a 6% hour forty minutes later is one piece of news, not forty.
+It starts with whatever you were looking at. Press **Create alert** and it is
+armed on the pair it names. There is nothing to save afterwards.
+
+**Price level.** _Rises above_ or _drops below_ a number. The level starts near
+the market so you are editing a real price rather than typing one from scratch.
+Press the number for a few worth picking (the next round ones, the highest and
+lowest of the last 7 days, the price now), type your own, or drag the line on the
+chart below. It fires on the crossing, not on every tick that happens to sit on
+the wrong side, so a level that is already breached does not spam you.
+
+**Price move.** _Moves_, _gains_ or _loses_ a percentage inside a window: 5m,
+15m, 1h, 4h, or 24h. This is a genuinely rolling measurement, not a candle body,
+so "5% within 1h" means the last sixty minutes from right now, checked on every
+tick rather than at the close. It fires when the move crosses your threshold and
+then holds its tongue for the length of the window, because a 6% hour that is
+still a 6% hour forty minutes later is one piece of news, not forty.
+
+### Would it have rung?
+
+Under the sentence stands the recent price of that pair with your alert drawn on
+it, and the answer to the question worth asking before you arm anything: how many
+times it would have rung lately. A level says how far it is from the price now. A
+move marks every stretch that would have told you. If the answer is eleven times
+since yesterday, the number is too tight, and you found out before your phone did.
 
 There is a third way in that is faster than both: right-click the chart at the
 price you care about and choose **Add alert at ...**. Same alert, level already
@@ -63,19 +74,21 @@ filled in.
 
 ### Choosing how it reaches you
 
-Three chips at the bottom of the dialog: **In-app** (a toast), **Desktop** (a
-real OS notification), and **Telegram**. A channel that cannot deliver on this
-device says so instead of pretending: Desktop strikes through where the
-platform has no notification API at all, and asks for permission the moment you
-arm it where it does.
+Three choices under **Notify me with**: **In-app** (a message in the terminal),
+**Desktop** (a real OS notification), and **Telegram**. A channel that cannot
+deliver on this device says so instead of pretending: Desktop is struck through
+where the platform has no notification API at all, and asks for permission the
+moment you arm it where it does.
 
 ### Editing later
 
-Click an alert in the Notifications list and it opens as the same form that
-made it, with a live price next to the pair. Changes save as you type. The
-switch at the top is its kill switch, **Send test** fires it on demand so you
-can prove the whole delivery path works before you rely on it, and **Open in
-the flow builder** is the door to the canvas when two fields stop being enough.
+Click an alert in the Notifications list and it opens as the same sentence that
+made it. Changes save as you make them, and a number only counts once you let go
+of it. The switch in the list turns it off everywhere, **Send test** fires it on
+demand so you can prove the whole delivery path works before you rely on it, and
+**Open in the flow builder** is the door to the canvas when one sentence stops
+being enough. One alert can watch more pairs: they are listed under **Also
+watching**, and each can be muted on its own.
 
 ## Seeing what fired
 
@@ -90,9 +103,9 @@ to the list. A rule you have disabled outright shows as off and stays off.
 one reached and a red badge on any that failed. A dot on the bell counts what
 has arrived since you last looked.
 
-**See all** opens the full history in a side sheet, grouped by day, back to the
-last 200 firings. The Notifications page carries the same recent list under its
-rule list, so you can watch an alert work while you are editing it.
+**See all** opens the full history, grouped by day, back to the last 200 firings.
+The Notifications page carries the recent ones under its list, so you can watch
+an alert work while you are editing it.
 
 The log is local to the machine and is deliberately not synced: it is a record
 of what this copy of Pairlens told you.
@@ -100,14 +113,19 @@ of what this copy of Pairlens told you.
 ## When you need a flow
 
 A flow is an event, any number of conditions, and one or more channels, wired
-on a canvas. Reach for one when the two-field form cannot say what you mean:
+on a canvas. Reach for one when one sentence cannot say what you mean:
 you want a condition in the middle, you want a webhook, or the trigger itself
 is something other than a price.
 
-Add one from **Build a custom flow** at the bottom of the Notifications list.
-Anything you build there stays a flow. Anything that still matches the simple
-shape (one trigger, channels wired straight off it) keeps opening as the form,
-so the canvas is somewhere you go on purpose rather than somewhere you land.
+Add one from **Build a custom flow** at the bottom of the Notifications list, or
+start from one of the ready-made ones. Anything you build there stays a flow.
+Anything that still matches the simple shape (one trigger, channels wired
+straight off it) keeps opening as a sentence, so the canvas is somewhere you go
+on purpose rather than somewhere you land.
+
+A flow that waits for a candle shows what it would have caught too: the last
+hundred candles as bars, each as tall as the candle moved, with the condition's
+percentage as two lines you can drag.
 
 ### Events
 
@@ -147,7 +165,7 @@ trade.
 
 ### Channels
 
-**Toast.** An in-app notification. Always available, disappears on its own.
+**Toast.** A message in the terminal. Always available, disappears on its own.
 
 **OS Notification.** A real system notification through the OS notification
 centre, with an optional sound. It reaches you when Pairlens is not the focused

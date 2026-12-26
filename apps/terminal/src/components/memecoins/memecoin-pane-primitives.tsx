@@ -3,15 +3,10 @@
 /**
  * The vocabulary the memecoin panes share.
  *
- * Two things here do real work beyond saving keystrokes. `CurveBar` is the
- * only place a bonding-curve percentage is drawn, so the rule that an
- * UNKNOWN progress renders as a dash rather than an empty bar is enforced
- * once — an empty bar is a claim that a token has not moved, and that claim
- * would be wrong for every launchpad we hold no curve for. And `FlowBar` is
- * the only place buys are put against sells, so the two panes that show flow
- * cannot end up disagreeing about which side is which colour.
+ * `FlowPair` is the only place on a board where buys are put against sells, so
+ * the panes that show flow cannot end up disagreeing about which side is which
+ * colour.
  */
-import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui/lib/utils'
 import type { LucideIcon } from 'lucide-react'
@@ -48,9 +43,20 @@ export function formatAge(iso: string | null, now: number): string {
 export function formatMcap(value: number | null): string {
   if (value === null || !Number.isFinite(value) || value <= 0) return '·'
   if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`
+  if (value >= 1e7) return `$${(value / 1e6).toFixed(1)}M`
   if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`
   if (value >= 1e3) return `$${(value / 1e3).toFixed(1)}k`
   return `$${Math.round(value)}`
+}
+
+/**
+ * What a whole coin is worth, where that is the first thing said about it. A
+ * coin whose pool was emptied is worth nothing, which is not the same as
+ * nobody knowing.
+ */
+export function formatWorth(value: number | null): string {
+  if (value === null) return '--'
+  return value < 1 ? '$0' : formatMcap(value)
 }
 
 export function formatCount(value: number | null): string {
@@ -78,13 +84,16 @@ export function formatFlowCount(value: number): string {
   return `${Math.round(value / 1e6)}M`
 }
 
+/** The height and size of the number Token Stats leads with. */
+export const STATS_LEAD = 'h-[1em] text-[clamp(34px,16cqi,56px)]'
+
 /**
  * One label-and-value line, for the two panes that are a list of figures
  * rather than a table. The board's third surface is not used here.
  *
  * Lives beside the bars rather than in the pane that draws it because the
  * loading skeleton has to draw the identical line with a ghost where the value
- * goes, and two definitions of a 17px row is exactly how a skeleton starts
+ * goes, and two definitions of one row is exactly how a skeleton starts
  * lying about the layout it is standing in for.
  */
 export function StatLine({
@@ -95,11 +104,9 @@ export function StatLine({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-[3px]">
-      <span className="truncate text-[11px] text-muted-foreground">
-        {label}
-      </span>
-      <span className="shrink-0 font-mono text-[11px] tabular-nums">
+    <div className="flex min-h-[26px] items-center justify-between gap-3 text-[13px]">
+      <span className="truncate text-muted-foreground">{label}</span>
+      <span className="shrink-0 font-mono text-[12.5px] font-medium tabular-nums">
         {children}
       </span>
     </div>
@@ -130,145 +137,71 @@ export function ChangeCell({
 }
 
 /**
- * Bonding-curve progress.
+ * One window of the flow pane: its label, the move, the money, and buys
+ * against sells with the bar taking whatever room is left.
  *
- * `estimated` marks a percentage the terminal reconstructed rather than one
- * the venue published, and it earns its tilde: the reconstruction is accurate
- * to a fraction of a point in the middle of the curve and can drift a couple
- * of points near the top, which is exactly where somebody is deciding whether
- * to front-run a migration. Saying which number is which is cheaper than being
- * wrong quietly.
+ * The loading table draws the same row with ghosts in it, so the columns are
+ * where they will be before the first number lands.
  */
-export function CurveBar({
-  progress,
-  estimated,
+export function FlowRow({
+  label,
+  change,
+  volume,
+  buys,
+  sells,
+  bar,
 }: {
-  progress: number | null
-  estimated: boolean
+  label: string
+  change: React.ReactNode
+  volume: React.ReactNode
+  buys: React.ReactNode
+  sells: React.ReactNode
+  bar: React.ReactNode
 }) {
-  const { t } = useTranslation()
-  if (progress === null) {
-    return (
-      <span
-        // The same width a filled cell claims, so an unknown does not pull the
-        // column in and out as rows arrive.
-        className="inline-flex justify-end text-muted-foreground"
-        style={{ width: CURVE_CELL_WIDTH }}
-        title={t('memecoins.curveUnknown')}
-      >
-        ·
-      </span>
-    )
-  }
-  const percent = Math.round(progress * 100)
   return (
-    <span className="inline-flex items-center justify-end gap-1.5">
-      <span className="relative h-1 w-8 shrink-0 overflow-hidden rounded-full bg-muted">
-        <span
-          className={cn(
-            'absolute inset-y-0 left-0 rounded-full',
-            progress >= 0.9 ? 'bg-asset-memecoin' : 'bg-muted-foreground/60',
-          )}
-          style={{ width: `${Math.max(2, percent)}%` }}
-        />
-      </span>
-      {/* Fixed width, so the bars line up down the column. Right-aligned text
-          after a bar means the bar moves whenever the number changes length,
-          and `~100%` is two characters wider than `9%`. */}
-      <span
-        className={cn(
-          'w-9 text-right',
-          progress >= 0.9 ? 'text-asset-memecoin' : undefined,
-        )}
-      >
-        {estimated ? '~' : ''}
-        {percent}%
-      </span>
-    </span>
+    <tr>
+      <td className="pr-3">{label}</td>
+      <td className="pr-3 text-right">{change}</td>
+      <td className="pr-4 text-right">{volume}</td>
+      <td className="w-full min-w-24">
+        <span className="flex items-center gap-2">
+          <span className="w-[30px] shrink-0 text-right text-up">{buys}</span>
+          <span className="min-w-0 flex-1">{bar}</span>
+          <span className="w-[30px] shrink-0 text-down">{sells}</span>
+        </span>
+      </td>
+    </tr>
   )
 }
 
-/**
- * The one width every flow cell claims, filled or empty.
- *
- * Two widths, strictly: the counts need the full 84px, and a quarter-width
- * column on a laptop cannot spare them, so below 16rem of pane the cell falls
- * back to the bar alone at 28px. Both are FIXED — the point of the cell is
- * that the green-to-red boundary lands in the same place in every row, and a
- * cell that sizes to its own contents cannot do that in either state.
- */
-export const FLOW_CELL =
-  'inline-flex h-3.5 w-7 shrink-0 items-center justify-end gap-1 @min-[16rem]/pane:w-[84px]'
-
-/** The bar itself, at the width it keeps in both states. */
-const FLOW_TRACK = 'flex h-1.5 w-6 shrink-0 overflow-hidden rounded-full'
+/** Both bars of a pair together, in pixels. The gap between them is extra. */
+const PAIR_WIDTH = 46
 
 /**
- * Each count's own column, so the bar starts at the same x in every row.
+ * Buys against sells on a launchpad row: two bars that share one length.
  *
- * Four characters at 10px mono, which is what `formatFlowCount` is capped to.
+ * No fixed columns: a row is read on its own here, and a mint thirty seconds
+ * old has two trades, whose bars should stand next to their numbers.
  */
-const FLOW_COUNT =
-  'hidden w-[26px] text-[10px] leading-none @min-[16rem]/pane:block'
-
-/**
- * The curve cell's exact width, so a skeleton can claim it.
- *
- * 32px of bar, 6px of gap, 36px of right-aligned percentage. Written down
- * because a ghost that guesses it narrower makes the column jump the moment
- * the first real percentage lands, which is the one thing a skeleton exists to
- * prevent.
- */
-export const CURVE_CELL_WIDTH = 74
-
-/**
- * Buys against sells: a bar between two counts.
- *
- * A count pair is what a memecoin trader reads first and it is nearly
- * unreadable as two numbers side by side, because the interesting cases are
- * the lopsided ones. So the bar carries the ratio and the counts carry the
- * magnitude, since 8 buys to 1 sell and 800 to 100 are the same ratio and not
- * the same event.
- *
- * Two things about it are deliberate and were both got wrong once.
- *
- * The bar is `--up` against `--down` at FULL strength, which is what every
- * other proportional bar in the terminal is drawn in: the movers spark, the
- * sector tape, the order book's imbalance. It shipped as a pair of 20% tints
- * because the counts used to sit on top of the fill and needed the contrast,
- * and the result was a green and a red that belonged to no other pane. Moving
- * the counts off the bar is what buys the real colours back.
- *
- * And every part of the cell is a fixed width: the counts get a column each and
- * the bar gets its own, so the boundary between green and red lands in the same
- * place for the same ratio in every row. A cell that sizes to its contents
- * gives a column of thirty rows thirty different bar positions, and the eye has
- * nothing to run down.
- */
-export function FlowBar({ flow }: { flow: LaunchpadFlow | undefined }) {
+export function FlowPair({ flow }: { flow: LaunchpadFlow | undefined }) {
   const total = flow ? flow.buys + flow.sells : 0
-  if (!flow || total === 0) {
-    return (
-      <span
-        className={cn(FLOW_CELL, 'justify-center text-muted-foreground')}
-        aria-hidden
-      >
-        ·
-      </span>
-    )
-  }
-  const buyShare = (flow.buys / total) * 100
+  if (!flow || total === 0) return null
+  const bar = (count: number) => Math.max(3, (count / total) * PAIR_WIDTH)
   return (
-    <span className={FLOW_CELL} title={`${flow.buys} / ${flow.sells}`}>
-      <span className={cn(FLOW_COUNT, 'text-right text-up')}>
-        {formatFlowCount(flow.buys)}
-      </span>
-      <span className={cn(FLOW_TRACK, 'bg-down')}>
-        <span className="shrink-0 bg-up" style={{ width: `${buyShare}%` }} />
-      </span>
-      <span className={cn(FLOW_COUNT, 'text-left text-down')}>
-        {formatFlowCount(flow.sells)}
-      </span>
+    <span
+      className="flex items-center gap-[5px] font-mono text-[11.5px] leading-none font-medium"
+      title={`${flow.buys} / ${flow.sells}`}
+    >
+      <span className="text-up">{formatFlowCount(flow.buys)}</span>
+      <span
+        className="h-[5px] rounded-[2px] bg-up"
+        style={{ width: bar(flow.buys) }}
+      />
+      <span
+        className="h-[5px] rounded-[2px] bg-down"
+        style={{ width: bar(flow.sells) }}
+      />
+      <span className="text-down">{formatFlowCount(flow.sells)}</span>
     </span>
   )
 }
@@ -329,13 +262,11 @@ export function SocialLink({
       title={label}
       aria-label={label}
       className={cn(
-        'rounded-md text-muted-foreground/70 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring group-hover/row:text-muted-foreground',
-        large
-          ? 'inline-flex size-7 items-center justify-center bg-muted/40'
-          : 'p-0.5',
+        'relative z-10 inline-flex shrink-0 items-center justify-center rounded-pick text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+        large ? 'size-9 bg-well hover:bg-raised' : 'size-3.5',
       )}
     >
-      <Icon className={large ? 'size-3.5' : 'size-2.5'} aria-hidden />
+      <Icon className={large ? 'size-4' : 'size-3'} aria-hidden />
     </a>
   )
 }

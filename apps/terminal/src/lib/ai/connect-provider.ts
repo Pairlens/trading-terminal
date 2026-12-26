@@ -14,7 +14,7 @@
  * provider that never came up. The secret goes to the store before the server
  * hears anything, and what the server hears has the secret stripped.
  */
-import { setPreferredAiProvider } from './preferred-provider'
+import { answerWith } from './ai-choice'
 import type { PluginManager, PluginManifest } from '@pairlens/plugin-system'
 
 import type { AiConnectMethod } from '@/lib/analytics-events'
@@ -24,6 +24,7 @@ import { track } from '@/lib/analytics-events'
 import { buildActivationConfig } from '@/lib/plugins/official-config'
 import { setLedgerEnabled } from '@/lib/plugins/plugin-ledger'
 import { persistPluginConfig } from '@/lib/plugins/plugin-secrets'
+import { useAssistantConversationsStore } from '@/stores/assistant-conversations-store'
 
 export type ConnectAiProviderInput = {
   manifest: PluginManifest
@@ -75,7 +76,12 @@ export async function connectAiProvider(
   await applyAiProviderConfig(host.pluginManager, manifest, config)
 
   // Someone who connects a second model means to use it.
-  if (capability === 'ai:inference') setPreferredAiProvider(id)
+  if (capability === 'ai:inference')
+    answerWith(
+      id,
+      host.pluginManager,
+      useAssistantConversationsStore.getState().activeId,
+    )
 
   host.notifyPluginStateChange()
   track('ai_provider_connected', { plugin_id: id, capability, method })

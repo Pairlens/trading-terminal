@@ -129,7 +129,7 @@ describe('mobile ticket outside regular hours', () => {
   })
 
   test('the submit callback follows the displayed routing choice', () => {
-    expect(src).toContain('setExtendedHoursChoice(!extendedHours)')
+    expect(src).toContain('onChange={setExtendedHoursChoice}')
     const deps =
       /const handleSubmit = useCallback\([\s\S]*?\n\s*\}, \[([^\]]+)\]/.exec(
         src,
@@ -171,7 +171,9 @@ describe('desktop ticket — out-of-hours coercion', () => {
       "if (outsideRegularHours && orderType !== 'limit') setOrderType('limit')",
     )
     // And the controls that are no longer reachable say so.
-    expect(flat).toContain('value="market" disabled={outsideRegularHours}')
+    expect(flat).toContain(
+      "disabled={outsideRegularHours && value !== 'limit'}",
+    )
   })
 
   test('the pre/post default yields to the user and never persists', () => {

@@ -23,6 +23,7 @@ import {
 } from '@pairlens/ui/components/ui/tooltip'
 
 import { isVenueBoundClass } from '@pairlens/shared/market-ref'
+import { isNftChain } from '@pairlens/shared/nft-types'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { AssetClass } from '@pairlens/market-engine'
 import type { MarketOption } from '@/hooks/use-available-markets'
@@ -32,6 +33,10 @@ import {
   HEADER_CHIP,
   HEADER_CHIP_MUTED,
 } from '@/components/chrome/header-chrome'
+import {
+  nftChainIcon,
+  nftChainLabelKey,
+} from '@/components/nft/nft-pane-primitives'
 import { crossClassVenuesFor, venuesForClass } from '@/lib/market-ref/resolve'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 
@@ -79,7 +84,7 @@ function MarketIcon({
     <img
       src={option.iconUrl}
       alt=""
-      className={cn('size-4 rounded-full', className)}
+      className={cn('size-[18px] rounded-full', className)}
     />
   )
 }
@@ -147,6 +152,12 @@ export function MarketPicker({
   // another chain is another asset. There is no venue to switch to, so the
   // chip says which one this is and stops there.
   if (assetClass && isVenueBoundClass(assetClass)) {
+    // A collection's venue is its chain, and two of those are chains no swap
+    // venue in the list is named after.
+    const venue =
+      assetClass === 'nft' && isNftChain(market)
+        ? { label: t(nftChainLabelKey(market)), iconUrl: nftChainIcon(market) }
+        : activeMarket
     return (
       <Tooltip>
         <TooltipTrigger
@@ -161,11 +172,11 @@ export function MarketPicker({
             />
           }
         >
-          <MarketIcon option={activeMarket} />
-          {activeMarket.label}
+          <MarketIcon option={venue} />
+          {venue.label}
         </TooltipTrigger>
         <TooltipContent>
-          {t('terminal.venueBound', { venue: activeMarket.label })}
+          {t('terminal.venueBound', { venue: venue.label })}
         </TooltipContent>
       </Tooltip>
     )
@@ -189,7 +200,7 @@ export function MarketPicker({
         >
           <MarketIcon option={activeMarket} />
           {activeMarket.label}
-          <ChevronDown className="size-3 text-muted-foreground/55" />
+          <ChevronDown className="size-[13px] text-muted-foreground" />
         </TooltipTrigger>
         <TooltipContent>{activeMarket.label}</TooltipContent>
       </Tooltip>
@@ -265,7 +276,7 @@ function MarketDropdownContent({
       className="w-auto min-w-56 max-h-80 overflow-y-auto"
     >
       {/* Filter input */}
-      <div className="flex items-center gap-2 border-b border-border px-2 pb-1.5 pt-1">
+      <div className="mb-1 flex items-center gap-2 rounded-lg bg-well px-2.5">
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <input
           type="text"
@@ -280,7 +291,7 @@ function MarketDropdownContent({
             }
           }}
           placeholder={t('terminal.market')}
-          className="h-7 w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground/60"
+          className="h-9 w-full bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
           autoFocus
         />
       </div>
@@ -293,9 +304,7 @@ function MarketDropdownContent({
 
             return (
               <DropdownMenuGroup key={ac}>
-                <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  {ASSET_CLASS_LABELS[ac]}
-                </DropdownMenuLabel>
+                <DropdownMenuLabel>{ASSET_CLASS_LABELS[ac]}</DropdownMenuLabel>
                 {items.map((option) => (
                   <MarketRadioItem
                     key={option.value}
@@ -376,10 +385,10 @@ function filterMarkets(
 function ClassSectionLabel({ cls, id }: { cls: InstrumentClass; id?: string }) {
   const { t } = useTranslation()
   return (
-    <DropdownMenuLabel className="flex items-baseline gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
+    <DropdownMenuLabel className="flex items-baseline gap-2 text-[11px] text-muted-foreground">
       {t(assetClassVisual(cls).labelKey)}
       {id ? (
-        <span className="font-mono normal-case tracking-normal text-muted-foreground/65">
+        <span className="font-mono normal-case tracking-normal text-muted-foreground">
           {id}
         </span>
       ) : null}

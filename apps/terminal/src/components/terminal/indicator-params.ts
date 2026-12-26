@@ -7,6 +7,7 @@ import {
   customIndicatorRegistry,
   isCustomIndicatorType,
 } from '@/lib/indicators/custom-indicator-registry'
+import { inputLabel } from '@/lib/indicators/input-label'
 
 export type IndicatorParamSpec = {
   key: string
@@ -146,7 +147,7 @@ function customParamSpecs(type: IndicatorType): Array<IndicatorParamSpec> {
     const base = {
       key: input.key,
       labelKey: paramLabelKey(input.key),
-      label: input.label ?? input.key,
+      label: inputLabel(input),
     }
     switch (input.kind) {
       case 'int':
@@ -191,19 +192,4 @@ export function getIndicatorParamSpecs(
   return Object.entries(entry.defaultParams).map(
     ([key, value]) => INDICATOR_PARAM_SPECS[key] ?? fallbackSpec(key, value),
   )
-}
-
-const editableParamsCache = new Map<IndicatorType, boolean>()
-
-export function hasEditableParams(type: IndicatorType): boolean {
-  // Custom types are never cached — their inputs live in the (mutable)
-  // registry, so a script edit or plugin (de)activation must be reflected.
-  if (isCustomIndicatorType(type)) {
-    return getIndicatorParamSpecs(type).length > 0
-  }
-  const cached = editableParamsCache.get(type)
-  if (cached !== undefined) return cached
-  const editable = getIndicatorParamSpecs(type).length > 0
-  editableParamsCache.set(type, editable)
-  return editable
 }

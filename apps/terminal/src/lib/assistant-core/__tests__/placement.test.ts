@@ -20,7 +20,7 @@ describe('assistant placement', () => {
 
   test('a stored value this build cannot render falls back', () => {
     // A downgrade, or a hand-edited localStorage entry. Either way the
-    // orb has to appear somewhere.
+    // bubble has to appear somewhere.
     expect(normalizeAssistantPlacement('dock-left')).toBe(
       DEFAULT_ASSISTANT_PLACEMENT,
     )
@@ -47,7 +47,7 @@ describe('the bottom strip', () => {
   test('the shell reserves exactly the height the bar occupies', () => {
     // The bar is `fixed`, so it only stays clear of the panes because
     // the shell pads itself by the same amount. Drift here is invisible
-    // in code review and obvious on screen: the orb starts sitting on
+    // in code review and obvious on screen: the bubble starts sitting on
     // the status bar, which is the one thing this placement exists to
     // prevent.
     const height = ASSISTANT_BAR.height.replace(/^h-/, '')

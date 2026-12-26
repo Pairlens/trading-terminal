@@ -1,0 +1,693 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer page {
+  .plug-whole {
+    white-space: nowrap;
+  }
+
+  /* ── The first screen, and what falls into it ── */
+  .plug-top {
+    position: relative;
+    background: var(--hue);
+    color: var(--ink);
+    overflow: clip;
+  }
+  /* On a tablet the open menu is taller than this screen. */
+  .plug-top:has(.pds-menu[open]) {
+    overflow: visible;
+  }
+  .plug-hero {
+    padding: 26px var(--space-gutter) 0;
+  }
+  .plug-hero .pds-answer {
+    margin: 26px 0 28px;
+    font: 700 clamp(66px, 14.2vw, 208px) / 0.86 var(--font-display);
+    letter-spacing: -0.075em;
+    white-space: nowrap;
+  }
+  .plug-hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+  }
+  .plug-hero-foot > p {
+    flex: 0 1 690px;
+    margin: 0;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: balance;
+  }
+
+  .plug-pile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 34px var(--space-gutter);
+  }
+  .plug-pile > img {
+    width: clamp(44px, 4.49vw, 76px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 23.5%;
+    background: var(--white);
+  }
+  .plug-pile > b {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 9px 16px 11px;
+    border-radius: 20px 20px 20px 5px;
+    background: var(--ink);
+    color: var(--white);
+    font: 600 19px / 1.1 var(--font-text);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--time-press);
+    pointer-events: none;
+  }
+  .plug-pile > b[data-on] {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .plug-room {
+      height: clamp(240px, 26vw, 372px);
+    }
+    .plug-pile {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      padding: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .plug-pile > img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      visibility: hidden;
+      pointer-events: auto;
+      cursor: grab;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      /* Holding a logo must not open the phone's menu for a picture. */
+      -webkit-touch-callout: none;
+      /* Up and down scrolls the page, sideways throws the logo. */
+      touch-action: pan-y pinch-zoom;
+      will-change: transform;
+    }
+    .plug-pile[data-open] > img {
+      visibility: visible;
+    }
+    .plug-pile[data-held],
+    .plug-pile[data-held] > img {
+      cursor: grabbing;
+    }
+  }
+
+  /* ── The search ── */
+  .plug-find {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2vw, 30px);
+    min-height: clamp(96px, 11.8vw, 170px);
+    margin-top: 24px;
+    padding: 0 34px;
+    border-radius: var(--radius-tile);
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .plug-find:focus-within {
+    box-shadow: inset 0 0 0 5px var(--ink);
+  }
+  .plug-find > svg {
+    flex: none;
+    width: clamp(34px, 5.4vw, 80px);
+    height: auto;
+  }
+  .plug-find > input {
+    flex: 1;
+    min-width: 0;
+    height: clamp(90px, 11vw, 156px);
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: 600 clamp(38px, 7.4vw, 108px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+    appearance: none;
+  }
+  .plug-find > input::placeholder {
+    color: color-mix(in srgb, var(--ink) 56%, var(--cream));
+    opacity: 1;
+  }
+  .plug-find > input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .plug-find > button {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .plug-found {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 10px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .plug-found a {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+    padding: 20px 22px;
+    border-radius: var(--radius-tile);
+    font: 500 16px / 1.25 var(--font-text);
+    text-decoration: none;
+  }
+  .plug-found b {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 21px;
+    line-height: 1.15;
+  }
+  .plug-none {
+    margin-top: 10px;
+    padding: 30px 34px 36px;
+    border-radius: var(--radius-tile);
+    font: 500 21px / 1.4 var(--font-text);
+  }
+  .plug-none > p {
+    max-width: 640px;
+    margin: 16px 0 0;
+  }
+  .plug-none > p:first-child {
+    margin: 0;
+    font: 700 clamp(36px, 5.2vw, 76px) / 0.9 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+
+  /* ── The shelf ── */
+  .plug-hint {
+    margin: 22px 0 0;
+    font: var(--type-lead);
+  }
+  .plug-shelf {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .plug-shelf > astro-island {
+    display: block;
+    grid-column: span 12;
+  }
+  .plug-card {
+    display: flex;
+    flex-direction: column;
+    grid-column: span 12;
+    min-width: 0;
+    padding: 26px 28px 28px;
+    border-radius: var(--radius-tile);
+  }
+  .plug-of-three {
+    grid-column: span 3;
+  }
+  .plug-of-five {
+    grid-column: span 5;
+  }
+  .plug-of-seven {
+    grid-column: span 7;
+  }
+  .plug-card h3 {
+    margin: 0;
+    font: 700 1em / 0.98 var(--font-display);
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+  .plug-card .plug-big {
+    font-size: clamp(38px, 5.2vw, 76px);
+  }
+  .plug-card .plug-medium {
+    font-size: clamp(34px, 3.5vw, 50px);
+  }
+  .plug-card .plug-small {
+    font-size: clamp(32px, 2.6vw, 40px);
+  }
+  .plug-card p {
+    max-width: 900px;
+    margin: 10px 0 0;
+    font: 500 19px / 1.35 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  .plug-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+  .plug-rows {
+    display: grid;
+    gap: 12px;
+  }
+  .plug-card > :is(.plug-grid, .plug-rows) {
+    margin: 0;
+    padding: 24px 0 0;
+    font: 500 16px / 1.25 var(--font-text);
+    list-style: none;
+  }
+  /* Narrow cards of one row end on the same line. */
+  .plug-card > .plug-rows {
+    margin-top: auto;
+  }
+  .plug-card > :is(.plug-grid, .plug-rows) b {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+  .plug-of-five > .plug-grid b,
+  .plug-of-seven > .plug-grid b {
+    font-size: 16.5px;
+    letter-spacing: -0.02em;
+  }
+  .plug-grid > li {
+    min-width: 0;
+  }
+  .plug-grid a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .plug-rows a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .plug-card > :is(.plug-grid, .plug-rows, .plug-core) a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The logo is about to be picked up (scripts/logo-flight.ts). */
+  :is(.plug-shelf, .plug-found) a > .pds-logo {
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  :is(.plug-shelf, .plug-found) a:hover > .pds-logo {
+    transform: rotate(-5deg) scale(1.08);
+  }
+  :is(.plug-shelf, .plug-found) a[data-page]:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .plug-grid a > b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .plug-more {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    background: var(--field-green);
+  }
+  .plug-more > svg {
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  .plug-grid a:hover svg {
+    transform: translate(4px, -4px);
+  }
+
+  /* ── The themes ── */
+  .plug-card.plug-themes {
+    display: block;
+    transition: background-color 0.6s;
+  }
+  .plug-themes-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .plug-themes-mode {
+    display: flex;
+    gap: 8px;
+  }
+  .plug-themes-mode > .pds-round {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-control);
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .plug-swatches {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .plug-swatches > button {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 12px;
+    font: 700 17px / 1.1 var(--font-text);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.4s,
+      color 0.4s,
+      box-shadow var(--time-press);
+  }
+  .plug-swatches > button > svg {
+    flex: none;
+  }
+  .plug-swatches > button[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 3px var(--white),
+      0 0 0 7px var(--ink);
+  }
+  .plug-photo {
+    position: relative;
+    aspect-ratio: 2400 / 890;
+    margin: 26px 0 -28px;
+    border-radius: var(--radius-tile) var(--radius-tile) 0 0;
+    background: var(--ink);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
+    overflow: hidden;
+  }
+  .plug-photo img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+  /* It opens the page of the theme that is on. */
+  .plug-photo > a {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px 2px;
+    border-radius: var(--radius-control);
+    background: var(--cream);
+    color: var(--ink);
+    font: 600 17px / 1.2 var(--font-text);
+    text-decoration: none;
+  }
+  .plug-photo > a > svg {
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  .plug-photo > a:hover > svg {
+    transform: translate(3px, -3px);
+  }
+  .plug-photo-next {
+    animation: plug-wipe var(--time-pour) cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
+  /* ── Official and community ── */
+  .plug-card > .plug-core {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: auto 0 26px;
+    padding: 24px 0 0;
+    list-style: none;
+  }
+  .plug-core a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font: 700 18px / 1.15 var(--font-text);
+    letter-spacing: -0.01em;
+  }
+  .plug-core + a {
+    align-self: flex-start;
+  }
+  .plug-copies {
+    margin: 22px 0 0;
+    padding: 0;
+    border-bottom: 2px solid;
+    list-style: none;
+  }
+  .plug-copies a {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 20px;
+    min-height: 56px;
+    padding: 8px 0;
+    border-top: 2px solid;
+    color: inherit;
+    font: 500 18px / 1.25 var(--font-text);
+    text-decoration: none;
+  }
+  .plug-copies b {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* ── Mix and match ── */
+  .plug-two {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 20px 60px;
+    margin-top: 30px;
+  }
+  .plug-switches {
+    border-bottom: 2px solid var(--ink);
+  }
+  .plug-stay {
+    position: sticky;
+    top: calc(24px + var(--bar-back));
+    transition: top var(--time-switch) var(--ease-settle);
+  }
+  .plug-stay > p {
+    margin: 10px 0 20px;
+    font: 500 20px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+  .plug-stay > .plug-left {
+    margin: 0;
+    font: 600 24px / 1.3 var(--font-text);
+  }
+  .plug-left > b {
+    display: block;
+    margin-bottom: 14px;
+    font: 700 clamp(110px, 12.4vw, 180px) / 0.8 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.075em;
+  }
+  .plug-stay .plug-caption {
+    margin: 12px 0 0;
+    font: 500 17px / 1.45 var(--font-text);
+  }
+
+  /* ── Make one ── */
+  .plug-make-lead {
+    max-width: 1000px;
+    margin: 30px 0 32px;
+    font: 500 24px / 1.38 var(--font-text);
+    text-wrap: pretty;
+  }
+  .plug-make .pds-row {
+    margin-top: 20px;
+  }
+  .plug-tree {
+    padding: 30px 32px 32px;
+    border-radius: var(--radius-tile);
+    background: var(--ink);
+    color: var(--cream);
+    font: 500 18px / 1.3 var(--font-mono);
+  }
+  .plug-tree > :is(p, dl) {
+    margin: 0;
+  }
+  .plug-tree > .plug-tree-yours {
+    padding: 11px 0 0 14px;
+    color: var(--field-gold);
+  }
+  .plug-tree > dl > div {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 0 20px;
+    padding: 11px 0 0 28px;
+  }
+  .plug-tree dd {
+    margin: 0;
+    font: 500 18px / 1.35 var(--font-text);
+    color: color-mix(in srgb, var(--cream) 72%, var(--ink));
+  }
+  .plug-make h3 {
+    margin: 0 0 18px;
+    font: 700 clamp(30px, 3vw, 44px) / 1 var(--font-display);
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .plug-make h3 ~ p {
+    margin: 0;
+    padding-top: 17px;
+    border-top: 2px solid;
+    font: 500 18px / 1.45 var(--font-text);
+  }
+  .plug-never {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .plug-never > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 17px 0;
+    border-top: 2px solid;
+    font: 600 20px / 1.3 var(--font-text);
+  }
+  .plug-never svg {
+    flex: none;
+    margin-top: 3px;
+  }
+
+  @media (max-width: 1180px) {
+    .plug-of-five:has(> .plug-grid),
+    .plug-of-seven:has(> .plug-grid) {
+      grid-column: span 12;
+    }
+    .plug-of-five > .plug-grid {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .plug-of-three {
+      grid-column: span 6;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .plug-find {
+      padding: 0 20px;
+    }
+    .plug-card {
+      padding: 24px 20px 26px;
+    }
+    .plug-card .pds-logo,
+    .plug-found .pds-logo,
+    .plug-more {
+      width: 60px;
+      height: 60px;
+      border-radius: 15px;
+    }
+    .plug-grid {
+      grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+      gap: 24px 10px;
+    }
+    .plug-found {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .plug-two {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+    .plug-stay {
+      position: static;
+    }
+    .plug-switches .pds-switch-note {
+      display: none;
+    }
+    .plug-tree {
+      padding: 22px 20px 24px;
+      font-size: 16px;
+    }
+    .plug-tree > dl > div {
+      grid-template-columns: minmax(0, 1fr);
+      padding-left: 14px;
+    }
+    .plug-card.plug-themes {
+      display: flex;
+    }
+    .plug-themes-head {
+      flex-direction: column;
+    }
+    .plug-swatches {
+      order: 3;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 18px;
+    }
+    .plug-photo {
+      order: 2;
+      aspect-ratio: auto;
+      height: 330px;
+      margin: 22px 0 0;
+      border-radius: var(--radius-tile);
+    }
+    .plug-photo img {
+      left: -38px;
+      width: auto;
+      height: 470px;
+    }
+    .plug-copies a {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .plug-copies span {
+      grid-row: 2;
+    }
+    .plug-copies svg {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+  }
+
+  @media (max-width: 600px) {
+    @media (prefers-reduced-motion: no-preference) {
+      .plug-room {
+        height: 510px;
+      }
+    }
+    .plug-card {
+      grid-column: span 12;
+    }
+    .plug-swatches,
+    .plug-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .plug-card:not(.plug-of-seven) > .plug-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      font-size: 15px;
+    }
+    .plug-card:not(.plug-of-seven) > .plug-grid b {
+      font-size: 16px;
+    }
+    .plug-core a {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+}
+@keyframes plug-wipe {
+  from {
+    clip-path: polygon(0 0, 0 0, -22% 100%, -22% 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 122% 0, 100% 100%, 0 100%);
+  }
+}

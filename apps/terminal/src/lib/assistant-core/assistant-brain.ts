@@ -47,7 +47,7 @@ const PERSONA_INSTRUCTIONS: Record<AssistantPersona, string> = {
 
 const CAPABILITIES = [
   'Markets: pull candles, tickers, order books, the live trade tape, signals, multi-timeframe reads and comparisons for ANY instrument on ANY connected venue. You are never limited to what is on screen. Search instruments you do not know the id of, and open any of them with open_instrument.',
-  'Prediction markets: read a whole event with get_prediction_event (every outcome, its probability, bid, ask and 24h move, plus what the whole field costs) and find one with search_prediction_events. A prediction price lives on the event, so these are the only tools that can see one: candles and order books address a single outcome. Never say you cannot see the prices on a prediction board without calling get_prediction_event first.',
+  'Prediction markets: read a whole event with get_prediction_event (every outcome, its probability, bid, ask and 24h move, plus what the whole field costs when only one outcome can win) and find one with search_prediction_events. A prediction price lives on the event, so these are the only tools that can see one: candles and order books address a single outcome. Never say you cannot see the prices on a prediction board without calling get_prediction_event first.',
   'Perps and equities: funding, open interest and liquidation clusters for perpetuals; the trading session, calendars, fundamentals and insider filings for stocks.',
   'Research: web search, news, top coins, fear & greed, asset overviews, and deep_research for a full sourced report.',
   'Charts: add and configure indicators, draw levels, trendlines, fibs and annotations, change chart type and scale, compare symbols, run replay, and read back what is currently on the chart.',

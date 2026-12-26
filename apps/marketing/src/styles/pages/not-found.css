@@ -1,0 +1,27 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer page {
+  .nf-hero {
+    padding: 26px var(--space-gutter) 56px;
+  }
+  .nf-hero .pds-answer {
+    margin: 26px 0 40px;
+    font: 700 clamp(76px, 19vw, 280px) / 0.84 var(--font-display);
+    letter-spacing: -0.07em;
+  }
+  .nf-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+  }
+  .nf-foot > p {
+    flex: 0 1 560px;
+    margin: 0;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+}

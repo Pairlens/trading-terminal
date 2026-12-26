@@ -22,6 +22,7 @@ import type {
   NewListingsResponse,
   TickerOverviewResponse,
 } from '@pairlens/shared/instrument-types'
+import { appServerFetch } from '@/lib/app-server-fetch'
 import {
   APP_SERVER_CREDENTIALS,
   authClient,
@@ -163,7 +164,7 @@ export async function authFetch(
   )
   if (refused) return refused
 
-  const response = await fetch(input, {
+  const response = await appServerFetch(input, {
     ...init,
     credentials: APP_SERVER_CREDENTIALS,
     headers,
@@ -657,6 +658,16 @@ export const api = {
     }
     return response.text()
   },
+
+  /**
+   * Tells the account which affiliate this device came through, and answers the
+   * one on the account. The first name to reach the account stays.
+   */
+  shareAffiliate: (ref: string | null) =>
+    fetchApi<{ ref: string | null }>('/api/account/affiliate', {
+      method: 'POST',
+      body: JSON.stringify({ ref }),
+    }),
 
   /** Erase the account and everything the App Server holds for it. */
   deleteAccount: () =>

@@ -4,7 +4,7 @@ description: 'Two lists: the words Pairlens uses in a particular way, and the or
 group: reference
 order: 1
 eyebrow: Reference
-updated: 16 DEC 2026
+updated: 25 DEC 2026
 readTime: 9 min read
 ---
 
@@ -22,8 +22,8 @@ connected. Stored on this device only. See
 proxy, and cloud panels. The terminal is fully functional without one. It never
 sees exchange credentials and is never in the order path.
 
-**Assistant.** The one AI chat in the terminal, docked at the bottom right or in
-the left nav rail, your choice, and mounted above every page. Its loop runs
+**Assistant.** The one AI chat in the terminal. It opens from a bubble in the left
+rail, or at the bottom right if you prefer, on every page. Its loop runs
 client-side over 113 tools, and its conversations are kept on your device unless
 you turn their sync on. It can propose trades. It cannot execute them unattended.
 See [the AI assistant](/docs/ai-copilot).
@@ -65,7 +65,7 @@ Distinct from the terminal lock, which only covers the screen. See
 assembled from a curated catalog, cached venue tables, and an optional cloud
 snapshot of listings metadata.
 
-**Pane / panel.** A panel is a kind of view (Chart, Order Book, Watchlist). A pane
+**Pane / panel.** A panel is a kind of view (Chart, Order book, Watchlist). A pane
 is one instance of it in a workspace layout. Some panels are singletons: one per
 workspace. See [panels](/docs/panels).
 
@@ -279,10 +279,11 @@ exchange on a fresh install and three on a full one. See
 one of several on a categorical one. Each outcome is its own instrument with its
 own book, and you can buy or sell either side.
 
-**Overround.** The sum of every Yes price across an event's outcomes. Over 100%
-is the book's margin, which is why sweeping the whole field is not free money;
-under 100% is a field the book has not finished quoting. The event header and
-the [basket ticket](/docs/prediction-markets) both state it.
+**Overround.** The sum of every Yes price in an event where only one outcome can
+win. Over 100% is the book's margin, which is why sweeping the whole field is not
+free money; under 100% is usually a field the book has not finished quoting. The
+event header and the [basket ticket](/docs/prediction-markets) both state it. It
+means nothing where several outcomes can come true, so there it is not shown.
 
 **Spot.** Buying the asset itself, settled immediately. Pairlens trades spot.
 There are no margin positions, which is why the Positions tab is empty by

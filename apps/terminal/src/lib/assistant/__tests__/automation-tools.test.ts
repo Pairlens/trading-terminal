@@ -255,7 +255,7 @@ describe('create_workflow', () => {
       'tp',
       'trigger',
     ])
-    expect(state.draft?.pendingChanges.length).toBeGreaterThan(0)
+    expect(state.pendingCount()).toBeGreaterThan(0)
     expect(result.validation.valid).toBe(true)
   })
 
@@ -276,22 +276,28 @@ describe('create_workflow', () => {
 })
 
 describe('external write notification', () => {
-  test('fires once the draft has been rewritten, so the canvas can re-read', async () => {
+  test('fires once, before the draft is rewritten, so the edit can be undone', async () => {
     let notified = 0
+    let stepsBefore = 0
     const stop = onExternalGraphWrite(() => {
       notified += 1
+      stepsBefore = useWorkflowStore.getState().draft?.currentSteps.length ?? 0
     })
     const tools = buildAutomationTools(makeDeps())
     await tools.create_workflow.execute!(
       {
         name: 'Notify',
-        steps: [{ id: 'trigger', type: 'trigger' }],
-        edges: [],
+        steps: [
+          { id: 'trigger', type: 'trigger' },
+          { id: 'pause', type: 'wait', data: { duration: 5, unit: 'minutes' } },
+        ],
+        edges: [{ source: 'trigger', target: 'pause' }],
       },
       callOpts,
     )
     stop()
     expect(notified).toBe(1)
+    expect(stepsBefore).toBe(1)
 
     // Unsubscribed listeners stop hearing about it.
     await tools.create_workflow.execute!(

@@ -36,6 +36,7 @@ import type { ImpactTierRow } from '@/hooks/use-price-impact-tiers'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { PaneDataUnavailable } from '@/components/layout/pane-data-unavailable'
+import { TrackBar } from '@/components/panes/figures'
 import { StatCell } from '@/components/dex/dex-pane-primitives'
 import { providerLabel } from '@/lib/dex/pool-stats-merge'
 import { usePoolStats } from '@/hooks/use-pool-stats'
@@ -46,6 +47,7 @@ import {
   impactBarFraction,
   impactTier,
   measurableReserveUsd,
+  titleCaseVenue,
   volumeToTvl,
 } from '@/lib/dex/pool-math'
 import { formatAmount, formatCompactUsd } from '@/lib/format-price'
@@ -126,23 +128,21 @@ function PoolStatsPaneInner({
         </div>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 gap-4 @container/poolstats">
-        {/* The grid: two columns at any width, three rows. Separated by gaps
-            rather than rules, because a stat's own label already tells a reader
-            where its neighbour ends. The cells that collapse are the ones
-            nobody published, never the whole row. */}
-        <div className="grid min-w-0 flex-1 grid-cols-2 grid-rows-3 gap-x-4 gap-y-1">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto @min-[34rem]/pane:flex-row">
+        {/* As many columns as fit, separated by gaps rather than rules: a stat's
+            own label already tells a reader where its neighbour ends. */}
+        <div className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(min(8.5rem,45%),1fr))] content-start gap-x-4 gap-y-2.5">
           <StatCell
             label={t('poolStats.liquidity')}
-            value={reserveUsd !== null ? formatCompactUsd(reserveUsd) : '—'}
-            sub={stats.dexName || null}
+            value={reserveUsd !== null ? formatCompactUsd(reserveUsd) : '--'}
+            sub={titleCaseVenue(stats.dexName)}
           />
           <StatCell
             label={t('poolStats.volume24h')}
             value={
               stats.volume24hUsd !== null
                 ? formatCompactUsd(stats.volume24hUsd)
-                : '—'
+                : '--'
             }
             sub={
               turnover !== null
@@ -155,7 +155,7 @@ function PoolStatsPaneInner({
             value={
               stats.feeTier !== null
                 ? `${(stats.feeTier * 100).toFixed(2)}%`
-                : '—'
+                : '--'
             }
             sub={stats.feeTier === null ? t('poolStats.feeTierUnknown') : null}
           />
@@ -164,7 +164,7 @@ function PoolStatsPaneInner({
             value={
               hasReserves && stats.baseReserve !== null
                 ? `${formatAmount(stats.baseReserve)} ${baseSymbol}`
-                : '—'
+                : '--'
             }
             sub={
               hasReserves
@@ -182,7 +182,7 @@ function PoolStatsPaneInner({
                 ? (
                     stats.trades24h.buys + stats.trades24h.sells
                   ).toLocaleString()
-                : '—'
+                : '--'
             }
             sub={
               stats.trades24h?.buyers != null
@@ -195,21 +195,21 @@ function PoolStatsPaneInner({
           />
           <StatCell
             label={t('poolStats.poolAge')}
-            value={formatPoolAge(stats.createdAt, t) ?? '—'}
+            value={formatPoolAge(stats.createdAt, t) ?? '--'}
             sub={stats.name}
           />
         </div>
 
-        {/* Impact, one quote per size. Hidden below the width where the bars
-            would be shorter than their own labels. */}
-        <div className="hidden w-[236px] shrink-0 flex-col gap-1.5 py-1.5 @min-[34rem]/poolstats:flex">
-          <p className="text-[10px] text-muted-foreground">
+        {/* Impact, one quote per size. Beside the figures where there is room
+            for its bars, under them where there is not. */}
+        <div className="flex shrink-0 flex-col gap-2 pb-1 @min-[34rem]/pane:w-[240px]">
+          <p className="text-[13px] font-semibold">
             {t('poolStats.impactLabel')}
           </p>
           {tiers.map((tier) => (
             <ImpactRow key={tier.usd} tier={tier} />
           ))}
-          <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {t('poolStats.impactNote')}
           </p>
         </div>
@@ -260,34 +260,31 @@ function ImpactRow({ tier }: { tier: ImpactTierRow }) {
   const fraction = impactBarFraction(tier.impact)
   return (
     <div className="flex items-center gap-2">
-      <span className="w-11 shrink-0 font-mono text-[11px] [font-variant-numeric:tabular-nums]">
+      <span className="w-11 shrink-0 font-mono text-xs tabular-nums">
         {formatCompactUsd(tier.usd)}
       </span>
-      <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
-        <div
-          className="h-full rounded-full"
-          style={{
-            width: `${fraction * 100}%`,
-            background:
-              level === 'high'
-                ? 'var(--destructive)'
-                : level === 'moderate'
-                  ? 'var(--chart-4)'
-                  : 'var(--chart-2)',
-          }}
-        />
-      </div>
+      <TrackBar
+        className="min-w-0 flex-1"
+        fill={
+          level === 'high'
+            ? 'bg-down'
+            : level === 'moderate'
+              ? 'bg-caution'
+              : 'bg-field-iris'
+        }
+        percent={fraction * 100}
+      />
       <span
         className={cn(
-          'w-12 shrink-0 text-right font-mono text-[10.5px] [font-variant-numeric:tabular-nums]',
+          'w-12 shrink-0 text-right font-mono text-xs tabular-nums',
           level === 'high' && 'text-down',
-          level === 'moderate' && 'text-[var(--chart-4)]',
+          level === 'moderate' && 'text-caution',
         )}
       >
         {tier.impact === null
           ? tier.isLoading
             ? ''
-            : '—'
+            : '--'
           : `${(tier.impact * 100).toFixed(2)}%`}
       </span>
     </div>

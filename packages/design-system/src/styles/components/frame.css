@@ -1,0 +1,349 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Site only: the top bar and the legal text. */
+@layer components {
+  /* How much of the top of the screen the bar takes while it is back. What
+     sticks to the top of a page adds it to its own `top`. */
+  :root {
+    --bar-back: 0px;
+  }
+  /* No line, no blur and no background of its own. It stands on the ground of
+     the section under it. */
+  .pds-header {
+    position: relative;
+    z-index: 10;
+    height: 72px;
+  }
+  .pds-header-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 100%;
+    padding: 0 var(--space-gutter);
+  }
+  /* Further down the page it comes back when the reader scrolls up, and
+     brings its ground along: see `bar` in behaviors.ts. */
+  .pds-header[data-bar] .pds-header-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 72px;
+    background: var(--ground-back);
+  }
+  .pds-header:is([data-bar='away'], [data-bar='out']) .pds-header-bar {
+    transform: translateY(-100%);
+  }
+  .pds-header:is([data-bar='in'], [data-bar='out']) .pds-header-bar {
+    transition: transform var(--time-switch) var(--ease-settle);
+  }
+  :root:has(.pds-header[data-bar='in']) {
+    --bar-back: 72px;
+  }
+  .pds-header-logo {
+    flex: none;
+    display: flex;
+    color: inherit;
+  }
+  .pds-header-logo :is(img, svg) {
+    display: block;
+    width: 150px;
+    height: auto;
+  }
+  .pds-header-links ul {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pds-header-links {
+    position: relative;
+  }
+  .pds-header-links a {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-control);
+    color: inherit;
+    font: 500 16px / 1 var(--font-text);
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      color var(--time-press),
+      transform var(--time-press);
+  }
+  .pds-header-links a[aria-current='page'] {
+    background: var(--ground-main);
+    color: var(--ground-main-text);
+  }
+  /* The pill under the pointer, in the colour of the page the link opens. It
+     travels from link to link: see `links` in behaviors.ts. */
+  .pds-header-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: var(--hue, var(--cream));
+    opacity: 0;
+    scale: 0.6;
+    pointer-events: none;
+    transition:
+      translate var(--time-switch) var(--ease-settle),
+      width var(--time-switch) var(--ease-settle),
+      background-color var(--time-move),
+      transform var(--time-press),
+      opacity var(--time-press),
+      scale var(--time-move) var(--ease-settle);
+  }
+  .pds-header-pill[data-on] {
+    opacity: 1;
+    scale: 1;
+  }
+  .pds-header-pill[data-still] {
+    transition: none;
+  }
+  @media (hover: hover) {
+    .pds-header-links a:not([aria-current]):hover {
+      color: var(--ink);
+    }
+    /* Before the script is there. */
+    .pds-header-links:not([data-pill]) a:not([aria-current]):hover {
+      background: var(--hue, var(--cream));
+    }
+  }
+  /* It goes down like every other button. */
+  .pds-header-links a:not([aria-current]):active,
+  .pds-header-links:has(a:not([aria-current]):active) .pds-header-pill {
+    transform: translateY(var(--press));
+  }
+  /* In the colour it stands on, a pill would not be there. */
+  .pds-iris .pds-header-links .pds-iris,
+  .pds-gold .pds-header-links .pds-gold,
+  .pds-green .pds-header-links .pds-green,
+  .pds-cyan .pds-header-links .pds-cyan,
+  .pds-orange .pds-header-links .pds-orange,
+  .pds-magenta .pds-header-links .pds-magenta {
+    --hue: var(--cream);
+  }
+  .pds-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 4px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The night opens out of the star next to the count, and the block that comes
+     to the link is night already. Its line lights the star when it gets there.
+     The rest is drawn: see constellation.ts. */
+  .pds-sky {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-control);
+    pointer-events: none;
+  }
+  .pds-header-links .pds-night {
+    --hue: var(--night);
+  }
+  .pds-night:is([data-star='night'], [data-star='lit']) {
+    color: var(--white);
+  }
+  @media (hover: hover) {
+    .pds-header-links .pds-night:not([aria-current]):hover {
+      color: var(--white);
+    }
+  }
+  .pds-night[data-star='lit'] .pds-stars svg {
+    fill: var(--field-gold);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pds-stars svg {
+      transition:
+        fill var(--time-move),
+        rotate var(--time-pour) var(--ease-pour),
+        scale var(--time-open) var(--ease-knob);
+    }
+    .pds-night[data-star='lit'] .pds-stars svg {
+      rotate: 144deg;
+      scale: 1.15;
+    }
+  }
+  .pds-header-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  /* Below 1100px the links become a button that opens the page names. */
+  .pds-menu {
+    display: none;
+  }
+  /* Both words have the same place, so the button never changes width. */
+  .pds-menu > summary {
+    display: inline-grid;
+    overflow: clip;
+    list-style: none;
+  }
+  .pds-menu > summary > span {
+    grid-area: 1 / 1;
+    text-align: center;
+    transition:
+      transform var(--time-switch) var(--ease-settle),
+      visibility var(--time-switch);
+  }
+  .pds-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .pds-menu[open]:not([data-closing]) .pds-menu-closed {
+    visibility: hidden;
+    transform: translateY(calc(-1 * var(--size-control)));
+  }
+  .pds-menu:not([open]) .pds-menu-open,
+  .pds-menu[data-closing] .pds-menu-open {
+    visibility: hidden;
+    transform: translateY(var(--size-control));
+  }
+  .pds-menu-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    padding: 14px var(--space-gutter) 34px;
+    background: var(--field-iris);
+    color: var(--ink);
+  }
+  .pds-menu-sheet ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pds-menu-sheet a {
+    display: block;
+    padding: 6px 0;
+    color: inherit;
+    font: 700 clamp(52px, 15vw, 110px) / 1 var(--font-display);
+    letter-spacing: -0.06em;
+    text-decoration: none;
+  }
+  .pds-menu-sheet .pds-stars {
+    gap: 0.14em;
+    margin-left: 0.3em;
+    font-size: 0.5em;
+    letter-spacing: -0.03em;
+    vertical-align: 0.16em;
+  }
+  .pds-menu-sheet .pds-stars svg {
+    width: 0.8em;
+    height: 0.8em;
+  }
+  /* Here the night falls over the whole menu, and only GitHub stays above it. */
+  .pds-menu-sheet .pds-sky {
+    z-index: 1;
+    border-radius: 0;
+  }
+  .pds-menu-sheet li:has([data-star]) {
+    position: relative;
+    z-index: 2;
+  }
+  .pds-menu-sheet .pds-night {
+    transition: color var(--time-press);
+  }
+  /* The iris pours out of the button, and the names fall in with it. Closing
+     plays the same backwards: see `menu` in behaviors.ts. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pds-menu[open] .pds-menu-sheet {
+      animation: pds-menu-pour var(--time-pour) var(--ease-pour) both;
+    }
+    .pds-menu[open] .pds-menu-sheet li {
+      animation: pds-menu-fall var(--time-open) var(--ease-drop) both;
+      animation-delay: calc(80ms + 45ms * var(--place, 0));
+    }
+  }
+  @media (max-width: 1100px) {
+    .pds-header-links {
+      display: none;
+    }
+    .pds-menu {
+      display: block;
+    }
+    /* It no longer moves with the page, so a low screen scrolls inside it. */
+    .pds-header[data-bar] .pds-menu-sheet {
+      max-height: calc(100dvh - 72px);
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+    }
+  }
+  @media (max-width: 480px) {
+    .pds-header-bar {
+      gap: 10px;
+    }
+    .pds-header-logo :is(img, svg) {
+      width: 104px;
+    }
+    .pds-header .pds-button {
+      padding: 0 12px;
+      font-size: 15px;
+    }
+  }
+
+  /* The risk disclosure and the legal links, on every page. Never smaller than
+     15px, never on a colour. */
+  .pds-legal {
+    padding: 56px var(--space-gutter) 48px;
+    background: var(--card);
+    color: var(--ground-quiet);
+    font: 400 15px / 1.6 var(--font-text);
+  }
+  .pds-legal h2 {
+    margin: 0 0 16px;
+    color: var(--ground-text);
+    font: 600 22px / 1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .pds-legal p {
+    max-width: 88ch;
+    margin: 0 0 12px;
+    text-wrap: pretty;
+  }
+  .pds-legal ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 26px;
+    margin: 14px 0 0;
+    padding: 0;
+    font-size: 16px;
+    list-style: none;
+  }
+  .pds-legal a {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    color: var(--ground-text);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+}
+@keyframes pds-menu-pour {
+  from {
+    clip-path: circle(0 at calc(100% - var(--space-gutter) - 36px) -36px);
+  }
+  to {
+    clip-path: circle(142% at calc(100% - var(--space-gutter) - 36px) -36px);
+  }
+}
+@keyframes pds-menu-fall {
+  from {
+    opacity: 0;
+    transform: translateY(-56px) rotate(-5deg);
+  }
+}

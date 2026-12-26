@@ -67,6 +67,7 @@ import type { SeriesRow } from '@/lib/predictions/series'
 import type { StackRow } from '@/lib/predictions/stack'
 
 import type { PredictionChartView } from '@/lib/predictions/chart-view'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { PaneDesktopOnly } from '@/components/layout/pane-desktop-only'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { usePanePair } from '@/lib/layout/pane-context'
@@ -91,6 +92,7 @@ import {
   isDateSpan,
   spanOf,
 } from '@/lib/predictions/chart-axis'
+import { hasOneWinner } from '@/lib/predictions/race'
 import {
   REST_KEY,
   isPartitionField,
@@ -217,8 +219,10 @@ function PredictionChartBody({
    * against the field rather than always: see `isPartitionField`.
    */
   const stackable = useMemo(
-    () => isPartitionField(context.runners),
-    [context.runners],
+    () =>
+      context.event !== null &&
+      isPartitionField(context.runners, hasOneWinner(context.event)),
+    [context.event, context.runners],
   )
   const stacked = view === 'stacked' && stackable
 
@@ -281,6 +285,16 @@ function PredictionChartBody({
           <PaneErrorBanner message={context.error} venue={context.venueLabel} />
         </div>
       )}
+
+      <Controls
+        hiddenRunners={series.hidden}
+        onView={selectView}
+        onWindow={selectWindow}
+        stackable={stackable}
+        stride={series.stride}
+        view={view}
+        windowId={windowId}
+      />
 
       <Legend
         change={change}
@@ -371,7 +385,7 @@ function PredictionChartBody({
                 domain={['dataMin', 'dataMax']}
                 minTickGap={44}
                 scale="time"
-                tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
                 tickFormatter={(value: number) => formatAxisTime(value, span)}
                 tickLine={false}
                 ticks={ticks}
@@ -387,7 +401,11 @@ function PredictionChartBody({
               <YAxis
                 axisLine={false}
                 domain={[0, bands ? bands.max : 1]}
-                tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                tick={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 11,
+                  fill: 'var(--muted-foreground)',
+                }}
                 tickFormatter={(value: number) => `${Math.round(value * 100)}%`}
                 tickLine={false}
                 ticks={[0, 0.25, 0.5, 0.75, 1]}
@@ -479,7 +497,7 @@ function PredictionChartBody({
           </ChartContainer>
         ) : (
           <div className="flex h-full items-center justify-center px-6 text-center">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               {series.state === 'loading' || context.state === 'loading'
                 ? t('predictionChart.loading')
                 : t('predictionChart.noHistory', { venue: context.venueLabel })}
@@ -487,16 +505,6 @@ function PredictionChartBody({
           </div>
         )}
       </div>
-
-      <Footer
-        hiddenRunners={series.hidden}
-        onView={selectView}
-        onWindow={selectWindow}
-        stackable={stackable}
-        stride={series.stride}
-        view={view}
-        windowId={windowId}
-      />
     </div>
   )
 }
@@ -536,7 +544,7 @@ const Legend = memo(function Legend({
   if (runners.length === 0) return null
 
   return (
-    <div className="flex flex-wrap gap-1 overflow-y-auto pb-1.5 [scrollbar-width:thin]">
+    <div className="flex max-h-[62px] flex-wrap gap-1.5 overflow-y-auto pb-2 [scrollbar-width:thin]">
       {runners.map((runner) => {
         const off = hidden.includes(runner.pairKey)
         const price = latest.get(runner.pairKey)
@@ -548,11 +556,11 @@ const Legend = memo(function Legend({
           <div
             key={runner.pairKey}
             className={cn(
-              'group flex h-5 items-center rounded-md pl-1.5 text-[11px] transition-colors',
+              'group flex h-7 items-center rounded-pick pl-2.5 text-[13px] transition-colors',
               // A switched-off line has no colour on the chart, so its chip
               // has none either: the fill IS the state, which is why the chip
               // needs no outline to say it.
-              off && 'bg-muted/40 opacity-40',
+              off && 'bg-well opacity-40',
             )}
             style={
               off
@@ -566,28 +574,28 @@ const Legend = memo(function Legend({
           >
             <button
               aria-pressed={!off}
-              className="flex min-w-0 items-center gap-1.5 pr-1.5"
+              className="flex min-w-0 cursor-pointer items-center gap-2 pr-2"
               onClick={() => onToggle(runner.pairKey)}
               title={t('predictionChart.toggleLine', { name: runner.label })}
               type="button"
             >
               <span
                 aria-hidden
-                className="size-1.5 shrink-0 rounded-full"
+                className="size-2.5 shrink-0 rounded-[3px]"
                 style={{ backgroundColor: runner.color }}
               />
-              <span className="max-w-[128px] truncate font-medium">
+              <span className="max-w-[150px] truncate font-medium">
                 {runner.label}
               </span>
               {price !== undefined && (
-                <span className="font-mono tabular-nums">
+                <span className="font-mono text-xs tabular-nums">
                   {Math.round(price * 100)}%
                 </span>
               )}
               {move !== undefined && Math.abs(move) >= 0.005 && (
                 <span
                   className={cn(
-                    'font-mono tabular-nums',
+                    'font-mono text-xs tabular-nums',
                     move > 0 ? 'text-up' : 'text-down',
                   )}
                 >
@@ -606,7 +614,7 @@ const Legend = memo(function Legend({
                 aria-label={t('predictionChart.openOutcome', {
                   name: runner.label,
                 })}
-                className="flex h-full items-center rounded-r-md px-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
+                className="flex h-full cursor-pointer items-center rounded-r-pick pr-1 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
                 onClick={() =>
                   select.select({
                     venue: context.venue,
@@ -618,7 +626,7 @@ const Legend = memo(function Legend({
                 }
                 type="button"
               >
-                <ChevronRight className="size-3" />
+                <ChevronRight className="size-3.5" />
               </button>
             )}
           </div>
@@ -627,10 +635,10 @@ const Legend = memo(function Legend({
       {/* Names the grey band. Not a switch: the remainder is what is left
           after the others, so there is nothing to toggle. */}
       {showRest && (
-        <div className="flex h-5 items-center gap-1.5 rounded-md bg-muted/40 px-1.5 text-[11px] text-muted-foreground">
+        <div className="flex h-7 items-center gap-2 rounded-pick bg-well px-2.5 text-[13px] text-muted-foreground">
           <span
             aria-hidden
-            className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40"
+            className="size-2.5 shrink-0 rounded-[3px] bg-muted-foreground/40"
           />
           <span className="truncate">{t('predictionChart.restBand')}</span>
         </div>
@@ -699,18 +707,18 @@ function ProbabilityTooltip({
   if (rows.length === 0) return null
 
   return (
-    <div className="rounded-lg border bg-popover px-2.5 py-1.5 text-[11px] shadow-md">
+    <div className="min-w-[190px] rounded-xl bg-popover px-3 py-2.5 text-[13px] shadow-lg">
       {typeof ts === 'number' && (
-        <p className="mb-1 font-mono text-[10px] text-muted-foreground">
+        <p className="mb-1.5 text-xs text-muted-foreground">
           {formatTooltipTime(ts, spanMs)}
         </p>
       )}
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-1">
         {rows.map(({ runner, value }) => (
           <div key={runner.pairKey} className="flex items-center gap-2">
             <span
               aria-hidden
-              className="size-1.5 shrink-0 rounded-full"
+              className="size-2.5 shrink-0 rounded-[3px]"
               style={{ backgroundColor: runner.color }}
             />
             <span className="max-w-[150px] flex-1 truncate">
@@ -727,10 +735,10 @@ function ProbabilityTooltip({
           </div>
         ))}
         {typeof rest === 'number' && rest > 0.005 && (
-          <div className="flex items-center gap-2 border-t pt-0.5 text-muted-foreground">
+          <div className="flex items-center gap-2 text-muted-foreground">
             <span
               aria-hidden
-              className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40"
+              className="size-2.5 shrink-0 rounded-[3px] bg-muted-foreground/40"
             />
             <span className="max-w-[150px] flex-1 truncate">
               {t('predictionChart.restBand')}
@@ -745,10 +753,10 @@ function ProbabilityTooltip({
   )
 }
 
-// ── Footer ────────────────────────────────────────────────────────────
+// ── Controls ──────────────────────────────────────────────────────────
 
 /**
- * The span pills, the view switch, and what the chart is not showing.
+ * The span picks, the view switch, and what the chart is not showing.
  *
  * The cap and the stride are both stated here. A chart that quietly drew every
  * fourth minute, or quietly dropped 120 runners, would read as complete, and
@@ -756,9 +764,10 @@ function ProbabilityTooltip({
  *
  * The view switch is hidden rather than disabled on a field that cannot be
  * stacked. A greyed control invites the question "why not", and the answer
- * ("these answers are not mutually exclusive") is not one a footer can give.
+ * ("these answers are not mutually exclusive") is not one a row of picks can
+ * give.
  */
-function Footer({
+function Controls({
   hiddenRunners,
   onView,
   onWindow,
@@ -776,53 +785,46 @@ function Footer({
   windowId: PredictionWindowId
 }) {
   const { t } = useTranslation()
+  const missing = [
+    hiddenRunners > 0
+      ? t('predictionChart.capped', { count: hiddenRunners })
+      : null,
+    stride > 1 ? t('predictionChart.strided', { count: stride }) : null,
+  ].filter(Boolean)
+
   return (
-    <div className="flex items-center justify-between gap-2 pt-1.5">
-      <div className="flex items-center gap-2">
-        <div className="flex gap-0.5">
-          {PREDICTION_WINDOWS.map((win) => (
+    <div className="flex items-center gap-3 pb-2">
+      <div className="flex">
+        {PREDICTION_WINDOWS.map((win) => (
+          <button
+            aria-pressed={win.id === windowId}
+            key={win.id}
+            className={cn(PICK, win.id === windowId && PICK_ON)}
+            onClick={() => onWindow(win.id)}
+            type="button"
+          >
+            {t(win.labelKey)}
+          </button>
+        ))}
+      </div>
+      <p className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">
+        {missing.join(', ')}
+      </p>
+      {stackable && (
+        <div className="flex">
+          {PREDICTION_CHART_VIEWS.map((option) => (
             <button
-              key={win.id}
-              className={cn(
-                'rounded px-1.5 py-0.5 text-[10.5px] font-medium transition-colors',
-                win.id === windowId
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-              onClick={() => onWindow(win.id)}
+              key={option.id}
+              aria-pressed={option.id === view}
+              className={cn(PICK, option.id === view && PICK_ON)}
+              onClick={() => onView(option.id)}
               type="button"
             >
-              {t(win.labelKey)}
+              {t(option.labelKey)}
             </button>
           ))}
         </div>
-        {stackable && (
-          <div className="flex gap-0.5 rounded-md bg-muted/40 p-[1px]">
-            {PREDICTION_CHART_VIEWS.map((option) => (
-              <button
-                key={option.id}
-                aria-pressed={option.id === view}
-                className={cn(
-                  'rounded-[3px] px-1.5 py-0.5 text-[10.5px] font-medium transition-colors',
-                  option.id === view
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-                onClick={() => onView(option.id)}
-                type="button"
-              >
-                {t(option.labelKey)}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      <p className="truncate text-[10px] text-muted-foreground">
-        {hiddenRunners > 0 &&
-          t('predictionChart.capped', { count: hiddenRunners })}
-        {hiddenRunners > 0 && stride > 1 && ' · '}
-        {stride > 1 && t('predictionChart.strided', { count: stride })}
-      </p>
+      )}
     </div>
   )
 }

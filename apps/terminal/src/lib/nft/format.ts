@@ -15,29 +15,52 @@
  */
 
 /**
+ * A list key for a collection.
+ *
+ * The contract alone is not one: an Art Blocks contract holds hundreds of
+ * collections, and two of them in the same ranking made React drop a row.
+ */
+export function nftRowKey(row: {
+  chain: string
+  contract: string
+  slug?: string
+}): string {
+  return `${row.chain}:${row.contract}:${row.slug ?? ''}`
+}
+
+/** Where a collection lives on OpenSea, for what cannot be done here. */
+export function openSeaCollectionUrl(slug: string): string {
+  return `https://opensea.io/collection/${encodeURIComponent(slug)}`
+}
+
+/**
  * A price in its settlement currency.
  *
  * Sub-unit prices are the common case on NFT markets, and cutting them to two
  * decimals collapses a whole tier of collections onto "0.01". So the precision
  * follows the magnitude: four decimals below 1, three below 10, two above.
+ * Under a ten-thousandth it is three figures wherever they start, because a
+ * free mint for sale at 0.0000125 is not for sale at 0.
  */
 export function formatNftPrice(
   value: number | undefined | null,
   currency?: string,
 ): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return '--'
   const abs = Math.abs(value)
   const digits = abs < 1 ? 4 : abs < 10 ? 3 : 2
-  const body = value.toLocaleString(undefined, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: digits,
-  })
+  const body = value.toLocaleString(
+    undefined,
+    abs > 0 && abs < 0.0001
+      ? { maximumSignificantDigits: 3 }
+      : { minimumFractionDigits: 0, maximumFractionDigits: digits },
+  )
   return currency ? `${body} ${currency}` : body
 }
 
 /** A USD figure, compacted, for volumes and market caps. */
 export function formatNftUsd(value: number | undefined | null): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return '--'
   const abs = Math.abs(value)
   if (abs >= 1_000) {
     return `$${value.toLocaleString(undefined, {
@@ -48,9 +71,19 @@ export function formatNftUsd(value: number | undefined | null): string {
   return `$${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
 }
 
+/** Every dollar of it, for the price of one thing somebody is about to buy. */
+export function formatNftUsdFull(value: number | undefined | null): string {
+  if (value == null || !Number.isFinite(value)) return '--'
+  const digits = Math.abs(value) >= 100 ? 0 : 2
+  return `$${value.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })}`
+}
+
 /** A count: supply, holders, listings. */
 export function formatNftCount(value: number | undefined | null): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return '--'
   return value.toLocaleString(undefined, {
     notation: value >= 100_000 ? 'compact' : 'standard',
     maximumFractionDigits: 1,
@@ -67,8 +100,18 @@ export function formatNftChange(
 ): string | null {
   if (fraction == null || !Number.isFinite(fraction)) return null
   const pct = fraction * 100
-  const sign = pct > 0 ? '+' : ''
-  return `${sign}${pct.toFixed(pct >= 100 || pct <= -100 ? 0 : 1)}%`
+  const direction = nftDirection(fraction)
+  if (direction === 0) return '0.0%'
+  return `${direction > 0 ? '+' : ''}${pct.toFixed(Math.abs(pct) >= 100 ? 0 : 1)}%`
+}
+
+/**
+ * Which way a move went, as far as it is printed: a floor three hundredths of
+ * a percent down reads 0.0%, and that must not be a red 0.0%.
+ */
+export function nftDirection(fraction: number | undefined | null): -1 | 0 | 1 {
+  if (fraction == null || Math.abs(fraction) < 0.0005) return 0
+  return fraction > 0 ? 1 : -1
 }
 
 /**
@@ -92,7 +135,7 @@ export function formatTokenId(tokenId: string): string {
 
 /** `0xdac1…1ec7` for an address, the same elision the DEX panes use. */
 export function shortenAddress(address: string | undefined): string {
-  if (!address) return '—'
+  if (!address) return '--'
   if (address.length <= 12) return address
   return `${address.slice(0, 6)}…${address.slice(-4)}`
 }

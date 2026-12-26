@@ -1,0 +1,160 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The button that spends money. Behaviour in order-button-motion.ts. */
+.order-button {
+  --ob-c: var(--up);
+  --ob-on: var(--ob-on-up, var(--ink));
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--ob-h, 48px);
+  overflow: hidden;
+  border-radius: var(--ob-r, 12px);
+  background: var(--ob-c);
+  color: var(--ob-on);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  transition:
+    background-color 0.22s,
+    color 0.22s,
+    opacity 0.2s;
+}
+.order-button[data-tone='sell'] {
+  --ob-c: var(--down);
+}
+.order-button[data-tone='paper'] {
+  --ob-c: var(--solid);
+  --ob-on: var(--solid-foreground);
+}
+.order-button[data-long='1'] {
+  font-size: 16px;
+}
+.order-button[data-long='2'] {
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+}
+.order-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.order-button:disabled {
+  cursor: not-allowed;
+  background: var(--well);
+  color: var(--quiet);
+}
+/* Touched: it empties to a deep shade of its own colour. */
+.order-button[data-on] {
+  background: color-mix(in srgb, var(--ob-c) 32%, var(--card));
+  color: var(--foreground);
+  transition-duration: 0.09s;
+}
+.order-button [data-ob-row],
+.order-button [data-ob-tip] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre;
+}
+.order-button [data-ob-row] > b,
+.order-button [data-ob-tip] > b {
+  display: inline-block;
+  font-weight: inherit;
+  transition: translate 0.3s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.order-button [data-ob-tip] > b {
+  translate: 0 var(--ob-lift, 44px);
+}
+.order-button[data-tip] [data-ob-tip] > b {
+  translate: 0 0;
+}
+.order-button[data-tip] [data-ob-row] > b {
+  translate: 0 calc(-1 * var(--ob-lift, 44px));
+}
+.order-button [data-ob-fill] {
+  position: absolute;
+  inset: 0;
+  background: var(--ob-c);
+  color: var(--ob-on);
+  clip-path: inset(0 100% 0 0);
+}
+.order-button:disabled [data-ob-fill] {
+  display: none;
+}
+.order-button [data-ob-done] {
+  position: absolute;
+  inset: 0;
+  background: var(--ob-c);
+  color: var(--ob-on);
+  clip-path: circle(0 at 100% 50%);
+}
+.order-button [data-ob-state] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  visibility: hidden;
+}
+.order-button [data-ob-done][data-state='wait'] [data-ob-state='wait'],
+.order-button [data-ob-done][data-state='sent'] [data-ob-state='sent'] {
+  visibility: visible;
+}
+.order-button path[pathLength] {
+  stroke-dasharray: 1;
+}
+
+/* The phone's slide: a taller button with a handle to pull across it. */
+.order-button[data-gesture='slide'] {
+  height: 66px;
+  border-radius: 20px;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.order-button[data-gesture='slide'][data-long='1'] {
+  font-size: 18px;
+}
+.order-button[data-gesture='slide'][data-long='2'] {
+  font-size: 15px;
+}
+.order-button[data-gesture='slide'] [data-ob-row] {
+  justify-content: flex-start;
+  padding-left: 86px;
+}
+.order-button [data-ob-handle] {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 54px;
+  border-radius: 15px;
+  background: var(--ink);
+  color: #fff;
+}
+.order-button:disabled [data-ob-handle] {
+  background: var(--raised);
+  color: var(--quiet);
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-button [data-ob-row] > b,
+  .order-button [data-ob-tip] > b {
+    transition: none;
+  }
+}

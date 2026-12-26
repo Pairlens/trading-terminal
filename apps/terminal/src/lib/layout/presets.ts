@@ -14,17 +14,17 @@ import type { TerminalLayout } from './types'
  * clicking: which venue fills this cheapest. The book below it then shows the
  * depth on the one they picked.
  *
- * The data strip opens on Trades rather than Positions. A fresh terminal has
- * no positions to show, so the first tab was an empty state on every install;
- * the tape is live the moment the chart is, and it reads as the natural
- * companion to the candles above it.
+ * Positions is the first tab of the data strip, because once you hold something
+ * it is the one you look for, but the strip OPENS on Trades. A fresh terminal
+ * has no positions to show, so opening on them was an empty state on every
+ * install; the tape is live the moment the chart is.
  */
 export const PRESET_DEFAULT: TerminalLayout = {
   version: 1,
   columns: [
     {
       id: 'col-left',
-      widthPercent: 79,
+      widthPercent: 76.6,
       cells: [
         {
           id: 'cell-chart',
@@ -35,10 +35,10 @@ export const PRESET_DEFAULT: TerminalLayout = {
         {
           id: 'cell-bottom',
           heightPercent: 24,
-          activeTabIndex: 0,
+          activeTabIndex: 1,
           panes: [
-            { id: 'pane-trades', type: 'trades' },
             { id: 'pane-positions', type: 'positions' },
+            { id: 'pane-trades', type: 'trades' },
             { id: 'pane-data-log', type: 'data-log' },
             { id: 'pane-depth', type: 'depth' },
             { id: 'pane-pair-info', type: 'pair-info' },
@@ -54,7 +54,7 @@ export const PRESET_DEFAULT: TerminalLayout = {
     },
     {
       id: 'col-market',
-      widthPercent: 21,
+      widthPercent: 23.4,
       cells: [
         {
           id: 'cell-venue-ladder',
@@ -73,6 +73,130 @@ export const PRESET_DEFAULT: TerminalLayout = {
           heightPercent: 43,
           activeTabIndex: 0,
           panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
+        },
+      ],
+    },
+  ],
+}
+
+/**
+ * The same desk in an ultrawide window: the usual board keeps its sizes, and
+ * what is left goes to the watchlist, the hour and the day of the same pair,
+ * and a tape of its own.
+ */
+export const PRESET_DEFAULT_WIDE: TerminalLayout = {
+  version: 1,
+  columns: [
+    {
+      id: 'col-watchlist',
+      widthPercent: 9.9,
+      cells: [
+        {
+          id: 'cell-watchlist',
+          heightPercent: 100,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-watchlist', type: 'watchlist' }],
+        },
+      ],
+    },
+    {
+      id: 'col-left',
+      widthPercent: 44,
+      cells: [
+        {
+          id: 'cell-chart',
+          heightPercent: 71,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-chart', type: 'chart' }],
+        },
+        {
+          id: 'cell-bottom',
+          heightPercent: 24,
+          activeTabIndex: 0,
+          panes: [
+            { id: 'pane-positions', type: 'positions' },
+            { id: 'pane-data-log', type: 'data-log' },
+            { id: 'pane-depth', type: 'depth' },
+            { id: 'pane-pair-info', type: 'pair-info' },
+          ],
+        },
+        {
+          id: 'cell-risk',
+          heightPercent: 5,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-risk', type: 'risk' }],
+        },
+      ],
+    },
+    {
+      id: 'col-charts',
+      widthPercent: 25.2,
+      cells: [
+        {
+          id: 'cell-chart-hour',
+          heightPercent: 50,
+          activeTabIndex: 0,
+          panes: [
+            {
+              id: 'pane-chart-hour',
+              type: 'chart',
+              overrides: { 'active-timeframe': '1h' },
+            },
+          ],
+        },
+        {
+          id: 'cell-chart-day',
+          heightPercent: 50,
+          activeTabIndex: 0,
+          panes: [
+            {
+              id: 'pane-chart-day',
+              type: 'chart',
+              overrides: { 'active-timeframe': '1d' },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'col-market',
+      widthPercent: 10.1,
+      cells: [
+        {
+          id: 'cell-venue-ladder',
+          heightPercent: 19,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-venue-ladder', type: 'venue-ladder' }],
+        },
+        {
+          id: 'cell-orderbook',
+          heightPercent: 38,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
+        },
+        {
+          id: 'cell-trades',
+          heightPercent: 43,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-trades', type: 'trades' }],
+        },
+      ],
+    },
+    {
+      id: 'col-trade',
+      widthPercent: 10.8,
+      cells: [
+        {
+          id: 'cell-trade',
+          heightPercent: 50,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
+        },
+        {
+          id: 'cell-pulse',
+          heightPercent: 50,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-market-pulse', type: 'market-pulse' }],
         },
       ],
     },
@@ -119,10 +243,7 @@ export const SPOT_RESEARCH_LAYOUT: TerminalLayout = {
           id: 'cell-news',
           heightPercent: 100,
           activeTabIndex: 0,
-          panes: [
-            { id: 'pane-symbol-news', type: 'symbol-news' },
-            { id: 'pane-social', type: 'social' },
-          ],
+          panes: [{ id: 'pane-symbol-news', type: 'symbol-news' }],
         },
       ],
     },
@@ -678,10 +799,10 @@ export const FOURK_COMMAND_CENTER: TerminalLayout = {
           ],
         },
         {
-          id: 'cell-social',
+          id: 'cell-news',
           heightPercent: 45,
           activeTabIndex: 0,
-          panes: [{ id: 'pane-social', type: 'social' }],
+          panes: [{ id: 'pane-symbol-news', type: 'symbol-news' }],
         },
       ],
     },

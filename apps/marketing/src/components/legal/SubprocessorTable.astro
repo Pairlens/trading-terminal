@@ -3,12 +3,12 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // Renders the subprocessor list from @/lib/legal so the Privacy Policy never
 // carries a hand-maintained copy of it. A real four-column table: the reader
-// is comparing rows (who, why, where, under what safeguard), and `.pl-legal`
-// scrolls it horizontally rather than shrinking it below 720px.
+// is comparing rows (who, why, where, under what safeguard), so on a phone it
+// scrolls in its own box instead of shrinking.
 import { SUBPROCESSORS } from '@/lib/legal'
 ---
 
-<table>
+<div class="docs-table"><table>
   <thead>
     <tr>
       <th>Processor</th>
@@ -33,4 +33,4 @@ import { SUBPROCESSORS } from '@/lib/legal'
       ))
     }
   </tbody>
-</table>
+</table></div>

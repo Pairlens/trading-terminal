@@ -11,7 +11,7 @@
  *
  * It lives apart from the sheet component so the placement tests can assert
  * that every tool a thumb can reach has a placement plan — importing the sheet
- * itself would drag vaul and a DOM into a unit test to read a table of strings.
+ * itself would drag the sheet and a DOM into a unit test to read a table of strings.
  */
 export type MobileDrawingSection = {
   labelKey: string

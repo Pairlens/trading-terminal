@@ -55,7 +55,7 @@ const DEFAULTS: RiskConfig = {
 
 // ── Interval durations ──────────────────────────────────────────────
 
-const INTERVAL_MS: Record<ResetInterval, number> = {
+export const INTERVAL_MS: Record<ResetInterval, number> = {
   '4h': 4 * 60 * 60 * 1000,
   '12h': 12 * 60 * 60 * 1000,
   daily: 24 * 60 * 60 * 1000,

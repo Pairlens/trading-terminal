@@ -4,31 +4,41 @@
 //
 // The assistant can say "I added the indicators to your chart", and the
 // user still has to find the chart. This is the other half of that
-// sentence: a glow the assistant puts on the thing it is talking about.
+// sentence: the panel it is talking about turns the assistant's colour.
 //
-// Two halves, deliberately decoupled:
+// Three parts, deliberately decoupled:
 //
 //   TARGETS are published by whatever is mounted. A pane registers on
 //   mount and withdraws on unmount, exactly like an assistant surface,
 //   so the model is only ever offered somewhere that exists on screen.
+//   A pane behind another tab is published by its tab, with the way to
+//   open it.
 //
 //   The REQUEST is one id and an expiry. It is stored, not dispatched,
 //   and targets PULL from it. That is the whole design: `navigate_to`
 //   lights a target that will not mount until the route has swapped,
 //   and a pushed event would fire into an empty tree and be lost.
 //
-// One lit target at a time. A spotlight that can point at four things
-// is a christmas tree, and the user learns to ignore it.
+//   What is WAITING is a request the model made before it wrote the
+//   sentence about it. The drop leaves from the word in that sentence
+//   (`ShowWord`), so the request holds until the word is on screen, or
+//   until it is clear that no such word is coming.
+//
+// One lit target at a time. A finger that points at four things is a
+// christmas tree, and the user learns to ignore it.
 
 import { create } from 'zustand'
 
-/** How long a glow stays up before it retires itself. */
+/** How long a target stays lit before it retires itself. */
 export const SPOTLIGHT_DURATION_MS = 6000
+
+/** How long a request waits for the word in the answer that names it. */
+export const WORD_WAIT_MS = 5000
 
 /**
  * The shell frame. Always mounted, which is what makes it the safe
  * landing spot for a navigation: whatever else the assistant just did,
- * this target is there to catch the glow on the other side.
+ * this target is there to light up on the other side.
  */
 export const SHELL_SPOTLIGHT_ID = 'shell'
 
@@ -47,12 +57,19 @@ export type SpotlightTarget = {
   label: string
   /** One line telling the model when pointing here is the right move. */
   description: string
+  /** Brings it to the front. Only on a target that is behind another tab. */
+  reveal?: () => void
 }
+
+/** A point on screen. */
+type From = { x: number; y: number }
 
 type SpotlightRequest = {
   targetId: string
   /** Epoch ms. Past it, nothing is lit. */
   expiresAt: number
+  /** Where the drop leaves from. Null when nothing on screen named it. */
+  from: From | null
 }
 
 type AiSpotlightStore = {
@@ -65,6 +82,8 @@ type AiSpotlightStore = {
    */
   targets: Record<string, SpotlightTarget>
   request: SpotlightRequest | null
+  /** Asked for, and holding until the answer names it. */
+  waiting: string | null
   /** `key` is unique per mounted instance; the target's own id is not. */
   registerTarget: (key: string, target: SpotlightTarget) => () => void
   /**
@@ -74,16 +93,29 @@ type AiSpotlightStore = {
    */
   highlight: (
     targetId: string,
-    options?: { durationMs?: number; pending?: boolean },
+    options?: { durationMs?: number; pending?: boolean; from?: From | null },
   ) => boolean
+  /**
+   * What the model's tool calls: light the target once the answer names it.
+   * Refuses the same ids `highlight` does, and right away, so the model
+   * hears about it in time.
+   */
+  point: (targetId: string) => boolean
   clear: () => void
 }
 
 let expiryTimer: ReturnType<typeof setTimeout> | null = null
+let wordTimer: ReturnType<typeof setTimeout> | null = null
+
+function stopWaiting(): void {
+  if (wordTimer) clearTimeout(wordTimer)
+  wordTimer = null
+}
 
 export const useAiSpotlightStore = create<AiSpotlightStore>((set, get) => ({
   targets: {},
   request: null,
+  waiting: null,
 
   registerTarget: (key, target) => {
     set((state) => ({ targets: { ...state.targets, [key]: target } }))
@@ -104,19 +136,25 @@ export const useAiSpotlightStore = create<AiSpotlightStore>((set, get) => ({
 
     // A request for something nobody publishes is refused rather than
     // stored. The model gets told, and it can navigate and try again
-    // instead of narrating a glow the user never saw. The one caller
+    // instead of narrating something the user never saw. The one caller
     // that legitimately points into the future opts in with `pending`.
-    const mounted = Object.values(get().targets).some(
+    const mounted = Object.values(get().targets).filter(
       (target) => target.id === targetId,
     )
-    if (!options?.pending && !mounted) return false
+    if (!options?.pending && mounted.length === 0) return false
 
+    stopWaiting()
     if (expiryTimer) clearTimeout(expiryTimer)
     const request: SpotlightRequest = {
       targetId,
       expiresAt: Date.now() + durationMs,
+      from: options?.from ?? null,
     }
-    set({ request })
+    set({ request, waiting: null })
+    // Only behind a tab: bring one forward, and it lights as it mounts.
+    if (mounted.length > 0 && mounted.every((target) => target.reveal)) {
+      mounted[0].reveal?.()
+    }
 
     expiryTimer = setTimeout(() => {
       expiryTimer = null
@@ -129,7 +167,7 @@ export const useAiSpotlightStore = create<AiSpotlightStore>((set, get) => ({
       // here trusted two clocks to agree: timers run on a monotonic
       // clock, `Date.now()` on the wall clock, and NTP steps the wall
       // clock. When the timer fired a moment before the wall clock
-      // caught up, the check failed, nothing re-armed it, and the glow
+      // caught up, the check failed, nothing re-armed it, and the light
       // never retired (a pending one would then light a page minutes
       // later). A CI runner hit exactly that on 2026-12-15.
       if (get().request === request) set({ request: null })
@@ -138,10 +176,26 @@ export const useAiSpotlightStore = create<AiSpotlightStore>((set, get) => ({
     return true
   },
 
+  point: (targetId) => {
+    const known = Object.values(get().targets).some(
+      (target) => target.id === targetId,
+    )
+    if (!known) return false
+    stopWaiting()
+    set({ waiting: targetId })
+    wordTimer = setTimeout(() => {
+      wordTimer = null
+      if (get().waiting === targetId) get().highlight(targetId)
+      set({ waiting: null })
+    }, WORD_WAIT_MS)
+    return true
+  },
+
   clear: () => {
     if (expiryTimer) clearTimeout(expiryTimer)
     expiryTimer = null
-    set({ request: null })
+    stopWaiting()
+    set({ request: null, waiting: null })
   },
 }))
 
@@ -166,8 +220,8 @@ export function requestPendingSpotlight(
 }
 
 /**
- * Dev-only handle for tuning the glow without a signed-in model behind
- * it: `__pairlensSpotlight.highlight('pane:chart')` from the console.
+ * Dev-only handle for looking at it without a signed-in model behind it:
+ * `__pairlensSpotlight.highlight('pane:chart')` from the console.
  *
  * It has to be a global rather than an import, because importing this
  * module fresh from the console forks Vite's module graph and hands you
@@ -186,12 +240,14 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 /**
  * Every distinct target on screen right now, for building the tool's
  * enum. Deduped by id: two chart panes are one thing to point at, and
- * offering the model the same value twice reads as a bug.
+ * offering the model the same value twice reads as a bug. One you can see
+ * wins over the same one behind a tab.
  */
 export function listSpotlightTargets(): Array<SpotlightTarget> {
   const byId = new Map<string, SpotlightTarget>()
   for (const target of Object.values(useAiSpotlightStore.getState().targets)) {
-    if (!byId.has(target.id)) byId.set(target.id, target)
+    const known = byId.get(target.id)
+    if (!known || (known.reveal && !target.reveal)) byId.set(target.id, target)
   }
   return [...byId.values()]
 }

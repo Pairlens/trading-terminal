@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'bun:test'
 
 import {
+  capSlots,
   earningsDayKind,
   groupEarningsByDate,
   groupEarningsBySlot,
@@ -113,5 +114,27 @@ describe('earningsDayKind', () => {
     const monthEnd = Date.parse('2026-08-31T09:00:00Z')
     expect(earningsDayKind('2026-09-01', monthEnd)).toBe('tomorrow')
     expect(earningsDayKind('2026-08-31', monthEnd)).toBe('today')
+  })
+})
+
+describe('capSlots', () => {
+  const slots = groupEarningsBySlot([
+    entry('A', '2026-08-27', null, 'bmo'),
+    entry('B', '2026-08-27', null, 'bmo'),
+    entry('C', '2026-08-27', null, 'amc'),
+    entry('D', '2026-08-27'),
+  ])
+
+  it('cuts in reading order and says how many it left out', () => {
+    const { slots: kept, left } = capSlots(slots, 3)
+    expect(kept.map((g) => [g.slot, g.entries.length])).toEqual([
+      ['bmo', 2],
+      ['amc', 1],
+    ])
+    expect(left).toBe(1)
+  })
+
+  it('leaves a short day alone', () => {
+    expect(capSlots(slots, 24)).toEqual({ slots, left: 0 })
   })
 })

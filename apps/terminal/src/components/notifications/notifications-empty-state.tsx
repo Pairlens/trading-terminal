@@ -1,132 +1,109 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * What the Notifications page shows before any rule exists.
+ * The notifications page before the first alert.
  *
- * Ranked, not listed: the two alerts most people came for sit on the top
- * shelf and open a two-field dialog, and the flow templates — the ones that
- * need conditions, or an event with no simple form — sit under them. A user
- * who only ever wants "tell me when BTC hits 100k" never has to learn what
- * a step is; a user who wants more finds the canvas one shelf down.
- *
- * Same two shades as Workflows: nothing at all (explain, then hand over
- * something to click) versus nothing selected (just point at the list).
+ * Ranked, not listed. The two alerts most people came for are the first shelf
+ * and are one sentence long; what needs conditions, or an event with no
+ * sentence for it, is a flow, one shelf down. Whoever only wants "tell me when
+ * BTC hits 100k" never has to learn what a step is.
  */
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bell, Percent } from 'lucide-react'
 
 import { StarterEmptyState } from '../starter-empty-state'
-import { AssistantCta } from '../assistant/assistant-cta'
-import { NewAlertDialog } from './new-alert-dialog'
+import { AssistantAsk } from '../assistant/assistant-ask'
+import { ScriptPicture } from '../builders/script-picture'
+import { StepKinds } from '../builders/step-kinds'
 import {
   NOTIFICATION_TEMPLATES,
   TEMPLATE_MARKET,
   TEMPLATE_PAIR,
   applyNotificationTemplate,
-  notificationTemplateChips,
 } from './notification-templates'
 import type { SimpleAlertKind } from '@pairlens/notification-engine/simple-alerts'
-import type { StarterTemplate } from '../starter-empty-state'
 import { useNotificationStore } from '@/stores/notification-store'
 
-/** The two cards on the top shelf, keyed by the spec they open the dialog on. */
-const ALERT_CARD_ICONS: Record<SimpleAlertKind, typeof Bell> = {
-  'price-level': Bell,
-  'percent-move': Percent,
-}
-
-export function NotificationsEmptyState() {
+export function NotificationsEmptyState({
+  onAlert,
+}: {
+  /** Goes on to the sentence. */
+  onAlert: (kind: SimpleAlertKind) => void
+}) {
   const { t } = useTranslation()
-  const rules = useNotificationStore((s) => s.rules)
-  const loaded = useNotificationStore((s) => s.loaded)
   const createRule = useNotificationStore((s) => s.createRule)
-  const selectRule = useNotificationStore((s) => s.selectRule)
   const startEditing = useNotificationStore((s) => s.startEditing)
-  const [alertKind, setAlertKind] = useState<SimpleAlertKind | null>(null)
 
-  // Same reason as Workflows: don't pitch the feature at a user who already
-  // has rules, just because the store hasn't hydrated yet.
-  if (!loaded) return <div className="flex-1" />
-
-  if (rules.length > 0) {
-    return (
-      <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-muted-foreground">
-        {t('notifications.builder.emptyState.pickRuleHint')}
-      </div>
-    )
-  }
-
-  const alertCards: Array<StarterTemplate> = (
-    ['price-level', 'percent-move'] as const
-  ).map((kind) => ({
+  const alerts = (['price-level', 'percent-move'] as const).map((kind) => ({
     id: kind,
     title: t(`notifications.simple.card.${kind}.title`),
     description: t(`notifications.simple.card.${kind}.description`),
-    icon: ALERT_CARD_ICONS[kind],
-    chips: [
-      t(`notifications.simple.card.${kind}.chips.0`),
-      t(`notifications.simple.card.${kind}.chips.1`),
-    ],
+    chips: [],
+    picture: (
+      <ScriptPicture
+        kind={kind === 'price-level' ? 'level' : 'move'}
+        hue="var(--section-notifications)"
+        width={660}
+        height={92}
+      />
+    ),
   }))
 
-  const flowTemplates = NOTIFICATION_TEMPLATES.map((template) => ({
-    ...template,
+  const flows = NOTIFICATION_TEMPLATES.map((template) => ({
+    id: template.id,
     title: t(`notifications.templates.${template.id}.title`, {
       defaultValue: template.title,
     }),
     description: t(`notifications.templates.${template.id}.description`, {
       defaultValue: template.description,
     }),
-    chips: notificationTemplateChips(t, template),
+    chips: [],
+    picture: (
+      <StepKinds
+        scope="notifications"
+        size="md"
+        types={template.steps.map((step) => step.type)}
+      />
+    ),
   }))
 
-  const handlePickFlow = (template: StarterTemplate) => {
-    const full = NOTIFICATION_TEMPLATES.find((tpl) => tpl.id === template.id)
-    if (full) applyNotificationTemplate(full)
+  const pickFlow = (id: string) => {
+    const template = NOTIFICATION_TEMPLATES.find((one) => one.id === id)
+    if (template) applyNotificationTemplate(template)
   }
 
-  const handleBlank = () => {
+  const startBlank = () => {
     const id = createRule(t('notifications.builder.emptyState.untitledRule'))
-    selectRule(id)
     startEditing(id)
   }
 
   return (
-    <>
-      <StarterEmptyState
-        eyebrow={t('notifications.builder.emptyState.eyebrow')}
-        title={t('notifications.builder.emptyState.title')}
-        description={t('notifications.builder.emptyState.description')}
-        icon={Bell}
-        templates={alertCards}
-        // Both cards open the same dialog, on the kind that was clicked —
-        // and a wrong click is one segmented control away from right.
-        onPickTemplate={(template) =>
-          setAlertKind(template.id as SimpleAlertKind)
-        }
-        shelfLabel={t('notifications.simple.shelfLabel')}
-        secondaryLabel={t('notifications.simple.flowShelfLabel')}
-        secondaryTemplates={flowTemplates}
-        onPickSecondary={handlePickFlow}
-        blankLabel={t('notifications.builder.emptyState.startBlank')}
-        onCreateBlank={handleBlank}
-        blankTone="quiet"
-        footnote={t('notifications.builder.emptyState.footnote', {
-          pair: TEMPLATE_PAIR,
-          market: TEMPLATE_MARKET,
-        })}
-        hero={<AssistantCta surface="notifications" />}
-      />
-      <NewAlertDialog
-        open={alertKind !== null}
-        onOpenChange={(next) => !next && setAlertKind(null)}
-        defaultKind={alertKind ?? 'price-level'}
-        onCreated={(id) => {
-          selectRule(id)
-          startEditing(id)
-        }}
-      />
-    </>
+    <StarterEmptyState
+      section="notifications"
+      title={t('notifications.builder.emptyState.title')}
+      description={t('notifications.builder.emptyState.description')}
+      ask={<AssistantAsk surface="notifications" />}
+      shelves={[
+        {
+          label: t('notifications.simple.shelfLabel'),
+          cards: alerts,
+          onPick: (id) => onAlert(id === 'percent-move' ? id : 'price-level'),
+        },
+        {
+          label: t('notifications.simple.flowShelfLabel'),
+          cards: flows,
+          onPick: pickFlow,
+        },
+      ]}
+      actions={[
+        {
+          label: t('notifications.builder.emptyState.startBlank'),
+          onClick: startBlank,
+        },
+      ]}
+      footnote={t('notifications.builder.emptyState.footnote', {
+        pair: TEMPLATE_PAIR,
+        market: TEMPLATE_MARKET.toUpperCase(),
+      })}
+    />
   )
 }

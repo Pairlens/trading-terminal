@@ -3,20 +3,19 @@
 'use client'
 
 import * as React from 'react'
-import { Fingerprint } from 'lucide-react'
+import { FingerprintPattern } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@pairlens/ui/components/ui/dialog'
+import { Dialog } from '@pairlens/ui/components/ui/dialog'
 
 import { VaultEnrollmentDialog } from './vault-enrollment-dialog'
+import {
+  Moment,
+  MomentActions,
+  MomentButton,
+  MomentText,
+  MomentTitle,
+} from '@/components/chrome/moment'
 import { track } from '@/lib/analytics-events'
 
 /**
@@ -53,48 +52,51 @@ export function VaultPasskeyNudgeDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/20 ring-inset">
-              <Fingerprint className="size-5" />
-            </div>
-            <DialogTitle className="pt-1">
-              {t('security.vault.passkeyNudgeTitle')}
-            </DialogTitle>
-            <DialogDescription>
-              {t('security.vault.passkeyNudgeBody', { venue: venueLabel })}
-            </DialogDescription>
-          </DialogHeader>
+      <Dialog open={open && !enrollOpen} onOpenChange={onOpenChange}>
+        <Moment ground="iris">
+          <FingerprintPattern className="size-12" aria-hidden />
+          <MomentTitle className="mt-7">
+            {t('security.vault.passkeyNudgeTitle')}
+          </MomentTitle>
+          <MomentText ground="iris">
+            {t('security.vault.passkeyNudgeBody', { venue: venueLabel })}
+          </MomentText>
 
-          <DialogFooter>
-            <Button
-              variant="ghost"
+          <MomentActions>
+            <MomentButton
+              ground="iris"
+              onClick={() => {
+                track('security_passkey_nudge', { action: 'accepted' })
+                setEnrollOpen(true)
+              }}
+            >
+              {t('security.vault.passkeyNudgeAction')}
+            </MomentButton>
+            <MomentButton
+              ground="iris"
+              second
               onClick={() => {
                 track('security_passkey_nudge', { action: 'dismissed' })
                 onOpenChange(false)
               }}
             >
               {t('security.vault.passkeyNudgeDismiss')}
-            </Button>
-            <Button
-              onClick={() => {
-                track('security_passkey_nudge', { action: 'accepted' })
-                onOpenChange(false)
-                setEnrollOpen(true)
-              }}
-            >
-              <Fingerprint className="size-4" />
-              {t('security.vault.passkeyNudgeAction')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
+            </MomentButton>
+          </MomentActions>
+        </Moment>
       </Dialog>
 
       {/* The real flow, unchanged: adding a protector means proving one, and
           this dialog already owns that step. Duplicating it here to save a
-          click is how the two copies drift. */}
-      <VaultEnrollmentDialog open={enrollOpen} onOpenChange={setEnrollOpen} />
+          click is how the two copies drift. The offer counts as open until it
+          is done: whoever mounts this may leave the page when it closes. */}
+      <VaultEnrollmentDialog
+        open={open && enrollOpen}
+        onOpenChange={(next) => {
+          setEnrollOpen(next)
+          if (!next) onOpenChange(false)
+        }}
+      />
     </>
   )
 }

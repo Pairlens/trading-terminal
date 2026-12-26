@@ -1,15 +1,26 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { RotateCw, SearchX } from 'lucide-react'
+import { MapPin, RotateCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui/lib/utils'
-import { Button } from '@pairlens/ui/components/ui/button'
+import { venueAccess } from '@pairlens/plugins/venue-access'
+
+import {
+  NoticePair,
+  PaneNotice,
+  PaneNoticeButton,
+} from '@/components/panes/pane-notice'
+import { useHushed } from '@/components/panes/notice-voice'
 import { PaneDesktopOnly } from '@/components/layout/pane-desktop-only'
 import { VenueAlternatives } from '@/components/layout/venue-alternatives'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import { usePairDisplayLabel } from '@/hooks/use-prediction-pair'
+import { useSwitchVenue } from '@/hooks/use-switch-venue'
 import { MAX_CHECKED_ALTERNATIVES } from '@/hooks/use-venue-listings'
 import { alternativeVenuesFor } from '@/lib/market-ref/resolve'
+import { useCountrySetting } from '@/lib/region-settings'
+import { useGeoRestrictionStore } from '@/stores/geo-restriction-store'
+import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 import { usePredictionOutcome } from '@/stores/prediction-directory-store'
 import { usePairAvailabilityStore } from '@/stores/pair-availability-store'
 import { predictionQuestionOf } from '@/components/pair-picker/pair-picker-data'
@@ -24,9 +35,9 @@ import { isNftPairKey } from '@/lib/pairs'
  *
  * Every pane bound to the pair shows it, so the terminal says one thing rather
  * than the chart giving up while the book keeps rendering the last venue's
- * depth. `compact` is the version for the narrow panes: same sentence, no
- * recovery buttons, because the chart pane beside them already carries the CTA
- * and four copies of it would be noise.
+ * depth. `compact` is the version for the narrow panes: same sentence, and the
+ * recovery buttons only when no neighbour has them, because four copies of
+ * them would be noise (`useHushed`).
  *
  * The CTA offers to switch to another connector, which is the common recovery
  * path (e.g. BTC-USDT not on Coinbase → try OKX). It used to offer four venues
@@ -53,19 +64,30 @@ export function PaneDataUnavailable({
 }: {
   pairKey: string
   market: string
-  /** Narrow-pane layout: tighter type, no venue-switch buttons. */
+  /** Leaves the venue-switch buttons to a neighbour, when there is one. */
   compact?: boolean
-  /** Omit to render without a recovery CTA. */
+  /** Who takes the switch. Without one it goes to whoever owns the venue. */
   onSelectMarket?: (market: string) => void
 }) {
   const { t } = useTranslation()
   const { markets } = useAvailableMarkets()
+  const switchVenue = useSwitchVenue()
+  const hushed = useHushed(`unlisted:${market}:${pairKey}`, compact)
   const clearVerdict = usePairAvailabilityStore((s) => s.clear)
   const current = markets.find((m) => m.value === market)
+
+  // The venue may list the pair and still not answer here. Known from the
+  // venue's own rule, or found out when it refused a request.
+  const country = useCountrySetting()
+  const refusedHere = useGeoRestrictionStore(
+    (s) => s.restriction?.market === market,
+  )
+  const blocked = venueAccess(market, country).kind === 'refused' || refusedHere
 
   // The pin, then the venue's own asset class: a shared link arrives with no
   // pin, and the venue still knows what it trades.
   const pinned = usePredictionOutcome(pairKey)
+  const pairLabel = usePairDisplayLabel(pairKey)
   const isPrediction =
     pinned !== null || (current?.assetClasses.includes('prediction') ?? false)
 
@@ -85,105 +107,99 @@ export function PaneDataUnavailable({
   // all — see the header, and `alternativeVenuesFor` says so for every
   // venue-bound class rather than only for the pinned ones.
   const alternatives =
-    onSelectMarket && !isPrediction && !isNft
-      ? alternativeVenuesFor(current, markets).slice(
-          0,
-          MAX_CHECKED_ALTERNATIVES,
-        )
+    !hushed && !isPrediction && !isNft
+      ? alternativeVenuesFor(current, markets)
+          .filter((m) => venueAccess(m.value, country).kind !== 'refused')
+          .slice(0, MAX_CHECKED_ALTERNATIVES)
       : []
 
   // A venue this build cannot reach is a platform statement, not a listing
-  // one, and it has its own card. Compact panes keep the sentence instead:
-  // the chart beside them is already carrying the download CTA.
-  if (isPrediction && current?.desktopOnly && !compact) {
+  // one, and it has its own card. A hushed panel keeps the sentence instead:
+  // a neighbour is already carrying the download CTA.
+  if (isPrediction && current?.desktopOnly && !hushed) {
     return (
       <PaneDesktopOnly
         descriptionKey="layout.paneUnavailable.desktopOnlyDescription"
+        logo={current.iconUrl}
         titleKey="layout.paneUnavailable.desktopOnlyTitle"
       />
     )
   }
 
-  // What the user picked, not the routing key they never typed. The event
+  // What the user picked, not the routing key they never typed: a token by its
+  // ticker rather than its address, an outcome by its question. The event
   // heading is the backstop for a pin made before the label rules landed, or
   // by a venue that publishes no question at all.
   const label = pinned
     ? readablePinLabel(predictionQuestionOf(pinned), pinned.eventTitle)
-    : pairKey
+    : pairLabel
 
-  return (
-    // `flex-1`, not just `h-full`: the parent is a flex ROW, so without it this
-    // box is only as wide as its content and `justify-center` centers nothing —
-    // the message sits pinned to the left edge of a wide pane.
-    <div
-      className={cn(
-        'flex min-h-0 flex-1 items-center justify-center',
-        compact ? 'h-full p-3' : 'p-6',
-      )}
-    >
-      <div
-        className={cn('text-center', compact ? 'max-w-[15rem]' : 'max-w-xs')}
+  if (blocked && current) {
+    return (
+      <PaneNotice
+        art={<NoticePair>{label}</NoticePair>}
+        body={t('geoRestriction.description', { exchange: current.label })}
+        hushed={hushed}
+        title={t('layout.venueCheck.blocked', { venue: current.label })}
       >
-        <SearchX
-          className={cn(
-            'mx-auto text-muted-foreground/40',
-            compact ? 'mb-2 size-5' : 'mb-3 size-8',
-          )}
-        />
-        {/* Two keys rather than English's " on {venue}" tail: word order and
-            case around the venue differ per language, so the sentence has to
-            be translated whole. */}
-        <p
-          className={cn(
-            'font-medium text-foreground',
-            compact ? 'text-xs' : 'text-sm',
-          )}
-        >
-          {current
-            ? t('layout.paneUnavailable.title', {
-                pair: label,
-                venue: current.label,
-              })
-            : t('layout.paneUnavailable.titleAnyVenue', { pair: label })}
-        </p>
-        <p
-          className={cn(
-            'mt-1 text-muted-foreground',
-            compact ? 'text-[10px] leading-snug' : 'text-xs',
-          )}
-        >
-          {isPrediction
-            ? t('layout.paneUnavailable.predictionDescription')
-            : isNft
-              ? t('layout.paneUnavailable.nftDescription')
-              : t('layout.paneUnavailable.description')}
-        </p>
-
-        {/* Retry, not "try another venue": dropping this session's verdict is
-            what makes the stream probe the venue again. Only where the pane
-            has room for a control — compact panes carry no CTA by design. */}
-        {isPrediction && !compact && (
-          <Button
-            className="mt-4 h-7 gap-1.5 px-2 text-xs"
-            onClick={() => clearVerdict(market, pairKey)}
-            size="sm"
-            variant="outline"
-          >
-            <RotateCw className="size-3.5" />
-            {t('layout.paneUnavailable.retry')}
-          </Button>
-        )}
-
         {alternatives.length > 0 && (
           <VenueAlternatives
-            className="mt-4"
-            onSelect={(next) => onSelectMarket?.(next)}
+            onSelect={onSelectMarket ?? switchVenue}
             pairKey={pairKey}
             venues={alternatives}
           />
         )}
-      </div>
-    </div>
+        <PaneNoticeButton
+          onClick={() => useSettingsDialogStore.getState().open('region')}
+          quiet={alternatives.length > 0}
+        >
+          <MapPin strokeWidth={2} />
+          {t('geoRestriction.changeRegion')}
+        </PaneNoticeButton>
+      </PaneNotice>
+    )
+  }
+
+  return (
+    <PaneNotice
+      art={<NoticePair>{label}</NoticePair>}
+      body={
+        isPrediction
+          ? t('layout.paneUnavailable.predictionDescription')
+          : isNft
+            ? t('layout.paneUnavailable.nftDescription')
+            : t('layout.paneUnavailable.description')
+      }
+      hushed={hushed}
+      // Two keys rather than English's " on {venue}" tail: word order and case
+      // around the venue differ per language, so the sentence has to be
+      // translated whole.
+      title={
+        current
+          ? t('layout.paneUnavailable.title', {
+              pair: label,
+              venue: current.label,
+            })
+          : t('layout.paneUnavailable.titleAnyVenue', { pair: label })
+      }
+    >
+      {/* Retry, not "try another venue": dropping this session's verdict is
+          what makes the stream probe the venue again. */}
+      {isPrediction && (
+        <PaneNoticeButton onClick={() => clearVerdict(market, pairKey)}>
+          <RotateCw strokeWidth={2} />
+          {t('layout.paneUnavailable.retry')}
+        </PaneNoticeButton>
+      )}
+
+      {alternatives.length > 0 && (
+        <VenueAlternatives
+          onSelect={onSelectMarket ?? switchVenue}
+          pairKey={pairKey}
+          venues={alternatives}
+        />
+      )}
+    </PaneNotice>
   )
 }
 

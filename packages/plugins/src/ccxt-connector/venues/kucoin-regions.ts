@@ -76,6 +76,13 @@ export type KucoinCcxtUrls = {
   tradingRest: string
 }
 
+/** Where a country's orders go, or null where KuCoin refuses it. */
+export function kucoinTradingHost(country: string): string | null {
+  const code = country.toUpperCase()
+  if (US_COUNTRIES.has(code)) return null
+  return EU_COUNTRIES.has(code) ? 'api.kucoin.eu' : 'api.kucoin.com'
+}
+
 /** Resolve both REST bases, or null when the region is refused. */
 export function resolveKucoinCcxtUrls(
   country: string,

@@ -1,0 +1,56 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The three faces, from Fontsource: every script each of them has, split by
+   unicode-range so a page downloads only what it uses. */
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Local stand-ins with the metrics of the real faces. The fonts load with
+   font-display: swap, and on a slow connection the swap lands seconds after
+   first paint. Sized like this it changes glyphs without moving a line box.
+   Computed from @capsizecss/metrics with the fontaine formula. */
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial');
+  size-adjust: 109.69%;
+  ascent-override: 89.71%;
+  descent-override: 26.62%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Hanken Grotesk Fallback';
+  src: local('Arial');
+  size-adjust: 100.94%;
+  ascent-override: 99.07%;
+  descent-override: 30.02%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Courier New');
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Says things: answers, headings, bubbles, big numbers. */
+  --font-display:
+    'Space Grotesk Variable', 'Space Grotesk Fallback', ui-sans-serif,
+    system-ui, sans-serif;
+  /* Explains things: paragraphs, buttons, labels, menus. Goes through
+     --font-sans because a terminal theme may replace the reading face, which is
+     what Boomerg does. */
+  --font-sans:
+    'Hanken Grotesk Variable', 'Hanken Grotesk Fallback', ui-sans-serif,
+    system-ui, sans-serif;
+  --font-text: var(--font-sans);
+  /* Reports things: prices, code, the receipt. */
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace,
+    monospace;
+}

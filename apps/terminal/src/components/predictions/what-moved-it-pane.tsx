@@ -97,22 +97,21 @@ export function WhatMovedItPane() {
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <table className="w-full table-fixed text-[11px]">
-          <colgroup>
-            <col className="w-[86px]" />
-            <col className="w-[78px]" />
-            <col />
-            <col className="w-[150px]" />
-          </colgroup>
+        <table className="w-full table-fixed">
           {/* Paints the column's own card surface, not the page's: a
               sticky bg-background thead reads as a hole once the pane sits
               on a --card column. */}
           <thead className="sticky top-0 z-10 bg-card">
-            <tr className="text-muted-foreground">
-              <Th>{t('whatMovedIt.columns.when')}</Th>
-              <Th>{t('whatMovedIt.columns.move')}</Th>
+            <tr>
+              <Th className="w-[72px]">{t('whatMovedIt.columns.when')}</Th>
+              <Th className="w-[84px]">{t('whatMovedIt.columns.move')}</Th>
               <Th>{t('whatMovedIt.columns.what')}</Th>
-              <Th align="right">{t('whatMovedIt.columns.traded')}</Th>
+              <Th
+                align="right"
+                className="hidden w-[130px] @min-[460px]/pane:table-cell"
+              >
+                {t('whatMovedIt.columns.traded')}
+              </Th>
             </tr>
           </thead>
           <tbody>
@@ -151,25 +150,25 @@ function MoveRow({
   const up = move.deltaCents > 0
 
   return (
-    <tr className="border-b border-border/40 last:border-0 align-middle">
-      <td className="py-1.5 pr-3 font-mono text-[11px] tabular-nums text-muted-foreground">
+    <tr className="h-10">
+      <td className="pr-3 font-mono text-xs text-muted-foreground tabular-nums">
         {formatMoveDate(move.endTs)}
       </td>
-      <td className="py-1.5 pr-3">
+      <td className="pr-3">
         <span
           className={cn(
-            'inline-flex rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums',
-            up ? 'bg-up/20 text-up' : 'bg-down/20 text-down',
+            'inline-flex h-6 items-center rounded-pick px-2 font-mono text-xs font-semibold tabular-nums',
+            up ? 'bg-up-wash text-up-text' : 'bg-down-wash text-down-text',
           )}
         >
           {up ? '+' : '−'}
           {formatPredictionPrice(Math.abs(move.deltaCents) / 100)}
         </span>
       </td>
-      <td className="min-w-0 py-1.5 pr-3">
+      <td className="min-w-0 py-1 pr-3">
         {article ? (
           <a
-            className="line-clamp-2 text-[11.5px] leading-snug hover:underline"
+            className="line-clamp-2 text-[13px] leading-snug font-medium underline-offset-4 hover:underline"
             href={article.url}
             rel="noreferrer noopener"
             target="_blank"
@@ -177,7 +176,7 @@ function MoveRow({
             {article.title}
           </a>
         ) : (
-          <span className="text-[11.5px] leading-snug text-muted-foreground">
+          <span className="text-[13px] leading-snug text-muted-foreground">
             {t('whatMovedIt.movedFromTo', {
               from: formatPredictionPrice(move.from),
               to: formatPredictionPrice(move.to),
@@ -185,7 +184,7 @@ function MoveRow({
           </span>
         )}
       </td>
-      <td className="py-1.5 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
+      <td className="hidden text-right font-mono text-xs text-muted-foreground tabular-nums @min-[460px]/pane:table-cell">
         {article ? (
           <span className="font-sans">{article.source}</span>
         ) : move.volume > 0 ? (
@@ -193,7 +192,7 @@ function MoveRow({
             count: Math.round(move.volume),
           })
         ) : (
-          '—'
+          '--'
         )}
       </td>
     </tr>
@@ -240,6 +239,6 @@ function useNewsForTicker(
 /** `Aug 14` — the day is the resolution a repricing is remembered at. */
 function formatMoveDate(ts: number): string {
   const date = new Date(ts)
-  if (!Number.isFinite(date.getTime())) return '—'
+  if (!Number.isFinite(date.getTime())) return '--'
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }

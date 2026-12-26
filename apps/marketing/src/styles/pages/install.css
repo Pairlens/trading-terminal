@@ -1,0 +1,216 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer page {
+  /* ── The two doors ── */
+  .get-hero {
+    padding: 26px var(--space-gutter) 40px;
+  }
+  .get-hero .pds-answer {
+    margin: 26px 0;
+    font: 700 clamp(60px, 11.6vw, 172px) / 0.86 var(--font-display);
+    letter-spacing: -0.07em;
+  }
+  .get-lead {
+    max-width: 760px;
+    margin: 0 0 34px;
+    font: 500 23px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .get-systems {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .get-systems .pds-chip {
+    gap: 10px;
+    height: 60px;
+    padding: 0 22px 0 18px;
+    font: 700 21px / 1 var(--font-text);
+  }
+  .get-door {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  /* "for Windows" is the longest line, and it keeps the arrow next to it. */
+  .get-door .pds-door-title {
+    font-size: clamp(56px, 8.6vw, 132px);
+    text-wrap: balance;
+  }
+  .get-door .pds-door-arrow {
+    rotate: 180deg;
+  }
+  .get-door:is(:hover, :focus-visible) .pds-door-arrow {
+    transform: translateY(-10px);
+  }
+  .get-pour {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--field-gold);
+    animation: get-pour var(--time-pour) var(--ease-pour) both;
+  }
+  .get-door-note {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  .get-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 34px;
+    margin: 18px 0 0;
+    font: 500 18px / 44px var(--font-text);
+  }
+  .get-files a {
+    font-weight: 700;
+  }
+  .get-files a + a {
+    margin-left: 14px;
+  }
+  .get-send {
+    margin: 16px 0 26px;
+    font: 500 19px / 1.4 var(--font-text);
+  }
+
+  /* ── What to do with the file ── */
+  .get-steps {
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .get-steps > li {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 20px 48px;
+    padding: 30px 0;
+    border-top: var(--rule) solid var(--ground-text);
+  }
+  .get-steps p {
+    max-width: 620px;
+    margin: 0;
+    font: 500 21px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+  .get-steps .pds-code {
+    margin-top: 18px;
+  }
+
+  /* ── Browser or app ── */
+  .get-places {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-tile);
+    margin-top: 40px;
+  }
+  .get-places > article {
+    padding: 28px 30px 18px;
+    border-radius: var(--radius-tile);
+    background: var(--hue);
+    color: var(--ink);
+  }
+  .get-places h3 {
+    margin: 0 0 30px;
+    font: 700 clamp(40px, 5vw, 72px) / 0.94 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+  .get-places ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .get-places li {
+    padding: 15px 0 17px;
+    border-top: var(--rule) solid var(--ink);
+    font: 500 20px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* ── From source ── */
+  .get-source {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 34px 48px;
+    margin-top: 30px;
+  }
+  .get-source .pds-lead + .pds-lead {
+    margin-top: 0.8em;
+  }
+  .get-source code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+  }
+  .get-source .pds-row {
+    margin-top: 28px;
+  }
+  .get-source pre {
+    padding-top: 64px;
+  }
+
+  @media (max-width: 1100px) {
+    .get-source {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 860px) {
+    .get-lead {
+      font-size: 20px;
+    }
+    .get-systems .pds-chip {
+      height: 52px;
+      padding: 0 15px 0 12px;
+      font-size: 18px;
+    }
+    .get-door {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .get-door .pds-door-title {
+      font-size: 48px;
+    }
+    .get-files {
+      flex-direction: column;
+      line-height: 1.5;
+      gap: 10px;
+    }
+    .get-files a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .get-steps > li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .get-steps p {
+      font-size: 19px;
+    }
+    /* A command wraps next to its button. */
+    .get-steps pre {
+      padding-right: 96px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .get-source pre {
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .get-places {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .get-places > article {
+      padding: 24px 22px 12px;
+    }
+  }
+}
+@keyframes get-pour {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+  to {
+    clip-path: circle(150% at var(--x) var(--y));
+  }
+}

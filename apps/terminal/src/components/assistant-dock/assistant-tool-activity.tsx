@@ -16,9 +16,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertCircle, ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
+import { Check, TriangleAlert } from 'lucide-react'
+import { Spinner } from '@pairlens/ui/components/ui/spinner'
 
-import { cn } from '@pairlens/ui/lib/utils'
+import { DidLine } from './did-line'
 import type { NormalizedToolPart } from '@/components/copilot/tool-part'
 import type { ToolLabelMap } from '@/lib/copilot/tool-labels'
 import { formatToolLabel } from '@/lib/copilot/tool-labels'
@@ -54,52 +55,34 @@ export function AssistantToolActivity({
   }
 
   return (
-    <div className="ai-tile w-full min-w-0 rounded-[10px]">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => {
+    <div className="w-full min-w-0">
+      <DidLine
+        icon={<StateIcon running={running} failed={failed > 0} />}
+        open={open}
+        onToggle={() => {
           touchedRef.current = true
           setOpen((value) => !value)
         }}
-        className="text-muted-foreground hover:text-foreground flex w-full items-center gap-1.5 px-2.5 py-1.5 text-left text-[11px]"
       >
-        {open ? (
-          <ChevronDown className="size-3 shrink-0" />
-        ) : (
-          <ChevronRight className="size-3 shrink-0" />
-        )}
-        {running ? (
-          <Loader2 className="size-3 shrink-0 animate-spin" />
-        ) : failed > 0 ? (
-          <AlertCircle className="text-down size-3 shrink-0" />
-        ) : (
-          <span className="bg-up/80 size-1.5 shrink-0 rounded-full" />
-        )}
-        <span className="min-w-0 flex-1 truncate">
-          {running
-            ? formatToolLabel(
-                lastRunning(tools)?.toolName ?? '',
-                'running',
-                toolLabels,
-              )
-            : t('copilot.toolsUsed', { count: tools.length })}
-        </span>
-        {!running && failed > 0 ? (
-          <span className="text-down shrink-0">
-            {t('copilot.toolsFailed', { count: failed })}
-          </span>
-        ) : null}
-      </button>
+        {running
+          ? formatToolLabel(
+              lastRunning(tools)?.toolName ?? '',
+              'running',
+              toolLabels,
+            )
+          : t('copilot.toolsUsed', { count: tools.length })}
+        {!running && failed > 0
+          ? `, ${t('copilot.toolsFailed', { count: failed })}`
+          : ''}
+      </DidLine>
 
       {open ? (
-        <div className="flex flex-col gap-1 border-t border-[var(--ai-edge-soft)] p-1.5">
+        <div className="flex flex-col pl-[22px]">
           {tools.map((tool, index) => (
             <ToolRow
               key={tool.toolCallId ?? `${tool.toolName}-${index}`}
               tool={tool}
               toolLabels={toolLabels}
-              nested
             />
           ))}
         </div>
@@ -108,14 +91,21 @@ export function AssistantToolActivity({
   )
 }
 
+function StateIcon({ running, failed }: { running: boolean; failed: boolean }) {
+  if (running) return <Spinner />
+  return failed ? (
+    <TriangleAlert className="text-caution" />
+  ) : (
+    <Check strokeWidth={2.25} />
+  )
+}
+
 function ToolRow({
   tool,
   toolLabels,
-  nested = false,
 }: {
   tool: NormalizedToolPart
   toolLabels?: ToolLabelMap
-  nested?: boolean
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -127,58 +117,23 @@ function ToolRow({
   const errorText = isError ? (tool.errorText ?? t('copilot.toolFailed')) : null
   const canExpand = Boolean(input || output)
 
-  const label = (
-    <>
-      {isError ? (
-        <AlertCircle className="size-3 shrink-0" />
-      ) : settled ? (
-        <span className="bg-up/80 size-1.5 shrink-0 rounded-full" />
-      ) : (
-        <Loader2 className="size-3 shrink-0 animate-spin" />
-      )}
-      <span className="min-w-0 flex-1 truncate">
+  return (
+    <div className="w-full min-w-0">
+      <DidLine
+        icon={<StateIcon running={!settled} failed={isError} />}
+        open={open}
+        onToggle={canExpand ? () => setOpen((value) => !value) : undefined}
+      >
         {formatToolLabel(
           tool.toolName,
           isError ? 'error' : settled ? 'done' : 'running',
           toolLabels,
         )}
         {errorText ? `: ${errorText}` : ''}
-      </span>
-    </>
-  )
-
-  const rowClass = cn(
-    'flex w-full min-w-0 items-center gap-1.5 px-2.5 py-1 text-left text-[11px]',
-    nested ? 'rounded-[8px]' : 'rounded-[10px]',
-    isError
-      ? 'border-down/40 text-down bg-down/10 border'
-      : nested
-        ? 'text-muted-foreground hover:bg-[var(--ai-inset-strong)]'
-        : 'ai-tile text-muted-foreground',
-  )
-
-  if (!canExpand) {
-    return <div className={rowClass}>{label}</div>
-  }
-
-  return (
-    <div className={nested ? 'min-w-0' : 'w-full min-w-0'}>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className={cn(rowClass, !nested && 'cursor-pointer')}
-      >
-        {label}
-        {open ? (
-          <ChevronDown className="size-3 shrink-0 opacity-60" />
-        ) : (
-          <ChevronRight className="size-3 shrink-0 opacity-60" />
-        )}
-      </button>
+      </DidLine>
 
       {open ? (
-        <div className="mt-1 flex flex-col gap-1.5 px-1">
+        <div className="flex flex-col gap-2 pt-1 pb-2">
           {input ? (
             <Detail label={t('copilot.toolInput')} body={input} />
           ) : null}
@@ -194,10 +149,8 @@ function ToolRow({
 function Detail({ label, body }: { label: string; body: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-muted-foreground mb-0.5 text-[10px] font-medium tracking-wide uppercase">
-        {label}
-      </p>
-      <pre className="max-h-48 overflow-auto rounded-[8px] bg-[var(--ai-inset-strong)] p-2 font-mono text-[10px] leading-relaxed">
+      <p className="text-muted-foreground px-1.5 pb-1 text-[12px]">{label}</p>
+      <pre className="assistant-tile max-h-48 overflow-auto px-3 py-2.5 font-mono text-[12px] leading-relaxed">
         {body}
       </pre>
     </div>

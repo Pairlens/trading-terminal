@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
 import type { SectionTourId } from './section-tours'
 import { isFirstRunSettled, useFirstRunSettled } from '@/lib/first-run'
@@ -17,6 +17,27 @@ function readSeen(): Record<string, boolean> {
   } catch {
     return {}
   }
+}
+
+/** Whether a tip is on screen, for the card that waits its turn behind it. */
+let onScreen = false
+const screenListeners = new Set<() => void>()
+
+export function setTipOnScreen(value: boolean): void {
+  if (onScreen === value) return
+  onScreen = value
+  for (const listener of [...screenListeners]) listener()
+}
+
+export function useTipOnScreen(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      screenListeners.add(listener)
+      return () => screenListeners.delete(listener)
+    },
+    () => onScreen,
+    () => false,
+  )
 }
 
 /** Every mounted tour, so one retired from outside its own card leaves at once. */

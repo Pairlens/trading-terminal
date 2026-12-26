@@ -24,6 +24,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { CredentialKind } from '@/components/accounts/add-credential-picker'
+import type { AccountKind } from '@/lib/accounts/account-values'
 import type { FormEvent } from 'react'
 import { track } from '@/lib/analytics-events'
 import {
@@ -52,19 +53,19 @@ import {
   requestTradingSetup,
 } from '@/lib/trading-readiness'
 
-export type ConnectFeedback = {
-  type: 'error' | 'success'
-  message: string
-} | null
+/** Why the last save did not happen. */
+export type ConnectFeedback = { type: 'error'; message: string } | null
+
+/** The account that was just saved, while its finished card is on screen. */
+export type ConnectedAccount = { id: string; kind: AccountKind; venue: string }
+
+export type ConnectFlow = ReturnType<typeof useConnectWizardState>
 
 export function useConnectWizardState({
   initialMarket,
-  onConnected,
 }: {
   /** Venue to open the wizard on directly (the trade ticket's connect gate). */
   initialMarket?: string
-  /** Fired once a credential or wallet is saved. */
-  onConnected?: () => void
 } = {}) {
   const { t } = useTranslation()
   const { availableMarkets: adapterInfos } = useMarketData()
@@ -73,11 +74,7 @@ export function useConnectWizardState({
   const passkeySupported = usePasskeySupported()
 
   const { load, addCredential } = useCredentialsStore()
-  const {
-    load: loadWallets,
-    addWallet: addCryptoWallet,
-    wallets,
-  } = useWalletsStore()
+  const { load: loadWallets, addWallet: addCryptoWallet } = useWalletsStore()
 
   const allMarketIds = useMemo(() => markets.map((m) => m.value), [markets])
   // A venue this build cannot reach is not a venue the user can connect: the
@@ -102,6 +99,9 @@ export function useConnectWizardState({
   const [formFields, setFormFields] = useState<Record<string, string>>({})
   const [feedback, setFeedback] = useState<ConnectFeedback>(null)
   const [isBusy, setIsBusy] = useState(false)
+  // The dialog that saved it stays open under this, and turns into the
+  // finished card.
+  const [connected, setConnected] = useState<ConnectedAccount | null>(null)
 
   const [showCryptoForm, setShowCryptoForm] = useState(false)
   const [cryptoChain, setCryptoChain] = useState<string | null>(null)
@@ -212,6 +212,21 @@ export function useConnectWizardState({
 
   const wizardMarkets =
     formKind === 'broker' ? brokerSchemaMarkets : exchangeSchemaMarkets
+  // Named in the wizard so nobody looks for them in vain, and so an account
+  // can be opened there now. A key for one is only ever asked for on desktop.
+  const desktopOnlyMarkets = useMemo(
+    () =>
+      (formKind === 'broker'
+        ? allBrokerSchemaMarkets
+        : allExchangeSchemaMarkets
+      ).filter((m) => !reachableMarketIds.includes(m)),
+    [
+      allBrokerSchemaMarkets,
+      allExchangeSchemaMarkets,
+      formKind,
+      reachableMarketIds,
+    ],
+  )
   const resolvedMarket = selectedMarket ?? wizardMarkets[0] ?? null
   const schema = resolvedMarket ? CREDENTIAL_SCHEMAS[resolvedMarket] : null
 
@@ -317,10 +332,12 @@ export function useConnectWizardState({
 
   // Annotated because the vault retry closes over `handleSubmit` itself, and
   // an unannotated const referenced inside its own initializer infers `any`.
-  const handleSubmit: (event: FormEvent) => Promise<void> = useCallback(
+  // Resolves true once the key is stored. False is every other end: a field
+  // left empty, a venue or vault that refused, a gate that opened in front.
+  const handleSubmit: (event: FormEvent) => Promise<boolean> = useCallback(
     async (event: FormEvent) => {
       event.preventDefault()
-      if (!resolvedMarket || !schema) return
+      if (!resolvedMarket || !schema) return false
       setFeedback(null)
 
       // Validate required fields
@@ -330,7 +347,7 @@ export function useConnectWizardState({
             type: 'error',
             message: t('accounts.fieldRequired', { field: field.label }),
           })
-          return
+          return false
         }
       }
 
@@ -354,17 +371,18 @@ export function useConnectWizardState({
         })
         track('venue_connected', { venue: resolvedMarket })
         maybeOfferPasskey(resolvedMarket)
-        setFeedback({
-          type: 'success',
-          message: t('accounts.accountConnectedFeedback', {
-            label: schema.label,
-            mode: t(mode === 'paper' ? 'accounts.paper' : 'accounts.live'),
-          }),
-        })
+        // The key leaves the form the moment it is stored.
         setFormFields({})
         setWalletName('')
-        setShowForm(false)
-        onConnected?.()
+        const saved = useCredentialsStore.getState().credentials.at(-1)
+        if (saved) {
+          setConnected({
+            id: saved.id,
+            kind: isBrokerMarket(saved.market) ? 'broker' : 'exchange',
+            venue: saved.market,
+          })
+        }
+        return true
       } catch (error) {
         // The reactive half of the readiness gate (a Terms bump or a cleared
         // country since the wizard opened). The filled-in form survives it.
@@ -372,12 +390,12 @@ export function useConnectWizardState({
           void requestTradingSetup('connect').then((completed) => {
             if (completed) void handleSubmit(event)
           })
-          return
+          return false
         }
         if (isVaultEnrollmentRequired(error)) {
           pendingAction.current = () => void handleSubmit(event)
           setEnrollOpen(true)
-          return
+          return false
         }
         // A sealed vault is a locked door, not a failure: the same retry
         // mechanism that serves enrollment serves unlocking, and the user's
@@ -385,7 +403,7 @@ export function useConnectWizardState({
         if (isVaultSealed(error)) {
           pendingAction.current = () => void handleSubmit(event)
           setUnlockOpen(true)
-          return
+          return false
         }
         setFeedback({
           type: 'error',
@@ -394,6 +412,7 @@ export function useConnectWizardState({
               ? error.message
               : t('accounts.accountConnectFailed'),
         })
+        return false
       } finally {
         setIsBusy(false)
       }
@@ -405,25 +424,34 @@ export function useConnectWizardState({
       walletName,
       mode,
       addCredential,
-      onConnected,
+      maybeOfferPasskey,
       t,
     ],
   )
 
-  const handleAddCryptoWallet: (event: FormEvent) => Promise<void> =
+  const handleAddCryptoWallet: (event: FormEvent) => Promise<boolean> =
     useCallback(
       async (event: FormEvent) => {
         event.preventDefault()
-        if (!cryptoChain || !cryptoPrivateKey.trim()) return
+        if (!cryptoChain || !cryptoPrivateKey.trim()) return false
+        setFeedback(null)
         setIsBusy(true)
         try {
           // Derive public address from private key
+          const chain =
+            WALLET_SCHEMAS[cryptoChain as keyof typeof WALLET_SCHEMAS]?.label ??
+            cryptoChain
           let address: string
-          if (cryptoChain === 'solana') {
-            address = await deriveSolanaAddress(cryptoPrivateKey.trim())
-          } else if (cryptoChain === 'ethereum') {
+          if (cryptoChain === 'solana' || cryptoChain === 'ethereum') {
             // One EVM key covers Ethereum, Base, Arbitrum, BSC, Polygon, etc.
-            address = await deriveEvmAddress(cryptoPrivateKey.trim())
+            const derive =
+              cryptoChain === 'solana' ? deriveSolanaAddress : deriveEvmAddress
+            try {
+              address = await derive(cryptoPrivateKey.trim())
+            } catch {
+              // What the libraries throw here is about base58 and byte counts.
+              throw new Error(t('accounts.privateKeyInvalid', { chain }))
+            }
           } else {
             // Bitcoin: placeholder until chain-specific derivation is added
             throw new Error(
@@ -431,12 +459,7 @@ export function useConnectWizardState({
             )
           }
           const label =
-            cryptoLabel.trim() ||
-            t('accounts.defaultWalletName', {
-              chain:
-                WALLET_SCHEMAS[cryptoChain as keyof typeof WALLET_SCHEMAS]
-                  ?.label ?? cryptoChain,
-            })
+            cryptoLabel.trim() || t('accounts.defaultWalletName', { chain })
           await addCryptoWallet(
             {
               chain: cryptoChain,
@@ -446,15 +469,13 @@ export function useConnectWizardState({
             cryptoPrivateKey,
           )
           track('wallet_connected', { chain: cryptoChain })
-          setFeedback({
-            type: 'success',
-            message: t('accounts.walletSavedFeedback'),
-          })
-          setShowCryptoForm(false)
           setCryptoLabel('')
           setCryptoPrivateKey('')
-          setCryptoChain(null)
-          onConnected?.()
+          const saved = useWalletsStore.getState().wallets.at(-1)
+          if (saved) {
+            setConnected({ id: saved.id, kind: 'wallet', venue: saved.chain })
+          }
+          return true
         } catch (error) {
           // The reactive half of both gates. Anything that reaches
           // `addWallet` without going through `withVault` lands here rather
@@ -463,17 +484,17 @@ export function useConnectWizardState({
             void requestTradingSetup('connect').then((completed) => {
               if (completed) void handleAddCryptoWallet(event)
             })
-            return
+            return false
           }
           if (isVaultEnrollmentRequired(error)) {
             pendingAction.current = () => void handleAddCryptoWallet(event)
             setEnrollOpen(true)
-            return
+            return false
           }
           if (isVaultSealed(error)) {
             pendingAction.current = () => void handleAddCryptoWallet(event)
             setUnlockOpen(true)
-            return
+            return false
           }
           setFeedback({
             type: 'error',
@@ -482,18 +503,12 @@ export function useConnectWizardState({
                 ? error.message
                 : t('accounts.walletSaveFailed'),
           })
+          return false
         } finally {
           setIsBusy(false)
         }
       },
-      [
-        cryptoChain,
-        cryptoPrivateKey,
-        cryptoLabel,
-        addCryptoWallet,
-        onConnected,
-        t,
-      ],
+      [cryptoChain, cryptoPrivateKey, cryptoLabel, addCryptoWallet, t],
     )
 
   /**
@@ -513,9 +528,19 @@ export function useConnectWizardState({
 
   const closeWizard = useCallback((next: boolean) => {
     setShowForm(next)
+    if (next) return
     // The pre-picked venue belongs to that one open — the next manual open
     // starts at the picker.
-    if (!next) setWizardInitialMarket(null)
+    setWizardInitialMarket(null)
+    setFormFields({})
+    setConnected(null)
+  }, [])
+
+  const closeWallet = useCallback((next: boolean) => {
+    setShowCryptoForm(next)
+    if (next) return
+    setCryptoPrivateKey('')
+    setConnected(null)
   }, [])
 
   return {
@@ -532,6 +557,7 @@ export function useConnectWizardState({
     openForChain,
     formKind,
     wizardMarkets,
+    desktopOnlyMarkets,
     wizardInitialMarket,
     resolvedMarket,
     schema,
@@ -545,7 +571,7 @@ export function useConnectWizardState({
     handleSubmit,
     // Crypto wallet
     showCryptoForm,
-    setShowCryptoForm,
+    closeWallet,
     cryptoChain,
     setCryptoChain,
     cryptoLabel,
@@ -554,7 +580,6 @@ export function useConnectWizardState({
     setCryptoPrivateKey,
     handleAddCryptoWallet,
     availableChains,
-    wallets,
     // Venue universes
     exchangeSchemaMarkets,
     brokerSchemaMarkets,
@@ -562,9 +587,10 @@ export function useConnectWizardState({
     allBrokerSchemaMarkets,
     // Shared
     isBusy,
-    setIsBusy,
     feedback,
     setFeedback,
+    connected,
+    setConnected,
     // Vault gate
     gateBusy,
     enrollOpen,

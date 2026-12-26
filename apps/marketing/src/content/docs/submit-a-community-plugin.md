@@ -5,8 +5,8 @@ group: builders
 parent: plugin-sdk
 order: 5
 eyebrow: For builders
-updated: 24 DEC 2026
-readTime: 8 min read
+updated: 25 DEC 2026
+readTime: 9 min read
 ---
 
 The community tier is the shortest way into the Plugin Store. You open a pull
@@ -108,7 +108,7 @@ a reviewer will ask why a theme needs the network.
 | `githubUser`      | yes      | Your GitHub username, lowercase. It owns the plugin's namespace.                                       |
 | `category`        | yes      | One of `platform`, `exchange`, `broker`, `predictions`, `ai`, `intelligence`, `discovery` or `themes`. |
 | `tagline`         | yes      | At most 140 characters. Shown on the store card.                                                       |
-| `longDescription` | no       | The text on the plugin's product page.                                                                 |
+| `longDescription` | no       | The text on the plugin's product page, in the store and [on this site](#your-plugins-page).            |
 | `homepage`        | no       | Your project's URL.                                                                                    |
 | `posterImage`     | no       | Absolute URL of a square-ish brand mark, at least 128 px.                                              |
 
@@ -197,7 +197,30 @@ The full list of capability ids is on the [Plugin SDK](/docs/plugin-sdk) page.
 7. **Merge.** That is the release. The next time the official registry deploys,
    it builds your folder from source, signs the result with the community key,
    and lists it in the Plugin Store with a **Community** badge, your GitHub
-   username and a link to your folder.
+   username and a link to your folder. The next time this site deploys, your
+   plugin also gets [a page of its own](#your-plugins-page) here.
+
+## Your plugin's page
+
+Every community plugin has a public page at
+`pairlens.finance/plugins/community/<your-plugin-id>`. It is the link to share:
+it works for people who do not have the terminal yet, search engines find it,
+and its button opens your plugin in the Plugin Store.
+[Mentions Example](/plugins/community/pairlens-example-panel) shows what one
+looks like.
+
+Nothing on it is written by hand. It is built from the two files in your folder:
+
+| On the page           | Comes from                                              |
+| --------------------- | ------------------------------------------------------- |
+| The name and its line | `name` in `manifest.json`, `tagline` in `store.json`    |
+| What it does          | `longDescription`. Without one, the section is left out |
+| The panels it adds    | The English `label` and `description` of each pane      |
+| The sites it talks to | `network.hosts`                                         |
+| The colors of a theme | `theme.previewColors`                                   |
+| Who made it           | `githubUser`, with a link to your folder                |
+
+Your text is shown as plain text, so Markdown, HTML and links in it do nothing.
 
 ## Ship an update
 

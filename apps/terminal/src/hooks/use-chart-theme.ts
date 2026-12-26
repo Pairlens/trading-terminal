@@ -42,18 +42,26 @@ function resolveCssColor(token: string): string | null {
   return `#${[r, g, b].map((c) => (c ?? 0).toString(16).padStart(2, '0')).join('')}`
 }
 
+/** The reading face, which a theme may replace. A canvas cannot follow a CSS
+ *  variable, so it is handed what the variable holds. */
+function resolveLabelFont(): string {
+  const fallback = "'Hanken Grotesk Variable', ui-sans-serif, sans-serif"
+  if (typeof document === 'undefined') return fallback
+  return (
+    getComputedStyle(document.documentElement)
+      .getPropertyValue('--font-sans')
+      .trim() || fallback
+  )
+}
+
 /**
  * Which of the app's surfaces this chart is painted on.
  *
  * `card` is the workspace board: a chart pane sits directly on its column's
  * `--card` with nothing between them. `background` is the app ground, for a
- * chart that runs full-bleed on it (the indicator workbench's preview).
- * `palette` opts out and keeps whatever the theme's own chart block says: the
- * phone paints its shell FROM this value rather than the other way round, so
- * its plot and its chrome already agree and deriving a surface would only
- * move both.
+ * chart that runs full-bleed on it: the phone's.
  */
-export type ChartSurface = 'card' | 'background' | 'palette'
+export type ChartSurface = 'card' | 'background'
 
 export function usePairlensChartTheme(
   surface: ChartSurface = 'card',
@@ -70,9 +78,9 @@ export function usePairlensChartTheme(
     // light-UI combination is exactly the bug this split exists to prevent.
     const o = isDark ? activeChartOverrides?.dark : activeChartOverrides?.light
 
-    // Warm Precision — graphite (dark) / warm-paper (light). Hex values are
-    // OKLCH conversions of the design tokens so the WebGL chart stays cohesive
-    // with the CSS theme (the engine reads concrete colors, not CSS variables).
+    // The house theme, dark and light, as hex conversions of the design tokens:
+    // the engine reads concrete colors, not CSS variables.
+    //
     // The plot's colour comes from the surface under it, not from the palette.
     // A chart pane sits directly on its column's `--card` with nothing between
     // them, so a plot painted in the theme's own `background` reads as a
@@ -81,13 +89,15 @@ export function usePairlensChartTheme(
     // text, HUD — and give up the two surface values, which then follow
     // whatever they are sitting on, across all 18 themes and both modes, with
     // nothing to re-tune per theme.
-    const ground =
-      surface === 'palette' ? null : resolveCssColor(`--${surface}`)
+    const ground = resolveCssColor(`--${surface}`)
+    const up = o?.upCandle ?? (isDark ? '#40c786' : '#008c53')
+    const down = o?.downCandle ?? (isDark ? '#e94f55' : '#cc2631')
+    const quiet = isDark ? '#a29c94' : '#8a8378'
 
     return {
       background: ground ?? o?.background ?? (isDark ? '#0f0d0b' : '#f6f3ee'),
-      upCandle: o?.upCandle ?? (isDark ? '#40c786' : '#008c53'),
-      downCandle: o?.downCandle ?? (isDark ? '#e94f55' : '#cc2631'),
+      upCandle: up,
+      downCandle: down,
       crosshair: o?.crosshair ?? (isDark ? '#a29c94' : '#8a8378'),
       grid: o?.grid ?? (isDark ? '#221f1a' : '#e0dcd5'),
       axisText: o?.axisText ?? (isDark ? '#96918c' : '#69625b'),
@@ -102,12 +112,45 @@ export function usePairlensChartTheme(
         "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
       fontSizeAxis: 11,
       fontSizeHud: 12,
+      // Prices are reported in mono. Dates, times and the names on lines are
+      // words, and read in the face every other word is set in.
+      fontFamilyLabel: resolveLabelFont(),
+      fontSizeLabel: 12,
       indicator: {
-        volume: {
-          up: o?.volumeUp ?? (isDark ? '#40c78644' : '#008c5344'),
-          down: o?.volumeDown ?? (isDark ? '#e94f5544' : '#cc263144'),
+        // Grey, in every theme. Volume says how much, not which way: the bar
+        // above it already did, and two rows of red and green say it twice.
+        volume: isDark
+          ? { up: '#edebe726', down: '#edebe726' }
+          : { up: '#231e191f', down: '#231e191f' },
+        // Each of these is one line in the indicator's own colour. Everything
+        // it is read against is grey, so two of them on one chart never share
+        // an amber signal line that belongs to neither.
+        macd: {
+          signal: quiet,
+          histogramUp: isDark ? '#edebe74d' : '#231e1940',
+          histogramDown: isDark ? '#edebe724' : '#231e191c',
+          zeroLine: `${quiet}55`,
+        },
+        rsi: { guide: `${quiet}55` },
+        stochastic: { signal: quiet, guide: `${quiet}55` },
+        oscillator: { zeroLine: `${quiet}55` },
+        // One line that jumps to the other side of the price. The jump says
+        // which way; the colour says which indicator.
+        supertrend: { up: 'line', down: 'other' },
+        // These two do say up and down, so they say it like the candles do.
+        adx: { plusDI: up, minusDI: down, guide: `${quiet}55` },
+        ichimoku: {
+          tenkan: '#53cae1',
+          kijun: '#ef852e',
+          senkouA: up,
+          senkouB: down,
+          chikou: quiet,
+          cloudBullish: `${up}22`,
+          cloudBearish: `${down}22`,
         },
       },
+      // Price lines only. Time reads off the axis.
+      layout: { gridColumns: 0 },
     }
   }, [resolvedTheme, activeChartOverrides, surface])
 }

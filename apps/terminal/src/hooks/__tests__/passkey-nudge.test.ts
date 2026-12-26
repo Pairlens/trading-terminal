@@ -56,13 +56,26 @@ describe('both shells mount the dialog', () => {
     'mobile/screens/connect-account-sheet.tsx',
   ]
 
+  test('it is in the set of windows they share', () => {
+    const src = readFileSync(
+      join(SRC, 'components/accounts/connect-dialogs.tsx'),
+      'utf8',
+    )
+    expect(src).toContain('<VaultPasskeyNudgeDialog')
+    expect(src).toContain('passkeyNudgeVenue')
+  })
+
   for (const shell of SHELLS) {
     test(shell, () => {
       const src = readFileSync(join(SRC, shell), 'utf8')
-      expect(src).toContain('VaultPasskeyNudgeDialog')
-      expect(src).toContain('passkeyNudgeVenue')
+      expect(src).toContain('<ConnectDialogs')
     })
   }
+
+  test('the phone keeps its overlay up while the offer is open', () => {
+    const src = readFileSync(join(SRC, SHELLS[1]), 'utf8')
+    expect(src).toContain('flow.passkeyNudgeVenue !== null')
+  })
 })
 
 /**

@@ -8,9 +8,10 @@ updated: 25 DEC 2026
 readTime: 5 min read
 ---
 
-**Trading rather than building?** The short version is that all 23 venues work
-in the desktop app and 15 of them work in a browser, and each asset class doc
-lists what its own venues support. This page is the developer's view.
+**Trading rather than building?** The short version is that all 22 trading venues
+work in the desktop app and 14 of them work in a browser, and each asset class doc
+lists what its own venues support. OpenSea, for NFTs, works in both. This page is
+the developer's view.
 
 Market connectors are plugins that stream data and route orders directly
 between your machine and the venue. Pairlens ships with connectors for major
@@ -20,20 +21,31 @@ chains, and a cross-chain bridge.
 
 ## Bundled connectors
 
-**Centralized exchanges (14).** OKX, Binance, ByBit, Bitvavo, MEXC, KuCoin,
-Gate, Bitget, Coinbase, Kraken, HTX, Crypto.com, Bitfinex, Upbit. Spot only.
+Each of them has a page of its own, with a picture of it at work, the countries
+it leaves out and how to connect it.
 
-**Perpetual futures (5).** Binance Futures, ByBit Futures, OKX Futures, KuCoin
-Futures, Kraken Futures, for linear perpetual swaps. See
+**Centralized exchanges (14).** [OKX](/plugins/okx),
+[Binance](/plugins/binance), [ByBit](/plugins/bybit),
+[Bitvavo](/plugins/bitvavo), [MEXC](/plugins/mexc), [KuCoin](/plugins/kucoin),
+[Gate](/plugins/gate-io), [Bitget](/plugins/bitget),
+[Coinbase](/plugins/coinbase), [Kraken](/plugins/kraken), [HTX](/plugins/htx),
+[Crypto.com](/plugins/crypto-com), [Bitfinex](/plugins/bitfinex) and
+[Upbit](/plugins/upbit). Spot only.
+
+**Perpetual futures (5).** [Binance Futures](/plugins/binance-futures),
+[ByBit Futures](/plugins/bybit-futures), [OKX Futures](/plugins/okx-futures),
+[KuCoin Futures](/plugins/kucoin-futures) and
+[Kraken Futures](/plugins/kraken-futures), for linear perpetual swaps. See
 [perpetual futures](/docs/cex-futures).
 
-**Brokers.** Alpaca, for US equities and ETFs. See
+**Brokers.** [Alpaca](/plugins/alpaca), for US equities and ETFs. See
 [US equities](/docs/equities).
 
-**Prediction markets.** Kalshi and Polymarket, for event contracts. See
+**Prediction markets.** [Kalshi](/plugins/kalshi) and
+[Polymarket](/plugins/polymarket), for event contracts. See
 [prediction markets](/docs/prediction-markets).
 
-**NFTs.** OpenSea, for collection data and Seaport order execution. It is the
+**NFTs.** [OpenSea](/plugins/opensea), for collection data and Seaport order execution. It is the
 one connector serving both halves of its asset class, because it is the only
 NFT venue that answers market data and accepts a signed order over an API a
 browser can call. Reads span Ethereum, Base, Polygon, Arbitrum, Optimism and
@@ -42,29 +54,33 @@ issues free keys without an account and Pairlens fetches one on the first read,
 and you can paste your own for higher limits. See
 [NFT collections](/docs/nft-trading).
 
-**DEX.** Jupiter on Solana, plus an EVM DEX connector spanning Ethereum, Base,
-Arbitrum, BNB Chain, and Polygon through the KyberSwap aggregator.
+**DEX.** [Jupiter](/plugins/jupiter) on Solana, plus an EVM DEX connector
+spanning [Ethereum](/plugins/ethereum), [Base](/plugins/base),
+[Arbitrum](/plugins/arbitrum), [BNB Chain](/plugins/bnb-chain) and
+[Polygon](/plugins/polygon) through the KyberSwap aggregator.
 
-**Bridge.** LI.FI, for moving one asset between the five EVM chains and Solana.
+**Bridge.** [LI.FI](/plugins/lifi), for moving one asset between the five EVM chains and Solana.
 It quotes routes and tracks transfers as public reads, and signs with the wallets
 the DEX connectors already use: the EVM key for an EVM leg, the Solana key for a
 Solana one. See [DEX and wallets](/docs/dex-trading#bridging).
 
-**Solana RPC.** Helius, answering the `rpc:solana` capability that every Solana
+**Solana RPC.** [Helius](/plugins/helius), answering the `rpc:solana` capability that every Solana
 read and send in the terminal goes through. Bring your own key, or run keyless
 against the public node.
 
-**DEX data.** GeckoTerminal as primary and DexPaprika as fallback, both
-read-only. Their prices are for chains only. When an exchange doesn't answer you
-get its error, never the price of a pool with the same name.
+**DEX data.** [GeckoTerminal](/plugins/geckoterminal) as primary and
+[DexPaprika](/plugins/dexpaprika) as fallback, both read-only. Their prices are
+for chains only. When an exchange doesn't answer you get its error, never the
+price of a pool with the same name. [DexScreener](/plugins/dexscreener) adds
+what lies on both sides of a pool.
 
-**NFT data.** CoinGecko NFT, keyless and read-only. It answers a collection's
+**NFT data.** [CoinGecko NFT](/plugins/coingecko-nft), keyless and read-only. It answers a collection's
 floor, volume, supply and holders on every chain, and refuses the book, the
 tape, items, traits and history rather than returning empty ones, so a fresh
 install shows a real floor before anything is configured.
 
-All 23 venues work in the desktop app. In a browser, 15 of them do: Coinbase,
-Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures serve
+All 22 trading venues work in the desktop app, and OpenSea with them. In a browser,
+14 of the 22 do: Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures serve
 REST without CORS headers, so they require the desktop app and refuse cleanly
 with a typed error rather than presenting a dead chart. Binance, ByBit and
 OKX futures all reach a browser, so three of the five perpetual venues trade

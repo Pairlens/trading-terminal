@@ -166,7 +166,7 @@ def compute(ctx):
 
 export const BOLLINGER_BANDS_MODULE = `"""Band maths for the Bollinger Bands indicator.
 
-Any .py file next to main.py is importable by its name — this one is
+Any .py file next to main.py is importable by its name: this one is
 \`import bands\` / \`from bands import bollinger\`.
 """
 
@@ -174,7 +174,7 @@ from pairlens.ta import bb
 
 
 def bollinger(src, length, mult):
-    """(basis, upper, lower) — a thin wrapper so main.py stays declarative."""
+    """(basis, upper, lower): a thin wrapper so main.py stays declarative."""
     return bb(src, length, mult)
 `
 
@@ -311,7 +311,7 @@ meta = strategy(
     # Protective exits, as fractions of the entry price. The backtester checks
     # these against every bar's high/low before it looks at the position below,
     # and a bot deployed from this script runs the exact same check on the same
-    # code — so what you see the stop do here is what it will do live.
+    # code, so what you see the stop do here is what it will do live.
     stop_loss=0.03,
     take_profit=0.06,
     min_bars=60,
@@ -403,7 +403,7 @@ def compute(ctx):
     uptrend = ctx.close > trend
 
     # ta crossings come back as 1.0/0.0 floats, not booleans, so combine them
-    # with a mask by multiplying — \`&\` would raise on a float array.
+    # with a mask by multiplying: \`&\` would raise on a float array.
     entries = crossover(value, float(ctx.params.oversold)) * uptrend
     exits = crossunder(value, float(ctx.params.overbought))
 
@@ -446,7 +446,7 @@ meta = strategy(
     allow_short=False,
     # No fixed take-profit: the whole point of a breakout is that you don't
     # know how far it runs. The trailing stop rides the move up and closes it
-    # once price gives back 5% from the best price since entry — and because
+    # once price gives back 5% from the best price since entry, and because
     # it lives here, the bot applies it bar by bar exactly as the tester did.
     trailing_stop=0.05,
     stop_loss=0.03,

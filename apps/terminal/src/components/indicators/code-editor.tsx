@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
+
+import { codeKnobs } from './code-knobs'
 
 import type { SdkCompletion } from '@/lib/python/sdk-completions'
 import type {
@@ -13,6 +15,7 @@ import type {
 } from '@codemirror/autocomplete'
 import type { Diagnostic } from '@codemirror/lint'
 import type { EditorView } from '@codemirror/view'
+import { importChunk } from '@/lib/lazy-chunk'
 import {
   MEMBER_COMPLETIONS,
   PAIRLENS_COMPLETIONS,
@@ -45,6 +48,8 @@ type CodeEditorProps = {
    * buffer without the workbench reaching into CodeMirror itself.
    */
   onInsertReady?: (insert: ((text: string) => void) | null) => void
+  /** A number in the code was dragged to another value. */
+  onKnobDragged?: () => void
   className?: string
 }
 
@@ -149,6 +154,29 @@ function sdkSymbolAt(
   return entry ? { entry, start, end } : null
 }
 
+/** The one stretch where two texts differ, or null when they are the same. */
+export function smallestChange(
+  before: string,
+  after: string,
+): { from: number; to: number; insert: string } | null {
+  if (before === after) return null
+  const most = Math.min(before.length, after.length)
+  let from = 0
+  while (from < most && before[from] === after[from]) from += 1
+  let tail = 0
+  while (
+    tail < most - from &&
+    before[before.length - 1 - tail] === after[after.length - 1 - tail]
+  ) {
+    tail += 1
+  }
+  return {
+    from,
+    to: before.length - tail,
+    insert: after.slice(from, after.length - tail),
+  }
+}
+
 /**
  * Minimal CodeMirror 6 wrapper (Python). The editor is created imperatively in
  * an effect — CodeMirror is browser-only, and the route module may still be
@@ -160,6 +188,9 @@ function sdkSymbolAt(
  * Lezer-tree linter that surfaces Python syntax errors as you type without
  * paying for a Pyodide round trip.
  *
+ * Until it is ready, and if it never is, the same code stands there as plain
+ * text that can be edited: a workbench with nothing in it reads as lost work.
+ *
  * Styling uses the app's CSS variables so the editor follows the active theme
  * (light/dark and theme plugins) without a bundled CodeMirror theme.
  */
@@ -170,10 +201,13 @@ export function CodeEditor({
   onRun,
   filePath,
   onInsertReady,
+  onKnobDragged,
   className,
 }: CodeEditorProps) {
   const { t } = useTranslation()
+  const [live, setLive] = useState(false)
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const plainRef = useRef<HTMLTextAreaElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
   const valueRef = useRef(value)
   const onChangeRef = useRef(onChange)
@@ -181,66 +215,98 @@ export function CodeEditor({
   const onRunRef = useRef(onRun)
   const filePathRef = useRef(filePath)
   const onInsertReadyRef = useRef(onInsertReady)
+  const onKnobDraggedRef = useRef(onKnobDragged)
   const tRef = useRef(t)
   onChangeRef.current = onChange
   onSaveRef.current = onSave
   onRunRef.current = onRun
   filePathRef.current = filePath
   onInsertReadyRef.current = onInsertReady
+  onKnobDraggedRef.current = onKnobDragged
   tRef.current = t
 
   useEffect(() => {
+    // Read once, here: a panel that is hidden for a moment while this loads
+    // must not leave the editor unmade.
+    const host = containerRef.current
+    if (!host) return
     let cancelled = false
     let view: EditorView | null = null
 
-    void (async () => {
+    const start = async () => {
       const [
         { basicSetup },
-        { EditorView: View, keymap, hoverTooltip },
-        { Prec },
+        viewModule,
+        stateModule,
         { python, pythonLanguage },
         { HighlightStyle, indentUnit, syntaxHighlighting, syntaxTree },
         { linter },
         { tags },
       ] = await Promise.all([
-        import('codemirror'),
-        import('@codemirror/view'),
-        import('@codemirror/state'),
-        import('@codemirror/lang-python'),
-        import('@codemirror/language'),
-        import('@codemirror/lint'),
-        import('@lezer/highlight'),
+        importChunk(() => import('codemirror')),
+        importChunk(() => import('@codemirror/view')),
+        importChunk(() => import('@codemirror/state')),
+        importChunk(() => import('@codemirror/lang-python')),
+        importChunk(() => import('@codemirror/language')),
+        importChunk(() => import('@codemirror/lint')),
+        importChunk(() => import('@lezer/highlight')),
       ])
-      if (cancelled || !containerRef.current) return
+      if (cancelled) return
+      const { EditorView: View, keymap, hoverTooltip } = viewModule
+      const { Prec } = stateModule
 
       const theme = View.theme({
         '&': {
           height: '100%',
-          fontSize: '12.5px',
+          fontSize: '12px',
           backgroundColor: 'transparent',
           color: 'var(--foreground)',
         },
         '&.cm-focused': { outline: 'none' },
         '.cm-scroller': {
           fontFamily: 'var(--font-mono)',
-          lineHeight: '1.55',
+          lineHeight: '19.6px',
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'var(--key) transparent',
         },
-        '.cm-content': { caretColor: 'var(--primary)' },
-        '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--primary)' },
+        '.cm-content': {
+          caretColor: 'var(--foreground)',
+          padding: '4px 0 14px',
+        },
+        '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--foreground)' },
         '.cm-gutters': {
           backgroundColor: 'transparent',
-          color: 'var(--muted-foreground)',
+          color: 'color-mix(in oklab, var(--quiet) 62%, transparent)',
           border: 'none',
-          opacity: '0.7',
         },
         '.cm-activeLine': {
-          backgroundColor:
-            'color-mix(in oklch, var(--accent) 35%, transparent)',
+          backgroundColor: 'color-mix(in oklab, var(--well) 70%, transparent)',
         },
         '.cm-activeLineGutter': {
           backgroundColor: 'transparent',
           color: 'var(--foreground)',
         },
+        '.cm-foldPlaceholder': {
+          backgroundColor: 'var(--raised)',
+          color: 'var(--quiet)',
+          border: 'none',
+        },
+        // A number you can drag: a solid block in the section's gold.
+        '.cm-knob': {
+          display: 'inline-block',
+          margin: '0 1px',
+          padding: '0 6px',
+          borderRadius: '6px',
+          backgroundColor: 'var(--section-indicators)',
+          color: 'var(--ink)',
+          fontWeight: '600',
+          cursor: 'ew-resize',
+          touchAction: 'none',
+          transition: 'transform .12s',
+        },
+        '.cm-knob *': { color: 'var(--ink)' },
+        '.cm-knob:hover': { transform: 'scale(1.12)' },
+        '.cm-knob:active': { transform: 'scale(1.2)' },
         '&.cm-focused > .cm-scroller .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection':
           {
             backgroundColor:
@@ -256,14 +322,25 @@ export function CodeEditor({
           outline: 'none',
         },
         '.cm-tooltip': {
-          backgroundColor: 'var(--popover)',
-          color: 'var(--popover-foreground)',
-          border: '1px solid var(--border)',
-          borderRadius: 'calc(var(--radius) - 4px)',
+          backgroundColor: 'var(--float)',
+          color: 'var(--foreground)',
+          border: 'none',
+          borderRadius: '10px',
+          overflow: 'hidden',
+          boxShadow: '0 12px 32px -8px rgb(0 0 0 / .45)',
         },
-        '.cm-tooltip-autocomplete ul li[aria-selected]': {
-          backgroundColor: 'var(--accent)',
-          color: 'var(--accent-foreground)',
+        '.cm-tooltip.cm-tooltip-autocomplete > ul': {
+          fontFamily: 'var(--font-mono)',
+          fontSize: '12px',
+          padding: '4px',
+        },
+        '.cm-tooltip.cm-tooltip-autocomplete > ul > li': {
+          padding: '3px 8px',
+          borderRadius: '6px',
+        },
+        '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+          backgroundColor: 'var(--raised)',
+          color: 'var(--foreground)',
         },
         // Signature + prose for SDK symbols, shared by the completion tooltip
         // and the hover card so both read the same way.
@@ -273,53 +350,68 @@ export function CodeEditor({
           fontFamily: 'var(--font-sans)',
           fontSize: '12px',
           lineHeight: '1.55',
-          color: 'var(--popover-foreground)',
+          color: 'var(--foreground)',
         },
         '.cm-sdk-doc-signature': {
           display: 'block',
           fontFamily: 'var(--font-mono)',
-          fontSize: '11.5px',
-          color: 'var(--primary)',
+          fontSize: '12px',
+          color: 'var(--asset-dex-text)',
           marginBottom: '5px',
           overflowWrap: 'anywhere',
         },
         '.cm-sdk-doc-info': {
           display: 'block',
-          color: 'var(--muted-foreground)',
+          color: 'var(--quiet)',
         },
         '.cm-panels': {
-          backgroundColor: 'var(--muted)',
+          backgroundColor: 'var(--well)',
           color: 'var(--foreground)',
+        },
+        '.cm-panels.cm-panels-bottom': { borderTop: 'none' },
+        '.cm-panels.cm-panels-top': { borderBottom: 'none' },
+        '.cm-panel.cm-search': { fontFamily: 'var(--font-text)' },
+        '.cm-textfield': {
+          backgroundColor: 'var(--raised)',
+          border: 'none',
+          borderRadius: '8px',
+          padding: '5px 8px',
+        },
+        '.cm-button': {
+          backgroundImage: 'none',
+          backgroundColor: 'var(--raised)',
+          border: 'none',
+          borderRadius: '8px',
+          padding: '5px 10px',
         },
       })
 
-      // Warm Precision syntax palette: primary for keywords, the chart series
-      // hues for literals — concrete colors come from the CSS variables, so
-      // both themes (and theme plugins) restyle the code automatically.
+      // The code speaks in the class colours' readable variants: they are the
+      // one set of hues that is legible on every theme, light and dark.
       const highlight = HighlightStyle.define([
-        { tag: tags.keyword, color: 'var(--primary)', fontWeight: '500' },
+        { tag: tags.keyword, color: 'var(--asset-dex-text)' },
         {
           tag: [tags.string, tags.special(tags.string)],
-          color: 'var(--chart-2)',
+          color: 'var(--asset-prediction-text)',
         },
-        { tag: [tags.number, tags.bool, tags.null], color: 'var(--chart-4)' },
         {
-          tag: tags.comment,
-          color: 'var(--muted-foreground)',
-          fontStyle: 'italic',
+          tag: [tags.number, tags.bool, tags.null],
+          color: 'var(--asset-spot-text)',
         },
+        { tag: tags.comment, color: 'var(--quiet)', fontStyle: 'italic' },
         {
           tag: [
             tags.function(tags.variableName),
             tags.function(tags.propertyName),
+            tags.className,
+            tags.typeName,
           ],
-          color: 'var(--chart-5)',
+          color: 'var(--asset-memecoin-text)',
         },
-        { tag: [tags.className, tags.typeName], color: 'var(--chart-3)' },
         { tag: tags.propertyName, color: 'var(--foreground)' },
         {
           tag: [tags.operator, tags.punctuation],
-          color: 'var(--muted-foreground)',
+          color: 'var(--foreground)',
         },
         { tag: tags.definition(tags.variableName), color: 'var(--foreground)' },
       ])
@@ -453,7 +545,7 @@ export function CodeEditor({
       )
 
       view = new View({
-        parent: containerRef.current,
+        parent: host,
         doc: valueRef.current,
         extensions: [
           // Cmd/Ctrl+S and Cmd/Ctrl+Enter must win over the default keymap in
@@ -485,6 +577,18 @@ export function CodeEditor({
           indentUnit.of('    '),
           theme,
           syntaxHighlighting(highlight),
+          // Only the entry module declares inputs, so only it has blocks.
+          ...(filePathRef.current === ENTRY_FILE
+            ? [
+                codeKnobs(
+                  { view: viewModule, state: stateModule },
+                  {
+                    title: () => tRef.current('indicatorsPage.dragToChange'),
+                    onDragged: () => onKnobDraggedRef.current?.(),
+                  },
+                ),
+              ]
+            : []),
           View.updateListener.of((update) => {
             if (update.docChanged) {
               const doc = update.state.doc.toString()
@@ -495,6 +599,15 @@ export function CodeEditor({
         ],
       })
       viewRef.current = view
+      // Somebody who started typing in the plain text keeps their place.
+      const plain = plainRef.current
+      if (plain && document.activeElement === plain) {
+        view.dispatch({
+          selection: { anchor: plain.selectionStart, head: plain.selectionEnd },
+        })
+        view.focus()
+      }
+      setLive(true)
       // Hand the workbench a way to drop text at the cursor (SDK reference
       // snippets). Replaces the selection if there is one, then focuses back.
       onInsertReadyRef.current?.((text: string) => {
@@ -507,33 +620,72 @@ export function CodeEditor({
         })
         target.focus()
       })
-    })()
+    }
+
+    // The code is on screen either way, see the plain text below.
+    start().catch((error: unknown) => {
+      console.error('[code-editor] could not start', error)
+    })
 
     return () => {
       cancelled = true
+      setLive(false)
       onInsertReadyRef.current?.(null)
       view?.destroy()
       viewRef.current = null
     }
   }, [])
 
-  // External value changes (script switch, template insert) replace the doc.
+  // A value that changed outside the editor: a tile that was dragged, the
+  // assistant, a formatter. Only the part that differs is replaced, so the
+  // cursor and the scroll stay where they are.
   useEffect(() => {
     valueRef.current = value
     const view = viewRef.current
     if (!view) return
-    const current = view.state.doc.toString()
-    if (current !== value) {
-      view.dispatch({
-        changes: { from: 0, to: current.length, insert: value },
-      })
-    }
+    const change = smallestChange(view.state.doc.toString(), value)
+    if (change) view.dispatch({ changes: change })
   }, [value])
 
   return (
     <div
-      ref={containerRef}
-      className={cn('h-full min-h-0 overflow-hidden text-left', className)}
-    />
+      className={cn(
+        'relative h-full min-h-0 overflow-hidden text-left',
+        className,
+      )}
+    >
+      <div className="h-full" ref={containerRef} />
+      {live ? null : (
+        // The code itself, from the first frame, on the lines the editor is
+        // about to put it on. If the editor never comes (a dropped connection,
+        // a stale tab), this is still the code and can still be edited.
+        <textarea
+          aria-label={filePath}
+          autoCapitalize="off"
+          autoCorrect="off"
+          className="absolute inset-0 resize-none overflow-auto bg-transparent pt-1 pb-3.5 font-mono text-[12px] leading-[19.6px] whitespace-pre text-foreground outline-none"
+          onChange={(event) => {
+            valueRef.current = event.target.value
+            onChange(event.target.value)
+          }}
+          onKeyDown={(event) => {
+            if (!(event.metaKey || event.ctrlKey)) return
+            if (event.key === 's') onSave?.()
+            else if (event.key === 'Enter') onRun?.()
+            else return
+            event.preventDefault()
+          }}
+          ref={plainRef}
+          spellCheck={false}
+          style={{ paddingLeft: `calc(${gutterDigits(value)}ch + 28px)` }}
+          value={value}
+        />
+      )}
+    </div>
   )
+}
+
+/** How wide the line numbers will be, so the text does not step aside. */
+function gutterDigits(text: string): number {
+  return String(text.split('\n').length).length
 }

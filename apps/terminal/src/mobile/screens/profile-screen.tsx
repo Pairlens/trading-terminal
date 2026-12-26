@@ -1,94 +1,64 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Profile on the phone — the detail behind the avatar row in Settings.
+ * Your profile on the phone: the name and the picture other people see, and
+ * the way out of the account.
  *
- * It used to be two `<p>` tags. Everything an account owner might actually
- * want from a phone was somewhere else: the photo could only be changed on a
- * desktop (which is backwards — the camera is HERE), the display name could
- * not be changed at all, and there was no way to sign out of the mobile
- * terminal short of clearing site data.
+ * Changing them goes through the hook the desktop's settings use
+ * (`useProfileEditor`), so both refuse the same names and the same files, and
+ * a name changed on the phone is the name the laptop shows on its next focus.
  *
- * Every write goes through the same call the desktop dialog makes —
- * `api.uploadAvatar` / `api.removeAvatar` / `authClient.updateUser` — and
- * invalidates the same two query keys, so a name changed on the phone is the
- * name the laptop shows on its next focus. The file limits and the tutorial
- * reset are shared modules (`@/lib/avatar`, `@/hooks/use-reset-tutorial`)
- * rather than copies: two surfaces enforcing "5MB, png/jpeg/webp" from two
- * literals is a drift waiting to happen.
- *
- * Feedback is toasts, not the desktop's inline error/success lines. A phone
- * form is one column tall and the message would land below the fold as often
- * as not.
+ * Signed in or not is a whole different screen, and swapping between them is
+ * exactly what has to happen the moment a sign-out lands while this one is up.
  */
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { memo, useRef, useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Camera,
+  CircleUser,
   Cloud,
-  CloudUpload,
   Loader2,
-  LogIn,
   LogOut,
   RefreshCw,
   RotateCcw,
+  Trash2,
   UserRound,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@pairlens/ui/components/ui/alert-dialog'
-import { Button } from '@pairlens/ui/components/ui/button'
-import { Input } from '@pairlens/ui/components/ui/input'
-import { MobileRow } from '../primitives/mobile-row'
-import { authClient, hasAppServer } from '@/lib/auth-client'
-import { api, clearSessionCache, queryKeys, resolveUrl } from '@/lib/api'
-import {
-  ALLOWED_IMAGE_TYPES,
-  AVATAR_ACCEPT,
-  MAX_IMAGE_SIZE_BYTES,
-} from '@/lib/avatar'
+import { AskSheet } from '../primitives/ask-sheet'
+import { FactRow, FactRows } from '../primitives/fact-rows'
+import { FullScreenOverlay } from '../primitives/full-screen-overlay'
+import { NameField } from '../primitives/name-field'
+import { BigButton } from '../primitives/phone-kit'
+import { PRESS } from '../primitives/press'
+import type { ChangeEvent } from 'react'
+import { useProfileEditor } from '@/hooks/use-profile-editor'
 import { useResetTutorial } from '@/hooks/use-reset-tutorial'
-import { useOptimisticSession } from '@/lib/session'
-import { useAppVersion } from '@/lib/app-version'
-import { haptic } from '@/lib/haptics'
-import { isStandalone } from '@/lib/platform'
-import { manualUpdateCheck } from '@/lib/update-check'
 import { track } from '@/lib/analytics-events'
-
-/** Shared with the Settings list row, which draws the same circle. */
-export function initialsFrom(name: string): string {
-  const derived = name
-    .split(/[\s.@_-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((segment) => segment[0]?.toUpperCase() ?? '')
-    .join('')
-  return derived || 'PL'
-}
+import { api, clearSessionCache, queryKeys, resolveUrl } from '@/lib/api'
+import { useAppVersion } from '@/lib/app-version'
+import { authClient, hasAppServer } from '@/lib/auth-client'
+import { AVATAR_ACCEPT } from '@/lib/avatar'
+import { fitTitle } from '@/lib/fit-title'
+import { haptic } from '@/lib/haptics'
+import { toast } from '@/lib/messages'
+import { isStandalone } from '@/lib/platform'
+import { useOptimisticSession } from '@/lib/session'
+import { manualUpdateCheck } from '@/lib/update-check'
+import { PUBLIC_NAME_LENGTH } from '@/lib/workspace-store/public-name'
 
 /**
- * Who is signed in, resolved once for the Settings row and this screen.
+ * Who is signed in, for the top of Settings and for this screen.
  *
- * Same precedence the desktop layout uses: the App Server's user record wins
- * over the session copy (it is the one that changes when the name is edited),
- * and an uploaded avatar wins over whatever the auth provider handed us. The
- * two queries are the same keys `_terminal` already holds, so this reads the
- * warm cache rather than issuing anything.
+ * Same order the desktop uses: the App Server's record wins over the session's
+ * copy (it is the one that changes when the name is edited), and an uploaded
+ * picture wins over what the sign-in brought. Both queries are the ones
+ * `_terminal` already holds, so this reads a warm cache.
  */
 export function useProfileIdentity() {
   const { session } = useOptimisticSession()
-
   const { data: currentUser } = useQuery({
     queryKey: queryKeys.currentUser(),
     queryFn: () => api.getCurrentUser(),
@@ -101,107 +71,79 @@ export function useProfileIdentity() {
   })
 
   const email = currentUser?.email ?? session?.user.email ?? ''
-  const name =
-    currentUser?.name ?? session?.user.name ?? email.split('@')[0] ?? ''
   const customAvatarUrl = resolveUrl(userSettings?.avatarUrl) ?? null
-
   return {
     session,
     email,
-    name,
-    /** Non-null only when the user uploaded one — gates the Remove action. */
+    name: currentUser?.name ?? session?.user.name ?? email.split('@')[0] ?? '',
+    /** Only the picture the user uploaded, which is the one to remove. */
     customAvatarUrl,
+    /** The one that came with the sign-in. */
+    image: currentUser?.image ?? session?.user.image ?? undefined,
     avatarUrl:
       customAvatarUrl ?? currentUser?.image ?? session?.user.image ?? undefined,
-    initials: initialsFrom(name || email),
   }
 }
 
-/**
- * Signed in or not is a whole different screen, not a branch inside one — and
- * swapping between them is exactly what has to happen the moment sign-out
- * lands, while this detail is still on top of the stack.
- */
-export const ProfileScreen = memo(function ProfileScreen() {
+const initialOf = (name: string): string => [...name.trim()][0] ?? ''
+
+/** Your picture, or the first letter of your name, on iris. */
+export function ProfileMark({
+  name,
+  url,
+}: {
+  /** Empty for nobody. */
+  name: string
+  url: string | undefined
+}) {
+  // By address, so a new picture gets its own try.
+  const [broken, setBroken] = useState<string | null>(null)
+  if (url && url !== broken) {
+    return (
+      <img
+        alt=""
+        className="size-[46px] shrink-0 rounded-[15px] object-cover"
+        onError={() => setBroken(url)}
+        src={url}
+      />
+    )
+  }
+  return (
+    <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[15px] bg-field-iris font-display text-[25px] leading-none font-bold text-ink uppercase">
+      {initialOf(name) || <UserRound aria-hidden className="size-6" />}
+    </span>
+  )
+}
+
+export const ProfileScreen = memo(function ProfileScreen({
+  onClose,
+}: {
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
   const { session } = useOptimisticSession()
-  return session ? <SignedInProfile /> : <SignedOutProfile />
+  return (
+    <FullScreenOverlay onBack={onClose} title={t('settings.nav.profile')}>
+      <div className="flex min-h-full flex-col px-4">
+        {session ? <SignedIn /> : <SignedOut />}
+        <Version />
+      </div>
+    </FullScreenOverlay>
+  )
 })
 
-function SignedInProfile() {
+const NAME = { size: 50, height: 138, leading: 0.94 }
+
+function SignedIn() {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
+  const { email, name: userName, image, customAvatarUrl } = useProfileIdentity()
   const fileRef = useRef<HTMLInputElement>(null)
-  const [confirmSignOut, setConfirmSignOut] = useState(false)
+  const editor = useProfileEditor({ userName, customAvatarUrl })
+  const { name, avatarUrl, poses, busy, said, uploading } = editor
+  const [asking, setAsking] = useState(false)
 
-  const {
-    avatarUrl,
-    customAvatarUrl,
-    email,
-    initials,
-    name: storedName,
-  } = useProfileIdentity()
-
-  const [displayName, setDisplayName] = useState(storedName)
-  // Follows the account when it changes underneath (another device renamed
-  // it, or our own save landed) — never mid-keystroke, since the stored name
-  // only moves on a write.
-  useEffect(() => {
-    setDisplayName(storedName)
-  }, [storedName])
-
-  const invalidateUserQueries = useCallback(async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: queryKeys.currentUser() }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.userSettings() }),
-    ])
-  }, [queryClient])
-
-  const saveName = useMutation({
-    mutationFn: async () => {
-      const name = displayName.trim()
-      if (!name) throw new Error(t('settings.profile.nameRequired'))
-      const result = await authClient.updateUser({ name })
-      if (result.error) {
-        throw new Error(
-          result.error.message ?? t('settings.profile.nameUpdateFailed'),
-        )
-      }
-    },
-    onSuccess: async () => {
-      await invalidateUserQueries()
-      toast.success(t('settings.profile.savedSuccess'))
-    },
-    onError: (error: Error) => toast.error(error.message),
-  })
-
-  const uploadAvatar = useMutation({
-    mutationFn: async (file: File) => {
-      // Refused here rather than at the server: a photo off the camera roll
-      // is routinely tens of megabytes on a connection that is charging for
-      // them.
-      if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-        throw new Error(t('settings.profile.invalidImageType'))
-      }
-      if (file.size > MAX_IMAGE_SIZE_BYTES) {
-        throw new Error(t('settings.profile.imageTooLarge'))
-      }
-      return api.uploadAvatar(file)
-    },
-    onSuccess: async () => {
-      await invalidateUserQueries()
-      toast.success(t('settings.profile.imageUpdated'))
-    },
-    onError: (error: Error) => toast.error(error.message),
-  })
-
-  const removeAvatar = useMutation({
-    mutationFn: () => api.removeAvatar(),
-    onSuccess: async () => {
-      await invalidateUserQueries()
-      toast.success(t('settings.profile.imageRemoved'))
-    },
-    onError: (error: Error) => toast.error(error.message),
-  })
+  const picture = avatarUrl ?? image
+  const shown = name.trim() || t('settings.profile.namePlaceholder')
 
   const signOut = useMutation({
     mutationFn: async () => {
@@ -219,276 +161,216 @@ function SignedInProfile() {
       toast.error(t('userMenu.signOut'), { description: error.message }),
   })
 
-  const busy =
-    saveName.isPending || uploadAvatar.isPending || removeAvatar.isPending
-  const trimmed = displayName.trim()
-  const dirty = trimmed.length > 0 && trimmed !== storedName
-
-  const onPickFile = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0]
-      // Reset first: picking the same file twice in a row fires no change
-      // event otherwise, and "it did nothing" is indistinguishable from a
-      // failed upload.
-      event.target.value = ''
-      if (file) uploadAvatar.mutate(file)
-    },
-    [uploadAvatar],
-  )
+  const onPick = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = event.target.files?.[0]
+    // Empty again first: the same file twice in a row fires no change, and
+    // "nothing happened" looks just like an upload that failed.
+    event.target.value = ''
+    if (picked) editor.upload(picked)
+  }
 
   return (
-    <div className="pb-8">
-      <div className="flex flex-col items-center px-4 pt-2">
-        <button
-          aria-label={t('settings.profile.uploadImage')}
-          className="relative"
-          disabled={busy}
-          onClick={() => fileRef.current?.click()}
-          type="button"
+    <>
+      <section className="relative flex h-[290px] shrink-0 items-end gap-3 overflow-hidden rounded-[28px] bg-field-iris px-5 pb-4 text-ink">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -top-[54px] -right-3 font-display text-[400px] leading-none font-bold tracking-[-0.08em] uppercase opacity-15 select-none"
         >
-          <AvatarCircle initials={initials} size={76} url={avatarUrl} />
-          <span className="absolute -bottom-0.5 -right-0.5 flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_0_0_3px_var(--background)]">
-            {uploadAvatar.isPending ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Camera className="size-3.5" />
-            )}
-          </span>
-        </button>
+          {initialOf(shown)}
+        </span>
+        {picture ? (
+          <img
+            alt=""
+            className="absolute top-5 left-5 size-[92px] rounded-[26px] object-cover"
+            src={picture}
+          />
+        ) : null}
+        <h3
+          className="relative min-w-0 flex-1 pb-1 font-display leading-[0.94] font-bold tracking-[-0.065em] wrap-anywhere"
+          style={{ fontSize: fitTitle(shown, { ...NAME, width: 190 }) }}
+        >
+          {shown}
+        </h3>
         <input
           accept={AVATAR_ACCEPT}
           className="hidden"
-          onChange={onPickFile}
+          onChange={onPick}
           ref={fileRef}
           type="file"
         />
-
-        <p className="mt-3 max-w-full truncate text-[17px] font-semibold leading-tight text-foreground">
-          {storedName}
-        </p>
-        <p className="mt-1 max-w-full truncate text-[12.5px] text-muted-foreground">
-          {email}
-        </p>
-
-        <div className="mt-2.5 flex items-center gap-2">
-          <Button
-            className="h-8 px-3 text-[12.5px]"
+        <div className="relative flex shrink-0 gap-1.5">
+          {avatarUrl ? (
+            <button
+              aria-label={t('mobile.profile.removePhoto')}
+              className="pl-press flex size-12 items-center justify-center rounded-2xl bg-ink/12 disabled:opacity-50"
+              disabled={busy}
+              onClick={editor.removeAvatar}
+              type="button"
+              {...PRESS}
+            >
+              <Trash2 aria-hidden className="size-[19px]" />
+            </button>
+          ) : null}
+          <button
+            aria-label={t('mobile.profile.choosePhoto')}
+            className="pl-press flex h-12 items-center gap-2 rounded-2xl bg-ink px-[15px] text-base font-semibold text-cream disabled:opacity-60"
             disabled={busy}
             onClick={() => fileRef.current?.click()}
-            size="sm"
-            variant="outline"
+            type="button"
+            {...PRESS}
           >
-            {uploadAvatar.isPending
-              ? t('settings.profile.uploading')
-              : t('settings.profile.uploadImage')}
-          </Button>
-          {customAvatarUrl ? (
-            <Button
-              className="h-8 px-3 text-[12.5px]"
-              disabled={busy}
-              onClick={() => removeAvatar.mutate()}
-              size="sm"
-              variant="ghost"
-            >
-              {removeAvatar.isPending ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : null}
-              {t('settings.profile.remove')}
-            </Button>
-          ) : null}
+            {uploading ? (
+              <Loader2 aria-hidden className="size-[19px] animate-spin" />
+            ) : (
+              <Camera aria-hidden className="size-[19px]" />
+            )}
+            {avatarUrl
+              ? null
+              : t(
+                  uploading
+                    ? 'mobile.profile.photoSending'
+                    : 'mobile.profile.photo',
+                )}
+          </button>
         </div>
-        <p className="mt-2 text-center text-[11px] leading-relaxed text-muted-foreground">
-          {t('settings.profile.imageHint')}
-        </p>
-      </div>
+      </section>
 
-      <div className="px-4">
-        <FieldLabel>{t('settings.profile.displayName')}</FieldLabel>
-        <div className="flex items-center gap-2">
-          <Input
-            aria-label={t('settings.profile.displayName')}
-            autoCapitalize="words"
-            // 16px or iOS zooms the whole shell on focus and never zooms back.
-            className="h-11 flex-1 text-[16px]"
-            disabled={busy}
-            enterKeyHint="done"
-            onChange={(event) => setDisplayName(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                if (dirty) saveName.mutate()
-              }
-            }}
-            placeholder={t('settings.profile.namePlaceholder')}
-            value={displayName}
-          />
-          <Button
-            className="h-11 shrink-0 px-4"
-            disabled={!dirty || busy}
-            onClick={() => saveName.mutate()}
-          >
-            {saveName.isPending ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : null}
-            {t('common.save')}
-          </Button>
-        </div>
-        {/* Read-only everywhere: no change-email flow exists in the product. */}
-        <FieldLabel>{t('settings.profile.email')}</FieldLabel>
-        <div className="flex min-h-11 items-center rounded-xl bg-[color:var(--pl-wash)] px-3.5 shadow-[inset_0_0_0_1px_var(--pl-edge)]">
-          <span className="min-w-0 truncate text-[13.5px] text-muted-foreground">
-            {email}
-          </span>
-        </div>
-      </div>
-
-      <SectionLabel>{t('mobile.settings.accountHeader')}</SectionLabel>
-      <ReplayTutorialRow />
-      <MobileRow
-        disabled={signOut.isPending}
-        leading={<LogOut className="size-[18px] text-destructive" />}
-        onPress={() => setConfirmSignOut(true)}
-        title={
-          <span className="text-destructive">
-            {signOut.isPending
-              ? t('userMenu.signingOut')
-              : t('userMenu.signOut')}
-          </span>
-        }
+      <NameField
+        aria-invalid={poses}
+        autoCapitalize="words"
+        canSave={editor.canSave}
+        className="mt-5"
+        disabled={busy}
+        label={t('settings.profile.displayName')}
+        maxLength={PUBLIC_NAME_LENGTH}
+        onChange={editor.setName}
+        onSave={editor.saveName}
+        placeholder={t('settings.profile.namePlaceholder')}
+        saving={editor.saving}
+        value={name}
       />
+      <p
+        className={cn(
+          'mt-2.5 text-sm leading-[1.4]',
+          poses || said?.bad
+            ? 'font-semibold text-destructive'
+            : said
+              ? 'font-semibold'
+              : 'text-quiet',
+        )}
+        role="status"
+      >
+        {poses
+          ? t('workspaceStore.share.onlyPairlens')
+          : (said?.text ?? t('settings.profile.nameHint'))}
+      </p>
 
-      <VersionFooter />
-
-      {/* The overlay this screen lives in is z-60 and the dialog's own backdrop
-          is z-50, so it would sit behind. One scrim of our own, and the popup
-          raised above it — same pair the account detail uses. */}
-      {confirmSignOut ? (
-        <div aria-hidden className="pl-scrim fixed inset-0 z-[69]" />
-      ) : null}
-      <AlertDialog onOpenChange={setConfirmSignOut} open={confirmSignOut}>
-        <AlertDialogContent className="z-[70]" size="sm">
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('mobile.settings.signOutTitle')}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('mobile.settings.signOutBody')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(event) => {
-                event.preventDefault()
-                setConfirmSignOut(false)
-                signOut.mutate()
-              }}
-              variant="destructive"
-            >
-              {t('userMenu.signOut')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+      <div className="mt-2.5 mb-6">
+        <FactRows>
+          <FactRow name={t('settings.profile.email')}>{email}</FactRow>
+          <Tutorial />
+        </FactRows>
+      </div>
+      <BigButton
+        className="mt-auto shrink-0 bg-card"
+        disabled={signOut.isPending}
+        onClick={() => setAsking(true)}
+      >
+        <LogOut aria-hidden className="size-[19px]" />
+        {t('userMenu.signOut')}
+      </BigButton>
+      <AskSheet
+        body={t('mobile.settings.signOutBody')}
+        no={t('common.cancel')}
+        onOpenChange={setAsking}
+        onYes={() => {
+          haptic('impact')
+          setAsking(false)
+          signOut.mutate()
+        }}
+        open={asking}
+        title={t('mobile.settings.signOutTitle')}
+        yes={t('userMenu.signOut')}
+      />
+    </>
   )
 }
 
-/**
- * Signed out, the screen's job is to say what an account buys — the same three
- * promises the desktop prompt makes, at a density that does not need a card
- * inside a card to hold them.
- */
-function SignedOutProfile() {
+/** Signed out, the screen says what an account adds, and nothing else. */
+function SignedOut() {
   const { t } = useTranslation()
-
   const benefits = [
-    { icon: Cloud, text: t('settings.profile.signInBenefitSync') },
-    { icon: UserRound, text: t('settings.profile.signInBenefitProfile') },
-    { icon: CloudUpload, text: t('settings.profile.signInBenefitBackup') },
+    { icon: RefreshCw, text: t('settings.profile.signInBenefitSync') },
+    { icon: CircleUser, text: t('settings.profile.signInBenefitProfile') },
+    { icon: Cloud, text: t('settings.profile.signInBenefitBackup') },
   ]
-
   return (
-    <div className="pb-8">
-      <div className="flex flex-col items-center px-4 pt-2 text-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-[color:var(--pl-wash-strong)]">
-          <UserRound className="size-7 text-muted-foreground" />
-        </span>
-        <p className="mt-3 text-[17px] font-semibold leading-tight text-foreground">
+    <>
+      <section className="rounded-[28px] bg-field-iris px-5 pt-6 pb-5 text-ink">
+        <h3 className="font-display text-[42px] leading-[0.92] font-bold tracking-[-0.065em] text-balance">
           {t('settings.profile.signInTitle')}
-        </p>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
+        </h3>
+        <p className="mt-3 text-[15.5px] leading-[1.4] font-medium">
           {t('settings.profile.signInDescription')}
         </p>
-      </div>
-
-      <div className="mt-5 space-y-2.5 px-4">
-        {benefits.map(({ icon: Icon, text }) => (
-          <div className="flex items-center gap-3" key={text}>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-              <Icon className="size-4 text-primary" />
-            </span>
-            <span className="text-[12.5px] leading-snug text-foreground">
+        <ul className="mt-7 grid gap-3.5">
+          {benefits.map(({ icon: Icon, text }) => (
+            <li
+              className="flex items-center gap-3 font-display text-lg leading-[1.15] font-semibold tracking-[-0.035em]"
+              key={text}
+            >
+              <Icon aria-hidden className="size-[22px] shrink-0" />
               {text}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      {/* Standalone builds have no account to sign into; the benefits above
-          still explain what the App Server would add. */}
-      {hasAppServer ? (
-        <div className="px-4 pt-5">
+            </li>
+          ))}
+        </ul>
+        {/* A build with no App Server has no account to sign in to. */}
+        {hasAppServer ? (
           <a
-            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-[15px] font-semibold text-primary-foreground"
+            className="pl-press mt-7 flex h-14 items-center justify-center rounded-2xl bg-ink font-display text-lg font-semibold tracking-[-0.02em] text-cream"
             href="/sign-in"
+            {...PRESS}
           >
-            <LogIn className="size-4" />
             {t('settings.profile.signInButton')}
           </a>
-        </div>
-      ) : null}
-
-      <SectionLabel>{t('mobile.settings.accountHeader')}</SectionLabel>
-      <ReplayTutorialRow />
-      <VersionFooter />
-    </div>
+        ) : null}
+      </section>
+      <div className="mt-3 mb-6">
+        <FactRows>
+          <Tutorial />
+        </FactRows>
+      </div>
+      <span className="mt-auto" />
+    </>
   )
 }
 
-/**
- * Offered signed in AND signed out, exactly like the desktop section: the
- * tutorial is a property of the install, not of the account.
- */
-function ReplayTutorialRow() {
+/** Belongs to the install and not to the account, so it is always offered. */
+function Tutorial() {
   const { t } = useTranslation()
-  const resetTutorial = useResetTutorial()
-
+  const replay = useResetTutorial()
   return (
-    <MobileRow
-      leading={<RotateCcw className="size-[18px] text-muted-foreground" />}
-      onPress={resetTutorial}
-      subtitle={t('settings.profile.resetTutorialDescription')}
-      title={t('settings.profile.resetTutorialTitle')}
-    />
+    <FactRow name={t('mobile.profile.tutorial')}>
+      <button
+        className="pl-press-text -mr-2 flex h-12 items-center gap-1.5 px-2 font-semibold"
+        onClick={replay}
+        type="button"
+        {...PRESS}
+      >
+        {t('mobile.profile.replay')}
+        <RotateCcw aria-hidden className="size-[17px]" />
+      </button>
+    </FactRow>
   )
 }
 
-/**
- * Which build is running. The desktop parks this in the settings sidebar; the
- * phone has no sidebar, so it sits at the bottom of the one screen people
- * already open when asked "what version are you on?".
- *
- * Tapping it checks for updates — the phone translation of the desktop
- * footer's icon button: no hover means no tooltip, so the whole line is the
- * target and the spinning glyph is the feedback. The answer lands as a toast.
- */
-function VersionFooter() {
+/** Which build this is. A tap asks whether there is a newer one. */
+function Version() {
   const { t } = useTranslation()
   const version = useAppVersion()
   const [checking, setChecking] = useState(false)
 
-  const onCheck = () => {
+  const check = () => {
     if (checking) return
     haptic('selection')
     setChecking(true)
@@ -497,93 +379,22 @@ function VersionFooter() {
 
   return (
     <button
-      aria-label={t('updater.checkNow')}
-      className="mx-auto mt-2 flex min-h-11 items-center justify-center gap-1.5 px-4 text-[11px] text-muted-foreground tabular-nums"
-      onClick={onCheck}
+      className="pl-press-text -mb-4 flex min-h-12 shrink-0 items-center gap-2 text-sm text-quiet"
+      onClick={check}
       type="button"
+      {...PRESS}
     >
-      <span>
-        Pairlens v{version}
-        <span className="px-1">·</span>
-        {isStandalone
-          ? t('settings.about.desktop')
-          : t('settings.about.browser')}
-      </span>
+      {t(
+        isStandalone ? 'mobile.profile.onDesktop' : 'mobile.profile.inBrowser',
+        {
+          version,
+        },
+      )}
+      <span className="sr-only">{t('updater.checkNow')}</span>
       <RefreshCw
         aria-hidden
-        className={cn('size-3', checking && 'animate-spin')}
+        className={cn('size-3.5', checking && 'animate-spin')}
       />
     </button>
-  )
-}
-
-/**
- * `<img>` and not the shared `Avatar`: the base-ui component draws a blended
- * ring that reads as a grey halo against the phone's dark wash at this size,
- * and the fallback here is the primary-tinted circle the settings list already
- * uses, not a muted square.
- */
-export function AvatarCircle({
-  url,
-  initials,
-  size,
-}: {
-  url: string | undefined
-  initials: string
-  size: number
-}) {
-  const [failed, setFailed] = useState(false)
-  // A new URL deserves a new attempt — a removed-then-re-uploaded avatar would
-  // otherwise stay stuck on the fallback for the life of the screen.
-  useEffect(() => {
-    setFailed(false)
-  }, [url])
-
-  const dimension = { height: size, width: size }
-
-  if (url && !failed) {
-    return (
-      <img
-        alt=""
-        className="rounded-full object-cover"
-        onError={() => setFailed(true)}
-        src={url}
-        style={dimension}
-      />
-    )
-  }
-
-  return (
-    <span
-      className={cn(
-        'flex items-center justify-center rounded-full font-semibold text-foreground',
-        size >= 64 ? 'text-[22px]' : 'text-[13px]',
-      )}
-      style={{
-        ...dimension,
-        background:
-          'linear-gradient(135deg, color-mix(in oklch, var(--primary) 32%, transparent), color-mix(in oklch, var(--primary) 9%, transparent))',
-        boxShadow:
-          'inset 0 0 0 1px color-mix(in oklch, var(--primary) 24%, transparent)',
-      }}
-    >
-      {initials}
-    </span>
-  )
-}
-
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <h3 className="pb-2 pt-6 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
-      {children}
-    </h3>
-  )
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <h3 className="px-4 pb-1.5 pt-6 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
-      {children}
-    </h3>
   )
 }

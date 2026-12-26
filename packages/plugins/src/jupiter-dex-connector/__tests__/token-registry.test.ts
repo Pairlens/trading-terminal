@@ -27,6 +27,7 @@ import {
 
 const REAL_USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 const FAKE_USDC = '9n4nbM75f5Ui33ZbPYXn59EwSgE8CGsHtAeTH5YFeJ9E'
+const JUP = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
 
 const realFetch = globalThis.fetch
 
@@ -128,5 +129,27 @@ describe('resolveToken', () => {
 
     expect((await resolveToken('USDC'))?.address).toBe(REAL_USDC)
     expect(lookupToken('solana', 'USDC')?.address).toBe(REAL_USDC)
+  })
+})
+
+describe('resolveToken when a whole board asks at once', () => {
+  test('one search answers everybody', async () => {
+    const calls = stubSearch({
+      JUP: [token(JUP, 'JUP')],
+    })
+    const found = await Promise.all([
+      resolveToken('JUP'),
+      resolveToken('JUP'),
+      resolveToken('JUP'),
+    ])
+    expect(found.map((token) => token?.address)).toEqual([JUP, JUP, JUP])
+    expect(calls).toHaveLength(1)
+  })
+
+  test('a search that found nothing is asked again', async () => {
+    const calls = stubSearch({})
+    expect(await resolveToken('NOPE')).toBeNull()
+    expect(await resolveToken('NOPE')).toBeNull()
+    expect(calls).toHaveLength(2)
   })
 })

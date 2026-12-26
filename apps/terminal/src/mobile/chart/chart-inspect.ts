@@ -143,7 +143,7 @@ export function labelLeft(
  * that is an order of magnitude rather than a price.
  */
 export function formatVolume(volume: number): string {
-  if (!Number.isFinite(volume) || volume < 0) return '—'
+  if (!Number.isFinite(volume) || volume < 0) return '--'
   if (volume >= 1_000_000) return `${(volume / 1_000_000).toFixed(2)}M`
   if (volume >= 10_000) return `${(volume / 1_000).toFixed(1)}K`
   if (volume >= 100) return Math.round(volume).toLocaleString()

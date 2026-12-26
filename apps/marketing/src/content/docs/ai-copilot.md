@@ -4,7 +4,7 @@ description: An assistant that can see your screen, read any market, draw on you
 group: traders
 order: 4
 eyebrow: For traders
-updated: 19 DEC 2026
+updated: 25 DEC 2026
 readTime: 10 min read
 ---
 
@@ -19,13 +19,16 @@ More on that boundary below, because it is the part worth trusting.
 
 ## Opening it
 
-An orb sits in the terminal with a line of text that changes with the page: on a
-chart it reads **Analyze the chart of BTC/USDT**, on the workflows page **Build a
-workflow**, on Discovery **Find me something to trade**.
+The assistant is the violet speech bubble in the left rail. Point at it and it
+offers something for the page you are on: on a chart **Analyze the chart of
+BTC-USDT**, on the workflows page **Build a workflow**, on Discovery **Find me
+something to trade**.
 
-Click it, or press <kbd>⌘/</kbd>, and a chat window opens over the terminal. The
-shortcut works even while you are typing in a field, because reaching the
-assistant should not cost you the sentence you were in the middle of.
+Click it, or press <kbd>⌘/</kbd>, and the chat grows out of the bubble, over the
+terminal, ready to type in. <kbd>Esc</kbd> folds it away again. The shortcut works even while you are typing in a field, because
+reaching the assistant should not cost you the sentence you were in the middle
+of. The first line of the window says what it can see: **Looking at BTC-USDT on
+OKX, 15m**.
 
 <kbd>⌘J</kbd> works too, though on the web terminal prefer <kbd>⌘/</kbd>, since
 Chrome and Firefox on Windows and Linux take Ctrl+J for their Downloads panel
@@ -35,15 +38,16 @@ before the page ever sees it. Both are rebindable in **Settings → Keyboard**.
 
 Three placements, in **Settings → Assistant**:
 
-**Sidebar** is the default. The orb docks in the left nav rail, so it is a tool
+**Sidebar** is the default. The bubble sits in the left rail, so it is a tool
 among tools and never covers anything you are reading.
 
-**Bottom bar** puts it in the bottom-right corner with the suggestion readable
+**Bottom bar** puts it in the bottom right corner with the suggestion readable
 beside it, in a strip the terminal reserves under your panels. Same corner as
 floating, none of the overlap.
 
-**Floating** is the loudest: the orb and its suggestion sit over your workspace,
-always readable, and the only placement that covers part of your layout.
+**Floating** is the loudest: the bubble and its suggestion sit over your
+workspace, always readable, and the only placement that covers part of your
+layout.
 
 The chat window itself drags anywhere by its header, and stays where you drop it
 across reloads. It is clamped so you can never lose it off-screen, and a reset
@@ -63,8 +67,9 @@ If you are not sure what to ask it, these all work as typed:
 - "Build me a workspace for trading perpetuals"
 - "What did I trade this week, and how did it go?"
 
-On an empty conversation the window offers three starters for whatever screen you
-are on, which is the fastest way to find out what it can do here.
+An empty conversation asks **What are we working on?** and offers a few starters
+for whatever screen you are on, which is the fastest way to find out what it can
+do here.
 
 ## Reading a run
 
@@ -74,10 +79,11 @@ than a spinner.
 **Thinking is visible.** On a reasoning model you see the reasoning as it
 arrives, folded to "Reasoned for 12s" once the answer starts.
 
-**Tool calls collapse into one group.** Open any of them to see the arguments it
-was given and the result it got back, which is how you check what the assistant
-actually read before forming an opinion. This matters: an AI answer you cannot
-audit is an opinion, and an AI answer with its inputs visible is a workflow.
+**Tool calls fold into one line**, "Used 6 tools". Open it, and any call in it,
+to see the arguments it was given and the result it got back, which is how you
+check what the assistant actually read before forming an opinion. This matters:
+an AI answer you cannot audit is an opinion, and an AI answer with its inputs
+visible is a workflow.
 
 **Answers that searched the web carry their sources.** If it tells you a listing
 is confirmed, you can see where it read that.
@@ -103,24 +109,27 @@ you scroll up, because reading something further back is a decision rather than
 an accident. A button takes you back down and tells you which case you are in:
 **Jump to latest**, or **New messages** if something landed while you were away.
 
-Minimizing does not stop anything. The orb reports what it is doing in place of
-the suggestion (**Thinking...**, **Using tools...**, **Looking on the web...**),
-so a collapsed assistant is never a black box. Navigating away does not stop it
-either: ask for a backtest, go read the order book, and the run is still going
-when you come back. Switching to another conversation in History is the same:
-the answer keeps writing in the background, and it is there when you return.
+Closing the window does not stop anything. The bubble reports what it is doing in
+place of the suggestion (**Thinking...**, **Using tools...**, **Looking on the
+web...**), so a closed assistant is never a black box. Going to another page does
+not stop it either: ask for a backtest, go read the order book, and the run is
+still going when you come back. Switching to another conversation is the same: the
+answer keeps writing in the background, and it is there when you return.
 
 ## Your conversations
 
-Down the left of the window, **History** holds every conversation, newest first.
-Clicking a row opens it exactly as you left it, tool activity and cards included.
-Switching rows does not stop a run that is still writing: come back and the rest
-of the answer is there, the same way minimizing keeps it going. Deleting a
-conversation is the one way a live run on that thread is aborted.
+**History**, at the top of the window, holds every conversation, newest first. A
+dot on it means one of them is waiting for your answer, and a small bubble that
+one has an answer you have not read.
 
-Threads name themselves from your first message, then get a better title in the
-background. Double-click a row to rename it. Deleting asks first and is not
-undoable. The last 50 are kept.
+Clicking a row opens it exactly as you left it, tool activity and cards included.
+**Find a conversation** searches the names and everything that was said, and if
+nothing has those words you can ask them as a new question right there.
+
+Conversations name themselves from your first message, then get a better title in
+the background. The pencil on a row renames it. The bin deletes it at once and
+leaves an **Undo** in its place for a few seconds. Deleting is also the one way to
+stop an answer that is still being written there. The last 50 are kept.
 
 ### Where they are stored
 
@@ -128,8 +137,8 @@ undoable. The last 50 are kept.
 on the machine you typed them on. Nothing is uploaded by default, whether or not
 you have an account.
 
-Signed in, the sidebar asks once whether to sync them. Either answer retires the
-question, and the switch lives in **Settings → Cloud Sync** afterwards.
+Signed in, the list asks once whether to sync them. Either answer retires the
+question, and the switch lives in **Settings → Cloud sync** afterwards.
 
 This is the only sync domain that ships off, and the reason is worth stating:
 what you ask an assistant is a fuller record of what you are thinking about than
@@ -183,7 +192,8 @@ Full list in the [assistant tool reference](/docs/copilot-tools).
 
 ## Three personas
 
-Switch from the dropdown in the chat header, or **Settings → Assistant**.
+Pick one in **Settings → Assistant**. Each shows how it would answer the same
+question, so you can hear the difference before you choose.
 
 **Mentor.** Explains its reasoning step by step, with analogies. Best when you
 are learning why a setup is a setup.
@@ -217,8 +227,8 @@ the same ladder you are.
 
 ## It can point at things
 
-When the assistant changes something you were not watching, it puts a brief glow
-on it: ask it to add indicators and the chart lights up; ask to see an
+When the assistant changes something you were not watching, it lights it up for a
+few seconds: ask it to add indicators and the chart does; ask to see an
 indicator's code and the editor does.
 
 It is a pointing finger rather than an explanation, so the reply still tells you
@@ -229,13 +239,16 @@ assistant moved you or you clicked something.
 ## Order proposals, and the boundary
 
 **The assistant cannot place an order.** What it can do is prepare one: a card in
-the chat with the pair, side, size and price, its reasoning above it, and paper
-preselected. Nothing is sent until you confirm, with the same press-and-hold
-gesture as the order ticket.
+the chat with the pair, side, size and price, and its reasoning above it. Paper is
+preselected, unless every account you have on that exchange is live. Nothing is
+sent until you confirm, with the same press-and-hold gesture as the order ticket.
+
+It prepares orders for exchanges and brokers, not for anything you trade from a
+wallet. For an on-chain swap, Polymarket or an NFT it sends you to the ticket.
 
 Ticking **Don't ask again** turns that into a standing grant, either for practice
 trades generally or for live trades on one exchange. Grants are listed and
-revocable in **Settings → Risk Management**.
+revocable in **Settings → Risk management**.
 
 Auto-approval skips the card. **It does not skip your
 [risk guardrails](/docs/risk-guardrails)**, which are enforced by the code that
@@ -279,8 +292,11 @@ from OpenAI, Anthropic, Google Gemini, xAI, Groq or DeepSeek, or point it at a
 local model. You can ask first: a question
 typed with no AI connected waits in the thread and sends itself once one is.
 
-The chip in the assistant's header shows which AI is answering and switches
-between the ones you connected.
+The chip at the top of the assistant shows which AI is answering, its model and
+its effort, which is how hard it thinks before it answers. Click it to change any
+of the three. The change counts from your next question, in this conversation and in
+new ones. See
+[Choose the AI, its model and its effort](/docs/ai-providers#choose-the-ai-its-model-and-its-effort).
 
 The reasoning loop runs on your machine, and requests go straight from it to
 your provider. No Pairlens server relays them. See
@@ -292,5 +308,5 @@ Claude or Grok plan can and cannot do.
 
 - [Assistant tool reference](/docs/copilot-tools) for all 113 tools
 - [Research reports](/docs/research-reports) for the long-form sourced write-up
-- [AI providers](/docs/ai-providers) for keys, plans and credits
+- [AI providers](/docs/ai-providers) for keys, plans and local models
 - [Risk guardrails](/docs/risk-guardrails) for the limits the AI cannot move

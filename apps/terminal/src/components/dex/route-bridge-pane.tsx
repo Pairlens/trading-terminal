@@ -36,6 +36,7 @@ import type { DexChain } from '@/lib/dex/chain-catalog'
 import type { BridgeQuote } from '@/lib/dex/bridge-types'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { DexPaneHeader } from '@/components/dex/dex-pane-primitives'
 import { useLpSourceState } from '@/components/dex/use-lp-source-state'
 import {
@@ -227,7 +228,7 @@ function RouteBridgePaneInner({
           <>
             {t('routeBridge.subtitle', { chain: from.displayName })}
             {priced ? (
-              <span className={cn('ml-2', stale && 'text-[var(--chart-4)]')}>
+              <span className={cn('ml-2', stale && 'text-caution')}>
                 {stale ? t('routeBridge.expired') : priced.tool}
               </span>
             ) : null}
@@ -237,7 +238,7 @@ function RouteBridgePaneInner({
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex flex-col gap-2.5 py-1.5">
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-0.5">
             {assets.map((option) => (
               <button
                 key={option}
@@ -247,12 +248,7 @@ function RouteBridgePaneInner({
                   setConfirming(null)
                 }}
                 aria-pressed={option === asset}
-                className={cn(
-                  'rounded-md px-1.5 py-0.5 font-mono text-[10.5px] transition-colors',
-                  option === asset
-                    ? 'bg-primary text-primary-foreground'
-                    : 'border border-border text-muted-foreground hover:text-foreground',
-                )}
+                className={cn(PICK, option === asset && PICK_ON)}
               >
                 {option}
               </button>
@@ -271,16 +267,14 @@ function RouteBridgePaneInner({
               asset: asset ?? '',
             })}
             aria-label={t('routeBridge.amountLabel')}
-            // A well, not a bordered field: the amount is the one number this
-            // pane asks somebody to type.
-            className="h-8 border-transparent bg-muted/40 font-mono text-xs [font-variant-numeric:tabular-nums] dark:bg-muted/40"
+            className="font-mono tabular-nums"
           />
 
           <div>
-            <p className="mb-1 text-[10px] text-muted-foreground">
+            <p className="mb-1.5 text-[13px] font-semibold">
               {t('routeBridge.destination')}
             </p>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-0.5">
               {chains
                 .filter((chain) => chain.market !== market)
                 .map((chain) => (
@@ -293,18 +287,16 @@ function RouteBridgePaneInner({
                     }}
                     aria-pressed={chain.market === destination}
                     className={cn(
-                      'flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] transition-colors',
-                      chain.market === destination
-                        ? 'bg-primary text-primary-foreground'
-                        : 'border border-border text-muted-foreground hover:text-foreground',
+                      PICK,
+                      chain.market === destination && PICK_ON,
                     )}
                   >
                     <img
                       src={chain.iconUrl}
                       alt=""
-                      className="size-3 rounded-full"
+                      className="size-4 rounded-full"
                     />
-                    <span className="font-mono">{chain.abbr}</span>
+                    {chain.displayName}
                   </button>
                 ))}
             </div>
@@ -324,7 +316,7 @@ function RouteBridgePaneInner({
           ) : null}
 
           {refused ? (
-            <p className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="rounded-chip bg-well px-3 py-2 text-xs leading-relaxed text-muted-foreground">
               {t(bridgeRefusalKey(refused.reason), {
                 chain:
                   dexChain(refused.market ?? '')?.displayName ??
@@ -336,7 +328,7 @@ function RouteBridgePaneInner({
           ) : null}
 
           {needsDestinationWallet && to ? (
-            <p className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="rounded-chip bg-well px-3 py-2 text-xs leading-relaxed text-muted-foreground">
               {t('routeBridge.needsDestinationWallet', {
                 chain: to.displayName,
               })}
@@ -344,7 +336,7 @@ function RouteBridgePaneInner({
           ) : null}
 
           {sent ? (
-            <p className="rounded-lg bg-up/10 px-2.5 py-1.5 text-[11px] leading-relaxed">
+            <p className="rounded-chip bg-well px-3 py-2 text-xs leading-relaxed">
               {t('routeBridge.sentBody')}{' '}
               <a
                 href={explorerTxUrl(sent.market, sent.hash) ?? '#'}
@@ -358,8 +350,8 @@ function RouteBridgePaneInner({
           ) : null}
 
           {quote.isLoading ? (
-            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <Loader2 className="size-3 animate-spin" />
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Loader2 className="size-3.5 animate-spin" />
               {t('routeBridge.quoting')}
             </p>
           ) : null}
@@ -376,7 +368,7 @@ function RouteBridgePaneInner({
       <footer className="shrink-0 pt-2">
         {confirming ? (
           <div className="flex flex-col gap-1.5">
-            <p className="text-[11px] leading-relaxed">
+            <p className="text-[13px] leading-relaxed">
               {t('routeBridge.confirmBody', {
                 amount: formatAmount(confirming.amount),
                 asset: confirming.symbol,
@@ -388,20 +380,20 @@ function RouteBridgePaneInner({
                   confirming.toMarket,
                 min:
                   confirming.amountOutMin === null
-                    ? '—'
+                    ? '--'
                     : `${formatAmount(confirming.amountOutMin)} ${confirming.toSymbol}`,
                 tool: confirming.tool,
               })}
             </p>
-            <p className="text-[10px] leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               {t('routeBridge.confirmCost', {
                 fee:
                   confirming.feeUsd === null
-                    ? '—'
+                    ? '--'
                     : formatCompactUsd(confirming.feeUsd),
                 gas:
                   confirming.gasUsd === null
-                    ? '—'
+                    ? '--'
                     : formatCompactUsd(confirming.gasUsd),
                 wallet: shortAddress(walletAddress),
               })}
@@ -410,7 +402,7 @@ function RouteBridgePaneInner({
               // Only when the families differ. Within one family the recipient
               // IS the sender, and repeating the address would read as a second
               // account being involved.
-              <p className="text-[10px] leading-relaxed text-muted-foreground">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {t('routeBridge.confirmDestination', {
                   chain: to?.displayName ?? confirming.toMarket,
                   wallet: shortAddress(destinationWallet.address),
@@ -419,21 +411,18 @@ function RouteBridgePaneInner({
             ) : null}
             <div className="flex gap-1.5">
               <Button
-                size="sm"
-                className="h-7 flex-1 text-[11px]"
+                className="flex-1"
                 disabled={sending}
                 onClick={() => void send(confirming)}
               >
                 {sending ? (
-                  <Loader2 className="size-3 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 ) : (
                   t('routeBridge.confirmAction')
                 )}
               </Button>
               <Button
-                size="sm"
                 variant="ghost"
-                className="h-7 text-[11px]"
                 disabled={sending}
                 onClick={() => setConfirming(null)}
               >
@@ -443,8 +432,7 @@ function RouteBridgePaneInner({
           </div>
         ) : (
           <Button
-            size="sm"
-            className="h-7 w-full text-[11px]"
+            className="w-full"
             disabled={!priced || quote.isFetching || needsDestinationWallet}
             onClick={() => {
               if (!priced) return
@@ -479,41 +467,41 @@ function QuoteReadout({
     // A well rather than a bordered card: this is the figure the confirm step
     // freezes, so it reads as one object, and the board draws the frame around
     // it already.
-    <div className="flex flex-col gap-1.5 rounded-lg bg-muted/40 px-2.5 py-2">
+    <div className="flex flex-col gap-2 rounded-board bg-well px-3.5 py-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
           {t('routeBridge.youReceive')}
           <ArrowRight className="size-3" />
           <span className="truncate">
             {destination?.displayName ?? quote.toMarket}
           </span>
         </span>
-        <span className="shrink-0 font-mono text-[15px] font-semibold [font-variant-numeric:tabular-nums]">
-          {quote.amountOut === null ? '—' : formatAmount(quote.amountOut)}
+        <span className="shrink-0 font-display text-[21px] leading-none font-semibold tracking-[-0.035em] tabular-nums">
+          {quote.amountOut === null ? '--' : formatAmount(quote.amountOut)}
         </span>
       </div>
-      <dl className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] gap-x-5 gap-y-1 text-xs">
         <Row
           label={t('routeBridge.minReceived')}
           value={
             quote.amountOutMin === null
-              ? '—'
+              ? '--'
               : `${formatAmount(quote.amountOutMin)} ${quote.toSymbol}`
           }
         />
         <Row
           label={t('routeBridge.bridgeFee')}
-          value={quote.feeUsd === null ? '—' : formatCompactUsd(quote.feeUsd)}
+          value={quote.feeUsd === null ? '--' : formatCompactUsd(quote.feeUsd)}
         />
         <Row
           label={t('routeBridge.networkGas')}
-          value={quote.gasUsd === null ? '—' : formatCompactUsd(quote.gasUsd)}
+          value={quote.gasUsd === null ? '--' : formatCompactUsd(quote.gasUsd)}
         />
         <Row
           label={t('routeBridge.eta')}
           value={
             quote.etaSeconds === null
-              ? '—'
+              ? '--'
               : quote.etaSeconds < 90
                 ? t('routeBridge.etaSeconds', { seconds: quote.etaSeconds })
                 : t('routeBridge.etaMinutes', {
@@ -522,7 +510,7 @@ function QuoteReadout({
           }
         />
       </dl>
-      <p className="text-[10px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {quote.feeIncluded
           ? t('routeBridge.feeIncluded', { tool: quote.tool })
           : t('routeBridge.feeExtra', { tool: quote.tool })}
@@ -542,9 +530,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 items-baseline justify-between gap-1">
       <dt className="truncate text-muted-foreground">{label}</dt>
-      <dd className="shrink-0 font-mono [font-variant-numeric:tabular-nums]">
-        {value}
-      </dd>
+      <dd className="shrink-0 font-mono tabular-nums">{value}</dd>
     </div>
   )
 }

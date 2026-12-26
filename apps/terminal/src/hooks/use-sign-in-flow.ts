@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { track } from '@/lib/analytics-events'
 
 import { appServerHost, authClient } from '@/lib/auth-client'
@@ -21,11 +22,23 @@ const OTP_LENGTH = 6
 const NETWORK_ERROR_PATTERN =
   /fetch failed|failed to fetch|load failed|network ?error|networkerror/i
 
-function describeAuthError(error: Error, fallback: string): string {
-  const message = error.message?.trim()
-  if (!message) return fallback
-  if (!NETWORK_ERROR_PATTERN.test(message)) return message
-  return `Couldn't reach ${appServerHost}. Check your connection and try again.`
+const isNetworkError = (error: Error) =>
+  NETWORK_ERROR_PATTERN.test(error.message)
+
+/** What the App Server says about a code, as the texts of ours it stands for. */
+const REFUSED = {
+  INVALID_OTP: 'signIn.errors.wrongCode',
+  OTP_EXPIRED: 'signIn.errors.expired',
+  TOO_MANY_ATTEMPTS: 'signIn.errors.tooMany',
+} as const
+
+class CodeRefusedError extends Error {
+  constructor(
+    readonly code: keyof typeof REFUSED,
+    message: string,
+  ) {
+    super(message)
+  }
 }
 
 type UseSignInFlowOptions = {
@@ -39,6 +52,7 @@ type UseSignInFlowOptions = {
  * the sixth digit lands.
  */
 export function useSignInFlow({ onSignedIn }: UseSignInFlowOptions = {}) {
+  const { t } = useTranslation()
   const { secondsLeft, startTimer } = useResendTimer()
   const check = useSignInCheck()
   const [email, setEmail] = useState('')
@@ -87,7 +101,11 @@ export function useSignInFlow({ onSignedIn }: UseSignInFlowOptions = {}) {
       })
 
       if (result.error) {
-        throw new Error(result.error.message ?? 'Failed to sign in')
+        const message = result.error.message ?? ''
+        const code = result.error.code
+        throw code && code in REFUSED
+          ? new CodeRefusedError(code as keyof typeof REFUSED, message)
+          : new Error(message)
       }
     },
     onSuccess: () => {
@@ -98,6 +116,23 @@ export function useSignInFlow({ onSignedIn }: UseSignInFlowOptions = {}) {
 
   const isVerifyingOtp = signIn.isPending
   const triggerSignIn = signIn.mutate
+  const forgetRefusal = signIn.reset
+
+  const describe = (error: Error, fallback: string): string => {
+    if (error instanceof CodeRefusedError) return t(REFUSED[error.code])
+    if (isNetworkError(error)) {
+      return t('signIn.errors.unreachable', { host: appServerHost })
+    }
+    return error.message.trim() || fallback
+  }
+
+  const onOtpChange = useCallback(
+    (value: string) => {
+      forgetRefusal()
+      setOtp(value)
+    },
+    [forgetRefusal],
+  )
 
   useEffect(() => {
     if (!otpSentTo) {
@@ -131,10 +166,12 @@ export function useSignInFlow({ onSignedIn }: UseSignInFlowOptions = {}) {
     /** The inline security check; mount it for the whole flow. */
     checkSlot: check.slot,
     errorMessage: signIn.isError
-      ? describeAuthError(signIn.error, 'Failed to sign in')
+      ? describe(signIn.error, t('signIn.errors.signIn'))
       : sendOtp.isError
-        ? describeAuthError(sendOtp.error, 'Failed to send OTP')
+        ? describe(sendOtp.error, t('signIn.errors.send'))
         : null,
+    /** The digits were wrong, not the way to the server: type them again. */
+    codeRefused: signIn.error instanceof CodeRefusedError,
     isSendingOtp: sendOtp.isPending,
     isVerifyingOtp,
     resendSecondsLeft: secondsLeft,
@@ -144,12 +181,7 @@ export function useSignInFlow({ onSignedIn }: UseSignInFlowOptions = {}) {
       }
       setEmail(value)
     },
-    onOtpChange: (value: string) => {
-      if (signIn.isError) {
-        signIn.reset()
-      }
-      setOtp(value)
-    },
+    onOtpChange,
     onSendOtp: () => sendOtp.mutate(),
     onVerify: () => triggerSignIn(),
     onBack: () => {

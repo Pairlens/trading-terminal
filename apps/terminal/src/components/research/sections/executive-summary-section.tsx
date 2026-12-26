@@ -4,6 +4,7 @@ import { Activity, TrendingDown, TrendingUp } from 'lucide-react'
 
 import { Badge } from '@pairlens/ui/components/ui/badge'
 
+import { ResearchHeading } from '../research-heading'
 import { ResearchMarkdown } from '../research-markdown'
 import { DefaultSection } from './default-section'
 import type { ResearchSection } from '../parse-research-sections'
@@ -16,23 +17,11 @@ const VERDICT_RE = /\*\*(Bullish|Bearish|Neutral)\*\*/i
 
 const VERDICT_CONFIG: Record<
   Verdict,
-  { icon: typeof TrendingUp; bg: string; border: string }
+  { icon: typeof TrendingUp; className: string }
 > = {
-  bullish: {
-    icon: TrendingUp,
-    bg: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    border: 'border-emerald-500/30 bg-emerald-500/[0.03]',
-  },
-  bearish: {
-    icon: TrendingDown,
-    bg: 'bg-red-500/15 text-red-400 border-red-500/30',
-    border: 'border-red-500/30 bg-red-500/[0.03]',
-  },
-  neutral: {
-    icon: Activity,
-    bg: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    border: 'border-amber-500/30 bg-amber-500/[0.03]',
-  },
+  bullish: { icon: TrendingUp, className: 'bg-up-wash text-up' },
+  bearish: { icon: TrendingDown, className: 'bg-down-wash text-down' },
+  neutral: { icon: Activity, className: 'bg-raised text-foreground' },
 }
 
 function parseVerdict(body: string): Verdict | null {
@@ -59,22 +48,18 @@ export function ExecutiveSummarySection({
   const Icon = config.icon
 
   return (
-    <div className={`rounded-lg border-t-2 p-3 ${config.border}`}>
-      <div className="mb-3 flex items-center gap-2">
-        <h3
-          id={section.slug}
-          className="scroll-mt-4 text-[13px] font-bold uppercase tracking-wider text-primary"
-        >
-          {section.heading}
-        </h3>
-        <Badge
-          variant="outline"
-          className={`gap-1 text-[11px] font-medium ${config.bg}`}
-        >
-          <Icon className="size-3" />
-          {verdict.charAt(0).toUpperCase() + verdict.slice(1)}
-        </Badge>
-      </div>
+    <div>
+      <ResearchHeading
+        id={section.slug}
+        after={
+          <Badge className={config.className}>
+            <Icon className="size-3" />
+            {verdict.charAt(0).toUpperCase() + verdict.slice(1)}
+          </Badge>
+        }
+      >
+        {section.heading}
+      </ResearchHeading>
       <ResearchMarkdown text={section.body} sources={sources} />
     </div>
   )

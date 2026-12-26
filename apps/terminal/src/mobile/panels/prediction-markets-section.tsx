@@ -28,27 +28,30 @@ import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useMobileActions } from '../mobile-focus-context'
-import { useOpenPredictionOutcome } from '../lib/use-open-prediction-outcome'
+import { openFrom } from '../lib/open-from'
 import {
   desktopOnlyLabels,
   mergePredictionEvents,
   shouldNameVenues,
 } from '../lib/prediction-preview'
-import { PredictionEventCard } from './prediction-event-card'
-import { SectionHeader } from './section-header'
+import { BlockHead } from '../primitives/phone-kit'
+import { PRESS } from '../primitives/press'
+import type { MouseEvent } from 'react'
 import type { PredictionEventRow } from '../lib/prediction-preview'
+import { EventThumbnail } from '@/components/predictions/event-pieces'
 import {
   usePredictionEvents,
   usePredictionVenues,
 } from '@/hooks/use-prediction-events'
+import { favouriteOf } from '@/lib/predictions/race'
+import { formatProbability } from '@/lib/predictions/odds-lines'
 
-/** Cards on the strip. Five is what the design gives the featured list too. */
+/** As many as the featured pairs. */
 const PREVIEW_COUNT = 5
 
 /**
- * Events asked of each venue. Smaller than the screen's default: the strip
- * shows five and merging needs only a little headroom to interleave from, and
- * the two requests would otherwise be separate cache entries.
+ * Asked for more than is shown: resolved events and rows no venue can price
+ * are dropped after the fetch, and a short answer would leave the block short.
  */
 const PREVIEW_FETCH = 12
 
@@ -57,7 +60,6 @@ export const PredictionMarketsSection = memo(
     const { t } = useTranslation()
     const { pushOverlay } = useMobileActions()
     const venues = usePredictionVenues()
-    const openOutcome = useOpenPredictionOutcome()
 
     const { data, isLoading } = usePredictionEvents({
       venues,
@@ -70,7 +72,6 @@ export const PredictionMarketsSection = memo(
       () => pushOverlay({ kind: 'events' }),
       [pushOverlay],
     )
-
     const openEvent = useCallback(
       (row: PredictionEventRow) =>
         pushOverlay({
@@ -94,37 +95,82 @@ export const PredictionMarketsSection = memo(
     if (rows.length === 0 && !isLoading && unreachable.length === 0) return null
 
     return (
-      <>
-        <SectionHeader
-          action={rows.length > 0 ? t('mobile.discover.allEvents') : undefined}
-          onAction={rows.length > 0 ? openEvents : undefined}
+      <section className="pt-6">
+        <BlockHead
+          more={rows.length > 0 ? t('mobile.discover.allEvents') : undefined}
+          onMore={rows.length > 0 ? openEvents : undefined}
           title={t('mobile.discover.predictions')}
         />
-
-        {rows.length > 0 ? (
-          rows.map((row) => (
-            <PredictionEventCard
-              compact
-              key={`${row.market}:${row.event.id}`}
-              onOpenEvent={openEvent}
-              onOutcome={openOutcome}
-              row={row}
-              showVenue={shouldNameVenues(rows)}
-            />
-          ))
-        ) : isLoading ? (
-          [0, 1].map((row) => (
-            <div
-              className="h-[76px] border-t border-t-[color:var(--pl-hairline)]"
-              key={row}
-            />
-          ))
-        ) : (
-          <p className="border-t border-t-[color:var(--pl-hairline)] px-4 py-3 text-[12px] leading-relaxed text-muted-foreground">
-            {t('events.venueDesktopOnly', { venue: unreachable.join(', ') })}
-          </p>
-        )}
-      </>
+        <div className="mt-2.5 flex flex-col gap-1.5">
+          {rows.length > 0 ? (
+            rows.map((row) => (
+              <EventRow
+                key={`${row.market}:${row.event.id}`}
+                onOpen={openEvent}
+                row={row}
+                showVenue={shouldNameVenues(rows)}
+              />
+            ))
+          ) : isLoading ? (
+            [0, 1, 2].map((row) => (
+              <div
+                aria-hidden
+                className="h-[76px] rounded-[18px] bg-card"
+                key={row}
+              />
+            ))
+          ) : (
+            <p className="text-sm leading-snug text-pretty text-quiet">
+              {t('events.venueDesktopOnly', { venue: unreachable.join(', ') })}
+            </p>
+          )}
+        </div>
+      </section>
     )
   },
 )
+
+/** The question, its favourite, and how likely that is. */
+const EventRow = memo(function EventRow({
+  row,
+  showVenue,
+  onOpen,
+}: {
+  row: PredictionEventRow
+  showVenue: boolean
+  onOpen: (row: PredictionEventRow) => void
+}) {
+  const favourite = favouriteOf(row.event)
+  const open = (event: MouseEvent<HTMLElement>) => {
+    openFrom(event.currentTarget)
+    onOpen(row)
+  }
+  return (
+    <button
+      className="pl-press-row flex min-h-[76px] w-full items-center gap-3 rounded-[18px] bg-card py-3 pr-3.5 pl-3 text-left"
+      onClick={open}
+      type="button"
+      {...PRESS}
+    >
+      <EventThumbnail
+        className="size-12 rounded-xl"
+        imageUrl={row.event.imageUrl}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 font-display text-lg leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
+          {row.event.title}
+        </span>
+        <span className="mt-1 block truncate text-[13px] text-quiet">
+          {[favourite?.label, showVenue ? row.label : null]
+            .filter(Boolean)
+            .join(', ')}
+        </span>
+      </span>
+      {favourite?.price != null ? (
+        <span className="shrink-0 font-display text-2xl leading-none font-semibold tracking-[-0.05em] text-asset-prediction-text tabular-nums">
+          {formatProbability(favourite.price)}
+        </span>
+      ) : null}
+    </button>
+  )
+})

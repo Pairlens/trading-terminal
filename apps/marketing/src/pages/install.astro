@@ -1,12 +1,22 @@
 ---
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// The two doors that close every other page open this one, so it has no launch
+// block at the end.
+import '@/styles/pages/install.css'
+import {
+  Answer,
+  Button,
+  CodeBlock,
+  Ground,
+  Lead,
+} from '@pairlens/design-system'
+import { code, hue } from '@pairlens/design-system/classes'
 import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
-import InstallHero from '@/components/marketing/install/InstallHero.astro'
-import AfterDownload from '@/components/marketing/install/AfterDownload.astro'
-import BuildFromSource from '@/components/marketing/install/BuildFromSource.astro'
+import GetPairlens from '@/components/install/GetPairlens'
+import { PLACES, SOURCE_COMMANDS } from '@/components/install/content'
 import { SITE } from '@/lib/site'
 
 const title = 'Get Pairlens: Run it in your browser or install the desktop app'
@@ -31,152 +41,68 @@ const jsonLd = {
 }
 ---
 
-<SiteLayout title={title} description={description} jsonLd={jsonLd}>
-  <SiteHeader />
-  <main data-install-page>
-    <InstallHero />
-    <AfterDownload />
-    <BuildFromSource />
+<SiteLayout
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  themeColor="#ef852e"
+>
+  <main>
+    <GetPairlens client:load>
+      <SiteHeader />
+    </GetPairlens>
+
+    <Ground on="cream" band aria-labelledby="which">
+      <Answer id="which" question="Browser or app?">Same terminal.</Answer>
+      <div class="get-places">
+        {
+          PLACES.map((place) => (
+            <article class={hue(place.hue)}>
+              <h3>{place.title}</h3>
+              <ul>
+                {place.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </Ground>
+
+    <Ground on="cyan" band aria-labelledby="build">
+      <Answer id="build" question="Can I build it myself?">
+        Three commands.
+      </Answer>
+      <div class="get-source">
+        <div>
+          <Lead>
+            Every line is public, so you can read it, change it and run your own
+            build. You need Git, Bun 1.3 or newer, and the Rust toolchain.
+          </Lead>
+          <Lead>
+            No Rust? Finish with <code>bun run dev</code> instead and the
+            terminal opens in your browser, on your own machine.
+          </Lead>
+          <div class="pds-row">
+            <Button href={SITE.repo}>Open the code on GitHub</Button>
+            <Button href="/docs/quickstart" variant="second">
+              Read the quickstart
+            </Button>
+          </div>
+        </div>
+        <CodeBlock copyText={SOURCE_COMMANDS.join('\n')} data-pds="copy">
+          {
+            SOURCE_COMMANDS.map((command) => (
+              <>
+                <span class={code.quiet}>$</span> {command}
+                {'\n'}
+              </>
+            ))
+          }
+        </CodeBlock>
+      </div>
+    </Ground>
   </main>
   <SiteFooter />
-
-  <script>
-    import '@/scripts/install-flow'
-  </script>
-
-  <style is:global>
-    /* Phone visit: none of the installers run there, so the OS tiles, the
-       post-download walkthrough and the source build would only muddy the two
-       actions that do work — launching the web terminal from the hero's web
-       lane, or sending this page to a desk from the carry-on card. */
-    [data-install-page].is-mobile .ins-tiles,
-    [data-install-page].is-mobile .ins-after,
-    [data-install-page].is-mobile .ins-source {
-      display: none;
-    }
-  </style>
-
-  <script is:inline>
-    ;(() => {
-      const DEFAULT_OS = 'macOS'
-      const copyTimers = new WeakMap()
-
-      /** Progressive enhancement only — every platform stays one click away. */
-      function detectOs() {
-        const ua = (navigator.userAgent || '').toLowerCase()
-        // Android reports "linux" and iPhone reports "mac os x" in their UAs,
-        // but neither is a target — rule both out before the desktop checks.
-        if (/android|iphone|ipod|ipad/.test(ua)) return null
-        if (/macintosh|mac os x/.test(ua)) return 'macOS'
-        if (/windows/.test(ua)) return 'Windows'
-        if (/linux|x11|cros/.test(ua)) return 'Linux'
-        return null
-      }
-
-      /** Phones and tablets: nothing to install, swap in the carry-on card.
-          Modern iPads report as Macintosh but expose multi-touch. */
-      function isMobile() {
-        const ua = (navigator.userAgent || '').toLowerCase()
-        if (navigator.userAgentData && navigator.userAgentData.mobile)
-          return true
-        if (/android|iphone|ipod|ipad/.test(ua)) return true
-        return /macintosh/.test(ua) && navigator.maxTouchPoints > 1
-      }
-
-      function selectOs(page, os) {
-        let href = null
-        for (const tile of page.querySelectorAll('[data-os-tile]')) {
-          const on = tile.getAttribute('data-os-tile') === os
-          tile.classList.toggle('is-sel', on)
-          if (on) href = tile.getAttribute('data-os-href')
-        }
-        for (const el of page.querySelectorAll('[data-os-name]')) {
-          el.textContent = os
-        }
-        for (const el of page.querySelectorAll('[data-os-sub]')) {
-          el.classList.toggle('is-active', el.getAttribute('data-os-sub') === os)
-        }
-        // Toggling display cancels and restarts the step stagger, so switching
-        // platform deals the three cards again.
-        for (const el of page.querySelectorAll('[data-os-panel]')) {
-          el.classList.toggle('is-active', el.getAttribute('data-os-panel') === os)
-        }
-        const cta = page.querySelector('[data-os-cta]')
-        if (cta && href) cta.setAttribute('href', href)
-      }
-
-      function copyCommand(btn) {
-        const cmd = btn.getAttribute('data-install-copy')
-        if (!cmd) return
-        if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(() => {})
-        btn.classList.add('is-copied')
-        clearTimeout(copyTimers.get(btn))
-        copyTimers.set(
-          btn,
-          setTimeout(() => btn.classList.remove('is-copied'), 1300),
-        )
-      }
-
-      function bind() {
-        const page = document.querySelector('[data-install-page]')
-        if (!page || page.dataset.bound) return
-        page.dataset.bound = '1'
-
-        page.addEventListener('click', (e) => {
-          const tile = e.target.closest('[data-os-tile]')
-          if (tile) {
-            selectOs(page, tile.getAttribute('data-os-tile'))
-            return
-          }
-          const copy = e.target.closest('[data-install-copy]')
-          if (copy) {
-            copyCommand(copy)
-            return
-          }
-          const carryCopy = e.target.closest('[data-mobile-copy]')
-          if (carryCopy) {
-            const url = location.origin + '/install'
-            if (navigator.clipboard)
-              navigator.clipboard.writeText(url).catch(() => {})
-            carryCopy.classList.add('is-copied')
-            clearTimeout(copyTimers.get(carryCopy))
-            copyTimers.set(
-              carryCopy,
-              setTimeout(() => carryCopy.classList.remove('is-copied'), 1300),
-            )
-            return
-          }
-          const share = e.target.closest('[data-mobile-share]')
-          if (share && navigator.share) {
-            navigator
-              .share({
-                title: 'Pairlens',
-                text: 'Install the Pairlens trading terminal',
-                url: location.origin + '/install',
-              })
-              .catch(() => {})
-          }
-        })
-
-        // On a phone the platform sections are hidden entirely, so never mark
-        // a tile "Your system" there — a phone has no system to install on.
-        if (isMobile()) {
-          page.classList.add('is-mobile')
-          const share = page.querySelector('[data-mobile-share]')
-          if (share && navigator.share) share.hidden = false
-          return
-        }
-
-        const detected = detectOs()
-        if (detected) {
-          const tile = page.querySelector('[data-os-tile="' + detected + '"]')
-          if (tile) tile.classList.add('is-you')
-        }
-        selectOs(page, detected || DEFAULT_OS)
-      }
-
-      bind()
-      document.addEventListener('astro:page-load', bind)
-    })()
-  </script>
 </SiteLayout>

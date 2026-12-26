@@ -116,7 +116,6 @@ function buildPlugin(over: Partial<CcxtFuturesVenueConfig> = {}) {
     displayName: 'Fake Futures',
     marketId: 'fake-futures',
     icon: '',
-    gradient: '',
     abbr: 'FF',
     timeframes: ['1h'],
     maxLeverage: 20,

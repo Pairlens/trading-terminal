@@ -37,8 +37,17 @@ export type FuturesAccount = {
   /** Credential id — the connector's slot key. */
   credentialId: string
   accountLabel: string
+  /** The venue has more than one account here, so its name does not say which. */
+  shared: boolean
   mode: 'paper' | 'live'
   plugin: PluginInstance
+}
+
+/** What to call an account: the venue, and which one when it has several. */
+export function futuresAccountName(account: FuturesAccount): string {
+  return account.shared
+    ? `${account.venueLabel}, ${account.accountLabel}`
+    : account.venueLabel
 }
 
 export type FuturesAccountPositions = {
@@ -83,12 +92,14 @@ export function useFuturesAccounts(): Array<FuturesAccount> {
       // one it aliases), and a local version that accepted both listed a
       // Binance Futures account twice the moment a `binance-futures` key
       // existed alongside the spot one.
-      for (const cred of credentialsForMarket(credentials, market)) {
+      const own = credentialsForMarket(credentials, market)
+      for (const cred of own) {
         accounts.push({
           market,
           venueLabel,
           credentialId: cred.id,
           accountLabel: cred.label,
+          shared: own.length > 1,
           mode: cred.mode,
           plugin,
         })

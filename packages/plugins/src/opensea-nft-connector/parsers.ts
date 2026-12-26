@@ -31,6 +31,7 @@
  *
  * The third one lives in the clients. The first two live here.
  */
+import { isSharedContract } from './slug-resolver'
 import { CHAIN_CURRENCY, OPENSEA_CHAIN } from './types'
 
 import type {
@@ -140,12 +141,16 @@ export function toMs(value: unknown): number | undefined {
 
 // ── Chains, currencies, marketplaces ─────────────────────────────────
 
-const CHAIN_BY_VENUE_SLUG: Record<string, NftChain> = Object.fromEntries(
-  Object.entries(OPENSEA_CHAIN).map(([chain, slug]) => [
-    slug,
-    chain as NftChain,
-  ]),
-)
+const CHAIN_BY_VENUE_SLUG: Record<string, NftChain> = {
+  ...Object.fromEntries(
+    Object.entries(OPENSEA_CHAIN).map(([chain, slug]) => [
+      slug,
+      chain as NftChain,
+    ]),
+  ),
+  // Polygon's old name, still in older payloads.
+  matic: 'polygon',
+}
 
 /** OpenSea's chain slug back to ours. Undefined for a chain we do not address. */
 export function chainFromVenue(value: unknown): NftChain | undefined {
@@ -347,9 +352,13 @@ export function parseRankedCollections(
       .map((c) => asObject(c))
       .filter((c): c is Json => c !== null)
     const first = contracts[0]
+    // The chain that was asked about, when the collection is on it: one that is
+    // also on Ethereum lists that first, and would send its row there.
+    const chains = contracts.map((c) => chainFromVenue(c['chain']))
     const chain =
-      contracts.map((c) => chainFromVenue(c['chain'])).find((c) => c) ??
-      fallbackChain
+      fallbackChain && chains.includes(fallbackChain)
+        ? fallbackChain
+        : (chains.find((c) => c) ?? fallbackChain)
     if (!chain) continue
     const owned =
       contracts.find((c) => chainFromVenue(c['chain']) === chain) ?? first
@@ -688,10 +697,14 @@ export function parseSaleEvents(
     }
     sale.chain = chain
     const contract = asString(nft?.['contract']) ?? ctx.contract
-    if (contract) sale.contract = contract
+    const slug = asString(nft?.['collection'])
+    if (contract) {
+      sale.contract =
+        slug && isSharedContract(chain, contract) ? slug : contract
+    }
     // The caller's own display name wins where it has one; the payload only
     // carries the slug, which is a routing key rather than a label.
-    const collectionName = ctx.collectionName ?? asString(nft?.['collection'])
+    const collectionName = ctx.collectionName ?? slug
     if (collectionName) sale.collectionName = collectionName
     const name = asString(nft?.['name'])
     if (name) sale.name = name
@@ -734,12 +747,49 @@ function traitsOf(nft: Json): Array<{ key: string; value: string }> {
   return traits
 }
 
+/** What a token's record says wherever it appears. */
+function itemOf(nft: Json, ctx: ParseContext): NftItem | null {
+  const tokenId = asString(nft['identifier'])
+  if (!tokenId) return null
+  const item: NftItem = { tokenId, priceCurrency: ctx.priceCurrency }
+  const name = asString(nft['name'])
+  if (name) item.name = name
+  const imageUrl =
+    asString(nft['display_image_url']) ?? asString(nft['image_url'])
+  if (imageUrl) item.imageUrl = imageUrl
+  const traits = traitsOf(nft)
+  if (traits.length > 0) item.traits = traits
+  return item
+}
+
+/**
+ * One token read on its own, which is where OpenSea publishes the rank and the
+ * owners. An edition has many of them and no single one to name.
+ */
+export function parseNftDetail(
+  raw: unknown,
+  ctx: ParseContext,
+): NftItem | null {
+  const nft = asObject(asObject(raw)?.['nft'])
+  const item = nft && itemOf(nft, ctx)
+  if (!item) return null
+  const description = asString(nft['description'])
+  if (description) item.description = description
+  const rank = asNumber(asObject(nft['rarity'])?.['rank'])
+  if (rank !== undefined && rank > 0) item.rarityRank = rank
+  const owners = asArray(nft['owners'])
+  const owner = asString(asObject(owners[0])?.['address'])
+  if (owner && owners.length === 1) item.owner = owner
+  return item
+}
+
 /**
  * The items grid.
  *
- * OpenSea's NFT model carries no rarity rank and no owner, so neither is set.
- * Inventing a rank from trait counts would produce a number that disagrees with
- * the one the collection page shows, which is worse than a blank column.
+ * A page of records carries no rarity rank and no owner, so neither is set:
+ * `parseNftDetail` reads both off a single token. Inventing a rank from trait
+ * counts would produce a number that disagrees with the one the collection page
+ * shows, which is worse than a blank column.
  */
 export function parseNftRecords(
   raw: unknown,
@@ -750,18 +800,8 @@ export function parseNftRecords(
 
   for (const entry of asArray(body?.['nfts'])) {
     const nft = asObject(entry)
-    if (!nft) continue
-    const tokenId = asString(nft['identifier'])
-    if (!tokenId) continue
-    const item: NftItem = { tokenId, priceCurrency: ctx.priceCurrency }
-    const name = asString(nft['name'])
-    if (name) item.name = name
-    const imageUrl =
-      asString(nft['display_image_url']) ?? asString(nft['image_url'])
-    if (imageUrl) item.imageUrl = imageUrl
-    const traits = traitsOf(nft)
-    if (traits.length > 0) item.traits = traits
-    items.push(item)
+    const item = nft && itemOf(nft, ctx)
+    if (item) items.push(item)
   }
 
   const cursor = asString(body?.['next'])

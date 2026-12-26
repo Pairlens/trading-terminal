@@ -6,19 +6,28 @@ import {
   Bell,
   BellOff,
   Check,
+  ChevronRight,
   ExternalLink,
+  Info,
   Loader2,
-  MessageCircle,
+  Lock,
   Send,
   Trash2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-import { Input } from '@pairlens/ui/components/ui/input'
-
+import {
+  SettingsBlock,
+  SettingsButton,
+  SettingsNote,
+  SettingsPage,
+  SettingsRow,
+  SettingsRows,
+  SettingsTitle,
+} from './settings-kit'
 import type { TFunction } from 'i18next'
 import type { TelegramChat } from '@/lib/notifications/telegram'
+import { SecretInput } from '@/components/chrome/secret-input'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
 import { useSystemNotificationPermission } from '@/hooks/use-system-notification-permission'
 import { useTelegramConnection } from '@/hooks/use-telegram-connection'
@@ -94,41 +103,27 @@ export function NotificationsSection() {
   const connection = useTelegramConnection()
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <SettingsPage>
       {/* System notifications first: it is the channel most alert flows already
           use, and the one that fails silently when nobody granted it. */}
-      <SystemNotificationsCard />
+      <SystemNotifications />
 
-      <section className="rounded-xl border p-4">
-        <div className="flex items-start gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <Send className="size-4 text-primary" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="font-medium">
-              {t('settings.notifications.telegram.title')}
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t('settings.notifications.telegram.description')}
-            </p>
-            {/* Telegram moves an alert off this machine; it does not keep the
-                rule running. Someone who reads "reaches your phone" as "works
-                while Pairlens is shut" finds out by missing the alert. */}
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              {t('settings.notifications.telegram.runningNote')}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-4">
-          {connection ? <ConnectedCard /> : <ConnectForm />}
-        </div>
-
-        <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+      <SettingsBlock
+        title={t('settings.notifications.telegram.title')}
+        description={t('settings.notifications.telegram.description')}
+      >
+        {connection ? <Connected /> : <ConnectForm />}
+        {/* Telegram moves an alert off this machine; it does not keep the
+            rule running. Someone who reads "reaches your phone" as "works
+            while Pairlens is shut" finds out by missing the alert. */}
+        <SettingsNote icon={Info}>
+          {t('settings.notifications.telegram.runningNote')}
+        </SettingsNote>
+        <SettingsNote icon={Lock} className="mt-2">
           {t('settings.notifications.telegram.privacyNote')}
-        </p>
-      </section>
-    </div>
+        </SettingsNote>
+      </SettingsBlock>
+    </SettingsPage>
   )
 }
 
@@ -143,7 +138,7 @@ export function NotificationsSection() {
  * falls back to — is therefore the worst moment available. A button in Settings
  * is a gesture, in context, at a time the user chose.
  */
-function SystemNotificationsCard() {
+function SystemNotifications() {
   const { t } = useTranslation()
   const { permission, request, refresh } = useSystemNotificationPermission()
   const [feedback, setFeedback] = React.useState<Feedback>(null)
@@ -207,78 +202,80 @@ function SystemNotificationsCard() {
           : t('settings.notifications.system.statusPrompt')
 
   return (
-    <section className="rounded-xl border p-4">
-      <div className="flex items-start gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-          <Bell className="size-4 text-primary" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="font-medium">
-            {t('settings.notifications.system.title')}
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('settings.notifications.system.description')}
-          </p>
-        </div>
-      </div>
+    <>
+      <SettingsTitle
+        title={t('settings.notifications.system.title')}
+        description={t('settings.notifications.system.description')}
+      />
+      <SettingsRows>
+        <SettingsRow
+          title={
+            <span className="flex items-center gap-2">
+              {permission === 'granted' ? (
+                <Check aria-hidden className="size-[18px] shrink-0" />
+              ) : permission === null ? (
+                <Loader2
+                  aria-hidden
+                  className="size-[18px] shrink-0 animate-spin"
+                />
+              ) : (
+                <BellOff aria-hidden className="size-[18px] shrink-0" />
+              )}
+              {status}
+            </span>
+          }
+          description={
+            permission === 'denied'
+              ? t(
+                  isStandalone
+                    ? 'settings.notifications.system.blockedHelpDesktop'
+                    : 'settings.notifications.system.blockedHelpBrowser',
+                )
+              : permission === 'unsupported'
+                ? t('settings.notifications.system.unsupportedHelp')
+                : undefined
+          }
+        >
+          {permission === 'prompt' ? (
+            <SettingsButton
+              variant="default"
+              onClick={() => void handleEnable()}
+              disabled={busy}
+            >
+              {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+              {t('settings.notifications.system.enable')}
+            </SettingsButton>
+          ) : permission === 'granted' ? (
+            <SettingsButton onClick={() => void handleTest()} disabled={busy}>
+              {busy ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Bell className="size-4" />
+              )}
+              {t('settings.notifications.system.sendTest')}
+            </SettingsButton>
+          ) : null}
+        </SettingsRow>
+      </SettingsRows>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2.5">
-        {permission === 'granted' ? (
-          <Check className="size-4 shrink-0 text-emerald-500" />
-        ) : permission === null ? (
-          <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
-        ) : (
-          <BellOff className="size-4 shrink-0 text-muted-foreground" />
-        )}
-        <span className="min-w-0 flex-1 text-sm">{status}</span>
-
-        {(permission === 'prompt' || permission === 'denied') && (
-          <Button
-            size="sm"
-            variant={permission === 'denied' ? 'outline' : 'default'}
-            onClick={() => void handleEnable()}
-            disabled={busy || permission === 'denied'}
-          >
-            {busy && <Loader2 className="size-3.5 animate-spin" />}
-            {t('settings.notifications.system.enable')}
-          </Button>
-        )}
-        {permission === 'granted' && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => void handleTest()}
-            disabled={busy}
-          >
-            {busy ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Bell className="size-3.5" />
-            )}
-            {t('settings.notifications.system.sendTest')}
-          </Button>
-        )}
-      </div>
-
-      {permission === 'denied' && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          {t(
-            isStandalone
-              ? 'settings.notifications.system.blockedHelpDesktop'
-              : 'settings.notifications.system.blockedHelpBrowser',
-          )}
+      {/* The words the test sends, the way a system would show them. */}
+      <div className="mt-2 grid max-w-[420px] grid-cols-[40px_minmax(0,1fr)] items-center gap-3 rounded-2xl bg-solid px-3.5 py-3 text-solid-foreground">
+        <img
+          src="/logo192.png"
+          alt=""
+          width={40}
+          height={40}
+          className="size-10 rounded-[11px]"
+        />
+        <p className="min-w-0 text-[13.5px] leading-[1.35]">
+          <b className="block text-[14.5px] font-semibold">
+            {t('settings.notifications.system.testTitle')}
+          </b>
+          {t('settings.notifications.system.testBody')}
         </p>
-      )}
-      {permission === 'unsupported' && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          {t('settings.notifications.system.unsupportedHelp')}
-        </p>
-      )}
-
-      <div className="mt-2">
-        <FeedbackLine feedback={feedback} />
       </div>
-    </section>
+      {permission === 'denied' ? null : <FeedbackLine feedback={feedback} />}
+    </>
   )
 }
 
@@ -331,52 +328,62 @@ function ConnectForm() {
   ]
 
   return (
-    <div className="space-y-4">
-      <ol className="space-y-2">
+    <>
+      <ol className="mt-3.5 grid gap-[9px]">
         {steps.map((step, index) => (
-          <li key={step} className="flex gap-2.5 text-sm">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-medium text-muted-foreground">
+          <li
+            key={step}
+            className="grid grid-cols-[30px_minmax(0,1fr)] items-center gap-3 text-[14.5px] leading-[1.35]"
+          >
+            <span className="flex size-[30px] items-center justify-center rounded-[9px] bg-card font-display text-[15px] leading-none font-semibold">
               {index + 1}
             </span>
-            <span className="text-muted-foreground">{step}</span>
+            {step}
           </li>
         ))}
       </ol>
 
-      <a
-        href="https://t.me/BotFather"
-        target="_blank"
-        rel="noreferrer noopener"
-        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+      <form
+        className="mt-4 grid gap-2 @[560px]/set:grid-cols-[minmax(0,1fr)_auto_auto]"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!busy) void handleConnect()
+        }}
       >
-        {t('settings.notifications.telegram.openBotFather')}
-        <ExternalLink className="size-3.5" />
-      </a>
-
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Input
-          type="password"
-          autoComplete="off"
-          spellCheck={false}
+        {/* 16px below md: this field is on the phone's settings screen too,
+            and anything smaller makes iOS zoom in when it is focused. */}
+        <SecretInput
           value={token}
-          onChange={(e) => setToken(e.target.value)}
+          disabled={busy}
+          onChange={(event) => setToken(event.target.value)}
           placeholder={t('settings.notifications.telegram.tokenPlaceholder')}
-          // 16px below md: this input renders inside the mobile Settings
-          // screen, and any focusable field under 16px triggers iOS focus-zoom.
-          className="font-mono text-xs max-md:text-[16px]"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !busy) void handleConnect()
-          }}
+          aria-label={t('settings.notifications.telegram.setup.step3')}
+          className="max-md:text-[16px]"
         />
-        <Button
-          onClick={() => void handleConnect()}
+        <SettingsButton
+          type="submit"
+          variant="default"
           disabled={busy || token.trim() === ''}
-          className="shrink-0"
+          className="h-11"
         >
-          {busy && <Loader2 className="size-4 animate-spin" />}
+          {busy ? <Loader2 className="size-4 animate-spin" /> : null}
           {t('settings.notifications.telegram.connect')}
-        </Button>
-      </div>
+        </SettingsButton>
+        <SettingsButton
+          className="h-11"
+          nativeButton={false}
+          render={
+            <a
+              href="https://t.me/BotFather"
+              target="_blank"
+              rel="noreferrer noopener"
+            />
+          }
+        >
+          {t('settings.notifications.telegram.openBotFather')}
+          <ExternalLink className="size-3.5" />
+        </SettingsButton>
+      </form>
 
       <FeedbackLine feedback={feedback} />
 
@@ -393,13 +400,13 @@ function ConnectForm() {
           resume?.()
         }}
       />
-    </div>
+    </>
   )
 }
 
 // ── Connected ────────────────────────────────────────────────────────
 
-function ConnectedCard() {
+function Connected() {
   const { t } = useTranslation()
   const connection = useTelegramConnection()
   const [feedback, setFeedback] = React.useState<Feedback>(null)
@@ -466,50 +473,49 @@ function ConnectedCard() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2.5">
-        <Check className="size-4 shrink-0 text-emerald-500" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{connection.botName}</p>
-          <p className="truncate font-mono text-xs text-muted-foreground">
-            @{connection.botUsername}
-          </p>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => void handleDisconnect()}
-          disabled={busy !== null}
+    <>
+      <SettingsRows>
+        <SettingsRow
+          title={
+            <span className="flex items-center gap-2">
+              <Check aria-hidden className="size-[18px] shrink-0" />
+              <span className="truncate">{connection.botName}</span>
+            </span>
+          }
+          description={`@${connection.botUsername}`}
         >
-          {busy === 'disconnect' ? (
-            <Loader2 className="size-3.5 animate-spin" />
-          ) : (
-            <Trash2 className="size-3.5" />
-          )}
-          {t('settings.notifications.telegram.disconnect')}
-        </Button>
-      </div>
+          <SettingsButton
+            onClick={() => void handleDisconnect()}
+            disabled={busy !== null}
+          >
+            {busy === 'disconnect' ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Trash2 className="size-4" />
+            )}
+            {t('settings.notifications.telegram.disconnect')}
+          </SettingsButton>
+        </SettingsRow>
+        <ChatLink onFeedback={setFeedback} />
+      </SettingsRows>
 
-      <ChatLink onFeedback={setFeedback} />
-
-      {connection.chat && (
-        <Button
-          variant="outline"
-          size="sm"
+      {connection.chat ? (
+        <SettingsButton
+          className="mt-2"
           onClick={() => void handleTest()}
           disabled={busy !== null}
         >
           {busy === 'test' ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Loader2 className="size-4 animate-spin" />
           ) : (
-            <Send className="size-3.5" />
+            <Send className="size-4" />
           )}
           {t('settings.notifications.telegram.sendTest')}
-        </Button>
-      )}
+        </SettingsButton>
+      ) : null}
 
       <FeedbackLine feedback={feedback} />
-    </div>
+    </>
   )
 }
 
@@ -598,35 +604,22 @@ function ChatLink({
     : null
 
   return (
-    <div className="rounded-lg border p-3">
-      <div className="flex items-start gap-2.5">
-        <MessageCircle className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">
-            {t('settings.notifications.telegram.chatTitle')}
-          </p>
-          {linked ? (
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {t('settings.notifications.telegram.chatLinkedTo', {
+    <>
+      <SettingsRow
+        title={t('settings.notifications.telegram.chatTitle')}
+        description={
+          linked
+            ? t('settings.notifications.telegram.chatLinkedTo', {
                 chat: linked.title,
                 id: linked.id,
-              })}
-            </p>
-          ) : (
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {t('settings.notifications.telegram.chatHelp')}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {botLink && (
-          <Button
-            variant="outline"
-            size="sm"
+              })
+            : t('settings.notifications.telegram.chatHelp')
+        }
+      >
+        {botLink ? (
+          <SettingsButton
             // Rendered as an anchor, so Base UI must not assume a native
-            // <button> — it warns about the lost semantics otherwise.
+            // <button>: it warns about the lost semantics otherwise.
             nativeButton={false}
             render={
               <a href={botLink} target="_blank" rel="noreferrer noopener" />
@@ -634,62 +627,63 @@ function ChatLink({
           >
             {t('settings.notifications.telegram.openChat')}
             <ExternalLink className="size-3.5" />
-          </Button>
-        )}
-        <Button
-          variant={linked ? 'ghost' : 'default'}
-          size="sm"
+          </SettingsButton>
+        ) : null}
+        <SettingsButton
+          variant={linked ? 'outline' : 'default'}
           onClick={() => void startPolling()}
           disabled={polling}
         >
-          {polling && <Loader2 className="size-3.5 animate-spin" />}
+          {polling ? <Loader2 className="size-4 animate-spin" /> : null}
           {polling
             ? t('settings.notifications.telegram.waitingForStart')
             : linked
               ? t('settings.notifications.telegram.relink')
               : t('settings.notifications.telegram.detectChat')}
-        </Button>
-        {polling && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => abortRef.current?.abort()}
-          >
+        </SettingsButton>
+        {polling ? (
+          <SettingsButton onClick={() => abortRef.current?.abort()}>
             {t('settings.notifications.telegram.cancel')}
-          </Button>
-        )}
-      </div>
+          </SettingsButton>
+        ) : null}
+      </SettingsRow>
 
-      {found.length > 0 && (
-        <div className="mt-3 space-y-1.5">
-          <p className="text-xs text-muted-foreground">
+      {found.length > 0 ? (
+        <div className="border-t border-key pt-3 pb-2">
+          <p className="text-[13.5px] leading-[1.4] text-muted-foreground">
             {t('settings.notifications.telegram.pickChat')}
           </p>
-          {found.map((chat) => (
-            <button
-              key={chat.id}
-              type="button"
-              className="flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
-              onClick={() => {
-                setTelegramChat(chat)
-                setFound([])
-                onFeedback({
-                  type: 'success',
-                  message: t('settings.notifications.telegram.chatLinked', {
-                    chat: chat.title,
-                  }),
-                })
-              }}
-            >
-              <span className="min-w-0 truncate">{chat.title}</span>
-              <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                {chat.id}
-              </span>
-            </button>
-          ))}
+          <div className="mt-2 grid gap-1.5">
+            {found.map((chat) => (
+              <button
+                key={chat.id}
+                type="button"
+                className="flex w-full cursor-pointer items-center gap-3 rounded-[13px] bg-card px-4 py-3 text-left text-[15px] font-semibold transition-colors outline-hidden hover:bg-key focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => {
+                  setTelegramChat(chat)
+                  setFound([])
+                  onFeedback({
+                    type: 'success',
+                    message: t('settings.notifications.telegram.chatLinked', {
+                      chat: chat.title,
+                    }),
+                  })
+                }}
+              >
+                <span className="min-w-0 flex-1 truncate">{chat.title}</span>
+                <span className="shrink-0 font-mono text-xs font-normal text-muted-foreground">
+                  {chat.id}
+                </span>
+                <ChevronRight
+                  aria-hidden
+                  className="size-4 shrink-0 text-muted-foreground"
+                />
+              </button>
+            ))}
+          </div>
         </div>
-      )}
-    </div>
+      ) : null}
+    </>
   )
 }
 
@@ -697,20 +691,15 @@ function ChatLink({
 
 function FeedbackLine({ feedback }: { feedback: Feedback }) {
   if (!feedback) return null
+  const bad = feedback.type === 'error'
   return (
-    <p
-      className={
-        feedback.type === 'success'
-          ? 'flex items-start gap-1.5 text-xs text-emerald-600 dark:text-emerald-400'
-          : 'flex items-start gap-1.5 text-xs text-destructive'
-      }
-    >
-      {feedback.type === 'success' ? (
-        <Check className="mt-0.5 size-3.5 shrink-0" />
-      ) : (
-        <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-      )}
-      <span>{feedback.message}</span>
-    </p>
+    <div role="status">
+      <SettingsNote
+        icon={bad ? AlertTriangle : Check}
+        tone={bad ? 'bad' : 'quiet'}
+      >
+        {feedback.message}
+      </SettingsNote>
+    </div>
   )
 }

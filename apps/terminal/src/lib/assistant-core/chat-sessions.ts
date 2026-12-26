@@ -43,7 +43,7 @@ export class AssistantChatSessions<T extends ChatSession> {
   private readonly unsubs = new Map<string, () => void>()
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>()
   private readonly lastStatus = new Map<string, string>()
-  private readonly orbKey = new Map<string, string>()
+  private readonly bubbleKey = new Map<string, string>()
   private revision = 0
   private readonly listeners = new Set<() => void>()
 
@@ -100,10 +100,23 @@ export class AssistantChatSessions<T extends ChatSession> {
     return IDLE
   }
 
+  /** Every thread with an answer under way, and what it is doing. */
+  running(): Record<string, AssistantRunStatus> {
+    const out: Record<string, AssistantRunStatus> = {}
+    for (const [id, chat] of this.chats) {
+      const status = deriveRunStatus(
+        chat.messages as Array<UIMessage>,
+        chat.status,
+      )
+      if (status.phase !== 'idle') out[id] = status
+    }
+    return out
+  }
+
   private watch(id: string, chat: T): () => void {
     const onChange = () => {
       this.schedule(id, chat)
-      this.considerOrb(id, chat)
+      this.considerBubble(id, chat)
       const prev = this.lastStatus.get(id)
       this.lastStatus.set(id, chat.status)
       if (
@@ -123,14 +136,14 @@ export class AssistantChatSessions<T extends ChatSession> {
     }
   }
 
-  private considerOrb(id: string, chat: T): void {
+  private considerBubble(id: string, chat: T): void {
     const status = deriveRunStatus(
       chat.messages as Array<UIMessage>,
       chat.status,
     )
     const key = `${status.phase}:${status.toolName ?? ''}`
-    if (this.orbKey.get(id) === key) return
-    this.orbKey.set(id, key)
+    if (this.bubbleKey.get(id) === key) return
+    this.bubbleKey.set(id, key)
     this.bump()
   }
 
@@ -172,7 +185,7 @@ export class AssistantChatSessions<T extends ChatSession> {
     this.unsubs.get(id)?.()
     this.unsubs.delete(id)
     this.lastStatus.delete(id)
-    this.orbKey.delete(id)
+    this.bubbleKey.delete(id)
     void chat.stop()
     this.chats.delete(id)
   }

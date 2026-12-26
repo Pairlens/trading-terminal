@@ -1,0 +1,43 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The class colour kept back: every answer that is not in front. */
+.answers {
+  --answer-rest: color-mix(in oklab, var(--field-cyan) 36%, var(--well));
+}
+
+/* A month of odds draws itself in once, from the left. */
+.odds-lines {
+  animation: odds-lines 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+@keyframes odds-lines {
+  from {
+    clip-path: inset(-4px 100% -4px -4px);
+  }
+  to {
+    clip-path: inset(-4px -4px -4px -4px);
+  }
+}
+
+/* The live price at the tip of the line. */
+.updown-pulse {
+  animation: updown-pulse 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes updown-pulse {
+  75%,
+  100% {
+    transform: scale(2.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odds-lines {
+    animation: none;
+  }
+  .updown-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

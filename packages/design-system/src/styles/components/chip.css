@@ -1,0 +1,109 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer components {
+  /* A choice in a row, where the chosen one fills with colour. No outlines, no
+     underline. Every way a control can say "this one" is covered: a radio
+     inside a label, aria-pressed, aria-selected, aria-checked, aria-current. */
+  .pds-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-chip);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .pds-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    height: var(--size-chip);
+    padding: 0 var(--space-chip-inline);
+    border: 0;
+    border-radius: var(--radius-chip-small);
+    background: transparent;
+    color: var(--ground-quiet);
+    font: var(--type-chip);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--time-move),
+      color var(--time-move);
+  }
+  .pds-chip svg {
+    flex: none;
+    color: var(--hue-label, currentColor);
+  }
+  .pds-chip-small {
+    height: var(--size-chip-small);
+    padding: 0 var(--space-chip-inline-small);
+    font: var(--type-chip-small);
+  }
+  /* Chosen without colour, for what is picked all day next to live numbers. */
+  .pds-chip-calm {
+    --ground-chosen: var(--raised);
+    --ground-chosen-text: var(--foreground);
+  }
+  /* At rest on a surface of its own: the header bar, the asset tabs. */
+  .pds-chip-filled {
+    background: var(--ground-filled);
+  }
+  @media (hover: hover) {
+    .pds-chip:hover {
+      color: var(--ground-text);
+    }
+  }
+  .pds-chip:is(
+    [aria-pressed='true'],
+    [aria-selected='true'],
+    [aria-checked='true'],
+    [aria-current]:not([aria-current='false']),
+    :has(> input:checked)
+  ) {
+    background: var(--hue, var(--ground-chosen));
+    color: var(--hue-text, var(--ground-chosen-text));
+  }
+  .pds-chip:is(
+      [aria-pressed='true'],
+      [aria-selected='true'],
+      [aria-checked='true'],
+      [aria-current]:not([aria-current='false']),
+      :has(> input:checked)
+    )
+    svg {
+    color: inherit;
+  }
+  .pds-chip:is(:disabled, [aria-disabled='true'], :has(> input:disabled)) {
+    opacity: 0.45;
+    cursor: default;
+  }
+  /* The radio covers the chip, so the whole of it can be pressed and a screen
+     reader finds it where it is drawn. */
+  .pds-chip > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  /* The asset class of a row: the only block of colour on a pane. */
+  .pds-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: calc(var(--radius-chip) * 2 / 3);
+    background: var(--hue, var(--ground-second));
+    color: var(--hue-text, var(--ground-second-text));
+    font: 600 11px / 1 var(--font-text);
+    white-space: nowrap;
+  }
+}

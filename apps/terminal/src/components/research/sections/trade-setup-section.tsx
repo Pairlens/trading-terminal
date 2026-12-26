@@ -12,6 +12,7 @@ import {
 
 import { Badge } from '@pairlens/ui/components/ui/badge'
 
+import { ResearchHeading } from '../research-heading'
 import { ResearchMarkdown } from '../research-markdown'
 import {
   TRADE_SETUP_KEYS,
@@ -29,19 +30,9 @@ const BIAS_CONFIG: Record<
   Bias,
   { icon: typeof TrendingUp; className: string }
 > = {
-  long: {
-    icon: TrendingUp,
-    className: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-  },
-  short: {
-    icon: TrendingDown,
-    className: 'bg-red-500/15 text-red-400 border-red-500/30',
-  },
-  flat: {
-    icon: Activity,
-    className:
-      'bg-muted-foreground/15 text-muted-foreground border-muted-foreground/30',
-  },
+  long: { icon: TrendingUp, className: 'bg-up-wash text-up' },
+  short: { icon: TrendingDown, className: 'bg-down-wash text-down' },
+  flat: { icon: Activity, className: 'bg-raised text-foreground' },
 }
 
 function LevelRow({
@@ -58,7 +49,7 @@ function LevelRow({
   return (
     <div className="flex items-baseline justify-between gap-3 px-3 py-2">
       <span
-        className={`flex shrink-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide ${accent}`}
+        className={`flex shrink-0 items-center gap-1.5 text-[11px] font-semibold ${accent}`}
       >
         <Icon className="size-3 translate-y-0.5" />
         {label}
@@ -93,31 +84,29 @@ export function TradeSetupSection({
 
   return (
     <div>
-      <h3
+      <ResearchHeading
         id={section.slug}
-        className="mb-3 flex items-center gap-1.5 scroll-mt-4 border-l-2 border-primary pl-2.5 text-[13px] font-bold uppercase tracking-wider text-primary"
+        icon={Target}
+        after={
+          setup.bias && config && BiasIcon ? (
+            <Badge className={config.className}>
+              <BiasIcon className="size-3" />
+              {setup.bias.charAt(0).toUpperCase() + setup.bias.slice(1)}
+            </Badge>
+          ) : null
+        }
       >
-        <Target className="size-3.5" />
         {section.heading}
-        {setup.bias && config && BiasIcon && (
-          <Badge
-            variant="outline"
-            className={`ml-1 gap-1 text-[11px] font-medium ${config.className}`}
-          >
-            <BiasIcon className="size-3" />
-            {setup.bias.charAt(0).toUpperCase() + setup.bias.slice(1)}
-          </Badge>
-        )}
-      </h3>
+      </ResearchHeading>
 
       {hasCard && (
-        <div className="border-border/60 bg-muted/30 divide-border/40 mb-3 divide-y rounded-lg border">
+        <div className="mb-3 divide-y divide-(--pane-rule) rounded-chip bg-well">
           {setup.entry && (
             <LevelRow
               icon={Crosshair}
               label="Entry"
               value={setup.entry}
-              accent="text-primary"
+              accent="text-foreground"
             />
           )}
           {setup.invalidation && (

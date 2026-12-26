@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { venueAccess } from '@pairlens/plugins/venue-access'
 import type {
   OrderbookUpdate,
   TickerUpdate,
 } from '@pairlens/market-engine/types'
 import type { MarketOption } from '@/hooks/use-available-markets'
 import type { VenuePrice } from '@/lib/venue-spread'
+import { strayMarkets } from '@/lib/venue-spread'
+import { getCountrySetting } from '@/lib/region-settings'
 import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
 import { useMarketData } from '@/lib/market-data-provider'
 import { normalizePairKey } from '@/lib/pairs'
-import { strayMarkets } from '@/lib/venue-spread'
 import { topOfBookState, wantsFallbackBook } from '@/lib/venue-top-of-book'
 
 /**
@@ -45,11 +47,14 @@ import { topOfBookState, wantsFallbackBook } from '@/lib/venue-top-of-book'
  * held at once. Panes that only read `last` leave the option off and pay
  * nothing.
  *
- * Three different reasons a venue shows no price, kept distinct because the
+ * Four different reasons a venue shows no price, kept distinct because the
  * recovery differs:
  *  - `desktop-only` — this build cannot reach the venue at all (the four
  *    CORS-closed connectors in a browser). Never subscribed; the desktop app
  *    is the answer.
+ *  - `refused` — the venue does not serve the country this person declared.
+ *    Never subscribed: its connector would refuse, and silence is all that
+ *    reaches this hook.
  *  - `unlisted` — the venue's own bulk snapshot carries every symbol it
  *    trades and this pair is not among them. A definite answer, not a wait.
  *  - `no-data` — subscribed, listed (or unknown), and still silent. Illiquid
@@ -87,6 +92,7 @@ export type VenueQuoteStatus =
   | 'stray'
   | 'unlisted'
   | 'no-data'
+  | 'refused'
   | 'desktop-only'
 
 export type VenueQuote = VenuePrice & {
@@ -125,6 +131,10 @@ const priceOrNull = (v: unknown): number | null =>
 
 const numberOrNull = (v: unknown): number | null =>
   isFiniteNumber(v) ? v : null
+
+/** Its own rules say no to this country, so there is nothing to wait for. */
+const isRefused = (market: string, country: string): boolean =>
+  venueAccess(market, country).kind === 'refused'
 
 function sameQuote(a: VenueQuote, b: VenueQuote): boolean {
   return (
@@ -173,9 +183,13 @@ export function useVenueQuotes({
 
   // Venue ids drive the subscription effect. Derived as a string so a fresh
   // `markets` array with the same venues doesn't tear down every socket.
+  const country = getCountrySetting()
   const marketIds = useMemo(
-    () => markets.filter((m) => !m.desktopOnly).map((m) => m.value),
-    [markets],
+    () =>
+      markets
+        .filter((m) => !m.desktopOnly && !isRefused(m.value, country))
+        .map((m) => m.value),
+    [markets, country],
   )
   const marketIdsKey = marketIds.join(',')
 
@@ -386,6 +400,8 @@ export function useVenueQuotes({
         let status: VenueQuoteStatus
         if (option.desktopOnly) {
           status = 'desktop-only'
+        } else if (isRefused(market, country)) {
+          status = 'refused'
         } else if (live) {
           status = now - live.ts > STALE_AFTER_MS ? 'stale' : 'live'
         } else if (listed && !snapshot) {
@@ -445,7 +461,7 @@ export function useVenueQuotes({
     // restart the cadence; its venue set is already covered by marketIdsKey.
     // `snapshots` is here so a fresh bulk listing publishes immediately
     // rather than waiting out the interval.
-  }, [enabled, marketIdsKey, normalizedPair, snapshots, topOfBook])
+  }, [country, enabled, marketIdsKey, normalizedPair, snapshots, topOfBook])
 
   return quotes
 }

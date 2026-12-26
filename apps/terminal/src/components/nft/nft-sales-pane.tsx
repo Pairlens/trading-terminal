@@ -25,20 +25,15 @@ import { History } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 
 import type { NftChain } from '@pairlens/shared/nft-types'
-import {
-  PANE_FOOTNOTE,
-  PANE_TABLE_BODY,
-  PaneEmpty,
-  Th,
-} from '@/components/panes/pane-primitives'
+import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import {
   NftErrorBanner,
   NftPaneFallback,
-  NftThumbnail,
   nftMarketplaceLabelKey,
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
+import { NftTokenRow, soleVenue, useVenueNote } from '@/components/nft/nft-rows'
 import { NftLoadingRows } from '@/components/nft/nft-board-skeletons'
 import { useNftPaneTarget } from '@/components/nft/nft-board-target'
 import { useNftSales } from '@/hooks/use-nft-market'
@@ -48,6 +43,7 @@ import {
   formatTokenId,
   shortenAddress,
 } from '@/lib/nft/format'
+import { averageSale } from '@/lib/nft/sales'
 import { formatRelativeTime } from '@/lib/format-time'
 
 export function NftSalesPane() {
@@ -83,6 +79,9 @@ function NftSalesInner({
     [sales],
   )
 
+  const venue = soleVenue(sorted)
+  const venueNote = useVenueNote(venue)
+
   if (phase === 'loading') {
     return (
       <NftLoadingRows
@@ -106,11 +105,7 @@ function NftSalesInner({
     )
   }
 
-  // What the tape itself says the collection is clearing at, which is a
-  // different number from the floor and the only one derived from fills.
-  const average =
-    sorted.reduce((sum, sale) => sum + sale.price, 0) / sorted.length
-  const currency = sorted[0]?.priceCurrency
+  const average = averageSale(sorted)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -119,70 +114,45 @@ function NftSalesInner({
       </PaneHeaderMetric>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <table className={cn('w-full', PANE_TABLE_BODY)}>
-          <thead className="sticky top-0 z-10 bg-card">
-            <tr className="text-muted-foreground">
-              <Th>{t('nftSales.columns.time')}</Th>
-              <Th>{t('nftSales.columns.item')}</Th>
-              <Th align="right">{t('nftSales.columns.price')}</Th>
-              <Th>{t('nftSales.columns.venue')}</Th>
-              <Th>{t('nftSales.columns.buyer')}</Th>
-              <Th>{t('nftSales.columns.seller')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((sale, index) => (
-              <tr
-                className="border-none"
-                key={`${sale.txHash ?? sale.tokenId}-${sale.timestampMs}-${index}`}
-              >
-                <td className="whitespace-nowrap py-[3px] pr-3 text-muted-foreground">
-                  {formatRelativeTime(sale.timestampMs)}
-                </td>
-                <td className="py-[3px] pr-3">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <NftThumbnail
-                      className="size-5 rounded-[4px]"
-                      imageUrl={sale.imageUrl}
-                    />
-                    <span className="truncate" title={sale.name}>
-                      {formatTokenId(sale.tokenId)}
-                    </span>
-                  </div>
-                </td>
-                <td className="py-[3px] pr-3 text-right">
-                  <div>{formatNftPrice(sale.price, sale.priceCurrency)}</div>
-                  {sale.priceUsd != null && (
-                    <div className="text-[10px] text-muted-foreground">
-                      {formatNftUsd(sale.priceUsd)}
-                    </div>
-                  )}
-                </td>
-                <td className="py-[3px] pr-3 text-[10px] uppercase tracking-[.04em] text-muted-foreground">
-                  {t(nftMarketplaceLabelKey(sale.marketplace))}
-                </td>
-                <td className="py-[3px] pr-3 text-muted-foreground">
-                  {shortenAddress(sale.buyer)}
-                </td>
-                <td className="py-[3px] text-muted-foreground">
-                  {shortenAddress(sale.seller)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {sorted.map((sale, index) => {
+          const buyer = shortenAddress(sale.buyer)
+          const seller = shortenAddress(sale.seller)
+          const parties = t('nftSales.parties', { buyer, seller })
+          return (
+            <NftTokenRow
+              chain={chain}
+              contract={contract}
+              detail={[
+                formatRelativeTime(sale.timestampMs),
+                !venue && t(nftMarketplaceLabelKey(sale.marketplace)),
+              ]
+                .filter(Boolean)
+                .join(', ')}
+              hint={parties}
+              imageUrl={sale.imageUrl}
+              key={`${sale.txHash ?? sale.tokenId}-${sale.timestampMs}-${index}`}
+              middle={parties}
+              sub={sale.priceUsd == null ? null : formatNftUsd(sale.priceUsd)}
+              title={formatTokenId(sale.tokenId)}
+              tokenId={sale.tokenId}
+              value={formatNftPrice(sale.price, sale.priceCurrency)}
+            />
+          )
+        })}
       </div>
 
-      <div
-        className={cn('flex shrink-0 items-center gap-2 pt-1.5', PANE_FOOTNOTE)}
-      >
-        <span className="min-w-0 flex-1 truncate">
-          {t('nftSales.footnote', {
-            count: sorted.length,
-            average: formatNftPrice(average, currency),
-          })}
-        </span>
-      </div>
+      <p className={cn('shrink-0 truncate pt-1.5', PANE_FOOTNOTE)}>
+        {[
+          average &&
+            t('nftSales.footnote', {
+              count: sorted.length,
+              average: formatNftPrice(average.price, average.currency),
+            }),
+          venueNote,
+        ]
+          .filter(Boolean)
+          .join('. ')}
+      </p>
 
       <NftErrorBanner phase={phase} status={status} />
     </div>

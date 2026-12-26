@@ -33,7 +33,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import {
   marketRefToPath,
   normalizeInstrumentId,
@@ -49,6 +48,7 @@ import {
 import { isShellPath } from './lib/shell-path'
 import { getInitialViewportMode } from './use-viewport-mode'
 import type { MarketRef } from '@pairlens/shared/market-ref'
+import { toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 
 /** Routes the phone deliberately does not carry. */
@@ -115,6 +115,15 @@ export function useMobileRouteSync(): void {
    * win.
    */
   const reconciledPathRef = useRef<string | null>(null)
+  // Remounted effects start over: without this, StrictMode's second run reads
+  // "the address did not move" and puts the old venue back over the one the
+  // first run had just adopted.
+  useEffect(
+    () => () => {
+      reconciledPathRef.current = null
+    },
+    [],
+  )
 
   // The INSTRUMENT, never the leg. On a prediction the address is the
   // question: that is what the user opened, what a share link should reopen,

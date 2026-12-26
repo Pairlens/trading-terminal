@@ -79,8 +79,10 @@ import {
   CREDENTIAL_SCHEMAS,
   useCredentialsStore,
 } from '@/stores/credentials-store'
+import { usePairAvailabilityStore } from '@/stores/pair-availability-store'
 import { useWalletsStore } from '@/stores/wallets-store'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
+import { challengeOrder } from '@/lib/security/challenge-order'
 import { requireUnlockForTrade } from '@/lib/security/lock-store'
 import {
   VaultSealedError,
@@ -118,6 +120,15 @@ function assetClassFor(pair: string): string | undefined {
   if (isNftPairKey(pair)) return 'nft'
   if (isDexPairKey(pair)) return 'dex'
   return undefined
+}
+
+/** Whether a book frame carries any resting order at all. */
+function hasLevels(book: unknown): boolean {
+  const { bids, asks } = (book ?? {}) as {
+    bids?: Array<unknown>
+    asks?: Array<unknown>
+  }
+  return (bids?.length ?? 0) > 0 || (asks?.length ?? 0) > 0
 }
 
 const WARMUP_TTL_MS = 15_000
@@ -282,7 +293,7 @@ type MarketDataContextValue = {
     pair: string,
     timeframe: string,
     limit: number,
-    options?: { allowWildcardProvider?: boolean },
+    options?: { allowWildcardProvider?: boolean; poolAddress?: string },
   ) => Promise<Array<Candle>> | null
   placeOrder: (params: Record<string, unknown>) => Promise<OrderResult>
   /**
@@ -1468,10 +1479,19 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               country: getCountrySetting(),
               assetClass: assetClassFor(pair),
             })
+            let confirmed = false
             return pluginManager.subscribe(
               'market-data:orderbook',
               { pair },
-              dispatch,
+              (book) => {
+                if (!confirmed && hasLevels(book)) {
+                  confirmed = true
+                  usePairAvailabilityStore
+                    .getState()
+                    .confirmTrading(market, pair)
+                }
+                dispatch(book)
+              },
             )
           },
           (d) => (d as { type?: string })?.type === 'snapshot',
@@ -1657,7 +1677,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       pair: string,
       requestedTimeframe: string,
       limit: number,
-      options?: { allowWildcardProvider?: boolean },
+      options?: { allowWildcardProvider?: boolean; poolAddress?: string },
     ): Promise<Array<Candle>> | null => {
       // Clamped like every other egress. This probe decides whether a pair is
       // published as UNLISTED, so asking a venue for an interval it does not
@@ -1704,7 +1724,12 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       // question would hand the next caller the wrong market.
       return plugin.execute({
         capability: 'market-data:history',
-        params: { pair, timeframe, limit },
+        params: {
+          pair,
+          timeframe,
+          limit,
+          ...(options?.poolAddress ? { poolAddress: options.poolAddress } : {}),
+        },
         context: {
           ...pluginManager.getContext(),
           market,
@@ -1903,7 +1928,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       // "your order was cancelled" is the wrong explanation for it — let the
       // guarded path below throw the sealed error, which says what to do.
       if (!isVaultEnrolled() || isVaultUnlocked()) {
-        const allowed = await requireUnlockForTrade()
+        const allowed = await requireUnlockForTrade(challengeOrder(params))
         if (!allowed) {
           throw new Error(i18n.t('security.lock.orderCancelled'))
         }

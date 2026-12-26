@@ -18,6 +18,7 @@ import {
   parseFloorPoints,
   parseHoldings,
   parseListings,
+  parseNftDetail,
   parseNftRecords,
   parseOfferAggregates,
   parseOffers,
@@ -92,6 +93,7 @@ describe('timestamps', () => {
 
 describe('chains, currencies and marketplaces', () => {
   test("OpenSea's own chain slugs map back", () => {
+    expect(chainFromVenue('polygon')).toBe('polygon')
     expect(chainFromVenue('matic')).toBe('polygon')
     expect(chainFromVenue('ethereum')).toBe('ethereum')
     expect(chainFromVenue('sui')).toBeUndefined()
@@ -238,6 +240,25 @@ describe('ranked collections', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]?.floorPrice).toBeUndefined()
     expect(rows[0]?.volume24h).toBeUndefined()
+  })
+
+  test('a collection on two chains is ranked on the one that was asked', () => {
+    const { rows } = parseRankedCollections(
+      {
+        collections: [
+          {
+            ...collectionDetail,
+            contracts: [
+              { address: '0xaaaa', chain: 'ethereum' },
+              { address: '0xbbbb', chain: 'polygon' },
+            ],
+          },
+        ],
+      },
+      'polygon',
+    )
+    expect(rows[0]?.chain).toBe('polygon')
+    expect(rows[0]?.contract).toBe('0xbbbb')
   })
 
   test('the rankings cursor rides out', () => {
@@ -592,6 +613,30 @@ describe('items and holdings', () => {
     ])
     expect(items[0]?.rarityRank).toBeUndefined()
     expect(items[0]?.owner).toBeUndefined()
+  })
+
+  test('one token on its own says its rank, its owner and its text', () => {
+    const alone = {
+      nft: {
+        ...nft,
+        description: 'A penguin.',
+        rarity: { strategy_id: 'openrarity', rank: 7511 },
+        owners: [{ address: '0xabc', quantity: 1 }],
+      },
+    }
+    const item = parseNftDetail(alone, ctx)
+    expect(item?.rarityRank).toBe(7511)
+    expect(item?.owner).toBe('0xabc')
+    expect(item?.description).toBe('A penguin.')
+    expect(item?.traits?.length).toBe(2)
+  })
+
+  test('an edition with several owners names none of them', () => {
+    const edition = {
+      nft: { ...nft, owners: [{ address: '0xa' }, { address: '0xb' }] },
+    }
+    expect(parseNftDetail(edition, ctx)?.owner).toBeUndefined()
+    expect(parseNftDetail({}, ctx)).toBeNull()
   })
 
   test('the cheapest ask for a token becomes its list price', () => {

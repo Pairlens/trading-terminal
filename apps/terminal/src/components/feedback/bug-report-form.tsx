@@ -21,20 +21,15 @@
 import { useState } from 'react'
 import { useMatches } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
-import { Button } from '@pairlens/ui/components/ui/button'
 import { Label } from '@pairlens/ui/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@pairlens/ui/components/ui/select'
 import { Textarea } from '@pairlens/ui/components/ui/textarea'
+import { cn } from '@pairlens/ui/lib/utils'
 
 import { AnalyticsConsentRow } from './analytics-consent-row'
+import { MomentActions, MomentButton } from '@/components/chrome/moment'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { isAnalyticsConfigured, useAnalyticsEnabled } from '@/lib/analytics'
 import { useAppVersion } from '@/lib/app-version'
@@ -104,82 +99,76 @@ export function BugReportForm({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="bug-report-category">
-          {t('feedback.categoryLabel')}
-        </Label>
-        <Select
-          value={category}
-          onValueChange={(value) => setCategory(value as Category)}
-        >
-          <SelectTrigger className="w-40" id="bug-report-category">
-            <SelectValue>{(value: string) => categoryLabel(value)}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {CATEGORIES.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {t(option.labelKey)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div
+        aria-label={t('feedback.categoryLabel')}
+        className="-ml-1 flex flex-wrap gap-1"
+        role="group"
+      >
+        {CATEGORIES.map((option) => (
+          <button
+            aria-pressed={category === option.value}
+            className={cn(
+              PICK,
+              'h-[38px] rounded-chip px-3.5 text-sm',
+              category === option.value && PICK_ON,
+            )}
+            key={option.value}
+            onClick={() => setCategory(option.value)}
+            type="button"
+          >
+            {t(option.labelKey)}
+          </button>
+        ))}
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="bug-report-message">{t('feedback.messageLabel')}</Label>
+      <div>
+        <Label
+          className="mb-1.5 text-[13px] font-medium text-quiet"
+          htmlFor="bug-report-message"
+        >
+          {t('feedback.messageLabel')}
+        </Label>
         <Textarea
-          autoFocus
-          className="min-h-28"
+          className="min-h-32 rounded-xl px-3.5 py-3 text-[15px] leading-[1.4]"
           id="bug-report-message"
           onChange={(event) => setMessage(event.target.value)}
           placeholder={t('feedback.messagePlaceholder')}
           value={message}
         />
+        <p className="mt-2 text-[12.5px] text-quiet">
+          {t('feedback.attached', { version, platform: platformLabel, route })}
+        </p>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        {t('feedback.attached', { version, platform: platformLabel, route })}
-      </p>
-
       {!configured ? (
-        <p className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
+        <p className="rounded-xl bg-well p-3.5 text-[13px] leading-[1.45] text-quiet">
           {t('feedback.unavailableNotice')}
         </p>
       ) : (
         <AnalyticsConsentRow />
       )}
 
-      <div className="flex items-center justify-end gap-2">
+      <MomentActions>
         {!configured ? (
           <>
-            <Button
+            <MomentButton disabled={!trimmed} onClick={() => void copyReport()}>
+              {t('feedback.copy')}
+            </MomentButton>
+            <MomentButton
               onClick={() => void openExternalUrl(ISSUES_URL)}
-              type="button"
-              variant="ghost"
+              second
             >
               {t('feedback.openIssue')}
-            </Button>
-            <Button
-              disabled={!trimmed}
-              onClick={() => void copyReport()}
-              type="button"
-            >
-              {t('feedback.copy')}
-            </Button>
+            </MomentButton>
           </>
         ) : (
-          <>
-            <Button onClick={onDone} type="button" variant="ghost">
-              {t('common.cancel')}
-            </Button>
-            <Button disabled={!trimmed} onClick={send} type="button">
-              {analyticsEnabled
-                ? t('feedback.submit')
-                : t('feedback.enableAndSend')}
-            </Button>
-          </>
+          <MomentButton disabled={!trimmed} onClick={send}>
+            {analyticsEnabled
+              ? t('feedback.submit')
+              : t('feedback.enableAndSend')}
+          </MomentButton>
         )}
-      </div>
+      </MomentActions>
     </div>
   )
 }

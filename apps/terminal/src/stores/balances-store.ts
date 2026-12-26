@@ -135,7 +135,7 @@ export function getBalances(): Array<BalanceRecord> {
  * when its connector is switched off.
  */
 export function ownedBalances(
-  records: Array<BalanceRecord>,
+  records: ReadonlyArray<BalanceRecord>,
 ): Array<BalanceRecord> {
   return records.filter(
     ({ sameAsSpot, credentialId, market }) =>

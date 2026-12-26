@@ -16,24 +16,26 @@
 import { useTranslation } from 'react-i18next'
 import { Sparkles } from 'lucide-react'
 
-import { cn } from '@pairlens/ui'
 import {
-  NFT_NO_VALUE,
-  NFT_VISUAL,
   NftErrorBanner,
   NftPaneFallback,
-  NftSkeletonRows,
+  NftSkeletonList,
   NftThumbnail,
   nftPanePhase,
 } from './nft-pane-primitives'
 import type { NftCollectionSummary } from '@pairlens/shared/nft-types'
 
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
-import { PANE_TABLE_BODY, Th } from '@/components/panes/pane-primitives'
 import { SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { useNftCollections } from '@/hooks/use-nft-market'
 import { useNftChainFilter } from '@/lib/nft/discovery-filter-store'
-import { formatNftCount, formatNftPrice, formatNftUsd } from '@/lib/nft/format'
+import {
+  formatNftCount,
+  formatNftPrice,
+  formatNftUsd,
+  nftRowKey,
+  shortenAddress,
+} from '@/lib/nft/format'
 import { useNftSelect } from '@/lib/nft/navigate'
 import { formatRelativeTime } from '@/lib/format-time'
 
@@ -47,12 +49,7 @@ export function NftMintsPane() {
   })
   const phase = nftPanePhase(status, collections.length > 0)
 
-  if (
-    phase === 'unsupported' ||
-    phase === 'needsKey' ||
-    phase === 'failed' ||
-    phase === 'empty'
-  ) {
+  if (phase !== 'ready' && phase !== 'loading') {
     return (
       <NftPaneFallback
         emptyBody={t('nftMints.emptyBody')}
@@ -69,46 +66,28 @@ export function NftMintsPane() {
       <PaneHeaderMetric>{t('nftMints.subtitle')}</PaneHeaderMetric>
       <NftErrorBanner phase={phase} status={status} />
 
-      <div
-        aria-busy={phase === 'loading'}
-        className="min-h-0 flex-1 overflow-auto"
-      >
-        {phase === 'loading' ? (
+      {phase === 'loading' ? (
+        <div aria-busy className="min-h-0 flex-1 overflow-hidden">
           <SkeletonStatus label={t('nftMints.loadingLabel')} />
-        ) : null}
-        <table className={cn('w-full border-collapse', PANE_TABLE_BODY)}>
-          {/* `bg-card`, not `bg-background`: the pane sits on the column's own
-              card surface. */}
-          <thead className="sticky top-0 z-10 bg-card">
-            <tr>
-              <Th>{t('nftMints.columns.collection')}</Th>
-              <Th align="right">{t('nftMints.columns.age')}</Th>
-              <Th align="right">{t('nftMints.columns.floor')}</Th>
-              <Th align="right">{t('nftMints.columns.volume')}</Th>
-              <Th align="right">{t('nftMints.columns.supply')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {phase === 'loading' ? (
-              <NftSkeletonRows columns={5} rows={6} thumb />
-            ) : (
-              collections.map((row) => (
-                <MintRow
-                  key={`${row.chain}:${row.contract}`}
-                  onSelect={() =>
-                    select({
-                      chain: row.chain,
-                      contract: row.contract,
-                      summary: row,
-                    })
-                  }
-                  row={row}
-                />
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+          <NftSkeletonList rows={8} tall />
+        </div>
+      ) : (
+        <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-x-4 overflow-y-auto @min-[560px]/pane:grid-cols-2 @min-[900px]/pane:grid-cols-3">
+          {collections.map((row) => (
+            <MintRow
+              key={nftRowKey(row)}
+              onSelect={() =>
+                select({
+                  chain: row.chain,
+                  contract: row.contract,
+                  summary: row,
+                })
+              }
+              row={row}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -120,41 +99,59 @@ function MintRow({
   row: NftCollectionSummary
   onSelect: () => void
 }) {
+  const { t } = useTranslation()
+  // Zero is how a provider writes "nothing yet" here, and a price of 0 would
+  // say somebody is giving them away.
+  const floor = row.floorPrice ? row.floorPrice : null
+  const volume = row.volume24h ? row.volume24h : null
+  const facts = [
+    // A collection with no deploy timestamp is not "new", it is unknown, and
+    // dating it from its place in the list would invent a number.
+    row.deployedMs == null ? null : formatRelativeTime(row.deployedMs),
+    row.totalSupply
+      ? t('nftMints.items', {
+          count: row.totalSupply,
+          value: formatNftCount(row.totalSupply),
+        })
+      : null,
+  ].filter((fact) => fact !== null)
+
   return (
-    <tr
-      className="cursor-pointer border-b border-border/40 transition-colors last:border-0 hover:bg-muted/40"
+    <button
+      className="flex h-[46px] w-full cursor-pointer items-center gap-2.5 rounded-chip px-1 text-left outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       onClick={onSelect}
+      type="button"
     >
-      <td className="max-w-0 py-1.5 pr-3">
-        <span className="flex items-center gap-2">
-          <NftThumbnail imageUrl={row.imageUrl} />
-          <span className="min-w-0 truncate font-sans text-[12px]">
-            {row.name}
-          </span>
+      <NftThumbnail className="size-[34px]" imageUrl={row.imageUrl} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13px] leading-tight font-medium">
+          {/^0x[0-9a-f]{40}$/i.test(row.name)
+            ? shortenAddress(row.name)
+            : row.name}
         </span>
-      </td>
-      <td
-        className={cn(
-          'py-1.5 pr-3 text-right',
-          row.deployedMs == null ? 'text-muted-foreground' : NFT_VISUAL.text,
+        {facts.length > 0 && (
+          <span className="mt-0.5 block truncate text-xs leading-tight text-muted-foreground">
+            {facts.join(', ')}
+          </span>
         )}
-      >
-        {/* A collection with no deploy timestamp is not "new", it is unknown,
-            and dating it from the provider's ranking position would invent a
-            number the row does not carry. */}
-        {row.deployedMs == null
-          ? NFT_NO_VALUE
-          : formatRelativeTime(row.deployedMs)}
-      </td>
-      <td className="py-1.5 pr-3 text-right">
-        {formatNftPrice(row.floorPrice, row.priceCurrency)}
-      </td>
-      <td className="py-1.5 pr-3 text-right">
-        {row.volume24hUsd != null
-          ? formatNftUsd(row.volume24hUsd)
-          : formatNftPrice(row.volume24h, row.priceCurrency)}
-      </td>
-      <td className="py-1.5 text-right">{formatNftCount(row.totalSupply)}</td>
-    </tr>
+      </span>
+      <span className="shrink-0 text-right font-mono text-xs leading-tight tabular-nums">
+        {floor !== null && (
+          <span className="block font-medium">
+            {formatNftPrice(floor, row.priceCurrency)}
+          </span>
+        )}
+        {volume !== null && (
+          <span className="mt-0.5 block text-muted-foreground">
+            {t('nftMints.traded', {
+              value:
+                row.volume24hUsd != null
+                  ? formatNftUsd(row.volume24hUsd)
+                  : formatNftPrice(volume, row.priceCurrency),
+            })}
+          </span>
+        )}
+      </span>
+    </button>
   )
 }

@@ -1,41 +1,33 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Discover → "All events": every open event contract, as a screen.
+ * Prediction markets: every open event, the busiest first.
  *
- * The desktop `EventsPane`'s data, not its layout — the same
- * `usePredictionEvents` fan-out, the same 60s stale window, so arriving here
- * from the Discover strip is a cache read for as long as the query is empty.
- * Typing changes the key and asks the venues themselves, because a board is
- * thirty events deep and the question the user is looking for is usually not
- * one of them.
+ * Same react-query entry as Discover's rows, so arriving from there is a cache
+ * read. The venue and subject picks are VIEWS over one result, never a
+ * narrower fetch: `usePredictionEvents` keys on the whole venue set for that
+ * reason, and a pick answers at once.
  *
- * Gated exactly like the strip: no active plugin serving `market-data:events`,
- * no screen — it renders nothing at all, so the panel underneath simply comes
- * back. The overlay cannot normally be reached in that state (the strip that
- * pushes it is gone too), but an entry already on the overlay stack must not
- * outlive the connectors being disabled underneath it, and a board with a
- * search field and no venue behind it is worse than no board.
+ * **A venue a browser cannot reach is said, not hidden.** Kalshi's API refuses
+ * foreign origins, so on a phone it answers with a typed refusal and no
+ * events. One line says so under the list, and it is the whole answer where it
+ * is the only venue asked.
  *
- * The venue chips are a VIEW over one result set, never a narrower fetch — see
- * `usePredictionEvents`, which keys on the whole venue set for that reason.
- * There is no category row: it is a second wrapping chip line on a 402px
- * display, and search already answers "show me the Fed ones".
- *
- * Not virtualized, deliberately. A venue returns 30 events per browse and the
- * cards are variable-height (one to twenty markets each), which is the shape a
- * virtualizer is worst at; the desktop pane renders the same rows unwindowed.
+ * Not virtualized, deliberately. A venue returns about thirty events per
+ * browse and the cards differ in height, which is the shape a virtualizer is
+ * worst at; the desktop pane draws the same rows unwindowed.
  */
 import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
-import { Search, Vote, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui'
+import { FilterField } from '../primitives/filter-field'
 import { FullScreenOverlay } from '../primitives/full-screen-overlay'
-import { PRESS } from '../primitives/press'
+import { Picks } from '../primitives/phone-kit'
+import { ScreenNote } from '../primitives/screen-note'
 import { PredictionEventCard } from '../panels/prediction-event-card'
 import { useOpenPredictionOutcome } from '../lib/use-open-prediction-outcome'
 import {
+  categoriesOf,
   desktopOnlyLabels,
   mergePredictionEvents,
   shouldNameVenues,
@@ -47,6 +39,13 @@ import {
   usePredictionEvents,
   usePredictionVenues,
 } from '@/hooks/use-prediction-events'
+import { assetClassVisual } from '@/lib/asset-class/visuals'
+import {
+  predictionCategoryIcon,
+  predictionCategoryLabel,
+} from '@/lib/predictions/category-display'
+
+const ALL = 'all'
 
 export default memo(function EventsScreen({
   onClose,
@@ -70,170 +69,131 @@ export default memo(function EventsScreen({
   )
 
   const [query, setQuery] = useState('')
-  const deferredQuery = useDeferredValue(query.trim())
-  const [venueFilter, setVenueFilter] = useState<string | null>(null)
+  const wanted = useDeferredValue(query.trim())
+  const [venue, setVenue] = useState<string>(ALL)
+  const [category, setCategory] = useState<string>(ALL)
 
   const { data, isLoading, error } = usePredictionEvents({
     venues,
-    query: deferredQuery,
+    query: wanted,
     category: null,
   })
 
-  const visible = useMemo(
+  const onBoard = useMemo(
     () =>
-      venueFilter ? (data ?? []).filter((v) => v.market === venueFilter) : data,
-    [data, venueFilter],
+      mergePredictionEvents(
+        venue === ALL ? data : data?.filter((v) => v.market === venue),
+      ),
+    [data, venue],
   )
+  const categories = useMemo(() => categoriesOf(onBoard), [onBoard])
+  // A subject that left the board with the last search is no pick any more.
+  const subject = categories.includes(category) ? category : ALL
+  const rows =
+    subject === ALL
+      ? onBoard
+      : onBoard.filter((row) => row.event.category === subject)
+  const unreachable = desktopOnlyLabels(
+    venue === ALL ? data : data?.filter((v) => v.market === venue),
+  )
+  const manyVenues = shouldNameVenues(mergePredictionEvents(data))
 
-  const rows = useMemo(() => mergePredictionEvents(visible), [visible])
-  const unreachable = desktopOnlyLabels(visible)
-
-  // Hooks first, gate second — see the header note.
+  // Hooks first, gate second: the venue list is the compliance check.
   if (venues.length === 0) return null
 
   return (
-    <FullScreenOverlay display onBack={onClose} title={t('panes.events')}>
-      <div className="px-4 pb-2.5">
-        <div className="pl-field flex h-[38px] items-center gap-2 rounded-[11px] px-3">
-          <Search className="size-4 shrink-0 text-muted-foreground" />
-          <input
-            aria-label={t('events.searchPlaceholder')}
-            autoComplete="off"
-            autoCorrect="off"
-            // 16px so iOS Safari does not auto-zoom the page on focus.
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t('events.searchPlaceholder')}
-            spellCheck={false}
-            value={query}
-          />
-          {query ? (
-            <button
-              aria-label={t('common.clear')}
-              className="pl-hit-44 pl-press-soft flex size-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--pl-wash-heavy)] text-muted-foreground"
-              onClick={() => setQuery('')}
-              type="button"
-              {...PRESS}
-            >
-              <X className="size-3" />
-            </button>
-          ) : null}
-        </div>
+    <FullScreenOverlay
+      onBack={onClose}
+      title={t(assetClassVisual('prediction').nameKey)}
+    >
+      <div className="px-4 pt-1">
+        <FilterField
+          label={t('events.searchPlaceholder')}
+          onChange={setQuery}
+          value={query}
+        />
+      </div>
+      {manyVenues || venue !== ALL ? (
+        <Picks
+          className="px-4 pt-2"
+          items={[
+            { id: ALL, label: t('markets.assetClass.all') },
+            ...venues.map((v) => ({ id: v.market, label: v.label })),
+          ]}
+          label={t('mobile.predictions.venuePicks')}
+          onPick={setVenue}
+          value={venue}
+        />
+      ) : null}
+      {categories.length > 1 ? (
+        <Picks
+          className="px-4 pt-2"
+          items={[
+            { id: ALL, label: t('events.allCategories') },
+            ...categories.map((id) => ({
+              id,
+              label: predictionCategoryLabel(t, id),
+              icon: predictionCategoryIcon(id),
+            })),
+          ]}
+          label={t('mobile.predictions.subjectPicks')}
+          onPick={setCategory}
+          value={subject}
+        />
+      ) : null}
 
-        {venues.length > 1 ? (
-          <div className="mt-2.5 flex gap-1.5">
-            <VenueChip
-              active={venueFilter === null}
-              label={t('markets.assetClass.all')}
-              onSelect={() => setVenueFilter(null)}
-            />
-            {venues.map((venue) => (
-              <VenueChip
-                active={venueFilter === venue.market}
-                key={venue.market}
-                label={venue.label}
-                onSelect={() => setVenueFilter(venue.market)}
+      <div className="flex flex-col gap-2 px-4 pt-2.5">
+        {isLoading ? (
+          <>
+            <span className="sr-only" role="status">
+              {t('events.loading')}
+            </span>
+            {[0, 1, 2, 3].map((row) => (
+              <div
+                aria-hidden
+                className="h-[218px] animate-pulse rounded-[20px] bg-card motion-reduce:animate-none"
+                key={row}
+                style={{ animationDelay: `${row * 90}ms` }}
               />
             ))}
-          </div>
-        ) : null}
+          </>
+        ) : error ? (
+          <ScreenNote body={t('events.tryLater')} title={t('events.failed')} />
+        ) : rows.length > 0 ? (
+          <>
+            {rows.map((row) => (
+              <PredictionEventCard
+                key={`${row.market}:${row.event.id}`}
+                onOpenEvent={openEvent}
+                onOutcome={openOutcome}
+                row={row}
+                showVenue={manyVenues && venue === ALL}
+              />
+            ))}
+            {unreachable.length > 0 ? (
+              <p className="pt-2 text-[13px] leading-normal text-quiet">
+                {t('events.venueDesktopOnly', {
+                  venue: unreachable.join(', '),
+                })}
+              </p>
+            ) : null}
+          </>
+        ) : unreachable.length > 0 ? (
+          // The venue already said something about itself. "No open events"
+          // under that would read as a second verdict against the first.
+          <ScreenNote
+            body={t('events.venueDesktopOnly', {
+              venue: unreachable.join(', '),
+            })}
+            title={t('events.desktopOnlyTitle')}
+          />
+        ) : (
+          <ScreenNote
+            body={wanted ? t('events.noMatchesBody') : t('events.emptyBody')}
+            title={wanted ? t('events.noMatchesTitle') : t('events.emptyTitle')}
+          />
+        )}
       </div>
-
-      {isLoading ? (
-        <EventsSkeleton />
-      ) : error ? (
-        <EventsNotice body={t('events.tryLater')} title={t('events.failed')} />
-      ) : rows.length > 0 ? (
-        <>
-          {rows.map((row) => (
-            <PredictionEventCard
-              key={`${row.market}:${row.event.id}`}
-              onOpenEvent={openEvent}
-              onOutcome={openOutcome}
-              row={row}
-              showVenue={shouldNameVenues(rows)}
-            />
-          ))}
-          {unreachable.length > 0 ? (
-            <p className="border-t border-t-[color:var(--pl-hairline)] px-4 py-3 text-[11.5px] leading-relaxed text-muted-foreground">
-              {t('events.venueDesktopOnly', { venue: unreachable.join(', ') })}
-            </p>
-          ) : null}
-        </>
-      ) : unreachable.length > 0 ? (
-        // Every venue in view already said something about itself. Stacking
-        // "No open events" under that reads as a second, contradictory verdict.
-        <EventsNotice
-          body={t('events.venueDesktopOnly', {
-            venue: unreachable.join(', '),
-          })}
-          title={t('events.desktopOnlyTitle')}
-        />
-      ) : (
-        <EventsNotice
-          body={
-            deferredQuery ? t('events.noMatchesBody') : t('events.emptyBody')
-          }
-          title={
-            deferredQuery ? t('events.noMatchesTitle') : t('events.emptyTitle')
-          }
-        />
-      )}
     </FullScreenOverlay>
   )
 })
-
-function VenueChip({
-  active,
-  label,
-  onSelect,
-}: {
-  active: boolean
-  label: string
-  onSelect: () => void
-}) {
-  return (
-    <button
-      className={cn(
-        'pl-press flex h-7 items-center rounded-full px-3 text-[12.5px] font-medium',
-        active
-          ? 'bg-foreground text-background'
-          : 'pl-field text-muted-foreground',
-      )}
-      onClick={onSelect}
-      type="button"
-      {...PRESS}
-    >
-      {label}
-    </button>
-  )
-}
-
-function EventsNotice({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="flex flex-col items-center px-8 pt-14 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-[color:var(--pl-wash)]">
-        <Vote className="size-6 text-muted-foreground" />
-      </span>
-      <p className="mt-3.5 text-[15px] font-semibold text-foreground">
-        {title}
-      </p>
-      <p className="mt-1.5 max-w-[280px] text-[12.5px] leading-relaxed text-muted-foreground">
-        {body}
-      </p>
-    </div>
-  )
-}
-
-function EventsSkeleton() {
-  return (
-    <div aria-hidden>
-      {[0, 1, 2, 3, 4].map((row) => (
-        <div
-          className="h-[92px] border-t border-t-[color:var(--pl-hairline)]"
-          key={row}
-        />
-      ))}
-    </div>
-  )
-}

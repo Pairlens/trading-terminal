@@ -87,3 +87,94 @@ export function clampTimeframeToVenue(
   }
   return best ?? ordered[0] ?? desired
 }
+
+export type TimeframeOption = {
+  value: string
+  /** Chip label — `1D`, not `1d`. The stored value stays lowercase. */
+  short: string
+  longKey: string
+}
+
+/**
+ * The intervals this build offers, in order. The desktop's toolbar and the
+ * phone's row present the same list in different shapes, so a new interval
+ * reaches both.
+ */
+export const TIMEFRAME_OPTIONS: Array<TimeframeOption> = [
+  {
+    value: '1m',
+    short: '1m',
+    longKey: 'chart.timeframes.1m',
+  },
+  {
+    value: '5m',
+    short: '5m',
+    longKey: 'chart.timeframes.5m',
+  },
+  {
+    value: '15m',
+    short: '15m',
+    longKey: 'chart.timeframes.15m',
+  },
+  {
+    value: '30m',
+    short: '30m',
+    longKey: 'chart.timeframes.30m',
+  },
+  {
+    value: '1h',
+    short: '1h',
+    longKey: 'chart.timeframes.1h',
+  },
+  {
+    value: '2h',
+    short: '2h',
+    longKey: 'chart.timeframes.2h',
+  },
+  {
+    value: '4h',
+    short: '4h',
+    longKey: 'chart.timeframes.4h',
+  },
+  {
+    value: '1d',
+    short: '1D',
+    longKey: 'chart.timeframes.1d',
+  },
+  {
+    value: '3d',
+    short: '3D',
+    longKey: 'chart.timeframes.3d',
+  },
+  {
+    value: '1w',
+    short: '1W',
+    longKey: 'chart.timeframes.1w',
+  },
+  {
+    value: '1M',
+    short: '1M',
+    longKey: 'chart.timeframes.1M',
+  },
+]
+
+/**
+ * The subset of the list a venue can actually draw.
+ *
+ * A venue that declares nothing keeps all eleven — that is every CEX, and
+ * assuming capability is what the terminal's other unknown-venue checks do.
+ * An intersection that comes back empty also falls back to the full list
+ * rather than rendering a picker with no rows: a connector spelling its
+ * intervals in a way this build does not recognise is a reason to offer the
+ * usual chips, not to offer none.
+ */
+export function supportedTimeframeOptions(
+  supported: Array<string>,
+): Array<TimeframeOption> {
+  if (supported.length === 0) return TIMEFRAME_OPTIONS
+  const allowed = new Set(supported)
+  const filtered = TIMEFRAME_OPTIONS.filter((option) =>
+    allowed.has(option.value),
+  )
+  return filtered.length > 0 ? filtered : TIMEFRAME_OPTIONS
+}

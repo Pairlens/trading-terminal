@@ -35,7 +35,7 @@
  * renders a page at a time and the footer says exactly what is not on screen
  * and what it is worth.
  */
-import { memo, useDeferredValue, useMemo, useState } from 'react'
+import { Fragment, memo, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ListOrdered, Plus, Search } from 'lucide-react'
 
@@ -183,6 +183,9 @@ function Ladder({
 
   const sorted = useMemo(() => sortRunners(filtered, sort), [filtered, sort])
 
+  /** Where the ones nobody trades any more start, or -1. */
+  const firstDecided = sorted.findIndex((runner) => runner.settled)
+
   const visible = sorted.slice(0, shown)
   const hidden = sorted.slice(shown)
   const hiddenVolume = hidden.reduce(
@@ -197,15 +200,18 @@ function Ladder({
     hidden.every((runner) => (runnerPrice(runner) ?? 0) < TAIL_PRICE)
 
   const eventKey = event ? basketEventKey(context.venue, event.id) : null
+  const sorts = (Object.keys(SORT_LABEL_KEYS) as Array<LadderSort>).map(
+    (value) => ({ value, label: t(SORT_LABEL_KEYS[value]) }),
+  )
 
   return (
     <div className="flex h-full flex-col">
       {/* Controls only: the shell header already names the pane. */}
-      <div className="flex shrink-0 items-center gap-1.5 pb-1.5">
+      <div className="flex shrink-0 items-center gap-2 pb-2">
         <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-1.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            className="h-6 rounded-md pl-6 text-[11px]"
+            className="pl-8"
             onChange={(e) => {
               setQuery(e.target.value)
               setShown(PAGE_SIZE)
@@ -217,89 +223,114 @@ function Ladder({
           />
         </div>
         <Select
+          items={sorts}
           onValueChange={(value) => setSort(value as LadderSort)}
           value={sort}
         >
-          <SelectTrigger
-            className="h-6 w-[126px] rounded-md text-[11px]"
-            size="sm"
-          >
+          <SelectTrigger className="shrink-0">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {(Object.keys(SORT_LABEL_KEYS) as Array<LadderSort>).map(
-              (option) => (
-                <SelectItem
-                  className="text-[11.5px]"
-                  key={option}
-                  value={option}
-                >
-                  {t(SORT_LABEL_KEYS[option])}
-                </SelectItem>
-              ),
-            )}
+            {sorts.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <table className="w-full table-fixed text-[11px]">
-          <colgroup>
-            <col className="w-8" />
-            <col />
-            <col className="w-14" />
-            <col className="w-14" />
-            <col className="w-20" />
-            <col className="w-[76px]" />
-            {/* Wide enough that a chip never wraps, in any locale. Worst case
-                is a 5-letter word ("Tidak", "Không") plus the longest price a
-                0..1 contract can print, "99.9¢" — 74px of JetBrains Mono at
-                11px/600, so a 94px chip carries it with room for a fallback
-                mono face whose metrics are not ours. Two of those, two 4px
-                gaps, and the 18px basket button. The chips are `flex-1` and
-                split the column evenly rather than sizing to their own text,
-                so the Yes chips line up down the pane instead of going ragged,
-                and `whitespace-nowrap` makes a miss overflow visibly rather
-                than quietly wrapping again. */}
-            <col className="w-[214px]" />
-          </colgroup>
+        <table className="w-full table-fixed">
           {/* Paints the column's own card surface, not the page's: a
               sticky bg-background thead reads as a hole once the pane sits
               on a --card column. */}
           <thead className="sticky top-0 z-10 bg-card">
-            <tr className="text-muted-foreground">
-              <Th>{t('outcomeLadder.columns.rank')}</Th>
+            <tr>
+              <Th className="w-7 pl-1">{t('outcomeLadder.columns.rank')}</Th>
               <Th>{t('outcomeLadder.columns.outcome')}</Th>
-              <Th align="right">{t('outcomeLadder.columns.yes')}</Th>
-              <Th align="right">{t('outcomeLadder.columns.change')}</Th>
-              <Th>{t('outcomeLadder.columns.trend')}</Th>
-              <Th align="right">{t('outcomeLadder.columns.volume')}</Th>
-              <Th align="right">{t('outcomeLadder.columns.trade')}</Th>
+              {/* The Yes chip carries the same number, so in a narrow column
+                  this one gives its width to the names. */}
+              <Th
+                align="right"
+                className="hidden w-[68px] @min-[480px]/pane:table-cell"
+              >
+                {t('outcomeLadder.columns.yes')}
+              </Th>
+              <Th
+                align="right"
+                className="hidden w-[60px] @min-[480px]/pane:table-cell"
+              >
+                {t('outcomeLadder.columns.change')}
+              </Th>
+              <Th className="hidden w-[92px] pl-1 @min-[620px]/pane:table-cell">
+                {t('outcomeLadder.columns.trend')}
+              </Th>
+              <Th
+                align="right"
+                className="hidden w-[72px] @min-[560px]/pane:table-cell"
+              >
+                {t('outcomeLadder.columns.volume')}
+              </Th>
+              {/* Wide enough that a chip never wraps, in any locale. Worst
+                  case is a 5-letter word ("Tidak", "Không") plus the longest
+                  price a 0..1 contract can print, "99.9¢". The two are
+                  `flex-1` and split the column evenly, so the Yes chips line
+                  up down the pane instead of going ragged. Narrow, the words
+                  go up here and the chips keep the price. */}
+              <Th
+                align="right"
+                className="w-[164px] pr-0 @min-[480px]/pane:w-[236px]"
+              >
+                <span className="hidden @min-[480px]/pane:inline">
+                  {t('outcomeLadder.columns.trade')}
+                </span>
+                <span className="flex gap-1.5 pr-1 text-center @min-[480px]/pane:hidden">
+                  <span className="flex-1">
+                    {t('outcomeLadder.columns.yes')}
+                  </span>
+                  <span className="flex-1">
+                    {t('outcomeLadder.columns.no')}
+                  </span>
+                  <span className="w-7" />
+                </span>
+              </Th>
             </tr>
           </thead>
           <tbody>
             {visible.map((runner, index) => (
-              <LadderRow
-                active={
-                  normalizePairKey(runner.yes.pairKey) === active ||
-                  (runner.no !== null &&
-                    normalizePairKey(runner.no.pairKey) === active)
-                }
-                colorIndex={runnerColorIndex(runners, runner.yes.pairKey)}
-                context={context}
-                eventKey={eventKey}
-                key={runner.yes.pairKey}
-                onOpen={select.select}
-                onStage={select.pin}
-                rank={index + 1}
-                runner={runner}
-              />
+              <Fragment key={runner.yes.pairKey}>
+                {sort === 'probability' && index === firstDecided && (
+                  <tr>
+                    <td
+                      className="pt-3 pb-1 pl-1.5 text-[13px] font-semibold"
+                      colSpan={7}
+                    >
+                      {t('outcomeLadder.decided')}
+                    </td>
+                  </tr>
+                )}
+                <LadderRow
+                  active={
+                    normalizePairKey(runner.yes.pairKey) === active ||
+                    (runner.no !== null &&
+                      normalizePairKey(runner.no.pairKey) === active)
+                  }
+                  colorIndex={runnerColorIndex(runners, runner.yes.pairKey)}
+                  context={context}
+                  eventKey={eventKey}
+                  onOpen={select.select}
+                  onStage={select.pin}
+                  rank={index + 1}
+                  runner={runner}
+                />
+              </Fragment>
             ))}
           </tbody>
         </table>
 
         {visible.length === 0 && (
-          <p className="py-6 text-center text-[11.5px] text-muted-foreground">
+          <p className="py-6 text-center text-[13px] text-muted-foreground">
             {t('outcomeLadder.noMatches')}
           </p>
         )}
@@ -320,7 +351,7 @@ function Ladder({
                 })}
           </span>
           <button
-            className="shrink-0 text-[11px] text-primary hover:underline"
+            className="shrink-0 cursor-pointer text-[13px] font-medium underline-offset-4 hover:underline"
             onClick={() => setShown((n) => n + PAGE_SIZE)}
             type="button"
           >
@@ -370,6 +401,8 @@ function sortRunners(
   // published volume is not the least-traded runner.
   return scored
     .sort((a, b) => {
+      if (sort === 'probability' && a.runner.settled !== b.runner.settled)
+        return a.runner.settled ? 1 : -1
       const left = rank(a)
       const right = rank(b)
       if (left === null && right === null) return a.index - b.index
@@ -379,6 +412,31 @@ function sortRunners(
     })
     .map((entry) => entry.runner)
 }
+
+/** "Yes 62¢", or in a narrow column the price alone: the header has the word. */
+function SidePrice({
+  price,
+  sentence,
+}: {
+  price: number | null
+  sentence: 'outcomeLadder.yesChip' | 'outcomeLadder.noChip'
+}) {
+  const { t } = useTranslation()
+  const shown = price === null ? '--' : formatPredictionPrice(price)
+  return (
+    <>
+      <span aria-hidden className="@min-[480px]/pane:hidden">
+        {shown}
+      </span>
+      <span className="sr-only @min-[480px]/pane:not-sr-only">
+        {t(sentence, { price: shown })}
+      </span>
+    </>
+  )
+}
+
+const SIDE_CHIP =
+  'h-7 flex-1 cursor-pointer rounded-pick px-2 font-mono text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-40'
 
 const LadderRow = memo(function LadderRow({
   runner,
@@ -428,21 +486,21 @@ const LadderRow = memo(function LadderRow({
   return (
     <tr
       className={cn(
-        'border-b border-border/40 last:border-0',
+        'h-10 transition-colors [&>td:first-child]:rounded-l-chip [&>td:last-child]:rounded-r-chip',
         canSelect && 'cursor-pointer',
-        active ? 'bg-primary/8 hover:bg-primary/12' : 'hover:bg-accent/40',
+        active ? 'bg-well' : 'hover:bg-well',
       )}
       onClick={takeYes}
     >
-      <td className="py-1.5 pr-2 font-mono text-[11px] tabular-nums text-muted-foreground">
+      <td className="pl-1.5 font-mono text-xs text-muted-foreground tabular-nums">
         {rank}
       </td>
-      <td className="min-w-0 py-1.5 pr-3">
+      <td className="min-w-0 pr-3">
         {/* Still a real button, and still the only one in the row a keyboard
             reaches: the row's own click is a pointer shortcut, not the
             control. */}
         <button
-          className="flex min-w-0 items-center gap-2 text-left"
+          className="flex max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-pick text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
           disabled={!canSelect}
           onClick={(e) => {
             e.stopPropagation()
@@ -452,25 +510,25 @@ const LadderRow = memo(function LadderRow({
           type="button"
         >
           <span
-            className="size-2.5 shrink-0 rounded-full"
+            className="size-2.5 shrink-0 rounded-[3px]"
             style={{ background: runnerToken(colorIndex) }}
           />
-          <span className="truncate text-[12.5px] font-medium hover:underline">
+          <span
+            className={cn(
+              'truncate text-sm',
+              active ? 'font-semibold' : 'font-medium',
+            )}
+          >
             {runner.label}
           </span>
         </button>
       </td>
-      <td
-        className={cn(
-          'py-1.5 pr-3 text-right font-mono text-[13px] font-semibold tabular-nums',
-          active && 'text-up',
-        )}
-      >
-        {price === null ? '—' : formatPredictionPrice(price)}
+      <td className="hidden pr-3 text-right font-display text-[17px] font-semibold tracking-[-0.03em] tabular-nums @min-[480px]/pane:table-cell">
+        {price === null ? '--' : formatPredictionPrice(price)}
       </td>
       <td
         className={cn(
-          'py-1.5 pr-3 text-right font-mono text-[11.5px] tabular-nums',
+          'hidden pr-3 text-right font-mono text-xs tabular-nums @min-[480px]/pane:table-cell',
           change === undefined || change === 0
             ? 'text-muted-foreground'
             : change > 0
@@ -479,24 +537,29 @@ const LadderRow = memo(function LadderRow({
         )}
       >
         {change === undefined
-          ? '—'
+          ? '--'
           : `${change > 0 ? '+' : change < 0 ? '−' : ''}${formatPredictionPrice(Math.abs(change))}`}
       </td>
-      <td className="py-1.5 pr-3">
+      <td className="hidden pr-3 pl-1 @min-[620px]/pane:table-cell">
         <MiniPriceChart
-          className="h-[18px] w-full"
+          className="h-5 w-full"
           historyWindow={MONTH_WINDOW}
           market={context.venue}
           pair={runner.yes.pairKey}
         />
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
-        {typeof volume === 'number' ? formatCompactUsd(volume) : '—'}
+      <td className="hidden pr-3 text-right font-mono text-xs text-muted-foreground tabular-nums @min-[560px]/pane:table-cell">
+        {typeof volume === 'number' ? formatCompactUsd(volume) : '--'}
       </td>
-      <td className="py-1.5">
-        <div className="flex items-center justify-end gap-1">
+      <td className="pr-1">
+        <div className="flex items-center justify-end gap-1.5">
           <button
-            className="flex-1 whitespace-nowrap rounded-md bg-up/18 px-2 py-[3px] font-mono text-[11px] font-semibold text-up transition-colors hover:bg-up/28 disabled:opacity-40"
+            className={cn(
+              SIDE_CHIP,
+              runner.settled
+                ? 'bg-well text-muted-foreground hover:text-foreground'
+                : 'bg-up-wash text-up-text hover:bg-up/30',
+            )}
             disabled={!canSelect || price === null}
             onClick={(e) => {
               e.stopPropagation()
@@ -504,12 +567,15 @@ const LadderRow = memo(function LadderRow({
             }}
             type="button"
           >
-            {t('outcomeLadder.yesChip', {
-              price: price === null ? '—' : formatPredictionPrice(price),
-            })}
+            <SidePrice price={price} sentence="outcomeLadder.yesChip" />
           </button>
           <button
-            className="flex-1 whitespace-nowrap rounded-md bg-down/14 px-2 py-[3px] font-mono text-[11px] font-semibold text-down transition-colors hover:bg-down/24 disabled:opacity-40"
+            className={cn(
+              SIDE_CHIP,
+              runner.settled
+                ? 'bg-well text-muted-foreground hover:text-foreground'
+                : 'bg-down-wash text-down-text hover:bg-down/30',
+            )}
             disabled={!canSelect || !runner.no || noPrice === null}
             onClick={(e) => {
               e.stopPropagation()
@@ -518,16 +584,16 @@ const LadderRow = memo(function LadderRow({
             }}
             type="button"
           >
-            {t('outcomeLadder.noChip', {
-              price: noPrice === null ? '—' : formatPredictionPrice(noPrice),
-            })}
+            <SidePrice price={noPrice} sentence="outcomeLadder.noChip" />
           </button>
           {/* Smaller and separate from the chips on purpose: staking must not
               be a thing a user does while reaching for a runner. */}
           <button
             aria-label={t('outcomeLadder.addToBasket', { name: runner.label })}
-            className="shrink-0 rounded-md bg-muted/40 p-[3px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
-            disabled={!canSelect || !eventKey || price === null}
+            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-pick text-muted-foreground transition-colors hover:bg-raised hover:text-foreground disabled:opacity-40"
+            disabled={
+              !canSelect || !eventKey || price === null || runner.settled
+            }
             onClick={(e) => {
               e.stopPropagation()
               if (!canSelect || !eventKey) return
@@ -542,7 +608,7 @@ const LadderRow = memo(function LadderRow({
             title={t('outcomeLadder.addToBasket', { name: runner.label })}
             type="button"
           >
-            <Plus className="size-3" />
+            <Plus className="size-4" />
           </button>
         </div>
       </td>

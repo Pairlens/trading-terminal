@@ -1,0 +1,442 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The page of one plugin, /plugins/<name>. */
+@layer page {
+  /* ── The first screen: its logo and its name, as large as they fit ── */
+  .plugin-top {
+    position: relative;
+    overflow: clip;
+  }
+  .plugin-top:has(.pds-menu[open]) {
+    overflow: visible;
+  }
+  .plugin-hero {
+    padding: 4px var(--space-gutter) 0;
+  }
+  /* Nothing stands behind the edge of this one. */
+  .plugin-hero:last-child {
+    padding-bottom: clamp(40px, 5vw, 72px);
+  }
+  .plugin-hero > h1 {
+    margin: 0;
+    container-type: inline-size;
+  }
+  /* --wide is how wide the name is at a size of 1. The logo and the room next
+     to it take the rest of the line, measured in the same size. */
+  .plugin-hero .pds-bubble {
+    max-width: 100%;
+  }
+  .plugin-name {
+    --logo: 0.8;
+    display: flex;
+    align-items: center;
+    gap: 0.14em;
+    margin: 30px 0 34px;
+    font: 700
+      min(
+        100cqw / (var(--wide) + var(--logo) + 0.16),
+        clamp(66px, 17vw, 250px)
+      ) /
+      0.86 var(--font-display);
+    letter-spacing: -0.065em;
+    white-space: nowrap;
+  }
+  .plugin-name[data-lines='2'] {
+    --logo: 1.6;
+    line-height: 0.93;
+    font-size: min(
+      100cqw / (var(--wide) + var(--logo) + 0.18),
+      clamp(56px, 11.4vw, 168px)
+    );
+  }
+  .plugin-name > img {
+    flex: none;
+    width: calc(var(--logo) * 1em);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 23.5%;
+    background: var(--white);
+    transform: rotate(-5deg);
+  }
+  .plugin-name > span > span {
+    display: block;
+  }
+  .plugin-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 26px 48px;
+  }
+  .plugin-foot > p {
+    flex: 0 1 640px;
+    margin: 0;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* The terminal, standing behind the edge of the section. */
+  .plugin-window {
+    position: relative;
+    height: min(46vw, 700px);
+    margin: 44px var(--space-gutter) 0;
+    border-radius: var(--radius-tile) var(--radius-tile) 0 0;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .plugin-window :is(img, video) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* A film has the size of the window, not its own, which can be taller than
+   * the screen: it plays once most of its box can be seen. The box also keeps
+   * the pause button in the corner that can be seen. */
+  .plugin-window .site-clip {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+  .plugin-window video {
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+  .plugin-caption {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    max-width: calc(100% - 28px);
+    margin: 0;
+    padding: 9px 14px 10px;
+    border-radius: var(--radius-control);
+    background: var(--cream);
+    color: var(--ink);
+    font: 600 16px / 1.25 var(--font-text);
+    text-wrap: balance;
+  }
+
+  /* A theme by night and by day. The day comes in from the left. */
+  .plugin-looks-switch {
+    display: flex;
+    gap: 8px;
+    margin: 40px var(--space-gutter) 14px;
+  }
+  .plugin-looks .plugin-window {
+    margin-top: 0;
+  }
+  .plugin-looks img + img {
+    position: absolute;
+    inset: 0 auto auto 0;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 620ms var(--ease-settle);
+  }
+  .plugin-looks [data-day] img + img {
+    clip-path: inset(0);
+  }
+
+  /* ── What it gives you ── */
+  .plugin-lead {
+    max-width: var(--measure);
+    margin: 24px 0 0;
+    font: var(--type-lead);
+    text-wrap: pretty;
+  }
+  /* The colours of a community theme, which has no photos. */
+  .plugin-palette {
+    display: flex;
+    height: clamp(72px, 9vw, 130px);
+    margin-top: 10px;
+    border-radius: var(--radius-tile);
+    overflow: hidden;
+  }
+  .plugin-lead + .plugin-palette {
+    margin-top: 40px;
+  }
+  .plugin-palette > span {
+    flex: 1;
+  }
+  .plugin-wall {
+    margin-top: 40px;
+  }
+  .plugin-wall .pds-tile-text {
+    max-width: 440px;
+  }
+  .plugin-wall .pds-tile-text:last-child {
+    padding-bottom: calc(var(--space-tile-inset) - 2px);
+  }
+  .plugin-wall .pds-tag {
+    padding: 7px 11px 8px;
+    font-size: 16px;
+  }
+
+  /* ── Every panel it brings, and its boards in miniature ── */
+  .plugin-panels {
+    columns: 3 300px;
+    column-gap: 40px;
+    margin: 44px 0 0;
+  }
+  .plugin-panels > div {
+    padding: 16px 0 20px;
+    border-top: 2px solid var(--ground-rule);
+    break-inside: avoid;
+  }
+  .plugin-panels dt {
+    font: 700 26px / 1.05 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+  .plugin-panels dd {
+    margin: 6px 0 0;
+    color: var(--ground-quiet);
+    font: 500 17px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .plugin-boards {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 40px var(--space-tile);
+    margin: 44px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Three in a row. Four make two rows of two, five end in a row of two. */
+  .plugin-boards > li {
+    grid-column: span 2;
+  }
+  .plugin-boards > li:nth-child(1):nth-last-child(4),
+  .plugin-boards > li:nth-child(1):nth-last-child(4) ~ li,
+  .plugin-boards > li:nth-child(1):nth-last-child(5) ~ li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .plugin-board {
+    display: flex;
+    gap: 6px;
+    aspect-ratio: 16 / 9;
+    padding: 12px;
+    border-radius: var(--radius-tile);
+    background: var(--ink);
+  }
+  .plugin-board > div {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  /* A cell that is too low for its name shows none of it. */
+  .plugin-board span {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--hue);
+    color: var(--ink);
+    font: 600 15px / 1.15 var(--font-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .plugin-boards h3 {
+    margin: 20px 0 6px;
+    font: 700 30px / 1 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .plugin-boards p {
+    max-width: 480px;
+    margin: 0;
+    font: 500 18px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* ── Two columns: what to do, and what it looks like ── */
+  .plugin-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    align-items: start;
+    gap: 40px 72px;
+    margin-top: 48px;
+  }
+  .plugin-steps {
+    display: grid;
+    gap: 34px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .plugin-steps p {
+    max-width: var(--measure);
+    margin: 14px 0 0 96px;
+    font: 500 20px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+  .plugin-steps .pds-button {
+    margin-left: 96px;
+  }
+  .plugin-close {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 26px;
+  }
+
+  /* ── Promises under a rule ── */
+  .plugin-ruled {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 36px;
+    margin: 44px 0 0;
+  }
+  .plugin-ruled > div {
+    padding: 20px 0 22px;
+    border-top: 2px solid currentColor;
+  }
+  .plugin-ruled dt {
+    font: 700 clamp(30px, 3.2vw, 46px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .plugin-ruled dd {
+    max-width: 560px;
+    margin: 10px 0 0;
+    font: 500 19px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* ── Who made it, and its neighbours ── */
+  .plugin-maker > div > p {
+    max-width: var(--measure);
+    margin: 0 0 26px;
+    font: 500 21px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+  .plugin-maker > dl {
+    margin: 0;
+    font: 500 18px / 1.35 var(--font-text);
+  }
+  .plugin-maker > dl > div {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 2px solid var(--ground-rule);
+  }
+  .plugin-maker > dl > div:last-child {
+    border-bottom: 2px solid var(--ground-rule);
+  }
+  .plugin-maker dt {
+    color: var(--ground-quiet);
+  }
+  .plugin-maker dd {
+    margin: 0;
+  }
+  .plugin-maker > div > .pds-row {
+    margin-bottom: 0;
+  }
+  .plugin-near-title {
+    margin: 72px 0 22px;
+    font: 700 clamp(34px, 3.5vw, 50px) / 0.98 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .plugin-near {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-tile);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .plugin-near a {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 44px;
+    height: 100%;
+    padding: 22px;
+    border-radius: var(--radius-tile);
+    font: 500 16px / 1.3 var(--font-text);
+    text-decoration: none;
+    transition: transform var(--time-press);
+  }
+  .plugin-near a:active {
+    transform: translateY(var(--press));
+  }
+  .plugin-near a > span {
+    container-type: inline-size;
+  }
+  /* The longest word of a name fits on a small phone too. */
+  .plugin-near b {
+    display: block;
+    margin-bottom: 4px;
+    font: 700 min(28px, 95cqw / var(--word)) / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+
+  @media (max-width: 1080px) {
+    .plugin-near {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 860px) {
+    /* The logo stands over the name, which then has the whole line. */
+    .plugin-name,
+    .plugin-name[data-lines='2'] {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      margin: 22px 0 22px;
+      font-size: min(100cqw / var(--wide), 34vw);
+    }
+    .plugin-name > img {
+      width: 88px;
+    }
+    .plugin-foot .pds-button {
+      flex: 1 1 auto;
+    }
+    /* A corner of the terminal, at a size that can be read. */
+    .plugin-window {
+      height: 380px;
+      margin-top: 34px;
+      margin-right: 0;
+      border-radius: var(--radius-tile) 0 0 0;
+    }
+    .plugin-window :is(img, video) {
+      width: 900px;
+      max-width: none;
+      margin-left: -36px;
+    }
+    .plugin-window-right video {
+      width: max(100%, 740px);
+      margin-left: min(0px, 100% - 740px);
+    }
+    .plugin-window .site-clip > button {
+      top: 12px;
+      bottom: auto;
+    }
+    .plugin-boards {
+      display: block;
+      margin-top: 32px;
+    }
+    .plugin-boards > li + li {
+      margin-top: 32px;
+    }
+    .plugin-two {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 36px;
+    }
+    .plugin-steps p,
+    .plugin-steps .pds-button {
+      margin-left: 0;
+    }
+    .plugin-ruled {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 32px;
+    }
+    .plugin-wall .pds-tile:not(:has(.pds-tile-picture)) {
+      min-height: 0;
+    }
+    .plugin-near-title {
+      margin-top: 56px;
+    }
+  }
+}

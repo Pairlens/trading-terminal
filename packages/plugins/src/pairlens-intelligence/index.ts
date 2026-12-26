@@ -149,6 +149,8 @@ export const pairlensIntelligenceManifest: PluginManifest = {
         preview: 'feed',
         category: 'ai-research',
         minHeight: 100,
+        // There is no feed behind it yet. Boards saved with it keep it.
+        unlisted: true,
       },
       {
         id: 'top-coins',

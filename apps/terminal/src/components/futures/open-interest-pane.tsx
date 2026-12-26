@@ -21,54 +21,53 @@ import { cn } from '@pairlens/ui/lib/utils'
 
 import {
   NullGlyph,
+  VenuesSilent,
   answeringVenues,
+  perpVenueName,
   signedPercent,
   useFundingScanner,
+  useInterestReadings,
   useOpenContract,
 } from './funding-scanner'
 import {
+  OI_ROW,
   OpenInterestSkeleton,
   SkeletonStatus,
   useGhostBases,
 } from './funding-skeletons'
-import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
+import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
+import { fundingHistoryKey } from '@/hooks/use-funding-rates'
+import { useFittingRows } from '@/hooks/use-room'
 import { formatCompactUsd } from '@/lib/format-price'
-import { openInterestValue } from '@/lib/futures/funding-math'
 import { primaryCell } from '@/lib/futures/funding-rows'
-import { useOpenInterest } from '@/hooks/use-funding-rates'
 
-/** Assets asked about. Every extra one is a REST call per venue, twice. */
-const ROW_LIMIT = 6
-
-type OiRow = {
-  base: string
-  market: string
-  venueLabel: string
-  pair: string
-  value: number
-  change24h: number | null
-}
+/**
+ * Assets asked about. Every extra one is a REST call per venue, twice, so a
+ * panel asks for what it has room to show, in steps: a drag that adds a pixel
+ * is not a reason to ask again.
+ */
+const ROW_STEPS = [14, 10, 6]
+const ROW_PX = 28
 
 export function OpenInterestPane() {
   const { t } = useTranslation()
-  const { venues, results, rows, topCoins, isPending, isSettling } =
+  const { venues, results, rows, topCoins, isPending, isSettling, errors } =
     useFundingScanner()
   const openContract = useOpenContract()
-  const ghostBases = useGhostBases(topCoins, ROW_LIMIT)
-
-  const order = useMemo(
-    () => answeringVenues(results).map((r) => r.market),
-    [results],
-  )
+  const [roomRef, fitting] = useFittingRows(ROW_PX)
+  const rowLimit = ROW_STEPS.find((step) => step <= fitting) ?? 6
+  const ghostBases = useGhostBases(topCoins, rowLimit)
 
   // One venue per asset: the OI question is asked of whichever venue is already
   // quoting the contract on this board, so the call count stays at one per row
   // instead of one per row per venue.
   const targets = useMemo(() => {
+    const order = answeringVenues(results).map((r) => r.market)
     const out: Array<{
       base: string
       market: string
+      venueLabel: string
       pair: string
       mark?: number
     }> = []
@@ -78,76 +77,32 @@ export function OpenInterestPane() {
       out.push({
         base: row.base,
         market: cell.market,
+        venueLabel: perpVenueName(cell.venueLabel),
         pair: cell.pair,
         ...(cell.markPrice !== undefined ? { mark: cell.markPrice } : {}),
       })
-      if (out.length >= ROW_LIMIT) break
+      if (out.length >= rowLimit) break
     }
     return out
-  }, [rows, order])
+  }, [rows, results, rowLimit])
 
-  const pairsByMarket = useMemo(() => {
-    const map: Record<string, Array<string>> = {}
-    for (const target of targets) {
-      ;(map[target.market] ??= []).push(target.pair)
-    }
-    return map
-  }, [targets])
+  const {
+    readings,
+    silent,
+    isPending: interestPending,
+  } = useInterestReadings(venues, targets, true)
 
-  const { data: oiResults, isPending: oiPending } = useOpenInterest(
-    venues,
-    pairsByMarket,
-  )
-
-  const oiRows = useMemo((): Array<OiRow> => {
-    const byPair = new Map<
-      string,
-      { value: number | null; change24h?: number; label: string }
-    >()
-    for (const result of oiResults ?? []) {
-      for (const entry of result.entries) {
-        // Scoped by VENUE as well as pair: two venues both list BTC-USDT-USDT
-        // and their marks differ, so a pair-only lookup prices one venue's
-        // contract count at another venue's mark.
-        const mark = targets.find(
-          (tg) => tg.market === result.market && tg.pair === entry.pair,
-        )?.mark
-        byPair.set(`${result.market}:${entry.pair}`, {
-          value: openInterestValue({
-            ...(entry.value !== undefined ? { value: entry.value } : {}),
-            ...(entry.amount !== undefined ? { amount: entry.amount } : {}),
-            ...(entry.contractSize !== undefined
-              ? { contractSize: entry.contractSize }
-              : {}),
-            ...(mark !== undefined ? { markPrice: mark } : {}),
-          }),
-          ...(entry.change24h !== undefined
-            ? { change24h: entry.change24h }
-            : {}),
-          label: result.label,
+  const oiRows = useMemo(
+    () =>
+      targets
+        .flatMap((target) => {
+          const reading = readings.get(
+            fundingHistoryKey(target.market, target.pair),
+          )
+          return reading ? [{ ...target, ...reading }] : []
         })
-      }
-    }
-    const out: Array<OiRow> = []
-    for (const target of targets) {
-      const hit = byPair.get(`${target.market}:${target.pair}`)
-      if (!hit || hit.value === null) continue
-      out.push({
-        base: target.base,
-        market: target.market,
-        venueLabel: hit.label,
-        pair: target.pair,
-        value: hit.value,
-        change24h: hit.change24h ?? null,
-      })
-    }
-    return out.sort((a, b) => b.value - a.value)
-  }, [oiResults, targets])
-
-  // A venue that publishes no open interest at all is a different fact from a
-  // venue with nothing open, and only the first one is worth a line.
-  const unsupported = (oiResults ?? []).filter(
-    (r) => !r.supported && (pairsByMarket[r.market]?.length ?? 0) > 0,
+        .sort((a, b) => b.value - a.value),
+    [targets, readings],
   )
 
   // Two fetches deep: the funding sweep names the contracts, then open
@@ -155,10 +110,12 @@ export function OpenInterestPane() {
   // until BOTH are in, which is why a bare `isPending` used to flash the
   // empty state in the gap between them.
   const loading =
-    oiRows.length === 0 &&
-    (isPending || isSettling || (targets.length > 0 && oiPending))
+    oiRows.length === 0 && (isPending || isSettling || interestPending)
 
-  if (oiRows.length === 0 && unsupported.length === 0 && !loading) {
+  if (oiRows.length === 0 && silent.length === 0 && !loading) {
+    if (rows.length === 0 && errors.length > 0) {
+      return <VenuesSilent venues={errors} />
+    }
     return (
       <PaneEmpty
         body={t('openInterest.emptyBody')}
@@ -169,71 +126,71 @@ export function OpenInterestPane() {
   }
 
   const max = Math.max(...oiRows.map((r) => r.value), 1)
-  // With one venue answering, the suffix is the same six words down the list
-  // and carries no information. It earns its place the moment the rows mix.
-  const showVenue = new Set(oiRows.map((row) => row.market)).size > 1
+  // One venue answering is said once, in the header. The name goes on the rows
+  // the moment they mix.
+  const markets = new Set(oiRows.map((row) => row.market))
+  const mixed = markets.size > 1
+  // OKX keeps its series behind an address a browser may not read, so with it
+  // alone there is no change to show, and a column of dashes says less than none.
+  const changes = loading || oiRows.some((row) => row.change24h !== null)
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      {/* What the right-hand figure on every row is. It sat in this pane's own
-          header strip; the shell's row is where it reads as a column label. */}
-      <PaneHeaderMetric>{t('openInterest.changeLabel')}</PaneHeaderMetric>
+    <div className="flex h-full min-h-0 flex-col" ref={roomRef}>
+      <PaneHeaderMetric>
+        {!changes
+          ? mixed
+            ? null
+            : oiRows[0]?.venueLabel
+          : markets.size === 1
+            ? t('openInterest.changeOn', { venue: oiRows[0].venueLabel })
+            : t('openInterest.changeLabel')}
+      </PaneHeaderMetric>
 
       <div
         aria-busy={loading || undefined}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2"
       >
         {loading && (
           <>
             <SkeletonStatus label={t('funding.loading')} />
-            <OpenInterestSkeleton bases={ghostBases} rows={ROW_LIMIT} />
+            <OpenInterestSkeleton bases={ghostBases} rows={rowLimit} />
           </>
         )}
 
-        {unsupported.map((result) => (
-          <div className="pt-2" key={`unsupported:${result.market}`}>
-            <PaneErrorBanner
-              message={t('openInterest.notPublished')}
-              venue={result.label}
-            />
-          </div>
-        ))}
-
         {oiRows.map((row) => (
           <button
-            className="w-full border-b border-border/40 px-1.5 py-2 text-left last:border-0 hover:bg-muted/40"
-            key={`${row.market}:${row.pair}`}
+            className={cn(
+              OI_ROW,
+              !changes && 'grid-cols-[minmax(48px,auto)_minmax(0,1fr)_58px]',
+              'cursor-pointer outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+            )}
+            key={fundingHistoryKey(row.market, row.pair)}
             onClick={() => openContract(row.market, row.pair)}
             type="button"
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="truncate font-mono text-[11px] font-semibold">
-                {row.base}
-                {showVenue && (
-                  <span className="ml-1.5 font-sans text-[10px] font-normal text-muted-foreground">
-                    {row.venueLabel}
-                  </span>
-                )}
-              </span>
-              <span className="shrink-0 font-mono text-[11px] tabular-nums">
-                {formatCompactUsd(row.value)}
-              </span>
-            </div>
-            <div className="mt-1.5 flex items-center gap-2">
-              <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
-                <span
-                  className="block h-full rounded-full bg-primary/70"
-                  style={{ width: `${(row.value / max) * 100}%` }}
-                />
-              </span>
+            <span className="min-w-0 truncate font-display text-[13.5px] font-semibold tracking-[-0.02em]">
+              {row.base}
+              {mixed && (
+                <span className="ml-1.5 font-sans text-[11.5px] font-normal tracking-normal text-muted-foreground">
+                  {row.venueLabel}
+                </span>
+              )}
+            </span>
+            <span aria-hidden className="block">
+              <span
+                className="fill-grow block h-3.5 min-w-1 rounded-[3px] bg-field-orange"
+                style={{ width: `${((row.value / max) * 100).toFixed(1)}%` }}
+              />
+            </span>
+            <span className="text-right font-mono text-[12.5px] font-medium tabular-nums">
+              {formatCompactUsd(row.value)}
+            </span>
+            {changes && (
               <span
                 className={cn(
-                  'w-14 shrink-0 text-right font-mono text-[11px] tabular-nums',
-                  row.change24h === null
-                    ? 'text-muted-foreground'
-                    : row.change24h >= 0
-                      ? 'text-up'
-                      : 'text-down',
+                  'text-right font-mono text-[12.5px] font-medium tabular-nums',
+                  row.change24h !== null &&
+                    (row.change24h >= 0 ? 'text-up' : 'text-down'),
                 )}
               >
                 {row.change24h === null ? (
@@ -242,8 +199,17 @@ export function OpenInterestPane() {
                   signedPercent(row.change24h)
                 )}
               </span>
-            </div>
+            )}
           </button>
+        ))}
+
+        {silent.map((venue) => (
+          <p
+            className="pt-2 text-xs leading-snug text-muted-foreground"
+            key={`silent:${venue.market}`}
+          >
+            {venue.label} {t('openInterest.notPublished')}
+          </p>
         ))}
       </div>
     </div>

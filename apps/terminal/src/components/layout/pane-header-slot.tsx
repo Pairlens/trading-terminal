@@ -17,7 +17,8 @@
  */
 import { createContext, useContext } from 'react'
 import { createPortal } from 'react-dom'
-import type { ReactNode } from 'react'
+import { cn } from '@pairlens/ui'
+import type { HTMLAttributes, ReactNode } from 'react'
 
 const PaneHeaderSlotContext = createContext<HTMLElement | null>(null)
 
@@ -37,13 +38,58 @@ export function PaneHeaderSlot({ children }: { children: ReactNode }) {
   return createPortal(children, el)
 }
 
-/** The metric's own type style: 10px mono, muted, never competing with the title. */
+/** The metric's own type style: small and quiet, never competing with the title. */
 export function PaneHeaderMetric({ children }: { children: ReactNode }) {
   return (
     <PaneHeaderSlot>
-      <span className="truncate font-mono text-[10px] tabular-nums text-muted-foreground">
+      <span className="truncate text-[12px] text-muted-foreground tabular-nums">
         {children}
       </span>
     </PaneHeaderSlot>
   )
+}
+
+/**
+ * The title itself, for a pane that has something better to say than its name.
+ *
+ * A pane the board lists as titling itself gets a row of its own on top, at
+ * whatever height it needs, and the same row whether it stands alone, sits
+ * behind a tab or is in your hand: what it says is never built twice.
+ */
+const PaneTitleSlotContext = createContext<PaneTitle>({
+  el: null,
+  grab: {},
+  tabbed: false,
+})
+
+type PaneTitle = {
+  el: HTMLElement | null
+  /** What makes a node a handle for picking this pane up. */
+  grab: HTMLAttributes<HTMLElement>
+  /** Behind a tab, which already says the pane's name. */
+  tabbed: boolean
+}
+
+export const PaneTitleSlotProvider = PaneTitleSlotContext.Provider
+
+export function usePaneGrab(): HTMLAttributes<HTMLElement> {
+  return useContext(PaneTitleSlotContext).grab
+}
+
+export function usePaneTabbed(): boolean {
+  return useContext(PaneTitleSlotContext).tabbed
+}
+
+export function PaneTitleSlot({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  const { el } = useContext(PaneTitleSlotContext)
+  const title = (
+    <div className={cn('w-full min-w-0', className)}>{children}</div>
+  )
+  return el ? createPortal(title, el) : title
 }

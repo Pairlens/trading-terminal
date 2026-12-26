@@ -1,11 +1,14 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
-// Empty-state glyphs follow the pane vocabulary in `pairlens-core`: Layers is
-// what the registry hands the Positions pane, Receipt is what it hands Trades.
-import { Layers, ListOrdered, Loader2, Receipt, Wallet, X } from 'lucide-react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import { ListOrdered, Loader2, Receipt, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import {
   AlertDialog,
@@ -17,22 +20,30 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@pairlens/ui/components/ui/alert-dialog'
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@pairlens/ui/components/ui/tabs'
 import { cn } from '@pairlens/ui/lib/utils'
 
+import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { FuturesPositionsPane } from '@/components/futures/futures-positions-pane'
+import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
+import { ConnectNotice } from '@/components/panes/connect-notice'
 import {
   PANE_COLUMN_HEADER,
+  PANE_ROW_BUTTON,
   PANE_TABLE_BODY,
+  PaneEmpty,
   Th,
 } from '@/components/panes/pane-primitives'
+import { WalletSelector } from '@/components/terminal/wallet-selector'
+import { registerFillPanel } from '@/lib/trading/reveal-fill'
 import { useMarketData } from '@/lib/market-data-provider'
-import { usePaneWallet } from '@/lib/layout/pane-context'
+import { usePanePair, usePaneWallet } from '@/lib/layout/pane-context'
+import { orderTrouble } from '@/lib/messages/order-messages'
+import { isPerpPairKey } from '@/lib/pairs'
+import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import { useFuturesAccounts } from '@/hooks/use-futures-positions'
 import { usePortfolioValue } from '@/hooks/use-portfolio-value'
+import { useCredentialsStore } from '@/stores/credentials-store'
+import { useWalletsStore } from '@/stores/wallets-store'
 import {
   getOrderEvents,
   subscribeOrderEvents,
@@ -60,35 +71,51 @@ type OrderUpdateEvent = {
 
 // Order events are capped at 100 in the store
 
-function EmptyState({
-  icon: Icon,
-  message,
-}: {
-  icon: React.ComponentType<{ className?: string }>
-  message: string
-}) {
-  return (
-    <div className="flex h-full items-center justify-center">
-      <div className="text-center">
-        <Icon className="mx-auto mb-2 size-7 text-muted-foreground/40" />
-        <p className="text-xs text-muted-foreground">{message}</p>
-      </div>
-    </div>
-  )
-}
+type View = 'positions' | 'orders' | 'fills' | 'balances'
+const VIEWS: ReadonlyArray<View> = ['positions', 'orders', 'fills', 'balances']
+const SPOT_VIEWS: ReadonlyArray<View> = ['orders', 'fills', 'balances']
 
 /**
- * The board's own tab voice, copied from `layout-tab-group` so an in-pane tab
- * strip and a stacked-pane one read as the same row. Minus the drag cursors:
- * these tabs pick a dataset, they do not move a pane.
+ * Which list this pane shows. It lives in the pane's header row, at the far
+ * end: under the title, or beside the cell's own tabs, it would be a second row
+ * of tabs that look exactly like the first.
  */
-const TAB_TRIGGER = cn(
-  'h-5 min-w-0 flex-none rounded-none border-0 px-0 py-0',
-  'text-[11.5px] leading-none font-normal text-muted-foreground',
-  'data-active:bg-transparent data-active:text-[12.5px] data-active:font-medium data-active:tracking-[-0.005em] data-active:text-foreground',
-  'dark:data-active:border-transparent dark:data-active:bg-transparent',
-  'after:hidden',
-)
+function ViewPicks({
+  view,
+  views,
+  counts,
+  onChange,
+}: {
+  view: View
+  views: ReadonlyArray<View>
+  counts: Record<View, number>
+  onChange: (view: View) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <PaneHeaderSlot>
+      <div className="flex gap-0.5" role="tablist">
+        {views.map((id) => (
+          <button
+            aria-selected={id === view}
+            className={cn(PICK, 'h-6 px-2 text-xs', id === view && PICK_ON)}
+            key={id}
+            onClick={() => onChange(id)}
+            role="tab"
+            type="button"
+          >
+            {t(`positions.${id}`)}
+            {counts[id] > 0 && (
+              <span className="font-normal text-muted-foreground tabular-nums">
+                {counts[id]}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+    </PaneHeaderSlot>
+  )
+}
 
 function TableHeader({ children }: { children: React.ReactNode }) {
   return (
@@ -112,7 +139,7 @@ function ThWide({
   return (
     <th
       className={cn(
-        'hidden pb-1.5 pr-3 last:pr-0 @sm/pane:table-cell',
+        'hidden h-6 pr-3 align-top last:pr-0 @sm/pane:table-cell',
         PANE_COLUMN_HEADER,
         align === 'right' ? 'text-right' : 'text-left',
       )}
@@ -126,7 +153,12 @@ function SideBadge({ side }: { side: string }) {
   const { t } = useTranslation()
   const isBuy = side.toLowerCase() === 'buy'
   return (
-    <span className={`font-medium ${isBuy ? 'text-up' : 'text-down'}`}>
+    <span
+      className={cn(
+        'font-sans text-[13px] font-medium',
+        isBuy ? 'text-up' : 'text-down',
+      )}
+    >
       {isBuy ? t('positions.buy') : t('positions.sell')}
     </span>
   )
@@ -149,15 +181,17 @@ function StatusBadge({
           : state === 'canceled'
             ? t('positions.canceled')
             : state
-  const color =
-    state === 'live'
-      ? 'text-primary'
-      : state === 'partially_filled'
-        ? 'text-primary/80'
-        : state === 'filled'
-          ? 'text-up'
-          : 'text-muted-foreground'
-  return <span className={color}>{label}</span>
+  const settled = state === 'filled' || state === 'canceled'
+  return (
+    <span
+      className={cn(
+        'font-sans text-[13px]',
+        settled && 'text-muted-foreground',
+      )}
+    >
+      {label}
+    </span>
+  )
 }
 
 function formatPair(instId: string): string {
@@ -207,12 +241,13 @@ function CancelButton({
       <button
         onClick={() => setConfirmOpen(true)}
         disabled={loading}
-        className="inline-flex items-center justify-center rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+        className={PANE_ROW_BUTTON}
+        type="button"
       >
         {loading ? (
           <Loader2 className="size-3 animate-spin" />
         ) : (
-          <X className="size-3" />
+          t('common.cancel')
         )}
       </button>
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
@@ -236,10 +271,7 @@ function CancelButton({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('positions.keepOrder')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirm}
-              className="bg-destructive text-white hover:bg-destructive/90"
-            >
+            <AlertDialogAction onClick={handleConfirm} variant="destructive">
               {t('positions.cancelOrder')}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -254,6 +286,14 @@ export function PositionsPane() {
   const { cancelOrder: cancelMarketOrder } = useMarketData()
   const wallet = usePaneWallet()
   const hasWallet = !!wallet
+  const { markets } = useAvailableMarkets()
+  const venues = useMemo(
+    () =>
+      markets
+        .filter((m) => m.assetClasses.includes('crypto-spot'))
+        .map((m) => m.value),
+    [markets],
+  )
 
   // Order events from exchange (REST backfill + private WS updates).
   // Managed by MarketDataProvider — just read from the store here.
@@ -321,66 +361,73 @@ export function PositionsPane() {
         }),
       )
       if (!result.success) {
-        toast.error(t('copilot.cancelFailed'), { description: result.error })
+        orderTrouble(t('copilot.cancelFailed'), result.error)
       }
     },
     [cancelMarketOrder, t],
   )
 
-  return (
-    <Tabs defaultValue="positions" className="flex h-full flex-col gap-0">
-      <TabsList
-        variant="line"
-        className="h-5 min-w-0 shrink-0 gap-3 rounded-none p-0"
-      >
-        <TabsTrigger value="positions" className={TAB_TRIGGER}>
-          {t('positions.positions')}
-        </TabsTrigger>
-        <TabsTrigger value="orders" className={TAB_TRIGGER}>
-          {t('positions.orders')}
-          {sortedOrders.length > 0 && (
-            <span className="ml-1 text-[10px] text-muted-foreground">
-              ({sortedOrders.length})
-            </span>
-          )}
-        </TabsTrigger>
-        <TabsTrigger value="fills" className={TAB_TRIGGER}>
-          {t('positions.fills')}
-          {fills.length > 0 && (
-            <span className="ml-1 text-[10px] text-muted-foreground">
-              ({fills.length})
-            </span>
-          )}
-        </TabsTrigger>
-        <TabsTrigger value="balances" className={TAB_TRIGGER}>
-          {t('positions.balances', 'Balances')}
-          {holdings.length > 0 && (
-            <span className="ml-1 text-[10px] text-muted-foreground">
-              ({holdings.length})
-            </span>
-          )}
-        </TabsTrigger>
-      </TabsList>
+  // Spot has no positions to speak of, only what you hold and what is working.
+  // One key can open both a spot and a futures account, so having the tab does
+  // not make it the first thing to see: beside a spot chart that is the orders.
+  const futures = useFuturesAccounts()
+  const views = futures.length > 0 ? VIEWS : SPOT_VIEWS
+  const pair = usePanePair()
+  const first = pair && isPerpPairKey(pair.pairKey) ? views[0] : 'orders'
+  const [picked, setView] = useState<View | null>(null)
+  const view = picked && views.includes(picked) ? picked : first
 
-      <div className="mt-1.5 min-h-0 flex-1 overflow-hidden">
+  // "See the fill" on the order's receipt lands here.
+  useEffect(() => registerFillPanel(() => setView('fills')), [])
+
+  const hasKeys = useCredentialsStore((s) => s.credentials.length > 0)
+  const hasWallets = useWalletsStore((s) => s.wallets.length > 0)
+  const loaded = useCredentialsStore((s) => s.loaded)
+
+  if (loaded && !hasKeys && !hasWallets) {
+    return (
+      <ConnectNotice
+        body={t('positions.connectBody')}
+        title={t('positions.connectTitle')}
+        venues={venues}
+      />
+    )
+  }
+
+  // Several accounts and none picked yet: the choice is right here.
+  const accountPick = pair ? (
+    <WalletSelector className="bg-well" leads={false} market={pair.market} />
+  ) : undefined
+
+  return (
+    <div className="flex h-full flex-col">
+      <ViewPicks
+        counts={{
+          positions: 0,
+          orders: sortedOrders.length,
+          fills: fills.length,
+          balances: holdings.length,
+        }}
+        onChange={setView}
+        view={view}
+        views={views}
+      />
+
+      <div className="min-h-0 flex-1 overflow-hidden">
         {/* Positions tab */}
-        <TabsContent value="positions" className="h-full">
-          <EmptyState icon={Layers} message={t('positions.spotNoPositions')} />
-        </TabsContent>
+        {view === 'positions' && <FuturesPositionsPane />}
 
         {/* Orders tab */}
-        <TabsContent value="orders" className="h-full">
+        {view === 'orders' && (
           <div className="h-full overflow-auto">
             {!hasWallet ? (
-              <EmptyState
+              <PaneEmpty
                 icon={ListOrdered}
-                message={t('positions.selectWalletOrders')}
+                action={accountPick}
+                title={t('positions.pickAccountOrders')}
               />
             ) : sortedOrders.length === 0 ? (
-              <EmptyState
-                icon={ListOrdered}
-                message={t('positions.noOrders')}
-              />
+              <PaneEmpty icon={ListOrdered} title={t('positions.noOrders')} />
             ) : (
               <table className={cn('w-full', PANE_TABLE_BODY)}>
                 <TableHeader>
@@ -391,8 +438,8 @@ export function PositionsPane() {
                   <Th align="right">{t('positions.size')}</Th>
                   <ThWide>{t('positions.status')}</ThWide>
                   <Th align="right">{t('positions.time')}</Th>
-                  {/* The cancel column: a glyph per row, no name. */}
-                  <th className="pb-1.5" />
+                  {/* The cancel column: a button per row, no name. */}
+                  <th className="h-6" />
                 </TableHeader>
                 <tbody>
                   {sortedOrders.map((order) => {
@@ -401,29 +448,24 @@ export function PositionsPane() {
                         ? Number(order.fillSz) / Number(order.sz)
                         : 0
                     return (
-                      <tr
-                        key={order.ordId}
-                        className="border-b border-border/40 last:border-0"
-                      >
-                        <td className="py-1.5 pr-3">
+                      <tr key={order.ordId}>
+                        <td className="pr-3">
                           <SideBadge side={order.side} />
                         </td>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums">
-                          {formatPair(order.instId)}
-                        </td>
-                        <td className="py-1.5 pr-3 capitalize text-muted-foreground">
+                        <td className="pr-3">{formatPair(order.instId)}</td>
+                        <td className="pr-3 font-sans text-[13px] capitalize text-muted-foreground">
                           {order.triggerOrder
                             ? `${order.ordType} (trigger)`
                             : order.ordType}
                         </td>
-                        <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
+                        <td className="pr-3 text-right">
                           {order.px ||
                             (order.triggerPx ? `@${order.triggerPx}` : '-')}
                         </td>
-                        <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
+                        <td className="pr-3 text-right">
                           <span>{order.sz}</span>
                           {fillProgress > 0 && (
-                            <div className="mt-0.5 h-0.5 w-full rounded-full bg-muted">
+                            <div className="mt-0.5 h-0.5 w-full rounded-full bg-well">
                               <div
                                 className="h-full rounded-full bg-primary"
                                 style={{
@@ -433,13 +475,13 @@ export function PositionsPane() {
                             </div>
                           )}
                         </td>
-                        <td className="hidden py-1.5 pr-3 @sm/pane:table-cell">
+                        <td className="hidden pr-3 @sm/pane:table-cell">
                           <StatusBadge state={order.state} t={t} />
                         </td>
-                        <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-muted-foreground">
+                        <td className="pr-3 text-right text-muted-foreground">
                           {relativeTime(order.cTime)}
                         </td>
-                        <td className="py-1.5 text-right">
+                        <td className="text-right">
                           <CancelButton
                             market={order.market}
                             orderId={order.ordId}
@@ -455,18 +497,19 @@ export function PositionsPane() {
               </table>
             )}
           </div>
-        </TabsContent>
+        )}
 
         {/* Fills tab */}
-        <TabsContent value="fills" className="h-full">
+        {view === 'fills' && (
           <div className="h-full overflow-auto">
             {!hasWallet ? (
-              <EmptyState
+              <PaneEmpty
                 icon={Receipt}
-                message={t('positions.selectWalletFills')}
+                action={accountPick}
+                title={t('positions.pickAccountFills')}
               />
             ) : fills.length === 0 ? (
-              <EmptyState icon={Receipt} message={t('positions.noFills')} />
+              <PaneEmpty icon={Receipt} title={t('positions.noFills')} />
             ) : (
               <table className={cn('w-full', PANE_TABLE_BODY)}>
                 <TableHeader>
@@ -479,26 +522,21 @@ export function PositionsPane() {
                 </TableHeader>
                 <tbody>
                   {fills.map((fill) => (
-                    <tr
-                      key={fill.ordId}
-                      className="border-b border-border/40 last:border-0"
-                    >
-                      <td className="py-1.5 pr-3">
+                    <tr key={fill.ordId}>
+                      <td className="pr-3">
                         <SideBadge side={fill.side} />
                       </td>
-                      <td className="py-1.5 pr-3 font-mono tabular-nums">
-                        {formatPair(fill.instId)}
-                      </td>
-                      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
+                      <td className="pr-3">{formatPair(fill.instId)}</td>
+                      <td className="pr-3 text-right">
                         {fill.avgPx || fill.px || '-'}
                       </td>
-                      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
+                      <td className="pr-3 text-right">
                         {fill.fillSz || fill.sz}
                       </td>
-                      <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-muted-foreground">
+                      <td className="pr-3 text-right text-muted-foreground">
                         {fill.fee ? `${fill.fee} ${fill.feeCcy}` : '-'}
                       </td>
-                      <td className="hidden py-1.5 pr-3 text-right font-mono tabular-nums text-muted-foreground @sm/pane:table-cell">
+                      <td className="hidden pr-3 text-right text-muted-foreground @sm/pane:table-cell">
                         {relativeTime(fill.uTime)}
                       </td>
                     </tr>
@@ -507,20 +545,21 @@ export function PositionsPane() {
               </table>
             )}
           </div>
-        </TabsContent>
+        )}
 
         {/* Balances tab */}
-        <TabsContent value="balances" className="h-full">
+        {view === 'balances' && (
           <div className="h-full overflow-auto">
             {!hasWallet ? (
-              <EmptyState
+              <PaneEmpty
                 icon={Wallet}
-                message={t('positions.selectWalletBalances')}
+                action={accountPick}
+                title={t('positions.pickAccountBalances')}
               />
             ) : holdings.length === 0 ? (
-              <EmptyState
+              <PaneEmpty
                 icon={Wallet}
-                message={t('positions.noBalances', 'No balance data')}
+                title={t('positions.noBalances', 'No balance data')}
               />
             ) : (
               <>
@@ -529,7 +568,7 @@ export function PositionsPane() {
                     <span className={PANE_COLUMN_HEADER}>
                       {t('positions.total', 'Total')}
                     </span>
-                    <span className="font-mono text-lg font-semibold tracking-tight tabular-nums text-foreground">
+                    <span className="font-display text-2xl leading-none font-semibold tracking-[-0.045em] tabular-nums">
                       {currencySymbol}
                       {totalValue >= 1_000
                         ? totalValue.toLocaleString(undefined, {
@@ -547,22 +586,19 @@ export function PositionsPane() {
                   </TableHeader>
                   <tbody>
                     {holdings.map((h) => (
-                      <tr
-                        key={h.currency}
-                        className="border-b border-border/40 last:border-0"
-                      >
-                        <td className="py-1.5 pr-3 font-medium text-foreground">
+                      <tr key={h.currency}>
+                        <td className="pr-3 font-sans text-[13px] font-medium">
                           {h.currency}
                         </td>
-                        <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-muted-foreground">
+                        <td className="pr-3 text-right text-muted-foreground">
                           {h.amount >= 1
                             ? h.amount.toFixed(4)
                             : h.amount.toPrecision(4)}
                         </td>
-                        <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-foreground">
+                        <td className="pr-3 text-right text-foreground">
                           {h.value != null
                             ? `${currencySymbol}${h.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
-                            : '—'}
+                            : '--'}
                         </td>
                       </tr>
                     ))}
@@ -571,8 +607,8 @@ export function PositionsPane() {
               </>
             )}
           </div>
-        </TabsContent>
+        )}
       </div>
-    </Tabs>
+    </div>
   )
 }

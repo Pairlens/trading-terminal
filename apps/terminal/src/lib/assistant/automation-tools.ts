@@ -284,7 +284,7 @@ export function buildWorkflowTools() {
         return {
           id: found.workflow.id,
           name: found.workflow.name,
-          uncommittedChanges: draft?.pendingChanges.length ?? 0,
+          uncommittedChanges: draft ? store.pendingCount() : 0,
           steps: (draft?.currentSteps ?? found.workflow.steps).map((step) => ({
             id: step.id,
             type: step.type,
@@ -562,7 +562,7 @@ export function buildNotificationTools(deps: AutomationToolDeps) {
           spec: readSimpleAlert(found.rule),
           enabled: found.rule.enabled !== false,
           cooldownSeconds: found.rule.cooldown,
-          uncommittedChanges: draft?.pendingChanges.length ?? 0,
+          uncommittedChanges: draft ? store.pendingCount() : 0,
           steps: (draft?.currentSteps ?? found.rule.steps).map((step) => ({
             id: step.id,
             type: step.type,
@@ -808,7 +808,7 @@ export function collectAutomationPromptContext(
       editing: workflowState.draft?.workflowId === workflow.id,
       uncommittedChanges:
         workflowState.draft?.workflowId === workflow.id
-          ? workflowState.draft.pendingChanges.length
+          ? workflowState.pendingCount()
           : 0,
     })),
     alerts: notificationState.rules.map((rule) => ({

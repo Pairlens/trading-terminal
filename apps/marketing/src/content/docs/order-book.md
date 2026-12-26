@@ -5,7 +5,7 @@ group: traders
 parent: market-data
 order: 1
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 9 min read
 ---
 
@@ -68,8 +68,9 @@ Asks are above the spread, bids below, exactly like the diagram.
 
 ### Size or Value
 
-The middle heading is also a switch. Click it and the whole book flips between
-two ways of measuring the same offers:
+The middle heading names what the rows count, like **Size, BTC**, and it is also
+a switch. Click it and the whole book flips between two ways of measuring the same
+offers:
 
 **Size** counts the asset itself. On BTC-USDT that means BTC. A row reading
 `1.2` is someone offering 1.2 Bitcoin.
@@ -96,13 +97,14 @@ you might actually trade through. Set grouping to $10 and every offer between
 $70,100 and $70,110 becomes one row. You lose the penny detail and gain the
 shape of the market.
 
-The selector sits in the top right and offers clean steps: 0.01, 0.02, 0.05,
-0.1, and so on up.
+The selector sits in the panel's title row and says what it is doing, like
+**Steps of 50**. It offers clean steps: 0.01, 0.02, 0.05, 0.1, and so on up.
 
-**Auto is the default and it re-fits itself.** It picks the coarsest bucket that
+**Automatic is the default and it re-fits itself.** It picks the coarsest bucket that
 still fills the rows you can see, and it re-measures when you change venue,
-change pair, or resize the panel. Pick a value by hand and it stays pinned until
-you change pair.
+change pair, or resize the panel. In a very short panel it still plans for ten
+rows a side, so a small window does not push Bitcoin into steps of $500. Pick a
+value by hand and it stays pinned until you change pair.
 
 Prediction contracts get their own ladder, because a contract priced between 0
 and $1 has nowhere to go: bucketing a one-dollar range into fifty-cent rows
@@ -145,8 +147,9 @@ heavier.
 
 ## The spread row
 
-Between the two sides sits the spread: the gap between best bid and best ask, in
-dollars and as a percentage.
+Between the two sides sits the price, and beside it the spread: the gap between
+best bid and best ask, in dollars and as a percentage. Both come from the real
+best prices, whatever step the rows are grouped in.
 
 **The percentage is the number to watch.** It is the immediate cost of changing
 your mind. Buy at the ask and sell straight back at the bid, and the spread is
@@ -159,8 +162,8 @@ out, which is usually more than any fee discount you were chasing.
 
 ## The buy-sell pressure gauge
 
-The bar across the bottom splits the total bid depth against the total ask
-depth, as percentages. Green is buyers, red is sellers.
+The thin line across the bottom splits the total bid depth against the total ask
+depth. Green is buyers, red is sellers. Point at it for the percentages.
 
 It looks like a crystal ball. It is not. Read it with two caveats.
 
@@ -184,9 +187,9 @@ The panel follows your workspace's active pair unless you pin it. When it is
 quoting a different exchange from the chart, a footer names that venue, so a
 layout with four books does not require you to remember which is which.
 
-Stream health is not shown per panel. The connection dot in the pair header owns
-that, because it is the one place that can tell "streaming" apart from
-"stalled". See
+Stream health is not shown per panel. The connection dot next to the price above
+the chart owns that, because it is the one place that can tell "streaming" apart
+from "stalled". See
 [troubleshooting](/docs/troubleshooting#market-data-looks-frozen).
 
 ## Why US stock books are one row deep

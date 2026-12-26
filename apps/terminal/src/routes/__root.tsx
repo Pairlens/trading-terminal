@@ -4,6 +4,7 @@
 import '@/lib/plugin-runtime-globals'
 
 import { useEffect, useLayoutEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import {
@@ -59,6 +60,11 @@ export interface RouterContext {
  */
 const appCss = appCssUrl.split('?')[0]
 
+// The query of the address the app was opened at. Taken here, before the router
+// starts: it rewrites the address within the first second, and an affiliate
+// link must still be readable when a slow connection loads its code later.
+const OPENED_AT = typeof window === 'undefined' ? '' : window.location.search
+
 // Dev-only per-component render counter for re-render profiling (dropped
 // from production builds via the import.meta.env.DEV guard at the <script>
 // below). Counts fibers that rendered in each commit via the DevTools hook.
@@ -90,7 +96,7 @@ const LOCK_SHIELD_SCRIPT = `(function(){
     if (!locked) return;
     var s = document.createElement('style');
     s.id = 'pairlens-lock-shield';
-    s.textContent = 'html::before{content:"";position:fixed;inset:0;z-index:2147483647;background:var(--background,#0b0b0c)}';
+    s.textContent = 'html::before{content:"";position:fixed;inset:0;z-index:2147483647;background:var(--background,#0a0806)}';
     document.head.appendChild(s);
     setTimeout(function(){
       var e = document.getElementById('pairlens-lock-shield');
@@ -286,6 +292,20 @@ function AnalyticsSessionBridge() {
   return null
 }
 
+function AffiliateBridge() {
+  const { session } = useOptimisticSession()
+  const userId = session?.user.id
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    void import('@/hooks/use-affiliate').then((m) =>
+      m.rememberAffiliate(OPENED_AT, userId, queryClient),
+    )
+  }, [userId, queryClient])
+
+  return null
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation()
   const router = useRouter()
@@ -358,11 +378,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     i18n.on('languageChanged', push)
     return () => i18n.off('languageChanged', push)
   }, [i18n])
-
-  // First-touch affiliate referral attribution (?ref=<code>)
-  useEffect(() => {
-    void import('@/lib/referral').then((m) => m.captureReferralFromUrl())
-  }, [])
 
   return (
     <html lang={i18n.language} suppressHydrationWarning>
@@ -437,6 +452,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 construction, redirect or no redirect. */}
             <ClientOnly>
               {isAnalyticsConfigured() && <AnalyticsSessionBridge />}
+              <AffiliateBridge />
               {children}
             </ClientOnly>
           </TooltipProvider>
@@ -468,7 +484,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <TanStackDevtools
           config={{
             // Bottom-left, because bottom-right is the assistant dock and
-            // the devtools badge sat right on top of the orb.
+            // the devtools badge sat right on top of the bubble.
             position: 'bottom-left',
           }}
           plugins={[

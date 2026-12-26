@@ -28,14 +28,6 @@ import type {
 } from '@pairlens/plugin-system/types'
 import type { EvmToken, WalletSlot } from './types'
 
-const CHAIN_GRADIENTS: Record<string, string> = {
-  ethereum: 'from-indigo-400 to-purple-500',
-  base: 'from-blue-500 to-blue-600',
-  arbitrum: 'from-sky-400 to-blue-500',
-  bsc: 'from-yellow-400 to-amber-500',
-  polygon: 'from-purple-500 to-violet-600',
-}
-
 function createEvmDexManifest(chain: EvmChainConfig): PluginManifest {
   return {
     id: `${chain.market}-dex-connector`,
@@ -51,7 +43,6 @@ function createEvmDexManifest(chain: EvmChainConfig): PluginManifest {
       walletChain: 'ethereum',
       dexLimitOrders: true,
       market: chain.market,
-      gradient: CHAIN_GRADIENTS[chain.market] ?? 'from-slate-400 to-slate-500',
       abbr: chain.abbr,
       logoUrl: chain.iconUrl,
     },

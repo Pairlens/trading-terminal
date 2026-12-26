@@ -33,7 +33,6 @@ describe('upbit manifest parity', () => {
     // comes from `name` minus the suffix, so the two differ on purpose.
     expect(manifest.description).toContain('Upbit Global')
     expect(manifest.metadata?.['abbr']).toBe('UPB')
-    expect(manifest.metadata?.['gradient']).toBe('from-blue-500 to-blue-700')
   })
 
   it('advertises no trigger orders, because the venue has none at all', () => {

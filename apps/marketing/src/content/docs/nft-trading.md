@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 24 DEC 2026
 readTime: 11 min read
 ---
 
@@ -61,6 +61,11 @@ A collection's address is `/nft/{chain}/{contract}`, and its identity is the
 chain plus the contract, nothing else. The same art deployed to Ethereum and to
 Base is two collections with two floors.
 
+A few contracts hold many collections at once: Art Blocks keeps hundreds of
+artists in a handful of them. Their address does not say which one you mean, so
+Pairlens sends you to that collection's page on OpenSea instead of showing you
+another one's prices.
+
 The marketplace is not part of the identity. OpenSea and Blur are two venues for
 one asset, and which fills your order is decided at order time.
 
@@ -85,10 +90,13 @@ Solana NFTs are read-only here: they are indexed, but their orders settle throug
 a different system entirely, so there is no transaction this connector could
 build. A ticket that cannot fill is worse than one that says it will not try.
 
-Floors are quoted in what the collection's sellers ask for, never converted for
-you: ETH on Ethereum and Base, usually WETH on Polygon, SOL on Solana. A dollar
-figure rides alongside where the provider published one, and an absent one means
-the provider did not say, not zero.
+On a chain you cannot trade, the ticket's place says so and links to the
+collection on OpenSea. Its chart, ladder, tape and items work as usual.
+
+Floors are quoted in whatever the collection's sellers ask in, never converted
+for you: ETH on Ethereum and Base, usually WETH on Polygon, SOL on Solana. A
+dollar figure rides alongside where the provider published one, and an absent one
+means the provider did not say, not zero.
 
 Some collections ask in a stablecoin. Pairlens pays for NFTs in ETH, so those are
 read-only too, on every chain.
@@ -162,40 +170,40 @@ at submit.
 
 ## Finding a collection
 
-The **NFT** Discovery tab goes chain first, then collection.
+The **NFTs** Discovery tab puts the collections on the left and everything that
+narrows them down on the right.
 
-**Chains** is the rail down the left. Picking one genuinely re-asks for that
-chain's rankings, movers, mints and tape, because NFT data is chain-scoped at the
-source.
+**Collections** opens as cards. The one that leads the ranking gets the big card:
+its floor, a line of the last 90 days, and the cheapest items for sale right now.
+A press on any card opens the collection.
 
-**NFT Market** is the strip across the top: 24-hour volume, market cap, sales and
-traders, with a bar showing which marketplaces are carrying the flow. Volume
-moving from OpenSea to Blur is the same market with different fee and royalty
-economics behind every fill.
-
-**Collections** is the rankings table, and its columns answer the question a
-shopping grid cannot: **is this floor real?** Floor and its move say where the
-market is, volume and sales say whether anyone is trading there, and **listed
-percent** says how much supply is queued to hit that floor.
+The button beside the search box turns the cards into a **table**, whose columns
+answer the question a shopping grid cannot: **is this floor real?** Floor and its
+move say where the market is, volume and sales say whether anyone is trading
+there, and **listed percent** says how much supply is queued to hit that floor.
 
 Two percent listed is a floor with conviction behind it. Thirty percent is an
 exit queue wearing a price tag. On a wall of pictures those two look identical.
 
-Sorting is split between two kinds, and the header tells you which you just used.
-Five options genuinely re-ask the source for a different fifty collections;
-everything else re-orders the fifty already on screen. Sorting one page of the
-top fifty by floor and calling it "the highest floors" would be a wrong answer
-stated confidently.
+**Chains** is on the right, on top, with each chain's share of the last day.
+Picking one genuinely re-asks for that chain's rankings, movers, mints and tape,
+because NFT data is chain-scoped at the source.
 
-The right rail carries **Floor Movers**, **New & Minting**, and **Whale Sales**,
-the market-wide tape above a size threshold you set. That threshold is the whole
-point of the panel: an unfiltered NFT tape is thousands of sub-hundred-dollar
-prints an hour and reads as static, while the same feed above $50,000 is a short
-list of decisions somebody thought about.
+Under it, three tabs:
+
+- **Floor movers**, the floors that moved most in a day.
+- **New**, the newest collections and what they have traded.
+- **Big sales**, the market-wide tape above a size you set. That size is the
+  whole point of the panel: an unfiltered NFT tape is thousands of
+  sub-hundred-dollar prints an hour and reads as static, while the same feed above
+  $50,000 is a short list of decisions somebody thought about.
+
+**Volume today** closes the column: how much of the last day's trading each
+collection carried.
 
 ## The collection board
 
-Opening a collection loads **NFT Desk**.
+Opening a collection loads **NFT desk**.
 
 **Collection** is the identity line. The floor is the one large number, because
 it is the only price on the board you can act on without reading anything else.
@@ -216,10 +224,10 @@ queue.
 marketplace and the expiry. A listing that lapses in twenty minutes is not depth
 a sweep can count on.
 
-**Offers** is the bid side with the column people miss: **scope**. Three offers at
-one price mean different things depending on whether any token takes them, only a
-Gold Fur does, or only #4821 does. Merging those into one depth number would be
-adding up three different instruments.
+**Offers** is the bid side, and each line says what people miss: what the buyer
+**wants**. Three offers at one price mean different things depending on whether
+any item takes them, only a Gold Fur does, or only #4821 does. Merging those into
+one depth number would be adding up three different instruments.
 
 **Sales** is the tape for this collection, newest first, and it names both
 counterparties. On a thin collection the same two wallets printing back and forth
@@ -227,26 +235,31 @@ _is_ the volume, and a tape that hides the counterparties hides the wash trading
 
 **Items** is the one panel allowed to look like a gallery, because picking a
 specific token is a real job: a rank-40 and a rank-4000 at the same asking price
-are not the same trade. Unlisted tokens say "not for sale" rather than showing a
+are not the same trade. Unlisted tokens say "Not listed" rather than showing a
 blank, because that is different from "we did not read a price".
 
-**Traits** shows every trait value with its count and rarity share. A floor per
-trait would need one query per value and a mid-size collection has hundreds, so
-that column appears the day a source publishes it directly.
+Press an item and it gets a page of its own: the picture, who owns it, what it
+last sold for, how rare it is, and for each of its traits the cheapest one you can
+buy with it. If it is for sale you can buy exactly that one. If the price is too
+high, **Want to pay less?** leads to an offer for any item of the collection.
 
-**My Items** marks your holdings **against the best bid, not the floor**. Every
+**Traits** shows every trait value with how many have it and its own floor, where
+one is for sale. Press one to see the cheapest items that have it.
+
+**My items** marks your holdings **against the best bid, not the floor**. Every
 NFT portfolio tracker on the internet values holdings at the floor, which is a
 price somebody is asking; on an illiquid collection that sits two or three times
 above the best real offer for weeks. The mark here is a price you could go and
 realise today.
 
-Cost basis stays optional, and no basis means no profit row rather than a zero,
-because inventing one from the token's last sale attributes somebody else's trade
-to your wallet.
+What you paid shows only when the purchase is on record for your own wallet
+("Bought 12 Mar for 9.4 ETH"). Without one there is no profit row rather than a
+zero, because inventing a price from the item's last sale attributes somebody
+else's trade to you.
 
 **Collector** is a second layout for the same market, read the way somebody
-picking individual tokens reads it: the items grid at full width with traits
-beside it.
+picking individual tokens reads it: the items large on the left, traits and your
+own items beside them, the ticket on the right.
 
 ## What the chart is drawing
 
@@ -267,20 +280,23 @@ chart that quietly swapped one for the other would be lying about what it drew.
 
 ## The ticket
 
-Four things people do on an NFT market, said in ordinary order language. The
-ticket prints the mapping under the tabs, because somebody who knows what a
-market buy is should not have to guess what "sweep" does to their money.
+Four things people do on an NFT market. Two buy, two sell, and the ticket says
+under the choice what each one does to your money.
 
-| Intent         | The order it really is | What it does                          |
-| -------------- | ---------------------- | ------------------------------------- |
-| **Sweep N**    | Market buy, size N     | Takes the N cheapest listings         |
-| **Make offer** | Limit buy at P, size N | A collection offer for any N tokens   |
-| **List item**  | Limit sell at P        | Lists one token you own               |
-| **Accept bid** | Market sell            | Hits the best standing collection bid |
+| Choice            | The order it really is | What it does                        |
+| ----------------- | ---------------------- | ----------------------------------- |
+| **Cheapest now**  | Market buy, size N     | Takes the N cheapest listings       |
+| **Make an offer** | Limit buy at P, size N | An offer any holder can take        |
+| **Set a price**   | Limit sell at P        | Puts one you own up for sale        |
+| **Best offer**    | Market sell            | Sells one you own to the best offer |
+
+The button names the amount: **Buy for 6.4 ETH**. Above it are the limits that
+protect you, **Never more than** when you buy and **Never less than** when you
+sell, and the network fee, which comes on top.
 
 Sizes are whole numbers. An NFT is indivisible.
 
-**A sweep is priced off the ladder, not off the floor.** Buying five items when
+**Several at once are priced off the ladder, not off the floor.** Buying five when
 the floor is one listing deep costs the sum of five asks. Quoting five times the
 floor would understate the trade by whatever shape the book is in, so the summary
 shows the realised average next to the total.
@@ -290,9 +306,8 @@ be taken and replaced between your quote and your confirm, so the order sends a
 maximum per item and refuses anything worse. An order that reaches the connector
 without one is refused rather than sent.
 
-**A sweep reports what it filled**, not what you typed. The book can be thinner
-than it looked, so the confirmation names how many items actually settled and why
-the run stopped.
+**The receipt says what filled**, not what you typed. The book can be thinner than
+it looked, so it names how many items actually settled and why the run stopped.
 
 **Royalties are paid by default**, and the connector caps the total fee an order
 will accept rather than signing whatever a response asks for.
@@ -332,7 +347,7 @@ NFT routes are desktop-only for now. Open one on a phone and the
 [mobile terminal](/docs/mobile-terminal) redirects with a message.
 
 That is a deliberate answer rather than an oversight: the class is the ladder,
-the traits and the sweep ticket, and half of that on a phone screen is worse than
+the traits and the ticket, and half of that on a phone screen is worse than
 an honest redirect.
 
 ## Turning the class off

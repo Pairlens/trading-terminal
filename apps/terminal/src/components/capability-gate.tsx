@@ -4,7 +4,6 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ShieldCheck, Sparkles } from 'lucide-react'
 
-import { AiOrb } from '@pairlens/ui/components/ui/ai-orb'
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
   Empty,
@@ -16,6 +15,7 @@ import {
 import type { ReactNode } from 'react'
 
 import type { CapabilityAccessResult } from '@pairlens/plugin-system'
+import { AssistantMark } from '@/components/assistant-dock/assistant-mark'
 import { SignInDialog } from '@/components/sign-in-dialog'
 
 // ---------------------------------------------------------------------------
@@ -46,7 +46,7 @@ type AuthRequiredPromptProps = {
 /**
  * Lean-in invitation for the few features that genuinely need an account
  * (AI copilot, research). Signing up is beneficial, never necessary — so
- * this reads as an offer led by the AI orb with the privacy promise up
+ * this reads as an offer led by the assistant's mark with the privacy promise up
  * front, not a lock.
  */
 export function AuthRequiredPrompt({
@@ -66,7 +66,7 @@ export function AuthRequiredPrompt({
     <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 py-2">
       <Empty className="my-auto max-w-[280px] flex-none">
         <EmptyHeader className="gap-3">
-          <AiOrb size="72px" className="mb-2" />
+          <AssistantMark size={56} className="mb-2" />
           <EmptyTitle className="text-base">
             {title ?? t('capabilityGate.authTitle')}
           </EmptyTitle>
@@ -87,10 +87,8 @@ export function AuthRequiredPrompt({
         )}
         {alternative && (
           <div className="mt-4 flex w-full flex-col items-center gap-3">
-            <span className="flex w-full items-center gap-3 text-[10px] tracking-wide text-muted-foreground uppercase">
-              <span className="h-px flex-1 bg-border" />
+            <span className="text-[13px] text-muted-foreground">
               {t('capabilityGate.or')}
-              <span className="h-px flex-1 bg-border" />
             </span>
             {alternative}
           </div>

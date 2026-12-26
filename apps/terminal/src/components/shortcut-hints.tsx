@@ -175,7 +175,7 @@ export function ShortcutHintListener() {
           key={badge.id}
           data-shortcut-hint="badge"
           style={{ left: badge.left, top: badge.top }}
-          className="absolute h-4 min-w-4 -translate-x-2/3 -translate-y-1/2 border border-primary/30 bg-popover px-1 text-[10px] text-primary shadow-md"
+          className="absolute h-4 min-w-4 -translate-x-2/3 -translate-y-1/2 bg-primary px-1 text-[11px] text-primary-foreground"
         >
           {badge.keys}
         </Kbd>

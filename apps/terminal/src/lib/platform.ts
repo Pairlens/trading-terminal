@@ -60,7 +60,7 @@ export async function openTerminalWindow(path: string): Promise<void> {
 async function reportWindowFailure(err: unknown): Promise<void> {
   try {
     const [{ toast }, { default: i18n }] = await Promise.all([
-      import('sonner'),
+      import('@/lib/messages'),
       import('@/lib/i18n'),
     ])
     toast.error(i18n.t('common.error'), {

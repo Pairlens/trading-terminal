@@ -1,350 +1,151 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * A treemap of tinted tiles: area for size, colour for direction.
+ * A treemap of tiles: area for size, colour for direction and force.
  *
- * Built as a sibling of the crypto heatmap rather than by generalising it. The
- * two want different things from the same recharts primitive — that one paints
- * hand-mixed HSL over a logo and a ticker, this one paints design tokens under
- * two or three lines of typography and has to survive a pane a fifth the size.
- * Merging them would have produced a component with a flag for every
- * difference; the ideas worth keeping (flat treemap, custom SVG tile, size-
- * driven disclosure, animation off) were copied instead.
+ * Real buttons laid over a measured box, rather than an SVG drawing. A tile
+ * holds a name, a venue and a figure, and text that has to wrap, truncate and
+ * take focus is what HTML is for. The layout itself is `lib/treemap`.
  *
- * Everything the caller owns is a function of the item: its area, its tint, its
- * identity, and what it says at a given box size. The identity one matters
- * most — `keyOf` must be a real id, not a display label, or two rows that
- * happen to share a ticker collapse into one tile.
- *
- * SVG text cannot ellipsize, so lines are truncated here against a monospace
- * character-width estimate. It is an estimate on purpose: measuring text per
- * tile per frame is a layout thrash, and a tile is allowed to end a character
- * early far more cheaply than it is allowed to spill over its own edge.
+ * What a tile says is the caller's: it gets the box in pixels and answers with
+ * whatever fits, because "what matters first" is different for a pool than for
+ * a coin. Its identity is the caller's too, and `keyOf` must be a real id: two
+ * pools of the same pair are two tiles.
  */
-import { useMemo } from 'react'
-import { ArrowUpRight, ChevronRight } from 'lucide-react'
-import { ResponsiveContainer, Treemap } from 'recharts'
+import { useCallback, useMemo, useRef, useState } from 'react'
 
 import { cn } from '@pairlens/ui/lib/utils'
 
-/** What a tile says at its current size. The caller decides; this draws it. */
-export type TreemapTileLines = {
-  /** Primary label, mono. */
-  title: string
-  /** Muted qualifier under the title. Null drops the line. */
-  subtitle?: string | null
-  /** The emphasised figure. Null drops it. */
-  value?: string | null
-  /** Which token colours the value. */
-  tone?: 'up' | 'down' | 'muted'
-  /** `row` puts title and value on one baseline, for wide short tiles. */
-  layout?: 'stack' | 'row'
+import { treemap } from '@/lib/treemap'
+
+/** Air between two tiles, in px. */
+const GAP = 4
+/** Under this in either direction a tile is a speck nobody can click. */
+const MIN_SIDE = 6
+
+/** How many of the largest items get at least `minArea` of a box this big. */
+function countThatFit(
+  sizes: ReadonlyArray<number>,
+  area: number,
+  minArea: number,
+): number {
+  let count = sizes.length
+  let total = sizes.reduce((sum, size) => sum + size, 0)
+  while (count > 1 && (sizes[count - 1] / total) * area < minArea) {
+    count -= 1
+    total -= sizes[count]
+  }
+  return count
 }
 
 export type TreemapGridProps<T> = {
   data: ReadonlyArray<T>
   /** Tile area. Callers drop zero-size items before passing them in. */
   sizeOf: (item: T) => number
-  /** Any CSS colour. Tokens and `color-mix` both resolve inside SVG. */
-  tintFor: (item: T) => string
+  /** Leave out the smallest items until every tile has this much room, in
+   *  square px. Needs `data` sorted largest first. */
+  minArea?: number
+  /** The tile's fill, and the ink that reads on it. */
+  paint: (item: T) => { background: string; color?: string }
   /** Stable identity. Never a display label. */
   keyOf: (item: T) => string
-  lines: (item: T, width: number, height: number) => TreemapTileLines
+  /** The whole tile in words: its accessible name and its tooltip. */
+  describe: (item: T) => string
+  /** What the tile shows at this size, in px. */
+  children: (
+    item: T,
+    box: { width: number; height: number },
+    selected: boolean,
+  ) => React.ReactNode
   /** `keyOf` of the selected item, if any. */
   selected?: string | null
-  onSelect?: (item: T) => void
+  onSelect: (item: T) => void
   /** Double click. The commitment, where select is the cheap look. */
   onActivate?: (item: T) => void
-  /** A tile-shaped way out of the map, drawn under it. */
-  footerTile?: { label: string; onClick: () => void } | null
+  /** The tile under the pointer or the focus, for a readout beside the map.
+   *  Null once neither is on the map. */
+  onPoint?: (item: T | null) => void
   className?: string
-}
-
-type TileDatum<T> = {
-  size: number
-  tileKey: string
-  tint: string
-  item: T
-}
-
-/** Gutter between tiles, in px, split either side of the rect. */
-const GAP = 2
-const PAD_X = 9
-const PAD_Y = 8
-/** Mono glyphs run about this fraction of their font size wide. */
-const MONO_ASPECT = 0.62
-
-function clamp(min: number, max: number, value: number): number {
-  return Math.min(max, Math.max(min, value))
-}
-
-/**
- * Type scale from the tile box.
- *
- * Driven by the smaller dimension so a tall thin tile does not get headline
- * type it has no width for.
- */
-function typeScale(width: number, height: number) {
-  const scale = Math.min(width, height)
-  return {
-    title: clamp(10, 15, 8 + scale * 0.03),
-    value: clamp(11, 22, 8 + scale * 0.06),
-    subtitle: clamp(9, 11, 8 + scale * 0.012),
-  }
-}
-
-/** Cut a label to what the box can hold, with an ellipsis where it was cut. */
-export function fitText(
-  text: string,
-  boxWidth: number,
-  fontSize: number,
-): string {
-  const budget = Math.floor(boxWidth / (fontSize * MONO_ASPECT))
-  if (budget <= 0) return ''
-  if (text.length <= budget) return text
-  if (budget <= 1) return '…'
-  return `${text.slice(0, budget - 1)}…`
-}
-
-const TONE_FILL = {
-  up: 'var(--up)',
-  down: 'var(--down)',
-  muted: 'var(--muted-foreground)',
-} as const
-
-function Tile<T>(props: {
-  x?: number
-  y?: number
-  width?: number
-  height?: number
-  tileKey?: string
-  tint?: string
-  /**
-   * The item itself, carried on the datum rather than looked up by index.
-   * Recharts lays a treemap out by sorting nodes on their value, and the
-   * `index` it injects is the position AFTER that sort — indexing the source
-   * array with it would label every tile with a different pool's name.
-   */
-  item?: T
-  lines?: TreemapGridProps<T>['lines']
-  selected?: string | null
-  onSelect?: (item: T) => void
-  onActivate?: (item: T) => void
-}) {
-  const {
-    x = 0,
-    y = 0,
-    width = 0,
-    height = 0,
-    tileKey,
-    tint,
-    item,
-    lines,
-    selected,
-    onSelect,
-    onActivate,
-  } = props
-
-  if (!item || !lines || !tileKey || width <= 0 || height <= 0) return null
-
-  const innerW = Math.max(0, width - GAP * 2)
-  const innerH = Math.max(0, height - GAP * 2)
-  if (innerW < 8 || innerH < 8) return null
-
-  const left = x + GAP
-  const top = y + GAP
-  const textW = Math.max(0, innerW - PAD_X * 2)
-
-  const spec = lines(item, innerW, innerH)
-  const type = typeScale(innerW, innerH)
-  const isSelected = selected === tileKey
-  const valueFill = TONE_FILL[spec.tone ?? 'muted']
-
-  // A tile that cannot hold its own title draws as colour alone. Still
-  // clickable: the tint and the area are already carrying information, and a
-  // dead rectangle in the corner of a map is worse than a small live one.
-  const showTitle = innerH >= 20 && innerW >= 34
-  const row = spec.layout === 'row'
-  const showValue = Boolean(
-    spec.value && (row ? innerW >= 76 : innerH >= 38 && innerW >= 40),
-  )
-  const showSubtitle = Boolean(spec.subtitle && !row && innerH >= 62)
-
-  return (
-    <g
-      role="option"
-      aria-selected={isSelected}
-      onClick={() => onSelect?.(item)}
-      onDoubleClick={() => onActivate?.(item)}
-      style={{ cursor: 'pointer' }}
-    >
-      <rect
-        x={left}
-        y={top}
-        width={innerW}
-        height={innerH}
-        rx={7}
-        fill={tint}
-        stroke={isSelected ? 'var(--primary)' : 'transparent'}
-        strokeWidth={isSelected ? 1.5 : 0}
-      />
-
-      {row ? (
-        <>
-          {showTitle && (
-            <text
-              x={left + PAD_X}
-              y={top + innerH / 2}
-              dominantBaseline="central"
-              fill="var(--foreground)"
-              fontFamily="var(--font-mono)"
-              fontSize={type.title}
-              fontWeight={600}
-            >
-              {fitText(
-                spec.title,
-                showValue ? textW * 0.62 : textW,
-                type.title,
-              )}
-            </text>
-          )}
-          {showValue && (
-            <text
-              x={left + innerW - PAD_X}
-              y={top + innerH / 2}
-              textAnchor="end"
-              dominantBaseline="central"
-              fill={valueFill}
-              fontSize={type.value}
-              fontWeight={600}
-              style={{ fontVariantNumeric: 'tabular-nums' }}
-            >
-              {spec.value}
-            </text>
-          )}
-        </>
-      ) : (
-        <>
-          {showTitle && (
-            <text
-              x={left + PAD_X}
-              y={top + PAD_Y + type.title * 0.8}
-              fill="var(--foreground)"
-              fontFamily="var(--font-mono)"
-              fontSize={type.title}
-              fontWeight={600}
-            >
-              {fitText(spec.title, textW, type.title)}
-            </text>
-          )}
-          {showSubtitle && (
-            <text
-              x={left + PAD_X}
-              y={top + PAD_Y + type.title * 0.8 + type.subtitle + 5}
-              fill="var(--muted-foreground)"
-              fontSize={type.subtitle}
-            >
-              {fitText(spec.subtitle!, textW, type.subtitle)}
-            </text>
-          )}
-          {showValue && (
-            <text
-              x={left + PAD_X}
-              y={top + innerH - PAD_Y}
-              fill={valueFill}
-              fontSize={type.value}
-              fontWeight={600}
-              style={{ fontVariantNumeric: 'tabular-nums' }}
-            >
-              {spec.value}
-            </text>
-          )}
-        </>
-      )}
-
-      {/* The selected tile is the one the board is describing elsewhere, so it
-          is also the one that earns an explicit way out to the chart. */}
-      {isSelected && innerW >= 52 && innerH >= 34 && (
-        <ArrowUpRight
-          x={left + innerW - 17}
-          y={top + 5}
-          width={12}
-          height={12}
-          color="var(--muted-foreground)"
-          aria-hidden="true"
-        />
-      )}
-    </g>
-  )
 }
 
 export function TreemapGrid<T>({
   data,
   sizeOf,
-  tintFor,
+  minArea = 0,
+  paint,
   keyOf,
-  lines,
+  describe,
+  children,
   selected = null,
   onSelect,
   onActivate,
-  footerTile = null,
+  onPoint,
   className,
 }: TreemapGridProps<T>) {
-  // Recharts hands the tile renderer every field of the datum it is drawing,
-  // so identity, colour and the item itself ride along on the node. The item
-  // travels with its own tile rather than being looked up by the injected
-  // `index`, which is a post-sort position and does not index `data`.
-  const tiles = useMemo(
-    () =>
-      data.map((item): TileDatum<T> => ({
-        size: sizeOf(item),
-        tileKey: keyOf(item),
-        tint: tintFor(item),
-        item,
-      })),
-    [data, sizeOf, keyOf, tintFor],
-  )
+  const [box, setBox] = useState({ width: 0, height: 0 })
+  const observer = useRef<ResizeObserver | null>(null)
+  const measure = useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect()
+    observer.current = null
+    if (!el) return
+    const read = () =>
+      setBox((was) =>
+        was.width === el.clientWidth && was.height === el.clientHeight
+          ? was
+          : { width: el.clientWidth, height: el.clientHeight },
+      )
+    read()
+    observer.current = new ResizeObserver(read)
+    observer.current.observe(el)
+  }, [])
 
-  // `content` takes an ELEMENT, which recharts clones once per node with the
-  // datum's fields and the computed box merged in. Memoized so a parent
-  // re-render with stable callbacks does not hand the treemap a new element
-  // and force a full relayout.
-  const tile = useMemo(
-    () => (
-      <Tile<T>
-        lines={lines}
-        selected={selected}
-        onSelect={onSelect}
-        onActivate={onActivate}
-      />
-    ),
-    [lines, selected, onSelect, onActivate],
-  )
+  const rects = useMemo(() => {
+    const sizes = data.map(sizeOf)
+    const fit = countThatFit(sizes, box.width * box.height, minArea)
+    // The gap is taken off every tile's right and bottom edge, so the box is
+    // laid out that much wider and the outer edges still meet the pane.
+    return treemap(sizes.slice(0, fit), box.width + GAP, box.height + GAP)
+  }, [data, sizeOf, minArea, box])
 
   return (
-    <div className={cn('flex min-h-0 flex-1 flex-col gap-1 p-1.5', className)}>
-      <div className="min-h-0 flex-1">
-        <ResponsiveContainer width="100%" height="100%">
-          <Treemap
-            data={tiles}
-            dataKey="size"
-            type="flat"
-            isAnimationActive={false}
-            content={tile}
-          />
-        </ResponsiveContainer>
-      </div>
-
-      {footerTile ? (
-        <button
-          type="button"
-          onClick={footerTile.onClick}
-          className="flex shrink-0 items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
-        >
-          <span className="truncate">{footerTile.label}</span>
-          <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
-        </button>
-      ) : null}
+    <div
+      className={cn('relative min-h-0 flex-1 overflow-hidden', className)}
+      onBlur={() => onPoint?.(null)}
+      onPointerLeave={() => onPoint?.(null)}
+      ref={measure}
+    >
+      {box.width > 0 &&
+        data.slice(0, rects.length).map((item, index) => {
+          const width = rects[index].width - GAP
+          const height = rects[index].height - GAP
+          if (width < MIN_SIDE || height < MIN_SIDE) return null
+          const key = keyOf(item)
+          const on = key === selected
+          const label = describe(item)
+          return (
+            <button
+              aria-label={label}
+              aria-pressed={on}
+              className="absolute top-0 left-0 cursor-pointer overflow-hidden text-left outline-hidden transition-[translate,width,height,background-color,scale] duration-300 ease-out hover:scale-[0.985] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:scale-[0.97] motion-reduce:transition-none"
+              key={key}
+              onClick={() => onSelect(item)}
+              onDoubleClick={() => onActivate?.(item)}
+              onFocus={() => onPoint?.(item)}
+              onPointerEnter={() => onPoint?.(item)}
+              style={{
+                ...paint(item),
+                width,
+                height,
+                borderRadius: Math.min(12, Math.min(width, height) / 4),
+                translate: `${rects[index].x}px ${rects[index].y}px`,
+              }}
+              title={onPoint ? undefined : label}
+              type="button"
+            >
+              {children(item, { width, height }, on)}
+            </button>
+          )
+        })}
     </div>
   )
 }

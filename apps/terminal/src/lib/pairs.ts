@@ -125,3 +125,13 @@ export function isDexPairKey(pairKey: string): boolean {
   if (at <= 0) return false
   return isTokenAddress(trimmed.slice(0, at))
 }
+
+/**
+ * A perp the way a trader says it: `BTC-USDT`, not `BTC-USDT-USDT`. Every venue
+ * here lists linear contracts, so the third segment only repeats the second.
+ * For labels that sit beside the word Perp, never for a key.
+ */
+export function perpTicker(pairKey: string): string {
+  const { base, quote, settle } = splitPairAssets(pairKey)
+  return settle ? `${base}-${quote}` : pairKey
+}

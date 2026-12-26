@@ -10,17 +10,20 @@
  * does fix — so it carries the tap rather than sending the user to Settings to
  * work out what happened.
  *
- * `compact` follows the same rule as its sibling: the narrow panes state the
- * fact and stop, because the chart pane beside them already carries the CTA
- * and four unlock buttons in one workspace is noise, not helpfulness.
+ * `compact` follows the same rule as its sibling: the narrow panes leave the
+ * button to a neighbour that has one, because four unlock buttons in one
+ * workspace is noise. With no such neighbour on the board, the first of them
+ * carries it (`useHushed`).
  *
- * `variant` is a different axis, and the discovery boards are why it exists.
- * A board is five panes and no chart, so three of them drawing the full
- * centred hero turns an honest state into a wall of the same paragraph, and
- * the board reads as broken rather than as waiting for a key. `compact` there
- * is one line, one sentence and one small button laid out as a strip — the
- * shape of a row, not of an error page. It supersedes the `compact` density
- * flag when both are passed.
+ * `variant` is about the panel, not about how much to say. The notice measures
+ * the room it gets and folds down to one line by itself, so a tall panel is
+ * always filled. `row` is for a panel whose own content is one line: it asks
+ * for a line's height and no more, and says "Connect" beside a sentence that
+ * already names the venue.
+ *
+ * `says` replaces the sentence and the drawing for a panel that has something
+ * better to say than "connect to see prices". Two panels on one board with the
+ * same gate should not print the same paragraph twice.
  *
  * `kind` picks WHICH truth is told. The default body says the venue publishes no
  * public price feed, which is the reason a chart, book or tape needs a key. An
@@ -28,14 +31,22 @@
  * private on every venue, public feed or not — so telling it the price-feed
  * sentence is simply false there.
  */
-import { KeyRound, LockKeyhole } from 'lucide-react'
+import { KeyRound, LockKeyhole, Plug, Plus, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 
-import { cn } from '@pairlens/ui/lib/utils'
-import { Button } from '@pairlens/ui/components/ui/button'
-
+import type { ReactNode } from 'react'
+import type { NoticeTile } from '@/components/panes/pane-notice'
+import { venuePosterSrc } from '@/components/accounts/venue-art'
+import {
+  NoticeKeyhole,
+  NoticeTiles,
+  PaneNotice,
+  PaneNoticeButton,
+  paneNoticeButton,
+} from '@/components/panes/pane-notice'
+import { useHushed } from '@/components/panes/notice-voice'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 
 /**
@@ -86,19 +97,21 @@ export function PaneCredentialsRequired({
   compact = false,
   kind = 'market',
   variant = 'block',
+  says,
 }: {
   state: 'sealed' | 'missing'
   /** Venue id, for the `?connect=` deep link the CTA carries. */
   market: string
   venueLabel: string
-  /** Narrow-pane layout: tighter type, no buttons. */
+  /** Leaves the button to a neighbour, when there is one. */
   compact?: boolean
   /**
-   * `block` (default): the centred hero every pane shipped with. `compact`: one
-   * line, one sentence and a small inline button, for a discovery board where
-   * several panes share the same gate and no chart carries the CTA for them.
+   * `block` (default) fills the panel. `row` is for a panel one line tall, see
+   * the note at the top.
    */
-  variant?: 'block' | 'compact'
+  variant?: 'block' | 'row'
+  /** What this panel would show, in its own words, while no key is connected. */
+  says?: { title: string; body: string; art?: ReactNode }
   /**
    * `market` (default): the key is what streams prices. `account`: the key is
    * what reads balances, positions and orders, on a venue whose prices are
@@ -110,124 +123,80 @@ export function PaneCredentialsRequired({
 }) {
   const { t } = useTranslation()
   const [unlockOpen, setUnlockOpen] = useState(false)
+  const hushed = useHushed(`${state}:${market}`, compact)
 
   const sealed = state === 'sealed'
-  const Icon = sealed ? LockKeyhole : KeyRound
   const copy = COPY[kind][state]
+  const title = t(copy.title, { venue: venueLabel })
 
-  if (variant === 'compact') {
-    return (
-      <div className="flex h-full min-h-0 flex-1 items-center gap-2.5 py-2">
-        <Icon className="size-4 shrink-0 text-muted-foreground/50" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[12.5px] font-medium text-foreground">
-            {t(copy.title, { venue: venueLabel })}
-          </p>
-          <p className="text-[10.5px] leading-snug text-muted-foreground">
-            {t(
-              sealed
-                ? 'layout.paneCredentials.compactSealedDescription'
-                : 'layout.paneCredentials.compactMissingDescription',
-              { venue: venueLabel },
-            )}
-          </p>
-        </div>
+  // Mounted only by the pane that drew the button, so a workspace with five
+  // market panes opens one dialog rather than racing five.
+  const unlockDialog = (
+    <VaultUnlockDialog open={unlockOpen} onOpenChange={setUnlockOpen} />
+  )
 
-        {sealed ? (
-          <>
-            <Button
-              className="h-7 shrink-0 px-2.5 text-[11px]"
-              onClick={() => setUnlockOpen(true)}
-              size="sm"
-              variant="secondary"
-            >
-              {t('security.vault.sealedBannerAction')}
-            </Button>
-            <VaultUnlockDialog onOpenChange={setUnlockOpen} open={unlockOpen} />
-          </>
-        ) : (
-          <Button
-            className="h-7 shrink-0 px-2.5 text-[11px]"
-            nativeButton={false}
-            render={<Link search={{ connect: market }} to="/accounts" />}
-            size="sm"
-          >
-            {t('layout.paneCredentials.compactConnectAction')}
-          </Button>
-        )}
-      </div>
-    )
+  // Same deep link the trade ticket's connect gate uses, so it opens the wizard
+  // ON this venue instead of a page where the user has to find it again. The
+  // mobile route sync reads `?connect=` too, which is why this one component
+  // serves both shells.
+  const connect = { search: { connect: market }, to: '/accounts' } as const
+
+  // The venue's own mark beside what is missing, on the Accounts page's colour,
+  // which is where the button leads.
+  const mark = venuePosterSrc(market)
+  const missing: NoticeTile = {
+    fill: 'bg-(--section-accounts)',
+    icon: kind === 'wallet' ? Plus : KeyRound,
   }
+  const asking: NoticeTile =
+    kind !== 'wallet' && mark
+      ? { src: mark }
+      : { fill: 'bg-cream', icon: kind === 'wallet' ? Wallet : Plug }
+
+  const own = sealed ? undefined : says
+  const row = variant === 'row'
+  const notice = (
+    <PaneNotice
+      art={
+        sealed ? (
+          <NoticeKeyhole />
+        ) : (
+          (own?.art ?? <NoticeTiles a={asking} b={missing} />)
+        )
+      }
+      body={own?.body ?? t(copy.body, { venue: venueLabel })}
+      hushed={hushed}
+      row={row}
+      title={own?.title ?? title}
+    >
+      {sealed ? (
+        <PaneNoticeButton onClick={() => setUnlockOpen(true)}>
+          <LockKeyhole strokeWidth={2} />
+          {t('security.vault.sealedBannerAction')}
+        </PaneNoticeButton>
+      ) : (
+        <Link {...connect} {...paneNoticeButton()}>
+          {kind === 'wallet' ? <Wallet /> : <Plug />}
+          {kind === 'wallet'
+            ? t('terminal.wallet.connectWallet')
+            : row
+              ? t('layout.paneCredentials.compactConnectAction')
+              : t('layout.paneCredentials.connectAction', {
+                  venue: venueLabel,
+                })}
+        </Link>
+      )}
+    </PaneNotice>
+  )
 
   return (
-    // `flex-1` for the same reason as PaneDataUnavailable: the parent is a
-    // flex ROW, and without it the box shrinks to its content and centres
-    // nothing.
-    <div
-      className={cn(
-        'flex min-h-0 flex-1 items-center justify-center',
-        compact ? 'h-full p-3' : 'p-6',
+    <>
+      {row ? (
+        <div className="flex h-full min-h-16 flex-col">{notice}</div>
+      ) : (
+        notice
       )}
-    >
-      <div
-        className={cn('text-center', compact ? 'max-w-[15rem]' : 'max-w-xs')}
-      >
-        <Icon
-          className={cn(
-            'mx-auto text-muted-foreground/40',
-            compact ? 'mb-2 size-5' : 'mb-3 size-8',
-          )}
-        />
-        <p
-          className={cn(
-            'font-medium text-foreground',
-            compact ? 'text-xs' : 'text-sm',
-          )}
-        >
-          {t(copy.title, { venue: venueLabel })}
-        </p>
-        <p
-          className={cn(
-            'mt-1 text-muted-foreground',
-            compact ? 'text-[10px] leading-snug' : 'text-xs leading-relaxed',
-          )}
-        >
-          {t(copy.body, { venue: venueLabel })}
-        </p>
-
-        {!compact && sealed && (
-          <Button
-            size="sm"
-            className="mt-4"
-            onClick={() => setUnlockOpen(true)}
-          >
-            <LockKeyhole className="size-3.5" />
-            {t('security.vault.sealedBannerAction')}
-          </Button>
-        )}
-
-        {/* Same deep link the trade ticket's connect gate uses, so it opens
-            the wizard ON this venue instead of a page where the user has to
-            find it again. The mobile route sync reads `?connect=` too, which
-            is why this one component serves both shells. */}
-        {!compact && !sealed && (
-          <Button
-            size="sm"
-            className="mt-4"
-            nativeButton={false}
-            render={<Link to="/accounts" search={{ connect: market }} />}
-          >
-            <KeyRound className="size-3.5" />
-            {t('layout.paneCredentials.connectAction', { venue: venueLabel })}
-          </Button>
-        )}
-      </div>
-
-      {/* Mounted only by the pane that drew the button, so a workspace with
-          five market panes opens one dialog rather than racing five. */}
-      {!compact && sealed && (
-        <VaultUnlockDialog open={unlockOpen} onOpenChange={setUnlockOpen} />
-      )}
-    </div>
+      {!hushed && sealed && unlockDialog}
+    </>
   )
 }

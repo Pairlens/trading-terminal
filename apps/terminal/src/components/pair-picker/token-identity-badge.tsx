@@ -29,7 +29,7 @@ export function TokenIdentityBadge({ entry }: { entry: PairEntry }) {
     dexChainByNetwork(entry.chain)?.abbr ?? entry.chain.toUpperCase()
 
   return (
-    <span className="shrink-0 rounded-sm bg-muted px-1.5 py-px font-mono text-[10px] leading-4 text-muted-foreground">
+    <span className="shrink-0 rounded-sm bg-well px-1.5 py-px font-mono text-[11px] leading-4 text-muted-foreground">
       {chain} {truncateAddress(entry.address, 4, 4)}
     </span>
   )

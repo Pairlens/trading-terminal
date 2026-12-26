@@ -4,7 +4,7 @@ description: 'How to read a candle, what a timeframe really changes, and everyth
 group: traders
 order: 1
 eyebrow: For traders
-updated: 09 SEP 2026
+updated: 24 DEC 2026
 readTime: 10 min read
 ---
 
@@ -46,18 +46,20 @@ Most traders keep two open: a slower one for direction, a faster one for timing.
 
 ### Symbol
 
-The first chip is what this chart is showing. Clicking it points **this chart**
-somewhere else, leaving the rest of the board where it is. The pair switcher in
-the top bar is the other half: that one moves everything, book and ticket
+With one chart on the board there is nothing to pick here: the chart shows the
+market in the top bar, and pressing that tab moves everything, book and ticket
 included.
 
-A chart holding its own symbol is badged **Pinned**, so on a four-chart board
-you can see at a glance which panels still follow the top bar. **Follow the
-board** at the bottom of the picker hands one back.
+Add a second chart and each one starts its toolbar with a chip that names what it
+is showing. Clicking it points **this chart** somewhere else, leaving the rest of
+the board where it is. A chart holding its own symbol is badged **Pinned**, so on
+a four-chart board you can see at a glance which panels still follow the top bar.
+**Follow the board** at the bottom of the picker hands one back.
 
 ### Timeframes
 
-Eleven of them, ten with a single-key shortcut. Press the digit anywhere in the
+Eleven of them, ten with a single-key shortcut. The common ones sit in the
+toolbar, and the arrow beside them opens the rest. Press the digit anywhere in the
 app and the active chart switches.
 
 | Key | Timeframe | Key | Timeframe |
@@ -104,7 +106,7 @@ quiet. See [prediction markets](/docs/prediction-markets).
 
 ### Crosshair
 
-**Normal** follows your pointer freely. **Magnet** snaps to the nearest high,
+**Free** follows your pointer. **Magnet** snaps to the nearest high,
 low, open or close, which is what you want when you are drawing a level off a
 wick and want it exactly on the wick. **Hidden** removes it for a clean
 screenshot.
@@ -159,8 +161,10 @@ empty rather than borrowing the next value, which keeps a spreadsheet honest.
 
 ### Fullscreen
 
-Expands the chart over the whole workspace. <kbd>Esc</kbd> leaves. If you are
-not in fullscreen, <kbd>Esc</kbd> drops the active drawing tool instead.
+Expands the chart over the whole workspace. <kbd>Esc</kbd> leaves, one step at a
+time: with an indicator's settings or the picker open, the first press closes
+that and the chart stays full screen. If you are not in fullscreen,
+<kbd>Esc</kbd> drops the active drawing tool instead.
 
 ## Zoom and pan
 

@@ -56,15 +56,12 @@ function TickerChip({ pair }: { pair: string }) {
   const ref = resolveRef(legacySymbolToInstrumentRef(pair))
 
   const className =
-    'mx-0.5 inline-flex items-baseline rounded bg-primary/10 px-1 font-mono text-[11px] font-medium text-primary no-underline transition-colors'
+    'mx-0.5 inline-flex items-baseline rounded-[5px] bg-well px-1 font-mono text-[12px] font-medium no-underline transition-colors'
 
   if (!ref) return <span className={className}>{pair}</span>
 
   return (
-    <Link
-      {...chartLinkProps(ref)}
-      className={cn(className, 'hover:bg-primary/20')}
-    >
+    <Link {...chartLinkProps(ref)} className={cn(className, 'hover:bg-raised')}>
       {pair}
     </Link>
   )
@@ -84,7 +81,7 @@ function colorizeText(text: string): ReactNode {
     if (m[1]) {
       // Dollar prices
       parts.push(
-        <span key={key++} className="text-amber-400/90">
+        <span key={key++} className="font-medium text-foreground tabular-nums">
           {m[0]}
         </span>,
       )
@@ -93,7 +90,7 @@ function colorizeText(text: string): ReactNode {
       parts.push(
         <span
           key={key++}
-          className="inline-flex items-baseline gap-0.5 text-emerald-400"
+          className="inline-flex items-baseline gap-0.5 text-up"
         >
           <TrendingUp className="size-3 translate-y-0.5" />
           {m[0]}
@@ -104,7 +101,7 @@ function colorizeText(text: string): ReactNode {
       parts.push(
         <span
           key={key++}
-          className="inline-flex items-baseline gap-0.5 text-red-400"
+          className="inline-flex items-baseline gap-0.5 text-down"
         >
           <TrendingDown className="size-3 translate-y-0.5" />
           {m[0]}
@@ -173,7 +170,7 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
           </div>
         ),
         h1: ({ children }) => (
-          <h1 className="mb-2 mt-4 text-base font-bold first:mt-0">
+          <h1 className="mt-4 mb-1.5 font-display text-[19px] leading-tight font-semibold tracking-[-0.03em] first:mt-0">
             {children}
           </h1>
         ),
@@ -182,7 +179,7 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
           return (
             <h2
               id={id}
-              className="mt-6 mb-2 scroll-mt-4 border-l-2 border-primary pl-2.5 text-base font-bold text-primary first:mt-0"
+              className="mt-4 mb-1.5 scroll-mt-4 font-display text-[19px] leading-tight font-semibold tracking-[-0.03em] first:mt-0"
             >
               {children}
             </h2>
@@ -193,19 +190,19 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
           return (
             <h3
               id={id}
-              className="mt-6 mb-2 scroll-mt-4 border-l-2 border-primary pl-2.5 text-sm font-semibold uppercase tracking-wider text-primary first:mt-0"
+              className="mt-3 mb-1 scroll-mt-4 text-[14.5px] leading-snug font-semibold first:mt-0"
             >
               {children}
             </h3>
           )
         },
         h4: ({ children }) => (
-          <h4 className="mb-1 mt-3 text-xs font-semibold text-primary/80 first:mt-0">
+          <h4 className="mt-3 mb-1 text-[13px] font-semibold first:mt-0">
             {children}
           </h4>
         ),
         ul: ({ children }) => (
-          <ul className="mb-3 list-disc space-y-1.5 pl-5 marker:text-muted-foreground/50">
+          <ul className="mb-3 list-disc space-y-1.5 pl-5 marker:text-muted-foreground">
             {children}
           </ul>
         ),
@@ -227,37 +224,37 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
             return <code className="block text-xs">{children}</code>
           }
           return (
-            <code className="rounded bg-background/50 px-1 py-0.5 text-xs">
+            <code className="rounded-[5px] bg-well px-1 py-0.5 font-mono text-xs">
               {children}
             </code>
           )
         },
         pre: ({ children }) => (
-          <pre className="my-3 overflow-x-auto rounded-md bg-background/50 p-3">
+          <pre className="my-3 overflow-x-auto rounded-chip bg-well p-3">
             {children}
           </pre>
         ),
         table: ({ children }) => (
-          <div className="my-3 overflow-x-auto">
+          <div className="my-3 overflow-x-auto rounded-chip bg-well px-3 py-1.5">
             <table className="w-full border-collapse text-xs">{children}</table>
           </div>
         ),
         th: ({ children }) => (
-          <th className="border border-border/50 bg-muted/60 px-2.5 py-1.5 text-left font-semibold text-foreground">
+          <th className="py-1.5 pr-3 text-left text-[12px] font-medium text-muted-foreground last:pr-0">
             {children}
           </th>
         ),
         td: ({ children }) => (
-          <td className="border border-border/50 px-2.5 py-1.5">
+          <td className="py-1.5 pr-3 tabular-nums last:pr-0">
             {colorize(children)}
           </td>
         ),
         blockquote: ({ children }) => (
-          <blockquote className="my-3 rounded-r-md border-l-2 border-primary/40 bg-primary/5 py-2 pl-3 pr-3 italic text-muted-foreground">
+          <blockquote className="my-2.5 border-l-2 border-current pl-3 text-muted-foreground">
             {colorize(children)}
           </blockquote>
         ),
-        hr: () => <hr className="my-6 border-border/30 border-dashed" />,
+        hr: () => <hr className="my-4 border-(--pane-rule)" />,
         a: ({ children, href }) => {
           // Known source → inline numbered citation with hover preview
           const source = href ? sourceMap.get(href) : undefined
@@ -275,7 +272,7 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary underline underline-offset-2"
+              className="font-semibold decoration-from-font underline underline-offset-2"
             >
               {children}
             </a>
@@ -285,7 +282,7 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
           <img
             src={src}
             alt={alt ?? ''}
-            className="my-2 max-h-48 rounded-md"
+            className="my-2 max-h-48 rounded-chip"
             loading="lazy"
           />
         ),

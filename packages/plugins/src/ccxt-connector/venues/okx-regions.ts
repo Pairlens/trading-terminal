@@ -83,7 +83,9 @@ function originFor(code: string): string {
   return 'https://www.okx.com'
 }
 
-function hostFor(code: string): string {
+/** The entity's own host for a country, the one an order is signed for. */
+export function okxHost(country: string): string {
+  const code = country.toUpperCase()
   if (US_COUNTRIES.has(code)) return 'us.okx.com'
   if (EU_COUNTRIES.has(code)) return 'eea.okx.com'
   return 'www.okx.com'
@@ -168,7 +170,7 @@ export function resolveOkxCcxtUrls(
   const code = country.toUpperCase()
   const ws = wsFor(code)
   if (isBrowser()) {
-    return { rest: proxyPrefix(code), ws, hostname: hostFor(code) }
+    return { rest: proxyPrefix(code), ws, hostname: okxHost(code) }
   }
   if (isCorsConstrained() && !opts.authed) {
     // Public reads only — the global host is CORS-enabled and serves the same
@@ -177,5 +179,5 @@ export function resolveOkxCcxtUrls(
     // than succeeding against the wrong legal entity.
     return { rest: 'https://www.okx.com', ws, hostname: 'www.okx.com' }
   }
-  return { rest: originFor(code), ws, hostname: hostFor(code) }
+  return { rest: originFor(code), ws, hostname: okxHost(code) }
 }

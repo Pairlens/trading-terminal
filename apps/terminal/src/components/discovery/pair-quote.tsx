@@ -5,10 +5,8 @@
  * change, and the 24h number under it.
  *
  * Lifted out of `markets-pane.tsx` unchanged so the phone can render the same
- * cell as the desktop rather than a second one that drifts. The desktop
- * markup is preserved exactly — `variant` only adds the mobile type scale,
- * and `variant="pane"` (the default, which is what every desktop call site
- * uses) reproduces the original class strings verbatim.
+ * cell as the desktop rather than a second one that drifts. `variant` only
+ * changes the type scale.
  */
 import { cn } from '@pairlens/ui'
 
@@ -17,7 +15,13 @@ import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
 import type { BulkQuote } from '@/hooks/use-bulk-ticker-quotes'
 import { usePriceTick } from '@/hooks/use-price-tick'
 import { TickArrow } from '@/components/tick-arrow'
+import { formatMove, moveClass } from '@/lib/format-move'
 import { formatPrice } from '@/lib/format-price'
+
+/** What a price cell shows. A listing may know the price and not the move. */
+export type PairQuoteValue = Pick<BulkQuote, 'price'> & {
+  change24h: number | null
+}
 
 /** Live exchange quote by exact pair symbol; top-coins base join as fallback. */
 export function quoteForPair(
@@ -25,6 +29,9 @@ export function quoteForPair(
   liveQuotes: Map<string, BulkQuote>,
   coinsBySymbol: Map<string, TopCoin>,
 ): BulkQuote | undefined {
+  // A token is its address. Both lookups below go by ticker, and hundreds of
+  // tokens share one, so a token row shows its own figures or none.
+  if (pair.chain && pair.address) return undefined
   const live = liveQuotes.get(pair.symbol)
   if (live) return live
   const coin = coinsBySymbol.get(pair.base.toUpperCase())
@@ -43,16 +50,16 @@ export function quoteForPair(
 export type PairQuoteVariant = 'pane' | 'mobile' | 'rail'
 
 const PRICE_CLASS: Record<PairQuoteVariant, string> = {
-  pane: 'tick-cell flex items-center justify-end gap-0.5 text-sm font-medium transition-colors duration-700',
+  pane: 'tick-cell flex items-center justify-end gap-0.5 font-mono text-[13px] font-medium transition-colors duration-700',
   mobile:
     'tick-cell flex items-center justify-end gap-0.5 font-mono text-[13.5px] font-medium leading-none transition-colors duration-700',
-  rail: 'tick-cell flex items-center justify-end gap-0.5 font-mono text-[11.5px] leading-none transition-colors duration-700',
+  rail: 'tick-cell flex items-center justify-end gap-0.5 font-mono text-[13px] font-medium leading-none transition-colors duration-700',
 }
 
 const CHANGE_CLASS: Record<PairQuoteVariant, string> = {
-  pane: 'text-xs',
+  pane: 'font-mono text-xs',
   mobile: 'mt-0.5 font-mono text-[11px] leading-none',
-  rail: 'mt-0.5 font-mono text-[10px] leading-none',
+  rail: 'mt-1 font-mono text-xs leading-none',
 }
 
 /**
@@ -71,7 +78,7 @@ export function PairQuote({
   className,
   variant = 'pane',
 }: {
-  quote: BulkQuote | null | undefined
+  quote: PairQuoteValue | null | undefined
   className?: string
   variant?: PairQuoteVariant
 }) {
@@ -108,18 +115,12 @@ export function PairQuote({
         {quote ? (
           formatPrice(quote.price)
         ) : (
-          <span className="text-muted-foreground">—</span>
+          <span className="text-muted-foreground">--</span>
         )}
       </p>
       {change != null && (
-        <p
-          className={cn(
-            CHANGE_CLASS[variant],
-            change >= 0 ? 'text-up' : 'text-down',
-          )}
-        >
-          {change >= 0 ? '+' : ''}
-          {change.toFixed(2)}%
+        <p className={cn(CHANGE_CLASS[variant], moveClass(change))}>
+          {formatMove(change)}
         </p>
       )}
     </div>

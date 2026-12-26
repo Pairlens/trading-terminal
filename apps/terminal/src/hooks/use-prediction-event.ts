@@ -45,6 +45,7 @@ import {
   usePredictionOutcome,
 } from '@/stores/prediction-directory-store'
 import { isRaceEvent, runnersOf } from '@/lib/predictions/race'
+import { resolveSelection } from '@/lib/predictions/selection'
 import { normalizePairKey } from '@/lib/pairs'
 
 export type { PredictionEventState }
@@ -157,12 +158,7 @@ export function usePredictionEventContext(
     // The key first, then the favourite's own leg: a pane bound to an EVENT
     // key names no leg at all, and reading nothing there would leave the
     // header with no probability to print.
-    const first = runners[0]
-    const found =
-      findLeg(runners, pairKey) ??
-      (first
-        ? { runner: first, market: first.market, outcome: first.yes }
-        : null)
+    const found = resolveSelection(runners, event, pairKey)
 
     return {
       ...base,
@@ -187,25 +183,4 @@ export function usePredictionEventContext(
     lookup.event,
     lookup.error,
   ])
-}
-
-/** The leg this key names, walked over the whole field. */
-function findLeg(
-  runners: Array<PredictionRunner>,
-  pairKey: string,
-): {
-  runner: PredictionRunner
-  market: PredictionMarketSummary
-  outcome: PredictionOutcomeSummary
-} | null {
-  const key = normalizePairKey(pairKey)
-  if (!key) return null
-  for (const runner of runners) {
-    for (const leg of runner.no ? [runner.yes, runner.no] : [runner.yes]) {
-      if (normalizePairKey(leg.pairKey) === key) {
-        return { runner, market: runner.market, outcome: leg }
-      }
-    }
-  }
-  return null
 }

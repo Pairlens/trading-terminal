@@ -112,7 +112,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     manifest: pairlensCoreManifest,
     category: 'platform',
     tagline:
-      'Core trading terminal — charts, order books, trade entry, and market discovery',
+      'The core of the terminal: charts, order books, trade entry, and market discovery',
     longDescription:
       'The structural backbone of the Pairlens terminal. Provides all core UI panels including candlestick charts, order books, market depth, trade entry, positions, risk guardrails, markets browser, watchlists, and a web pane. Also includes a hardcoded catalog of popular crypto trading pairs for offline browsing.',
     featured: true,
@@ -120,7 +120,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
       'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0',
     featuredTitle: 'The complete trading terminal',
     featuredText:
-      'Charts, order books, trade entry, risk guardrails, and market discovery — everything you need for spot trading in one plugin.',
+      'Charts, order books, trade entry, risk guardrails, and market discovery. Everything you need to trade, in one plugin.',
     bundled: true,
   },
   {
@@ -156,7 +156,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'ai',
     tagline: 'AI inference via OpenAI GPT models',
     longDescription:
-      "Connect to OpenAI's GPT model family for AI co-pilot analysis. Supports GPT-4o, GPT-4o-mini, and other available models. Requires an OpenAI API key. Provides high-quality reasoning for signal evaluation, market context, and trade recommendations.",
+      "Connect to OpenAI's GPT model family for AI co-pilot analysis. Pick any model your account offers, and how hard it thinks, from the assistant. Requires an OpenAI API key. Provides high-quality reasoning for signal evaluation, market context, and trade recommendations.",
     bundled: true,
   },
   {
@@ -164,7 +164,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'ai',
     tagline: 'AI inference via DeepSeek models',
     longDescription:
-      "Connect to DeepSeek's V4 model family for AI co-pilot analysis. Defaults to deepseek-v4-flash; switch to deepseek-v4-pro in the plugin settings. Requires a DeepSeek API key. OpenAI-compatible, so the same chat, tools and research loop the other BYOK providers serve.",
+      "Connect to DeepSeek's models for AI co-pilot analysis. Pick the model and how hard it thinks from the assistant. Requires a DeepSeek API key. OpenAI-compatible, so the same chat, tools and research loop the other BYOK providers serve.",
     bundled: true,
   },
   {
@@ -172,7 +172,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'ai',
     tagline: 'AI inference via Anthropic Claude models',
     longDescription:
-      "Connect to Anthropic's Claude model family for AI co-pilot analysis. Supports Claude Sonnet, Opus, and Haiku variants. Requires an Anthropic API key. Known for nuanced reasoning and careful risk assessment in trading contexts.",
+      "Connect to Anthropic's Claude model family for AI co-pilot analysis. Pick Fable, Opus, Sonnet or Haiku, and how hard it thinks, from the assistant. Requires an Anthropic API key. Known for nuanced reasoning and careful risk assessment in trading contexts.",
     bundled: true,
   },
   {
@@ -212,7 +212,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     manifest: binanceMarketConnectorManifest,
     category: 'exchange',
     tagline:
-      "Market data and spot trading via Binance — the world's largest exchange",
+      "Market data and spot trading via Binance, the world's largest exchange",
     longDescription:
       'Stream live candles, order books, and ticker data directly from Binance. Place and manage spot orders with full trading support. Automatically routes to Binance US for US-based users. Paper trading supported via Binance testnet.',
     bundled: true,
@@ -229,7 +229,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     manifest: bitvavoMarketConnectorManifest,
     category: 'exchange',
     tagline:
-      'Market data and spot trading via Bitvavo — the EUR-focused EU exchange',
+      'Market data and spot trading via Bitvavo, the EU exchange built around the euro',
     longDescription:
       'Stream live candles, order books, and ticker data directly from Bitvavo, the Amsterdam-based, DNB-registered exchange with deep EUR liquidity. Place and manage spot orders with full trading support. Uses HMAC-SHA256 authentication. Not available in the US.',
     bundled: true,
@@ -319,11 +319,11 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'broker',
     tagline: 'US stocks and ETFs via the Alpaca broker API',
     longDescription:
-      'Trade US equities and ETFs through Alpaca with first-class paper trading. Streams real-time IEX market data over WebSocket and places market and limit orders via the commission-free Trading API. Requires a free Alpaca account — API keys stay on your device.',
+      'Trade US equities and ETFs through Alpaca with first-class paper trading. Streams real-time IEX market data over WebSocket and places market and limit orders via the commission-free Trading API. Requires a free Alpaca account. API keys stay on your device.',
     featured: true,
     featuredTitle: 'Trade US equities, commission-free',
     featuredText:
-      'US stocks and ETFs through Alpaca with first-class paper trading and real-time IEX market data. Requires a free Alpaca account — API keys stay on your device.',
+      'US stocks and ETFs through Alpaca with first-class paper trading and real-time IEX market data. Requires a free Alpaca account. API keys stay on your device.',
     bundled: true,
   },
   // --- Prediction markets ---
@@ -332,7 +332,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'predictions',
     tagline: 'Event browser and contract positions for prediction markets',
     longDescription:
-      "The surfaces that make an event contract findable and holdable: an Events panel that browses every connected prediction venue's board by category and question, and a Positions panel that shows the contracts you hold, what they cost, when they resolve and what they paid. Contributes panels only — the prices and the trading come from whichever prediction connector you have installed.",
+      "The surfaces that make an event contract findable and holdable: an Events panel that browses every connected prediction venue's board by category and question, and a Positions panel that shows the contracts you hold, what they cost, when they resolve and what they paid. It brings panels only: the prices and the trading come from whichever prediction connector you have installed.",
     bundled: true,
   },
   {
@@ -345,7 +345,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     featured: true,
     featuredTitle: 'Trade what happens next',
     featuredText:
-      'Regulated event contracts on rates, inflation, elections and weather — charted, booked and traded in the same terminal as your spot pairs.',
+      'Regulated event contracts on rates, inflation, elections and weather, charted, booked and traded in the same terminal as your spot pairs.',
     bundled: true,
   },
   {
@@ -353,7 +353,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'predictions',
     tagline: 'Event contracts on the Polymarket CLOB, settled in USDC',
     longDescription:
-      'The largest prediction market, wired straight into the terminal. Streams live outcome prices, order books and trades over WebSocket, and signs orders with your own Polygon wallet — no exchange account and no API keys. Positions and USDC collateral report alongside the rest of your portfolio. Not available for US persons to trade.',
+      'The largest prediction market, wired straight into the terminal. Streams live outcome prices, order books and trades over WebSocket, and signs orders with your own Polygon wallet. No exchange account and no API keys. Positions and USDC collateral report alongside the rest of your portfolio. Not available for US persons to trade.',
     bundled: true,
   },
   // --- Themes ---
@@ -362,7 +362,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Vibrant cyans, magentas, and electric purples',
     longDescription:
-      'A dark-forward theme inspired by neon-lit cityscapes. Electric cyan candles glow against deep purple backgrounds, with magenta accents and high-contrast UI elements. Perfect for late-night trading sessions.',
+      'A dark-forward theme inspired by neon-lit cityscapes. Electric cyan candles stand out against deep purple backgrounds, with magenta accents and high-contrast UI elements. Perfect for late-night trading sessions.',
     bundled: true,
   },
   {
@@ -370,7 +370,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Warm greens, sage accents, and terracotta touches',
     longDescription:
-      'A nature-inspired palette with warm greens, earthy browns, and soft sage tones. Rounded corners and low noise give a calm, organic feel. Ideal for traders who prefer a softer, less aggressive aesthetic.',
+      'A nature-inspired palette with warm greens, earthy browns, and soft sage tones. Generous rounded corners give a calm, organic feel. Ideal for traders who prefer a softer, less aggressive aesthetic.',
     bundled: true,
   },
   {
@@ -394,7 +394,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Cool blue monochrome with icy undertones',
     longDescription:
-      'A serene, ice-inspired palette with cool blues ranging from deep navy to pale frost. Rounded UI elements and low noise opacity create a clean, focused environment. Cyan-tinted candles against arctic backgrounds.',
+      'A serene, ice-inspired palette with cool blues ranging from deep navy to pale frost. Rounded corners and flat surfaces keep it clean and focused. Cyan-tinted candles against arctic backgrounds.',
     bundled: true,
   },
   {
@@ -410,7 +410,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Deep green with vivid emerald tones and terminal-hacker energy',
     longDescription:
-      'Inspired by the digital rain of cyberpunk terminals. Vivid green candles glow against deep forest backgrounds with emerald accents throughout. For traders who want their charts to feel like a command center.',
+      'Inspired by the digital rain of cyberpunk terminals. Vivid green candles stand out against deep forest backgrounds with emerald accents throughout. For traders who want their charts to feel like a command center.',
     bundled: true,
   },
   {
@@ -418,7 +418,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Rich purple with violet accents and lavender highlights',
     longDescription:
-      'A regal palette of deep plums and bright violets. Lavender up-candles and soft pink down-candles create an elegant, distinctive look. Deep purple sidebars and subtle noise give a luxurious feel.',
+      'A regal palette of deep plums and bright violets. Lavender up-candles and soft pink down-candles create an elegant, distinctive look. Deep purple panels carry it across the whole terminal.',
     bundled: true,
   },
   {
@@ -426,7 +426,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Warm dark charcoal with glowing orange-amber accents',
     longDescription:
-      'Like a fireplace in a dark room — deep charcoal backgrounds with warm orange ember accents that glow without overwhelming. Amber up-candles and muted steel down-candles create a cozy, focused trading atmosphere.',
+      'Like a fireplace in a dark room: deep charcoal backgrounds with warm orange ember accents that glow without overwhelming. Amber up-candles and muted steel down-candles create a cozy, focused trading atmosphere.',
     bundled: true,
   },
   {
@@ -434,7 +434,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Delicate cherry blossom pinks with soft rose accents',
     longDescription:
-      'A gentle, airy theme inspired by Japanese cherry blossoms. Soft pinks and rose tones with generous corner radii create a light, delicate aesthetic. Low noise opacity keeps the UI clean and inviting.',
+      'A gentle, airy theme inspired by Japanese cherry blossoms. Soft pinks and rose tones with generous corner radii create a light, delicate aesthetic. Flat, quiet surfaces keep it clean and inviting.',
     bundled: true,
   },
   {

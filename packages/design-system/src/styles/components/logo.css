@@ -1,0 +1,105 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The logo (react/logo.tsx, `logo` in behaviors.ts). It needs no other file of
+   this package, so the terminal can import it before it moves to the rest. */
+@layer components {
+  /* On light the shades are solid, and the price is cut out of them. */
+  :root,
+  .light,
+  .pds-cream,
+  .pds-field {
+    --logo-day: inline;
+    --logo-night: none;
+    --logo-bare: none;
+    --logo-place: none;
+  }
+  /* On dark they are a light frame around a lens. The frame takes room, so the
+     price in it is a little smaller. */
+  .dark {
+    --logo-day: none;
+    --logo-night: inline;
+    --logo-bare: currentColor;
+    --logo-place: translateY(7.1px) scale(0.87);
+  }
+  .pds-pairlens {
+    display: block;
+    /* Where the eyes look, from -1 to 1. */
+    --look-x: 0;
+    --look-y: 0;
+  }
+  .pds-pairlens svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: currentColor;
+  }
+  .pds-pairlens-day {
+    display: var(--logo-day);
+  }
+  .pds-pairlens-night {
+    display: var(--logo-night);
+  }
+  .pds-pairlens-price {
+    fill: none;
+    stroke-width: 12;
+    stroke-miterlimit: 8;
+    transform: var(--logo-place);
+  }
+  .pds-pairlens-line {
+    stroke: var(--logo-price, var(--logo-bare));
+    transition: stroke 0.35s;
+  }
+
+  /* ── The shades drop ── */
+  .pds-pairlens-shades {
+    transition: transform 0.46s cubic-bezier(0.3, 1.45, 0.5, 1);
+  }
+  .pds-pairlens[data-down] .pds-pairlens-shades {
+    transform: translateY(47px);
+  }
+  .pds-pairlens-eyes {
+    transform: translateY(13px);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .pds-pairlens[data-down] .pds-pairlens-eyes {
+    transform: none;
+  }
+  .pds-pairlens-look {
+    transform: translate(calc(var(--look-x) * 9px), calc(var(--look-y) * 3px));
+    transition: transform 0.16s ease-out;
+  }
+  .pds-pairlens-eye,
+  .pds-pairlens-brow {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  /* One eyebrow goes up, a moment after the shades came down. */
+  .pds-pairlens-brow {
+    transition: transform 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) 0.16s;
+  }
+  .pds-pairlens[data-down] :last-child > .pds-pairlens-brow {
+    transform: translateY(-6px) rotate(-8deg);
+  }
+  .pds-pairlens[data-down] .pds-pairlens-eye {
+    animation: pds-pairlens-blink 4.2s 1.4s infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pds-pairlens * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+@keyframes pds-pairlens-blink {
+  0%,
+  4%,
+  100% {
+    transform: none;
+  }
+  2% {
+    transform: scaleY(0.08);
+  }
+}

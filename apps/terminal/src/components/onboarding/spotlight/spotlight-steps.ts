@@ -1,32 +1,40 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 
-export type StepKind =
-  'welcome' | 'story' | 'choice' | 'theme' | 'connect' | 'summary'
+export type TourStepId =
+  | 'language'
+  | 'welcome'
+  | 'oneTerminal'
+  | 'routing'
+  | 'currency'
+  | 'copilot'
+  | 'themeStep'
+  | 'workspaces'
+  | 'privacy'
+  | 'account'
+  | 'summary'
 
-export type ChoiceLayout = 'grid' | 'rows'
+/** The one colour of a page. `theme` wears whatever theme is picked on it. */
+export type TourGround =
+  | 'cream'
+  | 'gold'
+  | 'night'
+  | 'cyan'
+  | 'green'
+  | 'iris'
+  | 'theme'
+  | 'magenta'
+  | 'orange'
 
-export type PointIcon = 'layers' | 'waypoints' | 'chart' | 'workflow' | 'check'
+/** The room a title has, in the pixels of the drawing (1440 x 900, 402 wide). */
+export type TitleRoom = { size: number; width: number; height: number }
 
-export type SpotlightStep = {
-  /** i18n base: `onboarding.<id>` and step identity. */
-  id: string
-  kind: StepKind
-  /** For choice steps — which selections field it writes. */
-  field?: 'language' | 'currency'
-  layout?: ChoiceLayout
-  /** Story steps drift the orb horizontally for asymmetry. */
-  orbLeft?: string
-  /** Layout overrides (the welcome lockup shrinks the orb inline). */
-  orbTop?: string
-  orbScale?: number
-  stageTop?: string
-  /** Story value points — icon tiles; copy lives in i18n `points.N`. */
-  points?: Array<PointIcon>
-  /** Horizontal 3-up card layout instead of the vertical list. */
-  pointsH?: boolean
-  /** Floating venue chips (proper nouns — not translated). */
-  chips?: Array<string>
+export type TourStep = {
+  /** i18n base: `onboarding.<id>`, and what the metrics call it. */
+  id: TourStepId
+  ground: TourGround
+  title: TitleRoom
+  phoneTitle: TitleRoom
 }
 
 /**
@@ -34,115 +42,76 @@ export type SpotlightStep = {
  * country, the acknowledgments and analytics consent; those moved to where
  * they matter (the "Before you trade" gate at the first account, and the
  * first-run consent card), so the tour asks nothing that gates anything.
+ *
+ * Language leads, so the rest of the tour, and the terminal itself, speak the
+ * reader's language from the start. Privacy comes right before the account:
+ * what never leaves the device is said before the one thing that can.
  */
-export const STEPS: Array<SpotlightStep> = [
-  // Language leads (Apple-style hello screen) so the rest of the flow —
-  // and the terminal itself — render in the user's language from the start.
-  { id: 'language', kind: 'choice', field: 'language', layout: 'grid' },
-  // The statue hero owns this frame: the stage drops low so more of the bust
-  // shows, and the orb shrinks to sit inline right after the headline — one
-  // "Meet Pairlens ●" lockup (it sweeps back to the story preset next step).
+export const STEPS: ReadonlyArray<TourStep> = [
+  {
+    id: 'language',
+    ground: 'cream',
+    title: { size: 92, width: 560, height: 210 },
+    phoneTitle: { size: 58, width: 366, height: 112 },
+  },
   {
     id: 'welcome',
-    kind: 'welcome',
-    orbLeft: '62.5%',
-    orbTop: '63.5%',
-    orbScale: 0.24,
-    stageTop: '60%',
+    ground: 'gold',
+    title: { size: 232, width: 700, height: 410 },
+    phoneTitle: { size: 88, width: 366, height: 164 },
   },
   {
     id: 'oneTerminal',
-    kind: 'story',
-    orbLeft: '39%',
-    points: ['layers', 'waypoints', 'chart'],
+    ground: 'night',
+    title: { size: 114, width: 510, height: 460 },
+    phoneTitle: { size: 48, width: 366, height: 118 },
   },
   {
     id: 'routing',
-    kind: 'story',
-    pointsH: true,
-    orbLeft: '61%',
-    points: ['waypoints', 'check', 'check'],
-    chips: ['OKX', 'Binance', 'Coinbase', 'Jupiter', 'Bybit', 'Kraken'],
+    ground: 'cyan',
+    title: { size: 108, width: 500, height: 460 },
+    phoneTitle: { size: 52, width: 366, height: 112 },
   },
-  { id: 'currency', kind: 'choice', field: 'currency', layout: 'grid' },
+  {
+    id: 'currency',
+    ground: 'green',
+    title: { size: 112, width: 480, height: 460 },
+    phoneTitle: { size: 54, width: 366, height: 112 },
+  },
   {
     id: 'copilot',
-    kind: 'story',
-    orbLeft: '41%',
-    points: ['workflow', 'check', 'check'],
+    ground: 'iris',
+    title: { size: 98, width: 590, height: 400 },
+    phoneTitle: { size: 48, width: 366, height: 132 },
   },
-  { id: 'themeStep', kind: 'theme' },
+  {
+    id: 'themeStep',
+    ground: 'theme',
+    title: { size: 118, width: 560, height: 300 },
+    phoneTitle: { size: 52, width: 366, height: 96 },
+  },
   {
     id: 'workspaces',
-    kind: 'story',
-    orbLeft: '59%',
-    points: ['layers', 'check', 'check'],
+    ground: 'magenta',
+    title: { size: 106, width: 470, height: 420 },
+    phoneTitle: { size: 52, width: 366, height: 142 },
   },
-  // The trust block: privacy story → account. One narrative beat.
   {
     id: 'privacy',
-    kind: 'story',
-    pointsH: true,
-    points: ['check', 'check', 'check'],
+    ground: 'night',
+    title: { size: 112, width: 540, height: 430 },
+    phoneTitle: { size: 48, width: 366, height: 128 },
   },
-  { id: 'account', kind: 'connect' },
-  { id: 'summary', kind: 'summary' },
+  {
+    id: 'account',
+    ground: 'orange',
+    title: { size: 118, width: 520, height: 430 },
+    phoneTitle: { size: 50, width: 366, height: 98 },
+  },
+  {
+    id: 'summary',
+    ground: 'gold',
+    title: { size: 100, width: 390, height: 420 },
+    phoneTitle: { size: 56, width: 366, height: 112 },
+  },
 ]
-
-/** Orb + stage position presets by step type (from the design handoff). */
-export const LAYOUT_PRESETS = {
-  story: { scale: 1, orbTop: '31%', stageTop: '47%' },
-  input: { scale: 0.36, orbTop: '15%', stageTop: '25%' },
-  summary: { scale: 0.62, orbTop: '20%', stageTop: '34%' },
-  splash: { scale: 0.95, orbTop: '33%', stageTop: '55%' },
-} as const
-
-export type LayoutPreset = {
-  scale: number
-  orbTop: string
-  stageTop: string
-}
-
-export type LayoutPresetTable = Record<
-  'story' | 'input' | 'summary' | 'splash',
-  LayoutPreset
->
-
-/**
- * The same four frames on a phone in portrait.
- *
- * Percentages of a 402 × 874 viewport rather than a 1440 × 900 one, so the
- * landscape numbers do not transfer: the orb has to clear a top bar that now
- * takes 7% of the height instead of 4%, and the stage has to start high enough
- * that a three-row choice step and its nav still land above the fold. The orb
- * also shrinks harder on input frames — at the desktop 0.36 its 180px ring is
- * wider than half the screen and reads as a background, not a subject.
- *
- * Selected in `onboarding-spotlight.tsx` by `useViewportMode()`, which is the
- * only mobile-owned module the desktop onboarding touches.
- */
-export const LAYOUT_PRESETS_PORTRAIT: LayoutPresetTable = {
-  story: { scale: 0.78, orbTop: '22%', stageTop: '40%' },
-  input: { scale: 0.34, orbTop: '12%', stageTop: '19%' },
-  summary: { scale: 0.56, orbTop: '15%', stageTop: '26%' },
-  splash: { scale: 0.72, orbTop: '24%', stageTop: '48%' },
-}
-
-export function layoutTypeOf(
-  step: SpotlightStep,
-): 'story' | 'input' | 'summary' {
-  if (step.kind === 'welcome' || step.kind === 'story') return 'story'
-  if (step.kind === 'summary') return 'summary'
-  return 'input'
-}
-
-// ── Orb colors ──────────────────────────────────────────────────────
-// Indigo / ember / green — the same trio the reactive prototype settled on
-// as its resting state.
-
-export const ORB_COLORS = {
-  bg: 'transparent',
-  c1: 'oklch(62% .2 265)',
-  c2: 'oklch(65% .22 25)',
-  c3: 'oklch(60% .17 145)',
-} as const

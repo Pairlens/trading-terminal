@@ -53,7 +53,7 @@ export function WorkflowsAssistantSurface({
           steps: steps.length,
           stepTypes: [...new Set(steps.map((step) => step.type))],
           connections: edges.length,
-          uncommittedChanges: (draft?.pendingChanges.length ?? 0) > 0,
+          uncommittedChanges: draft !== null && state.hasPendingChanges(),
           savedWorkflows: count,
         },
       }

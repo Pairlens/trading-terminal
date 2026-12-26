@@ -5,7 +5,7 @@ group: traders
 parent: market-data
 order: 4
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 24 DEC 2026
 readTime: 5 min read
 ---
 
@@ -54,7 +54,8 @@ that needs the desktop app.
 ## How rows are ranked
 
 Live prices first, cheapest at the top. Then quotes that have gone stale, then
-exchanges still connecting, then the ones that plainly do not list the pair. The
+exchanges still connecting, then the ones that do not list the pair or do not
+serve your country. The
 part of the board you can act on is always at the top.
 
 **A stale quote never gets crowned "Best".** A thin exchange that last printed
@@ -71,15 +72,15 @@ measured against it.
 
 ## The badges
 
-| Badge          | Meaning                                               |
-| -------------- | ----------------------------------------------------- |
-| **Best**       | Cheapest live price on the board                      |
-| **High**       | Most expensive live price on the board                |
-| **Stale**      | This exchange has stopped publishing recently enough  |
-| **Delayed**    | The feed is behind                                    |
-| **No prints**  | Connected, but nothing is trading                     |
-| **Desktop**    | This venue needs the [desktop app](/docs/desktop-app) |
-| **Not listed** | This exchange does not carry the pair                 |
+| Badge                  | Meaning                                                   |
+| ---------------------- | --------------------------------------------------------- |
+| **Best**               | Cheapest live price on the board                          |
+| **Stale**              | This exchange has stopped publishing recently enough      |
+| **Delayed**            | The feed is behind                                        |
+| **No answer**          | Connected, and it has not sent a price                    |
+| **Desktop**            | This venue needs the [desktop app](/docs/desktop-app)     |
+| **Not listed**         | This exchange does not carry the pair                     |
+| **Not in your region** | This exchange does not serve the country in your settings |
 
 Some exchanges refuse connections from web pages entirely, so in the browser
 terminal they show a Desktop badge rather than an empty row. See
@@ -103,6 +104,16 @@ Real cross-exchange arbitrage is done by desks that already hold inventory on
 both sides, so they never need to move anything. Treat the strip as a measure of
 how fragmented this asset is, which is genuinely useful, rather than a trade you
 can lift.
+
+## The short version: Venue ladder
+
+The **Venue ladder** answers the same question in a panel small enough to live
+above an order book: Venue, Bid and Ask, plus **bps** when there is room for it,
+which is how far each exchange is from the best one in hundredths of a percent.
+
+Press **Cheapest to buy first** to flip it to **Best to sell first**. The exchange
+you are charting is marked **yours**, and clicking another one moves the chart
+there, exactly as on the big board.
 
 ## A note on where the quotes come from
 

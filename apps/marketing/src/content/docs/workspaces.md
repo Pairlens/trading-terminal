@@ -4,7 +4,7 @@ description: Build layouts that suit how you trade, bind panels to variables so 
 group: traders
 order: 8
 eyebrow: For traders
-updated: 20 DEC 2026
+updated: 24 DEC 2026
 readTime: 14 min read
 ---
 
@@ -22,28 +22,36 @@ research one.
 
 ## Building one
 
-**New Workspace** in the left nav creates an empty grid. Add panels from the
-empty-cell placeholder, from the **Panes** menu (<kbd>⌘⇧P</kbd>), from
-omni-search (<kbd>⌘K</kbd>, then **Add to layout**), or from the pane menu on
-an existing panel.
+**New Workspace** in the **Workspaces** list, which opens from the left rail,
+asks what to start from: four ready-made boards for what you are trading, each
+for a different kind of trader, or an empty one. The board you point the choice
+at is laid out beside the list with its panels named, so you see what you get
+before you get it. Give it a name and an icon and it opens.
 
-The add-panel dialog shows you what a panel is before you commit to it. Pick a
-row and the right-hand side draws that panel the way the board would draw it,
-filled with sample numbers, under the panel's own title bar. Below the drawing
-sits what it does in a line, and what it needs before it can show anything:
-whether it follows the workspace's active pair, whether it wants a connected
-account, whether it only runs in the desktop app, and whether it is one of the
-singletons. The plugin that contributes it is named at the bottom.
+An empty board offers six panels to begin with, and **All panels** for the rest.
+It already follows a pair, the last one you looked at, so a chart you put on it
+draws straight away. After that, add more from **Panels** in the top bar
+(<kbd>⌘⇧P</kbd>), or from omni-search (<kbd>⌘K</kbd>, then **Add to layout**).
+
+**Add panel** is a list on the right edge of the board. Drag a panel out of it
+and drop it where you want it, or click it: it stays in your hand until you
+click a place. Point at a row and a card beside the list draws that panel the
+way the board would, filled with sample numbers, with what it needs before it
+can show anything: whether it follows the workspace's active pair, whether it
+wants a connected account, whether it only runs in the desktop app. The plugin
+that brings it is named at the bottom. A panel you can only have once says so
+when it is already on the board.
 
 Type to search across every panel at once. The search reads names, descriptions,
 categories and the contributing plugin, so "nfts" finds the whole NFT family and
-"funding" finds the four panels that answer a funding question. The rail on the
-left filters by category and carries a count, and a category the search has
-emptied stops applying rather than showing you nothing. Arrow keys move through
-the results and <kbd>Enter</kbd> adds the highlighted panel; clicking a row does
-the same in one action.
+"funding" finds the panels that answer a funding question. The arrow keys move
+through the results and <kbd>Enter</kbd> takes the one you are on. From there
+the arrows walk it around the board, <kbd>Space</kbd> drops it and
+<kbd>Esc</kbd> puts it away.
 
-Split a cell horizontally or vertically, replace what is in it, or close it.
+At the foot of the list, **Grid layout** cuts the board into an even grid to
+fill in, and **Reset to default** brings back the arrangement it came with.
+
 Panels marked as singletons appear once per workspace, which is why you cannot
 end up with two Portfolio panels quietly disagreeing.
 
@@ -75,20 +83,32 @@ Full tool list in the
 
 ## Moving a panel
 
-The thin line between two stacked panels is the resize handle: drag it to give
-one panel more room. Drag the gap between two columns to change the split.
+Drag a panel by its title or by the grip at the right end of its title row. The
+grip is always there, faint, and lights up when your pointer enters the panel.
+A small copy of the panel follows your pointer, still live, and the board opens
+the place it would land in. Each kind of place has its own colour and picture:
 
-Every panel carries a grip at the right end of its title row. It is always
-there, faint, and comes up to full strength the moment your pointer enters the
-panel, so the handle is lit before you reach for it and nothing shifts on the
-way in. Drag the grip, or the panel's title, to pick the panel up. Drop it on
-the middle of another panel to stack the two as tabs, on an edge to split, or
-past the outer edge of a column to start a new one. The grip takes focus from
-the keyboard too.
+- **Add as tab** (blue) in the middle of another panel, or between two names in
+  its title row.
+- **Split top** (gold) and **Split bottom** (pink) at its upper and lower edge.
+- **New column** (orange) at its left and right edge.
 
-A close button sits beside the grip and appears with it. **Close Pane** in the
-panel's right-click menu does the same, alongside **Pop Out to Column** and the
-variable bindings below.
+Let go to drop it. Take it back to where it was, or press <kbd>Esc</kbd>, and
+nothing changes. A message at the bottom left offers **Undo** for a few seconds
+after every move, and it puts the sizes back too.
+
+In a row of tabs, drag a name to change its place or pull it out to give it a
+place of its own. The grip moves the whole row. With the keyboard, focus a grip
+or a name and press <kbd>Space</kbd>, then use the arrows.
+
+Drag the line between two stacked panels, or the gap between two columns, to
+share the room differently. The share of each side shows while you drag, and it
+stops at even halves, thirds and quarters when you are close. The arrow keys
+work there as well.
+
+A close button sits beside the grip. **Close panel** in the panel's right-click
+menu does the same, next to **Pop out to column**, **Pop out below** and the
+variable bindings described further down.
 
 A few panels size to what they draw rather than to a share of the column: the
 trade ticket, the risk bar, and the equities session strips. They take the
@@ -100,49 +120,49 @@ every other panel in that column keeps at least the height it declares.
 
 ## Discovery is one board per asset class
 
-Discovery carries tabs beside its title, one per asset class: **CEX Spot**,
-**Equities**, **CEX Futures**, **DEX**, **Memecoins**, **Predictions**, **NFT**.
-Each tab is a full workspace of its own. Rearrange the futures board and the
+Discovery carries tabs in the top bar, one per asset class: **Spot**,
+**Stocks**, **Perps**, **On-chain**, **Predictions**, **Memecoins**, **NFTs**.
+Each tab is a full workspace of its own. Rearrange the perps board and the
 spot board has not moved, and each one remembers its own arrangement between
 sessions.
 
-Every class has one fixed colour, and it is the same colour the badge beside
-the pair symbol wears on the trade page (see
-[terminal tour](/docs/terminal-tour)). Amber is spot, green is equities,
-violet is perps, magenta is on-chain, lime is memecoins, cyan is event
-contracts, coral is NFTs. Pick a tab here and the pair you open from it is
-badged in the colour you clicked.
+Every class has one fixed colour, and it is the same colour its tab in the top
+bar wears on the trade page (see [terminal tour](/docs/terminal-tour)). Gold is
+spot, green is stocks, orange is perps, blue-violet is on-chain, sky blue is
+event contracts, magenta is memecoins, cream is NFTs. Pick a tab here and the
+pair you open from it wears the colour you clicked.
 
 Every tab opens on a board built for what that class is actually shopped on,
 and not one of them opens on an A-to-Z list of pairs.
 
-**CEX Spot** opens on what moved and why: a market pulse strip over the movers
-table over the sector tape, the news wire beside them, and your watchlist in
-the right rail. Clicking a sector in the tape narrows the movers table above it
-to that sector rather than navigating away, and a chip on the table says which
+**Spot** opens on what moved and why. The left column is the size and the mood
+of the market: market pulse, Fear & Greed, and the sector tape. The movers take
+the middle at full height, and your watchlist sits over the news on the right.
+Clicking a sector in the tape narrows the movers to that sector rather than
+navigating away, and a chip on the table says which
 sector it is holding; click the chip to let all of them back in. Every pane on
 this board works with no account connected. The full markets scanner is not on
 it, since the list you want by name is a keystroke away in omni-search: add the
-panel from **Panes**, or open the **Markets** board from the workspaces menu,
+panel from **Panels**, or open the **Markets** board from the workspaces menu,
 and it follows the same sector selection.
 
-**Equities** is built around the calendar rather than the tape. The session
-state leads, the earnings calendar sits under it and macro releases under
-those, with the movers and the news wire beside them. No sentiment gauge and no
+**Stocks** is built around the calendar rather than the tape. The movers take
+the left, the session state leads the middle over the earnings calendar, and the
+macro releases sit over the news wire on the right. No sentiment gauge and no
 heatmap here: both read a crypto index and would be quietly wrong above a list
 of tickers.
 
-**CEX Futures** scans by cost of carry instead of by price. The funding matrix
-takes the wide column with the basis monitor under it, and open interest sits
-beside them over the funding extremes. A price scanner already exists on the
+**Perps** scans by cost of carry instead of by price. The funding matrix
+takes the wide column, and beside it stand the funding extremes, open interest
+and the basis monitor. A price scanner already exists on the
 spot board, and repeating it here would have made the section the same page a
 fifth time.
 
-**DEX** is chain first, then pool: a chain rail on the left, pools ranked by
-volume against the liquidity backing them in the middle over the flow chart,
-and the selected pool's detail on the right.
+**On-chain** is chain first, then pool: a chain rail on the left, the pool map
+in the middle over the flow chart, where each pool is placed by its volume and
+the liquidity behind it, and the selected pool's detail on the right.
 
-**Memecoins** is four columns, one per stage of a token's life: **New Mints**
+**Memecoins** is four columns, one per stage of a token's life: **New mints**
 minted in the last few hours, **Graduating** climbing a bonding curve with
 progress against the threshold that migrates them, **Graduated** already
 trading on an AMM pool, and **Legendary** the large caps that outlived their
@@ -150,16 +170,16 @@ cycle. Equal widths, because which stage deserves your attention is your call.
 Full details in [memecoins](/docs/memecoins).
 
 **Predictions** swaps the pair scanner for the event board, since outcomes are
-listed and resolved daily and never sit in a catalog of pairs. A category rail
-narrows the board, and a right rail carries the biggest odds moves over what
-settles soonest.
+listed and resolved daily and never sit in a catalog of pairs. Categories on the
+left narrow the board, over a list of what settles soonest. The right side
+carries crypto's up and down windows over the biggest odds moves.
 
-**NFT** is chain first, then collection. A chain rail on the left is the
+**NFTs** gives the rankings the wide column. The chain picker beside them is the
 argument every other pane takes rather than a filter over one result set, since
 NFT data is chain-scoped at the provider: picking Base re-asks for rankings,
-movers, mints and the tape. The market strip sits over the rankings table, and
-the right rail carries floor movers, fresh mints and the whale tape above a
-size threshold you set. See [NFT collections](/docs/nft-trading).
+movers, mints and the tape. Under it, floor movers, new collections and big
+sales share one set of tabs, over the volume of the day. See
+[NFT collections](/docs/nft-trading).
 
 The markets scanner is on whatever board you add it to. It opens on that tab's
 asset class and remembers its own filter per tab, so widening one board to
@@ -172,34 +192,38 @@ suggestions match the markets in front of you. A tab appears only while the
 plugin that owns its board is installed, which makes uninstalling Pairlens
 Predictions the way to remove predictions from Discovery entirely.
 
+On an ultrawide monitor, from about 3,000 pixels, the Spot board and the spot
+pair page open on a wider arrangement: more panels and more columns, not the
+same ones stretched. If you already arranged yours, it stays yours.
+
 ## One pair layout per asset class
 
 The pair page itself is a workspace too, and it is saved per asset class. Spot,
-perpetuals, DEX tokens, stocks, prediction markets, and NFT collections each
+perpetuals, on-chain tokens, stocks, prediction markets, and NFT collections each
 keep their own arrangement: rearrange the panels while charting a perp and your
 spot layout has not moved.
 
 Each class ships a default built for what it trades.
 
 **Spot Execution** is the chart with the tape, positions and market data tabbed
-below it, and a rail that leads with the cross-venue ladder above the order
+below it, and a column that leads with the cross-venue ladder above the order
 book and the ticket. The ladder goes first because the question right before
 clicking is which venue fills this cheapest.
 
 **Perps Terminal** keeps that skeleton and swaps the spot positions pane for
-**Futures Positions** with entry, mark and liquidation, beside a leverage-aware
+**Futures positions** with entry, mark and liquidation, beside a leverage-aware
 ticket.
 
 **DEX Terminal** drops the order book entirely, because pool-quoted depth is
-synthetic. In its place: the chart over **Pool Stats**, the on-chain tape
+synthetic. In its place: the chart over **Pool stats**, the on-chain tape
 beside it, and the swap ticket above the aggregator **Route**, so the slippage
 on the ticket has a cause you can read.
 
 **Memecoin Terminal** is not the DEX board with a different name. A pool desk
 reads reserves, fee tier and price impact; a memecoin desk reads market cap,
 who is buying, and whether the deployer can still mint. So the chart sits over
-the **On-chain Trades** tape and **Buy / Sell Flow**, with **Token Stats**,
-**Token Safety** and **Pool Stats** in the middle column, and the swap ticket
+the **On-chain trades** tape and **Buy / sell flow**, with **Token stats**,
+**Token safety** and **Pool stats** in the middle column, and the swap ticket
 over **Positions** on the right. **Memecoin Sniper** keeps the New and
 Graduating columns on screen beside the chart, for working launches without
 leaving the board.
@@ -210,28 +234,29 @@ quotes sit over the ticket and the symbol wire.
 
 **Prediction Terminal** leads with the event header, since a prediction pair is
 a question and the question belongs above the chart. The data strip opens on the
-**Outcome Ladder**, so every answer to that question is priced and one click
-from the ticket before you have scrolled anywhere; What Moved It, the tape and
+**Outcome ladder**, so every answer to that question is priced and one click
+from the ticket before you have scrolled anywhere; What moved it, the tape and
 your open contracts sit behind it as tabs. The right column carries the event
 brief over the event browser.
 
-**NFT Desk** puts the collection header over the chart and the two-sided ladder
-directly under it, because on an NFT market the ladder is the liquidity story:
+**NFT Desk** puts the two-sided ladder right beside the floor chart, because on
+an NFT market the ladder is the liquidity story:
 a floor with two items behind it and a floor with two hundred are the same
-number and completely different markets. Listings and offers take the right
-column, the ticket sits under the ladder, and the items grid is demoted to a
-tab beside the tape and the trait breakdown.
+number and completely different markets. Listings and offers sit under the
+ladder, the ticket leads the right column over the collection and your items,
+and the items grid shares the tabs under the chart with the sales and the trait
+breakdown.
 
 Beyond the default, each class carries its own named boards in the same menu:
 
 | Class       | Boards beside Default                                                                                                                                                                    |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CEX Spot    | **Research** for a position held longer than a session: chart over the pair dossier, the pair's own wire beside it, sector peers under the ticket, and no depth stream open              |
-| CEX Futures | **Carry**, with the funding belt above the chart; **Risk**, with the liquidation map, margin health and your guardrails editable in place                                                |
-| DEX         | **Liquidity** for the LP side of the pool, with the manage panel beside it; **Cross-Chain** for the same token priced per chain, with the bridge quote and in-flight transfers beside it |
-| Equities    | **Company**, the ticker read as a business rather than a price, with its insider filings under it                                                                                        |
+| Spot        | **Research** for a position held longer than a session: chart over the pair dossier, the pair's own wire beside it, sector peers under the ticket, and no depth stream open              |
+| Perps       | **Carry**, with the funding belt above the chart; **Risk**, with the liquidation map, margin health and your guardrails editable in place                                                |
+| On-chain    | **Liquidity** for the LP side of the pool, with the manage panel beside it; **Cross-Chain** for the same token priced per chain, with the bridge quote and in-flight transfers beside it |
+| Stocks      | **Company**, the ticker read as a business rather than a price, with its insider filings under it                                                                                        |
 | Predictions | **Race**, for a field of a hundred rather than a handful: the outcome ladder gets the whole strip and the basket ticket sits beside it                                                   |
-| NFT         | **Collector**, for picking a token rather than the floor: the items grid at full width with the trait breakdown in its own column, and the ticket still there                            |
+| NFTs        | **Collector**, for picking a token rather than the floor: the items grid takes the wide column with the trait breakdown beside it, and the ticket still there                            |
 
 The **Workspaces** menu follows the same rule as the defaults: on a prediction
 market it suggests layouts built for prediction markets, not a spot execution
@@ -309,10 +334,14 @@ windows, and one window is elected leader so notifications fire once.
 ## The Workspace Store
 
 Rather than building from scratch, copy one. **Workspace Store** in the left
-nav browses ready-made layouts, filtered by trader type, asset, and screen
-size.
+rail opens on a sentence you finish: "Show me desks for any trader who trades
+anything on any screen, made by anyone". Change a word and the wall below
+follows. Every card draws the real arrangement in the colour of what it trades,
+and the plus on it copies the desk into your workspaces. Your copy is separate:
+changing it never touches the original.
 
-Each template shows what it needs before you take it:
+Open a card to see who it is for, which screen it fits, and what it needs before
+you take it:
 
 **Ready to use.** Every plugin it uses is already installed.
 
@@ -335,9 +364,16 @@ shipped by one of its plugins), **Community** (shared by other traders), and
 
 Built something good? **Share to store** publishes a workspace as a template
 others can browse and copy. Give it a name, a one-line hook, a description,
-tags, and an icon. Sharing needs a signed-in account at least 48 hours old,
+tags, what it trades and who it is for. A preview beside the form shows the card
+the way the store will. Sharing needs a signed-in account at least 48 hours old,
 which keeps throwaway spam accounts out of the store. A newer account is told
-the date it can share from. You can remove a template from the store later.
+the date it can share from. You can remove a template from the store later, and
+the copies people already made keep working.
+
+The first time you share, you are asked what people should call you: a name or
+nickname, shown under the desk. Your email is never shown. Change the name in
+**Settings → Profile** and it changes on every desk you share too. Names that
+read as Pairlens itself are refused.
 
 Sharing publishes the layout, not your data. No credentials, no positions, no
 chart history.

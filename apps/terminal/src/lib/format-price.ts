@@ -39,6 +39,11 @@ const highFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 })
 
+const groupedFormatter = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
 /**
  * Format a price for display in the terminal UI.
  * Returns a plain string for most prices, or a string with Unicode subscript
@@ -94,7 +99,7 @@ export function formatTokenPrice(price: number): string {
  * Format a price for the chart Y-axis / crosshair (no $ prefix, more decimals).
  */
 export function formatChartPrice(price: number): string {
-  if (price >= 1000) return price.toFixed(2)
+  if (price >= 1000) return groupedFormatter.format(price)
   if (price >= 1) return price.toFixed(4)
   if (price >= 0.01) return price.toFixed(6)
   return price.toFixed(8)
@@ -142,7 +147,7 @@ function centsOf(price: number): number {
  * the price of the cheapest contracts on the board.
  */
 export function formatPredictionPrice(price: number): string {
-  if (!Number.isFinite(price)) return '—'
+  if (!Number.isFinite(price)) return '--'
   const cents = centsOf(price)
   if (cents === 0) return '0¢'
   const abs = Math.abs(cents)
@@ -190,7 +195,10 @@ const compactUsdFormatter = new Intl.NumberFormat('en-US', {
 })
 
 export function formatCompactUsd(value: number): string {
-  return Number.isFinite(value) ? compactUsdFormatter.format(value) : '—'
+  // Something that rounds to nothing is still something: a trade of "$0" reads
+  // as a mistake.
+  if (value > 0 && value < 0.05) return '<$0.1'
+  return Number.isFinite(value) ? compactUsdFormatter.format(value) : '--'
 }
 
 /**
@@ -202,6 +210,43 @@ export function formatValue(symbol: string, v: number): string {
   if (v >= 1_000_000) return `${symbol}${(v / 1_000_000).toFixed(2)}M`
   if (v >= 1_000) return `${symbol}${(v / 1_000).toFixed(2)}K`
   return `${symbol}${v.toFixed(2)}`
+}
+
+/**
+ * The size of one order, as someone would write it: 56 contracts, 0.2 BTC,
+ * 1,234.5 DOGE. Never abbreviated, because "1.23K" is not what was bought, and
+ * no zeros behind a whole number.
+ */
+export function formatOrderAmount(v: number, locale?: string): string {
+  return v.toLocaleString(
+    locale,
+    v < 1
+      ? { maximumSignificantDigits: 4 }
+      : { maximumFractionDigits: v >= 1_000_000 ? 0 : v >= 1_000 ? 2 : 4 },
+  )
+}
+
+/** Coins that other coins are priced in, where a cent is worth real money. */
+const COIN_QUOTES = new Set(
+  'BTC XBT WBTC CBBTC ETH WETH STETH SOL WSOL BNB WBNB'.split(' '),
+)
+
+/**
+ * What one order comes to, rounded the way its currency is written: 499.94
+ * USDT, never 499.938826. A total in a coin keeps six decimals, because "1.23
+ * BTC" for 1.2345 is a rounding error of hundreds of dollars, and so does one
+ * below a single unit. The caller writes the currency.
+ */
+export function formatOrderTotal(
+  value: number,
+  quote: string,
+  locale?: string,
+): string {
+  const fine = Math.abs(value) < 1 || COIN_QUOTES.has(quote.toUpperCase())
+  return value.toLocaleString(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: fine ? 6 : 2,
+  })
 }
 
 /**

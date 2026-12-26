@@ -4,20 +4,18 @@ description: Open the terminal, find a market, read the chart, and place your fi
 group: get-started
 order: 2
 eyebrow: Get started
-updated: 22 DEC 2026
+updated: 24 DEC 2026
 readTime: 5 min read
 ---
 
-import Prereqs from '@/components/docs/mdx/Prereqs.astro'
-import { CodeTabs } from '@/components/docs/mdx/CodeTabs.tsx'
 import Callout from '@/components/docs/mdx/Callout.astro'
-import ConsoleMock from '@/components/docs/mdx/ConsoleMock.astro'
-import KeychainMock from '@/components/marketing/KeychainMock.astro'
+import { CodeTabs } from '@/components/docs/mdx/CodeTabs.tsx'
+import InkTable from '@/components/docs/mdx/InkTable.astro'
 import NextSteps from '@/components/docs/mdx/NextSteps.astro'
-
-You do not need an account, an exchange, or any money to start. Live prices are
-public, so the terminal is useful the second it opens. This page takes you from
-nothing to your first practice order.
+import PairPicker from '@/components/docs/mdx/PairPicker.tsx'
+import ScreenTour from '@/components/docs/mdx/ScreenTour.tsx'
+import SearchClip from '@/components/docs/mdx/SearchClip.tsx'
+import StepChips from '@/components/docs/mdx/StepChips.astro'
 
 ## 1. Open the terminal
 
@@ -28,24 +26,27 @@ exchange. Nothing to install, no sign-up, no setup questions.
 Before anything else, one dialog asks whether to share anonymous usage
 analytics. Either answer is fine, and nothing is collected until you say yes.
 Then a short **Get started** list appears in the corner: the optional Welcome
-tour, connecting your first account, and signing in. Each row takes you straight
-to that step.
+tour, connecting your first account, and signing in.
 
 Prefer it as a real app on your desk? Grab the installer for macOS, Windows or
-Linux from the [install page](/install). Same terminal, plus a safer place to
-store keys later. On a phone, the same web address opens the
-[mobile terminal](/docs/mobile-terminal).
+Linux from the [install page](/install). On a phone, the same web address opens
+the [mobile terminal](/docs/mobile-terminal).
 
 ## 2. Find a market
 
-Press <kbd>⌘K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) and type a name.
-"ETH", "Apple", "SOL". Pick a result and the whole screen follows it: chart,
-order book, trade tape, everything.
+Press <kbd>⌘K</kbd> and type a name. "ETH", "Apple", "SOL". Pick a result and
+the whole screen follows it: chart, order book, trade tape, everything.
+
+<SearchClip client:visible={{ rootMargin: '300px' }}>
+
+or Ctrl and K on Windows and Linux
+
+</SearchClip>
 
 A market is always a **pair**: what you are buying, priced in what you are
-paying with. `BTC-USDT` means Bitcoin priced in Tether, a dollar stablecoin.
-`ETH-USD` means Ethereum priced in dollars. The first half is what you get, the
-second is what you spend.
+paying with. The first half is what you get, the second is what you spend.
+
+<PairPicker client:visible={{ rootMargin: '300px' }} />
 
 <Callout type="tip">
   Different exchanges list different pairs and quote slightly different prices
@@ -55,20 +56,25 @@ second is what you spend.
 
 ## 3. Read what is on screen
 
-Three things are worth understanding before you trade anything:
+Three things are worth understanding before you trade anything. Tap one to find
+it.
+
+<ScreenTour client:visible={{ rootMargin: '300px' }}>
 
 **The chart** shows price over time. Each candle covers one slice of time and
 records four numbers: where price opened, where it closed, and the highest and
 lowest it reached in between. Green means it closed above where it opened.
-See [the chart](/docs/chart-panel).
+[More about the chart](/docs/chart-panel)
 
 **The order book** shows the offers waiting to be filled right now, sellers
 above and buyers below. It tells you how much you could actually trade before
-moving the price. See [the order book](/docs/order-book).
+moving the price. [More about the order book](/docs/order-book)
 
 **The tape** shows trades that already happened, newest first. It is the only
-panel that cannot be faked, because everything on it already cleared. See
-[time and sales](/docs/time-and-sales).
+panel that cannot be faked, because everything on it already cleared.
+[More about time and sales](/docs/time-and-sales)
+
+</ScreenTour>
 
 Take the [terminal tour](/docs/terminal-tour) for the rest of the screen.
 
@@ -78,15 +84,21 @@ Most exchanges run a free **demo environment**: a full copy of their trading
 system with fake money in it. Orders behave the same way, prices are real, and
 nothing you do can cost you anything.
 
-Open **Accounts** in the left nav, hit **Connect Account**, pick your venue, and
-choose **Paper** when the wizard asks for a trading mode. Now place an order and
-watch what happens.
+<StepChips>
 
-The first time you connect an account, a short **Before you trade** step comes
-first: the country you trade from, then eight acknowledgments about risk, taxes
-and keys. It takes about a minute, happens once per device, and applies to
-paper accounts too. Browsing never asks. See [paper trading](/docs/paper-trading) for all three ways
-to practise.
+1. Open **Accounts**
+2. **Connect Account**
+3. Pick your venue
+4. Choose **Paper**
+
+</StepChips>
+
+Now place an order and watch what happens. The first time you connect an
+account, a short **Before you trade** step comes first: the country you trade
+from, then eight acknowledgments about risk, taxes and keys. It takes about a
+minute, happens once per device, and applies to paper accounts too. Browsing
+never asks. See [paper trading](/docs/paper-trading) for all three ways to
+practise.
 
 ## 5. Connect a real account when you are ready
 
@@ -94,13 +106,22 @@ Same flow, with **Live** selected instead. You paste an API key that the
 exchange issues you from its own settings page. That key is stored on your
 device and used only to sign requests to that one venue.
 
-<KeychainMock class="my-5" />
+<InkTable title="Where the key lives">
+
+| Where you trade  | Where the key lives |
+| ---------------- | ------------------- |
+| Mac              | macOS Keychain      |
+| Windows          | Credential Manager  |
+| Linux            | Secret Service      |
+| Browser          | Encrypted vault     |
+| Pairlens servers | Never               |
+
+</InkTable>
 
 <Callout type="success" title="Your keys stay put">
-  Pairlens has no server that could hold your secrets. On the desktop app,
-  credentials live in the macOS Keychain, Windows Credential Manager, or Linux
-  Secret Service. In the web terminal they stay in your browser, encrypted at
-  rest, behind a vault you unlock with a password, a passkey, or Touch ID.
+  Pairlens has no server that could hold your secrets. In the web terminal they
+  stay in your browser, encrypted at rest, behind a vault you unlock with a
+  password, a passkey, or Touch ID.
 </Callout>
 
 Before your first live order, set your
@@ -113,91 +134,54 @@ permissions to grant a key, and which to leave off.
 
 ## Optional: run it from source
 
-Everything the app does is in the public repository. Building it yourself takes
-one tool, or two for the native desktop shell. Skip this section entirely if you
-just want to trade.
+Everything the app does is in the public repository. Skip this section entirely
+if you just want to trade. You need **Bun** 1.3 or newer and **Git**, plus the
+**Rust** toolchain for the desktop build.
 
-<Prereqs
-  items={[
-    {
-      letter: 'B',
-      name: 'Bun ≥ 1.3',
-      desc: 'JavaScript runtime, bundler & package manager.',
-      status: 'REQUIRED',
-    },
-    {
-      letter: 'G',
-      name: 'Git',
-      desc: 'To clone the repository.',
-      status: 'REQUIRED',
-    },
-    {
-      letter: 'R',
-      name: 'Rust toolchain',
-      desc: 'Only for the Tauri desktop build.',
-      status: 'OPTIONAL',
-    },
-  ]}
-/>
-
-<CodeTabs
-  client:visible
-  tabs={[
-    {
-      label: 'bun',
-      code: '$ git clone https://github.com/Pairlens/trading-terminal\n$ cd trading-terminal\n$ bun install',
-    },
-  ]}
-/>
+```bash
+git clone https://github.com/Pairlens/trading-terminal
+cd trading-terminal
+bun install
+```
 
 <Callout type="tip">
   Install with Bun, not npm. The packages in this repo link to each other with
   Bun workspaces, and `npm install` stops with an `EUNSUPPORTEDPROTOCOL` error.
 </Callout>
 
-`bun run dev` boots the terminal in your browser on `http://localhost:3000`;
-`bun run dev:desktop` builds the native desktop app (needs Rust).
+`bun run dev` starts the terminal in your browser on `http://localhost:3000`.
+`bun run dev:desktop` builds the native app.
 
 <CodeTabs
   client:visible
   tabs={[
-    { label: 'browser', code: '$ bun run dev' },
-    { label: 'desktop', code: '$ bun run dev:desktop' },
+    { label: 'In the browser', code: '$ bun run dev' },
+    { label: 'As a desktop app', code: '$ bun run dev:desktop' },
   ]}
 />
 
-<ConsoleMock
-  title="pairlens · dev"
-  lines={[
-    { text: 'terminal ready  http://localhost:3000', ok: true },
-    { text: 'market data streaming direct from exchanges', ok: true },
-    { text: 'App Server: Pairlens Cloud (api.pairlens.finance)', ok: true },
-    { text: '[auth] sign in with your email · OTP sent', dim: true },
-  ]}
-/>
-
-## Next steps
+## Where next?
 
 <NextSteps
   items={[
     {
-      tag: 'Learn',
       title: 'Take the terminal tour',
+      note: 'Every panel, once',
       href: '/docs/terminal-tour',
     },
     {
-      tag: 'Read',
-      title: 'How to read a market',
+      title: 'Read a market',
+      note: 'Book, tape and depth',
       href: '/docs/market-data',
     },
     {
-      tag: 'Trade',
       title: 'Place your first order',
+      note: 'Market, limit and stops',
       href: '/docs/place-an-order',
     },
     {
-      tag: 'Protect',
-      title: 'Set your risk guardrails',
+      title: 'Set your guardrails',
+      note: 'Do this before live',
       href: '/docs/risk-guardrails',
     },
   ]}

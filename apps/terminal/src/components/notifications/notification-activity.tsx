@@ -1,91 +1,81 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * What already fired, rendered the same way everywhere it is shown.
+ * What already rang, drawn the same way everywhere it is shown: the bell over
+ * the chart, the full history behind it, and the Notifications page.
  *
- * Three surfaces read this log — the bell's Activity tab, the full-history
- * sheet behind its "See all", and the Activity tab on the Notifications
- * page — and they used to be one implementation and two copies waiting to
- * happen. A row is the whole story of one firing: which rule, what it said,
- * where it was sent, and whether any of those deliveries failed.
+ * A row is the whole story of one of them: which alert, what it said, where it
+ * was sent, and whether any of that did not arrive.
  */
+import { BellRing, FlaskConical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 
 import type { NotificationLogEntry } from '@/lib/notifications/notification-runtime'
 import { formatRelativeTime } from '@/lib/format-time'
+import { stepTypeLabelById } from '@/lib/registry-labels'
 
-export const SEVERITY_DOT: Record<NotificationLogEntry['severity'], string> = {
-  info: 'bg-sky-500',
-  success: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  error: 'bg-red-500',
-}
-
-/**
- * A failed delivery is the only thing here worth interrupting for: the alert
- * fired and the user was not told, which from their side is indistinguishable
- * from the market never moving.
- */
 export function NotificationActivityRow({
   entry,
   compact = false,
   unread = false,
 }: {
   entry: NotificationLogEntry
-  /** Drops the channel line — the bell has ~300px to work with. */
+  /** Without where it went: the bell has about 300px to work with. */
   compact?: boolean
   unread?: boolean
 }) {
   const { t } = useTranslation()
-  const failures = entry.deliveries?.filter((d) => !d.ok) ?? []
-
+  const channel = (type: string) => stepTypeLabelById(t, 'notifications', type)
+  // Not arriving is the one thing here worth a colour: from the user's side
+  // it is the same as the market never having moved.
+  const failures = entry.deliveries?.filter((one) => !one.ok) ?? []
+  // "BTC-USDT ≥ 48,600" was named by us, and says what the title says.
+  const named = !entry.pair || !entry.ruleName.startsWith(`${entry.pair} `)
+  const Icon = entry.event === 'test' ? FlaskConical : BellRing
   return (
-    <div
-      className={cn(
-        'rounded-md px-2 py-1.5 transition-colors hover:bg-muted',
-        unread && 'bg-primary/[0.05]',
-      )}
-    >
-      <div className="flex items-center gap-1.5">
-        <span
-          className={cn(
-            'size-1.5 shrink-0 rounded-full',
-            SEVERITY_DOT[entry.severity],
-          )}
-        />
-        <span className="min-w-0 flex-1 truncate text-xs font-medium">
-          {entry.title}
-        </span>
-        <span className="shrink-0 text-[9px] text-muted-foreground">
-          {formatRelativeTime(entry.timestamp)}
-        </span>
-      </div>
-      <p
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 rounded-xl px-2.5 py-2 text-[12.5px] leading-[1.4] text-muted-foreground transition-colors hover:bg-well">
+      <Icon
         className={cn(
-          'mt-0.5 pl-3 text-[11px] text-muted-foreground',
-          compact ? 'truncate' : 'text-pretty',
+          'mt-px size-4',
+          unread ? 'text-(--section-notifications)' : 'opacity-70',
         )}
-      >
-        {entry.body}
-      </p>
-      <div className="mt-0.5 flex flex-wrap items-center gap-1 pl-3">
-        {!compact && (
-          <span className="text-[9px] text-muted-foreground">
-            {entry.ruleName} · {entry.channels.join(', ')}
-          </span>
-        )}
+        strokeWidth={2.1}
+      />
+      <div className="min-w-0">
+        <p
+          className={cn(
+            'text-[13px] font-semibold text-foreground',
+            compact ? 'truncate' : 'text-pretty wrap-anywhere',
+          )}
+        >
+          {entry.title}
+        </p>
+        <p className={compact ? 'truncate' : 'text-pretty wrap-anywhere'}>
+          {entry.body}
+        </p>
+        <p>
+          {[
+            formatRelativeTime(entry.timestamp),
+            ...(compact
+              ? []
+              : [
+                  ...(named ? [entry.ruleName] : []),
+                  ...entry.channels.map(channel),
+                ]),
+          ].join(', ')}
+        </p>
         {failures.map((failure) => (
-          <span
+          <p
             key={failure.channel}
-            className="rounded bg-red-500/10 px-1 text-[9px] text-red-600 dark:text-red-400"
             title={failure.error}
+            className="mt-1 w-fit rounded-md bg-down-wash px-1.5 text-down"
           >
             {t('notifications.builder.sidebar.channelFailed', {
-              channel: failure.channel,
+              channel: channel(failure.channel),
             })}
-          </span>
+          </p>
         ))}
       </div>
     </div>
@@ -101,21 +91,18 @@ export function NotificationActivityList({
 }: {
   entries: Array<NotificationLogEntry>
   compact?: boolean
-  /** Entries newer than this are marked as not-yet-seen. */
+  /** Entries newer than this are marked as not seen yet. */
   unreadSince?: number
   emptyLabel: string
   className?: string
 }) {
-  if (entries.length === 0) {
-    return (
-      <p className="px-2 py-6 text-center text-xs text-muted-foreground">
-        {emptyLabel}
-      </p>
-    )
-  }
-
   return (
     <div className={className}>
+      {entries.length === 0 ? (
+        <p className="px-2.5 py-2 text-[13px] text-pretty text-muted-foreground">
+          {emptyLabel}
+        </p>
+      ) : null}
       {entries.map((entry) => (
         <NotificationActivityRow
           key={entry.id}

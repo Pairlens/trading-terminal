@@ -7,8 +7,8 @@
  * One list, not two. The dearest and cheapest carry interleave by how far each
  * one is from flat, because a rail four rows tall spent a third of itself on
  * section headings and, with a single venue connected, put a "shorts paying"
- * heading over one row. The sign is on every row already: the icon and the
- * colour say it in less space than a heading does.
+ * heading over one row. Every row says it itself: the words after the name,
+ * and orange for the side that pays more often.
  *
  * One entry per CONTRACT PER VENUE rather than per asset. "TAO on Binance" and
  * "TAO on KuCoin" are two different trades, and the gap between them is the
@@ -19,9 +19,9 @@
  * 40% a year every week of the year is not news; one that has just tripled its
  * usual rate is. `useFundingHistories` fetches a month of settled stamps per
  * candidate (one batched react-query entry, four in flight at a time) and
- * `percentileOf` places the live rate inside it. A venue that publishes no
- * history simply keeps the per-interval subtitle, which is what this pane could
- * always stand behind.
+ * `percentileOf` places the live rate inside it, which the row draws as a
+ * marker on a track. A venue that publishes no history has no track, only the
+ * rate it is paying now, so a row never claims a range it has not read.
  *
  * The floor under all of it is open interest: without one the rail is a
  * permanent list of contracts with a thousand dollars open, whose funding
@@ -29,26 +29,29 @@
  */
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDownUp, Flame, TrendingDown } from 'lucide-react'
+import { ArrowDownUp } from 'lucide-react'
 
 import { cn } from '@pairlens/ui/lib/utils'
 
 import {
+  VenuesSilent,
+  perpVenueName,
   ratePercent,
+  rateText,
   signedPercent,
   useFundingScanner,
+  useInterestReadings,
   useOpenContract,
 } from './funding-scanner'
 import { FundingExtremesSkeleton, SkeletonStatus } from './funding-skeletons'
-import type { TFunction } from 'i18next'
 import type { FundingExtreme } from '@/lib/futures/funding-rows'
+import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
-import { openInterestValue, percentileOf } from '@/lib/futures/funding-math'
+import { percentileOf } from '@/lib/futures/funding-math'
 import { rankedExtremes } from '@/lib/futures/funding-rows'
 import {
   fundingHistoryKey,
   useFundingHistories,
-  useOpenInterest,
 } from '@/hooks/use-funding-rates'
 
 /**
@@ -76,62 +79,31 @@ const MIN_OPEN_INTEREST_USD = 1_000_000
 
 export function FundingExtremesPane() {
   const { t } = useTranslation()
-  const { venues, rows, isPending, isSettling } = useFundingScanner()
+  const { venues, rows, isPending, isSettling, errors } = useFundingScanner()
   const openContract = useOpenContract()
 
   const candidates = useMemo(() => rankedExtremes(rows, PER_SIDE), [rows])
 
-  const pairsByMarket = useMemo(() => {
-    const map: Record<string, Array<string>> = {}
-    for (const entry of candidates) {
-      ;(map[entry.cell.market] ??= []).push(entry.cell.pair)
-    }
-    return map
-  }, [candidates])
-
+  const contracts = useMemo(
+    () =>
+      candidates.map(({ cell }) => ({
+        market: cell.market,
+        pair: cell.pair,
+        ...(cell.markPrice !== undefined ? { mark: cell.markPrice } : {}),
+      })),
+    [candidates],
+  )
   // No `history` pass: this read is a floor test, and the 24h change it would
   // buy costs a second call per contract that nothing here renders.
-  const { data: oiResults } = useOpenInterest(venues, pairsByMarket, false)
-
-  const notional = useMemo(() => {
-    const marks = new Map<string, number>()
-    for (const entry of candidates) {
-      const mark = entry.cell.markPrice
-      if (mark !== undefined) {
-        marks.set(fundingHistoryKey(entry.cell.market, entry.cell.pair), mark)
-      }
-    }
-    const out = new Map<string, number>()
-    for (const result of oiResults ?? []) {
-      for (const item of result.entries) {
-        const key = fundingHistoryKey(result.market, item.pair)
-        const mark = marks.get(key)
-        const value = openInterestValue({
-          ...(item.value !== undefined ? { value: item.value } : {}),
-          ...(item.amount !== undefined ? { amount: item.amount } : {}),
-          ...(item.contractSize !== undefined
-            ? { contractSize: item.contractSize }
-            : {}),
-          ...(mark !== undefined ? { markPrice: mark } : {}),
-        })
-        if (value !== null) out.set(key, value)
-      }
-    }
-    return out
-  }, [oiResults, candidates])
+  const { readings } = useInterestReadings(venues, contracts, false)
 
   // Histories are keyed on the CANDIDATE set, not the filtered one: the
   // open-interest answer lands after the first paint, and rebuilding the batch
   // around it would throw away a month of stamps per contract to refetch them.
-  const historyTargets = useMemo(
-    () =>
-      candidates.map((entry) => ({
-        market: entry.cell.market,
-        pair: entry.cell.pair,
-      })),
-    [candidates],
+  const { data: histories, isPending: ranking } = useFundingHistories(
+    venues,
+    contracts,
   )
-  const { data: histories } = useFundingHistories(venues, historyTargets)
 
   const percentiles = useMemo(() => {
     const out = new Map<string, number>()
@@ -149,12 +121,12 @@ export function FundingExtremesPane() {
   const listed = useMemo(
     () =>
       candidates.filter((entry) => {
-        const value = notional.get(
+        const reading = readings.get(
           fundingHistoryKey(entry.cell.market, entry.cell.pair),
         )
-        return value === undefined || value >= MIN_OPEN_INTEREST_USD
+        return !reading || reading.value >= MIN_OPEN_INTEREST_USD
       }),
-    [candidates, notional],
+    [candidates, readings],
   )
 
   // The rail ranks whatever the sweep produced, so an empty list while venues
@@ -162,6 +134,9 @@ export function FundingExtremesPane() {
   const loading = listed.length === 0 && (isPending || isSettling)
 
   if (listed.length === 0 && !loading) {
+    if (rows.length === 0 && errors.length > 0) {
+      return <VenuesSilent venues={errors} />
+    }
     return (
       <PaneEmpty
         body={t('fundingExtremes.emptyBody')}
@@ -173,16 +148,18 @@ export function FundingExtremesPane() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* No title to delete: the pane never had one. The line stays because
-          it says what the ranking IS, and a rule under it would only redraw
-          the seam the shell already owns. */}
-      <p className="shrink-0 pb-1.5 text-[10px] leading-relaxed text-muted-foreground">
-        {t('fundingExtremes.subtitle')}
-      </p>
+      <PaneHeaderMetric>
+        <span title={t('fundingExtremes.subtitle')}>
+          {t('fundingExtremes.against')}
+        </span>
+      </PaneHeaderMetric>
 
       <div
         aria-busy={loading || undefined}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className={cn(
+          '-mx-2 min-h-0 flex-1 overflow-y-auto px-2',
+          !loading && EXTREMES_GRID,
+        )}
       >
         {loading && (
           <>
@@ -198,7 +175,7 @@ export function FundingExtremesPane() {
             percentile={
               percentiles.get(
                 fundingHistoryKey(entry.cell.market, entry.cell.pair),
-              ) ?? null
+              ) ?? (ranking ? 'pending' : null)
             }
           />
         ))}
@@ -207,84 +184,95 @@ export function FundingExtremesPane() {
   )
 }
 
+/** One list, in as many columns as the pane has room for. */
+const EXTREMES_GRID =
+  'grid grid-cols-[minmax(0,1fr)] content-start gap-x-8 @min-[620px]/pane:grid-cols-2 @min-[960px]/pane:grid-cols-3'
+
 function ExtremeRow({
   entry,
   percentile,
   onOpen,
 }: {
   entry: FundingExtreme
-  percentile: number | null
+  /** Null when the venue publishes no history to rank against. */
+  percentile: number | 'pending' | null
   onOpen: (market: string, pair: string) => void
 }) {
   const { t } = useTranslation()
   const { base, cell, annualized } = entry
-  const positive = annualized >= 0
-  const Icon = positive ? Flame : TrendingDown
+  // The per-interval rate carries its sign here: it stands on its own at the
+  // end of the line, away from the yearly figure that says which way it runs.
+  const interval = t('fundingExtremes.perInterval', {
+    rate: `${cell.rate > 0 ? '+' : ''}${ratePercent(cell.rate, 3)}`,
+    hours: cell.intervalHours,
+  })
 
   return (
     <button
-      className="flex w-full items-center gap-2.5 border-b border-border/40 px-1.5 py-2 text-left last:border-0 hover:bg-muted/40"
+      className="-mx-2 cursor-pointer rounded-chip px-2 pt-[9px] pb-2.5 text-left text-xs text-muted-foreground outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       onClick={() => onOpen(cell.market, cell.pair)}
       type="button"
     >
-      <Icon
-        className={cn('size-3.5 shrink-0', positive ? 'text-up' : 'text-down')}
-      />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-mono text-[11px] font-semibold">
-          {base} · {cell.venueLabel}
+      <span className="flex items-baseline gap-2">
+        <span className="max-w-[60%] shrink-0 truncate font-display text-[17px] leading-[1.1] font-semibold tracking-[-0.03em] text-foreground">
+          {base}
         </span>
-        <span className="block truncate text-[10.5px] text-muted-foreground">
-          {subtitleOf(t, entry, percentile)}
+        <span className="min-w-0 truncate">
+          {t('fundingExtremes.where', {
+            venue: perpVenueName(cell.venueLabel),
+            tone:
+              annualized >= 0
+                ? t('fundingExtremes.crowdedLong')
+                : t('fundingExtremes.shortsPaying'),
+          })}
+        </span>
+        <span
+          className={cn(
+            'ml-auto shrink-0 font-mono text-sm leading-none font-semibold tabular-nums',
+            rateText(annualized),
+          )}
+        >
+          {signedPercent(annualized)}
         </span>
       </span>
-      <span
-        className={cn(
-          'shrink-0 font-mono text-[11px] tabular-nums',
-          positive ? 'text-up' : 'text-down',
-        )}
-      >
-        {signedPercent(annualized)}
-      </span>
+      {percentile === null ? (
+        <span className="mt-1.5 block truncate">{interval}</span>
+      ) : (
+        <>
+          <span
+            aria-hidden
+            className="relative mt-[11px] mb-[7px] block h-1.5 rounded-[3px] bg-raised"
+          >
+            {percentile !== 'pending' && (
+              <span
+                className="absolute -top-1 h-3.5 w-1.5 -translate-x-1/2 rounded-[3px] bg-foreground transition-[left] duration-500"
+                style={{
+                  left: `clamp(3px, ${percentile.toFixed(1)}%, calc(100% - 3px))`,
+                }}
+              />
+            )}
+          </span>
+          <span className="flex justify-between gap-3">
+            <span className="truncate">
+              {/* The SHARE of the month this rate beats, not an ordinal:
+                  "top 1%" survives translation into sixteen languages, "99th"
+                  does not. */}
+              {percentile === 'pending'
+                ? null
+                : percentile >= 50
+                  ? t('fundingExtremes.rangeTop', {
+                      pct: Math.max(Math.round(100 - percentile), 1),
+                    })
+                  : t('fundingExtremes.rangeBottom', {
+                      pct: Math.max(Math.round(percentile), 1),
+                    })}
+            </span>
+            <span className="shrink-0 tabular-nums">{interval}</span>
+          </span>
+        </>
+      )}
     </button>
   )
-}
-
-/**
- * Where this rate sits in its own month, or what it is paying right now.
- *
- * The percentile is the reading the pane exists for, but it arrives one round
- * trip late and never arrives at all from a venue with no public series. The
- * fallback is the same per-interval line the rail shipped with, so a row is
- * never blank and never claims a range it has not read.
- */
-function subtitleOf(
-  t: TFunction,
-  entry: FundingExtreme,
-  percentile: number | null,
-): string {
-  const { cell, annualized } = entry
-  if (percentile === null) {
-    return t('fundingExtremes.perInterval', {
-      rate: ratePercent(cell.rate),
-      hours: cell.intervalHours,
-    })
-  }
-  // Expressed as the SHARE of the month this rate beats, not as an ordinal:
-  // "top 1%" survives translation into sixteen languages, "99th" does not.
-  const range =
-    percentile >= 50
-      ? t('fundingExtremes.rangeTop', {
-          pct: Math.max(Math.round(100 - percentile), 1),
-        })
-      : t('fundingExtremes.rangeBottom', {
-          pct: Math.max(Math.round(percentile), 1),
-        })
-  const tone =
-    annualized >= 0
-      ? t('fundingExtremes.crowdedLong')
-      : t('fundingExtremes.shortsPaying')
-  return `${range} · ${tone}`
 }
 
 /** The live per-interval rate a history has to be ranked against. */

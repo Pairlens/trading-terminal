@@ -1,12 +1,12 @@
 ---
 title: Connect your AI
-description: The assistant is free and runs on an AI you bring. Use your ChatGPT plan, sign in with OpenRouter, paste an API key, or point it at a model on your own machine. Setup, costs, and where the key is kept.
+description: The assistant is free and runs on an AI you bring. Use your ChatGPT plan, sign in with OpenRouter, paste an API key, or point it at a model on your own machine. Setup, costs, choosing a model and its effort, and where the key is kept.
 group: traders
 parent: ai-copilot
 order: 2
 eyebrow: For traders
 updated: 25 DEC 2026
-readTime: 7 min read
+readTime: 8 min read
 ---
 
 Pairlens does not sell AI. The assistant, research reports and every other AI
@@ -35,7 +35,7 @@ AI**, with the choices under it. Connect one and the question sends
 itself.
 
 The same dialog opens from **Settings → Assistant → Connect your AI**, and from
-the chip in the assistant's header.
+**Connect AI** at the top of the assistant.
 
 ## Continue with ChatGPT
 
@@ -44,17 +44,18 @@ API bill.
 
 1. Choose **Continue with ChatGPT**. Your browser opens OpenAI's page.
 2. Sign in and allow plan usage for Pairlens.
-3. Come back. The terminal connects by itself and picks a model.
+3. Come back. The terminal connects by itself, picks a model and tells you which
+   one answers from now on.
 
 Your password and any verification code stay between you and OpenAI. The terminal
 never sees them.
 
-**Change the model.** Open the dialog and press **Edit** beside ChatGPT. The list
-is the one OpenAI offers your account.
+**Change the model.** The [chip at the top of the assistant](#choose-the-ai-its-model-and-its-effort)
+lists the models OpenAI offers your account.
 
 **See what you use.** OpenAI sets the limits, and they are shared with your other
-apps that use the plan. **Manage usage**, in the same dialog and in the menu of
-the assistant's header chip, opens that page in your ChatGPT settings.
+apps that use the plan. **Manage usage**, in the dialog and in the panel where you
+choose the model, opens that page in your ChatGPT settings.
 
 **Sign out.** **Sign out** in the dialog ends the session at OpenAI and deletes it
 from this computer. **Use a different account** replaces it.
@@ -71,7 +72,8 @@ your own OpenRouter credit and lists free models too.
 
 1. Choose **Sign in with OpenRouter**.
 2. Approve the request on OpenRouter's page.
-3. Come back. The key arrives by itself and the assistant is ready.
+3. Come back. The key arrives by itself, and the terminal says which model
+   answers from now on.
 
 In a browser the approval opens in a new tab that closes when it is done. In the
 desktop app it opens your browser and shows a short code to paste back. A code
@@ -84,7 +86,8 @@ stored like one you pasted.
 on `openrouter/free`, which picks one of OpenRouter's free models for each
 question. OpenRouter limits how many free requests you get per day, and free
 models vary in how well they call tools. An account with credit starts on
-`openrouter/auto`. Change the model at any time with **Edit** beside OpenRouter.
+`openrouter/auto`. Change the model at any time in the
+[chip at the top of the assistant](#choose-the-ai-its-model-and-its-effort).
 
 ## Paste an API key
 
@@ -92,22 +95,23 @@ An API key is a string from a provider's dashboard that lets a program use your
 account, billed to you by that provider. Choose **Paste an API key**, pick the
 provider, paste.
 
-| Provider      | Get a key                           | Default model             | Free tier   |
-| ------------- | ----------------------------------- | ------------------------- | ----------- |
-| OpenAI        | platform.openai.com/api-keys        | `gpt-4o-mini`             | No          |
-| Anthropic     | console.anthropic.com/settings/keys | `claude-sonnet-4-6`       | No          |
-| Google Gemini | aistudio.google.com/apikey          | `gemini-3.8-flash`        | Yes         |
-| xAI (Grok)    | console.x.ai                        | `grok-4.7`                | No          |
-| Groq          | console.groq.com/keys               | `llama-3.3-70b-versatile` | Yes         |
-| DeepSeek      | platform.deepseek.com/api_keys      | `deepseek-v4-flash`       | No          |
-| OpenRouter    | openrouter.ai/keys                  | `openrouter/auto`         | Some models |
+| Provider                          | Get a key                           | Default model             | Free tier   |
+| --------------------------------- | ----------------------------------- | ------------------------- | ----------- |
+| [OpenAI](/plugins/openai)         | platform.openai.com/api-keys        | `gpt-6.2-sol`             | No          |
+| [Anthropic](/plugins/anthropic)   | console.anthropic.com/settings/keys | `claude-opus-5-6`         | No          |
+| [Google Gemini](/plugins/gemini)  | aistudio.google.com/apikey          | `gemini-3.8-flash`        | Yes         |
+| [xAI (Grok)](/plugins/xai)        | console.x.ai                        | `grok-4.7`                | No          |
+| [Groq](/plugins/groq)             | console.groq.com/keys               | `llama-3.3-70b-versatile` | Yes         |
+| [DeepSeek](/plugins/deepseek)     | platform.deepseek.com/api_keys      | `deepseek-flash`          | No          |
+| [OpenRouter](/plugins/openrouter) | openrouter.ai/keys                  | `openrouter/auto`         | Some models |
 
 **The key is checked before it is saved.** A mistyped or revoked key is refused
 on the spot with the provider's own message, instead of connecting and failing
 on your first question.
 
-**The model is yours to change.** Each provider has a model field. Type any
-model id that provider offers.
+**The model is yours to change.** Pick one from the provider's own list, in the
+[chip at the top of the assistant](#choose-the-ai-its-model-and-its-effort). A
+model that is not on the list can be typed in the provider's model field.
 
 A chat subscription is not an API account. A ChatGPT or Claude plan does not
 include API usage, so a key is billed separately, even next to a ChatGPT sign-in. See
@@ -121,8 +125,8 @@ a company gateway.
 
 1. Choose **Use a local or custom model**.
 2. Enter the server address. It ends in `/v1`.
-3. Connect. The terminal reads the server's model list and picks the first one
-   unless you typed a name.
+3. Connect. The terminal reads the server's model list and starts with the first
+   one unless you typed a name.
 
 | Server    | Address                     |
 | --------- | --------------------------- |
@@ -150,14 +154,36 @@ chart and reads markets through tool calls, so pick a model that supports them.
 Web search is optional and separate. Without it the assistant and research
 reports work from market data. With it they can cite live sources.
 
-Add one from **Settings → Assistant → Add web search**: Tavily or Exa, each with
-its own key.
+Add one from **Settings → Assistant → Add web search**: [Tavily](/plugins/tavily)
+or [Exa](/plugins/exa), each with its own key.
 
-## Which AI is answering
+## Choose the AI, its model and its effort
 
-The chip in the assistant's header names the provider in use. Click it to switch
-between the ones you connected, or to manage them. You can connect several and
-change mid-conversation.
+The chip at the top of the assistant says who is answering: the provider's logo,
+the model and how hard it thinks. Click it and the panel opens over the
+conversation. The box you type in stays where it is.
+
+- **The AI.** One tile for each AI you connected, and **+** to connect another.
+- **The model.** The list comes from the provider, with the older models behind
+  one row. OpenRouter has hundreds, so there you get a search, the ones you used
+  lately, the newest, and the price per million tokens in and out.
+- **The effort.** The steps inside the model you chose. Higher steps think longer
+  before answering, take more time and cost more. Click a step, drag along them, or
+  use the arrow keys. A model without this setting says so.
+
+Every pick counts at once, for the conversation you are in and for new ones. Other
+conversations keep the AI they had. Each AI remembers its last model, and each
+model its last effort.
+
+Changing mid-conversation is fine. The new AI reads the conversation so far to carry
+on, and a line in the thread marks where it took over. If an answer is being
+written, the change counts from your next question.
+
+**Nothing here can leave you without an AI.** If a list does not load, the model in
+use keeps answering. If a provider refuses your key, whoever answered before goes
+on doing it until you fix the key.
+
+These choices stay on the device you made them on.
 
 ## When your provider says no
 
@@ -168,6 +194,8 @@ A failed answer names the reason instead of a generic error:
 - **Out of credit or over a limit.** Top up at the provider, or **Switch AI**.
 - **Rate limited.** Wait a moment and retry, or switch.
 - **Unknown model.** The model id set for that provider does not exist there.
+- **Declined.** The provider's own safety check stopped the answer. Ask it another
+  way, or pick another model.
 - **Usage limit reached.** Your ChatGPT plan has no room left for now. **Manage
   usage** opens your ChatGPT settings.
 - **Sign-in ended.** A ChatGPT sign-in expired or was removed in ChatGPT. Sign in

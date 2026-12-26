@@ -1,21 +1,23 @@
-<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="packages/design-system/logo/logo-on-dark.svg" />
+  <img src="packages/design-system/logo/logo-on-light.svg" alt="Pairlens" width="300" />
+</picture>
 
-<img src="docs/assets/wordmark.png" alt="Pairlens" width="520" />
+# Pairlens is a free trading terminal you can talk to
 
-**The local-first AI trading terminal. Your keys. Your machine. Your rules.**
+Crypto, perpetual futures, US stocks, prediction markets, on-chain tokens, memecoins and NFTs in one window, with professional charts and an AI assistant that can drive all of it. A desk like this usually costs thousands of dollars a year. This one costs nothing, your keys stay on your machine, and every line of it is public.
 
-The kind of trading desk that usually costs thousands of dollars a year: free, private, and entirely yours. 14 crypto spot exchanges, perpetual futures, US equities, prediction markets, NFT collections, on-chain DEX trading and a launchpad board for memecoins in one desk, with professional charts, an AI assistant that can drive all of it, and your keys on your machine.
+<a href="https://terminal.pairlens.finance"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/launch-dark.svg" /><img src="docs/assets/launch-light.svg" alt="Launch in browser" height="40" /></picture></a>&nbsp;
+<a href="https://pairlens.finance/install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/download-dark.svg" /><img src="docs/assets/download-light.svg" alt="Download for desktop" height="40" /></picture></a>
 
-[Website](https://pairlens.finance) · [Launch Web Terminal](https://terminal.pairlens.finance) · [Docs](https://pairlens.finance/docs) · [Download](https://github.com/Pairlens/trading-terminal/releases) · [Charts Engine](https://github.com/Pairlens/fast-financial-charts) · [X](https://x.com/pairlens)
+<a href="https://terminal.pairlens.finance"><img src="docs/assets/ask.svg" alt="What can I ask it? Go on, ask." width="100%" align="top" /></a><a href="https://terminal.pairlens.finance"><img src="docs/assets/demo.gif" alt="Pairlens in motion: Discover, the search opening a live BTC-USDT chart, the AI assistant asked to mark the important indicators and drawing them, and a market order placed on a paper account" width="100%" align="top" /></a><a href="https://terminal.pairlens.finance"><img src="docs/assets/ask-foot.svg" alt="" width="100%" align="top" /></a>
 
-[![CI](https://github.com/Pairlens/trading-terminal/actions/workflows/ci.yml/badge.svg)](https://github.com/Pairlens/trading-terminal/actions/workflows/ci.yml)
-[![License: FSL-1.1-Apache-2.0](https://img.shields.io/badge/License-FSL--1.1--Apache--2.0-blue.svg)](LICENSE.md)
-[![Platforms](https://img.shields.io/badge/platforms-macOS%20·%20Windows%20·%20Linux%20·%20Web-8b5cf6)](https://pairlens.finance/install)
-[![Built with Tauri](https://img.shields.io/badge/desktop-Tauri%202-24C8DB?logo=tauri&logoColor=white)](apps/desktop/)
+[Website](https://pairlens.finance) · [Docs](https://pairlens.finance/docs) · [Releases](https://github.com/Pairlens/trading-terminal/releases) · [Plugins](https://pairlens.finance/plugins) · [Charts engine](https://github.com/Pairlens/fast-financial-charts) · [X](https://x.com/pairlens)
 
-<a href="https://terminal.pairlens.finance"><img src="docs/assets/demo.gif" alt="Pairlens in motion: the Discover dashboard, a live BTC-USDT chart, the AI assistant asked to mark the important indicators, the guarded trade ticket, and the chart with the indicators drawn" width="100%" /></a>
-
-</div>
+[![CI](https://img.shields.io/github/actions/workflow/status/Pairlens/trading-terminal/ci.yml?branch=main&label=CI&style=flat-square&labelColor=14110d&color=ddb049)](https://github.com/Pairlens/trading-terminal/actions/workflows/ci.yml)
+[![License: FSL-1.1-Apache-2.0](https://img.shields.io/badge/license-FSL--1.1--Apache--2.0-ddb049?style=flat-square&labelColor=14110d&color=ddb049)](LICENSE.md)
+[![Runs on macOS, Windows, Linux and the web](https://img.shields.io/badge/runs%20on-macOS%20·%20Windows%20·%20Linux%20·%20Web-ddb049?style=flat-square&labelColor=14110d&color=ddb049)](https://pairlens.finance/install)
+[![Desktop app built with Tauri 2](https://img.shields.io/badge/desktop-Tauri%202-ddb049?style=flat-square&labelColor=14110d&color=ddb049)](apps/desktop/)
 
 > [!IMPORTANT]
 > **Before you trade with real money, check that your Pairlens is the official one.** The only official repository is [github.com/Pairlens/trading-terminal](https://github.com/Pairlens/trading-terminal). The official web terminal runs at [terminal.pairlens.finance](https://terminal.pairlens.finance), and the official desktop app comes from [pairlens.finance/install](https://pairlens.finance/install) or our [Releases page](https://github.com/Pairlens/trading-terminal/releases).
@@ -24,27 +26,22 @@ The kind of trading desk that usually costs thousands of dollars a year: free, p
 
 ## Why Pairlens
 
-- **Every market on one desk.** Trade spot on OKX, Binance, Coinbase, Kraken, and 10 more exchanges, US equities through Alpaca, event contracts on Kalshi and Polymarket, NFT collections on OpenSea, and on-chain DEXs across Solana, Ethereum, Base, Arbitrum, BNB Chain, and Polygon, side by side in the same interface.
-- **Your keys never leave your machine.** Market data streams directly from exchanges to you. API keys and wallet secrets live in your OS keychain on desktop, or in an encrypted local vault in the browser. There is no server between you and your exchange, and nothing to trust but your own machine.
-- **One AI assistant for the whole terminal.** It sits in a dock in the corner, follows you from the chart to the workbench to the bots page in one conversation, and it sees what you are looking at. 113 tools: read any market, drive the chart, run sourced research, write Python indicators and strategies, backtest them, deploy bots, build workflows and alerts. Trades it prepares are proposals you explicitly confirm, and it never overrides your risk guardrails, which are enforced below the AI, not by it. It runs on an AI you bring, and Pairlens sells none: sign in with OpenRouter, paste a key (OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek), or point it at a local model through Ollama or LM Studio. Requests go from your device straight to that provider.
-- **Professional charts, no paywall.** Powered by [Fast Financial Charts](https://github.com/Pairlens/fast-financial-charts), our own MIT-licensed WebGL2 engine: 90 indicators, 42 drawing tools, multi-pane layouts, and buttery live streaming. Write your own indicators in real Python, with pip packages, running locally in the terminal.
-- **Automation with guardrails.** Deterministic strategy signals, price and indicator alerts, and user-defined workflows. Everything that can place an order goes through the same guarded path with your risk limits.
-- **Make it yours.** Panels, workspaces, and 18 themes compose into whatever desk you want. Connectors, AI providers, data sources, and themes are plugins with a public SDK: install from the Plugin Store, build your own, or run a private registry for your team. Everything official is grouped into families (crypto exchanges, crypto futures, DEX, memecoins, equities, prediction markets, NFTs, AI providers, themes) you can switch off per user, or exclude from a build entirely. Anything you can't change in config, you can change in code. The full source is in the open, no watermark, no "contact sales".
+<a href="https://pairlens.finance/docs/workspaces"><img src="docs/assets/workspaces.webp" alt="Can I set it up my way? Move everything. A heatmap is dragged into a new column of an XRP board." width="58.3%" align="top" /></a><a href="https://pairlens.finance/docs/market-discovery"><img src="docs/assets/discovery.webp" alt="What is moving today? All of this. The Discover page, with the whole market, Fear and Greed and the biggest movers." width="41.6%" align="top" /></a>
+<a href="https://pairlens.finance/docs/custom-python-indicators"><img src="docs/assets/indicators.webp" alt="Can I write indicators? In Python. SuperTrend in real Python beside a live chart, with a slider for each input." width="42.6%" align="top" /></a><a href="https://pairlens.finance/plugins"><img src="docs/assets/plugin-store.webp" alt="What if I only trade crypto? Mix and match. The Plugin Store, with exchanges, AI providers and themes to install." width="57.3%" align="top" /></a>
 
-<table>
-  <tr>
-    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/discovery.webp" alt="Discovery: markets overview, Fear and Greed, live news" /></a><p align="center"><sub><b>Discover</b> · markets, news, Fear &amp; Greed, top coins</sub></p></td>
-    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/workspaces.webp" alt="Workspaces: the Cross-Venue Desk, one pair quoted on every venue beside the chart, tape, order book and ticket" /></a><p align="center"><sub><b>Workspaces</b> · parameterized multi-pane desks from the store</sub></p></td>
-  </tr>
-  <tr>
-    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/indicators.webp" alt="Python indicator workbench: SuperTrend in real Python next to a live chart" /></a><p align="center"><sub><b>Python indicators</b> · real Python with pip packages, run locally</sub></p></td>
-    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/plugin-store.webp" alt="Plugin Store: connectors, AI providers, and themes as installable plugins" /></a><p align="center"><sub><b>Plugin Store</b> · connectors, AI providers, and themes</sub></p></td>
-  </tr>
-</table>
+- **Bitcoin. Apple. One window.** Spot on OKX, Binance, Coinbase, Kraken and 10 more exchanges, perpetual futures on five, US stocks through Alpaca, event contracts on Kalshi and Polymarket, NFT collections on OpenSea, and on-chain tokens and memecoins across Solana, Ethereum, Base, Arbitrum, BNB Chain and Polygon.
+- **Your keys never leave your machine.** Prices stream straight from the exchange to you, and your orders go straight back. API keys and wallet secrets live in your OS keychain on desktop, or in an encrypted vault in the browser. No Pairlens server sits in between.
+- **One assistant for the whole terminal.** It opens from one button on every page, sees what you are looking at, and stays in the same conversation from the chart to the bots. It has 113 tools: read any market, drive the chart, run sourced research, write Python indicators and strategies, backtest them, deploy bots, build workflows and alerts.
+- **You are in charge.** A trade it prepares is a proposal until you confirm it. Your risk guardrails are enforced below the AI, not by it, and bots, alerts and workflows place their orders through the same guarded path.
+- **It runs on the AI you already have.** Sign in with OpenRouter, use your ChatGPT plan in the desktop app, paste a key (OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek), or point it at a local model through Ollama or LM Studio. Requests go from your device straight to that provider. Pairlens sells no AI.
+- **Professional charts, no paywall.** They run on [Fast Financial Charts](https://github.com/Pairlens/fast-financial-charts), our own open source WebGL2 engine: 91 indicators, 42 drawing tools, 16 chart types. Write your own indicators in real Python, with pip packages, running on your machine.
+- **Make it yours.** Panels, workspaces and 18 themes make whatever desk you want. Exchanges, AI providers, data sources and themes are plugins with a public SDK: install them from the Plugin Store, build your own, or run a private registry for your team. Only trade crypto? Switch off the rest, or leave it out of your build. What you can't change in the settings, you can change in the code.
 
 ## Get started
 
-Three ways in, no account required for any of them:
+<a href="https://pairlens.finance/install"><img src="docs/assets/same-terminal.svg" alt="Browser or app? Same terminal." width="100%" /></a>
+
+Three ways in, and none of them asks for an account:
 
 - **In your browser, right now.** [terminal.pairlens.finance](https://terminal.pairlens.finance) runs the full terminal with nothing to install. On a phone, the same URL becomes a chart-centric mobile trading terminal. Eight venues (Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures, Kraken Futures) don't serve browsers and need the desktop app; the other fourteen plus DEXs work everywhere.
 - **On your desktop.** The Tauri app for macOS, Windows, and Linux is the primary distribution: OS-keychain credential storage, background bots, and automatic updates. Builds are published on the [Releases page](https://github.com/Pairlens/trading-terminal/releases) as they ship.
@@ -76,7 +73,7 @@ Prefer fully offline? `PAIRLENS_STANDALONE=1 bun run dev` turns off every cloud 
 
 ## Connectors
 
-Bundled on a fresh install. All 17 crypto venues support both market data and trading:
+Bundled on a fresh install. All 19 crypto exchanges, spot and futures, support both market data and trading:
 
 | Type               | Connectors                                                                                                                        |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,20 +117,21 @@ Everything above runs without any Pairlens server. Optional cloud conveniences (
 
 ## Development
 
-| Command                    | What it does                                     |
-| -------------------------- | ------------------------------------------------ |
-| `bun run dev`              | Terminal (Vite dev server)                       |
-| `bun run dev:desktop`      | Tauri desktop app (requires Rust toolchain)      |
-| `bun run dev:terminal`     | Terminal only                                    |
-| `bun run dev:registry`     | Plugin registry only                             |
-| `bun run build`            | Build all workspaces (Turborepo)                 |
-| `bun run typecheck`        | TypeScript strict check across all workspaces    |
-| `bun run lint`             | ESLint across all workspaces                     |
-| `bun run test`             | All TypeScript tests                             |
-| `bun run test:conformance` | Cross-connector market-data/order contract suite |
-| `bun run conformance`      | Same suite, live per-connector grid              |
-| `bun run format`           | Prettier format                                  |
-| `bun run create:plugin`    | Scaffold a new plugin                            |
+| Command                    | What it does                                         |
+| -------------------------- | ---------------------------------------------------- |
+| `bun run dev`              | Terminal (Vite dev server)                           |
+| `bun run dev:desktop`      | Tauri desktop app (requires Rust toolchain)          |
+| `bun run dev:terminal`     | Terminal only                                        |
+| `bun run dev:registry`     | Plugin registry only                                 |
+| `bun run build`            | Build all workspaces (Turborepo)                     |
+| `bun run typecheck`        | TypeScript strict check across all workspaces        |
+| `bun run lint`             | ESLint across all workspaces                         |
+| `bun run check-look`       | Colours and styles that are not in the design system |
+| `bun run test`             | All TypeScript tests                                 |
+| `bun run test:conformance` | Cross-connector market-data/order contract suite     |
+| `bun run conformance`      | Same suite, live per-connector grid                  |
+| `bun run format`           | Prettier format                                      |
+| `bun run create:plugin`    | Scaffold a new plugin                                |
 
 Run a single package's tests with `bun test packages/<name>`. Every git worktree gets its own derived dev ports, so multiple checkouts can run `bun run dev` in parallel.
 
@@ -170,7 +168,8 @@ packages/
   notification-engine/     Notification rules and delivery
   persistence/             Local/remote persistence adapters
   shared/                  Shared types (client/server API contract)
-  ui/                      ShadCN + Tailwind v4 component library
+  ui/                      shadcn primitives in our look
+  design-system/           The look: colours, components and rules, for the site and the terminal
 examples/                  Example third-party plugins
 ```
 
@@ -184,7 +183,11 @@ For development you don't need it either: `bun run dev` targets the hosted insta
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup, the pre-PR checklist, and how licensing and the CLA work for contributions, and [SECURITY.md](SECURITY.md) for how to report vulnerabilities. Detailed architecture notes live in [CLAUDE.md](CLAUDE.md).
 
+If Pairlens is useful to you, a star helps other traders find it.
+
 ## License
+
+<a href="https://pairlens.finance/licensing"><img src="docs/assets/small-print.svg" alt="Where is the small print? We made it clear." width="100%" /></a>
 
 Pairlens is source-available under the [Functional Source License](LICENSE.md) (FSL-1.1-Apache-2.0). In practice:
 
@@ -193,9 +196,3 @@ Pairlens is source-available under the [Functional Source License](LICENSE.md) (
 - **Charts are MIT.** The [Fast Financial Charts](https://github.com/Pairlens/fast-financial-charts) engine lives in its own repo under plain MIT, commercial use included.
 
 Why not plain MIT for everything? Because the point of Pairlens is to stay a free, transparent alternative to the big trading platforms, and the FSL stops one of them from taking the code and selling it back as a closed product. The reasoning is spelled out in [CONTRIBUTING.md](CONTRIBUTING.md) and on [pairlens.finance](https://pairlens.finance/licensing).
-
-## Star history
-
-If Pairlens is useful to you, a star helps other traders find it.
-
-[![Star History Chart](https://api.star-history.com/svg?repos=Pairlens/trading-terminal&type=Date)](https://star-history.com/#Pairlens/trading-terminal&Date)

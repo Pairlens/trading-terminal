@@ -49,7 +49,7 @@ export function Shimmer({
       aria-hidden
       className={cn(
         'block rounded-sm',
-        still ? 'bg-muted' : 'skeleton-shimmer',
+        still ? 'bg-well' : 'skeleton-shimmer',
         className,
       )}
       style={

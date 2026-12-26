@@ -88,7 +88,6 @@ export const binanceMarketConnectorManifest: PluginManifest =
     displayName: 'Binance',
     marketId: 'binance',
     icon: ICON_URL,
-    gradient: 'from-amber-400 to-amber-500',
     abbr: 'BN',
     tickerSnapshot: true,
     triggerOrders: true,

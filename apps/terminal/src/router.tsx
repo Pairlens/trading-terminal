@@ -8,24 +8,18 @@ import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query
 // Import the generated route tree
 import { routeTree } from './routeTree.gen'
 import { createQueryClient } from './lib/query-client'
+import { LandingButton, LandingPage } from './components/chrome/landing-page'
 
 function NotFound() {
   const { t } = useTranslation()
   return (
-    <div className="flex h-svh flex-col items-center justify-center gap-4 text-center">
-      <p className="font-mono text-6xl font-bold text-muted-foreground/30">
-        404
-      </p>
-      <p className="text-sm text-muted-foreground">
-        {t('routes.notFound.title')}
-      </p>
-      <a
-        href="/"
-        className="text-sm text-primary underline underline-offset-4 hover:text-primary/80"
-      >
-        {t('routes.goHome')}
-      </a>
-    </div>
+    <LandingPage
+      ground="gold"
+      picture={<p className="font-mono text-[15px] font-semibold">404</p>}
+      title={t('routes.notFound.title')}
+    >
+      <LandingButton render={<a href="/">{t('routes.goHome')}</a>} />
+    </LandingPage>
   )
 }
 

@@ -12,8 +12,8 @@
       body {
         width: 100%;
         height: 100%;
-        /* Matches the app's dark --background token (oklch(13.5% 0.006 74))
-           so splash → terminal is a continuous surface, not a color jump. */
+        /* The dark --background of tokens.css, so splash → terminal is one
+           continuous surface and not a jump in colour. */
         background: #0a0806;
         display: flex;
         align-items: center;
@@ -23,16 +23,13 @@
         user-select: none;
       }
       img {
-        /* The wordmark is 5.2:1, so width is what sets its presence on a
-           480x320 window: at the old 52% cap it read as a sticker lost in
-           the middle of the frame. 72% leaves a clear margin either side. */
-        max-width: 72%;
-        max-height: 52%;
-        object-fit: contain;
+        /* The logo is 8.6:1 and the window is 480x320, so the width is what
+           sets its presence. */
+        width: 72%;
       }
     </style>
   </head>
   <body>
-    <img src="/wordmark.webp" alt="" />
+    <img src="/logo-on-dark.svg" alt="" />
   </body>
 </html>

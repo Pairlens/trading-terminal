@@ -21,28 +21,30 @@
  * nothing.
  */
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Loader2, Unplug } from 'lucide-react'
 
 import {
   formatInstrumentRef,
+  isTokenAddress,
   normalizeInstrumentClass,
   normalizeInstrumentId,
   toWatchlistRef,
 } from '@pairlens/shared/market-ref'
+import { isNftChain } from '@pairlens/shared/nft-types'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 
 import type { MarketOption } from '@/hooks/use-available-markets'
 import { track } from '@/lib/analytics-events'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
 import { TerminalTopBar } from '@/components/terminal/terminal-top-bar'
-import { RecentTickersMarquee } from '@/components/terminal/recent-tickers-marquee'
+import { MessageAction, PageMessage } from '@/components/chrome/page-message'
+import { BoardGhost } from '@/components/layout/board-ghost'
 import { LayoutShell } from '@/components/layout/layout-shell'
-import {
-  useRecentPairs,
-  useRecentTickersMarqueeEnabled,
-} from '@/lib/recent-tickers'
+import { NftItemPage } from '@/components/nft/nft-item-page'
+import { NftNamePage } from '@/components/nft/nft-name-page'
+import { useRecentPairs } from '@/lib/recent-tickers'
+import { InstrumentDeskProvider } from '@/lib/instrument-desk-context'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useMarketData } from '@/lib/market-data-provider'
 import {
@@ -71,36 +73,37 @@ import { chartLinkProps } from '@/lib/market-ref/link'
  * inside the instrument rather than part of its identity: the event is what is
  * watched, linked and charted, and the leg is which side of it you are looking
  * at right now. Every other class ignores it.
+ *
+ * `?item=` is the same idea for a collection: the one token of it whose page
+ * is open. The collection stays the instrument, with its floor and its chart.
  */
 export const Route = createFileRoute('/_terminal/$cls/$market/$id')({
   component: ChartTerminalPage,
-  validateSearch: (search: Record<string, unknown>): { o?: string } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { o?: string; item?: string } => {
     const outcome = search['o']
-    return typeof outcome === 'string' && outcome.trim() !== ''
-      ? { o: outcome }
-      : {}
+    // The router reads `?item=8191` as a number.
+    const item = String(search['item'] ?? '').trim()
+    return {
+      ...(typeof outcome === 'string' && outcome.trim() !== ''
+        ? { o: outcome }
+        : {}),
+      ...(item ? { item } : {}),
+    }
   },
 })
 
-/** A full-page version of the pane empty states: say what is wrong, and where to go. */
-function RouteMessage({
-  title,
-  description,
-  action,
-}: {
-  title: string
-  description: string
-  action?: React.ReactNode
-}) {
+/** The way out of a page no connector can serve. */
+function ManageConnectors() {
+  const { t } = useTranslation()
   return (
-    <main className={PAGE_FRAME}>
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 text-muted-foreground">
-        <Unplug className="size-10 opacity-40" />
-        <p className="text-sm font-medium">{title}</p>
-        <p className="max-w-xs text-center text-xs opacity-70">{description}</p>
-        {action}
-      </div>
-    </main>
+    <MessageAction
+      nativeButton={false}
+      render={<Link to="/plugins" search={{ tab: 'markets' }} />}
+    >
+      {t('routes.noConnectors.manage')}
+    </MessageAction>
   )
 }
 
@@ -116,39 +119,30 @@ function ChartTerminalPage() {
 
   if (mdStatus !== 'connected' || markets.length === 0) {
     if (!pluginsReady) {
-      return (
-        <main className={PAGE_FRAME}>
-          <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="size-6 animate-spin text-muted-foreground/60" />
-          </div>
-        </main>
-      )
+      return <BoardGhost workspace={cls ? pairWorkspaceFor(cls) : undefined} />
     }
 
     return (
-      <RouteMessage
+      <PageMessage
         title={t('routes.noConnectors.title')}
-        description={t('routes.noConnectors.description')}
-        action={
-          <Link
-            to="/plugins"
-            search={{ tab: 'markets' }}
-            className="mt-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent/80"
-          >
-            {t('routes.noConnectors.manage')}
-          </Link>
-        }
-      />
+        body={t('routes.noConnectors.description')}
+      >
+        <ManageConnectors />
+      </PageMessage>
     )
   }
 
   // An address that names no class is a typo or a stale link, not a chart.
   if (!cls) {
     return (
-      <RouteMessage
+      <PageMessage
         title={t('routes.unknownClass.title')}
-        description={t('routes.unknownClass.description', { cls: params.cls })}
-      />
+        body={t('routes.unknownClass.description', { cls: params.cls })}
+      >
+        <MessageAction nativeButton={false} render={<Link to="/" />}>
+          {t('routes.goHome')}
+        </MessageAction>
+      </PageMessage>
     )
   }
 
@@ -156,23 +150,24 @@ function ChartTerminalPage() {
   // resolver is lenient: a link naming a venue the user has not installed
   // says so and offers the store, rather than quietly charting a different
   // venue's tape under the same address.
-  if (!markets.some((m) => m.value === marketId)) {
+  //
+  // A collection's venue is its CHAIN, and one connector answers for six of
+  // them under a single entry. Solana and Optimism are chains no swap venue
+  // here is named after, so asking the list alone refused every collection on
+  // them right after Discovery had offered it.
+  const served =
+    markets.some((m) => m.value === marketId) ||
+    (cls === 'nft' &&
+      isNftChain(marketId) &&
+      markets.some((m) => m.assetClasses.includes('nft')))
+  if (!served) {
     return (
-      <RouteMessage
+      <PageMessage
         title={t('routes.unknownVenue.title')}
-        description={t('routes.unknownVenue.description', {
-          venue: params.market,
-        })}
-        action={
-          <Link
-            to="/plugins"
-            search={{ tab: 'markets' }}
-            className="mt-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent/80"
-          >
-            {t('routes.noConnectors.manage')}
-          </Link>
-        }
-      />
+        body={t('routes.unknownVenue.description', { venue: params.market })}
+      >
+        <ManageConnectors />
+      </PageMessage>
     )
   }
 
@@ -180,6 +175,11 @@ function ChartTerminalPage() {
     cls,
     market: marketId,
     id: normalizeInstrumentId(cls, params.id),
+  }
+
+  // Search knows a collection by its name, and only its contract has a board.
+  if (ref.cls === 'nft' && isNftChain(marketId) && !isTokenAddress(ref.id)) {
+    return <NftNamePage chain={marketId} name={params.id.toLowerCase()} />
   }
 
   const marketCreds = credentials.filter((c) => c.market === ref.market)
@@ -434,8 +434,15 @@ function ChartTerminalBody({
   const { setActivePair } = useActivePair()
   const { warmupMarket } = useMarketData()
   const [workspacesOpen, setWorkspacesOpen] = useState(false)
-  const [marqueeEnabled] = useRecentTickersMarqueeEnabled()
   const [, trackRecentPair] = useRecentPairs()
+
+  // One token of a collection takes the board's place. The collection stays
+  // the instrument: same tab, same star, and its board one click back.
+  const { item: tokenId } = Route.useSearch()
+  const nftItem =
+    marketRef.cls === 'nft' && tokenId && isNftChain(marketRef.market)
+      ? { chain: marketRef.market, contract: marketRef.id, tokenId }
+      : null
 
   // Record every visited market — pickers only track their own navigations, so
   // direct links and marquee jumps must feed the recents history too.
@@ -462,29 +469,44 @@ function ChartTerminalBody({
     })
   }, [marketRef.id, marketRef.market, marketRef.cls])
 
+  const desk = useMemo(
+    () => ({
+      pairKey: marketRef.id,
+      streamPairKey: pairKey,
+      market,
+      marketOptions: markets,
+      assetClass: marketRef.cls,
+      isWatched,
+      onStarClick: () => openAddDialog(toWatchlistRef(marketRef)),
+      onMarketChange: setMarket,
+      onMarketHover: (m: string) => warmupMarket(m, pairKey, timeframe),
+    }),
+    [
+      marketRef,
+      pairKey,
+      market,
+      markets,
+      isWatched,
+      openAddDialog,
+      setMarket,
+      warmupMarket,
+      timeframe,
+    ],
+  )
+
   return (
-    <main className={PAGE_FRAME}>
-      {/* The bar first, the recents under it. Every screen in the terminal
-          opens with the same 44px row, so moving between Discovery and a
-          trade page never shifts the controls down by a strip of tickers. */}
-      <TerminalTopBar
-        marketOptions={markets}
-        pairKey={marketRef.id}
-        streamPairKey={pairKey}
-        assetClass={marketRef.cls}
-        isWatched={isWatched}
-        onStarClick={() => openAddDialog(toWatchlistRef(marketRef))}
-        market={market}
-        onMarketChange={setMarket}
-        onMarketHover={(m) => warmupMarket(m, pairKey, timeframe)}
-        onPairHover={(p) => warmupMarket(market, p, timeframe)}
-        workspacesOpen={workspacesOpen}
-        onWorkspacesOpenChange={setWorkspacesOpen}
-      />
+    <InstrumentDeskProvider desk={desk}>
+      <main className={PAGE_FRAME}>
+        <TerminalTopBar
+          current={marketRef}
+          onPairHover={(p) => warmupMarket(market, p, timeframe)}
+          workspacesOpen={workspacesOpen}
+          onWorkspacesOpenChange={setWorkspacesOpen}
+          board={!nftItem}
+        />
 
-      {marqueeEnabled && <RecentTickersMarquee current={marketRef} />}
-
-      <LayoutShell />
-    </main>
+        {nftItem ? <NftItemPage {...nftItem} /> : <LayoutShell />}
+      </main>
+    </InstrumentDeskProvider>
   )
 }

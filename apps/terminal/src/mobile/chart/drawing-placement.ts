@@ -34,6 +34,7 @@ import type {
   DrawingToolType,
   PathShapePreset,
 } from '@pairlens/fast-financial-charts/types'
+import { drawingHue } from '@/lib/drawing-look'
 
 /**
  * How far above the fingertip the reticle floats, in px.
@@ -154,21 +155,46 @@ export function reticleForTouch(
   )
 }
 
+export type BarPart = 'open' | 'high' | 'low' | 'close'
+
+/** How near the reticle has to be to one of the bar's prices, in px. */
+const MAGNET_REACH_PX = 14
+
+/**
+ * The magnet, for a finger: the price of the bar under the reticle it is
+ * closest to, or null when it is close to none of them.
+ *
+ * Highs and lows win a tie. They are what a trend line is drawn through, and
+ * on a bar without a wick they are the same number as the open or the close.
+ */
+export function nearestBarPrice(
+  bar: Record<BarPart, number>,
+  y: number,
+  toY: (price: number) => number | null | undefined,
+): { part: BarPart; price: number; y: number } | null {
+  let best: { part: BarPart; price: number; y: number } | null = null
+  for (const part of ['high', 'low', 'close', 'open'] as const) {
+    const at = toY(bar[part])
+    if (at == null) continue
+    const away = Math.abs(at - y)
+    if (away > MAGNET_REACH_PX) continue
+    if (best && away >= Math.abs(best.y - y)) continue
+    best = { part, price: bar[part], y: at }
+  }
+  return best
+}
+
 // ── Drawing construction ─────────────────────────────────────────────────
 
-/** `DEFAULT_DRAWING_COLOR` in the charts package's drawing models. */
-const DEFAULT_COLOR = '#ffb020'
 /** `DEFAULT_DRAWING_LINE_WIDTH` in the charts package's drawing models. */
 const DEFAULT_LINE_WIDTH = 1.5
 
-/** Per-tool overrides of the two constants above, from each tool's factory. */
-const TOOL_PAINT: Partial<
-  Record<DrawingToolType, { color?: string; lineWidth?: number }>
-> = {
-  'long-position': { color: '#22c55e', lineWidth: 1 },
-  'short-position': { color: '#ef4444', lineWidth: 1 },
-  measure: { color: '#8b8b8b', lineWidth: 1 },
-  text: { lineWidth: 1 },
+/** The tools whose factory draws a thinner line than that. */
+const TOOL_LINE_WIDTHS: Partial<Record<DrawingToolType, number>> = {
+  'long-position': 1,
+  'short-position': 1,
+  measure: 1,
+  text: 1,
 }
 
 /** `DEFAULT_FIB_LEVELS` / `DEFAULT_FIB_EXTENSION_LEVELS`, per tool. */
@@ -224,11 +250,11 @@ export function buildPlacedDrawing(
   const needed = placementPointCount(tool)
   if (needed === 0 || points.length < needed) return null
 
-  const paint = TOOL_PAINT[tool]
   const override = input.styleDefaults?.[tool]
   const base = {
-    color: override?.color ?? paint?.color ?? DEFAULT_COLOR,
-    lineWidth: override?.lineWidth ?? paint?.lineWidth ?? DEFAULT_LINE_WIDTH,
+    color: override?.color ?? drawingHue(tool),
+    lineWidth:
+      override?.lineWidth ?? TOOL_LINE_WIDTHS[tool] ?? DEFAULT_LINE_WIDTH,
     ...(override?.lineStyle !== undefined
       ? { lineStyle: override.lineStyle }
       : {}),

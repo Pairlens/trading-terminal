@@ -20,8 +20,10 @@
  * (`desktopOnly`) carries no events, so it contributes nothing here. Naming it
  * is the caller's job — see `desktopOnlyLabels`.
  */
+import type { TFunction } from 'i18next'
 import type { PredictionEventSummary } from '@pairlens/shared/instrument-types'
 import type { PredictionVenueResult } from '@/hooks/use-prediction-events'
+import { formatResolutionDate, formatTimeUntil } from '@/lib/format-time'
 
 export type PredictionEventRow = {
   /** Venue market id the event came from: 'polymarket', 'kalshi', … */
@@ -34,6 +36,40 @@ export type PredictionEventRow = {
 /** When an event resolves, taking the first market's date when it has none. */
 export function eventEndMs(event: PredictionEventSummary): number | undefined {
   return event.endMs ?? event.markets[0]?.endMs
+}
+
+/** A day away it is a deadline, further out it is a date. */
+const SOON_MS = 48 * 60 * 60_000
+
+/** "Closes in 3h", "Resolves Jan 28", or null for a question with no end. */
+export function eventWhen(
+  t: TFunction,
+  endMs: number | undefined,
+  now: number = Date.now(),
+): string | null {
+  if (endMs === undefined) return null
+  return endMs - now < SOON_MS
+    ? t('mobile.predictions.closesIn', { time: formatTimeUntil(endMs) })
+    : t('mobile.predictions.resolvesShort', {
+        date: formatResolutionDate(endMs),
+      })
+}
+
+/**
+ * The subjects on the board, the fullest first. Read off the rows rather than
+ * off the taxonomy, so no pick ever opens on nothing.
+ */
+export function categoriesOf(
+  rows: ReadonlyArray<PredictionEventRow>,
+): Array<string> {
+  const counts = new Map<string, number>()
+  for (const { event } of rows) {
+    if (!event.category) continue
+    counts.set(event.category, (counts.get(event.category) ?? 0) + 1)
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([category]) => category)
 }
 
 /** An event nobody can act on is not worth a row. */

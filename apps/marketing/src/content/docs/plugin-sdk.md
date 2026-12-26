@@ -4,7 +4,7 @@ description: Extend Pairlens with capability-based plugins for connectors, AI pr
 group: builders
 order: 1
 eyebrow: For builders
-updated: 16 DEC 2026
+updated: 24 DEC 2026
 readTime: 5 min read
 ---
 
@@ -57,6 +57,16 @@ reload. That is how each asset class ships its own default pair layout.
 
 Chat and research are not separate capabilities. Both use `ai:inference` with a
 runtime `purpose` selector.
+
+An `ai:inference` plugin returns its model from
+`getLanguageModel(purpose, choice)`. `choice.model` is the model id the user
+picked, and it wins over the plugin's own setting. To give the user something to
+pick from, add `listModels()`: it resolves to an array of `{ id, name }`, with
+optional `shortName`, `efforts` (the thinking levels the model takes, such as
+`['low', 'medium', 'high']`), `defaultEffort`, `older` and `price`. A plugin
+without it still works, and the picker shows the one model it is set to. Reject
+with an error that carries the HTTP `status`, so a refused key can be told from a
+server that is down.
 
 ## What the host provides
 

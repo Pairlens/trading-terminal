@@ -1,74 +1,66 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Venue picker (blueprint §D.20 — the design's one acknowledged gap, built
- * consistently with the pair picker).
+ * Where to trade what is on the chart: one tile per venue.
  *
- * It wears the pair picker's frame, not a full-screen overlay's. Picking a
- * pair and picking a venue are the same act on this surface — "what am I
- * looking at?" — and shipping one as a sheet that slides over the chart and
- * the other as a screen that replaces it made the second feel like leaving
- * the app. Same full-height `MobileSheet`, same header row with a Cancel
- * beside the title, same `MobileRow` list, same tab-bar clearance at the
- * bottom.
+ * Venues this build cannot reach are SHOWN and explained rather than filtered
+ * out: hiding them makes the product look smaller than it is, and the tile is
+ * the way to the page that says why.
  *
- * Venues this build cannot reach are SHOWN, disabled and explained, rather
- * than filtered out. Hiding four of fifteen connectors makes the product look
- * smaller than it is, and the design already establishes that venue capability
- * is surfaced rather than concealed (the context bar's `read-only` tag says
- * the same kind of thing about a venue the user *can* reach).
+ * Venues from another ASSET CLASS are filtered out entirely. "Needs the
+ * desktop app" is a venue you could reach elsewhere; a spot exchange under an
+ * event contract is not a venue at all for this market, and offering it only
+ * bought a dark screen.
  *
- * Venues from another ASSET CLASS are a different matter and are filtered out
- * entirely. "Desktop only" is a venue you could reach elsewhere; a spot
- * exchange under an event contract is not a venue at all for this market, and
- * offering it only bought a dark screen.
- *
- * With one exception, which earns its own section: a spot pair and its linear
- * perpetual are one asset under two ids (`crossClassVenuesFor`). Tapping a
- * perp venue under BTC-USDT is not a dead choice, it is BTC-USDT-USDT, so the
- * section header says so and the tap moves the pair, the class and the venue
- * in one commit. Two commits would paint a frame of the perps ticket with the
- * spot key still in it.
+ * With one exception, which earns its own block: a spot pair and its linear
+ * perpetual are one asset under two ids (`crossClassVenuesFor`). Pressing a
+ * perp venue under BTC-USDT moves the pair, the class and the venue in one
+ * commit. Two commits would paint a frame of the perps ticket with the spot
+ * key still in it.
  *
  * Hover pre-connect is meaningless on touch, so the warmup fires on
- * `pointerdown` instead — which is roughly a tap's worth of head start on the
- * socket handshake, and the whole of what hovering bought on the desktop.
+ * `pointerdown`: roughly a tap's worth of head start on the handshake.
  *
- * Every reachable row is ASKED whether it carries the pair on screen, the
- * moment the sheet opens (`useVenueListings`, shared with the desktop empty
- * state). A venue that answers "no such market" is crossed and disabled, the
- * same treatment a desktop-only venue gets and for the same reason: the list is
- * the recovery from a pair that would not load, and a picker that answers that
- * with fourteen equally plausible rows just charges another socket handshake
- * for the same wall. A venue that could not be asked keeps no mark and stays
- * tappable — a cross means the venue said no, never that nobody answered.
+ * Every reachable venue is ASKED whether it carries the pair, the moment the
+ * sheet opens (`useVenueListings`, shared with the desktop). One that answers
+ * "no such market" says so and cannot be pressed: this sheet is the recovery
+ * from a pair that would not load, and fourteen equally plausible tiles just
+ * charge another handshake for the same wall. One that could not be asked
+ * keeps no mark and stays open: a refusal means the venue said no, never that
+ * nobody answered.
  */
 import { memo, useCallback } from 'react'
-import { ArrowLeftRight, Check, Eye, Loader2, Lock, X } from 'lucide-react'
+import { Check, ChevronRight, Loader2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 import { useMobileActions, useMobileFocus } from '../mobile-focus-context'
-import { useVenueTradePermission } from '../lib/venue-permission'
-import { VENUE_KIND_KEY, venueKindOf } from '../lib/venue-kind'
-import { MobileRow } from '../primitives/mobile-row'
-import { MobileSheet, useSheetExit } from '../primitives/mobile-sheet'
+import {
+  useTradesOnPaper,
+  useVenueTradePermission,
+} from '../lib/venue-permission'
+import { IconButton, SCREEN_TITLE } from '../primitives/phone-kit'
+import { PickerSheet, usePickerMotion } from '../primitives/picker-sheet'
 import { PRESS } from '../primitives/press'
+import { flyToChip } from './search/fly-to-chip'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
-import type { LucideIcon } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
+import type { MobileOverlay } from '../mobile-focus-context'
 import type { MarketOption } from '@/hooks/use-available-markets'
 import type { VenueListingStatus } from '@/hooks/use-venue-listings'
-import type { MobileOverlay } from '../mobile-focus-context'
-import { haptic } from '@/lib/haptics'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useVenueListings } from '@/hooks/use-venue-listings'
-import { useMarketData } from '@/lib/market-data-provider'
-import { useChartConfig } from '@/lib/chart-terminal-context'
-import { crossClassVenuesFor, venuesForClass } from '@/lib/market-ref/resolve'
-import { assetClassVisual } from '@/lib/asset-class/visuals'
 import { track } from '@/lib/analytics-events'
+import { assetClassVisual } from '@/lib/asset-class/visuals'
+import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
+import { useChartConfig } from '@/lib/chart-terminal-context'
+import { fitTitle } from '@/lib/fit-title'
+import { haptic } from '@/lib/haptics'
+import { useMarketData } from '@/lib/market-data-provider'
+import { crossClassVenuesFor, venuesForClass } from '@/lib/market-ref/resolve'
+import { perpTicker } from '@/lib/pairs'
 
-/** Stable identity for the no-section case, so the probe effect stays quiet. */
+/** Stable identity for the no-block case, so the probe effect stays quiet. */
 const EMPTY_VENUES: Array<MarketOption> = []
 
 type VenuePickerScreenProps = {
@@ -83,77 +75,62 @@ export default memo(function VenuePickerScreen({
   const { t } = useTranslation()
   const { focusedPair, focusedInstrument, focusedClass, focusedVenue } =
     useMobileFocus()
-  const { setFocusedPair, setFocusedVenue } = useMobileActions()
+  const { pushOverlay, setFocusedPair, setFocusedVenue } = useMobileActions()
   const { markets } = useAvailableMarkets()
-  // `availableMarkets` is the adapter list the kind tag is derived from; the
-  // desktop-only rows below are plain `MobileRow`s with no hook of their own.
-  const { warmupMarket, availableMarkets } = useMarketData()
+  const { warmupMarket } = useMarketData()
   const { timeframe } = useChartConfig()
-  // Every dismiss routes through `requestClose` so the sheet gets to play its
-  // exit before the overlay stack unmounts this screen. `overlay` is the
-  // reopen key: a second tap on the venue chip during that exit pushes a new
-  // one, and the sheet has to come back rather than stay shut behind it.
-  const { open, isClosing, requestClose } = useSheetExit(onClose, overlay)
+  const { name: pairName } = useInstrumentName(focusedPair, focusedVenue)
+  const motion = usePickerMotion(onClose, overlay)
+  const { close, handOver, isClosing } = motion
 
-  // Only the venues that can serve what is on the chart, by the same rule the
-  // desktop picker uses. A venue from another asset class is not a narrower
-  // choice, it is a dead one: the pair id means nothing to it, and tapping it
-  // left every pane on the surface with no data and no explanation.
   const compatible = venuesForClass(focusedClass, focusedVenue, markets)
   const available = compatible.filter((m) => !m.desktopOnly)
   const desktopOnly = compatible.filter((m) => m.desktopOnly)
 
-  // Only the rows a tap can actually reach are asked: a desktop-only venue
-  // would answer about the browser wall, which its own section already says.
+  // Only the tiles a tap can actually reach are asked: a desktop-only venue
+  // would answer about the browser wall, which its own block already says.
   const listings = useVenueListings(focusedPair, available)
 
-  // The same asset under another class, when there is one. Desktop-only rows
-  // are dropped here rather than listed: the section is already the answer to
-  // a question nobody asked, and a row it cannot open does not earn the space.
-  const otherClassAll = crossClassVenuesFor(
+  // The same asset under another class, when there is one. Venues that need
+  // the desktop are dropped here: the block is already the answer to a
+  // question nobody asked, and a tile it cannot open does not earn the space.
+  const other = crossClassVenuesFor(
     { cls: focusedClass, id: focusedInstrument },
     markets,
   )
-  const otherClassOptions = (otherClassAll?.options ?? []).filter(
+  const otherOptions = (other?.options ?? EMPTY_VENUES).filter(
     (m) => !m.desktopOnly,
   )
-  const otherClass =
-    otherClassAll && otherClassOptions.length > 0
-      ? { ...otherClassAll, options: otherClassOptions }
-      : null
-
   // Asked under the OTHER class's key, which is the pair those venues would
-  // actually be handed. One call rather than one per section, which is what
-  // `crossClassVenuesFor` returning at most one section buys: a hook cannot
-  // be called from inside a map.
+  // actually be handed.
   const otherListings = useVenueListings(
-    otherClass?.id ?? '',
-    otherClass?.options ?? EMPTY_VENUES,
+    otherOptions.length > 0 && other ? other.id : '',
+    otherOptions.length > 0 ? otherOptions : EMPTY_VENUES,
   )
 
-  const handleSelect = useCallback(
-    (market: string) => {
-      // A row tapped while the sheet is already leaving is not a choice — see
-      // `isClosing`.
+  const pick = useCallback(
+    (market: string, from: HTMLElement) => {
+      // A tile pressed while the sheet is already leaving is not a choice.
       if (isClosing()) return
-      // Before the switch, not after: the tick answers the finger, and the
-      // venue change behind it costs a socket handshake.
       haptic('selection')
-      if (market !== focusedVenue) setFocusedVenue(market)
-      // The venue switches NOW and only the hand-off waits: the chart behind
-      // the sheet is already reconnecting by the time it has slid away.
-      requestClose()
+      if (market !== focusedVenue) {
+        flyToChip(from, fillOf(focusedClass), 'venue')
+        setFocusedVenue(market)
+      }
+      // The chart behind the sheet is reconnecting by the time it is gone.
+      close('down')
     },
-    [isClosing, focusedVenue, setFocusedVenue, requestClose],
+    [isClosing, focusedClass, focusedVenue, setFocusedVenue, close],
   )
 
-  /**
-   * The same tap, for a venue that trades this as another class. The pair and
-   * the venue move together so the surface never renders one against the
-   * other; React batches both into the commit this handler ends with.
-   */
-  const handleSelectCrossClass = useCallback(
-    (market: string, cls: InstrumentClass, id: string) => {
+  /** The pair and the venue move in one commit: never one against the other. */
+  const pickOther = useCallback(
+    (
+      market: string,
+      cls: InstrumentClass,
+      id: string,
+      from: HTMLElement,
+    ): void => {
       if (isClosing()) return
       haptic('selection')
       track('venue_class_switched', {
@@ -162,290 +139,299 @@ export default memo(function VenuePickerScreen({
         outcome: 'moved',
         source: 'mobile-picker',
       })
+      flyToChip(from, fillOf(cls), 'venue')
       setFocusedPair(id, cls)
       setFocusedVenue(market)
-      requestClose()
+      close('down')
     },
-    [isClosing, setFocusedPair, setFocusedVenue, requestClose],
+    [isClosing, setFocusedPair, setFocusedVenue, close],
   )
 
-  const handleWarmup = useCallback(
-    (market: string) => warmupMarket(market, focusedPair, timeframe),
-    [warmupMarket, focusedPair, timeframe],
-  )
+  /** The page about the desktop app grows out of what was pressed. */
+  const seeWhy = (from: HTMLElement) => {
+    if (isClosing()) return
+    haptic('selection')
+    handOver(from)
+    pushOverlay({ kind: 'settings', section: 'desktop' }, overlay)
+  }
+
+  const title = t('mobile.shell.overlays.venuePicker')
 
   return (
-    <MobileSheet
-      band="full"
-      header={
-        <div className="flex items-center gap-3 px-4 pb-2.5">
-          <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold tracking-[-0.02em] text-foreground">
-            {t('mobile.shell.overlays.venuePicker')}
-          </h2>
-          <button
-            className="pl-hit-44 pl-press-text shrink-0 text-[13.5px] font-medium text-foreground"
-            onClick={requestClose}
-            type="button"
-            {...PRESS}
-          >
-            {t('common.cancel')}
-          </button>
-        </div>
-      }
-      label={t('mobile.shell.overlays.venuePicker')}
-      onOpenChange={(next) => {
-        if (!next) requestClose()
-      }}
-      open={open}
+    <PickerSheet
+      className="z-[45]"
+      label={title}
+      motion={motion}
+      style={{ top: 'var(--pl-chart-top)', bottom: 0 }}
     >
-      {/* The tab bar floats above the sheet, so the list ends where it starts. */}
-      <div className="pb-[var(--pl-tabbar-total)]">
-        <section>
-          <SectionLabel>{t('mobile.pickers.availableVenues')}</SectionLabel>
+      <header className="flex shrink-0 items-center px-4 pt-5">
+        <h1 className={cn(SCREEN_TITLE, 'min-w-0 flex-1')}>{title}</h1>
+        <IconButton
+          icon={X}
+          label={t('common.close')}
+          onClick={() => close()}
+        />
+      </header>
+
+      <div className="pl-pane-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(var(--pl-tabbar-total)+16px)]">
+        <Block end={pairName} title={t('mobile.pickers.availableVenues')}>
           {available.map((venue) => (
-            <VenueRow
+            <VenueTile
+              fill={assetClassVisual(focusedClass).fill}
               key={venue.value}
               listing={listings[venue.value] ?? 'checking'}
-              onSelect={handleSelect}
-              onWarmup={handleWarmup}
+              onPick={pick}
+              onWarmup={(market) =>
+                warmupMarket(market, focusedPair, timeframe)
+              }
+              pair={pairName}
               selected={venue.value === focusedVenue}
               venue={venue}
             />
           ))}
-        </section>
+        </Block>
 
-        {otherClass ? (
-          <section>
-            <SectionLabel>
-              {t('mobile.pickers.otherClassVenues', {
-                cls: t(assetClassVisual(otherClass.cls).labelKey),
-                pair: otherClass.id,
-              })}
-            </SectionLabel>
-            {otherClass.options.map((venue) => (
-              <VenueRow
+        {other && otherOptions.length > 0 ? (
+          <Block
+            end={perpTicker(other.id)}
+            title={t('mobile.pickers.asClass', {
+              cls: t(assetClassVisual(other.cls).nameKey),
+            })}
+            tone={assetClassVisual(other.cls).text}
+          >
+            {otherOptions.map((venue) => (
+              <VenueTile
+                fill={assetClassVisual(other.cls).fill}
                 key={venue.value}
                 listing={otherListings[venue.value] ?? 'checking'}
-                onSelect={(market) =>
-                  handleSelectCrossClass(market, otherClass.cls, otherClass.id)
+                onPick={(market, from) =>
+                  pickOther(market, other.cls, other.id, from)
                 }
-                // The other class's key, not the one on screen: warming
-                // BTC-USDT against a futures venue seeds nothing.
-                onWarmup={(market) =>
-                  warmupMarket(market, otherClass.id, timeframe)
-                }
+                // The other class's key: warming BTC-USDT against a futures
+                // venue seeds nothing.
+                onWarmup={(market) => warmupMarket(market, other.id, timeframe)}
+                pair={other.id}
                 selected={false}
                 venue={venue}
               />
             ))}
-          </section>
+          </Block>
         ) : null}
 
         {desktopOnly.length > 0 ? (
-          <section>
-            <SectionLabel>{t('mobile.pickers.desktopOnlyVenues')}</SectionLabel>
+          <Block
+            end={
+              <button
+                className="pl-press-text pl-hit-44 flex items-center gap-1"
+                onClick={(event) => seeWhy(event.currentTarget)}
+                type="button"
+                {...PRESS}
+              >
+                {t('mobile.pickers.seeWhy')}
+                <ChevronRight aria-hidden className="size-[15px]" />
+              </button>
+            }
+            title={t('mobile.pickers.desktopOnlyVenues')}
+          >
             {desktopOnly.map((venue) => (
-              // No trailing lock any more: the padlock moved into the
-              // capability tag, where it sits beside the words it stands for.
-              // Two of the same glyph in one 44px row taught nothing twice.
-              <MobileRow
-                disabled
+              <button
+                className={cn(TILE, 'min-h-[92px] text-muted-foreground')}
                 key={venue.value}
-                leading={<VenueMark venue={venue} />}
-                subtitle={
-                  <VenueTags
-                    capability="desktop"
-                    kindKey={
-                      VENUE_KIND_KEY[venueKindOf(venue.value, availableMarkets)]
-                    }
-                  />
-                }
-                title={venue.label}
-              />
+                onClick={(event) => seeWhy(event.currentTarget)}
+                type="button"
+                {...PRESS}
+              >
+                <VenueLogo className="size-[30px] opacity-75" venue={venue} />
+                <VenueName>{venue.label}</VenueName>
+                <span className="sr-only">
+                  {t('mobile.pickers.desktopOnlyVenue')}
+                </span>
+              </button>
             ))}
-          </section>
+          </Block>
         ) : null}
       </div>
-    </MobileSheet>
+    </PickerSheet>
   )
 })
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <h3 className="px-4 pb-1 pt-3.5 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
-      {children}
-    </h3>
-  )
-}
+const fillOf = (cls: InstrumentClass) => `var(--${assetClassVisual(cls).hue})`
 
-/**
- * What the row's second line says, as one of three states.
- *
- * `read` and `desktop` are both "you cannot trade here", but they fail for
- * different reasons and the picker is the one place with room to say which.
- */
-type VenueCapability = 'trade' | 'read' | 'desktop'
+const TILE =
+  'pl-press relative flex min-w-0 flex-col justify-end rounded-[15px] bg-well px-[11px] pt-[11px] pb-2.5 text-left'
 
-/**
- * Static entries, not a template: the glyph and the word travel together, and
- * the i18n audit has to be able to see the key as a literal.
- */
-const CAPABILITY_TAG: Record<
-  VenueCapability,
-  { icon: LucideIcon; labelKey: string; tone: string }
-> = {
-  trade: {
-    icon: ArrowLeftRight,
-    labelKey: 'mobile.panels.trading',
-    tone: 'pl-row-tag-trade',
-  },
-  read: {
-    icon: Eye,
-    labelKey: 'mobile.shell.readOnly',
-    tone: 'pl-row-tag-muted',
-  },
-  desktop: {
-    icon: Lock,
-    labelKey: 'mobile.pickers.desktopOnlyVenue',
-    tone: 'pl-row-tag-muted',
-  },
-}
-
-/**
- * The venue row's second line: what the venue trades, then what you may do.
- *
- * It replaced `spot · read-only`, a plain string doing the work of a status.
- * The capability half carries the SAME eye the context bar's chip shows bare
- * (`.pl-view-tag` paints both), because a glyph only becomes shorthand once
- * the user has met it next to its word — and the picker, one tap from the
- * chip, is where that meeting can afford the width.
- *
- * The glyphs are `aria-hidden` and the labels are real text, so the row
- * button's accessible name still comes out as "OKX spot read-only" with no
- * aria-label to keep in sync with what is drawn.
- */
-function VenueTags({
-  capability,
-  kindKey,
+function Block({
+  title,
+  end,
+  tone,
+  children,
 }: {
-  capability: VenueCapability
-  kindKey: string
+  title: string
+  end: ReactNode
+  /** The class colour, when it is not the class on the chart. */
+  tone?: string
+  children: ReactNode
 }) {
-  const { t } = useTranslation()
-  const tag = CAPABILITY_TAG[capability]
-  const Icon = tag.icon
-
   return (
-    <span className="flex min-w-0 items-center gap-1">
-      <span className="pl-row-tag pl-row-tag-kind rounded">{t(kindKey)}</span>
-      <span className={cn('pl-row-tag rounded', tag.tone)}>
-        <Icon aria-hidden className="size-[10px]" strokeWidth={2.1} />
-        {t(tag.labelKey)}
-      </span>
-    </span>
+    <section>
+      <div className="flex items-center justify-between gap-3 pt-[18px] pb-[9px]">
+        <h2
+          className={cn(
+            'shrink-0 font-display text-[21px] leading-none font-semibold tracking-[-0.04em]',
+            tone,
+          )}
+        >
+          {title}
+        </h2>
+        <span className="min-w-0 truncate text-[13px] text-muted-foreground">
+          {end}
+        </span>
+      </div>
+      <div className="grid grid-cols-4 gap-[7px]">{children}</div>
+    </section>
   )
 }
 
-function VenueMark({ venue }: { venue: MarketOption }) {
+function VenueLogo({
+  venue,
+  className,
+}: {
+  venue: MarketOption
+  className?: string
+}) {
   return (
-    <span className="pl-venue-mark text-[10px]">
+    <span
+      className={cn(
+        'mb-auto flex size-[34px] shrink-0 items-center justify-center overflow-hidden rounded-pick',
+        !venue.iconUrl && 'bg-key font-display text-sm font-semibold',
+        className,
+      )}
+      data-glide-face
+    >
       {venue.iconUrl ? (
         <img alt="" className="size-full object-cover" src={venue.iconUrl} />
       ) : (
-        venue.label.slice(0, 3).toUpperCase()
+        venue.label.slice(0, 1)
       )}
     </span>
   )
 }
 
-const VenueRow = memo(function VenueRow({
+/** Four tiles in 375px leave a name about this much. */
+const NAME_BOX = { size: 15.5, width: 60, height: 35, leading: 1.1 }
+
+function VenueName({ children }: { children: string }) {
+  return (
+    <b
+      className="mt-2 font-display leading-[1.1] font-semibold tracking-[-0.035em]"
+      style={{ fontSize: fitTitle(children, NAME_BOX) } satisfies CSSProperties}
+    >
+      {children}
+    </b>
+  )
+}
+
+const VenueTile = memo(function VenueTile({
   venue,
+  pair,
   selected,
+  fill,
   listing,
-  onSelect,
+  onPick,
   onWarmup,
 }: {
   venue: MarketOption
+  /** What the venue was asked about, for whoever cannot see the mark. */
+  pair: string
   selected: boolean
-  /** Live answer to "do you carry the pair on screen?" — see the header. */
+  fill: string
+  /** Its live answer to "do you carry this pair?" */
   listing: VenueListingStatus
-  onSelect: (market: string) => void
+  onPick: (market: string, from: HTMLElement) => void
   onWarmup: (market: string) => void
 }) {
-  const { availableMarkets } = useMarketData()
+  const { t } = useTranslation()
   const permission = useVenueTradePermission(venue.value)
+  const paper = useTradesOnPaper(venue.value)
   const refused = listing === 'unlisted' || listing === 'blocked'
+  // "You are here" outranks "it has the pair": the venue you stand on may well
+  // be the one that does not, and that is why the sheet is open.
+  const closed = refused && !selected
 
   return (
-    // The warmup rides a wrapper because the row itself is a shared primitive
-    // with no pointer props — and the event bubbles out of its button anyway.
-    // A refused row takes no warmup either: there is nothing to connect to.
-    <div onPointerDown={refused ? undefined : () => onWarmup(venue.value)}>
-      <MobileRow
-        disabled={refused}
-        leading={<VenueMark venue={venue} />}
-        onPress={() => onSelect(venue.value)}
-        selected={selected}
-        subtitle={
-          <VenueTags
-            capability={permission === 'trade' ? 'trade' : 'read'}
-            kindKey={VENUE_KIND_KEY[venueKindOf(venue.value, availableMarkets)]}
-          />
-        }
-        title={venue.label}
-        trailing={
-          // The current venue keeps its own tick: "you are here" outranks
-          // "it has the pair", and the row you are standing on demonstrably
-          // does not (that is why the picker is open).
-          selected ? (
-            <Check className="size-4 text-primary" />
-          ) : (
-            <VenueListingMark status={listing} venue={venue.label} />
-          )
-        }
-      />
-    </div>
+    <button
+      aria-pressed={selected}
+      className={cn(
+        TILE,
+        'min-h-[104px]',
+        selected && fill,
+        closed && 'text-muted-foreground',
+      )}
+      disabled={closed}
+      onClick={(event) => onPick(venue.value, event.currentTarget)}
+      type="button"
+      {...PRESS}
+      onPointerDown={(event) => {
+        PRESS.onPointerDown(event)
+        if (!refused) onWarmup(venue.value)
+      }}
+    >
+      <VenueLogo className={closed ? 'opacity-45' : undefined} venue={venue} />
+      <VenueName>{venue.label}</VenueName>
+      <span
+        className={cn(
+          'mt-[3px] text-[12.5px] leading-tight first-letter:uppercase',
+          !selected && 'text-muted-foreground',
+        )}
+      >
+        {t(
+          listing === 'unlisted'
+            ? 'mobile.pickers.notListedHere'
+            : listing === 'blocked'
+              ? 'mobile.pickers.notInRegion'
+              : permission !== 'trade'
+                ? 'mobile.shell.readOnly'
+                : paper
+                  ? 'accounts.paper'
+                  : 'mobile.panels.trading',
+        )}
+      </span>
+      <ListingMark pair={pair} status={listing} venue={venue.label} />
+    </button>
   )
 })
 
-/**
- * The trailing listing mark, with its meaning in text for a screen reader:
- * a bare glyph in a 44px row is shorthand nobody was taught.
- */
-function VenueListingMark({
+/** Only an answer gets a mark; the refusals are written on the tile. */
+function ListingMark({
   status,
+  pair,
   venue,
 }: {
   status: VenueListingStatus
+  pair: string
   venue: string
 }) {
   const { t } = useTranslation()
-  const { focusedPair } = useMobileFocus()
-
-  if (status === 'unknown') return null
-
-  const label =
-    status === 'checking'
-      ? t('layout.venueCheck.checking', { pair: focusedPair, venue })
-      : status === 'listed'
-        ? t('layout.venueCheck.listed', { pair: focusedPair, venue })
-        : status === 'blocked'
-          ? t('layout.venueCheck.blocked', { venue })
-          : t('layout.venueCheck.unlisted', { pair: focusedPair, venue })
-
+  if (status !== 'checking' && status !== 'listed') return null
+  const Icon = status === 'checking' ? Loader2 : Check
   return (
-    <span className="flex items-center">
-      <span className="sr-only">{label}</span>
-      {status === 'checking' ? (
-        <Loader2
-          aria-hidden
-          className="size-3.5 animate-spin text-muted-foreground/70"
-        />
-      ) : status === 'listed' ? (
-        <Check aria-hidden className="size-3.5 text-up" />
-      ) : (
-        <X aria-hidden className="size-3.5 text-muted-foreground" />
-      )}
+    <span className="absolute top-3 right-2.5">
+      <span className="sr-only">
+        {t(
+          status === 'checking'
+            ? 'layout.venueCheck.checking'
+            : 'layout.venueCheck.listed',
+          { pair, venue },
+        )}
+      </span>
+      <Icon
+        aria-hidden
+        className={cn(
+          'size-4 opacity-55',
+          status === 'checking' && 'animate-spin',
+        )}
+        strokeWidth={2.25}
+      />
     </span>
   )
 }

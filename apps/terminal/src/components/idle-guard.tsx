@@ -4,14 +4,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@pairlens/ui/components/ui/dialog'
+import { Dialog } from '@pairlens/ui/components/ui/dialog'
 
+import {
+  Moment,
+  MomentActions,
+  MomentButton,
+  MomentText,
+  MomentTitle,
+} from '@/components/chrome/moment'
 import { useMarketData } from '@/lib/market-data-provider'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useWindowHidden } from '@/hooks/use-window-hidden'
@@ -110,14 +111,19 @@ export function IdleGuard() {
         if (!open) handleReconnect()
       }}
     >
-      <DialogContent className="sm:max-w-sm">
-        <DialogTitle>{t('idle.title')}</DialogTitle>
-        <DialogDescription>{t('idle.description')}</DialogDescription>
-        <Button onClick={handleReconnect} className="w-full">
-          <RefreshCw className="size-4" />
-          {t('idle.reconnect')}
-        </Button>
-      </DialogContent>
+      <Moment>
+        <MomentTitle>{t('idle.title')}</MomentTitle>
+        <MomentText>{t('idle.description')}</MomentText>
+        <MomentActions>
+          <MomentButton
+            className="[&:hover_svg]:rotate-180 [&_svg]:transition-transform [&_svg]:duration-500 [&_svg]:ease-settle"
+            onClick={handleReconnect}
+          >
+            <RefreshCw strokeWidth={2} />
+            {t('idle.reconnect')}
+          </MomentButton>
+        </MomentActions>
+      </Moment>
     </Dialog>
   )
 }

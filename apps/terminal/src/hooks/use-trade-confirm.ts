@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePersistedState } from './use-persisted-state'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import type { TradeConfirmMode } from '@/lib/settings/trade-confirm'
+import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 import {
   TRADE_CONFIRM_MODE_DEFAULT,
   TRADE_CONFIRM_MODE_KEY,
@@ -89,8 +90,7 @@ export function useHoldConfirm({
   confirmRef.current = onConfirm
 
   useEffect(() => {
-    reduced.current =
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    reduced.current = prefersReducedMotion()
     return () => {
       if (timer.current) clearTimeout(timer.current)
     }

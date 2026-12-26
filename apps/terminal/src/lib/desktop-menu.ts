@@ -22,7 +22,7 @@ type MenuElement =
 /**
  * Enrich the desktop (Tauri) app menu so the OS menubar mirrors the actions
  * offered in the settings dialog: color mode, language, currency, performance,
- * the recent-tickers marquee and inactivity guard toggles (View menu), a
+ * the markets-as-tabs and inactivity guard toggles (View menu), a
  * Settings/Plugins/account block (app menu), New Window ⌘N (File menu) and a
  * Trading menu (risk + region).
  *

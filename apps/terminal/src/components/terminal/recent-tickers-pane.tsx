@@ -15,6 +15,7 @@ import type { InstrumentRef, MarketRef } from '@pairlens/shared/market-ref'
 import type { Instrument } from '@pairlens/shared/instrument-types'
 import type { TickDirection } from '@/hooks/use-live-pair-price'
 import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
+import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
 import { useInstrumentsBySymbols } from '@/hooks/use-market-instruments'
 import { useLivePairPrice } from '@/hooks/use-live-pair-price'
@@ -63,13 +64,11 @@ export function RecentTickersPane() {
 
   if (rows.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-muted-foreground">
-        <History className="size-8 opacity-40" />
-        <p className="text-sm font-medium">{t('recentTickers.empty')}</p>
-        <p className="max-w-52 text-center text-xs opacity-70">
-          {t('recentTickers.hint')}
-        </p>
-      </div>
+      <PaneEmpty
+        icon={History}
+        title={t('recentTickers.empty')}
+        body={t('recentTickers.hint')}
+      />
     )
   }
 
@@ -113,13 +112,12 @@ const RecentTickerRow = memo(function RecentTickerRow({
 
   return (
     <div
-      className="group flex cursor-pointer items-center gap-2 border-b border-border/40 px-1.5 py-2 transition-colors hover:bg-accent/40"
+      className="group flex h-12 cursor-pointer items-center gap-2.5 rounded-pick px-2 transition-colors hover:bg-well"
       onClick={() => onSelect(marketRef)}
     >
       {inst && (
         <PairLogo
           base={inst.base}
-          quote={inst.quote}
           assetClass={inst.assetClass}
           market={market}
           size="sm"
@@ -130,7 +128,7 @@ const RecentTickerRow = memo(function RecentTickerRow({
           symbol={symbol}
           assetClass={inst?.assetClass}
           market={market}
-          className="text-sm"
+          className="text-[13px] font-semibold"
         />
         {inst && (
           <p className="truncate text-xs text-muted-foreground">{inst.name}</p>
@@ -145,11 +143,11 @@ const RecentTickerRow = memo(function RecentTickerRow({
           that shrink-wraps its digits leaves the chart beside it ragged. */}
       <span
         className={cn(
-          'min-w-24 text-right font-mono text-sm tabular-nums transition-colors',
+          'min-w-24 text-right font-mono text-[13px] tabular-nums transition-colors',
           rowDirectionClass(direction),
         )}
       >
-        {price != null ? formatPrice(price) : '—'}
+        {price != null ? formatPrice(price) : '--'}
       </span>
       {/* Close affordance — like closing a browser tab. Hidden until the row
           is hovered. Removal isn't permanent: viewing the pair re-adds it. */}
@@ -161,7 +159,7 @@ const RecentTickerRow = memo(function RecentTickerRow({
         }}
         aria-label={removeLabel}
         title={removeLabel}
-        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-all hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-pick text-muted-foreground opacity-0 transition-all hover:bg-raised hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
       >
         <X className="size-3.5" />
       </button>
@@ -170,7 +168,7 @@ const RecentTickerRow = memo(function RecentTickerRow({
 })
 
 function rowDirectionClass(direction: TickDirection): string {
-  if (direction === 'up') return 'text-green-400'
-  if (direction === 'down') return 'text-red-400'
+  if (direction === 'up') return 'text-up'
+  if (direction === 'down') return 'text-down'
   return 'text-foreground'
 }

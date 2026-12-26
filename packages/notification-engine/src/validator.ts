@@ -8,6 +8,14 @@ import type { NotificationEdgeDSL, NotificationRuleDSL } from './types'
 export type ValidationError = {
   message: string
   stepId?: string
+  /** What kind of problem it is, for a UI that says it in its own words. */
+  code?:
+    | 'cycle'
+    | 'unreachable'
+    | 'settings'
+    | 'unknown-step'
+    | 'no-event'
+    | 'no-channel'
 }
 
 export type ValidationResult = {
@@ -33,7 +41,10 @@ export function validateRule(rule: NotificationRuleDSL): ValidationResult {
     return def?.category === 'event'
   })
   if (eventSteps.length === 0) {
-    errors.push({ message: 'Rule must have at least one event step' })
+    errors.push({
+      code: 'no-event',
+      message: 'Rule must have at least one event step',
+    })
   }
 
   // 5. No duplicate step IDs
@@ -64,7 +75,7 @@ export function validateRule(rule: NotificationRuleDSL): ValidationResult {
     rule.edges,
   )
   if (cycleEdges.length > 0) {
-    errors.push({ message: 'Rule contains cycles' })
+    errors.push({ code: 'cycle', message: 'Rule contains cycles' })
   }
 
   // 8. All non-event steps reachable from at least one event step (BFS)
@@ -92,6 +103,7 @@ export function validateRule(rule: NotificationRuleDSL): ValidationResult {
       if (def?.category === 'event') continue // event steps are roots
       if (!reachable.has(step.id)) {
         errors.push({
+          code: 'unreachable',
           message: `Step "${step.id}" is not reachable from any event step`,
           stepId: step.id,
         })
@@ -116,7 +128,10 @@ export function validateRule(rule: NotificationRuleDSL): ValidationResult {
     return def?.category === 'channel'
   })
   if (channelSteps.length === 0) {
-    errors.push({ message: 'Rule must have at least one channel step' })
+    errors.push({
+      code: 'no-channel',
+      message: 'Rule must have at least one channel step',
+    })
   }
 
   // 11. Per-step validation
@@ -124,6 +139,7 @@ export function validateRule(rule: NotificationRuleDSL): ValidationResult {
     const def = getStepType(step.type)
     if (!def) {
       errors.push({
+        code: 'unknown-step',
         message: `Unknown step type: ${step.type}`,
         stepId: step.id,
       })
@@ -131,7 +147,11 @@ export function validateRule(rule: NotificationRuleDSL): ValidationResult {
     }
     const stepErrors = def.validate(step.data)
     for (const err of stepErrors) {
-      errors.push({ message: `${def.label}: ${err}`, stepId: step.id })
+      errors.push({
+        code: 'settings',
+        message: `${def.label}: ${err}`,
+        stepId: step.id,
+      })
     }
   }
 

@@ -266,6 +266,15 @@ export type PredictionEventSummary = {
   liquidity?: number
   endMs?: number
   /**
+   * The venue says at most one of these markets can come true.
+   *
+   * It decides what the prices mean together. In a race with one winner the Yes
+   * prices belong to one dollar; for "what price will Bitcoin hit" every level
+   * that is reached pays, and their sum is a number about nothing. Only the
+   * venue knows which it is, so absent reads as "more than one can".
+   */
+  exclusive?: boolean
+  /**
    * Set when the event is one of the venue's recurring crypto up/down windows.
    * Absent on everything else, which is how a caller tells a scanner row from
    * an ordinary question without reading the title.
@@ -1656,8 +1665,13 @@ export type LaunchpadStage =
   /** A large cap that outlived its cycle. Chain-agnostic. */
   | 'legendary'
 
-/** The reads a launchpad provider answers. One per column, plus a lookup. */
-export type LaunchpadAction = LaunchpadStage | 'token'
+/**
+ * The reads a launchpad provider answers: one per column, a lookup of one
+ * token, and the two that the coin preview asks for. `chart` is the price of
+ * one coin since its launch, `audits` who holds each of a list of coins. A
+ * provider that has neither throws, and the preview says what it is missing.
+ */
+export type LaunchpadAction = LaunchpadStage | 'token' | 'chart' | 'audits'
 
 /** Buys against sells over one window. */
 export type LaunchpadFlow = {
@@ -1696,6 +1710,32 @@ export type LaunchpadAudit = {
   devMints: number | null
   /** How many of those reached graduation. */
   devMigrations: number | null
+  /**
+   * Who holds the supply, 0..1 each. They overlap (a creator can be a sniper
+   * too), so they must never be added up. Optional because the lists are kept
+   * across reloads, and one written by an older version has none of them.
+   */
+  creatorPercent?: number | null
+  /** Wallets that bought in the first block, or got coins from one that did. */
+  insidersPercent?: number | null
+  /** Wallets that bought in the first three blocks. */
+  snipersPercent?: number | null
+  /** Wallets that bought together in one transaction bundle. */
+  bundlesPercent?: number | null
+  /** Wallets that trade through a trading bot. */
+  botsPercent?: number | null
+}
+
+/** What a market-cap ranking knows about a coin beyond its price today. */
+export type LaunchpadHistory = {
+  /** Prices over the last 7 days, oldest first. */
+  week: Array<number>
+  /** Percent move over those 7 days. */
+  weekChangePercent: number | null
+  low24hUsd: number | null
+  high24hUsd: number | null
+  /** How far from the highest price it ever had, in percent. Never positive. */
+  fromHighPercent: number | null
 }
 
 export type LaunchpadSocials = {
@@ -1740,9 +1780,34 @@ export type LaunchpadToken = {
   audit: LaunchpadAudit | null
   flow: Partial<Record<LaunchpadFlowWindow, LaunchpadFlow>>
   socials: LaunchpadSocials
+  /** Only from a market-cap ranking, so only on Legendary rows. */
+  history?: LaunchpadHistory | null
   stage: LaunchpadStage
   /** Which provider answered, so a merged list stays attributable. */
   source: string
+}
+
+/** One bar of the preview's chart. `time` is when it opened, in ms. */
+export type LaunchpadBar = {
+  time: number
+  open: number
+  high: number
+  low: number
+  close: number
+}
+
+/** What a `chart` read returns: the bars it has, and how long each one is. */
+export type LaunchpadChart = {
+  barMs: number
+  /** Oldest first. A stretch nobody traded in has no bars. */
+  bars: Array<LaunchpadBar>
+}
+
+/** What an `audits` read knows about one coin of the list. */
+export type LaunchpadHolders = {
+  audit: LaunchpadAudit | null
+  liquidityUsd: number | null
+  holders: number | null
 }
 
 /** What a column read returns. */

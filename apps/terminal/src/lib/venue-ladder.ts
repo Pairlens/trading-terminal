@@ -86,9 +86,9 @@ function unrankedOrder(status: VenueQuoteStatus): number {
       return 4
     case 'unlisted':
       return 5
-    case 'desktop-only':
+    case 'refused':
       return 6
-    default:
+    case 'desktop-only':
       return 7
   }
 }

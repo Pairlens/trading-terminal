@@ -10,6 +10,8 @@ export type IndicatorTemplateEntry = {
   type: string
   params: Record<string, boolean | number | string>
   pane?: string
+  /** Absent on sets saved before lines had colours of their own. */
+  color?: string
 }
 
 export type IndicatorTemplate = {
@@ -57,6 +59,8 @@ type IndicatorTemplatesStore = {
     indicators: Array<IndicatorTemplateEntry>,
   ) => string // returns id
   deleteTemplate: (id: string) => void
+  /** Put one back that was just deleted, where it was. */
+  restoreTemplate: (template: IndicatorTemplate) => void
   renameTemplate: (id: string, name: string) => void
 }
 
@@ -86,6 +90,13 @@ export const useIndicatorTemplatesStore = create<IndicatorTemplatesStore>(
 
     deleteTemplate(id) {
       const next = get().templates.filter((t) => t.id !== id)
+      set({ templates: next })
+      saveToStorage(next)
+    },
+
+    restoreTemplate(template) {
+      const rest = get().templates.filter((t) => t.id !== template.id)
+      const next = [...rest, template].sort((a, b) => a.createdAt - b.createdAt)
       set({ templates: next })
       saveToStorage(next)
     },

@@ -368,7 +368,21 @@ function toEventSummary(
     ...optNum('volume', raw['volume'] ?? info['volume']),
     ...optNum('liquidity', raw['liquidity'] ?? info['liquidity']),
     ...optNum('endMs', raw['end']),
+    ...(hasOneWinner(info) ? { exclusive: true } : {}),
   }
+}
+
+/**
+ * Whether the venue lists the event's markets as answers of which one wins.
+ *
+ * Both state it on the event itself: Kalshi as `mutually_exclusive`, Polymarket
+ * as `negRisk`, the flag of the contract that lets a No on one answer be traded
+ * for a Yes on all the others, which only holds when a single one can win.
+ * Checked on 200 live events on 2026-12-25: every race with one winner had it,
+ * and no list of price levels or of dates did.
+ */
+function hasOneWinner(info: Record<string, unknown>): boolean {
+  return info['negRisk'] === true || info['mutually_exclusive'] === true
 }
 
 /**

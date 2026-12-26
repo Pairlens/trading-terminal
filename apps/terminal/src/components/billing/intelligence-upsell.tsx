@@ -4,7 +4,6 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useEffect } from 'react'
 import { Check, ExternalLink, Sparkles } from 'lucide-react'
 
-import { AiOrb } from '@pairlens/ui/components/ui/ai-orb'
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
   Empty,
@@ -18,14 +17,15 @@ import {
   INTELLIGENCE_PLANS,
 } from '@pairlens/shared/billing-types'
 import { Link } from '@tanstack/react-router'
-import { toast } from 'sonner'
 
 import type { ReactNode } from 'react'
 import type {
   BillingErrorCode,
   IntelligencePlanId,
 } from '@pairlens/shared/billing-types'
+import { toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
+import { AssistantMark } from '@/components/assistant-dock/assistant-mark'
 import { LegalNotice } from '@/components/legal-links'
 import {
   useBillingPortal,
@@ -95,10 +95,10 @@ export function IntelligencePlanButtons({
           </Button>
         )
       })}
-      <p className="text-center text-[10px] text-muted-foreground">
+      <p className="text-center text-[11px] text-muted-foreground">
         {t('intelligence.upsell.taxNotice')}
       </p>
-      <LegalNotice kind="checkout" className="text-center text-[10px]" />
+      <LegalNotice kind="checkout" className="text-center text-[11px]" />
     </div>
   )
 }
@@ -131,7 +131,7 @@ export function IntelligenceUpgradePrompt({
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto p-6">
       <Empty className="max-w-[300px]">
         <EmptyHeader className="gap-3">
-          <AiOrb size="72px" className="mb-2" />
+          <AssistantMark size={56} className="mb-2" />
           <EmptyTitle className="text-base">{resolvedTitle}</EmptyTitle>
           <EmptyDescription className="leading-relaxed">
             {resolvedDescription}
@@ -142,10 +142,8 @@ export function IntelligenceUpgradePrompt({
         </div>
         {alternative && (
           <div className="mt-4 flex w-full flex-col items-center gap-3">
-            <span className="flex w-full items-center gap-3 text-[10px] tracking-wide text-muted-foreground uppercase">
-              <span className="h-px flex-1 bg-border" />
+            <span className="text-[13px] text-muted-foreground">
               {t('capabilityGate.or')}
-              <span className="h-px flex-1 bg-border" />
             </span>
             {alternative}
           </div>
@@ -181,7 +179,7 @@ export function BillingErrorNotice({ code }: { code: BillingErrorCode }) {
 
   if (code === 'intelligence_subscription_required') {
     return (
-      <div className="rounded-xl border p-4">
+      <div className="rounded-board bg-well p-4">
         <div className="flex items-center gap-2">
           <Sparkles className="size-4 text-primary" />
           <p className="text-sm font-medium">
@@ -208,7 +206,7 @@ export function BillingErrorNotice({ code }: { code: BillingErrorCode }) {
   const onMax = billing.data?.plan === 'max'
 
   return (
-    <div className="rounded-xl border p-4">
+    <div className="rounded-board bg-well p-4">
       <div className="flex items-center gap-2">
         <Sparkles className="size-4 text-primary" />
         <p className="text-sm font-medium">

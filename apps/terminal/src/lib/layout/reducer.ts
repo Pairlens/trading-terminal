@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { layoutId, normalizeLayout, pruneLayout } from './utils'
+import { findPane, putPanes, takePanes } from './moves'
+import { layoutId, normalizeLayout } from './utils'
 import { isBindingValid } from './variable-utils'
 import type {
   LayoutAction,
@@ -12,42 +13,30 @@ import type {
   WorkspaceConfig,
 } from './types'
 
-/** Find which column/cell a pane lives in. */
-function findPane(layout: TerminalLayout, paneId: string) {
-  for (const col of layout.columns) {
-    for (const cell of col.cells) {
-      const idx = cell.panes.findIndex((p) => p.id === paneId)
-      if (idx !== -1) return { column: col, cell, paneIndex: idx }
-    }
-  }
-  return null
-}
-
 /** Check if a pane type already exists in the layout (for singleton enforcement). */
-function hasPaneType(layout: TerminalLayout, type: string): boolean {
+export function hasPaneType(layout: TerminalLayout, type: string): boolean {
   return layout.columns.some((col) =>
     col.cells.some((cell) => cell.panes.some((p) => p.type === type)),
   )
 }
 
-/** Remove a pane from its current location, returning the updated layout and the removed pane. */
-function removePaneFromLayout(layout: TerminalLayout, paneId: string) {
-  const columns = layout.columns.map((col) => ({
-    ...col,
-    cells: col.cells.map((cell) => {
-      const filtered = cell.panes.filter((p) => p.id !== paneId)
-      if (filtered.length === cell.panes.length) return cell
-      return {
-        ...cell,
-        panes: filtered,
-        activeTabIndex: Math.min(
-          cell.activeTabIndex,
-          Math.max(0, filtered.length - 1),
-        ),
-      }
-    }),
-  }))
-  return { ...layout, columns }
+/**
+ * Whether another one of these may go on the board. Most panes are one of a
+ * kind; where the workspace has variables, one that shows an instrument can be
+ * there once per instrument.
+ */
+export function canAddPane(
+  type: string,
+  paneDefinitions: Record<string, PaneDefinition>,
+  workspace: WorkspaceConfig | undefined,
+  layout: TerminalLayout,
+): boolean {
+  const def = paneDefinitions[type]
+  if (!def?.singleton) return true
+  const perInstrument =
+    Boolean(workspace?.variables?.length) &&
+    def.requires?.includes('workspace:active-pair')
+  return Boolean(perInstrument) || !hasPaneType(layout, type)
 }
 
 /** Update a specific pane in the layout tree by ID. */
@@ -72,7 +61,7 @@ function updatePaneInLayout(
 }
 
 /** Create a new pane instance, auto-binding to the least-used pair variable. */
-function createPaneInstance(
+export function createPaneInstance(
   paneType: string,
   paneDefinitions: Record<string, PaneDefinition>,
   workspace: WorkspaceConfig | undefined,
@@ -116,6 +105,129 @@ function createPaneInstance(
   return pane
 }
 
+/** Close a pane. The last one leaves an empty board rather than no board. */
+function withoutPane(layout: TerminalLayout, paneId: string): TerminalLayout {
+  const left = takePanes(layout, [paneId])
+  if (left.columns.length > 0) return left
+  return {
+    ...layout,
+    columns: layout.columns.slice(0, 1).map((column) => ({
+      ...column,
+      widthPercent: 100,
+      cells: column.cells.slice(0, 1).map((cell) => ({
+        ...cell,
+        panes: [],
+        activeTabIndex: 0,
+        heightPercent: 100,
+      })),
+    })),
+  }
+}
+
+/**
+ * Put a closed pane back where it was.
+ *
+ * Nothing moved since: the board goes back exactly, sizes included. Something
+ * did: only the pane comes back, into the closest thing left to its old place,
+ * so an undo never throws away what was done after the close.
+ */
+function restorePane(
+  state: TerminalLayout,
+  before: TerminalLayout,
+  paneId: string,
+): TerminalLayout {
+  const was = findPane(before, paneId)
+  if (!was || findPane(state, paneId)) return state
+  if (JSON.stringify(state) === JSON.stringify(withoutPane(before, paneId))) {
+    return before
+  }
+
+  const { pane } = was
+  const sameCell = state.columns.some((col) =>
+    col.cells.some((cell) => cell.id === was.cell.id),
+  )
+  if (sameCell) {
+    return {
+      ...state,
+      columns: state.columns.map((col) => ({
+        ...col,
+        cells: col.cells.map((cell) => {
+          if (cell.id !== was.cell.id) return cell
+          const at = Math.min(was.index, cell.panes.length)
+          return {
+            ...cell,
+            panes: [...cell.panes.slice(0, at), pane, ...cell.panes.slice(at)],
+            activeTabIndex: at,
+          }
+        }),
+      })),
+    }
+  }
+
+  const cell: LayoutCell = { ...was.cell, panes: [pane], activeTabIndex: 0 }
+  const columns = [...state.columns]
+  const columnAt = columns.findIndex((col) => col.id === was.column.id)
+  if (columnAt !== -1) {
+    const cells = [...columns[columnAt].cells]
+    cells.splice(was.column.cells.indexOf(was.cell), 0, cell)
+    columns[columnAt] = { ...columns[columnAt], cells }
+  } else {
+    columns.splice(before.columns.indexOf(was.column), 0, {
+      ...was.column,
+      cells: [{ ...cell, heightPercent: 100 }],
+    })
+  }
+  return normalizeLayout({ ...state, columns })
+}
+
+/**
+ * Take back a move. The board as it was, sizes included, unless something
+ * else changed since: then only the panes that moved go back.
+ */
+function undoMove(
+  state: TerminalLayout,
+  before: TerminalLayout,
+  after: TerminalLayout,
+  paneIds: ReadonlyArray<string>,
+): TerminalLayout {
+  if (sameBoard(state, after)) {
+    // In a row the move did not touch, the tab you opened since stays open.
+    const now = new Map(
+      state.columns.flatMap(({ cells }) =>
+        cells.map((cell) => [cell.id, cell]),
+      ),
+    )
+    const names = (cell?: LayoutCell) => cell?.panes.map((p) => p.id).join()
+    return {
+      ...before,
+      columns: before.columns.map((column) => ({
+        ...column,
+        cells: column.cells.map((cell) => {
+          const same = now.get(cell.id)
+          return same && names(same) === names(cell)
+            ? { ...cell, activeTabIndex: same.activeTabIndex }
+            : cell
+        }),
+      })),
+    }
+  }
+  return paneIds
+    .filter((id) => findPane(state, id))
+    .reduce(
+      (board, id) => restorePane(takePanes(board, [id]), before, id),
+      state,
+    )
+}
+
+/** Which tab is open does not count: reading is not rearranging. */
+export function sameBoard(a: TerminalLayout, b: TerminalLayout): boolean {
+  const plain = (layout: TerminalLayout) =>
+    JSON.stringify(layout, (key, value: unknown) =>
+      key === 'activeTabIndex' ? undefined : value,
+    )
+  return plain(a) === plain(b)
+}
+
 export function layoutReducer(
   state: TerminalLayout,
   action: LayoutAction,
@@ -123,88 +235,26 @@ export function layoutReducer(
   workspace?: WorkspaceConfig,
 ): TerminalLayout {
   switch (action.type) {
-    case 'MOVE_PANE': {
-      const found = findPane(state, action.paneId)
-      if (!found) return state
-      const pane = found.cell.panes[found.paneIndex]
-
-      // Remove from old location
-      let next = removePaneFromLayout(state, action.paneId)
-
-      // Add to target cell, replacing empty placeholders
-      next = {
-        ...next,
-        columns: next.columns.map((col) => ({
-          ...col,
-          cells: col.cells.map((cell) => {
-            if (cell.id !== action.targetCellId) return cell
-            const panes = [...cell.panes].filter((p) => p.type !== 'empty')
-            const insertAt = action.tabIndex ?? panes.length
-            panes.splice(insertAt, 0, pane)
-            return { ...cell, panes, activeTabIndex: insertAt }
-          }),
-        })),
-      }
-
-      return normalizeLayout(pruneLayout(next))
+    case 'MOVE_PANES': {
+      const panes = action.paneIds.flatMap(
+        (id) => findPane(state, id)?.pane ?? [],
+      )
+      if (panes.length === 0) return state
+      return putPanes(state, panes, action.target, action.lead, action.ids)
     }
 
-    case 'MOVE_PANE_NEW_CELL': {
-      const found = findPane(state, action.paneId)
-      if (!found) return state
-      const pane = found.cell.panes[found.paneIndex]
-
-      // Remove from old location
-      let next = removePaneFromLayout(state, action.paneId)
-
-      // Create new cell in target column
-      const newCell: LayoutCell = {
-        id: layoutId(),
-        panes: [pane],
-        activeTabIndex: 0,
-        heightPercent: 25, // will be normalized
-      }
-
-      next = {
-        ...next,
-        columns: next.columns.map((col) => {
-          if (col.id !== action.targetColumnId) return col
-          const cells = [...col.cells]
-          cells.splice(action.cellIndex, 0, newCell)
-          return { ...col, cells }
-        }),
-      }
-
-      return normalizeLayout(pruneLayout(next))
+    case 'PLACE_PANE': {
+      return putPanes(
+        state,
+        [action.pane],
+        action.target,
+        action.pane.id,
+        action.ids,
+      )
     }
 
-    case 'MOVE_PANE_NEW_COLUMN': {
-      const found = findPane(state, action.paneId)
-      if (!found) return state
-      const pane = found.cell.panes[found.paneIndex]
-
-      // Remove from old location
-      let next = removePaneFromLayout(state, action.paneId)
-
-      // Create new column
-      const newColumn: LayoutColumn = {
-        id: layoutId(),
-        widthPercent: 25, // will be normalized
-        cells: [
-          {
-            id: layoutId(),
-            panes: [pane],
-            activeTabIndex: 0,
-            heightPercent: 100,
-          },
-        ],
-      }
-
-      const columns = [...next.columns]
-      columns.splice(action.columnIndex, 0, newColumn)
-      next = { ...next, columns }
-
-      return normalizeLayout(pruneLayout(next))
+    case 'UNDO_MOVE': {
+      return undoMove(state, action.before, action.after, action.paneIds)
     }
 
     case 'RESIZE_COLUMNS': {
@@ -236,13 +286,9 @@ export function layoutReducer(
     }
 
     case 'ADD_PANE': {
-      const def = paneDefinitions[action.paneType]
-      // Relax singleton when workspace has variables and pane requires active-pair
-      const hasVariables =
-        workspace?.variables && workspace.variables.length > 0
-      const requiresPair = def?.requires?.includes('workspace:active-pair')
-      const enforceSingleton = def?.singleton && !(hasVariables && requiresPair)
-      if (enforceSingleton && hasPaneType(state, action.paneType)) return state
+      if (!canAddPane(action.paneType, paneDefinitions, workspace, state)) {
+        return state
+      }
 
       const newPane = createPaneInstance(
         action.paneType,
@@ -267,44 +313,10 @@ export function layoutReducer(
       }
     }
 
-    case 'ADD_PANE_NEW_CELL': {
-      const def = paneDefinitions[action.paneType]
-      const hasVars2 = workspace?.variables && workspace.variables.length > 0
-      const reqPair2 = def?.requires?.includes('workspace:active-pair')
-      const enforce2 = def?.singleton && !(hasVars2 && reqPair2)
-      if (enforce2 && hasPaneType(state, action.paneType)) return state
-
-      const newCell: LayoutCell = {
-        id: layoutId(),
-        panes: [
-          createPaneInstance(
-            action.paneType,
-            paneDefinitions,
-            workspace,
-            state,
-          ),
-        ],
-        activeTabIndex: 0,
-        heightPercent: 25, // will be normalized
-      }
-
-      return normalizeLayout({
-        ...state,
-        columns: state.columns.map((col) => {
-          if (col.id !== action.targetColumnId) return col
-          const cells = [...col.cells]
-          cells.splice(action.cellIndex, 0, newCell)
-          return { ...col, cells }
-        }),
-      })
-    }
-
     case 'ADD_PANE_NEW_COLUMN': {
-      const def = paneDefinitions[action.paneType]
-      const hasVars3 = workspace?.variables && workspace.variables.length > 0
-      const reqPair3 = def?.requires?.includes('workspace:active-pair')
-      const enforce3 = def?.singleton && !(hasVars3 && reqPair3)
-      if (enforce3 && hasPaneType(state, action.paneType)) return state
+      if (!canAddPane(action.paneType, paneDefinitions, workspace, state)) {
+        return state
+      }
 
       const newColumn: LayoutColumn = {
         id: layoutId(),
@@ -332,9 +344,11 @@ export function layoutReducer(
     }
 
     case 'REMOVE_PANE': {
-      const next = removePaneFromLayout(state, action.paneId)
-      return normalizeLayout(pruneLayout(next))
+      return withoutPane(state, action.paneId)
     }
+
+    case 'RESTORE_PANE':
+      return restorePane(state, action.before, action.paneId)
 
     case 'SET_ACTIVE_TAB': {
       return {
@@ -346,48 +360,6 @@ export function layoutReducer(
             if (action.tabIndex < 0 || action.tabIndex >= cell.panes.length)
               return cell
             return { ...cell, activeTabIndex: action.tabIndex }
-          }),
-        })),
-      }
-    }
-
-    case 'ADD_COLUMN': {
-      const newColumn: LayoutColumn = {
-        id: layoutId(),
-        widthPercent: 25,
-        cells: [
-          {
-            id: layoutId(),
-            panes: [],
-            activeTabIndex: 0,
-            heightPercent: 100,
-          },
-        ],
-      }
-      const columns = [...state.columns]
-      columns.splice(action.columnIndex, 0, newColumn)
-      return normalizeLayout({ ...state, columns })
-    }
-
-    case 'REMOVE_COLUMN': {
-      if (state.columns.length <= 1) return state
-      const columns = state.columns.filter((col) => col.id !== action.columnId)
-      return normalizeLayout({ ...state, columns })
-    }
-
-    case 'REORDER_TABS': {
-      if (action.oldIndex === action.newIndex) return state
-      return {
-        ...state,
-        columns: state.columns.map((col) => ({
-          ...col,
-          cells: col.cells.map((cell) => {
-            if (cell.id !== action.cellId) return cell
-            const panes = [...cell.panes]
-            const [moved] = panes.splice(action.oldIndex, 1)
-            if (!moved) return cell
-            panes.splice(action.newIndex, 0, moved)
-            return { ...cell, panes, activeTabIndex: action.newIndex }
           }),
         })),
       }

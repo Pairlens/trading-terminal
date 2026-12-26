@@ -7,8 +7,8 @@
  * tabs without telling them. Every build bakes in its version and a build id
  * and emits both to /version.json (see vite.config.ts); a tab is stale when
  * either the release ran ahead of it or the build id simply stopped matching.
- * When that happens the tab gets the same persistent toast as desktop, with
- * "Refresh" (a plain reload) standing in for "Restart & update".
+ * When that happens the tab gets the same message as desktop, with "Refresh" (a
+ * plain reload) standing in for "Restart & update" (update-prompt.ts).
  *
  * The build id is what makes this honest between releases. The web terminal
  * redeploys on every push to main while the version only moves on
@@ -26,22 +26,21 @@
  * updater owns that surface. Dev servers never check.
  */
 
-import { toast } from 'sonner'
-
-import i18n from '@/lib/i18n'
+import { isVersionBelow } from '@pairlens/shared/client-version'
 import { BUILD_ID, BUILD_VERSION } from '@/lib/app-version'
 import { isStandalone } from '@/lib/platform'
+import {
+  recommendUpdate,
+  sayCheckFailed,
+  sayUpToDate,
+  sayUpdateNotReady,
+} from '@/lib/update-prompt'
+import { setUpdateRun, useUpdateStore } from '@/stores/update-store'
 
 const FIRST_CHECK_DELAY_MS = 60_000
 const CHECK_INTERVAL_MS = 60 * 60 * 1000
 /** Don't re-fetch on every tab switch — only after a real absence. */
 const FOCUS_CHECK_MIN_GAP_MS = 10 * 60 * 1000
-
-/** Single toast slot — periodic re-checks update it instead of stacking. */
-const TOAST_ID = 'app-update'
-
-const t = (key: string, fallback: string): string =>
-  i18n.t(key, { defaultValue: fallback })
 
 let initialized = false
 let lastCheckAt = 0
@@ -80,10 +79,45 @@ export function initWebUpdater(): void {
 export async function checkForWebUpdates(): Promise<void> {
   if (isStandalone) return
   if (import.meta.env.DEV) {
-    notifyUpToDate()
+    sayUpToDate()
     return
   }
   await checkForNewVersion({ manual: true })
+}
+
+/**
+ * For a button that already said "Refresh". When the account asks for a newer
+ * version than the site serves, a reload would come back to the same page, so
+ * that is said instead.
+ */
+export async function refreshToNewest(): Promise<void> {
+  if (isStandalone) return
+  setUpdateRun({ step: 'checking' })
+  const { required } = useUpdateStore.getState()
+  const served = await readManifest().catch(() => null)
+  if (required && served && isVersionBelow(served.version, required)) {
+    sayUpdateNotReady()
+    return
+  }
+  window.location.reload()
+}
+
+type VersionManifest = { version: string; build: string }
+
+async function readManifest(): Promise<VersionManifest> {
+  const res = await fetch('/version.json', { cache: 'no-store' })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const data = (await res.json()) as {
+    version?: unknown
+    build?: unknown
+  } | null
+  if (typeof data?.version !== 'string') {
+    throw new Error('malformed version manifest')
+  }
+  return {
+    version: data.version,
+    build: typeof data.build === 'string' ? data.build : '',
+  }
 }
 
 async function checkForNewVersion(
@@ -91,50 +125,32 @@ async function checkForNewVersion(
 ): Promise<void> {
   lastCheckAt = Date.now()
   try {
-    const res = await fetch('/version.json', { cache: 'no-store' })
-    if (!res.ok) {
-      if (opts.manual) notifyCheckFailed(`HTTP ${res.status}`)
-      return
-    }
-    const data: unknown = await res.json()
-    const manifest =
-      typeof data === 'object' && data !== null
-        ? (data as { version?: unknown; build?: unknown })
-        : {}
-    const version = manifest.version
-    if (typeof version !== 'string') {
-      if (opts.manual) notifyCheckFailed('malformed version manifest')
-      return
-    }
-    const build = typeof manifest.build === 'string' ? manifest.build : ''
-
+    const { version, build } = await readManifest()
     if (
       !isNewer(version, BUILD_VERSION) &&
       !isDifferentBuild(build, BUILD_ID)
     ) {
-      if (opts.manual) notifyUpToDate()
+      if (!opts.manual) return
+      // "You're on the latest version" is no answer while the account asks
+      // for a newer one.
+      if (useUpdateStore.getState().required) sayUpdateNotReady()
+      else sayUpToDate()
       return
     }
-    promptRefresh(version)
+    recommendUpdate({
+      // Dropped when the release number hasn't moved: a deploy between
+      // releases is still worth refreshing for, but "Pairlens 0.1.4" under
+      // "Update available" on a tab already running 0.1.4 reads like a bug.
+      version: version === BUILD_VERSION ? undefined : version,
+      accept: () => window.location.reload(),
+      asked: opts.manual,
+    })
   } catch (err) {
     // Offline, a network hiccup, or the SPA fallback answering with HTML for
     // a missing manifest — for background checks all fine, the next check
     // will try again. A manual check owes an answer.
-    if (opts.manual) notifyCheckFailed(err)
+    if (opts.manual) sayCheckFailed(err)
   }
-}
-
-function notifyUpToDate(): void {
-  toast.success(t('updater.upToDate', "You're on the latest version."), {
-    id: TOAST_ID,
-  })
-}
-
-function notifyCheckFailed(err: unknown): void {
-  toast.error(t('updater.checkFailed', 'Could not check for updates.'), {
-    id: TOAST_ID,
-    description: String(err),
-  })
 }
 
 /**
@@ -144,19 +160,7 @@ function notifyCheckFailed(err: unknown): void {
  * nag people already on the pulled version.
  */
 export function isNewer(remote: string, local: string): boolean {
-  const parse = (v: string): Array<number> | null => {
-    const parts = v.split('.')
-    if (parts.length !== 3) return null
-    const nums = parts.map((p) => (/^\d+$/.test(p) ? Number(p) : Number.NaN))
-    return nums.every(Number.isFinite) ? nums : null
-  }
-  const r = parse(remote)
-  const l = parse(local)
-  if (!r || !l) return false
-  for (let i = 0; i < 3; i++) {
-    if (r[i] !== l[i]) return r[i] > l[i]
-  }
-  return false
+  return isVersionBelow(local, remote)
 }
 
 /**
@@ -168,27 +172,4 @@ export function isNewer(remote: string, local: string): boolean {
 export function isDifferentBuild(remote: string, local: string): boolean {
   if (!remote || !local) return false
   return remote !== local
-}
-
-function promptRefresh(version: string): void {
-  // The version line is dropped when the release number hasn't moved: a deploy
-  // between releases is still worth refreshing for, but "Pairlens 0.1.4" under
-  // "Update available" on a tab already running 0.1.4 reads like a bug.
-  const description =
-    version === BUILD_VERSION
-      ? t('updater.availableDesc', 'Pairlens')
-      : `${t('updater.availableDesc', 'Pairlens')} ${version}`
-
-  toast(t('updater.available', 'Update available'), {
-    id: TOAST_ID,
-    description,
-    duration: Infinity,
-    closeButton: true,
-    action: {
-      label: t('updater.refreshNow', 'Refresh'),
-      onClick: () => {
-        window.location.reload()
-      },
-    },
-  })
 }

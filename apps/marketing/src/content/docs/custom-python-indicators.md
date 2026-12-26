@@ -5,7 +5,7 @@ group: traders
 parent: python-scripts
 order: 1
 eyebrow: For traders
-updated: 16 DEC 2026
+updated: 24 DEC 2026
 readTime: 9 min read
 ---
 
@@ -20,7 +20,7 @@ alike. Your code and your candles never touch a server.
 ## Quickstart
 
 1. Open **Indicators & Strategies** in the left nav.
-2. Click **New script** and start from the **RSI** template.
+2. Press the plus on the **RSI** template.
 3. Hit **Run**. The first run boots the Python runtime, which takes a few
    seconds, then the indicator renders on a live preview chart.
 4. That is it. The indicator now appears in every chart's indicator picker

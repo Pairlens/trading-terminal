@@ -43,10 +43,6 @@ import { Crosshair, Loader2 } from 'lucide-react'
 import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
 import { usePanePair } from '@pairlens/plugin-sdk'
 import { cn } from '@pairlens/ui/lib/utils'
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@pairlens/ui/components/ui/toggle-group'
 import { TIMEFRAME_TO_MS } from '@pairlens/shared/timeframe'
 import type {
   ChartSeriesInput,
@@ -65,10 +61,17 @@ import type {
   LiquidationHeatmapGrid,
   LiquidationWindowHours,
 } from '@/lib/futures/liquidation-clusters'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
+import {
+  PaneNoticeButton,
+  paneNoticeButton,
+} from '@/components/panes/pane-notice'
 import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { track } from '@/lib/analytics-events'
+import { CHART_LOCALIZATION, CHART_PRICE_SCALE } from '@/lib/chart-scale'
+import { DRAWING_DOWN, DRAWING_UP } from '@/lib/drawing-look'
 import { formatCompactUsd } from '@/lib/format-price'
 import { liquidationDistance } from '@/lib/futures/funding-math'
 import {
@@ -221,9 +224,10 @@ function renderLiquidationHeatmap(
     const cells = grid.columns.get(Math.floor(bar.ts / barMs) * barMs)
     if (!cells) continue
 
-    const x = coords.indexToX(i)
+    // A bar is drawn around its middle, and its cells belong under all of it.
+    const x = coords.indexToX(i - 0.5)
     const rx = Math.round(x)
-    const rw = Math.max(1, Math.ceil(coords.indexToX(i + 1) - x))
+    const rw = Math.max(1, Math.ceil(coords.indexToX(i + 0.5) - x))
 
     // Indexed rather than for-of on purpose: this is the paint loop, and a
     // fresh iterator per visible column is exactly the per-frame allocation
@@ -285,13 +289,22 @@ export function LiquidationMapPane() {
 
   if (!activePair) return <PanePairPicker />
 
+  const pickSource = (venue: string) => {
+    track('liquidation_map_source_changed', {
+      venue,
+      window_hours: windowHours,
+    })
+    setSourceOverride(venue)
+  }
+
   const hasCollector =
     sources.length > 0 && clusters.unavailable !== 'standalone'
-  // The picker appears as soon as there is a choice to make — which includes
-  // one alternate on an uncovered venue, where without it the offer in the
-  // empty state would point at a control that is not there.
+  // Until a feed is picked the empty state offers them, each by its name, so
+  // there is nothing for a row above it to say.
   const showSourcePicker =
-    hasCollector && (sources.length > 1 || sourceVenue === null)
+    hasCollector &&
+    sourceVenue !== null &&
+    !(sources.length === 1 && sources[0] === market)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -304,75 +317,54 @@ export function LiquidationMapPane() {
       {/* Nothing to draw when there is neither a choice of feed nor a feed:
           the body below is an empty state, and a strip of dead chrome over it
           is exactly what this sweep is removing. */}
-      {(showSourcePicker || sourceVenue !== null || hasCollector) && (
-        <div className="flex shrink-0 items-center justify-between gap-2 pb-1">
+      {sourceVenue !== null && (
+        <div className="flex shrink-0 items-center justify-between gap-2 pb-1.5">
           {showSourcePicker ? (
-            <ToggleGroup
+            <div
               aria-label={t('liquidationMap.sourceLabel')}
-              multiple={false}
-              onValueChange={(next) => {
-                if (next[0]) {
-                  track('liquidation_map_source_changed', {
-                    venue: next[0],
-                    window_hours: windowHours,
-                  })
-                  setSourceOverride(next[0])
-                }
-              }}
-              size="sm"
-              value={sourceVenue === null ? [] : [sourceVenue]}
-              variant="outline"
+              className="flex min-w-0 overflow-x-auto [scrollbar-width:none]"
+              role="group"
             >
               {sources.map((venue) => (
-                <ToggleGroupItem
-                  className="h-6 px-1.5 text-[10px]"
+                <button
+                  aria-pressed={venue === sourceVenue}
+                  className={cn(PICK, venue === sourceVenue && PICK_ON)}
                   key={venue}
-                  value={venue}
+                  onClick={() => pickSource(venue)}
+                  type="button"
                 >
                   {venueLabel(venue)}
-                </ToggleGroupItem>
+                </button>
               ))}
-            </ToggleGroup>
+            </div>
           ) : (
             <span />
           )}
 
-          {/* The chips only exist where a collector does; on an untracked venue
-            with no alternate they would be four controls that change nothing. */}
-          {(sourceVenue !== null || hasCollector) && (
-            <ToggleGroup
-              aria-label={t('liquidationMap.windowLabel')}
-              className="shrink-0"
-              multiple={false}
-              onValueChange={(next) => {
-                const value = Number(next[0])
-                if (
-                  LIQUIDATION_WINDOWS.includes(value as LiquidationWindowHours)
-                ) {
-                  setWindowHours(value as LiquidationWindowHours)
-                }
-              }}
-              size="sm"
-              value={[String(windowHours)]}
-              variant="outline"
-            >
-              {LIQUIDATION_WINDOWS.map((hours) => (
-                <ToggleGroupItem
-                  className="h-6 px-1.5 font-mono text-[10px]"
-                  key={hours}
-                  value={String(hours)}
-                >
-                  {t(WINDOW_LABEL_KEYS[hours])}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          )}
+          <div
+            aria-label={t('liquidationMap.windowLabel')}
+            className="flex shrink-0"
+            role="group"
+          >
+            {LIQUIDATION_WINDOWS.map((hours) => (
+              <button
+                aria-pressed={hours === windowHours}
+                className={cn(PICK, hours === windowHours && PICK_ON)}
+                key={hours}
+                onClick={() => setWindowHours(hours)}
+                type="button"
+              >
+                {t(WINDOW_LABEL_KEYS[hours])}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
       <LiquidationMapBody
         clusters={clusters}
         market={market}
+        onPickSource={pickSource}
         pairKey={pairKey}
         sources={sources}
         sourceVenue={sourceVenue}
@@ -390,6 +382,7 @@ type ClustersResult = ReturnType<typeof useLiquidationClusters>
 function LiquidationMapBody({
   clusters,
   market,
+  onPickSource,
   pairKey,
   sources,
   sourceVenue,
@@ -398,6 +391,7 @@ function LiquidationMapBody({
 }: {
   clusters: ClustersResult
   market: string
+  onPickSource: (venue: string) => void
   pairKey: string
   sources: ReadonlyArray<string>
   sourceVenue: string | null
@@ -427,11 +421,17 @@ function LiquidationMapBody({
       t('liquidationMap.noFeedTitle'),
       t('liquidationMap.notTrackedCaption'),
       sources.length > 0 ? (
-        <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">
-          {t('liquidationMap.alternateSourcePrompt', {
-            venue: sources.map(venueLabel).join(', '),
-          })}
-        </p>
+        <div className="flex flex-wrap justify-center gap-1.5">
+          {sources.map((venue, i) => (
+            <PaneNoticeButton
+              key={venue}
+              onClick={() => onPickSource(venue)}
+              quiet={i > 0}
+            >
+              {t('liquidationMap.showVenue', { venue: venueLabel(venue) })}
+            </PaneNoticeButton>
+          ))}
+        </div>
       ) : undefined,
     )
   }
@@ -444,8 +444,8 @@ function LiquidationMapBody({
     return empty(
       t('liquidationMap.planRequiredTitle'),
       t('liquidationMap.planRequiredCaption'),
-      <Link className="mt-3 text-xs text-primary hover:underline" to="/plugins">
-        {t('liquidationMap.planRequiredAction')} →
+      <Link to="/plugins" {...paneNoticeButton()}>
+        {t('liquidationMap.planRequiredAction')}
       </Link>,
     )
   }
@@ -626,8 +626,8 @@ function LiquidationMapChart({
         price: band.price,
         color:
           band.side === 'long'
-            ? (theme.downCandle ?? '#e94f55')
-            : (theme.upCandle ?? '#40c786'),
+            ? (theme.downCandle ?? DRAWING_DOWN)
+            : (theme.upCandle ?? DRAWING_UP),
         lineWidth: 1 + Math.round(band.weight * 2),
         lineStyle: 'dashed' as const,
         title:
@@ -718,8 +718,8 @@ function LiquidationMapChart({
 
   if (candlesQuery.isPending) {
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="size-3.5 animate-spin" />
+      <div className="flex min-h-0 flex-1 items-center justify-center gap-2 text-[13px] text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" />
         <span>{t('terminal.status.loadingCandles')}</span>
       </div>
     )
@@ -760,11 +760,13 @@ function LiquidationMapChart({
           theme={theme}
           timeframe={timeframe}
           timeScale={timeScale}
+          priceScale={CHART_PRICE_SCALE}
+          localization={CHART_LOCALIZATION}
         />
         {emptyWindow && (
           // z-10 because the chart stacks its own canvases inside this box; a
           // badge in normal flow lands under the price grid.
-          <p className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-md bg-card/85 px-2 py-1 text-[11px] text-muted-foreground">
+          <p className="pointer-events-none absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded-pick bg-popover px-2.5 py-1 text-[13px] text-muted-foreground">
             {t('liquidationMap.noneInWindow', { window: windowLabel })}
           </p>
         )}
@@ -776,19 +778,19 @@ function LiquidationMapChart({
 
       <div
         className={cn(
-          'flex shrink-0 flex-wrap items-center gap-x-3 gap-y-0.5 pt-1',
+          'flex shrink-0 flex-wrap items-center gap-x-4 gap-y-0.5 pt-2',
           PANE_FOOTNOTE,
           '[font-variant-numeric:tabular-nums]',
         )}
       >
-        <span className="flex items-center gap-1 text-down">
-          <span className="size-2 rounded-sm bg-down" />
+        <span className="flex items-center gap-1.5 text-down">
+          <span className="size-2.5 rounded-[3px] bg-down" />
           {t('liquidationMap.legendLong', {
             value: formatCompactUsd(totals.long),
           })}
         </span>
-        <span className="flex items-center gap-1 text-up">
-          <span className="size-2 rounded-sm bg-up" />
+        <span className="flex items-center gap-1.5 text-up">
+          <span className="size-2.5 rounded-[3px] bg-up" />
           {t('liquidationMap.legendShort', {
             value: formatCompactUsd(totals.short),
           })}
@@ -809,7 +811,7 @@ function LiquidationMapChart({
       </div>
 
       <footer className="shrink-0 pt-1">
-        <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           {clusters.isLoading
             ? t('liquidationMap.clustersLoadingCaption')
             : emptyWindow

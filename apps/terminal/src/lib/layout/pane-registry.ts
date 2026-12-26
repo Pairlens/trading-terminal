@@ -97,6 +97,7 @@ export class DynamicPaneRegistry {
         requires: panel.requires,
         requiredAccessLevel: panel.requiredAccessLevel,
         requiresDesktop: panel.requiresDesktop,
+        unlisted: panel.unlisted,
         remote: panel.render === 'remote' ? true : undefined,
       }
 

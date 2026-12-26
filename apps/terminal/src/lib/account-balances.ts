@@ -8,10 +8,10 @@
  * size limit, a share of the portfolio, stopped applying to a portfolio of
  * zero. So a read either replaces the records or leaves them alone.
  */
-import { toast } from 'sonner'
 import type { NormalizedBalance } from '@pairlens/market-engine/types'
 
 import i18n from '@/lib/i18n'
+import { toast } from '@/lib/messages'
 import {
   clearBalancesForCredential,
   hasBalancesFor,

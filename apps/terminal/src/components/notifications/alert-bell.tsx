@@ -3,16 +3,13 @@
 /**
  * The bell over the chart: what is armed on this pair, and what has fired.
  *
- * It used to be a menu of rule names with checkmarks — a binding editor and
- * nothing else, which meant the terminal could notify you and then offer no
- * way to look at what it said. Alerts you set and alerts that fired are the
- * same question asked in two tenses, so they live behind the same bell:
- * Armed lists what is watching this pair, Activity lists what it caught, and
- * "See all" opens the full history in a sheet.
+ * Alerts you set and alerts that rang are the same question asked in two
+ * tenses, so they live behind the same bell: Armed lists what is watching this
+ * pair, Activity what it caught, and "See all" opens the full history.
  *
- * Pair-scoped throughout. The switch on an armed row toggles the BINDING,
- * not the rule — a level alert watching three venues should not go dark
- * everywhere because it was silenced here.
+ * It is about this pair throughout. The switch on a row silences the alert
+ * HERE, not everywhere: one that watches three exchanges should not go dark on
+ * all of them because it was silenced on one.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
@@ -28,18 +25,25 @@ import {
 } from '@pairlens/ui/components/ui/popover'
 import { Switch } from '@pairlens/ui/components/ui/switch'
 
-import { isSimpleAlert } from '@pairlens/notification-engine/simple-alerts'
+import {
+  isSimpleAlert,
+  readSimpleAlert,
+} from '@pairlens/notification-engine/simple-alerts'
 
 import { NewAlertDialog } from './new-alert-dialog'
 import { NotificationActivityList } from './notification-activity'
 import { NotificationHistorySheet } from './notification-history-sheet'
+import type { NotificationRuleDSL } from '@pairlens/notification-engine/types'
 
+import type { CSSProperties } from 'react'
 import {
   selectUnreadCount,
   useNotificationLogStore,
 } from '@/stores/notification-log-store'
 import { HEADER_ICON } from '@/components/chrome/header-chrome'
 import { useNotificationStore } from '@/stores/notification-store'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { ruleTitle } from '@/lib/notifications/say-alert'
 
 /** Recent firings shown inline. Enough to answer "did I miss something?". */
 const INLINE_ACTIVITY = 5
@@ -57,8 +61,6 @@ export function AlertBell({ pairKey, market }: AlertBellProps) {
   const bindings = useNotificationStore((s) => s.bindings)
   const addBinding = useNotificationStore((s) => s.addBinding)
   const toggleBinding = useNotificationStore((s) => s.toggleBinding)
-  const selectRule = useNotificationStore((s) => s.selectRule)
-  const startEditing = useNotificationStore((s) => s.startEditing)
 
   const entries = useNotificationLogStore((s) => s.entries)
   const loadLog = useNotificationLogStore((s) => s.load)
@@ -98,15 +100,21 @@ export function AlertBell({ pairKey, market }: AlertBellProps) {
       armed: rules
         .filter((rule) => here.has(rule.id))
         .map((rule) => ({ rule, binding: here.get(rule.id)! })),
-      available: rules.filter((rule) => !here.has(rule.id)),
+      available: rules.filter((rule) => {
+        if (here.has(rule.id)) return false
+        // A level is about one coin: 58 says nothing about another. It can
+        // still be watched on a second exchange.
+        return (
+          readSimpleAlert(rule)?.kind !== 'price-level' ||
+          bindings.some((b) => b.ruleId === rule.id && b.pair === pairKey)
+        )
+      }),
     }
   }, [rules, bindings, pairKey, market])
 
-  const openRule = (ruleId: string) => {
-    selectRule(ruleId)
-    startEditing(ruleId)
+  const go = (search: { alert?: string }) => {
     setOpen(false)
-    void navigate({ to: '/notifications' })
+    void navigate({ to: '/notifications', search })
   }
 
   return (
@@ -118,120 +126,108 @@ export function AlertBell({ pairKey, market }: AlertBellProps) {
               type="button"
               className={cn(HEADER_ICON, 'relative')}
               aria-label={t('terminal.createAlert')}
+              title={t('terminal.createAlert')}
             />
           }
         >
+          {/* Filled while something watches this pair. */}
           <Bell
             className={cn(
-              'size-3.5',
-              armed.length > 0
-                ? 'fill-primary text-primary'
-                : 'text-muted-foreground',
+              'size-4',
+              armed.length > 0 && 'fill-current text-foreground',
             )}
           />
-          {unread > 0 && (
+          {unread > 0 ? (
             <span
-              className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-primary ring-2 ring-background"
+              className="absolute top-1 right-1 size-[9px] rounded-[3px] bg-(--section-notifications) ring-2 ring-background"
               aria-label={t('notifications.bell.unread', { count: unread })}
             />
-          )}
+          ) : null}
         </PopoverTrigger>
 
-        <PopoverContent align="start" className="w-[320px] p-0">
-          {/* Tabs — same two words the Notifications page uses. */}
-          <div className="flex items-center gap-1 border-b border-border px-2 py-1.5">
+        <PopoverContent
+          align="start"
+          style={
+            { '--section': 'var(--section-notifications)' } as CSSProperties
+          }
+          className="w-[336px] gap-0 rounded-[18px] p-2.5"
+        >
+          <div className="flex items-center gap-[3px]">
             {(['armed', 'activity'] as const).map((id) => (
               <button
                 key={id}
                 type="button"
-                className={cn(
-                  'rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider transition-colors',
-                  tab === id
-                    ? 'bg-accent text-accent-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
+                aria-pressed={tab === id}
+                className={cn(PICK, 'px-[11px]', tab === id && PICK_ON)}
                 onClick={() => setTab(id)}
               >
                 {id === 'armed'
                   ? t('notifications.bell.tabArmed')
                   : t('notifications.bell.tabActivity')}
-                {id === 'activity' && unread > 0 && (
-                  <span className="ml-1 text-primary">{unread}</span>
-                )}
+                {id === 'activity' && unread > 0 ? (
+                  <span className="ml-1.5 rounded-md bg-(--section) px-1.5 text-xs font-semibold text-ink tabular-nums">
+                    {unread}
+                  </span>
+                ) : null}
               </button>
             ))}
             <Button
               variant="ghost"
               size="icon"
-              className="ml-auto size-6"
+              className="ml-auto"
               aria-label={t('notifications.bell.manage')}
-              onClick={() => {
-                setOpen(false)
-                void navigate({ to: '/notifications' })
-              }}
+              title={t('notifications.bell.manage')}
+              onClick={() => go({})}
             >
-              <Settings2 className="size-3.5" />
+              <Settings2 />
             </Button>
           </div>
 
-          {tab === 'armed' ? (
-            <ArmedTab
-              pairKey={pairKey}
-              armed={armed}
-              available={available}
-              onToggleBinding={toggleBinding}
-              onAttach={(ruleId) => addBinding(ruleId, pairKey, market)}
-              onOpenRule={openRule}
-            />
-          ) : (
-            <div className="max-h-[320px] overflow-y-auto p-1.5">
-              <NotificationActivityList
-                entries={entries.slice(0, INLINE_ACTIVITY)}
-                compact
-                emptyLabel={t('notifications.bell.noActivityYet')}
+          <div className="mt-2 max-h-[340px] overflow-y-auto [scrollbar-width:none]">
+            {tab === 'armed' ? (
+              <Armed
+                pairKey={pairKey}
+                armed={armed}
+                available={available}
+                onToggleBinding={toggleBinding}
+                onAttach={(ruleId) => addBinding(ruleId, pairKey, market)}
+                onOpenRule={(id) => go({ alert: id })}
               />
-              {entries.length > 0 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="mt-1 h-7 w-full justify-between px-2 text-[11px] text-muted-foreground"
-                  onClick={() => {
-                    setOpen(false)
-                    setHistoryOpen(true)
-                  }}
-                >
-                  {t('notifications.bell.seeAll', { count: entries.length })}
-                  <ChevronRight className="size-3.5" />
-                </Button>
-              )}
-            </div>
-          )}
-
-          <div className="flex items-center gap-1 border-t border-border p-1.5">
-            <Button
-              size="sm"
-              className="h-7 flex-1 gap-1.5 text-[11px]"
-              onClick={() => {
-                setOpen(false)
-                setAlertOpen(true)
-              }}
-            >
-              <Plus className="size-3.5" />
-              {t('notifications.simple.newTitle')}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label={t('notifications.newFlow')}
-              onClick={() => {
-                setOpen(false)
-                void navigate({ to: '/notifications' })
-              }}
-            >
-              <Workflow className="size-3.5" />
-            </Button>
+            ) : (
+              <>
+                <NotificationActivityList
+                  entries={entries.slice(0, INLINE_ACTIVITY)}
+                  compact
+                  emptyLabel={t('notifications.bell.noActivityYet')}
+                />
+                {entries.length > 0 ? (
+                  <Button
+                    variant="ghost"
+                    className="mt-1 w-full justify-between"
+                    onClick={() => {
+                      setOpen(false)
+                      setHistoryOpen(true)
+                    }}
+                  >
+                    {t('notifications.bell.seeAll', { count: entries.length })}
+                    <ChevronRight />
+                  </Button>
+                ) : null}
+              </>
+            )}
           </div>
+
+          <Button
+            size="lg"
+            className="mt-2.5 w-full"
+            onClick={() => {
+              setOpen(false)
+              setAlertOpen(true)
+            }}
+          >
+            <Plus />
+            {t('notifications.simple.newTitle')}
+          </Button>
         </PopoverContent>
       </Popover>
 
@@ -249,9 +245,22 @@ export function AlertBell({ pairKey, market }: AlertBellProps) {
   )
 }
 
-// ── Armed tab ────────────────────────────────────────────────────────
+// ── What watches this pair ───────────────────────────────────────────
 
-function ArmedTab({
+function useSays() {
+  const { t } = useTranslation()
+  const bindings = useNotificationStore((s) => s.bindings)
+  return (rule: NotificationRuleDSL) => ({
+    icon: isSimpleAlert(rule) ? Bell : Workflow,
+    text: ruleTitle(
+      t,
+      rule,
+      bindings.filter((b) => b.ruleId === rule.id).map((b) => b.pair),
+    ).text,
+  })
+}
+
+function Armed({
   pairKey,
   armed,
   available,
@@ -261,59 +270,52 @@ function ArmedTab({
 }: {
   pairKey: string
   armed: Array<{
-    rule: { id: string; name: string; enabled?: boolean }
+    rule: NotificationRuleDSL
     binding: { id: string; enabled: boolean }
   }>
-  available: Array<{ id: string; name: string }>
+  available: Array<NotificationRuleDSL>
   onToggleBinding: (bindingId: string) => void
   onAttach: (ruleId: string) => void
   onOpenRule: (ruleId: string) => void
 }) {
   const { t } = useTranslation()
-  const rules = useNotificationStore((s) => s.rules)
-
-  const iconFor = (ruleId: string) => {
-    const rule = rules.find((r) => r.id === ruleId)
-    return rule && isSimpleAlert(rule) ? Bell : Workflow
-  }
-
+  const says = useSays()
+  const title = 'px-2.5 pb-1 text-[12.5px] font-medium text-muted-foreground'
   return (
-    <div className="max-h-[320px] overflow-y-auto p-1.5">
-      <p className="px-1.5 pb-1 pt-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+    <>
+      <p className={title}>
         {t('notifications.bell.onPair', { pair: pairKey })}
       </p>
-
-      {armed.length === 0 && (
-        <p className="px-1.5 pb-2 text-[11px] text-muted-foreground">
+      {armed.length === 0 ? (
+        <p className="px-2.5 pb-1 text-[13px] text-pretty">
           {t('notifications.bell.nothingArmed')}
         </p>
-      )}
-
+      ) : null}
       {armed.map(({ rule, binding }) => {
-        const RowIcon = iconFor(rule.id)
-        // The rule's own kill switch wins over the binding's: a disabled rule
-        // cannot fire here no matter what this row says, so say so.
-        const off = rule.enabled === false || !binding.enabled
+        const { icon: Icon, text } = says(rule)
+        // An alert that is off everywhere cannot ring here, whatever this
+        // pair's own switch says.
+        const on = rule.enabled !== false && binding.enabled
         return (
           <div
             key={rule.id}
-            className={cn(
-              'group flex items-center gap-2 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-muted',
-              off && 'opacity-60',
-            )}
+            className="flex min-h-10 items-center gap-2.5 rounded-xl pr-2.5 pl-2.5 transition-colors hover:bg-well"
           >
-            <RowIcon className="size-3.5 shrink-0 text-muted-foreground" />
             <button
               type="button"
-              className="min-w-0 flex-1 truncate text-left font-mono"
+              className={cn(
+                'flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md py-2 text-left text-[13px] leading-[1.3] font-semibold wrap-anywhere outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+                !on && 'opacity-55',
+              )}
               onClick={() => onOpenRule(rule.id)}
-              title={rule.name}
             >
-              {rule.name}
+              <Icon className="size-4 shrink-0 text-(--section)" />
+              {text}
             </button>
             <Switch
-              className="scale-[0.7]"
-              checked={binding.enabled && rule.enabled !== false}
+              className="data-checked:bg-(--section)"
+              aria-label={t('notifications.list.onOff', { name: text })}
+              checked={on}
               disabled={rule.enabled === false}
               onCheckedChange={() => onToggleBinding(binding.id)}
             />
@@ -321,30 +323,28 @@ function ArmedTab({
         )
       })}
 
-      {available.length > 0 && (
+      {available.length > 0 ? (
         <>
-          <p className="px-1.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className={cn(title, 'pt-3')}>
             {t('notifications.bell.alsoWatch')}
           </p>
           {available.map((rule) => {
-            const RowIcon = iconFor(rule.id)
+            const { icon: Icon, text } = says(rule)
             return (
               <button
                 key={rule.id}
                 type="button"
-                className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] leading-[1.3] text-muted-foreground outline-hidden transition-colors hover:bg-well hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => onAttach(rule.id)}
               >
-                <RowIcon className="size-3.5 shrink-0" />
-                <span className="min-w-0 flex-1 truncate text-left font-mono">
-                  {rule.name}
-                </span>
-                <Plus className="size-3 shrink-0 opacity-60" />
+                <Icon className="size-4 shrink-0" />
+                <span className="min-w-0 flex-1 wrap-anywhere">{text}</span>
+                <Plus className="size-4 shrink-0" />
               </button>
             )
           })}
         </>
-      )}
-    </div>
+      ) : null}
+    </>
   )
 }

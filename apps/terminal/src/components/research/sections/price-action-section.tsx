@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { BarChart3 } from 'lucide-react'
 
+import { ResearchHeading } from '../research-heading'
 import { ResearchMarkdown } from '../research-markdown'
 import { parseLevels, stripKeyLines } from '../parse-research-details'
 import type { ResearchSection } from '../parse-research-sections'
@@ -72,7 +73,7 @@ function Sparkline({
   const stroke = up ? 'var(--up)' : 'var(--down)'
 
   return (
-    <figure className="border-border/60 bg-muted/20 mb-3 rounded-lg border p-2.5">
+    <figure className="mb-3 rounded-chip bg-well p-2.5">
       <figcaption className="mb-1.5 flex items-baseline justify-between px-0.5 font-mono text-[11px] tabular-nums">
         <span className="text-muted-foreground">
           {candles.length}d · H {fmtPrice(hi)} · L {fmtPrice(lo)}
@@ -129,14 +130,14 @@ function Sparkline({
         <circle cx={W} cy={y(last)} r={3} fill={stroke} />
       </svg>
       {(support.length > 0 || resistance.length > 0) && (
-        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 px-0.5 font-mono text-[10px] tabular-nums">
+        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 px-0.5 font-mono text-[11px] tabular-nums">
           {resistance.map((p) => (
-            <span key={`rl-${p}`} className="text-down/90">
+            <span key={`rl-${p}`} className="text-down">
               R {fmtPrice(p)}
             </span>
           ))}
           {support.map((p) => (
-            <span key={`sl-${p}`} className="text-up/90">
+            <span key={`sl-${p}`} className="text-up">
               S {fmtPrice(p)}
             </span>
           ))}
@@ -186,13 +187,9 @@ export function PriceActionSection({
 
   return (
     <div>
-      <h3
-        id={section.slug}
-        className="mb-3 flex items-center gap-1.5 scroll-mt-4 border-l-2 border-primary pl-2.5 text-[13px] font-bold uppercase tracking-wider text-primary"
-      >
-        <BarChart3 className="size-3.5" />
+      <ResearchHeading id={section.slug} icon={BarChart3}>
         {section.heading}
-      </h3>
+      </ResearchHeading>
 
       {showChart && (
         <Sparkline

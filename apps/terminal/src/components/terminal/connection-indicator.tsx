@@ -18,14 +18,14 @@ import { useActivePair } from '@/lib/active-pair-context'
 import { usePairUnavailable } from '@/stores/pair-availability-store'
 
 const CONN_DOT: Record<string, string> = {
-  connected: 'bg-emerald-400',
-  connecting: 'bg-amber-400',
+  connected: 'bg-up',
+  connecting: 'bg-caution',
   // Amber, and the same amber as the retry below it: both mean the tape you
   // are reading is behind the market. Which of the two it is, is the label's
   // job — a third colour here would ask people to learn a scale before they
   // can read a warning.
-  delayed: 'bg-amber-400',
-  stalled: 'bg-amber-400',
+  delayed: 'bg-caution',
+  stalled: 'bg-caution',
   // Grey, not amber: nothing is wrong with the connection, there is simply
   // nothing for it to carry.
   nodata: 'bg-muted-foreground',
@@ -159,7 +159,7 @@ export function ConnectionIndicator() {
             className={cn('relative inline-flex size-[5px] rounded-full', dot)}
           />
         </span>
-        <span className="text-[10px] font-medium text-muted-foreground">
+        <span className="text-[11px] font-medium text-muted-foreground">
           {label}
           {regionHint && (
             <span className="ml-1 opacity-70">· {regionHint}</span>

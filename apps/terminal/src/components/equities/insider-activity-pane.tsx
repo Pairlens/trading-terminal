@@ -8,15 +8,15 @@
  * reason to open this pane is to compare it against your own position, and
  * 'disposal' is a word nobody puts next to a short.
  *
- * The summary line leads with counts and the SPAN they cover, because the
+ * The summary line leads with counts and SINCE WHEN they count, because the
  * counts alone lie. A company files nothing for two years and then eleven sales
- * in a week; '2 buys, 40 sells' with no span reads like this month either way.
- * The span is the range actually loaded (the server keeps the newest 200
- * filings), never a window we claim to have asked for.
+ * in a week; '2 buys, 40 sells' with no date reads like this month either way.
+ * It is the oldest filing actually loaded (the server keeps the newest 200),
+ * never a window we claim to have asked for.
  *
- * Value is shares times price and is BLANK on a grant, because a grant has no
- * price and a $0 sitting in a column of dollars reads as a worthless trade
- * rather than as one that was never a purchase.
+ * A grant is not a buy. It is filed as an acquisition like one, so whatever
+ * moved without a price gets a quiet word of its own, no value, and no place
+ * among the buys and sells.
  *
  * Filings come from the App Server (`/api/insider-transactions`), not from a
  * connector: a broker fills orders, it does not publish Form 4s. The venue is
@@ -34,7 +34,12 @@ import type { InsiderTransaction } from '@pairlens/shared/instrument-types'
 import type { FundamentalsUnavailable } from '@/hooks/use-equity-fundamentals'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
-import { PaneEmpty, Th } from '@/components/panes/pane-primitives'
+import {
+  PANE_TABLE_BODY,
+  PaneEmpty,
+  Th,
+} from '@/components/panes/pane-primitives'
+import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { equityTickerOf } from '@/hooks/use-equity-positions'
 import { useInsiderTransactions } from '@/hooks/use-equity-fundamentals'
@@ -45,6 +50,7 @@ import {
   formatMoneyPrecise,
 } from '@/lib/equities/company-format'
 import {
+  insiderName,
   insiderValue,
   isPriced,
   summarizeInsiderActivity,
@@ -83,38 +89,21 @@ function InsiderActivityPaneInner({ pairKey }: { pairKey: string }) {
           'Insider Activity' up there already, and a second title under it was
           the pane's only piece of chrome. */}
       {transactions.length > 0 && (
-        <>
-          <PaneHeaderMetric>
-            {t('insiderActivity.summary', {
-              buys: summary.buys,
-              sells: summary.sells,
-            })}
-            {summary.unpriced > 0 && (
-              <>
-                {' · '}
-                {t('insiderActivity.unpriced', { count: summary.unpriced })}
-              </>
-            )}
-            {summary.spanDays !== null && (
-              <span className="text-muted-foreground/70">
-                {' · '}
-                {t('insiderActivity.span', { count: summary.spanDays })}
-              </span>
-            )}
-          </PaneHeaderMetric>
-
-          <table className="w-full shrink-0 px-1.5 text-xs">
-            <thead>
-              <tr className="text-muted-foreground">
-                <Th>{t('insiderActivity.columns.date')}</Th>
-                <Th>{t('insiderActivity.columns.insider')}</Th>
-                <Th align="right">{t('insiderActivity.columns.shares')}</Th>
-                <Th align="right">{t('insiderActivity.columns.price')}</Th>
-                <Th align="right">{t('insiderActivity.columns.value')}</Th>
-              </tr>
-            </thead>
-          </table>
-        </>
+        <PaneHeaderMetric>
+          {[
+            summary.buys + summary.sells > 0 &&
+              t('insiderActivity.summary', {
+                buys: summary.buys,
+                sells: summary.sells,
+              }),
+            summary.unpriced > 0 &&
+              t('insiderActivity.unpriced', { count: summary.unpriced }),
+            summary.since &&
+              t('insiderActivity.since', { date: filedOn(summary.since) }),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </PaneHeaderMetric>
       )}
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -139,7 +128,26 @@ function InsiderActivityPaneInner({ pairKey }: { pairKey: string }) {
             title={t('insiderActivity.noFilingsTitle', { symbol: ticker })}
           />
         ) : (
-          <table className="w-full px-1.5 text-xs">
+          <table className={cn('w-full', PANE_TABLE_BODY)}>
+            <thead className="sticky top-0 z-10 bg-card">
+              <tr>
+                <Th>{t('insiderActivity.columns.insider')}</Th>
+                <Th
+                  align="right"
+                  className="hidden @min-[400px]/pane:table-cell"
+                >
+                  {t('insiderActivity.columns.shares')}
+                </Th>
+                <Th
+                  align="right"
+                  className="hidden @min-[480px]/pane:table-cell"
+                >
+                  {t('insiderActivity.columns.price')}
+                </Th>
+                <Th align="right">{t('insiderActivity.columns.value')}</Th>
+                <Th align="right">{t('insiderActivity.columns.date')}</Th>
+              </tr>
+            </thead>
             <tbody>
               {transactions.map((tx, i) => (
                 <InsiderRow
@@ -154,6 +162,8 @@ function InsiderActivityPaneInner({ pairKey }: { pairKey: string }) {
     </div>
   )
 }
+
+const filedOn = (day: string) => formatResolutionDate(`${day}T00:00:00Z`)
 
 /**
  * One filing.
@@ -171,54 +181,56 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
     : null
 
   return (
-    <tr className="border-b border-border/40 align-top last:border-0 hover:bg-accent/40">
-      <td className="whitespace-nowrap py-1.5 pr-3 font-mono text-[11px] tabular-nums text-muted-foreground">
-        {formatResolutionDate(`${transaction.date}T00:00:00Z`)}
-      </td>
-      <td className="max-w-[12rem] pr-3">
+    <tr className="h-10! hover:bg-well">
+      <td className="w-full max-w-0 pr-3 font-sans">
         <p className="flex items-center gap-1.5">
           <span
             className={cn(
-              'shrink-0 rounded px-1 py-px text-[9.5px] font-medium uppercase tracking-wide',
+              'shrink-0 text-[13px] font-semibold',
               !priced
-                ? 'bg-muted text-muted-foreground'
+                ? 'text-muted-foreground'
                 : isBuy
-                  ? 'bg-up/15 text-up'
-                  : 'bg-down/15 text-down',
+                  ? 'text-up'
+                  : 'text-down',
             )}
           >
             {priced
               ? t(isBuy ? 'insiderActivity.buy' : 'insiderActivity.sell')
               : t(isBuy ? 'insiderActivity.received' : 'insiderActivity.gave')}
           </span>
-          <span className="truncate text-[11.5px]">{transaction.name}</span>
+          <span className="truncate text-[13px]">
+            {insiderName(transaction.name)}
+          </span>
         </p>
         {transaction.title && (
-          <p className="truncate text-[11px] text-muted-foreground/80">
+          <p className="truncate text-xs text-muted-foreground">
             {transaction.title}
           </p>
         )}
       </td>
-      <td className="whitespace-nowrap pr-3 text-right font-mono text-[11px] tabular-nums">
+      <td className="hidden pr-3 text-right whitespace-nowrap @min-[400px]/pane:table-cell">
         {formatCompactCount(transaction.shares) ?? ''}
       </td>
-      <td className="whitespace-nowrap pr-3 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
+      <td className="hidden pr-3 text-right whitespace-nowrap text-muted-foreground @min-[480px]/pane:table-cell">
         {/* A grant has no price. Blank, never zero. */}
         {priced ? formatMoneyPrecise(transaction.sharePrice, null) : null}
       </td>
       <td
         className={cn(
-          'whitespace-nowrap text-right font-mono text-[11px] tabular-nums',
-          value === null && 'text-muted-foreground/60',
+          'pr-3 text-right whitespace-nowrap',
+          value === null && 'text-muted-foreground',
         )}
       >
         {value === null ? (
-          <span className="text-[10px]">{t('insiderActivity.noValue')}</span>
+          <span title={t('insiderActivity.noValue')}>--</span>
         ) : (
           // USD is not a guess: these are SEC Form 4 filings, and the wire
           // carries no currency because there is only one.
           formatCompactMoney(value, 'USD')
         )}
+      </td>
+      <td className="text-right whitespace-nowrap text-muted-foreground">
+        {filedOn(transaction.date)}
       </td>
     </tr>
   )
@@ -256,10 +268,12 @@ function UnavailableState({ reason }: { reason: FundamentalsUnavailable }) {
 }
 
 function LoadingRows() {
+  const { t } = useTranslation()
   return (
-    <div className="space-y-1.5 py-2">
+    <div className="space-y-2 py-2">
+      <SkeletonStatus label={t('common.loading')} />
       {Array.from({ length: 6 }).map((_, i) => (
-        <div className="h-6 animate-pulse rounded bg-muted" key={i} />
+        <Shimmer className="h-8" key={i} />
       ))}
     </div>
   )

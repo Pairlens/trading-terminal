@@ -4,7 +4,7 @@ description: Three ways to stop watching a screen. Alerts tell you when somethin
 group: traders
 order: 7
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 2 min read
 ---
 
@@ -29,7 +29,7 @@ from the order ticket. See [build a workflow](/docs/build-a-workflow).
 ## Alerts
 
 Something happens, you get told. Nothing is placed. A price level or a percent
-move takes two fields and no canvas; add conditions and channels when you want
+move is one sentence and no canvas; add conditions and channels when you want
 more. Use it when you want to know, not to act. See
 [alerts and notifications](/docs/alerts-notifications).
 

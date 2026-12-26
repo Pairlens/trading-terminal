@@ -1,16 +1,32 @@
 ---
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import '@/styles/desk.css'
+import '@/styles/moving.css'
+import '@/styles/pages/home.css'
+import {
+  Answer,
+  Button,
+  Ground,
+  Lead,
+  PauseButton,
+  Receipt,
+  Title,
+} from '@pairlens/design-system'
+import { type } from '@pairlens/design-system/classes'
+import logo from '@pairlens/design-system/logo/logo-on-light.svg?url'
 import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
-import ZeusHero from '@/components/marketing/ZeusHero.astro'
-import Chapters from '@/components/marketing/Chapters.astro'
-import PhoneTerminal from '@/components/marketing/PhoneTerminal.astro'
-import TerminalShowcase from '@/components/marketing/TerminalShowcase.astro'
-import Principles from '@/components/marketing/Principles.astro'
-import DeskBuilder from '@/components/marketing/DeskBuilder.astro'
-import DownloadCTA from '@/components/marketing/DownloadCTA.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import AskDemo from '@/components/home/AskDemo'
+import MoveWall from '@/components/home/MoveWall'
+import PhoneTour from '@/components/home/PhoneTour'
+import { AssetClasses } from '@/components/home/AssetClasses'
+import { ScanSticker } from '@/components/home/ScanSticker'
+import { Promises } from '@/components/home/Promises'
+import { SNAPSHOT_DATE, barcode } from '@/lib/market'
+import { LaunchButton } from '@/components/LaunchButton'
 import { SITE } from '@/lib/site'
 
 const title =
@@ -41,82 +57,128 @@ const jsonLd = [
     license: `${SITE.repo}/blob/main/LICENSE.md`,
   },
 ]
+
+const FREE = '0.00'
+const RECEIPT = [
+  '1 trading terminal',
+  '7 asset classes',
+  '14 crypto exchanges',
+  '5 futures exchanges',
+  '82 indicator functions',
+  '18 themes',
+  '1 phone version',
+  'Commission per trade',
+].map((label) => ({ label, amount: FREE }))
 ---
 
 <SiteLayout title={title} jsonLd={jsonLd}>
-  <SiteHeader />
-  <main data-zeus-page>
-    <ZeusHero />
+  <main>
+    <Ground on="page">
+      <SiteHeader launch={false} />
+      <div class="home-hero">
+        <div class="home-hero-head">
+          <Title as="h1" className="home-hero-title">
+            Pairlens is a free trading terminal you can talk to
+          </Title>
+          <div class="pds-row home-doors">
+            <LaunchButton surface="hero" />
+            <Button href="/install" variant="second">
+              Download for desktop
+            </Button>
+          </div>
+        </div>
+        <AskDemo client:load />
+      </div>
+    </Ground>
 
-    <script is:inline>
-      ;(() => {
-        // Lead every download button with the visitor's own platform and drop
-        // that build from the "also available for" row. Inline and placed
-        // right after the hero so the swap lands before first paint — a
-        // Windows visitor never sees "Download for macOS" flash first.
-        function detectOs() {
-          const ua = navigator.userAgent || ''
-          const platform =
-            (navigator.userAgentData && navigator.userAgentData.platform) ||
-            navigator.platform ||
-            ''
-          // Phones and tablets can't run an installer — route their download
-          // buttons to /install, where the web lane and the carry-on card
-          // live. Modern iPads report as Macintosh but expose multi-touch.
-          if (
-            (navigator.userAgentData && navigator.userAgentData.mobile) ||
-            /android|iphone|ipod|ipad/i.test(ua) ||
-            (/mac/i.test(platform) && navigator.maxTouchPoints > 1)
-          ) {
-            return 'mobile'
-          }
-          if (/win/i.test(platform) || /windows/i.test(ua)) return 'win'
-          if (/linux|x11|cros/i.test(platform) || /linux|x11|cros/i.test(ua)) {
-            return 'linux'
-          }
-          return 'mac'
-        }
+    <Ground on="page" band id="features" aria-labelledby="wall">
+      <Answer id="wall" question="Can I set it up my way?">
+        Move everything.
+      </Answer>
+      <MoveWall client:visible />
+    </Ground>
 
-        function apply() {
-          const os = detectOs()
-          for (const el of document.querySelectorAll('[data-os-face]')) {
-            el.hidden = el.getAttribute('data-os-face') !== os
-          }
-          // On mobile the "also available for" row is noise: every chip is a
-          // desktop build the visitor can't install where they stand.
-          for (const el of document.querySelectorAll('[data-os-alt]')) {
-            el.hidden = os === 'mobile' || el.getAttribute('data-os-alt') === os
-          }
-          // Direct-download aliases: the release workflow uploads version-less
-          // copies of each installer, so these URLs always serve the latest
-          // build. Kept in sync with INSTALLERS in src/lib/site.ts.
-          const DL_BASE =
-            'https://github.com/Pairlens/trading-terminal/releases/latest/download/'
-          const DL = {
-            mac: DL_BASE + 'Pairlens-macOS-AppleSilicon.dmg',
-            win: DL_BASE + 'Pairlens-Windows-Setup.exe',
-            linux: DL_BASE + 'Pairlens-Linux.AppImage',
-          }
-          for (const a of document.querySelectorAll('a[data-os-download]')) {
-            a.setAttribute('href', os === 'mobile' ? '/install' : DL[os])
-          }
-        }
+    <Ground on="cream" band aria-labelledby="trade">
+      <div class="site-head">
+        <Answer id="trade" question="What can I trade?">
+          Bitcoin. Apple.<br />One window.
+        </Answer>
+        <PauseButton label="Pause the asset classes" />
+      </div>
+      <Lead className="home-lead">
+        Seven asset classes side by side, from crypto to US stocks to
+        prediction markets.
+      </Lead>
+      <AssetClasses />
+    </Ground>
 
-        apply()
-        document.addEventListener('astro:page-load', apply)
-      })()
-    </script>
+    <Ground on="magenta" band aria-labelledby="phone">
+      <PhoneTour client:visible>
+        <div class="home-scan">
+          <ScanSticker />
+          <p>
+            or type <a class={type.link} href={SITE.launchUrl}
+              >terminal.pairlens.finance</a
+            >
+          </p>
+        </div>
+      </PhoneTour>
+    </Ground>
 
-    <Chapters />
-    <PhoneTerminal />
-    <TerminalShowcase />
-    <Principles />
-    <DeskBuilder />
-    <DownloadCTA />
+    <Ground on="iris" band aria-labelledby="catch">
+      <Answer id="catch" question="What is the catch?" largest>
+        No catch.
+      </Answer>
+      <div class="home-catch">
+        <Promises />
+        <div>
+          <Receipt
+            note={`Trading terminal, ${SNAPSHOT_DATE}`}
+            lines={RECEIPT}
+            total={{ label: 'Total', amount: FREE }}
+          >
+            <img
+              slot="logo"
+              class="home-receipt-logo"
+              src={logo}
+              alt="Pairlens"
+              width="1279"
+              height="149"
+            />
+            <svg
+              class="home-barcode"
+              viewBox="0 0 1000 80"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="A barcode drawn from Bitcoin's December candles"
+            >
+              <path d={barcode('BTC')}></path>
+            </svg>
+            <p>That barcode is Bitcoin's December, one bar for each candle.</p>
+            <p>
+              Exchanges, networks and AI providers still charge their own fees.
+            </p>
+          </Receipt>
+          <Button data-pds-print="">Print it again</Button>
+        </div>
+      </div>
+    </Ground>
+
+    <LaunchBlock />
   </main>
   <SiteFooter />
-  <script>
-    import '@/scripts/landing-fx.ts'
-    import '@/scripts/specular-fx.ts'
-  </script>
 </SiteLayout>
+
+<script>
+  import { startLaunchButton } from '@/scripts/launch-button'
+
+  let stop: (() => void) | undefined
+  document.addEventListener('astro:page-load', () => {
+    stop?.()
+    stop = startLaunchButton()
+  })
+  document.addEventListener('astro:before-swap', () => {
+    stop?.()
+    stop = undefined
+  })
+</script>

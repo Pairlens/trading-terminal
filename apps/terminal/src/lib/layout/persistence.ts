@@ -1,26 +1,42 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { defaultLayoutOf, otherDefaultOf } from './default-layout'
+import { isRetiredDefault, isSameBoard } from './retired-defaults'
 import { isValidLayout } from './utils'
-import type { TerminalLayout } from './types'
+import type { TerminalLayout, WorkspaceConfig } from './types'
 import { emitWrite } from '@/lib/sync/sync-channel'
 
 const STORAGE_PREFIX = 'pairlens:'
 
-/** Load layout from localStorage, falling back to the provided default. */
+/**
+ * Load a workspace's layout from localStorage, falling back to its default. A
+ * board nobody arranged follows the default: when a release changes it, and
+ * when the same profile opens on a screen that has a default of its own.
+ */
 export function loadLayout(
-  storageKey: string,
-  defaultPreset: TerminalLayout,
+  workspace: Pick<
+    WorkspaceConfig,
+    'storageKey' | 'defaultPreset' | 'widePreset'
+  >,
 ): TerminalLayout {
+  const { storageKey } = workspace
   try {
     const raw = localStorage.getItem(storageKey)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (isValidLayout(parsed)) return parsed
+      const other = otherDefaultOf(workspace)
+      if (
+        isValidLayout(parsed) &&
+        !isRetiredDefault(storageKey, parsed) &&
+        !(other && isSameBoard(parsed, other))
+      ) {
+        return parsed
+      }
     }
   } catch {
     // Ignore parse / storage errors
   }
-  return structuredClone(defaultPreset)
+  return structuredClone(defaultLayoutOf(workspace))
 }
 
 /** Save layout to localStorage. */

@@ -24,6 +24,11 @@ import { normalizePairKey } from '@/lib/pairs'
  * back to an unlisted pair is instant rather than a fresh one-second wait) but
  * is dropped the moment any candle actually arrives for that key, so a venue
  * that was merely down for one request isn't remembered as not listing a pair.
+ *
+ * An order book with levels in it settles the question for the whole session.
+ * History can be silent about a market that trades: a prediction outcome whose
+ * price has not moved in days has no bars to give, and that silence used to
+ * hide a full book and the ticket behind "not available on this venue".
  */
 
 export const availabilityKey = (market: string, pairKey: string): string =>
@@ -32,21 +37,26 @@ export const availabilityKey = (market: string, pairKey: string): string =>
 type PairAvailabilityStore = {
   /** Set-as-record: `${market}:${PAIR}` → true. */
   unavailable: Record<string, true>
+  /** The same key → true once a book with levels has arrived for it. */
+  trading: Record<string, true>
   /** Record that `market` carries no data for `pairKey`. */
   report: (market: string, pairKey: string) => void
   /** Forget a verdict — called when real data arrives for the key. */
   clear: (market: string, pairKey: string) => void
+  /** A book with levels arrived: no silence can outweigh that any more. */
+  confirmTrading: (market: string, pairKey: string) => void
 }
 
 export const usePairAvailabilityStore = create<PairAvailabilityStore>(
   (set) => ({
     unavailable: {},
+    trading: {},
     report: (market, pairKey) =>
       set((s) => {
         const key = availabilityKey(market, pairKey)
         // Same-state writes return the identical object so subscribed panes
         // don't re-render on a repeated verdict.
-        if (s.unavailable[key]) return s
+        if (s.unavailable[key] || s.trading[key]) return s
         return { unavailable: { ...s.unavailable, [key]: true } }
       }),
     clear: (market, pairKey) =>
@@ -56,6 +66,14 @@ export const usePairAvailabilityStore = create<PairAvailabilityStore>(
         const next = { ...s.unavailable }
         delete next[key]
         return { unavailable: next }
+      }),
+    confirmTrading: (market, pairKey) =>
+      set((s) => {
+        const key = availabilityKey(market, pairKey)
+        if (s.trading[key]) return s
+        const unavailable = { ...s.unavailable }
+        delete unavailable[key]
+        return { unavailable, trading: { ...s.trading, [key]: true } }
       }),
   }),
 )

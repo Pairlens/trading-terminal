@@ -51,7 +51,7 @@ export function useAssistantSurface(
 
   // A surface that changes what it publishes without remounting has to
   // say so: the tool list is handed to the model once per turn, and the
-  // orb's line is only re-read when the registry moves.
+  // bubble's line is only re-read when the registry moves.
   const { revision } = registration
   const previousRevision = useRef(revision)
   useEffect(() => {

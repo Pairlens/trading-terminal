@@ -68,8 +68,8 @@ export const InspectHint = memo(function InspectHint() {
     // plot. 34px up clears the time axis, whose labels it would otherwise sit
     // on top of.
     <div className="pointer-events-none absolute inset-x-0 bottom-[34px] z-[31] flex justify-center">
-      <span className="pl-popover flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-medium text-muted-foreground">
-        <Crosshair className="size-[13px]" strokeWidth={1.8} />
+      <span className="flex h-9 items-center gap-2 rounded-chip bg-key px-3 text-[13px] font-medium">
+        <Crosshair className="size-4" strokeWidth={1.8} />
         {t('mobile.chart.inspect.hint')}
       </span>
     </div>

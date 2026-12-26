@@ -1,0 +1,184 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* What a thing stands on. A ground decides the colour of the text, the speech
+   bubble and the buttons on it, so nothing inside has to know where it is.
+   The page itself is the default: with no class at all, these values hold. */
+
+/* One colour for one element. It does not inherit, so a chip inside a gold
+   field does not turn gold because its parent is. */
+@property --hue {
+  syntax: '*';
+  inherits: false;
+}
+@property --hue-text {
+  syntax: '*';
+  inherits: false;
+}
+
+@layer components {
+  :root,
+  .light,
+  .dark,
+  .pds-ground,
+  .pds-panel {
+    --ground-back: var(--background);
+    --ground-text: var(--foreground);
+    --ground-inverse: var(--background);
+    --ground-quiet: var(--quiet);
+    --ground-bubble: var(--solid);
+    --ground-bubble-text: var(--solid-foreground);
+    --ground-main: var(--page-main);
+    --ground-main-text: var(--page-main-foreground);
+    --ground-second: var(--well);
+    --ground-second-text: var(--foreground);
+    --ground-chosen: var(--page-chosen);
+    --ground-chosen-text: var(--page-chosen-foreground);
+    --ground-filled: var(--card);
+    --ground-track: color-mix(in oklab, var(--foreground) 22%, var(--card));
+    --ground-knob: var(--foreground);
+    --ground-rule: var(--border);
+  }
+  .pds-ground {
+    background: var(--background);
+    color: var(--ground-text);
+  }
+  /* A pane, or a card resting on something that floats. */
+  .pds-panel {
+    --well: color-mix(in oklab, var(--foreground) 6%, var(--card));
+    --raised: color-mix(in oklab, var(--foreground) 13%, var(--card));
+    --ground-back: var(--card);
+    --ground-second: var(--well);
+    --ground-filled: var(--well);
+    background: var(--card);
+    color: var(--ground-text);
+  }
+  /* What opens over the board: a menu, a dialog, the assistant. It is a step
+     lighter than a card, so a well inside it is the card again and a chosen
+     chip goes one step further up. */
+  .pds-float {
+    --well: var(--card);
+    --raised: var(--key);
+    --border: var(--key);
+    --pane-rule: var(--key);
+    --ground-back: var(--float);
+    --ground-second: var(--card);
+    --ground-filled: var(--card);
+    --ground-rule: var(--key);
+    background: var(--float);
+    color: var(--ground-text);
+  }
+
+  /* The one light section on a page. */
+  .pds-cream {
+    --ground-back: var(--cream);
+    --ground-text: var(--ink);
+    --ground-inverse: var(--white);
+    --ground-quiet: var(--cream-muted);
+    --ground-bubble: var(--iris-deep);
+    --ground-bubble-text: var(--white);
+    --ground-main: var(--ink);
+    --ground-main-text: var(--white);
+    --ground-second: var(--field-well);
+    --ground-second-text: var(--ink);
+    --ground-chosen: var(--field-iris);
+    --ground-chosen-text: var(--ink);
+    --ground-filled: var(--paper);
+    --ground-track: var(--cream-track);
+    --ground-knob: var(--ink);
+    --ground-rule: var(--ink);
+    background: var(--cream);
+    color: var(--ground-text);
+  }
+
+  /* One flat colour from edge to edge. Text is solid ink, always. */
+  .pds-field {
+    --ground-back: var(--hue, var(--field-iris));
+    --ground-text: var(--ink);
+    --ground-inverse: var(--white);
+    --ground-quiet: var(--ink);
+    --ground-bubble: var(--ink);
+    --ground-bubble-text: var(--white);
+    --ground-main: var(--ink);
+    --ground-main-text: var(--white);
+    --ground-second: var(--cream);
+    --ground-second-text: var(--ink);
+    --ground-chosen: var(--ink);
+    --ground-chosen-text: var(--white);
+    --ground-filled: var(--field-well);
+    --ground-track: var(--field-well);
+    --ground-knob: var(--ink);
+    --ground-rule: var(--ink);
+    background: var(--hue, var(--field-iris));
+    color: var(--ground-text);
+  }
+
+  /* The room a section leaves around itself. */
+  .pds-band {
+    padding: var(--space-band) var(--space-gutter);
+  }
+
+  /* The six fields. */
+  .pds-iris {
+    --hue: var(--field-iris);
+    --hue-text: var(--ink);
+  }
+  .pds-gold {
+    --hue: var(--field-gold);
+    --hue-text: var(--ink);
+  }
+  .pds-green {
+    --hue: var(--field-green);
+    --hue-text: var(--ink);
+  }
+  .pds-cyan {
+    --hue: var(--field-cyan);
+    --hue-text: var(--ink);
+  }
+  .pds-orange {
+    --hue: var(--field-orange);
+    --hue-text: var(--ink);
+  }
+  .pds-magenta {
+    --hue: var(--field-magenta);
+    --hue-text: var(--ink);
+  }
+
+  /* The seven asset classes, named by their InstrumentClass id. */
+  .pds-asset-spot {
+    --hue: var(--asset-spot);
+    --hue-text: var(--ink);
+    --hue-label: var(--asset-spot-text);
+  }
+  .pds-asset-stocks {
+    --hue: var(--asset-stocks);
+    --hue-text: var(--ink);
+    --hue-label: var(--asset-stocks-text);
+  }
+  .pds-asset-perp {
+    --hue: var(--asset-perp);
+    --hue-text: var(--ink);
+    --hue-label: var(--asset-perp-text);
+  }
+  .pds-asset-dex {
+    --hue: var(--asset-dex);
+    --hue-text: var(--ink);
+    --hue-label: var(--asset-dex-text);
+  }
+  .pds-asset-prediction {
+    --hue: var(--asset-prediction);
+    --hue-text: var(--ink);
+    --hue-label: var(--asset-prediction-text);
+  }
+  .pds-asset-memecoin {
+    --hue: var(--asset-memecoin);
+    --hue-text: var(--ink);
+    --hue-label: var(--asset-memecoin-text);
+  }
+  .pds-asset-nft {
+    --hue: var(--asset-nft);
+    --hue-text: var(--asset-nft-foreground);
+    --hue-label: var(--asset-nft-text);
+  }
+}

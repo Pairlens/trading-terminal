@@ -1,11 +1,11 @@
 ---
 title: Indicators
-description: What an indicator actually is, which ones are worth your time as a beginner, and how the Pairlens picker, settings dialog and templates work across 90 built-ins.
+description: What an indicator actually is, which ones are worth your time as a beginner, and how the indicators panel, their settings and templates work across 91 built-ins.
 group: traders
 parent: chart-panel
 order: 2
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 25 DEC 2026
 readTime: 5 min read
 ---
 
@@ -51,22 +51,28 @@ on low volume convinces fewer people than a big move on high volume.
 
 ## Adding one
 
-Press <kbd>⌘I</kbd> anywhere in the app, or hit **Indicators** in the chart
-toolbar. Search by name, filter to overlay or separate pane, click to add.
+Press <kbd>⌘I</kbd> with a chart on screen, or hit **Indicators** in the chart
+toolbar. The panel opens beside the candles and stays open while you try things.
+
+Search by name, or pick a kind on the left. Every row shows what the indicator
+reads right now, and pointing at a row draws it on your chart before you add
+anything. Click to keep it. <kbd>Esc</kbd> closes the panel.
 
 ## What ships built in
 
-Ninety indicators, computed off the main thread so a busy chart never stutters.
+Ninety-one indicators, computed off the main thread so a busy chart never
+stutters. [See every one of them drawn on a chart](/charts/indicators), with a
+sentence about what it works out.
 
-| Category                 | Count | Examples                                                           |
-| ------------------------ | ----- | ------------------------------------------------------------------ |
-| Moving Averages          | 17    | EMA, SMA, WMA, HMA, VWAP, VWMA, ALMA, KAMA, LSMA, Guppy MMA        |
-| Oscillators and Momentum | 35    | RSI, MACD, Stochastic, Stoch RSI, Williams %R, CCI, MFI, ADX, TRIX |
-| Bands and Channels       | 5     | Bollinger Bands, Keltner, Donchian, Envelope                       |
-| Trend                    | 10    | Ichimoku, SuperTrend, Parabolic SAR, ZigZag                        |
-| Volume                   | 9     | OBV, Accumulation/Distribution, Chaikin Money Flow, Volume Profile |
-| Volatility               | 7     | ATR, Standard Deviation, Historical Volatility                     |
-| Statistical              | 7     | Linear Regression, Correlation, Standard Error bands               |
+| Category         | Count | Examples                                                           |
+| ---------------- | ----- | ------------------------------------------------------------------ |
+| Moving Averages  | 17    | EMA, SMA, WMA, HMA, VWAP, VWMA, ALMA, KAMA, LSMA, Guppy MMA        |
+| Oscillators      | 37    | RSI, MACD, Stochastic, Stoch RSI, Williams %R, CCI, MFI, ADX, TRIX |
+| Bands & Channels | 5     | Bollinger Bands, Keltner, Donchian, Envelopes, Price Channel       |
+| Trend            | 10    | Ichimoku, SuperTrend, Parabolic SAR, ZigZag                        |
+| Volume           | 10    | OBV, Accumulation/Distribution, Chaikin Money Flow, Klinger        |
+| Volatility       | 7     | ATR, Standard Deviation, Historical Volatility, Pivot Points       |
+| Statistical      | 5     | Linear Regression, Typical Price, Median Price                     |
 
 The full list with default settings lives in
 [INDICATORS.md](https://github.com/Pairlens/fast-financial-charts/blob/main/INDICATORS.md).
@@ -78,14 +84,15 @@ moving averages, Bollinger Bands, VWAP. Others are on a different scale
 entirely, like RSI's 0 to 100, so they get their own pane underneath with its
 own axis and a resizable divider.
 
-Filter the picker by **Overlay** or **Separate** when you know which half you
+Filter the panel by **Overlay** or **Separate** when you know which half you
 want.
 
 ## Tuning settings
 
-Click an indicator in the chart legend to open its settings. The dialog shows
-that indicator's own parameters, so an RSI offers a period and a MACD offers
-fast, slow and signal. **Reset to defaults** puts it back.
+Every indicator on the chart carries its name and its current reading, in the
+colour of its line. Click the name to open its settings right there. You get that
+indicator's own parameters, so an RSI offers a period and a MACD offers fast,
+slow and signal, plus the colour of its line. **Reset to defaults** puts it back.
 
 A word on periods: shorter reacts faster and gives more false signals, longer
 reacts slower and misses the start of moves. There is no setting that avoids
@@ -97,23 +104,25 @@ RSI(21) on Ethereum without touching your Bitcoin chart.
 
 ## Templates
 
-Got a setup you use on every chart? Add the indicators, tune them, then **Save
-current as template**. Applying it drops the whole set onto any chart in one
-click, on any pair, in any workspace.
+Got a setup you use on every chart? Add the indicators, tune them, then open
+**Templates** in the panel and press **Save current**. Applying a template puts
+the whole set on any chart in one click, on any pair, in any workspace. Point at
+one first and the chart shows it to you before you decide.
 
 ## Managing what is on the chart
 
-The **Active** section at the top of the picker lists what is currently applied.
-Remove one there, or use the toolbar **Clear** menu to remove all indicators,
-all drawings, or both.
+**On the chart** in the panel lists what is currently applied. Remove one there,
+or press the small cross beside its name on the chart. The eraser in the drawing
+toolbar clears all indicators, all drawings, or both.
 
 ## Your own indicators
 
 The **Custom** category holds anything you wrote in Python, plus indicators that
-arrived with a plugin. They behave exactly like built-ins: same picker entry,
-same settings dialog, same persistence.
+arrived with a plugin. They behave exactly like built-ins: same row in the panel,
+same settings, same persistence.
 
-Writing one takes about ten lines. See
+Writing one takes about ten lines, and **Write your own** at the bottom of the
+panel takes you there. See
 [custom Python indicators](/docs/custom-python-indicators).
 
 ## Alerts from indicators

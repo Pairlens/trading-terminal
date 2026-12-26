@@ -37,40 +37,35 @@
  *     `interactive-widget=resizes-content` (the viewport meta) shrinks the
  *     layout viewport, the sheet's `bottom: 0` follows the keyboard up, and the
  *     composer comes with it.
- *  4. **The signed-out gate is compact.** `AuthRequiredPrompt` is drawn for a
- *     desktop pane; in a phone's panel slice its nested `p-6`s and gaps add up
- *     to more than the visible height on a Safari viewport, and the privacy
- *     note ended up under the tab bar. Padding and gaps are collapsed from
- *     here rather than in the shared component, which desktop also renders.
- *     Widening the card also costs it a line of description.
- *  5. **One magic hairline.** The sheet paints a gradient seam along its own
- *     rounded top edge. Any seam the mounted chat paints across the top of its
- *     column lands 21px lower, the grab strip's height, and the phone shows
- *     two. `.pl-copilot-mobile` suppresses the inner one and keeps the sheet's.
+ *  4. **The signed-out gate is compact.** Only in a build with hosted AI
+ *     switched on: `AuthRequiredPrompt` is drawn for a desktop pane, and in a
+ *     phone's panel its nested padding pushed the privacy note under the tab
+ *     bar. Collapsed from here rather than in the shared component.
  *
- * No context header: the design's `Co-pilot · BTC-USDT on OKX` line would
- * repeat the context bar 44px above it. What the phone does mount is a single
- * 32px strip carrying the two thread controls, because conversations are the
- * one part of the dock's chrome the phone cannot do without: the desktop rail
- * has nowhere to go on a 402px screen, so History opens it as an overlay over
- * this panel rather than a nested sheet, which vaul does not stack. Persona
+ * The page is the assistant's own colour until something has been asked, like
+ * the window on the desktop, and the ground of the sheets after that. The
+ * layer behind it stays iris either way: on the way in you go through the
+ * bubble, and the conversation is what you find inside.
+ *
+ * What the phone does mount above the conversation is one row: who answers,
+ * the earlier conversations, a new one. History opens over this panel. Persona
  * stays a desktop control and stays read from the stored preference.
  */
 import { memo, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { History, Plus, X } from 'lucide-react'
+import { Plus } from 'lucide-react'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-
+import { PRESS } from '../primitives/press'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+import type { AiSwitcher } from '@/components/ai/use-ai-switcher'
+import type { AssistantConversationMode } from '@/components/assistant-dock/assistant-conversation'
 import { AssistantConversation } from '@/components/assistant-dock/assistant-conversation'
 import { AiProviderChip } from '@/components/ai/ai-provider-chip'
-import {
-  AssistantConversationList,
-  AssistantDeleteConversationDialog,
-  useDeleteConversationPrompt,
-} from '@/components/assistant-dock/assistant-conversation-list'
+import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
+import { AssistantConversationList } from '@/components/assistant-dock/assistant-conversation-list'
+import { HistoryChip } from '@/components/assistant-dock/history-chip'
 import { useAssistantConversationsStore } from '@/stores/assistant-conversations-store'
+import { askAssistant } from '@/stores/assistant-store'
 import { track } from '@/lib/analytics-events'
 
 export default memo(function MobileAssistantPanel() {
@@ -90,99 +85,86 @@ export default memo(function MobileAssistantPanel() {
   }, [])
 
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [mode, setMode] = useState<AssistantConversationMode>('blank')
+  const switcher = useAiSwitcher()
   const create = useAssistantConversationsStore((state) => state.create)
   const conversationCount = useAssistantConversationsStore(
     (state) => state.conversations.length,
   )
-  const deletePrompt = useDeleteConversationPrompt('mobile')
+  const startNew = () => {
+    setHistoryOpen(false)
+    // An empty thread is a new conversation already.
+    if (mode === 'blank') return
+    create()
+    track('assistant_conversation_action', {
+      action: 'created',
+      count: conversationCount + 1,
+      surface: 'mobile',
+    })
+  }
 
   return (
     <div
-      className="pl-copilot-mobile relative flex h-full min-h-0 flex-col [&_[data-slot=empty-header]]:gap-2 [&_[data-slot=empty]>p]:mt-1 [&_[data-slot=empty]>span>button]:mt-3 [&_[data-slot=empty]]:max-w-[300px] [&_[data-slot=empty]]:gap-3 [&_[data-slot=empty]]:p-0 [&_form_button]:size-10 [&_form_button]:rounded-full [&_textarea]:min-h-10"
+      className="assistant pl-copilot-mobile relative flex h-full min-h-0 flex-col [&_[data-slot=empty-header]]:gap-2 [&_[data-slot=empty]>p]:mt-1 [&_[data-slot=empty]>span>button]:mt-3 [&_[data-slot=empty]]:max-w-[300px] [&_[data-slot=empty]]:gap-3 [&_[data-slot=empty]]:p-0"
+      data-mode={historyOpen && mode === 'blank' ? 'talk' : mode}
       onKeyDownCapture={swallowEnter}
     >
       <ThreadControls
-        open={historyOpen}
-        onToggle={() => setHistoryOpen((was) => !was)}
-        onNew={() => {
-          create()
-          track('assistant_conversation_action', {
-            action: 'created',
-            count: conversationCount + 1,
-            surface: 'mobile',
-          })
-          setHistoryOpen(false)
-        }}
+        switcher={switcher}
+        onHistory={() => setHistoryOpen(true)}
+        onNew={startNew}
       />
 
-      <AssistantConversation surface="mobile" />
+      <AssistantConversation
+        onModeChange={setMode}
+        surface="mobile"
+        switcher={switcher}
+      />
 
-      {/* Over the panel, not beside it. Absolute rather than a second sheet:
-          the panel is already inside a vaul sheet and vaul does not stack, so
-          a nested one would trap the drag handle and the keyboard with it. */}
+      {/* Over the panel, not beside it, and not a sheet: it is another page of
+          the same place. */}
       {historyOpen ? (
-        <div className="bg-background/95 absolute inset-0 top-8 z-20 flex flex-col supports-backdrop-filter:backdrop-blur-md">
+        <div className="pl-copilot-list absolute inset-0 z-20 flex flex-col">
           <AssistantConversationList
             size="md"
             surface="mobile"
-            onRequestDelete={deletePrompt.requestDelete}
-            onNavigate={() => setHistoryOpen(false)}
+            onClose={() => setHistoryOpen(false)}
+            onAsk={(text) => {
+              startNew()
+              askAssistant(text)
+            }}
           />
         </div>
       ) : null}
-
-      <AssistantDeleteConversationDialog
-        open={deletePrompt.pendingId !== null}
-        target={deletePrompt.target}
-        onCancel={deletePrompt.cancel}
-        onConfirm={deletePrompt.confirm}
-      />
     </div>
   )
 })
 
-/**
- * The 32px strip. Two controls and no title: the tab bar already says
- * Assistant, and a row that repeats it costs a line of the conversation on
- * the screen with the least of it to spare.
- */
+/** Three controls and no title: the tab bar already says Assistant. */
 function ThreadControls({
-  open,
-  onToggle,
+  switcher,
+  onHistory,
   onNew,
 }: {
-  open: boolean
-  onToggle: () => void
+  switcher: AiSwitcher
+  onHistory: () => void
   onNew: () => void
 }) {
   const { t } = useTranslation()
   return (
-    <div className="flex h-8 shrink-0 items-center justify-end gap-1 px-2">
-      {/* Left of the strip, pushed away from the thread controls: it answers
-          "which AI is this?" and is the phone's only way back into the
-          connect dialog once a provider works. */}
-      <AiProviderChip surface="mobile" className="mr-auto" />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="text-muted-foreground h-7 gap-1.5 rounded-full px-2 text-[11px]"
-        onClick={onToggle}
-        aria-expanded={open}
-      >
-        {open ? <X className="size-3.5" /> : <History className="size-3.5" />}
-        {open
-          ? t('assistantDock.conversations.close')
-          : t('assistantDock.conversations.history')}
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className="text-muted-foreground size-7 rounded-full"
+    <div className="pl-copilot-head flex shrink-0 items-center gap-1.5 px-4">
+      {/* Which AI answers, and the phone's way into the connect dialog. */}
+      <AiProviderChip switcher={switcher} surface="mobile" />
+      <HistoryChip onOpen={onHistory} />
+      <button
+        type="button"
+        className="pl-press-soft -mr-2.5 ml-auto flex size-11 shrink-0 items-center justify-center rounded-board"
         onClick={onNew}
         aria-label={t('assistantDock.conversations.new')}
+        {...PRESS}
       >
-        <Plus className="size-3.5" />
-      </Button>
+        <Plus className="size-6" />
+      </button>
     </div>
   )
 }

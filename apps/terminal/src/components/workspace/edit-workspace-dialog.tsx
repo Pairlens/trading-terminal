@@ -69,10 +69,10 @@ export function EditWorkspaceDialog({
   // "used by N panes" hints and the two-step delete in the editor.
   const usage = useMemo(() => {
     if (!workspace || !open) return {}
-    const liveLayout = loadLayout(
-      `pairlens:workspace.${workspace.id}.layout`,
-      workspace.defaultLayout,
-    )
+    const liveLayout = loadLayout({
+      storageKey: `pairlens:workspace.${workspace.id}.layout`,
+      defaultPreset: workspace.defaultLayout,
+    })
     return collectVariableUsage([liveLayout], workspace.variables)
   }, [workspace, open])
 
@@ -131,7 +131,7 @@ export function EditWorkspaceDialog({
                         className={`flex size-8 items-center justify-center rounded-md transition-colors ${
                           icon === iconName
                             ? 'bg-primary text-primary-foreground'
-                            : 'hover:bg-muted'
+                            : 'hover:bg-well'
                         }`}
                         onClick={() => {
                           setIcon(iconName)

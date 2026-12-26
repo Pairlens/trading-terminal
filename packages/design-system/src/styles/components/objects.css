@@ -1,0 +1,275 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Site only. Things that look like objects, so they are the only ones that
+   cast a shadow. One of each per page at most. */
+@layer components {
+  /* ── A bill that a printer hands over, and that adds up to nothing ── */
+  .pds-receipt {
+    position: relative;
+    isolation: isolate;
+    padding: 6px 20px 0;
+    overflow: hidden;
+  }
+  .pds-receipt-sheet {
+    filter: var(--shadow-paper);
+  }
+  .pds-slot {
+    position: relative;
+    z-index: 1;
+    height: 16px;
+    margin: -8px -20px 0;
+    border-radius: 8px;
+    background: var(--ink);
+  }
+  /* The reader's scroll prints it. The slot waits near the bottom of the
+     screen while the page moves up, so the paper comes out of it as fast as
+     the hand that scrolls, first line first. What has not been printed yet is
+     there already, behind a piece of the ground under the slot. */
+  @supports (overflow: clip) {
+    @media (prefers-reduced-motion: no-preference) {
+      .pds-receipt {
+        overflow: clip;
+      }
+      .pds-slot {
+        position: sticky;
+        bottom: 18%;
+      }
+      .pds-slot::after {
+        content: '';
+        position: absolute;
+        inset: calc(100% - 1px) 0 auto;
+        height: 3000px;
+        background: var(--ground-back);
+      }
+    }
+  }
+  /* Once more on request, a line at a time. */
+  .pds-receipt[data-printing] .pds-receipt-sheet {
+    animation: pds-print 1.9s steps(19) both;
+  }
+  .pds-receipt-paper {
+    padding: 36px 34px 26px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 500 17px / 1.4 var(--font-mono);
+    letter-spacing: -0.02em;
+  }
+  .pds-receipt-note {
+    margin: 0 0 18px;
+    color: var(--cream-muted);
+  }
+  .pds-receipt-lines {
+    margin: 0;
+  }
+  .pds-receipt-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 6px 0;
+  }
+  .pds-receipt-lines dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .pds-receipt-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 16px;
+    padding-top: 18px;
+    border-top: var(--rule) dashed var(--ink);
+    font: 700 clamp(44px, 6.2vw, 90px) / 1 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+  .pds-receipt-foot {
+    margin-top: 22px;
+  }
+  .pds-receipt-tear {
+    height: 13px;
+    margin-bottom: -1px;
+    background: var(--paper);
+    clip-path: polygon(
+      0 100%,
+      100% 100%,
+      97.5% 0,
+      95% 100%,
+      92.5% 0,
+      90% 100%,
+      87.5% 0,
+      85% 100%,
+      82.5% 0,
+      80% 100%,
+      77.5% 0,
+      75% 100%,
+      72.5% 0,
+      70% 100%,
+      67.5% 0,
+      65% 100%,
+      62.5% 0,
+      60% 100%,
+      57.5% 0,
+      55% 100%,
+      52.5% 0,
+      50% 100%,
+      47.5% 0,
+      45% 100%,
+      42.5% 0,
+      40% 100%,
+      37.5% 0,
+      35% 100%,
+      32.5% 0,
+      30% 100%,
+      27.5% 0,
+      25% 100%,
+      22.5% 0,
+      20% 100%,
+      17.5% 0,
+      15% 100%,
+      12.5% 0,
+      10% 100%,
+      7.5% 0,
+      5% 100%,
+      2.5% 0
+    );
+  }
+  @media (max-width: 860px) {
+    .pds-receipt-paper {
+      padding: 26px 20px 20px;
+    }
+    .pds-receipt-line {
+      gap: 12px;
+    }
+  }
+
+  /* ── A die-cut sticker with a peeling corner that you can pick up ── */
+  .pds-sticker {
+    --peel: 44px;
+    --tilt: -8deg;
+    position: relative;
+    width: 250px;
+    transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--tilt));
+    filter: var(--shadow-sticker);
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
+    transition:
+      transform 0.3s var(--ease-settle),
+      filter 0.3s;
+  }
+  .pds-sticker-edge {
+    padding: 9px;
+    border-radius: 38px;
+    background: var(--white);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--peel)),
+      calc(100% - var(--peel)) 100%,
+      0 100%
+    );
+    transition: clip-path 0.3s var(--ease-settle);
+  }
+  .pds-sticker-face {
+    --hue: inherit;
+    --hue-text: inherit;
+    padding: 13px 13px 20px;
+    border-radius: 29px;
+    background: var(--hue, var(--field-gold));
+    color: var(--hue-text, var(--ink));
+  }
+  /* A QR code keeps ink on white and a quiet zone, whatever the sticker is. */
+  .pds-sticker-code {
+    padding: 9px;
+    border-radius: 14px;
+    background: var(--white);
+    color: var(--ink);
+  }
+  .pds-sticker-code svg,
+  .pds-sticker-code img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .pds-sticker-text {
+    margin: 14px 26px 0 0;
+    font: 700 30px / 0.94 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .pds-sticker-flap {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--peel);
+    height: var(--peel);
+    border-radius: 15px 0 0 0;
+    background: linear-gradient(
+      135deg,
+      #ffffff 0,
+      #efeae2 24%,
+      #cfc8bc 44%,
+      #f7f4ee 50%,
+      transparent 50.5%
+    );
+    filter: drop-shadow(-2px -2px 2px rgb(20 17 13 / 0.26));
+    transition:
+      width 0.3s var(--ease-settle),
+      height 0.3s var(--ease-settle);
+  }
+  @media (hover: hover) {
+    .pds-sticker:hover {
+      --peel: 72px;
+    }
+  }
+  .pds-sticker[data-held] {
+    --peel: 80px;
+    --tilt: -3deg;
+    filter: var(--shadow-lifted);
+    cursor: grabbing;
+    transition: filter 0.3s;
+  }
+  .pds-sticker[data-waiting] {
+    opacity: 0;
+  }
+  .pds-sticker[data-landing] {
+    animation: pds-slap 0.46s 0.18s cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+
+  /* ── One ink border around a real screen ── */
+  .pds-phone {
+    width: 300px;
+    max-width: 100%;
+    border: 10px solid var(--ink);
+    border-radius: 58px;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .pds-phone :is(img, video) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+@keyframes pds-print {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes pds-slap {
+  0% {
+    opacity: 0;
+    transform: rotate(9deg) scale(1.7);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(-9.5deg) scale(0.95);
+  }
+  78% {
+    transform: rotate(-7.4deg) scale(1.02);
+  }
+  100% {
+    transform: rotate(-8deg) scale(1);
+  }
+}

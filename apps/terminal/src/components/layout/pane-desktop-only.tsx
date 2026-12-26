@@ -14,21 +14,31 @@
  * box, sizes down with it, and opens the shared download dialog through the
  * store instead of mounting a second copy of it.
  */
-import { Monitor } from 'lucide-react'
+import { Globe, Monitor } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-
+import type { ReactNode } from 'react'
 import { OS_ICON } from '@/components/feedback/os-icons'
+import {
+  NoticeTiles,
+  PaneNotice,
+  PaneNoticeButton,
+} from '@/components/panes/pane-notice'
 import { detectOs } from '@/lib/desktop-download'
 import { useDesktopCtaStore } from '@/stores/desktop-cta-store'
 
 export function PaneDesktopOnly({
   titleKey,
   descriptionKey,
+  art,
+  logo,
 }: {
   titleKey: string
   descriptionKey: string
+  /** A drawing of its own, for a panel that is not a venue. */
+  art?: ReactNode
+  /** The venue's mark, when the caller knows which venue refused. */
+  logo?: string
 }) {
   const { t } = useTranslation()
   const openDesktopCta = useDesktopCtaStore((s) => s.open)
@@ -38,28 +48,22 @@ export function PaneDesktopOnly({
   const OsIcon = os ? OS_ICON[os] : null
 
   return (
-    <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-4">
-      <div className="max-w-xs text-center">
-        <div className="mx-auto mb-3 flex size-9 items-center justify-center rounded-lg bg-primary/10">
-          {OsIcon ? (
-            <OsIcon className="size-4 text-primary" />
-          ) : (
-            <Monitor className="size-4 text-primary" />
-          )}
-        </div>
-        <p className="text-sm font-medium text-foreground">{t(titleKey)}</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          {t(descriptionKey)}
-        </p>
-        <Button
-          size="sm"
-          className="mt-4 gap-1.5"
-          onClick={() => openDesktopCta()}
-        >
-          {OsIcon ? <OsIcon className="size-3.5" /> : null}
-          {t('nav.getDesktopApp')}
-        </Button>
-      </div>
-    </div>
+    <PaneNotice
+      art={
+        art ?? (
+          <NoticeTiles
+            a={logo ? { src: logo } : { fill: 'bg-cream', icon: Globe }}
+            b={{ fill: 'bg-raised text-foreground', icon: Monitor }}
+          />
+        )
+      }
+      body={t(descriptionKey)}
+      title={t(titleKey)}
+    >
+      <PaneNoticeButton onClick={() => openDesktopCta()}>
+        {OsIcon ? <OsIcon /> : <Monitor strokeWidth={2} />}
+        {t('nav.getDesktopApp')}
+      </PaneNoticeButton>
+    </PaneNotice>
   )
 }

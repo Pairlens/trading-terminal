@@ -32,7 +32,7 @@ describe('stackWithOverlay', () => {
 
   test('picker over the SAME picker kind swaps too', () => {
     const a = pair({ mode: 'watchlistAdd' })
-    const b = pair({ autoFocus: true })
+    const b = pair()
     expect(stackWithOverlay([a], b)).toEqual([b])
   })
 
@@ -40,6 +40,15 @@ describe('stackWithOverlay', () => {
     const a = pair()
     const s = settings()
     expect(stackWithOverlay([a], s)).toEqual([a, s])
+  })
+
+  test('a place found in the search takes its place', () => {
+    const under = settings()
+    const a = pair()
+    const s = settings()
+    expect(stackWithOverlay([under, a], s, a)).toEqual([under, s])
+    // The search was already gone: nothing else is replaced for it.
+    expect(stackWithOverlay([under], s, a)).toEqual([under, s])
   })
 
   test('a picker stacks on a non-picker', () => {

@@ -3,6 +3,7 @@
 import { tool } from 'ai'
 import { z } from 'zod'
 import type { CopilotToolDeps } from './tool-deps'
+import { unknownIndicator } from '@/lib/indicators/resolve-indicator-request'
 
 // ---------------------------------------------------------------------------
 // Phase 2 — chart control & read-back.
@@ -16,13 +17,15 @@ import type { CopilotToolDeps } from './tool-deps'
 // CHART_ACTION_TOOL_NAMES so the panel dispatcher knows which calls to forward.
 // ---------------------------------------------------------------------------
 
-// A generous but non-exhaustive slice of the engine's 100+ indicator catalog.
-// Passed through as a string so any engine indicator type is reachable.
+// The common part of the engine's catalog. The input stays a string so every
+// engine type and every script of the user's own is reachable; `execute` says no
+// to a name that is neither.
 const INDICATOR_HINT =
   'Indicator type. Common: SMA, EMA, WMA, VWAP, RSI, StochRSI, Stochastic, MACD, ' +
   'BollingerBands, KeltnerChannels, DonchianChannels, ATR, ADX, SuperTrend, ' +
   'Ichimoku, OBV, MFI, CMF, CCI, WilliamsR, ParabolicSAR, Aroon, Momentum, ROC, ' +
-  'Volume, AwesomeOscillator, PivotPoints. The engine supports many more. ' +
+  'Volume, AwesomeOscillator, PivotPoints. The engine knows many more, and ' +
+  'a name it does not know is refused with the closest ones. ' +
   "One of the user's own Python indicators can be named by its title or by " +
   'its script id; the chart context lists the ones this chart can render.'
 
@@ -63,7 +66,7 @@ export function buildChartTools(deps: CopilotToolDeps) {
     // ---- Indicators ----
     add_indicator: tool({
       description:
-        'Add an indicator to the chart: the engine’s full catalog (100+ types) ' +
+        'Add an indicator to the chart: the engine’s full catalog (91 types) ' +
         'plus the user’s own Python indicators. Params you leave out come from ' +
         'the indicator’s own defaults, and it lands in the pane its author ' +
         'declared, so passing only a type is the normal call.',
@@ -78,8 +81,13 @@ export function buildChartTools(deps: CopilotToolDeps) {
           ),
         color: z.string().optional(),
       }),
-      execute: async ({ type, period }) =>
-        `Added ${type}${period ? ` (${period})` : ''} to the chart.`,
+      execute: async ({ type, period }) => {
+        // Thrown, so the line in the chat says it failed and the model reads
+        // why and picks a real name on its next step.
+        const unknown = unknownIndicator(type)
+        if (unknown) throw new Error(unknown)
+        return `Added ${type}${period ? ` (${period})` : ''} to the chart.`
+      },
     }),
     remove_indicator: tool({
       description: 'Remove a technical indicator by its id.',

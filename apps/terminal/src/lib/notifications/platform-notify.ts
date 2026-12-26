@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import i18n from '@/lib/i18n'
 import { isStandalone } from '@/lib/platform'
 
 /**
@@ -136,13 +137,11 @@ function showWebNotification(
   opts?: { sound?: boolean },
 ): Promise<void> {
   if (typeof Notification === 'undefined') {
-    throw new Error('This platform cannot show system notifications')
+    throw new Error(i18n.t('notifications.errors.unsupported'))
   }
 
   if (Notification.permission === 'denied') {
-    throw new Error(
-      'System notifications are blocked — allow them for this site, then try again',
-    )
+    throw new Error(i18n.t('notifications.errors.blocked'))
   }
 
   if (Notification.permission === 'default') {
@@ -152,16 +151,12 @@ function showWebNotification(
     return Notification.requestPermission().then(
       (permission) => {
         if (permission !== 'granted') {
-          throw new Error(
-            'System notifications are not enabled — turn them on in Settings',
-          )
+          throw new Error(i18n.t('notifications.errors.notEnabled'))
         }
         show(title, body, opts)
       },
       () => {
-        throw new Error(
-          'System notifications are not enabled — turn them on in Settings',
-        )
+        throw new Error(i18n.t('notifications.errors.notEnabled'))
       },
     )
   }

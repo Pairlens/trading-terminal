@@ -21,16 +21,20 @@ import type {
   MobileTab,
 } from '../mobile-focus-context'
 
-/** The tab an overlay conceptually belongs to, or null for "none of them". */
-export const OVERLAY_OWNING_TAB: Record<MobileOverlayKind, MobileTab | null> = {
+/** The tab an overlay belongs to: `any` stays on the one it was opened from. */
+export const OVERLAY_OWNING_TAB: Record<
+  MobileOverlayKind,
+  MobileTab | 'any' | null
+> = {
   orderbook: 'trade',
   pairPicker: null,
-  venuePicker: null,
+  // A sheet under the top bar, over the tab you are still on.
+  venuePicker: 'any',
   settings: null,
   connect: null,
-  news: null,
   // Same logic as the order book: opened from Discover, still browsing markets.
   markets: 'discover',
+  news: 'discover',
   events: 'discover',
   predictionEvent: 'discover',
   predictionLadder: 'discover',
@@ -54,5 +58,6 @@ export function litTab(
 ): MobileTab | null {
   const top = overlays[overlays.length - 1]
   if (!top) return activeTab
-  return OVERLAY_OWNING_TAB[top.kind]
+  const owner = OVERLAY_OWNING_TAB[top.kind]
+  return owner === 'any' ? activeTab : owner
 }

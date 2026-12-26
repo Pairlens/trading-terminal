@@ -117,7 +117,7 @@ export function MainPanel() {
         <span style={{ fontSize: 16 }}>${name}</span>
         <Badge variant="secondary">v0.1.0</Badge>
       </div>
-      <div style={{ fontSize: 13, color: 'var(--muted-foreground)' }}>
+      <div style={{ fontSize: 13, color: 'var(--quiet)' }}>
         Active pair:{' '}
         <span style={{ fontFamily: 'monospace', color: 'var(--primary)' }}>
           {pair ? pair.pairKey : 'none'}

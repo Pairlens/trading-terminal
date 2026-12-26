@@ -39,12 +39,12 @@ export function AnalyticsConsentRow() {
   if (analyticsEnabled && !touched) return null
 
   return (
-    <div className="flex items-start justify-between gap-3 rounded-lg border border-dashed p-3">
+    <div className="flex items-start justify-between gap-4 rounded-xl bg-well p-3.5">
       <div className="space-y-1">
-        <Label className="text-xs" htmlFor={switchId}>
+        <Label className="text-[13px] font-semibold" htmlFor={switchId}>
           {t('settings.privacy.title')}
         </Label>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[12.5px] leading-[1.45] text-quiet">
           {analyticsEnabled
             ? t('feedback.consentEnabledNotice')
             : t('feedback.consentNotice')}

@@ -1,0 +1,96 @@
+<!doctype html>
+<!--
+  Copyright (c) 2026 Juan Ignacio Molina Estrada
+  SPDX-License-Identifier: FSL-1.1-Apache-2.0
+
+  The stop between the desktop app and a venue's sign-up page: /go.html?venue=okx
+
+  An affiliate link (?ref=<name>) is remembered by the browser that opened it,
+  and the desktop app cannot look in there. But the app opens every sign-up page
+  in that same browser, so it opens this page instead, which can. Logic in
+  go.js; the CSP and framing headers are in vercel.json. See
+  src/lib/referral.ts.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Pairlens</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ground: #f6f3ee;
+        --text: #14110d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: #14110d;
+          --text: #f6f3ee;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: var(--ground);
+        color: var(--text);
+        font:
+          600 17px/1.4 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      /* Most visits are over before this shows, and an empty page is calmer
+         than one that flashes. */
+      main {
+        display: flex;
+        gap: 20px;
+        opacity: 0;
+        animation: show 200ms 400ms ease-out forwards;
+      }
+      @keyframes show {
+        to {
+          opacity: 1;
+        }
+      }
+      div {
+        width: 96px;
+        text-align: center;
+      }
+      img {
+        display: block;
+        box-sizing: border-box;
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 10px;
+      }
+      .to {
+        line-height: 64px;
+      }
+      #logo {
+        padding: 10px;
+        border-radius: 16px;
+        background: #ffffff;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div>
+        <img src="/logo192.png" alt="" />
+        Pairlens
+      </div>
+      <span class="to">→</span>
+      <div>
+        <img id="logo" alt="" />
+        <span id="name"></span>
+      </div>
+    </main>
+    <script src="/go.js"></script>
+  </body>
+</html>

@@ -31,7 +31,7 @@ they simulate different amounts of reality.
 
 ## 1. A paper credential
 
-When you connect an exchange, the wizard asks for a trading mode. **Paper**
+When you connect an exchange, you choose **Paper** or **Live**. **Paper**
 points at that exchange's own practice environment, using demo keys you generate
 on the venue's own site.
 
@@ -51,8 +51,9 @@ HTX, KuCoin Futures, MEXC and Upbit have no practice environment either. Asking
 for a paper credential there is refused with a message rather than quietly sent
 to production.
 
-The ticket shows a **PAPER** badge on the submit button whenever the selected
-account is a practice one.
+You can tell the two apart at a glance. With a practice account selected, the
+submit button is cream instead of green or red and says **Buy BTC on paper**, and
+the line under it says "No real money moves."
 
 A paper key goes through the same one-time **Before you trade** step as a live
 one (your country and the acknowledgments), because it uses the same connect
@@ -77,7 +78,7 @@ when the confirmation card says paper, so you need one on that exchange. Without
 it, a paper order is refused and nothing is sent. The card starts on paper,
 unless every account you have there is live.
 
-**Settings → Risk Management** lets you auto-approve practice trades so the
+**Settings → Risk management** lets you auto-approve practice trades so the
 assistant can act without interrupting you. That only ever covers a paper
 account. Live auto-approval is a separate grant, per exchange, and you can only
 give it from a live order card.

@@ -7,6 +7,7 @@ import type { TokenDirectoryEntry } from '../token-directory-store'
 
 const USDT = '0xdac17f958d2ee523a2206206994597c13d831ec7'
 const WETH_BASE = '0x4200000000000000000000000000000000000006'
+const PEPE = '0x6982508145454ce325ddbe47a25d4ec3d2311933'
 
 function directory(
   ...entries: Array<TokenDirectoryEntry>
@@ -57,17 +58,25 @@ describe('selectDisplayToken', () => {
   })
 
   it('has nothing to say about an address nobody pinned', () => {
-    expect(selectDisplayToken(directory(usdt), WETH_BASE)).toBeNull()
+    expect(selectDisplayToken(directory(usdt), PEPE)).toBeNull()
     expect(selectDisplayToken(directory(usdt), undefined)).toBeNull()
   })
 
   it('rebuilds its index when a pin lands', () => {
     const before = directory(usdt)
-    expect(selectDisplayToken(before, WETH_BASE)).toBeNull()
+    expect(selectDisplayToken(before, PEPE)).toBeNull()
     const after = {
       ...before,
-      ...directory({ chain: 'base', address: WETH_BASE, symbol: 'WETH' }),
+      ...directory({ chain: 'ethereum', address: PEPE, symbol: 'PEPE' }),
     }
-    expect(selectDisplayToken(after, WETH_BASE)?.symbol).toBe('WETH')
+    expect(selectDisplayToken(after, PEPE)?.symbol).toBe('PEPE')
+  })
+
+  it("knows each chain's own coin before anybody has picked it", () => {
+    const sol = 'So11111111111111111111111111111111111111112'
+    expect(selectDisplayToken({}, sol, 'jupiter')?.symbol).toBe('SOL')
+    expect(selectDisplayToken({}, sol)?.symbol).toBe('SOL')
+    const mine = directory({ chain: 'jupiter', address: sol, symbol: 'wSOL' })
+    expect(selectDisplayToken(mine, sol, 'jupiter')?.symbol).toBe('wSOL')
   })
 })

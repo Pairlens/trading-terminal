@@ -77,7 +77,7 @@ export class AssistantSurfaceRegistry {
       if (!registration) return
       // Every other read guards its callback, and this one has to as
       // well: ranking is on the path of all three, so a surface that
-      // throws while ranking itself would take the orb down with it.
+      // throws while ranking itself would take the bubble down with it.
       let priority = DEFAULT_SURFACE_PRIORITY
       try {
         priority = registration.getPriority?.() ?? DEFAULT_SURFACE_PRIORITY
@@ -180,7 +180,7 @@ export class AssistantSurfaceRegistry {
     return null
   }
 
-  /** The orb's idle prompt: the leading surface that offers one. */
+  /** The bubble's idle prompt: the leading surface that offers one. */
   getSuggestion(): AssistantSuggestion | null {
     for (const { registration } of this.ranked()) {
       try {

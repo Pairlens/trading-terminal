@@ -24,6 +24,13 @@ import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { PluginCandle } from '@/hooks/use-candle-stream'
 import { track } from '@/lib/analytics-events'
 import { trackDrawingToolUse } from '@/lib/chart-drawing-tools'
+import {
+  DRAWING_HUE,
+  MAIN_SERIES_HUE,
+  drawingStyles,
+  nextCompareHue,
+  withCompareHues,
+} from '@/lib/drawing-look'
 import { emitWrite, onHydrate, onWrite } from '@/lib/sync/sync-channel'
 import {
   chartBucketMs,
@@ -39,6 +46,11 @@ import {
   buildCustomIndicatorDefinition,
   setCustomIndicatorMarketContext,
 } from '@/lib/indicators/custom-indicator-definitions'
+import {
+  freeHue,
+  sameIndicator,
+  withHues,
+} from '@/lib/indicators/indicator-look'
 import {
   customIndicatorRegistry,
   customIndicatorSourceKey,
@@ -167,16 +179,6 @@ export type CompareSymbol = { pairKey: string; market: string; color: string }
 
 const COMPARE_STORAGE_KEY = 'pairlens:terminal.compareSymbols'
 
-/** Palette for compare series — first entries mirror the drawing presets. */
-const COMPARE_COLORS = [
-  '#ffb020',
-  '#a855f7',
-  '#22c55e',
-  '#ec4899',
-  '#14b8a6',
-  '#f97316',
-]
-
 export const compareSeriesId = (entry: {
   market: string
   pairKey: string
@@ -187,7 +189,7 @@ function loadCompareSymbolsForPair(pairKey: string): Array<CompareSymbol> {
     const stored = localStorage.getItem(COMPARE_STORAGE_KEY)
     if (stored) {
       const map = JSON.parse(stored) as Record<string, Array<CompareSymbol>>
-      return map[pairKey] ?? []
+      return withCompareHues(map[pairKey] ?? [])
     }
   } catch {
     // Ignore parse errors
@@ -359,16 +361,16 @@ export function useChartTerminalState(
     defaultMarket,
   )
   const market = options?.marketOverride ?? persistedMarket
+  // The venue as of the last pick, ahead of the render that shows it.
+  const latestMarketRef = useRef(market)
+  latestMarketRef.current = market
   // The persisted value is still written under an override: it is the user's
   // venue PREFERENCE, which discovery panes and pickers read to decide where
   // to price a row they have no venue for. Only the chart's own venue moved
   // into the URL.
-  /** The venue as of the last word on it, which a render can be behind. */
-  const newestMarketRef = useRef(market)
-  newestMarketRef.current = market
   const setMarket = useCallback(
     (next: string) => {
-      newestMarketRef.current = next
+      latestMarketRef.current = next
       setPersistedMarket(next)
       onMarketChange?.(next)
     },
@@ -457,6 +459,10 @@ export function useChartTerminalState(
   const instrumentClass = options?.instrumentClass
   useEffect(() => {
     if (!availableMarkets) return
+    // Something below this hook has already chosen a venue in this same commit
+    // (the phone adopting the one in its address). Correcting the venue it
+    // replaced would throw that choice away.
+    if (latestMarketRef.current !== market) return
     const corrected = correctStaleMarket({
       market,
       cls: instrumentClass,
@@ -464,10 +470,7 @@ export function useChartTerminalState(
       defaultMarket,
       settled: pluginsReady,
     })
-    // The phone reads the venue out of a link as it mounts, before this runs
-    // and after the render it closes over. Correcting the old venue then sent
-    // every link to a futures pair to the first futures exchange in the list.
-    if (corrected && newestMarketRef.current === market) setMarket(corrected)
+    if (corrected) setMarket(corrected)
   }, [
     market,
     instrumentClass,
@@ -523,14 +526,18 @@ export function useChartTerminalState(
   > | null>(null)
   // Last-used style per drawing tool — flows to the engine as a prop and is
   // applied to newly created drawings ("draw the next fib in purple too").
-  const [drawingStyleDefaults, setDrawingStyleDefaults] =
+  const [pickedDrawingStyles, setPickedDrawingStyles] =
     useState<DrawingStyleDefaults>(() => loadDrawingStyleDefaults())
+  const drawingStyleDefaults = useMemo(
+    () => drawingStyles(pickedDrawingStyles),
+    [pickedDrawingStyles],
+  )
   const updateDrawingStyleDefault = useCallback(
     (
       type: DrawingToolType,
       style: { color?: string; lineWidth?: number; lineStyle?: LineStyleType },
     ) => {
-      setDrawingStyleDefaults((prev) => {
+      setPickedDrawingStyles((prev) => {
         const next = { ...prev, [type]: { ...prev[type], ...style } }
         saveDrawingStyleDefaults(next)
         return next
@@ -541,6 +548,15 @@ export function useChartTerminalState(
   const [activeIndicators, setActiveIndicators] = useState<
     Array<IndicatorInstanceInput>
   >(() => loadIndicatorsForPair(chartStorageKey))
+  // The set as of the last commit, for the actions below: they are handed to
+  // surfaces that outlive a render, and must not change identity with it.
+  const activeIndicatorsRef = useRef(activeIndicators)
+  activeIndicatorsRef.current = activeIndicators
+  /** What is drawn only to be looked at. Lives in the engine, never saved. */
+  const previewRef = useRef<{
+    kind: 'one' | 'set'
+    list: Array<IndicatorInstanceInput>
+  } | null>(null)
   const [indicatorPaletteOpen, setIndicatorPaletteOpen] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [contextMenuState, setContextMenuState] = useState<
@@ -961,10 +977,7 @@ export function useChartTerminalState(
         ) {
           return prev
         }
-        const used = new Set(prev.map((s) => s.color))
-        const color =
-          COMPARE_COLORS.find((c) => !used.has(c)) ??
-          COMPARE_COLORS[prev.length % COMPARE_COLORS.length]
+        const color = nextCompareHue(prev.map((s) => s.color))
         return [...prev, { ...entry, color }]
       })
     },
@@ -1106,6 +1119,7 @@ export function useChartTerminalState(
     // engine no longer holds: they render nothing while still claiming their
     // sub-pane, which squeezes the price pane into a blank-bottomed chart.
     chart.executeCommand({ type: 'removeAllIndicators', payload: {} })
+    previewRef.current = null
 
     // Enforce one active instance per type+params — matching addIndicator's
     // toggle rule, so EMA(20) and EMA(50) survive a restore side by side.
@@ -1118,7 +1132,7 @@ export function useChartTerminalState(
     }
 
     const restoredIndicators: Array<IndicatorInstanceInput> = []
-    for (const indicator of uniqueByConfig.values()) {
+    for (const indicator of withHues([...uniqueByConfig.values()])) {
       const indicatorWithSeries = { ...indicator, seriesId: pairKey }
       const result = chart.executeCommand({
         type: 'addIndicator',
@@ -1318,7 +1332,7 @@ export function useChartTerminalState(
         if (price <= 0) continue
         lines.push({
           price,
-          color: '#ffb020',
+          color: DRAWING_HUE,
           lineWidth: 1,
           lineStyle: 'dashed',
           title: 'Alert',
@@ -1362,7 +1376,7 @@ export function useChartTerminalState(
     const main = {
       id: pairKey,
       label: pairKey,
-      color: '#4aa8ff',
+      color: MAIN_SERIES_HUE,
       pricePrecision: 8,
       priceLines: alertPriceLines,
       bars,
@@ -1424,18 +1438,32 @@ export function useChartTerminalState(
     [runCommand],
   )
 
+  /** Hand one to the engine and keep the id it answers with. */
+  const drawIndicator = useCallback(
+    (indicator: IndicatorInstanceInput): IndicatorInstanceInput => {
+      const withSeries = { ...indicator, seriesId: pairKey }
+      const result = runCommand({ type: 'addIndicator', payload: withSeries })
+      const resultObject =
+        result?.ok &&
+        typeof result.result === 'object' &&
+        result.result !== null
+          ? (result.result as { id?: unknown })
+          : null
+      return typeof resultObject?.id === 'string'
+        ? { ...withSeries, id: resultObject.id }
+        : withSeries
+    },
+    [pairKey, runCommand],
+  )
+
   const addIndicator = useCallback(
     (indicator: IndicatorInstanceInput) => {
-      const indicatorWithSeries = { ...indicator, seriesId: pairKey }
+      const preview = previewRef.current
+      const current = activeIndicatorsRef.current
 
       // Match on type + params so SMA(50) and SMA(200) can coexist,
       // but adding the exact same config toggles it off.
-      const paramsKey = JSON.stringify(indicatorWithSeries.params ?? {})
-      const existing = activeIndicators.find(
-        (entry) =>
-          entry.type === indicatorWithSeries.type &&
-          JSON.stringify(entry.params ?? {}) === paramsKey,
-      )
+      const existing = current.find((entry) => sameIndicator(entry, indicator))
 
       // Toggle-off behavior: selecting an identical indicator removes it.
       if (existing) {
@@ -1452,73 +1480,140 @@ export function useChartTerminalState(
         return
       }
 
-      const result = runCommand({
-        type: 'addIndicator',
-        payload: indicatorWithSeries,
-      })
-      const resultObject =
-        result?.ok &&
-        typeof result.result === 'object' &&
-        result.result !== null
-          ? (result.result as { id?: unknown })
+      // Already drawn: the one being looked at stays exactly where it is and
+      // becomes a real one. Nothing is computed twice and nothing blinks.
+      const drawn =
+        preview?.kind === 'one' && sameIndicator(preview.list[0], indicator)
+          ? preview.list[0]
           : null
-      const resolvedId =
-        typeof resultObject?.id === 'string'
-          ? resultObject.id
-          : indicatorWithSeries.id
-      const nextIndicator = resolvedId
-        ? { ...indicatorWithSeries, id: resolvedId }
-        : indicatorWithSeries
+      if (drawn) previewRef.current = null
 
-      setActiveIndicators((prev) => [...prev, nextIndicator])
+      const next =
+        drawn ??
+        drawIndicator({
+          ...indicator,
+          color:
+            indicator.color ?? freeHue(current.map((entry) => entry.color)),
+        })
+
+      setActiveIndicators((prev) => [...prev, next])
       track('indicator_added', {
-        indicator_type: indicatorWithSeries.type,
-        source: indicatorWithSeries.type.startsWith('custom:')
-          ? 'custom'
-          : 'builtin',
+        indicator_type: next.type,
+        source: next.type.startsWith('custom:') ? 'custom' : 'builtin',
       })
     },
-    [activeIndicators, pairKey, runCommand],
+    [drawIndicator, runCommand],
   )
 
+  /**
+   * Change one that is on the chart, in place: it keeps its id, its colour and
+   * its row, and the old line stays until the new one is computed.
+   */
   const updateIndicator = useCallback(
-    (id: string, params: Record<string, boolean | number | string>) => {
-      const existing = activeIndicators.find((entry) => entry.id === id)
-      if (!existing) return
-
-      // The engine has no in-place param update: remove the old instance and
-      // re-add with the new params, then sync the (possibly regenerated) id.
-      runCommand({ type: 'removeIndicator', payload: { id } })
-
-      const indicatorWithSeries = { ...existing, params, seriesId: pairKey }
-      const result = runCommand({
-        type: 'addIndicator',
-        payload: indicatorWithSeries,
-      })
-      const resultObject =
-        result?.ok &&
-        typeof result.result === 'object' &&
-        result.result !== null
-          ? (result.result as { id?: unknown })
-          : null
-      const resolvedId =
-        typeof resultObject?.id === 'string'
-          ? resultObject.id
-          : indicatorWithSeries.id
-      const nextIndicator = resolvedId
-        ? { ...indicatorWithSeries, id: resolvedId }
-        : indicatorWithSeries
-
+    (
+      id: string,
+      patch: {
+        params?: Record<string, boolean | number | string>
+        color?: string
+      },
+    ) => {
+      runCommand({ type: 'updateIndicator', payload: { id, ...patch } })
       setActiveIndicators((prev) =>
-        prev.map((entry) => (entry.id === id ? nextIndicator : entry)),
+        prev.map((entry) =>
+          entry.id === id
+            ? {
+                ...entry,
+                ...(patch.color ? { color: patch.color } : {}),
+                params: { ...entry.params, ...patch.params },
+              }
+            : entry,
+        ),
       )
     },
-    [activeIndicators, pairKey, runCommand],
+    [runCommand],
+  )
+
+  /**
+   * Draw something on the user's own candles before they decide. One indicator
+   * joins what is there; a whole set takes its place, and what is on the chart
+   * is hidden rather than removed. `null` puts everything back.
+   *
+   * None of it is state: a preview is only ever in the engine, so it is never
+   * saved, never synced and never counted.
+   */
+  const previewIndicators = useCallback(
+    (
+      wanted:
+        | { kind: 'one'; indicator: IndicatorInstanceInput }
+        | { kind: 'set'; indicators: Array<IndicatorInstanceInput> }
+        | null,
+    ) => {
+      const before = previewRef.current
+      if (before) {
+        for (const entry of before.list) {
+          if (entry.id) {
+            runCommand({ type: 'removeIndicator', payload: { id: entry.id } })
+          }
+        }
+      }
+      const hide = wanted?.kind === 'set'
+      if (hide !== (before?.kind === 'set')) {
+        for (const entry of activeIndicatorsRef.current) {
+          if (!entry.id) continue
+          runCommand({
+            type: 'updateIndicator',
+            payload: { id: entry.id, visible: !hide },
+          })
+        }
+      }
+      if (!wanted) {
+        previewRef.current = null
+        return
+      }
+      const list =
+        wanted.kind === 'one' ? [wanted.indicator] : wanted.indicators
+      const taken =
+        wanted.kind === 'one'
+          ? activeIndicatorsRef.current.map((entry) => entry.color)
+          : []
+      previewRef.current = {
+        kind: wanted.kind,
+        list: list.map((entry) => {
+          const color = entry.color ?? freeHue(taken)
+          taken.push(color)
+          return drawIndicator({ ...entry, color })
+        }),
+      }
+    },
+    [drawIndicator, runCommand],
+  )
+
+  /** Put a whole set on the chart in place of what is there: a template. */
+  const replaceIndicators = useCallback(
+    (indicators: Array<IndicatorInstanceInput>) => {
+      // Drawing it as a preview first means a set that is already being looked
+      // at goes from "shown" to "yours" without being drawn again.
+      const shown = previewRef.current
+      const same =
+        shown?.kind === 'set' &&
+        shown.list.length === indicators.length &&
+        shown.list.every((entry, i) => sameIndicator(entry, indicators[i]))
+      if (!same) previewIndicators({ kind: 'set', indicators })
+      const next = previewRef.current?.list ?? []
+      previewRef.current = null
+      for (const entry of activeIndicatorsRef.current) {
+        if (entry.id) {
+          runCommand({ type: 'removeIndicator', payload: { id: entry.id } })
+        }
+      }
+      setActiveIndicators(next)
+    },
+    [previewIndicators, runCommand],
   )
 
   const removeIndicator = useCallback(
     (id: string) => {
-      const target = activeIndicators.find((i) => i.id === id)
+      const target = activeIndicatorsRef.current.find((i) => i.id === id)
       if (target) {
         track('indicator_removed', {
           indicator_type: target.type,
@@ -1528,10 +1623,11 @@ export function useChartTerminalState(
       setActiveIndicators((prev) => prev.filter((i) => i.id !== id))
       runCommand({ type: 'removeIndicator', payload: { id } })
     },
-    [activeIndicators, runCommand],
+    [runCommand],
   )
 
   const removeAllIndicators = useCallback(() => {
+    previewRef.current = null
     setActiveIndicators([])
     runCommand({ type: 'removeAllIndicators', payload: {} })
   }, [runCommand])
@@ -1608,6 +1704,8 @@ export function useChartTerminalState(
     activeIndicators,
     addIndicator,
     updateIndicator,
+    previewIndicators,
+    replaceIndicators,
     removeIndicator,
     removeAllIndicators,
     clearAll,

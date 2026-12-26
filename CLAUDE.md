@@ -30,6 +30,7 @@ bun run build:terminal         # Build terminal only
 bun run build:marketing        # Build marketing only
 bun run typecheck              # TypeScript strict check across all workspaces
 bun run lint                   # ESLint across all workspaces
+bun run check-look             # Nothing of the look before December 2026 has come back
 bun run test                   # Run all TS tests
 bun run format                 # Prettier format
 bun run release patch          # Bump desktop version + tag (triggers Release workflow)
@@ -45,6 +46,8 @@ bun test packages/strategy-engine            # Strategy engine tests
 bun test packages/plugin-system              # Plugin system tests
 bun test packages/persistence                # Persistence adapter tests
 bun test packages/shared                     # Shared package tests
+bun test packages/design-system              # Contrast in all 18 themes, asset colours, component markup
+bun test apps/marketing                      # Plugin list, chart counts and docs search match the product
 bun test apps/cli                            # CLI integration tests
 ```
 
@@ -85,18 +88,19 @@ ALSO AVAILABLE
 
 ### Mobile Terminal
 
-Below 768px the terminal renders a different shell. `apps/terminal/src/routes/_terminal.tsx` branches on `useViewportMode()` and returns `<MobileTerminalRoot />` in place of the whole desktop `SidebarProvider` subtree, `<Outlet />` included — so on a phone no desktop chrome and no child route component ever mounts. The gate is a pre-hydration inline script in `__root.tsx` that stamps `html[data-viewport]`, read back through `useSyncExternalStore`: correct on the first render, so a phone never paints a desktop frame. Every global provider sits above the branch, which is what lets a live resize swap shells without dropping plugins, sockets or the watchlist store.
+Below 768px the terminal renders a different shell. `apps/terminal/src/routes/_terminal.tsx` branches on `useViewportMode()` and returns `<MobileTerminalRoot />` in place of the whole desktop subtree (rail, top bar, `<Outlet />`) — so on a phone no desktop chrome and no child route component ever mounts. The gate is a pre-hydration inline script in `__root.tsx` that stamps `html[data-viewport]`, read back through `useSyncExternalStore`: correct on the first render, so a phone never paints a desktop frame. Every global provider sits above the branch, which is what lets a live resize swap shells without dropping plugins, sockets or the watchlist store.
 
-Everything mobile lives under `apps/terminal/src/mobile/` — `primitives/`, `chart/`, `panels/`, `screens/`, `lib/`, plus the shell files at the root of that directory. The rules that hold it together:
+Everything mobile lives under `apps/terminal/src/mobile/` — `stage/`, `primitives/`, `chart/`, `panels/`, `screens/`, `lib/`, plus the shell files at the root of that directory. The rules that hold it together:
 
-- **NFT routes are desktop-only for now.** `/nft/` is in `DESKTOP_ONLY_PREFIXES`: the phone could chart a floor, but the class is the ladder, the trait floors and the sweep ticket, and half of that on a 402px screen is a worse answer than an honest redirect. Remove that line when mobile NFT panels ship.
-- **Five destinations, one chart.** The tabs are local state, not routes — router-driven tabs would either unmount the chart or need a keep-alive hack, and local state is what ports to a native app. `/pair/$pair` stays canonical; `use-mobile-route-sync.ts` rewrites it on every focus change and redirects the desktop-only routes back with a single toast. Panels are bottom sheets layered over a chart that never unmounts, and tapping the chart dismisses whichever one is open.
+- **NFTs are desktop-only for now** (`mobile/lib/desktop-only-classes.ts`, read by the shell's seed AND the route sync): the phone could chart a floor, but the class is the ladder, the trait floors and the sweep ticket, and half of that on a 402px screen is a worse answer than an honest redirect. Delete the entry when mobile NFT panels ship.
+- **Five destinations, one chart.** The tabs are local state, not routes — router-driven tabs would either unmount the chart or need a keep-alive hack, and local state is what ports to a native app. `/pair/$pair` stays canonical; `use-mobile-route-sync.ts` rewrites it on every focus change and redirects the desktop-only routes back with a single toast. Panels are sheets layered over a chart that never unmounts, and tapping the chart dismisses whichever one is open.
+- **The stage moves things, React does not** (`mobile/stage/`). A tab change measures where everything was (`getSnapshotBeforeUpdate` in `stage-root.tsx`, the reason it is a class) and plays the move with plain DOM before the first paint; sheets follow the finger through `sheet-pull.ts`. There is no drawer library. Screens pushed over a tab go through `pushOverlay(entry, from)`: `from` is the element that was pressed, and the screen grows out of it. The two pickers are peers and swap instead of stacking (`lib/overlay-stack.ts`).
 - **Separable.** Nothing outside `src/mobile/` imports from it, with three sanctioned exceptions: `routes/_terminal.tsx` (the branch), `components/onboarding/spotlight/onboarding-spotlight.tsx` (onboarding lives outside `_terminal` and reads the same viewport gate), and the `@import` in `styles.css`. `mobile/__tests__/separability.test.ts` fails loudly on a fourth. That one-way edge is what makes a native app or a browser extension a re-host rather than a rewrite.
 - **No `stateScope`.** The mobile `ChartTerminalProvider` is mounted without one, so timeframe and drawings persist to the desktop's own keys — a level drawn on the phone is there on the laptop.
 - **Credentials take the identical path.** The mobile connect flow mounts the same wizard, the same vault gate and the same keychain writes as the desktop Accounts page; both drive one shared hook, `hooks/use-connect-wizard-state.ts`. Orders go through the same guarded `placeOrder`.
-- **No per-tick renders in chrome.** Only the price readout, the chart, the order-book strip and the order-book screen may subscribe to the streaming contexts; everything else reads chart config or refs. `__root.tsx` carries a dev-only render counter for checking it.
+- **No per-tick renders in chrome.** Only the leaves that draw a live number may subscribe to the streaming contexts: the price readout, the chart, the order-book strip and screen, and the live cell of a market row. Everything else reads chart config or refs. `__root.tsx` carries a dev-only render counter for checking it.
 
-The marketing landing knows about the phone too: below 767px the hero drops "Launch in browser" and "Download for desktop" for a single **Launch Mobile Terminal** CTA (`apps/marketing/src/components/marketing/ZeusHero.astro` — a CSS-only swap at the terminal's own breakpoint, so the button and the shell always agree).
+The marketing site sends phones there too: "Launch in browser" is the same link at every width, so the shell is the terminal's own decision, and the phone section of the home page (`apps/marketing/src/components/home/PhoneTour.tsx`) carries a QR code of the terminal's address for whoever reads it on a computer.
 
 ### Signal Pipeline
 
@@ -216,9 +220,9 @@ trading socket.
 
 **And from the button.** `apps/terminal/scripts/e2e/orders.smoke.ts` runs in
 CI on the built app, in Chromium and WebKit: it connects a first OKX account,
-fills in the ticket, holds the button, on a wide screen and on a phone, and
-reads what arrives at a pretend OKX (`fake-okx.ts`). A change to the ticket or
-to the connect flow that breaks either fails there.
+fills in the ticket, holds the button (slides it on a phone), on a wide screen
+and on a phone, and reads what arrives at a pretend OKX (`fake-okx.ts`). A
+change to the ticket or to the connect flow that breaks either fails there.
 
 ### The nightly run
 
@@ -261,7 +265,8 @@ apps/
   registry/           Plugin registry server (third-party plugin distribution)
   cli/                Bun CLI for headless market interaction
 packages/
-  ui/                 ShadCN + Tailwind v4 shared component library
+  ui/                 shadcn primitives in our look (menus, dialogs, tables, inputs)
+  design-system/      The look: tokens, components and written rules, sized for the site or the terminal
   shared/             Shared types — the client/server API contract (mirrored into the App Server repo)
   strategy-engine/    Deterministic signal engine (EMA, ATR, breakout, pullback, mean reversion, regime)
   market-engine/      MarketAdapter interface, CandleBuffer, StreamThrottle, HMAC signer, WS adapter
@@ -283,6 +288,8 @@ scripts/
   setup-git-hooks.ts       Wires .githooks (pre-push format/lint) on postinstall
   fetch-plugin-posters.ts  Fetches store poster assets
 ```
+
+**Two packages for the look, one look.** `packages/design-system` (`@pairlens/design-system`, classes prefixed `pds-`) holds the tokens, the site's and the loud screens' components, the logo and the written rules. `packages/ui` holds the shadcn primitives (menus, dialogs, tables, inputs), restyled in place: the shadcn names point at our colours, so `bg-muted` IS the well and `text-muted-foreground` IS the quiet text, and a pasted component is in the look already. New code writes `bg-well`, `bg-raised` and `text-quiet`. The site imports `@pairlens/design-system/site.css` and no longer depends on `@pairlens/ui`; the terminal imports both, plus `terminal.css` and `tailwind.css` from the design system (`apps/terminal/src/styles.css`). Every app icon, favicon and installer picture is generated from the drawings in `packages/design-system/logo/`: run `bun scripts/generate-brand-icons.ts` and `bun scripts/generate-desktop-icons.ts` after changing one. `bun run gallery` in the package shows every component in both scenarios and all 18 themes. Two traps: `@layer components` loses to a Tailwind utility, and a portal (popover, menu, dialog) hangs outside the page, so it has to be given `--section` again.
 
 **Charting library is external.** `@pairlens/fast-financial-charts` (Fast Financial Charts — WebGL2 engine + React bindings under the `/react` subpath) lives in its own repo, https://github.com/Pairlens/fast-financial-charts (local checkout: `/Users/juan/GitRepositories/pairlens-charts`), and is consumed by the terminal as an NPM dependency (`@pairlens/fast-financial-charts`, semver-ranged). Its tests and typecheck run in that repo. To pick up charts changes here: release a new version from that repo (`npm version minor && git push origin main --follow-tags` — CI publishes to NPM), then `bun update @pairlens/fast-financial-charts`. It is also a plugin runtime module (`@pairlens/fast-financial-charts`, `@pairlens/fast-financial-charts/react` import-map entries backed by `public/_sdk/fast-financial-charts*.js` shims).
 
@@ -314,6 +321,8 @@ scripts/
 The App Server runs BetterAuth at `/api/auth` with email OTP login. The Terminal uses the `better-auth` client-side SDK (`apps/terminal/src/lib/auth-client.ts`). Sessions ride on **bearer tokens** (BetterAuth `bearer()` plugin), not cookies: sign-in responses carry a `set-auth-token` header the client persists (`pairlens:auth-token` in localStorage) and replays as `Authorization: Bearer`. This is what makes cross-origin sign-in work — the Tauri desktop webview (`tauri://localhost`) against `api.pairlens.finance`, the hosted web terminal, and localhost dev against any remote App Server — where third-party cookies would be blocked. **No App Server request may ask for cookies:** every call sends `APP_SERVER_CREDENTIALS` (`'same-origin'`, exported from `auth-client.ts`), because a credentialed cross-origin request is spec-refused against a wildcard `Access-Control-Allow-Origin` and surfaces as a bare "fetch failed". This has broken sign-in twice — desktop in July, the web terminal in August. Auth is always optional — with an empty `VITE_APP_SERVER_URL`, the terminal runs standalone with local persistence.
 
 When an App Server runs locally on :4046 (maintainers run it from its repo), OTP codes are printed to its console (no SMTP setup required). Look for `[auth] OTP for <email> (sign-in): <code>`. Against Pairlens Cloud (the dev default when no local server runs), OTP codes are emailed — sign in with your real email.
+
+**Every App Server request goes through `appServerFetch`** (`apps/terminal/src/lib/app-server-fetch.ts`). It says which terminal is asking (`X-Pairlens-Client: desktop/0.10.0`; left off public GETs, which would otherwise need a preflight) and reads the 426 `UPDATE_REQUIRED` that the server answers when its `MIN_APP_VERSION` is newer. That is a mandatory update: it pauses account features only, never charts, exchanges or orders. Every other release is a recommended update. What both say, and how often, is `lib/update-prompt.ts`; the version rules shared with the App Server are `packages/shared/src/client-version.ts` (mirrored there).
 
 #### Signing in during development
 
@@ -396,6 +405,7 @@ Always run this checklist before considering work complete:
 ```bash
 bun run typecheck              # Zero TypeScript errors across all workspaces
 bun run lint                   # Zero ESLint warnings
+bun run check-look             # One look: names each file, line and what to use instead
 bun run format                 # Prettier formatting (auto-fixes)
 bun run test                   # All TS tests pass
 ```
@@ -509,122 +519,58 @@ A script exports `meta = indicator(title=..., pane='overlay'|'sub', inputs=[...]
 
 **One assistant for the whole terminal, and the terminal owns the agentic loop — every bit of it is client-side.** It replaced four separate chats (the `copilot` pane, the `research` pane, and the builder rails on indicators/bots/workflows/notifications), which is why those panes and `lib/copilot-brain.ts`, `lib/plugin-chat-transport.ts` and `lib/assistant/*-brain.ts` no longer exist.
 
-- **Where it lives.** `components/assistant-dock/` (orb button, chat window, conversation, research + approval cards) and `lib/assistant-core/` (registry, brain, transport, tools). Mounted in `routes/_terminal.tsx` as a sibling of the mobile/desktop branch, so it survives every navigation and the shell swap. The window is **always mounted** and only animates visibility: minimizing must not kill a run in flight. Toggle is `Mod+J`. Phones render no dock (no room); their Assistant tab mounts the same `AssistantConversation`.
-- **The surface registry is the spine** (`lib/assistant-core/surface-registry.ts`). Chart, layout and workbench state live BELOW `<Outlet />`; the dock lives above it. Mounted surfaces register live closures via `useAssistantSurface` (`getContext`, `getSuggestion`, `getActions`, `getPriority`) and the assistant reads the union each turn. That is what makes the orb's line contextual, and it is the only way a pane can publish an action that cannot be global: see `lib/layout/layout-assistant-surface.tsx` (`add_pane` / `remove_pane`). Everything is read through live closures, so the registry version only moves on mount/unmount: a surface that changes what it publishes while staying mounted must bump `revision`.
+- **Where it lives.** `components/assistant-dock/` (the bubble in the rail, chat window, conversation, research + approval cards) and `lib/assistant-core/` (registry, brain, transport, tools). Mounted in `routes/_terminal.tsx` as a sibling of the mobile/desktop branch, so it survives every navigation and the shell swap. The window is **always mounted** and only animates visibility: minimizing must not kill a run in flight. Toggle is `Mod+/` or `Mod+J` (Ctrl+J is the downloads list in Chrome and Firefox). In the assistant everything the AI says or lights up is `bg-field-iris text-ink`. Phones render no dock (no room); their Assistant tab mounts the same `AssistantConversation`.
+- **The surface registry is the spine** (`lib/assistant-core/surface-registry.ts`). Chart, layout and workbench state live BELOW `<Outlet />`; the dock lives above it. Mounted surfaces register live closures via `useAssistantSurface` (`getContext`, `getSuggestion`, `getActions`, `getPriority`) and the assistant reads the union each turn. That is what makes the bubble's line contextual, and it is the only way a pane can publish an action that cannot be global: see `lib/layout/layout-assistant-surface.tsx` (`add_pane` / `remove_pane`). Everything is read through live closures, so the registry version only moves on mount/unmount: a surface that changes what it publishes while staying mounted must bump `revision`.
 - **Handles cross the Outlet through the ServiceRegistry**, not the surface registry: `chart-actions` (`lib/assistant-core/chart-service.ts`, registered by both `components/terminal/chart-pane.tsx` and `mobile/chart/mobile-chart-service.tsx`) and `indicator-workbench`. A registered handle must be a `useMemo(..., [])` of getters over a ref, or it re-registers and notifies every listener on each render.
 - **Tools** (`lib/assistant-core/tools.ts`) are the union of the four old sets plus `navigate_to`, `get_screen` and `deep_research`. AI SDK v6 `prepareStep` can narrow `activeTools` but cannot swap the tool map, so everything is declared up front and `activeToolsFor` hides the 27 chart tools when no chart is mounted (they come back the step after the model navigates). Reads run in the transport; trades return proposals that render as confirm cards; `ask_user` and `needsApproval` actions ship without an `execute` so the run parks until the user answers.
-- **Conversations are many, local-first, and synced only on request.** Threads live in `stores/assistant-conversations-store.ts`: a small index key plus one key per thread, holding whole `UIMessage`s so tool parts, research cards and order proposals survive a reload. Every thread keeps its own AI SDK `Chat` in `lib/assistant-core/chat-sessions.ts` (`AssistantChatSessions`), and the hook is handed the instance (`useChat({ chat })`), so clicking another History row only changes which Chat is on screen: the previous run keeps streaming and persisting in the background, the orb reports the busiest live run, and deleting a conversation is the one thing that aborts its run (`prune`). Titles come from `lib/assistant-core/conversation-title.ts`: the first message names the row instantly, the model is asked in the background for a better one.
-- **`assistant` is the one opt-in sync domain.** `SyncDomain.defaultEnabled` is absent (= true) everywhere else and `false` here, which gives the switch a third state: no entry at all means "not asked", and that is the only state the rail's `AssistantSyncBanner` renders in. Either answer writes an explicit boolean and retires the banner for good; Settings → Cloud Sync owns it afterwards. The old lossy path is gone for good (`api.getAiMessages`/`saveAiMessage`/`clearAiMessages`, the `copilot` domain, the adapter's `getAIMessages`/`appendAIMessage`): the replacement is a bulk collection at `GET`/`PUT /api/assistant/conversations` carrying whole messages, typed as `SyncedConversation` in `packages/shared/src/persistence-types.ts` and **mirrored into the App Server repo**. The store publishes ONE aggregate key (`assistant.conversations`); the coordinator assembles index + threads at flush time under size caps (25 threads, 250k chars each, 4 MB total) and merges per conversation with `mergeCollections`, never deleting a local thread the server has not seen.
+- **Conversations are many, local-first, and synced only on request.** Threads live in `stores/assistant-conversations-store.ts`: a small index key plus one key per thread, holding whole `UIMessage`s so tool parts, research cards and order proposals survive a reload. Every thread keeps its own AI SDK `Chat` in `lib/assistant-core/chat-sessions.ts` (`AssistantChatSessions`), and the hook is handed the instance (`useChat({ chat })`), so clicking another History row only changes which Chat is on screen: the previous run keeps streaming and persisting in the background, the bubble reports the busiest live run, and deleting a conversation is the one thing that aborts its run (`prune`). Titles come from `lib/assistant-core/conversation-title.ts`: the first message names the row instantly, the model is asked in the background for a better one.
+- **`assistant` is the one opt-in sync domain.** `SyncDomain.defaultEnabled` is absent (= true) everywhere else and `false` here, which gives the switch a third state: no entry at all means "not asked", and that is the only state the conversation list's `AssistantSyncBanner` renders in. Either answer writes an explicit boolean and retires the banner for good; Settings → Cloud Sync owns it afterwards. The old lossy path is gone for good (`api.getAiMessages`/`saveAiMessage`/`clearAiMessages`, the `copilot` domain, the adapter's `getAIMessages`/`appendAIMessage`): the replacement is a bulk collection at `GET`/`PUT /api/assistant/conversations` carrying whole messages, typed as `SyncedConversation` in `packages/shared/src/persistence-types.ts` and **mirrored into the App Server repo**. The store publishes ONE aggregate key (`assistant.conversations`); the coordinator assembles index + threads at flush time under size caps (25 threads, 250k chars each, 4 MB total) and merges per conversation with `mergeCollections`, never deleting a local thread the server has not seen.
 - **The AI is the user's own, and hosted AI is off.** Pairlens does not sell inference. Every AI call resolves a provider plugin the user connected (`resolveAiProvider` in `lib/ai/preferred-provider.ts`; the choice of which connected provider answers is local, `pairlens:ai.provider`, because capability pins are server-only and venue-keyed) and goes from the device straight to that provider. The hosted path still exists in code but is dormant: `lib/hosted-ai.ts` is the ONLY reader of `VITE_PAIRLENS_HOSTED_AI`, and with it unset `pairlens-intelligence` declares no `ai:*` capability, the sign-in and plan gates never render, and Settings has no billing section (`lib/__tests__/hosted-ai.test.ts` reads the source for every module that renders a plan or upgrade component). Do not add an AI surface that leads with sign-in or a plan.
-- **Ask first, connect second.** There is no gate in front of the chat. With no provider connected, `handleSend` in `assistant-conversation.tsx` keeps the question as the thread's one queued turn and renders `components/ai/ai-connect-card.tsx` under it; the flush effect sends it the moment `useCapabilityAccess('ai:inference')` reads `granted`. The connect flow is one dialog, `components/ai/ai-connect-dialog.tsx` (mounted once by `AiSetupDialogHost` in `_terminal.tsx`, opened through `stores/ai-setup-store.ts`): ChatGPT (desktop), OpenRouter sign-in (`lib/ai/openrouter-oauth.ts`, callback route `/connect/openrouter`, paste-the-code on desktop), a pasted key, or a local server. A key is checked against the provider before it is saved (`lib/ai/verify-provider.ts`), and a failed run names the cause (`lib/ai/provider-error.ts`). A message typed after a failed run is sent, never queued behind it.
-- **ChatGPT plan usage is desktop only and has its own rules.** "Continue with ChatGPT" is OpenAI's public-client flow: the Rust side (`apps/desktop/src-tauri/src/oauth_loopback.rs`) listens on 127.0.0.1, `lib/ai/chatgpt-oauth.ts` is the protocol, `chatgpt-session.ts` the stored session, `chatgpt-sign-in.ts` the one attempt in flight. The plugin is spread into `BOOTSTRAP_INFERENCE_PLUGINS` only when `isStandalone`, so a browser build never lists it. The refresh token is single-use and shared by every window: take it only through `chatGptAccessToken()`, which refreshes under a Web Lock and re-reads the keychain inside it. The plugin receives that function and never the session (`buildActivationConfig`). Plan requests leave through `restFetch` (the Rust side): OpenAI sends no `Access-Control-Allow-Origin` for the packaged app's origin, so its webview cannot read the answers, and a dev build does not show that. They are a narrower Responses API (`store: false`, always streamed, no sampling or length settings, tools in a namespace); `packages/plugins/src/__tests__/chatgpt-inference.test.ts` pins what leaves. OpenAI's terms shape the UI: never behind a paid tier, the one-time plan notice, "Using ChatGPT plan" and "Manage usage". A manifest config field with `managed: true` (the `session`) is written by the terminal and skipped by every settings form (`editableConfigFields`).
+- **Provider, model and effort are one choice, and every AI call resolves it.** `resolveAiChoice(manager, conversation)` in `lib/ai/ai-choice.ts` answers `{ provider, model, effort }` in this order: what the conversation was given, the last pick, the provider's own setting. The chip (`components/ai/ai-provider-chip.tsx`), the transport, the titles and the research brain all go through it, so what is on screen is what is sent. Picks live in `stores/ai-choice-store.ts` (`pairlens:ai.choices`, device only, never synced). The picker (`components/ai/ai-switch.tsx`, opened by `useAiSwitcher`) draws what each plugin answers from `listModels()`; the shared shape and `effortFor` are in `packages/shared/src/ai-models.ts`, and the per-vendor readers in `packages/plugins/src/lib/ai-models.ts`. `unlisted: true` means only the id is known: claim nothing about it. A list that fails or a key that is refused never takes the AI in use away. Effort goes out through the AI SDK's common `reasoning` option. Each answer carries who gave it in `metadata.ai` (`lib/ai/answered-by.ts`).
+- **Ask first, connect second.** There is no gate in front of the chat. With no provider connected, `handleSend` in `assistant-conversation.tsx` keeps the question as the thread's one queued turn and renders `components/ai/ai-connect-card.tsx` under it; the flush effect sends it the moment `useCapabilityAccess('ai:inference')` reads `granted`. The connect flow is one dialog, `components/ai/ai-connect-dialog.tsx` (mounted once by `AiSetupDialogHost` in `_terminal.tsx`, opened through `stores/ai-setup-store.ts`): ChatGPT (desktop), OpenRouter sign-in (`lib/ai/openrouter-oauth.ts`, callback route `/connect/openrouter`, paste-the-code on desktop), a pasted key, or a local server. A key is checked against the provider before it is saved (`lib/ai/verify-provider.ts`), and a failed run names the cause (`lib/ai/provider-error.ts`). Every way in ends on the same screen, `components/ai/ai-connected.tsx`, and it starts from the assistant the provider has just jumped into (`lib/motion/courier.ts`): a new one hands `signedIn` or `showConnected` to its last step instead of closing with a toast. A message typed after a failed run is sent, never queued behind it.
+- **ChatGPT plan usage is desktop only and has its own rules.** "Continue with ChatGPT" is OpenAI's public-client flow: the Rust side (`apps/desktop/src-tauri/src/oauth_loopback.rs`) listens on 127.0.0.1, `lib/ai/chatgpt-oauth.ts` is the protocol, `chatgpt-session.ts` the stored session, `chatgpt-sign-in.ts` the one attempt in flight. The plugin is spread into `BOOTSTRAP_INFERENCE_PLUGINS` only when `isStandalone`, so a browser build never lists it. The refresh token is single-use and shared by every window: take it only through `chatGptAccessToken()`, which refreshes under a Web Lock and re-reads the keychain inside it. The plugin receives that function and never the session (`buildActivationConfig`). Plan requests leave through `restFetch` (the Rust side): OpenAI sends no `Access-Control-Allow-Origin` for the packaged app's origin, so its webview cannot read the answers, and a dev build does not show that. They are a narrower Responses API (`store: false`, always streamed, no sampling or length settings, tools in a namespace); `packages/plugins/src/__tests__/chatgpt-inference.test.ts` pins what leaves. OpenAI's terms shape the UI: never behind a paid tier, the plan notice every sign-in ends on, "Using ChatGPT plan" and "Manage usage". A manifest config field with `managed: true` (the `session`) is written by the terminal and skipped by every settings form (`editableConfigFields`).
 - **Plugin secrets are not plugin config.** A manifest field of `type: 'secret'` (an AI key) never enters the plugin ledger and never syncs. `lib/plugins/plugin-secrets.ts` stores it in the OS keychain on desktop, in the vault in a browser, or, in a browser profile with no vault yet, in plain localStorage (`pairlens:plugin-secrets`) with the dialog saying so and offering the vault. Legacy keys found in the ledger or in synced plugin state are moved out on boot. A new plugin setting that holds a credential must be `type: 'secret'`.
 - **Unchanged:** the agentic loop is client-side, and AI provider plugins expose `getLanguageModel()`. The App Server's OpenAI-compatible proxy (`/api/ai/v1/chat/completions`) is only reached by a build with hosted AI switched on.
 
 ### Board and page chrome
 
-A board is three surfaces and one line. The ground is `--background`
-(`layout-shell.tsx`'s `BOARD`, inset 10px from three edges and none from the top, so the columns
-hang off the bar above them); a column is one `--card` surface, 14px radius, 12px padding
-(`layout-column.tsx`'s `COLUMN_SURFACE`); the third step is wells (`bg-muted/40`, no border) and
-it is reserved for inputs and trade tickets. Panes draw NO card of their own. The only line on
-the board is the hairline between two stacked panes: `--pane-rule`, a 45% mix of `--border`
-declared in `apps/terminal/src/styles.css`, drawn by `RowHandle` (which IS the resize target) or
-by `PaneRule` where there is nothing to resize. Columns are separated by ground showing through,
-never by a rule: a vertical rule beside a horizontal one is what made the old board read as a
-spreadsheet.
+The rules for the look are in `packages/design-system/docs/` (`look.md`, `words.md`, `motion.md`, `terminal.md`). Read `terminal.md` before restyling anything: it says which of three volumes a screen speaks at, which tokens survive all 18 themes, and that green and red mean money and nothing else. What follows is how the terminal is put together.
 
-Every pane header is drawn by the SHELL, not by the pane (`layout-pane-wrapper.tsx`): a 20px row
-carrying the title at 12.5px/500, a portal slot for one trailing metric (`pane-header-slot.tsx`,
-`<PaneHeaderMetric>`), a close button that is laid out at rest but invisible, and a drag grip at
-28% opacity that rises to 100% when the pointer enters ANYWHERE in the pane. The reveal is CSS
-(`group/pane`), not a `hoveredPaneId` on the board: a state change there would re-render every
-pane each time the pointer crossed a seam. Nothing is inserted or removed on hover, so the header
-never twitches. A tabbed cell uses the same row, with the tabs as the title (`layout-tab-group.tsx`);
-its grip registers `${paneId}:grip` because the tab already claims `paneId` in dnd-kit's registry,
-and every drag handler reads `active.data.current.paneId` rather than the draggable's id.
+**The board is flat** (`components/layout/board/`). Every column, title row, seam and panel stands side by side in one element, placed in pixels by `geometry.ts` (no React, no DOM, tested as arithmetic). A panel (`pane-box.tsx`) is the same element from the moment it is added until it is closed, so rearranging never remounts it: a chart keeps its zoom, a list its scroll, a Web panel its session. Never nest panels in their cells again, that is what used to take them down. While a panel is in your hand (`hand.ts`: plain DOM, one frame loop, two springs) the board is drawn as it would be after letting go, with a gap of the move's own colour (`gap.tsx`) where it lands; React hears about it only when the PLACE changes. `find-place.ts` always reads the board as it was at pick-up.
 
-What that costs a pane author: content carries no horizontal padding (the column's 12px is the
-inset, so rows bleed to the pane edge on purpose), no rule under a column header or above a
-footer, no `bg-background` on a sticky thead (it sits on `--card` now), and no in-pane title
-repeating the pane's own name. `layout/__tests__/board-chrome.test.ts` reads the source for that
-sticky-thead trap across every directory that renders inside a column, the four page directories
-included, with an explicit allowlist for dialog and sheet content (a dialog IS painted from the
-ground). The shared voice lives in `components/panes/pane-primitives.tsx`
-(`Th`, `PaneColumnHeader`, `PaneFootnote`, and the `PANE_COLUMN_HEADER` / `PANE_FOOTNOTE` /
-`PANE_TABLE_BODY` class strings).
+**The old look stays gone.** `scripts/check-look.ts` runs in CI and before every push and refuses it by name: Tailwind's own colours (`text-amber-500`), a colour written by hand outside the token files, gradients, glass, glows, `bg-muted/40`, small spaced capitals, tokens that no longer exist (`--sidebar-*`, `--orb-*`, `font-serif`), a component in `packages/ui` nothing uses, and a plugin bundle (`public/_sdk/pairlens-ui.js`) older than its components. A line with a good reason says so right above it: `look-ok: the fade at the edge of the list`. Fix the line rather than loosen a rule.
 
-The shell has one frame, on every route (`routes/_terminal.tsx`): no inset card (no margin, no
-radius, no shadow) and the rail painted `--background` so it dissolves into the content beside
-it. Every page in the frame draws its own surfaces already, so a card around those was a nesting
-level that only added an edge, and a rail that changed value between a board and a settings page
-repainted the left edge of the window on every navigation. `SidebarInset` is gone from every
-route with it: it still carried `m-2 rounded-xl shadow-sm` behind a `peer-data-[variant=inset]`
-selector the redesign had already broken, so the geometry was dead code waiting to come back.
+**Surfaces.** The ground is `--background`, a column is one `--card` surface with no border (`rounded-board`, 12px padding), and the third step is a well (`bg-well`, no border), for inputs, tickets and quoted blocks. Panes draw NO card of their own. The only line is the hairline between two stacked panels: `--pane-rule`, drawn by the seam that resizes them (`seams.tsx`) or by `PaneRule`. Columns are separated by ground, never by a rule. The ghost of the board (`layout/board-ghost.tsx`) stands on the same geometry while connectors start.
 
-**The rail** speaks the chip vocabulary too (`components/chrome/rail-chrome.ts`). An item is 36px
-at 10px radius; at rest it is `--muted-foreground` on nothing, and the current section is a
-`--card` chip with the glyph at full strength. It used to be `--sidebar-accent`, two steps
-brighter than a workspace column, which made the loudest fill on screen the button naming the page
-you were already looking at. Group marks are `--pane-rule` at 24px across the middle of the rail,
-not `--sidebar-border` edge to edge. Note the separator writes its width under `data-horizontal:`,
-because that is where the primitive puts its own `w-full` and tailwind-merge will not resolve a
-bare utility against a variant-prefixed one.
+**The title row belongs to the place, not to the pane** (`cell-frame.tsx`): 20px for one name, 28px for tabs, nothing for a `compact` pane or one in `OWN_TITLE`. A pane puts one trailing metric beside it with `<PaneHeaderMetric>` (`pane-header-slot.tsx`). Close and grip are laid out at rest and shown by CSS (`data-over` on the frame), never by board state. What that costs a pane author: no horizontal padding (the column's 12px is the inset), no rule under a column header or above a footer, no `bg-background` on a sticky thead, and no in-pane title repeating the pane's own name. `layout/__tests__/board-chrome.test.ts` reads the source for the sticky-thead trap. The shared voice is `components/panes/`: `pane-primitives.tsx` (`Th`, `PaneColumnHeader`, `PaneFootnote`), `figures.tsx` for big numbers, `pane-skeletons.tsx`, and `pane-notice.tsx`, the one thing a panel says when it cannot show itself (locked keys, no account, not listed, desktop only). It measures its own panel, so one notice fills a chart and folds to a row in an 80px strip.
 
-**Pages are boards** (`components/chrome/page-chrome.ts`). Bots, Indicators, Notifications and
-Workflows were full-bleed sheets carved up by `border-r` down the master list and `border-b` under
-every header, which is the language 3A deleted. They are columns on ground now, with the board's
-own numbers: `PAGE_GROUND` is the same `px-2.5 pb-2.5` inset, `PAGE_COLUMN` the same
-`rounded-[14px] bg-card p-3`, `PAGE_COLUMN_FLUSH` the same without the padding for a list or a
-canvas that reaches its own edges, and `PAGE_RULE` the same hairline. A master-detail page is one
-`MASTER_DETAIL_LIST_CLASS` column (240px) plus a flush column for the detail; the builders add a
-third for the step palette, because a vertical rule beside the commit bar's horizontal one is the
-spreadsheet reading all over again. The numbers are asserted against `layout-shell.tsx` and
-`layout-column.tsx` by `components/chrome/__tests__/page-chrome.test.ts`, so changing the board's
-inset and not the pages' fails rather than drifting quietly.
+**A redesigned panel must not lose data the old one showed.** That holds for every later change of look too.
 
-The two builder canvases are the one sanctioned well at page scale, and the one place the well
-carries two alphas: `bg-muted/70 dark:bg-muted/40`, with xyflow's own background set transparent.
-`--muted` sits above `--card` in dark and below it in light, so a single alpha cannot serve both.
-At 40% the light well landed under two points of lightness from the card around it, which took
-the canvas edge, the minimap and the zoom controls with it. The dot grids are token-driven in
-both modes for the same reason: light used to fall through to xyflow's own cool grey. They are
-also drawn through `components/flow/canvas-dot-grid.tsx` rather than `<Background>` directly,
-because xyflow sizes the dot in canvas coordinates (`radius = size * zoom / 2`): right for the
-gap, which travels with the nodes, wrong for the dot, which is texture and vanished below about
-0.8 zoom in both modes. Dividing the size by the live zoom cancels that. The zoom subscription
-belongs in that leaf and nowhere else, so a pinch re-renders eleven lines rather than a builder. Painting the canvas `--card` was not an option, because the nodes
-ARE `--card` objects and would have dissolved into their own ground. Nodes, edges and handles keep
-their outlines: a step on a canvas is a real object, and its border is meaning rather than chrome.
+**The rail and the top bar say where you are, in colour** (`components/chrome/rail-chrome.ts`, `header-chrome.ts`). The current section is a solid block of its own `--section-*` hue with an ink icon, and the same block opens the top bar. Charts has no hue of its own: it takes the asset class being traded (`sectionFill`, `assetClassVisual`). Nothing else up there gets a colour. Chips are `--card` with no border, and grouping is space.
 
-The top bar speaks the same language (`components/chrome/header-chrome.ts`). Every control on it
-is a `--card` chip at 10px radius with no border, and the workspace is the one chip carrying the
-accent. Grouping is space, not rules: `HEADER_GROUP` holds related controls 7px apart and the bar
-holds the groups 20px apart. There is deliberately no separator constant and no bottom rule on
-the bar; what separates it from the board is the 10px of ground and the first column's card edge.
-A row of outlined buttons over a board that draws no borders is what made the bar read as a
-different product in the first place.
+**Pages are boards** (`components/chrome/page-chrome.ts`): `PAGE_GROUND`, `PAGE_COLUMN`, `PAGE_COLUMN_FLUSH` and `PAGE_RULE` carry the board's own numbers, and `chrome/__tests__/page-chrome.test.ts` fails when the two drift. There is no inset card, no radius and no shadow around a page.
 
-**The two storefronts unstack that bar** (`PageHeader floating` + `StoreCanvas` in
-`components/store/store-shell.tsx`). A store opens on a 400px hero with its own light in it, and a
-flat `--background` strip stacked on top of that artwork was the only thing on screen the
-storefront's atmosphere never reached. So the content runs the full height of the frame, the
-aurora with it, and the bar hovers over the top 44px with nothing behind it. The edge comes back
-only when it is needed: past 4px of scroll a `--background` scrim fades in behind the bar and
-blurs what passes under it, with the board's own 14px radius on its bottom corners. The two
-offsets that used to be implied by the flex column are written down as `STORE_BAR_PAD` and
-`STORE_BAR_OFFSET` and pinned to `HEADER_BAR`'s height by
-`components/store/__tests__/store-chrome.test.ts`. Anything that overlays a store starts at
-`STORE_BAR_OFFSET`, never `inset-0`: the product sheets stop at the bar's lower edge so search,
-the tabs and the way out of the store stay reachable.
+**One kit per kind of screen.** Look here before drawing a new one:
 
-The chart is part of the same surface: `hooks/use-chart-theme.ts` takes a `ChartSurface` and
-resolves the plot and axis background from the live token (via a 1x1 canvas, since the token is
-`oklch()`) instead of the theme's own chart palette, so a WebGL plot never reads as a rectangle
-inset into its column, in any of the 18 themes or either colour mode. Panes take the default
-`'card'`, the workbench preview included now that it sits on a page column; the phone takes
-`'palette'` and opts out entirely, because it paints its shell FROM the chart's colour rather
-than the other way round.
+| For                                                              | Use                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------- |
+| A page that cannot be shown, a crash, "not found"                | `chrome/page-message.tsx`                                           |
+| A small window that interrupts and says one thing                | `chrome/moment.tsx`                                                 |
+| A tab another site sends you back to (`/connect/*`, checkout)    | `chrome/landing-page.tsx`                                           |
+| Sign-in, lock, vault, first visit                                | `components/entry/`                                                 |
+| A sentence with words you can change (stores, alerts, new bot)   | `chrome/ask-word.tsx`, `ask-number.tsx`, `ask-finder.tsx`           |
+| A number you drag                                                | `chrome/use-scrub.ts`; typed numbers go through `lib/read-number.ts`, which reads "46.000" the way the language does |
+| Settings, dialog and phone alike                                 | `settings/settings-kit.tsx` (measures its container, not the window) |
+| Workflows and notification flows                                 | `components/flow/`: one editor, one canvas, undo for every change whoever made it |
+| Toasts                                                           | `components/messages/` over `lib/messages`: never `sonner`. A refused order goes through `orderTrouble`, which reads the venue's JSON into a sentence (`refusal-reason.ts`) |
+| A first-time hint on a page                                      | `components/onboarding/section-tours.ts`, placed by `tip-place.ts`  |
+| A big line that has to fit                                        | `lib/fit-title.ts`; line heights per writing system are in `lib/writing-systems.css` |
+
+The canvas in `components/flow/` is the one well at page scale, and its steps are the one place that keeps an outline: a step is a real object. Its dot grid goes through `canvas-dot-grid.tsx`, because xyflow scales the dot with the zoom and it vanished below 0.8.
+
+**Saved boards.** A user's layout is theirs. When a shipped preset changes, add the old one to `lib/layout/retired-defaults.ts` so an untouched copy of it moves to the new one and an edited copy stays.
+
+**The chart is part of the surface it sits on.** `usePairlensChartTheme(surface)` (`hooks/use-chart-theme.ts`) resolves the plot and axis background from the live token, `card` on a board and `background` on the phone, so a WebGL plot never reads as a rectangle inset into its column.
 
 ### Terminal Routing
 

@@ -1,31 +1,124 @@
 ---
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import '@/styles/pages/affiliates.css'
+import {
+  Answer,
+  Button,
+  FactList,
+  Ground,
+  Lead,
+  LogoTile,
+} from '@pairlens/design-system'
+import { type } from '@pairlens/design-system/classes'
 import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
-import AffiliatesHero from '@/components/marketing/affiliates/AffiliatesHero.astro'
-import AffiliateTiers from '@/components/marketing/affiliates/AffiliateTiers.astro'
-import AffiliateClaim from '@/components/marketing/affiliates/AffiliateClaim.astro'
-import AffiliatesCta from '@/components/marketing/affiliates/AffiliatesCta.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import ClaimForm from '@/components/affiliates/ClaimForm'
+import {
+  CLAIMABLE,
+  NOT_CLAIMABLE,
+  PATH,
+  TIERS,
+} from '@/components/affiliates/content'
 
 const title = 'Pairlens Affiliates: Earn with your referral codes'
 const description =
-  'Join the Pairlens affiliate program. Pick your venues, paste the exchange referral codes you already hold, and Pairlens routes signups through your links.'
+  'Join the Pairlens affiliate program. Pick your venues, paste the exchange referral codes you already hold, and get a link that signs people up with them.'
 ---
 
-<SiteLayout title={title} description={description}>
-  <SiteHeader />
+<SiteLayout title={title} description={description} themeColor="#40c786">
   <main>
-    <!-- One stone ground carries the offer and the tier ladder; the claim
-         form drops to the graphite product surface before the close returns
-         to marble. -->
-    <div class="pl-marble">
-      <AffiliatesHero />
-      <AffiliateTiers />
-    </div>
-    <AffiliateClaim />
-    <AffiliatesCta />
+    <Ground on="green">
+      <SiteHeader />
+      <div class="aff-hero">
+        <Answer as="h1" question="Who earns when my followers sign up?" largest>
+          You do.
+        </Answer>
+        <div class="aff-hero-foot">
+          <p>
+            Pairlens sends new users to the venues, and those links are ours by
+            default. Claim a venue with the referral code you already have, and
+            everybody who comes through your link signs up with your code.
+          </p>
+          <div class="pds-row">
+            <Button href="#claim">Claim your venues</Button>
+            <Button href="#tiers" variant="second">Compare the tiers</Button>
+          </div>
+        </div>
+        <ul class="aff-logos" aria-label="Venues you can claim">
+          {
+            CLAIMABLE.map(({ id, label }) => (
+              <li>
+                <LogoTile src={`/logos/${id}.webp`} alt="" size={64} />
+                {label}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="aff-not">
+          {NOT_CLAIMABLE.join(' and ')} have no public program with codes, so
+          nobody can claim those.
+        </p>
+      </div>
+    </Ground>
+
+    <Ground on="page" band id="tiers" aria-labelledby="how-many">
+      <Answer id="how-many" question="How many can I claim?">
+        Two, five or ten.
+      </Answer>
+      <div class="aff-tiers">
+        {
+          TIERS.map(({ id, name, venues, who, needs }) => (
+            <article class:list={['aff-tier', `aff-${id}`]}>
+              <h3>{name}</h3>
+              <p class="aff-count">
+                {venues} <span>venues</span>
+              </p>
+              <p>{who}</p>
+              <p>{needs}</p>
+            </article>
+          ))
+        }
+      </div>
+    </Ground>
+
+    <Ground on="cream" band id="claim" aria-labelledby="how">
+      <Answer id="how" question="How do I claim them?">
+        Paste your codes.
+      </Answer>
+      <Lead>
+        Fill this in, confirm your email, and your link works right away. Silver
+        and Gold do too, once you have the code from us.
+      </Lead>
+      <ClaimForm client:visible={{ rootMargin: '300px' }} />
+    </Ground>
+
+    <Ground on="orange" band aria-labelledby="who-pays">
+      <Answer id="who-pays" question="And who pays me?">The venue does.</Answer>
+      <div class="aff-path">
+        <FactList facts={PATH} />
+        <div>
+          <Lead>
+            We never touch the money, and that includes your commission. We hold
+            no balance for you and never ask for a wallet or an exchange key.
+            The link is the only thing that goes through us.
+          </Lead>
+          <Lead>
+            Your link counts in the browser and in the desktop app. Nobody who
+            opens it ever has to type a code.
+          </Lead>
+          <Lead>
+            <a class={type.link} href="/docs/affiliate-program">
+              Read how the program works
+            </a>
+          </Lead>
+        </div>
+      </div>
+    </Ground>
+
+    <LaunchBlock />
   </main>
   <SiteFooter />
 </SiteLayout>

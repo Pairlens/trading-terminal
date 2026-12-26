@@ -7,132 +7,69 @@ import type {
 } from '@pairlens/plugin-system/types'
 import type { ThemeDefinition } from '../types.ts'
 
-// Pairlens — the signature theme. Crisp black & white with rainbow prism accents.
-// Inspired by the brand icon: silver aviator glasses refracting a spectrum of color.
+// Pairlens, the look the terminal has with no theme on: Graphite in dark and
+// Paper in light. The values are the ones in the design system's `tokens.css`,
+// spelled out here so that the look can be named, previewed next to the others
+// and put on a single element. `packages/design-system/src/__tests__/house-theme.test.ts` holds the two
+// together.
 const theme: ThemeDefinition = {
   id: 'pairlens',
   name: 'Pairlens',
   light: {
-    // Clean white surfaces
-    '--background': 'oklch(0.985 0 0)',
-    '--foreground': 'oklch(0.14 0 0)',
-    '--card': 'oklch(0.97 0 0)',
-    '--card-foreground': 'oklch(0.14 0 0)',
-    '--popover': 'oklch(0.97 0 0)',
-    '--popover-foreground': 'oklch(0.14 0 0)',
-    // Rainbow-derived primary — a vivid spectral blue
-    '--primary': 'oklch(0.45 0.18 265)',
-    '--primary-foreground': 'oklch(0.99 0 0)',
-    '--secondary': 'oklch(0.93 0 0)',
-    '--secondary-foreground': 'oklch(0.18 0 0)',
-    '--muted': 'oklch(0.94 0 0)',
-    '--muted-foreground': 'oklch(0.45 0 0)',
-    '--accent': 'oklch(0.94 0.01 265)',
-    '--accent-foreground': 'oklch(0.14 0 0)',
-    '--destructive': 'oklch(0.55 0.22 25)',
-    '--destructive-foreground': 'oklch(0.99 0 0)',
-    '--border': 'oklch(0.88 0 0)',
-    '--input': 'oklch(0.88 0 0)',
-    '--ring': 'oklch(0.45 0.18 265)',
-    // Chart colors — the rainbow spectrum
-    '--chart-1': 'oklch(0.60 0.22 25)',
-    '--chart-2': 'oklch(0.65 0.20 145)',
-    '--chart-3': 'oklch(0.55 0.20 265)',
-    '--chart-4': 'oklch(0.70 0.18 85)',
-    '--chart-5': 'oklch(0.60 0.20 310)',
-    // Dark sidebar for contrast
-    '--sidebar': 'oklch(0.10 0 0)',
-    '--sidebar-foreground': 'oklch(0.88 0 0)',
-    '--sidebar-primary': 'oklch(0.88 0 0)',
-    '--sidebar-primary-foreground': 'oklch(0.10 0 0)',
-    '--sidebar-accent': 'oklch(0.20 0 0)',
-    '--sidebar-accent-foreground': 'oklch(0.88 0 0)',
-    '--sidebar-border': 'oklch(0.22 0 0)',
-    '--sidebar-ring': 'oklch(0.88 0 0)',
-    // Orb — subtle rainbow
-    '--orb-bg': 'transparent',
-    '--orb-c1': 'oklch(0.55 0.18 265)',
-    '--orb-c2': 'oklch(0.60 0.22 25)',
-    '--orb-c3': 'oklch(0.58 0.16 145)',
-    '--noise-opacity': '0.04',
-    '--radius': '0.5rem',
+    '--background': '#f6f3ee',
+    '--foreground': '#231e19',
+    '--card': '#fefdfa',
+    '--card-foreground': '#231e19',
+    '--popover': '#fefdfa',
+    '--popover-foreground': '#231e19',
+    '--primary': '#575ac2',
+    '--primary-foreground': '#ffffff',
+    '--secondary': '#efece8',
+    '--secondary-foreground': '#231e19',
+    '--muted': '#efece8',
+    '--muted-foreground': '#69625b',
+    '--accent': '#efece8',
+    '--accent-foreground': '#231e19',
+    '--destructive': 'oklch(0.55 0.2 24)',
+    '--destructive-foreground': '#ffffff',
+    '--border': '#e0dcd5',
+    '--input': '#e0dcd5',
+    '--ring': '#575ac2',
+    '--chart-1': 'oklch(0.55 0.2 25)',
+    '--chart-2': 'oklch(0.56 0.14 158)',
+    '--chart-3': 'oklch(0.52 0.16 278)',
+    '--chart-4': 'oklch(0.62 0.14 70)',
+    '--chart-5': 'oklch(0.56 0.18 320)',
+    '--radius': '0.75rem',
   },
   dark: {
-    // Deep black surfaces
-    '--background': 'oklch(0.08 0 0)',
-    '--foreground': 'oklch(0.92 0 0)',
-    '--card': 'oklch(0.13 0 0)',
-    '--card-foreground': 'oklch(0.92 0 0)',
-    '--popover': 'oklch(0.11 0 0)',
-    '--popover-foreground': 'oklch(0.92 0 0)',
-    // Rainbow-derived primary — vivid spectral blue, brighter for dark
-    '--primary': 'oklch(0.68 0.18 265)',
-    '--primary-foreground': 'oklch(0.08 0 0)',
-    '--secondary': 'oklch(0.18 0 0)',
-    '--secondary-foreground': 'oklch(0.88 0 0)',
-    '--muted': 'oklch(0.15 0 0)',
-    '--muted-foreground': 'oklch(0.55 0 0)',
-    '--accent': 'oklch(0.22 0.02 265)',
-    '--accent-foreground': 'oklch(0.92 0 0)',
-    '--destructive': 'oklch(0.62 0.22 25)',
-    '--destructive-foreground': 'oklch(0.97 0 0)',
-    '--border': 'oklch(0.24 0 0)',
-    '--input': 'oklch(0.22 0 0)',
-    '--ring': 'oklch(0.68 0.18 265)',
-    // Chart colors — the rainbow spectrum
-    '--chart-1': 'oklch(0.65 0.22 25)',
-    '--chart-2': 'oklch(0.70 0.18 145)',
-    '--chart-3': 'oklch(0.65 0.20 265)',
-    '--chart-4': 'oklch(0.75 0.16 85)',
-    '--chart-5': 'oklch(0.65 0.18 310)',
-    // Chrome frame — a soft gray, a touch lighter than --background (0.08) so
-    // the content / pane gaps read as a gentle container edge (near-black
-    // chrome was invisible), without being stark.
-    '--sidebar': 'oklch(0.135 0 0)',
-    '--sidebar-foreground': 'oklch(0.82 0 0)',
-    '--sidebar-primary': 'oklch(0.82 0 0)',
-    '--sidebar-primary-foreground': 'oklch(0.12 0 0)',
-    '--sidebar-accent': 'oklch(0.22 0 0)',
-    '--sidebar-accent-foreground': 'oklch(0.92 0 0)',
-    '--sidebar-border': 'oklch(0.22 0 0)',
-    '--sidebar-ring': 'oklch(0.82 0 0)',
-    // Orb — vivid rainbow
-    '--orb-bg': 'transparent',
-    '--orb-c1': 'oklch(0.68 0.20 265)',
-    '--orb-c2': 'oklch(0.65 0.24 25)',
-    '--orb-c3': 'oklch(0.62 0.18 145)',
-    '--noise-opacity': '0.08',
-    '--radius': '0.5rem',
+    '--background': '#0a0806',
+    '--foreground': '#edebe7',
+    '--card': '#110e0b',
+    '--card-foreground': '#edebe7',
+    '--popover': '#1a1713',
+    '--popover-foreground': '#edebe7',
+    '--primary': '#929bf5',
+    '--primary-foreground': '#14110d',
+    '--secondary': '#1a1713',
+    '--secondary-foreground': '#edebe7',
+    '--muted': '#1a1713',
+    '--muted-foreground': '#a09b95',
+    '--accent': '#282521',
+    '--accent-foreground': '#edebe7',
+    '--destructive': 'oklch(0.64 0.19 22)',
+    '--destructive-foreground': '#edebe7',
+    '--border': '#282521',
+    '--input': '#282521',
+    '--ring': '#929bf5',
+    '--chart-1': 'oklch(0.64 0.2 25)',
+    '--chart-2': 'oklch(0.74 0.15 158)',
+    '--chart-3': 'oklch(0.7 0.14 278)',
+    '--chart-4': 'oklch(0.78 0.13 85)',
+    '--chart-5': 'oklch(0.7 0.16 320)',
+    '--radius': '0.75rem',
   },
-  chart: {
-    background: '#111111',
-    upCandle: '#22c55e',
-    downCandle: '#ef4444',
-    crosshair: '#6b7280',
-    grid: '#1a1a1a',
-    axisText: '#71717a',
-    axisBackground: '#0a0a0a',
-    hudBg: 'rgba(10, 10, 10, 0.95)',
-    hudText: '#e4e4e7',
-    volumeUp: '#22c55e44',
-    volumeDown: '#ef444444',
-  },
-  // Crisp neutral paper — the theme's own #fafafa, deliberately NOT the
-  // engine's warm-paper fallback: this theme is black & white by design and
-  // a warm plot inside a neutral UI is the mismatch we're avoiding.
-  chartLight: {
-    background: '#fafafa',
-    upCandle: '#0b8c40',
-    downCandle: '#c8252d',
-    crosshair: '#838383',
-    grid: '#e1e1e1',
-    axisText: '#555555',
-    axisBackground: '#f4f4f4',
-    hudBg: 'rgba(253, 253, 253, 0.93)',
-    hudText: '#090909',
-    volumeUp: '#0b8c4044',
-    volumeDown: '#c8252d44',
-  },
+  // No chart palette: the engine's own colours are this look's.
 }
 
 export const pairlensThemeManifest: PluginManifest = {
@@ -141,7 +78,7 @@ export const pairlensThemeManifest: PluginManifest = {
   version: '0.1.0',
   author: 'Pairlens',
   description:
-    'The signature Pairlens theme: crisp black & white with rainbow prism accents',
+    'The look of Pairlens itself: graphite in dark, paper in light, iris for what you press',
   capabilities: [
     {
       id: 'theme:override',
@@ -156,8 +93,8 @@ export const pairlensThemeManifest: PluginManifest = {
   theme: {
     entry: 'pairlens',
     previewColors: {
-      light: ['#ffffff', '#111111', '#3366cc', '#e04040', '#22aa55'],
-      dark: ['#111111', '#e8e8e8', '#5588ee', '#ef4444', '#22c55e'],
+      light: ['#fefdfa', '#231e19', '#575ac2', '#cc2631', '#008c53'],
+      dark: ['#1a1713', '#edebe7', '#929bf5', '#e94f55', '#40c786'],
     },
   },
 }

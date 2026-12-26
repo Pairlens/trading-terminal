@@ -54,47 +54,20 @@ import type {
   DiscoverySection,
   DiscoverySectionId,
 } from '@/lib/layout/workspaces/discovery-sections'
+import { HEADER_TAB, HEADER_TAB_ON } from '@/components/chrome/header-chrome'
 import { iconByName } from '@/lib/asset-class/icons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 
 /**
- * Segmented treatment: muted until active, a filled pill when it is.
+ * The top bar's own tabs (`header-chrome.ts`), so a board of Discovery and an
+ * open instrument read as the same kind of place.
  *
- * Not the underline the line tabs elsewhere use. The strip scrolls
- * (`overflow-x-auto`, which computes `overflow-y: auto` too), so an underline
- * hung below the tab box is clipped away and the tab you are on looks exactly
- * like the four you are not. A pill paints inside the box, so it survives.
- *
- * The active state is applied in JS rather than through `data-active:` here,
- * because the fill and the text now come from the section's own asset-class
- * tokens. The old variant form had a cascade trap worth remembering: a bare
- * `data-active:text-foreground` loses to `dark:text-muted-foreground`, which
- * left every tab the identical grey in the default theme.
+ * `cursor-pointer`, not `cursor-grab`: reordering the strip is a thing you can
+ * do to it, opening a board is what it is there for. The grabbing cursor is
+ * kept for the case that is actually a drag, driven off dnd-kit's own
+ * `isDragging` rather than off the pointer being down.
  */
-/**
- * `cursor-pointer`, not `cursor-grab`, and the reason is what a tab is FOR.
- *
- * Reordering the strip is a thing you can do to it; opening a board is what it
- * is there for, and it is what all but a handful of interactions with it will
- * ever be. An open hand at rest advertises the rare gesture and hides the
- * common one, and `active:cursor-grabbing` made it worse than cosmetic: `:active`
- * fires on mousedown, so every ordinary CLICK flashed a closed fist at you and
- * then opened a board, which reads as a drag that went wrong.
- *
- * The grabbing cursor is kept for the case that is actually a drag, driven off
- * dnd-kit's own `isDragging` rather than off the pointer being down.
- */
-const TAB_CLASS =
-  'group/section-tab relative inline-flex h-[26px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] px-[9px] text-xs font-medium whitespace-nowrap transition-colors outline-none select-none hover:bg-card focus-visible:ring-1 focus-visible:ring-ring'
-
-/**
- * Text colour is per-state and never both at once. A `dark:` variant carries
- * more specificity than a plain utility, so leaving `dark:text-muted-foreground`
- * in the base string would beat the active tab's own asset-class colour in
- * exactly the mode most of the terminal runs in.
- */
-const TAB_IDLE_CLASS =
-  'text-foreground/60 hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground'
+const TAB_SIZE = 'cursor-pointer select-none text-[13.5px]'
 
 type DiscoverySectionTabsProps = {
   sections: Array<DiscoverySection>
@@ -143,7 +116,7 @@ export function DiscoverySectionTabs({
         <div
           role="group"
           aria-label={t('discovery.sections.label')}
-          className="flex h-[26px] min-w-0 items-center gap-1 overflow-x-auto"
+          className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto"
         >
           {sections.map((section, index) => (
             <SortableSectionTab
@@ -222,13 +195,11 @@ function SortableSectionTab({
           aria-pressed={active}
           data-active={active ? '' : undefined}
           className={cn(
-            TAB_CLASS,
-            // The tint is only ever a hint at rest — an unselected strip of
-            // five filled pills would read as five things happening at once.
-            // The icon carries the colour, the selected tab carries the fill.
-            // The fill says which board is open; the border it used to carry
-            // said it a second time, in the one vocabulary this bar dropped.
-            active ? [visual.activeBg, visual.text] : TAB_IDLE_CLASS,
+            // One solid block on the strip: the board you are on. The others
+            // keep their colour in the icon alone, because seven filled tabs
+            // would read as seven things happening at once.
+            active ? [HEADER_TAB_ON, visual.fill] : HEADER_TAB,
+            TAB_SIZE,
             isDragging && 'cursor-grabbing',
           )}
           style={{
@@ -253,9 +224,9 @@ function SortableSectionTab({
         >
           <Icon
             className={cn(
-              'size-3.5 shrink-0 transition-opacity',
-              visual.text,
-              !active && 'opacity-60 group-hover/section-tab:opacity-100',
+              'size-4 shrink-0',
+              // On the solid block the icon is ink like the words.
+              !active && visual.text,
             )}
           />
           {t(section.labelKey)}

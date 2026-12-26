@@ -26,22 +26,17 @@ import { Wallet } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 
 import type { NftChain, NftHolding } from '@pairlens/shared/nft-types'
-import {
-  PANE_FOOTNOTE,
-  PANE_TABLE_BODY,
-  PaneEmpty,
-  Th,
-} from '@/components/panes/pane-primitives'
+import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import {
   NFT_NO_VALUE,
   NftErrorBanner,
   NftPaneFallback,
-  NftThumbnail,
   nftChainLabelKey,
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
+import { NftTokenRow } from '@/components/nft/nft-rows'
 import { NftLoadingRows } from '@/components/nft/nft-board-skeletons'
 import {
   useNftBoardWallet,
@@ -139,26 +134,15 @@ function NftHoldingsInner({
       <PaneHeaderMetric>{shortenAddress(wallet?.address)}</PaneHeaderMetric>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <table className={cn('w-full', PANE_TABLE_BODY)}>
-          <thead className="sticky top-0 z-10 bg-card">
-            <tr className="text-muted-foreground">
-              <Th>{t('nftHoldings.columns.item')}</Th>
-              <Th>{t('nftHoldings.columns.acquired')}</Th>
-              <Th align="right">{t('nftHoldings.columns.basis')}</Th>
-              <Th align="right">{t('nftHoldings.columns.mark')}</Th>
-              <Th align="right">{t('nftHoldings.columns.pnl')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((holding) => (
-              <HoldingRow
-                currency={currency}
-                holding={holding}
-                key={holding.tokenId}
-              />
-            ))}
-          </tbody>
-        </table>
+        {sorted.map((holding) => (
+          <HoldingRow
+            chain={chain}
+            contract={contract}
+            currency={currency}
+            holding={holding}
+            key={holding.tokenId}
+          />
+        ))}
       </div>
 
       <div
@@ -177,71 +161,62 @@ function NftHoldingsInner({
   )
 }
 
+/** What it cost, what it could be sold for now, and the difference. */
 function HoldingRow({
+  chain,
+  contract,
   holding,
   currency,
 }: {
+  chain: NftChain
+  contract: string
   holding: NftHolding
   /** The collection's settlement currency, where the row carries none. */
   currency: string | undefined
 }) {
+  const { t } = useTranslation()
   const ticker = holding.priceCurrency ?? currency
+  const { costBasis, markPrice, acquiredMs } = holding
   // Both halves or nothing: a P/L against an assumed basis is a made-up number.
   const pnl =
-    holding.costBasis != null && holding.markPrice != null
-      ? holding.markPrice - holding.costBasis
-      : null
-  const pnlPct =
-    pnl !== null && holding.costBasis ? (pnl / holding.costBasis) * 100 : null
+    costBasis != null && markPrice != null ? markPrice - costBasis : null
+  const percent = pnl !== null && costBasis ? (pnl / costBasis) * 100 : null
 
   return (
-    <tr className="border-none">
-      <td className="py-[3px] pr-3">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <NftThumbnail
-            className="size-5 rounded-[4px]"
-            imageUrl={holding.imageUrl}
-          />
-          <span className="truncate" title={holding.name}>
-            {formatTokenId(holding.tokenId)}
+    <NftTokenRow
+      chain={chain}
+      contract={contract}
+      detail={
+        acquiredMs
+          ? costBasis != null
+            ? t('nftHoldings.boughtFor', {
+                date: formatResolutionDate(acquiredMs),
+                price: formatNftPrice(costBasis, ticker),
+              })
+            : t('nftHoldings.since', { date: formatResolutionDate(acquiredMs) })
+          : costBasis != null
+            ? t('nftHoldings.cost', {
+                price: formatNftPrice(costBasis, ticker),
+              })
+            : null
+      }
+      hint={holding.name}
+      imageUrl={holding.imageUrl}
+      sub={
+        pnl !== null && (
+          <span className={pnl >= 0 ? 'text-up' : 'text-down'}>
+            {pnl > 0 ? '+' : ''}
+            {formatNftPrice(pnl, ticker)}
+            {percent !== null &&
+              ` (${percent > 0 ? '+' : ''}${percent.toFixed(1)}%)`}
           </span>
-        </div>
-      </td>
-      <td className="whitespace-nowrap py-[3px] pr-3 text-muted-foreground">
-        {holding.acquiredMs
-          ? formatResolutionDate(holding.acquiredMs)
-          : NFT_NO_VALUE}
-      </td>
-      <td className="py-[3px] pr-3 text-right text-muted-foreground">
-        {formatNftPrice(holding.costBasis, ticker)}
-      </td>
-      <td className="py-[3px] pr-3 text-right">
-        {formatNftPrice(holding.markPrice, ticker)}
-      </td>
-      <td
-        className={cn(
-          'py-[3px] text-right',
-          pnl === null
-            ? 'text-muted-foreground'
-            : pnl >= 0
-              ? 'text-up'
-              : 'text-down',
-        )}
-      >
-        {pnl === null ? (
-          NFT_NO_VALUE
-        ) : (
-          <>
-            <div>{formatNftPrice(pnl, ticker)}</div>
-            {pnlPct !== null && (
-              <div className="text-[9.5px]">
-                {pnlPct > 0 ? '+' : ''}
-                {pnlPct.toFixed(1)}%
-              </div>
-            )}
-          </>
-        )}
-      </td>
-    </tr>
+        )
+      }
+      title={formatTokenId(holding.tokenId)}
+      tokenId={holding.tokenId}
+      value={
+        markPrice == null ? NFT_NO_VALUE : formatNftPrice(markPrice, ticker)
+      }
+    />
   )
 }

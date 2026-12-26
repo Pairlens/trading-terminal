@@ -25,8 +25,12 @@ import type { PoolTrade } from '@pairlens/shared/instrument-types'
 
 const API_BASE = 'https://api.geckoterminal.com/api/v2'
 
-/** Prints kept per fetch. The endpoint serves up to 300; the tape shows ~40. */
-export const TRADES_LIMIT = 200
+/**
+ * Prints kept per fetch: all the endpoint serves. The tape shows ~40 of them,
+ * but the flow chart adds them up, and on a busy pool every one it is not given
+ * is time it cannot speak for.
+ */
+export const TRADES_LIMIT = 300
 
 export type RawGeckoTrade = {
   id?: string

@@ -23,6 +23,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { RotateCw } from 'lucide-react'
 
 import { cn } from '@pairlens/ui/lib/utils'
 import { marketRefToPath } from '@pairlens/shared/market-ref'
@@ -34,14 +36,21 @@ import type {
 } from '@/hooks/use-funding-rates'
 import type { FundingRow } from '@/lib/futures/funding-rows'
 import {
+  fundingHistoryKey,
   useFundingRates,
   useFuturesFundingVenues,
+  useOpenInterest,
 } from '@/hooks/use-funding-rates'
 import {
   useTopCoinsSnapshot,
   useTopCoinsSnapshotState,
 } from '@/hooks/use-top-coins-snapshot'
+import { formatCountdown as formatDuration } from '@/components/equities/session-pieces'
+import { PaneErrorBanner } from '@/components/panes/pane-primitives'
+import { PaneNotice, PaneNoticeButton } from '@/components/panes/pane-notice'
+import { openInterestValue } from '@/lib/futures/funding-math'
 import { buildFundingRows } from '@/lib/futures/funding-rows'
+import { isMachineText } from '@/lib/messages/machine-text'
 
 /**
  * Assets named to the venues that cannot sweep.
@@ -139,6 +148,83 @@ export function useFundingScanner(): FundingScanner {
   }
 }
 
+/** A contract to ask about, with the mark that prices its open contracts. */
+export type InterestTarget = { market: string; pair: string; mark?: number }
+
+export type InterestReading = { value: number; change24h: number | null }
+
+/**
+ * Open interest in dollars for a named set of contracts, keyed by venue and
+ * contract (`fundingHistoryKey`).
+ *
+ * By venue as well as by pair: two venues both list BTC-USDT-USDT and their
+ * marks differ, so a lookup by pair alone would price one venue's contracts at
+ * the other one's mark.
+ */
+export function useInterestReadings(
+  venues: Array<FuturesVenue>,
+  targets: Array<InterestTarget>,
+  history: boolean,
+): {
+  readings: Map<string, InterestReading>
+  /** Venues that were asked and publish no open interest at all. */
+  silent: Array<{ market: string; label: string }>
+  isPending: boolean
+} {
+  const pairsByMarket = useMemo(() => {
+    const map: Record<string, Array<string>> = {}
+    for (const target of targets) {
+      ;(map[target.market] ??= []).push(target.pair)
+    }
+    return map
+  }, [targets])
+
+  const { data, isPending } = useOpenInterest(venues, pairsByMarket, history)
+
+  return useMemo(() => {
+    const marks = new Map<string, number>()
+    for (const { market, pair, mark } of targets) {
+      if (mark !== undefined) marks.set(fundingHistoryKey(market, pair), mark)
+    }
+    const readings = new Map<string, InterestReading>()
+    for (const result of data ?? []) {
+      for (const entry of result.entries) {
+        const key = fundingHistoryKey(result.market, entry.pair)
+        const mark = marks.get(key)
+        const value = openInterestValue({
+          ...(entry.value !== undefined ? { value: entry.value } : {}),
+          ...(entry.amount !== undefined ? { amount: entry.amount } : {}),
+          ...(entry.contractSize !== undefined
+            ? { contractSize: entry.contractSize }
+            : {}),
+          ...(mark !== undefined ? { markPrice: mark } : {}),
+        })
+        if (value === null) continue
+        readings.set(key, { value, change24h: entry.change24h ?? null })
+      }
+    }
+    return {
+      readings,
+      silent: (data ?? []).filter(
+        (result) =>
+          !result.supported && (pairsByMarket[result.market]?.length ?? 0) > 0,
+      ),
+      isPending: targets.length > 0 && isPending,
+    }
+  }, [data, isPending, pairsByMarket, targets])
+}
+
+/**
+ * A venue's name on a board that is only about perpetuals.
+ *
+ * "Binance Futures" says the class a second time and is what gets cut off in a
+ * column header. Where a sentence has to tell it from the spot venue (the line
+ * about the desktop app), the full name stays.
+ */
+export function perpVenueName(label: string): string {
+  return label.replace(/\s+Futures$/i, '')
+}
+
 /** Venues that answered with at least one contract, in a stable order. */
 export function answeringVenues(
   results: Array<FundingVenueResult>,
@@ -171,6 +257,20 @@ export function boardVenues(
  */
 export function FundingCountdown({ toMs }: { toMs: number | null }) {
   const { t } = useTranslation()
+  const left = useTimeLeft(toMs)
+
+  if (left === null) return <span>{t('funding.stampUnknown')}</span>
+  return <span className="font-mono tabular-nums">{formatCountdown(left)}</span>
+}
+
+/** The same clock in words, "4h 56m", for where it is the big number. */
+export function FundingTimeLeft({ toMs }: { toMs: number | null }) {
+  const { t } = useTranslation()
+  const left = useTimeLeft(toMs)
+  return left === null ? t('funding.stampUnknown') : formatDuration(t, left)
+}
+
+function useTimeLeft(toMs: number | null): number | null {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -179,12 +279,7 @@ export function FundingCountdown({ toMs }: { toMs: number | null }) {
     return () => clearInterval(id)
   }, [toMs])
 
-  if (toMs === null) return <span>{t('funding.stampUnknown')}</span>
-  return (
-    <span className="font-mono tabular-nums">
-      {formatCountdown(Math.max(toMs - now, 0))}
-    </span>
-  )
+  return toMs === null ? null : Math.max(toMs - now, 0)
 }
 
 /** `HH:MM:SS`, floored, never negative. */
@@ -210,18 +305,27 @@ export function ratePercent(value: number, digits = 4): string {
 }
 
 /**
- * Background tint for a funding cell, scaled by how extreme the rate is.
+ * The fill of a funding cell: orange when longs pay, neutral when shorts do.
  *
- * Capped at 40% of the semantic colour: past a certain intensity a tint stops
- * carrying information and starts making the number underneath unreadable.
- * 60% a year is treated as the top of the scale, which is roughly where a
- * crowded perp sits before it unwinds.
+ * Not green and red. Those two mean money you made or lost everywhere in the
+ * terminal, and a funding rate is neither: the same +11% is a cost to one side
+ * and income to the other. Orange is the colour of perpetuals, so "longs pay"
+ * takes it and the rarer case steps back to grey.
+ *
+ * 60% a year is the top of the scale, roughly where a crowded perp sits before
+ * it unwinds, and the curve bends so that ordinary rates still differ from each
+ * other instead of all sitting at the faint end.
  */
 export function rateTint(annualized: number): string {
-  const intensity = Math.min(Math.abs(annualized) / 0.6, 1)
-  const alpha = (6 + intensity * 26).toFixed(0)
-  const colour = annualized >= 0 ? 'var(--up)' : 'var(--down)'
-  return `color-mix(in oklch, ${colour} ${alpha}%, transparent)`
+  const heat = Math.min(1, Math.pow(Math.abs(annualized) / 0.6, 0.8))
+  return annualized >= 0
+    ? `color-mix(in oklab, var(--field-orange) ${(8 + heat * 44).toFixed(0)}%, var(--card))`
+    : `color-mix(in oklab, var(--foreground) ${(4 + heat * 30).toFixed(0)}%, var(--card))`
+}
+
+/** The same two sides as text: perp orange while longs pay, ink while not. */
+export function rateText(annualized: number): string {
+  return annualized >= 0 ? 'text-asset-perp-text' : 'text-foreground'
 }
 
 /**
@@ -239,7 +343,7 @@ export function NullGlyph({ className }: { className?: string }) {
       aria-label={t('funding.na')}
       className={cn('text-muted-foreground', className)}
     >
-      —
+      --
     </span>
   )
 }
@@ -252,18 +356,90 @@ export function NullGlyph({ className }: { className?: string }) {
  * without it, where a slightly stiff list beats a thrown error above a working
  * pane.
  */
-export function joinVenueNames(names: Array<string>, language: string): string {
+export function joinVenueNames(
+  names: Array<string>,
+  language: string,
+  type: 'conjunction' | 'disjunction' = 'conjunction',
+): string {
   if (typeof Intl.ListFormat === 'function') {
     try {
       return new Intl.ListFormat(language, {
         style: 'long',
-        type: 'conjunction',
+        type,
       }).format(names)
     } catch {
       // An unsupported tag: fall through rather than lose the line.
     }
   }
   return names.join(', ')
+}
+
+/**
+ * Every venue asked and none answered. Not the same as having nothing to show,
+ * which is what a panel's own empty state says.
+ */
+export function VenuesSilent({
+  venues,
+}: {
+  venues: Array<Pick<FundingVenueResult, 'label'>>
+}) {
+  const { t, i18n } = useTranslation()
+  const queryClient = useQueryClient()
+  return (
+    <PaneNotice
+      title={t('search.tail.failed', {
+        names: joinVenueNames(
+          venues.map((venue) => venue.label),
+          i18n.language,
+        ),
+      })}
+    >
+      <PaneNoticeButton
+        onClick={() => {
+          void queryClient.invalidateQueries({ queryKey: ['futures-funding'] })
+          void queryClient.invalidateQueries({
+            queryKey: ['futures-open-interest'],
+          })
+        }}
+      >
+        <RotateCw strokeWidth={2} />
+        {t('search.tail.retry')}
+      </PaneNoticeButton>
+    </PaneNotice>
+  )
+}
+
+/** One line for every venue that failed the same way, not one line each. */
+export function VenueErrors({
+  errors,
+}: {
+  errors: Array<Pick<FundingVenueResult, 'label' | 'error'>>
+}) {
+  const { i18n } = useTranslation()
+  if (errors.length === 0) return null
+
+  const groups = new Map<string, { venues: Array<string>; raw: string }>()
+  for (const { label, error } of errors) {
+    const message = error ?? ''
+    const key = isMachineText(message) ? '' : message
+    const group = groups.get(key)
+    groups.set(key, {
+      venues: [...(group?.venues ?? []), label],
+      raw: group ? `${group.raw}\n${message}` : message,
+    })
+  }
+
+  return (
+    <div className="mb-2 flex shrink-0 flex-col gap-1.5">
+      {[...groups].map(([key, { venues, raw }]) => (
+        <PaneErrorBanner
+          key={key}
+          message={key || raw}
+          venue={joinVenueNames(venues, i18n.language)}
+        />
+      ))}
+    </div>
+  )
 }
 
 /**
@@ -299,7 +475,7 @@ export function AssetMark({
   return (
     <span
       className={cn(
-        'flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] font-semibold text-muted-foreground',
+        'flex size-5 shrink-0 items-center justify-center rounded-full bg-raised font-display text-[10px] font-bold',
         className,
       )}
     >

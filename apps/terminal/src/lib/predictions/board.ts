@@ -308,6 +308,8 @@ export type ResolvingRow = {
   marketSummary: PredictionEventSummary['markets'][number]
   outcome: PredictionEventSummary['markets'][number]['outcomes'][number] | null
   title: string
+  /** The answer that settles, when the event is a ladder of them. */
+  qualifier: string | null
   /** Yes probability, collateral units, or null when unquoted. */
   price: number | null
   endMs: number
@@ -362,12 +364,9 @@ export function collectResolvingSoon(
         event,
         marketSummary: soonest,
         outcome: outcome ?? null,
-        // The heading, unless the event is a ladder — then the strike is the
-        // fact and the heading is the context.
-        title:
-          runnersOf(event).length > 2 && soonest.shortTitle?.trim()
-            ? `${event.title} · ${soonest.shortTitle.trim()}`
-            : event.title,
+        title: event.title,
+        qualifier:
+          (runnersOf(event).length > 2 && soonest.shortTitle?.trim()) || null,
         price:
           typeof price === 'number' && price > 0 && price <= 1 ? price : null,
         endMs,

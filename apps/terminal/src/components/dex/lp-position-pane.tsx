@@ -29,6 +29,7 @@ import {
   PaneEmpty,
   PaneErrorBanner,
 } from '@/components/panes/pane-primitives'
+import { Caption, Figure } from '@/components/panes/figures'
 import { DexPaneHeader } from '@/components/dex/dex-pane-primitives'
 import {
   LpStatLine,
@@ -158,7 +159,7 @@ function LpPositionPaneInner({
         />
         {others.length > 0 ? (
           <div className="flex flex-col gap-2 pt-3">
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[13px] font-semibold">
               {t('lpPosition.otherPositions')}
             </span>
             {others.map((entry) => (
@@ -229,13 +230,13 @@ function PositionDetail({
     // Six sections, no rules between them. They used to be a stack of ruled
     // strips, which drew five lines down a pane the board frames once; the
     // rhythm of a label, its rows and a gap does the same separating.
-    <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold">
+          <p className="truncate text-sm font-semibold">
             {view.baseSymbol}/{view.quoteSymbol}
           </p>
-          <p className="truncate text-[10px] text-muted-foreground">
+          <p className="truncate text-xs text-muted-foreground">
             {[
               entry.dexName,
               chain?.displayName,
@@ -253,29 +254,30 @@ function PositionDetail({
       </div>
 
       <div>
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[10px] text-muted-foreground">
-            {t('lpPosition.value')}
-          </span>
-          <span className="font-mono text-[15px] font-semibold [font-variant-numeric:tabular-nums]">
-            {valueInQuote === null
-              ? t('lpPosition.poolUnread')
-              : `${formatAmount(valueInQuote)} ${view.quoteSymbol}`}
-          </span>
-        </div>
-        {valueUsd !== null ? (
-          <p className="mt-0.5 text-right font-mono text-[10.5px] text-muted-foreground [font-variant-numeric:tabular-nums]">
-            {formatCompactUsd(valueUsd)}
-          </p>
-        ) : null}
+        <Figure
+          className={cn(
+            'block truncate',
+            valueInQuote === null
+              ? 'text-muted-foreground'
+              : 'text-[28px] tracking-[-0.045em]',
+          )}
+        >
+          {valueInQuote === null
+            ? t('lpPosition.poolUnread')
+            : `${formatAmount(valueInQuote)} ${view.quoteSymbol}`}
+        </Figure>
+        <Caption className="mt-1 block">
+          {t('lpPosition.value')}
+          {valueUsd !== null ? ` · ${formatCompactUsd(valueUsd)}` : null}
+        </Caption>
       </div>
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[13px] font-semibold">
             {t('lpPosition.range')}
           </span>
-          <span className="font-mono text-[10px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
             {t('lpPosition.ticks', {
               lower: entry.tickLower,
               upper: entry.tickUpper,
@@ -289,7 +291,7 @@ function PositionDetail({
           quoteSymbol={view.quoteSymbol}
         />
         {halfWidth !== null ? (
-          <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             {headroom !== null && headroom > 0
               ? t('lpPosition.bandWithHeadroom', {
                   band: (halfWidth * 100).toFixed(1),
@@ -301,20 +303,20 @@ function PositionDetail({
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-[13px] font-semibold">
           {t('lpPosition.composition')}
         </span>
         {baseShare !== null ? (
-          <div className="flex h-[22px] overflow-hidden rounded-md">
+          <div className="flex h-7 gap-0.5 overflow-hidden rounded-pick">
             <span
-              className="grid place-items-center bg-[var(--chart-3)]/60 font-mono text-[10.5px] [font-variant-numeric:tabular-nums]"
+              className="grid place-items-center bg-field-iris font-mono text-xs font-medium text-ink tabular-nums"
               style={{ width: `${baseShare * 100}%` }}
             >
               {baseShare > 0.22
                 ? `${formatAmount(view.baseAmount ?? 0)} ${view.baseSymbol}`
                 : ''}
             </span>
-            <span className="grid flex-1 place-items-center bg-[var(--chart-2)]/55 font-mono text-[10.5px] [font-variant-numeric:tabular-nums]">
+            <span className="grid flex-1 place-items-center bg-raised font-mono text-xs font-medium tabular-nums">
               {baseShare < 0.78
                 ? `${formatAmount(view.quoteAmount ?? 0)} ${view.quoteSymbol}`
                 : ''}
@@ -333,8 +335,8 @@ function PositionDetail({
         />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className="text-[10px] text-muted-foreground">
+      <div className="flex flex-col gap-0.5">
+        <span className="text-[13px] font-semibold">
           {t('lpPosition.uncollected')}
         </span>
         <LpStatLine
@@ -352,33 +354,33 @@ function PositionDetail({
             known. Labelled, because an unlabelled floor reads as the whole
             claim. */}
         {entry.feesAsOf === 'last-touch' ? (
-          <p className="text-[10px] leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             {t('lpPosition.feesLastTouch')}
           </p>
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col">
         <LpStatLine
           label={t('lpPosition.tokenId')}
           value={`#${entry.tokenId}`}
           tone="muted"
         />
         {poolUrl ? (
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="shrink-0 text-[11px] text-muted-foreground">
+          <div className="flex min-h-6 items-center justify-between gap-3">
+            <span className="shrink-0 text-[13px] text-muted-foreground">
               {t('lpPosition.pool')}
             </span>
             <a
               href={poolUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex min-w-0 items-center gap-1 font-mono text-[11.5px] text-muted-foreground hover:text-foreground"
+              className="inline-flex min-w-0 items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground"
             >
               <span className="truncate">
                 {entry.poolAddress?.slice(0, 6)}…{entry.poolAddress?.slice(-4)}
               </span>
-              <ExternalLink className="size-2.5 shrink-0" aria-hidden="true" />
+              <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
             </a>
           </div>
         ) : null}
@@ -406,7 +408,7 @@ function OtherPositionRow({ entry }: { entry: LpPositionEntry }) {
   return (
     <div
       className={cn(
-        'flex items-center gap-2 text-[11.5px]',
+        'flex items-center gap-2 text-[13px]',
         entry.inRange === false && 'opacity-70',
       )}
     >
@@ -417,7 +419,7 @@ function OtherPositionRow({ entry }: { entry: LpPositionEntry }) {
           {chain?.abbr ?? entry.market}
         </span>
       </span>
-      <span className="shrink-0 font-mono text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+      <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
         {valueInQuote === null
           ? ''
           : `${formatAmount(valueInQuote)} ${view.quoteSymbol}`}

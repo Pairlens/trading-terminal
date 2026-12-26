@@ -59,6 +59,38 @@ export function tokenDirectoryKey(chain: string, address: string): string {
   return `${chain.toLowerCase()}:${normalizeInstrumentId('dex', address)}`
 }
 
+/**
+ * The tokens a board opens on before anybody has picked one: each chain's own
+ * coin and the pairs the ready-made boards start with. Their names used to wait
+ * for a pool to answer, and a board that could not reach one was about
+ * "So1111…1112". Never stored, and a pin wins over these.
+ */
+const WELL_KNOWN: Record<string, TokenDirectoryEntry> = Object.fromEntries(
+  (
+    [
+      ['jupiter', 'So11111111111111111111111111111111111111112', 'SOL'],
+      ['jupiter', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'USDC'],
+      ['jupiter', 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', 'BONK'],
+      ['ethereum', '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', 'WETH'],
+      ['base', '0x4200000000000000000000000000000000000006', 'WETH'],
+      ['arbitrum', '0x82af49447d8a07e3bd95bd0d56f35241523fbab1', 'WETH'],
+      ['bsc', '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', 'WBNB'],
+      ['polygon', '0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270', 'WPOL'],
+    ] as const
+  ).map(([chain, address, symbol]) => [
+    tokenDirectoryKey(chain, address),
+    { chain, address, symbol },
+  ]),
+)
+
+/** The pin for a key, or the name everybody knows it by. */
+function entryAt(
+  entries: Record<string, TokenDirectoryEntry>,
+  key: string,
+): TokenDirectoryEntry | null {
+  return entries[key] ?? WELL_KNOWN[key] ?? null
+}
+
 function readStored(): Record<string, TokenDirectoryEntry> {
   if (typeof window === 'undefined') return {}
   try {
@@ -136,10 +168,9 @@ export function lookupDisplayToken(
   chain: string,
   address: string,
 ): TokenDirectoryEntry | null {
-  return (
-    useTokenDirectoryStore.getState().entries[
-      tokenDirectoryKey(chain, address)
-    ] ?? null
+  return entryAt(
+    useTokenDirectoryStore.getState().entries,
+    tokenDirectoryKey(chain, address),
   )
 }
 
@@ -150,7 +181,7 @@ export function useDisplayToken(
 ): TokenDirectoryEntry | null {
   return useTokenDirectoryStore((s) =>
     chain && address
-      ? (s.entries[tokenDirectoryKey(chain, address)] ?? null)
+      ? entryAt(s.entries, tokenDirectoryKey(chain, address))
       : null,
   )
 }
@@ -180,7 +211,7 @@ function addressIndex(
   const cached = addressIndexes.get(entries)
   if (cached) return cached
   const index = new Map<string, TokenDirectoryEntry | null>()
-  for (const entry of Object.values(entries)) {
+  for (const entry of Object.values({ ...WELL_KNOWN, ...entries })) {
     const id = normalizeInstrumentId('dex', entry.address)
     if (!index.has(id)) {
       index.set(id, entry)
@@ -202,7 +233,7 @@ export function selectDisplayToken(
   chain?: string,
 ): TokenDirectoryEntry | null {
   if (!address) return null
-  if (chain) return entries[tokenDirectoryKey(chain, address)] ?? null
+  if (chain) return entryAt(entries, tokenDirectoryKey(chain, address))
   return (
     addressIndex(entries).get(normalizeInstrumentId('dex', address)) ?? null
   )

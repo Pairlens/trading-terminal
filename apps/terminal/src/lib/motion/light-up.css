@@ -1,0 +1,96 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * What the assistant points at turns its colour from behind. The plate is
+ * placed and moved by light-up.ts; this is only what it looks like.
+ *
+ * It lives under everything on the surface (z-index -1 in an isolated host),
+ * with a window in the surface's own colour over the panel's data. So no
+ * price is ever tinted, and nothing on the panel stops taking clicks.
+ */
+
+@layer components {
+  .lit-plate {
+    position: absolute;
+    z-index: -1;
+    border-radius: 14px 14px 14px 5px;
+    background: var(--field-iris);
+    pointer-events: none;
+  }
+  /* The whole page: the ground around its cards. The offsets are the page's
+     own, 50px of top bar and 10px of ground on the right and below. */
+  .lit-page {
+    inset: 43px 2px 2px -8px;
+    border-radius: 21px 21px 21px 7px;
+  }
+  .lit-window {
+    position: absolute;
+    border-radius: 9px;
+    background: var(--card);
+  }
+
+  /* The title row on the colour. Everything on it reads in ink, and the
+     fills it carries become a shade of the colour under them. */
+  [data-lit='']:is([data-lit-head]) {
+    --raised: rgb(20 17 13 / 0.14);
+    --key: rgb(20 17 13 / 0.14);
+    --well: rgb(20 17 13 / 0.1);
+    color: var(--ink);
+  }
+  [data-lit='']:is([data-lit-head])
+    *:not(img, svg [fill]:not([fill='none']), [data-keep-colour] *) {
+    color: var(--ink) !important;
+  }
+  [data-lit-head] * {
+    transition: color 160ms;
+  }
+  [data-pane-seam] {
+    transition: opacity 150ms;
+  }
+  [data-pane-seam][data-lit] {
+    opacity: 0;
+  }
+
+  /* The drop that leaves the word in the answer. */
+  .lit-drop {
+    position: fixed;
+    z-index: 60;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+  }
+  .lit-drop > div,
+  .lit-drop i {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+  .lit-drop i {
+    border-radius: 11px 11px 11px 4px;
+    background: var(--field-iris);
+    transform-origin: 50% 60%;
+  }
+
+  /* The word itself. Pale while its drop is out on the panel. */
+  .lit-word {
+    display: inline;
+    padding: 2px 9px 3px;
+    border-radius: 9px 9px 9px 3px;
+    background: var(--field-iris);
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 250ms,
+      color 250ms;
+  }
+  .lit-word:hover {
+    background: color-mix(in srgb, var(--field-iris) 84%, #fff);
+  }
+  .lit-word[data-out] {
+    background: color-mix(in srgb, var(--field-iris) 26%, var(--float));
+    color: var(--foreground);
+  }
+}

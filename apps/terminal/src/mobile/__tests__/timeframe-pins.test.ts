@@ -14,7 +14,7 @@ import {
   promotePinned,
   touchPinned,
 } from '../chart/use-pinned-timeframes'
-import { TIMEFRAME_OPTIONS } from '@/components/terminal/chart-toolbar'
+import { TIMEFRAME_OPTIONS } from '@/lib/chart-timeframes'
 
 describe('touchPinned', () => {
   test('a selection becomes the most recent', () => {

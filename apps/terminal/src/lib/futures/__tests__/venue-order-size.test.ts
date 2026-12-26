@@ -5,7 +5,7 @@
  * contracts. The numbers are OKX's own: one DOGE contract is 1000 DOGE, one
  * BTC contract is 0.01 BTC.
  */
-import { beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import {
   defaultFuturesMarketsStorage,
   futuresMarketsCacheKey,
@@ -23,12 +23,15 @@ const seed = (base: string, contractSize: number) => ({
   contractSize,
 })
 
-beforeAll(async () => {
-  await defaultFuturesMarketsStorage().set(futuresMarketsCacheKey('okx'), {
+const store = (markets: Array<ReturnType<typeof seed>>) =>
+  defaultFuturesMarketsStorage().set(futuresMarketsCacheKey('okx'), {
     savedAt: Date.now(),
-    markets: [seed('BTC', 0.01), seed('DOGE', 1000)] as never,
+    markets: markets as never,
   })
-})
+
+beforeAll(() => store([seed('BTC', 0.01), seed('DOGE', 1000)]))
+// Every test file shares this cache, and discovery lists what is in it.
+afterAll(() => store([]))
 
 describe('venueOrderSize', () => {
   test('a perp order goes out in contracts', async () => {

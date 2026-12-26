@@ -16,10 +16,14 @@
  * duplicate of stateless UI code.
  *
  * NOT included on purpose:
- *  - `sonner` (toasts): relies on a host-mounted <Toaster> singleton. Plugins
- *    must use the SDK's `useNotify()` instead.
- *  - Heavy/rare components (calendar, carousel, chart, sidebar, command, drawer):
- *    keep the bundle lean. Plugins needing these bundle them in their own build.
+ *  - Messages: they belong to the host, which decides where they stand and how
+ *    long they stay. Plugins use the SDK's `useNotify()` instead.
+ *  - Heavy or rare components (chart, sidebar, resizable): keep the bundle lean.
+ *    Plugins needing these bundle them in their own build.
+ *
+ * After changing anything listed here, run `bun run build:plugin-surface` and
+ * commit the bundle: `bun scripts/check-look.ts` compares the two, so a plugin
+ * never draws an older look than the terminal around it.
  *
  * Only add files here whose exported names do NOT collide with another listed
  * file (`export *` drops ambiguous names silently).

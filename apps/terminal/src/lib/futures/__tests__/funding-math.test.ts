@@ -15,6 +15,7 @@ import {
   annualizedFunding,
   annualizedSpreadPoints,
   axisPosition,
+  basisAxis,
   basisBps,
   basisFraction,
   fundingCost,
@@ -251,5 +252,32 @@ describe('annualizedSpreadPoints', () => {
   it('needs two venues to have a spread at all', () => {
     expect(annualizedSpreadPoints([0.109])).toBeNull()
     expect(annualizedSpreadPoints([])).toBeNull()
+  })
+})
+
+describe('basisAxis', () => {
+  it('zero sits in the middle when the two sides are alike', () => {
+    expect(basisAxis([12, -10, null]).zero).toBe(50)
+  })
+
+  it('zero moves over when one side is much larger', () => {
+    expect(basisAxis([4.9, -12.4]).zero).toBe(70)
+    expect(basisAxis([12.4, -4.9]).zero).toBe(30)
+  })
+
+  it('the widest bar fills its side and no bar leaves the track', () => {
+    const { zero, perBps } = basisAxis([4.9, -12.4])
+    expect(12.4 * perBps).toBeCloseTo(zero)
+    expect(4.9 * perBps).toBeLessThanOrEqual(100 - zero)
+  })
+
+  it('a flat board stays flat', () => {
+    const { zero, perBps } = basisAxis([0.4, -0.3])
+    expect(0.4 * perBps).toBeLessThan((100 - zero) / 10)
+  })
+
+  it('nothing to draw is not a division by zero', () => {
+    expect(basisAxis([null]).perBps).toBeGreaterThan(0)
+    expect(Number.isFinite(basisAxis([]).perBps)).toBe(true)
   })
 })

@@ -67,12 +67,17 @@ const MIN_STACKED_RUNNERS = 3
 /**
  * True when the field's answers are mutually exclusive and priced like it.
  *
- * Structural tests do not settle this: "who wins the nomination" and "which
- * strike does CPI clear" are both many-runner races, and only one of them is a
- * partition. The sum is what tells them apart, so the sum is what is checked.
+ * Two tests, because neither is enough. The venue says whether only one answer
+ * can win (`hasOneWinner`): "who wins the nomination" is a partition and "which
+ * strike does CPI clear" is not, whatever its prices happen to add up to. And a
+ * race with one winner on a thin book can still ask for three dollars, which no
+ * stack can draw, so the sum is checked too.
  */
-export function isPartitionField(runners: Array<PredictionRunner>): boolean {
-  if (runners.length < MIN_STACKED_RUNNERS) return false
+export function isPartitionField(
+  runners: Array<PredictionRunner>,
+  oneWinner: boolean,
+): boolean {
+  if (!oneWinner || runners.length < MIN_STACKED_RUNNERS) return false
   const over = eventOverround(runners)
   if (!over) return false
   // Every runner counted, or near enough: a field where most of the tail is

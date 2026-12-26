@@ -57,6 +57,7 @@ export function streamOpenAiCompatible(opts: {
   messages: Array<InferenceMessage>
   temperature?: number
   maxTokens?: number
+  maxTokensField?: 'max_tokens' | 'max_completion_tokens'
   onEvent: OnEvent
 }): () => void {
   const controller = new AbortController()
@@ -79,8 +80,9 @@ export function streamOpenAiCompatible(opts: {
         body: JSON.stringify({
           model: opts.model,
           messages: opts.messages,
-          temperature: opts.temperature ?? 0.7,
-          max_tokens: opts.maxTokens ?? 2048,
+          // Undefined drops out of the JSON: only what was asked for is sent.
+          temperature: opts.temperature,
+          [opts.maxTokensField ?? 'max_tokens']: opts.maxTokens,
           stream: true,
         }),
       })

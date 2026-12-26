@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { toast } from 'sonner'
 import {
   getStepType,
   registerStepType,
@@ -8,6 +7,7 @@ import {
 import { sendOsNotification } from './platform-notify'
 import { deliverTelegramNotification } from './telegram'
 import type { NotificationMessage } from '@pairlens/notification-engine/types'
+import { toast } from '@/lib/messages'
 import { isStandalone } from '@/lib/platform'
 
 /**

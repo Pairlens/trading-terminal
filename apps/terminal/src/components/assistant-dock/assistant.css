@@ -1,0 +1,750 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * The assistant's window.
+ *
+ * A solid speech bubble over the board: its one tight corner points at the
+ * mark it grew out of. Iris before anything has been asked, because the whole
+ * window is the assistant talking to you; the neutral float after that, with
+ * iris kept for your own question. Iris is spent on nothing else in the
+ * terminal, so the colour alone says "this is the assistant".
+ *
+ * Inside, a tile is `--ai-tile`: the darkest neutral on the desktop, where the
+ * window is the lightest, and the well on the phone, where the page is dark
+ * already. Everything that sits on the window uses it, so both shells only
+ * differ in one line.
+ */
+
+@layer components {
+  .assistant {
+    --ai-tile: var(--card);
+    --ai-tile-hover: var(--raised);
+  }
+
+  .assistant-window {
+    background: var(--float);
+    color: var(--foreground);
+    transition:
+      background-color 0.22s,
+      color 0.22s;
+  }
+  .assistant-window[data-tail='top-left'] {
+    border-radius: 7px 26px 26px 26px;
+  }
+  .assistant-window[data-tail='bottom-right'] {
+    border-radius: 26px 26px 7px 26px;
+  }
+
+  /* Nothing asked yet. Ink on iris, in every theme and both modes. */
+  .assistant-window[data-mode='blank'] {
+    background: var(--field-iris);
+    color: var(--ink);
+  }
+
+  .assistant-head-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .assistant-head-button:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  /* The two chips under the title line: earlier conversations, and who
+     answers. */
+  .assistant-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    height: 32px;
+    padding: 0 12px 0 10px;
+    border-radius: 10px;
+    background: var(--ai-tile);
+    color: var(--foreground);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .assistant-chip:hover,
+  .assistant-chip[aria-expanded='true'] {
+    background: var(--ai-tile-hover);
+  }
+  .assistant-chip:active {
+    transform: translateY(1px);
+  }
+  .assistant-chip b {
+    color: var(--quiet);
+    font: 500 12.5px/1 var(--font-mono);
+  }
+  .assistant-chip[data-news]::after {
+    content: '';
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--solid);
+  }
+  .assistant-chip[data-news='answered']::after {
+    border-radius: 5px 5px 5px 2px;
+    background: var(--field-iris);
+  }
+  .assistant[data-mode='blank'] .assistant-chip {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    color: var(--ink);
+  }
+  .assistant[data-mode='blank'] .assistant-chip:hover {
+    background: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  .assistant[data-mode='blank'] .assistant-chip :is(b, span, svg) {
+    color: inherit;
+  }
+  .assistant[data-mode='blank'] .assistant-chip::after {
+    background: var(--cream);
+  }
+  .assistant[data-mode='blank'] .assistant-chip[data-news='answered']::after {
+    background: var(--ink);
+  }
+
+  /* ── The thread ───────────────────────────────────────────────── */
+
+  /* Your question, in the assistant's colour and with its tail. Big while it
+     is short, because it is the title of what follows. */
+  .assistant-said {
+    width: fit-content;
+    max-width: min(84%, 320px);
+    padding: 11px 18px 14px;
+    border-radius: 24px 24px 24px 7px;
+    background: var(--field-iris);
+    color: var(--ink);
+    font: 600 22px/1.08 var(--font-display);
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    white-space: pre-wrap;
+  }
+  .assistant-said[data-length='middle'] {
+    font-size: 18px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .assistant-said[data-length='long'] {
+    padding: 11px 16px 12px;
+    font: 500 14.5px/1.42 var(--font-sans);
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+  /* Kept until there is an AI to send it to. */
+  .assistant-said[data-waiting] {
+    background: color-mix(in oklab, var(--field-iris) 30%, var(--float));
+    color: var(--foreground);
+  }
+
+  .assistant-tile {
+    border-radius: 14px;
+    background: var(--ai-tile);
+  }
+  :is(a, button).assistant-tile {
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  :is(a, button).assistant-tile:hover {
+    background: var(--ai-tile-hover);
+  }
+
+  /* One line of what it did. Quiet, because the answer is under it. */
+  .assistant-did {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 26px;
+    color: var(--quiet);
+    font-size: 13px;
+    text-align: left;
+  }
+  button.assistant-did {
+    cursor: pointer;
+  }
+  button.assistant-did:hover {
+    color: var(--foreground);
+  }
+
+  /* First questions, on the open iris window. */
+  .assistant-ask {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ink) 11%, transparent);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .assistant-ask:hover {
+    background: color-mix(in srgb, var(--ink) 19%, transparent);
+  }
+  .assistant-ask svg {
+    transition: transform 0.18s;
+  }
+  .assistant-ask:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  /* Under a question nobody can answer yet: the ways to connect an AI, on the
+     colour of everything that waits for you. */
+  .ai-doors {
+    margin-top: 4px;
+    padding: 20px 12px 14px;
+    border-radius: 20px;
+    background: var(--solid);
+    color: var(--solid-foreground);
+    text-align: left;
+  }
+  .ai-doors h3 {
+    padding: 0 8px;
+    font: 700 38px/0.9 var(--font-display);
+    letter-spacing: -0.065em;
+    text-wrap: balance;
+  }
+  .ai-doors > p {
+    margin: 11px 8px 0;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .ai-door {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 11px 14px 12px 11px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--solid-foreground) 8%, transparent);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      transform 0.15s;
+  }
+  .ai-door:hover {
+    background: color-mix(in srgb, var(--solid-foreground) 14%, transparent);
+  }
+  .ai-door:active {
+    transform: translateY(2px);
+  }
+  .ai-door b {
+    display: block;
+    font: 600 19px/1.05 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+  .ai-door small {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.32;
+  }
+  .ai-door-tile {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 25%;
+    background: var(--solid-foreground);
+    color: var(--solid);
+    overflow: hidden;
+  }
+  .ai-door-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ai-door-tile svg {
+    width: 23px;
+    height: 23px;
+    stroke-width: 2.25;
+  }
+
+  .assistant-blank h2 {
+    padding: 34px 18px 20px;
+    font: 700 50px/0.9 var(--font-display);
+    letter-spacing: -0.06em;
+    text-wrap: balance;
+  }
+
+  .assistant-gutter {
+    padding-inline: 10px;
+  }
+
+  .assistant-asks {
+    gap: 5px;
+    padding: 0 10px 10px;
+  }
+
+  .assistant-order-button {
+    --ob-h: 46px;
+  }
+
+  /* Where you write. */
+  .assistant-ask-field {
+    padding: 0 10px 10px;
+  }
+  .assistant-field {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    min-height: 50px;
+    padding: 7px 7px 7px 18px;
+    border-radius: 25px;
+    background: var(--ai-tile);
+    color: var(--foreground);
+  }
+  .assistant-field textarea {
+    margin: 8px 0;
+  }
+  /* The hint never makes the field two lines tall. */
+  .assistant-field textarea:placeholder-shown {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .assistant-field textarea::placeholder {
+    overflow: hidden;
+    color: var(--quiet);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 1;
+  }
+  .assistant-send {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--field-iris);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      transform 0.15s,
+      opacity 0.15s;
+  }
+  .assistant-send:active {
+    transform: translateY(2px);
+  }
+  .assistant-send:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  /* Somebody writing: three dots taking turns. */
+  .assistant-mark-dot {
+    animation: assistant-dot 0.9s ease-in-out infinite;
+  }
+  @keyframes assistant-dot {
+    0%,
+    60%,
+    100% {
+      transform: none;
+    }
+    30% {
+      transform: translateY(-85%);
+    }
+  }
+
+  /* Your question on its way to its row in the list, or back out of it. */
+  .assistant-flight {
+    position: absolute;
+    z-index: 6;
+    overflow: hidden;
+    background: var(--field-iris);
+    color: var(--ink);
+    pointer-events: none;
+  }
+  .assistant-flight b {
+    position: absolute;
+  }
+  .assistant-flight b:first-child {
+    top: 11px;
+    left: 18px;
+    font: 600 22px/1.08 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    transform-origin: 0 0;
+  }
+  .assistant-flight b:last-child {
+    top: 50%;
+    left: 50px;
+    margin-top: -10px;
+    font: 600 14.5px/20px var(--font-sans);
+    white-space: nowrap;
+  }
+
+  /* ── Earlier conversations ────────────────────────────────────── */
+
+  .conversations-find {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 38px;
+    margin: 0 10px 4px;
+    border-radius: 11px;
+    background: var(--ai-tile);
+    overflow: hidden;
+  }
+  .conversations-find button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 100%;
+    cursor: pointer;
+  }
+  .conversations-find button:hover {
+    background: var(--ai-tile-hover);
+  }
+  .conversations-find input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 12px 0 4px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .conversations-find input::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+  }
+  .conversations-list {
+    flex: 1;
+    min-height: 0;
+    padding: 0 10px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .conversations-list h4 {
+    padding: 12px 10px 8px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .conversations-list ul {
+    display: grid;
+    gap: 4px;
+  }
+  /* The list deals itself in, top row first. */
+  @media (prefers-reduced-motion: no-preference) {
+    .conversation {
+      animation: conversation-in 0.26s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+    }
+    .conversations-list section:nth-of-type(1) .conversation {
+      animation-delay: calc(40ms + var(--row, 0) * 18ms);
+    }
+    .conversations-list section:nth-of-type(n + 2) .conversation {
+      animation-delay: calc(80ms + var(--row, 0) * 18ms);
+    }
+  }
+  @keyframes conversation-in {
+    from {
+      transform: translateY(14px);
+      opacity: 0;
+    }
+  }
+  .conversations-where {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 20px 13px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .conversations-none {
+    padding: 16px 10px;
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .conversations-none button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(100% + 20px);
+    height: 44px;
+    margin: 12px -10px 0;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--field-iris);
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .conversation {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .conversation-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 7px 12px 7px 10px;
+    border-radius: 12px;
+    background: var(--ai-tile);
+    color: var(--foreground);
+    text-align: left;
+  }
+  button.conversation-row {
+    cursor: pointer;
+  }
+  .conversation-words {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+  }
+  .conversation-words b,
+  .conversation-words small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .conversation-words b {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+  .conversation-words small {
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+  .conversation-words mark {
+    border-radius: 4px;
+    background: var(--field-iris);
+    box-shadow: 0 0 0 1px var(--field-iris);
+    color: var(--ink);
+  }
+  .conversation time {
+    flex: none;
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .conversation[data-state='waiting'] small,
+  .conversation[data-state='answered'] small {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .conversation[data-state='answered'] time {
+    display: none;
+  }
+  .conversation[data-state='answered'] .conversation-row::after {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px 5px 5px 2px;
+    background: var(--field-iris);
+  }
+  .conversation[data-spotted] .conversation-row {
+    background: var(--ai-tile-hover);
+  }
+
+  /* The one on screen. */
+  .conversation[data-active] .conversation-row {
+    background: var(--field-iris);
+    color: var(--ink);
+  }
+  .conversation[data-active] :is(small, time) {
+    color: inherit;
+  }
+  .conversation[data-active] mark {
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+    color: var(--field-iris);
+  }
+
+  .conversation-tools {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: flex;
+    gap: 2px;
+    margin-top: -17px;
+    opacity: 0;
+  }
+  .conversation-tools button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    color: var(--quiet);
+    cursor: pointer;
+  }
+  .conversation-tools button:hover {
+    background: var(--float);
+    color: var(--foreground);
+  }
+  .conversation[data-active] .conversation-tools button {
+    color: var(--ink);
+  }
+  .conversation[data-active] .conversation-tools button:hover {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .conversation:is([data-spotted], :focus-within) .conversation-tools {
+    opacity: 1;
+  }
+  .conversation:is([data-spotted], :focus-within) time,
+  .conversation:is([data-spotted], :focus-within) .conversation-row::after {
+    visibility: hidden;
+  }
+  .conversation:is([data-spotted], :focus-within) .conversation-words {
+    margin-right: 26px;
+  }
+
+  .conversation[data-editing] .conversation-row {
+    background: var(--ai-tile-hover);
+    color: var(--foreground);
+  }
+  .conversation-name {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .conversation-name::selection {
+    background: var(--field-iris);
+    color: var(--ink);
+  }
+
+  .conversation-gone {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 6px 6px 6px 15px;
+    border-radius: 12px;
+    background: var(--solid);
+    color: var(--solid-foreground);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .conversation-gone span {
+    flex: 1;
+    min-width: 0;
+  }
+  .conversation-gone button {
+    position: relative;
+    height: 34px;
+    padding: 0 15px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--solid-foreground) 14%, transparent);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .conversation-gone i {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--solid-foreground) 20%, transparent);
+    transform-origin: 0 50%;
+    animation: conversation-time-left linear both;
+  }
+  .conversation-gone em {
+    position: relative;
+    font-style: normal;
+  }
+  @keyframes conversation-time-left {
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  /* The phone: the same rows, the size of a thumb. Rename and delete come
+     from holding a row, because there is no pointer to hover with. */
+  .conversations[data-size='md'] .conversations-find {
+    height: 48px;
+    margin: 12px 16px 4px;
+    border-radius: 15px;
+  }
+  .conversations[data-size='md'] .conversations-find button {
+    width: 48px;
+  }
+  .conversations[data-size='md'] .conversations-find input {
+    font-size: 17px;
+  }
+  .conversations[data-size='md'] .conversations-list {
+    padding: 0 16px 10px;
+  }
+  .conversations[data-size='md'] .conversations-list ul {
+    gap: 6px;
+  }
+  .conversations[data-size='md'] .conversation,
+  .conversations[data-size='md'] .conversation-row {
+    border-radius: 16px;
+  }
+  .conversations[data-size='md'] .conversation-row {
+    min-height: 60px;
+    padding: 9px 16px 9px 12px;
+  }
+  .conversations[data-size='md'] .conversation-words b {
+    font-size: 17px;
+    line-height: 22px;
+  }
+  .conversations[data-size='md'] .conversation-words small,
+  .conversations[data-size='md'] .conversation time {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .conversations[data-size='md'] .conversation-tools {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .assistant-window {
+      transition: none;
+    }
+    .assistant-mark-dot {
+      animation: none;
+    }
+  }
+}

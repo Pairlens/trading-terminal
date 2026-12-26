@@ -8,7 +8,7 @@
  * dialog is not — so they are one set of pieces plus a cap, rather than two
  * renderings of the same data that drift on the next change.
  */
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Vote } from 'lucide-react'
 
@@ -36,23 +36,25 @@ export function EventThumbnail({
   imageUrl?: string
   className?: string
 }) {
-  if (!imageUrl) {
+  const [broken, setBroken] = useState<string | null>(null)
+  if (!imageUrl || broken === imageUrl) {
     return (
-      <div
+      <span
         className={cn(
-          'flex shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary',
+          'flex shrink-0 items-center justify-center rounded-chip bg-asset-prediction text-ink',
           className,
         )}
       >
         <Vote className="size-1/2" />
-      </div>
+      </span>
     )
   }
   return (
     <img
       alt=""
-      className={cn('shrink-0 rounded-md object-cover', className)}
+      className={cn('shrink-0 rounded-chip object-cover', className)}
       loading="lazy"
+      onError={() => setBroken(imageUrl)}
       src={imageUrl}
     />
   )
@@ -80,13 +82,13 @@ export const OutcomeButton = memo(function OutcomeButton({
   return (
     <button
       className={cn(
-        'flex min-w-24 flex-1 items-center justify-between gap-2 rounded-md px-2 py-1',
-        'text-[11.5px] transition-colors',
+        'flex h-8 min-w-24 flex-1 cursor-pointer items-center justify-between gap-2 rounded-pick px-2.5',
+        'text-[13px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
         // The side's own colour carries the meaning, so the fill does the
-        // whole job and the outline can go.
-        side === 'yes' && 'bg-up/12 text-up hover:bg-up/20',
-        side === 'no' && 'bg-down/12 text-down hover:bg-down/20',
-        side === null && 'bg-muted/40 hover:bg-accent',
+        // whole job.
+        side === 'yes' && 'bg-up-wash text-up-text hover:bg-up/25',
+        side === 'no' && 'bg-down-wash text-down-text hover:bg-down/25',
+        side === null && 'bg-raised hover:bg-foreground/15',
         className,
       )}
       onClick={() => onSelect(outcome)}
@@ -95,13 +97,13 @@ export const OutcomeButton = memo(function OutcomeButton({
       <span className="truncate">{outcome.label}</span>
       <span
         className={cn(
-          'shrink-0 font-mono tabular-nums',
+          'shrink-0 font-mono text-[12.5px] tabular-nums',
           side === null && 'text-muted-foreground',
         )}
       >
         {outcome.price !== undefined
           ? formatPredictionPrice(outcome.price)
-          : '—'}
+          : '--'}
       </span>
     </button>
   )
@@ -152,7 +154,7 @@ export function MarketRow({
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <p className="truncate text-[11.5px] leading-snug text-muted-foreground">
+        <p className="truncate text-[13px] leading-snug text-muted-foreground">
           {label}
         </p>
       )}
@@ -167,14 +169,14 @@ export function MarketRow({
         {hidden > 0 &&
           (onOverflow ? (
             <button
-              className="rounded-md bg-muted/40 px-2 py-1 text-[11.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="h-8 cursor-pointer rounded-pick bg-raised px-2.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
               onClick={onOverflow}
               type="button"
             >
               {t('events.moreOutcomes', { count: hidden })}
             </button>
           ) : (
-            <span className="px-2 py-1 text-[11.5px] text-muted-foreground">
+            <span className="flex h-8 items-center px-2.5 text-[13px] text-muted-foreground">
               {t('events.moreOutcomes', { count: hidden })}
             </span>
           ))}

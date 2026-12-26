@@ -34,6 +34,7 @@ import {
 } from './bot-python'
 import { getBotOrderSource } from './bot-order-source'
 import { isScriptMissing } from './bot-script-link'
+import { liveCredential } from './live-credential'
 import type { PluginManager } from '@pairlens/plugin-system'
 import type { ChartBar } from '@pairlens/fast-financial-charts/types'
 import type {
@@ -195,10 +196,8 @@ function loadScript(bot: BotDefinition): BotScript | { error: string } {
 
 /** Live-mode credential for a venue, or null when the user has none. */
 function liveCredentialId(market: string): string | null {
-  const found = useCredentialsStore
-    .getState()
-    .credentials.find((c) => c.market === market && c.mode === 'live')
-  return found?.id ?? null
+  const { credentials } = useCredentialsStore.getState()
+  return liveCredential(credentials, market)?.id ?? null
 }
 
 /** Tradable quote-currency balance a sizing rule may commit. */

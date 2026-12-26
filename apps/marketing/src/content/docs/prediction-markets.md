@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 6
 eyebrow: For traders
-updated: 23 DEC 2026
+updated: 25 DEC 2026
 readTime: 18 min read
 ---
 
@@ -60,14 +60,27 @@ Check both.
 
 ### The overround
 
-Add up every possible answer's price and you should get exactly 100%. In
-practice you get a bit more, because that gap is the market's margin, the same
-way a bookmaker's odds add to more than 100%.
+When only one answer can win, add up every answer's price and you should get
+about 100%. In practice you get a bit more, because that gap is the market's
+margin, the same way a bookmaker's odds add to more than 100%.
 
 On a race with many runners this matters. If every answer's Yes price sums to
 108%, you are paying 8% over fair value spread across the field. Pairlens shows
-you that sum on any multi-outcome event, which is a number most prediction sites
-never put on screen.
+you that sum on every race with one winner, which is a number most prediction
+sites never put on screen.
+
+### When several answers can come true
+
+"Who wins the election?" has one winner. "What price will Bitcoin hit in 2026?"
+does not: every level Bitcoin reaches pays, and the ones it reached in March have
+paid already. The same goes for "by June, by September, by December". Each of
+those answers is its own question, so their prices can add up to 300% or to
+2,000%, and the total says nothing about whether any of them is cheap.
+
+Kalshi and Polymarket both state which kind an event is, and Pairlens reads it
+from them. Where several answers can come true there is no sum on screen. The
+event header says so instead, with how many answers are still open and how many
+are already decided.
 
 ### The risk nobody thinks about
 
@@ -92,9 +105,10 @@ nomination?" is one market with thirty answers, and no single answer is the
 instrument any more than the bid is the instrument on a spot pair.
 
 So in Pairlens **a prediction pair is the event**. Open one and the whole field
-is on screen, priced, with the favourite already loaded in the ticket. Picking
-Yes, picking No, or moving between runners is a selection, not a navigation: the
-book, the tape and the ticket follow without anything reloading.
+is on screen, priced, with the likeliest answer that is still being traded
+already loaded in the ticket. Picking Yes, picking No, or moving between runners
+is a selection, not a navigation: the book, the tape and the ticket follow
+without anything reloading.
 
 What that changes:
 
@@ -148,17 +162,20 @@ hot wallet with what you intend to trade and leave the rest elsewhere.
 
 ## Finding an event
 
-Start from the **Predictions** Discovery tab: a categories rail on the left, the
-event board across the middle, and Odds Movers over Resolving Soon on the right.
+Start from the **Predictions** Discovery tab. Categories sit on the left with
+Resolving soon under them, the Event board fills the middle, and Crypto up/down
+is on the right with Odds movers below.
 
-**The Event Board** draws every live question as a card that prices both sides.
+**The Event board** draws every live question as a card that prices both sides.
 Click the heading to open the question with its whole field; click a price to
-open it with that answer already in the ticket.
+open it with that answer already in the ticket. The search box at the top looks
+through every live market on both venues, not only the cards on screen.
 
 A binary question has one number worth reading, so its probability gets the
 biggest type on the card. A race has a hundred and none is the headline, so its
 card widens, ranks the field, and says how much of the probability the leaders
-hold between them.
+hold between them. That last part is left out where several answers can come
+true, and answers already decided go to the end.
 
 Prices refresh every minute while the board is open. If a venue does not answer,
 its last prices stay for up to five minutes, and then the board shows the error
@@ -167,12 +184,12 @@ instead. Search results are read once, when you search.
 Probabilities are shown as percentages and tradeable prices in cents, on
 purpose: the percentage is the reading, the cents are the price.
 
-**Odds Movers** ranks by how much a probability moved in the last day, stated in
-**points** rather than percent. A contract going from 64 to 78 moved fourteen
-points. Calling that "+21.9%" is arithmetically true and useless, because
+**Odds movers** ranks by how much a probability moved in the last day, and prints
+where it was and where it is now: `64 → 78%`. That is a move of fourteen
+**points**. Calling it "+21.9%" is arithmetically true and useless, because
 probabilities are compared by subtraction.
 
-**Resolving Soon** sorts by the clock alone, which is the one thing a
+**Resolving soon** sorts by the clock alone, which is the one thing a
 volume-ranked board cannot tell you. 60% a month out and 60% an hour out are
 completely different bets, and the second one is nearly decided.
 
@@ -202,17 +219,18 @@ They are the busiest contracts either venue lists, and they are the one
 prediction product a crypto terminal can price better than the venue's own site,
 because Pairlens is already streaming the live price of the asset underneath.
 
-**Crypto Up/Down** has two shapes.
+**Crypto up/down** has two shapes. In both you pick the length of the window:
+all of them, 15 minutes, an hour or a day.
 
 **Focus** answers the question you actually open these with: is BTC going to be
-above 71,860 in four minutes? It shows the settlement reference and the live
-price side by side with the gap between them, a countdown with a bar showing how
-much of the window has run, and a chart of the spot tape approaching the
-settlement price, tinted green above the target and red below.
+above 71,860 in four minutes? Pick a coin, or leave it on **Next** for whichever
+window closes first. You get the price **to beat**, the live price with the gap
+between them, a countdown under **Closes in**, and a chart of the spot tape
+approaching the settlement price, green above the target and red below.
 
-Both sides sit beside it as buttons priced in cents with the payout multiple
-under each ("59¢, pays 1.69x"). Below that, the spot trades that will decide the
-window, arriving one at a time, with a bar showing which side is pushing harder.
+Both sides are buttons priced in cents with the payout multiple beside each
+("59¢, pays 1.69×"). Under them stands what our own model makes of it, and then
+the spot trades that will decide the window, arriving one at a time.
 
 **Board** is the scanner: one row per live contract, soonest first, with the
 reference price, the live spot price, the distance between them, the market's
@@ -257,20 +275,19 @@ see and the average the contract pays on can land on opposite sides.
 If no connector you have carries that pair, the row still runs. You lose the
 spot comparison and the model, and you keep the odds and the countdown.
 
-## The Probability Chart
+## The Probability chart
 
 Prediction markets get their own chart, because a candle chart cannot do the
 thing an event market most needs: it draws one instrument, and a race is a
 question with a field.
 
-The Probability Chart draws **every outcome on one time axis**, in the same
+The Probability chart draws **every outcome on one time axis**, in the same
 colours the outcome ladder and the basket use for the same runners.
 
 **The legend is the chart.** Every runner gets a chip with its probability and
-its move, and clicking one hides or shows its line. The chip for the outcome you
-are trading is outlined and its line drawn heavier, and a caret beside any other
-chip moves the whole page to that outcome. That is how you go from spotting a
-crossover to trading it.
+its move, and clicking one hides or shows its line. The outcome you are trading
+has the heavier line, and a caret beside any other chip moves the whole page to
+that outcome. That is how you go from spotting a crossover to trading it.
 
 **The crosshair reads the whole field.** Hover anywhere and every runner is
 listed at that instant, sorted by probability. The order re-sorts as you move, so
@@ -281,11 +298,11 @@ got close.
 sits at 12% would otherwise fill the pane and read as a certainty. The empty top
 of the chart is part of the reading: nobody here is close to winning.
 
-**Lines or bands.** When the favourite is at 22%, eight lines share the bottom
+**Lines or Stacked.** When the favourite is at 22%, eight lines share the bottom
 fifth of the chart and second against third is a two-pixel gap. So a race can be
 drawn as stacked bands instead: each runner's thickness is its probability,
 favourite at the top, so second against third becomes two heights rather than two
-lines.
+lines. The switch sits at the top right of the chart.
 
 Two rules keep the bands honest. **They stack the raw probabilities and never
 normalise to 100%**, because dividing by the drawn total would report a 22%
@@ -312,17 +329,22 @@ crypto charts into lines.
 
 Opening a question leads with the question rather than with the chart.
 
-**Event Header.** The question as a sentence, with the two facts that change what
-the price means: when it resolves, and what the venue says decides it. Under it,
-the field as a strip of chips, one per answer, each priced. The one you are
-trading is outlined; clicking any other points the chart, book, tape and ticket
-at it without leaving the page.
+**Event header.** The question as a sentence, with the price of the answer you
+are trading as the largest thing beside it. Under it, the two facts that change
+what the price means: when it resolves, and what the venue says decides it
+(**Resolution rules**). Then the field as a strip of chips, one per answer, each
+priced. The one you are trading is the filled one; clicking any other points the
+chart, book, tape and ticket at it without leaving the page.
 
-On a binary the right side shows one probability large. On a race it shows the
-sum of every Yes price instead, which is the overround: over 100% is the
-market's margin, under 100% is a field the book has not finished quoting.
+On a race with one winner a bar adds up **every Yes price**, which is the
+overround: over 100% is the market's margin, under 100% is usually a field the
+book has not finished quoting, or a winner that is not on the list yet. The line
+below it says which of the two you are looking at, and how many runners are
+missing from the sum. Where several answers can come true there is no sum, only
+how many are still open. If the answer you are on is already decided, the header
+says that this outcome is resolved, not that the event is.
 
-**Event Brief.** The venue's own resolution criteria, verbatim, open on the page
+**Event brief.** The venue's own resolution criteria, verbatim, open on the page
 rather than behind a hover, with the settlement date, countdown, volume and
 liquidity above it.
 
@@ -331,17 +353,18 @@ a stake and submit an order without ever seeing the sentence that decides whethe
 you win. On a race the criteria are per runner, so a picker at the top chooses
 which one you are reading.
 
-**What Moved It.** The question's history as a timeline: each row a date, a
+**What moved it.** The question's history as a timeline: each row a date, a
 signed move in cents, and the headlines that landed while it moved. It states
 this as correlation rather than cause, which is the correct claim.
 
-**Outcome Ladder.** Every answer priced in cents, sortable and searchable, with
-Yes and No chips that point the page at that contract. This is where the
+**Outcome ladder.** Every answer priced in cents with its last 30 days as a
+line, sortable and searchable, with Yes and No buttons that point the page at
+that contract and a plus that puts it in the basket. This is where the
 ninetieth runner in a big race lives, one filter box away instead of four pages
 deep. Prices update on a timer rather than tick by tick, so rows hold still while
 you read them.
 
-**Basket Ticket.** Beside the ladder, a way to stake several outcomes in one go.
+**Basket ticket.** Beside the ladder, a way to stake several outcomes in one go.
 It prints three numbers in the order you need them:
 
 - **Coverage**, the summed probability of your staked legs, so a basket can say
@@ -371,7 +394,7 @@ to risk, not how many contracts that buys.
 
 **Prices in cents.** Type 53 for 53¢.
 
-**A payout card** above the submit button: **If Yes wins, $147**, with a bar
+**What you stand to get** above the order button: **If Yes wins, $147**, with a bar
 splitting what the order costs from what it returns, and the stake, profit and
 return underneath. Working that out in your head under a live quote is the one
 arithmetic step nobody should be doing.
@@ -387,7 +410,7 @@ because neither has trigger orders.
 
 ## Positions and settlement
 
-**Prediction Positions** lists what you hold across both venues: the market, the
+**Prediction positions** lists what you hold across both venues: the market, the
 outcome, how many contracts, your average price in cents, what it cost, and how
 long until it resolves. Once a market settles, the row reads **Resolved** and
 shows the payout.
@@ -410,13 +433,14 @@ above or below fair.
 
 It can find an event across both venues by text or category, so "is there a
 market on the next Fed cut?" is answered rather than delegated. And it prepares
-orders as proposals on a confirm card. It never places one.
+Kalshi orders as proposals on a confirm card. It never places one. Polymarket is
+traded from a wallet, so there you use the ticket.
 
 ## Guardrails still apply
 
 Every prediction order goes down the same guarded path as any other, and your
 [risk guardrails](/docs/risk-guardrails) are checked there. The hold-to-confirm
-gesture and the paper badge behave exactly as elsewhere.
+gesture works exactly as elsewhere, and a paper order has the same cream button.
 
 ## Next
 

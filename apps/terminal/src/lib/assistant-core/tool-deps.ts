@@ -25,6 +25,7 @@ import type {
   AssistantToolDeps,
   AssistantWorkbenchBridge,
 } from '@/lib/assistant/assistant-tools'
+import type { AiChoice } from '@/lib/ai/ai-choice'
 import type { AutomationToolDeps } from '@/lib/assistant/automation-tools'
 import type { ChartServiceHandle } from './chart-service'
 import type { AssistantSurfaceRegistry } from './surface-registry'
@@ -48,6 +49,8 @@ export type AssistantDeps = {
   navigate: (to: string) => void
   /** Surfaces publishing context and actions right now. */
   registry: AssistantSurfaceRegistry
+  /** Who answers this run, for a tool that asks a model of its own. */
+  ai?: AiChoice
   /** Arms a follow-up turn. Owned by the dock, which survives navigation. */
   scheduleCheck?: (minutes: number, instruction: string) => void
 }

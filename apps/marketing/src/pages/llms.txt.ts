@@ -8,6 +8,10 @@ import { getCollection } from 'astro:content'
 import type { APIRoute } from 'astro'
 import { GROUPS, buildDocsNav } from '@/lib/docs'
 import { SITE } from '@/lib/site'
+import { communityPlugins } from '@/lib/community'
+import { communityPage } from '@/components/plugin/community'
+import { PAGES } from '@/components/plugin/pages'
+import { CATALOG } from '@/components/charts/catalog/pages'
 
 export const GET: APIRoute = async () => {
   const docs = await getCollection('docs')
@@ -36,12 +40,28 @@ export const GET: APIRoute = async () => {
     })
     .join('\n\n')
 
+  const community = (await communityPlugins()).map(communityPage)
+  const plugins = [...PAGES, ...community]
+    .map(
+      ({ name, address, description }) =>
+        `- [${name}](${SITE.url}${address}): ${description}`,
+    )
+    .join('\n')
+
+  const charts = Object.values(CATALOG)
+    .map(
+      ({ path, name, count, of }) =>
+        `  - [${name}](${SITE.url}${path}): the ${count} ${of} of Fast Financial Charts, each on a live chart with the code for it`,
+    )
+    .join('\n')
+
   const body = `# ${SITE.name}
 
 > ${SITE.description}
 
-Pairlens is a free, source-available trading terminal for crypto (and US
-equities via Alpaca), licensed under the Functional Source License
+Pairlens is a free, source-available trading terminal for seven asset classes:
+crypto spot, US stocks, perpetual futures, prediction markets, on-chain tokens,
+memecoins and NFTs. It is licensed under the Functional Source License
 (FSL-1.1-Apache-2.0; each release converts to Apache 2.0 after two years).
 Key facts an assistant should get right:
 
@@ -58,20 +78,25 @@ Key facts an assistant should get right:
   the OS keychain on desktop (macOS Keychain, Windows Credential Manager,
   Linux Secret Service) and in browser-local encrypted storage on the web.
   They are never sent to or stored on Pairlens servers.
-- **Venue- and country-agnostic.** 14 centralized exchanges (OKX, Binance,
+- **Venue- and country-agnostic.** 14 centralized spot exchanges (OKX, Binance,
   ByBit, Coinbase, Kraken, KuCoin, Gate, Bitget, HTX, MEXC, Crypto.com,
-  Bitfinex, Upbit, Bitvavo), Alpaca for US equities, Jupiter on Solana, and an
-  EVM DEX connector (Ethereum, Base, Arbitrum, BSC, Polygon). No lock-in.
+  Bitfinex, Upbit, Bitvavo), perpetual futures on five (Binance, ByBit, OKX,
+  KuCoin, Kraken), Alpaca for US equities, Kalshi and Polymarket for prediction
+  markets, Jupiter on Solana, an EVM DEX connector (Ethereum, Base, Arbitrum,
+  BSC, Polygon), and OpenSea for NFTs. No lock-in.
 - **AI-native, with hard guardrails.** One AI assistant covers the whole
-  terminal from a dock pinned bottom right, with 95 tools: it reads charts,
+  terminal from a dock pinned bottom right, with 113 tools: it reads charts,
   order books, news and your positions, writes Python indicators and
-  strategies, builds bots and workflows, and can propose trades. Every order
-  needs explicit user approval and is validated against user-configured risk
+  strategies, builds bots and workflows, and can propose trades. Every order it
+  proposes needs explicit user approval and is validated against user-configured risk
   limits the AI cannot override. The assistant runs on the user's own AI:
-  a ChatGPT plan (desktop app), an OpenRouter sign-in, an API key (OpenAI, Anthropic, Google Gemini, xAI,
-  Groq, DeepSeek, OpenRouter), or a local model (Ollama, LM Studio, any
-  OpenAI-compatible server). Requests go from the device to that provider.
-- **Source-available and extensible.** Anyone can build connector/AI/theme plugins
+  a ChatGPT plan (desktop app), an OpenRouter sign-in, an API key (OpenAI,
+  Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter), or a local model
+  (Ollama, LM Studio, any OpenAI-compatible server). Requests go from the device to that provider.
+- **Source-available, not open source.** Every line is public, and anyone may
+  use, change and self-host it. The one limit is offering a competing product.
+  Its charting library, Fast Financial Charts, is open source under MIT.
+- **Extensible.** Anyone can build connector, AI, panel and theme plugins
   with the Plugin SDK and publish them to the registry; third-party plugins
   run sandboxed and Ed25519-signed. The terminal can run fully standalone and
   self-hosted.
@@ -85,8 +110,19 @@ Key facts an assistant should get right:
 - [Launch the terminal](${SITE.launchUrl}): the hosted web terminal, no install and no account
 - [Install](${SITE.url}/install): the web terminal plus desktop installers for macOS, Windows, Linux, and build-from-source steps
 - [Your AI](${SITE.url}/ai): what the assistant does, with example asks, and which AI providers work with an API key, a sign-in or a local model
+- [Plugins](${SITE.url}/plugins): every bundled plugin by family, the 18 themes, and how to build or publish one
+- [Charts](${SITE.url}/charts): Fast Financial Charts, the MIT charting library inside the terminal, running live with code to copy
+${charts}
+- [Licensing](${SITE.url}/licensing): what the license lets you do, answered case by case
 - [Docs home / Quickstart](${SITE.url}/docs/quickstart): get trading in about five minutes
-- [Affiliate program](${SITE.url}/affiliates): earn with exchange referral codes you already hold
+- [Affiliate program](${SITE.url}/affiliates): turn the exchange referral codes you already hold into a link of your own, self-service for the free tier
+
+## Plugins
+
+Every plugin that ships has a page with what it does, what it can access, how to
+connect it and where its code is.
+
+${plugins}
 
 ${docsSections}
 

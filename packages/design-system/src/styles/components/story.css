@@ -1,0 +1,305 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Site only. The parts that tell a story to somebody who is reading: questions
+   and answers, promises, steps, the seven columns and the two doors. */
+@layer components {
+  /* The names are big here, so on a phone the count next to them goes. */
+  @media (max-width: 860px) {
+    .pds-switch-note {
+      display: none;
+    }
+  }
+
+  /* ── Questions, each opening its answer in place ──
+     Native <details>, so it works before any script and with none. A shared
+     name keeps one open at a time. */
+  .pds-faq {
+    display: grid;
+    gap: var(--space-tile);
+  }
+  .pds-faq-item {
+    min-width: 0;
+  }
+  .pds-faq-item > summary {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 60px;
+    padding: 14px 26px 16px;
+    border-radius: 30px 30px 30px var(--radius-bubble-tail);
+    background: var(--ground-second);
+    color: var(--ground-second-text);
+    list-style: none;
+    cursor: pointer;
+    transition:
+      background-color var(--time-move),
+      color var(--time-move);
+  }
+  .pds-faq-item > summary::-webkit-details-marker {
+    display: none;
+  }
+  .pds-faq-item[open] > summary {
+    background: var(--hue, var(--field-iris));
+    color: var(--hue-text, var(--ink));
+  }
+  .pds-faq-question {
+    margin: 0;
+    font: 600 clamp(20px, 2.1vw, 30px) / 1.12 var(--font-display);
+    letter-spacing: -0.035em;
+  }
+  .pds-faq-answer {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .pds-faq-answer > div {
+    max-width: 1040px;
+    padding: 18px 26px 26px;
+    font: 400 20px / 1.5 var(--font-text);
+    text-wrap: pretty;
+  }
+  .pds-faq-answer :is(p, ul, ol) {
+    margin: 0;
+  }
+  .pds-faq-answer p + p {
+    margin-top: 0.7em;
+  }
+  /* The answer unfolds where the browser can animate it, and just appears
+     where it cannot. */
+  .pds-faq-item::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows var(--time-open) var(--ease-settle),
+      content-visibility var(--time-open) allow-discrete;
+  }
+  .pds-faq-item[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  /* ── Promises as big as headings, each with one sentence of proof ── */
+  .pds-facts {
+    margin: 0;
+  }
+  .pds-facts dt {
+    font: 700 clamp(40px, 5vw, 72px) / 0.98 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+  .pds-facts dd {
+    max-width: 500px;
+    margin: 10px 0 28px;
+    font: 500 20px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .pds-facts dd:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ── Numbered headings, for something that really happens in order ── */
+  .pds-step {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 0;
+    font: 700 clamp(32px, 3.6vw, 50px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .pds-step-number {
+    --hue: inherit;
+    --hue-text: inherit;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 22px 22px 22px 6px;
+    background: var(--hue, var(--field-cyan));
+    color: var(--hue-text, var(--ink));
+    font-size: 44px;
+    letter-spacing: -0.04em;
+  }
+
+  /* ── Asset classes as tall columns, one open at a time ── */
+  .pds-columns {
+    display: flex;
+    gap: var(--space-tile);
+    height: 572px;
+  }
+  .pds-column {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: var(--radius-tile);
+    background: var(--hue, var(--field-iris));
+    color: var(--hue-text, var(--ink));
+    overflow: hidden;
+    transition: flex-grow 0.6s var(--ease-settle);
+  }
+  .pds-column[data-open] {
+    flex-grow: 7.4;
+  }
+  .pds-column-button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .pds-column-button:focus-visible {
+    outline-color: currentColor;
+    outline-offset: calc(var(--focus) * -2);
+  }
+  .pds-column-name {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    transform: translateX(-50%);
+    writing-mode: vertical-rl;
+    font: 700 clamp(40px, 5.7vw, 82px) / 1 var(--font-display);
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+    transition: left 0.6s var(--ease-settle);
+  }
+  .pds-column[data-open] .pds-column-name {
+    left: 66px;
+  }
+  .pds-column-body {
+    position: absolute;
+    inset: 26px 26px 26px 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .pds-column[data-open] .pds-column-body {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s 0.1s;
+  }
+  .pds-column-text {
+    margin: 0;
+    font: 600 clamp(22px, 2.1vw, 30px) / 1.14 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  /* The time left before the next one opens. */
+  .pds-column-timer {
+    position: absolute;
+    inset: auto 0 0;
+    height: 6px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .pds-columns[data-turning] .pds-column[data-open] .pds-column-timer {
+    animation: pds-timer var(--turn, 3.8s) linear both;
+  }
+  @media (max-width: 860px) {
+    .pds-columns {
+      flex-direction: column;
+      height: auto;
+      gap: 6px;
+    }
+    .pds-column {
+      flex: none;
+    }
+    .pds-column-button {
+      height: 62px;
+    }
+    .pds-column-name,
+    .pds-column[data-open] .pds-column-name {
+      left: 18px;
+      top: 13px;
+      transform: none;
+      writing-mode: horizontal-tb;
+      font-size: 34px;
+    }
+    .pds-column-body {
+      position: static;
+      display: none;
+      padding: 4px 18px 20px;
+    }
+    .pds-column[data-open] .pds-column-body {
+      display: flex;
+    }
+  }
+
+  /* ── The two doors that close every page ── */
+  .pds-launch {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-tile);
+  }
+  .pds-door {
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
+    padding: 26px 28px 28px;
+    border-radius: var(--radius-tile);
+    background: var(--cream);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .pds-door-title {
+    font: 700 clamp(44px, 5.2vw, 78px) / 0.9 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+  .pds-door-main {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 20px;
+    background: var(--field-green);
+  }
+  .pds-door-main .pds-door-title {
+    font-size: clamp(56px, 9.6vw, 146px);
+  }
+  .pds-door-arrow {
+    flex: none;
+    width: clamp(48px, 7vw, 104px);
+    height: auto;
+    margin-left: auto;
+    transition: transform 0.25s var(--ease-settle);
+  }
+  .pds-door:is(:hover, :focus-visible) .pds-door-arrow {
+    transform: translate(8px, -8px);
+  }
+  .pds-platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 30px;
+    margin: auto 0 0;
+    padding: 30px 0 0;
+    font: 600 17px / 1 var(--font-text);
+    list-style: none;
+  }
+  .pds-platforms svg {
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 860px) {
+    .pds-launch {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pds-door {
+      min-height: 250px;
+    }
+  }
+}
+@keyframes pds-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

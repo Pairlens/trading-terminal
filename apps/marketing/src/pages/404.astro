@@ -1,0 +1,43 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Vercel answers every address it does not know with this page.
+import '@/styles/pages/not-found.css'
+import { Answer, Button, Ground } from '@pairlens/design-system'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+---
+
+<SiteLayout
+  title="Page not found · Pairlens"
+  description="This page moved or never existed."
+  themeColor="#ef852e"
+  noindex
+>
+  <main>
+    <Ground on="orange">
+      <SiteHeader />
+      <div class="nf-hero">
+        <Answer as="h1" question="Is this the right page?" largest>
+          Not here.
+        </Answer>
+        <div class="nf-foot">
+          <p>
+            This address moved or never existed. The page you want is probably
+            one of these.
+          </p>
+          <div class="pds-row">
+            <Button href="/">Go to the home page</Button>
+            <Button href="/docs/quickstart" variant="second"
+              >Search the docs</Button
+            >
+          </div>
+        </div>
+      </div>
+    </Ground>
+    <LaunchBlock />
+  </main>
+  <SiteFooter />
+</SiteLayout>

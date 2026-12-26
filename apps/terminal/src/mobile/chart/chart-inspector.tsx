@@ -1,29 +1,20 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The inspect crosshair — what a held finger draws.
+ * Reading one bar: what a held finger draws.
  *
- * Four things, and they answer one question between them: a hairline pair
- * locked to the bar under the finger, a price tag in the price gutter, a time
- * tag on the time axis, and the bar's own OHLC where the live price usually
- * sits. The live readout fades out for exactly as long as this is up
- * (`html.pl-chart-inspecting` in mobile.css) — one price on screen at a time,
- * or the number in the corner and the number under the finger argue.
+ * The bar under the finger lights up from top to bottom, and its close stands
+ * where the live price stood, at the same size, with the rest of the bar under
+ * it. One price on the screen at a time, or the number at the top and the
+ * number under the finger argue.
  *
- * Stacking and portalling follow `crosshair-placement.tsx` for the same
- * reasons: the chart wrapper is `isolate`d and the band paints a scrim over
- * its own top, so a hairline rendered inside that context would vanish behind
- * the scrim near the highs. z-36 puts it over the chart, under the sheet
- * layer. One consequence of the portal is worth knowing before you paint here:
- * `--pl-chart-fg` and the halo tokens derived from it live on
- * `.pl-mobile-root`, which is not an ancestor of `document.body` — colours in
- * this file come from the UI tokens (`--primary`, `--foreground`), never from
- * the chart-paint ones.
+ * It paints from a body portal, over the chart and over the price and the
+ * timeframes, which are not of this bar.
  *
  * Per-tick discipline: this subscribes to no stream context. The finger comes
  * from the gesture hook's own store, the bars are read imperatively off the
- * chart, and a live tick only re-renders this overlay when the crosshair is
- * actually parked on the bar that is still forming — throttled, because a
+ * chart, and a live tick only re-renders this layer when the finger is
+ * actually parked on the bar that is still forming, throttled, because a
  * streaming market emits a data change several times a second.
  */
 import {
@@ -31,7 +22,6 @@ import {
   useEffect,
   useReducer,
   useRef,
-  useState,
   useSyncExternalStore,
 } from 'react'
 import { createPortal } from 'react-dom'
@@ -41,6 +31,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui'
 import { CHART_TIME_AXIS_HEIGHT } from '../lib/mobile-geometry'
 import { useMobileFocus } from '../mobile-focus-context'
+import { priceEms } from '../lib/price-width'
 import { PRESS } from '../primitives/press'
 import { clampToPlot } from './drawing-placement'
 import {
@@ -48,19 +39,20 @@ import {
   findBarByTs,
   formatVolume,
   inspectPoint,
-  labelLeft,
   showsClock,
 } from './chart-inspect'
+import { FingerMarks, useFrameRect } from './finger-marks'
 import type { InspectStore } from './use-chart-inspect'
 import type { PlacementFrame } from './drawing-placement'
 import type { ChartBar } from '@pairlens/fast-financial-charts/types'
-import type { RefObject } from 'react'
+import type { CSSProperties, RefObject } from 'react'
 import { useChartConfig } from '@/lib/chart-terminal-context'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
 import {
   formatChartPrice,
   formatPredictionChartPrice,
 } from '@/lib/format-price'
+import { shortMoment } from '@/lib/format-time'
 
 export type ChartInspectorProps = {
   /** The chart's own box — measured, not assumed, so the tags map 1:1. */
@@ -70,12 +62,6 @@ export type ChartInspectorProps = {
   store: InspectStore
   onDismiss: () => void
 }
-
-type Rect = { top: number; left: number; width: number; height: number }
-
-/** Width of the time tag on the axis. Fixed, so it can be clamped before paint. */
-const TIME_TAG_WIDTH = 118
-const TAG_HEIGHT = 18
 
 /**
  * Smallest gap between two refreshes of a bar that is still forming.
@@ -93,14 +79,14 @@ export const ChartInspector = memo(function ChartInspector({
   store,
   onDismiss,
 }: ChartInspectorProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { chartRef, chartTimeframe, crosshairMode } = useChartConfig()
   const { focusedPair, focusedVenue } = useMobileFocus()
   // Low-churn reads only (focus + the directory pin), as in `MobileChart`.
   const prediction = useIsPredictionPair(focusedPair, focusedVenue)
 
   const touch = useSyncExternalStore(store.subscribe, store.read, store.read)
-  const [rect, setRect] = useState<Rect | null>(null)
+  const rect = useFrameRect(frameRef)
   const [, refresh] = useReducer((n: number) => n + 1, 0)
 
   /**
@@ -120,46 +106,7 @@ export const ChartInspector = memo(function ChartInspector({
   const onLiveBar = useRef(false)
   const lastLiveRefresh = useRef(0)
 
-  // ── Measure the chart box ──
-  useEffect(() => {
-    const el = frameRef.current
-    if (!el) return
-    const measure = () => {
-      const box = el.getBoundingClientRect()
-      setRect((prev) =>
-        prev &&
-        prev.top === box.top &&
-        prev.left === box.left &&
-        prev.width === box.width &&
-        prev.height === box.height
-          ? prev
-          : {
-              top: box.top,
-              left: box.left,
-              width: box.width,
-              height: box.height,
-            },
-      )
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    window.addEventListener('resize', measure)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-    }
-  }, [frameRef])
-
-  /**
-   * Stand the live readout down while this is up.
-   *
-   * A class on the document rather than a prop through the surface: the price
-   * readout is a sibling of the chart two components above this one, and
-   * lifting a per-gesture boolean up there would re-render the whole chart
-   * band twice per look. The rule lives beside the readout's own paint in
-   * mobile.css.
-   */
+  // The chart gives its panning up for as long as this is on (mobile.css).
   useEffect(() => {
     const root = document.documentElement
     root.classList.add('pl-chart-inspecting')
@@ -235,114 +182,115 @@ export const ChartInspector = memo(function ChartInspector({
   const price = chart?.coordinateToPrice(cursor.y) ?? null
   const formatValue = prediction ? formatPredictionChartPrice : formatChartPrice
   const move = bar ? barMove(bar) : null
-  const withClock = showsClock(chartTimeframe)
+  const stamp = (at: number) =>
+    showsClock(chartTimeframe)
+      ? shortMoment(at, i18n.language)
+      : new Intl.DateTimeFormat(i18n.language, {
+          day: 'numeric',
+          month: 'short',
+        }).format(at)
+  // The two bars beside it say how wide this one is.
+  const at = bar ? series.indexOf(bar) : -1
+  const beside = series.at(at > 0 ? at - 1 : 1)
+  const besideX = beside ? chart?.timeToCoordinate(beside.ts) : null
+  const barWidth = Math.max(
+    3,
+    besideX == null ? 0 : Math.abs(barX - besideX) - 1,
+  )
+  const close = bar ? formatValue(bar.close) : null
 
   return createPortal(
-    <div
-      aria-label={t('mobile.chart.inspect.label')}
-      className="pointer-events-none fixed z-[36]"
-      role="group"
-      style={{
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height,
-      }}
-    >
-      {/* `border-dashed` is a utility and not part of `.pl-xh-*` on purpose:
-          Tailwind's `border-t` writes `border-top-style` from its own variable
-          in the utilities layer, which beats anything a components-layer class
-          says about the style. The colour is `--primary` for the reason the
-          module doc gives — this layer is portaled out of `.pl-mobile-root`. */}
-      <span
-        aria-hidden
-        className="absolute border-t border-dashed border-primary/60"
-        style={{ left: 0, width: plotWidth, top: cursor.y }}
-      />
-      <span
-        aria-hidden
-        className="absolute border-l border-dashed border-primary/60"
-        style={{ top: 0, height: plotHeight, left: barX }}
-      />
-      <span
-        aria-hidden
-        className="absolute rounded-full bg-primary ring-2 ring-primary/25"
-        style={{ width: 7, height: 7, left: barX - 3.5, top: cursor.y - 3.5 }}
-      />
-
-      {/* The price, in the gutter the price scale already owns. */}
-      {price != null ? (
+    <div aria-label={t('mobile.chart.inspect.label')} role="group">
+      <div
+        className="pointer-events-none fixed z-[36] overflow-hidden"
+        style={{
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height,
+        }}
+      >
         <span
-          className="pl-xh-tag absolute flex items-center justify-center"
+          aria-hidden
+          className="absolute top-0 bg-foreground/20"
           style={{
-            left: plotWidth,
-            width: priceAxisWidth,
-            height: TAG_HEIGHT,
-            top: cursor.y - TAG_HEIGHT / 2,
+            height: plotHeight,
+            width: barWidth,
+            left: barX - barWidth / 2,
+          }}
+        />
+        <FingerMarks
+          plotHeight={plotHeight}
+          plotWidth={plotWidth}
+          price={price === null ? null : formatValue(price)}
+          priceAxisWidth={priceAxisWidth}
+          time={ts === null ? null : stamp(ts)}
+          x={barX}
+          y={cursor.y}
+        />
+      </div>
+
+      {bar && close ? (
+        <div
+          className="pl-hero flex flex-col bg-background"
+          data-size="big"
+          style={{
+            position: 'fixed',
+            zIndex: 36,
+            height: 'calc(var(--pl-hero-h) + var(--pl-times-h))',
           }}
         >
-          {formatValue(price)}
-        </span>
-      ) : null}
-
-      {/* The date, on the axis it belongs to. */}
-      {ts != null ? (
-        <span
-          className="pl-xh-tag absolute flex items-center justify-center"
-          style={{
-            left: labelLeft(barX, TIME_TAG_WIDTH, plotWidth),
-            width: TIME_TAG_WIDTH,
-            height: TAG_HEIGHT,
-            top: plotHeight + (CHART_TIME_AXIS_HEIGHT - TAG_HEIGHT) / 2,
-          }}
-        >
-          {formatStamp(ts, withClock)}
-        </span>
-      ) : null}
-
-      {bar ? (
-        <div className="pl-popover pointer-events-auto absolute inset-x-2 top-2 flex items-start gap-2 py-2 pl-3 pr-1.5">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium tabular-nums text-muted-foreground">
-              {formatStamp(bar.ts, withClock)}
-            </p>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 font-mono text-[11.5px] font-medium tabular-nums text-foreground">
-              <Field label="O" value={formatValue(bar.open)} />
-              <Field label="H" value={formatValue(bar.high)} />
-              <Field label="L" value={formatValue(bar.low)} />
-              <Field
-                label="C"
-                tone={move ? (move.up ? 'text-up' : 'text-down') : undefined}
-                value={formatValue(bar.close)}
-              />
-            </p>
-            <p className="mt-1 flex items-baseline gap-2.5 text-[11px] tabular-nums">
-              {move ? (
-                <span
-                  className={cn(
-                    'font-mono font-medium',
-                    move.up ? 'text-up' : 'text-down',
-                  )}
-                >
-                  {`${move.percent >= 0 ? '+' : ''}${move.percent.toFixed(2)}%`}
-                </span>
-              ) : null}
-              <span className="text-muted-foreground">
-                {t('mobile.chart.inspect.volume', {
-                  value: formatVolume(bar.volume),
-                })}
-              </span>
-            </p>
-          </div>
-          <button
-            aria-label={t('mobile.chart.inspect.close')}
-            className="pl-press-soft flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground"
-            onClick={onDismiss}
-            type="button"
-            {...PRESS}
+          <p
+            className="pl-price shrink-0"
+            style={{ '--pl-ems': priceEms(close) } as CSSProperties}
           >
-            <X className="size-[18px]" />
-          </button>
+            <span className="sr-only">
+              {t('mobile.chart.inspect.closePrice')}{' '}
+            </span>
+            {close}
+          </p>
+          <dl className="mt-2.5 grid grid-cols-4 gap-2">
+            <Field
+              label={t('mobile.chart.inspect.open')}
+              value={formatValue(bar.open)}
+            />
+            <Field
+              label={t('mobile.chart.inspect.high')}
+              value={formatValue(bar.high)}
+            />
+            <Field
+              label={t('mobile.chart.inspect.low')}
+              value={formatValue(bar.low)}
+            />
+            <Field
+              label={t('mobile.chart.inspect.vol')}
+              value={formatVolume(bar.volume)}
+            />
+          </dl>
+          <p className="mt-auto mb-1 flex h-9 items-center gap-2 text-[13.5px] text-muted-foreground">
+            {move ? (
+              <b
+                className={cn(
+                  'font-display text-[17px] leading-none font-semibold tracking-[-0.02em] tabular-nums',
+                  move.up ? 'text-up' : 'text-down',
+                )}
+              >
+                {`${move.percent >= 0 ? '+' : ''}${move.percent.toFixed(2)}%`}
+              </b>
+            ) : null}
+            <span className="min-w-0 truncate">
+              {t('mobile.chart.inspect.inBar', { when: stamp(bar.ts) })}
+            </span>
+            <button
+              aria-label={t('mobile.chart.inspect.close')}
+              className="pl-press pl-hit-44 ml-auto flex size-9 shrink-0 items-center justify-center rounded-chip bg-well text-foreground"
+              onClick={onDismiss}
+              type="button"
+              {...PRESS}
+            >
+              <X className="size-[18px]" />
+            </button>
+          </p>
         </div>
       ) : null}
     </div>,
@@ -350,37 +298,19 @@ export const ChartInspector = memo(function ChartInspector({
   )
 })
 
-const Field = memo(function Field({
-  label,
-  value,
-  tone,
-}: {
-  label: string
-  value: string
-  tone?: string
-}) {
+/** Four of these share the width of the phone: long prices get smaller. */
+function Field({ label, value }: { label: string; value: string }) {
   return (
-    <span className={tone}>
-      <span className="mr-1 text-muted-foreground">{label}</span>
-      {value}
-    </span>
+    <div className="min-w-0">
+      <dt className="text-[13px] leading-none text-muted-foreground">
+        {label}
+      </dt>
+      <dd
+        className="mt-1.5 truncate font-mono leading-none tabular-nums"
+        style={{ fontSize: `min(14.5px, ${21.5 / (value.length * 0.61)}vw)` }}
+      >
+        {value}
+      </dd>
+    </div>
   )
-})
-
-// Two formatters rather than one, for the reason `crosshair-placement.tsx`
-// gives: a combined `Intl` pattern puts a comma between the date and the time
-// in most locales, and these tags are one line.
-const dateFormat = new Intl.DateTimeFormat(undefined, {
-  month: 'short',
-  day: 'numeric',
-})
-const clockFormat = new Intl.DateTimeFormat(undefined, {
-  hour: 'numeric',
-  minute: '2-digit',
-})
-
-function formatStamp(ts: number, withClock: boolean): string {
-  const at = new Date(ts)
-  const date = dateFormat.format(at)
-  return withClock ? `${date} ${clockFormat.format(at)}` : date
 }

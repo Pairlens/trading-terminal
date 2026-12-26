@@ -15,13 +15,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-import { Checkbox } from '@pairlens/ui/components/ui/checkbox'
 import { Input } from '@pairlens/ui/components/ui/input'
-import { Label } from '@pairlens/ui/components/ui/label'
 import { Textarea } from '@pairlens/ui/components/ui/textarea'
+
+import { cn } from '@pairlens/ui/lib/utils'
 
 import { AnalyticsConsentRow } from './analytics-consent-row'
 
@@ -30,6 +28,8 @@ import type {
   FeedbackSurveyQuestion,
   SurveyResponses,
 } from '@/lib/survey'
+import { MomentActions, MomentButton } from '@/components/chrome/moment'
+import { toast } from '@/lib/messages'
 import { isAnalyticsConfigured, useAnalyticsEnabled } from '@/lib/analytics'
 import {
   FEEDBACK_SURVEY_FALLBACK,
@@ -157,27 +157,25 @@ export function SurveyForm({ onDone }: { onDone: () => void }) {
   if (!survey) {
     return (
       <div className="flex h-40 items-center justify-center">
-        <Loader2 className="size-5 animate-spin text-muted-foreground" />
+        <Loader2 className="size-5 animate-spin text-quiet" />
       </div>
     )
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       {survey.questions.map((question) => (
         <div className="space-y-2" key={question.id}>
-          <Label className="items-start leading-snug">
-            {question.question}
+          <p className="text-[15px] leading-snug font-semibold">
+            {question.question}{' '}
             {question.optional === true ? (
-              <span className="font-normal text-muted-foreground">
+              <span className="text-[13px] font-normal text-quiet">
                 {t('feedback.optional')}
               </span>
             ) : null}
-          </Label>
+          </p>
           {question.description ? (
-            <p className="text-xs text-muted-foreground">
-              {question.description}
-            </p>
+            <p className="text-[12.5px] text-quiet">{question.description}</p>
           ) : null}
 
           {question.type === 'rating' ? (
@@ -199,7 +197,8 @@ export function SurveyForm({ onDone }: { onDone: () => void }) {
             />
           ) : (
             <Textarea
-              className="min-h-24"
+              aria-label={question.question}
+              className="min-h-24 rounded-xl px-3.5 py-3 text-[15px] leading-[1.4]"
               onChange={(event) =>
                 setResponse(question.id, event.target.value || undefined)
               }
@@ -216,20 +215,16 @@ export function SurveyForm({ onDone }: { onDone: () => void }) {
 
       <AnalyticsConsentRow />
 
-      <div className="flex items-center justify-end gap-2">
-        <Button onClick={onDone} type="button" variant="ghost">
-          {t('common.cancel')}
-        </Button>
-        <Button
+      <MomentActions>
+        <MomentButton
           disabled={missingRequired || sending}
           onClick={() => void send()}
-          type="button"
         >
           {analyticsEnabled
             ? t('feedback.surveySubmit')
             : t('feedback.enableAndSend')}
-        </Button>
-      </div>
+        </MomentButton>
+      </MomentActions>
     </div>
   )
 }
@@ -246,25 +241,37 @@ function RatingQuestion({
   const scale = question.scale ?? 5
   const options = Array.from({ length: scale }, (_, index) => index + 1)
 
+  const [over, setOver] = useState<number | null>(null)
+  const chosen = typeof value === 'number' ? value : 0
+  // The row fills up to where you are, like a bar you set with one press.
+  const reach = over ?? chosen
+
   return (
     <div className="space-y-1.5">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex gap-1" onPointerLeave={() => setOver(null)}>
         {options.map((option) => (
-          <Button
+          <button
+            aria-label={`${option} / ${scale}`}
             aria-pressed={value === option}
-            className="w-9"
+            className={cn(
+              'h-12 min-w-0 flex-1 rounded-chip bg-well font-display text-lg font-bold text-quiet transition-[background-color,color,transform] duration-200 ease-settle outline-none first:rounded-l-[14px] last:rounded-r-[14px] focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0.5',
+              option <= reach && 'bg-field-gold text-ink',
+              option === reach && '-translate-y-0.5',
+            )}
             key={option}
             onClick={() => onSelect(option)}
-            size="sm"
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setOver(option)
+            }}
+            style={{ transitionDelay: `${Math.abs(reach - option) * 14}ms` }}
             type="button"
-            variant={value === option ? 'default' : 'outline'}
           >
             {option}
-          </Button>
+          </button>
         ))}
       </div>
       {question.lowerBoundLabel || question.upperBoundLabel ? (
-        <div className="flex justify-between text-xs text-muted-foreground">
+        <div className="flex justify-between text-[12.5px] text-quiet">
           <span>{question.lowerBoundLabel}</span>
           <span>{question.upperBoundLabel}</span>
         </div>
@@ -322,47 +329,46 @@ function ChoiceQuestion({
 
   return (
     <div className="space-y-2">
-      {choices.map((choice, index) =>
-        index === openIndex ? (
-          <div className="space-y-2" key={choice}>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                checked={openChecked}
-                id={`${question.id}-open`}
-                onCheckedChange={(checked) => {
-                  const next = checked === true
-                  setOpenChecked(next)
-                  commit(fixedSelected, openChoiceText, next)
-                }}
-              />
-              <Label className="font-normal" htmlFor={`${question.id}-open`}>
-                {choice}
-              </Label>
-            </div>
-            {openChecked ? (
-              <Input
-                onChange={(event) => {
-                  onOpenChoiceText(event.target.value)
-                  commit(fixedSelected, event.target.value, true)
-                }}
-                placeholder={t('feedback.surveyOtherPlaceholder')}
-                value={openChoiceText}
-              />
-            ) : null}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2" key={choice}>
-            <Checkbox
-              checked={fixedSelected.includes(choice)}
-              id={`${question.id}-${index}`}
-              onCheckedChange={(checked) => toggle(choice, checked === true)}
-            />
-            <Label className="font-normal" htmlFor={`${question.id}-${index}`}>
+      <div className="flex flex-wrap gap-1.5">
+        {choices.map((choice, index) => {
+          const open = index === openIndex
+          const on = open ? openChecked : fixedSelected.includes(choice)
+          return (
+            <button
+              aria-pressed={on}
+              className={cn(
+                'min-h-9 rounded-chip bg-well px-3.5 py-1.5 text-left text-sm font-medium transition-colors outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring',
+                on && 'bg-field-gold text-ink hover:bg-field-gold',
+              )}
+              key={choice}
+              onClick={() => {
+                if (!open) {
+                  toggle(choice, !on)
+                  return
+                }
+                setOpenChecked(!on)
+                commit(fixedSelected, openChoiceText, !on)
+              }}
+              type="button"
+            >
               {choice}
-            </Label>
-          </div>
-        ),
-      )}
+            </button>
+          )
+        })}
+      </div>
+      {openChecked ? (
+        <Input
+          aria-label={openLabel}
+          autoFocus
+          className="h-10 rounded-xl"
+          onChange={(event) => {
+            onOpenChoiceText(event.target.value)
+            commit(fixedSelected, event.target.value, true)
+          }}
+          placeholder={t('feedback.surveyOtherPlaceholder')}
+          value={openChoiceText}
+        />
+      ) : null}
     </div>
   )
 }

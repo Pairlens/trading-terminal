@@ -34,6 +34,11 @@ jobs:
         run: bunx prettier --check .
       - name: License headers
         run: bun run license-headers
+      # Refuses the look the terminal had before December 2026, and names what
+      # to use instead. Outside turbo on purpose: it reads across packages, and
+      # turbo would answer from a cache that only knows one.
+      - name: One look
+        run: bun run check-look
       - name: Lint
         run: bun run lint
       - name: Typecheck
@@ -43,7 +48,7 @@ jobs:
       # Root-level tooling lives outside every workspace, so turbo never sees
       # it. The release decision logic (scripts/release/due.ts) runs unattended
       # on a schedule — it is the last thing that should go untested.
-      - name: Release tooling tests
+      - name: Root script tests
         run: bun test --cwd scripts
       # Build verifies production bundles (Vite terminal build, Astro marketing
       # site, plugin SDK bundle) beyond what typecheck covers. Serialized: the

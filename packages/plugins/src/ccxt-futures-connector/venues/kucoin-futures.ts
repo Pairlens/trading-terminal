@@ -286,7 +286,6 @@ export const kucoinFuturesMarketConnectorManifest: PluginManifest =
     displayName: 'KuCoin Futures',
     marketId: 'kucoin-futures',
     icon: ICON_URL,
-    gradient: 'from-emerald-500 to-cyan-600',
     abbr: 'KCF',
     timeframes: [...KUCOIN_FUTURES_TIMEFRAMES],
     maxLeverage: KUCOIN_FUTURES_MAX_LEVERAGE,

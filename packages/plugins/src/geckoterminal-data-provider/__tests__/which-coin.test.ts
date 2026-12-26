@@ -99,7 +99,15 @@ function answer(url: URL, pools: Array<Pool>): unknown {
   const pool = pools.find((p) => path.includes(`/pools/${p.address}`))
   if (!pool) return null
   if (path.includes('/ohlcv/')) {
-    const coin = url.searchParams.get('token') === 'quote' ? 'quote' : 'base'
+    // It takes a side or the address of one of the two coins, and refuses any
+    // other token with a 400.
+    const token = url.searchParams.get('token') ?? 'base'
+    const coin = [pool.quote, 'quote'].includes(token)
+      ? 'quote'
+      : [pool.base, 'base'].includes(token)
+        ? 'base'
+        : null
+    if (!coin) return null
     const price = PRICE[pool[coin]]
     const newest = Math.floor(Date.now() / 1000 / HOUR_S) * HOUR_S
     const limit = Number(url.searchParams.get('limit'))
@@ -260,6 +268,18 @@ describe('a pool somebody pinned', () => {
       params('market-data:history', `${WETH}-USDC`),
     )) as Array<{ close: number }>
     expect(page.at(-1)?.close).toBe(1576)
+  })
+
+  it.each([
+    ['its second coin', `${WETH}-USDC`, 1576],
+    ['its first coin', `${WBTC}-WETH`, 49_402],
+    // A list that gives no address calls the pool by its first coin.
+    ['its first coin by name', 'WBTC-WETH', 49_402],
+  ])('draws %s in the small chart of that pool', async (_, pair, price) => {
+    const page = (await plugin.execute(
+      params('market-data:history', pair, { poolAddress: '0xbtceth' }),
+    )) as Array<{ close: number }>
+    expect(page.at(-1)?.close).toBe(price)
   })
 
   it('opens the first coin as itself', async () => {

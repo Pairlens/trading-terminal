@@ -1,0 +1,13 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// The candles behind the pictures of a page, in it once.
+import { symbolOf } from './picture'
+import type { Scene } from './scenes'
+
+interface Props {
+  scenes: ReadonlyArray<Scene>
+}
+---
+
+<svg class="catalog-symbols" aria-hidden="true" set:html={Astro.props.scenes.map(symbolOf).join('')} />

@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { create } from 'zustand'
 
-import type { AssistantRunPhase } from '@/lib/assistant-core/run-status'
+import type {
+  AssistantRunPhase,
+  AssistantRunStatus,
+} from '@/lib/assistant-core/run-status'
 import type { AssistantOpenSource } from '@/lib/analytics-events'
 import { track } from '@/lib/analytics-events'
 
@@ -11,7 +14,7 @@ import { track } from '@/lib/analytics-events'
  * surface uses to hand the assistant a prompt.
  *
  * The dock is mounted for the whole session and never unmounts, so
- * "closed" here means collapsed to the orb — a run in flight keeps
+ * "closed" here means collapsed to the bubble — a run in flight keeps
  * going, and reopening shows it mid-stream. That is the whole point of
  * living outside the content area.
  */
@@ -62,14 +65,23 @@ type AssistantStore = {
    */
   windowPosition: AssistantWindowPosition | null
   /**
-   * What the run is doing, published by the conversation so the orb can
-   * report it. It lives here rather than in a context because the orb
+   * What the run is doing, published by the conversation so the bubble can
+   * report it. It lives here rather than in a context because the bubble
    * may be rendered in the nav rail, far from the chat, and a context
    * high enough to reach both would re-render the terminal on every
    * phase change.
    */
   runPhase: AssistantRunPhase
   runToolName: string | null
+  /** Every conversation with an answer under way, on screen or not. */
+  runs: Record<string, AssistantRunStatus>
+  /**
+   * What happened in a conversation nobody was looking at: it finished, or
+   * it stopped on a question. Cleared by opening it.
+   */
+  news: Record<string, 'answered' | 'waiting'>
+  setRuns: (runs: Record<string, AssistantRunStatus>) => void
+  setNews: (id: string, news: 'answered' | 'waiting' | null) => void
   open: (seed?: AssistantSeed) => void
   close: () => void
   toggle: () => void
@@ -99,6 +111,17 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
   runPhase: 'idle',
   runToolName: null,
   setRunStatus: (runPhase, runToolName) => set({ runPhase, runToolName }),
+  runs: {},
+  news: {},
+  setRuns: (runs) => set({ runs }),
+  setNews: (id, news) =>
+    set((state) => {
+      if ((state.news[id] ?? null) === news) return state
+      const next = { ...state.news }
+      if (news) next[id] = news
+      else delete next[id]
+      return { news: next }
+    }),
   consumeSeed: () => {
     const { seed } = get()
     if (seed) set({ seed: null })
@@ -130,7 +153,7 @@ export function askAssistant(prompt: string, options?: { send?: boolean }) {
 
 /**
  * Toggle from one of the three affordances that exist only to reach the
- * assistant: the orb, the chord, the palette row. The counting lives here
+ * assistant: the bubble, the chord, the palette row. The counting lives here
  * rather than in each caller so the collapsed→open transition is recorded
  * once, in one place, and a toggle that only collapses the window is never
  * counted as an open.

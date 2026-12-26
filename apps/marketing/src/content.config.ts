@@ -42,4 +42,69 @@ const legal = defineCollection({
   }),
 })
 
-export const collections = { docs, legal }
+/**
+ * The community plugins, straight from the registry's folders: a plugin that is
+ * merged there gets its page here (`pages/plugins/community/[slug].astro`). The
+ * registry checks these files before they are merged; this only picks what the
+ * page shows. The registry is in package.json for the same reason: Vercel skips
+ * a site whose own packages did not change.
+ */
+const COMMUNITY = '../registry/community'
+const folder = ({ entry }: { entry: string }) => entry.split('/')[0]
+const words = z.record(z.string(), z.string())
+
+const communityManifests = defineCollection({
+  loader: glob({
+    pattern: '*/manifest.json',
+    base: COMMUNITY,
+    generateId: folder,
+  }),
+  schema: z.object({
+    id: z.string(),
+    name: z.string(),
+    version: z.string(),
+    author: z.string(),
+    capabilities: z.array(z.object({ id: z.string() })),
+    network: z.object({ hosts: z.array(z.string()).optional() }).optional(),
+    theme: z
+      .object({
+        previewColors: z
+          .object({ light: z.array(z.string()), dark: z.array(z.string()) })
+          .optional(),
+      })
+      .optional(),
+    contributes: z
+      .object({
+        panels: z
+          .array(
+            z.object({
+              label: words,
+              description: words.optional(),
+              requires: z.array(z.string()).optional(),
+            }),
+          )
+          .optional(),
+      })
+      .optional(),
+  }),
+})
+
+const communityStores = defineCollection({
+  loader: glob({
+    pattern: '*/store.json',
+    base: COMMUNITY,
+    generateId: folder,
+  }),
+  schema: z.object({
+    githubUser: z.string(),
+    tagline: z.string(),
+    longDescription: z.string().optional(),
+  }),
+})
+
+export const collections = {
+  docs,
+  legal,
+  communityManifests,
+  communityStores,
+}

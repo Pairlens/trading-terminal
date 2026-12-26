@@ -1,0 +1,754 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer page {
+  /* ── The first screen: one word, and the colour that comes with it ── */
+  .ai-top {
+    position: relative;
+    /* Holds the bar, which comes back over the rest of the page. */
+    z-index: 10;
+    background: var(--hue);
+    color: var(--ink);
+  }
+  .ai-pour {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--hue);
+    animation: ai-pour var(--time-pour) var(--ease-pour) both;
+  }
+  .ai-hero {
+    padding: 26px var(--space-gutter) 32px;
+  }
+  .ai-hero > h1 {
+    margin: 0;
+  }
+  .ai-word {
+    display: flex;
+    align-items: center;
+    height: clamp(120px, 26vw, 372px);
+    margin-top: 8px;
+    container-type: inline-size;
+  }
+  .ai-word > span {
+    /* 172cqw divided by how wide the word is at a size of 1. */
+    font: 700 min(calc(172cqw / var(--width)), clamp(120px, 26vw, 372px)) / 0.86
+      var(--font-display);
+    letter-spacing: -0.075em;
+    white-space: nowrap;
+  }
+  .ai-word-lands {
+    animation: ai-land 0.5s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+  }
+  .ai-hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 26px 48px;
+  }
+  .ai-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ai-picks > button {
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: var(--white);
+    color: var(--ink);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  .ai-picks > button:is(:hover, [aria-pressed='true']) {
+    transform: translateY(-8px);
+  }
+  .ai-hero-text {
+    flex: 0 1 640px;
+  }
+  .ai-hero-text > p {
+    margin: 0 0 20px;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .ai-film {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 10px;
+    margin-top: 34px;
+  }
+  .ai-film-screen {
+    position: relative;
+    aspect-ratio: 1600 / 1002;
+    border-radius: var(--radius-tile);
+    background: var(--background);
+    overflow: hidden;
+  }
+  .ai-film-screen > video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ai-film-screen > button {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .ai-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+  }
+  .ai-facts > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    padding: 18px 20px 20px;
+    border-radius: var(--radius-tile);
+    background: var(--ink);
+    color: var(--hue);
+  }
+  .ai-facts dt {
+    font: 500 18px / 1.25 var(--font-text);
+    color: var(--white);
+  }
+  .ai-facts dd {
+    margin: 0;
+    font: 700 clamp(44px, 7.4vw, 108px) / 0.82 var(--font-display);
+    letter-spacing: -0.075em;
+  }
+
+  /* ── The six requests ── */
+  .ai-asks {
+    display: grid;
+    gap: 8px;
+    margin-top: 34px;
+  }
+  .ai-ask {
+    border-radius: var(--radius-tile);
+    background: var(--card);
+    color: var(--foreground);
+    overflow: hidden;
+    transition:
+      background-color 0.35s,
+      color 0.35s;
+  }
+  .ai-ask[data-open] {
+    background: var(--hue);
+    color: var(--ink);
+  }
+  .ai-ask > h3 {
+    margin: 0;
+  }
+  .ai-ask > h3 > button {
+    display: block;
+    width: 100%;
+    min-height: 66px;
+    padding: 14px 22px 16px;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font: 600 clamp(22px, 2.6vw, 38px) / 1.08 var(--font-display);
+    letter-spacing: -0.045em;
+    text-align: left;
+    text-wrap: balance;
+    cursor: pointer;
+  }
+  .ai-ask > h3 > button:focus-visible {
+    outline-offset: -6px;
+  }
+  .ai-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--time-open) var(--ease-settle);
+  }
+  .ai-ask[data-open] > .ai-fold {
+    grid-template-rows: 1fr;
+  }
+  .ai-fold > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .ai-answer {
+    display: grid;
+    grid-template-columns: 370px minmax(0, 1fr);
+    gap: 28px;
+    padding: 6px 10px 10px 22px;
+  }
+  .ai-answer-words {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 6px 0 18px;
+  }
+  .ai-answer-words > ul {
+    margin: 0;
+    padding: 0;
+    font: 600 17px / 1.7 var(--font-text);
+    list-style: none;
+  }
+  .ai-answer-words li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ai-answer-words > p {
+    margin: auto 0 0;
+    font: 600 26px / 1.18 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: pretty;
+  }
+  .ai-answer-screen {
+    height: 414px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--background);
+  }
+  .ai-answer-screen > .desk-pane {
+    height: 100%;
+  }
+
+  .ai-rsi {
+    position: relative;
+    height: 104px;
+    margin-top: 8px;
+  }
+  .ai-rsi > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .ai-rsi path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+  .ai-rsi .ai-rsi-low {
+    fill: var(--field-cyan);
+    opacity: 0.18;
+  }
+  .ai-rsi-edge {
+    stroke: color-mix(in oklab, var(--foreground) 12%, transparent);
+  }
+  .ai-rsi-line {
+    stroke: var(--field-cyan);
+    stroke-width: 2.4;
+  }
+  .ai-rsi > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font: 400 15px / 1.4 var(--font-text);
+    color: var(--quiet);
+  }
+  .ai-rsi > span + span {
+    right: 0;
+    left: auto;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: var(--field-cyan);
+    color: var(--ink);
+    font: 600 15px / 1.25 var(--font-text);
+    transform: translateY(-50%);
+  }
+
+  .ai-report {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 6px 4px;
+  }
+  .ai-report p {
+    margin: 12px 0 0;
+  }
+  .ai-report .ai-chapter {
+    margin: 0 0 4px;
+    font: 600 clamp(26px, 3vw, 44px) / 1.12 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+  .ai-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ai-sources > span {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--well);
+    font: 600 16px / 1 var(--font-text);
+  }
+
+  .ai-script {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 8px;
+    height: 100%;
+  }
+
+  .ai-backtest {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 8px 6px 4px;
+  }
+  .ai-backtest > dl {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 20px;
+    margin: 0;
+  }
+  .ai-backtest dl > div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .ai-backtest dt {
+    color: var(--quiet);
+  }
+  .ai-backtest dd {
+    margin: 0;
+    font: 700 clamp(26px, 2.9vw, 42px) / 1 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .ai-backtest > svg {
+    flex: 1;
+    width: 100%;
+    min-height: 120px;
+    margin-top: 18px;
+  }
+  .ai-backtest > p {
+    margin: 10px 0 0;
+    font-size: 15px;
+  }
+  .ai-equity-fill {
+    fill: var(--up);
+    opacity: 0.16;
+  }
+  .ai-equity {
+    fill: none;
+    stroke: var(--up);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+  }
+  .ai-rose {
+    color: var(--up-text);
+  }
+  .ai-fell {
+    color: var(--down-text);
+  }
+
+  .ai-board {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1.5fr 1fr 0.9fr;
+    grid-template-rows: 1fr 1fr 0.8fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .ai-board > div {
+    padding: 14px 16px;
+    border-radius: 11px;
+    background: var(--hue);
+    color: var(--ink);
+    font: 700 clamp(22px, 2.2vw, 32px) / 1 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+
+  .ai-also {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 34px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ai-also > li {
+    max-width: 100%;
+    padding: 11px 20px 13px;
+    border-radius: 24px 24px 24px 7px;
+    background: var(--hue);
+    color: var(--ink);
+    font: 500 20px / 1.2 var(--font-text);
+    letter-spacing: -0.02em;
+  }
+  .ai-also > .ai-also-cream {
+    background: var(--cream);
+  }
+
+  /* ── Promises under a heavy line ── */
+  .ai-ruled {
+    margin: 0;
+  }
+  .ai-ruled > div {
+    padding: 20px 0 22px;
+    border-top: 2px solid currentColor;
+  }
+  .ai-ruled dt {
+    font: 700 clamp(30px, 3.2vw, 46px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .ai-ruled dd {
+    max-width: 560px;
+    margin: 10px 0 0;
+    font: 500 19px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+  .ai-charge {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    align-items: start;
+    gap: 34px 64px;
+    margin-top: 40px;
+  }
+  .ai-private {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 36px;
+    margin-top: 36px;
+  }
+
+  /* ── The order ── */
+  .ai-chat {
+    padding: 24px;
+    border-radius: var(--radius-tile);
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .ai-chat > p {
+    margin: 0 0 18px;
+    font: 400 19px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+  .ai-chat > .ai-chat-asked {
+    width: fit-content;
+    max-width: 92%;
+    margin-left: auto;
+    padding: 13px 20px 15px;
+    border-radius: 24px 24px 7px 24px;
+    background: var(--field-iris);
+    color: var(--ink);
+    font: 500 20px / 1.25 var(--font-text);
+  }
+  .ai-order {
+    padding: 18px;
+    border-radius: 12px;
+    background: var(--card);
+  }
+  .ai-order-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ai-order-head > p {
+    margin: 0;
+    font: 700 30px / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+  .ai-account {
+    display: flex;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--well);
+  }
+  .ai-account > button {
+    height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--quiet);
+    font: 600 16px / 1 var(--font-text);
+    cursor: pointer;
+  }
+  .ai-account > button[aria-pressed='true'] {
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .ai-order-lines {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px 12px;
+    margin: 18px 0;
+    font: 400 18px / 1.4 var(--font-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .ai-order-lines > dt {
+    color: var(--quiet);
+  }
+  .ai-order-lines > dd {
+    margin: 0;
+    text-align: right;
+  }
+  .ai-hold {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--field-green);
+    color: var(--ink);
+    font: 700 20px / 1 var(--font-text);
+    overflow: hidden;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .ai-hold > span {
+    position: relative;
+  }
+  .ai-hold > .ai-hold-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--cream);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.2s;
+  }
+  .ai-hold-holding > .ai-hold-fill {
+    transform: none;
+    transition: transform 0.9s linear;
+  }
+  .ai-hold-done > .ai-hold-fill {
+    transform: none;
+    transition: none;
+  }
+  .ai-order-note {
+    margin: 12px 0 0;
+    font: 400 15px / 1.4 var(--font-text);
+    color: var(--quiet);
+  }
+
+  /* ── Four ways in, and who works with what ── */
+  .ai-ways {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 36px;
+  }
+  .ai-ways > article {
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+    padding: 22px 24px 24px;
+    border-radius: var(--radius-tile);
+    background: var(--hue);
+    color: var(--ink);
+  }
+  .ai-ways h3 {
+    margin: 0;
+    font: 700 clamp(32px, 2.9vw, 42px) / 0.96 var(--font-display);
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+  .ai-ways p {
+    margin: auto 0 0;
+    padding-top: 22px;
+    font: 500 18px / 1.38 var(--font-text);
+    text-wrap: pretty;
+  }
+  .ai-ways .ai-way-effort {
+    margin: 12px 0 0;
+    padding: 0;
+    font-weight: 700;
+  }
+
+  .ai-providers {
+    display: block;
+    margin-top: 44px;
+    font: 400 16px / 1.5 var(--font-text);
+    text-align: left;
+  }
+  .ai-providers :is(thead, tbody) {
+    display: block;
+  }
+  .ai-providers tr {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.5fr) 210px minmax(0, 1.25fr)
+      minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 24px;
+    min-height: 76px;
+    padding: 8px 0;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  .ai-providers thead > tr {
+    min-height: 0;
+    border: 0;
+  }
+  .ai-providers :is(th, td) {
+    padding: 0;
+    font-weight: 400;
+  }
+  .ai-providers thead th {
+    font: 600 17px / 1.5 var(--font-text);
+  }
+  .ai-providers thead th:first-child {
+    font: 700 30px / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+  .ai-providers tbody a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .ai-providers tbody a > span:last-child {
+    min-width: 0;
+  }
+  .ai-providers a > .pds-logo {
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  .ai-providers a:hover > .pds-logo {
+    transform: rotate(-5deg) scale(1.08);
+  }
+  .ai-providers a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+  .ai-providers tbody strong {
+    display: block;
+    font: 700 25px / 1.1 var(--font-display);
+    letter-spacing: -0.035em;
+  }
+  .ai-cell {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 600;
+  }
+  .ai-providers small {
+    display: block;
+    font: 400 15px / 1.35 var(--font-text);
+  }
+  .ai-providers-note {
+    max-width: 760px;
+    margin: 20px 0 0;
+    font: 400 16px / 1.5 var(--font-text);
+  }
+
+  @media (max-width: 1100px) {
+    .ai-answer {
+      grid-template-columns: 300px minmax(0, 1fr);
+    }
+    .ai-ways {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ai-providers tr {
+      grid-template-columns:
+        minmax(0, 1.4fr) 160px minmax(0, 1.2fr)
+        minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .ai-wide,
+    .ai-script-code {
+      display: none;
+    }
+    .ai-film,
+    .ai-charge,
+    .ai-ways,
+    .ai-private,
+    .ai-answer,
+    .ai-script {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ai-facts {
+      flex-direction: row;
+    }
+    .ai-facts > div {
+      min-width: 0;
+      padding: 14px;
+      gap: 14px;
+    }
+    .ai-ways > article {
+      min-height: 0;
+    }
+    .ai-answer {
+      padding-right: 22px;
+    }
+    .ai-answer-screen {
+      display: grid;
+      height: auto;
+      min-height: 380px;
+      margin: 0 -12px;
+    }
+    .ai-answer-screen > .desk-pane {
+      height: auto;
+    }
+    .ai-board {
+      grid-template-columns: 1fr 1fr 0.9fr;
+    }
+    .ai-board > div {
+      padding: 10px;
+      font-size: 19px;
+    }
+    .ai-chat {
+      padding: 18px 14px 14px;
+    }
+
+    /* A card per provider: the name, then what it takes and what it costs. */
+    .ai-providers thead > tr {
+      display: block;
+    }
+    .ai-providers thead th:not(:first-child) {
+      display: none;
+    }
+    .ai-providers tr {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      padding: 18px 0;
+    }
+    .ai-providers tbody th {
+      grid-column: 1 / 3;
+    }
+    .ai-providers td:nth-child(3) {
+      grid-row: 2 / 4;
+      grid-column: 2;
+    }
+    .ai-providers td:nth-child(4) {
+      grid-row: 3;
+      grid-column: 1;
+    }
+    .ai-providers td::before {
+      content: attr(data-column);
+      display: block;
+      font: 500 15px / 1.5 var(--font-text);
+      opacity: 0.75;
+    }
+  }
+}
+@keyframes ai-pour {
+  from {
+    clip-path: circle(0 at 12% 74%);
+  }
+  to {
+    clip-path: circle(140% at 12% 74%);
+  }
+}
+@keyframes ai-land {
+  from {
+    transform: translateY(24%) rotate(-2deg);
+  }
+}

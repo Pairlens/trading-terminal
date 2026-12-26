@@ -3,19 +3,10 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Blocks, Unplug } from 'lucide-react'
-
-import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@pairlens/ui/components/ui/empty'
 
 import type { DiscoverySectionId } from '@/lib/layout/workspaces/discovery-sections'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { MessageAction, PageMessage } from '@/components/chrome/page-message'
 import { DiscoveryAssistantSurface } from '@/components/discovery/discovery-assistant-surface'
 import { DiscoveryTopBar } from '@/components/discovery/discovery-top-bar'
 import { EquitiesConnectDialog } from '@/components/equities/equities-connect-dialog'
@@ -108,30 +99,14 @@ function PresetFromSearch() {
 function NoDiscoveryState() {
   const { t } = useTranslation()
   return (
-    <main className={PAGE_FRAME}>
-      <div className="flex flex-1 items-center justify-center p-6">
-        <Empty className="max-w-md">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Unplug className="size-5" />
-            </EmptyMedia>
-            <EmptyTitle>{t('routes.discovery.noInstrumentCatalog')}</EmptyTitle>
-            <EmptyDescription>
-              {t('routes.discovery.noInstrumentCatalogDescription')}
-            </EmptyDescription>
-          </EmptyHeader>
-          <Button
-            variant="outline"
-            className="mt-4 gap-2"
-            nativeButton={false}
-            render={<Link to="/plugins" />}
-          >
-            <Blocks className="size-4" />
-            {t('routes.discovery.goToPlugins')}
-          </Button>
-        </Empty>
-      </div>
-    </main>
+    <PageMessage
+      title={t('routes.discovery.noInstrumentCatalog')}
+      body={t('routes.discovery.noInstrumentCatalogDescription')}
+    >
+      <MessageAction nativeButton={false} render={<Link to="/plugins" />}>
+        {t('routes.discovery.goToPlugins')}
+      </MessageAction>
+    </PageMessage>
   )
 }
 

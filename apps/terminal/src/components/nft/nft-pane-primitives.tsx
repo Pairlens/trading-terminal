@@ -21,17 +21,24 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import { Gem } from 'lucide-react'
+import { BadgeCheck, Gem, KeyRound } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 import type { LucideIcon } from 'lucide-react'
 
 import type { NftChain, NftMarketplace } from '@pairlens/shared/nft-types'
 
 import type { NftQueryState } from '@/hooks/use-nft-market'
+import {
+  NoticeTiles,
+  PaneNotice,
+  paneNoticeButton,
+} from '@/components/panes/pane-notice'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
+import { hasOwnMarket } from '@/lib/nft/own-market'
 import { Shimmer } from '@/components/panes/pane-skeletons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
-import { formatNftChange, formatNftPrice } from '@/lib/nft/format'
+import { dexChain } from '@/lib/dex/chain-catalog'
+import { formatNftChange, formatNftPrice, nftDirection } from '@/lib/nft/format'
 
 /** The class's fixed hue, icon and tints. Every NFT pane spends these. */
 export const NFT_VISUAL = assetClassVisual('nft')
@@ -79,6 +86,15 @@ export function nftMarketplaceLabelKey(marketplace: NftMarketplace): string {
 }
 
 /**
+ * A chain's own mark. Borrowed from the on-chain catalog, whose rail shows the
+ * same six chains: two boards must not know Base by two pictures.
+ */
+export function nftChainIcon(chain: NftChain): string {
+  if (chain === 'optimism') return '/chains/optimism.png'
+  return dexChain(chain === 'solana' ? 'jupiter' : chain)?.iconUrl ?? ''
+}
+
+/**
  * Which nothing a pane is showing, or that it is showing something.
  *
  * `ready` wins over every failure: a provider that threw on the last refresh
@@ -117,48 +133,51 @@ export function NftPaneFallback({
   icon,
   emptyTitle,
   emptyBody,
+  offersOf,
 }: {
   phase: NftPanePhase
   status: NftQueryState
   icon: LucideIcon
   emptyTitle: string
   emptyBody: string
+  /** The collection whose listings and offers this panel is about. */
+  offersOf?: string
 }) {
   const { t } = useTranslation()
 
   if (phase === 'unsupported') {
     return (
-      <PaneEmpty
-        action={
-          <Link
-            className="mt-3 text-xs text-primary hover:underline"
-            to="/plugins"
-          >
-            {t('nft.browseProviders')}
-          </Link>
-        }
+      <PaneNotice
         body={t('nft.noProviderBody')}
-        icon={icon}
         title={t('nft.noProviderTitle')}
-      />
+      >
+        <Link to="/plugins" {...paneNoticeButton()}>
+          {t('nft.browseProviders')}
+        </Link>
+      </PaneNotice>
     )
   }
 
   if (phase === 'needsKey') {
     return (
-      <PaneEmpty
-        action={
-          <Link
-            className="mt-3 text-xs text-primary hover:underline"
-            to="/plugins"
-          >
-            {t('nft.addKeyAction')}
-          </Link>
+      <PaneNotice
+        art={
+          <NoticeTiles
+            a={{ src: '/posters/opensea-nft-connector.png' }}
+            b={{ icon: KeyRound, fill: 'bg-field-gold text-ink' }}
+          />
         }
         body={t('nft.needsKeyBody')}
-        icon={icon}
         title={t('nft.needsKeyTitle')}
-      />
+      >
+        <Link
+          search={{ manage: 'opensea-nft-connector' }}
+          to="/plugins"
+          {...paneNoticeButton()}
+        >
+          {t('nft.addKeyAction')}
+        </Link>
+      </PaneNotice>
     )
   }
 
@@ -174,6 +193,16 @@ export function NftPaneFallback({
         title={
           status.throttled ? t('nft.throttledTitle') : t('nft.unavailableTitle')
         }
+      />
+    )
+  }
+
+  if (offersOf !== undefined && hasOwnMarket(offersOf)) {
+    return (
+      <PaneEmpty
+        body={t('nft.ownMarketBody')}
+        icon={icon}
+        title={t('nft.ownMarketTitle')}
       />
     )
   }
@@ -224,9 +253,7 @@ export function NftThumbnail({
       <span
         aria-hidden="true"
         className={cn(
-          'flex size-6 shrink-0 items-center justify-center rounded-[5px]',
-          NFT_VISUAL.bg,
-          NFT_VISUAL.text,
+          'flex size-7 shrink-0 items-center justify-center rounded-pick bg-raised text-muted-foreground',
           className,
         )}
       >
@@ -239,7 +266,7 @@ export function NftThumbnail({
     <img
       alt=""
       className={cn(
-        'size-6 shrink-0 rounded-[5px] bg-muted object-cover',
+        'size-7 shrink-0 rounded-pick bg-raised object-cover',
         className,
       )}
       loading="lazy"
@@ -286,7 +313,7 @@ export function NftSkeletonRows({
             <span className="flex items-center gap-2">
               {thumb ? (
                 <Shimmer
-                  className="size-6 shrink-0 rounded-[5px]"
+                  className="size-7 shrink-0 rounded-pick"
                   delayIndex={index}
                 />
               ) : null}
@@ -312,17 +339,29 @@ export function NftSkeletonRows({
 export function NftSkeletonList({
   rows = 6,
   thumb = true,
+  tall = false,
 }: {
   rows?: number
   thumb?: boolean
+  /** For the lists whose rows are two lines beside a bigger picture. */
+  tall?: boolean
 }) {
   return (
     <div className="flex flex-col">
       {Array.from({ length: rows }, (_, index) => (
-        <div className="flex items-center gap-2 py-1.5" key={index}>
+        <div
+          className={cn(
+            'flex items-center gap-2.5 px-1',
+            tall ? 'h-[46px]' : 'h-10',
+          )}
+          key={index}
+        >
           {thumb ? (
             <Shimmer
-              className="size-6 shrink-0 rounded-[5px]"
+              className={cn(
+                'shrink-0 rounded-pick',
+                tall ? 'size-[34px]' : 'size-[30px]',
+              )}
               delayIndex={index}
             />
           ) : null}
@@ -353,31 +392,20 @@ export function NftMarketplaceBadge({
 }) {
   const { t } = useTranslation()
   return (
-    <span className="rounded-[4px] bg-muted/60 px-1 py-px text-[9.5px] font-medium uppercase tracking-[.06em] text-muted-foreground">
+    <span className="font-sans text-xs text-muted-foreground">
       {t(nftMarketplaceLabelKey(marketplace))}
     </span>
   )
 }
 
-/** A proportional bar. Same geometry as the on-chain rail's, one hue less. */
-export function NftShareBar({
-  fraction,
-  tone = 'accent',
-}: {
-  fraction: number
-  tone?: 'accent' | 'muted'
-}) {
+/** The marketplace vouches for this one. Copies of it carry the same name. */
+export function NftVerified({ className }: { className?: string }) {
+  const { t } = useTranslation()
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-      <div
-        className="h-full rounded-full"
-        style={{
-          width: `${Math.min(100, Math.max(0, fraction * 100))}%`,
-          background:
-            tone === 'accent' ? 'var(--asset-nft)' : 'var(--muted-foreground)',
-        }}
-      />
-    </div>
+    <BadgeCheck
+      aria-label={t('nftCollections.verified')}
+      className={cn('size-3.5 shrink-0 text-muted-foreground', className)}
+    />
   )
 }
 
@@ -398,15 +426,16 @@ export function NftChangeCell({
   text: string | null
   className?: string
 }) {
+  const direction = nftDirection(fraction)
   return (
     <span
       className={cn(
         'tabular-nums',
-        text === null
-          ? 'text-muted-foreground'
-          : (fraction ?? 0) >= 0
-            ? 'text-up'
-            : 'text-down',
+        direction > 0
+          ? 'text-up'
+          : direction < 0
+            ? 'text-down'
+            : 'text-muted-foreground',
         className,
       )}
     >

@@ -1,0 +1,1097 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer page {
+  /* ── The first screen ── */
+  .home-hero {
+    padding: 28px var(--space-gutter) 24px;
+  }
+  .home-hero-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px 40px;
+    margin-bottom: 26px;
+  }
+  .home-hero-title {
+    max-width: 620px;
+    margin: 0;
+  }
+  .home-doors {
+    gap: 10px;
+  }
+  /* One button in two places, so one of the two is always hidden. It keeps its
+     room, and nothing next to it moves: scripts/launch-button.ts. */
+  .pds-header:not([data-launch]) .site-launch-back,
+  main:has(.pds-header[data-launch]) [data-launch-terminal='hero'] {
+    visibility: hidden;
+  }
+
+  /* Only on a phone, further down. */
+  .home-asked {
+    display: none;
+  }
+  .home-pour {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--hue);
+  }
+  .home-ask-field {
+    position: relative;
+    min-height: calc(var(--home-lines) * 1em);
+    font: var(--type-ask);
+    letter-spacing: var(--track-ask);
+    --home-lines: 2.06;
+  }
+  .home-ask-field > .pds-ask-text {
+    min-height: calc(var(--home-lines) * 1em);
+    overflow: hidden;
+  }
+  .home-ghost {
+    position: absolute;
+    inset: 0 0 auto;
+    pointer-events: none;
+  }
+  .pds-ask-text:focus + .home-ghost {
+    opacity: 0.45;
+  }
+  .pds-ask-text:focus + .home-ghost > .pds-caret {
+    display: none;
+  }
+  .home-ask .pds-ask-pick > img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .home-ask .pds-round-small {
+    margin-left: auto;
+    background: none;
+    color: inherit;
+  }
+  .home-ask .pds-ask-send {
+    margin-left: 0;
+  }
+  .home-ask-note {
+    line-height: 1.35;
+  }
+  .home-chips {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .home-chips > .pds-chip {
+    flex: none;
+  }
+  .home-answer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 40px;
+    min-height: 76px;
+    padding: 14px 0 16px;
+  }
+  .home-answer > p {
+    flex: 1 1 420px;
+    max-width: 660px;
+    margin: 0;
+    font: 400 20px / 1.35 var(--font-text);
+    text-wrap: pretty;
+  }
+  .home-did {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 10px;
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--quiet);
+    font: 400 15px / 1.4 var(--font-text);
+  }
+  .home-did > svg {
+    flex: none;
+    color: var(--up);
+  }
+  .home-source {
+    margin: 14px 0 0;
+    font: 400 14px / 1.45 var(--font-text);
+    color: var(--quiet);
+  }
+
+  /* ── The six desks ── */
+  .home-desk {
+    display: grid;
+    gap: 10px;
+    min-height: 480px;
+  }
+  .home-desk[data-desk='plan'] {
+    grid-template: 'a b c' minmax(0, 1fr) / 230px minmax(0, 1fr) 340px;
+  }
+  .home-desk[data-desk='python'] {
+    grid-template: 'a b' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+  .home-desk[data-desk='exits'] {
+    grid-template: 'a b' minmax(0, 1fr) / minmax(0, 1fr) 380px;
+  }
+  .home-desk[data-desk='funding'] {
+    grid-template: 'a b' minmax(0, 1fr) / minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+  .home-desk[data-desk='odds'] {
+    grid-template: 'a b' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+  .home-desk[data-desk='board'] {
+    grid-template:
+      'a b c' minmax(170px, 1fr)
+      'a d c' minmax(160px, auto) / minmax(0, 1.5fr) minmax(0, 1fr) 250px;
+  }
+  .home-small {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
+  .home-rose {
+    color: var(--up-text);
+  }
+  .home-fell {
+    color: var(--down-text);
+  }
+  .home-mono {
+    font-family: var(--font-mono);
+  }
+
+  .home-levels {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-top: 8px;
+    font: 400 12.5px / 1.5 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .home-level {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: var(--quiet);
+    overflow: hidden;
+  }
+  .home-level > span {
+    position: relative;
+  }
+  .home-level > .home-level-depth {
+    position: absolute;
+    inset: 0 0 0 auto;
+    background: var(--down-wash);
+  }
+  .home-level > :nth-child(2) {
+    color: var(--down-text);
+  }
+  .home-level-bid > .home-level-depth {
+    background: var(--up-wash);
+  }
+  .home-level-bid > :nth-child(2) {
+    color: var(--up-text);
+  }
+  .home-last {
+    padding: 6px 8px;
+    font-size: 18px;
+    color: var(--up-text);
+  }
+  .home-last.home-fell {
+    color: var(--down-text);
+  }
+
+  .home-ticket {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .home-ticket-title {
+    margin: 0;
+    font: 600 28px / 1.1 var(--font-display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .home-ticket-lines {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px 12px;
+    margin: 0;
+    padding: 14px;
+    border-radius: 11px;
+    background: var(--well);
+    font-variant-numeric: tabular-nums;
+  }
+  .home-ticket-lines dt {
+    color: var(--quiet);
+  }
+  .home-ticket-lines dd {
+    margin: 0;
+    text-align: right;
+  }
+  .home-confirm {
+    width: 100%;
+    height: 48px;
+    margin-top: auto;
+    border: 0;
+    border-radius: 10px;
+    background: var(--field-green);
+    color: var(--ink);
+    font: 700 16px / 1 var(--font-text);
+    cursor: pointer;
+    transition: transform var(--time-press);
+  }
+  .home-confirm:active {
+    transform: translateY(var(--press));
+  }
+
+  .home-exits {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .home-exits > li {
+    --side: var(--up);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 14px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: var(--well);
+    box-shadow: inset 0 0 0 1.5px var(--side);
+  }
+  .home-exits > .home-exit-stop {
+    --side: var(--down);
+  }
+  /* The wire from one step to the next. */
+  .home-exits > li {
+    position: relative;
+    margin-top: 18px;
+  }
+  .home-exits > li::before {
+    content: '';
+    position: absolute;
+    left: 34px;
+    bottom: 100%;
+    height: 18px;
+    border-left: 2px dashed var(--quiet);
+    opacity: 0.55;
+  }
+  .home-exits strong {
+    font-weight: 600;
+  }
+  .home-exits strong > span {
+    margin-left: 4px;
+    color: var(--up-text);
+  }
+  .home-exit-stop strong > span {
+    color: var(--down-text);
+  }
+  .home-exit-price {
+    font: 500 14px / 1.7 var(--font-mono);
+  }
+  .home-exits .home-small {
+    grid-column: 1 / -1;
+  }
+
+  .home-funding-holder {
+    display: flex;
+    flex: 1;
+    align-items: center;
+  }
+  .home-funding {
+    width: 100%;
+    border-spacing: 8px;
+    border-collapse: separate;
+    table-layout: fixed;
+    font-size: 19px;
+  }
+  .home-funding th {
+    font-weight: 400;
+  }
+  .home-funding thead th {
+    padding: 0;
+    color: var(--quiet);
+    font-size: 16px;
+  }
+  .home-funding thead td {
+    width: 32%;
+  }
+  .home-funding tbody th {
+    text-align: left;
+    white-space: nowrap;
+  }
+  .home-funding img {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    margin-right: 10px;
+    border-radius: 8px;
+    vertical-align: middle;
+  }
+  .home-funding tbody td {
+    height: 64px;
+    border-radius: 9px;
+    background: var(--well);
+    color: var(--quiet);
+    font-family: var(--font-mono);
+    text-align: center;
+  }
+  .home-funding tbody .home-rate {
+    background: var(--up);
+    color: var(--ink);
+  }
+  .home-funding tbody .home-rate-negative {
+    background: var(--down);
+  }
+
+  .home-statement {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 6px 6px;
+  }
+  .home-statement p {
+    margin: 0;
+  }
+  .home-statement .home-statement-title {
+    font: 600 30px / 1.12 var(--font-display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .home-statement .home-carry {
+    margin-bottom: 12px;
+    font: 700 clamp(52px, 5.4vw, 80px) / 1 var(--font-display);
+    letter-spacing: -0.035em;
+    color: var(--up-text);
+  }
+  .home-statement .home-cents {
+    margin-bottom: 26px;
+    font: 700 clamp(110px, 15.4vw, 226px) / 0.8 var(--font-display);
+    letter-spacing: -0.07em;
+    color: var(--field-cyan);
+  }
+
+  .home-outcomes {
+    display: grid;
+    flex: 1;
+    align-content: space-evenly;
+    gap: 12px;
+    margin: 0;
+    padding: 10px 6px;
+    list-style: none;
+  }
+  .home-outcomes > li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px 12px;
+  }
+  .home-outcome-bar {
+    grid-column: 1 / -1;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--well);
+    overflow: hidden;
+  }
+  .home-outcome-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 7px;
+    background: var(--field-cyan);
+  }
+
+  .home-watched {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 4px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .home-watched > li {
+    display: grid;
+    grid-template-columns: 30px 1fr auto;
+    align-items: center;
+    gap: 0 10px;
+    padding: 10px 4px;
+  }
+  .home-watched img {
+    grid-row: 1 / 3;
+    border-radius: 8px;
+  }
+  .home-watched-name {
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .home-watched .home-small {
+    font-size: 13px;
+  }
+  .home-watched .home-mono {
+    font-size: 13px;
+    text-align: right;
+  }
+
+  .home-session {
+    padding: 12px 4px 4px;
+  }
+  .home-session > p {
+    margin: 0 0 12px;
+    font: 600 24px / 1.1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .home-session-bar,
+  .home-session-names {
+    display: grid;
+    grid-template-columns: 5.5fr 6.5fr 4fr;
+    gap: 3px;
+  }
+  .home-session-bar {
+    position: relative;
+    height: 34px;
+  }
+  .home-session-bar > :nth-child(1) {
+    border-radius: 7px 0 0 7px;
+    background: var(--field-gold);
+    opacity: 0.5;
+  }
+  .home-session-bar > :nth-child(2) {
+    background: var(--field-green);
+  }
+  .home-session-bar > :nth-child(3) {
+    border-radius: 0 7px 7px 0;
+    background: var(--field-iris);
+    opacity: 0.5;
+  }
+  .home-session-bar::after {
+    content: '';
+    position: absolute;
+    inset: -5px auto -5px 54.3%;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--foreground);
+  }
+  .home-session-names {
+    margin-top: 9px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+
+  /* ── The wall that can be rearranged ── */
+  .home-wall-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    margin: 26px 0 34px;
+  }
+  .home-wall-intro > p {
+    flex: 0 1 560px;
+    margin: 0;
+    font: 400 20px / 1.45 var(--font-text);
+    text-wrap: pretty;
+  }
+  .home-cell .pds-tile-text {
+    text-wrap: balance;
+  }
+  .home-wall-holder {
+    position: relative;
+  }
+  .home-wall {
+    display: grid;
+    grid-template-areas:
+      'a a a a a a a b b b b b'
+      'a a a a a a a c c c c c'
+      'd d d d e e e e f f f f';
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: 312px 312px 466px;
+    gap: 10px;
+  }
+  .home-cell {
+    display: grid;
+    min-width: 0;
+  }
+  .home-cell > .pds-tile {
+    min-height: 0;
+  }
+  .home-cell[data-held] > .pds-tile {
+    box-shadow: inset 0 0 0 5px var(--ink);
+  }
+  .home-cell[data-held] .pds-tile-corner {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .home-cell .pds-tile-picture {
+    position: relative;
+    min-height: 0;
+  }
+  .home-cell .pds-tile-picture > .home-alert {
+    object-position: 0 100%;
+  }
+  .home-cell .pds-tile-picture > .home-clip-right {
+    object-position: 100% 0;
+  }
+  .home-expand {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .home-brains {
+    margin-top: auto;
+    padding: 0 18px 18px 22px;
+  }
+  @container (max-width: 430px) {
+    .home-brains > .pds-logo {
+      --plate: 43px !important;
+    }
+  }
+  .home-theatre {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+    gap: 18px 20px;
+    padding: 24px 28px 28px;
+    border-radius: var(--radius-tile);
+    outline: none;
+    background: var(--hue);
+    color: var(--ink);
+  }
+  .home-theatre-head h3 {
+    margin: 0;
+    font: 700 clamp(38px, 4.4vw, 64px) / 0.95 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .home-theatre-head p {
+    margin: 10px 0 0;
+    font: 500 19px / 1.35 var(--font-text);
+  }
+  /* The wall is taller than most screens, so the way out comes along. */
+  .home-theatre > .pds-round {
+    grid-area: 1 / 2 / -1 / 3;
+    position: sticky;
+    z-index: 1;
+    top: calc(16px + var(--bar-back));
+    background: var(--ink);
+    color: var(--white);
+  }
+  .home-theatre > video {
+    grid-area: 2 / 1 / 3 / -1;
+    align-self: center;
+    width: 100%;
+    aspect-ratio: 1600 / 1002;
+    border-radius: 12px;
+  }
+
+  /* ── The seven asset classes ── */
+  .home-lead {
+    max-width: 960px;
+    margin: 22px 0 28px;
+    font-size: 24px;
+  }
+  .home-columns {
+    container-type: inline-size;
+  }
+  /* As wide as it will be when it is open, so nothing moves on the way. */
+  @media (min-width: 861px) {
+    .home-columns .pds-column-body {
+      right: auto;
+      width: calc((100cqw - 60px) * 7.4 / 13.4 - 168px);
+    }
+  }
+  .home-columns ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .home-columns .pds-column[data-open] li {
+    animation: home-pop 0.5s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+  }
+  .home-columns li > img {
+    background: var(--white);
+    transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  .home-columns li:hover > img {
+    transform: rotate(-5deg) scale(1.08);
+  }
+  .home-group-heading {
+    margin: 0 0 12px;
+    font: 500 17px / 1.3 var(--font-text);
+  }
+  .home-through {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .home-through > .home-group-heading {
+    margin: 0;
+  }
+  .home-names {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em 0.72em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .home-names > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32em;
+    white-space: nowrap;
+  }
+  .home-names img {
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 0.36em;
+  }
+  .home-pictures {
+    display: grid;
+    gap: 12px clamp(10px, 1.6cqw, 22px);
+    font: 600 clamp(13px, 1.1cqw, 15px) / 1.15 var(--font-text);
+    letter-spacing: -0.01em;
+  }
+  .home-pictures img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 6px;
+    border-radius: 22%;
+    aspect-ratio: 1;
+  }
+  .home-questions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .home-questions > li {
+    padding: 10px 16px 11px;
+    border-radius: 20px 20px 20px 5px;
+    background: var(--ink);
+    color: var(--white);
+    font: 600 clamp(15px, 1.31cqw, 18px) / 1.2 var(--font-text);
+  }
+
+  /* ── The phone ── */
+  .home-phone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 404px);
+    align-items: start;
+    gap: 40px 56px;
+    margin-top: 36px;
+  }
+  .home-phone-text {
+    max-width: 620px;
+    margin: 0 0 28px;
+    font: 500 22px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .home-phone-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .home-tabs {
+    display: grid;
+    justify-items: start;
+    margin-left: -0.02em;
+  }
+  .home-tabs > button {
+    padding: 0 0.04em 0 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 700 clamp(46px, 9.4vw, 136px) / 1.03 var(--font-display);
+    letter-spacing: -0.06em;
+    text-align: left;
+    opacity: 0.6;
+    cursor: pointer;
+    transition: opacity 0.25s;
+  }
+  .home-tabs > button:is(:hover, [aria-pressed='true']) {
+    opacity: 1;
+  }
+  .home-phone-foot {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .home-phone-foot > p {
+    max-width: 640px;
+    margin: 0;
+    font: 500 15px / 1.45 var(--font-text);
+    text-wrap: balance;
+  }
+  /* The sticker laps over the edge of the phone. */
+  .home-scan {
+    position: relative;
+    z-index: 3;
+    flex: none;
+    width: clamp(196px, 19vw, 276px);
+    margin-right: -66px;
+  }
+  .home-sticker {
+    width: 100%;
+  }
+  .home-sticker .pds-sticker-text {
+    font-size: clamp(23px, 2.3vw, 33px);
+  }
+  .home-scan > p {
+    margin: 30px 0 0;
+    font: 500 16px / 1.35 var(--font-text);
+  }
+  .home-phone-frame .pds-phone {
+    width: 100%;
+  }
+  .home-screen {
+    position: relative;
+    overflow: hidden;
+  }
+  .home-screen > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .home-screen > .home-film-waiting {
+    opacity: 0;
+  }
+  .home-sheet {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.45s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  .home-sheet[data-open] {
+    z-index: 1;
+    clip-path: inset(0);
+    transition: clip-path var(--time-open) var(--ease-settle);
+  }
+
+  /* ── No catch ── */
+  .home-catch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 620px);
+    align-items: start;
+    gap: 44px 72px;
+    margin-top: 48px;
+  }
+  .home-catch .pds-button {
+    margin: 22px 20px 0;
+  }
+  .home-receipt-logo {
+    display: block;
+    width: 190px;
+    height: auto;
+    margin: 0 0 14px;
+  }
+  .home-catch .pds-receipt-foot > p {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: var(--cream-muted);
+    text-wrap: balance;
+  }
+  .home-barcode {
+    display: block;
+    width: 100%;
+    height: 76px;
+    fill: var(--ink);
+  }
+  .home-barcode + p {
+    margin-top: 10px;
+  }
+
+  @media (max-width: 1100px) {
+    .home-desk[data-desk='plan'] {
+      grid-template: 'b c' minmax(0, 1fr) / minmax(0, 1fr) 340px;
+    }
+    .home-desk[data-desk='board'] {
+      grid-template:
+        'a b' minmax(170px, 1fr)
+        'a d' minmax(160px, auto) / minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+    .home-book,
+    .home-watchlist {
+      display: none;
+    }
+    .home-catch {
+      grid-template-columns: minmax(0, 1fr) 440px;
+      gap: 40px;
+    }
+  }
+  @media (min-width: 861px) and (max-width: 1000px) {
+    .home-questions > :nth-child(n + 6) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .home-doors {
+      gap: 8px;
+      width: 100%;
+    }
+    .home-doors > .pds-button {
+      flex: auto;
+      padding-inline: 10px;
+      font-size: 16px;
+    }
+    /* The answer does not fit on the screen with the box that asked for it. So
+       both are one piece in one colour, and the request stays on top of it
+       once the box has scrolled away. */
+    .home-demo {
+      --home-inset: 10px;
+      position: relative;
+      isolation: isolate;
+      padding-bottom: var(--home-inset);
+      border-radius: var(--radius-ask);
+      background: var(--hue);
+      color: var(--ink);
+    }
+    .home-ask {
+      position: static;
+      isolation: auto;
+      padding-bottom: 0;
+      background: none;
+      overflow: visible;
+    }
+    .home-ask:focus-within::after {
+      content: none;
+    }
+    .home-demo:has(.pds-ask-text:focus)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 calc(var(--focus) + 1px) var(--ink);
+      pointer-events: none;
+    }
+    /* Grows out of the send button, which is near the top of the piece. */
+    .home-pour {
+      border-radius: inherit;
+      animation-name: home-pour;
+    }
+    .home-asked {
+      position: sticky;
+      z-index: 2;
+      top: var(--bar-back);
+      display: block;
+      height: 0;
+      transition: top var(--time-switch) var(--ease-settle);
+    }
+    .home-asked > button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      height: 60px;
+      padding: 0 20px;
+      border: 0;
+      background: var(--hue);
+      color: inherit;
+      font: 600 18px / 1.1 var(--font-display);
+      letter-spacing: -0.035em;
+      text-align: left;
+      opacity: 0;
+      transition:
+        opacity 0.2s,
+        background-color 0.4s;
+    }
+    .home-asked > [data-shown] {
+      opacity: 1;
+    }
+    /* Somebody's own request can be long. */
+    .home-asked span:first-child {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    .home-asked svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+    }
+    .home-ask-field {
+      --home-lines: 3.12;
+    }
+    .home-ask-note,
+    .home-wide,
+    .home-expand,
+    .home-scan {
+      display: none;
+    }
+    .home-chips {
+      gap: 4px;
+      padding-inline: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .home-chips > .pds-chip {
+      background: var(--field-well);
+      color: inherit;
+    }
+    .home-chips > [aria-pressed='true'] {
+      background: var(--ink);
+      color: var(--white);
+    }
+    .home-answer {
+      align-content: flex-start;
+      gap: 12px;
+      min-height: 0;
+      padding: 18px 20px 16px;
+    }
+    .home-answer > p {
+      flex-basis: 100%;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    .home-answer > .desk-steps {
+      gap: 4px 14px;
+    }
+    .home-did {
+      gap: 6px;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font-weight: 500;
+    }
+    .home-did > svg {
+      color: inherit;
+    }
+    /* All six about as tall, so the page below stays where it is. */
+    .home-result {
+      display: flex;
+      flex-direction: column;
+      min-height: 880px;
+    }
+    .home-desk[data-desk] {
+      flex: 1;
+      grid-template: none / minmax(0, 1fr);
+      min-height: 0;
+      margin-inline: var(--home-inset);
+    }
+    /* One pane under the other, too tall to move with a thumb. */
+    .home-desk[data-desk] > .desk-pane {
+      grid-area: auto;
+      cursor: auto;
+    }
+    .home-desk .desk-pane-grip {
+      display: none;
+    }
+    /* What is left goes to the charts. */
+    .home-desk:is([data-desk='plan'], [data-desk='exits']) {
+      grid-template-rows: 1fr auto;
+    }
+    .home-desk[data-desk='python'] {
+      grid-template-rows: auto 1fr;
+    }
+    .home-desk[data-desk='board'] {
+      grid-template-rows: 1fr 1fr auto;
+    }
+    .home-plot {
+      min-height: 240px;
+    }
+    .home-ticket {
+      gap: 12px;
+    }
+    .home-ticket-title {
+      font-size: 21px;
+    }
+    .home-ticket-lines {
+      gap: 5px 12px;
+      padding: 10px 12px;
+    }
+    .home-outcomes {
+      gap: 10px;
+    }
+    .home-outcome-bar {
+      height: 18px;
+    }
+    .home-funding tbody td {
+      height: 52px;
+    }
+    .home-funding {
+      border-spacing: 5px 8px;
+      font-size: 13px;
+    }
+    .home-funding thead th {
+      font-size: 14px;
+    }
+    .home-funding img {
+      width: 26px;
+      height: 26px;
+      margin-right: 6px;
+    }
+    .home-wall {
+      grid-template-areas: 'a' 'b' 'c' 'd' 'e' 'f';
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(6, 330px);
+    }
+    .home-columns .pds-column[data-open] {
+      height: 596px;
+    }
+    .home-columns .pds-column[data-open] .pds-column-body {
+      height: 524px;
+    }
+    .home-phone {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .home-phone-frame {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+    .home-catch {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 359px) {
+    .home-ask .pds-ask-foot {
+      gap: 4px;
+    }
+    .home-ask .pds-ask-pick > svg {
+      display: none;
+    }
+    .home-ask .pds-ask-send {
+      width: 56px;
+      height: 56px;
+    }
+  }
+}
+@keyframes home-pour {
+  from {
+    clip-path: circle(0 at calc(100% - 54px) 180px);
+  }
+  to {
+    clip-path: circle(150% at calc(100% - 54px) 180px);
+  }
+}
+@keyframes home-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.6);
+  }
+}

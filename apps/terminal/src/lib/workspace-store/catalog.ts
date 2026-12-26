@@ -63,11 +63,11 @@ export const TRADER_TYPE_META: Record<
     description: 'Fast in-and-out on tight spreads',
   },
   'day-trader': {
-    label: 'Day Trader',
-    description: 'Intraday momentum & flow',
+    label: 'Day trader',
+    description: 'Intraday momentum and flow',
   },
   'swing-trader': {
-    label: 'Swing Trader',
+    label: 'Swing trader',
     description: 'Multi-day trend positions',
   },
   'position-investor': {
@@ -75,12 +75,12 @@ export const TRADER_TYPE_META: Record<
     description: 'Longer-horizon portfolio focus',
   },
   'news-trader': {
-    label: 'News Trader',
+    label: 'News trader',
     description: 'Headline- and catalyst-driven',
   },
   'dex-degen': {
-    label: 'DEX Degen',
-    description: 'On-chain & memecoin hunting',
+    label: 'DEX degen',
+    description: 'On-chain and memecoin hunting',
   },
   quant: { label: 'Quant', description: 'Signal- and data-heavy workflows' },
 }
@@ -100,14 +100,14 @@ export const ASSET_CLASS_META: Record<
   AssetClass,
   { label: string; description: string }
 > = {
-  'crypto-spot': { label: 'Crypto Spot', description: 'Centralised exchanges' },
+  'crypto-spot': { label: 'Spot', description: 'Centralised exchanges' },
   'crypto-perp': { label: 'Perps', description: 'Perpetual futures' },
-  dex: { label: 'DEX', description: 'On-chain / decentralised' },
+  dex: { label: 'On-chain', description: 'On-chain / decentralised' },
   memecoins: { label: 'Memecoins', description: 'Launchpad tokens' },
-  equities: { label: 'Equities', description: 'Stocks & ETFs' },
+  equities: { label: 'Stocks', description: 'Stocks and ETFs' },
   predictions: { label: 'Predictions', description: 'Event contracts' },
   nfts: { label: 'NFTs', description: 'Collections and items' },
-  'multi-asset': { label: 'Multi-Asset', description: 'Mixed markets' },
+  'multi-asset': { label: 'A bit of everything', description: 'Mixed markets' },
 }
 
 export const SCREEN_SIZES: Array<ScreenSize> = [
@@ -121,10 +121,10 @@ export const SCREEN_SIZE_META: Record<
   ScreenSize,
   { label: string; description: string }
 > = {
-  compact: { label: 'Compact', description: 'Laptop · 1–2 columns' },
-  standard: { label: 'Standard', description: 'Desktop · 2–3 columns' },
-  wide: { label: 'Wide', description: 'Ultrawide · 3–4 columns' },
-  multi: { label: 'Multi-Monitor', description: '4+ columns' },
+  compact: { label: 'Laptop', description: '1 or 2 columns' },
+  standard: { label: 'One monitor', description: '2 or 3 columns' },
+  wide: { label: 'Ultrawide', description: '3 or 4 columns' },
+  multi: { label: 'Many monitors', description: '4 columns or more' },
 }
 
 // ── Layout builder ──────────────────────────────────────────────────
@@ -1005,7 +1005,7 @@ const PRESET_TEMPLATES: Array<WorkspaceTemplate> = [
     icon: 'Diamond',
     tagline: 'The full command center for a 4K display.',
     description:
-      'Everything on screen for a 4K monitor: order book and pair info, chart with the risk bar, positions and social, and a trade ticket rail.',
+      'Everything on screen for a 4K monitor: order book and pair info, chart with the risk bar, positions over the news on this pair, and a trade ticket rail.',
     facets: {
       traderTypes: ['day-trader'],
       assetClasses: ['crypto-spot', 'multi-asset'],
@@ -1024,7 +1024,7 @@ const PRESET_TEMPLATES: Array<WorkspaceTemplate> = [
     icon: 'Home',
     tagline: 'Open on what moved, and why.',
     description:
-      'The spot home board: a market pulse strip over the movers table and the sector tape, with the full scanner beside it and news over your watchlist. Everything on it works without an account.',
+      'The spot home board: market pulse, Fear & Greed and the sectors down the left, the movers in the middle, and your watchlist over the news. Everything on it works without an account.',
     facets: {
       traderTypes: ['day-trader', 'swing-trader', 'news-trader'],
       assetClasses: ['crypto-spot'],

@@ -1,0 +1,71 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The curve, filling a row, and the last tenth of it. */
+:root {
+  --curve: color-mix(in oklab, var(--field-magenta) 21%, var(--card));
+  --curve-nearly: color-mix(in oklab, var(--field-magenta) 42%, var(--card));
+  /* What a coin that outlived its cycle stands on. */
+  --legendary: color-mix(in oklab, var(--field-magenta) 17%, var(--card));
+}
+
+.legendary {
+  --row-hover: color-mix(in oklab, var(--field-magenta) 28%, var(--card));
+  --row-chip: color-mix(in oklab, var(--field-magenta) 32%, var(--card));
+  --well: var(--row-chip);
+  --quiet: color-mix(in oklab, var(--foreground) 74%, var(--legendary));
+}
+
+/* ── The crown ────────────────────────────────────────────────────── */
+
+.crown {
+  top: -34%;
+  left: -18%;
+  width: 79%;
+  transform: rotate(-21deg);
+  transform-origin: 50% 88%;
+  animation: crown-land 0.62s 0.25s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+}
+.king-picture {
+  animation: crown-nod 0.4s 0.56s backwards;
+}
+.king:hover .crown {
+  animation: crown-hop 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+@keyframes crown-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-120px) rotate(24deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateY(4px) rotate(-26deg) scaleY(0.82);
+  }
+  78% {
+    transform: translateY(-9px) rotate(-17deg);
+  }
+}
+@keyframes crown-nod {
+  30% {
+    transform: translateY(5px) scale(1.03, 0.96);
+  }
+}
+@keyframes crown-hop {
+  38% {
+    transform: translateY(-22px) rotate(-6deg);
+  }
+  76% {
+    transform: translateY(2px) rotate(-24deg) scaleY(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crown,
+  .king-picture,
+  .king:hover .crown {
+    animation: none;
+  }
+}

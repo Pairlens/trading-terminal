@@ -49,7 +49,11 @@ import {
 import { learnedTokenPin } from '@/lib/dex/token-label'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { getCountrySetting } from '@/lib/region-settings'
-import { registerDisplayToken } from '@/stores/token-directory-store'
+import { isDexPairKey } from '@/lib/pairs'
+import {
+  registerDisplayToken,
+  useDisplayToken,
+} from '@/stores/token-directory-store'
 
 /** Pool state moves with the price; a minute is well inside the budget. */
 const STATS_REFRESH_MS = 60_000
@@ -255,6 +259,27 @@ function useLearnedTokenLabel(
     const pin = learnedTokenPin(market, pairKey, { baseSymbol, quoteSymbol })
     if (pin) registerDisplayToken(pin)
   }, [market, pairKey, baseSymbol, quoteSymbol])
+}
+
+/**
+ * Learn what a token is called when nobody has said yet.
+ *
+ * A pair opened from a list arrives with its name. One opened by a link has
+ * only a contract, and on a board without a pool panel nothing ever asked, so
+ * every place that names it said "So1111…1112". One read, only while there is
+ * no name, under the key the pool panels share.
+ */
+export function useLearnTokenName(
+  market: string | undefined,
+  pairKey: string | undefined,
+): void {
+  const base = pairKey?.split('-').at(0)
+  const known = useDisplayToken(market, base)
+  usePoolStats(
+    market,
+    pairKey,
+    Boolean(pairKey && isDexPairKey(pairKey) && !known),
+  )
 }
 
 export type PoolTradesResult = {
@@ -538,6 +563,87 @@ export function usePoolListing(
     retry: () => {
       void head.refetch()
       if (deep) void full.refetch()
+    },
+  }
+}
+
+/** One chain's pool, tagged with the Pairlens market it opens on. */
+export type ChainPool = { market: string; pool: PoolListingEntry }
+
+export type PoolListingsResult = {
+  pools: Array<ChainPool>
+  /** Nothing has answered yet. Chains that did are on screen already. */
+  isLoading: boolean
+  error: string | null
+  /** Ask again now. Wired to the pane's retry control. */
+  retry: () => void
+}
+
+const EMPTY_CHAIN_POOLS: Array<ChainPool> = []
+
+/**
+ * The first page of several chains at once, for a list that is about the
+ * market rather than about one chain.
+ *
+ * The same queries, under the same keys, as `usePoolListing` opens per chain,
+ * so a board that has both asks once. Page one only: every chain here is one
+ * request out of a budget the whole board shares.
+ */
+export function usePoolListings(
+  markets: ReadonlyArray<string>,
+  enabled = true,
+): PoolListingsResult {
+  const { pluginManager, pluginsReady } = usePairlens()
+  const active = Boolean(enabled && pluginsReady && markets.length > 0)
+
+  const results = useQueries({
+    queries: markets.map((market) => ({
+      queryKey: ['pool-listing', market, 'volume', 1],
+      queryFn: async () =>
+        (await pluginManager.execute('market-data:pool-stats', {
+          action: 'pools',
+          market,
+          sort: 'volume',
+        })) as PoolListingResponse | null,
+      enabled: active,
+      staleTime: LISTING_REFRESH_MS,
+      refetchInterval: LISTING_REFRESH_MS,
+      gcTime: 30 * 60_000,
+      retry: retryOnThrottle,
+      retryDelay: throttleRetryDelay,
+      ...seededFromSnapshot<PoolListingResponse | null>(
+        listingSnapshotKey(market, 'volume', 1),
+      ),
+    })),
+  })
+
+  const signature = results
+    .map((result, index) => `${markets[index]}:${result.dataUpdatedAt}`)
+    .join('|')
+  const pools = useMemo(() => {
+    const rows = results.flatMap((result, index) =>
+      (result.data?.pools ?? []).map((pool) => ({
+        market: markets[index] ?? '',
+        pool,
+      })),
+    )
+    return rows.length === 0 ? EMPTY_CHAIN_POOLS : rows
+    // Rebuilt when an answer changed; `results` is a new array every render.
+  }, [signature])
+
+  const failure = results.find((result) => result.error)?.error ?? null
+  return {
+    pools,
+    isLoading:
+      !pluginsReady ||
+      (active &&
+        pools.length === 0 &&
+        results.some((result) => result.isPending)),
+    error: failure ? errorText(failure) : null,
+    retry: () => {
+      for (const result of results) {
+        if (result.error) void result.refetch()
+      }
     },
   }
 }

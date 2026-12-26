@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The pair title in the terminal top bar, doubling as the pair switcher.
+ * The search behind the open tab in the top bar, and behind the plus after it.
  *
- * Clicking the symbol opens a search-first panel: type to filter (the same
+ * Either one opens a search-first panel: type to filter (the same
  * `usePairSearchData` the pane picker and the phone use, so the ≥2-char server
  * search and the 1-char client filter behave identically everywhere), and with
  * an empty box it offers what a trader actually reaches for — the pairs they
@@ -17,7 +17,7 @@
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Check, ChevronDown, Search } from 'lucide-react'
+import { Check, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
@@ -30,10 +30,10 @@ import {
 import { Skeleton } from '@pairlens/ui/components/ui/skeleton'
 
 import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
+import type { ReactElement, ReactNode } from 'react'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
-import { HEADER_CHIP } from '@/components/chrome/header-chrome'
 import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
 import {
   ASSET_CLASS_FILTER_FOR,
@@ -69,34 +69,23 @@ const MAX_RESULTS = 20
 type PairSwitcherProps = {
   pairKey: string
   assetClass?: string
+  /** Where it trades. A chain has a list of its own, which no catalog holds. */
+  market?: string
   /**
    * Fired after a row stays highlighted (hover or arrow keys) for 200 ms —
    * the switch-warmup hook. Dwell-gated so a sweep down the list doesn't
    * fire per row; the provider additionally caps concurrent warmups.
    */
   onPairHover?: (pair: string) => void
+  /** The button that opens the panel. Its content is `children`. */
+  trigger: ReactElement
+  children: ReactNode
 }
 
 type Section = {
   id: string
   label: string
   items: Array<PairEntry>
-}
-
-/**
- * Asset class of a symbol. The catalog's own field when it has one; otherwise
- * the shape of the symbol says it — equities are bare tickers (AAPL) while
- * every crypto pair carries its quote (BTC-USDT). A pair opened from a direct
- * link has no `assetClassMap` entry yet, so the fallback is the common case.
- */
-function classOf(symbol: string, assetClass?: string): string {
-  if (assetClass) return assetClass
-  // A prediction key is a venue ticker with dashes in it, so the shape test
-  // below would call it crypto. The directory is the only thing that knows,
-  // and it knows because the row that opened this pair pinned it.
-  if (lookupPredictionEvent(symbol) || lookupPredictionOutcome(symbol))
-    return 'prediction'
-  return symbol.includes('-') ? 'crypto' : 'stocks'
 }
 
 /**
@@ -169,7 +158,10 @@ function synthesizeEntry(symbol: string, cls?: InstrumentClass): PairEntry {
 export function PairSwitcher({
   pairKey,
   assetClass,
+  market,
   onPairHover,
+  trigger,
+  children,
 }: PairSwitcherProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -177,12 +169,6 @@ export function PairSwitcher({
   const [searchValue, setSearchValue] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
-
-  // The class the TRIGGER renders with. The prop is empty for a pair opened
-  // from a shared link, and the avatar and the title both need to know a
-  // prediction from a pair — `classOf` asks the directory, which the row that
-  // opened this pair wrote before it navigated.
-  const triggerClass = classOf(pairKey, assetClass)
 
   const watchedSymbols = useWatchlistsStore((s) => s.allSymbolsSet)
   const [, setAssetClassMap] = usePersistedState<Record<string, string>>(
@@ -196,6 +182,12 @@ export function PairSwitcher({
   // than a second discovery fetch.
   const { items: instruments, isLoading: catalogLoading } =
     useMarketInstruments()
+  const onchain = catalogClassOf(pairKey, assetClass) === 'dex'
+  // Closed, or off a chain, this is the query above word for word: the chain's
+  // list comes out of the budget its ticket quotes from.
+  const { items: tokens } = useMarketInstruments({
+    market: open && onchain ? market : undefined,
+  })
 
   const { showResults, hasQuery } = usePairSearchData(
     searchValue,
@@ -261,7 +253,10 @@ export function PairSwitcher({
   const popularEntries = useMemo(() => {
     const skip = new Set([pairKey, ...recentEntries.map((p) => p.symbol)])
     const wanted = catalogClassOf(pairKey, assetClass)
-    const ranked = [...pairsBySymbol.values()]
+    const ranked = [
+      ...pairsBySymbol.values(),
+      ...(open && onchain ? tokens.map(instrumentToPairEntry) : []),
+    ]
       .filter((p) => !skip.has(p.symbol))
       .sort((a, b) => {
         if (a.featured !== b.featured) return a.featured ? -1 : 1
@@ -273,12 +268,11 @@ export function PairSwitcher({
     // A venue serving only the other class (an equities-only build, a DEX with
     // no catalog entry for what's charted) still gets a list rather than a gap.
     return (sameClass.length > 0 ? sameClass : ranked).slice(0, MAX_POPULAR)
-  }, [pairsBySymbol, recentEntries, pairKey, assetClass])
+  }, [pairsBySymbol, tokens, open, onchain, recentEntries, pairKey, assetClass])
 
-  // The same pair under its other class, when it has one. `classOf` cannot
-  // answer this: its shape fallback calls anything with a dash 'crypto', so a
-  // perp key reads as spot and the counterpart would come back as itself.
-  // `classFromSymbolShape` knows the third leg.
+  // The same pair under its other class, when it has one. The
+  // class comes from the address when it is known, and otherwise from the shape
+  // of the key, which knows a perp by its third leg.
   const crossClass = useMemo(() => {
     const cls =
       normalizeInstrumentClass(assetClass) ?? classFromSymbolShape(pairKey)
@@ -433,58 +427,27 @@ export function PairSwitcher({
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
-      <PopoverTrigger
-        render={
-          <button
-            type="button"
-            // `min-w-0` + `max-w`, not `shrink-0`: a prediction title is as
-            // long as its question, and a title that refuses to shrink pushes
-            // the venue picker, the live badge and the panes menu off the bar.
-            //
-            // The one 28px chip on the bar: this is the thing the whole
-            // screen is about, so it sits a step above the 26px controls
-            // beside it without needing a second colour to say so.
-            className={cn(
-              HEADER_CHIP,
-              'h-7 max-w-[min(28rem,45vw)] gap-[7px] pr-2 pl-[7px]',
-            )}
-            aria-label={t('pairPicker.switchPair')}
-          />
-        }
-      >
-        <PairLogo
-          base={pairKey.split('-')[0] ?? ''}
-          quote={pairKey.split('-')[1] ?? ''}
-          assetClass={triggerClass}
-          size="xs"
-        />
-        <PairSymbol
-          symbol={pairKey}
-          assetClass={triggerClass}
-          className="min-w-0 text-[13px] font-semibold tracking-[-0.01em]"
-        />
-        <ChevronDown className="size-3 shrink-0 text-muted-foreground/55" />
-      </PopoverTrigger>
+      <PopoverTrigger render={trigger}>{children}</PopoverTrigger>
 
-      <PopoverContent align="start" className="w-80 gap-0 p-0">
-        <div className="border-b px-3 py-2">
+      <PopoverContent align="start" className="w-[22rem] gap-0 p-0">
+        <div className="p-2">
           <div className="relative">
-            <Search className="absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={t('layout.searchPairs')}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="h-8 pl-7 text-sm"
+              className="h-10 pl-9 text-sm"
               autoFocus
             />
           </div>
         </div>
 
-        <div ref={listRef} className="max-h-80 overflow-y-auto py-1">
+        <div ref={listRef} className="max-h-96 overflow-y-auto px-2 pb-2">
           {sections.map((section, si) => (
             <div key={section.id}>
-              <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">
+              <div className="px-2 pt-2 pb-1 text-xs text-muted-foreground">
                 {section.label}
               </div>
               {section.items.map((pair, i) => {
@@ -558,12 +521,7 @@ const PairSwitcherRow = memo(function PairSwitcherRow({
       onMouseEnter={() => onActivate(index)}
       onClick={() => onSelect(pair)}
     >
-      <PairLogo
-        base={pair.base}
-        quote={pair.quote}
-        assetClass={pair.assetClass}
-        size="sm"
-      />
+      <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
       {/* Both halves are bounded: a prediction's subject and its question are
           each free to be a sentence, and an unbounded one pushed the venue
           badge and the current-pair check clean out of the popover. */}

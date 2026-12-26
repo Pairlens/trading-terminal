@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import type { LocalizedText } from '@pairlens/shared/localized-text'
+import type { DropTarget } from './moves'
 
 export type PaneType = string
 
@@ -28,6 +29,7 @@ export type PaneDefinition = {
   requires?: Array<string> // 'workspace:*' for context, CapabilityId for data
   requiredAccessLevel?: string // subscription tier required (e.g. 'pro', 'max')
   requiresDesktop?: boolean // only functional inside the Tauri desktop app
+  unlisted?: boolean // opens on boards that have it, offered to nobody
   /**
    * Drawn by a sandboxed plugin through remote UI. The header marks it, so
    * a plugin's pane can never pass for one of the terminal's own.
@@ -41,6 +43,12 @@ export type PaneInstance = {
   bindings?: Record<string, string> // slot → variable name (e.g. 'active-pair' → '$coin1')
   overrides?: Record<string, unknown> // slot → literal value (e.g. 'active-pair' → { pairKey, market })
 }
+
+/**
+ * The override slot for what a panel is showing, for a panel with tabs of its
+ * own. Two of them on one board each keep theirs.
+ */
+export const PANE_VIEW_SLOT = 'view'
 
 export type LayoutCell = {
   id: string
@@ -60,40 +68,41 @@ export type TerminalLayout = {
   columns: Array<LayoutColumn>
 }
 
-export type DropZone = {
-  cellId: string
-  zone: 'center' | 'top' | 'bottom' | 'left' | 'right'
-}
-
 export type LayoutAction =
   | {
-      type: 'MOVE_PANE'
-      paneId: string
-      targetCellId: string
-      tabIndex?: number
+      type: 'MOVE_PANES'
+      paneIds: ReadonlyArray<string>
+      /** Which of them is open where they land. */
+      lead: string
+      target: DropTarget
+      /** Names for a new cell and column, chosen by whoever is drawing it. */
+      ids: { cellId: string; columnId: string }
     }
   | {
-      type: 'MOVE_PANE_NEW_CELL'
-      paneId: string
-      targetColumnId: string
-      cellIndex: number
+      // A panel that was not on the board yet.
+      type: 'PLACE_PANE'
+      pane: PaneInstance
+      target: DropTarget
+      ids: { cellId: string; columnId: string }
     }
-  | { type: 'MOVE_PANE_NEW_COLUMN'; paneId: string; columnIndex: number }
+  | {
+      type: 'UNDO_MOVE'
+      paneIds: ReadonlyArray<string>
+      before: TerminalLayout
+      after: TerminalLayout
+    }
   | { type: 'RESIZE_COLUMNS'; widths: Array<number> }
   | { type: 'RESIZE_CELLS'; columnId: string; heights: Array<number> }
   | { type: 'ADD_PANE'; paneType: PaneType; targetCellId: string }
-  | {
-      type: 'ADD_PANE_NEW_CELL'
-      paneType: PaneType
-      targetColumnId: string
-      cellIndex: number
-    }
   | { type: 'ADD_PANE_NEW_COLUMN'; paneType: PaneType; columnIndex: number }
   | { type: 'REMOVE_PANE'; paneId: string }
+  | {
+      // Undo of a close. `before` is the board as it was with the pane on it.
+      type: 'RESTORE_PANE'
+      paneId: string
+      before: TerminalLayout
+    }
   | { type: 'SET_ACTIVE_TAB'; cellId: string; tabIndex: number }
-  | { type: 'ADD_COLUMN'; columnIndex: number }
-  | { type: 'REMOVE_COLUMN'; columnId: string }
-  | { type: 'REORDER_TABS'; cellId: string; oldIndex: number; newIndex: number }
   | { type: 'APPLY_PRESET'; layout: TerminalLayout }
   | { type: 'SET_PANE_OVERRIDE'; paneId: string; slot: string; value: unknown }
   | { type: 'CLEAR_PANE_OVERRIDE'; paneId: string; slot: string }
@@ -129,6 +138,8 @@ export type WorkspaceConfig = {
   id?: string // needed for custom workspace persistence key
   storageKey: string
   defaultPreset: TerminalLayout
+  /** What it opens on in an ultrawide window. See `default-layout.ts`. */
+  widePreset?: TerminalLayout
   presets: Record<string, { label: string; layout: TerminalLayout }>
   screenPresets?: Array<ScreenPresetGroup>
   variables?: Array<WorkspaceVariableDefinition>
@@ -150,6 +161,8 @@ export type CustomWorkspaceDefinition = {
   icon?: string // lucide icon name
   variables: Array<WorkspaceVariableDefinition>
   defaultLayout: TerminalLayout
+  /** The store desk this was copied from, so the store can say you have it. */
+  templateId?: string
   folderId?: string | null // null/undefined = root level
   order?: number
   createdAt: number

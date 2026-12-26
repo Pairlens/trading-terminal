@@ -99,7 +99,6 @@ export const bitvavoMarketConnectorManifest: PluginManifest =
     displayName: 'Bitvavo',
     marketId: 'bitvavo',
     icon: ICON_URL,
-    gradient: 'from-blue-500 to-indigo-600',
     abbr: 'BV',
     triggerOrders: true,
     headerImage:

@@ -1,0 +1,67 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Tailwind utilities for the tokens: bg-field-iris, text-asset-perp-text,
+   font-display, ease-settle.
+
+   Two families are missing on purpose. Spacing, because a --spacing-tile would
+   turn `pl-tile` into "padding-left: tile" and the code already uses pl-*
+   class names. Type sizes, because tailwind-merge reads an unknown `text-answer`
+   as a colour and drops it next to a real one: use the classes from
+   '@pairlens/design-system/classes' for those. */
+@theme inline {
+  --color-field-iris: var(--field-iris);
+  --color-field-gold: var(--field-gold);
+  --color-field-green: var(--field-green);
+  --color-field-cyan: var(--field-cyan);
+  --color-field-orange: var(--field-orange);
+  --color-field-magenta: var(--field-magenta);
+  --color-field-well: var(--field-well);
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-cream-muted: var(--cream-muted);
+  --color-paper: var(--paper);
+  --color-iris-deep: var(--iris-deep);
+  --color-solid: var(--solid);
+  --color-solid-foreground: var(--solid-foreground);
+  --color-well: var(--well);
+  --color-raised: var(--raised);
+  --color-float: var(--float);
+  --color-key: var(--key);
+  --color-lip: var(--lip);
+  --color-quiet: var(--quiet);
+  --color-up-text: var(--up-text);
+  --color-down-text: var(--down-text);
+  --color-up-wash: var(--up-wash);
+  --color-down-wash: var(--down-wash);
+
+  --color-asset-spot: var(--asset-spot);
+  --color-asset-spot-text: var(--asset-spot-text);
+  --color-asset-stocks: var(--asset-stocks);
+  --color-asset-stocks-text: var(--asset-stocks-text);
+  --color-asset-perp: var(--asset-perp);
+  --color-asset-perp-text: var(--asset-perp-text);
+  --color-asset-dex: var(--asset-dex);
+  --color-asset-dex-text: var(--asset-dex-text);
+  --color-asset-prediction: var(--asset-prediction);
+  --color-asset-prediction-text: var(--asset-prediction-text);
+  --color-asset-memecoin: var(--asset-memecoin);
+  --color-asset-memecoin-text: var(--asset-memecoin-text);
+  --color-asset-nft: var(--asset-nft);
+  --color-asset-nft-text: var(--asset-nft-text);
+
+  --color-asset-nft-foreground: var(--asset-nft-foreground);
+  --color-up-fill: var(--up-fill);
+  --color-down-fill: var(--down-fill);
+  --color-money-ink: var(--money-ink);
+
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
+
+  --ease-settle: var(--ease-settle);
+  --ease-arrive: var(--ease-arrive);
+  --ease-drop: var(--ease-drop);
+  --ease-knob: var(--ease-knob);
+  --ease-pour: var(--ease-pour);
+}

@@ -7,6 +7,7 @@ import type { MarketOption } from '@/hooks/use-available-markets'
 import { CompareFeeds } from '@/components/terminal/compare-feeds'
 import { useChartTerminalState } from '@/hooks/use-chart-terminal-state'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import { useLearnTokenName } from '@/hooks/use-pool-stats'
 import { useActivePair } from '@/lib/active-pair-context'
 
 export type ChartTerminalStateValue = ReturnType<typeof useChartTerminalState>
@@ -104,6 +105,8 @@ export type ChartActionsValue = Pick<
   | 'applyTool'
   | 'addIndicator'
   | 'updateIndicator'
+  | 'previewIndicators'
+  | 'replaceIndicators'
   | 'removeIndicator'
   | 'removeAllIndicators'
   | 'clearAll'
@@ -166,6 +169,7 @@ export function ChartTerminalProvider({
     instrumentClass,
     onMarketChange,
   })
+  useLearnTokenName(state.market, pairKey)
 
   const tickerStream = useMemo<TickerStreamValue>(
     () => ({
@@ -310,6 +314,8 @@ export function ChartTerminalProvider({
       applyTool: state.applyTool,
       addIndicator: state.addIndicator,
       updateIndicator: state.updateIndicator,
+      previewIndicators: state.previewIndicators,
+      replaceIndicators: state.replaceIndicators,
       removeIndicator: state.removeIndicator,
       removeAllIndicators: state.removeAllIndicators,
       clearAll: state.clearAll,
@@ -344,6 +350,8 @@ export function ChartTerminalProvider({
       state.applyTool,
       state.addIndicator,
       state.updateIndicator,
+      state.previewIndicators,
+      state.replaceIndicators,
       state.removeIndicator,
       state.removeAllIndicators,
       state.clearAll,

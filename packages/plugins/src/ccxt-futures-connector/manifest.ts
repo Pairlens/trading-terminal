@@ -55,7 +55,6 @@ export type CexFuturesManifestOptions = {
   description?: string
   marketId: string
   icon: string
-  gradient: string
   abbr: string
   headerImage?: string
   /**
@@ -131,7 +130,6 @@ export function createCexFuturesConnectorManifest(
       ...(opts.paperTrading !== undefined
         ? { paperTrading: opts.paperTrading }
         : {}),
-      gradient: opts.gradient,
       abbr: opts.abbr,
       logoUrl: opts.icon,
       ...(opts.headerImage ? { headerImage: opts.headerImage } : {}),

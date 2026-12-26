@@ -17,11 +17,11 @@ nothing here is our copy of the truth. It is the exchange's own record.
 
 ## Positions
 
-Four tabs, bound to whichever connected account you pick in the panel header.
+Up to four tabs, bound to whichever connected account you pick above the chart. With more than one and none picked yet, the panel and the ticket let you choose it right there.
 
 | Tab           | What it shows                                                 |
 | ------------- | ------------------------------------------------------------- |
-| **Positions** | Leveraged positions. Empty on a spot account, and it says so  |
+| **Positions** | Your open perpetuals, once a futures account is connected     |
 | **Orders**    | Orders still waiting to fill, with a cancel button per row    |
 | **Fills**     | Your trade history: side, pair, price, size, fee and time     |
 | **Balances**  | Every asset on the account, totalled in your display currency |
@@ -30,17 +30,15 @@ Four tabs, bound to whichever connected account you pick in the panel header.
 could not be read, because an empty Orders tab would look like nothing is
 waiting to fill. Balances keep the last figures the exchange gave.
 
-**Why the Positions tab is empty on a spot account.** A "position" in the
+**Why there is no Positions tab with only spot accounts.** A "position" in the
 trading sense is something you opened with borrowed money and will have to close
 to realise. Buying Bitcoin outright is not a position, it is just owning
-Bitcoin, and that shows up under Balances.
+Bitcoin, and that shows up under Balances. So the panel opens on Orders, and the
+Positions tab joins the other three when you connect a futures account.
 
-Rather than draw a plausible-looking empty table, the tab says "Spot mode, no
-margin positions" so you know nothing is missing.
-
-Leveraged positions get their own panels. **Futures Positions** lists your open
+Leveraged positions get their own panels. **Futures positions** lists your open
 perpetuals with entry, mark, liquidation level and unrealised profit and loss.
-**Prediction Positions** lists event contracts. Both are separate panels because
+**Prediction positions** lists event contracts. Both are separate panels because
 a position with a liquidation price and a contract that settles on a real-world
 event need genuinely different columns.
 
@@ -59,32 +57,37 @@ you a blank. Connect one under [Accounts](/docs/connect-an-exchange).
 
 ## Portfolio
 
-Your holdings as a donut with a ranked list beside it: every asset, its share of
-the total, and its value in your display currency (USD, EUR or GBP, set in
-[settings](/docs/settings#currency)).
+What everything is worth, and under it one row for each asset: a bar for its
+share of the total, its value in your display currency (USD, EUR or GBP, set in
+[settings](/docs/settings#currency)) and how much of it you hold. The largest
+comes first.
+
+It shows the account that is picked above the chart. With none picked it adds up
+every real account, and the same coin in two of them is one row. Paper money is
+never added to real money.
 
 This panel answers one question the Balances tab technically answers but does
 not make visible: **am I concentrated?** If one asset is 70% of your portfolio,
 you are not really diversified, you are making one bet with extra steps. Seeing
 it as a picture makes that obvious in a way a list of numbers does not.
 
-Assets with no available price fall back to their raw amount rather than
-silently dropping out of your total.
+An asset with no price available keeps its row and shows its amount. It is not
+part of the total.
 
 Portfolio appears once per workspace.
 
 ## Risk
 
-A compact readout of your current window against the caps you set. It sits in a
-corner and says one of:
+A compact readout of your current window against the caps you set. On most boards
+it is one line under the chart, and it says one of:
 
 | State             | Meaning                                      |
 | ----------------- | -------------------------------------------- |
 | **All clear**     | Inside every limit                           |
 | **Caution**       | Approaching one                              |
 | **Limit hit**     | A cap has been breached                      |
-| **Buys Locked**   | New buys are blocked by the action you chose |
-| **Orders Locked** | All new orders are blocked                   |
+| **Buys locked**   | New buys are blocked by the action you chose |
+| **Orders locked** | All new orders are blocked                   |
 
 Alongside it: the window's profit and loss, your trade count, and your exposure.
 

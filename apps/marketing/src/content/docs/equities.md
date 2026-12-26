@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 9
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 24 DEC 2026
 readTime: 12 min read
 ---
 
@@ -92,14 +92,14 @@ pair picker has a **Stocks** tab, and a stock's address is simply
 `/stocks/alpaca/AAPL`: one venue, one ticker, because a share of Apple is a share
 of Apple.
 
-## The Equities Discovery board
+## The Stocks tab in Discovery
 
-It opens on the calendar rather than on a price scanner, because that is what a
-stock desk actually opens on.
+The clock and the calendars sit in the middle of it, because that is what a stock
+desk actually opens on.
 
 **Session** leads: where the trading day is right now, a countdown to the next
 boundary, and a bar showing the whole day with the pre-market and after-hours
-wings on it. Beside it, SPY, QQQ, IWM and DIA with their move since the previous
+wings on it. With it, SPY, QQQ, IWM and DIA with their move since the previous
 close.
 
 Those four are labelled by their own tickers on purpose. Your broker quotes SPY,
@@ -113,11 +113,11 @@ as a million shares of a $400 one). Rows carry a reason line where there is one:
 
 **News**, scoped to the listed names, with Earnings and Macro filters.
 
-**The Earnings Calendar** and **Economic Calendar** finish the board, each
+**The Earnings calendar** and **Economic calendar** finish the board, each
 covered below.
 
 **With no broker connected, the board explains itself once.** The first time you
-open the Equities section without a key, a short dialog says why half of it is
+open the Stocks tab without a key, a short dialog says why half of it is
 blank: the calendars run on their own, everything priced waits for a key, and US
 market data is licensed so Alpaca serves it to yours alone. Connect from there,
 or dismiss it and keep reading the calendars. It asks once per device, and the
@@ -132,7 +132,7 @@ exactly the days a hardcoded countdown is wrong on.
 
 Four phases: **pre**, **open**, **after hours** and **closed**.
 
-The **Session Clock** is the one-row version, and the default stock layout puts
+The **Session clock** is the one-row version, and the default stock layout puts
 it at the top of the chart column. That placement is deliberate, because extended
 hours change what the ticket will accept, not just a label on it.
 
@@ -182,7 +182,7 @@ See [place an order](/docs/place-an-order).
 
 ## Your position
 
-**Positions** lists everything across your accounts. **Your Position** answers
+**Positions** lists everything across your accounts. **Your position** answers
 the narrower question a chart and a ticket raise together: where am I on this
 one?
 
@@ -217,7 +217,7 @@ no analyst row.
 
 ## Who is buying it from the inside
 
-**Insider Activity** lists the company's own Form 4 filings: when, who, their
+**Insider activity** lists the company's own Form 4 filings: when, who, their
 role, whether it was a buy, a sell or a grant, how many shares and at what price.
 
 Company executives must publicly disclose their own trades in their own stock,
@@ -225,10 +225,10 @@ which is why this data exists at all. Read it carefully: insiders sell for a
 hundred reasons (taxes, diversification, a house) and buy for essentially one.
 Cluster buying by several executives is the signal worth noticing.
 
-**The summary leads with the time span the counts cover**, because counts alone
-mislead. "2 buys, 40 sells" reads like this month whether it covers a month or
-three years. Only shares somebody paid for count as a buy or a sell. Grants,
-gifts and shares kept back for tax are counted apart, as moves without a price.
+**The summary says since when it counts**, because counts alone mislead. "2 buys,
+40 sells" reads like this month whether it covers a month or three years. Only
+shares somebody paid for count as a buy or a sell. Grants, gifts and shares kept
+back for tax are counted apart, as moves without a price.
 
 Grants show no value, because a grant has no price, and a $0 in a column of
 dollars reads as a worthless trade rather than as one that was never a purchase.

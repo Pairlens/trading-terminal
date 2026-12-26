@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * An order from the button to the exchange. A person connects an OKX account
- * in the built terminal, fills in the ticket and holds the button, and the
- * test reads the request that arrives at the other end.
+ * in the built terminal, fills in the ticket and holds the button (slides it,
+ * on a phone), and the test reads the request that arrives at the other end.
  */
 import { expect, test } from '@playwright/test'
 import { fakeOkx } from './fake-okx'
@@ -49,8 +49,15 @@ test.beforeEach(async ({ context, baseURL, page }) => {
   })
 })
 
-/** Connects a first OKX account from the ticket, and ends on the ticket. */
-async function connect(page: Page, mode: 'Paper' | 'Live') {
+/**
+ * Connects a first OKX account from the ticket, and presses the button that
+ * goes back to it, or the one that shows the account.
+ */
+async function connect(
+  page: Page,
+  mode: 'Paper' | 'Live',
+  then: 'Start trading' | 'See your accounts' = 'Start trading',
+) {
   const pair = page.url()
   const phone = page.viewportSize()!.width < 768
   if (phone) {
@@ -59,8 +66,12 @@ async function connect(page: Page, mode: 'Paper' | 'Live') {
       .getByRole('button', { name: 'Trade' })
       .click()
   }
-  // The top bar has the same button, before the ticket's.
-  await page.getByRole('button', { name: 'Connect account' }).last().click()
+  // The chart's header has the same one, before the ticket's. On a wide screen
+  // it leads to the Accounts page, so there it is a link.
+  await page
+    .getByRole(phone ? 'button' : 'link', { name: 'Connect account' })
+    .last()
+    .click()
 
   const dialog = page.getByRole('dialog').last()
   await dialog.getByRole('button', { name: /^Password/ }).click()
@@ -74,24 +85,29 @@ async function connect(page: Page, mode: 'Paper' | 'Live') {
     await dialog.getByLabel(field).fill('smoke')
   }
   await dialog.getByRole('button', { name: 'Save API Key' }).click()
-  await expect(dialog.getByLabel('API Key')).toBeHidden()
-  if (phone) return
+  await dialog.getByRole('button', { name: then }).click()
+  await expect(dialog).toBeHidden()
   // On a wide screen that happened on the Accounts page.
-  await expect(page.getByText('account connected.')).toBeVisible()
-  await page.goBack()
-  await expect(page).toHaveURL(pair)
+  if (then === 'Start trading') await expect(page).toHaveURL(pair)
 }
 
-/** Every order is confirmed by holding the button. */
-async function hold(page: Page, name: RegExp) {
+/** Every order is confirmed by holding the button, or by sliding it across. */
+async function confirm(page: Page, name: RegExp) {
   const button = page.getByRole('button', { name })
   await expect(button).toBeEnabled()
   // The phone's tab bar covers what is below the fold.
   await button.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   // Waits until nothing is on top of it, such as the notice of an order before.
   await button.hover()
-  await page.mouse.down()
-  await page.waitForTimeout(1_000)
+  if ((await button.getAttribute('data-gesture')) === 'slide') {
+    const { x, y, width, height } = (await button.boundingBox())!
+    await page.mouse.move(x + height / 2, y + height / 2)
+    await page.mouse.down()
+    await page.mouse.move(x + width, y + height / 2, { steps: 10 })
+  } else {
+    await page.mouse.down()
+    await page.waitForTimeout(1_000)
+  }
   await page.mouse.up()
 }
 
@@ -99,8 +115,8 @@ test('a paper order in dollars', async ({ page, context }) => {
   const okx = await fakeOkx(context)
   await page.goto('/spot/okx/BTC-USDT')
   await connect(page, 'Paper')
-  await page.getByPlaceholder('0.00').fill('600')
-  await hold(page, /^Buy BTC/)
+  await page.getByLabel('Amount', { exact: true }).fill('600')
+  await confirm(page, /^Buy BTC/)
 
   await expect.poll(() => okx.orders).toHaveLength(1)
   expect(okx.orders[0]).toMatchObject({
@@ -119,11 +135,9 @@ test('a paper order in dollars', async ({ page, context }) => {
 test('the money of one account counts once', async ({ page, context }) => {
   await fakeOkx(context)
   await page.goto('/perp/okx-futures/BTC-USDT-USDT')
-  await connect(page, 'Live')
-  await page.goForward()
-  await expect(page).toHaveURL(/accounts/)
+  await connect(page, 'Live', 'See your accounts')
   // 90,000 USDT and 2 BTC at 60,000, on the account and in the total.
-  await expect(page.getByText('$210.00K', { exact: true })).toHaveCount(2)
+  await expect(page.getByText('$210,000.00', { exact: true })).toHaveCount(2)
 })
 
 test('a live futures order, and the one that closes it', async ({
@@ -134,8 +148,8 @@ test('a live futures order, and the one that closes it', async ({
   await page.goto('/perp/okx-futures/BTC-USDT-USDT')
   await connect(page, 'Live')
   await page.getByRole('button', { name: '10x', exact: true }).click()
-  await page.getByPlaceholder('0.00').fill('3')
-  await hold(page, /^Buy BTC/)
+  await page.getByLabel('Contracts', { exact: true }).fill('3')
+  await confirm(page, /^Buy BTC/)
 
   await expect.poll(() => okx.orders).toHaveLength(1)
   const position = { instId: 'BTC-USDT-SWAP', ordType: 'market', sz: '3' }
@@ -146,10 +160,12 @@ test('a live futures order, and the one that closes it', async ({
   })
   expect(okx.orders[0]?.body).not.toHaveProperty('reduceOnly')
 
+  // Pressed for as long as a person does, on a receipt still being printed.
+  await page.getByRole('button', { name: 'New order' }).click({ delay: 150 })
   await page.getByRole('button', { name: 'Sell', exact: true }).click()
   await page.getByRole('switch', { name: 'Reduce only' }).click()
-  await page.getByPlaceholder('0.00').fill('3')
-  await hold(page, /^Sell BTC/)
+  await page.getByLabel('Contracts', { exact: true }).fill('3')
+  await confirm(page, /^Sell BTC/)
 
   await expect.poll(() => okx.orders).toHaveLength(2)
   expect(okx.orders[1]).toMatchObject({
@@ -175,7 +191,7 @@ test.describe('on a phone', () => {
     await page.getByLabel('Limit').click()
     await page.getByLabel('Limit').fill('50000')
     await page.getByLabel('Amount').fill('600')
-    await hold(page, /^Slide to buy/)
+    await confirm(page, /^Slide to buy/)
 
     await expect.poll(() => okx.orders).toHaveLength(1)
     expect(okx.orders[0]).toMatchObject({
@@ -197,7 +213,7 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Market', exact: true }).click()
     await page.getByRole('button', { name: '5x', exact: true }).click()
     await page.getByLabel('Contracts').fill('3')
-    await hold(page, /^Slide to buy/)
+    await confirm(page, /^Slide to buy/)
 
     await expect.poll(() => okx.orders).toHaveLength(1)
     expect(okx.leverage).toMatchObject([{ lever: 5 }])

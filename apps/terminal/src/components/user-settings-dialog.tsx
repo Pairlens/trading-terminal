@@ -3,100 +3,56 @@
 'use client'
 
 import * as React from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  Cloud,
-  CloudUpload,
-  LogIn,
-  RefreshCw,
-  RotateCcw,
-  Search,
-  Upload,
-  UserRound,
-} from 'lucide-react'
+import { ChevronRight, RefreshCw, Search, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '@pairlens/ui'
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
 } from '@pairlens/ui/components/ui/avatar'
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@pairlens/ui/components/ui/breadcrumb'
-import { Button } from '@pairlens/ui/components/ui/button'
-import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@pairlens/ui/components/ui/field'
 import { Input } from '@pairlens/ui/components/ui/input'
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@pairlens/ui/components/ui/tooltip'
-import { cn } from '@pairlens/ui'
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarHeader,
-  SidebarInput,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-} from '@pairlens/ui/components/ui/sidebar'
+
 import type { SettingsSearchEntry } from '@/components/settings/settings-search-index'
 import type { SettingsNavId } from '@/components/settings/settings-nav'
-import { searchSettings } from '@/components/settings/settings-search-index'
-import { track } from '@/lib/analytics-events'
-
+import { SettingsPage, SettingsTitle } from '@/components/settings/settings-kit'
 // The nav map and the section bodies live beside the sections themselves, so
 // the mobile settings screen can render the same ids and the same chunks.
-import { SettingsSectionBody } from '@/components/settings/settings-section-body'
 import {
-  SETTINGS_NAV,
   VISIBLE_SECTION_IDS,
   VISIBLE_SETTINGS_NAV,
   VISIBLE_SETTINGS_NAV_GROUPS,
+  settingsSectionNameKey,
 } from '@/components/settings/settings-nav'
-
-import { authClient, hasAppServer } from '@/lib/auth-client'
-import { api, queryKeys } from '@/lib/api'
-import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
+import { searchSettings } from '@/components/settings/settings-search-index'
+import {
+  SettingsSectionBody,
+  SettingsSectionFallback,
+} from '@/components/settings/settings-section-body'
+import { track } from '@/lib/analytics-events'
 import { useAppVersion } from '@/lib/app-version'
+import { lazyChunk } from '@/lib/lazy-chunk'
 import { isStandalone } from '@/lib/platform'
 import { manualUpdateCheck } from '@/lib/update-check'
-// Shared with the phone's profile screen, which offers the same two actions.
-import {
-  ALLOWED_IMAGE_TYPES,
-  AVATAR_ACCEPT,
-  MAX_IMAGE_SIZE_BYTES,
-} from '@/lib/avatar'
-import { useResetTutorial } from '@/hooks/use-reset-tutorial'
+import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 
-/**
- * The dialog's own nav map and section bodies now live beside the sections
- * (see the imports above). Re-exported here because the settings search
- * index and the mobile shell both type against this module.
- */
-export type { SettingsNavId } from '@/components/settings/settings-nav'
+const LazyProfileSection = lazyChunk(() =>
+  import('@/components/settings/profile-section').then((m) => ({
+    default: m.ProfileSection,
+  })),
+)
 
 type UserSettingsDialogProps = {
   open: boolean
@@ -109,6 +65,12 @@ type UserSettingsDialogProps = {
   hasSession: boolean
 }
 
+/** What a deep link asked for (the risk pane, search, the geo dialog, …). */
+const askedSection = (): SettingsNavId =>
+  VISIBLE_SETTINGS_NAV.find(
+    (item) => item.id === useSettingsDialogStore.getState().section,
+  )?.id ?? 'profile'
+
 export default function UserSettingsDialog({
   open,
   onOpenChange,
@@ -120,431 +82,178 @@ export default function UserSettingsDialog({
   hasSession,
 }: UserSettingsDialogProps) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
-  const fileInputRef = React.useRef<HTMLInputElement>(null)
-  const [activeSection, setActiveSection] = React.useState<SettingsNavId>(
-    () =>
-      VISIBLE_SETTINGS_NAV.find(
-        (n) => n.id === useSettingsDialogStore.getState().section,
-      )?.id ?? 'profile',
-  )
-  const [searchQuery, setSearchQuery] = React.useState('')
-  const [displayName, setDisplayName] = React.useState(userName)
-  const [localCustomAvatarUrl, setLocalCustomAvatarUrl] = React.useState<
-    string | null
-  >(customAvatarUrl ?? null)
-  const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = React.useState<string | null>(
-    null,
-  )
+  const [section, setSection] = React.useState<SettingsNavId>(askedSection)
+  const [query, setQuery] = React.useState('')
+  const page = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
-    if (!open) {
-      return
-    }
+    if (!open) return
+    setQuery('')
+    setSection(askedSection())
+  }, [open])
 
-    setDisplayName(userName)
-    setLocalCustomAvatarUrl(customAvatarUrl ?? null)
-    setErrorMessage(null)
-    setSuccessMessage(null)
-    setSearchQuery('')
-    // Honor a requested section (deep links from omni search, risk pane,
-    // geo dialog, …); default to profile otherwise.
-    setActiveSection(
-      VISIBLE_SETTINGS_NAV.find(
-        (n) => n.id === useSettingsDialogStore.getState().section,
-      )?.id ?? 'profile',
-    )
-  }, [customAvatarUrl, open, userName])
+  const searching = query.trim().length > 0
 
-  const invalidateUserQueries = React.useCallback(async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: queryKeys.currentUser() }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.userSettings() }),
-    ])
-  }, [queryClient])
-
-  const saveName = useMutation({
-    mutationFn: async () => {
-      const name = displayName.trim()
-      if (!name) {
-        throw new Error(t('settings.profile.nameRequired'))
-      }
-
-      const result = await authClient.updateUser({ name })
-      if (result.error) {
-        throw new Error(
-          result.error.message ?? t('settings.profile.nameUpdateFailed'),
-        )
-      }
-    },
-    onMutate: () => {
-      setErrorMessage(null)
-      setSuccessMessage(null)
-    },
-    onSuccess: async () => {
-      await invalidateUserQueries()
-      setSuccessMessage(t('settings.profile.savedSuccess'))
-    },
-    onError: (error) => {
-      setErrorMessage(error.message)
-    },
-  })
-
-  const uploadAvatar = useMutation({
-    mutationFn: async (file: File) => {
-      if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-        throw new Error(t('settings.profile.invalidImageType'))
-      }
-
-      if (file.size > MAX_IMAGE_SIZE_BYTES) {
-        throw new Error(t('settings.profile.imageTooLarge'))
-      }
-
-      return api.uploadAvatar(file)
-    },
-    onMutate: () => {
-      setErrorMessage(null)
-      setSuccessMessage(null)
-    },
-    onSuccess: async (result) => {
-      setLocalCustomAvatarUrl(result.avatarUrl)
-      await invalidateUserQueries()
-      setSuccessMessage(t('settings.profile.imageUpdated'))
-    },
-    onError: (error) => {
-      setErrorMessage(error.message)
-    },
-  })
-
-  const removeAvatar = useMutation({
-    mutationFn: async () => {
-      return api.removeAvatar()
-    },
-    onMutate: () => {
-      setErrorMessage(null)
-      setSuccessMessage(null)
-    },
-    onSuccess: async () => {
-      setLocalCustomAvatarUrl(null)
-      await invalidateUserQueries()
-      setSuccessMessage(t('settings.profile.imageRemoved'))
-    },
-    onError: (error) => {
-      setErrorMessage(error.message)
-    },
-  })
-
-  const currentSection = React.useMemo(
-    () =>
-      SETTINGS_NAV.find((item) => item.id === activeSection) ?? SETTINGS_NAV[0],
-    [activeSection],
-  )
-
-  const isSearching = searchQuery.trim().length > 0
-
-  // Landing on a section — via the nav or a search result — always leaves
-  // search mode, otherwise the results pane would keep covering the content.
+  // Landing on a section, through the list or a search result, always leaves
+  // the search, or the results would keep covering what was opened.
   const openSection = React.useCallback((id: SettingsNavId) => {
-    setSearchQuery('')
-    setActiveSection(id)
+    setQuery('')
+    setSection(id)
+    page.current?.scrollTo({ top: 0 })
   }, [])
 
-  const searchResults = React.useMemo(
+  const results = React.useMemo(
     () =>
-      isSearching
-        ? searchSettings(searchQuery, t, VISIBLE_SECTION_IDS, (section) =>
-            t(
-              SETTINGS_NAV.find((item) => item.id === section)?.nameKey ??
-                'settings.nav.profile',
-            ),
+      searching
+        ? searchSettings(query, t, VISIBLE_SECTION_IDS, (id) =>
+            t(settingsSectionNameKey(id)),
           )
         : [],
-    [isSearching, searchQuery, t],
+    [searching, query, t],
   )
 
   React.useEffect(() => {
-    track('settings_section_viewed', { section: activeSection })
-  }, [activeSection])
-
-  const isBusy =
-    saveName.isPending || uploadAvatar.isPending || removeAvatar.isPending
-  const avatarToRender = localCustomAvatarUrl ?? userImage
-  const hasCustomAvatar = Boolean(localCustomAvatarUrl)
-
-  const onChooseAvatarFile = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) {
-      return
-    }
-
-    uploadAvatar.mutate(file)
-    event.target.value = ''
-  }
-
-  const onSaveProfile = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    saveName.mutate()
-  }
+    track('settings_section_viewed', { section })
+  }, [section])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {/* Roomy on purpose: the settings surface has grown past a dozen
-          sections, and the keyboard editor needs a wide row for command name +
-          chord chips + row actions without wrapping. Height tracks the viewport
-          so short laptop screens still get a dialog that fits. */}
-      <DialogContent className="overflow-hidden p-0 md:h-[min(46rem,calc(100dvh-3rem))] md:max-h-[calc(100dvh-2rem)] md:max-w-[56rem] lg:max-w-[66rem]">
+      {/* It opens over the board, so closing it puts you back where you were.
+          The size follows the window: a short laptop screen still gets a
+          dialog that fits. */}
+      <DialogContent className="grid h-[min(812px,calc(100dvh-2rem))] max-h-none w-[min(1240px,calc(100%-2rem))] max-w-none grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden rounded-[24px] p-0 sm:max-w-none md:grid-cols-[236px_minmax(0,1fr)] [&>[data-slot=dialog-close]]:top-[18px] [&>[data-slot=dialog-close]]:right-[18px] [&>[data-slot=dialog-close]]:size-[38px] [&>[data-slot=dialog-close]]:rounded-[11px] [&>[data-slot=dialog-close]]:bg-card">
         <DialogTitle className="sr-only">{t('settings.title')}</DialogTitle>
         <DialogDescription className="sr-only">
           {t('settings.description')}
         </DialogDescription>
-        {/* The dialog owns the height; provider and both columns fill it, so
-            the version footer always sits flush on the dialog's bottom edge.
-            Fixed column heights clipped the footer on desktop, where webview
-            font metrics render the nav slightly taller than in Chrome. The
-            provider's own min-h-svh must be neutralized at md or it stretches
-            the columns to viewport height inside the clipped dialog. */}
-        <SidebarProvider className="items-start md:h-full md:min-h-0">
-          <Sidebar
-            collapsible="none"
-            className="hidden border-r md:flex md:h-full md:w-64"
-          >
-            <SidebarHeader className="gap-0 p-0">
-              {/* Same h-16 + border-b as the main pane's breadcrumb header, so
-                  the divider runs as one line across the whole dialog. */}
-              <div className="flex h-16 shrink-0 items-center border-b px-2">
-                <div className="relative w-full">
-                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <SidebarInput
-                    className="pl-8"
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Escape' && isSearching) {
-                        event.stopPropagation()
-                        setSearchQuery('')
-                      } else if (event.key === 'Enter' && searchResults[0]) {
-                        openSection(searchResults[0].section)
-                      }
-                    }}
-                    placeholder={t('settings.search.placeholder')}
-                    value={searchQuery}
-                  />
-                </div>
-              </div>
-              <SidebarMenu className="px-2 pt-3">
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    isActive={!isSearching && activeSection === 'profile'}
-                    onClick={() => openSection('profile')}
-                    size="lg"
-                    type="button"
-                  >
-                    <Avatar size="lg">
-                      <AvatarImage
-                        alt={displayName || userName}
-                        src={avatarToRender}
-                      />
-                      <AvatarFallback>
-                        {hasSession ? (
-                          initials
-                        ) : (
-                          <UserRound className="size-5" />
-                        )}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="grid flex-1 text-left leading-tight">
-                      <span className="truncate text-sm font-medium">
-                        {hasSession ? userName : t('settings.nav.profile')}
-                      </span>
-                      <span className="truncate text-xs text-muted-foreground">
-                        {hasSession
-                          ? userEmail
-                          : t('settings.profile.notSignedIn')}
-                      </span>
-                    </div>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarHeader>
-            <SidebarContent>
-              {VISIBLE_SETTINGS_NAV_GROUPS.map((group) => (
-                <SidebarGroup key={group[0].id} className="py-1.5">
-                  <SidebarGroupContent>
-                    <SidebarMenu>
-                      {group.map((item) => (
-                        <SidebarMenuItem key={item.id}>
-                          <SidebarMenuButton
-                            isActive={!isSearching && item.id === activeSection}
-                            onClick={() => openSection(item.id)}
-                            type="button"
-                          >
-                            <item.icon />
-                            <span>{t(item.nameKey)}</span>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      ))}
-                    </SidebarMenu>
-                  </SidebarGroupContent>
-                </SidebarGroup>
-              ))}
-            </SidebarContent>
-            <AppVersionFooter />
-          </Sidebar>
-          <main className="flex h-[34rem] flex-1 flex-col overflow-hidden md:h-full">
-            <header className="flex h-16 shrink-0 items-center border-b">
-              <div className="flex items-center gap-2 px-4">
-                <Breadcrumb>
-                  <BreadcrumbList>
-                    <BreadcrumbItem className="hidden md:block">
-                      <BreadcrumbLink href="#">
-                        {t('settings.title')}
-                      </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator className="hidden md:block" />
-                    <BreadcrumbItem>
-                      <BreadcrumbPage>
-                        {isSearching
-                          ? t('settings.search.title')
-                          : t(currentSection.nameKey)}
-                      </BreadcrumbPage>
-                    </BreadcrumbItem>
-                  </BreadcrumbList>
-                </Breadcrumb>
-              </div>
-            </header>
-            <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
-              {isSearching ? (
-                <SettingsSearchResults
-                  onNavigate={openSection}
-                  query={searchQuery}
-                  results={searchResults}
-                />
-              ) : activeSection === 'profile' ? (
-                !hasSession ? (
-                  <>
-                    <ProfileSignInPrompt />
-                    <ResetTutorialSection />
-                  </>
-                ) : (
-                  <>
-                    <form
-                      className="max-w-4xl space-y-5"
-                      onSubmit={onSaveProfile}
-                    >
-                      <section className="rounded-xl border p-4">
-                        <h3 className="font-medium">
-                          {t('settings.profile.image')}
-                        </h3>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          {t('settings.profile.imageDescription')}
-                        </p>
-                        <div className="mt-4 flex items-center gap-4">
-                          <Avatar className="size-16 after:size-16">
-                            <AvatarImage
-                              alt={displayName || userName}
-                              src={avatarToRender}
-                            />
-                            <AvatarFallback>{initials}</AvatarFallback>
-                          </Avatar>
-                          <div className="space-y-2">
-                            <input
-                              accept={AVATAR_ACCEPT}
-                              className="hidden"
-                              onChange={onChooseAvatarFile}
-                              ref={fileInputRef}
-                              type="file"
-                            />
-                            <div className="flex items-center gap-2">
-                              <Button
-                                disabled={isBusy}
-                                onClick={() => fileInputRef.current?.click()}
-                                size="sm"
-                                type="button"
-                                variant="outline"
-                              >
-                                <Upload className="size-4" />
-                                {uploadAvatar.isPending
-                                  ? t('settings.profile.uploading')
-                                  : t('settings.profile.uploadImage')}
-                              </Button>
-                              <Button
-                                disabled={isBusy || !hasCustomAvatar}
-                                onClick={() => removeAvatar.mutate()}
-                                size="sm"
-                                type="button"
-                                variant="ghost"
-                              >
-                                {t('settings.profile.remove')}
-                              </Button>
-                            </div>
-                            <p className="text-xs text-muted-foreground">
-                              {t('settings.profile.imageHint')}
-                            </p>
-                          </div>
-                        </div>
-                      </section>
 
-                      <FieldGroup>
-                        <Field>
-                          <FieldLabel htmlFor="settings-display-name">
-                            {t('settings.profile.displayName')}
-                          </FieldLabel>
-                          <Input
-                            disabled={isBusy}
-                            id="settings-display-name"
-                            onChange={(event) =>
-                              setDisplayName(event.target.value)
-                            }
-                            placeholder={t('settings.profile.namePlaceholder')}
-                            value={displayName}
-                          />
-                        </Field>
-
-                        <Field>
-                          <FieldLabel htmlFor="settings-email">
-                            {t('settings.profile.email')}
-                          </FieldLabel>
-                          <Input
-                            disabled
-                            id="settings-email"
-                            value={userEmail}
-                          />
-                        </Field>
-                      </FieldGroup>
-
-                      {errorMessage ? (
-                        <FieldError>{errorMessage}</FieldError>
-                      ) : null}
-                      {successMessage ? (
-                        <p className="text-sm text-green-700 dark:text-green-400">
-                          {successMessage}
-                        </p>
-                      ) : null}
-
-                      <div className="flex items-center justify-end">
-                        <Button disabled={isBusy} type="submit">
-                          {saveName.isPending
-                            ? t('settings.profile.saving')
-                            : t('settings.profile.saveChanges')}
-                        </Button>
-                      </div>
-                    </form>
-                    <ResetTutorialSection />
-                  </>
-                )
-              ) : (
-                <SettingsSectionBody section={activeSection} />
-              )}
+        <nav
+          aria-label={t('settings.title')}
+          className="hidden min-h-0 flex-col bg-card md:flex"
+        >
+          <div className="px-3 pt-3.5 pb-2">
+            <div className="relative">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                type="search"
+                value={query}
+                placeholder={t('settings.search.placeholder')}
+                aria-label={t('settings.search.placeholder')}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && searching) {
+                    event.stopPropagation()
+                    setQuery('')
+                  } else if (event.key === 'Enter' && results[0]) {
+                    openSection(results[0].section)
+                  }
+                }}
+                className="h-[38px] rounded-[11px] pl-9 text-sm"
+              />
             </div>
-          </main>
-        </SidebarProvider>
+          </div>
+
+          <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-2 [scrollbar-width:none]">
+            <NavItem
+              current={!searching && section === 'profile'}
+              onClick={() => openSection('profile')}
+              className="mb-1 h-[54px]"
+            >
+              <Avatar className="size-[34px]">
+                <AvatarImage
+                  alt=""
+                  src={customAvatarUrl ?? userImage ?? undefined}
+                />
+                <AvatarFallback className="group-aria-[current=page]/nav:bg-background group-aria-[current=page]/nav:text-foreground">
+                  {hasSession ? (
+                    initials
+                  ) : (
+                    <UserRound className="size-[18px]" />
+                  )}
+                </AvatarFallback>
+              </Avatar>
+              <span className="grid min-w-0 leading-[1.2]">
+                <b className="truncate font-semibold text-foreground group-aria-[current=page]/nav:text-current">
+                  {hasSession ? userName : t('settings.nav.profile')}
+                </b>
+                <span className="truncate text-[12.5px] font-normal">
+                  {hasSession ? userEmail : t('settings.profile.notSignedIn')}
+                </span>
+              </span>
+            </NavItem>
+            {VISIBLE_SETTINGS_NAV_GROUPS.map((group, i) => (
+              <div
+                key={group[0].id}
+                className={cn('flex flex-col gap-0.5', i > 0 && 'mt-[11px]')}
+              >
+                {group.map((item) => (
+                  <NavItem
+                    key={item.id}
+                    current={!searching && section === item.id}
+                    onClick={() => openSection(item.id)}
+                  >
+                    <item.icon aria-hidden className="size-[18px] shrink-0" />
+                    <span className="truncate">{t(item.nameKey)}</span>
+                  </NavItem>
+                ))}
+              </div>
+            ))}
+          </div>
+          <AppVersionFooter />
+        </nav>
+
+        <div
+          ref={page}
+          className="min-w-0 overflow-y-auto px-6 pt-7 pb-[30px] [scrollbar-width:none] md:pr-[74px] md:pl-[34px]"
+        >
+          {searching ? (
+            <SettingsSearchResults
+              onNavigate={openSection}
+              query={query}
+              results={results}
+            />
+          ) : section === 'profile' ? (
+            <React.Suspense fallback={<SettingsSectionFallback />}>
+              <LazyProfileSection
+                hasSession={hasSession}
+                userName={userName}
+                userEmail={userEmail}
+                userImage={userImage}
+                customAvatarUrl={customAvatarUrl}
+              />
+            </React.Suspense>
+          ) : (
+            <SettingsSectionBody key={section} section={section} />
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   )
 }
 
+function NavItem({
+  current,
+  className,
+  ...props
+}: React.ComponentProps<'button'> & { current: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-current={current ? 'page' : undefined}
+      className={cn(
+        'group/nav flex h-9 shrink-0 cursor-pointer items-center gap-[11px] rounded-[10px] px-[11px] text-left text-[14.5px] font-medium text-muted-foreground transition-colors outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-foreground aria-[current=page]:font-semibold aria-[current=page]:text-background',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
 /**
- * Which build is running — the answer to "what version am I on?", parked
+ * Which build is running: the answer to "what version am I on?", parked
  * where people already go looking for it. Desktop reports the installed
  * bundle's version (from Tauri), browser builds the version baked in at
  * build time; see @/lib/app-version.
@@ -557,9 +266,9 @@ function AppVersionFooter() {
     ? t('settings.about.desktop')
     : t('settings.about.browser')
 
-  // Same manual check as the omni search action; the answer — up to date,
-  // an update prompt, or a failure — arrives as a toast. The icon spins for
-  // as long as the check is in flight.
+  // Same manual check as the omni search action; the answer (up to date, an
+  // update prompt, or a failure) arrives as a message. The icon spins for as
+  // long as the check is in flight.
   const onCheck = () => {
     if (checking) return
     setChecking(true)
@@ -567,40 +276,36 @@ function AppVersionFooter() {
   }
 
   return (
-    <SidebarFooter className="shrink-0 border-t">
-      <div className="flex items-center justify-between gap-1">
-        <p className="truncate px-2 text-xs text-muted-foreground tabular-nums">
-          Pairlens v{version}
-          <span className="px-1">·</span>
-          {platform}
-        </p>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-6 shrink-0 text-muted-foreground"
-                aria-label={t('updater.checkNow')}
-                onClick={onCheck}
-              >
-                <RefreshCw
-                  className={cn('size-3.5', checking && 'animate-spin')}
-                />
-              </Button>
-            }
-          />
-          <TooltipContent>{t('updater.checkNow')}</TooltipContent>
-        </Tooltip>
-      </div>
-    </SidebarFooter>
+    <div className="flex shrink-0 items-center justify-between gap-1 pt-2 pr-3 pb-3 pl-[23px]">
+      <p className="truncate text-[12.5px] text-muted-foreground tabular-nums">
+        Pairlens v{version}, {platform}
+      </p>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              aria-label={t('updater.checkNow')}
+              onClick={onCheck}
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-pick text-muted-foreground transition-colors outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <RefreshCw
+                aria-hidden
+                className={cn('size-3.5', checking && 'animate-spin')}
+              />
+            </button>
+          }
+        />
+        <TooltipContent>{t('updater.checkNow')}</TooltipContent>
+      </Tooltip>
+    </div>
   )
 }
 
 /**
- * The main pane while a search query is active: matching settings grouped
- * under their section, in nav order. Rows jump to the section — the sections
- * themselves are lazy chunks, so search points rather than inlines.
+ * The page while a search is on: matching settings under their section, in
+ * nav order. A row goes to its section. The sections are chunks of their own,
+ * so the search points at them rather than drawing them here.
  */
 function SettingsSearchResults({
   onNavigate,
@@ -615,8 +320,8 @@ function SettingsSearchResults({
 
   if (results.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center">
-        <p className="text-sm text-muted-foreground">
+      <div className="flex h-full items-center justify-center">
+        <p className="text-[15px] font-semibold">
           {t('settings.search.noResults', { query: query.trim() })}
         </p>
       </div>
@@ -628,122 +333,44 @@ function SettingsSearchResults({
   )
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <SettingsPage>
+      <SettingsTitle title={t('settings.search.title')} />
       {sections.map((item) => (
-        <section key={item.id}>
-          <h3 className="flex items-center gap-1.5 px-1 text-xs font-medium text-muted-foreground">
-            <item.icon className="size-3.5" />
+        <section key={item.id} className="mt-6">
+          <h3 className="flex items-center gap-2.5 text-[15px] font-semibold text-muted-foreground">
+            <item.icon aria-hidden className="size-[17px]" />
             {t(item.nameKey)}
           </h3>
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-2 grid gap-1.5">
             {results
               .filter((entry) => entry.section === item.id)
               .map((entry) => (
                 <li key={entry.titleKey}>
                   <button
-                    className="w-full rounded-xl border p-3 text-left transition-colors hover:bg-accent/50"
-                    onClick={() => onNavigate(entry.section)}
                     type="button"
+                    onClick={() => onNavigate(entry.section)}
+                    className="group flex w-full cursor-pointer items-center gap-4 rounded-[13px] bg-card px-4 py-3 text-left transition-colors outline-hidden hover:bg-key focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="block text-sm font-medium">
-                      {t(entry.titleKey)}
-                    </span>
-                    {entry.descriptionKey ? (
-                      <span className="mt-0.5 block text-xs text-muted-foreground">
-                        {t(entry.descriptionKey)}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] leading-[1.3] font-semibold">
+                        {t(entry.titleKey)}
                       </span>
-                    ) : null}
+                      {entry.descriptionKey ? (
+                        <span className="mt-0.5 line-clamp-2 block text-[13.5px] leading-[1.36] text-muted-foreground">
+                          {t(entry.descriptionKey)}
+                        </span>
+                      ) : null}
+                    </span>
+                    <ChevronRight
+                      aria-hidden
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                    />
                   </button>
                 </li>
               ))}
           </ul>
         </section>
       ))}
-    </div>
-  )
-}
-
-function ProfileSignInPrompt() {
-  const { t } = useTranslation()
-
-  const benefits = [
-    {
-      icon: Cloud,
-      text: t('settings.profile.signInBenefitSync'),
-    },
-    {
-      icon: UserRound,
-      text: t('settings.profile.signInBenefitProfile'),
-    },
-    {
-      icon: CloudUpload,
-      text: t('settings.profile.signInBenefitBackup'),
-    },
-  ]
-
-  return (
-    <div className="max-w-4xl space-y-5">
-      <section className="rounded-xl border p-6">
-        <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-muted">
-            <UserRound className="size-7 text-muted-foreground" />
-          </div>
-          <h3 className="text-lg font-semibold">
-            {t('settings.profile.signInTitle')}
-          </h3>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            {t('settings.profile.signInDescription')}
-          </p>
-        </div>
-
-        <div className="mt-6 space-y-3">
-          {benefits.map(({ icon: Icon, text }) => (
-            <div key={text} className="flex items-center gap-3 text-sm">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <Icon className="size-4 text-primary" />
-              </div>
-              <span>{text}</span>
-            </div>
-          ))}
-        </div>
-
-        {hasAppServer && (
-          <div className="mt-6 flex justify-center">
-            <a href="/sign-in">
-              <Button>
-                <LogIn className="size-4" />
-                {t('settings.profile.signInButton')}
-              </Button>
-            </a>
-          </div>
-        )}
-      </section>
-    </div>
-  )
-}
-
-function ResetTutorialSection() {
-  const { t } = useTranslation()
-  // The keys to clear and the navigation live in the hook, shared with the
-  // phone's profile screen.
-  const handleReset = useResetTutorial()
-
-  return (
-    <section className="max-w-4xl rounded-xl border p-4">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-medium">
-            {t('settings.profile.resetTutorialTitle')}
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            {t('settings.profile.resetTutorialDescription')}
-          </p>
-        </div>
-        <Button size="sm" variant="outline" onClick={handleReset}>
-          <RotateCcw className="size-4" />
-          {t('settings.profile.resetTutorialButton')}
-        </Button>
-      </div>
-    </section>
+    </SettingsPage>
   )
 }

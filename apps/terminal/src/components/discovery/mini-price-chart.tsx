@@ -14,37 +14,47 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui'
 
 import type { SparklineState, SparklineWindow } from '@/hooks/use-sparkline'
-import { buildSparkline, skeletonValues } from '@/lib/sparkline-path'
+import type { SparklineGeometry } from '@/lib/sparkline-path'
+import {
+  buildSparkline,
+  skeletonValues,
+  sparklineUpTo,
+} from '@/lib/sparkline-path'
 import { useSparkline } from '@/hooks/use-sparkline'
+import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 
 // ---------------------------------------------------------------------------
 // The mini price chart that rides along every discovery row.
 //
 // Plain SVG, not the WebGL chart engine: a discovery list can have dozens of
-// these on screen at once and none of them is interactive. The line is a trend
-// cue next to the 24h number — it reads direction at a glance and nothing
-// more, so there are no axes, no crosshair, and no live tick.
+// these on screen at once. The line is a trend cue next to the 24h number, so
+// there are no axes: one line, and a dot where it stands now. A panel that is
+// ABOUT one instrument draws it large and asks for the wash under it (`area`).
 //
 // Two things make it survive a docked pane at 300px. The box is sized in CSS,
 // not props, with the path stretched to fit (`preserveAspectRatio="none"` plus
 // a non-scaling stroke), so a caller can hand it a container query and the
 // geometry follows without re-computing. And colour comes from `currentColor`,
-// so up/down ride the theme's --up/--down tokens and the gradient stops never
-// have to name a colour of their own.
+// so up and down ride the theme's own money colours.
+//
+// It draws itself in when it arrives, one row after the other down a list, and
+// once more when the pointer enters its row. Pointing at the chart itself cuts
+// the line where the pointer is. All three write to the drawing directly: a
+// row must not re-render sixty times a second for a flourish.
 // ---------------------------------------------------------------------------
 
 /** Internal coordinate space. The rendered box comes from CSS. */
 const VIEW_W = 100
 const VIEW_H = 32
-const VIEW_PAD = 2
+const VIEW_PAD = 4
 
-const DEFAULT_BOX = 'h-5 w-16'
+const DEFAULT_BOX = 'h-[22px] w-16'
 
 /** Shared by every stroke so the three states are visually one object. */
 const STROKE = {
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.25,
+  strokeWidth: 1.75,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   // The box is stretched to fit its slot; the line should not thicken or
@@ -52,35 +62,23 @@ const STROKE = {
   vectorEffect: 'non-scaling-stroke',
 } as const
 
+/** A dot, as a line of no length with round ends: it stays a circle in a
+ *  stretched box, where a `<circle>` would come out as an egg. */
+const dotPath = (x: number, y: number) => `M${x},${y}h0.01`
+
 /**
- * The moving part of both animations: a rectangle in the chart's own
- * coordinate space that the CSS animates, clipping whichever line it is
- * pointed at.
- *
- * Deliberately not a dash offset. `non-scaling-stroke` above means the
- * browser strokes — and so dashes — in device pixels, while a
- * `pathLength="1"` normalisation is measured in viewBox units; stretch the
- * box (`w-full` in a markets table cell is nearly 3× the natural aspect) and
- * the dash covers a fraction of the line, which reads as a chart cut off
- * mid-flight. A clip window rides the same transform as the geometry, so it
- * is a proportion of the chart at every size.
- *
- * It reaches well past the top and bottom of the viewBox: the clip must never
- * be what decides where the line ends, only how much of it has arrived.
+ * The part of the loading shimmer that travels: a rectangle the CSS moves,
+ * clipping the line it is pointed at. Not a dash offset, because a
+ * non-scaling stroke is dashed in device pixels and a stretched box would show
+ * a fraction of the line.
  */
-function ClipWindow({
-  className,
-  width = VIEW_W + VIEW_PAD * 2,
-}: {
-  className: string
-  width?: number | string
-}) {
+function ClipWindow({ className }: { className: string }) {
   return (
     <rect
       className={className}
       x={-VIEW_PAD}
       y={-VIEW_H}
-      width={width}
+      width="25%"
       height={VIEW_H * 3}
     />
   )
@@ -91,13 +89,92 @@ function ClipWindow({
  *
  * 'auto' is the rule everywhere a chart sits beside a price: green when the
  * window closed up, red when it closed down. 'muted' is for the one caller
- * that already said the opposite in words — a prediction card whose 24h line
+ * that already said the opposite in words: a prediction card whose 24h line
  * reads "unchanged" must not draw a green arc beside it, because over a month
  * of daily closes almost every contract is up or down on the window and the
- * colour would be arguing with the delta. It drops the area fill too: the tint
- * is what makes a sparkline read as a direction.
+ * colour would be arguing with the delta. 'up' and 'down' are for a row whose
+ * number covers a different window from its line: the two must not disagree.
  */
-export type SparklineTone = 'auto' | 'muted'
+export type SparklineTone = 'auto' | 'muted' | 'up' | 'down'
+
+/** When the last chart started drawing, so the next one waits its turn. */
+let lastStart = 0
+
+/** 45ms after the one before it, and never more than a moment from now. */
+function takeTurn(): number {
+  const now = performance.now()
+  lastStart = Math.min(Math.max(now, lastStart + 45), now + 700)
+  return lastStart - now
+}
+
+/**
+ * Draws the line in, replays it for the row, and follows the pointer.
+ *
+ * Returns the ref for the finished line and its dot. The React attributes
+ * always hold the whole line, so whatever interrupts this leaves a complete
+ * chart behind.
+ */
+function useDrawnLine(geometry: SparklineGeometry | null) {
+  const lineRef = useRef<SVGPathElement>(null)
+  const dotRef = useRef<SVGPathElement>(null)
+  const latest = useRef(geometry)
+  latest.current = geometry
+  const ready = geometry !== null
+
+  useEffect(() => {
+    const line = lineRef.current
+    const dot = dotRef.current
+    const svg = line?.ownerSVGElement
+    if (!ready || !line || !dot || !svg) return
+
+    let frame = 0
+    const show = (fraction: number) => {
+      const now = latest.current
+      if (!now) return
+      const cut = sparklineUpTo(now.points, fraction)
+      line.setAttribute('d', cut.line)
+      dot.setAttribute('d', dotPath(cut.x, cut.y))
+    }
+    const draw = (duration: number, delay: number) => {
+      cancelAnimationFrame(frame)
+      const start = performance.now() + delay
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / duration))
+        show(1 - (1 - t) ** 3)
+        if (t < 1) frame = requestAnimationFrame(step)
+      }
+      show(0)
+      frame = requestAnimationFrame(step)
+    }
+
+    const still = prefersReducedMotion()
+    if (!still) draw(760, takeTurn())
+
+    const row = svg.closest('a, button, [data-spark-row]')
+    const replay = () => {
+      if (!still) draw(420, 0)
+    }
+    const point = (event: PointerEvent) => {
+      const box = svg.getBoundingClientRect()
+      if (event.pointerType !== 'mouse' || box.width === 0) return
+      cancelAnimationFrame(frame)
+      show(Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)))
+    }
+    const release = () => show(1)
+    row?.addEventListener('pointerenter', replay)
+    svg.addEventListener('pointermove', point)
+    svg.addEventListener('pointerleave', release)
+    return () => {
+      cancelAnimationFrame(frame)
+      show(1)
+      row?.removeEventListener('pointerenter', replay)
+      svg.removeEventListener('pointermove', point)
+      svg.removeEventListener('pointerleave', release)
+    }
+  }, [ready])
+
+  return { lineRef, dotRef }
+}
 
 export function MiniPriceChartView({
   values,
@@ -106,6 +183,8 @@ export function MiniPriceChartView({
   animate = true,
   className,
   tone = 'auto',
+  area = false,
+  live,
   ref,
 }: {
   values: Array<number>
@@ -117,24 +196,42 @@ export function MiniPriceChartView({
   /**
    * Whether this chart is on screen. A list holds far more charts than it
    * shows, and an infinite shimmer on every one of them is real compositing
-   * work for pixels nobody is looking at — off screen, the placeholder holds
+   * work for pixels nobody is looking at: off screen, the placeholder holds
    * still.
    */
   animate?: boolean
-  /** Sizing and responsive visibility — callers own the box. */
+  /** Sizing and responsive visibility: callers own the box. */
   className?: string
+  /** A wash under the line, for a chart big enough to have an under. */
+  area?: boolean
+  /**
+   * The price right now, from the same venue the closes came from. The line
+   * ends on it, and a ring leaves the dot each time it moves.
+   */
+  live?: number
   /** Lands on the chart element, whichever state it is in. */
   ref?: React.Ref<SVGSVGElement>
 }) {
   const { t } = useTranslation()
   const rawId = useId()
   // useId's delimiters are not valid inside a `url(#…)` reference.
-  const uid = rawId.replace(/[^a-zA-Z0-9]/g, '')
-  const gradientId = `spark-fill-${uid}`
-  const clipId = `spark-clip-${uid}`
+  const clipId = `spark-clip-${rawId.replace(/[^a-zA-Z0-9]/g, '')}`
 
-  const geometry =
-    state === 'ready' ? buildSparkline(values, VIEW_W, VIEW_H, VIEW_PAD) : null
+  const geometry = useMemo(
+    () =>
+      state === 'ready'
+        ? buildSparkline(
+            live === undefined || values.length < 2
+              ? values
+              : [...values, live],
+            VIEW_W,
+            VIEW_H,
+            VIEW_PAD,
+          )
+        : null,
+    [state, values, live],
+  )
+  const { lineRef, dotRef } = useDrawnLine(geometry)
 
   // A wider pad than the real line uses: the placeholder should sit inside
   // the eventual chart's envelope, so the reveal reads as the line resolving
@@ -146,7 +243,7 @@ export function MiniPriceChartView({
             skeletonValues(seed ?? 'pairlens'),
             VIEW_W,
             VIEW_H,
-            VIEW_PAD * 3,
+            VIEW_PAD * 2,
           )
         : null,
     [state, seed],
@@ -162,8 +259,8 @@ export function MiniPriceChartView({
       className={cn(
         'shrink-0 overflow-visible',
         DEFAULT_BOX,
-        geometry && tone === 'auto'
-          ? geometry.up
+        geometry && tone !== 'muted'
+          ? tone === 'up' || (tone === 'auto' && geometry.up)
             ? 'text-up'
             : 'text-down'
           : 'text-muted-foreground',
@@ -178,33 +275,41 @@ export function MiniPriceChartView({
     >
       {geometry ? (
         <>
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="currentColor" stopOpacity={0.3} />
-              <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
-            </linearGradient>
-            <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
-              <ClipWindow className="spark-wipe" />
-            </clipPath>
-          </defs>
-          {tone === 'auto' && (
+          {area && (
             <path
               className="spark-fade-in"
               d={geometry.area}
-              fill={`url(#${gradientId})`}
+              fill="currentColor"
+              fillOpacity={0.14}
             />
           )}
-          <path {...STROKE} d={geometry.line} clipPath={`url(#${clipId})`} />
+          <path {...STROKE} d={geometry.line} stroke="var(--raised)" />
+          <path {...STROKE} ref={lineRef} d={geometry.line} />
+          {live !== undefined && (
+            <path
+              {...STROKE}
+              key={live}
+              className="spark-ring"
+              d={dotPath(geometry.lastX, geometry.lastY)}
+              strokeWidth={4.8}
+            />
+          )}
+          <path
+            {...STROKE}
+            ref={dotRef}
+            d={dotPath(geometry.lastX, geometry.lastY)}
+            strokeWidth={4.8}
+          />
         </>
       ) : skeleton ? (
         <>
-          <path {...STROKE} d={skeleton.line} strokeOpacity={0.16} />
-          {/* A short segment travelling the same path — the shimmer. */}
+          <path {...STROKE} d={skeleton.line} stroke="var(--raised)" />
+          {/* A short segment travelling the same path: the shimmer. */}
           {animate && (
             <>
               <defs>
                 <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
-                  <ClipWindow className="spark-sweep-window" width="25%" />
+                  <ClipWindow className="spark-sweep-window" />
                 </clipPath>
               </defs>
               <path
@@ -256,7 +361,10 @@ export const MiniPriceChart = memo(function MiniPriceChart({
   className,
   historyWindow,
   tone,
+  area,
+  live,
   allowWildcardProvider,
+  poolAddress,
 }: {
   /** Venue to price the trend against — already resolved for the asset class. */
   market: string | undefined
@@ -264,6 +372,10 @@ export const MiniPriceChart = memo(function MiniPriceChart({
   className?: string
   /** Colour rule for the finished line; see `SparklineTone`. */
   tone?: SparklineTone
+  /** A wash under the line; see `MiniPriceChartView`. */
+  area?: boolean
+  /** The price right now on `market`, so the line ends on it. */
+  live?: number
   /**
    * Span to draw, when a day of hourly closes is the wrong one. Prediction
    * outcomes ask for a month: their 24h move is already its own column, so
@@ -276,6 +388,8 @@ export const MiniPriceChart = memo(function MiniPriceChart({
    * only one where the strict probe has nothing to resolve.
    */
   allowWildcardProvider?: boolean
+  /** The exact DEX pool to draw. */
+  poolAddress?: string
 }) {
   const [inView, setInView] = useState(false)
   const observerRef = useRef<IntersectionObserver | null>(null)
@@ -299,6 +413,7 @@ export const MiniPriceChart = memo(function MiniPriceChart({
 
   const { values, state } = useSparkline(market, pair, inView, historyWindow, {
     allowWildcardProvider: allowWildcardProvider ?? false,
+    ...(poolAddress ? { poolAddress } : {}),
   })
   return (
     <MiniPriceChartView
@@ -309,6 +424,8 @@ export const MiniPriceChart = memo(function MiniPriceChart({
       animate={inView}
       className={className}
       {...(tone ? { tone } : {})}
+      area={area ?? false}
+      {...(live !== undefined ? { live } : {})}
     />
   )
 })

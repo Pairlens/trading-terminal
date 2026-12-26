@@ -34,7 +34,7 @@ export type TerminalPage = {
   label: string
   /** Prose, for the screen block: "the user is on ___". */
   screen: string
-  /** Suffix of the `assistantDock.suggest.*` key the orb offers here. */
+  /** Suffix of the `assistantDock.suggest.*` key the bubble offers here. */
   suggestion: string
   /** The search param naming the one thing the page is showing. */
   targetParam?: string

@@ -2,156 +2,155 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useTranslation } from 'react-i18next'
 import { useMemo } from 'react'
+import { cn } from '@pairlens/ui'
 
 import type { PluginCandle } from '@/hooks/use-candle-stream'
 import { formatBookPrice } from '@/lib/format-price'
-import {
-  computeMagnitudeReference,
-  magnitudeFillColor,
-  magnitudeIntensity,
-  magnitudeTextColor,
-} from '@/components/terminal/magnitude-intensity'
+import { magnitudeFillColor } from '@/components/terminal/magnitude-intensity'
 import { PANE_TABLE_BODY, Th } from '@/components/panes/pane-primitives'
 
 const formatVolume = (value: number) =>
   value.toLocaleString(undefined, { maximumFractionDigits: 2 })
 
-const formatTime = (ts: number) =>
-  new Date(ts).toLocaleString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  })
+const two = (n: number) => String(n).padStart(2, '0')
+
+const clockOf = (ts: number) => {
+  const d = new Date(ts)
+  return `${two(d.getHours())}:${two(d.getMinutes())}`
+}
+
+/** A bar of a day or longer is named by its date, a shorter one by the clock. */
+const formatTime = (ts: number, daily: boolean, language: string) =>
+  daily
+    ? new Date(ts).toLocaleDateString(language, {
+        day: 'numeric',
+        month: 'short',
+      })
+    : clockOf(ts)
+
+const DAY = 86_400_000
 
 type BottomPanelDataLogProps = {
   candles: Array<PluginCandle>
   latestCandle: PluginCandle | null
 }
 
+/** The chart's last bars as numbers. */
 export function BottomPanelDataLog({
   candles,
   latestCandle,
 }: BottomPanelDataLogProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const recentCandles = useMemo(() => candles.slice(-20).reverse(), [candles])
-
-  // Volume is the one column here worth scanning for outliers, and unlike the
-  // order book nothing else competes for the row's colour — so the tint is
-  // scaled by volume and tinted by the candle's own direction, which says
-  // whether the heavy bar was bought or sold into.
-  const volumeReference = useMemo(
-    () => computeMagnitudeReference(recentCandles.map((c) => c.volume)),
-    [recentCandles],
-  )
+  const heaviest = Math.max(...recentCandles.map((c) => c.volume), 0)
+  const daily =
+    recentCandles.length > 1 && recentCandles[0].ts - recentCandles[1].ts >= DAY
 
   return (
-    <div className="flex h-full gap-5 overflow-hidden">
-      {/* Summary cards */}
-      <div className="hidden @xs/pane:flex w-32 @sm/pane:w-48 shrink-0 flex-col gap-2">
-        <p className="text-[10px] text-muted-foreground">Latest</p>
-        {latestCandle && (
+    <div className="flex h-full gap-6 overflow-hidden">
+      <div className="hidden w-32 shrink-0 flex-col overflow-hidden @xs/pane:flex @sm/pane:w-44">
+        {latestCandle ? (
           <>
             <p
-              className={`text-lg font-semibold font-mono ${
+              className={cn(
+                'font-display text-[26px] leading-none font-semibold tracking-[-0.04em] tabular-nums',
                 latestCandle.close >= latestCandle.open
                   ? 'text-up'
-                  : 'text-down'
-              }`}
+                  : 'text-down',
+              )}
             >
               {formatBookPrice(latestCandle.close)}
             </p>
-            <div className="space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">
-                  {t('terminal.columns.open')}
-                </span>
-                <span className="font-medium font-mono">
-                  {formatBookPrice(latestCandle.open)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">High</span>
-                <span className="font-medium font-mono">
-                  {formatBookPrice(latestCandle.high)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Low</span>
-                <span className="font-medium font-mono">
-                  {formatBookPrice(latestCandle.low)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Vol</span>
-                <span className="font-medium font-mono">
-                  {formatVolume(latestCandle.volume)}
-                </span>
-              </div>
-            </div>
+            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12.5px] leading-[18px]">
+              {(
+                [
+                  ['open', latestCandle.open],
+                  ['high', latestCandle.high],
+                  ['low', latestCandle.low],
+                ] as const
+              ).map(([key, value]) => (
+                <div className="contents" key={key}>
+                  <dt className="text-muted-foreground">
+                    {t(`mobile.chart.inspect.${key}`)}
+                  </dt>
+                  <dd className="text-right font-mono text-xs leading-[18px]">
+                    {formatBookPrice(value)}
+                  </dd>
+                </div>
+              ))}
+              <dt className="text-muted-foreground">
+                {t('mobile.chart.inspect.vol')}
+              </dt>
+              <dd className="text-right font-mono text-xs leading-[18px]">
+                {formatVolume(latestCandle.volume)}
+              </dd>
+            </dl>
           </>
-        )}
-        {!latestCandle && (
-          <p className="text-sm text-muted-foreground">
+        ) : (
+          <p className="text-[12.5px] text-muted-foreground">
             {t('terminal.status.waitingData')}
           </p>
         )}
       </div>
 
-      {/* Recent candles tape */}
       <div className="min-w-0 flex-1 overflow-auto">
-        <table className="w-full text-[11px]">
+        <table className="w-full text-xs">
           <thead>
             <tr>
-              <Th>Time</Th>
-              <Th align="right">{t('terminal.columns.open')}</Th>
-              <Th align="right">High</Th>
-              <Th align="right">Low</Th>
-              <Th align="right">{t('terminal.columns.close')}</Th>
-              <Th align="right">Volume</Th>
+              <Th>{t('positions.time')}</Th>
+              <Th align="right">{t('mobile.chart.inspect.open')}</Th>
+              <Th align="right">{t('mobile.chart.inspect.high')}</Th>
+              <Th align="right">{t('mobile.chart.inspect.low')}</Th>
+              <Th align="right">{t('mobile.chart.inspect.closePrice')}</Th>
+              <Th align="right">{t('movers.columns.volume')}</Th>
             </tr>
           </thead>
           <tbody className={PANE_TABLE_BODY}>
             {recentCandles.map((candle) => {
               const isUp = candle.close >= candle.open
-              const intensity = magnitudeIntensity(
-                candle.volume,
-                volumeReference,
-              )
               return (
                 <tr
                   key={candle.ts}
-                  className="border-b border-transparent transition-colors hover:bg-accent/30"
+                  className="h-[22px] transition-colors hover:bg-raised"
                 >
-                  <td className="py-0.5 pr-3 text-muted-foreground">
-                    {formatTime(candle.ts)}
+                  <td className="pr-3 text-muted-foreground">
+                    {formatTime(candle.ts, daily, i18n.language)}
                   </td>
-                  <td className="py-0.5 pr-3 text-right">
+                  <td className="pr-3 text-right">
                     {formatBookPrice(candle.open)}
                   </td>
-                  <td className="py-0.5 pr-3 text-right">
+                  <td className="pr-3 text-right">
                     {formatBookPrice(candle.high)}
                   </td>
-                  <td className="py-0.5 pr-3 text-right">
+                  <td className="pr-3 text-right">
                     {formatBookPrice(candle.low)}
                   </td>
                   <td
-                    className={`py-0.5 pr-3 text-right font-medium ${
-                      isUp ? 'text-up' : 'text-down'
-                    }`}
+                    className={cn(
+                      'pr-3 text-right',
+                      isUp ? 'text-up' : 'text-down',
+                    )}
                   >
                     {formatBookPrice(candle.close)}
                   </td>
-                  <td
-                    className="py-0.5 pl-2 text-right transition-colors duration-300 ease-out"
-                    style={{
-                      backgroundColor: magnitudeFillColor(
-                        isUp ? 'up' : 'down',
-                        intensity,
-                      ),
-                      color: magnitudeTextColor(intensity),
-                    }}
-                  >
-                    {formatVolume(candle.volume)}
+                  {/* How heavy the bar was, as a length, in the colour of the
+                      way it went. Never the whole cell: a wall of tint says
+                      nothing about which one stands out. */}
+                  <td className="relative w-[18%] min-w-20 text-right">
+                    <span
+                      aria-hidden
+                      className="absolute inset-y-px right-0 rounded-[4px]"
+                      style={{
+                        backgroundColor: magnitudeFillColor(
+                          isUp ? 'up' : 'down',
+                          0.2,
+                        ),
+                        width: `${heaviest > 0 ? Math.round((candle.volume / heaviest) * 100) : 0}%`,
+                      }}
+                    />
+                    <span className="relative pr-1.5">
+                      {formatVolume(candle.volume)}
+                    </span>
                   </td>
                 </tr>
               )
@@ -160,7 +159,7 @@ export function BottomPanelDataLog({
               <tr>
                 <td
                   colSpan={6}
-                  className="py-4 text-center text-muted-foreground"
+                  className="py-4 text-center font-sans text-muted-foreground"
                 >
                   {t('terminal.status.noCandleData')}
                 </td>

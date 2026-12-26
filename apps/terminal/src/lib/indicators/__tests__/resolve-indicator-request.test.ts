@@ -8,6 +8,7 @@
 // the resolver that closes that gap — pane and defaults resolved from the
 // same tables the picker reads, and a script addressable by its title.
 import { afterEach, describe, expect, it } from 'bun:test'
+import { createDefaultIndicatorRegistry } from '@pairlens/fast-financial-charts/indicators'
 
 import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
 
@@ -16,7 +17,7 @@ import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
 // one module record.
 const { customIndicatorRegistry } =
   await import('@/lib/indicators/custom-indicator-registry')
-const { resolveIndicatorRequest } =
+const { resolveIndicatorRequest, unknownIndicator } =
   await import('@/lib/indicators/resolve-indicator-request')
 
 const PROVIDER = 'user-indicators'
@@ -71,11 +72,50 @@ describe('resolveIndicatorRequest — built-ins', () => {
     )
   })
 
-  it('passes an unknown type through rather than refusing it', () => {
-    // The engine's catalog is larger than the picker's table.
+  it('passes an unknown type through, for the caller to refuse', () => {
     expect(
       resolveIndicatorRequest('SomeEngineOnlyType', { period: 9 }),
     ).toEqual({ type: 'SomeEngineOnlyType', params: { period: 9 } })
+  })
+})
+
+// The assistant answered "Added Bollinger to the chart" over a chart that had
+// not changed: the engine draws nothing for a type it does not know, and says
+// nothing about it either.
+describe('unknownIndicator', () => {
+  it('knows the whole of the engine: nothing real is refused', () => {
+    const engine = createDefaultIndicatorRegistry()
+      .all()
+      .map((definition) => definition.type)
+    expect(engine.length).toBeGreaterThan(80)
+    expect(engine.filter((type) => unknownIndicator(type))).toEqual([])
+  })
+
+  it('accepts every name the resolver finds', () => {
+    register()
+    for (const name of [
+      'EMA',
+      'bollinger bands',
+      'Memecoin Pulse',
+      'script_1',
+      `custom:${PROVIDER}:script_1`,
+      // Its definition may still be on its way.
+      'custom:some-plugin:later',
+    ])
+      expect(unknownIndicator(name)).toBeNull()
+  })
+
+  it('names the closest ones for a name it does not know', () => {
+    expect(unknownIndicator('Bollinger')).toContain('BollingerBands')
+    expect(unknownIndicator('KC')).toContain('KeltnerChannels')
+    register()
+    expect(unknownIndicator('pulse')).toContain('Memecoin Pulse')
+  })
+
+  it('says only that it does not exist when nothing is close', () => {
+    expect(unknownIndicator('Zzyzx')).toBe(
+      'There is no indicator called "Zzyzx", so nothing was added.',
+    )
   })
 })
 

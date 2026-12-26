@@ -28,8 +28,10 @@ describe('the money of an NFT ticket', () => {
       join(import.meta.dir, '../../../components/nft/nft-ticket-pane.tsx'),
       'utf8',
     )
-    const guard = ticket.indexOf('if (pricedInOtherMoney(currency))')
-    expect(guard).toBeGreaterThan(-1)
+    const asked = ticket.indexOf('pricedInOtherMoney(pricedIn)')
+    const guard = ticket.indexOf('if (readOnly || otherMoney)')
+    expect(asked).toBeGreaterThan(-1)
+    expect(guard).toBeGreaterThan(asked)
     expect(guard).toBeLessThan(ticket.indexOf('const submit = async'))
   })
 })

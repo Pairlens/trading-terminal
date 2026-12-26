@@ -36,26 +36,30 @@ export function VaultSealedBanner() {
 
   return (
     <>
-      <div className="flex items-start gap-3 border-b border-amber-500/25 bg-amber-500/10 px-4 py-2.5">
-        <LockKeyhole className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium text-amber-900 dark:text-amber-100">
+      <div
+        role="status"
+        className="mr-2.5 mb-2.5 flex shrink-0 items-center gap-3 rounded-board bg-field-orange py-2 pr-2 pl-4 text-ink"
+      >
+        <LockKeyhole className="size-[18px] shrink-0" aria-hidden />
+        <p className="min-w-0 flex-1 text-[13.5px] leading-snug">
+          <span className="font-semibold">
             {t('security.vault.sealedBanner', { count: parked.length })}
-          </p>
-          <p className="text-xs leading-relaxed text-amber-800/80 dark:text-amber-200/80">
-            {t('security.vault.botsPausedBody')}
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setUnlockOpen(true)}>
+          </span>{' '}
+          {t('security.vault.paperBotsRun')}
+        </p>
+        <Button
+          className="bg-ink text-cream hover:bg-ink/90"
+          onClick={() => setUnlockOpen(true)}
+        >
           {t('security.vault.sealedBannerAction')}
         </Button>
         <button
           type="button"
           aria-label={t('common.dismiss', 'Dismiss')}
-          className="text-amber-700/70 transition-colors hover:text-amber-900 dark:text-amber-300/70 dark:hover:text-amber-100"
+          className="flex size-8 cursor-pointer items-center justify-center rounded-chip outline-none hover:bg-ink/10 focus-visible:ring-2 focus-visible:ring-ink"
           onClick={dismiss}
         >
-          <X className="size-3.5" />
+          <X className="size-4" aria-hidden />
         </button>
       </div>
 

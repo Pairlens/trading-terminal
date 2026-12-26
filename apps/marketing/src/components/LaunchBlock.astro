@@ -1,0 +1,31 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// "Where do I start?" and the two doors. The same words, colours and order at
+// the end of every page. Built from the package's `Door` and not its
+// `LaunchBlock`, because the main door is our Launch in browser.
+import {
+  Bubble,
+  Door,
+  Ground,
+  LinuxIcon,
+  MacIcon,
+  WindowsIcon,
+} from '@pairlens/design-system'
+import { LaunchDoor } from '@/components/LaunchButton'
+---
+
+<Ground on="page" className="site-launch" aria-labelledby="start">
+  <h2 id="start"><Bubble>Where do I start?</Bubble></h2>
+  <div class="pds-launch">
+    <LaunchDoor surface="closing" />
+    <Door title="Download for desktop" href="/install">
+      <span class="pds-platforms">
+        <span><MacIcon />Mac</span>
+        <span><WindowsIcon />Windows</span>
+        <span><LinuxIcon />Linux</span>
+      </span>
+      <span class="site-launch-note">No account needed.</span>
+    </Door>
+  </div>
+</Ground>

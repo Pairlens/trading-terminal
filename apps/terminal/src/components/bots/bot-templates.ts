@@ -1,46 +1,29 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Starter bots for the empty state.
+ * The ready-made strategies a bot can start from.
  *
- * A bot is a strategy script plus a market, so a template has to produce both.
  * The scripts are the shipped `strategy(...)` examples from
- * `lib/python/examples.ts` — the same sources the workbench, the backtester and
- * the docs use — so there is one copy of each strategy's Python in the repo and
- * a template can never drift from the code it claims to deploy.
+ * `lib/python/examples.ts`, the same sources the workbench, the backtester and
+ * the docs use, so there is one copy of each strategy's Python in the repo and
+ * a card can never drift from the code it stands for.
  *
- * Applying one runs three existing paths in order:
- *
- *   1. `createScript` — the same call the indicators sidebar makes;
- *   2. `registerScript` + `cacheMeta` — exactly what pressing Run in the
- *      workbench does, and the only way a script gets the `meta.strategy` the
- *      bot runtime needs. Skipping it would produce a bot that looks fine and
- *      fails with "run it once first" the moment it is armed;
- *   3. `createBot` — the same call the create dialog makes, which hard-codes
- *      paper mode and leaves the bot switched off.
- *
- * Step 2 is why this is async: the first one pays for booting Pyodide.
+ * Taking one runs what pressing Run in the workbench runs: `createScript`, then
+ * `registerScript` and `cacheMeta`, the only way a script gets the
+ * `meta.strategy` the bot runtime needs. That is why it is async: the first one
+ * pays for starting Python.
  */
-import { ArrowUpNarrowWide, TrendingUp, Undo2 } from 'lucide-react'
-
 import type { StarterTemplate } from '../starter-empty-state'
-import type { LucideIcon } from 'lucide-react'
 import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
 import type { ExampleScript } from '@/lib/python/examples'
 import { EXAMPLE_SCRIPTS } from '@/lib/python/examples'
 import { getPythonRuntime } from '@/lib/python/python-runtime'
-import { useBotsStore } from '@/stores/bots-store'
 import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
-
-/** Where a starter bot points until the user says otherwise. */
-export const TEMPLATE_PAIR = 'BTC-USDT'
-export const TEMPLATE_TIMEFRAME = '1h'
 
 type Dressing = {
   id: string
   /** `name` of the shipped strategy example this deploys. */
   example: string
-  icon: LucideIcon
   /** i18n key for the one-line description under the title. */
   descriptionKey: string
   /** Short, technical, and safe to leave untranslated. */
@@ -51,21 +34,18 @@ const DRESSING: Array<Dressing> = [
   {
     id: 'ema-cross',
     example: 'EMA Cross Strategy',
-    icon: TrendingUp,
     descriptionKey: 'botsPage.templateEmaCross',
     chips: ['EMA 21/55', 'long + short', 'stop 3% / tp 6%'],
   },
   {
     id: 'rsi-reversion',
     example: 'RSI Reversion Bot',
-    icon: Undo2,
     descriptionKey: 'botsPage.templateRsiReversion',
     chips: ['RSI 14', 'long only', 'EMA 200 filter'],
   },
   {
     id: 'breakout',
     example: 'Breakout Bot',
-    icon: ArrowUpNarrowWide,
     descriptionKey: 'botsPage.templateBreakout',
     chips: ['Donchian 20', 'volume filter', 'trailing 5%'],
   },
@@ -90,7 +70,6 @@ export function botTemplates(t: (key: string) => string): Array<BotTemplate> {
       id: dressing.id,
       title: example.name,
       description: t(dressing.descriptionKey),
-      icon: dressing.icon,
       chips: dressing.chips,
       example,
     })
@@ -134,32 +113,4 @@ export async function ensureBotTemplateScript(
   })
 
   return { scriptId, meta }
-}
-
-/**
- * Create the strategy script, give it metadata, and deploy it on paper.
- *
- * Returns the new bot's id so the page can select it. Throws if the Python
- * runtime cannot register the script — the caller surfaces that rather than
- * leaving behind a bot that would fail on its first bar.
- */
-export async function applyBotTemplate(
-  template: BotTemplate,
-  target: { market: string; pair?: string; timeframe?: string },
-): Promise<string> {
-  const { scriptId, meta } = await ensureBotTemplateScript(template)
-
-  // The script's own declared defaults, the way the create dialog seeds them.
-  const params: Record<string, unknown> = {}
-  for (const input of meta.inputs) params[input.key] = input.default
-
-  const pair = target.pair ?? TEMPLATE_PAIR
-  return useBotsStore.getState().createBot({
-    name: `${template.example.name} · ${pair}`,
-    scriptId,
-    market: target.market,
-    pair,
-    timeframe: target.timeframe ?? TEMPLATE_TIMEFRAME,
-    params,
-  })
 }

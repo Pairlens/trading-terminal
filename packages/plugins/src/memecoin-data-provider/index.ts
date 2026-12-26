@@ -37,6 +37,7 @@
  * provider is the last candidate the message names the read that is missing.
  */
 import { chainIdForMarket } from '../dexscreener-data-provider/chains'
+import { fetchHolders, fetchPreviewChart } from './coin-preview'
 import { fetchLegendary } from './coingecko-client'
 import { fetchDexscreenerToken } from './dexscreener-token'
 import { fetchGems } from './gems-client'
@@ -459,6 +460,19 @@ export function createMemecoinDataProviderPlugin(
         }
         const market = String(p['market'] ?? p['chain'] ?? context.market ?? '')
         return tokenLookup(address, market)
+      }
+      // What the coin preview asks for and the lists do not carry.
+      case 'chart': {
+        const createdAt = Date.parse(String(p['createdAt'] ?? ''))
+        return fetchPreviewChart(
+          String(p['address'] ?? '').trim(),
+          Number.isFinite(createdAt) ? createdAt : null,
+          now,
+        )
+      }
+      case 'audits': {
+        const addresses = Array.isArray(p['addresses']) ? p['addresses'] : []
+        return fetchHolders(addresses.map(String))
       }
       case 'legendary': {
         const tokens = (await fetchLegendary())

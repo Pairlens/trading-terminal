@@ -1,0 +1,37 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* What every surface needs, whichever scenario it is in. Zero specificity on
+   purpose: anything an app already says about its own elements wins. */
+@layer base {
+  :where([class*='pds-']),
+  :where([class*='pds-'])::before,
+  :where([class*='pds-'])::after {
+    box-sizing: border-box;
+  }
+
+  /* The keyboard ring takes the colour of the text on the ground, not of the
+     button, so it is always visible against what is around it. */
+  :where([class*='pds-']):focus-visible {
+    outline: var(--focus) solid var(--ground-text);
+    outline-offset: var(--focus);
+  }
+  :where(.pds-chip, .pds-switch):has(> input:focus-visible) {
+    outline: var(--focus) solid var(--ground-text);
+    outline-offset: var(--focus);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([class*='pds-']),
+    :where([class*='pds-'])::before,
+    :where([class*='pds-'])::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    /* On its own: a browser that does not know it drops the whole rule. */
+    :where([class*='pds-'])::details-content {
+      transition: none !important;
+    }
+  }
+}

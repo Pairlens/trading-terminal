@@ -127,25 +127,41 @@ function pinToken(token: JupiterToken): void {
   })
 }
 
+/** Lookups on their way, by exactly what was asked: a mint is case-sensitive. */
+const resolving = new Map<string, Promise<JupiterToken | null>>()
+
 /**
  * Resolve a symbol (e.g. "SOL") or a raw mint address to a Jupiter token via
  * the search endpoint.
  *
  * Exactly that token or none. The search answers with whatever is closest, and
  * the closest thing to a coin Solana does not have is a different coin.
+ *
+ * Everyone who asks while the answer is on its way shares it. An on-chain board
+ * opens with a chart, a ticket and three route quotes that all need the same
+ * two tokens, and six searches in one burst is what this host refuses.
  */
-export async function resolveToken(
-  symbol: string,
-): Promise<JupiterToken | null> {
+export function resolveToken(symbol: string): Promise<JupiterToken | null> {
   const key = symbol.toUpperCase()
   const main = MAIN_TOKENS.get(key)
   if (main) {
     pinToken(main)
-    return main
+    return Promise.resolve(main)
   }
   const cached = symbolIndex.get(key)
-  if (cached) return cached
+  if (cached) return Promise.resolve(cached)
+  const pending = resolving.get(symbol)
+  if (pending) return pending
 
+  const lookup = searchToken(symbol).finally(() => {
+    resolving.delete(symbol)
+  })
+  resolving.set(symbol, lookup)
+  return lookup
+}
+
+async function searchToken(symbol: string): Promise<JupiterToken | null> {
+  const key = symbol.toUpperCase()
   const results = await fetchTokens(searchUrl(symbol))
   const match =
     results.find((t) =>
@@ -268,4 +284,5 @@ export function clearTokenCache(): void {
   topFetchTs = 0
   symbolIndex.clear()
   mintIndex.clear()
+  resolving.clear()
 }

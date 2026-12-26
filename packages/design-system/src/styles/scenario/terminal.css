@@ -1,0 +1,126 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* ============================================================
+   THE TERMINAL: somebody with money at risk.
+
+   They stay all day and come back to act on a number. So the same components
+   get small, keep today's density and never compete with a price. How loud a
+   screen may be depends on what the person is doing, see docs/terminal.md:
+   loud when they arrive, medium when they decide, quiet when they trade.
+
+   Every corner is a multiple of --radius, which belongs to the theme: Boomerg
+   sets it to 0 and gets square bubbles.
+   ============================================================ */
+
+:root {
+  --radius: 0.75rem;
+
+  /* Type. The answer is sized by the panel it sits in, not by the window. */
+  --type-answer: 700 clamp(38px, 6cqi, 64px) / 0.94 var(--font-display);
+  --track-answer: -0.05em;
+  /* On top of a store, and nowhere else. */
+  --type-answer-largest: 700 clamp(56px, 11cqi, 112px) / 0.88
+    var(--font-display);
+  --track-answer-largest: -0.06em;
+  --type-bubble: 500 19px / 1.15 var(--font-display);
+  --track-bubble: -0.025em;
+  /* A dialog, an order, a pane that explains itself. The largest size allowed
+     next to a live price. */
+  --type-title: 600 28px / 1.1 var(--font-display);
+  --track-title: -0.03em;
+  --type-ask: var(--type-title);
+  --track-ask: var(--track-title);
+  --type-tile: 700 26px / 0.98 var(--font-display);
+  --track-tile: -0.045em;
+  --type-tile-text: 500 15px / 1.35 var(--font-text);
+  --type-callout: 700 19px / 1.15 var(--font-display);
+  --track-callout: -0.03em;
+  --type-callout-text: 500 14px / 1.45 var(--font-text);
+  --type-switch: 700 28px / 1 var(--font-display);
+  --track-switch: -0.045em;
+  --type-switch-note: 600 14px / 1.2 var(--font-text);
+  --type-lead: 500 15px / 1.45 var(--font-text);
+  --type-body: 400 14px / 1.45 var(--font-text);
+  --type-control: 600 14px / 1 var(--font-text);
+  --type-control-small: 600 13px / 1 var(--font-text);
+  --type-control-large: 600 14px / 1 var(--font-text);
+  --type-chip: 500 13px / 1 var(--font-text);
+  --type-chip-small: 400 12px / 1 var(--font-text);
+  --type-code: 500 13px / 1.7 var(--font-mono);
+  --type-key: 600 18px / 1 var(--font-display);
+
+  --radius-chip: calc(var(--radius) * 0.75);
+  --radius-control: var(--radius);
+  --radius-chip-small: calc(var(--radius) * 5 / 6);
+  --radius-tile: calc(var(--radius) * 7 / 6);
+  --radius-bubble: calc(var(--radius) * 11 / 6);
+  --radius-bubble-tail: calc(var(--radius) * 0.5);
+  --radius-callout: calc(var(--radius) * 11 / 6);
+  --radius-ask: calc(var(--radius) * 2);
+
+  --space-chip: 6px;
+  --space-logo: 8px;
+  --space-tile: 10px;
+  --space-row: 8px;
+  --space-control: 14px;
+  --space-control-small: 10px;
+  --space-control-large: 16px;
+  --space-chip-inline: 12px;
+  --space-chip-inline-small: 9px;
+  --space-gutter: 26px;
+  --space-answer: 14px;
+  --space-band: 26px;
+  --space-columns: 28px;
+  --space-bubble: 9px 18px 11px;
+  --space-after-bubble: 14px;
+  --space-callout: 14px 18px 16px;
+  --space-ask: 16px 18px 14px;
+  --space-tile-inset: 18px;
+
+  --size-control: 32px;
+  --size-control-small: 28px;
+  --size-control-large: 40px; /* buy and sell */
+  --size-chip: 32px;
+  --size-chip-small: 26px; /* the header bar */
+  --size-round: 40px;
+  --size-round-small: 32px;
+  --size-round-large: 44px;
+  --size-tile: 210px;
+  --size-switch-row: 52px;
+  --size-switch: 32px;
+  --size-key: 48px;
+  --measure: 620px;
+  --press: 1px;
+  --press-large: 2px;
+  --focus: 2px;
+}
+
+/* The main button belongs to the theme here. */
+:root,
+.dark,
+.light {
+  --page-main: var(--primary);
+  --page-main-foreground: var(--primary-foreground);
+  --page-chosen: var(--primary);
+  --page-chosen-foreground: var(--primary-foreground);
+}
+
+/* On the phone everything a thumb hits grows to 44px. The terminal stamps the
+   shell it chose on <html>. */
+html[data-viewport='mobile'] {
+  --size-control: 44px;
+  --size-control-small: 44px;
+  --size-control-large: 48px;
+  --size-chip: 44px;
+  --size-chip-small: 44px;
+  --size-round: 48px;
+  --size-round-small: 44px;
+  --space-gutter: 20px;
+  --type-control: 600 16px / 1 var(--font-text);
+  --type-control-small: 600 15px / 1 var(--font-text);
+  --type-control-large: 600 16px / 1 var(--font-text);
+  --type-chip: 500 15px / 1 var(--font-text);
+  --type-chip-small: 500 14px / 1 var(--font-text);
+}

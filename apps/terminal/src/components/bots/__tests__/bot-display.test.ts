@@ -9,11 +9,10 @@
 import { describe, expect, test } from 'bun:test'
 
 import {
-  TONE_FILL,
-  TONE_SELECTED,
+  TONE_TEXT,
   requestBotToggle,
+  rowStateKey,
   rowTone,
-  statusDotClass,
   statusLabelKey,
 } from '../bot-display'
 
@@ -112,27 +111,24 @@ describe('rowTone', () => {
     expect(rowTone('running', true, true)).toBe('error')
   })
 
-  test('every tone has both a resting and a selected fill', () => {
-    for (const tone of ['active', 'attention', 'error', 'idle'] as const) {
-      expect(TONE_FILL[tone]).toBeTruthy()
-      expect(TONE_SELECTED[tone]).toBeTruthy()
+  test('what needs you never wears the colour of what is fine', () => {
+    const fine = [TONE_TEXT.active, TONE_TEXT.idle]
+    expect(fine).not.toContain(TONE_TEXT.attention)
+    expect(fine).not.toContain(TONE_TEXT.error)
+    // Green on a row is money, so no state may borrow it.
+    for (const text of Object.values(TONE_TEXT)) {
+      expect(text).not.toContain('text-up')
     }
+  })
+
+  test('the word follows the same order as its colour', () => {
+    expect(rowStateKey('running', true, true)).toBe('botsPage.scriptMissing')
+    expect(rowStateKey('stopped', true)).toBe('botsPage.rearm')
+    expect(rowStateKey('halted', false)).toBe('botsPage.statusHalted')
   })
 })
 
 describe('status vocabulary', () => {
-  test('only running wears the up-token green', () => {
-    expect(statusDotClass('running')).toContain('bg-up')
-    for (const status of [
-      'stopped',
-      'error',
-      'halted',
-      'warming-up',
-    ] as const) {
-      expect(statusDotClass(status)).not.toContain('bg-up')
-    }
-  })
-
   test('every status has its own label key', () => {
     const keys = (
       ['running', 'warming-up', 'error', 'halted', 'stopped'] as const

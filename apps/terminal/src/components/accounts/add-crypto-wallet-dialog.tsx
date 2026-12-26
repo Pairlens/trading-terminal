@@ -1,143 +1,172 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/** Add a wallet: its chain and its private key. */
 import { useTranslation } from 'react-i18next'
+import { Lock } from 'lucide-react'
+
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@pairlens/ui/components/ui/dialog'
 import { Input } from '@pairlens/ui/components/ui/input'
 import { Label } from '@pairlens/ui/components/ui/label'
 
-import { ChainBadge } from './venue-badges'
-import { StoredLocallyDisclosure } from './stored-locally-disclosure'
-import type { FormEvent } from 'react'
+import { AccountLogo, KIND_FILL, venueName } from './account-look'
+import { ConnectWindow, SentenceGap, SentenceWord } from './connect-shell'
+import { KeyKeep, useKeySave } from './key-keep'
+import type { ReactNode, RefObject } from 'react'
+import type { ConnectFlow } from '@/hooks/use-connect-wizard-state'
+import { FIELD, SecretInput } from '@/components/chrome/secret-input'
 import { WALLET_SCHEMAS } from '@/stores/wallets-store'
 
-// ---------------------------------------------------------------------------
-// Add crypto wallet dialog
-// ---------------------------------------------------------------------------
-
 export function AddCryptoWalletDialog({
-  open,
-  onOpenChange,
-  availableChains,
-  cryptoChain,
-  setCryptoChain,
-  cryptoLabel,
-  setCryptoLabel,
-  cryptoPrivateKey,
-  setCryptoPrivateKey,
-  isBusy,
-  onSubmit,
+  flow,
+  renderFinished,
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  availableChains: Array<string>
-  cryptoChain: string | null
-  setCryptoChain: (chain: string | null) => void
-  cryptoLabel: string
-  setCryptoLabel: (label: string) => void
-  cryptoPrivateKey: string
-  setCryptoPrivateKey: (key: string) => void
-  isBusy: boolean
-  onSubmit: (event: FormEvent) => Promise<void>
+  flow: ConnectFlow
+  renderFinished: (
+    from: RefObject<SVGSVGElement | null>,
+    again: () => void,
+  ) => ReactNode
 }) {
   const { t } = useTranslation()
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('accounts.addWalletDialogTitle')}</DialogTitle>
-          <DialogDescription>
-            {t('accounts.addWalletDialogDescription')}
-          </DialogDescription>
-        </DialogHeader>
-        <form className="space-y-4" onSubmit={(e) => void onSubmit(e)}>
-          {/* Chain selector */}
-          <div className="space-y-1.5">
-            <Label>{t('accounts.blockchainLabel')}</Label>
-            <div className="grid grid-cols-3 gap-2">
-              {availableChains.map((chain) => {
-                const schema =
-                  WALLET_SCHEMAS[chain as keyof typeof WALLET_SCHEMAS]
-                return (
-                  <button
-                    key={chain}
-                    type="button"
-                    onClick={() => setCryptoChain(chain)}
-                    className={cn(
-                      'flex flex-col items-center gap-2 rounded-lg border p-3 text-center text-sm font-medium transition-all',
-                      cryptoChain === chain
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border hover:bg-accent/50',
-                    )}
-                  >
-                    <ChainBadge chain={chain} className="size-7" />
-                    {schema?.label ?? chain}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+  const { availableChains, cryptoChain, setCryptoChain, connected, isBusy } =
+    flow
+  const { lockRef, layerRef, pouring, submit } = useKeySave(
+    flow.handleAddCryptoWallet,
+  )
+  const nextChain =
+    availableChains[
+      (availableChains.indexOf(cryptoChain ?? '') + 1) % availableChains.length
+    ]
+  const keyLabel = WALLET_SCHEMAS[
+    cryptoChain as keyof typeof WALLET_SCHEMAS
+  ]?.fields.find((field) => field.key === 'privateKey')?.label
 
-          {/* Label */}
-          <div className="space-y-1.5">
-            <Label htmlFor="crypto-label">
+  return (
+    <ConnectWindow
+      open={flow.showCryptoForm}
+      onOpenChange={flow.closeWallet}
+      layerRef={layerRef}
+      sentence="accounts.sentenceWallet"
+      values={{ chain: cryptoChain ? venueName('wallet', cryptoChain) : '' }}
+      words={{
+        chain: cryptoChain ? (
+          <SentenceWord
+            key={cryptoChain}
+            label={t('accounts.changeChain')}
+            fill={KIND_FILL.wallet}
+            logo={{ kind: 'wallet', venue: cryptoChain }}
+            onClick={
+              availableChains.length > 1 && !isBusy
+                ? () => setCryptoChain(nextChain)
+                : undefined
+            }
+          />
+        ) : (
+          <SentenceGap />
+        ),
+      }}
+      finished={
+        connected && !pouring
+          ? renderFinished(lockRef, () => flow.setConnected(null))
+          : undefined
+      }
+      foot={
+        <>
+          <Button
+            type="submit"
+            size="lg"
+            form="connect-wallet"
+            disabled={
+              isBusy ||
+              pouring ||
+              connected !== null ||
+              !flow.cryptoPrivateKey.trim()
+            }
+            className="h-11 px-5 text-[15px] max-md:w-full"
+          >
+            {t('accounts.saveWallet')}
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            className="h-11 px-5 text-[15px] max-md:w-full"
+            onClick={() => flow.closeWallet(false)}
+          >
+            {t('accounts.cancel')}
+          </Button>
+          <p className="ml-auto flex items-center gap-2 text-[13.5px] leading-[1.35] text-quiet max-md:order-first max-md:ml-0 max-md:w-full max-md:pb-2">
+            <Lock className="size-4 shrink-0" aria-hidden />
+            {t('accounts.privateKeyBackup')}
+          </p>
+        </>
+      }
+    >
+      <form
+        id="connect-wallet"
+        onSubmit={submit}
+        className="grid gap-x-[22px] gap-y-5 md:grid-cols-[minmax(0,1fr)_300px]"
+      >
+        <div className="grid content-start gap-4">
+          <fieldset disabled={isBusy} className="grid gap-[7px]">
+            <legend className="pb-[7px] text-sm leading-none font-medium">
+              {t('accounts.blockchainLabel')}
+            </legend>
+            <div className="grid grid-cols-2 gap-2">
+              {availableChains.map((chain) => (
+                <button
+                  key={chain}
+                  type="button"
+                  aria-pressed={cryptoChain === chain}
+                  onClick={() => setCryptoChain(chain)}
+                  className={cn(
+                    'flex h-[58px] min-w-0 cursor-pointer items-center gap-[11px] rounded-xl px-3 text-left font-display text-base leading-none font-semibold tracking-[-0.03em] outline-hidden transition-colors focus-visible:ring-4 focus-visible:ring-ring',
+                    cryptoChain === chain
+                      ? KIND_FILL.wallet
+                      : 'bg-well hover:bg-raised',
+                  )}
+                >
+                  <AccountLogo kind="wallet" venue={chain} size={34} />
+                  <span className="truncate">{venueName('wallet', chain)}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="grid gap-[7px]">
+            <Label htmlFor="wallet-label">
               {t('accounts.walletLabelField')}
             </Label>
             <Input
-              id="crypto-label"
+              id="wallet-label"
+              className={FIELD}
               placeholder={t('accounts.walletLabelPlaceholder')}
-              value={cryptoLabel}
-              onChange={(e) => setCryptoLabel(e.target.value)}
+              value={flow.cryptoLabel}
+              onChange={(event) => flow.setCryptoLabel(event.target.value)}
               disabled={isBusy}
               autoComplete="off"
             />
           </div>
 
-          {/* Private key */}
-          <div className="space-y-1.5">
-            <Label htmlFor="crypto-key">
-              {t('accounts.privateKeyField')}
-              <span className="text-destructive"> *</span>
+          <div className="grid gap-[7px]">
+            <Label htmlFor="wallet-key">
+              {keyLabel ?? t('accounts.privateKeyField')}
             </Label>
-            <Input
-              id="crypto-key"
-              type="password"
-              value={cryptoPrivateKey}
-              onChange={(e) => setCryptoPrivateKey(e.target.value)}
+            <SecretInput
+              id="wallet-key"
+              value={flow.cryptoPrivateKey}
+              onChange={(event) => flow.setCryptoPrivateKey(event.target.value)}
               disabled={isBusy}
-              autoComplete="off"
+              required
             />
           </div>
-
-          <StoredLocallyDisclosure />
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-            >
-              {t('accounts.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={isBusy || !cryptoPrivateKey.trim()}
-            >
-              {isBusy ? t('accounts.saving') : t('accounts.saveWallet')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </div>
+        <KeyKeep
+          title={t('accounts.keyKeptPrivate')}
+          fill={KIND_FILL.wallet}
+          error={flow.feedback?.message}
+          lockRef={lockRef}
+        />
+      </form>
+    </ConnectWindow>
   )
 }

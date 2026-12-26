@@ -11,9 +11,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
 
 import type { PluginManifest } from '@pairlens/plugin-system'
 
@@ -22,13 +20,13 @@ import type { OpenRouterChannelMessage } from '@/lib/ai/openrouter-oauth'
 import { queryKeys } from '@/lib/api'
 import { isStandalone, openExternalUrl } from '@/lib/platform'
 import { usePairlens } from '@/lib/pairlens-provider'
-import { pluginTitle } from '@/lib/plugin-text'
 import { isByokProvider } from '@/lib/plugins/byok-providers'
 import { getLedgerEntry } from '@/lib/plugins/plugin-ledger'
 import {
   usePluginSecretsVersion,
   withStoredSecrets,
 } from '@/lib/plugins/plugin-secrets'
+import { configuredModel } from '@/lib/ai/ai-choice'
 import { connectAiProvider } from '@/lib/ai/connect-provider'
 import {
   OPENROUTER_CALLBACK_PATH,
@@ -43,10 +41,6 @@ import {
   readPending,
 } from '@/lib/ai/openrouter-oauth'
 import { OPENROUTER_PLUGIN_ID, providerRank } from '@/lib/ai/provider-catalog'
-import {
-  resolveAiProvider,
-  usePreferredAiProvider,
-} from '@/lib/ai/preferred-provider'
 
 export type AiProviderRow = {
   manifest: PluginManifest
@@ -84,28 +78,15 @@ export function useAiProviders(
   )
 }
 
-/** The provider the next question goes to, or null when none is connected. */
-export function useActiveAiProvider(): PluginManifest | null {
-  const { pluginManager, pluginStateVersion } = usePairlens()
-  const preferred = usePreferredAiProvider()
-  return useMemo(
-    () => resolveAiProvider(pluginManager)?.manifest ?? null,
-    // pluginStateVersion and preferred are the re-run triggers
-    [pluginManager, pluginStateVersion, preferred],
-  )
-}
-
-/** The model id a connected provider is set to use, for the header chip. */
+/** The model in a provider's own settings. The assistant may be on another. */
 export function useConfiguredModel(manifest: PluginManifest | null): string {
   const { pluginStateVersion } = usePairlens()
   const secretsVersion = usePluginSecretsVersion()
-  return useMemo(() => {
-    if (!manifest) return ''
-    const saved = getLedgerEntry(manifest.id)?.config ?? {}
-    const model = saved['model'] ?? manifest.config['model']?.default
-    return typeof model === 'string' ? model.trim() : ''
+  return useMemo(
+    () => (manifest ? configuredModel(manifest) : ''),
     // both versions are re-run triggers for the non-reactive ledger read
-  }, [manifest, pluginStateVersion, secretsVersion])
+    [manifest, pluginStateVersion, secretsVersion],
+  )
 }
 
 // ── OpenRouter sign-in ───────────────────────────────────────────────
@@ -126,8 +107,7 @@ export type OpenRouterSignInState =
   | { phase: 'finishing' }
   | { phase: 'error'; reason: 'expired' | 'failed' }
 
-function useFinishOpenRouter(onConnected?: () => void) {
-  const { t } = useTranslation()
+function useFinishOpenRouter(onConnected: () => Promise<void>) {
   const { pluginManager, notifyPluginStateChange } = usePairlens()
   const queryClient = useQueryClient()
 
@@ -166,14 +146,11 @@ function useFinishOpenRouter(onConnected?: () => void) {
         },
       )
       void queryClient.invalidateQueries({ queryKey: queryKeys.pluginStates() })
-      toast.success(
-        t('aiProviders.connectedToast', {
-          provider: pluginTitle(plugin.manifest),
-        }),
-      )
-      onConnected?.()
+      // The sign-in is over once its ending has played, not before: the strip
+      // it plays on goes with the state.
+      await onConnected()
     },
-    [pluginManager, notifyPluginStateChange, queryClient, onConnected, t],
+    [pluginManager, notifyPluginStateChange, queryClient, onConnected],
   )
 }
 
@@ -258,7 +235,7 @@ function subscribeSignIn(listener: () => void): () => void {
 }
 
 /** The sign-in's progress, plus the desktop "paste the code" step. */
-export function useOpenRouterSignIn(onConnected?: () => void) {
+export function useOpenRouterSignIn(onConnected: () => Promise<void>) {
   const state = useSyncExternalStore(
     subscribeSignIn,
     () => signInState,
@@ -290,9 +267,9 @@ export function useOpenRouterSignIn(onConnected?: () => void) {
 }
 
 /**
- * Finishes a browser sign-in. Mounted once, in the dialog host, because the
- * dialog itself may be closed (or the whole terminal freshly booted) by the
- * time the consent tab comes back.
+ * Finishes a browser sign-in. Mounted once, with the dialog, whose window may
+ * be closed (or the whole terminal freshly booted) by the time the consent tab
+ * comes back.
  *
  * Two ways the code arrives:
  *   - The callback tab announces it on the channel. Only the tab that began
@@ -301,7 +278,9 @@ export function useOpenRouterSignIn(onConnected?: () => void) {
  *     navigated into the terminal, and the pending record already holds the
  *     code when this mounts.
  */
-export function useOpenRouterCompletion(onConnected?: () => void): void {
+export function useOpenRouterCompletion(
+  onConnected: () => Promise<void>,
+): void {
   const finish = useFinishOpenRouter(onConnected)
   const finishRef = useRef(finish)
   finishRef.current = finish

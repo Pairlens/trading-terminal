@@ -19,6 +19,7 @@ import {
   centreOfPlot,
   clampToPlot,
   isPlaceableTool,
+  nearestBarPrice,
   placementPointCount,
   reticleForTouch,
   toolTakesContent,
@@ -115,7 +116,7 @@ describe('buildPlacedDrawing', () => {
       type: 'line',
       points: two,
       visible: true,
-      color: '#ffb020',
+      color: '#ddb049',
       lineWidth: 1.5,
     })
   })
@@ -209,10 +210,10 @@ describe('buildPlacedDrawing', () => {
   test('position tools keep their own paint', () => {
     expect(
       buildPlacedDrawing({ tool: 'long-position', points: two }),
-    ).toMatchObject({ color: '#22c55e', lineWidth: 1 })
+    ).toMatchObject({ color: '#40c786', lineWidth: 1 })
     expect(
       buildPlacedDrawing({ tool: 'short-position', points: two }),
-    ).toMatchObject({ color: '#ef4444', lineWidth: 1 })
+    ).toMatchObject({ color: '#e94f55', lineWidth: 1 })
   })
 
   test("the user's last-used style beats the built-in default", () => {
@@ -279,5 +280,34 @@ describe('every tool a thumb can reach', () => {
       return option ? toolTakesContent(option.tool) : false
     })
     expect(asking).toEqual(['text', 'callout'])
+  })
+})
+
+describe('the magnet', () => {
+  const bar = { open: 100, high: 120, low: 90, close: 110 }
+  // One unit is two pixels, and prices go up as pixels go down.
+  const toY = (price: number) => 400 - price * 2
+
+  test('takes the price of the bar the reticle is next to', () => {
+    expect(nearestBarPrice(bar, toY(118), toY)).toEqual({
+      part: 'high',
+      price: 120,
+      y: toY(120),
+    })
+    expect(nearestBarPrice(bar, toY(91), toY)?.part).toBe('low')
+  })
+
+  test('leaves a reticle in the open air alone', () => {
+    expect(nearestBarPrice(bar, toY(140), toY)).toBeNull()
+  })
+
+  test('calls a bar without a wick by its high, not by its close', () => {
+    const flat = { open: 100, high: 110, low: 100, close: 110 }
+    expect(nearestBarPrice(flat, toY(110), toY)?.part).toBe('high')
+    expect(nearestBarPrice(flat, toY(100), toY)?.part).toBe('low')
+  })
+
+  test('says nothing about a price the chart cannot place', () => {
+    expect(nearestBarPrice(bar, 200, () => null)).toBeNull()
   })
 })

@@ -5,7 +5,6 @@ import { useNavigate } from '@tanstack/react-router'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   DndContext,
-  KeyboardSensor,
   PointerSensor,
   closestCenter,
   useSensor,
@@ -18,10 +17,8 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import {
-  ArrowRight,
   Check,
   ChevronDown,
-  GripVertical,
   Pencil,
   Plus,
   Search,
@@ -70,6 +67,7 @@ import type { DragEndEvent } from '@dnd-kit/core'
 import type { Instrument } from '@pairlens/shared/instrument-types'
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
 import type { InstrumentRef } from '@pairlens/shared/market-ref'
+import { formatMove, moveClass, moveTone } from '@/lib/format-move'
 import { formatPrice } from '@/lib/format-price'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { entryToInstrumentRef, entryToMarketRef } from '@/lib/market-ref/entry'
@@ -83,12 +81,21 @@ import {
   readWatchlistEntry,
   useWatchlistsStore,
 } from '@/stores/watchlists-store'
-import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
+import {
+  PairAvatar,
+  PairLogo,
+  PairSymbol,
+} from '@/components/pair-picker/pair-avatar'
 import { PairSearchResults } from '@/components/pair-picker/pair-search-results'
+import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
 import { PaneTransition } from '@/components/layout/pane-transition'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
 import { TickArrow } from '@/components/tick-arrow'
+import { useGaveUp } from '@/hooks/use-gave-up'
 import { usePriceTick } from '@/hooks/use-price-tick'
+
+/** One row: a coin, its names, a trend and a price. */
+const ROW_HEIGHT = 42
 
 export function WatchlistPane() {
   const { t } = useTranslation()
@@ -173,13 +180,12 @@ export function WatchlistPane() {
   const rowVirtualizer = useVirtualizer({
     count: watchlistItems.length,
     getScrollElement: () => scrollContainerRef.current,
-    estimateSize: () => 40,
+    estimateSize: () => ROW_HEIGHT,
     overscan: 5,
   })
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor),
   )
 
   // Flag to suppress navigation after a drag — checked by each item's onClick.
@@ -199,6 +205,17 @@ export function WatchlistPane() {
       if (fromIndex !== -1 && toIndex !== -1) {
         reorderSymbols(fromIndex, toIndex)
       }
+    },
+    [watchlistItems, reorderSymbols],
+  )
+
+  // The keyboard's way to do what a drag does.
+  const handleMove = useCallback(
+    (symbol: string, by: -1 | 1) => {
+      const from = watchlistItems.findIndex((i) => i.symbol === symbol)
+      const to = from + by
+      if (from === -1 || to < 0 || to >= watchlistItems.length) return
+      reorderSymbols(from, to)
     },
     [watchlistItems, reorderSymbols],
   )
@@ -243,111 +260,101 @@ export function WatchlistPane() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* The list switcher. The shell header says "Watchlist"; this row says
-          WHICH list, which is data. */}
-      <div className="flex shrink-0 items-center gap-1 pb-1.5">
-        {renamingId === activeList.id ? (
-          <form
-            className="flex min-w-0 flex-1 items-center gap-1"
-            onSubmit={(e) => {
-              e.preventDefault()
-              commitRename()
-            }}
+      {/* The shell's header says "Watchlist"; beside it, WHICH list. */}
+      <PaneHeaderSlot>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={t('watchlist.switchList')}
+            className="flex h-6 min-w-0 cursor-pointer items-center gap-1 rounded-pick px-1.5 text-[12.5px] text-muted-foreground outline-hidden transition-colors hover:bg-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-raised aria-expanded:text-foreground"
           >
-            <input
-              ref={renameInputRef}
-              className="min-w-0 flex-1 rounded-md bg-muted/40 px-1.5 py-0.5 text-[11px] font-semibold outline-none focus:ring-1 focus:ring-primary"
-              value={renameValue}
-              onChange={(e) => setRenameValue(e.target.value)}
-              onBlur={commitRename}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setRenamingId(null)
-              }}
-            />
-            <Button size="icon-xs" variant="ghost" type="submit">
-              <Check className="size-3" />
-            </Button>
-          </form>
-        ) : (
-          <>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    className="min-w-0 flex-1 justify-start gap-1 px-0 text-[11.5px] font-semibold"
-                  />
-                }
+            <span className="truncate">{activeList.name}</span>
+            <span className="tabular-nums">{activeList.symbols.length}</span>
+            <ChevronDown className="size-3 shrink-0" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-60">
+            {lists.map((list) => (
+              <DropdownMenuItem
+                key={list.id}
+                className="group/list h-9"
+                onClick={() => setActiveList(list.id)}
               >
-                <span className="truncate">{activeList.name}</span>
-                <span className="text-muted-foreground">
-                  ({activeList.symbols.length})
+                <Check
+                  className={cn(
+                    'size-3.5 shrink-0',
+                    list.id !== activeList.id && 'opacity-0',
+                  )}
+                />
+                <span className="min-w-0 truncate">{list.name}</span>
+                <span className="mr-auto text-muted-foreground tabular-nums">
+                  {list.symbols.length}
                 </span>
-                <ChevronDown className="ml-auto size-3 shrink-0 text-muted-foreground" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                {lists.map((list) => (
-                  <DropdownMenuItem
-                    key={list.id}
-                    className="flex items-center justify-between"
-                    onClick={() => setActiveList(list.id)}
+                {list.id !== DEFAULT_WATCHLIST_ID && (
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label={t('watchlist.rename', { name: list.name })}
+                    title={t('watchlist.rename', { name: list.name })}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      startRename(list.id, list.name)
+                    }}
                   >
-                    <span className="flex items-center gap-2 truncate">
-                      {list.id === activeList.id && (
-                        <Check className="size-3 shrink-0" />
-                      )}
-                      <span className={list.id !== activeList.id ? 'pl-5' : ''}>
-                        {list.name}
-                      </span>
-                      <span className="text-muted-foreground">
-                        ({list.symbols.length})
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-0.5">
-                      {list.id !== DEFAULT_WATCHLIST_ID && (
-                        <Button
-                          size="icon-xs"
-                          variant="ghost"
-                          className="size-5"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            startRename(list.id, list.name)
-                          }}
-                        >
-                          <Pencil className="size-2.5" />
-                        </Button>
-                      )}
-                      {list.id !== DEFAULT_WATCHLIST_ID && lists.length > 1 && (
-                        <Button
-                          size="icon-xs"
-                          variant="ghost"
-                          className="size-5 text-destructive hover:text-destructive"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setDeletingList({ id: list.id, name: list.name })
-                          }}
-                        >
-                          <Trash2 className="size-2.5" />
-                        </Button>
-                      )}
-                    </span>
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setIsCreateOpen(true)}>
-                  <Plus className="size-3" />
-                  {t('watchlist.newWatchlist')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <AddSymbolButton
-              listId={activeList.id}
-              listSymbols={activeList.symbols}
-            />
-          </>
-        )}
-      </div>
+                    <Pencil className="size-3.5" />
+                  </Button>
+                )}
+                {list.id !== DEFAULT_WATCHLIST_ID && lists.length > 1 && (
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label={t('watchlist.deleteList', { name: list.name })}
+                    title={t('watchlist.deleteList', { name: list.name })}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setDeletingList({ id: list.id, name: list.name })
+                    }}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                )}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => setIsCreateOpen(true)}>
+              <Plus className="size-3.5" />
+              {t('watchlist.newWatchlist')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <AddSymbolButton
+          listId={activeList.id}
+          listSymbols={activeList.symbols}
+        />
+      </PaneHeaderSlot>
+
+      {renamingId !== null && (
+        <form
+          className="flex shrink-0 items-center gap-1 py-1"
+          onSubmit={(e) => {
+            e.preventDefault()
+            commitRename()
+          }}
+        >
+          <Input
+            ref={renameInputRef}
+            className="h-8 min-w-0 flex-1"
+            aria-label={t('watchlist.rename', { name: renameValue })}
+            value={renameValue}
+            onChange={(e) => setRenameValue(e.target.value)}
+            onBlur={commitRename}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setRenamingId(null)
+            }}
+          />
+          <Button size="icon-sm" variant="ghost" type="submit">
+            <Check />
+          </Button>
+        </form>
+      )}
 
       {/* Empty state */}
       <PaneTransition
@@ -357,7 +364,7 @@ export function WatchlistPane() {
       >
         {watchlistItems.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-            <Star className="mb-3 size-8 text-muted-foreground/40" />
+            <Star className="mb-3 size-7 text-muted-foreground" />
             <p className="text-sm font-medium">{t('watchlist.emptyTitle')}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {t('watchlist.emptyDescription')}
@@ -376,7 +383,7 @@ export function WatchlistPane() {
               <div
                 ref={scrollContainerRef}
                 data-watchlist-rows
-                className="flex-1 overflow-auto"
+                className="-mx-2 flex-1 overflow-auto px-2"
               >
                 {(() => {
                   const virtualItems = rowVirtualizer.getVirtualItems()
@@ -405,6 +412,7 @@ export function WatchlistPane() {
                             priceCache={priceCacheRef}
                             justDraggedRef={justDraggedRef}
                             onRemove={removeFromWatchlist}
+                            onMove={handleMove}
                           />
                         )
                       })}
@@ -443,9 +451,9 @@ export function WatchlistPane() {
                 {t('watchlist.createDescription')}
               </DialogDescription>
             </DialogHeader>
-            <input
+            <Input
               autoFocus
-              className="mt-4 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+              className="mt-4"
               placeholder={t('watchlist.listNamePlaceholder')}
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
@@ -557,6 +565,7 @@ function AddSymbolButton({
           <Button
             size="icon-xs"
             variant="ghost"
+            className="-mr-0.5"
             aria-label={t('watchlist.addSymbol')}
             title={t('watchlist.addSymbol')}
           />
@@ -572,7 +581,7 @@ function AddSymbolButton({
               placeholder={t('watchlist.searchPlaceholder')}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              className="h-6 pl-7 text-[11px]"
+              className="h-8 pl-7"
               autoFocus
             />
           </div>
@@ -608,6 +617,7 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
   priceCache,
   justDraggedRef,
   onRemove,
+  onMove,
 }: {
   inst: Instrument
   listId: string
@@ -617,11 +627,12 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
   priceCache: React.RefObject<Map<string, CachedTicker>>
   justDraggedRef: React.RefObject<boolean>
   onRemove: (target: InstrumentRef, listId: string) => void
+  onMove: (symbol: string, by: -1 | 1) => void
 }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const {
     setNodeRef,
-    setActivatorNodeRef,
     listeners,
     attributes,
     isDragging,
@@ -646,6 +657,7 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
   const displayPrice = ticker?.last ?? cached?.price ?? null
   const displayChange = ticker?.change24h ?? cached?.change24h ?? null
   const direction = usePriceTick(ticker?.last)
+  const unquoted = useGaveUp(displayPrice == null, `${market}:${inst.symbol}`)
 
   useEffect(() => {
     if (ticker?.last == null) return
@@ -685,6 +697,10 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
         handleClick()
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault()
+        if (e.altKey) {
+          onMove(inst.symbol, e.key === 'ArrowDown' ? 1 : -1)
+          return
+        }
         const rows = Array.from(
           e.currentTarget
             .closest('[data-watchlist-rows]')
@@ -694,7 +710,7 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
         rows[e.key === 'ArrowDown' ? index + 1 : index - 1]?.focus()
       }
     },
-    [handleClick],
+    [handleClick, inst.symbol, onMove],
   )
 
   return (
@@ -702,38 +718,40 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
       ref={setNodeRef}
       style={style}
       {...attributes}
+      {...listeners}
       data-watchlist-row
+      data-spark-row
+      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
       onKeyDown={handleRowKeyDown}
       className={cn(
-        // No horizontal padding: the column's own 12px is the inset, so a
-        // row bleeds to the pane edge and its grip lines up under the "W" of
-        // the header the shell draws. The 6px this used to carry indented
-        // every row against that title, and it took the hover fill and the
-        // rule with it.
-        'group flex cursor-pointer items-center gap-1.5 border-b border-border/40 py-1.5 transition-colors hover:[background-color:color-mix(in_oklch,var(--primary)_8%,transparent)]',
-        isActive &&
-          '[background-color:color-mix(in_oklch,var(--primary)_10%,transparent)]',
+        '-mx-2 grid h-[42px] cursor-pointer grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded-chip px-2 outline-hidden transition-colors select-none hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset @min-[17rem]/pane:grid-cols-[26px_minmax(0,1fr)_62px_84px] @min-[22rem]/pane:grid-cols-[26px_minmax(0,1fr)_88px_132px] @min-[34rem]/pane:grid-cols-[26px_minmax(0,1fr)_160px_140px]',
+        // The pair on the chart beside this list.
+        isActive && 'bg-raised hover:bg-raised',
+        isDragging && 'relative z-10 cursor-grabbing bg-float',
       )}
       onClick={handleClick}
     >
-      {/* Drag handle */}
-      <span
-        ref={setActivatorNodeRef}
-        className="cursor-grab touch-none text-muted-foreground/40 hover:text-muted-foreground active:cursor-grabbing"
-        onClick={(e) => e.stopPropagation()}
-        {...listeners}
-      >
-        <GripVertical className="size-3.5" />
-      </span>
-
-      <PairLogo
-        base={inst.base}
-        quote={inst.quote}
-        assetClass={inst.assetClass}
-        market={market}
-        size="sm"
-      />
-      <div className="min-w-0 flex-1">
+      {inst.assetClass === 'prediction' ? (
+        <PairLogo
+          base={inst.base}
+          assetClass={inst.assetClass}
+          market={market}
+          size="sm"
+          className="size-[26px]"
+        />
+      ) : (
+        <PairAvatar
+          base={inst.base}
+          assetClass={inst.assetClass}
+          market={market}
+          size="sm"
+          className="size-[26px]"
+        />
+      )}
+      <div className="min-w-0">
+        <p className="truncate text-[13.5px] leading-tight font-semibold">
+          {inst.name || inst.base}
+        </p>
         {/* The chain rides along here: a watchlist is the one list that holds
             the same ticker on four chains at once, and two rows both reading
             `WETH-USDC` name different tokens. */}
@@ -741,74 +759,69 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
           symbol={inst.symbol}
           assetClass={inst.assetClass}
           market={market}
-          className="text-sm"
+          className="text-[11.5px] leading-tight text-muted-foreground"
         />
-        <p className="truncate text-xs text-muted-foreground">{inst.name}</p>
       </div>
-      {/* Trend cue. It grows with the pane and is the first thing to go when
-          the pane is docked narrower than the symbol itself needs. */}
+      {/* The first thing to go when the pane is docked narrower than the name
+          itself needs. */}
       <MiniPriceChart
         market={market}
         pair={inst.symbol}
-        className="hidden h-5 w-10 @min-[20rem]/pane:block @sm/pane:w-14 @lg/pane:w-20"
+        className="hidden h-6 w-full @min-[17rem]/pane:block"
+        tone={moveTone(displayChange)}
+        {...(ticker?.last != null ? { live: ticker.last } : {})}
       />
-      {/* Reserved width, so the chart to its left starts at the same x on
-          every row. Digits per price vary a lot across a watchlist
-          ($64,570.60 against $0.1984) and without this the column of charts
-          comes out ragged. */}
-      <div className="flex min-w-24 flex-col items-end gap-0.5">
-        <span
-          className={cn(
-            'tick-cell inline-flex items-center gap-0.5 font-mono text-xs tabular-nums transition-colors duration-700',
-            direction === 'up'
-              ? 'tick-up text-up'
-              : direction === 'down'
-                ? 'tick-down text-down'
-                : 'text-muted-foreground',
-          )}
-        >
-          {displayPrice != null ? (
-            <>
-              <TickArrow direction={direction} />
-              {formatPrice(displayPrice)}
-            </>
-          ) : (
-            <span className="inline-block h-3 w-14 animate-pulse rounded bg-muted" />
-          )}
-        </span>
-        <span className="flex items-center gap-1 text-[9px] uppercase leading-none text-muted-foreground/60">
-          {displayChange != null && (
-            <span
-              className={cn(
-                'font-mono tabular-nums',
-                displayChange >= 0 ? 'text-up' : 'text-down',
-              )}
-            >
-              {displayChange >= 0 ? '+' : ''}
-              {displayChange.toFixed(2)}%
+      <div className="flex min-w-0 items-center justify-end gap-1.5">
+        <div className="min-w-0 text-right font-mono text-[12.5px] leading-[1.3] tabular-nums">
+          <p
+            className={cn(
+              'tick-cell flex items-center justify-end gap-0.5 transition-colors duration-700',
+              direction === 'up'
+                ? 'tick-up text-up'
+                : direction === 'down'
+                  ? 'tick-down text-down'
+                  : undefined,
+            )}
+          >
+            {displayPrice != null ? (
+              <>
+                <TickArrow direction={direction} />
+                {formatPrice(displayPrice)}
+              </>
+            ) : unquoted ? (
+              <span className="text-muted-foreground">--</span>
+            ) : (
+              <span className="my-0.5 inline-block h-3 w-14 animate-pulse rounded bg-well" />
+            )}
+          </p>
+          <p className="flex items-baseline justify-end gap-1.5">
+            {/* Which venue quoted this row. Real information, and the first
+                thing to go in a narrow rail: the pair, the price and the day's
+                move are what the rail is FOR. */}
+            <span className="hidden truncate font-sans text-[11.5px] text-muted-foreground @min-[22rem]/pane:inline">
+              {market}
             </span>
-          )}
-          {/* Which venue quoted this row. Real information, and the first
-              thing to go in an 18% rail: the pair, the price and the day's
-              move are what the rail is FOR, and a venue slug beside them
-              pushes the percentage off its own line. */}
-          <span className="hidden @min-[22rem]/pane:inline">{market}</span>
-        </span>
+            {displayChange != null && (
+              <span className={moveClass(displayChange)}>
+                {formatMove(displayChange)}
+              </span>
+            )}
+          </p>
+        </div>
+        {/* Unstarring is available from every other surface (the row's own
+            chart page, the scanner, the palette), so a narrow rail spends its
+            last pixels on the price instead. */}
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          className="-mr-1 hidden shrink-0 @min-[22rem]/pane:inline-flex"
+          aria-label={t('watchlist.remove', { symbol: inst.symbol })}
+          title={t('watchlist.remove', { symbol: inst.symbol })}
+          onClick={handleRemove}
+        >
+          <Star className="size-3.5 fill-current" />
+        </Button>
       </div>
-      {/* Unstarring is available from every other surface (the row's own
-          chart page, the scanner, the palette), so the rail spends its last
-          pixels on the price instead. */}
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        className="hidden @min-[22rem]/pane:inline-flex"
-        onClick={handleRemove}
-      >
-        <Star className="size-3.5 fill-primary text-primary" />
-      </Button>
-      {/* Decoration only — the whole row is clickable. It yields its pixels
-          to the trend line once the pane gets tight. */}
-      <ArrowRight className="hidden size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 @min-[22rem]/pane:block" />
     </div>
   )
 })

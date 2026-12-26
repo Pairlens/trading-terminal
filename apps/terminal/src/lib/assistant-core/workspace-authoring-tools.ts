@@ -292,6 +292,7 @@ export function buildWorkspaceAuthoringActions(
           // The placeholder is what an empty cell renders. Offering it as
           // a choice only invites boards built out of blanks.
           .filter((definition) => definition.type !== 'empty')
+          .filter((definition) => definition.unlisted !== true)
           .filter((definition) => !category || definition.category === category)
           .filter((definition) => {
             if (!query) return true

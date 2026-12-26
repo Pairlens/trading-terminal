@@ -22,11 +22,14 @@ import { ListOrdered } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
 
 import { cn } from '@pairlens/ui/lib/utils'
+import { Skeleton } from '@pairlens/ui/components/ui/skeleton'
 import { usePanePair } from '@pairlens/plugin-sdk'
+import { isTokenAddress } from '@pairlens/shared/market-ref'
 import type { SwapRouteQuote } from '@pairlens/market-engine/types'
 
 import {
   PANE_FOOTNOTE,
+  PANE_TABLE_BODY,
   PaneEmpty,
   Th,
 } from '@/components/panes/pane-primitives'
@@ -35,7 +38,9 @@ import { DexPaneHeader } from '@/components/dex/dex-pane-primitives'
 import { fetchSwapRoute, useDexConnectors } from '@/hooks/use-swap-route'
 import { useDexChains } from '@/hooks/use-dex-chains'
 import { splitPairKey } from '@/lib/dex/pair-legs'
+import { tokenTicker } from '@/lib/dex/token-label'
 import { formatAmount, formatCompactUsd } from '@/lib/format-price'
+import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
 
 /**
  * Notional the ladder is sized for. Fixed rather than typed in: a ladder is a
@@ -45,12 +50,20 @@ import { formatAmount, formatCompactUsd } from '@/lib/format-price'
 const LADDER_USD = 250_000
 const QUOTE_STALE_MS = 60_000
 
+/** Which columns go first as the pane narrows. The last one never does. */
+const HIDE_IMPACT = 'hidden @min-[300px]/pane:table-cell'
+const HIDE_GAS = 'hidden @min-[360px]/pane:table-cell'
+const HIDE_PRICE = 'hidden @min-[430px]/pane:table-cell'
+
 export function ChainLadderPane() {
   const activePair = usePanePair()
   if (!activePair) return <PanePairPicker />
-  // Only the pair matters: the ladder's whole job is to ask every OTHER
-  // chain the same question, so the pane's own venue is not an input.
-  return <ChainLadderPaneInner pairKey={activePair.pairKey} />
+  return (
+    <ChainLadderPaneInner
+      home={activePair.market}
+      pairKey={activePair.pairKey}
+    />
+  )
 }
 
 type LadderRow = {
@@ -64,11 +77,25 @@ type LadderRow = {
   netOut: number | null
 }
 
-function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
+function ChainLadderPaneInner({
+  pairKey,
+  home,
+}: {
+  pairKey: string
+  /** The chain the pair was opened on: the only one its contract exists on. */
+  home: string
+}) {
   const { t } = useTranslation()
   const chains = useDexChains()
   const connectors = useDexConnectors()
   const legs = splitPairKey(pairKey)
+  const base = legs?.base ?? ''
+  const token = useDisplayTokenByAddress(
+    isTokenAddress(base) ? base : undefined,
+  )
+  // A token opened from a list has its contract in the key, not its name.
+  const ticker = tokenTicker(base, token)
+  const baseLabel = ticker.label
   const connected = useMemo(
     () => chains.filter((chain) => chain.connected),
     [chains],
@@ -79,7 +106,15 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
   // half the ladder.
   const results = useQueries({
     queries: connected.map((chain) => {
-      const pair = legs ? `${legs.base}-${chain.quoteSymbol}` : null
+      // A contract is one chain's own. Every other chain is asked for the
+      // token by its ticker, and one nobody has a name for is not asked.
+      const asset =
+        !isTokenAddress(base) || chain.market === home
+          ? base
+          : token
+            ? baseLabel
+            : ''
+      const pair = asset ? `${asset}-${chain.quoteSymbol}` : null
       const plugin = connectors.get(chain.market) ?? null
       return {
         queryKey: ['chain-ladder-quote', chain.market, pair, LADDER_USD],
@@ -170,7 +205,7 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
       <DexPaneHeader
         subtitle={
           <>
-            {legs.base}
+            {baseLabel}
             <span className="ml-2">
               {t('chainLadder.sizedFor', {
                 value: formatCompactUsd(LADDER_USD),
@@ -181,16 +216,24 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
       />
 
       <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-collapse">
+        <table className={cn('w-full', PANE_TABLE_BODY)}>
           {/* `bg-card`: the header band scrolls over the column's own surface,
               which is no longer the board background. */}
           <thead className="sticky top-0 z-10 bg-card">
             <tr>
               <Th>{t('chainLadder.columns.chain')}</Th>
-              <Th align="right">{t('chainLadder.columns.price')}</Th>
-              <Th align="right">{t('chainLadder.columns.impact')}</Th>
-              <Th align="right">{t('chainLadder.columns.gas')}</Th>
-              <Th align="right">{t('chainLadder.columns.youReceive')}</Th>
+              <Th align="right" className={HIDE_PRICE}>
+                {t('chainLadder.columns.price')}
+              </Th>
+              <Th align="right" className={HIDE_IMPACT}>
+                {t('chainLadder.columns.impact')}
+              </Th>
+              <Th align="right" className={HIDE_GAS}>
+                {t('chainLadder.columns.gas')}
+              </Th>
+              <Th align="right" className="whitespace-nowrap">
+                {t('chainLadder.columns.youReceive')}
+              </Th>
             </tr>
           </thead>
           <tbody>
@@ -200,7 +243,7 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
                 row={row}
                 isBest={best?.market === row.market}
                 bestNetOut={best?.netOut ?? null}
-                baseSymbol={legs.base}
+                baseSymbol={baseLabel}
               />
             ))}
           </tbody>
@@ -230,17 +273,19 @@ function LadderRowView({
 
   if (!quote) {
     return (
-      <tr className="border-b border-border/40 text-xs opacity-55">
-        <td className="py-1.5 pr-3">
-          <span className="flex items-center gap-1.5">
-            <img src={row.iconUrl} alt="" className="size-4 rounded-full" />
+      <tr className="h-10! text-muted-foreground">
+        <td className="w-full max-w-0 pr-3 font-sans text-[13px]">
+          <span className="flex items-center gap-2">
+            <img src={row.iconUrl} alt="" className="size-5 rounded-full" />
             <span className="truncate">{row.displayName}</span>
           </span>
         </td>
-        <td className="py-1.5 text-right text-muted-foreground" colSpan={4}>
-          {row.isLoading
-            ? ''
-            : t('chainLadder.notFound', { asset: baseSymbol })}
+        <td className="text-right font-sans whitespace-nowrap" colSpan={4}>
+          {row.isLoading ? (
+            <Skeleton className="ml-auto h-3 w-16" />
+          ) : (
+            t('chainLadder.notFound', { asset: baseSymbol })
+          )}
         </td>
       </tr>
     )
@@ -253,36 +298,34 @@ function LadderRowView({
       : null
 
   return (
-    <tr
-      className={cn('border-b border-border/40 text-xs', isBest && 'bg-up/8')}
-    >
-      <td className="py-1.5 pr-3">
-        <span className="flex items-center gap-1.5">
-          <img src={row.iconUrl} alt="" className="size-4 rounded-full" />
+    <tr className="h-10! hover:bg-well">
+      <td className="w-full max-w-0 pr-3 font-sans text-[13px]">
+        <span className="flex items-center gap-2">
+          <img src={row.iconUrl} alt="" className="size-5 rounded-full" />
           <span className="truncate">{row.displayName}</span>
         </span>
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono [font-variant-numeric:tabular-nums]">
+      <td className={cn('pr-3 text-right', HIDE_PRICE)}>
         {quote.executionPrice && quote.executionPrice > 0
           ? formatAmount(1 / quote.executionPrice)
-          : '—'}
+          : '--'}
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono text-muted-foreground [font-variant-numeric:tabular-nums]">
+      <td className={cn('pr-3 text-right text-muted-foreground', HIDE_IMPACT)}>
         {quote.priceImpact === null
-          ? '—'
+          ? '--'
           : `${(quote.priceImpact * 100).toFixed(2)}%`}
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono text-muted-foreground [font-variant-numeric:tabular-nums]">
-        {row.gasUsd === null ? '—' : formatCompactUsd(row.gasUsd)}
+      <td className={cn('pr-3 text-right text-muted-foreground', HIDE_GAS)}>
+        {row.gasUsd === null ? '--' : formatCompactUsd(row.gasUsd)}
       </td>
-      <td className="py-1.5 text-right font-mono [font-variant-numeric:tabular-nums]">
-        <span className="block">
-          {row.netOut === null ? '—' : formatAmount(row.netOut)}
+      <td className="text-right">
+        <span className={cn('block', isBest && 'font-semibold')}>
+          {row.netOut === null ? '--' : formatAmount(row.netOut)}
         </span>
         <span
           className={cn(
-            'block text-[10px]',
-            isBest ? 'text-up' : 'text-muted-foreground',
+            'block font-sans',
+            isBest ? 'font-medium' : 'text-muted-foreground',
           )}
         >
           {isBest

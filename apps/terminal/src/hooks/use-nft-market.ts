@@ -24,8 +24,8 @@
  * live; rankings reorder over hours. Every query is `enabled`-gated, so a pane
  * nobody has open costs no requests out of a budget the whole board shares.
  */
-import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react'
+import { useQueries, useQuery } from '@tanstack/react-query'
 
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 
@@ -37,6 +37,7 @@ import type {
   NftCollectionSummary,
   NftCollectionsResult,
   NftHoldingsResult,
+  NftItem,
   NftItemsResult,
   NftListingsResult,
   NftMarketOverview,
@@ -47,6 +48,8 @@ import type {
 } from '@pairlens/shared/nft-types'
 
 import { usePairlens } from '@/lib/pairlens-provider'
+import { FLOOR_DAYS } from '@/lib/nft/floor'
+import { registerNftCollection } from '@/stores/nft-directory-store'
 
 /** A collection's own state: floor, volume, supply. Moves on every fill. */
 const COLLECTION_REFRESH_MS = 60_000
@@ -54,10 +57,15 @@ const COLLECTION_REFRESH_MS = 60_000
 const BOOK_REFRESH_MS = 20_000
 /** The tape. */
 const SALES_REFRESH_MS = 20_000
+/** The market-wide tape above a size, which is several reads and seldom new. */
+const BIG_SALES_REFRESH_MS = 2 * 60_000
 /** Rankings reorder over hours. */
 const RANKINGS_REFRESH_MS = 5 * 60_000
 /** Traits and items are close to static within a session. */
 const SLOW_REFRESH_MS = 10 * 60_000
+
+/** A history by the day. Its last point is replaced by the live floor. */
+const SERIES_REFRESH_MS = 30 * 60_000
 
 const THROTTLE_RETRIES = 2
 
@@ -183,6 +191,29 @@ export function useNftChains(): Array<NftChain> {
   }, [providers])
 }
 
+/**
+ * Whether every installed connector that takes NFT orders leaves this chain
+ * out.
+ *
+ * Narrower than reading: OpenSea answers for six chains and signs on two. A
+ * ticket on one of the others would ask for a wallet, take a price and then be
+ * refused. A connector that does not say which chains it signs on is believed,
+ * and so is a board whose connectors are still starting.
+ */
+export function useNftReadOnly(chain: NftChain): boolean {
+  const providers = useNftProviders()
+  const traders = providers.filter(({ manifest }) =>
+    manifest.capabilities.some((c) => c.id === 'trading:orders'),
+  )
+  return (
+    traders.length > 0 &&
+    traders.every(({ manifest }) => {
+      const signs = manifest.metadata?.['orderChains']
+      return Array.isArray(signs) && !signs.includes(chain)
+    })
+  )
+}
+
 type UseCollectionsArgs = {
   chain: NftChain | undefined
   sort?: NftCollectionSort
@@ -251,6 +282,15 @@ export function useNftCollection(
     retry: retryOnThrottle,
     retryDelay: throttleRetryDelay,
   })
+
+  // Teaches the tab, the watchlist row and the recents entry what this
+  // contract is called, also when the page was opened from a cold link.
+  const found = query.data
+  useEffect(() => {
+    if (chain && contract && found) {
+      registerNftCollection(chain, contract, found)
+    }
+  }, [chain, contract, found])
 
   return {
     collection: query.data ?? null,
@@ -383,6 +423,8 @@ export function useNftSales(
   const { pluginManager, pluginsReady } = usePairlens()
   const providers = useNftProviders()
   const active = Boolean(enabled && pluginsReady && chain && providers.length)
+  const refresh =
+    minPriceUsd && !contract ? BIG_SALES_REFRESH_MS : SALES_REFRESH_MS
 
   const query = useQuery({
     queryKey: ['nft-sales', chain, contract ?? null, limit, minPriceUsd ?? 0],
@@ -395,8 +437,8 @@ export function useNftSales(
         limit,
       })) as NftSalesResult | null,
     enabled: active,
-    staleTime: SALES_REFRESH_MS,
-    refetchInterval: SALES_REFRESH_MS,
+    staleTime: refresh,
+    refetchInterval: refresh,
     gcTime: 5 * 60_000,
     retry: retryOnThrottle,
     retryDelay: throttleRetryDelay,
@@ -413,6 +455,7 @@ export function useNftItems(
   contract: string | undefined,
   limit = 60,
   enabled = true,
+  only: { listed?: boolean; trait?: { key: string; value: string } } = {},
 ): { items: NftItemsResult['items'] } & NftQueryState {
   const { pluginManager, pluginsReady } = usePairlens()
   const providers = useNftProviders()
@@ -421,13 +464,14 @@ export function useNftItems(
   )
 
   const query = useQuery({
-    queryKey: ['nft-items', chain, contract, limit],
+    queryKey: ['nft-items', chain, contract, limit, only],
     queryFn: async () =>
       (await pluginManager.execute('market-data:nft', {
         action: 'items',
         market: chain,
         contract,
         limit,
+        ...only,
       })) as NftItemsResult | null,
     enabled: active,
     staleTime: SLOW_REFRESH_MS,
@@ -439,6 +483,41 @@ export function useNftItems(
 
   return {
     items: query.data?.items ?? [],
+    ...stateOf(query, active, providers.length > 0),
+  }
+}
+
+/** One token, with what only its own record says: rank, owner, text. */
+export function useNftItem(
+  chain: NftChain | undefined,
+  contract: string | undefined,
+  tokenId: string | undefined,
+): { item: NftItem | null } & NftQueryState {
+  const { pluginManager, pluginsReady } = usePairlens()
+  const providers = useNftProviders()
+  const active = Boolean(
+    pluginsReady && chain && contract && tokenId && providers.length,
+  )
+
+  const query = useQuery({
+    queryKey: ['nft-item', chain, contract, tokenId],
+    queryFn: async () =>
+      (await pluginManager.execute('market-data:nft', {
+        action: 'item',
+        market: chain,
+        contract,
+        tokenId,
+      })) as NftItem | null,
+    enabled: active,
+    staleTime: COLLECTION_REFRESH_MS,
+    refetchInterval: COLLECTION_REFRESH_MS,
+    gcTime: 20 * 60_000,
+    retry: retryOnThrottle,
+    retryDelay: throttleRetryDelay,
+  })
+
+  return {
+    item: query.data ?? null,
     ...stateOf(query, active, providers.length > 0),
   }
 }
@@ -476,6 +555,38 @@ export function useNftTraits(
   }
 }
 
+type SeriesTarget = Pick<
+  NftCollectionSummary,
+  'chain' | 'contract' | 'priceCurrency'
+>
+
+function seriesQuery(
+  pluginManager: ReturnType<typeof usePairlens>['pluginManager'],
+  target: SeriesTarget | null,
+  days: number,
+  enabled: boolean,
+) {
+  return {
+    queryKey: ['nft-series', target?.chain, target?.contract, days],
+    queryFn: async () =>
+      (await pluginManager.execute('market-data:nft', {
+        action: 'series',
+        market: target?.chain,
+        contract: target?.contract,
+        // The row already says what it settles in, and telling the provider
+        // saves it one read per collection.
+        priceCurrency: target?.priceCurrency,
+        days,
+      })) as NftPriceSeries | null,
+    enabled: enabled && target !== null,
+    staleTime: SERIES_REFRESH_MS,
+    refetchInterval: SERIES_REFRESH_MS,
+    gcTime: 2 * SERIES_REFRESH_MS,
+    retry: retryOnThrottle,
+    retryDelay: throttleRetryDelay,
+  }
+}
+
 /**
  * A collection's price history.
  *
@@ -485,38 +596,50 @@ export function useNftTraits(
  * what it drew.
  */
 export function useNftSeries(
-  chain: NftChain | undefined,
-  contract: string | undefined,
-  days = 30,
+  target: SeriesTarget | null,
+  days = FLOOR_DAYS,
   enabled = true,
 ): { series: NftPriceSeries | null } & NftQueryState {
   const { pluginManager, pluginsReady } = usePairlens()
   const providers = useNftProviders()
-  const active = Boolean(
-    enabled && pluginsReady && chain && contract && providers.length,
-  )
-
-  const query = useQuery({
-    queryKey: ['nft-series', chain, contract, days],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
-        action: 'series',
-        market: chain,
-        contract,
-        days,
-      })) as NftPriceSeries | null,
-    enabled: active,
-    staleTime: COLLECTION_REFRESH_MS,
-    refetchInterval: COLLECTION_REFRESH_MS,
-    gcTime: 20 * 60_000,
-    retry: retryOnThrottle,
-    retryDelay: throttleRetryDelay,
-  })
+  const active = Boolean(enabled && pluginsReady && target && providers.length)
+  const query = useQuery(seriesQuery(pluginManager, target, days, active))
 
   return {
     series: query.data ?? null,
     ...stateOf(query, active, providers.length > 0),
   }
+}
+
+/**
+ * The same histories for a whole list, in its order.
+ *
+ * One read per collection and each is kept for half an hour, so a pane asks
+ * for the rows it shows and no more. A card that draws one of them shares it.
+ */
+export function useNftSeriesList(targets: Array<SeriesTarget>): Array<{
+  series: NftPriceSeries | null
+  isLoading: boolean
+}> {
+  const { pluginManager, pluginsReady } = usePairlens()
+  const providers = useNftProviders()
+  const active = pluginsReady && providers.length > 0
+  return useQueries({
+    queries: targets.map((target) =>
+      seriesQuery(pluginManager, target, FLOOR_DAYS, active),
+    ),
+    combine: combineSeries,
+  })
+}
+
+/** Outside the hook: the same function each render keeps the same answer. */
+function combineSeries(
+  results: Array<{ data?: NftPriceSeries | null; isLoading: boolean }>,
+) {
+  return results.map((result) => ({
+    series: result.data ?? null,
+    isLoading: result.isLoading,
+  }))
 }
 
 export function useNftOverview(enabled = true): {

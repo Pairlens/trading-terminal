@@ -4,7 +4,7 @@ description: Every shortcut in the terminal, on macOS, Windows and Linux, plus t
 group: reference
 order: 3
 eyebrow: Reference
-updated: 15 DEC 2026
+updated: 25 DEC 2026
 readTime: 3 min read
 ---
 
@@ -97,6 +97,17 @@ Hold <kbd>⌥</kbd> (<kbd>Alt</kbd>) and press:
 | <kbd>⌥C</kbd> | Cross Line      | <kbd>⌥M</kbd> | Measure    |
 | <kbd>⌥L</kbd> | Long Position   | <kbd>⌥D</kbd> | Date Range |
 | <kbd>⌥S</kbd> | Short Position  |               |            |
+
+## Memecoin lists
+
+These work while [the preview of a coin](/docs/memecoins#look-inside-a-coin) is open.
+
+| Key                          | Action                        |
+| ---------------------------- | ----------------------------- |
+| <kbd>↓</kbd> or <kbd>↑</kbd> | The next or the previous coin |
+| <kbd>C</kbd>                 | Copy the address of the coin  |
+| <kbd>Enter</kbd>             | Open its chart and ticket     |
+| <kbd>Esc</kbd>               | Close the preview             |
 
 ## Shipped without a chord, on purpose
 
