@@ -46,6 +46,7 @@ import { OrderButton } from '@/components/terminal/order-button/order-button'
 import { usePanePair } from '@/lib/layout/pane-context'
 import { usePredictionEventContext } from '@/hooks/use-prediction-event'
 import { useMarketData } from '@/lib/market-data-provider'
+import { outcomeOrder } from '@/lib/orders/terminal-order'
 import { useCredentialsStore } from '@/stores/credentials-store'
 import { useWalletsStore } from '@/stores/wallets-store'
 import { credentialsForMarket } from '@/lib/venues/credential-alias'
@@ -194,16 +195,22 @@ function Basket({ context }: { context: PredictionEventContext }) {
         const price = priceOf(leg.pairKey)
         const contracts = math.contracts[leg.pairKey]
         if (price === null || !contracts) continue
-        const result = await placeOrder({
-          market: leg.market,
-          pair: leg.pairKey,
-          side: 'buy',
-          type: 'limit',
-          size: String(contracts),
-          price: String(price),
-          credentialId: account.id,
-          analyticsSource: 'basket',
-        })
+        const result = await placeOrder(
+          outcomeOrder({
+            market: leg.market,
+            pair: leg.pairKey,
+            side: 'buy',
+            type: 'limit',
+            contracts: String(contracts),
+            price,
+            account: {
+              id: account.id,
+              // A wallet has no paper mode.
+              mode: 'mode' in account ? account.mode : 'live',
+            },
+            source: 'basket',
+          }),
+        )
         if (!result.success) {
           orderTrouble(
             t('basketTicket.partialTitle'),

@@ -105,6 +105,7 @@ import {
 import { pricedInOtherMoney } from '@/lib/nft/ticket-money'
 import { openExternalUrl } from '@/lib/platform'
 import { track } from '@/lib/analytics-events'
+import { collectionOrder } from '@/lib/orders/terminal-order'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 
 /** The four intents, and the order each one really is. */
@@ -379,20 +380,21 @@ export function NftTicket({
     if (!canSubmit || !wallet || orderPrice === null) return false
     setSubmitting(true)
     try {
-      const result = await placeOrder({
-        market: chain,
-        pair: contract,
-        side,
-        type,
-        // Item counts, whole. The venue counts tokens, never fractions.
-        size: String(count),
-        price: String(orderPrice),
-        // Which token a sell names, and a buy of one token's own listing. A
-        // collection-wide buy carries none.
-        ...(namesToken && tokenId ? { tokenId } : {}),
-        walletId: wallet.id,
-        mode: 'live',
-      })
+      const result = await placeOrder(
+        collectionOrder({
+          market: chain,
+          pair: contract,
+          side,
+          type,
+          // Item counts, whole. The venue counts tokens, never fractions.
+          items: count,
+          price: orderPrice,
+          // Which token a sell names, and a buy of one token's own listing.
+          // A collection-wide buy carries none.
+          ...(namesToken && tokenId ? { tokenId } : {}),
+          walletId: wallet.id,
+        }),
+      )
 
       if (result.success) {
         // What the venue actually filled, never what this ticket asked for. A

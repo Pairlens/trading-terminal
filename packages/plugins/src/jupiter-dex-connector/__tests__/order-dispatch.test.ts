@@ -18,6 +18,7 @@ import {
   createJupiterDexConnectorPlugin,
   jupiterDexConnectorManifest,
 } from '../index'
+import { statedOrder } from '../../test-utils/order'
 
 const context = {
   pair: 'SOL-USDC',
@@ -137,7 +138,11 @@ describe('a coin Solana does not have', () => {
       })
       const result = await instance.execute({
         capability: 'trading:orders',
-        params: { pair: 'UNI-USDC', side: 'buy', size: '100' },
+        params: statedOrder(instance, {
+          pair: 'UNI-USDC',
+          size: '100',
+          tgtCcy: 'quote_ccy',
+        }),
         context,
       })
       expect(result).toEqual({

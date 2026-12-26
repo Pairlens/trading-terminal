@@ -168,7 +168,8 @@ export async function executeBotOrder(
   if (!source) {
     return { ok: false, error: 'Order routing is unavailable' }
   }
-  if (!request.credentialId) {
+  const { credentialId } = request
+  if (!credentialId) {
     return { ok: false, error: 'No credential for this venue' }
   }
 
@@ -180,8 +181,11 @@ export async function executeBotOrder(
         side: intent.side,
         type: 'market',
         size: String(quantity),
+        // Coins. A bot has no notion of a contract, so a futures venue refuses
+        // this order rather than reading the number as a count of them.
+        tgtCcy: 'base_ccy',
         mode: 'live',
-        credentialId: request.credentialId,
+        credentialId,
       })
       if (!result?.success) {
         return {

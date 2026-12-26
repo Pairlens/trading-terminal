@@ -17,6 +17,7 @@
 
 import { describe, expect, it } from 'bun:test'
 import { createPredictionConnectorPlugin } from '../index'
+import { statedOrder } from '../../test-utils/order'
 import {
   polymarketMarketConnectorManifest,
   polymarketPredictionVenue,
@@ -251,13 +252,13 @@ describe('vault access is not per call', () => {
       })
       const result = (await plugin.execute({
         capability: 'trading:orders',
-        params: {
+        params: statedOrder(plugin, {
           walletId: 'locked',
-          side: 'buy',
           type: 'limit',
           size: '1',
+          tgtCcy: 'contracts',
           price: '0.5',
-        },
+        }),
         context: balancesFor().context,
       })) as { success: boolean; error: string }
       expect(result.success).toBe(false)

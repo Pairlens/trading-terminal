@@ -8,7 +8,7 @@ import { priceUsdFor } from './position-size'
 import { worthUsd } from './portfolio-share'
 import type { AccountMode, MeteredTrade } from './loss-meter'
 import type { PortfolioReading } from './portfolio-share'
-import { venueOrderSize } from '@/lib/futures/contract-size'
+import { readContractSize } from '@/lib/futures/contract-size'
 import { splitPairAssets } from '@/lib/pairs'
 import { getBalances } from '@/stores/balances-store'
 import { useCredentialsStore } from '@/stores/credentials-store'
@@ -44,8 +44,8 @@ export async function readPortfolio(
     ) => Promise<Map<string, number>>
   },
 ): Promise<PortfolioReading> {
-  const [contract] = await Promise.all([
-    venueOrderSize(market, pair, 1),
+  const [contractSize] = await Promise.all([
+    readContractSize(market, pair),
     refresh(),
   ])
   const held = getBalances().filter((b) => modeOf(b.credentialId) === mode)
@@ -64,9 +64,9 @@ export async function readPortfolio(
   )
   return {
     unitUsd:
-      quoteUsd === null || contract === null
+      quoteUsd === null || contractSize === null
         ? null
-        : quoteUsd * (contract.contractSize ?? 1),
+        : quoteUsd * contractSize,
     portfolioUsd:
       Date.now() - lastHeard > STALE_MS ? null : worthUsd(held, prices),
   }

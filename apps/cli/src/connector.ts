@@ -13,6 +13,7 @@ import {
   bitfinexMarketConnectorManifest,
   bitgetMarketConnectorManifest,
   bitvavoMarketConnectorManifest,
+  bybitFuturesMarketConnectorManifest,
   bybitMarketConnectorManifest,
   coinbaseMarketConnectorManifest,
   createAlpacaMarketConnectorPlugin,
@@ -21,6 +22,7 @@ import {
   createBitfinexMarketConnectorPlugin,
   createBitgetMarketConnectorPlugin,
   createBitvavoMarketConnectorPlugin,
+  createBybitFuturesMarketConnectorPlugin,
   createBybitMarketConnectorPlugin,
   createCoinbaseMarketConnectorPlugin,
   createCryptocomMarketConnectorPlugin,
@@ -32,6 +34,7 @@ import {
   createKucoinFuturesMarketConnectorPlugin,
   createKucoinMarketConnectorPlugin,
   createMexcMarketConnectorPlugin,
+  createOkxFuturesMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
   createPolymarketMarketConnectorPlugin,
   createUpbitMarketConnectorPlugin,
@@ -44,6 +47,7 @@ import {
   kucoinFuturesMarketConnectorManifest,
   kucoinMarketConnectorManifest,
   mexcMarketConnectorManifest,
+  okxFuturesMarketConnectorManifest,
   okxMarketConnectorManifest,
   polymarketMarketConnectorManifest,
   upbitMarketConnectorManifest,
@@ -125,6 +129,14 @@ const CONNECTORS = [
   {
     manifest: binanceFuturesMarketConnectorManifest,
     factory: createBinanceFuturesMarketConnectorPlugin,
+  },
+  {
+    manifest: bybitFuturesMarketConnectorManifest,
+    factory: createBybitFuturesMarketConnectorPlugin,
+  },
+  {
+    manifest: okxFuturesMarketConnectorManifest,
+    factory: createOkxFuturesMarketConnectorPlugin,
   },
   {
     manifest: kucoinFuturesMarketConnectorManifest,

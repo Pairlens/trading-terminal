@@ -74,6 +74,7 @@ import {
   mexcMarketConnectorManifest,
   okxMarketConnectorManifest,
 } from '../../index'
+import { statedOrder } from '../../test-utils/order'
 import { AUTHED_CTX, AUTHED_PAPER_CTX, PUBLIC_CTX } from './url-context'
 import type {
   CcxtExchangeLike,
@@ -1498,12 +1499,7 @@ describe('refusal ordering and synchrony', () => {
       const result = (await plugin
         .execute?.({
           capability: 'trading:orders',
-          params: {
-            action: 'place',
-            pair: 'BTC-USDT',
-            side: 'buy',
-            size: '0.001',
-          },
+          params: statedOrder(plugin, {}),
           context: {
             pair: 'BTC-USDT',
             market: 'mexc',
