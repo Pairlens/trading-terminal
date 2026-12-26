@@ -13,7 +13,7 @@ import type { NormalizedBalance } from '@pairlens/market-engine/types'
 import i18n from '@/lib/i18n'
 import { toast } from '@/lib/messages'
 import {
-  clearBalancesForCredential,
+  clearBalancesForScope,
   hasBalancesFor,
   upsertBalance,
 } from '@/stores/balances-store'
@@ -39,7 +39,9 @@ export async function loadBalances({
   try {
     const records = await read()
     if (!Array.isArray(records)) return
-    clearBalancesForCredential(scope)
+    // This account and nothing else: reading the spot side of a key must not
+    // drop what its futures side holds.
+    clearBalancesForScope(scope)
     for (const b of records as Array<NormalizedBalance>) {
       upsertBalance({
         currency: b.currency,

@@ -65,7 +65,7 @@ export function RiskPane() {
   if (store.maxDailyLoss > 0) {
     metrics.push({
       labelKey: 'risk.risk',
-      current: Math.abs(store.dailyPnl),
+      current: Math.max(0, -store.dailyPnl),
       max: store.maxDailyLoss,
       format: 'percent',
     })

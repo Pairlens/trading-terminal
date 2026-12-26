@@ -54,6 +54,14 @@
   ):not(:disabled, [aria-disabled='true']) {
     cursor: pointer;
   }
+
+  /* A thin bar in the theme's own colour. Windows, and a Mac with a mouse,
+     otherwise put the system's 15px grey one inside every panel. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 35%, transparent)
+      transparent;
+  }
 }
 
 /* What the shadcn names mean here.

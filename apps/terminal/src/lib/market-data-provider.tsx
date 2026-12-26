@@ -12,6 +12,7 @@ import {
 
 import { StreamThrottle } from '@pairlens/market-engine'
 import { feedEventTs, latencyMonitor } from '@pairlens/market-engine/latency'
+import { marketServesClass } from '@pairlens/shared/market-ref'
 import { TIMEFRAMES, isTimeframe } from '@pairlens/shared/timeframe'
 import { usePairlens } from './pairlens-provider'
 import { getCountrySetting, useCountrySetting } from './region-settings'
@@ -24,8 +25,11 @@ import {
 import { streamHealth } from './stream-health'
 import { setIndicatorHistorySource } from './indicators/request-data'
 import { setBotOrderSource } from './bots/bot-order-source'
+import { createLossMeter, inTime } from './risk/loss-meter'
 import { PositionLedger } from './risk/position-ledger'
+import { readPortfolio } from './risk/read-portfolio'
 import type { ThrottleMode, ThrottleStream } from '@pairlens/market-engine'
+import type { BulkTickersResponse } from '@pairlens/shared/instrument-types'
 import type { Candle, Timeframe } from '@pairlens/shared/types'
 import type {
   AssetClass,
@@ -558,6 +562,22 @@ function tickerLastFromCache(cached: unknown): number | null {
     : null
 }
 
+/** What one pair's last price says about a currency's price in USD. */
+function addPriceUsd(
+  prices: Map<string, number>,
+  pair: string,
+  last: number,
+): void {
+  const [base, quote] = pair.toUpperCase().split('-')
+  if (!base || !quote || !(last > 0)) return
+  if (USD_PEGGED.has(quote)) {
+    if (!prices.has(base)) prices.set(base, last)
+  } else if (USD_PEGGED.has(base)) {
+    // Inverted pairs (e.g. USDT-EUR) price the quote currency in USD.
+    if (!prices.has(quote)) prices.set(quote, 1 / last)
+  }
+}
+
 /** Build a currency→USD price map from every cached ticker snapshot. */
 function collectPricesUsd(
   mux: Map<string, CachedStreamEntry>,
@@ -568,15 +588,7 @@ function collectPricesUsd(
     const pair = key.split(':')[2]
     if (!pair) continue
     const last = tickerLastFromCache(entry.cached)
-    if (last == null) continue
-    const [base, quote] = pair.toUpperCase().split('-')
-    if (!base || !quote) continue
-    if (USD_PEGGED.has(quote)) {
-      if (!prices.has(base)) prices.set(base, last)
-    } else if (USD_PEGGED.has(base)) {
-      // Inverted pairs (e.g. USDT-EUR) price the quote currency in USD.
-      if (!prices.has(quote)) prices.set(quote, 1 / last)
-    }
+    if (last != null) addPriceUsd(prices, pair, last)
   }
   return prices
 }
@@ -602,6 +614,20 @@ function portfolioValueUsdFor(
     total += Number(b.total) * (priceUsdFor(b.currency, prices) ?? 0)
   }
   return total
+}
+
+/** How long a venue may take to say what its coins cost. */
+const PRICE_LIMIT_MS = 2000
+
+/** What a stock broker lends in a day, when its manifest does not say. */
+const BROKER_LEVERAGE = 4
+
+/** The most a venue lets an account hold for each dollar in it. */
+function mostLent(venue: MarketAdapterInfo | null): number {
+  if (venue?.maxLeverage) return venue.maxLeverage
+  return marketServesClass(venue?.assetClasses ?? [], 'stocks')
+    ? BROKER_LEVERAGE
+    : 1
 }
 
 type MarketDataProviderProps = {
@@ -666,6 +692,55 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   // Session-scoped average-cost ledger that turns observed fills into realized
   // PnL, feeding the daily-loss risk guard (spot exchanges don't report PnL).
   const positionLedgerRef = useRef(new PositionLedger())
+
+  /** Prices already on screen, and one question per venue for the rest. */
+  const pricesFor = useCallback(
+    async (currencies: Array<string>, venues: Array<string>) => {
+      const prices = collectPricesUsd(muxRef.current)
+      if (currencies.every((c) => priceUsdFor(c, prices) !== null)) {
+        return prices
+      }
+      const asked = venues.map(async (market) => {
+        const [plugin] = pluginManager.getPluginsForCapability(
+          'market-data:ticker-snapshot',
+          market,
+        )
+        const answer = (await plugin?.execute({
+          capability: 'market-data:ticker-snapshot',
+          params: {},
+          context: { ...pluginManager.getContext(), market },
+        })) as BulkTickersResponse | undefined
+        for (const { symbol, price } of answer?.tickers ?? []) {
+          addPriceUsd(prices, symbol, price)
+        }
+      })
+      // Whoever is slow is left out. What it holds then counts as nothing.
+      await Promise.all(asked.map((answer) => inTime(answer, PRICE_LIMIT_MS)))
+      return prices
+    },
+    [pluginManager],
+  )
+
+  const lossMeter = useMemo(
+    () =>
+      createLossMeter({
+        read: (trade) =>
+          readPortfolio(trade, {
+            refresh: () =>
+              fetchBalancesForCredential(
+                trade.market,
+                trade.credentialId,
+                trade.scope,
+              ),
+            pricesFor,
+          }),
+        count: (percent, mode) => {
+          useRiskConfigStore.getState().addPnl(percent, mode)
+          useRiskConfigStore.getState().checkAndLock()
+        },
+      }),
+    [pluginManager],
+  )
 
   // Derive available markets from active connector plugins
   const refreshMarkets = useCallback(() => {
@@ -931,16 +1006,25 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 // Feed realized PnL from this fill into the daily-loss guard.
                 // Only live-stream fills are counted — REST history backfill is
                 // excluded so prior days don't re-realize on every session.
-                const realized = positionLedgerRef.current.applyFill(
-                  order.orderId,
-                  order.pair,
+                // By account, because what one bought is not the other's to sell.
+                const { realized, cost } = positionLedgerRef.current.applyFill(
+                  `${balanceScope}:${order.orderId}`,
+                  `${balanceScope}:${order.pair}`,
                   order.side,
                   Number(order.fillSize) || 0,
                   Number(order.avgPrice) || 0,
                 )
                 if (realized !== 0) {
-                  useRiskConfigStore.getState().addPnl(realized)
-                  useRiskConfigStore.getState().checkAndLock()
+                  lossMeter.add({
+                    realized,
+                    cost,
+                    leverage: mostLent(getConnectorAdapterInfo(plugin)),
+                    market: venueMarket,
+                    pair: order.pair,
+                    mode: cred.mode,
+                    credentialId: cred.id,
+                    scope: balanceScope,
+                  })
                 }
               },
             )
@@ -988,7 +1072,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
             })
 
           // REST backfill — fetch account balances
-          fetchBalancesForCredential(venueMarket, cred.id, balanceScope)
+          void fetchBalancesForCredential(venueMarket, cred.id, balanceScope)
 
           // Subscribe to real-time balance updates via private WS
           try {
@@ -1046,6 +1130,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
     pluginManager,
     pluginStateVersion,
     teardownPlugin,
+    lossMeter,
   ])
 
   // ── Wallet provisioning (DEX) ───────────────────────────────────────
@@ -1782,6 +1867,10 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
         }
 
         // ── Risk guard ──
+        // A loss that is still being measured comes first, or the order right
+        // after it would go out before the limit had seen it. Not for a close:
+        // getting out never waits.
+        if (params['reduceOnly'] !== true) await lossMeter.settled()
         const riskStore = useRiskConfigStore.getState()
         riskStore.checkWindowReset()
 
@@ -1911,7 +2000,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
         throw err
       }
     },
-    [pluginManager],
+    [pluginManager, lossMeter],
   )
 
   /**
@@ -1980,9 +2069,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
      * only for an aliased venue, whose margin balances must not overwrite the
      * spot balances held under the same key.
      */
-    (market: string, credentialId: string, scope?: string) => {
+    (market: string, credentialId: string, scope?: string): Promise<void> => {
       pluginManager.setContext({ market, country: getCountrySetting() })
-      void loadBalances({
+      return loadBalances({
         read: () =>
           pluginManager.execute('trading:balances', {
             action: 'fetch',
