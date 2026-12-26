@@ -36,15 +36,15 @@ interface Feature {
 
 const FEATURES: ReadonlyArray<Feature> = [
   {
-    id: 'python',
-    short: 'Python',
-    hue: 'gold',
-    title: 'Write your own indicators',
-    text: 'Run Python on live charts with NumPy, pandas and 82 indicator functions.',
+    id: 'workspaces',
+    short: 'Workspaces',
+    hue: 'cyan',
+    title: 'Save your layout',
+    text: 'Switch between workspaces for stocks, crypto and other markets.',
     clip: {
-      name: 'indicators-wide',
+      name: 'workspaces-wide',
       label:
-        'A clip: one number in a Python script is dragged, and a rainbow of averages opens and closes on a live Bitcoin chart',
+        'A clip: a panel is dragged to the other side of a market heatmap, then five saved desks open one after the other',
     },
   },
   {
@@ -62,17 +62,15 @@ const FEATURES: ReadonlyArray<Feature> = [
     text: 'Connect an AI provider or run a model on your computer.',
   },
   {
-    id: 'exits',
-    short: 'Exits',
-    hue: 'green',
-    title: 'Plan your exits',
-    text: 'Set a stop loss and take profit at several prices.',
+    id: 'python',
+    short: 'Python',
+    hue: 'gold',
+    title: 'Write your own indicators',
+    text: 'Run Python on live charts with NumPy, pandas and 82 indicator functions.',
     clip: {
-      name: 'workflows-wide',
+      name: 'indicators-wide',
       label:
-        'A clip: a stop loss joins two take profits on a canvas, and its level is dragged on the chart',
-      // The chart is on the right of it, and a tile does not show all of it.
-      className: 'home-clip-right',
+        'A clip: one number in a Python script is dragged, and a rainbow of averages opens and closes on a live Bitcoin chart',
     },
   },
   {
@@ -88,15 +86,17 @@ const FEATURES: ReadonlyArray<Feature> = [
     },
   },
   {
-    id: 'workspaces',
-    short: 'Workspaces',
-    hue: 'cyan',
-    title: 'Save your layout',
-    text: 'Switch between workspaces for stocks, crypto and other markets.',
+    id: 'exits',
+    short: 'Exits',
+    hue: 'green',
+    title: 'Plan your exits',
+    text: 'Set a stop loss and take profit at several prices.',
     clip: {
-      name: 'workspaces-wide',
+      name: 'workflows-wide',
       label:
-        'A clip: a panel is dragged to the other side of a market heatmap, then five saved desks open one after the other',
+        'A clip: a stop loss joins two take profits on a canvas, and its level is dragged on the chart',
+      // The chart is on the right of it, and a tile does not show all of it.
+      className: 'home-clip-right',
     },
   },
 ]

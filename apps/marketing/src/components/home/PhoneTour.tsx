@@ -1,9 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// "Does it work on my phone?": the five tabs of the phone terminal, written
-// large, next to a phone that shows the one that was picked. One recording goes
-// through all five. Until it runs (no autoplay, less motion), each tab has a
-// still, taken from that same recording.
+// The five tabs of the mobile terminal appear next to a phone that shows
+// the selected tab. One recording covers all five. Until it plays, each tab
+// shows a still from that recording.
 import { Answer, PhoneFrame } from '@pairlens/design-system'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -109,14 +108,14 @@ export default function PhoneTour({ children }: { children?: ReactNode }) {
 
   return (
     <>
-      <Answer id="phone" question="Does it work on my phone?">
-        In your browser.
+      <Answer id="phone" question="Away from your desk?">
+        Trade on the go.
       </Answer>
       <div className="home-phone">
         <div>
           <p className="home-phone-text">
-            Check your watchlist, view charts and place orders with your usual
-            risk limits. No app to install.
+            Check your watchlist, view charts and place orders in your phone's
+            browser. Your risk limits still apply. No app to install.
           </p>
           <div className="home-phone-row">
             <div

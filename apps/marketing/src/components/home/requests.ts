@@ -102,7 +102,7 @@ export const REQUESTS: ReadonlyArray<PreparedRequest> = [
   },
   {
     id: 'odds',
-    name: 'Check the odds',
+    name: 'See odds',
     hue: 'cyan',
     asset: 'BTC',
     ask: () => 'Will the Fed raise rates?',
