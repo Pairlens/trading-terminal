@@ -17,6 +17,7 @@ export const SITE = {
    */
   launchUrl: 'https://terminal.pairlens.finance',
   x: 'https://x.com/pairlens',
+  contactEmail: 'hello@pairlens.finance',
 } as const
 
 /** The links of the top bar, on every page. */
@@ -40,6 +41,7 @@ export const FOOTER_LINKS = [
   { label: 'Contributing', href: `${SITE.repo}/blob/main/CONTRIBUTING.md` },
   { label: 'X', href: SITE.x },
   { label: 'llms.txt', href: '/llms.txt' },
+  { label: SITE.contactEmail, href: `mailto:${SITE.contactEmail}` },
 ] as const
 
 /**
