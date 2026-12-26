@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 3
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 5 min read
 ---
 
@@ -31,7 +31,7 @@ and the terminal enforces them later, when you are not. Find them in
 
 **Max daily loss (%).** The most you are willing to lose inside a window, as a
 percentage of your portfolio. This is the one that ends bad days before they
-become bad weeks.
+become bad weeks. [What counts as a loss](#what-counts-as-a-loss) is below.
 
 **Max position size (%).** The largest single position you will hold. On a
 [perpetual](/docs/cex-futures) this measures your total exposure, not your
@@ -48,6 +48,24 @@ Each one is a bar as long as the limit can go. The colour in it is where you are
 today: what you have lost, how many trades you placed, how much of your money sits
 in one asset. Choose what should happen on a breach, then drag the edge to where
 it should stop you.
+
+## What counts as a loss
+
+The daily loss is what the trades you closed have cost you. A position that is
+down counts when you close it, not before.
+
+Pairlens works this out from the fills it sees while it is open: it knows what
+you paid because it watched you buy. Coins you bought before you opened the
+terminal, short positions and swaps from a wallet are not in it. Trading fees
+are not either.
+
+Each closed trade is measured against everything your connected accounts hold,
+right after it closed. Accounts with real money and paper accounts are kept
+apart, so a good day on paper never makes up for a real loss.
+
+Sometimes an exchange will not say what your account holds. Then the loss counts
+as if that one position had been your whole account. That can stop you too early.
+It cannot stop you too late. You can always unlock in the settings.
 
 ## What happens on a breach
 

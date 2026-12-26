@@ -91,8 +91,32 @@ function answer({ pathname, searchParams }: URL): Array<unknown> {
   return []
 }
 
-/** A socket that lets everyone in, and keeps saying the price. */
-function answerSocket(socket: WebSocketRoute) {
+/** A trade that went through, as OKX tells the account that made it. */
+export type Fill = { side: 'buy' | 'sell'; size: string; price: number }
+
+const filled = ({ side, size, price }: Fill, id: string) => ({
+  instType: 'SPOT',
+  instId: 'BTC-USDT',
+  ordId: id,
+  side,
+  ordType: 'market',
+  state: 'filled',
+  sz: size,
+  accFillSz: size,
+  avgPx: String(price),
+  tgtCcy: 'base_ccy',
+  cTime: String(Date.now()),
+  uTime: String(Date.now()),
+})
+
+/**
+ * A socket that lets everyone in, and keeps saying the price. `accounts`
+ * collects the ways to tell somebody signed in about their orders.
+ */
+function answerSocket(
+  socket: WebSocketRoute,
+  accounts: Set<(order: ReturnType<typeof filled>) => void>,
+) {
   const priced = new Map<string, { channel: string; instId: string }>()
   const ticks = setInterval(() => {
     for (const arg of priced.values()) {
@@ -108,6 +132,11 @@ function answerSocket(socket: WebSocketRoute) {
     }
     for (const arg of args) {
       socket.send(JSON.stringify({ event: op, arg }))
+      if (arg.channel === 'orders') {
+        accounts.add((order) =>
+          socket.send(JSON.stringify({ arg, data: [order] })),
+        )
+      }
       if (arg.channel !== 'tickers') continue
       if (op === 'subscribe') priced.set(arg.instId, arg)
       else priced.delete(arg.instId)
@@ -119,7 +148,11 @@ function answerSocket(socket: WebSocketRoute) {
 export async function fakeOkx(context: BrowserContext) {
   const orders: Array<SentOrder> = []
   const leverage: Array<Record<string, unknown>> = []
-  await context.routeWebSocket(/^wss:\/\/[^/]*okx\.com/, answerSocket)
+  const accounts = new Set<(order: ReturnType<typeof filled>) => void>()
+  let fills = 0
+  await context.routeWebSocket(/^wss:\/\/[^/]*okx\.com/, (socket) =>
+    answerSocket(socket, accounts),
+  )
   await context.route(/^https:\/\/[^/]*okx\.com\//, (route) => {
     const request = route.request()
     if (request.method() === 'OPTIONS') {
@@ -143,5 +176,15 @@ export async function fakeOkx(context: BrowserContext) {
     })
     return say([{ ordId: String(orders.length), sCode: '0', sMsg: '' }])
   })
-  return { orders, leverage }
+  return {
+    orders,
+    leverage,
+    /** Whether the terminal listens to what happens to its orders. */
+    listening: () => accounts.size > 0,
+    /** Something was bought or sold on this account. */
+    fill(trade: Fill) {
+      const order = filled(trade, `fill-${++fills}`)
+      for (const tell of accounts) tell(order)
+    },
+  }
 }
