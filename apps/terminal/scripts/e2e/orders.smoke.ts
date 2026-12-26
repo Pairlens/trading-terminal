@@ -66,6 +66,11 @@ async function connect(
       .getByRole('button', { name: 'Trade' })
       .click()
   }
+  // The top bar shows the same button until the chart is there, so a press
+  // before the ticket has come up lands where the button no longer is.
+  await expect(
+    page.getByText(/^Connect your OKX.* account to trade/),
+  ).toBeVisible()
   // The chart's header has the same one, before the ticket's. On a wide screen
   // it leads to the Accounts page, so there it is a link.
   await page
