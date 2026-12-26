@@ -278,14 +278,8 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
             </a>
           )
         },
-        img: ({ src, alt }) => (
-          <img
-            src={src}
-            alt={alt ?? ''}
-            className="my-2 max-h-48 rounded-chip"
-            loading="lazy"
-          />
-        ),
+        // Nothing is loaded from the web without a press, as in the chat.
+        img: ({ alt }) => <>{alt}</>,
       }}
     >
       {normalizedText}

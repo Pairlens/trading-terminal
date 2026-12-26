@@ -820,6 +820,20 @@ describe('get_funding_rates', () => {
     })
   })
 
+  test('an asset asked for by name is not lost in the whole board', async () => {
+    const okx = fundingVenue('okx-futures-connector', 'okx-futures', [
+      { pair: 'CHIP-USDT-USDT', base: 'CHIP', rate: 0.0009 },
+      { pair: 'ETH-USDT-USDT', base: 'ETH', rate: 0.0001 },
+    ])
+    const { deps } = stubDeps({ plugins: [okx.instance] })
+    const result = (await buildDataTools(deps).get_funding_rates.execute!(
+      { bases: ['eth'] } as never,
+      TOOL_OPTIONS,
+    )) as ToolResult
+    const [venue] = result.venues as Array<{ rates: Array<{ pair: string }> }>
+    expect(venue.rates.map(({ pair }) => pair)).toEqual(['ETH-USDT-USDT'])
+  })
+
   test('reports a desktop-only venue as restricted, never as zero funding', async () => {
     const reachable = fundingVenue(
       'binance-futures-connector',

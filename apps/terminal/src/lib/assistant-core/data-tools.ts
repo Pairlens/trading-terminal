@@ -839,6 +839,10 @@ export function buildDataTools(deps: AssistantDeps): ToolSet {
         }
 
         const named = pairs && pairs.length > 0
+        const wantedBases =
+          !named && bases && bases.length > 0
+            ? new Set(bases.map((base) => base.trim().toUpperCase()))
+            : null
         const results = await Promise.all(
           scoped.map(async (venue) => {
             try {
@@ -851,11 +855,17 @@ export function buildDataTools(deps: AssistantDeps): ToolSet {
                 },
                 context: venueContext(venue.market),
               })) as FundingSnapshotResponse
-              const entries: Array<FundingRateEntry> = Array.isArray(
+              const answered: Array<FundingRateEntry> = Array.isArray(
                 response?.entries,
               )
                 ? response.entries
                 : []
+              // Most venues answer with the whole board, asked for ETH or not.
+              const entries = wantedBases
+                ? answered.filter(({ base }) =>
+                    wantedBases.has(base.toUpperCase()),
+                  )
+                : answered
               // A venue-wide sweep is hundreds of contracts and the model
               // wants the extremes, so an unscoped read is ranked by absolute
               // rate. A scoped one keeps the venue's own order.

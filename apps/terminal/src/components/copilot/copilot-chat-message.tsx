@@ -417,6 +417,9 @@ const MARKDOWN_COMPONENTS: Components = {
   strong: ({ children }) => (
     <strong className="font-semibold">{children}</strong>
   ),
+  // An answer loads nothing from the web by itself: a picture's address is
+  // written by the model, and it would be fetched without anybody asking.
+  img: ({ alt }) => <>{alt}</>,
   code: ({ children, className }) => {
     // Fenced blocks are handled by `pre` below, which owns the chrome.
     // This only ever sees inline spans and the block's inner text.
