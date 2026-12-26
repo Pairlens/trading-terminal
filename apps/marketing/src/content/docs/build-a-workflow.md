@@ -115,6 +115,10 @@ Binance, Gate, Coinbase and HTX take a stop loss or a take profit only with a
 limit price, which these two steps don't set. They would refuse the exits after
 the entry had filled, so the ticket won't start a workflow that has them there.
 
+Gate doesn't keep a waiting order forever. Pairlens asks it for 30 days, and for
+7 or 1 if Gate refuses that long. After that Gate cancels the order, and the
+position is left without an exit.
+
 Workflows run from a wallet as well as from an exchange account. On a DEX venue
 that rests orders, the ticket's Workflow tab is there, the market leg is a swap
 carrying your execution preset, and a limit or take-profit leg rests at the
