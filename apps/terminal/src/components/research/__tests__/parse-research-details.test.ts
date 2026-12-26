@@ -44,7 +44,15 @@ describe('parsePrices', () => {
     ])
   })
 
-  it('returns empty for prose without dollar prices', () => {
+  it('knows euros and pounds, and a pair quoted in a coin', () => {
+    expect(parsePrices('€61,200 (June low), €58,900')).toEqual([61200, 58900])
+    expect(parsePrices('£1.25')).toEqual([1.25])
+    expect(parsePrices('BTC0.0345 (50-day average), 0.0312')).toEqual([
+      0.0345, 0.0312,
+    ])
+  })
+
+  it('returns empty for prose without prices', () => {
     expect(parsePrices('no levels here')).toEqual([])
   })
 })

@@ -27,6 +27,14 @@
 import { restFetch } from '@pairlens/market-engine/http'
 import { chatGptModels } from '../lib/ai-models'
 import { loadOpenAi } from '../lib/ai-sdk-lazy'
+import {
+  SEARCH_INSTRUCTIONS,
+  readResponsesOutput,
+  requireSources,
+  searchPrompt,
+  within,
+} from '../lib/vendor-web-search'
+import { readSearchRequest } from '../lib/web-search'
 import type {
   LanguageModelV4,
   LanguageModelV4CallOptions,
@@ -37,7 +45,11 @@ import type {
   LanguageModelV4StreamResult,
 } from '@ai-sdk/provider'
 import type { AiModel } from '@pairlens/shared/ai-models'
-import type { InferenceMessage } from '@pairlens/shared/plugin-types'
+import type {
+  InferenceMessage,
+  WebSearchRequest,
+  WebSearchResponse,
+} from '@pairlens/shared/plugin-types'
 import type {
   PluginExecuteParams,
   PluginInstance,
@@ -466,6 +478,56 @@ export function createPlanModel(inner: LanguageModelV4): LanguageModelV4 {
   }
 }
 
+// ── Web search ──────────────────────────────────────────────────────
+
+/**
+ * A web search on the plan. Plan usage only streams, so the finished items are
+ * picked out of the stream. OpenAI leaves it to the plan and its workspace
+ * whether search is allowed; a refusal arrives as an error like any other.
+ */
+async function searchOnPlan(
+  send: typeof fetch,
+  model: string,
+  request: WebSearchRequest,
+  signal: AbortSignal,
+): Promise<WebSearchResponse> {
+  const response = await send(`${CHATGPT_API_URL}/responses`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      store: false,
+      stream: true,
+      input: [
+        { role: 'developer', content: SEARCH_INSTRUCTIONS },
+        { role: 'user', content: searchPrompt(request) },
+      ],
+      tools: [{ type: 'web_search' }],
+      reasoning: { effort: 'low' },
+    }),
+    signal,
+  })
+  if (!response.ok) throw await refusalOf(response)
+  const output: Array<unknown> = []
+  for (const line of (await response.text()).split('\n')) {
+    if (!line.startsWith('data:')) continue
+    const event = parse(line.slice('data:'.length))
+    if (event['type'] === 'response.output_item.done') {
+      output.push(event['item'])
+    } else if (
+      event['type'] === 'response.failed' ||
+      event['type'] === 'error'
+    ) {
+      const code = PLAN_CODE.exec(line)?.[0] ?? 'web_search_failed'
+      throw new ChatGptRequestError(code, null, line.slice(0, 300))
+    }
+  }
+  return requireSources(
+    readResponsesOutput(output, readSearchRequest(request).maxResults),
+    'ChatGPT',
+  )
+}
+
 // ── Plugin ──────────────────────────────────────────────────────────
 
 export function createChatgptInferencePlugin(
@@ -509,6 +571,17 @@ export function createChatgptInferencePlugin(
         apiKey: 'chatgpt-sign-in',
         fetch: authorizedFetch(token),
       }).responses(model),
+    )
+  }
+
+  async function searchWeb(
+    request: WebSearchRequest,
+    options?: { model?: string; signal?: AbortSignal },
+  ): Promise<WebSearchResponse> {
+    const send = authorizedFetch(requireToken())
+    const model = options?.model?.trim() || (await resolveModel())
+    return within(options?.signal, (signal) =>
+      searchOnPlan(send, model, request, signal),
     )
   }
 
@@ -564,6 +637,7 @@ export function createChatgptInferencePlugin(
     execute,
     getLanguageModel,
     listModels,
+    searchWeb,
     initialize,
     destroy,
   }

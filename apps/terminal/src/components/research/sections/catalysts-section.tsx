@@ -43,9 +43,7 @@ export function CatalystsSection({
 
   return (
     <div>
-      <ResearchHeading id={section.slug} icon={Newspaper}>
-        {section.heading}
-      </ResearchHeading>
+      <ResearchHeading section={section} icon={Newspaper} />
 
       {/* Horizontally scrollable news row */}
       <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">

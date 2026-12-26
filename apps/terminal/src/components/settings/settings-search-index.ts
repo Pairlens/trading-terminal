@@ -76,6 +76,23 @@ export const SETTINGS_SEARCH_INDEX: ReadonlyArray<SettingsSearchEntry> = [
   },
   {
     section: 'ai',
+    titleKey: 'settings.ai.notes.title',
+    descriptionKey: 'settings.ai.notes.description',
+    keywords: [
+      'custom instructions',
+      'notes',
+      'about me',
+      'how i trade',
+      'rules',
+      'style',
+      'tone',
+      'memory',
+      'context',
+      'profile',
+    ],
+  },
+  {
+    section: 'ai',
     titleKey: 'settings.ai.placement',
     descriptionKey: 'settings.ai.placementDescription',
     keywords: [

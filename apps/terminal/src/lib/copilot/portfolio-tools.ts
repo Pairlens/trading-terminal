@@ -7,6 +7,7 @@ import { getBalances, ownedBalances } from '../../stores/balances-store'
 import { getOrderEvents } from '../../stores/order-events-store'
 import { useRiskConfigStore } from '../../stores/risk-config-store'
 import { useTradeConsentStore } from '../../stores/trade-consent-store'
+import { AUTO_APPROVAL_PAUSED } from './outside-text'
 import type { CopilotToolDeps } from './tool-deps'
 
 // ---------------------------------------------------------------------------
@@ -15,7 +16,7 @@ import type { CopilotToolDeps } from './tool-deps'
 // globally accessible, so these execute directly in the transport.
 // ---------------------------------------------------------------------------
 
-export function buildPortfolioTools(_deps: CopilotToolDeps) {
+export function buildPortfolioTools(deps: CopilotToolDeps) {
   return {
     get_portfolio: tool({
       description:
@@ -110,6 +111,9 @@ export function buildPortfolioTools(_deps: CopilotToolDeps) {
         const autoApproval = {
           paper: consent.paper,
           liveMarkets: consent.liveMarkets,
+          ...((deps.readOutside?.() ?? true)
+            ? { paused: AUTO_APPROVAL_PAUSED }
+            : {}),
         }
         try {
           const cfg = await api.getUserConfig()

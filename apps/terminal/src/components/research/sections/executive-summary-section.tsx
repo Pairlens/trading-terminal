@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { useTranslation } from 'react-i18next'
 import { Activity, TrendingDown, TrendingUp } from 'lucide-react'
 
 import { Badge } from '@pairlens/ui/components/ui/badge'
@@ -13,7 +14,10 @@ type SourceInfo = { url: string; title: string }
 
 type Verdict = 'bullish' | 'bearish' | 'neutral'
 
-const VERDICT_RE = /\*\*(Bullish|Bearish|Neutral)\*\*/i
+const VERDICT_RE = /\*\*(Bullish|Bearish|Neutral)[.:]?\*\*/i
+/** The verdict where it was asked for: on its own, before the first sentence. */
+const LEADING_VERDICT_RE =
+  /^\s*\*\*(?:Bullish|Bearish|Neutral)[.:]?\*\*(?:[.:。：]\s*|\s*\n|\s*(?=[\p{Lu}\p{Lo}]))/iu
 
 const VERDICT_CONFIG: Record<
   Verdict,
@@ -37,6 +41,7 @@ export function ExecutiveSummarySection({
   section: ResearchSection
   sources: Array<SourceInfo>
 }) {
+  const { t } = useTranslation()
   const verdict = parseVerdict(section.body)
 
   // Graceful fallback: no verdict detected yet (streaming) → default
@@ -50,17 +55,19 @@ export function ExecutiveSummarySection({
   return (
     <div>
       <ResearchHeading
-        id={section.slug}
+        section={section}
         after={
           <Badge className={config.className}>
             <Icon className="size-3" />
-            {verdict.charAt(0).toUpperCase() + verdict.slice(1)}
+            {t(`research.verdict.${verdict}`)}
           </Badge>
         }
-      >
-        {section.heading}
-      </ResearchHeading>
-      <ResearchMarkdown text={section.body} sources={sources} />
+      />
+      {/* The badge says it, in the reader's language. */}
+      <ResearchMarkdown
+        text={section.body.replace(LEADING_VERDICT_RE, '')}
+        sources={sources}
+      />
     </div>
   )
 }

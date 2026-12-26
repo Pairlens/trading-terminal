@@ -14,11 +14,13 @@ import { useTranslation } from 'react-i18next'
 import { ChevronRight, FileSearch } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 
-import type { ResearchSource } from '@/lib/research-brain'
+import type { ResearchSource } from '@/lib/research/web'
 import { ResearchSectionRenderer } from '@/components/research/research-section-renderer'
 import { ResearchSourceCard } from '@/components/research/research-source-card'
 
 export type AssistantResearchCardProps = {
+  /** What people call it. A token's or an event's id says nothing. */
+  name?: string
   pair: string
   market: string
   report: string
@@ -34,6 +36,7 @@ export function readResearchOutput(
   }
   const rawSources = Array.isArray(output.sources) ? output.sources : []
   return {
+    name: typeof output.name === 'string' ? output.name : undefined,
     pair: typeof output.pair === 'string' ? output.pair : '',
     market: typeof output.market === 'string' ? output.market : '',
     report: output.report,
@@ -47,6 +50,7 @@ export function readResearchOutput(
 }
 
 export function AssistantResearchCard({
+  name,
   pair,
   market,
   report,
@@ -72,7 +76,10 @@ export function AssistantResearchCard({
         <span className="grid min-w-0 flex-1">
           <span className="truncate text-[14.5px] font-semibold">
             {pair
-              ? t('assistantDock.researchCardTitle', { pair, market })
+              ? t('assistantDock.researchCardTitle', {
+                  pair: name || pair,
+                  market,
+                })
               : t('assistantDock.researchCardTitleGeneric')}
           </span>
           <span className="text-muted-foreground text-[12.5px]">

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { loadOpenAi } from '../lib/ai-sdk-lazy'
 import { openAiModels } from '../lib/ai-models'
+import { OPENAI_PRICES, costAtListPrice } from '../lib/ai-prices'
 import { createOpenAiCompatibleInferencePlugin } from '../lib/openai-compatible-provider'
 import { rewrittenModel } from '../lib/rewritten-model'
 import type { LanguageModelV4CallOptions } from '@ai-sdk/provider'
@@ -19,6 +20,8 @@ import type {
 
 const OPENAI_BASE_URL = 'https://api.openai.com/v1'
 const DEFAULT_MODEL = 'gpt-6.2-sol'
+/** Reads the pages of a web search. OpenAI's cheapest that can. */
+const SEARCH_MODEL = 'gpt-6-luna'
 
 export const openaiInferenceManifest: PluginManifest = {
   id: 'openai-inference',
@@ -92,6 +95,16 @@ export function createOpenaiInferencePlugin(
     keyRequired: true,
     maxTokensField: 'max_completion_tokens',
     models: openAiModels,
+    cost: (usage) => costAtListPrice(OPENAI_PRICES, usage),
+    search: {
+      model: SEARCH_MODEL,
+      body: ({ small, budget }) => ({
+        tools: [{ type: 'web_search' }],
+        tool_choice: 'required',
+        max_tool_calls: budget,
+        ...(small ? { reasoning: { effort: 'low' } } : {}),
+      }),
+    },
     createModel: async ({ apiKey, model }) => {
       const createOpenAI = await loadOpenAi()
       return rewrittenModel(

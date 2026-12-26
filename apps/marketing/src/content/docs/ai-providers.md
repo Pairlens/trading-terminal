@@ -5,8 +5,8 @@ group: traders
 parent: ai-copilot
 order: 2
 eyebrow: For traders
-updated: 25 DEC 2026
-readTime: 8 min read
+updated: 26 DEC 2026
+readTime: 9 min read
 ---
 
 Pairlens does not sell AI. The assistant, research reports and every other AI
@@ -149,13 +149,29 @@ server, the connect dialog says so, and the desktop app is the reliable route.
 Local models vary a lot in how well they call tools. The assistant drives the
 chart and reads markets through tool calls, so pick a model that supports them.
 
-## Web search, when you want it
+## Web search
 
-Web search is optional and separate. Without it the assistant and research
-reports work from market data. With it they can cite live sources.
+OpenAI, Anthropic, OpenRouter, xAI and the ChatGPT plan can search the web
+themselves, so with one of those connected the assistant and research reports
+cite live sources with nothing else to set up. Nothing is searched until a
+question needs it.
 
-Add one from **Settings → Assistant → Add web search**: [Tavily](/plugins/tavily)
-or [Exa](/plugins/exa), each with its own key.
+Pairlens sends the search as a request of its own, to the vendor's small model
+(the model you picked, on a ChatGPT plan). That model reads the pages and hands
+back short points with their sources. It sees the search and nothing else: not
+your conversation, not your account, and it has no tools.
+
+Searches are billed by the vendor. In December 2026 OpenAI and Anthropic ask $10
+per 1,000 searches and xAI $5, plus the tokens of what is read. That is one or two
+cents each time the assistant looks something up, and up to ten for a research
+report. OpenRouter passes on the price of whoever runs the search. On a ChatGPT plan it counts towards the
+plan's usage.
+
+Groq, Google Gemini, DeepSeek and local models have no search here. For those,
+or if you prefer a dedicated search engine, connect [Tavily](/plugins/tavily) or
+[Exa](/plugins/exa) from the web search button in **Settings → Assistant**, each
+with its own key. Once one is connected, every search goes there. Without any search the
+assistant works from market data and says so.
 
 ## Choose the AI, its model and its effort
 
@@ -184,6 +200,38 @@ use keeps answering. If a provider refuses your key, whoever answered before goe
 on doing it until you fix the key.
 
 These choices stay on the device you made them on.
+
+## What a question costs
+
+You pay your provider, so the terminal shows what each answer took. The figure is
+under the answer, and a tap opens the tokens it read and wrote, how many of them
+came from the cache, and how many requests it made. What the figure says depends on
+the provider:
+
+| Provider                 | What you see                                             |
+| ------------------------ | -------------------------------------------------------- |
+| OpenRouter, xAI          | The amount the provider reported                         |
+| OpenAI, Anthropic        | An estimate from the prices they publish, marked "about" |
+| ChatGPT plan             | Tokens. OpenAI does not tell other apps what is left     |
+| Gemini, Groq, DeepSeek   | Tokens                                                   |
+| A model on your computer | Tokens                                                   |
+
+A model too new for our price list shows tokens as well, until we add it. Web
+searches are billed on top, and so is the name each new conversation gets, which is
+a request of its own.
+
+The terminal also sends as little as it can. An answer can take up to 28 steps, and
+every step sends the conversation again. Two things keep that small:
+
+- **Only the tools the job needs.** About 40 everyday tools go along with every
+  step. The other 70 or so wait until the screen or your question calls for them.
+- **What was sent before is sent the same way.** Providers keep the beginning of a
+  request for a few minutes and charge a fraction to read it again. Anthropic asks
+  between a fortieth and a tenth of the normal input price, depending on the model.
+
+Changing the AI, the model or the effort in the middle of a conversation makes the
+provider read it once more from the start. So does a long pause. For a new subject,
+a new conversation is the cheapest place to ask.
 
 ## When your provider says no
 

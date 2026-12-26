@@ -14,6 +14,7 @@
 // surface simply is not open, and the tool says so.
 
 import type { PluginManager } from '@pairlens/plugin-system'
+import type { LanguageModelUsage } from 'ai'
 
 import type {
   CopilotContextInfo,
@@ -51,6 +52,12 @@ export type AssistantDeps = {
   registry: AssistantSurfaceRegistry
   /** Who answers this run, for a tool that asks a model of its own. */
   ai?: AiChoice
+  /** Where such a tool says what that took, to go on the same answer. */
+  onUsage?: (usage: LanguageModelUsage) => void
+  /** Has text from the web reached this conversation? See outside-text.ts. */
+  readOutside?: () => boolean
+  /** Started without anything about the user: tools leave it out as well. */
+  fromNothing?: boolean
   /** Arms a follow-up turn. Owned by the dock, which survives navigation. */
   scheduleCheck?: (minutes: number, instruction: string) => void
 }
@@ -73,6 +80,8 @@ export function toCopilotDeps(deps: AssistantDeps): CopilotToolDeps {
     getMarketData: () => deps.getMarketData(),
     pluginManager: deps.pluginManager,
     getChartSnapshot: () => deps.getChart()?.getSnapshot?.() ?? null,
+    ai: deps.ai,
+    readOutside: deps.readOutside,
   }
 }
 

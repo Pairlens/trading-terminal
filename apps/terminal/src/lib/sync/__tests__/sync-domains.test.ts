@@ -21,6 +21,8 @@ import {
   isTier1,
   syncDomainDefault,
 } from '../sync-domains'
+import { TRADER_NOTES_KEY } from '@/lib/ai/trader-notes'
+import { MEMORY_KEY } from '@/lib/assistant-memory/memory'
 
 describe('domainForSyncKey', () => {
   test('every tier-1 key belongs to a domain', () => {
@@ -182,6 +184,15 @@ describe('SYNC_DOMAINS catalog', () => {
     // bulk payload, and routing them would mean a PUT per thread.
     expect(domainForSyncKey('assistant.thread.c-1')).toBe(null)
     expect(isTier1(ASSISTANT_CONVERSATIONS_KEY)).toBe(false)
+  })
+
+  test('the notes about the user follow the assistant, not the preferences', () => {
+    // They travel with the preferences and would leave the device with them,
+    // which is on by default. Their owner is the domain that is not.
+    expect(isTier1(TRADER_NOTES_KEY)).toBe(true)
+    expect(domainForSyncKey(TRADER_NOTES_KEY)).toBe('assistant')
+    expect(isTier1(MEMORY_KEY)).toBe(true)
+    expect(domainForSyncKey(MEMORY_KEY)).toBe('assistant')
   })
 
   test('isSyncDomainId rejects anything not in the catalog', () => {

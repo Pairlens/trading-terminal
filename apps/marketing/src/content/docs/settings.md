@@ -4,8 +4,8 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 25 DEC 2026
-readTime: 12 min read
+updated: 26 DEC 2026
+readTime: 14 min read
 ---
 
 Open settings with <kbd>⌘,</kbd>, from the user menu, or by searching for a
@@ -30,7 +30,7 @@ Which AI powers the assistant, where it waits while you work, and how it talks.
 running on and its model. **Connect your AI** (or **Manage providers**) opens
 the same dialog the assistant uses: continue with ChatGPT (desktop app), sign in
 with OpenRouter, paste an API key, or point it at a local model. On a ChatGPT
-plan the card also shows the account and a **Manage usage** link. **Add web search** connects Tavily or Exa.
+plan the card also shows the account and a **Manage usage** link. **Web search** names who searches: your AI when it can do that itself, or the Tavily or Exa account you connect there.
 
 In a browser profile with no vault, the card warns that AI keys are saved
 without encryption and offers **Protect it with a vault**. See
@@ -38,6 +38,19 @@ without encryption and offers **Protect it with a vault**. See
 
 Pairlens no longer sells a hosted AI plan, so there is no Intelligence section.
 An account that still has a plan sees it here, with a link to the billing portal.
+
+**What it should know about you.** Two notes in your own words: **How I trade**
+and **How to answer me**. The assistant reads both with every question, and
+research reports read the first. The line under them says where they are kept:
+on this device, or also in your account when you sync the assistant. A note never
+changes a limit and never approves an order. See
+[tell it how you trade](/docs/ai-copilot#tell-it-how-you-trade).
+
+**What it remembers.** The rules, preferences and ideas you agreed to keep while
+talking to the assistant. Change a line, forget it, add one yourself, or forget them
+all. With the switch off your AI gets none of it and the assistant stops asking to
+keep things; your list stays where it is. See
+[what it remembers](/docs/ai-copilot#what-it-remembers).
 
 **Persona.** Mentor, Balanced, or Technical: how much the assistant explains
 when it answers. Each one shows the same answer in its own words, so you can read
@@ -53,7 +66,8 @@ to notice, and the only one that overlaps your layout. The bubble moves as soon 
 you pick, no reload. Whichever you pick, the chat window drags anywhere you want
 it by its header. See [the AI assistant](/docs/ai-copilot).
 
-The persona rides the **Settings and preferences** sync domain below. The
+The persona rides the **Settings and preferences** sync domain below. Your two notes
+and what it remembers ride **Assistant**. The
 placement and wherever you dragged the window do not: they describe this screen,
 so every device keeps its own.
 
@@ -80,7 +94,7 @@ Then one switch per domain:
 | **Workspaces and layouts**   | Custom workspaces, folders, panel layouts, and workspace variables                                                        |
 | **Workflows and alerts**     | Automation workflows, alert rules, and the pairs they watch                                                               |
 | **Plugins**                  | Which plugins are enabled, their settings, and your provider pins                                                         |
-| **Assistant conversations**  | Your chat threads with the assistant, and everything in them                                                              |
+| **Assistant**                | Your chat threads with the assistant, your notes about how you trade, and what it remembers                               |
 | **Trade journal**            | Trades you or the assistant log                                                                                           |
 
 Three things about these switches are worth knowing before you flip one.
@@ -91,10 +105,10 @@ stale. Switch it back on and the two sides merge, newest change winning, which
 means something you deleted while it was off can come back if your account still
 has it.
 
-**Assistant conversations are the one domain that ships off.** Every other
+**Assistant is the one domain that ships off.** Every other
 switch here starts on and turning it off is the opt-out; this one starts off and
 you turn it on. The assistant's list of conversations asks once, and the switch
-here is where you change your mind. While it is off, threads are kept on the device that made
+here is where you change your mind. While it is off, threads, notes and what it remembers are kept on the device that made
 them and nothing is uploaded. See
 [the assistant](/docs/ai-copilot#where-they-are-stored).
 

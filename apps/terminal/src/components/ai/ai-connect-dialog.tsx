@@ -196,7 +196,10 @@ export function AiConnectDialog({
   const models = useAiProviders('ai:inference')
   const searches = useAiProviders('ai:web-search')
   const conversation = useAssistantConversationsStore((s) => s.activeId)
-  const active = useAiChoice(conversation)?.provider.manifest ?? null
+  const answering = useAiChoice(conversation)?.provider
+  const active = answering?.manifest ?? null
+  // An AI that searches the web itself needs nothing added.
+  const ownSearch = answering?.searchWeb ? answering.manifest : null
   const tier = usePluginSecretTier()
   const vault = useVaultState()
   const vaultSealed = vault.enrolled && !vault.unlocked
@@ -561,7 +564,11 @@ export function AiConnectDialog({
     (p) => p.manifest.id === OPENROUTER_PLUGIN_ID,
   )
   const connectedModels = models.filter((p) => p.connected)
-  const connectedSearch = searches.filter((p) => p.connected)
+  const connectedSearch = searches
+    .filter((p) => p.connected)
+    .map((p) => p.manifest)
+  const searching =
+    connectedSearch.length > 0 ? connectedSearch : ownSearch ? [ownSearch] : []
 
   const keyUrl = selected
     ? (selectedInfo?.keyUrl ??
@@ -581,7 +588,10 @@ export function AiConnectDialog({
     description = t('aiConnect.keysDescription')
   } else if (forSearch) {
     title = t('aiProviders.stepSearch')
-    description = t('aiProviders.searchHint')
+    description =
+      ownSearch && connectedSearch.length === 0
+        ? t('aiProviders.searchHintOwn', { provider: aiName(ownSearch) })
+        : t('aiProviders.searchHint')
   } else if (view.kind === 'chatgpt') {
     title = 'ChatGPT'
     description = t('aiConnect.chatgpt.description')
@@ -811,11 +821,9 @@ export function AiConnectDialog({
                           }}
                         >
                           <Globe />
-                          {connectedSearch.length > 0
+                          {searching.length > 0
                             ? t('aiConnect.searchConnected', {
-                                provider: connectedSearch
-                                  .map((p) => aiName(p.manifest))
-                                  .join(', '),
+                                provider: searching.map(aiName).join(', '),
                               })
                             : t('aiConnect.searchAdd')}
                         </Aside>

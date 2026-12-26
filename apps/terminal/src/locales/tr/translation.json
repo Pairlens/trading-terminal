@@ -430,7 +430,26 @@
       "personaDescription": "Asistanın yanıt verirken ne kadar açıkladığı. Değişiklik bir sonraki mesajından itibaren geçerli olur.",
       "sampleMentor": "Fiyat 50 mumluk ortalamasının çok üzerinde ve bu kadar gerilen fiyat çoğu zaman ortalamaya döner. Tepeden almak yerine 46.700 civarına bir düşüş bekle.",
       "sampleBalanced": "50 mumluk ortalamanın üzerinde gerilmiş. 46.700’e bir düşüş daha iyi bir giriş.",
-      "sampleTechnical": "Kapanış 47.407. EMA 50 46.750’de. Giriş 46.700, stop 46.200."
+      "sampleTechnical": "Kapanış 47.407. EMA 50 46.750’de. Giriş 46.700, stop 46.200.",
+      "notes": {
+        "title": "Senin hakkında bilmesi gerekenler",
+        "description": "Asistan her sorunda iki notu da okur.",
+        "trade": "Nasıl işlem yapıyorum",
+        "tradeExample": "BTC ve ETH perpetual, çoğunlukla 4s grafikte. İşlem başına %1 risk alırım ve hafta sonundan önce her şeyi kapatırım.",
+        "answer": "Bana nasıl yanıt vermeli",
+        "answerExample": "Kısa. Önce seviyeler, sonra nedeni. RSI’ın ne olduğunu biliyorum.",
+        "keptDevice": "Bu cihazda saklanır.",
+        "keptSynced": "Asistanı eşitlediğin için bu cihazda ve Pairlens hesabında saklanır.",
+        "goes": "Sorularınla birlikte bağladığın yapay zekâya gider. Bir not limitlerini asla değiştirmez, hiçbir emri onaylamaz.",
+        "phrases": {
+          "trade1": "Yalnızca spot, kaldıraç yok.",
+          "trade2": "Dakikalar değil, günler boyu tutarım.",
+          "trade3": "Zarardaki pozisyona asla ekleme yapmam.",
+          "answer1": "Kısa tut.",
+          "answer2": "Her zaman bir stop belirt.",
+          "answer3": "Kullandığın terimleri açıkla."
+        }
+      }
     },
     "privacy": {
       "title": "Kullanım analitiği",
@@ -512,9 +531,9 @@
           "description": "Hangi eklentileri açtığın, ayarları ve her iş için ilk sıraya koyduğun kaynak. API anahtarları asla dahil edilmez, yapay zekâ sağlayıcılarınınkiler de: her cihazda kalırlar, bu yüzden yeni bir cihaz onları tekrar ister. Sıralamanın geri kalanı bu cihazda kalır."
         },
         "assistant": {
-          "title": "Asistan sohbetleri",
-          "description": "Asistanla sohbet başlıklarınız ve içindeki her şey.",
-          "caveat": "Varsayılan olarak kapalı. Kapalıyken sohbetler bu cihazda kalır ve hiçbir şey yüklenmez."
+          "title": "Asistan",
+          "description": "Asistanla sohbetlerin, içlerindeki her şey ve nasıl işlem yaptığına dair notların.",
+          "caveat": "Varsayılan olarak kapalı. Kapalıyken sohbetler ve notlar bu cihazda kalır ve hiçbir şey yüklenmez."
         },
         "trades": {
           "title": "İşlem günlüğü",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "İlk tıklama emri gönderir. Yanlış bir tıklama ile gerçek bir emir arasında hiçbir şey kalmaz.",
       "confirmGestureNote": "Risk sınırları her iki durumda da geçerli. Değişen hareket, koruma değil.",
       "aiPermissions": "Yapay zeka işlem izinleri",
-      "aiPermissionsDescription": "Yapay zekâ asistanının sormadan yapabilecekleri. Bu izinlerin dışındaki emirler her zaman sohbetteki bir kartla onayını gerektirir ve otomatik onaylı olsun ya da olmasın her emir yukarıdaki risk sınırlarına göre uygulanır.",
+      "aiPermissionsDescription": "Yapay zekâ asistanının sormadan yapabilecekleri. Bu izinlerin dışındaki emirler her zaman sohbetteki bir kartla onayını gerektirir ve otomatik onaylı olsun ya da olmasın her emir yukarıdaki risk sınırlarına göre uygulanır. Asistanın web’den bir şey okuduğu bir sohbette bu izinler duraklatılır.",
       "aiPaperAuto": "Kağıt üzerinde işlemleri otomatik onayla",
       "aiPaperAutoDescription": "Yalnızca simüle edilmiş fonlar. Asistan, onay kartı olmadan kağıt üzerinde emirler verir.",
       "aiLiveAuto": "Gerçek işlemleri otomatik onayla",
@@ -1363,7 +1382,7 @@
       "older": "Daha eski",
       "synced": "Hesabınızla eşitlendi",
       "syncTitle": "Sohbetler eşitlensin mi?",
-      "syncDescription": "Bu cihazda tutun ya da hesabınız üzerinden diğer cihazlarınıza taşıyın.",
+      "syncDescription": "Notlarınla birlikte bu cihazda tut ya da hepsini hesabın üzerinden diğer cihazlarına taşı.",
       "syncEnable": "Eşitlemeyi aç",
       "syncDecline": "Şimdi değil",
       "syncChangeLater": "Ayarlar içindeki Bulut Eşitleme bölümünden istediğiniz zaman değiştirin.",
@@ -1387,7 +1406,16 @@
       "instrument": "{{venue}} üzerinde {{name}}",
       "terminal": "terminal"
     },
-    "quickPlan": "{{symbol}} için stoplu bir long planla"
+    "quickPlan": "{{symbol}} için stoplu bir long planla",
+    "notes": {
+      "add": "Nasıl işlem yaptığını anlat",
+      "edit": "Senin hakkında bildikleri"
+    },
+    "researchSteps": {
+      "reading": "Piyasayı ve web’i okuyor…",
+      "following": "Eksik kalanları araştırıyor…",
+      "writing": "Raporu yazıyor…"
+    }
   },
   "copilot": {
     "placeholder": "Merceğine sor...",
@@ -1450,7 +1478,21 @@
     "buyAt": "Alış fiyatı",
     "sellAt": "Satış fiyatı",
     "marketPrice": "Piyasa fiyatı",
-    "clickToConfirm": "Onaylamak için tıkla"
+    "clickToConfirm": "Onaylamak için tıkla",
+    "usage": {
+      "open": "Bu yanıt ne kadar kullandı",
+      "tokens": "{{tokens}} token",
+      "about": "yaklaşık {{cost}}",
+      "read": "Okunan token",
+      "cached": "Bunun önbellekten gelen kısmı",
+      "written": "Yazılan token",
+      "requests": "İstek",
+      "listPrice": "{{provider}} tarafından yayımlanan fiyatlara göre tahmin.",
+      "billed": "Tutarı {{provider}} bildirdi.",
+      "plan": "ChatGPT planından düşer. OpenAI, planda ne kadar kaldığını başka uygulamalara bildirmiyor.",
+      "searches": "Web aramaları ayrıca ücretlendirilir."
+    },
+    "askPaused": "“Bir daha sorma” burada duraklatıldı. Asistan bu sohbette web’den bir şeyler okudu ve bir sayfa onu yönlendirmeye çalışabilir."
   },
   "chart": {
     "quickMeasure": {
@@ -5395,7 +5437,36 @@
     "exit": "Tam ekrandan çık"
   },
   "research": {
-    "sparklineAriaLabel": "Günlük fiyat mini grafiği"
+    "sparklineAriaLabel": "Günlük fiyat mini grafiği",
+    "headings": {
+      "summary": "Özet",
+      "price": "Fiyat ve yapı",
+      "catalysts": "Fiyatı ne hareket ettiriyor",
+      "context": "Piyasa bağlamı",
+      "setup": "İşlem planı",
+      "wrong": "Bunu ne çürütür",
+      "risks": "Riskler",
+      "positioning": "Pozisyonlanma",
+      "token": "Token ve likidite",
+      "attention": "İlgi",
+      "business": "İş ve değerleme",
+      "odds": "Olasılıklar",
+      "for": "Lehine olanlar",
+      "against": "Aleyhine olanlar",
+      "settles": "Nasıl sonuçlanıyor",
+      "floor": "Taban ve teklifler"
+    },
+    "verdict": {
+      "bullish": "Yükseliş",
+      "bearish": "Düşüş",
+      "neutral": "Nötr"
+    },
+    "setup": {
+      "entry": "Giriş",
+      "invalidation": "Geçersiz olur",
+      "targets": "Hedefler",
+      "riskReward": "Kazanç/risk"
+    }
   },
   "capabilityGate": {
     "authTitle": "Sadece ücretsiz bir girişe uzaklıkta",
@@ -5417,7 +5488,8 @@
     "noneInstalled": "Bu adım için yüklü sağlayıcı eklentisi yok. Eklentiler sayfasından bir tane ekle.",
     "stepSearch": "Web araması",
     "searchHint": "İsteğe bağlı. Research’ü ve yanıtları canlı web kaynaklarına dayandırır. Yapay zekâ onsuz da çalışır.",
-    "manage": "Sağlayıcıları yönet"
+    "manage": "Sağlayıcıları yönet",
+    "searchHintOwn": "{{provider}} zaten senin için web’de arama yapıyor ve her arama oradaki hesabına yazılıyor. Onun yerine kullanmak için bunlardan birini bağla."
   },
   "geoRestriction": {
     "title": "{{exchange}} burada kullanılamıyor",
@@ -8286,5 +8358,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Emir defterinde bekleyen"
+  },
+  "assistantMemory": {
+    "full": "Zaten {{total}} şey hatırlıyor. Yer açmak için birini unut.",
+    "mark": "Bunun hakkında söylediğin",
+    "ask": {
+      "remember": "Bunu hatırlasın mı?",
+      "change": "Hatırladığını değiştirelim mi?",
+      "words": "Neyi hatırlasın",
+      "edit": "Sözleri değiştir",
+      "no": "Hayır",
+      "yes": "Hatırla",
+      "keepOld": "Eskisi kalsın",
+      "changeIt": "Değiştir",
+      "keepNumber": "{{value}} kalsın",
+      "changeNumber": "{{value}} yap"
+    },
+    "kept": {
+      "remembered": "Hatırlanıyor",
+      "changed": "Değiştirildi",
+      "until": "Bitiş: {{day}}"
+    },
+    "idea": {
+      "ask": "{{symbol}} için bu fikri saklayalım mı?",
+      "changeAsk": "{{symbol}} fikrini değiştirelim mi?",
+      "keep": "Fikri sakla",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "{{price}} üstünde long",
+      "longBelow": "{{price}} altında long",
+      "shortAbove": "{{price}} üstünde short",
+      "shortBelow": "{{price}} altında short",
+      "wrongBelow": "{{price}} altında geçersiz",
+      "wrongAbove": "{{price}} üstünde geçersiz",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Üstünde long",
+        "longBelow": "Altında long",
+        "shortAbove": "Üstünde short",
+        "shortBelow": "Altında short",
+        "wrongBelow": "Altında geçersiz",
+        "wrongAbove": "Üstünde geçersiz"
+      },
+      "now": "Şu anki fiyat: {{price}}",
+      "candle": "Mum aralığı",
+      "until": "Ne zamana kadar",
+      "checked": "Her {{timeframe}} mum kapanışında bakılır. Bitiş: {{day}}.",
+      "tellEither": "İkisinden biri olunca haber ver",
+      "tellWrong": "Olunca haber ver",
+      "workedOut": "{{prices}} demedin. Bunu asistan hesapladı, kontrol et."
+    },
+    "limit": {
+      "title": "Hatırlatsın mı, durdursun mu?",
+      "why": "Hafıza yalnızca asistana hatırlatır. Sınır ise emrin kendisini durdurur.",
+      "remind": "Yalnızca hatırlat",
+      "setLoss": "{{value}} zarar sınırı koy",
+      "setTrades": "Günde {{value}} sınırı koy",
+      "lossSet": "Zarar sınırı kondu: günde {{value}}. Ulaştığında emirler yarına kadar durur.",
+      "tradesSet": "İşlem sınırı kondu: günde {{value}}. Ulaştığında emirler yarına kadar durur.",
+      "alsoLoss": "Aynı zamanda sınır: günde {{value}}",
+      "alsoTrades": "Aynı zamanda sınır: günde {{value}} işlem"
+    },
+    "list": {
+      "switch": "Hakkımda bir şeyler hatırla",
+      "change": "Değiştir",
+      "forget": "Unut",
+      "forgetAll": "Hepsini unut ({{total}})",
+      "forgotten": "Unutuldu",
+      "forgottenAll": "{{total}} şey unutuldu",
+      "ideas": "Takipteki fikirler",
+      "rules": "Kuralların",
+      "answers": "Nasıl yanıt istersin",
+      "saidOn": "Bunu söylediğin gün: {{day}}",
+      "addedByHand": "Kendin ekledin",
+      "add": "Kendin bir şey ekle",
+      "newRule": "Uyduğum bir kural",
+      "newAnswer": "Nasıl yanıt isterim",
+      "ideaFor": "{{symbol}} için bir fikir",
+      "ruleExample": "Hafta sonu açık perpetual yok",
+      "answerExample": "Seviyeleri yüzde değil, USDT olarak ver",
+      "noNote": "Henüz bir şey yok",
+      "nothing": "Henüz bir şey yok. Nasıl işlem yaptığını anlat.",
+      "nothingMore": "Bir kural, nasıl yanıt istediğin ya da takip ettiğin bir fikir. Bir şey saklamadan önce sorar.",
+      "off": "Hafıza kapalı. Yapay zekân bunların hiçbirini almaz ve bir şey saklamayı da sormaz.",
+      "keptDevice": "Bu cihazda saklanır. Yapay zekân bunu sorularınla birlikte alır.",
+      "keptSynced": "Bu cihazda ve Pairlens hesabında saklanır. Yapay zekân bunu sorularınla birlikte alır."
+    },
+    "state": {
+      "waiting": "{{price}} bekleniyor.",
+      "on": "{{day}} tarihinden beri geçerli.",
+      "until": "Bitiş: {{day}}",
+      "ends": "{{when}} bitiyor",
+      "ended": "{{day}} tarihinde bitti",
+      "wrong": "{{day}} tarihinde çürütüldü.",
+      "closedAt": "Kapanış: {{price}}",
+      "renew": "30 gün daha sakla"
+    },
+    "settings": {
+      "title": "Neleri hatırlıyor",
+      "description": "Sohbetlerinden kurallar, tercihler ve fikirler. Birini saklamadan önce sorar."
+    },
+    "blank": {
+      "without": "Bu sohbet sıfırdan başlıyor",
+      "leaveOut": "Bu sefer değil",
+      "bringBack": "Bildiklerini kullan",
+      "askAboutIdea": "{{symbol}} fikrim ne durumda?"
+    },
+    "news": {
+      "above": "{{symbol}} {{price}} üstünde kapandı.",
+      "below": "{{symbol}} {{price}} altında kapandı.",
+      "lineWrong": "{{title}} Bunun fikrini çürüteceğini söylemiştin",
+      "lineLong": "{{title}} Orada long açmak istiyordun",
+      "lineShort": "{{title}} Orada short açmak istiyordun",
+      "moreWrong": "Fikrin “{{idea}}” idi. Son {{timeframe}} mum kapanışı: {{close}}.",
+      "moreLong": "Orada long açmak istiyordun. Fikrini çürütecek fiyat hâlâ {{price}}.",
+      "moreShort": "Orada short açmak istiyordun. Fikrini çürütecek fiyat hâlâ {{price}}.",
+      "planLong": "Long’u planla, stop {{price}} olsun",
+      "planShort": "Short’u planla, stop {{price}} olsun",
+      "whatChanged": "Bu fikirden beri ne değişti?",
+      "wrongOrEarly": "Yanıldım mı, erken mi davrandım?",
+      "close": "Fikri kapat",
+      "move": "Çizgiyi taşı"
+    }
   }
 }

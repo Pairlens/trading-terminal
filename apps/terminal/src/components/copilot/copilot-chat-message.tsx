@@ -13,10 +13,9 @@
 // scannable.
 //
 // The parts do not render one-to-one. A message is first folded into
-// blocks, because a 28-step run arrives as thirty sibling tool parts that
-// belong together, and because reasoning, sources and code each need
-// their own treatment rather than being dropped (reasoning and files
-// were, silently, until this pass).
+// blocks, because a 28-step run arrives as thirty sibling parts of thinking
+// and tool calls that belong together, and because sources and code each
+// need their own treatment.
 //
 // Memoized because useChat's replaceMessage keeps every prior UIMessage
 // object. A streaming token must not walk the whole thread and re-parse
@@ -41,6 +40,7 @@ import {
   CopilotCancelOrderCard,
   CopilotPlaceOrderCard,
 } from './copilot-order-card'
+import { AnswerUsageDetails, useUsageFigure } from './answer-usage'
 import { asToolPart } from './tool-part'
 import type { NormalizedToolPart } from './tool-part'
 import type {
@@ -50,17 +50,23 @@ import type {
 import type { Components } from 'react-markdown'
 import type { ReactNode } from 'react'
 import type { UIMessage } from 'ai'
+import type { WorkItem } from '@/components/assistant-dock/work'
+import type { AnswerUsage } from '@/lib/ai/answer-usage'
 import type { ToolLabelMap } from '@/lib/copilot/tool-labels'
 import { AssistantCodeBlock } from '@/components/assistant-dock/assistant-code-block'
-import { AssistantReasoning } from '@/components/assistant-dock/assistant-reasoning'
 import {
   AssistantSources,
   readSearchSources,
 } from '@/components/assistant-dock/assistant-sources'
-import { AssistantToolActivity } from '@/components/assistant-dock/assistant-tool-activity'
+import { AssistantWork } from '@/components/assistant-dock/assistant-work'
 import { ShowWord, shownBy } from '@/components/assistant-dock/show-word'
 import { UserTurn } from '@/components/assistant-dock/user-turn'
+import { MemoryMark } from '@/components/assistant-memory/memory-mark'
+import { readAnswerer } from '@/lib/ai/answered-by'
+import { readAnswerUsage } from '@/lib/ai/answer-usage'
 import { track } from '@/lib/analytics-events'
+import { OPEN_TOOLS } from '@/lib/assistant-core/tool-sets'
+import { memoryLinked } from '@/lib/assistant-memory/memory-block'
 
 type CopilotChatMessageProps = {
   message: UIMessage
@@ -77,21 +83,26 @@ type CopilotChatMessageProps = {
   renderToolPart?: (tool: NormalizedToolPart) => ReactNode | null
   /** Offered on the last assistant message only. */
   onRegenerate?: () => void
+  /** The answer is still being written. Only ever the last message. */
+  live?: boolean
+  /** The part of what the user wrote that a card asks to remember. */
+  quote?: string
 }
 
 /** What a message folds down to before anything is rendered. */
 type Block =
   | { kind: 'text'; key: string; text: string }
-  | { kind: 'reasoning'; key: string; text: string; streaming: boolean }
   | { kind: 'image'; key: string; url: string; alt: string }
   | { kind: 'node'; key: string; node: ReactNode }
-  | { kind: 'tools'; key: string; tools: Array<NormalizedToolPart> }
+  | { kind: 'work'; key: string; items: Array<WorkItem> }
 
 export const CopilotChatMessage = memo(function CopilotChatMessage({
   message,
   toolLabels,
   renderToolPart,
   onRegenerate,
+  live = false,
+  quote,
 }: CopilotChatMessageProps) {
   const isUser = message.role === 'user'
   const blocks = toMessageBlocks(message, renderToolPart)
@@ -104,6 +115,12 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
       ),
     [message.parts],
   )
+
+  const usage = readAnswerUsage(message)
+
+  // An answer that has not begun takes no room, or the assistant's mark under
+  // it would jump up the moment the first part arrives.
+  if (blocks.length === 0) return null
 
   // The whole answer, for the copy control. Tool chatter is not part of it.
   const answerText = blocks
@@ -123,11 +140,11 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
       )}
       data-role={message.role}
     >
-      {blocks.map((block) => {
+      {blocks.map((block, index) => {
         switch (block.kind) {
           case 'text':
             return isUser ? (
-              <UserTurn key={block.key} text={block.text} />
+              <UserTurn key={block.key} quote={quote} text={block.text} />
             ) : (
               <div
                 key={block.key}
@@ -135,14 +152,6 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
               >
                 <MarkdownContent text={block.text} />
               </div>
-            )
-          case 'reasoning':
-            return (
-              <AssistantReasoning
-                key={block.key}
-                text={block.text}
-                streaming={block.streaming}
-              />
             )
           case 'image':
             return (
@@ -155,16 +164,18 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
             )
           case 'node':
             return (
-              <div key={block.key} className="w-full min-w-0">
+              // A card that was answered may have nothing left to show.
+              <div key={block.key} className="w-full min-w-0 empty:hidden">
                 {block.node}
               </div>
             )
-          case 'tools':
+          case 'work':
             return (
-              <AssistantToolActivity
+              <AssistantWork
                 key={block.key}
-                tools={block.tools}
+                items={block.items}
                 toolLabels={toolLabels}
+                live={live && index === blocks.length - 1}
               />
             )
         }
@@ -174,32 +185,53 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
         <AssistantSources sources={sources} />
       ) : null}
 
-      {!isUser && answerText ? (
-        <MessageActions text={answerText} onRegenerate={onRegenerate} />
+      {!isUser && (answerText || (usage && !live)) ? (
+        <MessageActions
+          text={answerText}
+          onRegenerate={onRegenerate}
+          usage={live ? null : usage}
+          provider={readAnswerer(message)?.provider ?? ''}
+          searched={message.parts.some(looksUpTheWeb)}
+        />
       ) : null}
     </div>
   )
 })
 
 /**
+ * Whether the message ends in work. While the run is going that stretch says
+ * what is happening, so the chat needs no second sign that it is busy.
+ */
+export function endsInWork(
+  message: UIMessage,
+  renderToolPart?: (tool: NormalizedToolPart) => ReactNode | null,
+): boolean {
+  return toMessageBlocks(message, renderToolPart).at(-1)?.kind === 'work'
+}
+
+/**
  * Fold a message's parts into renderable blocks.
  *
- * The only interesting rule is the tool run: consecutive tool parts that
- * fall through to the standard chip are gathered into one activity group,
- * and a tool that claims its own card (an order, a question, a report)
- * breaks the run, because it is content rather than progress.
+ * The only interesting rule is the stretch of work: consecutive thinking and
+ * tool calls are gathered into one, and a tool that claims its own card (an
+ * order, a question, a report) breaks it, because it is content rather than
+ * progress.
  */
-function toMessageBlocks(
+export function toMessageBlocks(
   message: UIMessage,
   renderToolPart?: (tool: NormalizedToolPart) => ReactNode | null,
 ): Array<Block> {
   const blocks: Array<Block> = []
-  let run: Array<NormalizedToolPart> | null = null
+  // Keyed by the part it starts at, never by where it ends: the end moves with
+  // every step, and a new key would close the line under the reader's cursor.
+  let work: Extract<Block, { kind: 'work' }> | null = null
 
-  const flush = (index: number) => {
-    if (!run?.length) return
-    blocks.push({ kind: 'tools', key: `tools-${index}`, tools: run })
-    run = null
+  const addWork = (item: WorkItem, index: number) => {
+    if (!work) {
+      work = { kind: 'work', key: `work-${index}`, items: [] }
+      blocks.push(work)
+    }
+    work.items.push(item)
   }
 
   message.parts.forEach((part, index) => {
@@ -207,19 +239,13 @@ function toMessageBlocks(
       // Models emit stray "\n\n" around tool calls, which would otherwise
       // render as empty bubbles.
       if (!part.text.trim()) return
-      flush(index)
+      work = null
       blocks.push({ kind: 'text', key: `text-${index}`, text: part.text })
       return
     }
 
     if (part.type === 'reasoning') {
-      flush(index)
-      blocks.push({
-        kind: 'reasoning',
-        key: `reasoning-${index}`,
-        text: part.text,
-        streaming: part.state !== 'done',
-      })
+      addWork({ kind: 'reasoning', text: part.text }, index)
       return
     }
 
@@ -230,7 +256,7 @@ function toMessageBlocks(
         filename?: string
       }
       if (!file.url || !file.mediaType?.startsWith('image/')) return
-      flush(index)
+      work = null
       blocks.push({
         kind: 'image',
         key: `file-${index}`,
@@ -241,11 +267,12 @@ function toMessageBlocks(
     }
 
     const tool = asToolPart(part)
-    if (!tool) return
+    // Fetching its own tools is how it works, not something it did for you.
+    if (!tool || tool.toolName === OPEN_TOOLS) return
 
     const custom = renderToolPart?.(tool)
     if (custom) {
-      flush(index)
+      work = null
       blocks.push({ kind: 'node', key: `custom-${index}`, node: custom })
       return
     }
@@ -254,7 +281,7 @@ function toMessageBlocks(
     // Trading tools render an interactive confirmation card instead of a
     // status chip — the order only executes when the user confirms.
     if (toolName === 'place_order' && output?.order) {
-      flush(index)
+      work = null
       blocks.push({
         kind: 'node',
         key: `order-${index}`,
@@ -271,13 +298,18 @@ function toMessageBlocks(
                 ? output.proposedAt
                 : undefined
             }
+            readOutside={
+              typeof output.readOutside === 'boolean'
+                ? output.readOutside
+                : undefined
+            }
           />
         ),
       })
       return
     }
     if (toolName === 'cancel_order' && output?.cancel) {
-      flush(index)
+      work = null
       blocks.push({
         kind: 'node',
         key: `cancel-${index}`,
@@ -290,11 +322,9 @@ function toMessageBlocks(
       return
     }
 
-    run ??= []
-    run.push(tool)
+    addWork({ kind: 'tool', tool }, index)
   })
 
-  flush(message.parts.length)
   return blocks
 }
 
@@ -313,11 +343,20 @@ function toMessageBlocks(
 function MessageActions({
   text,
   onRegenerate,
+  usage,
+  provider,
+  searched,
 }: {
+  /** '' for an answer without words, which has nothing to copy. */
   text: string
   onRegenerate?: () => void
+  usage: AnswerUsage | null
+  provider: string
+  searched: boolean
 }) {
   const { t } = useTranslation()
+  const figure = useUsageFigure(usage)
+  const [showsUsage, setShowsUsage] = useState(false)
   const [copied, setCopied] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -342,25 +381,55 @@ function MessageActions({
       })
   }, [text])
 
-  const buttonClass =
-    'text-muted-foreground hover:text-foreground flex size-[30px] cursor-pointer items-center justify-center rounded-[9px] opacity-0 transition-opacity hover:bg-(--ai-tile) focus-visible:opacity-100 group-hover/message:opacity-100'
+  const buttonClass = cn(
+    'text-muted-foreground hover:text-foreground flex size-[30px] cursor-pointer items-center justify-center rounded-[9px] opacity-0 transition-opacity hover:bg-(--ai-tile) focus-visible:opacity-100 group-hover/message:opacity-100',
+    // A finger cannot hover, so the newest answer has them on show there.
+    onRegenerate && 'pointer-coarse:opacity-100',
+  )
 
-  return (
+  const actions = (
     <div className="-my-1.5 flex items-center gap-0.5">
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={
-          copied ? t('copilot.messageCopied') : t('copilot.copyMessage')
-        }
-        className={buttonClass}
-      >
-        {copied ? (
-          <Check className="size-[15px]" />
-        ) : (
-          <Copy className="size-[15px]" />
-        )}
-      </button>
+      {figure ? (
+        <button
+          type="button"
+          aria-expanded={showsUsage}
+          aria-label={`${t('copilot.usage.open')}: ${figure}`}
+          onClick={() => {
+            if (!showsUsage)
+              track('assistant_usage_opened', {
+                provider,
+                priced: usage?.usd !== null,
+              })
+            setShowsUsage(!showsUsage)
+          }}
+          className={cn(
+            'h-[30px] cursor-pointer rounded-[9px] px-1.5 text-[13px] text-quiet tabular-nums transition-opacity hover:text-foreground',
+            // On show under the newest answer, and with the rest of the row
+            // under the older ones.
+            !onRegenerate &&
+              !showsUsage &&
+              'opacity-0 group-hover/message:opacity-100 focus-visible:opacity-100',
+          )}
+        >
+          {figure}
+        </button>
+      ) : null}
+      {text ? (
+        <button
+          type="button"
+          onClick={copy}
+          aria-label={
+            copied ? t('copilot.messageCopied') : t('copilot.copyMessage')
+          }
+          className={buttonClass}
+        >
+          {copied ? (
+            <Check className="size-[15px]" />
+          ) : (
+            <Copy className="size-[15px]" />
+          )}
+        </button>
+      ) : null}
       {onRegenerate ? (
         <button
           type="button"
@@ -373,6 +442,31 @@ function MessageActions({
       ) : null}
     </div>
   )
+  return (
+    <>
+      {actions}
+      {usage && showsUsage ? (
+        <AnswerUsageDetails
+          usage={usage}
+          provider={provider}
+          searched={searched}
+        />
+      ) : null}
+    </>
+  )
+}
+
+/** A finished search, its own or a report's: billed apart from the answer. */
+function looksUpTheWeb(part: UIMessage['parts'][number]): boolean {
+  const tool = asToolPart(part)
+  if (tool?.state !== 'output-available') return false
+  const found =
+    tool.toolName === 'web_search'
+      ? tool.output?.results
+      : tool.toolName === 'deep_research'
+        ? tool.output?.sources
+        : null
+  return Array.isArray(found) && found.length > 0
 }
 
 // ── Markdown ─────────────────────────────────────────────────────────
@@ -459,6 +553,8 @@ const MARKDOWN_COMPONENTS: Components = {
   a: ({ children, href }) => {
     const shown = shownBy(href)
     if (shown) return <ShowWord target={shown}>{children}</ShowWord>
+    const remembered = memoryLinked(href)
+    if (remembered) return <MemoryMark id={remembered} />
     return (
       <a
         href={href}

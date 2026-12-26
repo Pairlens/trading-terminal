@@ -4,6 +4,7 @@ import { tool } from 'ai'
 import { z } from 'zod'
 import { api } from '../api'
 import { NO_WEB_SEARCH_MESSAGE } from '../ai/messages'
+import { resolveWebSearch } from '../ai/web-search'
 import type { CopilotToolDeps } from './tool-deps'
 
 // ---------------------------------------------------------------------------
@@ -215,21 +216,19 @@ export function buildContextTools(deps: CopilotToolDeps) {
       inputSchema: z.object({
         query: z.string().min(1).describe('What to search for'),
       }),
-      execute: async ({ query }) => {
-        const provider =
-          deps.pluginManager.getPluginForCapability('ai:web-search')
-        if (!provider) {
+      execute: async ({ query }, { abortSignal }) => {
+        const search = resolveWebSearch(deps.pluginManager, deps.ai)
+        if (!search) {
           return {
             results: [],
             error: NO_WEB_SEARCH_MESSAGE,
           }
         }
         try {
-          const raw = await provider.execute({
-            capability: 'ai:web-search',
-            params: { objective: query, search_queries: [query] },
-            context: deps.pluginManager.getContext(),
-          })
+          const raw = await search.run(
+            { objective: query, search_queries: [query] },
+            abortSignal,
+          )
           return { query, results: parseSearchResults(raw).slice(0, 8) }
         } catch (err) {
           return {

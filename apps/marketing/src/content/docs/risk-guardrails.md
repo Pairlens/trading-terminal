@@ -119,6 +119,11 @@ time. The only way to grant it is to tick **Don't ask again** on a live order
 card, so the first live auto-approval is always a deliberate act by you. Every
 exchange you have granted is listed here with a revoke button.
 
+**Both pause after reading the web.** Once the assistant has read a web page, a
+news article or a research report in a conversation, every order in that
+conversation waits on its card. Text on a page can be written to steer an AI, and
+your tap is the one step it cannot take for you.
+
 Auto-approval skips the confirmation card. It does not skip the guardrails.
 Every order the assistant places is checked exactly like one you typed.
 

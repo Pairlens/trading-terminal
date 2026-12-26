@@ -456,7 +456,7 @@ export default memo(function PairPickerScreen({
     if (isClosing()) return
     haptic('selection')
     setActiveTab('copilot')
-    askAssistant(words)
+    askAssistant(words, { typed: true })
     close('down')
   }
 

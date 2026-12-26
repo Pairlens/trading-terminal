@@ -27,6 +27,7 @@ import { BillingStateSync } from '@/components/billing/billing-state-sync'
 import { AssistantProvider } from '@/lib/assistant-core/assistant-provider'
 import { AssistantDock } from '@/components/assistant-dock/assistant-dock'
 import { AiSpotlight } from '@/components/assistant-dock/ai-spotlight'
+import { IdeaWatcher } from '@/components/assistant-memory/idea-watcher'
 import { SHELL_SPOTLIGHT_ID } from '@/stores/ai-spotlight-store'
 import {
   ASSISTANT_BAR,
@@ -329,6 +330,7 @@ function TerminalLayout() {
                   />
                 )}
                 <BillingStateSync />
+                <IdeaWatcher />
                 {/* Wraps the shell branch, not the routed content: surfaces
                     below register what they can see and do, and the dock
                     reads that union from up here. It is also what lets one

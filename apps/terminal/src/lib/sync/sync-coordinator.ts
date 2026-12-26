@@ -37,6 +37,11 @@ import { APP_SERVER_CREDENTIALS } from '@/lib/auth-client'
 import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
 import { stripSecretConfig } from '@/lib/plugins/plugin-secret-fields'
 import { refuseSignedOutWrite } from '@/lib/signed-out-write'
+import {
+  MEMORY_KEY,
+  mergeMemory,
+  readMemory,
+} from '@/lib/assistant-memory/memory'
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error'
 
@@ -387,12 +392,13 @@ export class SyncCoordinator {
   /**
    * Whether `GET /api/sync/preferences` could hydrate anything right now.
    * Mirrors the domain gate in {@link applyRemoteEntries}: those are the only
-   * two domains a tier-1 key ever routes to.
+   * domains a tier-1 key ever routes to.
    */
   private canHydratePreferences(): boolean {
     return (
       this.enabledDomains.has('preferences') ||
-      this.enabledDomains.has('charts')
+      this.enabledDomains.has('charts') ||
+      this.enabledDomains.has('assistant')
     )
   }
 
@@ -490,8 +496,12 @@ export class SyncCoordinator {
 
     // Pull first: where the server is ahead, applyRemoteEntries rewrites
     // localStorage, so the pushes below re-send the winning value — a no-op
-    // rather than a clobber. One GET covers both tier-1 domains.
-    if (ids.includes('preferences') || ids.includes('charts')) {
+    // rather than a clobber. One GET covers every tier-1 domain.
+    if (
+      ids.includes('preferences') ||
+      ids.includes('charts') ||
+      ids.includes('assistant')
+    ) {
       await this.pullAndMerge()
     }
     if (ids.includes('automation')) await this.pullStructuredCollections()
@@ -504,16 +514,11 @@ export class SyncCoordinator {
     }
 
     for (const id of ids) {
-      // Handled above (automation, assistant) or nothing local to send.
-      if (
-        id === 'automation' ||
-        id === 'plugins' ||
-        id === 'assistant' ||
-        id === 'trades'
-      ) {
-        continue
-      }
+      // Handled above (automation, plugins) or nothing local to send.
+      if (id === 'automation' || id === 'plugins' || id === 'trades') continue
       for (const key of localKeysForDomain(id)) {
+        // The conversations went above, as one collection.
+        if (key === ASSISTANT_CONVERSATIONS_KEY) continue
         const value = readLocalValue(key)
         if (value === undefined) continue
         this.markDirty(key, value)
@@ -760,13 +765,23 @@ export class SyncCoordinator {
       const localTs = localTsStr ? parseInt(localTsStr, 10) : 0
 
       if (remote.updatedAt > localTs) {
+        // Newest wins, except for a list that two devices both add to: there
+        // the newest copy would take out what the other one had just kept.
+        const local = key === MEMORY_KEY ? readLocalValue(key) : undefined
+        const value =
+          local === undefined ? remote.value : mergeMemory(local, remote.value)
         try {
-          localStorage.setItem(`pairlens:${key}`, JSON.stringify(remote.value))
+          localStorage.setItem(`pairlens:${key}`, JSON.stringify(value))
           localStorage.setItem(`${TS_PREFIX}${key}`, String(remote.updatedAt))
         } catch {
           // Ignore storage errors
         }
-        emitHydrate(key, remote.value)
+        emitHydrate(key, value)
+        if (
+          local !== undefined &&
+          JSON.stringify(value) !== JSON.stringify(readMemory(remote.value))
+        )
+          this.markDirty(key, value)
       }
     }
   }

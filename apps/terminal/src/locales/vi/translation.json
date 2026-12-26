@@ -430,7 +430,26 @@
       "personaDescription": "Trợ lý giải thích nhiều đến đâu khi trả lời. Thay đổi sẽ áp dụng từ tin nhắn tiếp theo của bạn.",
       "sampleMentor": "Giá đang cao hơn nhiều so với trung bình 50 nến, và giá căng như vậy thường quay về đó. Vì thế hãy chờ nhịp giảm quanh 46.700 thay vì mua ở đỉnh.",
       "sampleBalanced": "Căng trên trung bình 50 nến. Nhịp giảm về 46.700 là điểm vào tốt hơn.",
-      "sampleTechnical": "Đóng cửa 47.407. EMA 50 ở 46.750. Vào 46.700, cắt lỗ 46.200."
+      "sampleTechnical": "Đóng cửa 47.407. EMA 50 ở 46.750. Vào 46.700, cắt lỗ 46.200.",
+      "notes": {
+        "title": "Điều trợ lý nên biết về bạn",
+        "description": "Trợ lý đọc cả hai ghi chú mỗi khi bạn đặt câu hỏi.",
+        "trade": "Cách tôi giao dịch",
+        "tradeExample": "Perp BTC và ETH, chủ yếu trên khung 4h. Tôi chịu rủi ro 1% mỗi lệnh và đóng hết trước cuối tuần.",
+        "answer": "Cách trả lời tôi",
+        "answerExample": "Ngắn gọn. Nêu mức giá trước, rồi đến lý do. Tôi biết RSI là gì.",
+        "keptDevice": "Được giữ trên thiết bị này.",
+        "keptSynced": "Được giữ trên thiết bị này và trong tài khoản Pairlens của bạn, vì bạn đang đồng bộ trợ lý.",
+        "goes": "Chúng được gửi tới AI bạn đã kết nối, cùng với câu hỏi của bạn. Ghi chú không bao giờ thay đổi giới hạn của bạn và không bao giờ duyệt lệnh.",
+        "phrases": {
+          "trade1": "Chỉ giao ngay, không đòn bẩy.",
+          "trade2": "Tôi giữ lệnh vài ngày, không phải vài phút.",
+          "trade3": "Tôi không bao giờ nhồi thêm vào lệnh lỗ.",
+          "answer1": "Trả lời ngắn gọn.",
+          "answer2": "Luôn nêu mức stop.",
+          "answer3": "Giải thích các thuật ngữ bạn dùng."
+        }
+      }
     },
     "privacy": {
       "title": "Phân tích sử dụng",
@@ -512,9 +531,9 @@
           "description": "Những plugin bạn đã bật, cài đặt của chúng và nguồn bạn đặt đầu tiên cho mỗi việc. API key không bao giờ được đưa vào, khóa của nhà cung cấp AI cũng vậy: chúng ở lại trên từng thiết bị, nên thiết bị mới sẽ hỏi lại. Phần thứ tự còn lại nằm trên thiết bị này."
         },
         "assistant": {
-          "title": "Cuộc trò chuyện với trợ lý",
-          "description": "Các luồng trò chuyện của bạn với trợ lý và mọi thứ trong đó.",
-          "caveat": "Mặc định tắt. Khi còn tắt, các cuộc trò chuyện được giữ trên thiết bị này và không có gì được tải lên."
+          "title": "Trợ lý",
+          "description": "Các cuộc trò chuyện của bạn với trợ lý, mọi thứ trong đó và ghi chú về cách bạn giao dịch.",
+          "caveat": "Mặc định tắt. Khi còn tắt, các cuộc trò chuyện và ghi chú được giữ trên thiết bị này và không có gì được tải lên."
         },
         "trades": {
           "title": "Nhật ký giao dịch",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "Nhấp đầu tiên là gửi lệnh. Không còn gì ngăn giữa một cú nhấp nhầm và một lệnh thật.",
       "confirmGestureNote": "Giới hạn rủi ro vẫn áp dụng như nhau. Chỉ thay đổi thao tác, không thay đổi lớp bảo vệ.",
       "aiPermissions": "Quyền giao dịch của AI",
-      "aiPermissionsDescription": "Những gì trợ lý AI có thể làm mà không cần hỏi. Lệnh nằm ngoài các quyền này luôn cần bạn xác nhận trên thẻ trong khung chat, và mọi lệnh, dù tự động duyệt hay không, đều được kiểm soát theo các giới hạn rủi ro ở trên.",
+      "aiPermissionsDescription": "Những gì trợ lý AI có thể làm mà không cần hỏi. Lệnh nằm ngoài các quyền này luôn cần bạn xác nhận trên thẻ trong khung chat, và mọi lệnh, dù tự động duyệt hay không, đều được kiểm soát theo các giới hạn rủi ro ở trên. Trong cuộc trò chuyện mà trợ lý đã đọc web, các quyền này tạm dừng.",
       "aiPaperAuto": "Tự động duyệt lệnh giả lập",
       "aiPaperAutoDescription": "Chỉ dùng quỹ giả lập. Trợ lý đặt lệnh giả lập mà không cần thẻ xác nhận.",
       "aiLiveAuto": "Tự động duyệt lệnh thật",
@@ -1363,7 +1382,7 @@
       "older": "Cũ hơn",
       "synced": "Đã đồng bộ với tài khoản của bạn",
       "syncTitle": "Đồng bộ các cuộc trò chuyện?",
-      "syncDescription": "Giữ trên thiết bị này, hoặc mang sang các thiết bị khác qua tài khoản của bạn.",
+      "syncDescription": "Giữ chúng cùng ghi chú trên thiết bị này, hoặc mang cả hai sang các thiết bị khác qua tài khoản của bạn.",
       "syncEnable": "Bật đồng bộ",
       "syncDecline": "Để sau",
       "syncChangeLater": "Đổi bất cứ lúc nào trong Cài đặt, mục Đồng bộ đám mây.",
@@ -1387,7 +1406,16 @@
       "instrument": "{{name}} trên {{venue}}",
       "terminal": "terminal"
     },
-    "quickPlan": "Lên kế hoạch long {{symbol}} kèm cắt lỗ"
+    "quickPlan": "Lên kế hoạch long {{symbol}} kèm cắt lỗ",
+    "notes": {
+      "add": "Kể cho trợ lý cách bạn giao dịch",
+      "edit": "Điều trợ lý biết về bạn"
+    },
+    "researchSteps": {
+      "reading": "Đang đọc thị trường và web…",
+      "following": "Đang tìm những gì còn thiếu…",
+      "writing": "Đang viết báo cáo…"
+    }
   },
   "copilot": {
     "placeholder": "Hỏi lens của bạn...",
@@ -1450,7 +1478,21 @@
     "buyAt": "Mua ở giá",
     "sellAt": "Bán ở giá",
     "marketPrice": "Giá thị trường",
-    "clickToConfirm": "Nhấn để xác nhận"
+    "clickToConfirm": "Nhấn để xác nhận",
+    "usage": {
+      "open": "Câu trả lời này đã dùng bao nhiêu",
+      "tokens": "{{tokens}} token",
+      "about": "khoảng {{cost}}",
+      "read": "Token đã đọc",
+      "cached": "Trong đó từ bộ nhớ đệm",
+      "written": "Token đã viết",
+      "requests": "Số yêu cầu",
+      "listPrice": "Ước tính theo giá {{provider}} công bố.",
+      "billed": "Số tiền do {{provider}} báo.",
+      "plan": "Tính vào gói ChatGPT của bạn. OpenAI không cho ứng dụng khác biết gói còn lại bao nhiêu.",
+      "searches": "Tìm kiếm web được tính phí riêng."
+    },
+    "askPaused": "“Không hỏi lại” đang tạm dừng ở đây. Trợ lý đã đọc web trong cuộc trò chuyện này, và một trang web có thể tìm cách điều khiển nó."
   },
   "chart": {
     "quickMeasure": {
@@ -5395,7 +5437,36 @@
     "exit": "Thoát toàn màn hình"
   },
   "research": {
-    "sparklineAriaLabel": "Biểu đồ mini giá theo ngày"
+    "sparklineAriaLabel": "Biểu đồ mini giá theo ngày",
+    "headings": {
+      "summary": "Tóm tắt",
+      "price": "Giá và cấu trúc",
+      "catalysts": "Điều gì tác động đến giá",
+      "context": "Bối cảnh thị trường",
+      "setup": "Kế hoạch giao dịch",
+      "wrong": "Điều gì chứng minh ngược lại",
+      "risks": "Rủi ro",
+      "positioning": "Vị thế trên thị trường",
+      "token": "Token và thanh khoản",
+      "attention": "Mức độ quan tâm",
+      "business": "Kinh doanh và định giá",
+      "odds": "Xác suất",
+      "for": "Lập luận ủng hộ",
+      "against": "Lập luận phản đối",
+      "settles": "Cách phân định kết quả",
+      "floor": "Giá sàn và chào mua"
+    },
+    "verdict": {
+      "bullish": "Tăng giá",
+      "bearish": "Giảm giá",
+      "neutral": "Trung lập"
+    },
+    "setup": {
+      "entry": "Vào lệnh",
+      "invalidation": "Sai nếu",
+      "targets": "Mục tiêu",
+      "riskReward": "Lợi nhuận/rủi ro"
+    }
   },
   "capabilityGate": {
     "authTitle": "Chỉ cần một lần đăng nhập miễn phí",
@@ -5417,7 +5488,8 @@
     "noneInstalled": "Chưa cài plugin nhà cung cấp nào cho bước này. Thêm một plugin từ trang Plugin.",
     "stepSearch": "Tìm kiếm web",
     "searchHint": "Tùy chọn. Neo phần nghiên cứu và câu trả lời vào nguồn web trực tiếp. AI vẫn hoạt động khi không có.",
-    "manage": "Quản lý nhà cung cấp"
+    "manage": "Quản lý nhà cung cấp",
+    "searchHintOwn": "{{provider}} đã tự tìm kiếm trên web cho bạn, và mỗi lượt tìm được tính vào tài khoản của bạn ở đó. Kết nối một trong các dịch vụ này để dùng thay thế."
   },
   "geoRestriction": {
     "title": "{{exchange}} không khả dụng ở đây",
@@ -8286,5 +8358,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Đang chờ trong sổ lệnh"
+  },
+  "assistantMemory": {
+    "full": "Trợ lý đã nhớ {{total}} điều. Hãy quên bớt một điều để có chỗ.",
+    "mark": "Điều bạn đã nói về việc này",
+    "ask": {
+      "remember": "Ghi nhớ điều này?",
+      "change": "Đổi điều trợ lý đang nhớ?",
+      "words": "Điều cần nhớ",
+      "edit": "Sửa lời",
+      "no": "Không",
+      "yes": "Ghi nhớ",
+      "keepOld": "Giữ cái cũ",
+      "changeIt": "Đổi",
+      "keepNumber": "Giữ {{value}}",
+      "changeNumber": "Đổi thành {{value}}"
+    },
+    "kept": {
+      "remembered": "Đã nhớ",
+      "changed": "Đã đổi",
+      "until": "Giữ đến {{day}}"
+    },
+    "idea": {
+      "ask": "Giữ ý tưởng này cho {{symbol}}?",
+      "changeAsk": "Đổi ý tưởng của bạn cho {{symbol}}?",
+      "keep": "Giữ ý tưởng",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long trên {{price}}",
+      "longBelow": "Long dưới {{price}}",
+      "shortAbove": "Short trên {{price}}",
+      "shortBelow": "Short dưới {{price}}",
+      "wrongBelow": "sai nếu dưới {{price}}",
+      "wrongAbove": "sai nếu trên {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long trên",
+        "longBelow": "Long dưới",
+        "shortAbove": "Short trên",
+        "shortBelow": "Short dưới",
+        "wrongBelow": "Sai nếu dưới",
+        "wrongAbove": "Sai nếu trên"
+      },
+      "now": "Giá hiện tại: {{price}}",
+      "candle": "Khung nến",
+      "until": "Đến khi nào",
+      "checked": "Kiểm tra mỗi khi một nến {{timeframe}} đóng, đến {{day}}.",
+      "tellEither": "Báo tôi khi một trong hai xảy ra",
+      "tellWrong": "Báo tôi khi điều đó xảy ra",
+      "workedOut": "Bạn không nói {{prices}}. Trợ lý tự tính ra, nên hãy kiểm tra lại."
+    },
+    "limit": {
+      "title": "Nhắc bạn, hay chặn bạn?",
+      "why": "Ghi nhớ chỉ để nhắc trợ lý. Giới hạn thì chặn luôn lệnh.",
+      "remind": "Chỉ nhắc tôi",
+      "setLoss": "Đặt giới hạn lỗ {{value}}",
+      "setTrades": "Đặt giới hạn {{value}} mỗi ngày",
+      "lossSet": "Đã đặt giới hạn lỗ: {{value}} mỗi ngày. Khi chạm mức này, lệnh sẽ dừng đến ngày mai.",
+      "tradesSet": "Đã đặt giới hạn số lệnh: {{value}} mỗi ngày. Khi chạm mức này, lệnh sẽ dừng đến ngày mai.",
+      "alsoLoss": "Cũng là giới hạn: {{value}} mỗi ngày",
+      "alsoTrades": "Cũng là giới hạn: {{value}} lệnh mỗi ngày"
+    },
+    "list": {
+      "switch": "Ghi nhớ những điều về tôi",
+      "change": "Đổi",
+      "forget": "Quên",
+      "forgetAll": "Quên tất cả ({{total}})",
+      "forgotten": "Đã quên",
+      "forgottenAll": "Đã quên {{total}} điều",
+      "ideas": "Ý tưởng đang theo",
+      "rules": "Quy tắc của bạn",
+      "answers": "Cách bạn muốn được trả lời",
+      "saidOn": "Bạn nói điều này ngày {{day}}",
+      "addedByHand": "Bạn tự thêm",
+      "add": "Tự thêm một điều",
+      "newRule": "Một quy tắc giao dịch của tôi",
+      "newAnswer": "Cách tôi muốn được trả lời",
+      "ideaFor": "Một ý tưởng cho {{symbol}}",
+      "ruleExample": "Không giữ perp qua cuối tuần",
+      "answerExample": "Cho tôi mức giá bằng USDT, không phải phần trăm",
+      "noNote": "Chưa có gì",
+      "nothing": "Chưa có gì. Hãy kể cách bạn giao dịch.",
+      "nothingMore": "Một quy tắc, cách bạn muốn được trả lời, hoặc một ý tưởng bạn đang theo. Trợ lý luôn hỏi trước khi giữ lại điều gì.",
+      "off": "Bộ nhớ đang tắt. AI của bạn không nhận được gì ở đây và cũng thôi hỏi có nên ghi nhớ hay không.",
+      "keptDevice": "Được giữ trên thiết bị này. AI của bạn nhận nó cùng với câu hỏi.",
+      "keptSynced": "Được giữ trên thiết bị này và trong tài khoản Pairlens của bạn. AI của bạn nhận nó cùng với câu hỏi."
+    },
+    "state": {
+      "waiting": "Đang chờ {{price}}.",
+      "on": "Có hiệu lực từ {{day}}.",
+      "until": "Đến {{day}}",
+      "ends": "Hết hạn {{when}}",
+      "ended": "Đã kết thúc ngày {{day}}",
+      "wrong": "Bị bác bỏ ngày {{day}}.",
+      "closedAt": "Đóng tại {{price}}",
+      "renew": "Giữ thêm 30 ngày"
+    },
+    "settings": {
+      "title": "Điều trợ lý ghi nhớ",
+      "description": "Quy tắc, sở thích và ý tưởng từ các cuộc trò chuyện của bạn. Trợ lý hỏi trước khi giữ lại điều nào."
+    },
+    "blank": {
+      "without": "Cuộc này bắt đầu từ đầu",
+      "leaveOut": "Lần này thì không",
+      "bringBack": "Dùng những gì đã biết",
+      "askAboutIdea": "Ý tưởng của tôi cho {{symbol}} thế nào rồi?"
+    },
+    "news": {
+      "above": "{{symbol}} đã đóng cửa trên {{price}}.",
+      "below": "{{symbol}} đã đóng cửa dưới {{price}}.",
+      "lineWrong": "{{title}} Bạn từng nói như vậy là ý tưởng sai",
+      "lineLong": "{{title}} Đó là chỗ bạn muốn vào long",
+      "lineShort": "{{title}} Đó là chỗ bạn muốn vào short",
+      "moreWrong": "Ý tưởng của bạn là “{{idea}}”. Nến {{timeframe}} gần nhất đóng tại {{close}}.",
+      "moreLong": "Đó là chỗ bạn muốn vào long. Mức giá cho thấy bạn sai vẫn là {{price}}.",
+      "moreShort": "Đó là chỗ bạn muốn vào short. Mức giá cho thấy bạn sai vẫn là {{price}}.",
+      "planLong": "Lên kế hoạch long, đặt stop tại {{price}}",
+      "planShort": "Lên kế hoạch short, đặt stop tại {{price}}",
+      "whatChanged": "Có gì thay đổi từ khi tôi có ý tưởng này?",
+      "wrongOrEarly": "Tôi sai, hay tôi vào sớm?",
+      "close": "Đóng ý tưởng",
+      "move": "Dời đường giá"
+    }
   }
 }

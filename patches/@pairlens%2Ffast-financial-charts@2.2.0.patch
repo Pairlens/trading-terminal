@@ -271,26 +271,71 @@ diff --git a/dist/cjs/core/render/canvas2d/markers-pass.js b/dist/cjs/core/rende
 diff --git a/dist/cjs/core/render/canvas2d/text-overlay-pass.js b/dist/cjs/core/render/canvas2d/text-overlay-pass.js
 --- a/dist/cjs/core/render/canvas2d/text-overlay-pass.js
 +++ b/dist/cjs/core/render/canvas2d/text-overlay-pass.js
-@@ -179,14 +179,16 @@ const renderTextOverlayPass = (input) => {
+@@ -149,6 +149,7 @@ const renderTextOverlayPass = (input) => {
+         }
+     }
+     // ── Series price lines ──
++    const priceLineLabels = [];
+     if (input.priceLines && input.priceLines.length > 0) {
+         const visibleBarsForPL = (0, viewport_slicer_js_1.getVisibleBars)(bars, viewport);
+         const basePriceForPL = visibleBarsForPL[0]?.close ?? 0;
+@@ -156,10 +157,13 @@ const renderTextOverlayPass = (input) => {
+             const displayPrice = mode === 'percentage' || mode === 'indexedTo100'
+                 ? (0, scales_js_1.transformPriceForMode)(priceLine.price, basePriceForPL, mode)
+                 : priceLine.price;
+-            const y = (0, scales_js_1.valueToYScaled)(displayPrice, yRange, chartHeight, mode);
+-            if (y < 0 || y > chartHeight) {
++            // Asked of the price, because the scale stops at the edge: a line out
++            // of view would be drawn along it.
++            if (displayPrice < Math.min(yRange.min, yRange.max) ||
++                displayPrice > Math.max(yRange.min, yRange.max)) {
+                 continue;
+             }
++            const y = (0, scales_js_1.valueToYScaled)(displayPrice, yRange, chartHeight, mode);
+             ctx.strokeStyle = priceLine.color;
+             ctx.lineWidth = priceLine.lineWidth ?? 1;
+             if (priceLine.lineStyle === 'dashed') {
+@@ -178,19 +182,28 @@ const renderTextOverlayPass = (input) => {
+             ctx.setLineDash([]);
              // Title label
              if (priceLine.title) {
-                 ctx.fillStyle = priceLine.color;
+-                ctx.fillStyle = priceLine.color;
 -                ctx.font = `${Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyMono}`;
-+                ctx.font = `${theme.fontSizeLabel ?? Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
-                 ctx.textAlign = 'left';
-                 ctx.fillText(priceLine.title, 4, y - 4);
+-                ctx.textAlign = 'left';
+-                ctx.fillText(priceLine.title, 4, y - 4);
++                const titleFont = `${theme.fontSizeLabel ?? Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
++                if (priceLine.titleChip) {
++                    // On the line and against the axis, next to its price.
++                    ctx.font = `600 ${titleFont}`;
++                    const chipWidth = ctx.measureText(priceLine.title).width + 16;
++                    ctx.fillStyle = priceLine.color;
++                    ctx.beginPath();
++                    ctx.roundRect(chartWidth - chipWidth - 3, y - 12, chipWidth, 24, [8, 8, 8, 2]);
++                    ctx.fill();
++                    ctx.fillStyle = theme.axisBackground;
++                    ctx.textAlign = 'left';
++                    ctx.fillText(priceLine.title, chartWidth - chipWidth + 5, y + 4);
++                }
++                else {
++                    ctx.fillStyle = priceLine.color;
++                    ctx.font = titleFont;
++                    ctx.textAlign = 'left';
++                    ctx.fillText(priceLine.title, 4, y - 4);
++                }
              }
-             // Axis label
+-            // Axis label
              if (priceAxisVisible && priceLine.axisLabelVisible !== false) {
-                 ctx.fillStyle = priceLine.color;
+-                ctx.fillStyle = priceLine.color;
 -                ctx.fillRect(chartWidth + 1, y - 8, priceAxisWidth - 2, 16);
-+                ctx.beginPath();
-+            ctx.roundRect(chartWidth + 1, y - 10, priceAxisWidth - 2, 20, 5);
-+            ctx.fill();
-                 ctx.fillStyle = theme.axisBackground;
-                 ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
-                 ctx.textAlign = 'right';
-@@ -209,17 +211,19 @@ const renderTextOverlayPass = (input) => {
+-                ctx.fillStyle = theme.axisBackground;
+-                ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+-                ctx.textAlign = 'right';
+-                ctx.fillText(formatPrice(displayPrice, precision, mode, customPriceFmt), width - 6, y + 4);
++                priceLineLabels.push({ y, displayPrice, color: priceLine.color });
+             }
+         }
+     }
+@@ -209,17 +222,19 @@ const renderTextOverlayPass = (input) => {
          ctx.stroke();
      }
      // Time axis border (horizontal separator between chart and time axis)
@@ -316,7 +361,27 @@ diff --git a/dist/cjs/core/render/canvas2d/text-overlay-pass.js b/dist/cjs/core/
              const ratio = tick / gridRows;
              const y = ratio * chartHeight;
              // Compute the display-space price from the Y position
-@@ -240,7 +244,9 @@ const renderTextOverlayPass = (input) => {
+@@ -227,6 +242,19 @@ const renderTextOverlayPass = (input) => {
+             ctx.fillText(formatPrice(displayPrice, precision, mode, customPriceFmt), width - 6, y + 3);
+         }
+     }
++    // ── Price line labels on price axis ──
++    //
++    // After the axis background, which used to paint over them.
++    for (const { y, displayPrice, color } of priceLineLabels) {
++        ctx.fillStyle = color;
++        ctx.beginPath();
++        ctx.roundRect(chartWidth + 1, y - 10, priceAxisWidth - 2, 20, 5);
++        ctx.fill();
++        ctx.fillStyle = theme.axisBackground;
++        ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
++        ctx.textAlign = 'right';
++        ctx.fillText(formatPrice(displayPrice, precision, mode, customPriceFmt), width - 6, y + 4);
++    }
+     // ── Bid/ask labels on price axis ──
+     //
+     // Drawn after the axis background (which would paint over them) and before
+@@ -240,7 +268,9 @@ const renderTextOverlayPass = (input) => {
              if (!resolved)
                  continue;
              ctx.fillStyle = color;
@@ -327,7 +392,7 @@ diff --git a/dist/cjs/core/render/canvas2d/text-overlay-pass.js b/dist/cjs/core/
              ctx.fillStyle = theme.axisBackground;
              ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
              ctx.textAlign = 'right';
-@@ -257,8 +263,10 @@ const renderTextOverlayPass = (input) => {
+@@ -257,8 +287,10 @@ const renderTextOverlayPass = (input) => {
          const lastCloseYLC = (0, scales_js_1.valueToYScaled)(lastCloseDisplayLC, yRange, chartHeight, mode);
          if (lastCloseYLC >= 0 && lastCloseYLC <= chartHeight) {
              ctx.fillStyle = lastCloseColor;
@@ -435,6 +500,18 @@ diff --git a/dist/cjs/react/FastFinancialChartCanvas.js b/dist/cjs/react/FastFin
                      position: 'absolute',
                      bottom: 0,
                      left: 0,
+diff --git a/dist/cjs/types/data.d.ts b/dist/cjs/types/data.d.ts
+--- a/dist/cjs/types/data.d.ts
++++ b/dist/cjs/types/data.d.ts
+@@ -19,6 +19,8 @@ export type PriceLine = {
+     lineWidth?: number;
+     lineStyle?: LineStyleType;
+     title?: string;
++    /** The title as a solid tag against the price axis. Default false: plain words at the left. */
++    titleChip?: boolean;
+     axisLabelVisible?: boolean;
+ };
+ export type SeriesMarker = {
 diff --git a/dist/cjs/types/theme.d.ts b/dist/cjs/types/theme.d.ts
 --- a/dist/cjs/types/theme.d.ts
 +++ b/dist/cjs/types/theme.d.ts
@@ -737,26 +814,71 @@ diff --git a/dist/esm/core/render/canvas2d/markers-pass.js b/dist/esm/core/rende
 diff --git a/dist/esm/core/render/canvas2d/text-overlay-pass.js b/dist/esm/core/render/canvas2d/text-overlay-pass.js
 --- a/dist/esm/core/render/canvas2d/text-overlay-pass.js
 +++ b/dist/esm/core/render/canvas2d/text-overlay-pass.js
-@@ -175,14 +175,16 @@ export const renderTextOverlayPass = (input) => {
+@@ -145,6 +145,7 @@ export const renderTextOverlayPass = (input) => {
+         }
+     }
+     // ── Series price lines ──
++    const priceLineLabels = [];
+     if (input.priceLines && input.priceLines.length > 0) {
+         const visibleBarsForPL = getVisibleBars(bars, viewport);
+         const basePriceForPL = visibleBarsForPL[0]?.close ?? 0;
+@@ -152,10 +153,13 @@ export const renderTextOverlayPass = (input) => {
+             const displayPrice = mode === 'percentage' || mode === 'indexedTo100'
+                 ? transformPriceForMode(priceLine.price, basePriceForPL, mode)
+                 : priceLine.price;
+-            const y = valueToYScaled(displayPrice, yRange, chartHeight, mode);
+-            if (y < 0 || y > chartHeight) {
++            // Asked of the price, because the scale stops at the edge: a line out
++            // of view would be drawn along it.
++            if (displayPrice < Math.min(yRange.min, yRange.max) ||
++                displayPrice > Math.max(yRange.min, yRange.max)) {
+                 continue;
+             }
++            const y = valueToYScaled(displayPrice, yRange, chartHeight, mode);
+             ctx.strokeStyle = priceLine.color;
+             ctx.lineWidth = priceLine.lineWidth ?? 1;
+             if (priceLine.lineStyle === 'dashed') {
+@@ -174,19 +178,28 @@ export const renderTextOverlayPass = (input) => {
+             ctx.setLineDash([]);
              // Title label
              if (priceLine.title) {
-                 ctx.fillStyle = priceLine.color;
+-                ctx.fillStyle = priceLine.color;
 -                ctx.font = `${Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyMono}`;
-+                ctx.font = `${theme.fontSizeLabel ?? Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
-                 ctx.textAlign = 'left';
-                 ctx.fillText(priceLine.title, 4, y - 4);
+-                ctx.textAlign = 'left';
+-                ctx.fillText(priceLine.title, 4, y - 4);
++                const titleFont = `${theme.fontSizeLabel ?? Math.max(9, theme.fontSizeAxis - 1)}px ${theme.fontFamilyLabel ?? theme.fontFamilyMono}`;
++                if (priceLine.titleChip) {
++                    // On the line and against the axis, next to its price.
++                    ctx.font = `600 ${titleFont}`;
++                    const chipWidth = ctx.measureText(priceLine.title).width + 16;
++                    ctx.fillStyle = priceLine.color;
++                    ctx.beginPath();
++                    ctx.roundRect(chartWidth - chipWidth - 3, y - 12, chipWidth, 24, [8, 8, 8, 2]);
++                    ctx.fill();
++                    ctx.fillStyle = theme.axisBackground;
++                    ctx.textAlign = 'left';
++                    ctx.fillText(priceLine.title, chartWidth - chipWidth + 5, y + 4);
++                }
++                else {
++                    ctx.fillStyle = priceLine.color;
++                    ctx.font = titleFont;
++                    ctx.textAlign = 'left';
++                    ctx.fillText(priceLine.title, 4, y - 4);
++                }
              }
-             // Axis label
+-            // Axis label
              if (priceAxisVisible && priceLine.axisLabelVisible !== false) {
-                 ctx.fillStyle = priceLine.color;
+-                ctx.fillStyle = priceLine.color;
 -                ctx.fillRect(chartWidth + 1, y - 8, priceAxisWidth - 2, 16);
-+                ctx.beginPath();
-+            ctx.roundRect(chartWidth + 1, y - 10, priceAxisWidth - 2, 20, 5);
-+            ctx.fill();
-                 ctx.fillStyle = theme.axisBackground;
-                 ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
-                 ctx.textAlign = 'right';
-@@ -205,17 +207,19 @@ export const renderTextOverlayPass = (input) => {
+-                ctx.fillStyle = theme.axisBackground;
+-                ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+-                ctx.textAlign = 'right';
+-                ctx.fillText(formatPrice(displayPrice, precision, mode, customPriceFmt), width - 6, y + 4);
++                priceLineLabels.push({ y, displayPrice, color: priceLine.color });
+             }
+         }
+     }
+@@ -205,17 +218,19 @@ export const renderTextOverlayPass = (input) => {
          ctx.stroke();
      }
      // Time axis border (horizontal separator between chart and time axis)
@@ -782,7 +904,27 @@ diff --git a/dist/esm/core/render/canvas2d/text-overlay-pass.js b/dist/esm/core/
              const ratio = tick / gridRows;
              const y = ratio * chartHeight;
              // Compute the display-space price from the Y position
-@@ -236,7 +240,9 @@ export const renderTextOverlayPass = (input) => {
+@@ -223,6 +238,19 @@ export const renderTextOverlayPass = (input) => {
+             ctx.fillText(formatPrice(displayPrice, precision, mode, customPriceFmt), width - 6, y + 3);
+         }
+     }
++    // ── Price line labels on price axis ──
++    //
++    // After the axis background, which used to paint over them.
++    for (const { y, displayPrice, color } of priceLineLabels) {
++        ctx.fillStyle = color;
++        ctx.beginPath();
++        ctx.roundRect(chartWidth + 1, y - 10, priceAxisWidth - 2, 20, 5);
++        ctx.fill();
++        ctx.fillStyle = theme.axisBackground;
++        ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
++        ctx.textAlign = 'right';
++        ctx.fillText(formatPrice(displayPrice, precision, mode, customPriceFmt), width - 6, y + 4);
++    }
+     // ── Bid/ask labels on price axis ──
+     //
+     // Drawn after the axis background (which would paint over them) and before
+@@ -236,7 +264,9 @@ export const renderTextOverlayPass = (input) => {
              if (!resolved)
                  continue;
              ctx.fillStyle = color;
@@ -793,7 +935,7 @@ diff --git a/dist/esm/core/render/canvas2d/text-overlay-pass.js b/dist/esm/core/
              ctx.fillStyle = theme.axisBackground;
              ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
              ctx.textAlign = 'right';
-@@ -253,8 +259,10 @@ export const renderTextOverlayPass = (input) => {
+@@ -253,8 +283,10 @@ export const renderTextOverlayPass = (input) => {
          const lastCloseYLC = valueToYScaled(lastCloseDisplayLC, yRange, chartHeight, mode);
          if (lastCloseYLC >= 0 && lastCloseYLC <= chartHeight) {
              ctx.fillStyle = lastCloseColor;
@@ -901,6 +1043,18 @@ diff --git a/dist/esm/react/FastFinancialChartCanvas.js b/dist/esm/react/FastFin
                      position: 'absolute',
                      bottom: 0,
                      left: 0,
+diff --git a/dist/esm/types/data.d.ts b/dist/esm/types/data.d.ts
+--- a/dist/esm/types/data.d.ts
++++ b/dist/esm/types/data.d.ts
+@@ -19,6 +19,8 @@ export type PriceLine = {
+     lineWidth?: number;
+     lineStyle?: LineStyleType;
+     title?: string;
++    /** The title as a solid tag against the price axis. Default false: plain words at the left. */
++    titleChip?: boolean;
+     axisLabelVisible?: boolean;
+ };
+ export type SeriesMarker = {
 diff --git a/dist/esm/types/theme.d.ts b/dist/esm/types/theme.d.ts
 --- a/dist/esm/types/theme.d.ts
 +++ b/dist/esm/types/theme.d.ts

@@ -18,6 +18,7 @@ import { buildDataTools } from './data-tools'
 import { buildNftTools } from './nft-tools'
 import { buildPredictionTools } from './prediction-tools'
 import { buildSurfaceTools } from './surface-tools'
+import { inSetOrder } from './tool-sets'
 import { toAutomationDeps, toCopilotDeps, toScriptDeps } from './tool-deps'
 import type { AssistantDeps } from './tool-deps'
 import type { ToolSet } from 'ai'
@@ -67,7 +68,7 @@ export function buildAssistantToolSet(deps: AssistantDeps): ToolSet {
   const { get_step_reference: alertStepReference, ...notificationTools } =
     buildNotificationTools(automationDeps)
 
-  return {
+  return inSetOrder({
     ...buildMarketTools(copilotDeps),
     ...buildContextTools(copilotDeps),
     ...buildPortfolioTools(copilotDeps),
@@ -96,15 +97,15 @@ export function buildAssistantToolSet(deps: AssistantDeps): ToolSet {
     // Surface-published actions last: a pane that publishes a name the
     // core set already uses is deliberately allowed to specialise it.
     ...buildSurfaceTools(deps.registry),
-  }
+  })
 }
 
 /**
- * Which tools the model is offered for a given step. The full set is
+ * Which tools have somewhere to act on a given step. The full set is
  * always declared, because `streamText` fixes its tools for the whole
  * run and the model may navigate mid-run; this narrows what it can
- * actually reach for, so it is never offered 27 chart tools with no
- * chart on screen.
+ * actually reach for, so it never draws on a chart that is not there.
+ * Which of these the model is told about is `tool-sets.ts`.
  */
 export function activeToolsFor(
   deps: AssistantDeps,

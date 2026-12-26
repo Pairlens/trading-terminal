@@ -430,7 +430,26 @@
       "personaDescription": "アシスタントが回答でどこまで説明するかを決めます。変更は次のメッセージから反映されます。",
       "sampleMentor": "価格は50本平均を大きく上回っていて、ここまで伸びた価格は平均に戻ることがよくあります。高値で買わず、46,700付近への押し目を待ちましょう。",
       "sampleBalanced": "50本平均から上に伸びすぎています。46,700への押し目のほうが良いエントリーです。",
-      "sampleTechnical": "終値 47,407。EMA 50は46,750。エントリー 46,700、ストップ 46,200。"
+      "sampleTechnical": "終値 47,407。EMA 50は46,750。エントリー 46,700、ストップ 46,200。",
+      "notes": {
+        "title": "アシスタントに知っておいてほしいこと",
+        "description": "アシスタントは質問のたびに、この2つのメモを読みます。",
+        "trade": "私のトレードのやり方",
+        "tradeExample": "BTCとETHのパーペチュアルを、主に4時間足で。1回のリスクは1%、週末の前にすべて決済します。",
+        "answer": "答え方の希望",
+        "answerExample": "短く。まず価格水準、そのあとに理由。RSIの説明は不要です。",
+        "keptDevice": "この端末に保存されます。",
+        "keptSynced": "アシスタントを同期しているため、この端末とPairlensアカウントに保存されます。",
+        "goes": "質問と一緒に、接続したAIに送られます。メモがリスク上限を変えたり、注文を承認したりすることはありません。",
+        "phrases": {
+          "trade1": "現物のみ、レバレッジなし。",
+          "trade2": "保有は数分ではなく数日。",
+          "trade3": "含み損のポジションには買い増ししない。",
+          "answer1": "短く答えて。",
+          "answer2": "必ずストップの価格も書いて。",
+          "answer3": "使った用語は説明して。"
+        }
+      }
     },
     "privacy": {
       "title": "利用状況分析",
@@ -512,9 +531,9 @@
           "description": "有効にしたプラグインとその設定、そして役割ごとに最初に置いたデータソースです。APIキーは決して含まれず、AIプロバイダーのキーも同じです。キーは各端末に残るため、新しい端末では再び入力が必要です。それ以外の順番はこの端末に残ります。"
         },
         "assistant": {
-          "title": "アシスタントの会話",
-          "description": "アシスタントとのスレッドと、その中身すべて。",
-          "caveat": "既定ではオフです。オフの間、会話はこの端末に保存され、何もアップロードされません。"
+          "title": "アシスタント",
+          "description": "アシスタントとの会話とその中身すべて、そしてトレードのやり方についてのメモ。",
+          "caveat": "既定ではオフです。オフの間、会話とメモはこの端末に保存され、何もアップロードされません。"
         },
         "trades": {
           "title": "トレードジャーナル",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "最初のクリックで発注します。誤クリックと実際の注文の間には何も残りません。",
       "confirmGestureNote": "どちらでもリスク制限は適用されます。変わるのは操作だけで、防御は変わりません。",
       "aiPermissions": "AI取引権限",
-      "aiPermissionsDescription": "AIアシスタントが確認なしで実行できる操作です。ここで許可されていない注文は常にチャット内の確認カードでの承認が必要であり、自動承認かどうかにかかわらず、すべての注文は上記のリスク上限に照らして強制されます。",
+      "aiPermissionsDescription": "AIアシスタントが確認なしで実行できる操作です。ここで許可されていない注文は常にチャット内の確認カードでの承認が必要であり、自動承認かどうかにかかわらず、すべての注文は上記のリスク上限に照らして強制されます。アシスタントがウェブを読んだ会話では、これらの許可は一時停止します。",
       "aiPaperAuto": "ペーパー取引を自動承認",
       "aiPaperAutoDescription": "シミュレーション資金のみ。アシスタントは確認カードなしでペーパー注文を出します。",
       "aiLiveAuto": "ライブ取引を自動承認",
@@ -1363,7 +1382,7 @@
       "older": "それ以前",
       "synced": "アカウントに同期済み",
       "syncTitle": "会話を同期しますか？",
-      "syncDescription": "この端末に置いたままにも、アカウント経由で他の端末に持ち出すこともできます。",
+      "syncDescription": "メモと一緒にこの端末に置いたままにも、アカウント経由で他の端末に持ち出すこともできます。",
       "syncEnable": "同期をオンにする",
       "syncDecline": "今はしない",
       "syncChangeLater": "設定のクラウド同期からいつでも変更できます。",
@@ -1387,7 +1406,16 @@
       "instrument": "{{venue}}の{{name}}",
       "terminal": "ターミナル"
     },
-    "quickPlan": "{{symbol}}のロングをストップ付きで計画"
+    "quickPlan": "{{symbol}}のロングをストップ付きで計画",
+    "notes": {
+      "add": "トレードのやり方を伝える",
+      "edit": "あなたについて知っていること"
+    },
+    "researchSteps": {
+      "reading": "市場とウェブを確認中…",
+      "following": "足りない点を調査中…",
+      "writing": "レポートを作成中…"
+    }
   },
   "copilot": {
     "placeholder": "レンズに質問する...",
@@ -1450,7 +1478,21 @@
     "buyAt": "買い価格",
     "sellAt": "売り価格",
     "marketPrice": "市場価格",
-    "clickToConfirm": "クリックして確定"
+    "clickToConfirm": "クリックして確定",
+    "usage": {
+      "open": "この回答の使用量",
+      "tokens": "{{tokens}}トークン",
+      "about": "約{{cost}}",
+      "read": "読んだトークン",
+      "cached": "うちキャッシュから",
+      "written": "書いたトークン",
+      "requests": "リクエスト",
+      "listPrice": "{{provider}}が公開している料金からの概算です。",
+      "billed": "金額は{{provider}}の報告によるものです。",
+      "plan": "ChatGPTプランの使用量に含まれます。プランの残りがどれくらいかは、OpenAIから他のアプリには知らされません。",
+      "searches": "ウェブ検索は別料金です。"
+    },
+    "askPaused": "この会話では「次回から確認しない」を一時停止しています。アシスタントがウェブを読んだためです。ページの文章がアシスタントを誘導しようとすることがあります。"
   },
   "chart": {
     "quickMeasure": {
@@ -5395,7 +5437,36 @@
     "exit": "全画面表示を終了"
   },
   "research": {
-    "sparklineAriaLabel": "日次価格スパークライン"
+    "sparklineAriaLabel": "日次価格スパークライン",
+    "headings": {
+      "summary": "要点",
+      "price": "価格と構造",
+      "catalysts": "値動きの材料",
+      "context": "市場環境",
+      "setup": "トレードプラン",
+      "wrong": "この見方が崩れる条件",
+      "risks": "リスク",
+      "positioning": "ポジション動向",
+      "token": "トークンと流動性",
+      "attention": "注目度",
+      "business": "事業とバリュエーション",
+      "odds": "確率",
+      "for": "支持する根拠",
+      "against": "反対の根拠",
+      "settles": "決着のルール",
+      "floor": "フロアとオファー"
+    },
+    "verdict": {
+      "bullish": "強気",
+      "bearish": "弱気",
+      "neutral": "中立"
+    },
+    "setup": {
+      "entry": "エントリー",
+      "invalidation": "無効になる水準",
+      "targets": "目標",
+      "riskReward": "リスクリワード"
+    }
   },
   "capabilityGate": {
     "authTitle": "無料の登録だけで利用できます",
@@ -5417,7 +5488,8 @@
     "noneInstalled": "このステップに使えるプロバイダーのプラグインがありません。プラグインのページから追加してください。",
     "stepSearch": "ウェブ検索",
     "searchHint": "任意です。リサーチや回答をライブのウェブソースに基づかせます。なくてもAIは動作します。",
-    "manage": "プロバイダーを管理"
+    "manage": "プロバイダーを管理",
+    "searchHintOwn": "{{provider}}はすでに自分でウェブを検索しています。検索は1回ごとにそのアカウントに計上されます。代わりに使うものがあれば、ここから接続してください。"
   },
   "geoRestriction": {
     "title": "{{exchange}}はここでは利用できません",
@@ -8286,5 +8358,127 @@
   },
   "liquidityHeatmap": {
     "legend": "板で待っている注文"
+  },
+  "assistantMemory": {
+    "full": "すでに{{total}}件覚えています。空きを作るには、どれか1つを忘れさせてください。",
+    "mark": "これについてあなたが言ったこと",
+    "ask": {
+      "remember": "これを覚えておきますか？",
+      "change": "覚えている内容を変えますか？",
+      "words": "覚えておくこと",
+      "edit": "言葉を直す",
+      "no": "いいえ",
+      "yes": "覚えておく",
+      "keepOld": "前のままにする",
+      "changeIt": "変更する",
+      "keepNumber": "{{value}}のまま",
+      "changeNumber": "{{value}}に変更"
+    },
+    "kept": {
+      "remembered": "覚えました",
+      "changed": "変更しました",
+      "until": "{{day}}まで保存"
+    },
+    "idea": {
+      "ask": "この{{symbol}}のアイデアを残しますか？",
+      "changeAsk": "{{symbol}}のアイデアを変えますか？",
+      "keep": "アイデアを残す",
+      "long": "ロング",
+      "short": "ショート",
+      "longAbove": "{{price}}超えでロング",
+      "longBelow": "{{price}}割れでロング",
+      "shortAbove": "{{price}}超えでショート",
+      "shortBelow": "{{price}}割れでショート",
+      "wrongBelow": "{{price}}割れで無効",
+      "wrongAbove": "{{price}}超えで無効",
+      "both": "{{start}}、{{wrong}}",
+      "label": {
+        "longAbove": "超えたらロング",
+        "longBelow": "割れたらロング",
+        "shortAbove": "超えたらショート",
+        "shortBelow": "割れたらショート",
+        "wrongBelow": "割れたら無効",
+        "wrongAbove": "超えたら無効"
+      },
+      "now": "現在の価格：{{price}}",
+      "candle": "ローソク足の時間足",
+      "until": "いつまで",
+      "checked": "{{timeframe}}のローソク足が確定するたびに確認します。{{day}}まで。",
+      "tellEither": "どちらかが起きたら知らせる",
+      "tellWrong": "起きたら知らせる",
+      "workedOut": "{{prices}}はあなたが言った価格ではなく、アシスタントの計算です。確認してください。"
+    },
+    "limit": {
+      "title": "知らせるだけ？それとも止める？",
+      "why": "記憶はアシスタントへの覚え書きです。上限は注文そのものを止めます。",
+      "remind": "知らせるだけ",
+      "setLoss": "損失上限を{{value}}にする",
+      "setTrades": "1日{{value}}回までにする",
+      "lossSet": "損失上限を設定しました：1日{{value}}。達すると、明日まで注文が止まります。",
+      "tradesSet": "取引回数の上限を設定しました：1日{{value}}回。達すると、明日まで注文が止まります。",
+      "alsoLoss": "上限としても設定済み：1日{{value}}",
+      "alsoTrades": "上限としても設定済み：1日{{value}}回"
+    },
+    "list": {
+      "switch": "私のことを覚えておく",
+      "change": "変更",
+      "forget": "忘れる",
+      "forgetAll": "すべて忘れる（{{total}}件）",
+      "forgotten": "忘れました",
+      "forgottenAll": "{{total}}件を忘れました",
+      "ideas": "進行中のアイデア",
+      "rules": "あなたのルール",
+      "answers": "答え方の好み",
+      "saidOn": "{{day}}に言ったこと",
+      "addedByHand": "自分で追加",
+      "add": "自分で追加する",
+      "newRule": "取引で守るルール",
+      "newAnswer": "答え方の好み",
+      "ideaFor": "{{symbol}}のアイデア",
+      "ruleExample": "週末にパーペチュアルを持ち越さない",
+      "answerExample": "価格水準は％ではなくUSDTで",
+      "noNote": "まだありません",
+      "nothing": "まだありません。取引のやり方を話してみましょう。",
+      "nothingMore": "ルール、答え方の好み、追っているアイデアなど。残す前に必ず確認します。",
+      "off": "記憶はオフです。ここの内容はAIに渡らず、覚えるかどうかも聞かれません。",
+      "keptDevice": "この端末に保存され、質問と一緒にAIに渡ります。",
+      "keptSynced": "この端末とPairlensアカウントに保存され、質問と一緒にAIに渡ります。"
+    },
+    "state": {
+      "waiting": "{{price}}待ち。",
+      "on": "{{day}}から有効。",
+      "until": "{{day}}まで",
+      "ends": "{{when}}に終了",
+      "ended": "{{day}}に終了しました",
+      "wrong": "{{day}}に無効になりました。",
+      "closedAt": "終値 {{price}}",
+      "renew": "あと30日残す"
+    },
+    "settings": {
+      "title": "覚えていること",
+      "description": "会話に出てきたルール、好み、アイデア。残す前に必ず確認します。"
+    },
+    "blank": {
+      "without": "この会話はゼロから始まります",
+      "leaveOut": "今回は使わない",
+      "bringBack": "覚えていることを使う",
+      "askAboutIdea": "{{symbol}}のアイデアはどうなっていますか？"
+    },
+    "news": {
+      "above": "{{symbol}}が{{price}}を上回って確定しました。",
+      "below": "{{symbol}}が{{price}}を下回って確定しました。",
+      "lineWrong": "{{title}}アイデアが無効になると言っていた価格です",
+      "lineLong": "{{title}}ロングで入りたいと言っていた価格です",
+      "lineShort": "{{title}}ショートで入りたいと言っていた価格です",
+      "moreWrong": "あなたのアイデアは「{{idea}}」でした。直近の{{timeframe}}足の終値は{{close}}です。",
+      "moreLong": "ロングで入りたいと言っていた価格です。無効になる価格は{{price}}のままです。",
+      "moreShort": "ショートで入りたいと言っていた価格です。無効になる価格は{{price}}のままです。",
+      "planLong": "ストップを{{price}}に置いてロングを計画して",
+      "planShort": "ストップを{{price}}に置いてショートを計画して",
+      "whatChanged": "このアイデアを考えてから何が変わった？",
+      "wrongOrEarly": "間違っていた？それとも早すぎた？",
+      "close": "アイデアを終える",
+      "move": "ラインを動かす"
+    }
   }
 }

@@ -59,16 +59,19 @@ export function startingOrderMode(
  * The mode an order may run in without asking, or null to wait for the person.
  *
  * "Don't ask again" is given for one mode, so it only covers an account of that
- * mode. Paper consent with a live account waits on the card like any other.
+ * mode. Paper consent with a live account waits on the card like any other, and
+ * so does every order once text from the web is in the conversation.
  */
 export function unattendedOrderMode(input: {
   defaultMode: OrderMode
   paperConsent: boolean
   liveConsent: boolean
+  readOutside: boolean
   accounts: Array<Account>
   market: string
 }): OrderMode | null {
   const { defaultMode, accounts, market } = input
+  if (input.readOutside) return null
   const consent =
     defaultMode === 'paper' ? input.paperConsent : input.liveConsent
   if (!consent) return null

@@ -32,15 +32,25 @@ export function stripKeyLines(body: string, keys: Set<string>): string {
     .trim()
 }
 
-/** Pull dollar amounts (or bare numbers) out of a value like "T1 $68,500, T2 $72k". */
+const NUMBER = String.raw`(\d[\d,]*(?:\.\d+)?)\s*([km]\b)?`
+/** An amount with its currency in front, anywhere in the text. */
+const AMOUNT_RE = new RegExp(String.raw`[$€£]\s?${NUMBER}`, 'gi')
+/** A pair quoted in a coin has no sign: "0.0345, 0.0312" or "BTC0.0345". */
+const BARE_RE = new RegExp(
+  String.raw`(?:^|[,;/]\s+|\s(?:and|to)\s)~?(?:[A-Z]{2,6}\s?)?${NUMBER}`,
+  'gi',
+)
+
+/** Pull the prices out of a value like "$68,500 (June low), $72k". */
 export function parsePrices(value: string): Array<number> {
   const prices: Array<number> = []
-  const re = /\$\s?([\d,]+(?:\.\d+)?)\s*(k|K|m|M)?/g
+  const re = /[$€£]/.test(value) ? AMOUNT_RE : BARE_RE
   for (const m of value.matchAll(re)) {
     let n = parseFloat(m[1].replace(/,/g, ''))
     if (Number.isNaN(n)) continue
-    if (m[2]?.toLowerCase() === 'k') n *= 1_000
-    if (m[2]?.toLowerCase() === 'm') n *= 1_000_000
+    const unit = (m[2] as string | undefined)?.toLowerCase()
+    if (unit === 'k') n *= 1_000
+    if (unit === 'm') n *= 1_000_000
     prices.push(n)
   }
   return prices

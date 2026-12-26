@@ -40,6 +40,8 @@ import type { AssistantRunStatus } from '@/lib/assistant-core/run-status'
 import { useKeybindingLabel } from '@/hooks/use-keybindings'
 import { AiProviderChip } from '@/components/ai/ai-provider-chip'
 import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
+import { sawIdeaNews } from '@/components/assistant-memory/blank-page'
+import { MemoryList } from '@/components/assistant-memory/memory-list'
 import { track } from '@/lib/analytics-events'
 import {
   ASSISTANT_WINDOW_ANCHOR,
@@ -65,10 +67,12 @@ export function AssistantDock() {
   const [placement] = useAssistantPlacement()
 
   const [listing, setListing] = useState(false)
+  const knows = useAssistantStore((state) => state.knows)
+  const hideMemory = useAssistantStore((state) => state.hideMemory)
   const [mode, setMode] = useState<AssistantConversationMode>('blank')
   const switcher = useAiSwitcher()
   const lookingAt = useLookingAt()
-  const { label, busy } = useAssistantBubbleLabel()
+  const { label, busy, news } = useAssistantBubbleLabel()
   const shortcut = useKeybindingLabel('general.toggleAssistant')
   const drag = useWindowDrag()
   // Read off the wrapper below rather than the window itself, which
@@ -78,8 +82,12 @@ export function AssistantDock() {
 
   const startNew = () => {
     setListing(false)
+    hideMemory()
     // An empty thread is a new conversation already.
-    if (mode === 'blank') return
+    if (mode === 'blank') {
+      sawIdeaNews()
+      return
+    }
     useAssistantConversationsStore.getState().create()
     track('assistant_conversation_action', {
       action: 'created',
@@ -100,6 +108,7 @@ export function AssistantDock() {
   const bubbleProps = {
     label,
     busy,
+    news,
     open: isOpen,
     openLabel: t('assistantDock.open'),
     closeLabel: t('assistantDock.close'),
@@ -182,7 +191,13 @@ export function AssistantDock() {
               </>
             }
             list={
-              listing ? (
+              knows ? (
+                <MemoryList
+                  key={knows.open}
+                  onClose={hideMemory}
+                  open={knows.open}
+                />
+              ) : listing ? (
                 <AssistantConversationList
                   onClose={(id) => {
                     pickRow(id ?? null)
@@ -190,7 +205,7 @@ export function AssistantDock() {
                   }}
                   onAsk={(text) => {
                     startNew()
-                    askAssistant(text)
+                    askAssistant(text, { typed: true })
                   }}
                 />
               ) : null
@@ -201,6 +216,7 @@ export function AssistantDock() {
               switcher={switcher}
               onStatusChange={handleStatusChange}
               onModeChange={setMode}
+              visible={isOpen}
             />
           </AssistantChatWindow>
         </div>

@@ -4,7 +4,7 @@ description: Seven security guarantees, each with the mechanism that enforces it
 group: institutions
 order: 2
 eyebrow: For institutions
-updated: 18 DEC 2026
+updated: 26 DEC 2026
 readTime: 7 min read
 ---
 
@@ -143,10 +143,10 @@ and auth is off, cloud panels are hidden, and all persistence is local to the
 machine.
 
 With an App Server, what syncs is workspaces, chart layouts, alerts, workflows,
-the trade journal, and plugin settings. Assistant conversations can join them,
-but only after you turn that domain on: it is the one switch that ships off, and
-until you flip it chat history is written to the device it was typed on and
-nowhere else. Credentials never sync, under any switch.
+the trade journal, and plugin settings. Assistant conversations, the notes you give
+it about how you trade, and what you let it remember can join them, but only after
+you turn that domain on: it is the one switch that ships off, and until you flip it
+all three are written to the device they were typed on and nowhere else. Credentials never sync, under any switch.
 The complete list is what the account data export returns, which is itself a
 useful audit artifact: it is the definition of what is held.
 

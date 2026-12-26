@@ -430,7 +430,26 @@
       "personaDescription": "À quel point l’assistant détaille ses réponses. Le changement s’applique à votre prochain message.",
       "sampleMentor": "Le prix est très au-dessus de sa moyenne sur 50 bougies, et un prix aussi tendu y revient souvent. Attendez donc un repli vers 46 700 au lieu d’acheter au plus haut.",
       "sampleBalanced": "Tendu au-dessus de la moyenne sur 50 bougies. Un repli à 46 700 est une meilleure entrée.",
-      "sampleTechnical": "Clôture 47 407. EMA 50 à 46 750. Entrée 46 700, stop 46 200."
+      "sampleTechnical": "Clôture 47 407. EMA 50 à 46 750. Entrée 46 700, stop 46 200.",
+      "notes": {
+        "title": "Ce qu’il doit savoir de vous",
+        "description": "L’assistant lit ces deux notes à chaque question que vous posez.",
+        "trade": "Comment je trade",
+        "tradeExample": "Perpétuels BTC et ETH, surtout en 4h. Je risque 1 % par trade et je ferme tout avant le week-end.",
+        "answer": "Comment me répondre",
+        "answerExample": "Court. Les niveaux d’abord, la raison ensuite. Je sais ce qu’est un RSI.",
+        "keptDevice": "Conservées sur cet appareil.",
+        "keptSynced": "Conservées sur cet appareil et dans votre compte Pairlens, car vous synchronisez l’assistant.",
+        "goes": "Elles partent avec vos questions vers l’IA que vous avez connectée. Une note ne change jamais vos limites et n’approuve jamais un ordre.",
+        "phrases": {
+          "trade1": "Du spot uniquement, sans levier.",
+          "trade2": "Je garde des jours, pas des minutes.",
+          "trade3": "Je ne renforce jamais une position perdante.",
+          "answer1": "Faites court.",
+          "answer2": "Donnez toujours un stop.",
+          "answer3": "Expliquez les termes que vous employez."
+        }
+      }
     },
     "privacy": {
       "title": "Analytique d’utilisation",
@@ -512,9 +531,9 @@
           "description": "Les plugins que vous avez activés, leurs réglages et la source que vous avez mise en premier pour chaque tâche. Les clés API n’en font jamais partie, celles de vos fournisseurs d’IA non plus : elles restent sur chaque appareil, un nouvel appareil vous les redemandera donc. Le reste de l’ordre reste sur cet appareil."
         },
         "assistant": {
-          "title": "Conversations de l’assistant",
-          "description": "Vos fils de discussion avec l’assistant, et tout ce qu’ils contiennent.",
-          "caveat": "Désactivé par défaut. Tant que ça l’est, les conversations restent sur cet appareil et rien n’est envoyé."
+          "title": "Assistant",
+          "description": "Vos conversations avec l’assistant, tout ce qu’elles contiennent et vos notes sur votre façon de trader.",
+          "caveat": "Désactivé par défaut. Tant que ça l’est, les conversations et les notes restent sur cet appareil et rien n’est envoyé."
         },
         "trades": {
           "title": "Journal de trading",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "Le premier clic envoie l’ordre. Plus rien ne sépare un clic malheureux d’un ordre réel.",
       "confirmGestureNote": "Les limites de risque s’appliquent dans les deux cas. Cela change le geste, pas les garde-fous.",
       "aiPermissions": "Autorisations de trading IA",
-      "aiPermissionsDescription": "Ce que l’assistant IA peut faire sans demander. Les ordres hors de ces autorisations nécessitent toujours votre confirmation sur une carte dans le chat, et chaque ordre, auto-approuvé ou non, est soumis aux limites de risque ci-dessus.",
+      "aiPermissionsDescription": "Ce que l’assistant IA peut faire sans demander. Les ordres hors de ces autorisations nécessitent toujours votre confirmation sur une carte dans le chat, et chaque ordre, auto-approuvé ou non, est soumis aux limites de risque ci-dessus. Ces autorisations sont en pause dans une conversation où l’assistant a lu le web.",
       "aiPaperAuto": "Auto-approuver les trades simulés",
       "aiPaperAutoDescription": "Fonds simulés uniquement. L’assistant passe les ordres simulés sans carte de confirmation.",
       "aiLiveAuto": "Auto-approuver les trades en direct",
@@ -1363,7 +1382,7 @@
       "older": "Plus anciennes",
       "synced": "Synchronisées avec votre compte",
       "syncTitle": "Synchroniser les conversations ?",
-      "syncDescription": "Gardez-les sur cet appareil, ou emportez-les sur les autres via votre compte.",
+      "syncDescription": "Gardez-les sur cet appareil avec vos notes, ou emportez le tout sur les autres via votre compte.",
       "syncEnable": "Synchroniser",
       "syncDecline": "Pas maintenant",
       "syncChangeLater": "Modifiable à tout moment dans Réglages, section Synchronisation cloud.",
@@ -1387,7 +1406,16 @@
       "instrument": "{{name}} sur {{venue}}",
       "terminal": "le terminal"
     },
-    "quickPlan": "Préparer un long sur {{symbol}} avec un stop"
+    "quickPlan": "Préparer un long sur {{symbol}} avec un stop",
+    "notes": {
+      "add": "Dites-lui comment vous tradez",
+      "edit": "Ce qu’il sait de vous"
+    },
+    "researchSteps": {
+      "reading": "Lecture du marché et du web…",
+      "following": "Recherche de ce qui manque…",
+      "writing": "Rédaction du rapport…"
+    }
   },
   "copilot": {
     "placeholder": "Interrogez votre lens...",
@@ -1450,7 +1478,21 @@
     "buyAt": "Acheter à",
     "sellAt": "Vendre à",
     "marketPrice": "Prix du marché",
-    "clickToConfirm": "Cliquez pour confirmer"
+    "clickToConfirm": "Cliquez pour confirmer",
+    "usage": {
+      "open": "Ce que cette réponse a consommé",
+      "tokens": "{{tokens}} tokens",
+      "about": "environ {{cost}}",
+      "read": "Tokens lus",
+      "cached": "Dont en cache",
+      "written": "Tokens écrits",
+      "requests": "Requêtes",
+      "listPrice": "Estimation d’après les tarifs publiés par {{provider}}.",
+      "billed": "C’est le montant communiqué par {{provider}}.",
+      "plan": "C’est décompté de votre forfait ChatGPT. OpenAI n’indique pas aux autres applications ce qu’il en reste.",
+      "searches": "Les recherches web sont facturées en plus."
+    },
+    "askPaused": "« Ne plus demander » est en pause ici. L’assistant a lu le web dans cette conversation, et une page peut essayer de l’influencer."
   },
   "chart": {
     "quickMeasure": {
@@ -5395,7 +5437,36 @@
     "exit": "Quitter le plein écran"
   },
   "research": {
-    "sparklineAriaLabel": "Mini-graphique du prix quotidien"
+    "sparklineAriaLabel": "Mini-graphique du prix quotidien",
+    "headings": {
+      "summary": "Résumé",
+      "price": "Prix et structure",
+      "catalysts": "Ce qui le fait bouger",
+      "context": "Contexte de marché",
+      "setup": "Plan de trade",
+      "wrong": "Ce qui prouverait le contraire",
+      "risks": "Risques",
+      "positioning": "Positionnement",
+      "token": "Token et liquidité",
+      "attention": "Attention",
+      "business": "Activité et valorisation",
+      "odds": "Les probabilités",
+      "for": "Les arguments pour",
+      "against": "Les arguments contre",
+      "settles": "Comment ça se règle",
+      "floor": "Plancher et offres"
+    },
+    "verdict": {
+      "bullish": "Haussier",
+      "bearish": "Baissier",
+      "neutral": "Neutre"
+    },
+    "setup": {
+      "entry": "Entrée",
+      "invalidation": "Invalidé si",
+      "targets": "Objectifs",
+      "riskReward": "Gain/risque"
+    }
   },
   "capabilityGate": {
     "authTitle": "À une connexion gratuite près",
@@ -5417,7 +5488,8 @@
     "noneInstalled": "Aucun plugin de fournisseur n’est installé pour cette étape. Ajoutez-en un depuis la page Plugins.",
     "stepSearch": "Recherche web",
     "searchHint": "Facultatif. Ancre le research et les réponses dans des sources web en direct. L’IA fonctionne sans.",
-    "manage": "Gérer les fournisseurs"
+    "manage": "Gérer les fournisseurs",
+    "searchHintOwn": "{{provider}} cherche déjà sur le web pour vous, et chaque recherche est comptée sur votre compte chez lui. Connectez l’un de ces services pour l’utiliser à la place."
   },
   "geoRestriction": {
     "title": "{{exchange}} n’est pas disponible ici",
@@ -8286,5 +8358,127 @@
   },
   "liquidityHeatmap": {
     "legend": "En attente dans le carnet"
+  },
+  "assistantMemory": {
+    "full": "Il retient déjà {{total}} choses. Oubliez-en une pour faire de la place.",
+    "mark": "Ce que vous avez dit à ce sujet",
+    "ask": {
+      "remember": "Retenir ceci ?",
+      "change": "Modifier ce qu’il retient ?",
+      "words": "Ce qu’il faut retenir",
+      "edit": "Modifier les mots",
+      "no": "Non",
+      "yes": "Retenir",
+      "keepOld": "Garder l’ancien",
+      "changeIt": "Modifier",
+      "keepNumber": "Garder {{value}}",
+      "changeNumber": "Passer à {{value}}"
+    },
+    "kept": {
+      "remembered": "Retenu",
+      "changed": "Modifié",
+      "until": "Gardée jusqu’au {{day}}"
+    },
+    "idea": {
+      "ask": "Garder cette idée pour {{symbol}} ?",
+      "changeAsk": "Modifier votre idée pour {{symbol}} ?",
+      "keep": "Garder l’idée",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long au-dessus de {{price}}",
+      "longBelow": "Long sous {{price}}",
+      "shortAbove": "Short au-dessus de {{price}}",
+      "shortBelow": "Short sous {{price}}",
+      "wrongBelow": "invalidé sous {{price}}",
+      "wrongAbove": "invalidé au-dessus de {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long au-dessus de",
+        "longBelow": "Long sous",
+        "shortAbove": "Short au-dessus de",
+        "shortBelow": "Short sous",
+        "wrongBelow": "Invalidé sous",
+        "wrongAbove": "Invalidé au-dessus de"
+      },
+      "now": "Prix actuel : {{price}}",
+      "candle": "Taille de bougie",
+      "until": "Jusqu’à quand",
+      "checked": "Vérifié à la clôture de chaque bougie {{timeframe}}, jusqu’au {{day}}.",
+      "tellEither": "Prévenez-moi quand l’un des deux se produit",
+      "tellWrong": "Prévenez-moi quand cela se produit",
+      "workedOut": "Vous n’avez pas dit {{prices}}. C’est un calcul de l’assistant, alors vérifiez-le."
+    },
+    "limit": {
+      "title": "Vous le rappeler, ou vous arrêter ?",
+      "why": "Un souvenir sert seulement de rappel à l’assistant. Une limite arrête l’ordre lui-même.",
+      "remind": "Juste me le rappeler",
+      "setLoss": "Limiter la perte à {{value}}",
+      "setTrades": "Fixer une limite de {{value}} par jour",
+      "lossSet": "Limite de perte fixée : {{value}} par jour. Une fois atteinte, plus aucun ordre ne part jusqu’à demain.",
+      "tradesSet": "Limite de trades fixée : {{value}} par jour. Une fois atteinte, plus aucun ordre ne part jusqu’à demain.",
+      "alsoLoss": "Aussi une limite : {{value}} par jour",
+      "alsoTrades": "Aussi une limite : {{value}} trades par jour"
+    },
+    "list": {
+      "switch": "Retenir des choses sur moi",
+      "change": "Modifier",
+      "forget": "Oublier",
+      "forgetAll": "Tout oublier ({{total}})",
+      "forgotten": "Oublié",
+      "forgottenAll": "{{total}} oubliés",
+      "ideas": "Idées en cours",
+      "rules": "Vos règles",
+      "answers": "Comment vous aimez les réponses",
+      "saidOn": "Vous l’avez dit le {{day}}",
+      "addedByHand": "Ajouté par vous",
+      "add": "Ajouter quelque chose vous-même",
+      "newRule": "Une règle que je suis",
+      "newAnswer": "Comment j’aime les réponses",
+      "ideaFor": "Une idée pour {{symbol}}",
+      "ruleExample": "Aucun perpétuel ouvert le week-end",
+      "answerExample": "Donnez-moi les niveaux en USDT, pas en pourcentage",
+      "noNote": "Rien pour l’instant",
+      "nothing": "Rien pour l’instant. Dites-lui comment vous tradez.",
+      "nothingMore": "Une règle, votre façon d’aimer les réponses ou une idée que vous suivez. Il demande avant de garder quoi que ce soit.",
+      "off": "La mémoire est désactivée. Votre IA ne reçoit rien de tout cela et ne propose plus de retenir quoi que ce soit.",
+      "keptDevice": "Conservé sur cet appareil. Votre IA le reçoit avec vos questions.",
+      "keptSynced": "Conservé sur cet appareil et dans votre compte Pairlens. Votre IA le reçoit avec vos questions."
+    },
+    "state": {
+      "waiting": "En attente de {{price}}.",
+      "on": "Active depuis le {{day}}.",
+      "until": "Jusqu’au {{day}}",
+      "ends": "Se termine {{when}}",
+      "ended": "Terminée le {{day}}",
+      "wrong": "Invalidée le {{day}}.",
+      "closedAt": "Clôture à {{price}}",
+      "renew": "La garder 30 jours de plus"
+    },
+    "settings": {
+      "title": "Ce qu’il retient",
+      "description": "Règles, préférences et idées tirées de vos conversations. Il demande avant d’en garder une."
+    },
+    "blank": {
+      "without": "Celle-ci part de zéro",
+      "leaveOut": "Pas cette fois",
+      "bringBack": "Utiliser ce qu’il sait",
+      "askAboutIdea": "Où en est mon idée pour {{symbol}} ?"
+    },
+    "news": {
+      "above": "{{symbol}} a clôturé au-dessus de {{price}}.",
+      "below": "{{symbol}} a clôturé sous {{price}}.",
+      "lineWrong": "{{title}} Vous aviez dit que cela invaliderait votre idée",
+      "lineLong": "{{title}} C’est là que vous vouliez passer long",
+      "lineShort": "{{title}} C’est là que vous vouliez passer short",
+      "moreWrong": "Votre idée était « {{idea}} ». La dernière bougie {{timeframe}} a clôturé à {{close}}.",
+      "moreLong": "C’est là que vous vouliez passer long. Le prix qui invalide votre idée est toujours {{price}}.",
+      "moreShort": "C’est là que vous vouliez passer short. Le prix qui invalide votre idée est toujours {{price}}.",
+      "planLong": "Préparez le long, avec le stop à {{price}}",
+      "planShort": "Préparez le short, avec le stop à {{price}}",
+      "whatChanged": "Qu’est-ce qui a changé depuis que j’ai eu cette idée ?",
+      "wrongOrEarly": "Avais-je tort, ou étais-je en avance ?",
+      "close": "Clore l’idée",
+      "move": "Déplacer la ligne"
+    }
   }
 }

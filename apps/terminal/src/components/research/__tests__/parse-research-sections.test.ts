@@ -27,6 +27,13 @@ describe('parseResearchSections', () => {
     expect(sections[0].body).toBe('Bullish.')
   })
 
+  test('leaves the verdict in its section', () => {
+    const [summary] = parseResearchSections(
+      '### Executive Summary\n**Bullish**\nIt holds.\n### Risk Factors\nThin books.',
+    )
+    expect(summary.body).toBe('**Bullish**\nIt holds.')
+  })
+
   test('does not treat inline bold or emphasis as headings', () => {
     const sections = parseResearchSections(
       '### Summary\nThe **key level** holds.\n*This report is for informational purposes only.*',

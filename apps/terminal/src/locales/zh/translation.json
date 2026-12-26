@@ -430,7 +430,26 @@
       "personaDescription": "助手回答时解释得有多详细。改动会从你的下一条消息开始生效。",
       "sampleMentor": "价格远高于 50 根 K 线均线，偏离这么多的价格往往会回到均线。与其在高点买入，不如等它回落到 46,700 附近。",
       "sampleBalanced": "价格高出 50 根 K 线均线太多。回落到 46,700 是更好的入场点。",
-      "sampleTechnical": "收盘 47,407。EMA 50 为 46,750。入场 46,700，止损 46,200。"
+      "sampleTechnical": "收盘 47,407。EMA 50 为 46,750。入场 46,700，止损 46,200。",
+      "notes": {
+        "title": "它该了解你的哪些事",
+        "description": "你每次提问，助手都会读这两条笔记。",
+        "trade": "我怎么交易",
+        "tradeExample": "主要在 4 小时图上做 BTC 和 ETH 永续。每笔冒 1% 的风险，周末前全部平仓。",
+        "answer": "怎么回答我",
+        "answerExample": "简短。先说价位，再说理由。RSI 是什么我知道。",
+        "keptDevice": "保存在这台设备上。",
+        "keptSynced": "你开启了助手同步，所以保存在这台设备和你的 Pairlens 账户里。",
+        "goes": "它们会随你的问题一起发给你连接的 AI。笔记绝不会改变你的风控限额，也绝不会批准订单。",
+        "phrases": {
+          "trade1": "只做现货，不加杠杆。",
+          "trade2": "持仓以天计，不是几分钟。",
+          "trade3": "亏损的仓位绝不加仓。",
+          "answer1": "回答简短些。",
+          "answer2": "每次都给出止损价。",
+          "answer3": "用到的术语请解释一下。"
+        }
+      }
     },
     "privacy": {
       "title": "使用情况分析",
@@ -512,9 +531,9 @@
           "description": "你启用了哪些插件、它们的设置，以及你为每项任务排在第一位的数据源。其中绝不包含 API 密钥，AI 提供商的密钥也一样：密钥留在各自的设备上，所以新设备会再次向你索取。其余的排序留在这台设备上。"
         },
         "assistant": {
-          "title": "助手对话",
-          "description": "你与助手的对话线程，以及其中的一切。",
-          "caveat": "默认关闭。关闭期间，对话保存在这台设备上，不会上传任何内容。"
+          "title": "助手",
+          "description": "你与助手的对话、其中的一切，以及你关于交易方式的笔记。",
+          "caveat": "默认关闭。关闭期间，对话和笔记保存在这台设备上，不会上传任何内容。"
         },
         "trades": {
           "title": "交易日志",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "第一次点击即下单。误点与真实订单之间不再有缓冲。",
       "confirmGestureNote": "两种方式都受风险限额约束,改变的只是操作方式,不是防护。",
       "aiPermissions": "AI 交易权限",
-      "aiPermissionsDescription": "AI 助手无需询问即可执行的操作。超出这些授权范围的订单始终需要你在聊天窗口的卡片上确认，且无论是否自动批准，每一笔订单都会依照上面的风险限额进行检查。",
+      "aiPermissionsDescription": "AI 助手无需询问即可执行的操作。超出这些授权范围的订单始终需要你在聊天窗口的卡片上确认，且无论是否自动批准，每一笔订单都会依照上面的风险限额进行检查。在助手读取过网页的对话中，这些授权会暂停。",
       "aiPaperAuto": "自动批准模拟交易",
       "aiPaperAutoDescription": "仅限模拟资金。助手下达模拟订单时无需确认卡片。",
       "aiLiveAuto": "自动批准实盘交易",
@@ -1363,7 +1382,7 @@
       "older": "更早",
       "synced": "已同步到你的账户",
       "syncTitle": "要同步对话吗？",
-      "syncDescription": "可以只留在这台设备上，也可以通过账户带到你的其他设备。",
+      "syncDescription": "可以连同笔记只留在这台设备上，也可以通过账户一起带到你的其他设备。",
       "syncEnable": "开启同步",
       "syncDecline": "暂不",
       "syncChangeLater": "随时可在设置的云同步中更改。",
@@ -1387,7 +1406,16 @@
       "instrument": "{{venue}} 上的 {{name}}",
       "terminal": "终端"
     },
-    "quickPlan": "规划一笔带止损的 {{symbol}} 多单"
+    "quickPlan": "规划一笔带止损的 {{symbol}} 多单",
+    "notes": {
+      "add": "告诉它你怎么交易",
+      "edit": "它对你的了解"
+    },
+    "researchSteps": {
+      "reading": "正在查看市场和网页…",
+      "following": "正在补查缺少的内容…",
+      "writing": "正在撰写报告…"
+    }
   },
   "copilot": {
     "placeholder": "问问你的透镜……",
@@ -1450,7 +1478,21 @@
     "buyAt": "买入价",
     "sellAt": "卖出价",
     "marketPrice": "市价",
-    "clickToConfirm": "点击确认"
+    "clickToConfirm": "点击确认",
+    "usage": {
+      "open": "这条回答用了多少",
+      "tokens": "{{tokens}} token",
+      "about": "约 {{cost}}",
+      "read": "读取的 token",
+      "cached": "其中来自缓存",
+      "written": "写出的 token",
+      "requests": "请求次数",
+      "listPrice": "按 {{provider}} 公布的价格估算。",
+      "billed": "金额由 {{provider}} 提供。",
+      "plan": "计入你的 ChatGPT 套餐。套餐还剩多少，OpenAI 不会告诉其他应用。",
+      "searches": "网页搜索另外计费。"
+    },
+    "askPaused": "“不再询问”在这里已暂停。助手在这次对话中读取了网页，而网页内容可能会试图左右它。"
   },
   "chart": {
     "quickMeasure": {
@@ -5395,7 +5437,36 @@
     "exit": "退出全屏"
   },
   "research": {
-    "sparklineAriaLabel": "每日价格迷你图"
+    "sparklineAriaLabel": "每日价格迷你图",
+    "headings": {
+      "summary": "摘要",
+      "price": "价格与结构",
+      "catalysts": "影响价格的因素",
+      "context": "市场环境",
+      "setup": "交易计划",
+      "wrong": "什么情况说明判断有误",
+      "risks": "风险",
+      "positioning": "持仓情况",
+      "token": "代币与流动性",
+      "attention": "关注度",
+      "business": "业务与估值",
+      "odds": "概率",
+      "for": "支持的理由",
+      "against": "反对的理由",
+      "settles": "如何结算",
+      "floor": "地板价与出价"
+    },
+    "verdict": {
+      "bullish": "看涨",
+      "bearish": "看跌",
+      "neutral": "中性"
+    },
+    "setup": {
+      "entry": "入场",
+      "invalidation": "失效条件",
+      "targets": "目标",
+      "riskReward": "盈亏比"
+    }
   },
   "capabilityGate": {
     "authTitle": "只需一次免费登录",
@@ -5417,7 +5488,8 @@
     "noneInstalled": "此步骤尚未安装服务商插件。可在插件页面添加。",
     "stepSearch": "网页搜索",
     "searchHint": "可选。让研究报告和回答基于实时网络来源。没有它 AI 也能工作。",
-    "manage": "管理服务商"
+    "manage": "管理服务商",
+    "searchHintOwn": "{{provider}} 已经会自己为你搜索网页，每次搜索都会计入你在那边的账户。想改用其他服务，就从这里连接一个。"
   },
   "geoRestriction": {
     "title": "{{exchange}} 在此不可用",
@@ -8286,5 +8358,127 @@
   },
   "liquidityHeatmap": {
     "legend": "订单簿中的挂单"
+  },
+  "assistantMemory": {
+    "full": "它已经记住 {{total}} 件事。先忘掉一件，腾出位置。",
+    "mark": "你对此说过的话",
+    "ask": {
+      "remember": "要记住这一条吗？",
+      "change": "要改它记住的内容吗？",
+      "words": "要记住什么",
+      "edit": "修改措辞",
+      "no": "不用",
+      "yes": "记住",
+      "keepOld": "保留原来的",
+      "changeIt": "改掉",
+      "keepNumber": "保留 {{value}}",
+      "changeNumber": "改为 {{value}}"
+    },
+    "kept": {
+      "remembered": "已记住",
+      "changed": "已更改",
+      "until": "保留到{{day}}"
+    },
+    "idea": {
+      "ask": "要保留这个 {{symbol}} 想法吗？",
+      "changeAsk": "要改你的 {{symbol}} 想法吗？",
+      "keep": "保留想法",
+      "long": "做多",
+      "short": "做空",
+      "longAbove": "高于 {{price}} 做多",
+      "longBelow": "低于 {{price}} 做多",
+      "shortAbove": "高于 {{price}} 做空",
+      "shortBelow": "低于 {{price}} 做空",
+      "wrongBelow": "低于 {{price}} 失效",
+      "wrongAbove": "高于 {{price}} 失效",
+      "both": "{{start}}，{{wrong}}",
+      "label": {
+        "longAbove": "高于此价做多",
+        "longBelow": "低于此价做多",
+        "shortAbove": "高于此价做空",
+        "shortBelow": "低于此价做空",
+        "wrongBelow": "低于此价失效",
+        "wrongAbove": "高于此价失效"
+      },
+      "now": "当前价格：{{price}}",
+      "candle": "K 线周期",
+      "until": "到什么时候",
+      "checked": "每根 {{timeframe}} K 线收盘时检查，到{{day}}为止。",
+      "tellEither": "任何一个发生时告诉我",
+      "tellWrong": "发生时告诉我",
+      "workedOut": "{{prices}} 不是你说的，是助手算出来的，请核对一下。"
+    },
+    "limit": {
+      "title": "只提醒你，还是拦住你？",
+      "why": "记忆只会提醒助手。限额会直接拦住订单。",
+      "remind": "只提醒我",
+      "setLoss": "设置 {{value}} 亏损上限",
+      "setTrades": "设置每天 {{value}} 笔的上限",
+      "lossSet": "亏损上限已设置：每天 {{value}}。达到后，订单会停到明天。",
+      "tradesSet": "交易笔数上限已设置：每天 {{value}} 笔。达到后，订单会停到明天。",
+      "alsoLoss": "同时也是限额：每天 {{value}}",
+      "alsoTrades": "同时也是限额：每天 {{value}} 笔"
+    },
+    "list": {
+      "switch": "记住关于我的事",
+      "change": "更改",
+      "forget": "忘掉",
+      "forgetAll": "全部忘掉（{{total}}）",
+      "forgotten": "已忘掉",
+      "forgottenAll": "已忘掉 {{total}} 条",
+      "ideas": "进行中的想法",
+      "rules": "你的规则",
+      "answers": "你喜欢的回答方式",
+      "saidOn": "你在{{day}}说的",
+      "addedByHand": "你自己添加的",
+      "add": "自己添加一条",
+      "newRule": "我遵守的交易规则",
+      "newAnswer": "我喜欢的回答方式",
+      "ideaFor": "一个 {{symbol}} 想法",
+      "ruleExample": "周末不留永续持仓",
+      "answerExample": "价位用 USDT 表示，不要用百分比",
+      "noNote": "暂时没有",
+      "nothing": "暂时没有。告诉它你怎么交易。",
+      "nothingMore": "一条规则、你喜欢的回答方式，或者你正在跟的想法。保留之前它都会先问你。",
+      "off": "记忆已关闭。你的 AI 不会收到这些内容，也不再询问要不要记住。",
+      "keptDevice": "保存在这台设备上，会随你的问题一起发给你的 AI。",
+      "keptSynced": "保存在这台设备和你的 Pairlens 账户里，会随你的问题一起发给你的 AI。"
+    },
+    "state": {
+      "waiting": "等待 {{price}}。",
+      "on": "{{day}}起生效。",
+      "until": "到{{day}}",
+      "ends": "{{when}}结束",
+      "ended": "已于{{day}}结束",
+      "wrong": "已于{{day}}失效。",
+      "closedAt": "收于 {{price}}",
+      "renew": "再保留 30 天"
+    },
+    "settings": {
+      "title": "它记住了什么",
+      "description": "来自你对话的规则、偏好和想法。每条保留之前它都会先问你。"
+    },
+    "blank": {
+      "without": "这次对话从零开始",
+      "leaveOut": "这次不用",
+      "bringBack": "使用它知道的",
+      "askAboutIdea": "我的 {{symbol}} 想法怎么样了？"
+    },
+    "news": {
+      "above": "{{symbol}} 收盘高于 {{price}}。",
+      "below": "{{symbol}} 收盘低于 {{price}}。",
+      "lineWrong": "{{title}}你说过，到这里想法就失效了",
+      "lineLong": "{{title}}这是你想做多的位置",
+      "lineShort": "{{title}}这是你想做空的位置",
+      "moreWrong": "你的想法是“{{idea}}”。最近一根 {{timeframe}} K 线收于 {{close}}。",
+      "moreLong": "这是你想做多的位置。想法失效的价格仍是 {{price}}。",
+      "moreShort": "这是你想做空的位置。想法失效的价格仍是 {{price}}。",
+      "planLong": "规划这笔多单，止损放在 {{price}}",
+      "planShort": "规划这笔空单，止损放在 {{price}}",
+      "whatChanged": "从我有这个想法到现在，什么变了？",
+      "wrongOrEarly": "是我错了，还是太早了？",
+      "close": "结束这个想法",
+      "move": "移动这条线"
+    }
   }
 }

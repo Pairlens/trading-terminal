@@ -13,6 +13,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { BellRing } from 'lucide-react'
 
+import { IDEA_EVENT } from '@/lib/assistant-memory/idea-watch'
 import { MESSAGE_ALERT_MS, say } from '@/lib/messages'
 import { startFillMessages } from '@/lib/messages/order-messages'
 import { useNotificationLogStore } from '@/stores/notification-log-store'
@@ -35,6 +36,8 @@ export function MessageNews() {
       for (const entry of fresh.reverse()) {
         // A filled order has its own message, with what you paid.
         if (entry.event === 'order-executed') continue
+        // The assistant says this one itself.
+        if (entry.event === IDEA_EVENT) continue
         const { pair } = entry
         say(
           {

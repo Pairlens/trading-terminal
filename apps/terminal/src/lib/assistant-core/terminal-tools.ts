@@ -10,7 +10,6 @@
 import { tool } from 'ai'
 import { z } from 'zod'
 
-import { computeSignals } from '@pairlens/strategy-engine'
 import {
   INSTRUMENT_CLASSES,
   marketRefToPath,
@@ -25,7 +24,9 @@ import {
   TERMINAL_PAGE_IDS,
   pageLink,
 } from '@/lib/routing/pages'
-import { runResearch } from '@/lib/research-brain'
+import { runResearch } from '@/lib/research/run-research'
+import { findSubject } from '@/lib/research/subject'
+import { storedTraderNotes } from '@/lib/ai/trader-notes'
 import { track } from '@/lib/analytics-events'
 import {
   SHELL_SPOTLIGHT_ID,
@@ -33,7 +34,7 @@ import {
   requestPendingSpotlight,
   useAiSpotlightStore,
 } from '@/stores/ai-spotlight-store'
-import { normalizePair, toOldestFirst } from '@/lib/copilot/tool-deps'
+import { useResearchProgress } from '@/stores/research-progress-store'
 
 // ── Navigation ───────────────────────────────────────────────────────
 
@@ -235,81 +236,89 @@ export function buildNavigationTools(deps: AssistantDeps) {
 
 // ── Research ─────────────────────────────────────────────────────────
 
-const RESEARCH_DAILY_BARS = 200
-const RESEARCH_HOURLY_BARS = 200
-
 export function buildResearchTools(deps: AssistantDeps) {
   return {
     deep_research: tool({
       description:
-        'Produce a full research report on one instrument: web search across news and analysis, combined with daily and hourly price structure and signals, written up with sources. Slow (tens of seconds) and thorough. Use it for "research X" or "give me a full write-up"; for a quick read use get_market_snapshot instead.',
+        'Write a full research report on one instrument of any kind: a crypto pair, a perpetual, a token or memecoin, a US stock, a prediction event or an NFT collection. It reads the market here (chart, book, funding, pool, company figures, event outcomes, whatever that kind has), searches the web, follows up on what is missing, and writes it up with its sources. It takes one to three minutes and many more tokens than an answer. Use it for "research X" or "give me a full write-up"; for a quick read use get_market_snapshot instead.',
       inputSchema: z.object({
         market: z
           .string()
           .optional()
-          .describe('Venue id, e.g. okx. Defaults to the on-screen venue.'),
+          .describe(
+            'Venue id, e.g. okx, alpaca, jupiter, polymarket. For an NFT collection, its chain. Defaults to the one on screen.',
+          ),
         pair: z
           .string()
           .optional()
           .describe(
-            'BASE-QUOTE, e.g. BTC-USDT. Defaults to the on-screen pair.',
+            'The instrument, spelled the way open_instrument takes it: BTC-USDT, BTC-USDT-USDT, AAPL, a token address with its quote, an event id. Defaults to the one on screen.',
+          ),
+        assetClass: z
+          .enum(INSTRUMENT_CLASSES as unknown as [string, ...Array<string>])
+          .optional()
+          .describe('What kind of instrument it is, when you know.'),
+        question: z
+          .string()
+          .max(400)
+          .optional()
+          .describe(
+            'What the user wants to know above all, in their own words. Leave it out when they asked for a report in general.',
+          ),
+        language: z
+          .string()
+          .max(40)
+          .optional()
+          .describe(
+            'The language the user writes in, by its English name, e.g. Spanish.',
           ),
       }),
-      execute: async (args, { abortSignal }) => {
-        const focus = deps.getFocus()
-        const market = (args.market ?? focus.market ?? 'okx').toLowerCase()
-        const pair = normalizePair(args.pair ?? focus.pair ?? 'BTC-USDT')
-
-        const marketData = deps.getMarketData()
-        if (!marketData) {
+      execute: async (args, { abortSignal, toolCallId }) => {
+        const subject = findSubject(deps, args)
+        if (!subject)
           return {
-            error: 'Market data is not available yet. Try again in a moment.',
+            error:
+              'No instrument named and none on screen. Ask which one, or find it with search_instruments.',
           }
-        }
-
+        const steps = useResearchProgress.getState()
+        const started = Date.now()
+        const finished = (outcome: 'success' | 'error', found: number) =>
+          track('research_run_completed', {
+            outcome,
+            asset_class: subject.cls,
+            sources: found,
+            asked: Boolean(args.question),
+            duration_ms: Date.now() - started,
+          })
         try {
-          const [dailyCandles, hourlyCandles] = await Promise.all([
-            marketData.fetchHistory(market, pair, '1d', RESEARCH_DAILY_BARS),
-            marketData.fetchHistory(market, pair, '1h', RESEARCH_HOURLY_BARS),
-          ])
-
-          if (dailyCandles.length === 0 && hourlyCandles.length === 0) {
-            return { error: `No price history for ${pair} on ${market}.` }
-          }
-
-          // computeSignals needs a full lookback window; below it the
-          // report simply runs without a signal section.
-          const oldestFirst = toOldestFirst(dailyCandles)
-          const signals =
-            oldestFirst.length >= 39
-              ? [computeSignals(oldestFirst)].filter(Boolean)
-              : []
-
-          const { report, sources } = await runResearch({
-            market,
-            pair,
-            marketData: {
-              dailyCandles,
-              hourlyCandles,
-              ticker: null,
-              signals,
-            },
-            pluginManager: deps.pluginManager,
-            ai: deps.ai,
+          const { name, report, sources } = await runResearch({
+            deps,
+            subject,
+            question: args.question,
+            language: args.language,
+            howITrade: deps.fromNothing ? '' : storedTraderNotes().trade,
+            onStep: (step) => steps.reach(toolCallId, step),
+            onUsage: deps.onUsage,
             abortSignal,
           })
-
+          finished('success', sources.length)
           return {
-            market,
-            pair,
+            market: subject.market,
+            // What has a chart, for the one in the report.
+            pair: subject.leg ?? subject.id,
+            assetClass: subject.cls,
+            name,
             report,
             sources,
-            note: 'Present the findings in your own words. Cite the sources you actually used.',
+            note: 'The user sees the report itself as a card above your answer, so do not repeat it. Give them the verdict, the reason, and what would prove it wrong, in a few sentences, and cite the sources you use.',
           }
         } catch (error) {
+          if (!abortSignal?.aborted) finished('error', 0)
           return {
             error: error instanceof Error ? error.message : String(error),
           }
+        } finally {
+          steps.done(toolCallId)
         }
       },
     }),

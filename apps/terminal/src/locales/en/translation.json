@@ -430,7 +430,26 @@
       "personaDescription": "How much the assistant explains when it answers. Changing it applies to your next message.",
       "sampleMentor": "The price is far above its 50 bar average, and a stretched price often comes back to it. So wait for a dip near 46,700 instead of buying the top.",
       "sampleBalanced": "Stretched above the 50 bar average. A dip to 46,700 is a better entry.",
-      "sampleTechnical": "Close 47,407. EMA 50 at 46,750. Entry 46,700, stop 46,200."
+      "sampleTechnical": "Close 47,407. EMA 50 at 46,750. Entry 46,700, stop 46,200.",
+      "notes": {
+        "title": "What it should know about you",
+        "description": "The assistant reads both notes with every question you ask.",
+        "trade": "How I trade",
+        "tradeExample": "BTC and ETH perps, mostly on the 4h chart. I risk 1% per trade and close everything before the weekend.",
+        "answer": "How to answer me",
+        "answerExample": "Short. Levels first, then the reason. I know what an RSI is.",
+        "keptDevice": "The notes are kept on this device.",
+        "keptSynced": "The notes are kept on this device and in your Pairlens account, because you sync the assistant.",
+        "goes": "They go to the AI you connected, along with your questions. A note never changes your limits and never approves an order.",
+        "phrases": {
+          "trade1": "Spot only, no leverage.",
+          "trade2": "I hold for days, not minutes.",
+          "trade3": "I never add to a loser.",
+          "answer1": "Keep it short.",
+          "answer2": "Always name a stop.",
+          "answer3": "Explain the terms you use."
+        }
+      }
     },
     "privacy": {
       "title": "Usage analytics",
@@ -512,9 +531,9 @@
           "description": "Which plugins you have enabled, their settings and the source you put first for each job. API keys are never included, and neither are AI provider keys: they stay on each device, so a new device asks for them again. The rest of the order stays on this device."
         },
         "assistant": {
-          "title": "Assistant conversations",
-          "description": "Your chat threads with the assistant, and everything in them.",
-          "caveat": "Off by default. While this is off, conversations are kept on this device and nothing is uploaded."
+          "title": "Assistant",
+          "description": "Your conversations with the assistant, everything in them, and your notes about how you trade.",
+          "caveat": "Off by default. While this is off, conversations and notes are kept on this device and nothing is uploaded."
         },
         "trades": {
           "title": "Trade journal",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "The first click submits. Nothing stands between a misclick and a real order.",
       "confirmGestureNote": "Risk limits are enforced either way. This changes the gesture, not the guardrails.",
       "aiPermissions": "AI trade permissions",
-      "aiPermissionsDescription": "What the AI assistant may do without asking. Orders outside these grants always require your confirmation on a card in the chat, and every order, auto-approved or not, is enforced against the risk limits above.",
+      "aiPermissionsDescription": "What the AI assistant may do without asking. Orders outside these grants always require your confirmation on a card in the chat, and every order, auto-approved or not, is enforced against the risk limits above. These grants pause in a conversation where the assistant has read the web.",
       "aiPaperAuto": "Auto-approve paper trades",
       "aiPaperAutoDescription": "Simulated funds only. The assistant places paper orders without a confirmation card.",
       "aiLiveAuto": "Auto-approve live trades",
@@ -1363,7 +1382,7 @@
       "older": "Older",
       "synced": "Synced to your account",
       "syncTitle": "Sync conversations?",
-      "syncDescription": "Keep them on this device, or carry them to your other devices through your account.",
+      "syncDescription": "Keep them and your notes on this device, or carry both to your other devices through your account.",
       "syncEnable": "Turn on sync",
       "syncDecline": "Not now",
       "syncChangeLater": "Change this any time in Settings, under Cloud Sync.",
@@ -1387,7 +1406,16 @@
       "instrument": "{{name}} on {{venue}}",
       "terminal": "the terminal"
     },
-    "quickPlan": "Plan a long on {{symbol}} with a stop"
+    "quickPlan": "Plan a long on {{symbol}} with a stop",
+    "notes": {
+      "add": "Tell it how you trade",
+      "edit": "What it knows about you"
+    },
+    "researchSteps": {
+      "reading": "Reading the market and the web…",
+      "following": "Looking into what is missing…",
+      "writing": "Writing the report…"
+    }
   },
   "copilot": {
     "placeholder": "Ask your lens...",
@@ -1450,7 +1478,21 @@
     "buyAt": "Buy at",
     "sellAt": "Sell at",
     "marketPrice": "Market price",
-    "clickToConfirm": "Click to confirm"
+    "clickToConfirm": "Click to confirm",
+    "usage": {
+      "open": "What this answer used",
+      "tokens": "{{tokens}} tokens",
+      "about": "about {{cost}}",
+      "read": "Tokens read",
+      "cached": "Of those, from the cache",
+      "written": "Tokens written",
+      "requests": "Requests",
+      "listPrice": "Estimated from the prices {{provider}} publishes.",
+      "billed": "The amount is the one {{provider}} reported.",
+      "plan": "It counts against your ChatGPT plan. OpenAI does not tell other apps how much of the plan is left.",
+      "searches": "Web searches are billed on top."
+    },
+    "askPaused": "“Don’t ask again” is paused here. The assistant read the web in this conversation, and a page can try to steer it."
   },
   "chart": {
     "quickMeasure": {
@@ -5400,7 +5442,36 @@
     "exit": "Exit full screen"
   },
   "research": {
-    "sparklineAriaLabel": "Daily price sparkline"
+    "sparklineAriaLabel": "Daily price sparkline",
+    "headings": {
+      "summary": "Summary",
+      "price": "Price and structure",
+      "catalysts": "What moves it",
+      "context": "Market context",
+      "setup": "Trade setup",
+      "wrong": "What would prove it wrong",
+      "risks": "Risks",
+      "positioning": "Positioning",
+      "token": "Token and liquidity",
+      "attention": "Attention",
+      "business": "Business and valuation",
+      "odds": "The odds",
+      "for": "The case for",
+      "against": "The case against",
+      "settles": "How it settles",
+      "floor": "Floor and offers"
+    },
+    "verdict": {
+      "bullish": "Bullish",
+      "bearish": "Bearish",
+      "neutral": "Neutral"
+    },
+    "setup": {
+      "entry": "Entry",
+      "invalidation": "Wrong if",
+      "targets": "Targets",
+      "riskReward": "Reward to risk"
+    }
   },
   "capabilityGate": {
     "authTitle": "One free sign-in away",
@@ -5422,7 +5493,8 @@
     "noneInstalled": "No provider plugins are installed for this step. Add one from the Plugins page.",
     "stepSearch": "Web search",
     "searchHint": "Optional. Grounds research and answers in live web sources. The AI works without it.",
-    "manage": "Manage providers"
+    "manage": "Manage providers",
+    "searchHintOwn": "{{provider}} already searches the web for you, and each search counts on your account there. Connect one of these to use it instead."
   },
   "geoRestriction": {
     "title": "{{exchange}} isn’t available here",
@@ -8291,5 +8363,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Waiting in the order book"
+  },
+  "assistantMemory": {
+    "full": "It already remembers {{total}} things. Forget one to make room.",
+    "mark": "What you said about this",
+    "ask": {
+      "remember": "Remember this?",
+      "change": "Change what it remembers?",
+      "words": "What to remember",
+      "edit": "Change the words",
+      "no": "No",
+      "yes": "Remember",
+      "keepOld": "Keep the old one",
+      "changeIt": "Change it",
+      "keepNumber": "Keep {{value}}",
+      "changeNumber": "Change to {{value}}"
+    },
+    "kept": {
+      "remembered": "Remembered",
+      "changed": "Changed",
+      "until": "Kept until {{day}}"
+    },
+    "idea": {
+      "ask": "Keep this idea for {{symbol}}?",
+      "changeAsk": "Change your idea for {{symbol}}?",
+      "keep": "Keep the idea",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long above {{price}}",
+      "longBelow": "Long below {{price}}",
+      "shortAbove": "Short above {{price}}",
+      "shortBelow": "Short below {{price}}",
+      "wrongBelow": "wrong below {{price}}",
+      "wrongAbove": "wrong above {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long above",
+        "longBelow": "Long below",
+        "shortAbove": "Short above",
+        "shortBelow": "Short below",
+        "wrongBelow": "Wrong below",
+        "wrongAbove": "Wrong above"
+      },
+      "now": "Price now: {{price}}",
+      "candle": "Candle size",
+      "until": "Until when",
+      "checked": "Checked when a {{timeframe}} candle closes, until {{day}}.",
+      "tellEither": "Tell me when either one happens",
+      "tellWrong": "Tell me when it happens",
+      "workedOut": "You didn’t say {{prices}}. It worked that out, so check it."
+    },
+    "limit": {
+      "title": "Remind you, or stop you?",
+      "why": "A memory only reminds the assistant. A limit stops the order itself.",
+      "remind": "Just remind me",
+      "setLoss": "Set a {{value}} loss limit",
+      "setTrades": "Set a limit of {{value}} a day",
+      "lossSet": "Loss limit set: {{value}} a day. When you reach it, orders stop until tomorrow.",
+      "tradesSet": "Trade limit set: {{value}} a day. When you reach it, orders stop until tomorrow.",
+      "alsoLoss": "Also a limit: {{value}} a day",
+      "alsoTrades": "Also a limit: {{value}} trades a day"
+    },
+    "list": {
+      "switch": "Remember things about me",
+      "change": "Change",
+      "forget": "Forget",
+      "forgetAll": "Forget all {{total}}",
+      "forgotten": "Forgotten",
+      "forgottenAll": "{{total}} forgotten",
+      "ideas": "Ideas in play",
+      "rules": "Your rules",
+      "answers": "How you like your answers",
+      "saidOn": "You said it on {{day}}",
+      "addedByHand": "You added it yourself",
+      "add": "Add something yourself",
+      "newRule": "A rule I trade by",
+      "newAnswer": "How I like my answers",
+      "ideaFor": "An idea for {{symbol}}",
+      "ruleExample": "No perps open over the weekend",
+      "answerExample": "Give me levels in USDT, not in percentages",
+      "noNote": "Nothing yet",
+      "nothing": "Nothing yet. Tell it how you trade.",
+      "nothingMore": "A rule, how you like your answers, or an idea you are following. It asks before it keeps anything.",
+      "off": "Memory is off. Your AI gets none of this, and it stops asking to keep things.",
+      "keptDevice": "Kept on this device. Your AI gets it with your questions.",
+      "keptSynced": "Kept on this device and in your Pairlens account. Your AI gets it with your questions."
+    },
+    "state": {
+      "waiting": "Waiting for {{price}}.",
+      "on": "On since {{day}}.",
+      "until": "Until {{day}}",
+      "ends": "Ends {{when}}",
+      "ended": "Ended on {{day}}",
+      "wrong": "Proven wrong on {{day}}.",
+      "closedAt": "Closed at {{price}}",
+      "renew": "Keep it 30 more days"
+    },
+    "settings": {
+      "title": "What it remembers",
+      "description": "Rules, preferences and ideas from your conversations. It asks before it keeps one."
+    },
+    "blank": {
+      "without": "This one starts from zero",
+      "leaveOut": "Not this time",
+      "bringBack": "Use what it knows",
+      "askAboutIdea": "How is my idea for {{symbol}} doing?"
+    },
+    "news": {
+      "above": "{{symbol}} closed above {{price}}.",
+      "below": "{{symbol}} closed below {{price}}.",
+      "lineWrong": "{{title}} You said that proves you wrong",
+      "lineLong": "{{title}} That is where you wanted to go long",
+      "lineShort": "{{title}} That is where you wanted to go short",
+      "moreWrong": "Your idea was “{{idea}}”. The last {{timeframe}} candle closed at {{close}}.",
+      "moreLong": "That is where you wanted to go long. Your line for being wrong is still {{price}}.",
+      "moreShort": "That is where you wanted to go short. Your line for being wrong is still {{price}}.",
+      "planLong": "Plan the long, with the stop at {{price}}",
+      "planShort": "Plan the short, with the stop at {{price}}",
+      "whatChanged": "What changed since I had the idea?",
+      "wrongOrEarly": "Was I wrong, or early?",
+      "close": "Close the idea",
+      "move": "Move the line"
+    }
   }
 }

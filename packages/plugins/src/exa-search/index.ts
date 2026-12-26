@@ -6,7 +6,10 @@ import type {
   PluginInstance,
   PluginManifest,
 } from '@pairlens/plugin-system/types'
-import type { WebSearchResult } from '@pairlens/shared/plugin-types'
+import type {
+  WebSearchResponse,
+  WebSearchResult,
+} from '@pairlens/shared/plugin-types'
 
 // Exa Search — BYOK ai:web-search provider. api.exa.ai sends CORS headers,
 // so it works from the browser and the Tauri webview alike.
@@ -39,6 +42,9 @@ export const exaSearchManifest: PluginManifest = {
   },
 }
 
+/** As much of a page as is worth reading. The host cuts it further. */
+const PAGE_CHARACTERS = 10_000
+
 type ExaResult = {
   url?: string
   title?: string | null
@@ -46,7 +52,7 @@ type ExaResult = {
   publishedDate?: string
 }
 
-/** Map a raw Exa /search response to the WebSearchResult wire contract. */
+/** Map a raw Exa /search or /contents response to the WebSearchResult wire contract. */
 export function mapExaResults(data: unknown): Array<WebSearchResult> {
   const results = (data as { results?: Array<ExaResult> } | null)?.results
   if (!Array.isArray(results)) return []
@@ -65,27 +71,46 @@ export function createExaSearchPlugin(
 ): PluginInstance {
   let config: Record<string, unknown> = {}
 
-  async function searchOne(
-    query: string,
-    perQueryLimit: number,
+  async function post(
+    path: 'search' | 'contents',
+    body: Record<string, unknown>,
+    signal?: AbortSignal,
   ): Promise<Array<WebSearchResult>> {
-    const response = await fetch('https://api.exa.ai/search', {
+    const response = await fetch(`https://api.exa.ai/${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': String(config['apiKey'] ?? ''),
       },
-      body: JSON.stringify({
-        query,
-        numResults: perQueryLimit,
-        type: 'auto',
-        contents: { text: { maxCharacters: 1000 } },
-      }),
+      body: JSON.stringify(body),
+      signal,
     })
     if (!response.ok) {
       throw new Error(`Exa API error ${response.status}`)
     }
     return mapExaResults(await response.json())
+  }
+
+  const searchOne = (query: string, perQueryLimit: number) =>
+    post('search', {
+      query,
+      numResults: perQueryLimit,
+      type: 'auto',
+      contents: { text: { maxCharacters: 1000 } },
+    })
+
+  /** A page it can not read is left out of the answer. */
+  async function readPages(
+    urls: Array<string>,
+    options: { signal?: AbortSignal } = {},
+  ): Promise<WebSearchResponse> {
+    return {
+      results: await post(
+        'contents',
+        { urls, text: { maxCharacters: PAGE_CHARACTERS } },
+        options.signal,
+      ),
+    }
   }
 
   async function execute(params: PluginExecuteParams): Promise<unknown> {
@@ -112,6 +137,7 @@ export function createExaSearchPlugin(
     status: 'installed',
     config,
     execute,
+    readPages,
     initialize,
   }
 }

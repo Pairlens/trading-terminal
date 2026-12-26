@@ -32,6 +32,7 @@ import {
   useMobileNav,
 } from './mobile-focus-context'
 import { useMobileRouteSync } from './use-mobile-route-sync'
+import { IdeaMessage } from './lib/idea-message'
 import { litTab } from './lib/overlay-tabs'
 import { InstallBanner, useInstallBanner } from './install/install-banner'
 import { ContextBar } from './primitives/context-bar'
@@ -445,6 +446,7 @@ export function MobileSurface() {
           does this; the phone never mounts that pane. Out here rather than in
           the chart, so it survives the states where there is no chart. */}
       <MobileChartService />
+      <IdeaMessage />
 
       <MobileChartSurface
         covered={covered}

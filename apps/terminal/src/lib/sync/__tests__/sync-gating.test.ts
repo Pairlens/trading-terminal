@@ -42,6 +42,7 @@ const { SYNC_DOMAIN_IDS } = await import('../sync-domains')
 const { isDomainSyncEnabled, isDomainSyncUndecided } =
   await import('../sync-preferences')
 const { emitWrite } = await import('../sync-channel')
+const { NO_MEMORY, keep } = await import('@/lib/assistant-memory/memory')
 
 /**
  * Back to a profile that has never answered anything.
@@ -446,5 +447,62 @@ describe('an opt-in domain', () => {
     // Whole messages, not a flattened string: the point of the new shape.
     expect(put!.body).toContain('"messages"')
     expect(put!.body).toContain('BTC levels')
+  })
+
+  test('the notes about the user stay here until it is on', async () => {
+    const key = 'assistant.notes'
+    const notes = { trade: 'BTC on the 4h', answer: '' }
+    forgetSyncChoices()
+    backing.set(`pairlens:${key}`, JSON.stringify(notes))
+
+    calls = []
+    coordinator.markDirty(key, notes)
+    coordinator.markDirty('language', 'es')
+    await wait(TIER1_DEBOUNCE_MS + 300)
+    const sent = puts('/api/sync/preferences')
+    expect(sent).toHaveLength(1)
+    expect(sent[0].body).toContain('language')
+    expect(sent[0].body).not.toContain('BTC on the 4h')
+
+    calls = []
+    setDomainSyncEnabled('assistant', true)
+    await wait(TIER1_DEBOUNCE_MS + 400)
+    expect(
+      puts('/api/sync/preferences')
+        .map((put) => put.body)
+        .join(),
+    ).toContain('BTC on the 4h')
+  })
+
+  test('switched on, it brings the notes of another device', async () => {
+    const notes = { trade: 'ETH only', answer: 'Short.' }
+    setDomainSyncEnabled('assistant', false)
+    remoteEntries = {
+      'assistant.notes': { value: notes, updatedAt: Date.now() + 1000 },
+    }
+    setDomainSyncEnabled('assistant', true)
+    await wait(300)
+    expect(backing.get('pairlens:assistant.notes')).toBe(JSON.stringify(notes))
+  })
+
+  test('two devices that both remembered something keep both', async () => {
+    const key = 'assistant.memory'
+    const remember = (text: string, at: number) =>
+      keep(NO_MEMORY, { kind: 'rule', text }, at)
+    setDomainSyncEnabled('assistant', false)
+    backing.set(`pairlens:${key}`, JSON.stringify(remember('Risk 1%', 1)))
+    remoteEntries = {
+      [key]: {
+        value: remember('No weekends', 2),
+        updatedAt: Date.now() + 1000,
+      },
+    }
+    calls = []
+    setDomainSyncEnabled('assistant', true)
+    await wait(TIER1_DEBOUNCE_MS + 400)
+    expect(backing.get(`pairlens:${key}`)).toContain('No weekends')
+    expect(backing.get(`pairlens:${key}`)).toContain('Risk 1%')
+    // And the account gets what only this device had.
+    expect(puts('/api/sync/preferences').at(-1)?.body).toContain('Risk 1%')
   })
 })

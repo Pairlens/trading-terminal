@@ -4,7 +4,7 @@ description: 'Two lists: the words Pairlens uses in a particular way, and the or
 group: reference
 order: 1
 eyebrow: Reference
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 9 min read
 ---
 
@@ -24,7 +24,7 @@ sees exchange credentials and is never in the order path.
 
 **Assistant.** The one AI chat in the terminal. It opens from a bubble in the left
 rail, or at the bottom right if you prefer, on every page. Its loop runs
-client-side over 113 tools, and its conversations are kept on your device unless
+client-side over 116 tools, and its conversations are kept on your device unless
 you turn their sync on. It can propose trades. It cannot execute them unattended.
 See [the AI assistant](/docs/ai-copilot).
 

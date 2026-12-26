@@ -29,7 +29,12 @@ import type { ChartServiceHandle } from './chart-service'
 import { legacySymbolToInstrumentRef } from '@/lib/market-ref/legacy'
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { normalizePair, normalizeTimeframe } from '@/lib/copilot/tool-deps'
-import { DRAWING_DOWN, DRAWING_HUE, DRAWING_UP } from '@/lib/drawing-look'
+import {
+  ASSISTANT_HUE,
+  DRAWING_DOWN,
+  DRAWING_HUE,
+  DRAWING_UP,
+} from '@/lib/drawing-look'
 import {
   resolveIndicatorRequest,
   unknownIndicator,
@@ -134,8 +139,7 @@ const drawingToolMap: Record<
     type: 'hline',
     price: p.price,
     visible: true,
-    // --primary of the default theme, as hex: WebGL cannot read a CSS token.
-    color: '#929bf5',
+    color: ASSISTANT_HUE,
     lineWidth: 2,
   }),
 }

@@ -430,7 +430,26 @@
       "personaDescription": "어시스턴트가 답할 때 얼마나 설명할지 정합니다. 변경은 다음 메시지부터 적용됩니다.",
       "sampleMentor": "가격이 50캔들 평균보다 훨씬 위에 있고, 이렇게 벌어진 가격은 평균으로 돌아오는 경우가 많습니다. 고점에서 사기보다 46,700 근처의 눌림을 기다리세요.",
       "sampleBalanced": "50캔들 평균 위로 많이 벌어졌습니다. 46,700까지의 눌림이 더 나은 진입점입니다.",
-      "sampleTechnical": "종가 47,407. EMA 50은 46,750. 진입 46,700, 스톱 46,200."
+      "sampleTechnical": "종가 47,407. EMA 50은 46,750. 진입 46,700, 스톱 46,200.",
+      "notes": {
+        "title": "어시스턴트가 알아야 할 것",
+        "description": "어시스턴트는 질문할 때마다 두 메모를 모두 읽습니다.",
+        "trade": "나의 거래 방식",
+        "tradeExample": "BTC와 ETH 무기한 선물을 주로 4시간 차트로 거래합니다. 거래당 1%만 걸고 주말 전에 모두 정리합니다.",
+        "answer": "답변 방식",
+        "answerExample": "짧게. 가격대를 먼저, 이유는 그다음. RSI가 뭔지는 압니다.",
+        "keptDevice": "이 기기에 보관됩니다.",
+        "keptSynced": "어시스턴트를 동기화하고 있어 이 기기와 Pairlens 계정에 보관됩니다.",
+        "goes": "질문과 함께 연결한 AI로 전송됩니다. 메모가 한도를 바꾸거나 주문을 승인하는 일은 없습니다.",
+        "phrases": {
+          "trade1": "현물만, 레버리지 없이.",
+          "trade2": "몇 분이 아니라 며칠씩 보유합니다.",
+          "trade3": "손실 중인 포지션에는 절대 추가하지 않습니다.",
+          "answer1": "짧게 답해 주세요.",
+          "answer2": "항상 손절가를 알려 주세요.",
+          "answer3": "쓰는 용어를 설명해 주세요."
+        }
+      }
     },
     "privacy": {
       "title": "사용 분석",
@@ -512,9 +531,9 @@
           "description": "켜 둔 플러그인과 그 설정, 그리고 작업마다 맨 앞에 둔 소스입니다. API 키는 절대 포함되지 않으며 AI 제공업체 키도 마찬가지입니다. 키는 각 기기에 남으므로 새 기기에서는 다시 입력해야 합니다. 나머지 순서는 이 기기에 남습니다."
         },
         "assistant": {
-          "title": "어시스턴트 대화",
-          "description": "어시스턴트와 나눈 대화 스레드와 그 안의 모든 것.",
-          "caveat": "기본값은 꺼짐입니다. 꺼져 있는 동안 대화는 이 기기에 보관되며 아무것도 업로드되지 않습니다."
+          "title": "어시스턴트",
+          "description": "어시스턴트와 나눈 대화와 그 안의 모든 것, 그리고 거래 방식에 대한 메모.",
+          "caveat": "기본값은 꺼짐입니다. 꺼져 있는 동안 대화와 메모는 이 기기에 보관되며 아무것도 업로드되지 않습니다."
         },
         "trades": {
           "title": "매매 일지",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "첫 클릭에 바로 주문됩니다. 잘못 누른 클릭과 실제 주문 사이에 아무것도 남지 않습니다.",
       "confirmGestureNote": "어느 쪽이든 리스크 한도는 그대로 적용됩니다. 바뀌는 것은 조작 방식뿐입니다.",
       "aiPermissions": "AI 거래 권한",
-      "aiPermissionsDescription": "AI 어시스턴트가 확인 없이 수행할 수 있는 작업입니다. 이 권한 밖의 주문은 항상 채팅의 카드에서 확인이 필요하며, 자동 승인 여부와 관계없이 모든 주문은 위의 리스크 한도가 적용됩니다.",
+      "aiPermissionsDescription": "AI 어시스턴트가 확인 없이 수행할 수 있는 작업입니다. 이 권한 밖의 주문은 항상 채팅의 카드에서 확인이 필요하며, 자동 승인 여부와 관계없이 모든 주문은 위의 리스크 한도가 적용됩니다. 어시스턴트가 웹을 읽은 대화에서는 이 권한이 일시 중지됩니다.",
       "aiPaperAuto": "모의 거래 자동 승인",
       "aiPaperAutoDescription": "가상 자금만 사용합니다. 어시스턴트가 확인 카드 없이 모의 주문을 실행합니다.",
       "aiLiveAuto": "실거래 자동 승인",
@@ -1363,7 +1382,7 @@
       "older": "이전",
       "synced": "계정에 동기화됨",
       "syncTitle": "대화를 동기화할까요?",
-      "syncDescription": "이 기기에만 두거나, 계정을 통해 다른 기기로 가져갈 수 있습니다.",
+      "syncDescription": "메모와 함께 이 기기에만 두거나, 계정을 통해 다른 기기로 가져갈 수 있습니다.",
       "syncEnable": "동기화 켜기",
       "syncDecline": "나중에",
       "syncChangeLater": "설정의 클라우드 동기화에서 언제든 바꿀 수 있습니다.",
@@ -1387,7 +1406,16 @@
       "instrument": "{{venue}}의 {{name}}",
       "terminal": "터미널"
     },
-    "quickPlan": "{{symbol}} 롱을 스톱과 함께 계획하기"
+    "quickPlan": "{{symbol}} 롱을 스톱과 함께 계획하기",
+    "notes": {
+      "add": "거래 방식 알려주기",
+      "edit": "나에 대해 아는 것"
+    },
+    "researchSteps": {
+      "reading": "시장과 웹을 읽는 중…",
+      "following": "부족한 부분을 찾는 중…",
+      "writing": "보고서 작성 중…"
+    }
   },
   "copilot": {
     "placeholder": "렌즈에 물어보세요...",
@@ -1450,7 +1478,21 @@
     "buyAt": "매수 가격",
     "sellAt": "매도 가격",
     "marketPrice": "시장가",
-    "clickToConfirm": "클릭해서 확정"
+    "clickToConfirm": "클릭해서 확정",
+    "usage": {
+      "open": "이 답변의 사용량",
+      "tokens": "{{tokens}} 토큰",
+      "about": "약 {{cost}}",
+      "read": "읽은 토큰",
+      "cached": "그중 캐시",
+      "written": "쓴 토큰",
+      "requests": "요청",
+      "listPrice": "{{provider}}에서 공개한 요금으로 계산한 추정치입니다.",
+      "billed": "{{provider}}에서 알려 준 금액입니다.",
+      "plan": "ChatGPT 요금제 사용량에 포함됩니다. 요금제가 얼마나 남았는지는 OpenAI가 다른 앱에 알려 주지 않습니다.",
+      "searches": "웹 검색은 따로 청구됩니다."
+    },
+    "askPaused": "이 대화에서는 “다시 묻지 않기”가 일시 중지되었습니다. 어시스턴트가 웹을 읽었고, 웹페이지가 어시스턴트를 조종하려 할 수 있기 때문입니다."
   },
   "chart": {
     "quickMeasure": {
@@ -5395,7 +5437,36 @@
     "exit": "전체 화면 종료"
   },
   "research": {
-    "sparklineAriaLabel": "일별 가격 스파크라인"
+    "sparklineAriaLabel": "일별 가격 스파크라인",
+    "headings": {
+      "summary": "요약",
+      "price": "가격과 구조",
+      "catalysts": "가격을 움직이는 요인",
+      "context": "시장 상황",
+      "setup": "트레이드 계획",
+      "wrong": "이 판단이 틀렸다고 볼 조건",
+      "risks": "리스크",
+      "positioning": "포지션 현황",
+      "token": "토큰과 유동성",
+      "attention": "관심도",
+      "business": "사업과 밸류에이션",
+      "odds": "확률",
+      "for": "찬성 근거",
+      "against": "반대 근거",
+      "settles": "결과 확정 방식",
+      "floor": "바닥가와 오퍼"
+    },
+    "verdict": {
+      "bullish": "강세",
+      "bearish": "약세",
+      "neutral": "중립"
+    },
+    "setup": {
+      "entry": "진입",
+      "invalidation": "무효 조건",
+      "targets": "목표가",
+      "riskReward": "손익비"
+    }
   },
   "capabilityGate": {
     "authTitle": "무료 로그인 한 번이면 됩니다",
@@ -5417,7 +5488,8 @@
     "noneInstalled": "이 단계에 설치된 제공자 플러그인이 없습니다. 플러그인 페이지에서 추가하세요.",
     "stepSearch": "웹 검색",
     "searchHint": "선택 사항입니다. 리서치와 답변을 실시간 웹 소스에 근거하게 합니다. 없어도 AI는 작동합니다.",
-    "manage": "제공자 관리"
+    "manage": "제공자 관리",
+    "searchHintOwn": "{{provider}}가 이미 웹을 직접 검색하고 있으며, 검색할 때마다 해당 계정에 집계됩니다. 다른 서비스로 검색하려면 아래에서 하나를 연결하세요."
   },
   "geoRestriction": {
     "title": "{{exchange}}은(는) 여기서 이용할 수 없습니다",
@@ -8286,5 +8358,127 @@
   },
   "liquidityHeatmap": {
     "legend": "호가창 대기 물량"
+  },
+  "assistantMemory": {
+    "full": "이미 {{total}}가지를 기억하고 있습니다. 하나를 잊게 해서 자리를 만드세요.",
+    "mark": "이에 대해 하신 말",
+    "ask": {
+      "remember": "이걸 기억할까요?",
+      "change": "기억하는 내용을 바꿀까요?",
+      "words": "기억할 내용",
+      "edit": "문구 바꾸기",
+      "no": "아니요",
+      "yes": "기억하기",
+      "keepOld": "그대로 두기",
+      "changeIt": "바꾸기",
+      "keepNumber": "{{value}} 유지",
+      "changeNumber": "{{value}}로 변경"
+    },
+    "kept": {
+      "remembered": "기억함",
+      "changed": "변경함",
+      "until": "{{day}}까지 보관"
+    },
+    "idea": {
+      "ask": "이 {{symbol}} 아이디어를 보관할까요?",
+      "changeAsk": "{{symbol}} 아이디어를 바꿀까요?",
+      "keep": "아이디어 보관",
+      "long": "롱",
+      "short": "숏",
+      "longAbove": "{{price}} 위에서 롱",
+      "longBelow": "{{price}} 아래에서 롱",
+      "shortAbove": "{{price}} 위에서 숏",
+      "shortBelow": "{{price}} 아래에서 숏",
+      "wrongBelow": "{{price}} 아래면 무효",
+      "wrongAbove": "{{price}} 위면 무효",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "위에서 롱",
+        "longBelow": "아래에서 롱",
+        "shortAbove": "위에서 숏",
+        "shortBelow": "아래에서 숏",
+        "wrongBelow": "아래면 무효",
+        "wrongAbove": "위면 무효"
+      },
+      "now": "현재 가격: {{price}}",
+      "candle": "캔들 주기",
+      "until": "언제까지",
+      "checked": "{{timeframe}} 캔들이 마감될 때마다 확인합니다. {{day}}까지.",
+      "tellEither": "둘 중 하나가 일어나면 알려 주기",
+      "tellWrong": "일어나면 알려 주기",
+      "workedOut": "{{prices}}은(는) 직접 말한 가격이 아니라 어시스턴트가 계산한 값입니다. 확인해 주세요."
+    },
+    "limit": {
+      "title": "알려만 줄까요, 막아 줄까요?",
+      "why": "기억은 어시스턴트에게 상기시킬 뿐입니다. 한도는 주문 자체를 막습니다.",
+      "remind": "알려만 주기",
+      "setLoss": "손실 한도 {{value}} 설정",
+      "setTrades": "하루 {{value}}회 한도 설정",
+      "lossSet": "손실 한도 설정됨: 하루 {{value}}. 도달하면 내일까지 주문이 멈춥니다.",
+      "tradesSet": "거래 한도 설정됨: 하루 {{value}}회. 도달하면 내일까지 주문이 멈춥니다.",
+      "alsoLoss": "한도로도 설정됨: 하루 {{value}}",
+      "alsoTrades": "한도로도 설정됨: 하루 {{value}}회"
+    },
+    "list": {
+      "switch": "나에 대해 기억하기",
+      "change": "바꾸기",
+      "forget": "잊기",
+      "forgetAll": "모두 잊기 ({{total}})",
+      "forgotten": "잊음",
+      "forgottenAll": "{{total}}개 잊음",
+      "ideas": "진행 중인 아이디어",
+      "rules": "나의 규칙",
+      "answers": "원하는 답변 방식",
+      "saidOn": "{{day}}에 하신 말",
+      "addedByHand": "직접 추가함",
+      "add": "직접 추가하기",
+      "newRule": "내가 지키는 거래 규칙",
+      "newAnswer": "내가 원하는 답변 방식",
+      "ideaFor": "{{symbol}} 아이디어",
+      "ruleExample": "주말에는 무기한 선물 포지션 없이",
+      "answerExample": "가격대는 퍼센트가 아니라 USDT로",
+      "noNote": "아직 없음",
+      "nothing": "아직 없습니다. 어떻게 거래하는지 알려 주세요.",
+      "nothingMore": "규칙, 원하는 답변 방식, 지켜보는 아이디어. 보관하기 전에 항상 물어봅니다.",
+      "off": "기억이 꺼져 있습니다. AI는 이 내용을 받지 않으며, 기억할지 묻지도 않습니다.",
+      "keptDevice": "이 기기에 보관됩니다. AI는 질문과 함께 이 내용을 받습니다.",
+      "keptSynced": "이 기기와 Pairlens 계정에 보관됩니다. AI는 질문과 함께 이 내용을 받습니다."
+    },
+    "state": {
+      "waiting": "{{price}} 대기 중.",
+      "on": "{{day}}부터 진행 중.",
+      "until": "{{day}}까지",
+      "ends": "{{when}} 종료",
+      "ended": "{{day}}에 종료됨",
+      "wrong": "{{day}}에 무효가 됨.",
+      "closedAt": "마감가 {{price}}",
+      "renew": "30일 더 보관"
+    },
+    "settings": {
+      "title": "기억하는 것",
+      "description": "대화에서 나온 규칙, 선호, 아이디어. 보관하기 전에 항상 물어봅니다."
+    },
+    "blank": {
+      "without": "이 대화는 백지에서 시작합니다",
+      "leaveOut": "이번에는 빼기",
+      "bringBack": "아는 내용 쓰기",
+      "askAboutIdea": "내 {{symbol}} 아이디어는 어떻게 되고 있나요?"
+    },
+    "news": {
+      "above": "{{symbol}} 마감가가 {{price}} 위입니다.",
+      "below": "{{symbol}} 마감가가 {{price}} 아래입니다.",
+      "lineWrong": "{{title}} 아이디어가 무효가 된다고 했던 가격입니다",
+      "lineLong": "{{title}} 롱으로 들어가려던 가격입니다",
+      "lineShort": "{{title}} 숏으로 들어가려던 가격입니다",
+      "moreWrong": "아이디어는 “{{idea}}”였습니다. 마지막 {{timeframe}} 캔들은 {{close}}에 마감했습니다.",
+      "moreLong": "롱으로 들어가려던 가격입니다. 무효가 되는 가격은 그대로 {{price}}입니다.",
+      "moreShort": "숏으로 들어가려던 가격입니다. 무효가 되는 가격은 그대로 {{price}}입니다.",
+      "planLong": "{{price}}에 스톱을 두고 롱을 계획해 줘",
+      "planShort": "{{price}}에 스톱을 두고 숏을 계획해 줘",
+      "whatChanged": "이 아이디어를 떠올린 뒤 무엇이 달라졌나요?",
+      "wrongOrEarly": "틀린 건가요, 너무 빨랐던 건가요?",
+      "close": "아이디어 닫기",
+      "move": "선 옮기기"
+    }
   }
 }
