@@ -2,75 +2,37 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { Button, PlayIcon } from '@pairlens/design-system'
-
-// The dotted line and the paper plane share one path, in the drawing's units.
-const route =
-  'M214 190C245 127 371 180 384 105C397 30 302 64 343 113C393 173 489 6 581 119'
+import { ASSETS } from '@/lib/market'
 ---
 
 <figure class="home-route">
-  <svg
-    viewBox="0 0 720 380"
-    fill="var(--cream)"
-    stroke="var(--ink)"
-    stroke-width="6"
-    stroke-linejoin="round"
-    stroke-linecap="round"
-    aria-hidden="true"
-  >
-    <path d={route} fill="none" stroke-dasharray="3 14" stroke-width="5" />
+  <div class="home-secret" aria-hidden="true">
+    <div>API secret <span>Stored locally</span></div>
+    <div class="home-whisper">
+      {'Shhhh.'.split('').map((letter, index) => (
+        <span style={{ '--i': index }}>{letter}</span>
+      ))}
+    </div>
+  </div>
 
-    <!-- A secret stays on the laptop, even when the order is in flight. -->
-    <g transform="rotate(-8 123 67)">
-      <path d="M66 22H179A36 36 0 0 1 179 94H138L117 117L110 94H66A36 36 0 0 1 66 22Z" />
-      <text x="123" y="72" class="home-whisper">Shhhh.</text>
-      <text x="123" y="70" class="home-reply">Still here!</text>
-    </g>
-    <path d="M235 38l16-18m-10 34 27-5m-29 21 18 10" />
-    <rect x="34" y="136" width="227" height="164" rx="18" />
-    <rect x="49" y="151" width="197" height="132" rx="7" fill="var(--ink)" />
-    <path d="M9 297H286Q283 321 262 321H33Q12 321 9 297Z" />
-    <path d="M118 298H177L172 305H123Z" fill="var(--ink)" />
-    <g transform="rotate(-23 148 217)">
-      <g class="home-key" fill="var(--field-gold)" stroke="none">
-        <path d="M130 205H214L226 217L213 230H202V241H186V230H174V238H158V230H130Z" />
-        <circle cx="105" cy="217" r="36" />
-        <circle cx="94" cy="217" r="11" fill="var(--ink)" />
-      </g>
-    </g>
-    <path d="M199 162v26m-13-13h26M80 185v14m-7-7h14" stroke="var(--cream)" stroke-width="4" />
+  <div class="home-handoff" aria-hidden="true">
+    <span>Your device</span>
+    <span>Your exchange</span>
+    <span class="home-signed">Signed locally</span>
+    <span class="home-waiting">No order yet</span>
+    <div class="home-transfer">
+      <span>
+        <img src={ASSETS.BTC.logo} width="32" height="32" alt="" />
+        Buy 0.01 BTC
+      </span>
+    </div>
+  </div>
 
-    <!-- The exchange has candlesticks for columns. -->
-    <path d="M462 184L588 118L714 184V198H462Z" />
-    <path d="M486 181L588 129L690 181Z" fill="var(--ink)" />
-    <circle cx="588" cy="162" r="12" fill="var(--field-gold)" stroke="none" />
-    <path d="M484 198H692V295H484Z" />
-    <path d="M506 210V283M547 210V283M588 210V283M629 210V283M670 210V283" />
-    <g fill="var(--field-green)" stroke-width="5">
-      <rect x="495" y="241" width="22" height="29" rx="3" />
-      <rect x="536" y="225" width="22" height="34" rx="3" />
-      <rect x="577" y="232" width="22" height="36" rx="3" fill="var(--field-orange)" />
-      <rect x="618" y="242" width="22" height="27" rx="3" />
-      <rect x="659" y="222" width="22" height="34" rx="3" />
-    </g>
-    <path d="M473 291H703V306H473ZM462 306H714V321H462Z" />
-
-    <g class="home-plane" style={{ offsetPath: `path('${route}')` }}>
-      <path d="M-52 -38L54 0L-52 38L-30 0Z" />
-      <path d="M-30 0H54L-52 38Z" fill="var(--field-gold)" />
-    </g>
-    <g class="home-arrival">
-      <circle cx="588" cy="119" r="37" fill="var(--field-green)" />
-      <path d="M570 119L582 131L606 106" fill="none" stroke-width="9" />
-    </g>
-    <text x="148" y="366">Your device</text>
-    <text x="588" y="366">Your exchange</text>
-  </svg>
   <figcaption>
     <Button className="home-trace" hidden>
       <PlayIcon /><span>Follow a sample order</span>
     </Button>
-    <span role="status">Your device signs the order. The key stays put.</span>
+    <span role="status">Example only. Your device signs an order to buy 0.01 BTC.</span>
   </figcaption>
 </figure>
 
@@ -82,47 +44,38 @@ const route =
     const button = diagram?.querySelector<HTMLButtonElement>('.home-trace')
     const label = button?.querySelector('span')
     const status = diagram?.querySelector('[role="status"]')
-    const plane = diagram?.querySelector<SVGGElement>('.home-plane')
-    const key = diagram?.querySelector<SVGGElement>('.home-key')
-    if (!diagram || !button || !label || !status || !plane || !key) return
+    const order = diagram?.querySelector<HTMLElement>('.home-transfer')
+    if (!diagram || !button || !label || !status || !order) return
 
     const startLabel = label.textContent
     const startStatus = status.textContent
     const arrive = () => {
       diagram.dataset.arrived = ''
-      status.textContent =
-        'Sample order delivered. The key stayed on your device.'
-      label.textContent = reducedMotion() ? 'Reset example' : 'Replay sample order'
+      status.textContent = 'Sample order received. Your secret stayed on your device.'
     }
 
     button.hidden = false
     button.onclick = () => {
-      for (const part of [plane, key]) {
-        for (const animation of part.getAnimations()) animation.cancel()
-      }
-      // Without motion, let the reader step back to the starting picture.
-      if (reducedMotion() && !diagram.hasAttribute('data-arrived')) return arrive()
-      delete diagram.dataset.arrived
-      if (reducedMotion()) {
+      if (diagram.hasAttribute('data-signed')) {
+        for (const animation of order.getAnimations()) animation.cancel()
+        delete diagram.dataset.signed
+        delete diagram.dataset.arrived
         label.textContent = startLabel
         status.textContent = startStatus
         return
       }
 
-      status.textContent = 'Your device signs the order and sends it directly.'
-      key.animate(
-        { transform: ['rotate(0)', 'rotate(23deg)', 'rotate(0)'] },
-        { duration: 540, easing: 'ease-in-out' },
+      diagram.dataset.signed = ''
+      label.textContent = 'Reset example'
+      if (reducedMotion()) return arrive()
+
+      status.textContent = 'Signed on your device. Sending the sample order.'
+      // The two rows always have the same height, even if a label wraps.
+      const transfer = order.animate(
+        { transform: ['translateY(0)', 'translateY(100%)'] },
+        { delay: 520, duration: 720, easing: 'ease-in-out' },
       )
-      const flight = plane.animate(
-        [
-          { offsetDistance: '0%', opacity: 0 },
-          { offsetDistance: '12%', opacity: 1, offset: 0.15 },
-          { offsetDistance: '100%', opacity: 1 },
-        ],
-        { delay: 260, duration: 1800, easing: 'ease-in-out', fill: 'backwards' },
-      )
-      flight.onfinish = arrive
+      transfer.onfinish = arrive
     }
   })
 </script>
