@@ -6617,6 +6617,74 @@
       "onDesktop": "Pairlens {{version}}、デスクトップアプリ",
       "choosePhoto": "写真を選ぶ",
       "removePhoto": "写真を削除"
+    },
+    "install": {
+      "offerTitle": "Pairlensをスマホにインストール",
+      "offerBody": "専用アイコンと、画面いっぱいのチャート。",
+      "offerFirst": "アカウントを接続する前がおすすめです。iPhoneでは、アプリはブラウザーとは別にアカウントを持ちます。",
+      "title": "アプリにしよう。",
+      "doneTitle": "スマホに入りました。",
+      "doneBody": "これからはホーム画面からPairlensを開いてください。",
+      "tap": "「{{button}}」をタップ",
+      "steps": {
+        "menuLeft": "アドレスの左のメニューをタップ",
+        "dotsRight": "アドレスの右の3つの点をタップ",
+        "shareInSafari": "Safariのバーの「共有」をタップ",
+        "shareInAddress": "アドレスの横の「共有」をタップ",
+        "browserMenu": "ブラウザーのメニューを開く"
+      },
+      "hints": {
+        "shareInBar": "バーに「共有」がある場合は、それをタップして手順3へ。",
+        "further": "見当たらないときは下にスクロール。",
+        "openAsApp": "「{{button}}」はオンのままに。",
+        "otherBrowsers": "「ホーム画面に追加」と表示されるブラウザーもあります。"
+      },
+      "buttons": {
+        "share": "共有",
+        "addToHome": "ホーム画面に追加",
+        "openAsApp": "ウェブアプリとして開く",
+        "add": "追加",
+        "installAndShortcut": "インストールしてショートカットを作成",
+        "install": "インストール"
+      },
+      "pause": "アニメーションを一時停止",
+      "play": "アニメーションを再生",
+      "androidLead": "スマホの確認に一度答えるだけです。",
+      "installPairlens": "Pairlensをインストール",
+      "inAppLead": "このページは別のアプリの中で開かれていて、そこからはインストールできません。リンクをコピーして、SafariかChromeで開いてください。",
+      "copyLink": "リンクをコピー",
+      "linkCopied": "リンクをコピーしました。ブラウザーで開いてください。",
+      "gains": {
+        "title": "アプリにすると",
+        "screen": {
+          "title": "画面をまるごと",
+          "body": "アドレスバーもタブもなし。その分チャートが広くなります。"
+        },
+        "icon": {
+          "title": "ワンタップで",
+          "body": "毎日開くアプリの隣に、専用のアイコン。"
+        },
+        "keeps": {
+          "title": "忘れません",
+          "body": "Safariは、7日間開かなかったサイトの保存データを、接続済みのアカウントも含めて削除することがあります。アプリなら残ります。"
+        }
+      },
+      "moves": {
+        "title": "引き継がれるもの",
+        "empty": "iPhoneではアプリとブラウザーが分かれているため、アプリはまっさらな状態で始まります。",
+        "signIn": {
+          "title": "一度だけサインイン",
+          "body": "ウォッチリスト、描画、設定はPairlensアカウントから届きます。"
+        },
+        "connect": {
+          "title": "アカウントをもう一度接続",
+          "body": "キーは入力した場所から動きません。取引所もウォレットもAIも同じです。ブラウザーにあるものはそのまま残ります。"
+        },
+        "shared": {
+          "title": "もう全部そろっています",
+          "body": "Androidでは、サインイン、アカウント、ウォッチリスト、描画をアプリとブラウザーが共有します。"
+        }
+      }
     }
   },
   "events": {

@@ -131,6 +131,31 @@ const VIEWPORT_MODE_SCRIPT = `(function(){
   } catch (e) {}
 })()`
 
+/**
+ * Android's install prompt, kept for the phone's own guide.
+ *
+ * Chrome fires `beforeinstallprompt` once, and on a fast phone that is before
+ * React has started. `preventDefault` holds back the browser's own banner so
+ * that Settings and the guide can ask at a better moment; its menu still
+ * installs. Read by `mobile/install/install-prompt.ts`. Safari and Firefox
+ * never fire it.
+ */
+const INSTALL_PROMPT_SCRIPT = `(function(){
+  var seen = window.__pairlensInstall = { prompt: null, installed: false };
+  var tell = function () { window.dispatchEvent(new Event('pairlens:install')); };
+  window.addEventListener('beforeinstallprompt', function (event) {
+    if (document.documentElement.dataset.viewport !== 'mobile') return;
+    event.preventDefault();
+    seen.prompt = event;
+    tell();
+  });
+  window.addEventListener('appinstalled', function () {
+    seen.prompt = null;
+    seen.installed = true;
+    tell();
+  });
+})()`
+
 const RENDER_COUNTER_SCRIPT = `(function(){
   try {
     if (localStorage.getItem('pairlens:render-count') !== '1') return;
@@ -411,6 +436,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         />
         <script dangerouslySetInnerHTML={{ __html: LOCK_SHIELD_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: VIEWPORT_MODE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_PROMPT_SCRIPT }} />
         {import.meta.env.DEV && (
           // Dev-only render counter for re-render profiling.
           // Classic inline script so it runs before any module script —

@@ -228,6 +228,43 @@ test.describe('on a phone', () => {
     viewport: { width: 402, height: 729 },
     isMobile: true,
     hasTouch: true,
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1',
+  })
+
+  test('the strip that installs it has a place of its own', async ({
+    page,
+    context,
+  }) => {
+    await fakeOkx(context)
+    await page.goto('/spot/okx/BTC-USDT')
+    const strip = page.getByRole('region', {
+      name: 'Install Pairlens on your phone',
+    })
+    const top = page.getByRole('button', { name: 'Change pair' })
+    await expect(top).toBeVisible()
+    const edge = async () => {
+      const box = await strip.boundingBox()
+      return box ? box.y + box.height : 0
+    }
+    expect((await top.boundingBox())?.y).toBeGreaterThan(await edge())
+    await page.getByRole('button', { name: 'Discover', exact: true }).click()
+    const title = page.getByRole('heading', { name: 'Discover' })
+    await expect(title).toBeVisible()
+    expect((await title.boundingBox())?.y).toBeGreaterThan(await edge())
+
+    await strip.getByRole('button', { name: 'Install Pairlens' }).click()
+    const guide = page.getByRole('dialog', { name: 'Make it an app.' })
+    await expect(guide).toContainText('Add to Home Screen')
+    await guide.getByRole('button', { name: 'Close' }).click()
+    await expect(guide).toBeHidden()
+
+    // Closed is closed.
+    await strip.getByRole('button', { name: 'Dismiss' }).click()
+    await expect(strip).toBeHidden()
+    await page.reload()
+    await expect(top).toBeVisible()
+    await expect(strip).toBeHidden()
   })
 
   test('a live order at a price', async ({ page, context }) => {

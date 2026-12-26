@@ -6617,6 +6617,74 @@
       "onDesktop": "Pairlens {{version}}, app de escritorio",
       "choosePhoto": "Elegir una foto",
       "removePhoto": "Quitar tu foto"
+    },
+    "install": {
+      "offerTitle": "Instala Pairlens en tu móvil",
+      "offerBody": "Su propio icono y toda la pantalla para el gráfico.",
+      "offerFirst": "Mejor antes de conectar una cuenta: en un iPhone, la app guarda las suyas aparte.",
+      "title": "Conviértelo en app.",
+      "doneTitle": "Ya está en tu móvil.",
+      "doneBody": "A partir de ahora, abre Pairlens desde la pantalla de inicio.",
+      "tap": "Toca {{button}}",
+      "steps": {
+        "menuLeft": "Toca el menú, a la izquierda de la dirección",
+        "dotsRight": "Toca los tres puntos, a la derecha de la dirección",
+        "shareInSafari": "Toca Compartir en la barra de Safari",
+        "shareInAddress": "Toca Compartir, junto a la dirección",
+        "browserMenu": "Abre el menú del navegador"
+      },
+      "hints": {
+        "shareInBar": "¿Ves Compartir en la barra? Tócalo y sigue en el paso 3.",
+        "further": "Si no lo ves, baja un poco.",
+        "openAsApp": "Deja activado «{{button}}».",
+        "otherBrowsers": "En algunos navegadores dice «Añadir a pantalla de inicio»."
+      },
+      "buttons": {
+        "share": "Compartir",
+        "addToHome": "Añadir a pantalla de inicio",
+        "openAsApp": "Abrir como app web",
+        "add": "Añadir",
+        "installAndShortcut": "Instalar y crear acceso directo",
+        "install": "Instalar"
+      },
+      "pause": "Pausar la animación",
+      "play": "Reproducir la animación",
+      "androidLead": "Tu móvil te pregunta una vez y listo.",
+      "installPairlens": "Instalar Pairlens",
+      "inAppLead": "Has abierto esta página dentro de otra app, y desde ahí no se puede instalar. Copia el enlace y ábrelo en Safari o Chrome.",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado. Ábrelo en tu navegador.",
+      "gains": {
+        "title": "Qué ganas",
+        "screen": {
+          "title": "Toda la pantalla",
+          "body": "Sin barra de direcciones ni pestañas. Ese espacio es para el gráfico."
+        },
+        "icon": {
+          "title": "A un toque",
+          "body": "Su propio icono, junto a las apps que abres cada día."
+        },
+        "keeps": {
+          "title": "No olvida",
+          "body": "Safari puede borrar lo que guardó un sitio tras siete días sin visitarlo, incluidas las cuentas conectadas. La app las conserva."
+        }
+      },
+      "moves": {
+        "title": "Qué te llevas",
+        "empty": "Un iPhone mantiene la app separada del navegador, así que la app empieza de cero.",
+        "signIn": {
+          "title": "Inicia sesión una vez",
+          "body": "Tus listas, dibujos y ajustes llegan desde tu cuenta de Pairlens."
+        },
+        "connect": {
+          "title": "Conecta tus cuentas otra vez",
+          "body": "Las claves se quedan donde las escribiste. Vale para exchanges, wallets y tu IA. Lo que tienes en el navegador sigue ahí."
+        },
+        "shared": {
+          "title": "Ya está todo ahí",
+          "body": "En Android, la app y tu navegador comparten lo que guardan: tu sesión, tus cuentas, tus listas y tus dibujos."
+        }
+      }
     }
   },
   "events": {

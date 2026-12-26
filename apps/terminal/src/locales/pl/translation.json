@@ -6767,6 +6767,74 @@
       "onDesktop": "Pairlens {{version}}, aplikacja na komputer",
       "choosePhoto": "Wybierz zdjęcie",
       "removePhoto": "Usuń swoje zdjęcie"
+    },
+    "install": {
+      "offerTitle": "Zainstaluj Pairlens na telefonie",
+      "offerBody": "Własna ikona i cały ekran dla wykresu.",
+      "offerFirst": "Najlepiej zanim połączysz konto: na iPhonie aplikacja trzyma własne.",
+      "title": "Zrób z tego aplikację.",
+      "doneTitle": "Jest w Twoim telefonie.",
+      "doneBody": "Od teraz otwieraj Pairlens z ekranu początkowego.",
+      "tap": "Stuknij {{button}}",
+      "steps": {
+        "menuLeft": "Stuknij menu po lewej stronie adresu",
+        "dotsRight": "Stuknij trzy kropki po prawej stronie adresu",
+        "shareInSafari": "Stuknij Udostępnij na pasku Safari",
+        "shareInAddress": "Stuknij Udostępnij obok adresu",
+        "browserMenu": "Otwórz menu przeglądarki"
+      },
+      "hints": {
+        "shareInBar": "Udostępnij jest już na pasku? Stuknij i przejdź do kroku 3.",
+        "further": "Jeśli go nie widać, przewiń w dół.",
+        "openAsApp": "Zostaw włączone „{{button}}”.",
+        "otherBrowsers": "W niektórych przeglądarkach to „Dodaj do ekranu głównego”."
+      },
+      "buttons": {
+        "share": "Udostępnij",
+        "addToHome": "Do ekranu głównego",
+        "openAsApp": "Otwórz jako aplikację www",
+        "add": "Dodaj",
+        "installAndShortcut": "Zainstaluj i utwórz skrót",
+        "install": "Zainstaluj"
+      },
+      "pause": "Wstrzymaj animację",
+      "play": "Odtwórz animację",
+      "androidLead": "Telefon zapyta raz i gotowe.",
+      "installPairlens": "Zainstaluj Pairlens",
+      "inAppLead": "Ta strona jest otwarta w innej aplikacji, a stamtąd nie da się jej zainstalować. Skopiuj link i otwórz go w Safari lub Chrome.",
+      "copyLink": "Kopiuj link",
+      "linkCopied": "Link skopiowany. Otwórz go w przeglądarce.",
+      "gains": {
+        "title": "Co zyskujesz",
+        "screen": {
+          "title": "Cały ekran",
+          "body": "Bez paska adresu i kart. Miejsce dostaje wykres."
+        },
+        "icon": {
+          "title": "Jedno stuknięcie",
+          "body": "Własna ikona obok aplikacji, które otwierasz codziennie."
+        },
+        "keeps": {
+          "title": "Niczego nie zapomina",
+          "body": "Po siedmiu dniach bez wizyty Safari może usunąć to, co zapisała strona, razem z połączonymi kontami. Aplikacja je zachowuje."
+        }
+      },
+      "moves": {
+        "title": "Co przechodzi z Tobą",
+        "empty": "iPhone trzyma aplikację osobno od przeglądarki, więc aplikacja zaczyna od zera.",
+        "signIn": {
+          "title": "Zaloguj się raz",
+          "body": "Listy obserwowanych, rysunki i ustawienia przyjdą z Twojego konta Pairlens."
+        },
+        "connect": {
+          "title": "Połącz konta ponownie",
+          "body": "Klucze zostają tam, gdzie zostały wpisane. Dotyczy to giełd, portfeli i Twojej AI. To, co masz w przeglądarce, zostaje w niej."
+        },
+        "shared": {
+          "title": "Wszystko już tam jest",
+          "body": "Na Androidzie aplikacja i przeglądarka mają wspólną pamięć: logowanie, konta, listy obserwowanych i rysunki."
+        }
+      }
     }
   },
   "events": {

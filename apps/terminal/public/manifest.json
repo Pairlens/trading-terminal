@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Pairlens",
   "short_name": "Pairlens",
-  "description": "AI-native spot trading terminal. Charts, signals and a co-pilot, with your keys staying on your device.",
+  "description": "Trading terminal for crypto, stocks, futures, on-chain tokens and prediction markets. Charts, orders and your own AI, with your keys staying on your device.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

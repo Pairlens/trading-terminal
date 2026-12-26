@@ -6617,6 +6617,74 @@
       "onDesktop": "Pairlens {{version}}，桌面應用程式",
       "choosePhoto": "選擇照片",
       "removePhoto": "移除你的照片"
+    },
+    "install": {
+      "offerTitle": "在手機上安裝 Pairlens",
+      "offerBody": "專屬圖示，整個螢幕都留給圖表。",
+      "offerFirst": "最好在連接帳戶之前完成：在 iPhone 上，App 會另外保存自己的帳戶。",
+      "title": "把它變成 App。",
+      "doneTitle": "已在你的手機上。",
+      "doneBody": "以後就從主畫面開啟 Pairlens。",
+      "tap": "點一下「{{button}}」",
+      "steps": {
+        "menuLeft": "點一下網址左側的選單",
+        "dotsRight": "點一下網址右側的三個點",
+        "shareInSafari": "點一下 Safari 列中的「分享」",
+        "shareInAddress": "點一下網址旁的「分享」",
+        "browserMenu": "開啟瀏覽器的選單"
+      },
+      "hints": {
+        "shareInBar": "列中已有「分享」按鈕？點一下，然後看第 3 步。",
+        "further": "如果沒看到，請向下捲動。",
+        "openAsApp": "讓「{{button}}」保持開啟。",
+        "otherBrowsers": "有些瀏覽器顯示為「加到主畫面」。"
+      },
+      "buttons": {
+        "share": "分享",
+        "addToHome": "加入主畫面",
+        "openAsApp": "打開為網頁 App",
+        "add": "加入",
+        "installAndShortcut": "安裝並建立捷徑",
+        "install": "安裝"
+      },
+      "pause": "暫停動畫",
+      "play": "播放動畫",
+      "androidLead": "手機只會問你一次，就裝好了。",
+      "installPairlens": "安裝 Pairlens",
+      "inAppLead": "你在另一個 App 裡開啟了這個頁面，在那裡無法安裝。請複製連結，然後在 Safari 或 Chrome 中開啟。",
+      "copyLink": "複製連結",
+      "linkCopied": "連結已複製。請在瀏覽器中開啟。",
+      "gains": {
+        "title": "你會得到",
+        "screen": {
+          "title": "整個螢幕",
+          "body": "沒有網址列，沒有分頁，空間都給圖表。"
+        },
+        "icon": {
+          "title": "一點就開",
+          "body": "專屬圖示，就在你每天開啟的 App 旁邊。"
+        },
+        "keeps": {
+          "title": "不會忘記",
+          "body": "一個網站七天沒有造訪，Safari 可能會刪除它儲存的內容，包括已連接的帳戶。App 會一直保留。"
+        }
+      },
+      "moves": {
+        "title": "哪些會帶過去",
+        "empty": "iPhone 把 App 和瀏覽器分開，所以 App 從零開始。",
+        "signIn": {
+          "title": "登入一次",
+          "body": "自選清單、畫線和設定會從你的 Pairlens 帳戶同步過來。"
+        },
+        "connect": {
+          "title": "重新連接你的帳戶",
+          "body": "金鑰留在你輸入它們的地方，交易所、錢包和你的 AI 都一樣。瀏覽器裡已有的會留在那裡。"
+        },
+        "shared": {
+          "title": "一切都已就緒",
+          "body": "在 Android 上，App 和瀏覽器共用儲存的內容：登入狀態、帳戶、自選清單和畫線。"
+        }
+      }
     }
   },
   "events": {

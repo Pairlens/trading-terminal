@@ -19,6 +19,8 @@ type StageRootProps = {
   tab: MobileTab
   /** Everything else that moves the price or the sheet, in one word. */
   pose: string
+  /** The strip on top is there, and everything stands below it. */
+  banner: boolean
   movesRef: RefObject<StageMoves | null>
   /** The old tab may leave the stage after this long. */
   onPlayed: (ms: number) => void
@@ -65,6 +67,7 @@ export class StageRoot extends Component<
     return (
       <div
         className="pl-mobile-root relative h-svh w-full overflow-hidden bg-background"
+        data-banner={this.props.banner ? '' : undefined}
         data-terminal-shell=""
         onPointerDownCapture={(event) =>
           this.props.movesRef.current?.notePress(event.target)

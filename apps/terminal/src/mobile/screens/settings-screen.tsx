@@ -19,9 +19,12 @@
  * to where it was opened from.
  */
 import { memo, useCallback, useEffect, useState } from 'react'
-import { ArrowRight, Plus, X } from 'lucide-react'
+import { ArrowRight, ChevronRight, Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { AppIcon } from '../install/install-film'
+import { useInstallWay } from '../install/install-prompt'
+import { startsEmpty } from '../install/install-way'
 import { openFrom } from '../lib/open-from'
 import { useValuedAccounts } from '../lib/use-valued-accounts'
 import { useMobileActions } from '../mobile-focus-context'
@@ -30,6 +33,7 @@ import { BLOCK_TITLE, BigButton } from '../primitives/phone-kit'
 import { PRESS } from '../primitives/press'
 import AccountDetailScreen from './account-detail-screen'
 import DesktopExperienceScreen from './desktop-experience-screen'
+import InstallScreen from './install-screen'
 import {
   ProfileMark,
   ProfileScreen,
@@ -57,7 +61,8 @@ import { isStandalone } from '@/lib/platform'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { track } from '@/lib/analytics-events'
 
-type Inside = { section: SettingsNavId } | { account: string }
+type Inside =
+  { section: SettingsNavId } | { account: string } | { install: true }
 
 export default memo(function SettingsScreen({
   overlay,
@@ -139,12 +144,15 @@ function SettingsList({ onClose }: { onClose: () => void }) {
             onConnect={() => pushOverlay({ kind: 'connect' })}
             onOpen={openAccount}
           />
+          <Install onOpen={(event) => open({ install: true }, event)} />
           <Invitation onOpen={(event) => open({ section: 'desktop' }, event)} />
           <Sections onOpen={(section, event) => open({ section }, event)} />
         </div>
       </FullScreenOverlay>
       {inside === null ? null : 'section' in inside ? (
         <Section onClose={back} section={inside.section} />
+      ) : 'install' in inside ? (
+        <InstallScreen from="settings" onClose={back} />
       ) : (
         <AccountDetailScreen
           onClose={back}
@@ -180,6 +188,41 @@ function Person({ onOpen }: { onOpen: Open }) {
           {session ? email : t('settings.profile.notSignedIn')}
         </span>
       </span>
+    </button>
+  )
+}
+
+/**
+ * The way onto the Home Screen. It has no way to close it: it is gone when
+ * Pairlens is there. An iPhone's app starts empty, so for somebody without an
+ * account the time to say so is before they connect one here.
+ */
+function Install({ onOpen }: { onOpen: Open }) {
+  const { t } = useTranslation()
+  const way = useInstallWay()
+  const loaded = useCredentialsStore((s) => s.loaded)
+  const accounts = useCredentialsStore((s) => s.credentials.length)
+  const wallets = useWalletsStore((s) => s.wallets.length)
+  if (way === null) return null
+  const before = loaded && accounts + wallets === 0 && startsEmpty(way)
+
+  return (
+    <button
+      className="pl-press flex w-full items-center gap-3.5 rounded-[18px] bg-card py-3 pr-3.5 pl-3 text-left"
+      onClick={onOpen}
+      type="button"
+      {...PRESS}
+    >
+      <AppIcon className="size-[52px]" />
+      <span className="min-w-0 flex-1">
+        <b className="block font-display text-[19px] leading-[1.08] font-semibold tracking-[-0.045em] text-balance">
+          {t('mobile.install.offerTitle')}
+        </b>
+        <span className="mt-1 block text-sm leading-[1.35] text-pretty text-quiet">
+          {t(before ? 'mobile.install.offerFirst' : 'mobile.install.offerBody')}
+        </span>
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-quiet" />
     </button>
   )
 }

@@ -897,7 +897,24 @@ export interface AnalyticsEvents {
    * desktop window dragged under 768px — the second is a developer or a
    * curious user, and mixing them would flatter the mobile numbers.
    */
-  mobile_terminal_opened: { entry: 'direct' | 'resize' }
+  mobile_terminal_opened: {
+    entry: 'direct' | 'resize'
+    /** Opened from the Home Screen, as an app. */
+    installed: boolean
+  }
+  /**
+   * The way from the browser onto the phone's Home Screen: the strip at
+   * the top, the guide, and Android's own question (an iPhone never tells).
+   * `way` is the kind of browser (`mobile/install/install-way.ts`), which says
+   * which set of steps people get stuck on. Whether they made it is
+   * `mobile_terminal_opened` with `installed`.
+   */
+  install_banner_closed: { way: string }
+  install_guide_opened: {
+    from: 'banner' | 'settings' | 'search'
+    way: string
+  }
+  install_prompt_answered: { accepted: boolean }
   /**
    * A mobile destination was opened. Which of the five surfaces earns its
    * place in the tab bar — the phone's equivalent of `panel_focused`.

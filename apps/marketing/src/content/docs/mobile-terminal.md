@@ -4,8 +4,8 @@ description: The same web address on a phone opens a chart-first trading termina
 group: get-started
 order: 5
 eyebrow: Get started
-updated: 25 DEC 2026
-readTime: 9 min read
+updated: 26 DEC 2026
+readTime: 11 min read
 ---
 
 Open [terminal.pairlens.finance](https://terminal.pairlens.finance) on a phone
@@ -13,8 +13,9 @@ and you get a different app. Not the desktop grid squeezed into a column: a
 chart-first surface built for a thumb, with the same exchanges, the same
 drawings, the same assistant and the same order checks.
 
-Nothing to install, though **Add to Home Screen** gives it its own icon and
-hides the browser chrome.
+There is nothing to download. You can
+[put it on your Home Screen](#put-it-on-your-home-screen), and then it opens from
+its own icon with the whole screen for the chart.
 
 ## Five tabs, one chart
 
@@ -34,6 +35,57 @@ or just tap the chart.
 The address bar stays on the market you are looking at, so a refresh or a shared
 link lands exactly where you were. The back button closes the open sheet first,
 then leaves.
+
+## Put it on your Home Screen
+
+Tap **Install Pairlens on your phone**, the strip at the top of the terminal. The
+guide looks at which browser you are in, names the buttons that browser really has,
+and plays the steps on a small drawing of a phone. Tap a step to see its picture
+again.
+
+The strip is gone once you open Pairlens from its icon. You can also close it, and
+then the guide waits in Settings and in search.
+
+**On an iPhone, in Safari:**
+
+1. Tap the menu to the left of the address. On iOS 26 it is the three dots to the
+   right of it. If your Safari shows a **Share** button in the bar, tap that and go
+   straight to step 3.
+2. Tap **Share**.
+3. Tap **Add to Home Screen**. Scroll down if you don't see it.
+4. Leave **Open as Web App** on and tap **Add**.
+
+In Chrome or Firefox on an iPhone, the Share button is next to the address, and
+steps 3 and 4 are the same.
+
+**On Android,** the strip installs it right there where the browser allows it: your
+phone asks you once. Otherwise open the browser's menu and tap **Install and create
+shortcut**, then **Install**. Some browsers call it **Add to Home screen**.
+
+A page that is open inside another app, such as Instagram, cannot be installed.
+Copy the link and open it in Safari or Chrome.
+
+### What comes along
+
+**On Android, everything.** The app and the browser share what they save: your
+sign-in, accounts, watchlists and drawings.
+
+**On an iPhone, the app starts empty.** Apple keeps it apart from Safari, so:
+
+- Sign in once in the app. Your watchlists, drawings and settings come from your
+  Pairlens account.
+- Connect your exchange accounts, wallets and AI again. Their keys stay where you
+  typed them, and no server has a copy to send along.
+
+What you have in Safari stays in Safari. If you haven't connected an account yet,
+put Pairlens on your Home Screen first and connect it there.
+
+### Safari forgets, the app does not
+
+Safari deletes what a website saved once you have used Safari for seven days
+without opening that site. For Pairlens that includes your connected accounts, your
+AI keys and your sign-in. Apple leaves apps on the Home Screen out of that rule, so
+what you connect in the app stays connected.
 
 ## The bar at the top
 

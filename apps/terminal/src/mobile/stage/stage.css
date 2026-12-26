@@ -670,6 +670,10 @@
     position: absolute;
     inset: 0 0 var(--pl-tabbar-total);
   }
+  /* Its page scrolls, so it ends at the clock and not behind it. */
+  .pl-layer[data-layer='discover'] > .pl-layer-body {
+    top: var(--pl-lid);
+  }
   .pl-leaving {
     pointer-events: none;
   }

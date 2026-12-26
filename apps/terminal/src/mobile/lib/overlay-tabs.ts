@@ -44,6 +44,7 @@ export const OVERLAY_OWNING_TAB: Record<
   fearGreed: 'discover',
   pnl: 'discover',
   accountDetail: null,
+  install: null,
 }
 
 /**
