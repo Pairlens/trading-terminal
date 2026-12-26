@@ -22,6 +22,11 @@ const NEUTRAL = '#a09b95'
 /** What a new line is drawn in until its owner picks something else. */
 export const DRAWING_HUE = '#ddb049'
 
+/** What the assistant draws in: its own colour, here as everywhere. */
+export const ASSISTANT_HUE = '#929bf5'
+/** The same for words and thin lines on a light chart. */
+export const ASSISTANT_HUE_LIGHT = '#575ac2'
+
 /**
  * The swatches in the drawing toolbar. The eight an indicator can take, then
  * up and down for a level that means one of them, then the two ends of the

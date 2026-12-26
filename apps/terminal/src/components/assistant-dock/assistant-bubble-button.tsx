@@ -13,6 +13,8 @@
  */
 import { AnimatePresence, motion } from 'motion/react'
 
+import { cn } from '@pairlens/ui'
+
 import { AssistantMark } from './assistant-mark'
 import { ShortcutHint } from '@/components/shortcut-hints'
 
@@ -21,6 +23,8 @@ export type AssistantBubbleButtonProps = {
   label: string
   /** true while a run is in flight, so its dots move. */
   busy: boolean
+  /** The line is news, so it gets the room to be read. */
+  news: boolean
   /** true when the chat window is open (button becomes a "minimize" affordance). */
   open: boolean
   /** Accessible name while the window is closed. Already translated. */
@@ -35,6 +39,7 @@ export type AssistantBubbleButtonProps = {
 export function AssistantBubbleButton({
   label,
   busy,
+  news,
   open,
   openLabel,
   closeLabel,
@@ -60,7 +65,10 @@ export function AssistantBubbleButton({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.18 }}
-          className="block max-w-[26ch] min-w-0 truncate"
+          className={cn(
+            'block min-w-0 truncate',
+            news && !open ? 'max-w-[64ch]' : 'max-w-[26ch]',
+          )}
         >
           {label}
         </motion.span>

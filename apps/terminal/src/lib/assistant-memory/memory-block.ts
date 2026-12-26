@@ -69,12 +69,13 @@ export function ideasFor(
 ): Array<IdeaMemory> {
   if (!ref) return []
   return ideasIn(memory).filter(
-    (item) =>
-      sameInstrument(item.idea.ref, ref) &&
-      (isInPlay(item, now) ||
-        (item.turned !== null && now - item.turned.at < STILL_FRESH_MS)),
+    (item) => sameInstrument(item.idea.ref, ref) && isTalkedAbout(item, now),
   )
 }
+
+const isTalkedAbout = (item: IdeaMemory, now: number): boolean =>
+  isInPlay(item, now) ||
+  (item.turned !== null && now - item.turned.at < STILL_FRESH_MS)
 
 const day = (at: number) => new Date(at).toISOString().slice(0, 10)
 
@@ -123,7 +124,7 @@ export function buildMemoryBlock(
   const here = ideasFor(memory, ref, now)
   const always = memory.items.filter(({ kind }) => kind !== 'idea')
   const elsewhere = ideasIn(memory).flatMap((item) =>
-    isInPlay(item, now) && !here.includes(item) ? [item.idea.symbol] : [],
+    isTalkedAbout(item, now) && !here.includes(item) ? [item.idea.symbol] : [],
   )
   const lines = [...always, ...here].map((item) => memoryLine(item, now))
   const others = [...new Set(elsewhere.filter(Boolean))]

@@ -5,12 +5,12 @@
 // A solid iris bubble, third from the top. The rail is 60px wide, so its line
 // cannot sit beside it the way it does in the other two placements: it flies
 // out to the right instead, on hover, on keyboard focus, or unprompted
-// whenever the assistant is actually working.
+// whenever the assistant is actually working or a price somebody waited for
+// was reached.
 //
-// That last case is the point of the whole component. A mark this small is
-// easy to forget, so a run in progress has to announce itself without being
-// asked, at least until the window is open. Open, the window does the
-// reporting.
+// Those last two are the point of the whole component. A mark this small is
+// easy to forget, so what happens has to announce itself without being asked,
+// at least until the window is open. Open, the window does the reporting.
 
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
@@ -38,7 +38,7 @@ export function AssistantSidebarBubbleItem() {
   const { t } = useTranslation()
   const [placement] = useAssistantPlacement()
   const isOpen = useAssistantStore((state) => state.isOpen)
-  const { label, busy } = useAssistantBubbleLabel()
+  const { label, busy, news } = useAssistantBubbleLabel()
   const shortcut = useKeybindingLabel('general.toggleAssistant')
 
   if (placement !== 'sidebar') return null
@@ -47,6 +47,7 @@ export function AssistantSidebarBubbleItem() {
     <AssistantSidebarBubble
       label={label}
       busy={busy}
+      news={news}
       open={isOpen}
       openLabel={t('assistantDock.open')}
       closeLabel={t('assistantDock.close')}
@@ -60,6 +61,8 @@ export type AssistantSidebarBubbleProps = {
   /** Companion line, already translated. */
   label: string
   busy: boolean
+  /** The line is news, not an offer. */
+  news: boolean
   open: boolean
   openLabel: string
   closeLabel: string
@@ -71,6 +74,7 @@ export type AssistantSidebarBubbleProps = {
 export function AssistantSidebarBubble({
   label,
   busy,
+  news,
   open,
   openLabel,
   closeLabel,
@@ -81,14 +85,16 @@ export function AssistantSidebarBubble({
   // window is anchored right beside this rail and already carries the status,
   // so an unprompted flyout would be the same sentence twice, one of them
   // under the window.
-  const announceBusy = busy && !open
+  const announces = (busy || news) && !open
 
   return (
     <div className="group/assistant relative">
       <button
         type="button"
         data-assistant-bubble=""
-        aria-label={open ? closeLabel : openLabel}
+        aria-label={
+          open ? closeLabel : news ? `${openLabel}: ${label}` : openLabel
+        }
         aria-expanded={open}
         className={RAIL_ITEM}
         onClick={onClick}
@@ -117,13 +123,20 @@ export function AssistantSidebarBubble({
             transition={{ duration: 0.16, ease: 'easeOut' }}
             className={cn(
               'pointer-events-none absolute top-1/2 left-11 z-50 origin-left -translate-y-1/2',
-              !announceBusy &&
+              !announces &&
                 'hidden group-focus-within/assistant:block group-hover/assistant:block',
             )}
           >
             <span className="flex h-[34px] items-center gap-2.5 rounded-[17px_17px_17px_5px] bg-field-iris pr-3 pl-3.5 text-[13px] font-semibold whitespace-nowrap text-ink shadow-lg">
-              <span className="max-w-[34ch] truncate">{label}</span>
-              {shortcut && !announceBusy ? (
+              <span
+                className={cn(
+                  'truncate',
+                  news ? 'max-w-[64ch]' : 'max-w-[34ch]',
+                )}
+              >
+                {label}
+              </span>
+              {shortcut && !announces ? (
                 <Kbd className="[&>kbd]:bg-ink [&>kbd]:text-white [&>kbd]:shadow-[0_2px_0_rgb(20_17_13/0.42)]">
                   {shortcut}
                 </Kbd>

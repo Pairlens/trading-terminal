@@ -31,6 +31,7 @@ import {
   nextCompareHue,
   withCompareHues,
 } from '@/lib/drawing-look'
+import { useIdeaPriceLines } from '@/hooks/use-idea-price-lines'
 import { emitWrite, onHydrate, onWrite } from '@/lib/sync/sync-channel'
 import {
   chartBucketMs,
@@ -1343,6 +1344,12 @@ export function useChartTerminalState(
     return lines
   }, [notificationRules, notificationBindings, pairKey, market])
 
+  const ideaPriceLines = useIdeaPriceLines(market, pairKey)
+  const priceLines = useMemo(
+    () => [...alertPriceLines, ...ideaPriceLines],
+    [alertPriceLines, ideaPriceLines],
+  )
+
   const chartSeries = useMemo(() => {
     // Replay shows only bars up to the cursor; later bars stream in via
     // appendBar. replayPosRef (not state) keeps mid-replay memo recomputes
@@ -1378,7 +1385,7 @@ export function useChartTerminalState(
       label: pairKey,
       color: MAIN_SERIES_HUE,
       pricePrecision: 8,
-      priceLines: alertPriceLines,
+      priceLines,
       bars,
     }
     const compares = compareSymbols.flatMap((entry) => {
@@ -1408,7 +1415,7 @@ export function useChartTerminalState(
     seedCandles,
     compareSymbols,
     compareSeeds,
-    alertPriceLines,
+    priceLines,
     replayBaseIndex,
     isPredictionInstrument,
     timeframe,

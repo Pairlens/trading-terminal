@@ -8290,5 +8290,127 @@
   },
   "liquidityHeatmap": {
     "legend": "En attente dans le carnet"
+  },
+  "assistantMemory": {
+    "full": "Il retient déjà {{total}} choses. Oubliez-en une pour faire de la place.",
+    "mark": "Ce que vous avez dit à ce sujet",
+    "ask": {
+      "remember": "Retenir ceci ?",
+      "change": "Modifier ce qu’il retient ?",
+      "words": "Ce qu’il faut retenir",
+      "edit": "Modifier les mots",
+      "no": "Non",
+      "yes": "Retenir",
+      "keepOld": "Garder l’ancien",
+      "changeIt": "Modifier",
+      "keepNumber": "Garder {{value}}",
+      "changeNumber": "Passer à {{value}}"
+    },
+    "kept": {
+      "remembered": "Retenu",
+      "changed": "Modifié",
+      "until": "Gardée jusqu’au {{day}}"
+    },
+    "idea": {
+      "ask": "Garder cette idée pour {{symbol}} ?",
+      "changeAsk": "Modifier votre idée pour {{symbol}} ?",
+      "keep": "Garder l’idée",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long au-dessus de {{price}}",
+      "longBelow": "Long sous {{price}}",
+      "shortAbove": "Short au-dessus de {{price}}",
+      "shortBelow": "Short sous {{price}}",
+      "wrongBelow": "invalidé sous {{price}}",
+      "wrongAbove": "invalidé au-dessus de {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long au-dessus de",
+        "longBelow": "Long sous",
+        "shortAbove": "Short au-dessus de",
+        "shortBelow": "Short sous",
+        "wrongBelow": "Invalidé sous",
+        "wrongAbove": "Invalidé au-dessus de"
+      },
+      "now": "Prix actuel : {{price}}",
+      "candle": "Taille de bougie",
+      "until": "Jusqu’à quand",
+      "checked": "Vérifié à la clôture de chaque bougie {{timeframe}}, jusqu’au {{day}}.",
+      "tellEither": "Prévenez-moi quand l’un des deux se produit",
+      "tellWrong": "Prévenez-moi quand cela se produit",
+      "workedOut": "Vous n’avez pas dit {{prices}}. C’est un calcul de l’assistant, alors vérifiez-le."
+    },
+    "limit": {
+      "title": "Vous le rappeler, ou vous arrêter ?",
+      "why": "Un souvenir sert seulement de rappel à l’assistant. Une limite arrête l’ordre lui-même.",
+      "remind": "Juste me le rappeler",
+      "setLoss": "Limiter la perte à {{value}}",
+      "setTrades": "Fixer une limite de {{value}} par jour",
+      "lossSet": "Limite de perte fixée : {{value}} par jour. Une fois atteinte, plus aucun ordre ne part jusqu’à demain.",
+      "tradesSet": "Limite de trades fixée : {{value}} par jour. Une fois atteinte, plus aucun ordre ne part jusqu’à demain.",
+      "alsoLoss": "Aussi une limite : {{value}} par jour",
+      "alsoTrades": "Aussi une limite : {{value}} trades par jour"
+    },
+    "list": {
+      "switch": "Retenir des choses sur moi",
+      "change": "Modifier",
+      "forget": "Oublier",
+      "forgetAll": "Tout oublier ({{total}})",
+      "forgotten": "Oublié",
+      "forgottenAll": "{{total}} oubliés",
+      "ideas": "Idées en cours",
+      "rules": "Vos règles",
+      "answers": "Comment vous aimez les réponses",
+      "saidOn": "Vous l’avez dit le {{day}}",
+      "addedByHand": "Ajouté par vous",
+      "add": "Ajouter quelque chose vous-même",
+      "newRule": "Une règle que je suis",
+      "newAnswer": "Comment j’aime les réponses",
+      "ideaFor": "Une idée pour {{symbol}}",
+      "ruleExample": "Aucun perpétuel ouvert le week-end",
+      "answerExample": "Donnez-moi les niveaux en USDT, pas en pourcentage",
+      "noNote": "Rien pour l’instant",
+      "nothing": "Rien pour l’instant. Dites-lui comment vous tradez.",
+      "nothingMore": "Une règle, votre façon d’aimer les réponses ou une idée que vous suivez. Il demande avant de garder quoi que ce soit.",
+      "off": "La mémoire est désactivée. Votre IA ne reçoit rien de tout cela et ne propose plus de retenir quoi que ce soit.",
+      "keptDevice": "Conservé sur cet appareil. Votre IA le reçoit avec vos questions.",
+      "keptSynced": "Conservé sur cet appareil et dans votre compte Pairlens. Votre IA le reçoit avec vos questions."
+    },
+    "state": {
+      "waiting": "En attente de {{price}}.",
+      "on": "Active depuis le {{day}}.",
+      "until": "Jusqu’au {{day}}",
+      "ends": "Se termine {{when}}",
+      "ended": "Terminée le {{day}}",
+      "wrong": "Invalidée le {{day}}.",
+      "closedAt": "Clôture à {{price}}",
+      "renew": "La garder 30 jours de plus"
+    },
+    "settings": {
+      "title": "Ce qu’il retient",
+      "description": "Règles, préférences et idées tirées de vos conversations. Il demande avant d’en garder une."
+    },
+    "blank": {
+      "without": "Celle-ci part de zéro",
+      "leaveOut": "Pas cette fois",
+      "bringBack": "Utiliser ce qu’il sait",
+      "askAboutIdea": "Où en est mon idée pour {{symbol}} ?"
+    },
+    "news": {
+      "above": "{{symbol}} a clôturé au-dessus de {{price}}.",
+      "below": "{{symbol}} a clôturé sous {{price}}.",
+      "lineWrong": "{{title}} Vous aviez dit que cela invaliderait votre idée",
+      "lineLong": "{{title}} C’est là que vous vouliez passer long",
+      "lineShort": "{{title}} C’est là que vous vouliez passer short",
+      "moreWrong": "Votre idée était « {{idea}} ». La dernière bougie {{timeframe}} a clôturé à {{close}}.",
+      "moreLong": "C’est là que vous vouliez passer long. Le prix qui invalide votre idée est toujours {{price}}.",
+      "moreShort": "C’est là que vous vouliez passer short. Le prix qui invalide votre idée est toujours {{price}}.",
+      "planLong": "Préparez le long, avec le stop à {{price}}",
+      "planShort": "Préparez le short, avec le stop à {{price}}",
+      "whatChanged": "Qu’est-ce qui a changé depuis que j’ai eu cette idée ?",
+      "wrongOrEarly": "Avais-je tort, ou étais-je en avance ?",
+      "close": "Clore l’idée",
+      "move": "Déplacer la ligne"
+    }
   }
 }

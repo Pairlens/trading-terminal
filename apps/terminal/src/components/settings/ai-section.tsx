@@ -19,6 +19,7 @@ import { TraderNotesBlock } from './trader-notes-block'
 import type { AssistantPlacement } from '@/lib/assistant-core/placement'
 import type { Persona } from '@/components/copilot/persona-menu'
 import { AiSettingsCard } from '@/components/ai/ai-settings-card'
+import { MemorySettings } from '@/components/assistant-memory/memory-settings'
 import { PERSONA_OPTIONS } from '@/components/copilot/persona-menu'
 import { useBillingPortal, useBillingState } from '@/hooks/use-billing'
 import { usePersistedState } from '@/hooks/use-persisted-state'
@@ -81,6 +82,7 @@ export function AiSection() {
       {hostedAiEnabled() ? null : <LegacyPlanCard />}
 
       <TraderNotesBlock />
+      <MemorySettings />
 
       <SettingsBlock
         title={t('settings.ai.persona')}

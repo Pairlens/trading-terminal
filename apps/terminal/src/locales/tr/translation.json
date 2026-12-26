@@ -8290,5 +8290,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Emir defterinde bekleyen"
+  },
+  "assistantMemory": {
+    "full": "Zaten {{total}} şey hatırlıyor. Yer açmak için birini unut.",
+    "mark": "Bunun hakkında söylediğin",
+    "ask": {
+      "remember": "Bunu hatırlasın mı?",
+      "change": "Hatırladığını değiştirelim mi?",
+      "words": "Neyi hatırlasın",
+      "edit": "Sözleri değiştir",
+      "no": "Hayır",
+      "yes": "Hatırla",
+      "keepOld": "Eskisi kalsın",
+      "changeIt": "Değiştir",
+      "keepNumber": "{{value}} kalsın",
+      "changeNumber": "{{value}} yap"
+    },
+    "kept": {
+      "remembered": "Hatırlanıyor",
+      "changed": "Değiştirildi",
+      "until": "Bitiş: {{day}}"
+    },
+    "idea": {
+      "ask": "{{symbol}} için bu fikri saklayalım mı?",
+      "changeAsk": "{{symbol}} fikrini değiştirelim mi?",
+      "keep": "Fikri sakla",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "{{price}} üstünde long",
+      "longBelow": "{{price}} altında long",
+      "shortAbove": "{{price}} üstünde short",
+      "shortBelow": "{{price}} altında short",
+      "wrongBelow": "{{price}} altında geçersiz",
+      "wrongAbove": "{{price}} üstünde geçersiz",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Üstünde long",
+        "longBelow": "Altında long",
+        "shortAbove": "Üstünde short",
+        "shortBelow": "Altında short",
+        "wrongBelow": "Altında geçersiz",
+        "wrongAbove": "Üstünde geçersiz"
+      },
+      "now": "Şu anki fiyat: {{price}}",
+      "candle": "Mum aralığı",
+      "until": "Ne zamana kadar",
+      "checked": "Her {{timeframe}} mum kapanışında bakılır. Bitiş: {{day}}.",
+      "tellEither": "İkisinden biri olunca haber ver",
+      "tellWrong": "Olunca haber ver",
+      "workedOut": "{{prices}} demedin. Bunu asistan hesapladı, kontrol et."
+    },
+    "limit": {
+      "title": "Hatırlatsın mı, durdursun mu?",
+      "why": "Hafıza yalnızca asistana hatırlatır. Sınır ise emrin kendisini durdurur.",
+      "remind": "Yalnızca hatırlat",
+      "setLoss": "{{value}} zarar sınırı koy",
+      "setTrades": "Günde {{value}} sınırı koy",
+      "lossSet": "Zarar sınırı kondu: günde {{value}}. Ulaştığında emirler yarına kadar durur.",
+      "tradesSet": "İşlem sınırı kondu: günde {{value}}. Ulaştığında emirler yarına kadar durur.",
+      "alsoLoss": "Aynı zamanda sınır: günde {{value}}",
+      "alsoTrades": "Aynı zamanda sınır: günde {{value}} işlem"
+    },
+    "list": {
+      "switch": "Hakkımda bir şeyler hatırla",
+      "change": "Değiştir",
+      "forget": "Unut",
+      "forgetAll": "Hepsini unut ({{total}})",
+      "forgotten": "Unutuldu",
+      "forgottenAll": "{{total}} şey unutuldu",
+      "ideas": "Takipteki fikirler",
+      "rules": "Kuralların",
+      "answers": "Nasıl yanıt istersin",
+      "saidOn": "Bunu söylediğin gün: {{day}}",
+      "addedByHand": "Kendin ekledin",
+      "add": "Kendin bir şey ekle",
+      "newRule": "Uyduğum bir kural",
+      "newAnswer": "Nasıl yanıt isterim",
+      "ideaFor": "{{symbol}} için bir fikir",
+      "ruleExample": "Hafta sonu açık perpetual yok",
+      "answerExample": "Seviyeleri yüzde değil, USDT olarak ver",
+      "noNote": "Henüz bir şey yok",
+      "nothing": "Henüz bir şey yok. Nasıl işlem yaptığını anlat.",
+      "nothingMore": "Bir kural, nasıl yanıt istediğin ya da takip ettiğin bir fikir. Bir şey saklamadan önce sorar.",
+      "off": "Hafıza kapalı. Yapay zekân bunların hiçbirini almaz ve bir şey saklamayı da sormaz.",
+      "keptDevice": "Bu cihazda saklanır. Yapay zekân bunu sorularınla birlikte alır.",
+      "keptSynced": "Bu cihazda ve Pairlens hesabında saklanır. Yapay zekân bunu sorularınla birlikte alır."
+    },
+    "state": {
+      "waiting": "{{price}} bekleniyor.",
+      "on": "{{day}} tarihinden beri geçerli.",
+      "until": "Bitiş: {{day}}",
+      "ends": "{{when}} bitiyor",
+      "ended": "{{day}} tarihinde bitti",
+      "wrong": "{{day}} tarihinde çürütüldü.",
+      "closedAt": "Kapanış: {{price}}",
+      "renew": "30 gün daha sakla"
+    },
+    "settings": {
+      "title": "Neleri hatırlıyor",
+      "description": "Sohbetlerinden kurallar, tercihler ve fikirler. Birini saklamadan önce sorar."
+    },
+    "blank": {
+      "without": "Bu sohbet sıfırdan başlıyor",
+      "leaveOut": "Bu sefer değil",
+      "bringBack": "Bildiklerini kullan",
+      "askAboutIdea": "{{symbol}} fikrim ne durumda?"
+    },
+    "news": {
+      "above": "{{symbol}} {{price}} üstünde kapandı.",
+      "below": "{{symbol}} {{price}} altında kapandı.",
+      "lineWrong": "{{title}} Bunun fikrini çürüteceğini söylemiştin",
+      "lineLong": "{{title}} Orada long açmak istiyordun",
+      "lineShort": "{{title}} Orada short açmak istiyordun",
+      "moreWrong": "Fikrin “{{idea}}” idi. Son {{timeframe}} mum kapanışı: {{close}}.",
+      "moreLong": "Orada long açmak istiyordun. Fikrini çürütecek fiyat hâlâ {{price}}.",
+      "moreShort": "Orada short açmak istiyordun. Fikrini çürütecek fiyat hâlâ {{price}}.",
+      "planLong": "Long’u planla, stop {{price}} olsun",
+      "planShort": "Short’u planla, stop {{price}} olsun",
+      "whatChanged": "Bu fikirden beri ne değişti?",
+      "wrongOrEarly": "Yanıldım mı, erken mi davrandım?",
+      "close": "Fikri kapat",
+      "move": "Çizgiyi taşı"
+    }
   }
 }

@@ -108,6 +108,7 @@ export function applyJudged(
             state,
             turned,
             checkedTo,
+            news: item.news || (item.state !== state && item.idea.tell),
             updatedAt: item.state === state ? item.updatedAt : now,
           }
         : item,

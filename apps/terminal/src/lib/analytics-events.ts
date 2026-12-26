@@ -303,6 +303,36 @@ export interface AnalyticsEvents {
     replaces: boolean
     limit: boolean
   }
+  /**
+   * What they said to that card, and whether they changed the words or the
+   * prices first. The first number to look at: does it ask about things
+   * people want kept?
+   */
+  assistant_memory_answered: {
+    kind: 'rule' | 'answer' | 'idea'
+    answer: 'kept' | 'declined' | 'undone'
+    edited: boolean
+  }
+  /** "Remind you, or stop you?" Which limit it was, never the number. */
+  assistant_memory_limit: {
+    kind: 'daily_loss_percent' | 'trades_per_day'
+    answer: 'set' | 'reminds'
+  }
+  /** Somebody opened the list of what it knows, and from where. */
+  assistant_memory_opened: { via: 'blank' | 'mark' | 'news' }
+  /** Something typed into the list by hand, without the assistant asking. */
+  assistant_memory_added: { kind: 'rule' | 'answer' | 'idea' }
+  /** A conversation started without any of it. */
+  assistant_memory_left_out: Record<string, never>
+  /**
+   * The price of an idea was reached. Never which coin or price. `news_opened`
+   * says whether the window opened on it, which is the point of telling.
+   */
+  assistant_idea_turned: { to: 'on' | 'wrong' }
+  assistant_idea_news: {
+    to: 'on' | 'wrong'
+    answer: 'shown' | 'asked' | 'closed' | 'moved'
+  }
   /** Something remembered was forgotten, in the chat or in the list. */
   assistant_memory_forgotten: { count: number; via: 'chat' | 'list' }
   /**

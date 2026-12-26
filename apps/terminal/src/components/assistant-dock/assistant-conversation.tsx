@@ -26,21 +26,18 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from '@tanstack/react-router'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import { Chat, useChat } from '@ai-sdk/react'
 import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai'
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Gauge,
-  Plug,
-  RefreshCw,
-  UserRound,
-} from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Gauge, Plug, RefreshCw } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 import { parseBillingErrorCode } from '@pairlens/shared/billing-types'
+import {
+  formatMarketRef,
+  parseMarketRefPath,
+} from '@pairlens/shared/market-ref'
 
 import {
   AssistantResearchCard,
@@ -115,9 +112,16 @@ import {
   readQuestion,
 } from '@/components/assistant/assistant-question-card'
 
+import {
+  IdeaNews,
+  MemoryLine,
+  sawIdeaNews,
+  useOpensOnNews,
+} from '@/components/assistant-memory/blank-page'
+import { ForgottenLine } from '@/components/assistant-memory/forgotten-line'
+import { MemoryCard } from '@/components/assistant-memory/memory-card'
 import { AssistantTransport } from '@/lib/assistant-core/assistant-transport'
 import { storedTraderNotes } from '@/lib/ai/trader-notes'
-import { useTraderNotes } from '@/hooks/use-trader-notes'
 import { useAssistantDeps } from '@/lib/assistant-core/assistant-provider'
 import {
   useInstrumentInView,
@@ -127,13 +131,29 @@ import { executeClientTool } from '@/lib/assistant-core/client-tools'
 import { ASSISTANT_ALL_TOOL_LABELS } from '@/lib/assistant-core/tool-labels'
 import { accountForOrder, tradesFromWallet } from '@/lib/copilot/order-account'
 import { humanizeToolName } from '@/lib/copilot/tool-labels'
-import { endsOnQuestion } from '@/lib/assistant-core/memory-tools'
+import {
+  REMEMBER,
+  endsOnQuestion,
+  questionsIn,
+  readMemoryQuestion,
+} from '@/lib/assistant-core/memory-tools'
 import { runSurfaceAction } from '@/lib/assistant-core/surface-tools'
-import { TYPED } from '@/lib/assistant-memory/own-words'
+import {
+  isInPlay,
+  isUsedIn,
+  newsIn,
+  readMemory,
+} from '@/lib/assistant-memory/memory'
+import { ideasFor } from '@/lib/assistant-memory/memory-block'
+import { TYPED, textOfMessage } from '@/lib/assistant-memory/own-words'
 import { deriveRunStatus } from '@/lib/assistant-core/run-status'
 import { hasParkedToolCall } from '@/lib/assistant-core/run-gate'
 import { AssistantChatSessions } from '@/lib/assistant-core/chat-sessions'
 import { getScreenshot } from '@/lib/assistant-core/screenshot-store'
+import {
+  storedMemory,
+  useAssistantMemoryStore,
+} from '@/stores/assistant-memory-store'
 import { useAssistantStore } from '@/stores/assistant-store'
 import { generateConversationTitle } from '@/lib/assistant-core/conversation-title'
 import {
@@ -188,8 +208,8 @@ export type AssistantConversationProps = {
   switcher?: AiSwitcher
   /** Which shell mounted this. */
   surface?: Extract<AiConnectSurface, 'dock' | 'mobile'>
-  /** Opens Settings at the notes about the user; each shell has its own way. */
-  onOpenNotes?: () => void
+  /** Whether the user can see it: open, or the phone's tab on screen. */
+  visible: boolean
 }
 
 /**
@@ -253,6 +273,7 @@ function HostedAiGate(props: AssistantConversationProps) {
  * is what deleting the only thread means.
  */
 function AssistantConversationHost(props: AssistantConversationProps) {
+  useOpensOnNews(props.visible)
   const activeId = useAssistantConversationsStore((state) => state.activeId)
   useLayoutEffect(() => {
     if (!activeId) ensureActiveConversation()
@@ -268,7 +289,7 @@ function AssistantConversationInner({
   onModeChange,
   switcher,
   surface = 'dock',
-  onOpenNotes,
+  visible,
   conversationId,
 }: AssistantConversationProps & { conversationId: string }) {
   const { t } = useTranslation()
@@ -341,6 +362,7 @@ function AssistantConversationInner({
         getDeps: () => depsRef.current,
         getPersona: () => personaRef.current,
         getNotes: storedTraderNotes,
+        getMemory: storedMemory,
       }),
     [],
   )
@@ -630,6 +652,7 @@ function AssistantConversationInner({
     onModeChange?.(mode)
   }, [mode, onModeChange])
 
+  const isBlank = mode === 'blank'
   const closeSwitch = switcher?.close
   const handleSend = useCallback(
     (
@@ -638,6 +661,8 @@ function AssistantConversationInner({
       typed = origin === 'message',
     ) => {
       closeSwitch?.()
+      // Asking is having read what was on the empty page.
+      if (isBlank) sawIdeaNews()
       // No AI connected: keep the question in the thread and show the
       // connect card under it. It is sent by itself once a provider
       // connects. A second message replaces the first rather than queueing
@@ -681,6 +706,7 @@ function AssistantConversationInner({
       setQueued,
       surface,
       closeSwitch,
+      isBlank,
     ],
   )
   handleSendRef.current = handleSend
@@ -863,6 +889,25 @@ function AssistantConversationInner({
         }
       }
 
+      if (tool.toolName === REMEMBER && tool.toolCallId && tool.output) {
+        const question = readMemoryQuestion(tool.output)
+        // Turned down before anybody saw it: there is nothing to tell.
+        if (!question) return <></>
+        return (
+          <MemoryCard
+            ask={tool.toolCallId}
+            conversationId={conversationId}
+            question={question}
+            surface={surface}
+          />
+        )
+      }
+
+      if (tool.toolName === 'forget' && tool.output) {
+        const { items } = readMemory({ items: tool.output.forgotten })
+        return items.length > 0 ? <ForgottenLine items={items} /> : <></>
+      }
+
       if (tool.toolName === 'deep_research') {
         const research = readResearchOutput(tool.output)
         if (research) return <AssistantResearchCard {...research} />
@@ -909,7 +954,7 @@ function AssistantConversationInner({
 
       return null
     },
-    [answerQuestion, addToolOutput, t],
+    [answerQuestion, addToolOutput, conversationId, surface, t],
   )
   // Stable identity for the list: a new callback every token would defeat
   // CopilotChatMessage's memo and re-parse every historical answer.
@@ -924,10 +969,13 @@ function AssistantConversationInner({
   // a prediction event gets asked about, not drawn on.
   const instrument = useInstrumentInView()
   const symbol = instrument?.symbol
+  const hasIdea = useIdeaInView(conversationId)
   const quickActions = useMemo(() => {
     if (symbol)
       return [
-        t('assistantDock.quickPlan', { symbol }),
+        hasIdea
+          ? t('assistantMemory.blank.askAboutIdea', { symbol })
+          : t('assistantDock.quickPlan', { symbol }),
         t('assistantDock.quickLevels', { symbol }),
         t('assistantDock.quickAlert', { symbol }),
         t('assistantDock.quickWhatsMoving'),
@@ -938,7 +986,7 @@ function AssistantConversationInner({
       t('assistantDock.quickPortfolio'),
       t('assistantDock.quickBuildAlert'),
     ]
-  }, [symbol, instrument !== null, t])
+  }, [symbol, hasIdea, instrument !== null, t])
 
   const billingErrorCode = parseBillingErrorCode(error?.message)
   // Whose refusal is it. With the user's own provider the useful errors are
@@ -1013,7 +1061,8 @@ function AssistantConversationInner({
             onRegenerate={status === 'ready' ? handleRegenerate : undefined}
             aiConnected={aiConnected}
             surface={surface}
-            onOpenNotes={onOpenNotes}
+            visible={visible}
+            conversationId={conversationId}
           />
           {error ? (
             <div className="assistant-gutter shrink-0 pb-2">
@@ -1132,24 +1181,6 @@ function AssistantConversationInner({
 
 // ── Message list ─────────────────────────────────────────────────────
 
-/** The way to the notes about the user, under what they could ask. */
-function AboutYou({ onOpen }: { onOpen: () => void }) {
-  const { t } = useTranslation()
-  const [notes] = useTraderNotes()
-  const known = notes.trade.trim() !== '' || notes.answer.trim() !== ''
-  return (
-    <button
-      className="assistant-about-you"
-      data-rise
-      onClick={onOpen}
-      type="button"
-    >
-      <UserRound className="size-4 shrink-0" />
-      {known ? t('assistantDock.notes.edit') : t('assistantDock.notes.add')}
-    </button>
-  )
-}
-
 function AssistantMessageList({
   messages,
   newVoices,
@@ -1163,7 +1194,8 @@ function AssistantMessageList({
   onRegenerate,
   aiConnected,
   surface,
-  onOpenNotes,
+  visible,
+  conversationId,
 }: {
   messages: Array<UIMessage>
   /** Questions that somebody else than before answers, by message id. */
@@ -1182,7 +1214,8 @@ function AssistantMessageList({
   /** False while no provider resolves: the list then carries the connect card. */
   aiConnected: boolean
   surface: Extract<AiConnectSurface, 'dock' | 'mobile'>
-  onOpenNotes?: () => void
+  visible: boolean
+  conversationId: string
 }) {
   const { t } = useTranslation()
   const isStreaming = status === 'streaming' || status === 'submitted'
@@ -1211,16 +1244,28 @@ function AssistantMessageList({
     scrollToBottom()
   }, [jumpSignal, scrollToBottom])
 
+  const news = useAssistantMemoryStore(({ memory }) => newsIn(memory))
+  const quotes = useMemo(() => quotedWords(messages), [messages])
+  const heading = (title: string) =>
+    surface === 'mobile' ? <OpenPage title={title} /> : <h2>{title}</h2>
+
   // A question held for want of an AI is a thread of one: it must be on
   // screen, with the card under it, not hidden behind the empty state.
   if (messages.length === 0 && queued === null) {
+    if (news)
+      return (
+        <div className="assistant-blank flex min-h-0 flex-auto flex-col justify-end overflow-y-auto">
+          <IdeaNews
+            heading={heading}
+            item={news}
+            onAsk={(text) => onQuickAction(text)}
+            visible={visible}
+          />
+        </div>
+      )
     return (
       <div className="assistant-blank flex min-h-0 flex-auto flex-col justify-end overflow-y-auto">
-        {surface === 'mobile' ? (
-          <OpenPage title={t('assistantDock.emptyTitle')} />
-        ) : (
-          <h2>{t('assistantDock.emptyTitle')}</h2>
-        )}
+        {heading(t('assistantDock.emptyTitle'))}
         {/* The starters name what THIS screen can do: an instrument on a
             chart, a workflow on the workflows page. With no AI connected they
             work just the same, the question is kept while one is connected. */}
@@ -1246,7 +1291,7 @@ function AssistantMessageList({
               <ArrowUpRight className="size-4 shrink-0" />
             </button>
           ))}
-          {onOpenNotes ? <AboutYou onOpen={onOpenNotes} /> : null}
+          <MemoryLine conversationId={conversationId} />
         </div>
       </div>
     )
@@ -1279,6 +1324,7 @@ function AssistantMessageList({
                 ) : null}
                 <CopilotChatMessage
                   message={message}
+                  quote={quotes.get(message.id)}
                   toolLabels={ASSISTANT_ALL_TOOL_LABELS}
                   renderToolPart={renderToolPart}
                   // Only the newest answer can be regenerated. Rewriting an
@@ -1482,6 +1528,32 @@ function textOf(message: UIMessage): string {
     }
   }
   return chunks.join('\n')
+}
+
+// ── What was kept ────────────────────────────────────────────────────
+
+/** The words that a card in this conversation asks about, by message id. */
+function quotedWords(messages: Array<UIMessage>): Map<string, string> {
+  const quotes = new Map<string, string>()
+  for (const { source } of messages.flatMap(questionsIn)) {
+    const said = messages.find(({ id }) => id === source.messageId)
+    if (said)
+      quotes.set(said.id, textOfMessage(said).slice(source.start, source.end))
+  }
+  return quotes
+}
+
+/** Whether the instrument on screen has an idea that this thread may know. */
+function useIdeaInView(conversationId: string): boolean {
+  const { pathname } = useLocation()
+  return useAssistantMemoryStore(({ memory }) => {
+    if (!isUsedIn(memory, conversationId)) return false
+    const ref = parseMarketRefPath(pathname)
+    const now = Date.now()
+    return ideasFor(memory, ref && formatMarketRef(ref), now).some((item) =>
+      isInPlay(item, now),
+    )
+  })
 }
 
 // ── Pending question ─────────────────────────────────────────────────

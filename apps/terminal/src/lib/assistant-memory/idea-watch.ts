@@ -16,6 +16,9 @@ import {
   useAssistantMemoryStore,
 } from '@/stores/assistant-memory-store'
 
+/** Its entries in the notification log, which the assistant itself announces. */
+export const IDEA_EVENT = 'assistant-idea'
+
 /** A venue needs a moment to settle a candle that has just closed. */
 const SETTLE_MS = 5_000
 /** First wait when a venue had no answer. It doubles from there. */

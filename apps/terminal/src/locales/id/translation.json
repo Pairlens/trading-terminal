@@ -8290,5 +8290,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Menunggu di order book"
+  },
+  "assistantMemory": {
+    "full": "Asisten sudah mengingat {{total}} hal. Lupakan satu agar ada tempat.",
+    "mark": "Yang Anda katakan tentang ini",
+    "ask": {
+      "remember": "Ingat ini?",
+      "change": "Ubah yang diingatnya?",
+      "words": "Yang perlu diingat",
+      "edit": "Ubah kata-katanya",
+      "no": "Tidak",
+      "yes": "Ingat",
+      "keepOld": "Pakai yang lama",
+      "changeIt": "Ubah",
+      "keepNumber": "Tetap {{value}}",
+      "changeNumber": "Ubah ke {{value}}"
+    },
+    "kept": {
+      "remembered": "Diingat",
+      "changed": "Diubah",
+      "until": "Disimpan sampai {{day}}"
+    },
+    "idea": {
+      "ask": "Simpan ide ini untuk {{symbol}}?",
+      "changeAsk": "Ubah ide Anda untuk {{symbol}}?",
+      "keep": "Simpan idenya",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long di atas {{price}}",
+      "longBelow": "Long di bawah {{price}}",
+      "shortAbove": "Short di atas {{price}}",
+      "shortBelow": "Short di bawah {{price}}",
+      "wrongBelow": "batal di bawah {{price}}",
+      "wrongAbove": "batal di atas {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long di atas",
+        "longBelow": "Long di bawah",
+        "shortAbove": "Short di atas",
+        "shortBelow": "Short di bawah",
+        "wrongBelow": "Batal di bawah",
+        "wrongAbove": "Batal di atas"
+      },
+      "now": "Harga sekarang: {{price}}",
+      "candle": "Ukuran candle",
+      "until": "Sampai kapan",
+      "checked": "Diperiksa setiap candle {{timeframe}} ditutup, sampai {{day}}.",
+      "tellEither": "Beri tahu saya kalau salah satunya terjadi",
+      "tellWrong": "Beri tahu saya kalau itu terjadi",
+      "workedOut": "Anda tidak menyebut {{prices}}. Itu hitungan asisten, jadi periksa dulu."
+    },
+    "limit": {
+      "title": "Mengingatkan atau menghentikan?",
+      "why": "Ingatan hanya mengingatkan asisten. Batas menghentikan order itu sendiri.",
+      "remind": "Ingatkan saja",
+      "setLoss": "Pasang batas rugi {{value}}",
+      "setTrades": "Pasang batas {{value}} per hari",
+      "lossSet": "Batas rugi terpasang: {{value}} per hari. Begitu tercapai, order berhenti sampai besok.",
+      "tradesSet": "Batas transaksi terpasang: {{value}} per hari. Begitu tercapai, order berhenti sampai besok.",
+      "alsoLoss": "Juga jadi batas: {{value}} per hari",
+      "alsoTrades": "Juga jadi batas: {{value}} transaksi per hari"
+    },
+    "list": {
+      "switch": "Ingat hal-hal tentang saya",
+      "change": "Ubah",
+      "forget": "Lupakan",
+      "forgetAll": "Lupakan semua ({{total}})",
+      "forgotten": "Dilupakan",
+      "forgottenAll": "{{total}} hal dilupakan",
+      "ideas": "Ide yang berjalan",
+      "rules": "Aturan Anda",
+      "answers": "Jawaban yang Anda suka",
+      "saidOn": "Anda mengatakannya pada {{day}}",
+      "addedByHand": "Anda tambahkan sendiri",
+      "add": "Tambahkan sendiri",
+      "newRule": "Aturan trading saya",
+      "newAnswer": "Jawaban yang saya suka",
+      "ideaFor": "Ide untuk {{symbol}}",
+      "ruleExample": "Tidak ada perp terbuka di akhir pekan",
+      "answerExample": "Beri saya level dalam USDT, bukan persentase",
+      "noNote": "Belum ada",
+      "nothing": "Belum ada. Ceritakan cara Anda trading.",
+      "nothingMore": "Sebuah aturan, jawaban yang Anda suka, atau ide yang sedang Anda ikuti. Asisten bertanya sebelum menyimpan apa pun.",
+      "off": "Ingatan dimatikan. AI Anda tidak menerima apa pun dari sini dan berhenti menawarkan untuk mengingat.",
+      "keptDevice": "Disimpan di perangkat ini. AI Anda menerimanya bersama pertanyaan Anda.",
+      "keptSynced": "Disimpan di perangkat ini dan di akun Pairlens Anda. AI Anda menerimanya bersama pertanyaan Anda."
+    },
+    "state": {
+      "waiting": "Menunggu {{price}}.",
+      "on": "Aktif sejak {{day}}.",
+      "until": "Sampai {{day}}",
+      "ends": "Berakhir {{when}}",
+      "ended": "Berakhir pada {{day}}",
+      "wrong": "Terbukti salah pada {{day}}.",
+      "closedAt": "Ditutup di {{price}}",
+      "renew": "Simpan 30 hari lagi"
+    },
+    "settings": {
+      "title": "Yang diingatnya",
+      "description": "Aturan, preferensi, dan ide dari percakapan Anda. Asisten bertanya sebelum menyimpannya."
+    },
+    "blank": {
+      "without": "Yang ini mulai dari nol",
+      "leaveOut": "Kali ini tidak",
+      "bringBack": "Pakai yang sudah diketahui",
+      "askAboutIdea": "Bagaimana ide saya untuk {{symbol}}?"
+    },
+    "news": {
+      "above": "{{symbol}} ditutup di atas {{price}}.",
+      "below": "{{symbol}} ditutup di bawah {{price}}.",
+      "lineWrong": "{{title}} Anda pernah bilang itu membatalkan ide Anda",
+      "lineLong": "{{title}} Di situ Anda ingin masuk long",
+      "lineShort": "{{title}} Di situ Anda ingin masuk short",
+      "moreWrong": "Ide Anda adalah “{{idea}}”. Candle {{timeframe}} terakhir ditutup di {{close}}.",
+      "moreLong": "Di situ Anda ingin masuk long. Harga yang membatalkan ide Anda tetap {{price}}.",
+      "moreShort": "Di situ Anda ingin masuk short. Harga yang membatalkan ide Anda tetap {{price}}.",
+      "planLong": "Rencanakan long, dengan stop di {{price}}",
+      "planShort": "Rencanakan short, dengan stop di {{price}}",
+      "whatChanged": "Apa yang berubah sejak saya punya ide ini?",
+      "wrongOrEarly": "Saya salah, atau terlalu cepat?",
+      "close": "Tutup idenya",
+      "move": "Pindahkan garisnya"
+    }
   }
 }

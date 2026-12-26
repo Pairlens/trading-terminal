@@ -8,12 +8,10 @@ import { cn } from '@pairlens/ui/lib/utils'
 
 import { SettingsBlock } from './settings-kit'
 import type { TraderNotes } from '@/lib/ai/trader-notes'
-import { useCloudSyncPreferences } from '@/hooks/use-cloud-sync'
+import { useAssistantSynced } from '@/hooks/use-assistant-synced'
 import { useTraderNotes } from '@/hooks/use-trader-notes'
 import { NOTE_LIMIT } from '@/lib/ai/trader-notes'
 import { track } from '@/lib/analytics-events'
-import { useOptimisticSession } from '@/lib/session'
-import { isDomainSyncEnabled } from '@/lib/sync/sync-preferences'
 
 /** Say how much room is left only once it is running out. */
 const NEARLY_FULL = NOTE_LIMIT * 0.8
@@ -28,10 +26,7 @@ const NEARLY_FULL = NOTE_LIMIT * 0.8
 export function TraderNotesBlock() {
   const { t } = useTranslation()
   const [notes, change] = useTraderNotes()
-  const { session } = useOptimisticSession()
-  // Subscribed, so the line is right the moment the switch moves.
-  useCloudSyncPreferences()
-  const synced = session !== null && isDomainSyncEnabled('assistant')
+  const synced = useAssistantSynced()
 
   // What the notes were when a field was entered, to tell a visit from a change.
   const before = useRef(notes)

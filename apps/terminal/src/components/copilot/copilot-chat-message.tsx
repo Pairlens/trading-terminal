@@ -61,10 +61,12 @@ import {
 import { AssistantWork } from '@/components/assistant-dock/assistant-work'
 import { ShowWord, shownBy } from '@/components/assistant-dock/show-word'
 import { UserTurn } from '@/components/assistant-dock/user-turn'
+import { MemoryMark } from '@/components/assistant-memory/memory-mark'
 import { readAnswerer } from '@/lib/ai/answered-by'
 import { readAnswerUsage } from '@/lib/ai/answer-usage'
 import { track } from '@/lib/analytics-events'
 import { OPEN_TOOLS } from '@/lib/assistant-core/tool-sets'
+import { memoryLinked } from '@/lib/assistant-memory/memory-block'
 
 type CopilotChatMessageProps = {
   message: UIMessage
@@ -83,6 +85,8 @@ type CopilotChatMessageProps = {
   onRegenerate?: () => void
   /** The answer is still being written. Only ever the last message. */
   live?: boolean
+  /** The part of what the user wrote that a card asks to remember. */
+  quote?: string
 }
 
 /** What a message folds down to before anything is rendered. */
@@ -98,6 +102,7 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
   renderToolPart,
   onRegenerate,
   live = false,
+  quote,
 }: CopilotChatMessageProps) {
   const isUser = message.role === 'user'
   const blocks = toMessageBlocks(message, renderToolPart)
@@ -139,7 +144,7 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
         switch (block.kind) {
           case 'text':
             return isUser ? (
-              <UserTurn key={block.key} text={block.text} />
+              <UserTurn key={block.key} quote={quote} text={block.text} />
             ) : (
               <div
                 key={block.key}
@@ -159,7 +164,8 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
             )
           case 'node':
             return (
-              <div key={block.key} className="w-full min-w-0">
+              // A card that was answered may have nothing left to show.
+              <div key={block.key} className="w-full min-w-0 empty:hidden">
                 {block.node}
               </div>
             )
@@ -547,6 +553,8 @@ const MARKDOWN_COMPONENTS: Components = {
   a: ({ children, href }) => {
     const shown = shownBy(href)
     if (shown) return <ShowWord target={shown}>{children}</ShowWord>
+    const remembered = memoryLinked(href)
+    if (remembered) return <MemoryMark id={remembered} />
     return (
       <a
         href={href}

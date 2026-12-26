@@ -8290,5 +8290,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Aguardando no livro de ordens"
+  },
+  "assistantMemory": {
+    "full": "Ele já se lembra de {{total}} coisas. Esqueça uma para abrir espaço.",
+    "mark": "O que disse sobre isto",
+    "ask": {
+      "remember": "Lembrar isto?",
+      "change": "Mudar o que ele lembra?",
+      "words": "O que lembrar",
+      "edit": "Mudar as palavras",
+      "no": "Não",
+      "yes": "Lembrar",
+      "keepOld": "Manter o antigo",
+      "changeIt": "Mudar",
+      "keepNumber": "Manter {{value}}",
+      "changeNumber": "Mudar para {{value}}"
+    },
+    "kept": {
+      "remembered": "Lembrado",
+      "changed": "Alterado",
+      "until": "Guardada até {{day}}"
+    },
+    "idea": {
+      "ask": "Guardar esta ideia para {{symbol}}?",
+      "changeAsk": "Mudar a sua ideia para {{symbol}}?",
+      "keep": "Guardar a ideia",
+      "long": "Compra",
+      "short": "Venda",
+      "longAbove": "Compra acima de {{price}}",
+      "longBelow": "Compra abaixo de {{price}}",
+      "shortAbove": "Venda acima de {{price}}",
+      "shortBelow": "Venda abaixo de {{price}}",
+      "wrongBelow": "inválida abaixo de {{price}}",
+      "wrongAbove": "inválida acima de {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Compra acima de",
+        "longBelow": "Compra abaixo de",
+        "shortAbove": "Venda acima de",
+        "shortBelow": "Venda abaixo de",
+        "wrongBelow": "Inválida abaixo de",
+        "wrongAbove": "Inválida acima de"
+      },
+      "now": "Preço agora: {{price}}",
+      "candle": "Tamanho do candle",
+      "until": "Até quando",
+      "checked": "Verificada quando um candle de {{timeframe}} fecha, até {{day}}.",
+      "tellEither": "Avisar-me quando uma das duas acontecer",
+      "tellWrong": "Avisar-me quando acontecer",
+      "workedOut": "Não disse {{prices}}. Foi um cálculo do assistente, por isso confira."
+    },
+    "limit": {
+      "title": "Lembrar ou travar?",
+      "why": "Uma memória só serve de lembrete ao assistente. Um limite trava a própria ordem.",
+      "remind": "Só lembrar",
+      "setLoss": "Limitar a perda a {{value}}",
+      "setTrades": "Definir um limite de {{value}} por dia",
+      "lossSet": "Limite de perda definido: {{value}} por dia. Ao atingi-lo, as ordens param até amanhã.",
+      "tradesSet": "Limite de operações definido: {{value}} por dia. Ao atingi-lo, as ordens param até amanhã.",
+      "alsoLoss": "Também é um limite: {{value}} por dia",
+      "alsoTrades": "Também é um limite: {{value}} operações por dia"
+    },
+    "list": {
+      "switch": "Lembrar coisas sobre mim",
+      "change": "Mudar",
+      "forget": "Esquecer",
+      "forgetAll": "Esquecer tudo ({{total}})",
+      "forgotten": "Esquecido",
+      "forgottenAll": "{{total}} esquecidos",
+      "ideas": "Ideias em jogo",
+      "rules": "As suas regras",
+      "answers": "Como gosta das respostas",
+      "saidOn": "Disse isto em {{day}}",
+      "addedByHand": "Adicionado à mão",
+      "add": "Adicionar algo à mão",
+      "newRule": "Uma regra que sigo",
+      "newAnswer": "Como gosto das respostas",
+      "ideaFor": "Uma ideia para {{symbol}}",
+      "ruleExample": "Sem perpétuos abertos no fim de semana",
+      "answerExample": "Dê-me os níveis em USDT, não em percentagem",
+      "noNote": "Ainda nada",
+      "nothing": "Ainda nada. Conte-lhe como negoceia.",
+      "nothingMore": "Uma regra, como gosta das respostas ou uma ideia que acompanha. Ele pergunta antes de guardar seja o que for.",
+      "off": "A memória está desligada. A sua IA não recebe nada disto e deixa de perguntar se deve guardar coisas.",
+      "keptDevice": "Fica neste dispositivo. A sua IA recebe-o com as suas perguntas.",
+      "keptSynced": "Fica neste dispositivo e na sua conta Pairlens. A sua IA recebe-o com as suas perguntas."
+    },
+    "state": {
+      "waiting": "À espera de {{price}}.",
+      "on": "Ativa desde {{day}}.",
+      "until": "Até {{day}}",
+      "ends": "Termina {{when}}",
+      "ended": "Terminou em {{day}}",
+      "wrong": "Invalidada em {{day}}.",
+      "closedAt": "Fechou em {{price}}",
+      "renew": "Guardar mais 30 dias"
+    },
+    "settings": {
+      "title": "O que ele lembra",
+      "description": "Regras, preferências e ideias das suas conversas. Ele pergunta antes de guardar cada uma."
+    },
+    "blank": {
+      "without": "Esta começa do zero",
+      "leaveOut": "Desta vez não",
+      "bringBack": "Usar o que ele sabe",
+      "askAboutIdea": "Como está a minha ideia para {{symbol}}?"
+    },
+    "news": {
+      "above": "{{symbol}} fechou acima de {{price}}.",
+      "below": "{{symbol}} fechou abaixo de {{price}}.",
+      "lineWrong": "{{title}} Tinha dito que isso invalidava a sua ideia",
+      "lineLong": "{{title}} Era aí que queria comprar",
+      "lineShort": "{{title}} Era aí que queria vender",
+      "moreWrong": "A sua ideia era “{{idea}}”. O último candle de {{timeframe}} fechou em {{close}}.",
+      "moreLong": "Era aí que queria comprar. O preço que invalida a sua ideia continua a ser {{price}}.",
+      "moreShort": "Era aí que queria vender. O preço que invalida a sua ideia continua a ser {{price}}.",
+      "planLong": "Planeje a compra, com o stop em {{price}}",
+      "planShort": "Planeje a venda, com o stop em {{price}}",
+      "whatChanged": "O que mudou desde que tive a ideia?",
+      "wrongOrEarly": "Errei ou adiantei-me?",
+      "close": "Fechar a ideia",
+      "move": "Mover a linha"
+    }
   }
 }

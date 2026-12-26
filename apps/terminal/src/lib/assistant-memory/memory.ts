@@ -34,7 +34,7 @@ export const IDEA_LIFE_MS = 30 * 24 * 60 * 60_000
 
 /** How long a forgotten one is remembered as gone, for the other devices. */
 const GONE_LIFE_MS = 90 * 24 * 60 * 60_000
-const DECLINED_LIMIT = 50
+const DECLINED_LIMIT = 100
 const WITHOUT_LIMIT = 50
 
 export type MemoryKind = 'rule' | 'answer' | 'idea'
@@ -55,7 +55,20 @@ type MemoryBase = {
   updatedAt: number
 }
 
-export type TextMemory = MemoryBase & { kind: 'rule' | 'answer' }
+/** The limits of the terminal that a rule can say in other words. */
+export const LIMIT_KINDS = ['daily_loss_percent', 'trades_per_day'] as const
+
+export type RuleLimit = { kind: (typeof LIMIT_KINDS)[number]; value: number }
+
+export type TextMemory = MemoryBase & {
+  kind: 'rule' | 'answer'
+  /**
+   * Whether the rule became a real limit too. `reminds` is somebody who was
+   * asked and wanted the words only; null is somebody who was not asked.
+   * The limit itself lives in the risk settings, and this never sets it.
+   */
+  limit: RuleLimit | 'reminds' | null
+}
 
 /**
  * Waiting for its price, on, or proven wrong. An idea that somebody already
@@ -87,6 +100,8 @@ export type IdeaMemory = MemoryBase & {
   turned: { at: number; close: number } | null
   /** Candles that closed up to here have been looked at. */
   checkedTo: number
+  /** It turned, they wanted to hear of it, and have not seen it yet. */
+  news: boolean
 }
 
 export type Memory = TextMemory | IdeaMemory
@@ -94,7 +109,10 @@ export type Memory = TextMemory | IdeaMemory
 export type AssistantMemory = {
   on: boolean
   items: Array<Memory>
-  /** Cards that were answered with no: what they asked, so it is not asked again. */
+  /**
+   * Cards that are done with. The ones answered with no keep what they asked,
+   * so it is not asked again.
+   */
   declined: Array<{ ask: string; words: string }>
   /** Forgotten ones, so that another device does not bring them back. */
   gone: Array<{ id: string; at: number }>
@@ -151,6 +169,12 @@ export function readIdea(value: unknown): Idea | null {
   }
 }
 
+export function readLimit(value: unknown): RuleLimit | null {
+  const { kind, value: at } = (value ?? {}) as Partial<RuleLimit>
+  const known = LIMIT_KINDS.find((one) => one === kind)
+  return known && isPrice(at) ? { kind: known, value: at } : null
+}
+
 function readItem(raw: Record<string, unknown>): Memory | null {
   const { id, kind, createdAt, updatedAt, ask } = raw
   if (typeof id !== 'string' || !id || !isNumber(createdAt)) return null
@@ -172,7 +196,10 @@ function readItem(raw: Record<string, unknown>): Memory | null {
     createdAt,
     updatedAt: isNumber(updatedAt) ? updatedAt : createdAt,
   }
-  if (kind === 'rule' || kind === 'answer') return { ...base, kind }
+  if (kind === 'rule' || kind === 'answer') {
+    const limit = raw['limit'] === 'reminds' ? 'reminds' : null
+    return { ...base, kind, limit: limit ?? readLimit(raw['limit']) }
+  }
   if (kind !== 'idea') return null
   const idea = readIdea(raw['idea'])
   if (!idea) return null
@@ -193,6 +220,7 @@ function readItem(raw: Record<string, unknown>): Memory | null {
         ? { at: turned.at, close: turned.close }
         : null,
     checkedTo: isNumber(raw['checkedTo']) ? raw['checkedTo'] : createdAt,
+    news: raw['news'] === true,
   }
 }
 
@@ -304,14 +332,29 @@ export function keep(
       state: idea.startsAt ? 'waiting' : 'on',
       turned: null,
       checkedTo: now,
+      news: false,
     }
-  } else next = { ...base, kind: entry.kind }
+  } else next = { ...base, kind: entry.kind, limit: null }
   return {
     ...memory,
+    declined: settled(memory.declined, old),
     items: old
       ? memory.items.map((item) => (item === old ? next : item))
       : [...memory.items, next],
   }
+}
+
+/** The card something was kept from says nothing more once it is gone. */
+function settled(
+  declined: AssistantMemory['declined'],
+  ...items: ReadonlyArray<Memory | undefined>
+): AssistantMemory['declined'] {
+  const done = items.flatMap((item) =>
+    item?.ask ? [{ ask: item.ask, words: '' }] : [],
+  )
+  return done.length > 0
+    ? [...declined, ...done].slice(-DECLINED_LIMIT)
+    : declined
 }
 
 export function forget(
@@ -324,6 +367,7 @@ export function forget(
   return {
     ...memory,
     items: memory.items.filter((item) => !leaving.includes(item)),
+    declined: settled(memory.declined, ...leaving),
     gone: [
       ...memory.gone.filter(({ at }) => now - at < GONE_LIFE_MS),
       ...leaving.map(({ id }) => ({ id, at: now })),
@@ -331,20 +375,49 @@ export function forget(
   }
 }
 
-/** Put back exactly what was there: Undo, right after keeping or forgetting. */
-export function restore(
+/**
+ * Take back a yes: what was kept is gone, what it replaced is there again, and
+ * the card asks once more.
+ */
+export function unkeep(
   memory: AssistantMemory,
-  item: Memory,
+  id: string,
+  replaced: Memory | undefined,
   now: number,
 ): AssistantMemory {
-  const back = { ...item, updatedAt: now }
-  const there = memory.items.some(({ id }) => id === item.id)
+  if (replaced) return restore(memory, replaced, now)
+  const { declined } = memory
+  return { ...forget(memory, [id], now), declined }
+}
+
+/**
+ * Put back exactly what was there: Undo, right after keeping or forgetting.
+ * `order` is the list as it was, so that it goes back to its own place.
+ */
+export function restore(
+  memory: AssistantMemory,
+  back: Memory | ReadonlyArray<Memory>,
+  now: number,
+  order: ReadonlyArray<string> = [],
+): AssistantMemory {
+  const returning = new Map(
+    [back].flat().map((item) => [item.id, { ...item, updatedAt: now }]),
+  )
+  const items = new Map(memory.items.map((item) => [item.id, item]))
+  for (const [id, item] of returning) items.set(id, item)
+  const place = (id: string) => {
+    const at = order.indexOf(id)
+    return at < 0 ? Infinity : at
+  }
+  const asks = new Set([...returning.values()].map(({ ask }) => ask))
   return {
     ...memory,
-    items: there
-      ? memory.items.map((old) => (old.id === item.id ? back : old))
-      : [...memory.items, back],
-    gone: memory.gone.filter(({ id }) => id !== item.id),
+    items: [...items.values()].sort((a, b) => {
+      const [first, second] = [place(a.id), place(b.id)]
+      return first === second ? 0 : first - second
+    }),
+    declined: memory.declined.filter(({ ask }) => !asks.has(ask)),
+    gone: memory.gone.filter(({ id }) => !returning.has(id)),
   }
 }
 
@@ -359,6 +432,42 @@ export function decline(
       ...memory.declined.filter((entry) => entry.ask !== ask),
       { ask, words: bareWords(words) },
     ].slice(-DECLINED_LIMIT),
+  }
+}
+
+/** What they said to "remind you, or stop you?". */
+export function answerLimit(
+  memory: AssistantMemory,
+  id: string,
+  limit: RuleLimit | 'reminds',
+  now: number,
+): AssistantMemory {
+  return {
+    ...memory,
+    items: memory.items.map((item) =>
+      item.id === id && item.kind !== 'idea'
+        ? { ...item, limit, updatedAt: now }
+        : item,
+    ),
+  }
+}
+
+/** Other words for the same thing. */
+export function reword(
+  memory: AssistantMemory,
+  id: string,
+  words: string,
+  now: number,
+): AssistantMemory {
+  const text = cleanText(words)
+  if (!text) return memory
+  return {
+    ...memory,
+    items: memory.items.map((item) =>
+      item.id === id && item.text !== text
+        ? { ...item, text, updatedAt: now }
+        : item,
+    ),
   }
 }
 
@@ -385,6 +494,45 @@ export function changeIdea(
     items: memory.items.map((item) =>
       item.id === id && item.kind === 'idea'
         ? { ...change(item), updatedAt: now }
+        : item,
+    ),
+  }
+}
+
+/** Other prices are another idea: it starts waiting again from here. */
+export function reviseIdea(
+  memory: AssistantMemory,
+  id: string,
+  idea: Idea,
+  text: string,
+  now: number,
+): AssistantMemory {
+  const next = readIdea(idea)
+  if (!next) return memory
+  return changeIdea(memory, id, now, (item) => ({
+    ...item,
+    text: cleanText(text) ?? item.text,
+    idea: next,
+    state: next.startsAt ? 'waiting' : 'on',
+    turned: null,
+    checkedTo: now,
+    news: false,
+  }))
+}
+
+/** They have seen what the price did. */
+export function seen(
+  memory: AssistantMemory,
+  ids: ReadonlyArray<string>,
+  now: number,
+): AssistantMemory {
+  if (!ideasIn(memory).some(({ id, news }) => news && ids.includes(id)))
+    return memory
+  return {
+    ...memory,
+    items: memory.items.map((item) =>
+      item.kind === 'idea' && item.news && ids.includes(item.id)
+        ? { ...item, news: false, updatedAt: now }
         : item,
     ),
   }
@@ -419,29 +567,52 @@ export function ideasIn({ items }: AssistantMemory): Array<IdeaMemory> {
   return items.filter((item) => item.kind === 'idea')
 }
 
+/** The last idea whose price was reached without them having seen it. */
+export function newsIn(memory: AssistantMemory): IdeaMemory | null {
+  if (!memory.on) return null
+  const at = ({ turned }: IdeaMemory) => turned?.at ?? 0
+  return ideasIn(memory)
+    .filter(({ news }) => news)
+    .reduce<IdeaMemory | null>(
+      (last, item) => (last && at(last) >= at(item) ? last : item),
+      null,
+    )
+}
+
 /** Still worth looking at: neither proven wrong nor past its month. */
 export function isInPlay({ state, idea }: IdeaMemory, now: number): boolean {
   return state !== 'wrong' && now < idea.until
 }
 
 /**
- * The size of the bars an idea waits for, from the chart it was said over and
- * what its venue has. Under a quarter of an hour every wick is a close, and
- * over a day the answer comes a week late.
+ * The sizes of bar an idea can wait for, out of what its venue has. Under a
+ * quarter of an hour every wick is a close, and over a day the answer comes a
+ * week late.
  */
-export function ideaTimeframe(
-  chart: string | null | undefined,
+export function ideaTimeframes(
   served: ReadonlyArray<string> = [],
-): Timeframe {
+): Array<Timeframe> {
   const length = (timeframe: Timeframe) => TIMEFRAME_TO_MS[timeframe]
-  const wanted = length(isTimeframe(chart) ? chart : '4h')
-  const usable = (served.length > 0 ? served : TIMEFRAMES)
+  return (served.length > 0 ? served : TIMEFRAMES)
     .filter(isTimeframe)
     .filter(
       (one) => length(one) >= length('15m') && length(one) <= length('1d'),
     )
     .sort((a, b) => length(a) - length(b))
-  return usable.find((one) => length(one) >= wanted) ?? usable.at(-1) ?? '1d'
+}
+
+/** The one that is closest to the chart it was said over. */
+export function ideaTimeframe(
+  chart: string | null | undefined,
+  served?: ReadonlyArray<string>,
+): Timeframe {
+  const usable = ideaTimeframes(served)
+  const wanted = TIMEFRAME_TO_MS[isTimeframe(chart) ? chart : '4h']
+  return (
+    usable.find((one) => TIMEFRAME_TO_MS[one] >= wanted) ??
+    usable.at(-1) ??
+    '1d'
+  )
 }
 
 /**

@@ -205,26 +205,6 @@
     transform: translate(2px, -2px);
   }
 
-  /* Not a question, so not a tile: the way to what it knows about you. */
-  .assistant-about-you {
-    display: flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 8px;
-    min-height: 36px;
-    margin-top: 2px;
-    padding: 0 14px;
-    border-radius: 12px;
-    font-size: 13.5px;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.15s;
-  }
-  .assistant-about-you:hover {
-    background: color-mix(in srgb, var(--ink) 11%, transparent);
-  }
-
   /* Under a question nobody can answer yet: the ways to connect an AI, on the
      colour of everything that waits for you. */
   .ai-doors {

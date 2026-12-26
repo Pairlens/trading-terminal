@@ -55,7 +55,7 @@ import { memo, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 
-import { useMobileActions } from '../mobile-focus-context'
+import { useMobileNav } from '../mobile-focus-context'
 import { PRESS } from '../primitives/press'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import type { AiSwitcher } from '@/components/ai/use-ai-switcher'
@@ -65,8 +65,10 @@ import { AiProviderChip } from '@/components/ai/ai-provider-chip'
 import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
 import { AssistantConversationList } from '@/components/assistant-dock/assistant-conversation-list'
 import { HistoryChip } from '@/components/assistant-dock/history-chip'
+import { sawIdeaNews } from '@/components/assistant-memory/blank-page'
+import { MemoryList } from '@/components/assistant-memory/memory-list'
 import { useAssistantConversationsStore } from '@/stores/assistant-conversations-store'
-import { askAssistant } from '@/stores/assistant-store'
+import { askAssistant, useAssistantStore } from '@/stores/assistant-store'
 import { track } from '@/lib/analytics-events'
 
 export default memo(function MobileAssistantPanel() {
@@ -88,7 +90,9 @@ export default memo(function MobileAssistantPanel() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const [mode, setMode] = useState<AssistantConversationMode>('blank')
   const switcher = useAiSwitcher()
-  const { pushOverlay } = useMobileActions()
+  const visible = useMobileNav().activeTab === 'copilot'
+  const knows = useAssistantStore((state) => state.knows)
+  const hideMemory = useAssistantStore((state) => state.hideMemory)
   const create = useAssistantConversationsStore((state) => state.create)
   const conversationCount = useAssistantConversationsStore(
     (state) => state.conversations.length,
@@ -96,7 +100,10 @@ export default memo(function MobileAssistantPanel() {
   const startNew = () => {
     setHistoryOpen(false)
     // An empty thread is a new conversation already.
-    if (mode === 'blank') return
+    if (mode === 'blank') {
+      sawIdeaNews()
+      return
+    }
     create()
     track('assistant_conversation_action', {
       action: 'created',
@@ -108,7 +115,7 @@ export default memo(function MobileAssistantPanel() {
   return (
     <div
       className="assistant pl-copilot-mobile relative flex h-full min-h-0 flex-col [&_[data-slot=empty-header]]:gap-2 [&_[data-slot=empty]>p]:mt-1 [&_[data-slot=empty]>span>button]:mt-3 [&_[data-slot=empty]]:max-w-[300px] [&_[data-slot=empty]]:gap-3 [&_[data-slot=empty]]:p-0"
-      data-mode={historyOpen && mode === 'blank' ? 'talk' : mode}
+      data-mode={(historyOpen || knows) && mode === 'blank' ? 'talk' : mode}
       onKeyDownCapture={swallowEnter}
     >
       <ThreadControls
@@ -121,11 +128,21 @@ export default memo(function MobileAssistantPanel() {
         onModeChange={setMode}
         surface="mobile"
         switcher={switcher}
-        onOpenNotes={() => pushOverlay({ kind: 'settings', section: 'ai' })}
+        visible={visible}
       />
 
-      {/* Over the panel, not beside it, and not a sheet: it is another page of
-          the same place. */}
+      {/* Over the panel, not beside it, and not a sheet: they are other pages
+          of the same place. */}
+      {knows ? (
+        <div className="pl-copilot-list absolute inset-0 z-20 flex flex-col">
+          <MemoryList
+            key={knows.open}
+            onClose={hideMemory}
+            open={knows.open}
+            size="md"
+          />
+        </div>
+      ) : null}
       {historyOpen ? (
         <div className="pl-copilot-list absolute inset-0 z-20 flex flex-col">
           <AssistantConversationList

@@ -133,9 +133,54 @@
     border-radius: 14px;
     font-size: 16px;
   }
-  .pl-copilot-mobile .assistant-about-you {
+  .pl-copilot-mobile .memory-line {
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 0 0 16px;
+    font-size: 15px;
+  }
+  .pl-copilot-mobile :is(.memory-line .memory-small, .memory-undo) {
+    height: 44px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .pl-copilot-mobile .assistant-blank .memory-news {
+    padding: 30px 16px 0 20px;
+  }
+  .pl-copilot-mobile .memory-news > [data-rise] {
+    padding-inline: 0;
+  }
+  .pl-copilot-mobile .assistant-blank .memory-news h2 {
+    margin-left: -3px;
+    padding: 0;
+  }
+  .pl-copilot-mobile .memory-news p {
+    font-size: 16.5px;
+  }
+  .pl-copilot-mobile .memory-news .idea-ruler {
+    margin-bottom: 20px;
+  }
+  .pl-copilot-mobile .memory-card {
+    padding: 17px;
+    border-radius: 20px;
+  }
+  .pl-copilot-mobile .memory-card h3 {
+    font-size: 25px;
+  }
+  .pl-copilot-mobile .memory-card-words button {
+    width: 44px;
+    height: 44px;
+    margin: 0 -10px 0 0;
+  }
+  .pl-copilot-mobile :is(.memory-card > small, .memory-card p, .idea-tell) {
+    font-size: 14.5px;
+  }
+  .pl-copilot-mobile .memory-kept {
+    border-radius: 20px 20px 20px 6px;
+    font-size: 16px;
+  }
+  .pl-copilot-mobile .memory-said .memory-small {
+    height: 44px;
+    border-radius: 12px;
     font-size: 15px;
   }
   .pl-copilot-mobile .assistant-ask-field {

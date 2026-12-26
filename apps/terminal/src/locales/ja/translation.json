@@ -8290,5 +8290,127 @@
   },
   "liquidityHeatmap": {
     "legend": "板で待っている注文"
+  },
+  "assistantMemory": {
+    "full": "すでに{{total}}件覚えています。空きを作るには、どれか1つを忘れさせてください。",
+    "mark": "これについてあなたが言ったこと",
+    "ask": {
+      "remember": "これを覚えておきますか？",
+      "change": "覚えている内容を変えますか？",
+      "words": "覚えておくこと",
+      "edit": "言葉を直す",
+      "no": "いいえ",
+      "yes": "覚えておく",
+      "keepOld": "前のままにする",
+      "changeIt": "変更する",
+      "keepNumber": "{{value}}のまま",
+      "changeNumber": "{{value}}に変更"
+    },
+    "kept": {
+      "remembered": "覚えました",
+      "changed": "変更しました",
+      "until": "{{day}}まで保存"
+    },
+    "idea": {
+      "ask": "この{{symbol}}のアイデアを残しますか？",
+      "changeAsk": "{{symbol}}のアイデアを変えますか？",
+      "keep": "アイデアを残す",
+      "long": "ロング",
+      "short": "ショート",
+      "longAbove": "{{price}}超えでロング",
+      "longBelow": "{{price}}割れでロング",
+      "shortAbove": "{{price}}超えでショート",
+      "shortBelow": "{{price}}割れでショート",
+      "wrongBelow": "{{price}}割れで無効",
+      "wrongAbove": "{{price}}超えで無効",
+      "both": "{{start}}、{{wrong}}",
+      "label": {
+        "longAbove": "超えたらロング",
+        "longBelow": "割れたらロング",
+        "shortAbove": "超えたらショート",
+        "shortBelow": "割れたらショート",
+        "wrongBelow": "割れたら無効",
+        "wrongAbove": "超えたら無効"
+      },
+      "now": "現在の価格：{{price}}",
+      "candle": "ローソク足の時間足",
+      "until": "いつまで",
+      "checked": "{{timeframe}}のローソク足が確定するたびに確認します。{{day}}まで。",
+      "tellEither": "どちらかが起きたら知らせる",
+      "tellWrong": "起きたら知らせる",
+      "workedOut": "{{prices}}はあなたが言った価格ではなく、アシスタントの計算です。確認してください。"
+    },
+    "limit": {
+      "title": "知らせるだけ？それとも止める？",
+      "why": "記憶はアシスタントへの覚え書きです。上限は注文そのものを止めます。",
+      "remind": "知らせるだけ",
+      "setLoss": "損失上限を{{value}}にする",
+      "setTrades": "1日{{value}}回までにする",
+      "lossSet": "損失上限を設定しました：1日{{value}}。達すると、明日まで注文が止まります。",
+      "tradesSet": "取引回数の上限を設定しました：1日{{value}}回。達すると、明日まで注文が止まります。",
+      "alsoLoss": "上限としても設定済み：1日{{value}}",
+      "alsoTrades": "上限としても設定済み：1日{{value}}回"
+    },
+    "list": {
+      "switch": "私のことを覚えておく",
+      "change": "変更",
+      "forget": "忘れる",
+      "forgetAll": "すべて忘れる（{{total}}件）",
+      "forgotten": "忘れました",
+      "forgottenAll": "{{total}}件を忘れました",
+      "ideas": "進行中のアイデア",
+      "rules": "あなたのルール",
+      "answers": "答え方の好み",
+      "saidOn": "{{day}}に言ったこと",
+      "addedByHand": "自分で追加",
+      "add": "自分で追加する",
+      "newRule": "取引で守るルール",
+      "newAnswer": "答え方の好み",
+      "ideaFor": "{{symbol}}のアイデア",
+      "ruleExample": "週末にパーペチュアルを持ち越さない",
+      "answerExample": "価格水準は％ではなくUSDTで",
+      "noNote": "まだありません",
+      "nothing": "まだありません。取引のやり方を話してみましょう。",
+      "nothingMore": "ルール、答え方の好み、追っているアイデアなど。残す前に必ず確認します。",
+      "off": "記憶はオフです。ここの内容はAIに渡らず、覚えるかどうかも聞かれません。",
+      "keptDevice": "この端末に保存され、質問と一緒にAIに渡ります。",
+      "keptSynced": "この端末とPairlensアカウントに保存され、質問と一緒にAIに渡ります。"
+    },
+    "state": {
+      "waiting": "{{price}}待ち。",
+      "on": "{{day}}から有効。",
+      "until": "{{day}}まで",
+      "ends": "{{when}}に終了",
+      "ended": "{{day}}に終了しました",
+      "wrong": "{{day}}に無効になりました。",
+      "closedAt": "終値 {{price}}",
+      "renew": "あと30日残す"
+    },
+    "settings": {
+      "title": "覚えていること",
+      "description": "会話に出てきたルール、好み、アイデア。残す前に必ず確認します。"
+    },
+    "blank": {
+      "without": "この会話はゼロから始まります",
+      "leaveOut": "今回は使わない",
+      "bringBack": "覚えていることを使う",
+      "askAboutIdea": "{{symbol}}のアイデアはどうなっていますか？"
+    },
+    "news": {
+      "above": "{{symbol}}が{{price}}を上回って確定しました。",
+      "below": "{{symbol}}が{{price}}を下回って確定しました。",
+      "lineWrong": "{{title}}アイデアが無効になると言っていた価格です",
+      "lineLong": "{{title}}ロングで入りたいと言っていた価格です",
+      "lineShort": "{{title}}ショートで入りたいと言っていた価格です",
+      "moreWrong": "あなたのアイデアは「{{idea}}」でした。直近の{{timeframe}}足の終値は{{close}}です。",
+      "moreLong": "ロングで入りたいと言っていた価格です。無効になる価格は{{price}}のままです。",
+      "moreShort": "ショートで入りたいと言っていた価格です。無効になる価格は{{price}}のままです。",
+      "planLong": "ストップを{{price}}に置いてロングを計画して",
+      "planShort": "ストップを{{price}}に置いてショートを計画して",
+      "whatChanged": "このアイデアを考えてから何が変わった？",
+      "wrongOrEarly": "間違っていた？それとも早すぎた？",
+      "close": "アイデアを終える",
+      "move": "ラインを動かす"
+    }
   }
 }

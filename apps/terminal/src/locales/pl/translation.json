@@ -8548,5 +8548,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Czeka w arkuszu zleceń"
+  },
+  "assistantMemory": {
+    "full": "Pamięta już {{total}} rzeczy. Zapomnij jedną, żeby zrobić miejsce.",
+    "mark": "Twoje słowa na ten temat",
+    "ask": {
+      "remember": "Zapamiętać to?",
+      "change": "Zmienić to, co pamięta?",
+      "words": "Co zapamiętać",
+      "edit": "Zmień słowa",
+      "no": "Nie",
+      "yes": "Zapamiętaj",
+      "keepOld": "Zostaw stare",
+      "changeIt": "Zmień",
+      "keepNumber": "Zostaw {{value}}",
+      "changeNumber": "Zmień na {{value}}"
+    },
+    "kept": {
+      "remembered": "Zapamiętane",
+      "changed": "Zmienione",
+      "until": "Zachowany do {{day}}"
+    },
+    "idea": {
+      "ask": "Zachować ten pomysł na {{symbol}}?",
+      "changeAsk": "Zmienić twój pomysł na {{symbol}}?",
+      "keep": "Zachowaj pomysł",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long powyżej {{price}}",
+      "longBelow": "Long poniżej {{price}}",
+      "shortAbove": "Short powyżej {{price}}",
+      "shortBelow": "Short poniżej {{price}}",
+      "wrongBelow": "nieważny poniżej {{price}}",
+      "wrongAbove": "nieważny powyżej {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long powyżej",
+        "longBelow": "Long poniżej",
+        "shortAbove": "Short powyżej",
+        "shortBelow": "Short poniżej",
+        "wrongBelow": "Nieważny poniżej",
+        "wrongAbove": "Nieważny powyżej"
+      },
+      "now": "Cena teraz: {{price}}",
+      "candle": "Interwał świecy",
+      "until": "Do kiedy",
+      "checked": "Sprawdzany po zamknięciu każdej świecy {{timeframe}}, do {{day}}.",
+      "tellEither": "Daj znać, gdy stanie się jedno z dwóch",
+      "tellWrong": "Daj znać, gdy to się stanie",
+      "workedOut": "Ceny {{prices}} nie było w twoich słowach. Asystent ją wyliczył, więc ją sprawdź."
+    },
+    "limit": {
+      "title": "Przypomnieć czy zatrzymać?",
+      "why": "To, co zapamiętane, tylko przypomina asystentowi. Limit zatrzymuje samo zlecenie.",
+      "remind": "Tylko przypominaj",
+      "setLoss": "Ustaw limit straty {{value}}",
+      "setTrades": "Ustaw limit {{value}} dziennie",
+      "lossSet": "Limit straty ustawiony: {{value}} dziennie. Gdy go osiągniesz, zlecenia stają do jutra.",
+      "tradesSet": "Limit transakcji ustawiony: {{value}} dziennie. Gdy go osiągniesz, zlecenia stają do jutra.",
+      "alsoLoss": "Także limit: {{value}} dziennie",
+      "alsoTrades": "Także limit transakcji dziennie: {{value}}"
+    },
+    "list": {
+      "switch": "Zapamiętuj rzeczy o mnie",
+      "change": "Zmień",
+      "forget": "Zapomnij",
+      "forgetAll": "Zapomnij wszystko ({{total}})",
+      "forgotten": "Zapomniane",
+      "forgottenAll": "Zapomniane: {{total}}",
+      "ideas": "Pomysły w grze",
+      "rules": "Twoje zasady",
+      "answers": "Jakie odpowiedzi lubisz",
+      "saidOn": "Twoje słowa z {{day}}",
+      "addedByHand": "Dodane ręcznie",
+      "add": "Dodaj coś samodzielnie",
+      "newRule": "Zasada, której się trzymam",
+      "newAnswer": "Jakie odpowiedzi lubię",
+      "ideaFor": "Pomysł na {{symbol}}",
+      "ruleExample": "Żadnych otwartych perpów na weekend",
+      "answerExample": "Podawaj poziomy w USDT, nie w procentach",
+      "noNote": "Jeszcze nic",
+      "nothing": "Jeszcze nic. Opowiedz mu, jak handlujesz.",
+      "nothingMore": "Zasada, to, jakie odpowiedzi lubisz, albo pomysł, który śledzisz. Zanim coś zachowa, zapyta.",
+      "off": "Pamięć jest wyłączona. Twoja AI nic z tego nie dostaje i przestaje pytać, czy coś zapamiętać.",
+      "keptDevice": "Zostaje na tym urządzeniu. Twoja AI dostaje to z twoimi pytaniami.",
+      "keptSynced": "Zostaje na tym urządzeniu i na twoim koncie Pairlens. Twoja AI dostaje to z twoimi pytaniami."
+    },
+    "state": {
+      "waiting": "Czeka na {{price}}.",
+      "on": "Aktywny od {{day}}.",
+      "until": "Do {{day}}",
+      "ends": "Kończy się {{when}}",
+      "ended": "Zakończony {{day}}",
+      "wrong": "Obalony {{day}}.",
+      "closedAt": "Zamknięcie: {{price}}",
+      "renew": "Zachowaj na kolejne 30 dni"
+    },
+    "settings": {
+      "title": "Co pamięta",
+      "description": "Zasady, preferencje i pomysły z twoich rozmów. Zanim coś zachowa, zapyta."
+    },
+    "blank": {
+      "without": "Ta zaczyna od zera",
+      "leaveOut": "Nie tym razem",
+      "bringBack": "Użyj tego, co wie",
+      "askAboutIdea": "Jak się ma mój pomysł na {{symbol}}?"
+    },
+    "news": {
+      "above": "{{symbol}} zamknął się powyżej {{price}}.",
+      "below": "{{symbol}} zamknął się poniżej {{price}}.",
+      "lineWrong": "{{title}} To miało obalić twój pomysł",
+      "lineLong": "{{title}} Tu miał być twój long",
+      "lineShort": "{{title}} Tu miał być twój short",
+      "moreWrong": "Twój pomysł: „{{idea}}”. Ostatnia świeca {{timeframe}} zamknęła się na {{close}}.",
+      "moreLong": "Tu miał być twój long. Cena, która obala pomysł, to nadal {{price}}.",
+      "moreShort": "Tu miał być twój short. Cena, która obala pomysł, to nadal {{price}}.",
+      "planLong": "Zaplanuj longa ze stopem na {{price}}",
+      "planShort": "Zaplanuj shorta ze stopem na {{price}}",
+      "whatChanged": "Co się zmieniło, odkąd mam ten pomysł?",
+      "wrongOrEarly": "Pomyłka czy za wcześnie?",
+      "close": "Zamknij pomysł",
+      "move": "Przesuń linię"
+    }
   }
 }

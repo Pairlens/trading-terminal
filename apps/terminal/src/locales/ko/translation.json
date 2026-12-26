@@ -8290,5 +8290,127 @@
   },
   "liquidityHeatmap": {
     "legend": "호가창 대기 물량"
+  },
+  "assistantMemory": {
+    "full": "이미 {{total}}가지를 기억하고 있습니다. 하나를 잊게 해서 자리를 만드세요.",
+    "mark": "이에 대해 하신 말",
+    "ask": {
+      "remember": "이걸 기억할까요?",
+      "change": "기억하는 내용을 바꿀까요?",
+      "words": "기억할 내용",
+      "edit": "문구 바꾸기",
+      "no": "아니요",
+      "yes": "기억하기",
+      "keepOld": "그대로 두기",
+      "changeIt": "바꾸기",
+      "keepNumber": "{{value}} 유지",
+      "changeNumber": "{{value}}로 변경"
+    },
+    "kept": {
+      "remembered": "기억함",
+      "changed": "변경함",
+      "until": "{{day}}까지 보관"
+    },
+    "idea": {
+      "ask": "이 {{symbol}} 아이디어를 보관할까요?",
+      "changeAsk": "{{symbol}} 아이디어를 바꿀까요?",
+      "keep": "아이디어 보관",
+      "long": "롱",
+      "short": "숏",
+      "longAbove": "{{price}} 위에서 롱",
+      "longBelow": "{{price}} 아래에서 롱",
+      "shortAbove": "{{price}} 위에서 숏",
+      "shortBelow": "{{price}} 아래에서 숏",
+      "wrongBelow": "{{price}} 아래면 무효",
+      "wrongAbove": "{{price}} 위면 무효",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "위에서 롱",
+        "longBelow": "아래에서 롱",
+        "shortAbove": "위에서 숏",
+        "shortBelow": "아래에서 숏",
+        "wrongBelow": "아래면 무효",
+        "wrongAbove": "위면 무효"
+      },
+      "now": "현재 가격: {{price}}",
+      "candle": "캔들 주기",
+      "until": "언제까지",
+      "checked": "{{timeframe}} 캔들이 마감될 때마다 확인합니다. {{day}}까지.",
+      "tellEither": "둘 중 하나가 일어나면 알려 주기",
+      "tellWrong": "일어나면 알려 주기",
+      "workedOut": "{{prices}}은(는) 직접 말한 가격이 아니라 어시스턴트가 계산한 값입니다. 확인해 주세요."
+    },
+    "limit": {
+      "title": "알려만 줄까요, 막아 줄까요?",
+      "why": "기억은 어시스턴트에게 상기시킬 뿐입니다. 한도는 주문 자체를 막습니다.",
+      "remind": "알려만 주기",
+      "setLoss": "손실 한도 {{value}} 설정",
+      "setTrades": "하루 {{value}}회 한도 설정",
+      "lossSet": "손실 한도 설정됨: 하루 {{value}}. 도달하면 내일까지 주문이 멈춥니다.",
+      "tradesSet": "거래 한도 설정됨: 하루 {{value}}회. 도달하면 내일까지 주문이 멈춥니다.",
+      "alsoLoss": "한도로도 설정됨: 하루 {{value}}",
+      "alsoTrades": "한도로도 설정됨: 하루 {{value}}회"
+    },
+    "list": {
+      "switch": "나에 대해 기억하기",
+      "change": "바꾸기",
+      "forget": "잊기",
+      "forgetAll": "모두 잊기 ({{total}})",
+      "forgotten": "잊음",
+      "forgottenAll": "{{total}}개 잊음",
+      "ideas": "진행 중인 아이디어",
+      "rules": "나의 규칙",
+      "answers": "원하는 답변 방식",
+      "saidOn": "{{day}}에 하신 말",
+      "addedByHand": "직접 추가함",
+      "add": "직접 추가하기",
+      "newRule": "내가 지키는 거래 규칙",
+      "newAnswer": "내가 원하는 답변 방식",
+      "ideaFor": "{{symbol}} 아이디어",
+      "ruleExample": "주말에는 무기한 선물 포지션 없이",
+      "answerExample": "가격대는 퍼센트가 아니라 USDT로",
+      "noNote": "아직 없음",
+      "nothing": "아직 없습니다. 어떻게 거래하는지 알려 주세요.",
+      "nothingMore": "규칙, 원하는 답변 방식, 지켜보는 아이디어. 보관하기 전에 항상 물어봅니다.",
+      "off": "기억이 꺼져 있습니다. AI는 이 내용을 받지 않으며, 기억할지 묻지도 않습니다.",
+      "keptDevice": "이 기기에 보관됩니다. AI는 질문과 함께 이 내용을 받습니다.",
+      "keptSynced": "이 기기와 Pairlens 계정에 보관됩니다. AI는 질문과 함께 이 내용을 받습니다."
+    },
+    "state": {
+      "waiting": "{{price}} 대기 중.",
+      "on": "{{day}}부터 진행 중.",
+      "until": "{{day}}까지",
+      "ends": "{{when}} 종료",
+      "ended": "{{day}}에 종료됨",
+      "wrong": "{{day}}에 무효가 됨.",
+      "closedAt": "마감가 {{price}}",
+      "renew": "30일 더 보관"
+    },
+    "settings": {
+      "title": "기억하는 것",
+      "description": "대화에서 나온 규칙, 선호, 아이디어. 보관하기 전에 항상 물어봅니다."
+    },
+    "blank": {
+      "without": "이 대화는 백지에서 시작합니다",
+      "leaveOut": "이번에는 빼기",
+      "bringBack": "아는 내용 쓰기",
+      "askAboutIdea": "내 {{symbol}} 아이디어는 어떻게 되고 있나요?"
+    },
+    "news": {
+      "above": "{{symbol}} 마감가가 {{price}} 위입니다.",
+      "below": "{{symbol}} 마감가가 {{price}} 아래입니다.",
+      "lineWrong": "{{title}} 아이디어가 무효가 된다고 했던 가격입니다",
+      "lineLong": "{{title}} 롱으로 들어가려던 가격입니다",
+      "lineShort": "{{title}} 숏으로 들어가려던 가격입니다",
+      "moreWrong": "아이디어는 “{{idea}}”였습니다. 마지막 {{timeframe}} 캔들은 {{close}}에 마감했습니다.",
+      "moreLong": "롱으로 들어가려던 가격입니다. 무효가 되는 가격은 그대로 {{price}}입니다.",
+      "moreShort": "숏으로 들어가려던 가격입니다. 무효가 되는 가격은 그대로 {{price}}입니다.",
+      "planLong": "{{price}}에 스톱을 두고 롱을 계획해 줘",
+      "planShort": "{{price}}에 스톱을 두고 숏을 계획해 줘",
+      "whatChanged": "이 아이디어를 떠올린 뒤 무엇이 달라졌나요?",
+      "wrongOrEarly": "틀린 건가요, 너무 빨랐던 건가요?",
+      "close": "아이디어 닫기",
+      "move": "선 옮기기"
+    }
   }
 }

@@ -8290,5 +8290,127 @@
   },
   "liquidityHeatmap": {
     "legend": "訂單簿中的掛單"
+  },
+  "assistantMemory": {
+    "full": "它已經記住 {{total}} 件事。先忘掉一件，騰出位置。",
+    "mark": "你對此說過的話",
+    "ask": {
+      "remember": "要記住這一條嗎？",
+      "change": "要改它記住的內容嗎？",
+      "words": "要記住什麼",
+      "edit": "修改措辭",
+      "no": "不用",
+      "yes": "記住",
+      "keepOld": "保留原來的",
+      "changeIt": "改掉",
+      "keepNumber": "保留 {{value}}",
+      "changeNumber": "改為 {{value}}"
+    },
+    "kept": {
+      "remembered": "已記住",
+      "changed": "已變更",
+      "until": "保留到{{day}}"
+    },
+    "idea": {
+      "ask": "要保留這個 {{symbol}} 想法嗎？",
+      "changeAsk": "要改你的 {{symbol}} 想法嗎？",
+      "keep": "保留想法",
+      "long": "做多",
+      "short": "做空",
+      "longAbove": "高於 {{price}} 做多",
+      "longBelow": "低於 {{price}} 做多",
+      "shortAbove": "高於 {{price}} 做空",
+      "shortBelow": "低於 {{price}} 做空",
+      "wrongBelow": "低於 {{price}} 失效",
+      "wrongAbove": "高於 {{price}} 失效",
+      "both": "{{start}}，{{wrong}}",
+      "label": {
+        "longAbove": "高於此價做多",
+        "longBelow": "低於此價做多",
+        "shortAbove": "高於此價做空",
+        "shortBelow": "低於此價做空",
+        "wrongBelow": "低於此價失效",
+        "wrongAbove": "高於此價失效"
+      },
+      "now": "目前價格：{{price}}",
+      "candle": "K 線週期",
+      "until": "到什麼時候",
+      "checked": "每根 {{timeframe}} K 線收盤時檢查，到{{day}}為止。",
+      "tellEither": "任何一個發生時告訴我",
+      "tellWrong": "發生時告訴我",
+      "workedOut": "{{prices}} 不是你說的，是助理算出來的，請核對一下。"
+    },
+    "limit": {
+      "title": "只提醒你，還是攔住你？",
+      "why": "記憶只會提醒助理。限額會直接攔住訂單。",
+      "remind": "只提醒我",
+      "setLoss": "設定 {{value}} 虧損上限",
+      "setTrades": "設定每天 {{value}} 筆的上限",
+      "lossSet": "虧損上限已設定：每天 {{value}}。達到後，訂單會停到明天。",
+      "tradesSet": "交易筆數上限已設定：每天 {{value}} 筆。達到後，訂單會停到明天。",
+      "alsoLoss": "同時也是限額：每天 {{value}}",
+      "alsoTrades": "同時也是限額：每天 {{value}} 筆"
+    },
+    "list": {
+      "switch": "記住關於我的事",
+      "change": "變更",
+      "forget": "忘掉",
+      "forgetAll": "全部忘掉（{{total}}）",
+      "forgotten": "已忘掉",
+      "forgottenAll": "已忘掉 {{total}} 條",
+      "ideas": "進行中的想法",
+      "rules": "你的規則",
+      "answers": "你喜歡的回答方式",
+      "saidOn": "你在{{day}}說的",
+      "addedByHand": "你自己新增的",
+      "add": "自己新增一條",
+      "newRule": "我遵守的交易規則",
+      "newAnswer": "我喜歡的回答方式",
+      "ideaFor": "一個 {{symbol}} 想法",
+      "ruleExample": "週末不留永續持倉",
+      "answerExample": "價位用 USDT 表示，不要用百分比",
+      "noNote": "暫時沒有",
+      "nothing": "暫時沒有。告訴它你怎麼交易。",
+      "nothingMore": "一條規則、你喜歡的回答方式，或者你正在跟的想法。保留之前它都會先問你。",
+      "off": "記憶已關閉。你的 AI 不會收到這些內容，也不再詢問要不要記住。",
+      "keptDevice": "保存在這台裝置上，會隨你的問題一起傳給你的 AI。",
+      "keptSynced": "保存在這台裝置和你的 Pairlens 帳戶裡，會隨你的問題一起傳給你的 AI。"
+    },
+    "state": {
+      "waiting": "等待 {{price}}。",
+      "on": "{{day}}起生效。",
+      "until": "到{{day}}",
+      "ends": "{{when}}結束",
+      "ended": "已於{{day}}結束",
+      "wrong": "已於{{day}}失效。",
+      "closedAt": "收於 {{price}}",
+      "renew": "再保留 30 天"
+    },
+    "settings": {
+      "title": "它記住了什麼",
+      "description": "來自你對話的規則、偏好和想法。每條保留之前它都會先問你。"
+    },
+    "blank": {
+      "without": "這次對話從零開始",
+      "leaveOut": "這次不用",
+      "bringBack": "使用它知道的",
+      "askAboutIdea": "我的 {{symbol}} 想法怎麼樣了？"
+    },
+    "news": {
+      "above": "{{symbol}} 收盤高於 {{price}}。",
+      "below": "{{symbol}} 收盤低於 {{price}}。",
+      "lineWrong": "{{title}}你說過，到這裡想法就失效了",
+      "lineLong": "{{title}}這是你想做多的位置",
+      "lineShort": "{{title}}這是你想做空的位置",
+      "moreWrong": "你的想法是「{{idea}}」。最近一根 {{timeframe}} K 線收於 {{close}}。",
+      "moreLong": "這是你想做多的位置。想法失效的價格仍是 {{price}}。",
+      "moreShort": "這是你想做空的位置。想法失效的價格仍是 {{price}}。",
+      "planLong": "規劃這筆多單，停損放在 {{price}}",
+      "planShort": "規劃這筆空單，停損放在 {{price}}",
+      "whatChanged": "從我有這個想法到現在，什麼變了？",
+      "wrongOrEarly": "是我錯了，還是太早了？",
+      "close": "結束這個想法",
+      "move": "移動這條線"
+    }
   }
 }

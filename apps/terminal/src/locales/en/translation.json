@@ -8295,5 +8295,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Waiting in the order book"
+  },
+  "assistantMemory": {
+    "full": "It already remembers {{total}} things. Forget one to make room.",
+    "mark": "What you said about this",
+    "ask": {
+      "remember": "Remember this?",
+      "change": "Change what it remembers?",
+      "words": "What to remember",
+      "edit": "Change the words",
+      "no": "No",
+      "yes": "Remember",
+      "keepOld": "Keep the old one",
+      "changeIt": "Change it",
+      "keepNumber": "Keep {{value}}",
+      "changeNumber": "Change to {{value}}"
+    },
+    "kept": {
+      "remembered": "Remembered",
+      "changed": "Changed",
+      "until": "Kept until {{day}}"
+    },
+    "idea": {
+      "ask": "Keep this idea for {{symbol}}?",
+      "changeAsk": "Change your idea for {{symbol}}?",
+      "keep": "Keep the idea",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long above {{price}}",
+      "longBelow": "Long below {{price}}",
+      "shortAbove": "Short above {{price}}",
+      "shortBelow": "Short below {{price}}",
+      "wrongBelow": "wrong below {{price}}",
+      "wrongAbove": "wrong above {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long above",
+        "longBelow": "Long below",
+        "shortAbove": "Short above",
+        "shortBelow": "Short below",
+        "wrongBelow": "Wrong below",
+        "wrongAbove": "Wrong above"
+      },
+      "now": "Price now: {{price}}",
+      "candle": "Candle size",
+      "until": "Until when",
+      "checked": "Checked when a {{timeframe}} candle closes, until {{day}}.",
+      "tellEither": "Tell me when either one happens",
+      "tellWrong": "Tell me when it happens",
+      "workedOut": "You didn’t say {{prices}}. It worked that out, so check it."
+    },
+    "limit": {
+      "title": "Remind you, or stop you?",
+      "why": "A memory only reminds the assistant. A limit stops the order itself.",
+      "remind": "Just remind me",
+      "setLoss": "Set a {{value}} loss limit",
+      "setTrades": "Set a limit of {{value}} a day",
+      "lossSet": "Loss limit set: {{value}} a day. When you reach it, orders stop until tomorrow.",
+      "tradesSet": "Trade limit set: {{value}} a day. When you reach it, orders stop until tomorrow.",
+      "alsoLoss": "Also a limit: {{value}} a day",
+      "alsoTrades": "Also a limit: {{value}} trades a day"
+    },
+    "list": {
+      "switch": "Remember things about me",
+      "change": "Change",
+      "forget": "Forget",
+      "forgetAll": "Forget all {{total}}",
+      "forgotten": "Forgotten",
+      "forgottenAll": "{{total}} forgotten",
+      "ideas": "Ideas in play",
+      "rules": "Your rules",
+      "answers": "How you like your answers",
+      "saidOn": "You said it on {{day}}",
+      "addedByHand": "You added it yourself",
+      "add": "Add something yourself",
+      "newRule": "A rule I trade by",
+      "newAnswer": "How I like my answers",
+      "ideaFor": "An idea for {{symbol}}",
+      "ruleExample": "No perps open over the weekend",
+      "answerExample": "Give me levels in USDT, not in percentages",
+      "noNote": "Nothing yet",
+      "nothing": "Nothing yet. Tell it how you trade.",
+      "nothingMore": "A rule, how you like your answers, or an idea you are following. It asks before it keeps anything.",
+      "off": "Memory is off. Your AI gets none of this, and it stops asking to keep things.",
+      "keptDevice": "Kept on this device. Your AI gets it with your questions.",
+      "keptSynced": "Kept on this device and in your Pairlens account. Your AI gets it with your questions."
+    },
+    "state": {
+      "waiting": "Waiting for {{price}}.",
+      "on": "On since {{day}}.",
+      "until": "Until {{day}}",
+      "ends": "Ends {{when}}",
+      "ended": "Ended on {{day}}",
+      "wrong": "Proven wrong on {{day}}.",
+      "closedAt": "Closed at {{price}}",
+      "renew": "Keep it 30 more days"
+    },
+    "settings": {
+      "title": "What it remembers",
+      "description": "Rules, preferences and ideas from your conversations. It asks before it keeps one."
+    },
+    "blank": {
+      "without": "This one starts from zero",
+      "leaveOut": "Not this time",
+      "bringBack": "Use what it knows",
+      "askAboutIdea": "How is my idea for {{symbol}} doing?"
+    },
+    "news": {
+      "above": "{{symbol}} closed above {{price}}.",
+      "below": "{{symbol}} closed below {{price}}.",
+      "lineWrong": "{{title}} You said that proves you wrong",
+      "lineLong": "{{title}} That is where you wanted to go long",
+      "lineShort": "{{title}} That is where you wanted to go short",
+      "moreWrong": "Your idea was “{{idea}}”. The last {{timeframe}} candle closed at {{close}}.",
+      "moreLong": "That is where you wanted to go long. Your line for being wrong is still {{price}}.",
+      "moreShort": "That is where you wanted to go short. Your line for being wrong is still {{price}}.",
+      "planLong": "Plan the long, with the stop at {{price}}",
+      "planShort": "Plan the short, with the stop at {{price}}",
+      "whatChanged": "What changed since I had the idea?",
+      "wrongOrEarly": "Was I wrong, or early?",
+      "close": "Close the idea",
+      "move": "Move the line"
+    }
   }
 }

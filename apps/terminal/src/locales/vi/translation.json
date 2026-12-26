@@ -8290,5 +8290,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Đang chờ trong sổ lệnh"
+  },
+  "assistantMemory": {
+    "full": "Trợ lý đã nhớ {{total}} điều. Hãy quên bớt một điều để có chỗ.",
+    "mark": "Điều bạn đã nói về việc này",
+    "ask": {
+      "remember": "Ghi nhớ điều này?",
+      "change": "Đổi điều trợ lý đang nhớ?",
+      "words": "Điều cần nhớ",
+      "edit": "Sửa lời",
+      "no": "Không",
+      "yes": "Ghi nhớ",
+      "keepOld": "Giữ cái cũ",
+      "changeIt": "Đổi",
+      "keepNumber": "Giữ {{value}}",
+      "changeNumber": "Đổi thành {{value}}"
+    },
+    "kept": {
+      "remembered": "Đã nhớ",
+      "changed": "Đã đổi",
+      "until": "Giữ đến {{day}}"
+    },
+    "idea": {
+      "ask": "Giữ ý tưởng này cho {{symbol}}?",
+      "changeAsk": "Đổi ý tưởng của bạn cho {{symbol}}?",
+      "keep": "Giữ ý tưởng",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long trên {{price}}",
+      "longBelow": "Long dưới {{price}}",
+      "shortAbove": "Short trên {{price}}",
+      "shortBelow": "Short dưới {{price}}",
+      "wrongBelow": "sai nếu dưới {{price}}",
+      "wrongAbove": "sai nếu trên {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long trên",
+        "longBelow": "Long dưới",
+        "shortAbove": "Short trên",
+        "shortBelow": "Short dưới",
+        "wrongBelow": "Sai nếu dưới",
+        "wrongAbove": "Sai nếu trên"
+      },
+      "now": "Giá hiện tại: {{price}}",
+      "candle": "Khung nến",
+      "until": "Đến khi nào",
+      "checked": "Kiểm tra mỗi khi một nến {{timeframe}} đóng, đến {{day}}.",
+      "tellEither": "Báo tôi khi một trong hai xảy ra",
+      "tellWrong": "Báo tôi khi điều đó xảy ra",
+      "workedOut": "Bạn không nói {{prices}}. Trợ lý tự tính ra, nên hãy kiểm tra lại."
+    },
+    "limit": {
+      "title": "Nhắc bạn, hay chặn bạn?",
+      "why": "Ghi nhớ chỉ để nhắc trợ lý. Giới hạn thì chặn luôn lệnh.",
+      "remind": "Chỉ nhắc tôi",
+      "setLoss": "Đặt giới hạn lỗ {{value}}",
+      "setTrades": "Đặt giới hạn {{value}} mỗi ngày",
+      "lossSet": "Đã đặt giới hạn lỗ: {{value}} mỗi ngày. Khi chạm mức này, lệnh sẽ dừng đến ngày mai.",
+      "tradesSet": "Đã đặt giới hạn số lệnh: {{value}} mỗi ngày. Khi chạm mức này, lệnh sẽ dừng đến ngày mai.",
+      "alsoLoss": "Cũng là giới hạn: {{value}} mỗi ngày",
+      "alsoTrades": "Cũng là giới hạn: {{value}} lệnh mỗi ngày"
+    },
+    "list": {
+      "switch": "Ghi nhớ những điều về tôi",
+      "change": "Đổi",
+      "forget": "Quên",
+      "forgetAll": "Quên tất cả ({{total}})",
+      "forgotten": "Đã quên",
+      "forgottenAll": "Đã quên {{total}} điều",
+      "ideas": "Ý tưởng đang theo",
+      "rules": "Quy tắc của bạn",
+      "answers": "Cách bạn muốn được trả lời",
+      "saidOn": "Bạn nói điều này ngày {{day}}",
+      "addedByHand": "Bạn tự thêm",
+      "add": "Tự thêm một điều",
+      "newRule": "Một quy tắc giao dịch của tôi",
+      "newAnswer": "Cách tôi muốn được trả lời",
+      "ideaFor": "Một ý tưởng cho {{symbol}}",
+      "ruleExample": "Không giữ perp qua cuối tuần",
+      "answerExample": "Cho tôi mức giá bằng USDT, không phải phần trăm",
+      "noNote": "Chưa có gì",
+      "nothing": "Chưa có gì. Hãy kể cách bạn giao dịch.",
+      "nothingMore": "Một quy tắc, cách bạn muốn được trả lời, hoặc một ý tưởng bạn đang theo. Trợ lý luôn hỏi trước khi giữ lại điều gì.",
+      "off": "Bộ nhớ đang tắt. AI của bạn không nhận được gì ở đây và cũng thôi hỏi có nên ghi nhớ hay không.",
+      "keptDevice": "Được giữ trên thiết bị này. AI của bạn nhận nó cùng với câu hỏi.",
+      "keptSynced": "Được giữ trên thiết bị này và trong tài khoản Pairlens của bạn. AI của bạn nhận nó cùng với câu hỏi."
+    },
+    "state": {
+      "waiting": "Đang chờ {{price}}.",
+      "on": "Có hiệu lực từ {{day}}.",
+      "until": "Đến {{day}}",
+      "ends": "Hết hạn {{when}}",
+      "ended": "Đã kết thúc ngày {{day}}",
+      "wrong": "Bị bác bỏ ngày {{day}}.",
+      "closedAt": "Đóng tại {{price}}",
+      "renew": "Giữ thêm 30 ngày"
+    },
+    "settings": {
+      "title": "Điều trợ lý ghi nhớ",
+      "description": "Quy tắc, sở thích và ý tưởng từ các cuộc trò chuyện của bạn. Trợ lý hỏi trước khi giữ lại điều nào."
+    },
+    "blank": {
+      "without": "Cuộc này bắt đầu từ đầu",
+      "leaveOut": "Lần này thì không",
+      "bringBack": "Dùng những gì đã biết",
+      "askAboutIdea": "Ý tưởng của tôi cho {{symbol}} thế nào rồi?"
+    },
+    "news": {
+      "above": "{{symbol}} đã đóng cửa trên {{price}}.",
+      "below": "{{symbol}} đã đóng cửa dưới {{price}}.",
+      "lineWrong": "{{title}} Bạn từng nói như vậy là ý tưởng sai",
+      "lineLong": "{{title}} Đó là chỗ bạn muốn vào long",
+      "lineShort": "{{title}} Đó là chỗ bạn muốn vào short",
+      "moreWrong": "Ý tưởng của bạn là “{{idea}}”. Nến {{timeframe}} gần nhất đóng tại {{close}}.",
+      "moreLong": "Đó là chỗ bạn muốn vào long. Mức giá cho thấy bạn sai vẫn là {{price}}.",
+      "moreShort": "Đó là chỗ bạn muốn vào short. Mức giá cho thấy bạn sai vẫn là {{price}}.",
+      "planLong": "Lên kế hoạch long, đặt stop tại {{price}}",
+      "planShort": "Lên kế hoạch short, đặt stop tại {{price}}",
+      "whatChanged": "Có gì thay đổi từ khi tôi có ý tưởng này?",
+      "wrongOrEarly": "Tôi sai, hay tôi vào sớm?",
+      "close": "Đóng ý tưởng",
+      "move": "Dời đường giá"
+    }
   }
 }

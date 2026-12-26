@@ -99,6 +99,14 @@ type AssistantStore = {
    * it stopped on a question. Cleared by opening it.
    */
   news: Record<string, 'answered' | 'waiting'>
+  /**
+   * The list of what it knows about the user is over the conversation, with
+   * this line of it open. A line in an answer and a price that was reached
+   * lead there too, so it is not the window's own business.
+   */
+  knows: { open: string | null } | null
+  showMemory: (via: 'blank' | 'mark' | 'news', line?: string) => void
+  hideMemory: () => void
   setRuns: (runs: Record<string, AssistantRunStatus>) => void
   setNews: (id: string, news: 'answered' | 'waiting' | null) => void
   open: (seed?: AssistantSeed) => void
@@ -134,6 +142,12 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
   setRunStatus: (runPhase, runToolName) => set({ runPhase, runToolName }),
   runs: {},
   news: {},
+  knows: null,
+  showMemory: (via, line) => {
+    track('assistant_memory_opened', { via })
+    set({ knows: { open: line ?? null } })
+  },
+  hideMemory: () => set({ knows: null }),
   setRuns: (runs) => set({ runs }),
   setNews: (id, news) =>
     set((state) => {

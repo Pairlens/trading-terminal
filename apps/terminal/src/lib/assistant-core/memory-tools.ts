@@ -22,10 +22,12 @@ import type {
   Idea,
   MemoryKind,
   MemorySource,
+  RuleLimit,
 } from '@/lib/assistant-memory/memory'
 import type { OwnWords } from '@/lib/assistant-memory/own-words'
 import {
   IDEA_LIFE_MS,
+  LIMIT_KINDS,
   MEMORY_COUNT_LIMIT,
   MEMORY_TEXT_LIMIT,
   bareWords,
@@ -33,6 +35,7 @@ import {
   forget,
   ideaTimeframe,
   readIdea,
+  readLimit,
   sameWords,
 } from '@/lib/assistant-memory/memory'
 import {
@@ -54,16 +57,6 @@ export const REMEMBER = 'remember'
 
 export const MEMORY_TOOL_NAMES = [REMEMBER, 'read_memory', 'forget'] as const
 
-/** A real limit that says the same as a rule. Only a tap may set it. */
-export const LIMIT_KINDS = [
-  'daily_loss_percent',
-  'daily_loss_amount',
-  'trades_per_day',
-  'position_amount',
-] as const
-
-export type RuleLimit = { kind: (typeof LIMIT_KINDS)[number]; value: number }
-
 /** What the card asks. Saved with the conversation, so it is small. */
 export type MemoryQuestion = {
   kind: MemoryKind
@@ -74,6 +67,7 @@ export type MemoryQuestion = {
   idea: Idea | null
   /** Prices the user did not say: the assistant worked them out. */
   workedOut: Array<number>
+  /** A real limit that says the same as the rule. Only a tap may set it. */
   limit: RuleLimit | null
 }
 
@@ -88,7 +82,8 @@ export function readMemoryQuestion(output: unknown): MemoryQuestion | null {
     return null
   const idea = readIdea(ask.idea)
   if (ask.kind === 'idea' && !idea) return null
-  return { ...(ask as MemoryQuestion), idea }
+  const limit = ask.kind === 'rule' ? readLimit(ask.limit) : null
+  return { ...(ask as MemoryQuestion), idea, limit }
 }
 
 const rememberSchema = z.object({
@@ -148,7 +143,7 @@ const rememberSchema = z.object({
     .object({ kind: z.enum(LIMIT_KINDS), value: z.number().positive() })
     .nullish()
     .describe(
-      'Only for a rule with a number that is a limit for the whole day or for every order. Risk per trade is not one of them.',
+      'Only for a rule that says when they stop for the day: after losing so many percent of the account, or after so many trades. Risk per trade is not one of them.',
     ),
 })
 
@@ -296,7 +291,7 @@ export function askToRemember(
 }
 
 /** The questions an answer has already put to the user. */
-function questionsIn({ parts }: UIMessage): Array<MemoryQuestion> {
+export function questionsIn({ parts }: UIMessage): Array<MemoryQuestion> {
   return parts.flatMap((part) => {
     if (part.type !== `tool-${REMEMBER}` || !('output' in part)) return []
     return readMemoryQuestion(part.output) ?? []
