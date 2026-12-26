@@ -51,7 +51,7 @@
 //! Windows and Linux compile the stub at the bottom: the probe answers `false`
 //! and the UI simply never offers biometrics there.
 
-/// Separate from `KEYCHAIN_SERVICE` in lib.rs on purpose: these items have a
+/// Separate from `SERVICE` in credentials.rs on purpose: these items have a
 /// biometric ACL, and mixing them into the service that holds ordinary
 /// credentials would make a plain `keychain_get` raise a Touch ID prompt.
 #[cfg(target_os = "macos")]
@@ -279,7 +279,7 @@ mod imp {
 
 // ── Commands ────────────────────────────────────────────────────────
 //
-// Every one hops to a blocking thread, exactly like `keychain_*` in lib.rs:
+// Every one hops to a blocking thread, exactly like `keychain_*` does:
 // the Touch ID prompt blocks its caller until the user answers it.
 
 #[tauri::command]

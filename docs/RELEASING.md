@@ -68,10 +68,10 @@ compromised download host alone cannot ship malicious updates.
    developer.apple.com from a fresh CSR, rebuild the .p12 and reset the
    first three secrets.
 
-3. **macOS provisioning profile** (required for the Touch ID vault
-   protector). The data protection keychain — the only keychain that accepts
-   the biometric access control `src-tauri/src/biometric.rs` asks for —
-   refuses any process without the `com.apple.application-identifier`
+3. **macOS provisioning profile** (required). The app keeps saved keys
+   (`src-tauri/src/credentials.rs`) and the Touch ID vault protector
+   (`src-tauri/src/biometric.rs`) in the data protection keychain. macOS
+   refuses it to any process without the `com.apple.application-identifier`
    entitlement, and codesign only honours that restricted entitlement when
    the app embeds a provisioning profile authorising it. At
    [developer.apple.com](https://developer.apple.com/account/resources):
@@ -84,13 +84,21 @@ compromised download host alone cannot ship malicious updates.
       contain no secrets — every shipped app embeds its profile in plain
       sight).
 
-   The Release workflow auto-detects the committed profile and adds
-   `--config ./src-tauri/tauri.provisioned.conf.json` (entitlements + profile
-   embedding). Without the profile, builds still succeed but the Touch ID
-   protector reports itself unavailable — the availability probe dry-runs the
-   keychain store, so the UI never offers what the build cannot finish. Note
-   the profile pins the signing certificate: after rotating the Developer ID
-   cert (step 2), regenerate the profile too.
+   The Release workflow adds `--config ./src-tauri/tauri.provisioned.conf.json`
+   (entitlements + profile embedding), stops when the profile is missing, and
+   reads the entitlements back from the signed app. A release without them
+   would start with every saved key missing. **Never change the access group in
+   `Entitlements.plist`**, for the same reason: it is what the saved keys belong
+   to. The profile pins the signing certificate, so after rotating the Developer
+   ID cert (step 2), regenerate the profile too.
+
+   A local build without the profile works. It keeps its keys in the login
+   keychain, and the Touch ID protector reports itself unavailable.
+
+   After a change to `credentials.rs`, run
+   `apps/desktop/scripts/macos-check/keychain.sh` on a Mac that has the
+   Developer ID certificate. It tries the real keychains with made-up keys, from
+   an unsigned build, a signed app and that app's next version. CI cannot.
 
 4. **Let Auto Release push its version commit.** The daily job commits the
    bump straight to main, and the `main-protection` ruleset refuses any push
