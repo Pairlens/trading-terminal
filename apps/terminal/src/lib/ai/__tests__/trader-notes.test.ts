@@ -9,7 +9,7 @@ import {
   readTraderNotes,
 } from '../trader-notes'
 import { buildAssistantSystemPrompt } from '@/lib/assistant-core/assistant-brain'
-import { buildResearchSystemPrompt } from '@/lib/research-brain'
+import { buildReportInstructions } from '@/lib/research/report-prompt'
 
 const notes = {
   trade: 'BTC perps on the 4h. 1% per trade.',
@@ -69,18 +69,9 @@ describe('a note in the assistant’s instructions', () => {
 })
 
 test('a report is told how its reader trades, and not to lean towards it', () => {
-  const about = {
-    market: 'okx',
-    pair: 'BTC-USDT',
-    marketData: {
-      dailyCandles: [],
-      hourlyCandles: [],
-      ticker: null,
-      signals: [],
-    },
-  }
-  expect(buildResearchSystemPrompt(about)).not.toContain('## Who reads it')
-  const told = buildResearchSystemPrompt({ ...about, howITrade: notes.trade })
+  const about = { cls: 'spot', market: 'okx', id: 'BTC-USDT' } as const
+  expect(buildReportInstructions(about)).not.toContain('## Who reads it')
+  const told = buildReportInstructions(about, { howITrade: notes.trade })
   expect(told).toContain(notes.trade)
   expect(told).toContain('The verdict comes from the evidence alone')
 })

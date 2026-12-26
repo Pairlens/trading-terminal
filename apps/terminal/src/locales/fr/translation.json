@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "Dites-lui comment vous tradez",
       "edit": "Ce qu’il sait de vous"
+    },
+    "researchSteps": {
+      "reading": "Lecture du marché et du web…",
+      "following": "Recherche de ce qui manque…",
+      "writing": "Rédaction du rapport…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "Quitter le plein écran"
   },
   "research": {
-    "sparklineAriaLabel": "Mini-graphique du prix quotidien"
+    "sparklineAriaLabel": "Mini-graphique du prix quotidien",
+    "headings": {
+      "summary": "Résumé",
+      "price": "Prix et structure",
+      "catalysts": "Ce qui le fait bouger",
+      "context": "Contexte de marché",
+      "setup": "Plan de trade",
+      "wrong": "Ce qui prouverait le contraire",
+      "risks": "Risques",
+      "positioning": "Positionnement",
+      "token": "Token et liquidité",
+      "attention": "Attention",
+      "business": "Activité et valorisation",
+      "odds": "Les probabilités",
+      "for": "Les arguments pour",
+      "against": "Les arguments contre",
+      "settles": "Comment ça se règle",
+      "floor": "Plancher et offres"
+    },
+    "verdict": {
+      "bullish": "Haussier",
+      "bearish": "Baissier",
+      "neutral": "Neutre"
+    },
+    "setup": {
+      "entry": "Entrée",
+      "invalidation": "Invalidé si",
+      "targets": "Objectifs",
+      "riskReward": "Gain/risque"
+    }
   },
   "capabilityGate": {
     "authTitle": "À une connexion gratuite près",

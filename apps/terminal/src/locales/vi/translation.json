@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "Kể cho trợ lý cách bạn giao dịch",
       "edit": "Điều trợ lý biết về bạn"
+    },
+    "researchSteps": {
+      "reading": "Đang đọc thị trường và web…",
+      "following": "Đang tìm những gì còn thiếu…",
+      "writing": "Đang viết báo cáo…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "Thoát toàn màn hình"
   },
   "research": {
-    "sparklineAriaLabel": "Biểu đồ mini giá theo ngày"
+    "sparklineAriaLabel": "Biểu đồ mini giá theo ngày",
+    "headings": {
+      "summary": "Tóm tắt",
+      "price": "Giá và cấu trúc",
+      "catalysts": "Điều gì tác động đến giá",
+      "context": "Bối cảnh thị trường",
+      "setup": "Kế hoạch giao dịch",
+      "wrong": "Điều gì chứng minh ngược lại",
+      "risks": "Rủi ro",
+      "positioning": "Vị thế trên thị trường",
+      "token": "Token và thanh khoản",
+      "attention": "Mức độ quan tâm",
+      "business": "Kinh doanh và định giá",
+      "odds": "Xác suất",
+      "for": "Lập luận ủng hộ",
+      "against": "Lập luận phản đối",
+      "settles": "Cách phân định kết quả",
+      "floor": "Giá sàn và chào mua"
+    },
+    "verdict": {
+      "bullish": "Tăng giá",
+      "bearish": "Giảm giá",
+      "neutral": "Trung lập"
+    },
+    "setup": {
+      "entry": "Vào lệnh",
+      "invalidation": "Sai nếu",
+      "targets": "Mục tiêu",
+      "riskReward": "Lợi nhuận/rủi ro"
+    }
   },
   "capabilityGate": {
     "authTitle": "Chỉ cần một lần đăng nhập miễn phí",

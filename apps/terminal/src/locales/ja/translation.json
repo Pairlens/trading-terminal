@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "トレードのやり方を伝える",
       "edit": "あなたについて知っていること"
+    },
+    "researchSteps": {
+      "reading": "市場とウェブを確認中…",
+      "following": "足りない点を調査中…",
+      "writing": "レポートを作成中…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "全画面表示を終了"
   },
   "research": {
-    "sparklineAriaLabel": "日次価格スパークライン"
+    "sparklineAriaLabel": "日次価格スパークライン",
+    "headings": {
+      "summary": "要点",
+      "price": "価格と構造",
+      "catalysts": "値動きの材料",
+      "context": "市場環境",
+      "setup": "トレードプラン",
+      "wrong": "この見方が崩れる条件",
+      "risks": "リスク",
+      "positioning": "ポジション動向",
+      "token": "トークンと流動性",
+      "attention": "注目度",
+      "business": "事業とバリュエーション",
+      "odds": "確率",
+      "for": "支持する根拠",
+      "against": "反対の根拠",
+      "settles": "決着のルール",
+      "floor": "フロアとオファー"
+    },
+    "verdict": {
+      "bullish": "強気",
+      "bearish": "弱気",
+      "neutral": "中立"
+    },
+    "setup": {
+      "entry": "エントリー",
+      "invalidation": "無効になる水準",
+      "targets": "目標",
+      "riskReward": "リスクリワード"
+    }
   },
   "capabilityGate": {
     "authTitle": "無料の登録だけで利用できます",

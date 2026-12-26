@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "거래 방식 알려주기",
       "edit": "나에 대해 아는 것"
+    },
+    "researchSteps": {
+      "reading": "시장과 웹을 읽는 중…",
+      "following": "부족한 부분을 찾는 중…",
+      "writing": "보고서 작성 중…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "전체 화면 종료"
   },
   "research": {
-    "sparklineAriaLabel": "일별 가격 스파크라인"
+    "sparklineAriaLabel": "일별 가격 스파크라인",
+    "headings": {
+      "summary": "요약",
+      "price": "가격과 구조",
+      "catalysts": "가격을 움직이는 요인",
+      "context": "시장 상황",
+      "setup": "트레이드 계획",
+      "wrong": "이 판단이 틀렸다고 볼 조건",
+      "risks": "리스크",
+      "positioning": "포지션 현황",
+      "token": "토큰과 유동성",
+      "attention": "관심도",
+      "business": "사업과 밸류에이션",
+      "odds": "확률",
+      "for": "찬성 근거",
+      "against": "반대 근거",
+      "settles": "결과 확정 방식",
+      "floor": "바닥가와 오퍼"
+    },
+    "verdict": {
+      "bullish": "강세",
+      "bearish": "약세",
+      "neutral": "중립"
+    },
+    "setup": {
+      "entry": "진입",
+      "invalidation": "무효 조건",
+      "targets": "목표가",
+      "riskReward": "손익비"
+    }
   },
   "capabilityGate": {
     "authTitle": "무료 로그인 한 번이면 됩니다",

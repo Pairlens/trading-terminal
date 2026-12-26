@@ -13,8 +13,8 @@ import { z } from 'zod'
 import {
   formatMarketRef,
   normalizeInstrumentId,
-  parseMarketRef,
 } from '@pairlens/shared/market-ref'
+import { refOnScreen } from './screen-context'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 import type { UIMessage } from 'ai'
 import type { AssistantDeps } from './tool-deps'
@@ -153,19 +153,6 @@ const rememberSchema = z.object({
 })
 
 type RememberInput = z.infer<typeof rememberSchema>
-
-/** The instrument in the address, which every instrument page has. */
-export function refOnScreen({
-  registry,
-}: Pick<AssistantDeps, 'registry'>): MarketRef | null {
-  for (const { surfaceId, detail } of registry.getContexts()) {
-    if (surfaceId !== 'route' || !detail) continue
-    const { assetClass, venue, instrument } = detail
-    if (typeof venue !== 'string' || typeof instrument !== 'string') continue
-    return parseMarketRef(`${String(assetClass)}:${venue}:${instrument}`)
-  }
-  return null
-}
 
 /** The instrument an idea is about: the one named, or the one on screen. */
 function ideaRef(

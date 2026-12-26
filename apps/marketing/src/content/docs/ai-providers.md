@@ -163,7 +163,7 @@ your conversation, not your account, and it has no tools.
 
 Searches are billed by the vendor. In December 2026 OpenAI and Anthropic ask $10
 per 1,000 searches and xAI $5, plus the tokens of what is read. That is one or two
-cents each time the assistant looks something up, and up to five for a research
+cents each time the assistant looks something up, and up to ten for a research
 report. OpenRouter passes on the price of whoever runs the search. On a ChatGPT plan it counts towards the
 plan's usage.
 

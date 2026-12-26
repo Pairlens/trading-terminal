@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "Raccontagli come fai trading",
       "edit": "Cosa sa di te"
+    },
+    "researchSteps": {
+      "reading": "Lettura del mercato e del web…",
+      "following": "Ricerca di ciò che manca…",
+      "writing": "Scrittura del report…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "Esci da schermo intero"
   },
   "research": {
-    "sparklineAriaLabel": "Sparkline del prezzo giornaliero"
+    "sparklineAriaLabel": "Sparkline del prezzo giornaliero",
+    "headings": {
+      "summary": "In sintesi",
+      "price": "Prezzo e struttura",
+      "catalysts": "Cosa lo muove",
+      "context": "Contesto di mercato",
+      "setup": "Setup operativo",
+      "wrong": "Cosa lo smentirebbe",
+      "risks": "Rischi",
+      "positioning": "Posizionamento",
+      "token": "Token e liquidità",
+      "attention": "Attenzione",
+      "business": "Attività e valutazione",
+      "odds": "Le probabilità",
+      "for": "Gli argomenti a favore",
+      "against": "Gli argomenti contro",
+      "settles": "Come si risolve",
+      "floor": "Floor e offerte"
+    },
+    "verdict": {
+      "bullish": "Rialzista",
+      "bearish": "Ribassista",
+      "neutral": "Neutrale"
+    },
+    "setup": {
+      "entry": "Entrata",
+      "invalidation": "Errato se",
+      "targets": "Obiettivi",
+      "riskReward": "Rendimento/rischio"
+    }
   },
   "capabilityGate": {
     "authTitle": "A un solo accesso gratuito di distanza",

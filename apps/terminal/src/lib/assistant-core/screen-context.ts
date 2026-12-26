@@ -7,11 +7,29 @@
 // is the registry's ranking, so the surface the user is working in is
 // the first thing the model sees.
 
+import { parseMarketRef } from '@pairlens/shared/market-ref'
+
+import type { MarketRef } from '@pairlens/shared/market-ref'
 import type { AssistantSurfaceRegistry } from './surface-registry'
 
 /** Keeps a runaway surface from crowding out the conversation. */
 const MAX_DETAIL_CHARS = 1200
 const MAX_SURFACES = 8
+
+/** The instrument in the address, which every instrument page has. */
+export function refOnScreen({
+  registry,
+}: {
+  registry: AssistantSurfaceRegistry
+}): MarketRef | null {
+  for (const { surfaceId, detail } of registry.getContexts()) {
+    if (surfaceId !== 'route' || !detail) continue
+    const { assetClass, venue, instrument } = detail
+    if (typeof venue !== 'string' || typeof instrument !== 'string') continue
+    return parseMarketRef(`${String(assetClass)}:${venue}:${instrument}`)
+  }
+  return null
+}
 
 function renderDetail(detail: Record<string, unknown>): string | null {
   let json: string

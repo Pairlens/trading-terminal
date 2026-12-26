@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "告訴它你怎麼交易",
       "edit": "它對你的了解"
+    },
+    "researchSteps": {
+      "reading": "正在查看市場和網頁…",
+      "following": "正在補查缺少的內容…",
+      "writing": "正在撰寫報告…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "離開全螢幕"
   },
   "research": {
-    "sparklineAriaLabel": "每日價格迷你圖"
+    "sparklineAriaLabel": "每日價格迷你圖",
+    "headings": {
+      "summary": "摘要",
+      "price": "價格與結構",
+      "catalysts": "影響價格的因素",
+      "context": "市場環境",
+      "setup": "交易計畫",
+      "wrong": "什麼情況代表判斷有誤",
+      "risks": "風險",
+      "positioning": "持倉情況",
+      "token": "代幣與流動性",
+      "attention": "關注度",
+      "business": "業務與估值",
+      "odds": "機率",
+      "for": "支持的理由",
+      "against": "反對的理由",
+      "settles": "如何結算",
+      "floor": "地板價與出價"
+    },
+    "verdict": {
+      "bullish": "看漲",
+      "bearish": "看跌",
+      "neutral": "中性"
+    },
+    "setup": {
+      "entry": "進場",
+      "invalidation": "失效條件",
+      "targets": "目標",
+      "riskReward": "盈虧比"
+    }
   },
   "capabilityGate": {
     "authTitle": "只需一次免費登入",

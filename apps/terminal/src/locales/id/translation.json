@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "Ceritakan cara Anda trading",
       "edit": "Yang diketahuinya tentang Anda"
+    },
+    "researchSteps": {
+      "reading": "Membaca pasar dan web…",
+      "following": "Mencari yang masih kurang…",
+      "writing": "Menulis laporan…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "Keluar dari layar penuh"
   },
   "research": {
-    "sparklineAriaLabel": "Sparkline harga harian"
+    "sparklineAriaLabel": "Sparkline harga harian",
+    "headings": {
+      "summary": "Ringkasan",
+      "price": "Harga dan struktur",
+      "catalysts": "Yang menggerakkannya",
+      "context": "Konteks pasar",
+      "setup": "Rencana trading",
+      "wrong": "Apa yang akan membantahnya",
+      "risks": "Risiko",
+      "positioning": "Posisi pasar",
+      "token": "Token dan likuiditas",
+      "attention": "Perhatian",
+      "business": "Bisnis dan valuasi",
+      "odds": "Peluangnya",
+      "for": "Alasan yang mendukung",
+      "against": "Alasan yang menentang",
+      "settles": "Cara penentuan hasilnya",
+      "floor": "Floor dan penawaran"
+    },
+    "verdict": {
+      "bullish": "Bullish",
+      "bearish": "Bearish",
+      "neutral": "Netral"
+    },
+    "setup": {
+      "entry": "Masuk",
+      "invalidation": "Gugur jika",
+      "targets": "Target",
+      "riskReward": "Imbal hasil/risiko"
+    }
   },
   "capabilityGate": {
     "authTitle": "Hanya perlu satu kali masuk gratis",

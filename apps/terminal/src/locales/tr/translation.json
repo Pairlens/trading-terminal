@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "Nasıl işlem yaptığını anlat",
       "edit": "Senin hakkında bildikleri"
+    },
+    "researchSteps": {
+      "reading": "Piyasayı ve web’i okuyor…",
+      "following": "Eksik kalanları araştırıyor…",
+      "writing": "Raporu yazıyor…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "Tam ekrandan çık"
   },
   "research": {
-    "sparklineAriaLabel": "Günlük fiyat mini grafiği"
+    "sparklineAriaLabel": "Günlük fiyat mini grafiği",
+    "headings": {
+      "summary": "Özet",
+      "price": "Fiyat ve yapı",
+      "catalysts": "Fiyatı ne hareket ettiriyor",
+      "context": "Piyasa bağlamı",
+      "setup": "İşlem planı",
+      "wrong": "Bunu ne çürütür",
+      "risks": "Riskler",
+      "positioning": "Pozisyonlanma",
+      "token": "Token ve likidite",
+      "attention": "İlgi",
+      "business": "İş ve değerleme",
+      "odds": "Olasılıklar",
+      "for": "Lehine olanlar",
+      "against": "Aleyhine olanlar",
+      "settles": "Nasıl sonuçlanıyor",
+      "floor": "Taban ve teklifler"
+    },
+    "verdict": {
+      "bullish": "Yükseliş",
+      "bearish": "Düşüş",
+      "neutral": "Nötr"
+    },
+    "setup": {
+      "entry": "Giriş",
+      "invalidation": "Geçersiz olur",
+      "targets": "Hedefler",
+      "riskReward": "Kazanç/risk"
+    }
   },
   "capabilityGate": {
     "authTitle": "Sadece ücretsiz bir girişe uzaklıkta",

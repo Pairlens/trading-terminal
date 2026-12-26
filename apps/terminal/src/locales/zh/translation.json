@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "告诉它你怎么交易",
       "edit": "它对你的了解"
+    },
+    "researchSteps": {
+      "reading": "正在查看市场和网页…",
+      "following": "正在补查缺少的内容…",
+      "writing": "正在撰写报告…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "退出全屏"
   },
   "research": {
-    "sparklineAriaLabel": "每日价格迷你图"
+    "sparklineAriaLabel": "每日价格迷你图",
+    "headings": {
+      "summary": "摘要",
+      "price": "价格与结构",
+      "catalysts": "影响价格的因素",
+      "context": "市场环境",
+      "setup": "交易计划",
+      "wrong": "什么情况说明判断有误",
+      "risks": "风险",
+      "positioning": "持仓情况",
+      "token": "代币与流动性",
+      "attention": "关注度",
+      "business": "业务与估值",
+      "odds": "概率",
+      "for": "支持的理由",
+      "against": "反对的理由",
+      "settles": "如何结算",
+      "floor": "地板价与出价"
+    },
+    "verdict": {
+      "bullish": "看涨",
+      "bearish": "看跌",
+      "neutral": "中性"
+    },
+    "setup": {
+      "entry": "入场",
+      "invalidation": "失效条件",
+      "targets": "目标",
+      "riskReward": "盈亏比"
+    }
   },
   "capabilityGate": {
     "authTitle": "只需一次免费登录",

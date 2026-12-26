@@ -1424,6 +1424,11 @@
     "notes": {
       "add": "Powiedz mu, jak handlujesz",
       "edit": "Co o tobie wie"
+    },
+    "researchSteps": {
+      "reading": "Czyta rynek i sieć…",
+      "following": "Szuka tego, czego brakuje…",
+      "writing": "Pisze raport…"
     }
   },
   "copilot": {
@@ -5544,7 +5549,36 @@
     "exit": "Wyjdź z pełnego ekranu"
   },
   "research": {
-    "sparklineAriaLabel": "Wykres iskrowy ceny dziennej"
+    "sparklineAriaLabel": "Wykres iskrowy ceny dziennej",
+    "headings": {
+      "summary": "Podsumowanie",
+      "price": "Cena i struktura",
+      "catalysts": "Co wpływa na cenę",
+      "context": "Kontekst rynkowy",
+      "setup": "Plan transakcji",
+      "wrong": "Co by to podważyło",
+      "risks": "Ryzyka",
+      "positioning": "Pozycjonowanie rynku",
+      "token": "Token i płynność",
+      "attention": "Zainteresowanie",
+      "business": "Biznes i wycena",
+      "odds": "Szanse",
+      "for": "Argumenty za",
+      "against": "Argumenty przeciw",
+      "settles": "Jak to się rozstrzyga",
+      "floor": "Floor i oferty"
+    },
+    "verdict": {
+      "bullish": "Byczo",
+      "bearish": "Niedźwiedzio",
+      "neutral": "Neutralnie"
+    },
+    "setup": {
+      "entry": "Wejście",
+      "invalidation": "Błędne, jeśli",
+      "targets": "Cele",
+      "riskReward": "Zysk do ryzyka"
+    }
   },
   "capabilityGate": {
     "authTitle": "Wystarczy jedno bezpłatne logowanie",

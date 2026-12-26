@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "Diga-lhe como negoceia",
       "edit": "O que ele sabe sobre si"
+    },
+    "researchSteps": {
+      "reading": "Lendo o mercado e a web…",
+      "following": "Buscando o que falta…",
+      "writing": "Escrevendo o relatório…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "Sair do ecrã inteiro"
   },
   "research": {
-    "sparklineAriaLabel": "Minigráfico de preço diário"
+    "sparklineAriaLabel": "Minigráfico de preço diário",
+    "headings": {
+      "summary": "Resumo",
+      "price": "Preço e estrutura",
+      "catalysts": "O que mexe com o preço",
+      "context": "Contexto de mercado",
+      "setup": "Plano do trade",
+      "wrong": "O que provaria o contrário",
+      "risks": "Riscos",
+      "positioning": "Posicionamento",
+      "token": "Token e liquidez",
+      "attention": "Atenção",
+      "business": "Negócio e valuation",
+      "odds": "As probabilidades",
+      "for": "A favor",
+      "against": "Contra",
+      "settles": "Como é decidido",
+      "floor": "Piso e ofertas"
+    },
+    "verdict": {
+      "bullish": "Altista",
+      "bearish": "Baixista",
+      "neutral": "Neutro"
+    },
+    "setup": {
+      "entry": "Entrada",
+      "invalidation": "Errado se",
+      "targets": "Alvos",
+      "riskReward": "Retorno/risco"
+    }
   },
   "capabilityGate": {
     "authTitle": "A apenas um login gratuito de distância",

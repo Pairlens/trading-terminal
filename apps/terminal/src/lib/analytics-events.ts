@@ -219,9 +219,15 @@ export interface AnalyticsEvents {
     tool_calls: number
     duration_ms: number
   }
+  /**
+   * A research report ended: which kinds of instrument get researched, how
+   * often it works out, and how long people wait for it. `asked` is whether
+   * there was a question behind it, never the question. */
   research_run_completed: {
     outcome: 'success' | 'error'
-    cached: boolean
+    asset_class: string
+    sources: number
+    asked: boolean
     duration_ms: number
   }
   /** An assistant chat request reached the transport (content is never

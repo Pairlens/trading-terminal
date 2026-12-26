@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "Tell it how you trade",
       "edit": "What it knows about you"
+    },
+    "researchSteps": {
+      "reading": "Reading the market and the web…",
+      "following": "Looking into what is missing…",
+      "writing": "Writing the report…"
     }
   },
   "copilot": {
@@ -5437,7 +5442,36 @@
     "exit": "Exit full screen"
   },
   "research": {
-    "sparklineAriaLabel": "Daily price sparkline"
+    "sparklineAriaLabel": "Daily price sparkline",
+    "headings": {
+      "summary": "Summary",
+      "price": "Price and structure",
+      "catalysts": "What moves it",
+      "context": "Market context",
+      "setup": "Trade setup",
+      "wrong": "What would prove it wrong",
+      "risks": "Risks",
+      "positioning": "Positioning",
+      "token": "Token and liquidity",
+      "attention": "Attention",
+      "business": "Business and valuation",
+      "odds": "The odds",
+      "for": "The case for",
+      "against": "The case against",
+      "settles": "How it settles",
+      "floor": "Floor and offers"
+    },
+    "verdict": {
+      "bullish": "Bullish",
+      "bearish": "Bearish",
+      "neutral": "Neutral"
+    },
+    "setup": {
+      "entry": "Entry",
+      "invalidation": "Wrong if",
+      "targets": "Targets",
+      "riskReward": "Reward to risk"
+    }
   },
   "capabilityGate": {
     "authTitle": "One free sign-in away",

@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 import { fanOutWebSearch, readSearchRequest } from '../lib/web-search'
-import { mapTavilyResults } from '../tavily-search'
-import { mapExaResults } from '../exa-search'
+import { createTavilySearchPlugin, mapTavilyResults } from '../tavily-search'
+import { createExaSearchPlugin, mapExaResults } from '../exa-search'
+import type {
+  PluginInstance,
+  PluginManifest,
+} from '@pairlens/plugin-system/types'
 import type { WebSearchResult } from '@pairlens/shared/plugin-types'
 
 function result(url: string): WebSearchResult {
@@ -129,5 +133,61 @@ describe('provider response mappers', () => {
   test('mappers return empty for malformed payloads', () => {
     expect(mapTavilyResults(null)).toEqual([])
     expect(mapExaResults({ results: 'nope' })).toEqual([])
+  })
+})
+
+describe('reading whole pages', () => {
+  const ask = async (
+    create: (manifest: PluginManifest) => PluginInstance,
+    answer: unknown,
+  ) => {
+    const real = globalThis.fetch
+    const sent: Array<{ url: string; body: unknown; headers: Headers }> = []
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      sent.push({
+        url,
+        body: JSON.parse(String(init.body)),
+        headers: new Headers(init.headers),
+      })
+      return Response.json(answer)
+    }) as unknown as typeof fetch
+    try {
+      const plugin = create({} as PluginManifest)
+      await plugin.initialize?.({ apiKey: 'k' })
+      return { sent, got: await plugin.readPages!(['https://a.com/x']) }
+    } finally {
+      globalThis.fetch = real
+    }
+  }
+
+  test('Tavily extracts them, and one that failed is left out', async () => {
+    const { sent, got } = await ask(createTavilySearchPlugin, {
+      results: [{ url: 'https://a.com/x', raw_content: 'All of it' }],
+      failed_results: [{ url: 'https://b.com', error: 'blocked' }],
+    })
+    expect(sent[0].url).toBe('https://api.tavily.com/extract')
+    expect(sent[0].body).toEqual({ urls: ['https://a.com/x'] })
+    expect(sent[0].headers.get('authorization')).toBe('Bearer k')
+    expect(got.results).toEqual([
+      {
+        url: 'https://a.com/x',
+        title: 'https://a.com/x',
+        excerpt: 'All of it',
+        publishDate: null,
+      },
+    ])
+  })
+
+  test('Exa answers with their contents', async () => {
+    const { sent, got } = await ask(createExaSearchPlugin, {
+      results: [{ url: 'https://a.com/x', title: 'X', text: 'All of it' }],
+    })
+    expect(sent[0].url).toBe('https://api.exa.ai/contents')
+    expect(sent[0].body).toEqual({
+      urls: ['https://a.com/x'],
+      text: { maxCharacters: 10_000 },
+    })
+    expect(sent[0].headers.get('x-api-key')).toBe('k')
+    expect(got.results[0].excerpt).toBe('All of it')
   })
 })

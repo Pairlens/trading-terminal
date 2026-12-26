@@ -22,6 +22,11 @@ export type WebSearch = {
   ownSearch: boolean
   /** The answer comes from outside: read it with a parser, never as typed. */
   run: (request: WebSearchRequest, signal?: AbortSignal) => Promise<unknown>
+  /**
+   * The text of whole pages, from a provider that has it. An AI that searches
+   * by itself has already read the pages it answers with.
+   */
+  readPages?: (urls: Array<string>, signal?: AbortSignal) => Promise<unknown>
 }
 
 export function resolveWebSearch(
@@ -39,6 +44,9 @@ export function resolveWebSearch(
           params: request,
           context: manager.getContext(),
         }),
+      readPages:
+        connected.readPages &&
+        ((urls, signal) => connected.readPages!(urls, { signal })),
     }
   }
   const searchWeb = ai?.provider.searchWeb

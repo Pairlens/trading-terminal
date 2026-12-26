@@ -135,6 +135,15 @@ export type PluginInstance = {
     options?: { model?: string; signal?: AbortSignal },
   ) => Promise<WebSearchResponse>
   /**
+   * ai:web-search plugins may fetch the text of whole pages as well. The host
+   * only passes addresses that a search returned, and an answer has the shape
+   * of a search's, with the text of the page in place of the excerpt.
+   */
+  readPages?: (
+    urls: Array<string>,
+    options?: { signal?: AbortSignal },
+  ) => Promise<WebSearchResponse>
+  /**
    * ai:inference plugins may say what a request cost the user, from the bill in
    * the vendor's answer or, failing that, from the vendor's published prices.
    * Null when neither is known; the host then shows tokens and no amount.

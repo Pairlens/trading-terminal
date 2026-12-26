@@ -85,10 +85,12 @@ pure deterministic math. The model reads its output; it does not invent it.
 | `web_search`         | Live web search, through your AI or a search provider           |
 | `deep_research`      | A full sourced report on one instrument, rendered as a card     |
 
-`deep_research` searches the web, pulls 200 daily and 200 hourly bars plus
-signals, and writes a structured report with citations. It lands in the chat as a
-card you can open: verdict, sparkline with levels, trade setup, sources. It takes
-tens of seconds and costs accordingly. See
+`deep_research` takes a `market`, a `pair`, an `assetClass`, the user's `question`
+and the `language` to write in, all optional. It reads what the terminal has on that
+kind of instrument, searches the web, follows up with up to five more searches, and
+writes a structured report with citations. It lands in the chat as a card you can
+open: verdict, sparkline with levels, trade setup, sources. It takes one to three
+minutes and costs accordingly. See
 [research reports](/docs/research-reports).
 
 `web_search` runs on the AI you connected when that AI can search, and on Tavily

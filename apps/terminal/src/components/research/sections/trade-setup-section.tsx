@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { useTranslation } from 'react-i18next'
 import {
   Activity,
   Crosshair,
@@ -35,6 +36,12 @@ const BIAS_CONFIG: Record<
   flat: { icon: Activity, className: 'bg-raised text-foreground' },
 }
 
+const BIAS_LABELS: Record<Bias, string> = {
+  long: 'botsPage.sideLong',
+  short: 'botsPage.sideShort',
+  flat: 'botsPage.flat',
+}
+
 function LevelRow({
   icon: Icon,
   label,
@@ -68,6 +75,7 @@ export function TradeSetupSection({
   section: ResearchSection
   sources: Array<SourceInfo>
 }) {
+  const { t } = useTranslation()
   const setup = parseTradeSetup(section.body)
   const config = setup.bias ? BIAS_CONFIG[setup.bias] : null
   const BiasIcon = config?.icon
@@ -85,26 +93,24 @@ export function TradeSetupSection({
   return (
     <div>
       <ResearchHeading
-        id={section.slug}
+        section={section}
         icon={Target}
         after={
           setup.bias && config && BiasIcon ? (
             <Badge className={config.className}>
               <BiasIcon className="size-3" />
-              {setup.bias.charAt(0).toUpperCase() + setup.bias.slice(1)}
+              {t(BIAS_LABELS[setup.bias])}
             </Badge>
           ) : null
         }
-      >
-        {section.heading}
-      </ResearchHeading>
+      />
 
       {hasCard && (
         <div className="mb-3 divide-y divide-(--pane-rule) rounded-chip bg-well">
           {setup.entry && (
             <LevelRow
               icon={Crosshair}
-              label="Entry"
+              label={t('research.setup.entry')}
               value={setup.entry}
               accent="text-foreground"
             />
@@ -112,7 +118,7 @@ export function TradeSetupSection({
           {setup.invalidation && (
             <LevelRow
               icon={ShieldX}
-              label="Invalidation"
+              label={t('research.setup.invalidation')}
               value={setup.invalidation}
               accent="text-down"
             />
@@ -120,7 +126,7 @@ export function TradeSetupSection({
           {setup.targets && (
             <LevelRow
               icon={Target}
-              label="Targets"
+              label={t('research.setup.targets')}
               value={setup.targets}
               accent="text-up"
             />
@@ -128,7 +134,7 @@ export function TradeSetupSection({
           {setup.riskReward && (
             <LevelRow
               icon={Scale}
-              label="R:R"
+              label={t('research.setup.riskReward')}
               value={setup.riskReward}
               accent="text-muted-foreground"
             />

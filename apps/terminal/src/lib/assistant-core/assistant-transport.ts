@@ -28,10 +28,11 @@ import { formatMarketRef } from '@pairlens/shared/market-ref'
 import { buildAssistantSystemPrompt, buildTurnState } from './assistant-brain'
 import { ConversationPrefix } from './conversation-prefix'
 import { guideText, guidesFor } from './guides'
-import { buildMemoryTools, refOnScreen, saidAndAsked } from './memory-tools'
+import { buildMemoryTools, saidAndAsked } from './memory-tools'
 import {
   buildScreenContextBlock,
   buildSurfaceActionBlock,
+  refOnScreen,
 } from './screen-context'
 import {
   buildOpenToolsTool,

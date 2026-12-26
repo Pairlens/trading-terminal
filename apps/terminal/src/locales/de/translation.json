@@ -1410,6 +1410,11 @@
     "notes": {
       "add": "Sag ihm, wie du tradest",
       "edit": "Was er über dich weiß"
+    },
+    "researchSteps": {
+      "reading": "Liest den Markt und das Web…",
+      "following": "Geht dem nach, was fehlt…",
+      "writing": "Schreibt den Bericht…"
     }
   },
   "copilot": {
@@ -5432,7 +5437,36 @@
     "exit": "Vollbild verlassen"
   },
   "research": {
-    "sparklineAriaLabel": "Täglicher Kurs-Sparkline"
+    "sparklineAriaLabel": "Täglicher Kurs-Sparkline",
+    "headings": {
+      "summary": "Zusammenfassung",
+      "price": "Kurs und Struktur",
+      "catalysts": "Was den Kurs bewegt",
+      "context": "Marktumfeld",
+      "setup": "Trade-Setup",
+      "wrong": "Was das widerlegen würde",
+      "risks": "Risiken",
+      "positioning": "Positionierung",
+      "token": "Token und Liquidität",
+      "attention": "Aufmerksamkeit",
+      "business": "Geschäft und Bewertung",
+      "odds": "Die Chancen",
+      "for": "Was dafür spricht",
+      "against": "Was dagegen spricht",
+      "settles": "Wie es entschieden wird",
+      "floor": "Floor und Gebote"
+    },
+    "verdict": {
+      "bullish": "Bullisch",
+      "bearish": "Bärisch",
+      "neutral": "Neutral"
+    },
+    "setup": {
+      "entry": "Einstieg",
+      "invalidation": "Falsch, wenn",
+      "targets": "Ziele",
+      "riskReward": "Chance/Risiko"
+    }
   },
   "capabilityGate": {
     "authTitle": "Nur eine kostenlose Anmeldung entfernt",
