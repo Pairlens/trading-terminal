@@ -15,6 +15,8 @@
  */
 import type { Candle, OrderResult } from '@pairlens/market-engine/types'
 
+import type { TerminalOrder } from '@/lib/orders/terminal-order'
+
 /** Everything the runtime can ask the app to do on its behalf. */
 export type BotOrderSource = {
   /**
@@ -22,7 +24,7 @@ export type BotOrderSource = {
    * risk-config checks and can THROW (orders locked, position cap) as well as
    * return `{ success: false }`. Callers must handle both.
    */
-  placeOrder: (params: Record<string, unknown>) => Promise<OrderResult>
+  placeOrder: (order: TerminalOrder) => Promise<OrderResult>
   /** One page of candles, ending strictly before `endTs` when given. */
   fetchHistory: (
     market: string,

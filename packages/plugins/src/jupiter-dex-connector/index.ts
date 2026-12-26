@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { readOrder } from '@pairlens/market-engine/order-request'
 import { notSent } from '../lib/fetch-answer'
-import { refusePaperOnLive } from '../lib/order-mode'
+import { swapUnits } from '../lib/order-units'
 import {
   clearTokenCache,
   getTopTokens,
@@ -365,8 +366,16 @@ export function createJupiterDexConnectorPlugin(
       }
 
       // Place order (market swap or resting limit order)
-      const refused = refusePaperOnLive(p['mode'], 'live')
-      if (refused) return refused
+      const read = readOrder(p, {
+        venue: 'Jupiter',
+        market: 'jupiter',
+        account: 'live',
+        accounts: walletSlots.size,
+        units: swapUnits,
+        options: ['slippageBps', 'swap'],
+      })
+      if ('refused' in read) return read.refused
+      const { pair, side, size, type, price, swap } = read.order
 
       const slot = getSlot(params)
       if (!slot) {
@@ -378,13 +387,7 @@ export function createJupiterDexConnectorPlugin(
         }
       }
 
-      const pair = String(p['pair'] ?? '')
-      const side = String(p['side'] ?? 'buy') as 'buy' | 'sell'
-      const size = String(p['size'] ?? '0')
-      const slippageBps =
-        typeof p['slippageBps'] === 'number'
-          ? p['slippageBps']
-          : slot.slippageBps
+      const slippageBps = read.order.slippageBps ?? slot.slippageBps
 
       const getKey = slot.getPrivateKey
       if (!getKey) {
@@ -394,11 +397,7 @@ export function createJupiterDexConnectorPlugin(
         }
       }
 
-      if (String(p['type'] ?? 'market') === 'limit') {
-        const price = String(p['price'] ?? '')
-        if (!(Number(price) > 0)) {
-          return { success: false, error: 'Limit orders require a price' }
-        }
+      if (type === 'limit') {
         return createTriggerOrder({
           pair,
           side,
@@ -444,7 +443,7 @@ export function createJupiterDexConnectorPlugin(
           slot.address,
           getKey,
           slot.rpcUrl,
-          swapExecutionOf(p['swap']),
+          swapExecutionOf(swap),
         )
       } catch (error) {
         // Only the questions above throw. `executeSwap` reports for itself.

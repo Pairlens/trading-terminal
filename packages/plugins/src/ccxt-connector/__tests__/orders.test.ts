@@ -25,6 +25,7 @@ import {
   assertBalanceConformant,
   assertOrderConformant,
 } from '../../test-utils/conformance'
+import { statedOrder } from '../../test-utils/order'
 import {
   buildCcxtOrderCall,
   normalizeCcxtBalances,
@@ -198,7 +199,7 @@ async function place(
 ) {
   return (await plugin.execute({
     capability: 'trading:orders',
-    params: { action: 'place', pair: 'BTC-USDT', ...params },
+    params: statedOrder(plugin, params),
     context: context(country),
   })) as { success: boolean; orderId?: string; error?: string }
 }
@@ -474,7 +475,7 @@ describe('reference price for gated market buys', () => {
     }
     const venue: CcxtVenueConfig = {
       exchangeId: 'fakex',
-      marketId: 'fakex',
+      marketId: 'binance',
       displayName: 'Fakex',
       credentialKeys: [
         { key: 'apiKey', required: true },
@@ -578,7 +579,7 @@ describe('ws order placement', () => {
     }
     const venue: CcxtVenueConfig = {
       exchangeId: 'fakex',
-      marketId: 'fakex',
+      marketId: 'binance',
       displayName: 'Fakex',
       credentialKeys: [
         { key: 'apiKey', required: true },
@@ -705,7 +706,7 @@ describe('re-provisioned credential slots', () => {
     }
     const venue: CcxtVenueConfig = {
       exchangeId: 'fakex',
-      marketId: 'fakex',
+      marketId: 'binance',
       displayName: 'Fakex',
       credentialKeys: [
         { key: 'apiKey', required: true },

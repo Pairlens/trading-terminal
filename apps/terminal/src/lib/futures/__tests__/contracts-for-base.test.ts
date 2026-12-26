@@ -11,7 +11,7 @@ import {
   futuresMarketsCacheKey,
 } from '@pairlens/plugins/ccxt-futures-connector/listings'
 
-import { venueOrderSize } from '../contract-size'
+import { contractsForBase, warmContractSizes } from '../contract-size'
 
 const seed = (base: string, contractSize: number) => ({
   id: `${base}-USDT-SWAP`,
@@ -29,31 +29,31 @@ const store = (markets: Array<ReturnType<typeof seed>>) =>
     markets: markets as never,
   })
 
-beforeAll(() => store([seed('BTC', 0.01), seed('DOGE', 1000)]))
-// Every test file shares this cache, and discovery lists what is in it.
+// Every test file shares this cache, and discovery lists what is in it. The
+// sizes read from it are kept as well, so another file's have to be replaced.
+beforeAll(async () => {
+  await store([seed('BTC', 0.01), seed('DOGE', 1000)])
+  await warmContractSizes()
+})
 afterAll(() => store([]))
 
-describe('venueOrderSize', () => {
+describe('contractsForBase', () => {
   test('a perp order goes out in contracts', async () => {
-    expect(await venueOrderSize('okx-futures', 'DOGE-USDT-USDT', 1000)).toEqual(
-      { size: '1', contractSize: 1000 },
-    )
-    expect(await venueOrderSize('okx-futures', 'BTC-USDT-USDT', 0.07)).toEqual({
-      size: '7',
+    expect(
+      await contractsForBase('okx-futures', 'DOGE-USDT-USDT', 1000),
+    ).toEqual({ contracts: '1', contractSize: 1000 })
+    expect(
+      await contractsForBase('okx-futures', 'BTC-USDT-USDT', 0.07),
+    ).toEqual({
+      contracts: '7',
       contractSize: 0.01,
     })
   })
 
-  test('spot goes out as typed', async () => {
-    expect(await venueOrderSize('okx', 'BTC-USDT', 0.07)).toEqual({
-      size: '0.07',
-    })
-  })
-
   test('an unknown contract is refused, never taken for one coin', async () => {
-    expect(await venueOrderSize('okx-futures', 'XYZ-USDT-USDT', 5)).toBeNull()
+    expect(await contractsForBase('okx-futures', 'XYZ-USDT-USDT', 5)).toBeNull()
     expect(
-      await venueOrderSize('kucoin-futures', 'BTC-USDT-USDT', 5),
+      await contractsForBase('kucoin-futures', 'XYZ-USDT-USDT', 5),
     ).toBeNull()
   })
 })

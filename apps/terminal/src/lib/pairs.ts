@@ -135,3 +135,25 @@ export function perpTicker(pairKey: string): string {
   const { base, quote, settle } = splitPairAssets(pairKey)
   return settle ? `${base}-${quote}` : pairKey
 }
+
+/**
+ * Which asset class a pair key is about, when the market id alone cannot say.
+ *
+ * A market id used to be enough. It stopped being enough when NFTs arrived:
+ * 'ethereum' is a DEX venue AND an NFT venue, both declare `trading:orders`
+ * and `market-data:candles` on it, and the capability resolver keys on the
+ * market alone. The DEX connector is the higher priority, and `trading:orders`
+ * is side-effecting so there is no walk to a runner-up, which meant every NFT
+ * order was handed to a swap router that split the contract address on a dash,
+ * found no quote leg, and refused. The chart lost the same way, to a pool
+ * resolver that answered an empty array rather than throwing.
+ *
+ * Undefined for everything else, which the resolver reads as "do not filter":
+ * every venue that does not share its market id with another class resolves
+ * exactly as it always did.
+ */
+export function assetClassFor(pair: string): string | undefined {
+  if (isNftPairKey(pair)) return 'nft'
+  if (isDexPairKey(pair)) return 'dex'
+  return undefined
+}

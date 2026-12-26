@@ -42,7 +42,16 @@ function oldPerps(): TerminalLayout {
 }
 
 const kept = new Map<string, string>()
-const original = globalThis.localStorage
+const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+
+/**
+ * With its whole description. A plain value would be read-only from then on, and
+ * the test files that run after this one put their own there.
+ */
+function putBack(name: string, was: PropertyDescriptor | undefined) {
+  if (was) Object.defineProperty(globalThis, name, was)
+  else Reflect.deleteProperty(globalThis, name)
+}
 
 beforeEach(() => {
   kept.clear()
@@ -56,12 +65,7 @@ beforeEach(() => {
   })
 })
 
-afterEach(() => {
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    value: original,
-  })
-})
+afterEach(() => putBack('localStorage', original))
 
 describe('boards nobody arranged', () => {
   const perp = discoveryWorkspaceFor('perp')
@@ -191,20 +195,15 @@ test('no default of today is on the retired list', () => {
 describe('an ultrawide window', () => {
   const spot = discoveryWorkspaceFor('spot')
   const wide = spot.widePreset!
-  const realWindow = globalThis.window as typeof globalThis.window | undefined
+  const realWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
 
   const at = (innerWidth: number) =>
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
-      value: { ...realWindow, innerWidth },
+      value: { ...realWindow?.value, innerWidth },
     })
 
-  afterEach(() => {
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      value: realWindow,
-    })
-  })
+  afterEach(() => putBack('window', realWindow))
 
   test('opens on the board made for it', () => {
     at(3440)

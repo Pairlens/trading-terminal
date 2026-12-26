@@ -162,6 +162,6 @@ describe('mobile order submission', () => {
 
     const ticket = files.find((f) => f.path === 'panels/trade-panel.tsx')
     expect(ticket?.source).toContain('useMarketData()')
-    expect(ticket?.source).toContain('await placeOrder(params)')
+    expect(ticket?.source).toContain('await placeOrder(order)')
   })
 })

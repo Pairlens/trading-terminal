@@ -16,7 +16,7 @@ import { installBrowserGlobals } from '@/lib/security/vault/__tests__/test-globa
 
 installBrowserGlobals()
 
-const { orderFailReason } = await import('@/lib/market-data-provider')
+const { orderFailReason } = await import('@/lib/orders/guarded-order')
 const { VaultSealedError } = await import('@/lib/security/vault/vault-errors')
 
 describe('orderFailReason', () => {

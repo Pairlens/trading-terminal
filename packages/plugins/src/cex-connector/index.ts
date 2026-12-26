@@ -12,14 +12,15 @@
  */
 
 import { PlatformRestrictedError } from '@pairlens/market-engine/errors'
+import { readOrder } from '@pairlens/market-engine/order-request'
 import { isVenueRestBlocked } from '@pairlens/market-engine/platform'
-import { refusePaperOnLive } from '../lib/order-mode'
 import type {
   PluginCapabilityDeclaration,
   PluginExecuteParams,
   PluginInstance,
   PluginManifest,
 } from '@pairlens/plugin-system/types'
+import type { OrderRules } from '@pairlens/market-engine/order-request'
 import type { OrderParams } from '@pairlens/market-engine/types'
 
 // ---------------------------------------------------------------------------
@@ -288,6 +289,12 @@ export type CexConnectorSpec<TCredentials extends CexCredentials> = {
     opts?: { trigger?: boolean },
   ) => Promise<unknown>
   /**
+   * How this venue names itself in a refusal, the units it takes a size in and
+   * the options it can act on. An order that carries anything else is refused
+   * before `placeOrder` sees it.
+   */
+  orders: Pick<OrderRules, 'venue' | 'units' | 'options'>
+  /**
    * Place an order. The hook owns exchange-specific pair normalization and
    * must keep `slot.currentPair` up to date (some exchanges need the last
    * traded pair to scope order-history/cancel requests).
@@ -419,43 +426,14 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
         )
       }
 
-      const refused = refusePaperOnLive(p['mode'], slot.mode)
-      if (refused) return refused
-
-      const rawTrigger = p['trigger'] as
-        { triggerPrice?: unknown; triggerType?: unknown } | undefined
-      const triggerType: 'tp' | 'sl' | undefined =
-        rawTrigger?.triggerType === 'tp' || rawTrigger?.triggerType === 'sl'
-          ? rawTrigger.triggerType
-          : undefined
-      const trigger =
-        rawTrigger?.triggerPrice && triggerType
-          ? { triggerPrice: String(rawTrigger.triggerPrice), triggerType }
-          : undefined
-
-      const order: OrderParams = {
+      const read = readOrder(p, {
+        ...spec.orders,
         market: spec.marketId,
-        pair: String(p['pair'] ?? context.pair),
-        side: String(p['side'] ?? 'buy') as 'buy' | 'sell',
-        type: String(p['type'] ?? 'market') as 'market' | 'limit',
-        size: String(p['size'] ?? '0'),
-        price: p['price'] ? String(p['price']) : undefined,
-        trigger,
-        mode: slot.mode,
-        tgtCcy: p['tgtCcy'] ? String(p['tgtCcy']) : undefined,
-        // Perp-only, and only when the caller asked. Passed through rather
-        // than defaulted: `reduceOnly: false` is a different request from no
-        // flag at all on venues that reject the field outright, and a
-        // leverage of 0 would be a real change to account state.
-        ...(p['reduceOnly'] === true ? { reduceOnly: true } : {}),
-        ...(typeof p['leverage'] === 'number' && p['leverage'] > 0
-          ? { leverage: p['leverage'] }
-          : {}),
-        clientOrderId: p['clientOrderId']
-          ? String(p['clientOrderId'])
-          : undefined,
-      }
-      return spec.placeOrder(order, slot)
+        account: slot.mode,
+        accounts: slots.size,
+      })
+      if ('refused' in read) return read.refused
+      return spec.placeOrder(read.order, slot)
     }
 
     if (capability === 'trading:balances') {

@@ -20,6 +20,7 @@ import {
   jupiterDexConnectorManifest,
 } from '../jupiter-dex-connector'
 import { clearTokenCache } from '../jupiter-dex-connector/token-registry'
+import { statedOrder } from '../test-utils/order'
 
 const realFetch = globalThis.fetch
 
@@ -69,7 +70,7 @@ for (const venue of VENUES) {
       const answer = await plugin
         .execute({
           capability: 'trading:orders',
-          params: { side: 'sell', size: '1', ...params },
+          params: statedOrder(plugin, { side: 'sell', size: '1', ...params }),
           context: {
             pair: String(params['pair']),
             market: venue.market,
@@ -116,7 +117,7 @@ for (const venue of VENUES) {
         }) as unknown as typeof fetch
         const { value, keys } = await ask({
           type,
-          price: '2',
+          ...(type === 'limit' ? { price: '2' } : {}),
           pair: venue.unknown,
         })
         expect(value).toEqual({

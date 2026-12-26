@@ -101,18 +101,18 @@ OKX_API_KEY=... OKX_API_SECRET=... OKX_PASSPHRASE=... \
   bun apps/cli/src/index.ts order --pair BTC-USDT --side buy --size 0.001
 ```
 
-| Flag           | Description                             | Default           |
-| -------------- | --------------------------------------- | ----------------- |
-| `--pair`       | Trading pair                            | required          |
-| `--side`       | buy or sell                             | required          |
-| `--size`       | Order size in base asset                | required          |
-| `--type`       | market or limit                         | market            |
-| `--price`      | Limit price (required for limit orders) | —                 |
-| `--mode`       | paper or live                           | paper             |
-| `--market`     | Exchange                                | okx               |
-| `--api-key`    | Exchange API key                        | `$OKX_API_KEY`    |
-| `--api-secret` | Exchange API secret                     | `$OKX_API_SECRET` |
-| `--passphrase` | Exchange passphrase                     | `$OKX_PASSPHRASE` |
+| Flag           | Description                                                 | Default           |
+| -------------- | ----------------------------------------------------------- | ----------------- |
+| `--pair`       | Trading pair                                                | required          |
+| `--side`       | buy or sell                                                 | required          |
+| `--size`       | Coins or shares, contracts on futures and prediction venues | required          |
+| `--type`       | market or limit                                             | market            |
+| `--price`      | Limit price (limit orders only, and required there)         | none              |
+| `--mode`       | paper or live                                               | paper             |
+| `--market`     | Exchange                                                    | okx               |
+| `--api-key`    | Exchange API key                                            | `$OKX_API_KEY`    |
+| `--api-secret` | Exchange API secret                                         | `$OKX_API_SECRET` |
+| `--passphrase` | Exchange passphrase                                         | `$OKX_PASSPHRASE` |
 
 ### `markets` — List available exchanges
 

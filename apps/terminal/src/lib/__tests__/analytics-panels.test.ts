@@ -1,6 +1,14 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { describe, expect, mock, setSystemTime, test } from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  setSystemTime,
+  test,
+} from 'bun:test'
 import type { TerminalLayout } from '../layout/types'
 
 // Capture track() calls instead of routing them into the (inert) PostHog
@@ -63,6 +71,20 @@ describe('visiblePaneTypes', () => {
 })
 
 describe('panel dwell accounting', () => {
+  // No page here: a part of one left by another test file has no events to
+  // listen to.
+  const page = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  beforeEach(() => {
+    Reflect.deleteProperty(globalThis, 'document')
+  })
+
+  // The clock is everybody's. A test that failed before it let go of it left
+  // the time standing still, and every test file after it waited forever.
+  afterEach(() => {
+    setSystemTime()
+    if (page) Object.defineProperty(globalThis, 'document', page)
+  })
+
   test('credits visible time per type and flushes on workspace switch', () => {
     const t0 = new Date('2026-01-01T00:00:00Z')
     setSystemTime(t0)
@@ -91,7 +113,5 @@ describe('panel dwell accounting', () => {
     setSystemTime(new Date(t0.getTime() + 14_500))
     reportVisiblePanes('pair', [])
     expect(events.filter((e) => e.name === 'panel_dwell')).toHaveLength(0)
-
-    setSystemTime()
   })
 })

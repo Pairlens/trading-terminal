@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { readOrder } from '@pairlens/market-engine/order-request'
 import { stockSymbols } from '../catalog'
-import { refusePaperOnLive } from '../lib/order-mode'
+import { spotUnits } from '../lib/order-units'
 import { AlpacaWsClient } from './ws-client'
 import { AlpacaOrderPoller } from './order-poller'
 import {
@@ -259,38 +260,18 @@ export function createAlpacaMarketConnectorPlugin(
         return cancelAlpacaOrder(orderId, slot.credentials, slot.mode)
       }
 
-      const refused = refusePaperOnLive(p['mode'], slot.mode)
-      if (refused) return refused
-
-      const rawTrigger = p['trigger'] as
-        { triggerPrice?: unknown; triggerType?: unknown } | undefined
-      const triggerType: 'tp' | 'sl' | undefined =
-        rawTrigger?.triggerType === 'tp' || rawTrigger?.triggerType === 'sl'
-          ? rawTrigger.triggerType
-          : undefined
-      const trigger =
-        rawTrigger?.triggerPrice && triggerType
-          ? { triggerPrice: String(rawTrigger.triggerPrice), triggerType }
-          : undefined
-
-      const orderParams = {
+      const read = readOrder(p, {
+        venue: 'Alpaca',
         market: 'alpaca',
-        // As it came: the catalog says 'AAPL' and our own positions say
-        // 'AAPL-USD', and the executor reads both.
-        pair: String(p['pair'] ?? context.pair),
-        side: String(p['side'] ?? 'buy') as 'buy' | 'sell',
-        type: String(p['type'] ?? 'market') as 'market' | 'limit',
-        size: String(p['size'] ?? '0'),
-        price: p['price'] ? String(p['price']) : undefined,
-        trigger,
-        mode: slot.mode,
-        extendedHours: p['extendedHours'] === true,
-        tgtCcy: p['tgtCcy'] ? String(p['tgtCcy']) : undefined,
-        clientOrderId: p['clientOrderId']
-          ? String(p['clientOrderId'])
-          : undefined,
-      }
-      return placeAlpacaOrder(orderParams, slot.credentials)
+        account: slot.mode,
+        accounts: slots.size,
+        units: spotUnits,
+        options: ['trigger', 'extendedHours'],
+      })
+      if ('refused' in read) return read.refused
+      // The pair as it came: the catalog says 'AAPL' and our own positions say
+      // 'AAPL-USD', and the executor reads both.
+      return placeAlpacaOrder(read.order, slot.credentials)
     }
 
     if (capability === 'trading:balances') {
