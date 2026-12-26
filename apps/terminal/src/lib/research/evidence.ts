@@ -491,9 +491,7 @@ export async function gatherEvidence(
   if (main.length >= SIGNAL_BARS && cls !== 'prediction' && cls !== 'nft')
     add(
       "The terminal's own signal on those bars",
-      computeSignals(
-        toOldestFirst(main),
-      ),
+      computeSignals(toOldestFirst(main)),
     )
   facts.push(...answers.flat())
 
