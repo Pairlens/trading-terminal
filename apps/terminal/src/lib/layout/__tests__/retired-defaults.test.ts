@@ -106,6 +106,74 @@ describe('boards nobody arranged', () => {
   })
 })
 
+describe('a board the app itself kept resizing', () => {
+  /** 0.9.4's spot board. Its ticket and its limits strip sized themselves. */
+  const spotOf094 = (
+    [chart, tabs, risk]: Array<number>,
+    [ladder, book, ticket]: Array<number>,
+  ): TerminalLayout => {
+    const cell = (heightPercent: number, ...types: Array<string>) => ({
+      id: types[0],
+      heightPercent,
+      activeTabIndex: 0,
+      panes: types.map((type) => ({ id: `pane-${type}`, type })),
+    })
+    return {
+      version: 1,
+      columns: [
+        {
+          id: 'left',
+          widthPercent: 79,
+          cells: [
+            cell(chart, 'chart'),
+            cell(tabs, 'trades', 'positions', 'data-log', 'depth', 'pair-info'),
+            cell(risk, 'risk'),
+          ],
+        },
+        {
+          id: 'right',
+          widthPercent: 21,
+          cells: [
+            cell(ladder, 'venue-ladder'),
+            cell(book, 'orderbook'),
+            cell(ticket, 'trade-entry'),
+          ],
+        },
+      ],
+    }
+  }
+  const spot = pairWorkspaceFor('spot')
+
+  // Read from 0.9's own storage: as shipped, after one visit, after two.
+  test.each([
+    [
+      [71, 24, 5],
+      [23, 34, 43],
+    ],
+    [
+      [71.18, 24.06, 4.76],
+      [28.22, 41.71, 30.07],
+    ],
+    [
+      [71.34, 24.11, 4.55],
+      [31.02, 45.86, 23.12],
+    ],
+  ])('gives way however often it was opened: %p %p', (left, right) => {
+    kept.set(spot.storageKey, JSON.stringify(spotOf094(left, right)))
+    expect(layoutShape(loadLayout(spot))).toBe(layoutShape(spot.defaultPreset))
+  })
+
+  test('but stays when somebody pulled the line between two panels', () => {
+    for (const mine of [
+      spotOf094([71.34, 24.11, 4.55], [45.86, 31.02, 23.12]),
+      spotOf094([60.34, 35.11, 4.55], [31.02, 45.86, 23.12]),
+    ]) {
+      kept.set(spot.storageKey, JSON.stringify(mine))
+      expect(loadLayout(spot)).toEqual(mine)
+    }
+  })
+})
+
 test('no default of today is on the retired list', () => {
   for (const cls of INSTRUMENT_CLASSES) {
     for (const workspace of [
