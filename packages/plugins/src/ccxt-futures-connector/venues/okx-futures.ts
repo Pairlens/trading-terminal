@@ -57,6 +57,7 @@ import {
   resolveOkxCcxtUrls,
   resolveOkxTradingCountry,
 } from '../../ccxt-connector/venues/okx-regions'
+import { ordersOfKind, patchOkxOrders } from '../../ccxt-connector/shared-key'
 import type { CcxtExchangeCtor } from '../../ccxt-connector/types'
 import type {
   CcxtFuturesExchangeLike,
@@ -145,7 +146,10 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
     // into the graph. Same chunk as the spot venue — shared class, separate
     // instances.
     const module = await import('ccxt/pro/okx.js')
-    return (module.default ?? module) as unknown as CcxtExchangeCtor
+    const Base = (module.default ?? module) as unknown as Parameters<
+      typeof patchOkxOrders
+    >[0]
+    return patchOkxOrders(Base) as unknown as CcxtExchangeCtor
   },
   options: {
     options: {
@@ -164,6 +168,7 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
       fetchMarkets: { types: ['swap'] },
     },
   },
+  ownsOrder: ordersOfKind('instType', 'SWAP'),
   timeframeOverrides: { '3d': '3D' },
   // `books` (400 levels, checksum-validated), as on spot. NOT 50:
   // `books50-l2-tbt` needs VIP4 and an authenticated socket.

@@ -343,7 +343,11 @@
     "copied": "Tersalin",
     "venueSilent": "Belum ada jawaban saat ini.",
     "accountUnread": "Akun {{venue}} Anda tidak bisa dibaca",
-    "accountUnreadBody": "Order dan saldo di sana mungkin tidak lengkap atau sudah usang. Periksa langsung di bursanya sebelum trading."
+    "accountUnreadBody": "Order dan saldo di sana mungkin tidak lengkap atau sudah usang. Periksa langsung di bursanya sebelum trading.",
+    "accountUnheard": "Tidak ada kabar order langsung dari {{venue}}",
+    "accountUnheardBody": "Pairlens menanyakannya ke {{venue}} setiap 30 detik sampai pulih, jadi order yang terisi bisa muncul sedikit terlambat.",
+    "accountBack": "{{venue}} sudah kembali",
+    "accountBackBody": "Order dan saldo Anda di sana sudah terkini lagi."
   },
   "legal": {
     "terms": "Syarat & Ketentuan",

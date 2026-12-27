@@ -42,6 +42,7 @@ import { GeoRestrictedError } from '@pairlens/market-engine/errors'
 import { pageEndMs } from '@pairlens/market-engine/candle-paging'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
+import { ordersOfKind } from '../shared-key'
 import {
   BYBIT_DEFAULT_BOOK_DEPTH,
   applyBybitCcxtUrls,
@@ -129,6 +130,7 @@ export const bybitCcxtVenue: CcxtVenueConfig = {
       createOrder: { createMarketBuyOrderRequiresPrice: true },
     },
   },
+  ownsOrder: ordersOfKind('category', 'spot'),
   describeTradingError: (message) =>
     message.includes('requires the price argument for market buy')
       ? 'This ByBit account sizes market buys in the quote asset: enter an amount of money, use a limit order, or upgrade to a unified trading account'

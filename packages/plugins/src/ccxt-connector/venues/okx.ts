@@ -47,6 +47,7 @@
 
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
+import { ordersOfKind, patchOkxOrders } from '../shared-key'
 import {
   okxPaperWs,
   resolveOkxCcxtUrls,
@@ -118,7 +119,10 @@ export const okxCcxtVenue: CcxtVenueConfig = {
   defaultMode: 'paper',
   loadExchangeClass: async () => {
     const module = await import('ccxt/pro/okx.js')
-    return (module.default ?? module) as unknown as CcxtExchangeCtor
+    const Base = (module.default ?? module) as unknown as Parameters<
+      typeof patchOkxOrders
+    >[0]
+    return patchOkxOrders(Base) as unknown as CcxtExchangeCtor
   },
   options: {
     options: {
@@ -133,6 +137,7 @@ export const okxCcxtVenue: CcxtVenueConfig = {
       fetchOHLCV: { timezone: 'HK' },
     },
   },
+  ownsOrder: ordersOfKind('instType', 'SPOT', 'MARGIN'),
   timeframeOverrides: { '3d': '3D' },
   // `books` (400 levels, checksum-validated) is what the native subscribes to.
   // Deliberately NOT 50: `books50-l2-tbt` needs VIP4 and an authenticated

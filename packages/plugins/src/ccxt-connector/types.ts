@@ -679,6 +679,12 @@ export type CcxtVenueConfig = {
    */
   takeProfitRestsAsLimit?: boolean
   /**
+   * Whether an order the exchange reports belongs to this connector. Needed
+   * where one key serves a spot and a futures connector, because the account
+   * reports every order to both. Absent: all of them do.
+   */
+  ownsOrder?: (raw: Record<string, unknown>) => boolean
+  /**
    * REST poll cadence for the private state ccxt cannot stream on this venue
    * (Coinbase has no `watchBalance`). Default 15 s, and only while a private
    * subscription is open.

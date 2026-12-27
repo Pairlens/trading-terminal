@@ -351,6 +351,9 @@ export function createAlpacaMarketConnectorPlugin(
         (balances) => {
           slot.balanceCallback?.({ type: 'balance', balances })
         },
+        (state) => {
+          slot.orderCallback?.(state)
+        },
       )
       return () => {
         slot.poller?.disconnect()

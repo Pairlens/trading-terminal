@@ -343,7 +343,11 @@
     "copied": "Copied",
     "venueSilent": "No answer right now.",
     "accountUnread": "Couldn't read your {{venue}} account",
-    "accountUnreadBody": "Orders and balances there may be missing or out of date. Check the exchange itself before you trade."
+    "accountUnreadBody": "Orders and balances there may be missing or out of date. Check the exchange itself before you trade.",
+    "accountUnheard": "No live order updates from {{venue}}",
+    "accountUnheardBody": "Pairlens asks {{venue}} every 30 seconds until they are back, so a filled order can show up a little late.",
+    "accountBack": "{{venue}} is back",
+    "accountBackBody": "Your orders and balances there are up to date again."
   },
   "legal": {
     "terms": "Terms & Conditions",

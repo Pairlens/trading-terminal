@@ -4,7 +4,7 @@ description: 'Fixes for the problems people actually hit: a venue that will not 
 group: reference
 order: 2
 eyebrow: Reference
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 9 min read
 ---
 
@@ -225,10 +225,26 @@ The notice **Couldn't read your account** means the exchange did not answer when
 Pairlens asked for your orders or balances. What you see for that exchange may
 be missing or out of date, so check the exchange itself before you trade on it.
 
-A dropped connection is the usual cause, and restarting the app asks again. If
-it comes back every time, the API key is the likely one: it may have expired, or
-it may lack permission to read the account. Create a new key and
+Pairlens keeps asking by itself, after five seconds at first and then less and
+less often, up to every five minutes. When the exchange answers, the same notice
+says that it is back. A dropped connection is the usual cause. If it does not
+clear, the API key is the likely one: it may have expired, or it may lack
+permission to read the account. Create a new key and
 [connect it again](/docs/connect-an-exchange).
+
+## No live order updates
+
+An exchange tells Pairlens about your orders the moment something happens to
+them. The notice **No live order updates from** and the name of the exchange
+means that this line is refused or cut off, and has been for about 20 seconds.
+Shorter gaps pass without a notice.
+
+You can go on trading. Until the line is back, Pairlens asks the exchange for
+your orders every 30 seconds, so an order that filled can show up a little
+late. Whatever filled in between is caught up on, and counts towards your
+[risk limits](/docs/risk-guardrails#what-counts-as-a-loss) like any other trade.
+
+If the notice stays, the API key is the usual reason here too.
 
 ## An order will not submit
 

@@ -157,7 +157,7 @@ describe('the provisioning effect', () => {
   test('the unsub list is per slot, so a re-provision cannot accumulate', () => {
     // Two rapid credential edits used to leave the first edit's subscription
     // live alongside the second's.
-    expect(provider).toContain('slot.unsubs.push(...unsubs)')
+    expect(provider).toContain('slot.unsubs.push(')
     expect(provider).not.toContain('credentialUnsubsRef')
   })
 
@@ -180,7 +180,7 @@ describe('the provisioning effect', () => {
     expect(effectAfter('function provisionConnector(')).toContain(
       'pluginStateVersion',
     )
-    expect(effectAfter('walletProvisionedRef.current.add(')).toContain(
+    expect(effectAfter('walletProvisionedRef.current.set(')).toContain(
       'pluginStateVersion',
     )
     expect(provider).toContain('solanaRpcRef.current.delete(pluginId)')

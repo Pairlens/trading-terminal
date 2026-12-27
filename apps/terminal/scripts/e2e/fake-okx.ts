@@ -92,11 +92,17 @@ function answer({ pathname, searchParams }: URL): Array<unknown> {
 }
 
 /** A trade that went through, as OKX tells the account that made it. */
-export type Fill = { side: 'buy' | 'sell'; size: string; price: number }
+export type Fill = {
+  side: 'buy' | 'sell'
+  size: string
+  price: number
+  /** In the perpetual, where the size is a number of contracts. */
+  perpetual?: boolean
+}
 
-const filled = ({ side, size, price }: Fill, id: string) => ({
-  instType: 'SPOT',
-  instId: 'BTC-USDT',
+const filled = ({ side, size, price, perpetual }: Fill, id: string) => ({
+  instType: perpetual ? 'SWAP' : 'SPOT',
+  instId: perpetual ? 'BTC-USDT-SWAP' : 'BTC-USDT',
   ordId: id,
   side,
   ordType: 'market',
@@ -104,18 +110,19 @@ const filled = ({ side, size, price }: Fill, id: string) => ({
   sz: size,
   accFillSz: size,
   avgPx: String(price),
-  tgtCcy: 'base_ccy',
+  tgtCcy: perpetual ? '' : 'base_ccy',
   cTime: String(Date.now()),
   uTime: String(Date.now()),
 })
 
 /**
- * A socket that lets everyone in, and keeps saying the price. `accounts`
- * collects the ways to tell somebody signed in about their orders.
+ * A socket that lets everyone in it is told to, and keeps saying the price.
+ * `accounts` collects the ways to tell somebody signed in about their orders.
  */
 function answerSocket(
   socket: WebSocketRoute,
   accounts: Set<(order: ReturnType<typeof filled>) => void>,
+  letIn: () => boolean,
 ) {
   const priced = new Map<string, { channel: string; instId: string }>()
   const ticks = setInterval(() => {
@@ -132,7 +139,13 @@ function answerSocket(
     if (message === 'ping') return socket.send('pong')
     const { op, args = [] } = JSON.parse(String(message))
     if (op === 'login') {
-      return socket.send(JSON.stringify({ event: 'login', code: '0' }))
+      return socket.send(
+        JSON.stringify(
+          letIn()
+            ? { event: 'login', code: '0' }
+            : { event: 'error', code: '60009', msg: 'Login failed.' },
+        ),
+      )
     }
     for (const arg of args) {
       socket.send(JSON.stringify({ event: op, arg }))
@@ -155,8 +168,9 @@ export async function fakeOkx(context: BrowserContext) {
   const leverage: Array<Record<string, unknown>> = []
   const accounts = new Set<(order: ReturnType<typeof filled>) => void>()
   let fills = 0
+  let refusals = 0
   await context.routeWebSocket(/^wss:\/\/[^/]*okx\.com/, (socket) =>
-    answerSocket(socket, accounts),
+    answerSocket(socket, accounts, () => refusals-- <= 0),
   )
   await context.route(/^https:\/\/[^/]*okx\.com\//, (route) => {
     const request = route.request()
@@ -190,6 +204,10 @@ export async function fakeOkx(context: BrowserContext) {
     listeners: () => accounts.size,
     /** Before the terminal is opened again, which starts over. */
     hangUp: () => accounts.clear(),
+    /** Turns away this many sign-ins to the live updates. */
+    refuseSignIns(count: number) {
+      refusals = count
+    },
     /** Something was bought or sold on this account. */
     fill(trade: Fill) {
       const order = filled(trade, `fill-${++fills}`)

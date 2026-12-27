@@ -42,9 +42,10 @@ import type {
   PluginLifecycleListener,
 } from '@pairlens/plugin-system/types'
 import type { TerminalOrder } from '@/lib/orders/terminal-order'
+import type { FollowedAccount } from '@/lib/orders/account-orders'
 import type { OrderAccount } from '@/stores/order-events-store'
 import { clampTimeframeToVenue } from '@/lib/chart-timeframes'
-import { loadBalances, tellAccountUnread } from '@/lib/account-balances'
+import { loadBalances, tellAccountNews } from '@/lib/account-balances'
 import { getOrderEvents, upsertOrderEvent } from '@/stores/order-events-store'
 import {
   clearBalancesForCredential,
@@ -59,6 +60,7 @@ import {
   cachedLastPrice,
   collectPricesUsd,
 } from '@/lib/cached-prices'
+import { followAccount } from '@/lib/orders/account-orders'
 import { cancelAtVenue, createGuardedOrder } from '@/lib/orders/guarded-order'
 import { priceUsdFor } from '@/lib/risk/position-size'
 import { resolveSolanaRpcEndpoint } from '@/lib/dex/solana-rpc'
@@ -431,6 +433,19 @@ function recordOrderEvent(
   })
 }
 
+/** The orders the terminal has of one account at one venue. */
+function ordersHeldBy(
+  market: string,
+  holds: (account: OrderAccount) => boolean,
+) {
+  return getOrderEvents().filter(
+    (order) => order.market === market && order.account && holds(order.account),
+  )
+}
+
+/** One key signs in at two venues, and one wallet on every chain. */
+const accountKey = (market: string, id: string) => `${market} ${id}`
+
 /** How long a venue may take to say what its coins cost. */
 const PRICE_LIMIT_MS = 2000
 
@@ -598,6 +613,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
    */
   const provisionedRef = useRef(new Map<string, Map<string, ProvisionSlot>>())
 
+  /** Every account whose orders are followed, by `accountKey`. */
+  const followedRef = useRef(new Map<string, FollowedAccount>())
+
   /** Drop one connector's streams and balances; nothing else the key reaches. */
   const teardownPlugin = useCallback((credId: string, pluginId: string) => {
     const byPlugin = provisionedRef.current.get(credId)
@@ -635,8 +653,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           teardownPlugin(credId, pluginId)
         }
         // Clean up wallet provision keys for deactivated plugin
-        for (const key of walletProvisionedRef.current) {
+        for (const [key, takeBack] of [...walletProvisionedRef.current]) {
           if (key.endsWith(`:${pluginId}`)) {
+            takeBack()
             walletProvisionedRef.current.delete(key)
           }
         }
@@ -762,30 +781,25 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       slot: ProvisionSlot,
     ): void {
       const { balanceScope } = slot
-      plugin.initialize!({
-        ...plugin.config,
-        credentialId: cred.id,
-        apiKey: cred.apiKey,
-        apiSecret: cred.apiSecret,
-        passphrase: cred.passphrase ?? '',
-        // Account-entity override (e.g. OKX) — the connector routes this
-        // credential's calls to its home entity instead of by country.
-        entity: cred.entity ?? '',
-        mode: cred.mode,
-        country,
-      })
-        .then(() => {
-          // A teardown that landed while `initialize` was in flight — a second
-          // credential edit, or the connector being disabled — already dropped
-          // this slot. Wiring it now would open sockets that nothing holds an
-          // unsubscribe for.
-          if (
-            provisionedRef.current.get(cred.id)?.get(plugin.manifest.id) !==
-            slot
-          ) {
-            return
-          }
+      const about = { market: venueMarket, mode: cred.mode }
+      const readBalances = () =>
+        void fetchBalancesForCredential(venueMarket, cred.id, balanceScope)
 
+      const account = followAccount({
+        connect: () =>
+          plugin.initialize!({
+            ...plugin.config,
+            credentialId: cred.id,
+            apiKey: cred.apiKey,
+            apiSecret: cred.apiSecret,
+            passphrase: cred.passphrase ?? '',
+            // Account-entity override (e.g. OKX) — the connector routes this
+            // credential's calls to its home entity instead of by country.
+            entity: cred.entity ?? '',
+            mode: cred.mode,
+            country,
+          }),
+        onConnected: () => {
           // Connectors whose MARKET DATA needs credentials (Alpaca: no public
           // feed) are subscribed to before the vault is unlocked, so their
           // first subscribe threw and the pane has been spinning ever since.
@@ -797,141 +811,109 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           if (plugin.manifest.metadata?.['credentialedMarketData'] === true) {
             setStreamVersion((v) => v + 1)
           }
-
-          const unsubs: Array<() => void> = []
-
-          const about = { market: venueMarket, mode: cred.mode }
-
-          // Start private WS for real-time order updates
+          readBalances()
           try {
-            const unsub = pluginManager.subscribe(
-              'trading:orders',
-              { credentialId: cred.id },
-              (data) => {
-                const order = data as NormalizedOrderUpdate
-                if (!order?.orderId) return
-                recordOrderEvent(order, venueMarket, cred.mode, {
-                  credentialId: cred.id,
-                })
-
-                // Feed realized PnL from this fill into the daily-loss guard.
-                // Only live-stream fills are counted — REST history backfill is
-                // excluded so prior days don't re-realize on every session.
-                // By account, because what one bought is not the other's to sell.
-                const { realized, cost } = sharedLedger().applyFill(
-                  `${balanceScope}:${order.orderId}`,
-                  `${balanceScope}:${order.pair}`,
-                  order.side,
-                  Number(order.fillSize) || 0,
-                  Number(order.avgPrice) || 0,
-                )
-                if (realized !== 0) {
-                  lossMeter.add({
-                    id: `${balanceScope}:${order.orderId}:${order.fillSize}`,
-                    realized,
-                    cost,
-                    leverage: mostLent(getConnectorAdapterInfo(plugin)),
-                    market: venueMarket,
-                    pair: order.pair,
-                    mode: cred.mode,
-                    credentialId: cred.id,
-                    scope: balanceScope,
-                    at: order.ts,
-                  })
-                }
-              },
-              about,
+            slot.unsubs.push(
+              pluginManager.subscribe(
+                'trading:balances',
+                { credentialId: cred.id },
+                (data) => {
+                  const d = data as {
+                    type: string
+                    balances: Array<NormalizedBalance>
+                  }
+                  if (d?.type !== 'balance' || !Array.isArray(d.balances)) {
+                    return
+                  }
+                  for (const b of d.balances) {
+                    upsertBalance({
+                      currency: b.currency,
+                      available: b.available,
+                      frozen: b.frozen,
+                      total: b.total,
+                      market: venueMarket,
+                      credentialId: balanceScope,
+                      updatedAt: Date.now(),
+                      sameAsSpot: b.sameAsSpot,
+                    })
+                  }
+                },
+                about,
+              ),
             )
-            unsubs.push(unsub)
-          } catch {
-            // Plugin doesn't support streaming trading:orders
-          }
-
-          // REST backfill — fetch open orders + history
-          pluginManager
-            .execute(
-              'trading:orders',
-              { action: 'list', credentialId: cred.id },
-              about,
-            )
-            .then((result) => {
-              const r = result as {
-                open?: Array<NormalizedOrderUpdate>
-                history?: Array<NormalizedOrderUpdate>
-              }
-              const orders = [
-                ...(Array.isArray(r?.open) ? r.open : []),
-                ...(Array.isArray(r?.history) ? r.history : []),
-              ]
-              for (const order of orders) {
-                if (!order.orderId) continue
-                recordOrderEvent(order, venueMarket, cred.mode, {
-                  credentialId: cred.id,
-                })
-              }
-            })
-            .catch((err) => {
-              console.warn(
-                `[market-data] Order history backfill failed for ${venueMarket}:`,
-                err,
-              )
-              // Resting orders the user cannot see are worse than a notice.
-              // Not for the futures side of a spot key, which most people
-              // never opened: there the positions panel names the account.
-              if (venueMarket === cred.market) {
-                tellAccountUnread(
-                  venueMarket,
-                  venueNameOf(pluginManager.getActivePlugins(), venueMarket),
-                )
-              }
-            })
-
-          // REST backfill — fetch account balances
-          void fetchBalancesForCredential(venueMarket, cred.id, balanceScope)
-
-          // Subscribe to real-time balance updates via private WS
-          try {
-            const unsub = pluginManager.subscribe(
-              'trading:balances',
-              { credentialId: cred.id },
-              (data) => {
-                const d = data as {
-                  type: string
-                  balances: Array<NormalizedBalance>
-                }
-                if (d?.type !== 'balance' || !Array.isArray(d.balances)) return
-                for (const b of d.balances) {
-                  upsertBalance({
-                    currency: b.currency,
-                    available: b.available,
-                    frozen: b.frozen,
-                    total: b.total,
-                    market: venueMarket,
-                    credentialId: balanceScope,
-                    updatedAt: Date.now(),
-                    sameAsSpot: b.sameAsSpot,
-                  })
-                }
-              },
-              about,
-            )
-            unsubs.push(unsub)
           } catch {
             // Plugin doesn't support streaming trading:balances
           }
-
-          // Into this connector's own slot, which was created empty for THIS
-          // provisioning. Appending to a per-credential list is what let two
-          // rapid credential edits leave the first edit's subscription live
-          // alongside the second's.
-          slot.unsubs.push(...unsubs)
-        })
-        .catch((err) =>
-          console.warn(
-            `[market-data] Credential provisioning failed for ${venueMarket}:`,
-            err,
+        },
+        listen: (hear) =>
+          pluginManager.subscribe(
+            'trading:orders',
+            { credentialId: cred.id },
+            hear,
+            about,
           ),
-        )
+        list: (pairs) =>
+          pluginManager.execute(
+            'trading:orders',
+            { action: 'list', credentialId: cred.id, ...(pairs && { pairs }) },
+            about,
+          ),
+        known: () =>
+          ordersHeldBy(
+            venueMarket,
+            (held) => 'credentialId' in held && held.credentialId === cred.id,
+          ),
+        show: (order) =>
+          recordOrderEvent(order, venueMarket, cred.mode, {
+            credentialId: cred.id,
+          }),
+        // Feed realized PnL from this fill into the daily-loss guard. By
+        // account, because what one bought is not the other's to sell.
+        count: (order, at) => {
+          const { realized, cost } = sharedLedger().applyFill(
+            `${balanceScope}:${order.orderId}`,
+            `${balanceScope}:${order.pair}`,
+            order.side,
+            Number(order.fillSize) || 0,
+            Number(order.avgPrice) || 0,
+          )
+          if (realized === 0) return
+          lossMeter.add({
+            id: `${balanceScope}:${order.orderId}:${order.fillSize}`,
+            realized,
+            cost,
+            leverage: mostLent(getConnectorAdapterInfo(plugin)),
+            market: venueMarket,
+            pair: order.pair,
+            mode: cred.mode,
+            credentialId: cred.id,
+            scope: balanceScope,
+            at,
+          })
+        },
+        onCaughtUp: readBalances,
+        tell: (news) =>
+          tellAccountNews(news, {
+            market: venueMarket,
+            venue: venueNameOf(pluginManager.getActivePlugins(), venueMarket),
+            scope: balanceScope,
+          }),
+        // The futures side of a spot key: there the positions panel names the
+        // account.
+        mayBeClosed: venueMarket !== cred.market,
+      })
+
+      // Into this connector's own slot, which was created empty for THIS
+      // provisioning, and at once: a second edit of the credential, or the
+      // connector being switched off, takes back what is still connecting.
+      const key = accountKey(venueMarket, cred.id)
+      followedRef.current.set(key, account)
+      slot.unsubs.push(() => {
+        account.stop()
+        if (followedRef.current.get(key) === account) {
+          followedRef.current.delete(key)
+        }
+      })
     }
     // `pluginStateVersion` is what re-runs this after a connector is enabled
     // or disabled in the Plugin Store. Without it the teardown above was
@@ -956,7 +938,8 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   const walletsLoaded = useWalletsStore((s) => s.loaded)
   const loadWallets = useWalletsStore((s) => s.load)
   const getPrivateKey = useWalletsStore((s) => s.getPrivateKey)
-  const walletProvisionedRef = useRef(new Set<string>())
+  /** `walletId:pluginId` to what takes the wallet back from that connector. */
+  const walletProvisionedRef = useRef(new Map<string, () => void>())
 
   // Fetch on-chain balances for a DEX wallet on one market. Records are
   // namespaced per (wallet, market) — the same wallet holds independent
@@ -1028,9 +1011,10 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
     const currentIds = new Set(wallets.map((w) => w.id))
 
     // Deprovision removed wallets
-    for (const key of walletProvisionedRef.current) {
+    for (const [key, takeBack] of [...walletProvisionedRef.current]) {
       const walletId = key.split(':')[0]
       if (!currentIds.has(walletId)) {
+        takeBack()
         walletProvisionedRef.current.delete(key)
       }
     }
@@ -1049,10 +1033,8 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
         if (!chains.includes(wallet.chain)) continue
         if (!plugin.initialize) continue
 
-        walletProvisionedRef.current.add(provisionKey)
-
-        plugin
-          .initialize({
+        const connect = () =>
+          plugin.initialize!({
             walletId: wallet.id,
             address: wallet.address,
             chain: wallet.chain,
@@ -1074,49 +1056,44 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               return getPrivateKey(id)
             },
           })
-          .then(() => {
-            const marketId = getConnectorAdapterInfo(plugin)?.marketId
-            if (!marketId) return
-            // Seed on-chain balances so the portfolio shows holdings before
-            // the user ever opens a trade panel for this venue.
-            refreshWalletBalances(marketId, wallet.id)
-            // Backfill resting limit orders (Jupiter Trigger / KyberSwap LO)
-            // into the orders pane — mirrors the credential REST backfill.
-            pluginManager
-              .execute(
-                'trading:orders',
-                { action: 'list', walletId: wallet.id },
-                { market: marketId },
-              )
-              .then((result) => {
-                const r = result as {
-                  open?: Array<NormalizedOrderUpdate>
-                  history?: Array<NormalizedOrderUpdate>
-                }
-                const orders = [
-                  ...(Array.isArray(r?.open) ? r.open : []),
-                  ...(Array.isArray(r?.history) ? r.history : []),
-                ]
-                for (const order of orders) {
-                  if (!order.orderId) continue
-                  recordOrderEvent(order, marketId, 'live', {
-                    walletId: wallet.id,
-                  })
-                }
-              })
-              .catch((err) =>
-                console.warn(
-                  `[market-data] Wallet order backfill failed for ${marketId}:`,
-                  err,
-                ),
-              )
-          })
-          .catch((err) =>
-            console.warn(
-              `[market-data] Wallet provisioning failed for ${plugin.manifest.id}:`,
-              err,
+
+        const marketId = getConnectorAdapterInfo(plugin)?.marketId
+        const readBalances = () => {
+          if (marketId) refreshWalletBalances(marketId, wallet.id)
+        }
+        // Resting limit orders (Jupiter Trigger / KyberSwap LO) wait on a
+        // chain that tells nobody when they fill, so they are asked about. No
+        // `tell`: a wallet signs in on every chain, and most of them are empty.
+        const account = followAccount({
+          connect,
+          // Seed on-chain balances so the portfolio shows holdings before
+          // the user ever opens a trade panel for this venue.
+          onConnected: readBalances,
+          list: async () =>
+            marketId
+              ? pluginManager.execute(
+                  'trading:orders',
+                  { action: 'list', walletId: wallet.id },
+                  { market: marketId },
+                )
+              : null,
+          known: () =>
+            ordersHeldBy(
+              marketId ?? '',
+              (held) => 'walletId' in held && held.walletId === wallet.id,
             ),
-          )
+          show: (order) =>
+            recordOrderEvent(order, marketId ?? '', 'live', {
+              walletId: wallet.id,
+            }),
+          onCaughtUp: readBalances,
+        })
+        const key = accountKey(marketId ?? provisionKey, wallet.id)
+        followedRef.current.set(key, account)
+        walletProvisionedRef.current.set(provisionKey, () => {
+          account.stop()
+          followedRef.current.delete(key)
+        })
       }
     }
     // `pluginStateVersion` re-runs this when a connector is switched on again,
@@ -1613,15 +1590,24 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
     [pluginManager, clampForMarket],
   )
 
-  const placeOrderGuarded = useMemo(
-    () =>
-      createGuardedOrder(
-        pluginManager,
-        () => muxRef.current,
-        () => lossMeter.settled(),
-      ),
-    [pluginManager, lossMeter],
-  )
+  const placeOrderGuarded = useMemo(() => {
+    const send = createGuardedOrder(
+      pluginManager,
+      () => muxRef.current,
+      () => lossMeter.settled(),
+    )
+    return async (order: TerminalOrder): Promise<OrderResult> => {
+      try {
+        return await send(order)
+      } finally {
+        // Also when it failed: an order that timed out may be there anyway.
+        const holder = order.credentialId ?? order.walletId
+        if (holder) {
+          followedRef.current.get(accountKey(order.market, holder))?.look()
+        }
+      }
+    }
+  }, [pluginManager, lossMeter])
 
   /**
    * The attended order path: an optional identity check in front of the risk

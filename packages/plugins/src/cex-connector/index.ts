@@ -282,8 +282,19 @@ export type CexConnectorSpec<TCredentials extends CexCredentials> = {
    * Required when the manifest declares `tickerSnapshot`.
    */
   fetchTickerSnapshot?: (country: string) => Promise<unknown>
-  fetchOpenOrders: (slot: CexSlot<TCredentials>) => Promise<unknown>
-  fetchOrderHistory: (slot: CexSlot<TCredentials>) => Promise<unknown>
+  /**
+   * `pair` narrows it: `''` is every market, and left out it is the one that
+   * was traded last.
+   */
+  fetchOpenOrders: (
+    slot: CexSlot<TCredentials>,
+    pair?: string,
+  ) => Promise<unknown>
+  /** The same `pair`. Some venues only say what closed one market at a time. */
+  fetchOrderHistory: (
+    slot: CexSlot<TCredentials>,
+    pair?: string,
+  ) => Promise<unknown>
   cancelOrder: (
     orderId: string,
     pair: string,
@@ -413,6 +424,21 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
       const action = String(p['action'] ?? 'place')
 
       if (action === 'list') {
+        // `pairs` comes from somebody who has missed something: everything
+        // that rests, and what closed anywhere, where we last traded and on
+        // these markets.
+        if (Array.isArray(p['pairs'])) {
+          const pairs = new Set([
+            '',
+            slot.currentPair,
+            ...p['pairs'].map(String),
+          ])
+          const [open, ...closed] = await Promise.all([
+            spec.fetchOpenOrders(slot, ''),
+            ...[...pairs].map((pair) => spec.fetchOrderHistory(slot, pair)),
+          ])
+          return { open, history: closed.flat() }
+        }
         const [open, history] = await Promise.all([
           spec.fetchOpenOrders(slot),
           spec.fetchOrderHistory(slot),

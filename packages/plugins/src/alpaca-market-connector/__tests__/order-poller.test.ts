@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { afterEach, describe, expect, it, mock } from 'bun:test'
 import { AlpacaOrderPoller } from '../order-poller'
-import type { NormalizedOrderUpdate } from '@pairlens/market-engine/types'
+import type {
+  NormalizedOrderUpdate,
+  OrderFeedState,
+} from '@pairlens/market-engine/types'
 
 const CREDS = { apiKey: 'PKTEST123', apiSecret: 'alpaca-secret-DO-NOT-LEAK' }
 
@@ -124,6 +127,38 @@ describe('AlpacaOrderPoller — baseline seeding', () => {
     poller.connect(CREDS, true, (u) => seen.push(u))
     await settle() // fresh baseline — o-1 is pre-existing now
     expect(seen).toHaveLength(0)
+    poller.destroy()
+  })
+})
+
+describe('AlpacaOrderPoller — an account that does not answer', () => {
+  it('says so once, and since when when it answers again', async () => {
+    const answers = [500, 500, 500, 500, 200]
+    let call = 0
+    globalThis.fetch = mock(async () => {
+      const status = answers[Math.min(call++, answers.length - 1)]
+      return new Response(status === 200 ? '[]' : '{}', { status })
+    }) as unknown as typeof fetch
+    const from = Date.now()
+    const said: Array<OrderFeedState> = []
+    const poller = new AlpacaOrderPoller()
+    poller.connect(
+      CREDS,
+      true,
+      () => {},
+      undefined,
+      (state) => said.push(state),
+    )
+    await settle()
+    expect(said.map((s) => s.state)).toEqual(['down'])
+    await pollOnce(poller)
+    expect(said).toHaveLength(1)
+
+    await pollOnce(poller)
+    expect(said.map((s) => s.state)).toEqual(['down', 'up'])
+    // Nothing was read before, so the gap began when the account connected.
+    expect(said[1].since).toBeGreaterThanOrEqual(from)
+    expect(said[1].since).toBe(said[0].since)
     poller.destroy()
   })
 })

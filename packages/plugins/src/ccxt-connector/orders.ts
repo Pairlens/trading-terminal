@@ -589,10 +589,11 @@ export class CcxtTradingRuntime {
    */
   async fetchOpenOrders(
     slot: CexSlot<CexCredentials>,
+    pair = slot.currentPair,
   ): Promise<Array<NormalizedOrderUpdate>> {
     try {
       const { exchange } = await this.acquire(slot)
-      const symbol = slotSymbol(slot)
+      const symbol = symbolOf(pair)
       const fetch = exchange.fetchOpenOrders
       if (typeof fetch !== 'function') return []
 
@@ -610,7 +611,8 @@ export class CcxtTradingRuntime {
       const seen = new Set<string>()
       const out: Array<NormalizedOrderUpdate> = []
       for (const raw of [...regular, ...triggers]) {
-        const mapped = normalizeCcxtOrder(raw, slot.currentPair)
+        if (this.opts.venue.ownsOrder?.(raw) === false) continue
+        const mapped = normalizeCcxtOrder(raw, pair)
         if (mapped.orderId && seen.has(mapped.orderId)) continue
         if (mapped.orderId) seen.add(mapped.orderId)
         out.push(mapped)
@@ -632,10 +634,11 @@ export class CcxtTradingRuntime {
    */
   async fetchOrderHistory(
     slot: CexSlot<CexCredentials>,
+    pair = slot.currentPair,
   ): Promise<Array<NormalizedOrderUpdate>> {
     try {
       const { exchange } = await this.acquire(slot)
-      const symbol = slotSymbol(slot)
+      const symbol = symbolOf(pair)
       const fetch = exchange.has['fetchClosedOrders']
         ? exchange.fetchClosedOrders
         : exchange.has['fetchOrders']
@@ -648,7 +651,9 @@ export class CcxtTradingRuntime {
         undefined,
         ORDER_HISTORY_LIMIT,
       )
-      return rows.map((raw) => normalizeCcxtOrder(raw, slot.currentPair))
+      return rows
+        .filter((raw) => this.opts.venue.ownsOrder?.(raw) !== false)
+        .map((raw) => normalizeCcxtOrder(raw, pair))
     } catch (error) {
       this.warn('order-history', error, slot)
       return []
@@ -922,8 +927,8 @@ export class CcxtTradingRuntime {
  * symbol-less order history, and `slot.currentPair` is the only pair the
  * connector can know about — hence `placeOrder` keeping it current.
  */
-function slotSymbol(slot: CexSlot<CexCredentials>): string | undefined {
-  return slot.currentPair ? toCcxtSymbol(slot.currentPair) : undefined
+function symbolOf(pair: string): string | undefined {
+  return pair ? toCcxtSymbol(pair) : undefined
 }
 
 /**

@@ -240,6 +240,19 @@ missing or unknown field instead of guessing. The guesses are what went wrong in
 December 2026: a paper order without a mode was live, 1000 DOGE without a unit
 was 1000 contracts.
 
+**Silence is not "nothing happened".** `lib/orders/account-orders.ts` follows one
+connected account from connect to disconnect: it asks for its orders, listens,
+and is told in band (`OrderFeedState` in `packages/market-engine/src/types.ts`)
+when the feed is refused, cut off, back, or not there at all (Kalshi, Polymarket
+and wallets send no updates). While nobody tells it anything it asks every 30
+seconds, and what filled in a gap reaches the position ledger and the loss limit
+once. Two traps in ccxt. It never signs in twice on one instance, so a retry after
+a refusal needs a new one, and the balances wait there until the orders are
+listening (`ccxt-connector/private-stream.ts`). And an OKX or
+ByBit key serves the spot and the futures connector, which both hear every order
+of the account (`ccxt-connector/shared-key.ts`): a new pair of connectors
+on one key sets `ownsOrder` in both venue configs.
+
 A stop loss and a take profit on the same coins are one order where the venue
 sets the coins aside for the first exit: `bracket` on the order, `placeBracket`
 in the venue config, `brackets` in the manifest (Binance, Coinbase). Refused,

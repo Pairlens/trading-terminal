@@ -64,6 +64,10 @@ you paid because it watched you buy. Coins you bought before you opened the
 terminal, short positions and swaps from a wallet are not in it. Trading fees
 are not either.
 
+When your connection drops, your computer sleeps or an exchange stops sending
+updates, Pairlens asks afterwards what filled in the meantime and counts that
+too, once.
+
 Each closed trade is measured against everything your connected accounts hold,
 right after it closed. Accounts with real money and paper accounts are kept
 apart, so a good day on paper never makes up for a real loss.

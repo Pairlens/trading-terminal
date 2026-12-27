@@ -9,6 +9,7 @@
  * zero. So a read either replaces the records or leaves them alone.
  */
 import type { NormalizedBalance } from '@pairlens/market-engine/types'
+import type { AccountNews } from '@/lib/orders/account-orders'
 
 import i18n from '@/lib/i18n'
 import { toast } from '@/lib/messages'
@@ -67,7 +68,44 @@ export async function loadBalances({
  */
 export function tellAccountUnread(market: string, venue: string): void {
   toast.error(i18n.t('common.accountUnread', { venue }), {
-    id: `account-unread:${market}`,
+    id: noticeOf(market),
     description: i18n.t('common.accountUnreadBody'),
   })
+}
+
+const noticeOf = (market: string) => `account-unread:${market}`
+
+/** The accounts something is wrong with, per venue. */
+const troubled = new Map<string, Set<string>>()
+
+/**
+ * How an account is doing. Two accounts at one venue share one notice, so the
+ * good news waits for both.
+ */
+export function tellAccountNews(
+  news: AccountNews,
+  { market, venue, scope }: { market: string; venue: string; scope: string },
+): void {
+  const accounts = troubled.get(market) ?? new Set()
+  troubled.set(market, accounts)
+  if (news === 'unread' || news === 'unheard') accounts.add(scope)
+  else accounts.delete(scope)
+
+  const id = noticeOf(market)
+  if (news === 'unread') tellAccountUnread(market, venue)
+  else if (news === 'unheard') {
+    // It is true until it is over, and then the same notice says so.
+    toast.warning(i18n.t('common.accountUnheard', { venue }), {
+      id,
+      description: i18n.t('common.accountUnheardBody'),
+      duration: Infinity,
+    })
+  } else if (accounts.size > 0) return
+  else if (news === 'gone') toast.dismiss(id)
+  else {
+    toast.success(i18n.t('common.accountBack', { venue }), {
+      id,
+      description: i18n.t('common.accountBackBody'),
+    })
+  }
 }
