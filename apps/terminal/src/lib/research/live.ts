@@ -143,7 +143,7 @@ export const useAnswersLive = create<AnswersLive>((set) => ({
         ? {
             ...live,
             [id]: {
-              ...((before) ?? SILENT),
+              ...(before ?? SILENT),
               ...step,
             },
           }
