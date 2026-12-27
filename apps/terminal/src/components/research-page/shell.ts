@@ -15,8 +15,6 @@ export type ResearchShell = {
   openChart: (ref: MarketRef) => void
   /** Another report, or the start with nothing. */
   open: (id: string | null) => void
-  /** Hands words to the assistant, wherever it lives here. */
-  talk: (words: string) => void
 }
 
 export const ResearchShellContext = createContext<ResearchShell | null>(null)

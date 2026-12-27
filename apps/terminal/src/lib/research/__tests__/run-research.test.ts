@@ -286,6 +286,29 @@ describe('runResearch', () => {
     expect(promptOf(model, 0)).toContain('stopped the search')
   })
 
+  test('a first search that finds nothing is not the end of it', async () => {
+    // A question as long as a paragraph, about nothing the terminal lists.
+    const long = askOf({
+      about: { kind: 'topic', words: 'Who leads in quantum hardware?' },
+      question: 'own',
+    })
+    const none = {
+      ...pages,
+      execute: async ({ params }: { params: Record<string, unknown> }) =>
+        params['max_results'] === 16
+          ? { results: [] }
+          : { results: [found('https://sec.example/filing', 'The filing')] },
+    } as unknown as Partial<PluginInstance>
+    const done = await runResearch({
+      deps: world({ search: none }),
+      ask: long,
+      ai: by(scripted(...second, { text: report })),
+    })
+    expect(done.report.sources.map(({ url }) => url)).toEqual([
+      'https://sec.example/filing',
+    ])
+  })
+
   test('says why there is no report', async () => {
     const quiet = spyOn(console, 'warn').mockImplementation(() => {})
     const run = (

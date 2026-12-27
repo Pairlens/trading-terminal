@@ -34,7 +34,7 @@ const FUTURE = 0.27
 const FUTURE_SMALL = 0.52
 const AVERAGE_COLOURS = [
   'var(--field-gold)',
-  'var(--field-cyan)',
+  'var(--field-iris)',
   'var(--field-magenta)',
 ]
 
@@ -233,8 +233,8 @@ export function ChartPlot({
             width={plotWidth - nowX - 4}
             height={y(bottom) - y(top)}
             rx={7}
-            fill="color-mix(in srgb, var(--field-iris) 22%, transparent)"
-            stroke="var(--field-iris)"
+            fill="color-mix(in srgb, var(--section-research) 22%, transparent)"
+            stroke="var(--section-research)"
             strokeWidth={2}
             strokeDasharray="6 5"
           />
@@ -251,7 +251,7 @@ export function ChartPlot({
             />
           ))}
           {joined.length > 1 ? (
-            <g fill="var(--field-iris)">
+            <g fill="var(--section-research)">
               <path
                 d={pathOf(
                   joined.flatMap(({ at, price: value }) => {
@@ -260,7 +260,7 @@ export function ChartPlot({
                   }),
                 )}
                 fill="none"
-                stroke="var(--field-iris)"
+                stroke="var(--section-research)"
                 strokeWidth={2}
               />
               {joined.map(({ at, price: value }) => {
@@ -292,8 +292,8 @@ export function ChartPlot({
             </span>
           ))}
         {[
-          { at: yTop, value: top, tone: 'var(--field-iris)' },
-          { at: yBottom, value: bottom, tone: 'var(--field-iris)' },
+          { at: yTop, value: top, tone: 'var(--section-research)' },
+          { at: yBottom, value: bottom, tone: 'var(--section-research)' },
           {
             at: yLast,
             value: newest[4],
@@ -368,7 +368,7 @@ export function ChartPlot({
           style={{
             right: RIGHT + 2,
             top: height - 7,
-            background: 'var(--field-iris)',
+            background: 'var(--section-research)',
             color: 'var(--ink)',
           }}
         >

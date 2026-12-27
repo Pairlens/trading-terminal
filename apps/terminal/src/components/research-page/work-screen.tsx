@@ -43,6 +43,7 @@ import {
   askTitle,
   dollars,
   failureText,
+  isAllItSays,
   percentText,
 } from '@/components/research-page/words'
 import { whereText } from '@/components/research-page/where-word'
@@ -472,10 +473,12 @@ export function WorkScreen({
             <span className="rs-bubble">{askTitle(t, ask, language)}</span>
             {working ? <h1 aria-live="polite">{workText(t, live)}</h1> : null}
             <div className="rs-meta">
-              <span>
-                <AboutMark about={ask.about} size={18} />
-                {aboutName(ask.about)}
-              </span>
+              {isAllItSays(ask) ? null : (
+                <span>
+                  <AboutMark about={ask.about} size={18} />
+                  {aboutName(ask.about)}
+                </span>
+              )}
               <span>
                 <Globe size={15} strokeWidth={1.9} aria-hidden />
                 <span className="first-letter:uppercase">

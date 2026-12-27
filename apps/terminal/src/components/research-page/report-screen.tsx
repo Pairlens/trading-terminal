@@ -4,8 +4,14 @@
  * A report: the answer first, then how long it holds, then the blocks it is
  * made of. What is out of date says so above everything else.
  */
-import { ArrowRight, ArrowUp, Clock3, FileText, Globe } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import {
+  ArrowRight,
+  Clock3,
+  FileText,
+  Globe,
+  MessageCircleQuestion,
+} from 'lucide-react'
+import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 
@@ -15,32 +21,21 @@ import { useAiChoice } from '@/components/ai/use-ai-choice'
 import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
 import { ResearchMarkdown } from '@/components/research/research-markdown'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
-import { RESEARCH_AI } from '@/lib/research/desk'
+import { RESEARCH_AI, setOnScreen, settleFollowUps } from '@/lib/research/desk'
 import { researchEntry, useResearchStore } from '@/stores/research-store'
 import { AiPanel, AiWord } from '@/components/research-page/ai-word'
-import { ChartView } from '@/components/research-page/blocks/chart'
-import {
-  ClaimsView,
-  TextView,
-  TimelineView,
-} from '@/components/research-page/blocks/claims'
-import {
-  BarsView,
-  FactsView,
-  OddsView,
-  SplitView,
-  TableView,
-} from '@/components/research-page/blocks/figures'
-import { FindsView } from '@/components/research-page/blocks/finds'
-import { FlowView } from '@/components/research-page/blocks/flow'
-import { MovesView, RankView } from '@/components/research-page/blocks/group'
-import { LineView, StoryView } from '@/components/research-page/blocks/line'
+import { AskBar, FollowUps } from '@/components/research-page/follow-ups'
 import { GoodCard } from '@/components/research-page/good-card'
 import { Column } from '@/components/research-page/kit'
 import {
   ActAsides,
   BasisAsides,
 } from '@/components/research-page/report-asides'
+import {
+  Block,
+  blockName,
+  rowsOf,
+} from '@/components/research-page/report-block'
 import { useResearchShell } from '@/components/research-page/shell'
 import { AboutMark, MembersMark } from '@/components/research-page/thing'
 import { useStart } from '@/components/research-page/use-start'
@@ -48,88 +43,12 @@ import {
   aboutName,
   aiText,
   askTitle,
+  isAllItSays,
   outReason,
   outSince,
   priceText,
   writtenText,
 } from '@/components/research-page/words'
-
-// ── The blocks ───────────────────────────────────────────────────────
-
-/** Two of these stand side by side. The rest want the whole width. */
-const HALVES: ReadonlySet<ReportBlock['kind']> = new Set([
-  'bars',
-  'split',
-  'text',
-])
-
-export function rowsOf(
-  blocks: ReadonlyArray<ReportBlock>,
-): Array<Array<ReportBlock>> {
-  const rows: Array<Array<ReportBlock>> = []
-  for (const block of blocks) {
-    const before = rows.at(-1)
-    if (
-      before?.length === 1 &&
-      HALVES.has(block.kind) &&
-      HALVES.has(before[0].kind)
-    )
-      before.push(block)
-    else rows.push([block])
-  }
-  return rows
-}
-
-function Block({
-  block,
-  entry,
-  report: { sources, members },
-}: {
-  block: ReportBlock
-  entry: ResearchEntry
-  report: ResearchReport
-}): ReactNode {
-  const { about } = entry.ask
-  switch (block.kind) {
-    case 'chart':
-      return (
-        <ChartView
-          block={block}
-          about={about}
-          good={entry.good}
-          left={Boolean(entry.out && entry.out.by !== 'day')}
-        />
-      )
-    case 'bars':
-      return <BarsView block={block} sources={sources} />
-    case 'split':
-      return <SplitView block={block} sources={sources} />
-    case 'line':
-      return <LineView block={block} about={about} />
-    case 'claims':
-      return <ClaimsView block={block} sources={sources} />
-    case 'flow':
-      return <FlowView block={block} members={members} sources={sources} />
-    case 'moves':
-      return <MovesView block={block} members={members} />
-    case 'rank':
-      return <RankView block={block} members={members} />
-    case 'story':
-      return <StoryView block={block} sources={sources} />
-    case 'timeline':
-      return <TimelineView block={block} sources={sources} />
-    case 'finds':
-      return <FindsView block={block} />
-    case 'facts':
-      return <FactsView block={block} />
-    case 'text':
-      return <TextView block={block} sources={sources} />
-    case 'table':
-      return <TableView block={block} sources={sources} />
-    case 'odds':
-      return <OddsView block={block} />
-  }
-}
 
 // ── Above it ─────────────────────────────────────────────────────────
 
@@ -206,14 +125,16 @@ function Meta({
   const written = writtenText(t, entry.finishedAt ?? entry.askedAt, language)
   return (
     <div className="rs-meta">
-      <span>
-        {about.kind === 'group' ? (
-          <MembersMark members={about.members} size={18} most={4} />
-        ) : (
-          <AboutMark about={about} size={18} />
-        )}
-        {venue ? `${aboutName(about)}, ${venue}` : aboutName(about)}
-      </span>
+      {isAllItSays(ask) ? null : (
+        <span>
+          {about.kind === 'group' ? (
+            <MembersMark members={about.members} size={18} most={4} />
+          ) : (
+            <AboutMark about={about} size={18} />
+          )}
+          {venue ? `${aboutName(about)}, ${venue}` : aboutName(about)}
+        </span>
+      )}
       <span>
         <Clock3 size={15} strokeWidth={1.9} aria-hidden />
         {written}
@@ -319,38 +240,32 @@ function Compared({ report: { compared } }: { report: ResearchReport }) {
   )
 }
 
-function AskAbout({ report }: { report: ResearchReport }) {
+/** Everything in a report can be asked about where it stands. */
+function Askable({
+  block,
+  chosen,
+  onAsk,
+  children,
+}: {
+  block: ReportBlock
+  chosen: boolean
+  onAsk: () => void
+  children: ReactNode
+}) {
   const { t } = useTranslation()
-  const { talk } = useResearchShell()
-  const [typed, setTyped] = useState('')
   return (
-    <form
-      className="rs-question"
-      onSubmit={(event) => {
-        event.preventDefault()
-        const question = typed.trim()
-        if (!question) return
-        setTyped('')
-        // Not marked as typed: the headline in it is the model's.
-        talk(
-          t('researchPage.report.question', {
-            title: report.headline,
-            question,
-          }),
-        )
-      }}
-    >
-      <input
-        value={typed}
-        autoComplete="off"
-        aria-label={t('researchPage.report.askField')}
-        placeholder={t('researchPage.report.askField')}
-        onChange={(event) => setTyped(event.target.value)}
-      />
-      <button type="submit" aria-label={t('researchPage.report.send')}>
-        <ArrowUp size={21} strokeWidth={2.4} aria-hidden />
+    <div className="rs-askable" data-chosen={chosen || undefined}>
+      {children}
+      <button
+        type="button"
+        className="rs-ask-this"
+        aria-label={`${t('researchPage.follow.this')}: ${blockName(t, block)}`}
+        onClick={onAsk}
+      >
+        <MessageCircleQuestion size={16} strokeWidth={2.2} aria-hidden />
+        {t('researchPage.follow.this')}
       </button>
-    </form>
+    </div>
   )
 }
 
@@ -358,40 +273,84 @@ export function ReportScreen({ entry }: { entry: ResearchEntry }) {
   const { t } = useTranslation()
   const { id } = entry
   const open = useResearchStore((state) => state.open)
-  const [report, setReport] = useState(() => open(id))
-  useEffect(() => setReport(open(id)), [id, open])
+  // Read once it is needed, and again when an answer is written into it.
+  const report = useResearchStore(
+    (state) => state.reports[id] as ResearchReport | undefined,
+  )
+  const [missing, setMissing] = useState(false)
+  useEffect(() => {
+    setMissing(open(id) === null)
+    void settleFollowUps(id)
+    setOnScreen(id)
+    return () => setOnScreen(null)
+  }, [id, open])
+  /** The block they are asking about, by its place. */
+  const [about, setAbout] = useState<number | null>(null)
+  // What was just asked, or answered while they were somewhere else.
+  const [arrived, setArrived] = useState(entry.answered?.id ?? null)
 
   if (!report)
-    return <p className="rs-foot px-3 py-8">{t('researchPage.report.gone')}</p>
+    return missing ? (
+      <p className="rs-foot px-3 py-8">{t('researchPage.report.gone')}</p>
+    ) : null
 
-  const [first, ...rest] = rowsOf(report.blocks)
-  const draw = (row: Array<ReportBlock>, i: number) => (
-    <div key={i} className={row.length > 1 ? 'rs-two' : 'rs-block'}>
-      {row.map((block, at) => (
-        <Block
-          key={`${at}${block.kind}`}
-          block={block}
-          entry={entry}
-          report={report}
-        />
-      ))}
-    </div>
-  )
+  const { blocks, sources, members, plain } = report
+  const [first, ...rest] = rowsOf(blocks)
+  const draw = (row: Array<ReportBlock>) => {
+    const places = row.map((block) => blocks.indexOf(block))
+    return (
+      <Fragment key={places[0]}>
+        <div className={row.length > 1 ? 'rs-two' : 'rs-block'}>
+          {row.map((block, i) => (
+            <Askable
+              key={places[i]}
+              block={block}
+              chosen={about === places[i]}
+              onAsk={() => setAbout(places[i])}
+            >
+              <Block
+                block={block}
+                entry={entry}
+                sources={sources}
+                members={members}
+              />
+            </Askable>
+          ))}
+        </div>
+        {places.map((at) => (
+          <FollowUps
+            key={at}
+            entry={entry}
+            report={report}
+            at={at}
+            arrived={arrived}
+          />
+        ))}
+      </Fragment>
+    )
+  }
   return (
     <div className="rs-page">
       <OutBand entry={entry} />
       <article className="rs-report" data-wide="">
         <div className="rs-main">
           <Hero entry={entry} report={report} />
-          {first ? draw(first, 0) : null}
+          {first ? draw(first) : null}
           <Compared report={report} />
-          {rest.map((row, i) => draw(row, i + 1))}
-          {report.plain ? (
+          {rest.map(draw)}
+          {plain ? (
             <section className="rs-col rs-plain">
-              <ResearchMarkdown text={report.plain} sources={report.sources} />
+              <ResearchMarkdown text={plain} sources={sources} />
             </section>
           ) : null}
-          <AskAbout report={report} />
+          <FollowUps entry={entry} report={report} arrived={arrived} />
+          <AskBar
+            entry={entry}
+            report={report}
+            about={about}
+            onAbout={setAbout}
+            onAsked={setArrived}
+          />
           <p className="rs-foot rs-legal">{t('researchPage.report.legal')}</p>
         </div>
         <aside className="rs-sides">

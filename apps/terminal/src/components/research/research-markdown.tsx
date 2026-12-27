@@ -139,7 +139,9 @@ type SourceInfo = { url: string; title: string }
 
 type ResearchMarkdownProps = {
   text: string
-  sources: Array<SourceInfo>
+  sources: ReadonlyArray<SourceInfo>
+  /** In a report, where it is something to read and not a note. */
+  roomy?: boolean
 }
 
 /** Normalize AI citation brackets to standard markdown links.
@@ -148,7 +150,11 @@ function normalizeCitations(md: string): string {
   return md.replace(/【([^】\]]+)\]\(([^)]+)\)】/g, '[$1]($2)')
 }
 
-export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
+export function ResearchMarkdown({
+  text,
+  sources,
+  roomy = false,
+}: ResearchMarkdownProps) {
   // Build a URL → source metadata lookup + index for inline citations
   const sourceMap = new Map<string, SourceInfo & { index: number }>()
   for (let i = 0; i < sources.length; i++) {
@@ -165,7 +171,12 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
       remarkPlugins={[remarkGfm]}
       components={{
         p: ({ children }) => (
-          <div className="text-[13px] leading-relaxed text-foreground/80 [&:not(:last-child)]:mb-3">
+          <div
+            className={cn(
+              'text-[13px] leading-relaxed text-foreground/80 [&:not(:last-child)]:mb-3',
+              roomy && 'text-[16px] leading-[1.55] text-foreground',
+            )}
+          >
             {colorize(children)}
           </div>
         ),
@@ -210,7 +221,14 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
           <ol className="mb-3 list-decimal space-y-1 pl-5">{children}</ol>
         ),
         li: ({ children }) => (
-          <li className="leading-relaxed">{colorize(children)}</li>
+          <li
+            className={cn(
+              'leading-relaxed',
+              roomy && 'text-[16px] leading-[1.5]',
+            )}
+          >
+            {colorize(children)}
+          </li>
         ),
         strong: ({ children }) => (
           <strong className="font-semibold text-foreground">{children}</strong>

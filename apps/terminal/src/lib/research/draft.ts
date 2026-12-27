@@ -244,9 +244,13 @@ export const BLOCKS = {
   facts: z.object({
     kind: z.literal('facts'),
     facts: listOf(
-      z.object({ label: text(40), value: text(40), text: maybeText(160) }),
+      z.object({
+        label: text(40),
+        value: text(40),
+        text: maybeText(160),
+        sources,
+      }),
       6,
-      2,
     ),
   }),
   text: z.object({
@@ -353,4 +357,11 @@ export async function readDraft(answer: string): Promise<ReportDraft | null> {
   return read.success && (read.data.blocks.length > 0 || read.data.summary)
     ? read.data
     : null
+}
+
+/** One block by itself, for an answer that has one between its words. */
+export async function readBlock(written: string): Promise<DraftBlock | null> {
+  const { value } = await parsePartialJson(jsonIn(written))
+  const read = block.safeParse(value)
+  return read.success ? read.data : null
 }

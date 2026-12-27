@@ -19,7 +19,9 @@ export function useReportActions() {
       const report = useResearchStore.getState().open(id)
       if (!report) return
       try {
-        await navigator.clipboard.writeText(reportText(report))
+        await navigator.clipboard.writeText(
+          reportText(report, { most: Infinity }),
+        )
         toast.success(t('researchPage.report.copied'))
       } catch {
         toast.error(t('researchPage.report.notCopied'))

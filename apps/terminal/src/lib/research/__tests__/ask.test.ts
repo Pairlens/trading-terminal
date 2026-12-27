@@ -8,7 +8,6 @@ import {
   RECIPES,
   askKey,
   isWholeQuestion,
-  kindOf,
   partsOf,
   questionsFor,
   readsPricesOnly,
@@ -18,6 +17,13 @@ import { askOf, coin, company } from './fixtures'
 import type { AskAbout, AskQuestion } from '../ask'
 
 const abouts: Array<AskAbout> = [
+  // One of each kind of coin, and a fund beside the company below.
+  ...['BTC', 'ETH', 'HYPE', 'USDC', 'XAUT', 'DOGE', 'EUR'].map((base) => ({
+    kind: 'one' as const,
+    ...coin(base),
+  })),
+  { kind: 'one', ...company('SPY') },
+  { kind: 'group', name: 'Chips', members: [company('AMD'), company('MU')] },
   ...INSTRUMENT_CLASSES.map((cls) => ({
     kind: 'one' as const,
     ref: { cls, market: 'okx', id: 'A-USDT' },
@@ -42,13 +48,6 @@ describe('what can be asked', () => {
     }
     for (const { parts } of Object.values(RECIPES))
       for (const { id } of parts) expect(part[id]).toBeTruthy()
-  })
-
-  test('a memecoin is asked about like any other token, a perp like its coin', () => {
-    const kind = (cls: 'memecoin' | 'dex' | 'perp' | 'spot') =>
-      kindOf({ kind: 'one', ref: { cls, market: 'x', id: 'A-B' }, name: 'A' })
-    expect(kind('memecoin')).toBe(kind('dex'))
-    expect(kind('perp')).toBe(kind('spot'))
   })
 
   test('what goes in is what they chose, even when that is nothing', () => {

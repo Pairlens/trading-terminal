@@ -12,8 +12,10 @@
  * read back in whatever language the terminal is in by then.
  */
 import { formatMarketRef } from '@pairlens/shared/market-ref'
+import { coinKind, isFund, stockBehind } from './kinds'
 import { baseOf } from './subject'
-import type { InstrumentClass, MarketRef } from '@pairlens/shared/market-ref'
+import type { MarketRef } from '@pairlens/shared/market-ref'
+import type { CoinKind } from './kinds'
 import type { ResearchSubject } from './subject'
 
 /** One thing that trades, with the name people know it by. */
@@ -32,19 +34,40 @@ export type AskAbout =
 
 /** The kinds of subject that have questions of their own. */
 export type AskKind =
-  'company' | 'coin' | 'token' | 'nft' | 'event' | 'group' | 'topic'
+  | CoinKind
+  | 'company'
+  | 'fund'
+  /** On a chain, by its address. */
+  | 'token'
+  | 'memecoin'
+  | 'nft'
+  | 'event'
+  | 'group'
+  | 'topic'
 
 export type AskQuestion =
   // A company
   | 'understand'
   | 'around'
   | 'expect'
+  | 'worth'
+  // A fund
+  | 'inside'
   // Anything with a price
   | 'chart'
   | 'why'
   | 'compare'
+  | 'flows'
+  | 'history'
+  | 'ahead'
+  | 'risks'
+  | 'crowd'
   // A coin, a token
+  | 'uses'
   | 'earns'
+  | 'supply'
+  | 'backing'
+  | 'peg'
   | 'holders'
   | 'talk'
   // An NFT collection
@@ -59,7 +82,10 @@ export type AskQuestion =
   | 'recovered'
   | 'traded'
   | 'common'
+  | 'reports'
   // A topic
+  | 'explain'
+  | 'companies'
   | 'coins'
   | 'nfts'
   /** In their own words. */
@@ -127,6 +153,38 @@ export const RECIPES: Record<AskQuestion, Recipe> = {
     days: MONTH,
   },
   compare: { parts: parts('rivals moved size strengths'), days: MONTH },
+  worth: {
+    parts: parts('multiples itsPast rivals growing', 'forecasts'),
+    days: MONTH,
+  },
+  inside: { parts: parts('holds fees itsChart', 'rivals'), days: MONTH },
+  flows: {
+    parts: parts('inOut bigHolders sellers sinceWhen', 'borrowed'),
+    days: WEEK,
+  },
+  history: {
+    parts: parts('lastTimes howFar howLong different', 'itsChart'),
+    days: MONTH,
+  },
+  ahead: { parts: parts('dates upgrades rulings', 'news'), days: MONTH },
+  risks: {
+    parts: parts('wrong happened rulings sellable', 'leads'),
+    days: MONTH,
+  },
+  crowd: { parts: parts('funding openBets forced turns'), days: WEEK },
+  uses: {
+    parts: parts('whatFor whoUses growing rivals', 'leads'),
+    days: MONTH,
+  },
+  supply: {
+    parts: parts('howMuch toCome whoGets dates', 'burned'),
+    days: MONTH,
+  },
+  backing: {
+    parts: parts('reserves checkedBy getBack issuer', 'rulings'),
+    days: MONTH,
+  },
+  peg: { parts: parts('slips howFar whyThen sellable'), days: MONTH },
   earns: {
     parts: parts('makes whoPays whoGets sinceWhen', 'rivals'),
     days: MONTH,
@@ -151,37 +209,100 @@ export const RECIPES: Record<AskQuestion, Recipe> = {
   },
   traded: { parts: parts('today before', 'where'), days: MONTH },
   common: { parts: parts('followers loners sinceWhen'), days: MONTH },
+  reports: { parts: parts('dates forecasts lastTimes surprise'), days: MONTH },
+  explain: {
+    parts: parts('whatItIs whoEarns moves dates', 'news'),
+    days: MONTH,
+  },
+  companies: {
+    parts: parts('howExposed moved tradable', 'customers'),
+    days: MONTH,
+  },
   coins: { parts: parts('pool trades sinceWhen fakes', 'creator'), days: WEEK },
   nfts: { parts: parts('floor sales makers'), days: MONTH },
   own: { parts: [], days: MONTH },
 }
 
+/** Few enough to be read at a glance, and the first is the likeliest. */
 const QUESTIONS: Record<AskKind, ReadonlyArray<AskQuestion>> = {
-  company: ['understand', 'around', 'chart', 'expect', 'compare'],
-  coin: ['why', 'chart', 'earns', 'compare'],
-  token: ['holders', 'chart', 'why', 'talk'],
-  nft: ['story', 'traits', 'owners', 'compare'],
+  company: [
+    'understand',
+    'why',
+    'worth',
+    'expect',
+    'around',
+    'chart',
+    'compare',
+  ],
+  fund: ['inside', 'why', 'flows', 'chart', 'compare'],
+  money: ['why', 'flows', 'history', 'ahead', 'chart', 'compare'],
+  network: ['why', 'uses', 'supply', 'ahead', 'chart', 'compare'],
+  project: ['why', 'earns', 'supply', 'risks', 'chart', 'compare'],
+  coin: ['uses', 'why', 'supply', 'risks', 'chart', 'compare'],
+  stable: ['backing', 'peg', 'uses', 'risks', 'compare'],
+  metal: ['backing', 'why', 'chart', 'compare'],
+  meme: ['why', 'talk', 'holders', 'history', 'chart', 'compare'],
+  macro: ['why', 'ahead', 'history', 'chart', 'compare'],
+  token: ['holders', 'uses', 'why', 'talk', 'chart'],
+  memecoin: ['holders', 'talk', 'why', 'chart'],
+  nft: ['story', 'why', 'traits', 'owners', 'compare'],
   event: ['odds', 'changes', 'settles'],
   group: ['recovered', 'traded', 'common'],
-  topic: ['coins', 'nfts', 'talk'],
-}
-
-const KIND_OF: Record<InstrumentClass, AskKind> = {
-  spot: 'coin',
-  perp: 'coin',
-  dex: 'token',
-  memecoin: 'token',
-  stocks: 'company',
-  prediction: 'event',
-  nft: 'nft',
+  topic: ['explain', 'companies', 'coins', 'nfts', 'talk'],
 }
 
 export function kindOf(about: AskAbout): AskKind {
-  return about.kind === 'one' ? KIND_OF[about.ref.cls] : about.kind
+  if (about.kind !== 'one') return about.kind
+  const { ref, name } = about
+  switch (ref.cls) {
+    case 'stocks':
+      return isFund(ref.id, name) ? 'fund' : 'company'
+    // On a chain anybody can call theirs USDC, so the name settles nothing.
+    case 'dex':
+      return 'token'
+    case 'memecoin':
+      return 'memecoin'
+    case 'prediction':
+      return 'event'
+    case 'nft':
+      return 'nft'
+    default: {
+      const stock = stockBehind(baseOf(ref), ref.cls)
+      if (stock) return isFund(stock) ? 'fund' : 'company'
+      return coinKind(baseOf(ref))
+    }
+  }
 }
 
+const allCompanies = (members: ReadonlyArray<AskInstrument>) =>
+  members.every((member) => kindOf({ kind: 'one', ...member }) === 'company')
+
 export function questionsFor(about: AskAbout): ReadonlyArray<AskQuestion> {
-  return QUESTIONS[kindOf(about)]
+  const [first, ...rest] = QUESTIONS[kindOf(about)]
+  // A perpetual has everybody's bets on show, and they are why it is traded.
+  if (about.kind === 'one' && about.ref.cls === 'perp')
+    return [first, 'crowd', ...rest]
+  if (about.kind === 'group' && allCompanies(about.members))
+    return [first, 'reports', ...rest]
+  return [first, ...rest]
+}
+
+/** Only these have one. "Why does it move?" is asked of all of them. */
+const ONLY: Partial<Record<string, ReadonlyArray<AskKind>>> = {
+  funds: ['money', 'network', 'project', 'coin', 'metal', 'meme', 'macro'],
+  network: ['money', 'network', 'project', 'coin', 'token', 'memecoin'],
+  upgrades: ['money', 'network', 'project', 'coin', 'token'],
+}
+
+/** What can go into the answer to one question about this one thing. */
+export function partsFor({
+  about,
+  question,
+}: Pick<ResearchAsk, 'about' | 'question'>): ReadonlyArray<AskPart> {
+  const kind = kindOf(about)
+  return RECIPES[question].parts.filter(
+    ({ id }) => ONLY[id]?.includes(kind) ?? true,
+  )
 }
 
 export function isAskQuestion(value: unknown): value is AskQuestion {
@@ -189,12 +310,12 @@ export function isAskQuestion(value: unknown): value is AskQuestion {
 }
 
 /** What goes in: what they chose, or what the question brings by itself. */
-export function partsOf({
-  question,
-  parts: chosen,
-}: ResearchAsk): Array<string> {
+export function partsOf(ask: ResearchAsk): Array<string> {
   return (
-    chosen ?? RECIPES[question].parts.filter(({ on }) => on).map(({ id }) => id)
+    ask.parts ??
+    partsFor(ask)
+      .filter(({ on }) => on)
+      .map(({ id }) => id)
   )
 }
 

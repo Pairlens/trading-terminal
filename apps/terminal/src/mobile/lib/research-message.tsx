@@ -41,7 +41,7 @@ export function ResearchMessage() {
       {
         look: 'bell',
         icon: Telescope,
-        color: 'var(--field-iris)',
+        color: 'var(--section-research)',
         title,
         detail: small,
         ms: MESSAGE_ALERT_MS,

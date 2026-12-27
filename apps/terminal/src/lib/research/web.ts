@@ -51,10 +51,12 @@ export class Library {
     private readonly allowed: (url: string) => boolean = () => true,
   ) {}
 
-  /** Adds what is new and answers with that. */
+  /** Adds what is new, or known by its title only, and answers with that. */
   add(results: ReadonlyArray<WebSearchResult>): Array<WebSearchResult> {
     const fresh = results.filter(
-      ({ url }) => !this.pages.has(url) && this.allowed(url),
+      ({ url, excerpt }) =>
+        this.allowed(url) &&
+        (!this.pages.has(url) || (excerpt && !this.textOf(url))),
     )
     for (const page of fresh)
       this.pages.set(page.url, {

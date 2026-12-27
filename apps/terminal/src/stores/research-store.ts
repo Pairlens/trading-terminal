@@ -13,12 +13,13 @@
  * windows, and a report finished in one must not be lost to another.
  */
 import { create } from 'zustand'
-import type { AiProviderErrorKind } from '@/lib/analytics-events'
 import type { ResearchAsk } from '@/lib/research/ask'
 import type {
+  FollowUp,
   GoodUntil,
   OutOfDate,
   ReportAi,
+  ResearchFailure,
   ResearchReport,
 } from '@/lib/research/report'
 import type { KeptMaterial } from '@/lib/research/run-research'
@@ -29,6 +30,8 @@ const LIST = 'research.reports'
 const LIST_KEY = `pairlens:${LIST}`
 const REPORT_PREFIX = 'pairlens:research.report.'
 const KEPT_PREFIX = 'pairlens:research.kept.'
+/** Tells the other windows that a report got a question or an answer. */
+const ASKED = 'research.asked'
 
 /** The oldest one makes room. */
 export const MAX_REPORTS = 60
@@ -41,13 +44,6 @@ export type ResearchStatus =
   | 'failed'
   /** Nobody is there to write it: no AI is connected. */
   | 'waiting'
-
-export type ResearchFailure = {
-  /** `nothing`: neither the terminal nor the web had a word about it. */
-  kind: AiProviderErrorKind | 'nothing' | 'interrupted'
-  /** What the provider said, in its words. */
-  reason?: string
-}
 
 export type ResearchEntry = {
   id: string
@@ -86,6 +82,8 @@ export type ResearchEntry = {
   /** The look before this one, and the one after it. */
   previous?: string
   next?: string
+  /** A question about it was answered, and nobody has read that yet. */
+  answered?: { id: string; question: string; at: number }
 }
 
 type Saved = { version: 1; items: Array<ResearchEntry> }
@@ -182,6 +180,11 @@ type ResearchStore = {
     report: ResearchReport,
     entry: Partial<ResearchEntry>,
   ) => void
+  /** Changes what was asked about a report, when it is still there. */
+  follow: (
+    id: string,
+    step: (asked: Array<FollowUp>) => Array<FollowUp>,
+  ) => void
 }
 
 let onlyHere = false
@@ -207,6 +210,11 @@ export const useResearchStore = create<ResearchStore>((set, get) => {
       onlyHere = true
     }
     emitWrite(LIST, saved)
+  }
+
+  const saved = (id: string): ResearchReport | null => {
+    const report = read(REPORT_PREFIX + id) as ResearchReport | null
+    return report && Array.isArray(report.blocks) ? report : null
   }
 
   return {
@@ -254,8 +262,8 @@ export const useResearchStore = create<ResearchStore>((set, get) => {
     open: (id) => {
       const known = get().reports[id] as ResearchReport | undefined
       if (known) return known
-      const report = read(REPORT_PREFIX + id) as ResearchReport | null
-      if (!report || !Array.isArray(report.blocks)) return null
+      const report = saved(id)
+      if (!report) return null
       set({ reports: { ...get().reports, [id]: report } })
       return report
     },
@@ -266,6 +274,17 @@ export const useResearchStore = create<ResearchStore>((set, get) => {
       drop(KEPT_PREFIX + id)
       get().change(id, () => ({ ...entry, status: 'done', failure: undefined }))
     },
+
+    follow: (id, step) => {
+      // Not in the list any more: thrown away while the answer was written.
+      if (!get().items.some((item) => item.id === id)) return
+      const report = saved(id) ?? get().open(id)
+      if (!report) return
+      const changed = { ...report, asked: step(report.asked ?? []) }
+      set({ reports: { ...get().reports, [id]: changed } })
+      put(REPORT_PREFIX + id, changed, id)
+      emitWrite(ASKED, { id })
+    },
   }
 })
 
@@ -273,6 +292,14 @@ export const useResearchStore = create<ResearchStore>((set, get) => {
 onHydrate((key, value) => {
   if (key === LIST)
     useResearchStore.setState({ items: newest(readEntries(value)) })
+  if (key === ASKED) {
+    const { id } = (value ?? {}) as { id?: string }
+    const { reports, open } = useResearchStore.getState()
+    if (!id || !(id in reports)) return
+    const { [id]: _old, ...rest } = reports
+    useResearchStore.setState({ reports: rest })
+    open(id)
+  }
 })
 
 // ── What was read so far ─────────────────────────────────────────────
