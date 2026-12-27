@@ -393,5 +393,9 @@ function checkContributedWorkspaces(
     }
     const problem = checkWorkspaceLayoutShape(entry['layout'], `${path}.layout`)
     if (problem) warnings.push(`${problem}; the entry will be ignored`)
+    if (entry['wide'] !== undefined) {
+      const broken = checkWorkspaceLayoutShape(entry['wide'], `${path}.wide`)
+      if (broken) warnings.push(`${broken}; "layout" will be used instead`)
+    }
   })
 }

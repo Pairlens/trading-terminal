@@ -3,15 +3,12 @@
 /**
  * Workspace presets shipped by `pairlens-dex`.
  *
- * A leaf data module: type-only imports, plain object literals, no runtime
- * dependency on the plugin system or on any connector. The terminal imports it
+ * A leaf data module: plain boards, no runtime dependency on the plugin system or on any connector. The terminal imports it
  * through its own subpath (`@pairlens/plugins/pairlens-dex/workspaces`) to seed
  * the dex class default at boot.
  */
-import type {
-  ContributedWorkspace,
-  ContributedWorkspaceLayout,
-} from '@pairlens/shared/plugin-types'
+import { board } from '@pairlens/shared/board'
+import type { ContributedWorkspace } from '@pairlens/shared/plugin-types'
 
 /**
  * DEX Terminal — the default pair layout for the `dex` asset class. Chart over
@@ -25,59 +22,20 @@ import type {
  * impact at three sizes), and `route` shows the aggregator's split, so the
  * slippage on the ticket has a cause you can read.
  */
-export const DEX_TERMINAL_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 58,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 65,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-pool-stats',
-          heightPercent: 35,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-pool-stats', type: 'pool-stats' }],
-        },
-      ],
-    },
-    {
-      id: 'col-tape',
-      widthPercent: 24,
-      cells: [
-        {
-          id: 'cell-onchain',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-onchain-trades', type: 'onchain-trades' }],
-        },
-      ],
-    },
-    {
-      id: 'col-swap',
-      widthPercent: 18,
-      cells: [
-        {
-          id: 'cell-trade',
-          heightPercent: 77,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-        {
-          id: 'cell-route',
-          heightPercent: 23,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-route', type: 'route' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const DEX_TERMINAL_LAYOUT = board(
+  [58, [65, 'chart'], [35, 'pool-stats']],
+  [24, [100, 'onchain-trades']],
+  [18, [77, 'trade-entry'], [23, 'route']],
+)
+
+/** The same pool, with its price on every other chain and the wire beside it. */
+export const DEX_TERMINAL_WIDE = board(
+  [10.5, [100, 'watchlist']],
+  [44, [66, 'chart'], [34, 'pool-stats']],
+  [16.5, [100, 'onchain-trades']],
+  [17, [38, 'chain-ladder'], [62, 'symbol-news']],
+  [12, [60, 'trade-entry'], [40, 'route']],
+)
 
 /**
  * DEX Liquidity — the LP side of the same pool. Chart over fees accrued, the
@@ -87,53 +45,19 @@ export const DEX_TERMINAL_LAYOUT = {
  * to an account rather than read-only: a range and an impermanent-loss figure
  * with nobody holding them is a chart of nothing.
  */
-export const DEX_LIQUIDITY_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 56,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 69,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-fees',
-          heightPercent: 31,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-fee-accrual', type: 'fee-accrual' }],
-        },
-      ],
-    },
-    {
-      id: 'col-position',
-      widthPercent: 24,
-      cells: [
-        {
-          id: 'cell-lp-position',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-lp-position', type: 'lp-position' }],
-        },
-      ],
-    },
-    {
-      id: 'col-manage',
-      widthPercent: 20,
-      cells: [
-        {
-          id: 'cell-manage',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-manage-liquidity', type: 'manage-liquidity' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const DEX_LIQUIDITY_LAYOUT = board(
+  [56, [69, 'chart'], [31, 'fee-accrual']],
+  [24, [100, 'lp-position']],
+  [20, [100, 'manage-liquidity']],
+)
+
+export const DEX_LIQUIDITY_WIDE = board(
+  [42, [69, 'chart'], [31, 'fee-accrual']],
+  [16, [100, 'lp-position']],
+  [15, [100, 'manage-liquidity']],
+  [15, [100, 'onchain-trades']],
+  [12, [36, 'pool-stats'], [26, 'route'], [38, 'chain-ladder']],
+)
 
 /**
  * DEX Cross-Chain — the same token, priced per chain, with the bridge next to
@@ -143,102 +67,19 @@ export const DEX_LIQUIDITY_LAYOUT = {
  * Ladder totals are gas-adjusted, which is the only comparison worth making:
  * the cheapest quote on the most expensive chain is routinely the worst fill.
  */
-export const DEX_CROSS_CHAIN_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 59,
-      cells: [
-        {
-          id: 'cell-chain-ladder',
-          heightPercent: 34,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chain-ladder', type: 'chain-ladder' }],
-        },
-        {
-          id: 'cell-chart',
-          heightPercent: 66,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-      ],
-    },
-    {
-      id: 'col-bridge',
-      widthPercent: 23,
-      cells: [
-        {
-          id: 'cell-route-bridge',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-route-bridge', type: 'route-bridge' }],
-        },
-      ],
-    },
-    {
-      id: 'col-flight',
-      widthPercent: 18,
-      cells: [
-        {
-          id: 'cell-in-flight',
-          heightPercent: 78,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-in-flight', type: 'in-flight' }],
-        },
-        {
-          id: 'cell-recent',
-          heightPercent: 22,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-recent-tickers', type: 'recent-tickers' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const DEX_CROSS_CHAIN_LAYOUT = board(
+  [59, [34, 'chain-ladder'], [66, 'chart']],
+  [23, [100, 'route-bridge']],
+  [18, [78, 'in-flight'], [22, 'recent-tickers']],
+)
 
-/** DEX Degen — the standalone on-chain hunting board. */
-export const DEX_DEGEN_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'dex-col-0',
-      widthPercent: 60,
-      cells: [
-        {
-          id: 'dex-c-0-0',
-          heightPercent: 68,
-          activeTabIndex: 0,
-          panes: [{ id: 'dex-p-0-0-0', type: 'chart' }],
-        },
-        {
-          id: 'dex-c-0-1',
-          heightPercent: 32,
-          activeTabIndex: 0,
-          panes: [{ id: 'dex-p-0-1-0', type: 'trade-entry' }],
-        },
-      ],
-    },
-    {
-      id: 'dex-col-1',
-      widthPercent: 40,
-      cells: [
-        {
-          id: 'dex-c-1-0',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'dex-p-1-0-0', type: 'recent-tickers' }],
-        },
-        {
-          id: 'dex-c-1-1',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'dex-p-1-1-0', type: 'onchain-trades' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const DEX_CROSS_CHAIN_WIDE = board(
+  [42, [28, 'chain-ladder'], [72, 'chart']],
+  [16, [65, 'route-bridge'], [35, 'in-flight']],
+  [15, [100, 'onchain-trades']],
+  [14, [100, 'chains', 'recent-tickers']],
+  [13, [58, 'trade-entry'], [42, 'pool-stats']],
+)
 
 /**
  * DEX Discovery — the home board for on-chain markets. Chain first, then pool:
@@ -249,53 +90,19 @@ export const DEX_DEGEN_LAYOUT = {
  * connector is absent rather than a dead link, and the pool rows under it are
  * always ones this install can actually chart and swap.
  */
-export const DEX_DISCOVERY_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-chains',
-      widthPercent: 17,
-      cells: [
-        {
-          id: 'cell-chains',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chains', type: 'chains' }],
-        },
-      ],
-    },
-    {
-      id: 'col-pools',
-      widthPercent: 58.5,
-      cells: [
-        {
-          id: 'cell-pool-map',
-          heightPercent: 74,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-pool-map', type: 'pool-map' }],
-        },
-        {
-          id: 'cell-flow',
-          heightPercent: 26,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-liquidity-flow', type: 'liquidity-flow' }],
-        },
-      ],
-    },
-    {
-      id: 'col-detail',
-      widthPercent: 24.5,
-      cells: [
-        {
-          id: 'cell-pool-detail',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-pool-detail', type: 'pool-detail' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const DEX_DISCOVERY_LAYOUT = board(
+  [17, [100, 'chains']],
+  [58.5, [74, 'pool-map'], [26, 'liquidity-flow']],
+  [24.5, [100, 'pool-detail']],
+)
+
+export const DEX_DISCOVERY_WIDE = board(
+  [11, [100, 'chains']],
+  [47, [74, 'pool-map'], [26, 'liquidity-flow']],
+  [15, [100, 'pool-detail']],
+  [14, [100, 'watchlist']],
+  [13, [100, 'news']],
+)
 
 /** Id of the on-chain home board — the DEX section opens on it. */
 export const DEX_DISCOVERY_TEMPLATE_ID = 'template:dex-discovery'
@@ -308,7 +115,7 @@ export const DEX_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'pair',
     routeMenu: true,
     icon: 'Flame',
-    tagline: 'On-chain trading without the fake order book.',
+    tagline: 'The chart, the pool and the swap. No made-up order book.',
     description:
       'The default on-chain layout: a chart over pool stats, the on-chain tape beside it, and a swap ticket above the aggregator route so slippage has a stated cause. There is no order book column: pool-quoted depth is synthetic, so it is not shown.',
     facets: {
@@ -318,29 +125,8 @@ export const DEX_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['dex', 'onchain', 'swap'],
     layout: DEX_TERMINAL_LAYOUT,
+    wide: DEX_TERMINAL_WIDE,
     pairDefault: { pairKey: 'SOL-USDC', market: 'jupiter' },
-  },
-  {
-    id: 'template:dex-degen',
-    name: 'DEX Degen',
-    icon: 'Rocket',
-    tagline: 'On-chain charts, swaps, and the live tape.',
-    description:
-      'Built for on-chain hunting: a chart with a swap ticket, every trade in the pool as it confirms, and the pairs you looked at last. Route swaps through a DEX connector such as Jupiter.',
-    facets: {
-      traderTypes: ['dex-degen', 'scalper'],
-      assetClasses: ['dex'],
-      screenSizes: ['compact', 'standard'],
-    },
-    tags: ['dex', 'onchain', 'memecoins'],
-    layout: DEX_DEGEN_LAYOUT,
-    pairDefault: { pairKey: 'SOL-USDC', market: 'jupiter' },
-    requiredPlugins: [
-      {
-        pluginId: 'jupiter-dex-connector',
-        reason: 'Routes Solana swaps and streams on-chain prices',
-      },
-    ],
   },
   {
     id: DEX_DISCOVERY_TEMPLATE_ID,
@@ -351,7 +137,7 @@ export const DEX_WORKSPACES: Array<ContributedWorkspace> = [
     icon: 'Flame',
     tagline: 'Pick the chain, then the pool.',
     description:
-      'The on-chain home board: a chain rail with gas and 24h volume, its pools as a map sized by volume and colored by the move of the day, the money crossing the pool you pick, and its figures on the right, one click from its chart and a swap. Chains you have no connector for never appear.',
+      'Pick a chain and see its pools as a map: big when they trade a lot, colored by their day. Click one and its figures and the money going through it stand beside it, one click from its chart and a swap.',
     facets: {
       traderTypes: ['dex-degen', 'day-trader'],
       assetClasses: ['dex'],
@@ -359,6 +145,7 @@ export const DEX_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['discovery', 'dex', 'onchain'],
     layout: DEX_DISCOVERY_LAYOUT,
+    wide: DEX_DISCOVERY_WIDE,
   },
   {
     id: 'template:dex-liquidity',
@@ -377,6 +164,7 @@ export const DEX_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['dex', 'onchain', 'liquidity'],
     layout: DEX_LIQUIDITY_LAYOUT,
+    wide: DEX_LIQUIDITY_WIDE,
     pairDefault: { pairKey: 'SOL-USDC', market: 'jupiter' },
   },
   {
@@ -396,6 +184,7 @@ export const DEX_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['dex', 'onchain', 'bridge'],
     layout: DEX_CROSS_CHAIN_LAYOUT,
+    wide: DEX_CROSS_CHAIN_WIDE,
     pairDefault: { pairKey: 'ETH-USDC', market: 'ethereum' },
   },
 ]

@@ -18,10 +18,21 @@ export function isUltrawide(): boolean {
   return typeof window !== 'undefined' && window.innerWidth >= ULTRAWIDE
 }
 
+/** Of a board and its ultrawide arrangement, the one for this window. */
+export function boardFor(board: {
+  layout: TerminalLayout
+  wide?: TerminalLayout
+}): TerminalLayout {
+  return (isUltrawide() && board.wide) || board.layout
+}
+
 type Defaults = Pick<WorkspaceConfig, 'defaultPreset' | 'widePreset'>
 
 export function defaultLayoutOf(workspace: Defaults): TerminalLayout {
-  return (isUltrawide() && workspace.widePreset) || workspace.defaultPreset
+  return boardFor({
+    layout: workspace.defaultPreset,
+    wide: workspace.widePreset,
+  })
 }
 
 /** The default of the other kind of window, if this workspace has two. */

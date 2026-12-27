@@ -82,9 +82,10 @@ Full catalogue in [panels](/docs/panels); the layout model in
 
 Each market type keeps its own layout, with a default built for what it trades.
 Rearranging your perpetuals desk leaves your spot desk alone. Beyond the
-default, each type carries named boards in the <kbd>⌘⇧L</kbd> menu: Research on
-spot, Carry and Risk on perps, Liquidity and Cross-Chain on-chain, Company on
-stocks, Race on predictions.
+default, each type carries boards for a way of trading in the <kbd>⌘⇧L</kbd>
+menu, each one drawn the way it will look: Scalping, Swing trading and Order flow
+on spot, Funding and Liquidations on perps, News and earnings on stocks, and more
+on every other tab.
 
 ## Discovery: where to look when you do not know what to trade
 

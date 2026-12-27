@@ -26,12 +26,30 @@
  * from a leaf data module in the plugin package. One source, two paths in.
  */
 import { INSTRUMENT_CLASSES } from '@pairlens/shared/market-ref'
-import { PERPS_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-cex-futures/workspaces'
-import { PREDICTION_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-predictions/workspaces'
-import { DEX_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-dex/workspaces'
-import { MEMECOIN_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-memecoins/workspaces'
-import { NFT_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-nfts/workspaces'
-import { EQUITIES_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-equities/workspaces'
+import {
+  PERPS_DISCOVERY_LAYOUT,
+  PERPS_DISCOVERY_WIDE,
+} from '@pairlens/plugins/pairlens-cex-futures/workspaces'
+import {
+  PREDICTION_DISCOVERY_LAYOUT,
+  PREDICTION_DISCOVERY_WIDE,
+} from '@pairlens/plugins/pairlens-predictions/workspaces'
+import {
+  DEX_DISCOVERY_LAYOUT,
+  DEX_DISCOVERY_WIDE,
+} from '@pairlens/plugins/pairlens-dex/workspaces'
+import {
+  MEMECOIN_DISCOVERY_LAYOUT,
+  MEMECOIN_DISCOVERY_WIDE,
+} from '@pairlens/plugins/pairlens-memecoins/workspaces'
+import {
+  NFT_DISCOVERY_LAYOUT,
+  NFT_DISCOVERY_WIDE,
+} from '@pairlens/plugins/pairlens-nfts/workspaces'
+import {
+  EQUITIES_DISCOVERY_LAYOUT,
+  EQUITIES_DISCOVERY_WIDE,
+} from '@pairlens/plugins/pairlens-equities/workspaces'
 import { DISCOVERY_HOME, DISCOVERY_HOME_WIDE } from './discovery-presets'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { TerminalLayout, WorkspaceConfig } from '../types'
@@ -47,6 +65,17 @@ const DEFAULT_BOARDS: Record<InstrumentClass, TerminalLayout> = {
   stocks: EQUITIES_DISCOVERY_LAYOUT,
   prediction: PREDICTION_DISCOVERY_LAYOUT,
   nft: NFT_DISCOVERY_LAYOUT,
+}
+
+/** The same boards with the room of an ultrawide. See `default-layout.ts`. */
+const WIDE_BOARDS: Record<InstrumentClass, TerminalLayout> = {
+  spot: DISCOVERY_HOME_WIDE,
+  perp: PERPS_DISCOVERY_WIDE,
+  dex: DEX_DISCOVERY_WIDE,
+  memecoin: MEMECOIN_DISCOVERY_WIDE,
+  stocks: EQUITIES_DISCOVERY_WIDE,
+  prediction: PREDICTION_DISCOVERY_WIDE,
+  nft: NFT_DISCOVERY_WIDE,
 }
 
 export function discoveryStorageKeyFor(cls: InstrumentClass): string {
@@ -65,7 +94,7 @@ const DISCOVERY_WORKSPACES: Record<InstrumentClass, WorkspaceConfig> =
         assetClass: cls,
         presetContext: 'discovery',
         defaultPreset: DEFAULT_BOARDS[cls],
-        ...(cls === 'spot' ? { widePreset: DISCOVERY_HOME_WIDE } : {}),
+        widePreset: WIDE_BOARDS[cls],
         // The built-in quick-apply base, narrowed to what this section can
         // actually use. Plugin-contributed boards join it at render time —
         // see `useRoutePresets` — so the menu tracks what is installed.

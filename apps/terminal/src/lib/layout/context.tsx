@@ -10,7 +10,7 @@ import {
   useRef,
 } from 'react'
 
-import { Undo2 } from 'lucide-react'
+import { LayoutTemplate, Undo2 } from 'lucide-react'
 
 import {
   canAddPane,
@@ -69,6 +69,15 @@ export const MOVED_MESSAGE = 'pane-moved'
 type LayoutContextValue = {
   layout: TerminalLayout
   dispatch: (action: LayoutAction) => void
+  /**
+   * Put another board in the place of this one, and say so with a way back:
+   * whoever arranged the one on screen may only be looking. `id` and `name`
+   * are the ready-made board's, when it is one.
+   */
+  applyBoard: (
+    board: TerminalLayout,
+    preset?: { id: string; name: string },
+  ) => void
   /** Put panels in a place, and say so with a way back. */
   movePanes: (move: PanelMove) => void
   /**
@@ -247,6 +256,48 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     [nameOf],
   )
 
+  const applyBoard = useCallback<LayoutContextValue['applyBoard']>(
+    (next, preset) => {
+      const before = layoutRef.current
+      if (preset) {
+        track('preset_applied', {
+          preset: preset.id,
+          workspace: workspaceKind,
+        })
+      }
+      const after = structuredClone(next)
+      if (sameBoard(before, normalizeLayout(after))) return
+      rawDispatch({ type: 'APPLY_PRESET', layout: after })
+      say(
+        {
+          icon: LayoutTemplate,
+          color: 'var(--field-cyan)',
+          title: preset
+            ? i18n.t('messages.boardOpened', { board: preset.name })
+            : i18n.t('messages.boardChanged'),
+          ms: MESSAGE_UNDO_MS,
+          actions: [
+            {
+              label: i18n.t('messages.undo'),
+              drains: true,
+              onPress: () => {
+                if (preset) {
+                  track('preset_undone', {
+                    preset: preset.id,
+                    workspace: workspaceKind,
+                  })
+                }
+                rawDispatch({ type: 'APPLY_PRESET', layout: before })
+              },
+            },
+          ],
+        },
+        MOVED_MESSAGE,
+      )
+    },
+    [workspaceKind],
+  )
+
   const board = useRef<BoardDoor | null>(null)
   const addPane = useCallback<LayoutContextValue['addPane']>(
     (type, { at, dragged = false, overrides } = {}) => {
@@ -279,8 +330,8 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   }, [requestedPaneType, registry, addPane])
 
   const contextValue = useMemo(
-    () => ({ layout, dispatch, movePanes, addPane, board }),
-    [layout, dispatch, movePanes, addPane],
+    () => ({ layout, dispatch, applyBoard, movePanes, addPane, board }),
+    [layout, dispatch, applyBoard, movePanes, addPane],
   )
 
   return (

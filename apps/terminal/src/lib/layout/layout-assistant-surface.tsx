@@ -69,7 +69,7 @@ const BOARD_LAYOUT_SCHEMA = z.object({
 })
 
 export function LayoutAssistantSurface() {
-  const { layout, dispatch } = useLayout()
+  const { layout, dispatch, applyBoard } = useLayout()
   const registry = usePaneRegistry()
   const workspace = useWorkspace()
   const navigate = useNavigate()
@@ -163,7 +163,7 @@ export function LayoutAssistantSurface() {
         }) => {
           const built = layoutFromSpec(spec, registry.getDefinitions())
           if ('error' in built) return built
-          dispatch({ type: 'APPLY_PRESET', layout: built.layout })
+          applyBoard(built.layout)
           return {
             applied: layoutToSpec(built.layout),
             note: 'The board on screen now has this geometry. It is saved as the user’s arrangement for this surface.',
@@ -241,6 +241,7 @@ export function LayoutAssistantSurface() {
     [
       layout,
       dispatch,
+      applyBoard,
       registry,
       workspace,
       navigate,

@@ -486,6 +486,12 @@ export type ContributedWorkspace = {
   requiredPlugins?: Array<{ pluginId: string; reason?: string }>
   featured?: boolean
   layout: ContributedWorkspaceLayout
+  /**
+   * The same board for an ultrawide window (3000px and up): more panels beside
+   * each other instead of the same ones stretched. Left out, `layout` serves
+   * every window.
+   */
+  wide?: ContributedWorkspaceLayout
 }
 
 // Command contribution declared in plugin manifest

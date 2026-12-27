@@ -191,7 +191,7 @@ under $1M of open interest are skipped so the list is not permanent dust.
 None of these panels open a live stream. Funding moves once per settlement, so
 they read a cached snapshot and only the countdown ticks.
 
-On a pair page, the **Carry** board adds a **Funding belt** above the chart: the
+On a pair page, the **Funding** board adds a **Funding belt** above the chart: the
 countdown to the next payment, the current and predicted rate, what the last 8
 hours, 24 hours and 7 days paid or cost, and what holding is costing you. With a
 position open it prices your actual position.
@@ -264,7 +264,8 @@ Reduce-only is what makes a stale row safe to act on.
 
 ## Reading the risk
 
-The **Risk** board pairs the chart with three panels.
+The **Liquidations** board is built around three panels, with the order book and
+the ticket next to them.
 
 ### Liquidation map
 

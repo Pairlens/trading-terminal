@@ -3,15 +3,12 @@
 /**
  * Workspace presets shipped by `pairlens-memecoins`.
  *
- * A leaf data module: type-only imports, plain object literals, no runtime
- * dependency on the plugin system or on any connector. The terminal imports it
+ * A leaf data module: plain boards, no runtime dependency on the plugin system or on any connector. The terminal imports it
  * through its own subpath (`@pairlens/plugins/pairlens-memecoins/workspaces`)
  * to seed the memecoin class default at boot.
  */
-import type {
-  ContributedWorkspace,
-  ContributedWorkspaceLayout,
-} from '@pairlens/shared/plugin-types'
+import { board, webAt } from '@pairlens/shared/board'
+import type { ContributedWorkspace } from '@pairlens/shared/plugin-types'
 
 /**
  * Memecoin Discovery — the launchpad board, and the reason the class exists.
@@ -26,59 +23,22 @@ import type {
  * Equal widths on purpose. Any weighting here would be a claim about which
  * stage is worth more attention, and that is the trader's call, not ours.
  */
-export const MEMECOIN_DISCOVERY_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-meme-new',
-      widthPercent: 25,
-      cells: [
-        {
-          id: 'cell-meme-new',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-meme-new', type: 'meme-new' }],
-        },
-      ],
-    },
-    {
-      id: 'col-meme-graduating',
-      widthPercent: 25,
-      cells: [
-        {
-          id: 'cell-meme-graduating',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-meme-graduating', type: 'meme-graduating' }],
-        },
-      ],
-    },
-    {
-      id: 'col-meme-graduated',
-      widthPercent: 25,
-      cells: [
-        {
-          id: 'cell-meme-graduated',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-meme-graduated', type: 'meme-graduated' }],
-        },
-      ],
-    },
-    {
-      id: 'col-meme-legendary',
-      widthPercent: 25,
-      cells: [
-        {
-          id: 'cell-meme-legendary',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-meme-legendary', type: 'meme-legendary' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const MEMECOIN_DISCOVERY_LAYOUT = board(
+  [25, [100, 'meme-new']],
+  [25, [100, 'meme-graduating']],
+  [25, [100, 'meme-graduated']],
+  [25, [100, 'meme-legendary']],
+)
+
+/** The four columns keep their width, and your own list joins them. */
+export const MEMECOIN_DISCOVERY_WIDE = board(
+  [18, [100, 'meme-new']],
+  [18, [100, 'meme-graduating']],
+  [18, [100, 'meme-graduated']],
+  [18, [100, 'meme-legendary']],
+  [14, [100, 'watchlist']],
+  [14, [100, 'news']],
+)
 
 /**
  * Memecoin Terminal — the default pair layout for the `memecoin` class.
@@ -102,74 +62,20 @@ export const MEMECOIN_DISCOVERY_LAYOUT = {
  * answer the same question at two scales: the flow strip is buys against
  * sells over four windows, the tape is the last two hundred of them.
  */
-export const MEMECOIN_TERMINAL_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 58,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 64,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-tape',
-          heightPercent: 36,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-onchain-trades', type: 'onchain-trades' },
-            { id: 'pane-meme-flow', type: 'meme-flow' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'col-token',
-      widthPercent: 22,
-      cells: [
-        {
-          id: 'cell-meme-token-stats',
-          heightPercent: 40,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-meme-token-stats', type: 'meme-token-stats' }],
-        },
-        {
-          id: 'cell-meme-safety',
-          heightPercent: 25,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-meme-safety', type: 'meme-safety' }],
-        },
-        {
-          id: 'cell-pool-stats',
-          heightPercent: 35,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-pool-stats', type: 'pool-stats' }],
-        },
-      ],
-    },
-    {
-      id: 'col-swap',
-      widthPercent: 20,
-      cells: [
-        {
-          id: 'cell-trade',
-          heightPercent: 60,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-        {
-          id: 'cell-positions',
-          heightPercent: 40,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-positions', type: 'positions' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const MEMECOIN_TERMINAL_LAYOUT = board(
+  [58, [64, 'chart'], [36, 'onchain-trades', 'meme-flow']],
+  [22, [40, 'meme-token-stats'], [25, 'meme-safety'], [35, 'pool-stats']],
+  [20, [60, 'trade-entry'], [40, 'positions']],
+)
+
+/** The launches stay in sight on the left while this coin is on the chart. */
+export const MEMECOIN_TERMINAL_WIDE = board(
+  [15, [50, 'meme-new'], [50, 'meme-graduating']],
+  [41, [68, 'chart'], [32, 'meme-flow']],
+  [18, [100, 'onchain-trades']],
+  [13, [40, 'meme-token-stats'], [25, 'meme-safety'], [35, 'pool-stats']],
+  [13, [55, 'trade-entry'], [45, 'positions']],
+)
 
 /**
  * Memecoin Sniper — the compact board for working the curve.
@@ -178,65 +84,41 @@ export const MEMECOIN_TERMINAL_LAYOUT = {
  * ticket under them. Built for the trader who never leaves Discovery: the two
  * columns that decide the entry stay on screen while the order goes in.
  */
-export const MEMECOIN_SNIPER_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'meme-col-0',
-      widthPercent: 34,
-      cells: [
-        {
-          id: 'meme-c-0-0',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'meme-p-0-0-0', type: 'meme-new' }],
-        },
-        {
-          id: 'meme-c-0-1',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'meme-p-0-1-0', type: 'meme-graduating' }],
-        },
-      ],
-    },
-    {
-      id: 'meme-col-1',
-      widthPercent: 44,
-      cells: [
-        {
-          id: 'meme-c-1-0',
-          heightPercent: 62,
-          activeTabIndex: 0,
-          panes: [{ id: 'meme-p-1-0-0', type: 'chart' }],
-        },
-        {
-          id: 'meme-c-1-1',
-          heightPercent: 38,
-          activeTabIndex: 0,
-          panes: [{ id: 'meme-p-1-1-0', type: 'meme-flow' }],
-        },
-      ],
-    },
-    {
-      id: 'meme-col-2',
-      widthPercent: 22,
-      cells: [
-        {
-          id: 'meme-c-2-0',
-          heightPercent: 58,
-          activeTabIndex: 0,
-          panes: [{ id: 'meme-p-2-0-0', type: 'trade-entry' }],
-        },
-        {
-          id: 'meme-c-2-1',
-          heightPercent: 42,
-          activeTabIndex: 0,
-          panes: [{ id: 'meme-p-2-1-0', type: 'meme-safety' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const MEMECOIN_SNIPER_LAYOUT = board(
+  [34, [50, 'meme-new'], [50, 'meme-graduating']],
+  [44, [62, 'chart'], [38, 'meme-flow']],
+  [22, [50, 'trade-entry'], [22, 'meme-safety'], [28, 'positions']],
+)
+
+export const MEMECOIN_SNIPER_WIDE = board(
+  [17, [100, 'meme-new']],
+  [17, [100, 'meme-graduating']],
+  [36, [68, 'chart'], [32, 'meme-flow']],
+  [16, [100, 'onchain-trades']],
+  [14, [50, 'trade-entry'], [28, 'meme-safety'], [22, 'positions']],
+)
+
+/**
+ * A memecoin beside the place where it is being talked about. The Web panel
+ * opens X on the coin that is on the chart and follows it when the coin
+ * changes, so the board is two panes doing one job: the story and the price.
+ *
+ * It takes a native window over the pane, so this board is only offered in the
+ * desktop app.
+ */
+export const MEMECOIN_SOCIAL_LAYOUT = board(
+  [45, [66, 'chart'], [34, 'onchain-trades', 'meme-flow', 'positions']],
+  [33, [100, webAt('x')]],
+  [22, [58, 'trade-entry'], [42, 'meme-safety', 'meme-token-stats']],
+)
+
+export const MEMECOIN_SOCIAL_WIDE = board(
+  [15, [50, 'meme-new'], [50, 'meme-graduating']],
+  [37, [68, 'chart'], [32, 'meme-flow', 'positions']],
+  [20, [100, webAt('x')]],
+  [15, [100, 'onchain-trades']],
+  [13, [50, 'trade-entry'], [28, 'meme-safety'], [22, 'meme-token-stats']],
+)
 
 /** Id of the memecoin home board — the Memecoins section opens on it. */
 export const MEMECOIN_DISCOVERY_TEMPLATE_ID = 'template:memecoin-discovery'
@@ -249,7 +131,7 @@ export const MEMECOIN_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'discovery',
     routeMenu: true,
     icon: 'Rocket',
-    tagline: 'Four columns, one for each stage of the curve.',
+    tagline: 'New, graduating, graduated, and the big ones.',
     description:
       'The launchpad board: minted in the last hour, climbing the bonding curve with progress against the graduation threshold, migrated to a real pool, and the large caps that outlived their cycle. Every row carries market cap, liquidity, and buys against sells, and clicking one opens its chart and a swap ticket.',
     facets: {
@@ -259,6 +141,7 @@ export const MEMECOIN_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['discovery', 'memecoins', 'launchpad', 'onchain'],
     layout: MEMECOIN_DISCOVERY_LAYOUT,
+    wide: MEMECOIN_DISCOVERY_WIDE,
   },
   {
     id: 'template:memecoin-terminal',
@@ -267,9 +150,9 @@ export const MEMECOIN_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'pair',
     routeMenu: true,
     icon: 'Rocket',
-    tagline: 'The chart, the tape, the dossier, and who can still mint.',
+    tagline: 'The chart, who is buying, and who can still mint.',
     description:
-      'The default memecoin layout: a chart over the on-chain tape and the flow strip, the token dossier (price, moves, market cap, liquidity, volume, holders, age, launchpad, curve) with the deployer audit and the pool under it, and a swap ticket on the right with your positions beneath. No order book: a bonding curve does not have one.',
+      'The chart over the trades of this coin. Beside it, its numbers, what the safety checks say about whoever made it, and the pool it trades in. The ticket is on the right with your positions under it. There is no order book, because these coins do not have one.',
     facets: {
       traderTypes: ['dex-degen', 'day-trader'],
       assetClasses: ['memecoins'],
@@ -277,6 +160,7 @@ export const MEMECOIN_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['memecoins', 'onchain', 'swap'],
     layout: MEMECOIN_TERMINAL_LAYOUT,
+    wide: MEMECOIN_TERMINAL_WIDE,
     pairDefault: {
       pairKey: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263-USDC',
       market: 'jupiter',
@@ -295,7 +179,7 @@ export const MEMECOIN_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'pair',
     routeMenu: true,
     icon: 'Crosshair',
-    tagline: 'The curve on the left, the ticket on the right.',
+    tagline: 'New coins on the left, the ticket on the right.',
     description:
       'Built for working launches: new mints and the graduating ladder stay on screen while the chart, the flow strip and the swap ticket fill the rest. The safety panel sits under the ticket, because the mint authority is the last thing worth checking before an order.',
     facets: {
@@ -305,6 +189,35 @@ export const MEMECOIN_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['memecoins', 'launchpad', 'onchain'],
     layout: MEMECOIN_SNIPER_LAYOUT,
+    wide: MEMECOIN_SNIPER_WIDE,
+    pairDefault: {
+      pairKey: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263-USDC',
+      market: 'jupiter',
+    },
+    requiredPlugins: [
+      {
+        pluginId: 'jupiter-dex-connector',
+        reason: 'Routes Solana swaps and streams on-chain prices',
+      },
+    ],
+  },
+  {
+    id: 'template:memecoin-social',
+    name: 'Memecoins and X',
+    context: 'pair',
+    routeMenu: true,
+    icon: 'Globe',
+    tagline: 'What people say, next to what it does.',
+    description:
+      'X opens on the coin you are looking at and changes with it, right beside the chart. The ticket and the safety checks stay in reach, so you can read, check and buy without leaving the window.',
+    facets: {
+      traderTypes: ['news-trader', 'dex-degen'],
+      assetClasses: ['memecoins'],
+      screenSizes: ['standard', 'wide'],
+    },
+    tags: ['memecoins', 'social', 'x'],
+    layout: MEMECOIN_SOCIAL_LAYOUT,
+    wide: MEMECOIN_SOCIAL_WIDE,
     pairDefault: {
       pairKey: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263-USDC',
       market: 'jupiter',

@@ -298,6 +298,10 @@ Graduating columns stay on screen beside the chart, the flow strip and the
 ticket, so the two columns that decide the entry are still visible while the
 order goes in.
 
+**Memecoins and X** is the third, in the [desktop app](/docs/desktop-app): X
+opens on the coin you are looking at, right beside its chart, and follows it when
+you move to the next one. The ticket and the safety checks stay within reach.
+
 ## Where the data comes from
 
 No Pairlens server is involved. Every request goes out from your own browser to a

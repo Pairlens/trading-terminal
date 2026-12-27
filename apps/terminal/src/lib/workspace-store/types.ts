@@ -89,6 +89,8 @@ export type WorkspaceTemplate = {
    * in place as a route preset.
    */
   layout: TerminalLayout
+  /** The same board arranged for an ultrawide window. See `boardFor`. */
+  wide?: TerminalLayout
   requiredPlugins?: Array<TemplatePluginRequirement>
   /** Origin/usage of the template (default `standalone`). */
   context?: TemplateContext

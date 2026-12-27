@@ -4,16 +4,6 @@ import { useMemo, useRef, useState } from 'react'
 import { Columns3, Grid3X3, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@pairlens/ui/components/ui/alert-dialog'
 import { Kbd } from '@pairlens/ui/components/ui/kbd'
 import {
   Popover,
@@ -46,13 +36,13 @@ const FOOT =
 /**
  * Everything that acts on the panes of the *current* layout: a list to add one
  * from, a grid to lay them out on, and the way back to the arrangement this
- * board came with. Workspaces (presets, screen sizes, the store) live next door
+ * board came with. Workspaces (ready-made boards, the store) live next door
  * in `LayoutToolbar`; these used to be buried in that same menu, where "add a
  * pane" read like a workspace operation.
  */
 export function PanesToolbar() {
   const { t } = useTranslation()
-  const { layout, dispatch, addPane } = useLayout()
+  const { layout, applyBoard, addPane } = useLayout()
   const workspace = useWorkspace()
   const [open, setOpen] = useState(false)
   const [gridOpen, setGridOpen] = useState(false)
@@ -62,7 +52,6 @@ export function PanesToolbar() {
     cols: number
     rows: number
   } | null>(null)
-  const [resetConfirmOpen, setResetConfirmOpen] = useState(false)
 
   const shortcuts = useMemo<Array<ShortcutDefinition>>(
     () => [
@@ -84,30 +73,15 @@ export function PanesToolbar() {
   )
 
   const handleReset = () => {
-    if (hasRealPanes) {
-      setResetConfirmOpen(true)
-    } else {
-      dispatch({
-        type: 'APPLY_PRESET',
-        layout: structuredClone(defaultLayoutOf(workspace)),
-      })
-    }
+    applyBoard(defaultLayoutOf(workspace))
     setOpen(false)
-  }
-
-  const confirmReset = () => {
-    dispatch({
-      type: 'APPLY_PRESET',
-      layout: structuredClone(defaultLayoutOf(workspace)),
-    })
-    setResetConfirmOpen(false)
   }
 
   const handleGridSelect = (cols: number, rows: number) => {
     if (hasRealPanes) {
       setPendingGrid({ cols, rows })
     } else {
-      dispatch({ type: 'APPLY_PRESET', layout: createGridLayout(cols, rows) })
+      applyBoard(createGridLayout(cols, rows))
     }
     setOpen(false)
   }
@@ -116,12 +90,9 @@ export function PanesToolbar() {
     if (!pendingGrid) return
     const { cols, rows } = pendingGrid
     if (placement === 'replace') {
-      dispatch({ type: 'APPLY_PRESET', layout: createGridLayout(cols, rows) })
+      applyBoard(createGridLayout(cols, rows))
     } else {
-      dispatch({
-        type: 'APPLY_PRESET',
-        layout: mergeGridIntoLayout(layout, cols, rows, placement),
-      })
+      applyBoard(mergeGridIntoLayout(layout, cols, rows, placement))
     }
     setPendingGrid(null)
   }
@@ -197,26 +168,6 @@ export function PanesToolbar() {
           </AddPanel>
         </PopoverContent>
       </Popover>
-
-      <AlertDialog open={resetConfirmOpen} onOpenChange={setResetConfirmOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('layout.resetConfirmTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('layout.resetConfirmDescription')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={confirmReset}
-            >
-              {t('layout.resetToDefault')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
 
       {pendingGrid && (
         <GridConfirmDialog

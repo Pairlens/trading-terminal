@@ -124,12 +124,6 @@ export type LayoutAction =
       variables: Array<WorkspaceVariableDefinition>
     }
 
-export type ScreenPresetGroup = {
-  label: string
-  icon: string // lucide icon name
-  presets: Array<{ key: string; label: string; layout: TerminalLayout }>
-}
-
 export type WorkspaceVariableType = 'pair' | 'timeframe' | 'wallet' | 'string'
 
 export type WorkspaceVariableDefinition = {
@@ -146,7 +140,6 @@ export type WorkspaceConfig = {
   /** What it opens on in an ultrawide window. See `default-layout.ts`. */
   widePreset?: TerminalLayout
   presets: Record<string, { label: string; layout: TerminalLayout }>
-  screenPresets?: Array<ScreenPresetGroup>
   variables?: Array<WorkspaceVariableDefinition>
   // The instrument class this workspace serves — narrows its preset menu to
   // layouts built for that class and tailors the Workspace Store link its

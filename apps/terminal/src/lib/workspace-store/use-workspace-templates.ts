@@ -19,6 +19,7 @@ import type {
 import type { WorkspaceTemplate } from './types'
 import { queryKeys } from '@/lib/api'
 import { usePairlens } from '@/lib/pairlens-provider'
+import { boardFor } from '@/lib/layout/default-layout'
 import { BOOTSTRAP_PLUGIN_IDS } from '@/lib/plugins/bootstrap-bundle'
 
 export type WorkspaceTemplateList = {
@@ -132,12 +133,14 @@ export function useWorkspaceTemplates(): WorkspaceTemplateList {
   const fetched = query.data
   const templates = useMemo(() => {
     void contributed
-    const registryTemplates = workspaceTemplateRegistry.getTemplates()
-    if (registryTemplates.length === 0) return fetched ?? []
     const byId = new Map<string, WorkspaceTemplate>()
     for (const t of fetched ?? []) byId.set(t.id, t)
-    for (const t of registryTemplates) byId.set(t.id, t)
-    return [...byId.values()]
+    for (const t of workspaceTemplateRegistry.getTemplates()) byId.set(t.id, t)
+    // The arrangement for this window, decided once: the picture on the card,
+    // the panels its page counts and the board you get are the same one.
+    return [...byId.values()].map((t) =>
+      t.wide ? { ...t, layout: boardFor(t) } : t,
+    )
   }, [fetched, contributed])
 
   // `isLoading` means "the real list has not landed yet", not "there is nothing

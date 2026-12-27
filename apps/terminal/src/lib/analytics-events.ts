@@ -663,6 +663,9 @@ export interface AnalyticsEvents {
    * pixels. Flushed periodically, on tab-hide, and on workspace switch. */
   panel_dwell: { pane_type: string; seconds: number; workspace: WorkspaceKind }
   preset_applied: { preset: string; workspace: WorkspaceKind }
+  /** They took their own board back right after: the ready-made one did not
+   * convince. Read against `preset_applied`, it says which boards to fix. */
+  preset_undone: { preset: string; workspace: WorkspaceKind }
   /**
    * A chart pane was given a symbol of its own from its toolbar chip —
    * the thing that makes a Dual/Triple/Quad board worth opening. `scope`
