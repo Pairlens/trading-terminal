@@ -48,6 +48,8 @@ function context(
     event: EVENT,
     market: MARKET,
     outcome: YES,
+    selected: null,
+    selectOutcome: () => {},
     runners: [],
     isRace: false,
     title: EVENT.title,

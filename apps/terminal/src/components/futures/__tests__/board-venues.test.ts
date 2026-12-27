@@ -33,7 +33,14 @@ function venue(
   }
 }
 
-const entry: FundingRateEntry = { pair: 'BTC-USDT-USDT', rate: 0.0001 }
+const entry: FundingRateEntry = {
+  pair: 'BTC-USDT-USDT',
+  base: 'BTC',
+  quote: 'USDT',
+  fundingRate: 0.0001,
+  intervalHours: 8,
+  intervalKnown: true,
+}
 const withRates = (market: string) => venue(market, { entries: [entry] })
 
 describe('boardVenues', () => {

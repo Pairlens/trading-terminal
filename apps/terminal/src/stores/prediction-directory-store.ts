@@ -48,7 +48,7 @@
 import { create } from 'zustand'
 
 import { normalizePairKey } from '@/lib/pairs'
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 
 /** The favourite: highest-priced answer at pin time. */
 export type PredictionLeader = {

@@ -210,7 +210,7 @@ describe('screen context block', () => {
   test('is null when nothing has anything to say', () => {
     const registry = new AssistantSurfaceRegistry()
     expect(buildScreenContextBlock(registry)).toBeNull()
-    expect(buildSurfaceActionBlock(registry)).toBeNull()
+    expect(buildSurfaceActionBlock(registry, () => true)).toBeNull()
   })
 
   test('renders best-first with detail inline', () => {

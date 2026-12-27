@@ -101,7 +101,7 @@ function descriptor(
   const meta: CustomIndicatorMeta = {
     id,
     title,
-    pane: 'sub',
+    pane: 'separate',
     inputs: [],
     series: [{ key: 'fired', style: 'line' }],
     ...(withAlert

@@ -108,36 +108,12 @@ describe('clusterIntensity', () => {
 
 describe('dominantSide', () => {
   test('the side that carried the notional colours the column', () => {
-    expect(
-      dominantSide({
-        price: 1,
-        longNotional: 10,
-        shortNotional: 90,
-        total: 100,
-        count: 2,
-      }),
-    ).toBe('short')
-    expect(
-      dominantSide({
-        price: 1,
-        longNotional: 90,
-        shortNotional: 10,
-        total: 100,
-        count: 2,
-      }),
-    ).toBe('long')
+    expect(dominantSide({ longNotional: 10, shortNotional: 90 })).toBe('short')
+    expect(dominantSide({ longNotional: 90, shortNotional: 10 })).toBe('long')
   })
 
   test('an exact tie picks a side rather than inventing a third colour', () => {
-    expect(
-      dominantSide({
-        price: 1,
-        longNotional: 50,
-        shortNotional: 50,
-        total: 100,
-        count: 2,
-      }),
-    ).toBe('long')
+    expect(dominantSide({ longNotional: 50, shortNotional: 50 })).toBe('long')
   })
 })
 

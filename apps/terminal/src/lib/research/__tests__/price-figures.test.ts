@@ -194,9 +194,9 @@ describe('together or not', () => {
 
   test('one with itself, the same both ways, and the other way round', () => {
     const block = matrixBlock(draft, [
-      one('A', along(1), { side: 'member' }),
-      one('B', along(1.1), { side: 'member' }),
-      one('C', along(-1), { side: 'member' }),
+      one('A', along(1)),
+      one('B', along(1.1)),
+      one('C', along(-1)),
     ])!
     const { values } = block
     expect(values.map((row, i) => row[i])).toEqual([1, 1, 1])

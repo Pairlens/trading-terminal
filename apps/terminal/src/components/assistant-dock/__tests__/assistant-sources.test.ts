@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { readSearchSources } from '../assistant-sources'
-import type { NormalizedToolPart } from '@/components/copilot/tool-part'
+import type { NormalizedToolPart } from '@/lib/assistant-core/tool-part'
 
 const search = (output: unknown): NormalizedToolPart => ({
   toolName: 'web_search',

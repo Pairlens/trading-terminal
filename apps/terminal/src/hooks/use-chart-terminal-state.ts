@@ -78,7 +78,8 @@ import { useCandleStream } from '@/hooks/use-candle-stream'
 import { useOrderbookStream } from '@/hooks/use-orderbook-stream'
 import { useTickerStream } from '@/hooks/use-ticker-stream'
 import { CandleCache, candleCache } from '@/lib/candle-cache'
-import { STORAGE_PREFIX, usePersistedState } from '@/hooks/use-persisted-state'
+import { usePersistedState } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 
 const toChartTimeframe = (timeframe: string): Timeframe =>
   timeframe as Timeframe

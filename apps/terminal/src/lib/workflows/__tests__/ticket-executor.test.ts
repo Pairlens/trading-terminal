@@ -218,6 +218,8 @@ describe('an exit after the venue took its fee out of the coins', () => {
   const ticket = { side: 'buy', amount: '100', quote: true } as const
   const sold = (orders: Array<Order>) =>
     orders.filter((o) => o['side'] === 'sell').map((o) => o['size'])
+  const inTotal = (sizes: Array<unknown>) =>
+    sizes.reduce<number>((sum, size) => sum + Number(size), 0)
 
   it('sells what there is, not a little more', async () => {
     const orders = await run('bracket', { ...ticket, held: () => 0.4995 })
@@ -228,11 +230,9 @@ describe('an exit after the venue took its fee out of the coins', () => {
     const orders = await run('scale-out', {
       ...ticket,
       // A venue that sets coins aside for each resting exit.
-      held: (sent) =>
-        0.4995 - sold(sent).reduce((sum, size) => sum + Number(size), 0),
+      held: (sent) => 0.4995 - inTotal(sold(sent)),
     })
-    const total = sold(orders).reduce((sum, size) => sum + Number(size), 0)
-    expect(total).toBeCloseTo(0.4995, 6)
+    expect(inTotal(sold(orders))).toBeCloseTo(0.4995, 6)
   })
 
   it('waits for a buy that is booked a moment later', async () => {

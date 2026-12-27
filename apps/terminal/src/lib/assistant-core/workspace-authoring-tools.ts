@@ -49,7 +49,7 @@ import { useCustomWorkspacesStore } from '@/stores/custom-workspaces-store'
 import {
   DEFAULT_WORKSPACE_ICON,
   WORKSPACE_ICONS,
-} from '@/components/workspace/workspace-icons'
+} from '@/lib/layout/workspace-icons'
 import { templateToWorkspaceParams } from '@/lib/workspace-store/catalog'
 
 export type WorkspaceAuthoringDeps = {

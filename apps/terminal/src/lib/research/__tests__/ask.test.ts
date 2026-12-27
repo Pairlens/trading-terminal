@@ -16,6 +16,11 @@ import { depthOf } from '../depth'
 import { askOf, coin, company } from './fixtures'
 import type { AskAbout, AskQuestion } from '../ask'
 
+type Words = Record<
+  'title' | 'pick' | 'note' | 'gets' | 'part',
+  Record<string, string>
+>
+
 const abouts: Array<AskAbout> = [
   // One of each kind of coin, and a fund beside the company below.
   ...['BTC', 'ETH', 'HYPE', 'USDC', 'XAUT', 'DOGE', 'EUR'].map((base) => ({
@@ -35,10 +40,7 @@ const abouts: Array<AskAbout> = [
 
 describe('what can be asked', () => {
   test('every kind of thing has questions, and each has its words', () => {
-    const { title, pick, note, gets, part } = en.researchPage as Record<
-      string,
-      Record<string, string>
-    >
+    const { title, pick, note, gets, part }: Words = en.researchPage
     for (const about of abouts) {
       const questions = questionsFor(about)
       expect(questions.length).toBeGreaterThanOrEqual(3)

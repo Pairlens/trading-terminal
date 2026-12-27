@@ -77,8 +77,7 @@ async function managerWith(...ids: Array<string>): Promise<PluginManager> {
     await manager.installPlugin(manifest, (own) => ({
       manifest: own,
       status: 'installed',
-      activate: () => Promise.resolve(),
-      deactivate: () => Promise.resolve(),
+      config: {},
       execute: () => Promise.resolve(null),
     }))
   }

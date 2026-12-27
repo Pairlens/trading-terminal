@@ -84,7 +84,7 @@ describe('resolveSessionState — phase from the venue calendar', () => {
       days,
     })
     expect(state.phase).toBe('post')
-    expect(state.nextBoundaryMs).toBe(MONDAY.postCloseMs)
+    expect(state.nextBoundaryMs).toBe(MONDAY.postCloseMs!)
   })
 
   // The exact instant of the bell belongs to the session it opens, not to the
@@ -111,7 +111,7 @@ describe('resolveSessionState — phase from the venue calendar', () => {
     })
     expect(state.phase).toBe('closed')
     expect(state.nextBoundary).toBe('preOpen')
-    expect(state.nextBoundaryMs).toBe(TUESDAY.preOpenMs)
+    expect(state.nextBoundaryMs).toBe(TUESDAY.preOpenMs!)
     expect(state.nextDay?.date).toBe('2026-08-18')
   })
 
@@ -125,7 +125,7 @@ describe('resolveSessionState — phase from the venue calendar', () => {
     })
     expect(state.phase).toBe('closed')
     expect(state.nextDay?.date).toBe('2026-11-27')
-    expect(state.nextBoundaryMs).toBe(HALF_DAY.preOpenMs)
+    expect(state.nextBoundaryMs).toBe(HALF_DAY.preOpenMs!)
   })
 
   it('closes a half day at 13:00, not at 16:00', () => {

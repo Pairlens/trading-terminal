@@ -5,7 +5,7 @@
  * thinking, and the tools it reached for. The rules about it live here,
  * apart from the line that draws it, so they can be tested without a page.
  */
-import type { NormalizedToolPart } from '@/components/copilot/tool-part'
+import type { NormalizedToolPart } from '@/lib/assistant-core/tool-part'
 
 export type WorkItem =
   | { kind: 'reasoning'; text: string }

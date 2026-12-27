@@ -35,14 +35,14 @@ import {
   DISPLAY_CURRENCIES,
   DISPLAY_CURRENCY_DEFAULT,
   DISPLAY_CURRENCY_KEY,
-} from '@/hooks/use-display-currency'
-import { SUPPORTED_LANGUAGES, applyLanguage } from '@/hooks/use-language'
+} from '@/lib/settings/display-currencies'
+import { SUPPORTED_LANGUAGES, applyLanguage } from '@/lib/settings/languages'
 import {
   PERFORMANCE_MODES,
   PERFORMANCE_MODE_DEFAULT,
   PERFORMANCE_MODE_KEY,
-} from '@/hooks/use-performance-mode'
-import { IDLE_GUARD_DEFAULT, IDLE_GUARD_KEY } from '@/components/idle-guard'
+} from '@/lib/settings/performance-modes'
+import { IDLE_GUARD_DEFAULT, IDLE_GUARD_KEY } from '@/lib/settings/idle-guard'
 import { marqueeSetting } from '@/lib/recent-tickers'
 
 /**

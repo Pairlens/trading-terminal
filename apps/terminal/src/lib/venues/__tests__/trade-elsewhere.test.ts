@@ -25,7 +25,7 @@ const MARKETS = [
   venue('kucoin', 'crypto-spot', true),
   venue('okx-futures', 'crypto-perp'),
   venue('bybit-futures', 'crypto-perp'),
-  venue('alpaca', 'equities'),
+  venue('alpaca', 'stocks'),
   venue('ethereum', 'dex'),
   venue('solana', 'dex'),
 ]

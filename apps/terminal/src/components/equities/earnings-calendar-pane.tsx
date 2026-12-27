@@ -52,7 +52,7 @@ import type {
 } from '@pairlens/shared/instrument-types'
 
 import type { BulkQuote } from '@/hooks/use-bulk-ticker-quotes'
-import type { FundamentalsUnavailable } from '@/hooks/use-equity-fundamentals'
+import type { FundamentalsUnavailable } from '@/lib/equities/unavailable'
 import type {
   EarningsDayGroup,
   EarningsSlotGroup,

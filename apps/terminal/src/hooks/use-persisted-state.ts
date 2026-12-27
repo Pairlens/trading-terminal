@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 import { emitWrite, onHydrate, onWrite } from '@/lib/sync/sync-channel'
-
-export const STORAGE_PREFIX = 'pairlens:'
 
 export function usePersistedState<T>(
   key: string,

@@ -15,12 +15,12 @@
 import { useCallback } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 
+import { DESKTOP_NUDGE_SEEN_KEY } from '@/lib/desktop-nudge'
 import {
+  ONBOARDING_KEY,
   SECTION_TOURS_DISABLED_KEY,
   SECTION_TOURS_SEEN_KEY,
-} from '@/components/onboarding/use-section-tour'
-import { DESKTOP_NUDGE_SEEN_KEY } from '@/lib/desktop-nudge'
-import { ONBOARDING_KEY } from '@/lib/onboarding-state'
+} from '@/lib/onboarding-state'
 import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 
 /**

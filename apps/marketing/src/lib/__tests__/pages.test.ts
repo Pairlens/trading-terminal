@@ -33,8 +33,8 @@ describe('the ground a page opens on', () => {
 
 describe('which page is at an address', () => {
   test('with or without what comes after it', () => {
-    expect(pageAt('/charts/')).toBe(pageAt('/charts')!)
-    expect(pageAt('/#features')).toBe(pageAt('/')!)
+    expect(pageAt('/charts/')).toBe(pageAt('/charts'))
+    expect(pageAt('/#features')).toBe(pageAt('/'))
     expect(pageAt('/affiliates?from=x')?.name).toBe('Affiliates')
   })
 
@@ -47,7 +47,7 @@ describe('which page is at an address', () => {
   test('every plugin is Plugins', () => {
     const paths = ['/plugins/kraken', '/plugins/community/jane-colors/']
     for (const path of paths) {
-      expect(pageAt(path)).toBe(pageAt('/plugins')!)
+      expect(pageAt(path)).toBe(pageAt('/plugins'))
       expect(isPlugin(path)).toBe(true)
     }
     for (const path of ['/plugins', '/plugins/', '/plugins/#community'])
@@ -56,7 +56,7 @@ describe('which page is at an address', () => {
 
   test('every page about the charts is Charts', () => {
     for (const { path } of Object.values(CATALOG)) {
-      expect(pageAt(`${path}/#rsi`)).toBe(pageAt('/charts')!)
+      expect(pageAt(`${path}/#rsi`)).toBe(pageAt('/charts'))
       expect(isInside(path)).toBe(true)
     }
     for (const path of ['/charts', '/charts/', '/charts#style'])

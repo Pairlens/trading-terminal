@@ -149,7 +149,7 @@ export function installNetworkGuard(
 
   // ── fetch ─────────────────────────────────────────────────────────
   const realFetch = scope.fetch.bind(scope)
-  const guardedFetch: typeof fetch = (input, init) => {
+  const guardedFetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const url =
       typeof input === 'string'
         ? input

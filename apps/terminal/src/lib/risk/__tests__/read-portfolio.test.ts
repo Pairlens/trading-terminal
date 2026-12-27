@@ -29,6 +29,8 @@ const hold = (
   })
 
 const closed: MeteredTrade = {
+  id: 'order-1:1',
+  at: 1,
   realized: -30,
   cost: 1000,
   leverage: 1,

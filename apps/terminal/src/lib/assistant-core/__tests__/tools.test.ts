@@ -138,6 +138,7 @@ describe('navigate_to', () => {
     const result = tools.navigate_to.execute!(input as never, {
       toolCallId: 't',
       messages: [],
+      context: undefined,
     })
     return { visited, result: result as { navigatedTo: string } }
   }

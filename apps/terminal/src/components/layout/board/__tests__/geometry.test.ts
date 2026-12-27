@@ -212,7 +212,11 @@ const SHIPPED: Array<{ name: string; layout: TerminalLayout }> = [
   ...BOOTSTRAP_PLUGINS.flatMap(({ manifest }) =>
     (manifest.contributes?.workspaces ?? []).map((entry) => ({
       name: `${manifest.id}:${entry.id}`,
-      layout: contributedToTemplate(entry, manifest).layout,
+      layout: contributedToTemplate(entry, {
+        pluginId: manifest.id,
+        author: manifest.author,
+        trusted: true,
+      })!.layout,
     })),
   ),
 ]

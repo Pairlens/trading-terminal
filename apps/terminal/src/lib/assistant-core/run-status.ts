@@ -8,7 +8,7 @@
 
 import { OPEN_TOOLS } from './tool-sets'
 import type { UIMessage } from 'ai'
-import { asToolPart } from '@/components/copilot/tool-part'
+import { asToolPart } from '@/lib/assistant-core/tool-part'
 
 export type AssistantRunPhase = 'idle' | 'thinking' | 'tool' | 'search'
 

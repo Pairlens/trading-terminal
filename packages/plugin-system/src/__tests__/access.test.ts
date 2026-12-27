@@ -3,7 +3,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test'
 import { PluginManager } from '../manager.ts'
 import type {
-  AccessProvider,
   CapabilityId,
   PluginCapabilityDeclaration,
   PluginExecuteParams,

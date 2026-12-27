@@ -159,7 +159,7 @@ function flatSeries(count: number, price = 100): Array<Candle> {
 }
 
 type Harness = {
-  manager: NotificationSubscriptionManager
+  manager: InstanceType<typeof NotificationSubscriptionManager>
   /** Push a stream message to the subscription opened for `timeframe`. */
   emit: (timeframe: string, update: unknown) => void
   log: Array<NotificationLogEntry>

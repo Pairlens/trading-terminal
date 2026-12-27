@@ -11,7 +11,6 @@
  */
 import { describe, expect, test } from 'bun:test'
 
-import type { Candle } from '@pairlens/shared/types'
 import type { UpDownRow } from '@/lib/predictions/crypto-updown'
 import {
   MAX_CHART_SPAN_MS,

@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { Globe } from 'lucide-react'
 
 import { DidLine } from './did-line'
-import type { NormalizedToolPart } from '@/components/copilot/tool-part'
+import type { NormalizedToolPart } from '@/lib/assistant-core/tool-part'
 import { ResearchSourceCard } from '@/components/research/research-source-card'
 
 export type AssistantSource = { url: string; title: string }

@@ -38,6 +38,7 @@ function quote(
     volume24h: null,
     ts: 1,
     fromSnapshot: false,
+    bookPending: false,
   }
 }
 

@@ -420,7 +420,7 @@ declare global {
 if (typeof window !== 'undefined' && !window.__plPageTurnArmed) {
   window.__plPageTurnArmed = true
   // Before the router hears of it.
-  addEventListener(
+  window.addEventListener(
     'popstate',
     ({ hasUAVisualTransition }) => (shown = hasUAVisualTransition),
     { capture: true },
@@ -432,7 +432,7 @@ if (typeof window !== 'undefined' && !window.__plPageTurnArmed) {
   document.addEventListener('astro:before-preparation', begin)
   document.addEventListener('astro:after-swap', finish)
   // A page that had to be loaded the long way, and was then gone back from.
-  addEventListener('pageshow', ({ persisted }) => {
+  window.addEventListener('pageshow', ({ persisted }) => {
     if (persisted)
       for (const sheet of document.querySelectorAll<HTMLElement>('.page-turn'))
         sheet.remove()

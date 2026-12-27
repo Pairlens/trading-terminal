@@ -42,7 +42,14 @@ function venue(
   market: string,
   entries: Array<FundingRateEntry>,
 ): FundingVenueResult {
-  return { market, label: market, entries, error: null, desktopOnly: false }
+  return {
+    market,
+    label: market,
+    entries,
+    error: null,
+    desktopOnly: false,
+    pending: false,
+  }
 }
 
 /** BTC first, ETH second, everything else unranked. */

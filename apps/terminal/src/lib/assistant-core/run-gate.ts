@@ -13,7 +13,7 @@
 // only way out is clearing the thread.
 
 import type { UIMessage } from 'ai'
-import { asToolPart } from '@/components/copilot/tool-part'
+import { asToolPart } from '@/lib/assistant-core/tool-part'
 
 /**
  * True when the last assistant message still has a tool call waiting for a

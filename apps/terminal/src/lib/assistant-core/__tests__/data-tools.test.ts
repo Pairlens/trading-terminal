@@ -103,7 +103,7 @@ function refusal(
 async function run(
   toolName: string,
   args: Record<string, unknown>,
-  options = {},
+  options: Parameters<typeof stubDeps>[0] = {},
 ): Promise<ToolResult> {
   const { deps } = stubDeps(options)
   const tools = buildDataTools(deps)

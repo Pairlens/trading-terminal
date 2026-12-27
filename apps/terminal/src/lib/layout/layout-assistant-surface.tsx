@@ -40,7 +40,7 @@ import { useCustomWorkspacesStore } from '@/stores/custom-workspaces-store'
 import {
   DEFAULT_WORKSPACE_ICON,
   WORKSPACE_ICONS,
-} from '@/components/workspace/workspace-icons'
+} from '@/lib/layout/workspace-icons'
 import { track } from '@/lib/analytics-events'
 import { workspaceAnalyticsKind } from '@/lib/analytics-panels'
 

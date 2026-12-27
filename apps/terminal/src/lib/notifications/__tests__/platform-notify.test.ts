@@ -37,7 +37,7 @@ function installNotification(
     return
   }
   class FakeNotification {
-    static permission: NotificationPermission = permission
+    static permission = permission!
     static requestPermission(): Promise<NotificationPermission> {
       requested++
       if (requestResult instanceof Error) return Promise.reject(requestResult)

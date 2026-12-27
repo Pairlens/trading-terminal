@@ -10,7 +10,7 @@
  */
 import { create } from 'zustand'
 
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 
 const STORAGE_KEY = `${STORAGE_PREFIX}web-panel`
 

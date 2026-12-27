@@ -16,6 +16,7 @@ import {
 import { useMarketData } from '@/lib/market-data-provider'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useWindowHidden } from '@/hooks/use-window-hidden'
+import { IDLE_GUARD_DEFAULT, IDLE_GUARD_KEY } from '@/lib/settings/idle-guard'
 
 const IDLE_TIMEOUT_MS = 60 * 60 * 1000 // 1 hour
 const ACTIVITY_THROTTLE_MS = 30_000 // reset timer at most every 30s
@@ -27,10 +28,6 @@ const ACTIVITY_EVENTS = [
   'scroll',
   'touchstart',
 ] as const
-
-// Persistence contract shared with the desktop menu's synced accessor.
-export const IDLE_GUARD_KEY = 'idle-guard-enabled'
-export const IDLE_GUARD_DEFAULT = false
 
 export function useIdleGuardEnabled() {
   return usePersistedState<boolean>(IDLE_GUARD_KEY, IDLE_GUARD_DEFAULT)

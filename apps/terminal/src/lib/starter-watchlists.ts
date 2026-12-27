@@ -17,7 +17,7 @@
 import { formatInstrumentRef } from '@pairlens/shared/market-ref'
 import type { Watchlist } from '@pairlens/persistence'
 
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 import { emitWrite } from '@/lib/sync/sync-channel'
 
 const ASSET_CLASS_MAP_KEY = 'pair-picker.assetClassMap'

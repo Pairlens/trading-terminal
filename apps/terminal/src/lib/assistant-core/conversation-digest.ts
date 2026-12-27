@@ -11,7 +11,7 @@
 import type { UIMessage } from 'ai'
 
 import type { ColouredSection } from '@/components/chrome/rail-chrome'
-import { asToolPart } from '@/components/copilot/tool-part'
+import { asToolPart } from '@/lib/assistant-core/tool-part'
 
 export type ConversationTopic =
   | { kind: 'pair'; pair: string; market: string | undefined }

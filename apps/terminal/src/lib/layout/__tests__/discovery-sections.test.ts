@@ -61,13 +61,10 @@ function menuFor(
   cls: InstrumentClass,
 ): Record<string, { label: string; layout: TerminalLayout }> {
   const ws = discoveryWorkspaceFor(cls)
-  return mergeRoutePresets(
-    ws.presets,
-    CONTRIBUTED,
-    'discovery',
-    cls,
-    ws.defaultPreset,
-  )
+  return mergeRoutePresets(ws.presets, CONTRIBUTED, 'discovery', cls, {
+    layout: ws.defaultPreset,
+    wide: ws.widePreset,
+  })
 }
 
 const ALL_SECTION_IDS = new Set(
@@ -122,7 +119,7 @@ describe('discoveryWorkspaceFor', () => {
       )
       expect(board, `${pluginId} ships a discovery board`).toBeDefined()
       expect(
-        contributedToTemplate(board, {
+        contributedToTemplate(board!, {
           pluginId,
           author: plugin!.manifest.author,
           trusted: true,

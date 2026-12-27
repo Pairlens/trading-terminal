@@ -11,10 +11,8 @@ import {
   SettingsTitle,
   THREE_UP,
 } from './settings-kit'
-import {
-  DISPLAY_CURRENCIES,
-  useDisplayCurrency,
-} from '@/hooks/use-display-currency'
+import { useDisplayCurrency } from '@/hooks/use-display-currency'
+import { DISPLAY_CURRENCIES } from '@/lib/settings/display-currencies'
 import { currencyName } from '@/lib/currency-name'
 
 export function CurrencySection() {

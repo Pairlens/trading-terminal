@@ -35,10 +35,10 @@ describe('what a fresh terminal asks its plugins', () => {
       ...found.perVenue,
       ...found.single,
     ].map(({ meta }) => meta.id)
-    expect(shown.toSorted()).toEqual(
+    expect(shown.sort()).toEqual(
       CAPABILITY_META.map(({ id }) => id)
         .filter((id) => id !== 'theme:override' && id !== 'ai:inference')
-        .toSorted(),
+        .sort(),
     )
   })
 

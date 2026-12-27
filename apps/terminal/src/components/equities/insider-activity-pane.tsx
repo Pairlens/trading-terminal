@@ -31,7 +31,7 @@ import { usePanePair } from '@pairlens/plugin-sdk'
 import { cn } from '@pairlens/ui'
 import type { InsiderTransaction } from '@pairlens/shared/instrument-types'
 
-import type { FundamentalsUnavailable } from '@/hooks/use-equity-fundamentals'
+import type { FundamentalsUnavailable } from '@/lib/equities/unavailable'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import {

@@ -156,7 +156,7 @@ describe('pairWorkspaceFor', () => {
       expect(def, `${pluginId} ships a class default`).toBeDefined()
       // The static class default and the plugin's copy are one source.
       expect(
-        contributedToTemplate(def, {
+        contributedToTemplate(def!, {
           pluginId,
           author: plugin!.manifest.author,
           trusted: true,
@@ -209,7 +209,7 @@ describe('pairWorkspaceFor', () => {
       for (const id of Object.keys(menuFor(cls))) {
         const template = ALL_TEMPLATES.find((t) => t.id === id)
         expect(template, id).toBeDefined()
-        expect(templateServesClass(template, cls)).toBe(true)
+        expect(templateServesClass(template!, cls)).toBe(true)
       }
     }
   })

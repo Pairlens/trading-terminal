@@ -18,7 +18,7 @@ import type { PluginManifest } from '@pairlens/plugin-system'
 import type { WorkspaceTemplate } from '../types'
 import { BOOTSTRAP_PLUGINS } from '@/lib/plugins/bootstrap-bundle'
 import { paneTypeKey } from '@/lib/layout/pane-registry'
-import { WORKSPACE_ICONS } from '@/components/workspace/workspace-icons'
+import { WORKSPACE_ICONS } from '@/lib/layout/workspace-icons'
 
 // In-memory localStorage shim — the analyzer reads the plugin ledger (trust).
 class MemoryStorage {
@@ -327,7 +327,7 @@ describe('routePresets', () => {
       const tpl = BUILTIN_WORKSPACE_TEMPLATES.find((t) => t.id === id)
       expect(tpl?.context).toBe('pair')
       expect(tpl?.routeMenu).toBe(true)
-      expect(preset.label).toBe(tpl?.menuLabel ?? tpl?.name)
+      expect(preset.label).toBe((tpl?.menuLabel ?? tpl?.name)!)
     }
     // The classic default is present in the pair menu.
     expect(pair['template:classic-terminal']?.label).toBe('Default')

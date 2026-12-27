@@ -148,7 +148,7 @@ describe('dexscreener-data-provider', () => {
 
   it('needs no credentials, which is what lets a browser use it', () => {
     expect(manifest.config).toEqual({})
-    expect(manifest.credentials).toBeUndefined()
+    expect(manifest.capabilities.some((c) => c.requiresAuth)).toBe(false)
   })
 
   it('does not claim it can trade', () => {

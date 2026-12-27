@@ -12,13 +12,13 @@ import { inWords } from './story-media'
 import type { OnboardingThemesState } from './onboarding-themes'
 import type { CSSProperties } from 'react'
 import type { ColorMode } from '@/lib/settings/color-mode'
-import type { DisplayCurrency } from '@/hooks/use-display-currency'
+import type { DisplayCurrency } from '@/lib/settings/display-currencies'
 import {
   BOOK_WIDTHS,
   CANDLE_PATHS,
 } from '@/components/plugins/board-in-miniature'
-import { SUPPORTED_LANGUAGES } from '@/hooks/use-language'
-import { DISPLAY_CURRENCIES } from '@/hooks/use-display-currency'
+import { SUPPORTED_LANGUAGES } from '@/lib/settings/languages'
+import { DISPLAY_CURRENCIES } from '@/lib/settings/display-currencies'
 import { currencyName } from '@/lib/currency-name'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 import { byWallOrder, shownThemeId, themeToKeep } from '@/lib/theme/house-theme'

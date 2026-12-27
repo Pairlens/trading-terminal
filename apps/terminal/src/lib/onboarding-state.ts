@@ -26,6 +26,10 @@ export { LEGAL_VERSION }
 export const ONBOARDING_KEY = 'pairlens:onboarding-completed'
 const SELECTIONS_KEY = 'pairlens:onboarding-selections'
 export const LEGAL_ACK_KEY = 'pairlens:legal-acknowledged'
+/** Per-section "seen" map: `{ notifications: true, charts: true }`. */
+export const SECTION_TOURS_SEEN_KEY = 'pairlens:section-tours-seen'
+/** Global opt-out flag for all section tours. */
+export const SECTION_TOURS_DISABLED_KEY = 'pairlens:section-tours-disabled'
 
 export type OnboardingSelections = {
   language?: string

@@ -11,18 +11,21 @@ const MARKETS: Array<MarketOption> = [
     label: 'OKX',
     assetClasses: ['crypto-spot'],
     desktopOnly: false,
+    credentialedMarketData: false,
   },
   {
     value: 'binance',
     label: 'Binance',
     assetClasses: ['crypto-spot'],
     desktopOnly: false,
+    credentialedMarketData: false,
   },
   {
     value: 'gate',
     label: 'Gate.io',
     assetClasses: ['crypto-spot'],
     desktopOnly: false,
+    credentialedMarketData: false,
   },
   // Reachable only from the desktop build — still listed, but marked.
   {
@@ -30,18 +33,21 @@ const MARKETS: Array<MarketOption> = [
     label: 'KuCoin',
     assetClasses: ['crypto-spot'],
     desktopOnly: true,
+    credentialedMarketData: false,
   },
   {
     value: 'jupiter',
     label: 'Jupiter',
     assetClasses: ['dex'],
     desktopOnly: false,
+    credentialedMarketData: false,
   },
   {
     value: 'alpaca',
     label: 'Alpaca',
     assetClasses: ['stocks'],
     desktopOnly: false,
+    credentialedMarketData: true,
   },
 ]
 

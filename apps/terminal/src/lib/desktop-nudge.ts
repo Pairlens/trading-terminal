@@ -32,7 +32,7 @@
  */
 
 import { DESKTOP_CTA_SEEN_KEY } from '@/lib/desktop-download'
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 
 /** Per-surface "shown" map: `{ notifications: true }`. */
 export const DESKTOP_NUDGE_SEEN_KEY = 'pairlens:desktop-nudge-seen'

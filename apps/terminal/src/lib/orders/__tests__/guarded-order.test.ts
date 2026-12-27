@@ -126,7 +126,7 @@ describe('the largest size of one order', () => {
       available: total,
       frozen: '0',
       total,
-      ts: 0,
+      updatedAt: 0,
     })
 
   beforeEach(() => {

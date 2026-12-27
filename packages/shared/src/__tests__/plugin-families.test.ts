@@ -55,7 +55,13 @@ describe('pluginFamilyOf', () => {
     const stamped = manifest({
       metadata: { family: 'core', assetClass: 'crypto-spot' },
       capabilities: [
-        { id: 'theme:override', singleton: true, markets: ['*'], priority: 5 },
+        {
+          id: 'theme:override',
+          singleton: true,
+          markets: ['*'],
+          priority: 5,
+          streaming: false,
+        },
       ],
     })
     expect(pluginFamilyOf(stamped)).toBe('core')
@@ -78,6 +84,7 @@ describe('pluginFamilyOf', () => {
               singleton: true,
               markets: ['*'],
               priority: 5,
+              streaming: false,
             },
           ],
         }),
@@ -88,7 +95,13 @@ describe('pluginFamilyOf', () => {
   test('AI without requiresAuth is BYOK; with it, it is not', () => {
     const byok = manifest({
       capabilities: [
-        { id: 'ai:inference', singleton: false, markets: ['*'], priority: 10 },
+        {
+          id: 'ai:inference',
+          singleton: false,
+          markets: ['*'],
+          priority: 10,
+          streaming: false,
+        },
       ],
     })
     expect(pluginFamilyOf(byok)).toBe('ai-byok')
@@ -100,6 +113,7 @@ describe('pluginFamilyOf', () => {
           singleton: false,
           markets: ['*'],
           priority: 10,
+          streaming: false,
           requiresAuth: true,
         },
       ],

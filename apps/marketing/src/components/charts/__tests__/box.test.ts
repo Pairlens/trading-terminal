@@ -42,7 +42,7 @@ describe('what comes in the box, on /charts', () => {
   test('has every chart type as a button', () => {
     const types = words('data.d.ts', 'ChartType')
     expect(count('chart types')).toBe(types.length)
-    expect(TYPES.map(({ value }) => value).sort()).toEqual(types.sort())
+    expect(TYPES.map(({ value }): string => value).sort()).toEqual(types.sort())
   })
 
   test('has no style sheet', () => {

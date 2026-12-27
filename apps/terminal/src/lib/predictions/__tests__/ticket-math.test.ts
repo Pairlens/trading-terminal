@@ -17,7 +17,7 @@ import {
   predictionSibling,
   priceToCents,
 } from '../ticket-math'
-import type { PredictionDirectoryEntry } from '@/stores/prediction-directory-store'
+import type { PredictionOutcomeEntry } from '@/stores/prediction-directory-store'
 
 describe('centsToPrice', () => {
   it('converts a cents field to the dollar price the connector expects', () => {
@@ -242,8 +242,8 @@ describe('predictionPayout', () => {
 
 describe('predictionSibling', () => {
   const entry = (
-    over: Partial<PredictionDirectoryEntry>,
-  ): PredictionDirectoryEntry => ({
+    over: Partial<PredictionOutcomeEntry>,
+  ): PredictionOutcomeEntry => ({
     market: 'polymarket',
     predictionMarketId: 'cond-1',
     outcome: 'Yes',

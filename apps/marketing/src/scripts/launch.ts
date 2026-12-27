@@ -166,7 +166,7 @@ if (typeof window !== 'undefined' && !window.__plLaunchArmed) {
   // Safari shows `:active` on a touch only when somebody listens.
   document.addEventListener('touchstart', () => {}, { passive: true })
   // Back from the terminal: the browser may bring the page as it was left.
-  addEventListener('pageshow', ({ persisted }) => {
+  window.addEventListener('pageshow', ({ persisted }) => {
     if (persisted) lower?.(true)
   })
 }

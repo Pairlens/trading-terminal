@@ -73,7 +73,7 @@ describe('resolveIndicatorRequest — built-ins', () => {
   })
 
   it('passes an unknown type through, for the caller to refuse', () => {
-    expect(
+    expect<object>(
       resolveIndicatorRequest('SomeEngineOnlyType', { period: 9 }),
     ).toEqual({ type: 'SomeEngineOnlyType', params: { period: 9 } })
   })

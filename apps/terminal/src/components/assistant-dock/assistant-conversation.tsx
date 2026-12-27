@@ -105,7 +105,7 @@ import {
   endsInWork,
 } from '@/components/copilot/copilot-chat-message'
 import { CopilotInput } from '@/components/copilot/copilot-input'
-import { asToolPart } from '@/components/copilot/tool-part'
+import { asToolPart } from '@/lib/assistant-core/tool-part'
 import { CopilotOrderActionsProvider } from '@/components/copilot/copilot-order-card'
 import {
   AssistantQuestionCard,

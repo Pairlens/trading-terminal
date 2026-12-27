@@ -70,7 +70,7 @@ describe('the indicators to pick from', () => {
 
   for (const { type, name, pane, dials } of ALL)
     test(`${name}: every number does something`, () => {
-      expect(pane).toBe(registry.get(type).pane)
+      expect(registry.get(type).pane).toBe(pane)
       const start = paramsOf({ type, ink: 0 })
       const before = drawn(type, start)
       for (const { key, start: from, min, max } of dials) {

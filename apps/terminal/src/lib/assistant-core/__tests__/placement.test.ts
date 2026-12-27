@@ -51,6 +51,6 @@ describe('the bottom strip', () => {
     // the status bar, which is the one thing this placement exists to
     // prevent.
     const height = ASSISTANT_BAR.height.replace(/^h-/, '')
-    expect(ASSISTANT_BAR.reserve).toBe(`pb-${height}`)
+    expect<string>(ASSISTANT_BAR.reserve).toBe(`pb-${height}`)
   })
 })
