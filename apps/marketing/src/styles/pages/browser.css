@@ -426,8 +426,9 @@
   /* Two panels of one colour. The seam stands where the name of the market
    * ends, and until the row is on screen the market has all of it. */
   .browser-pair {
+    --seam: 5px;
     display: flex;
-    gap: 5px;
+    gap: var(--seam);
     color: var(--ink);
     font: 700 clamp(48px, 5.8vw, 84px) / 1 var(--font-display);
     letter-spacing: -0.06em;
@@ -444,7 +445,8 @@
     background: var(--hue);
     transition:
       flex-grow 0.8s 0.12s var(--ease-settle),
-      padding 0.8s 0.12s var(--ease-settle);
+      padding 0.8s 0.12s var(--ease-settle),
+      margin 0.8s 0.12s var(--ease-settle);
   }
   .browser-pair > h3 {
     flex: 1 0 auto;
@@ -455,6 +457,8 @@
     justify-content: space-between;
     gap: 0.4em;
     min-width: 0;
+    /* No room for the seam either, as long as there is nothing behind it. */
+    margin-left: calc(-1 * var(--seam));
     padding-inline: 0;
     overflow: hidden;
   }
@@ -463,6 +467,7 @@
   }
   .browser-pair[data-open] > div {
     flex-grow: 1;
+    margin-left: 0;
     padding-inline: 0.32em;
   }
   .browser-pair p {
@@ -646,14 +651,15 @@
       gap: 14px;
     }
     .browser-pair {
+      --seam: 4px;
       flex-direction: column;
-      gap: 4px;
-      font-size: min(13vw, 84px);
+      font-size: min(11.7vw, 84px);
     }
-    .browser-pair > *,
+    .browser-pair > :is(h3, div),
     .browser-pair[data-open] > :is(h3, div) {
       flex: none;
       height: auto;
+      margin: 0;
       padding: 13px 18px 16px;
     }
     .browser-pair > h3 {
@@ -679,6 +685,7 @@
     }
     .browser-pair > div {
       flex-grow: 1;
+      margin-left: 0;
       padding-inline: 0.32em;
     }
   }
