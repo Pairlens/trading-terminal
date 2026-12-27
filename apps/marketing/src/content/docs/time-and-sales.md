@@ -5,7 +5,7 @@ group: traders
 parent: market-data
 order: 2
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 27 DEC 2026
 readTime: 6 min read
 ---
 
@@ -97,6 +97,11 @@ after sell means that stack is not being defended, it is being fed into. A thin
 book under aggressive buying means the next trade can gap. The order book and
 the tape contradicting each other is exactly when you learn something, which is
 why the two panels ship side by side in the default layouts.
+
+**Watch only the big ones.** The **Big trades** panel leaves out everything small,
+adds up the pieces of an order that walked the book, and reads up to eight
+exchanges at once. The large prints on Coinbase show up while you watch the chart
+on OKX.
 
 ## Venue coverage
 

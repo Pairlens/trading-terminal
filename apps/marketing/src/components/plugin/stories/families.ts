@@ -65,7 +65,7 @@ export const PACKS: Record<string, FamilyStory> = {
       'binance-futures-market-connector',
       'okx-futures-market-connector',
       'coinglass-liquidations',
-      'pairlens-core',
+      'deribit-options-provider',
     ],
   },
   'pairlens-dex': {

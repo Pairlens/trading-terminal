@@ -320,9 +320,17 @@ const steps: Array<[string, () => Promise<unknown>]> = [
       await sleep(1500)
       await pressNamed('Pairs')
       await until(() => named('Back to the board'), 'the corner')
+      const room = await until(
+        () => document.querySelector('aside [data-web-stage]')?.clientWidth,
+        'the room for it',
+      )
       const now = await beatWhere(
         'video',
-        (b) => b.playing && b.time !== before.time && b.width !== before.width,
+        (b) =>
+          b.playing &&
+          b.time !== before.time &&
+          Math.abs(b.width - room) < 3 &&
+          !document.querySelector('aside [data-web-stage] img'),
         'the video in the corner',
       )
       await sleep(600)

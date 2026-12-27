@@ -4,7 +4,7 @@
  * What the pages need from the terminal whatever board is open: which colours
  * to wear, somebody to say that a file has arrived, and the corner.
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +16,7 @@ import type { PointerEvent } from 'react'
 import type { Corner } from '@/stores/web-memory-store'
 import type { WebPage } from '@/lib/web-panel/pages'
 import { isStandalone } from '@/lib/platform'
+import { isGetStartedDismissed, isNewProfile } from '@/lib/first-run'
 import { pageName } from '@/lib/web-panel/address'
 import { pagesLook, useWebPages, webPages } from '@/lib/web-panel/pages'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
@@ -78,13 +79,23 @@ const WIDTH = 372
 /** Off the edges of the window, and past the rail and the top bars. */
 const EDGE = { left: 74, right: 22, top: 112, bottom: 22 }
 
+/** "Get started" stands bottom left until it is closed, over anything there. */
+function freeCorner(corner: Corner): Corner {
+  const taken = isNewProfile() && !isGetStartedDismissed()
+  return taken && corner.x === 'left' && corner.y === 'bottom'
+    ? { x: 'right', y: 'bottom' }
+    : corner
+}
+
 /** The video goes on while you are somewhere else in the terminal. */
 function CornerVideo({ page }: { page: WebPage }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const card = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const side = useWebMemory((state) => state.corner)
+  const [side, setSide] = useState(() =>
+    freeCorner(useWebMemory.getState().corner),
+  )
   const hold = useRef<{ x: number; y: number } | null>(null)
   const shape = page.reading?.video?.shape ?? 16 / 9
 
@@ -123,11 +134,12 @@ function CornerVideo({ page }: { page: WebPage }) {
     hold.current = null
     const from = element.getBoundingClientRect()
     element.style.transform = ''
-    const next: Corner = {
+    const next = freeCorner({
       x: from.left + from.width / 2 < window.innerWidth / 2 ? 'left' : 'right',
       y: from.top + from.height / 2 < window.innerHeight / 2 ? 'top' : 'bottom',
-    }
+    })
     useWebMemory.getState().setCorner(next)
+    setSide(next)
     if (prefersReducedMotion()) return
     const to = {
       left:

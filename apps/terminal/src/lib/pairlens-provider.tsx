@@ -175,6 +175,41 @@ const FIRST_PARTY_COMPONENTS: Record<
         default: m.MultiPricePane,
       })),
     ),
+    timeframes: lazyChunk(() =>
+      import('@/components/market-read/timeframes-pane').then((m) => ({
+        default: m.TimeframesPane,
+      })),
+    ),
+    'big-trades': lazyChunk(() =>
+      import('@/components/market-read/big-trades-pane').then((m) => ({
+        default: m.BigTradesPane,
+      })),
+    ),
+    seasonality: lazyChunk(() =>
+      import('@/components/market-read/seasonality-pane').then((m) => ({
+        default: m.SeasonalityPane,
+      })),
+    ),
+    correlation: lazyChunk(() =>
+      import('@/components/market-read/correlation-pane').then((m) => ({
+        default: m.CorrelationPane,
+      })),
+    ),
+    'price-alerts': lazyChunk(() =>
+      import('@/components/market-read/alerts-pane').then((m) => ({
+        default: m.AlertsPane,
+      })),
+    ),
+    notes: lazyChunk(() =>
+      import('@/components/market-read/notes-pane').then((m) => ({
+        default: m.NotesPane,
+      })),
+    ),
+    'position-size': lazyChunk(() =>
+      import('@/components/market-read/position-size-pane').then((m) => ({
+        default: m.PositionSizePane,
+      })),
+    ),
     'trade-entry': lazyChunk(() =>
       import('@/components/terminal/trade-entry-pane').then((m) => ({
         default: m.TradeEntryPane,
@@ -314,6 +349,11 @@ const FIRST_PARTY_COMPONENTS: Record<
     'basis-monitor': lazyChunk(() =>
       import('@/components/futures/basis-monitor-pane').then((m) => ({
         default: m.BasisMonitorPane,
+      })),
+    ),
+    'expected-move': lazyChunk(() =>
+      import('@/components/market-read/expected-move-pane').then((m) => ({
+        default: m.ExpectedMovePane,
       })),
     ),
     'open-interest': lazyChunk(() =>

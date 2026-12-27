@@ -149,6 +149,13 @@ const PANES_NEEDING_PAIR = new Set([
   'trades',
   'pair-info',
   'multi-price',
+  'timeframes',
+  'big-trades',
+  'seasonality',
+  'price-alerts',
+  'notes',
+  'position-size',
+  'expected-move',
   'liquidity-heatmap',
   'trade-entry',
   'symbol-news',
@@ -191,6 +198,7 @@ const PANES_NEEDING_PAIR = new Set([
 
 const PANES_NEEDING_WALLET = new Set([
   'trade-entry',
+  'position-size',
   'positions',
   'portfolio',
   'margin-health',

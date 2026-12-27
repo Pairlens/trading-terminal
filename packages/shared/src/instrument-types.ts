@@ -1416,6 +1416,48 @@ export type LiquidationsUnavailableResponse = {
   fetchedAt: string
 }
 
+// ── What options say (`market-data:options`) ─────────────────────────
+
+/** One day the options of a coin settle on. */
+export type OptionsExpiry = {
+  /** Epoch ms. */
+  expiry: number
+  /** What the coin trades at for that day, in dollars. */
+  underlying: number
+  /** Implied volatility at that price, a year, in percent. */
+  impliedVol: number
+  /**
+   * One standard deviation from now until then, in percent of the price: how
+   * far it is expected to get, up or down, two times out of three.
+   */
+  expectedMovePct: number
+  /** Puts held for every call. Null when nobody holds a call. */
+  putCallRatio: number | null
+  /** The price at which everybody who bought is paid the least. */
+  maxPain: number | null
+  /** Contracts held, in coins. */
+  openInterest: number
+}
+
+/** A volatility index, and the range it has been in since `since`. */
+export type OptionsVolatility = {
+  now: number
+  low: number
+  high: number
+  since: number
+}
+
+export type OptionsSummary = {
+  coin: string
+  /** Soonest first. */
+  expiries: Array<OptionsExpiry>
+  /** Null for a coin nobody publishes an index for. */
+  volatility: OptionsVolatility | null
+  /** Who measured it, as a person reads it. */
+  source: string
+  asOf: number
+}
+
 // ── IPO calendar (`/api/ipo-calendar`) ────────────────────────────────
 
 export type IpoCalendarEntry = {

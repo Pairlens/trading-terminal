@@ -79,8 +79,14 @@ export function partName(
 const trimmed = (price: string): string =>
   price.replace(/(\.\d\d\d*?)0+$/, '$1')
 
+/** From here on nobody trades by the cent, and the cents take the room. */
+const LARGE = 10_000
+
 /** A price in dollars, as it is said in a sentence. */
-export const dollars = (price: number): string => trimmed(formatPrice(price))
+export const dollars = (price: number): string =>
+  price >= LARGE
+    ? formatPrice(Math.round(price)).replace(/\.0+$/, '')
+    : trimmed(formatPrice(price))
 
 /** A price beside an axis, where the zeros go too: $90. */
 export const tickText = (price: string): string =>

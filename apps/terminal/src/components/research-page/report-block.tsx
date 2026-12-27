@@ -21,15 +21,37 @@ import {
   SplitView,
   TableView,
 } from '@/components/research-page/blocks/figures'
+import {
+  BridgeView,
+  RangesView,
+} from '@/components/research-page/blocks/expected'
 import { FindsView } from '@/components/research-page/blocks/finds'
 import { FlowView } from '@/components/research-page/blocks/flow'
 import { MovesView, RankView } from '@/components/research-page/blocks/group'
+import {
+  AfterView,
+  FallsView,
+  MonthsView,
+  ProfileView,
+  SwingsView,
+} from '@/components/research-page/blocks/habits'
 import { LineView, StoryView } from '@/components/research-page/blocks/line'
+import {
+  SeriesView,
+  VersusView,
+} from '@/components/research-page/blocks/over-time'
+import { CasesView, QuotesView } from '@/components/research-page/blocks/said'
+import {
+  DotsView,
+  MatrixView,
+  TilesView,
+} from '@/components/research-page/blocks/together'
 
 /** Two of these stand side by side. The rest want the whole width. */
 const HALVES: ReadonlySet<ReportBlock['kind']> = new Set([
   'bars',
   'split',
+  'swings',
   'text',
 ])
 
@@ -115,5 +137,33 @@ export function Block({
       return <TableView block={block} sources={sources} />
     case 'odds':
       return <OddsView block={block} />
+    case 'versus':
+      return <VersusView block={block} />
+    case 'months':
+      return <MonthsView block={block} />
+    case 'falls':
+      return <FallsView block={block} />
+    case 'matrix':
+      return <MatrixView block={block} members={members} />
+    case 'after':
+      return <AfterView block={block} />
+    case 'swings':
+      return <SwingsView block={block} />
+    case 'profile':
+      return <ProfileView block={block} about={about} />
+    case 'series':
+      return <SeriesView block={block} sources={sources} />
+    case 'bridge':
+      return <BridgeView block={block} sources={sources} />
+    case 'dots':
+      return <DotsView block={block} sources={sources} />
+    case 'ranges':
+      return <RangesView block={block} sources={sources} />
+    case 'tiles':
+      return <TilesView block={block} members={members} sources={sources} />
+    case 'quotes':
+      return <QuotesView block={block} sources={sources} />
+    case 'cases':
+      return <CasesView block={block} />
   }
 }

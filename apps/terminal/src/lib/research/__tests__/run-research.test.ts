@@ -11,7 +11,7 @@
 import { beforeEach, describe, expect, spyOn, test } from 'bun:test'
 
 import { NothingToGoOnError, runResearch } from '../run-research'
-import { askOf, coin } from './fixtures'
+import { askOf, coin, wave } from './fixtures'
 import { by, report, scripted, world } from './pretend'
 import type { MockLanguageModelV3 } from 'ai/test'
 import type { Reply } from './pretend'
@@ -307,6 +307,42 @@ describe('runResearch', () => {
     expect(done.report.sources.map(({ url }) => url)).toEqual([
       'https://sec.example/filing',
     ])
+  })
+
+  test('years are read when something is drawn from them, and only then', async () => {
+    const asked = async (kind: string) => {
+      const deps = world({ bars: wave(400, 50, 100) })
+      const { fetchHistory, ...data } = deps.getMarketData()!
+      let read = 0
+      const { report: written } = await runResearch({
+        deps: {
+          ...deps,
+          getMarketData: () => ({
+            ...data,
+            fetchHistory: (...args) => {
+              read++
+              return fetchHistory(...args)
+            },
+          }),
+        },
+        ask: { ...ask, words: undefined, question: 'chart' },
+        ai: by(
+          scripted({
+            text: JSON.stringify({
+              headline: 'x',
+              summary: 'x',
+              blocks: [{ kind, title: 'x' }],
+            }),
+          }),
+        ),
+      })
+      return { read, kinds: written.blocks.map((block) => block.kind) }
+    }
+    const days = await asked('swings')
+    const years = await asked('falls')
+    expect(days.kinds).toEqual(['swings'])
+    expect(years.kinds).toEqual(['falls'])
+    expect(years.read).toBeGreaterThan(days.read)
   })
 
   test('says why there is no report', async () => {

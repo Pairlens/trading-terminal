@@ -47,6 +47,7 @@ export const MARK_GROUNDS: Record<string, { fill: string; bare?: boolean }> = {
   '/posters/base-dex-connector.png': { fill: '#0052ff' },
   '/posters/bsc-dex-connector.png': { fill: '#0b0e11' },
   '/posters/coinglass-liquidations.png': { fill: '#000000' },
+  '/posters/deribit-options-provider.png': { fill: '#ffffff', bare: true },
   '/posters/groq-inference.png': { fill: '#f43e01' },
   '/posters/jupiter-dex-connector.png': { fill: '#141726' },
   '/posters/kraken-market-connector.png': { fill: '#7132f5' },
@@ -129,6 +130,7 @@ const BRANDS: Record<string, PluginBrand> = {
   'dexscreener-data-provider': { mono: 'DXS', tint: '#5c7cfa', fg: '#04091a' },
   'lifi-bridge-connector': { mono: 'LFI', tint: '#f14ba0', fg: '#ffffff' },
   'coinglass-liquidations': { mono: 'CGL', tint: '#111827', fg: '#e8ecf4' },
+  'deribit-options-provider': { mono: 'DRB', tint: '#0052ff', fg: '#ffffff' },
   'helius-rpc-provider': { mono: 'HEL', tint: '#e84a27', fg: '#ffffff' },
   'kalshi-market-connector': { mono: 'KAL', tint: '#00d09c', fg: '#04201a' },
   'polymarket-market-connector': {

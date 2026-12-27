@@ -160,3 +160,10 @@ test('a failure is told by what can be done about it', () => {
   const all = (['quota', 'auth', 'nothing', 'unknown'] as const).map(told)
   expect(new Set(all).size).toBe(4)
 })
+
+test('nobody counts the cents of a bitcoin', () => {
+  expect(dollars(92_137.42)).toBe('$92,137')
+  expect(dollars(10_000)).toBe('$10,000')
+  expect(dollars(9_999.5)).toBe('$9,999.50')
+  expect(dollars(72.2)).toBe('$72.20')
+})

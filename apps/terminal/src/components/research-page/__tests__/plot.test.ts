@@ -5,8 +5,10 @@ import { describe, expect, test } from 'bun:test'
 import {
   decadesBetween,
   placeNotes,
+  shortNumber,
   spread,
   ticksBetween,
+  tilesIn,
 } from '../blocks/plot'
 
 describe('ticks', () => {
@@ -59,4 +61,48 @@ describe('words next to a point', () => {
       }),
     ).toEqual([null])
   })
+})
+
+describe('a room cut into tiles', () => {
+  const values = [30, 20, 15, 12, 10, 6, 4, 2, 1]
+  const tiles = tilesIn(values, 600, 300)
+
+  test('each is as large as its share, and all of them fill it', () => {
+    tiles.forEach(({ width, height }, i) =>
+      expect(width * height).toBeCloseTo((values[i] / 100) * 600 * 300, 3),
+    )
+  })
+
+  test('none leaves the room or covers another', () => {
+    for (const [i, a] of tiles.entries()) {
+      expect(a.left).toBeGreaterThanOrEqual(-0.001)
+      expect(a.top).toBeGreaterThanOrEqual(-0.001)
+      expect(a.left + a.width).toBeLessThanOrEqual(600.001)
+      expect(a.top + a.height).toBeLessThanOrEqual(300.001)
+      for (const b of tiles.slice(i + 1))
+        expect(
+          a.left + a.width <= b.left + 0.001 ||
+            b.left + b.width <= a.left + 0.001 ||
+            a.top + a.height <= b.top + 0.001 ||
+            b.top + b.height <= a.top + 0.001,
+        ).toBe(true)
+    }
+  })
+
+  test('nothing is a thin strip', () => {
+    for (const { width, height } of tiles)
+      expect(Math.max(width / height, height / width)).toBeLessThan(3)
+  })
+
+  test('no room and no values are no tiles', () => {
+    expect(tilesIn([1, 2], 0, 300)).toEqual([])
+    expect(tilesIn([0, 0], 600, 300)).toEqual([])
+  })
+})
+
+test('a figure is shortened only where nobody would miss it', () => {
+  expect(shortNumber(130.5, 'en')).toBe('130.5')
+  expect(shortNumber(9_876, 'en')).toBe('9,876')
+  expect(shortNumber(41_234, 'en')).toBe('41.2K')
+  expect(shortNumber(-8_123_000, 'en')).toBe('-8.12M')
 })
