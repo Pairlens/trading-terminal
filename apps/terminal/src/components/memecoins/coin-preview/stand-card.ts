@@ -12,7 +12,7 @@ import type { Rect, Side } from '@/lib/memecoins/preview-place'
 import {
   CARD_RADIUS,
   CARD_WIDTH,
-  RING,
+  GAP,
   standAt,
   standBeside,
   visiblePart,
@@ -20,8 +20,6 @@ import {
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 
 export type CardParts = {
-  /** The card and the ring of ground around it. */
-  box: HTMLElement
   card: HTMLElement
   /** Dims the column the card stands on. */
   veil: HTMLElement
@@ -60,7 +58,7 @@ export function standCard(
   coin: string,
   before: Stood | null,
 ): Stood | null {
-  const { box, card } = parts
+  const { card } = parts
   const element = rowOf(list, coin)
   const row = element && visiblePart(rectOf(element), rectOf(list))
   if (!element || !row) return null
@@ -85,27 +83,27 @@ export function standCard(
   if (!home || !beside) {
     // A board of one column. It goes under the row, or over it.
     const w = Math.min(CARD_WIDTH, row.w)
-    put(box, { x: row.x + row.w - w - RING, w: w + 2 * RING })
+    put(card, { x: row.x + row.w - w, w })
     const h = card.offsetHeight
-    const under = row.y + row.h + RING
+    const under = row.y + row.h + GAP
     const top =
       under + h <= window.innerHeight - WINDOW_EDGE
         ? under
-        : Math.max(WINDOW_EDGE, row.y - RING - h)
-    put(box, { y: top - RING })
+        : Math.max(WINDOW_EDGE, row.y - GAP - h)
+    put(card, { y: top })
     card.style.borderRadius = `${CARD_RADIUS}px`
     for (const part of [parts.veil, parts.bridge, parts.above, parts.below]) {
       part.hidden = true
     }
     mark('alone')
-    if (!before) rise(box)
+    if (!before) rise(card)
     return { row: element, coin, top }
   }
 
   const { side, x, w, over } = beside
   // A block has a colour of its own, so nothing grows out of it.
   const joined = !('coinBlock' in element.dataset)
-  put(box, { x: x - RING, w: w + 2 * RING })
+  put(card, { x, w })
   const h = card.offsetHeight
   const bounds =
     h <= home.h
@@ -118,7 +116,7 @@ export function standCard(
     before?.top ?? null,
     joined,
   )
-  put(box, { y: top - RING })
+  put(card, { y: top })
   mark(joined ? side : 'alone')
 
   // Square where the row runs into it, round everywhere else.
@@ -144,18 +142,18 @@ export function standCard(
   const to = right ? x + 1 : row.x + 1
   parts.bridge.hidden = !joined
   put(parts.bridge, { x: from, y: row.y, w: to - from, h: row.h })
-  const inside = right ? x - RING : x + w
+  const inside = right ? x - GAP : x + w
   parts.above.hidden = !joined || flushTop
   parts.below.hidden = !joined || flushBottom
-  put(parts.above, { x: inside, y: row.y - RING })
+  put(parts.above, { x: inside, y: row.y - GAP })
   put(parts.below, { x: inside, y: row.y + row.h })
   for (const part of [parts.above, parts.below]) part.dataset.side = side
 
   if (!before) {
     if (joined) grow(parts, right, row, top, h)
-    else rise(box)
+    else rise(card)
   } else if (fresh && Math.abs(before.top - top) > 1) {
-    move(box, before.top - top)
+    move(card, before.top - top)
   }
   return { row: element, coin, top }
 }
@@ -166,17 +164,17 @@ export function unmark(row: HTMLElement): void {
 
 /** Out of the row and into the column, then up and down to its full height. */
 function grow(
-  { above, below, box, bridge }: CardParts,
+  { above, below, bridge, card }: CardParts,
   right: boolean,
   row: Rect,
   top: number,
   h: number,
 ): void {
   if (prefersReducedMotion()) return
-  const over = Math.max(0, row.y - top) + RING
-  const under = Math.max(0, top + h - row.y - row.h) + RING
+  const over = Math.max(0, row.y - top)
+  const under = Math.max(0, top + h - row.y - row.h)
   const shut = right ? `100% ${under}px 0` : `0 ${under}px 100%`
-  box.animate(
+  card.animate(
     [
       { clipPath: `inset(${over}px ${shut})` },
       { clipPath: `inset(${over}px 0 ${under}px 0)`, offset: 0.32 },
@@ -199,14 +197,14 @@ function grow(
   }
 }
 
-function rise(box: HTMLElement): void {
+function rise(card: HTMLElement): void {
   if (prefersReducedMotion()) return
-  box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 })
+  card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 })
 }
 
-function move(box: HTMLElement, by: number): void {
+function move(card: HTMLElement, by: number): void {
   if (prefersReducedMotion()) return
-  box.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], {
+  card.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], {
     duration: 180,
     easing: EASE,
   })

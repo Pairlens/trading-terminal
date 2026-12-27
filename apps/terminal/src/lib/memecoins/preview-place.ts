@@ -17,8 +17,8 @@ export const CARD_WIDTH = 335
 /** A column this wide holds the card as it is. */
 const NARROWEST = 264
 const WIDEST = 420
-/** Ground between the card and whatever it stands on. Also a column's gap. */
-export const RING = 10
+/** Between two columns, and between a row and a card with nothing beside it. */
+export const GAP = 10
 /** Rounder than this and the row's edge would stand clear of the card's. */
 export const CARD_RADIUS = 18
 /** A row closer than this to an end of the card is lined up with it. */
