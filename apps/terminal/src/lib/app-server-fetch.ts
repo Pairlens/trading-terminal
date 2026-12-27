@@ -25,11 +25,12 @@ import { isStandalone } from '@/lib/platform'
 import { setRequiredVersion } from '@/stores/update-store'
 
 /** A checkout is updated with git, so the App Server never refuses `dev`. */
-export const CLIENT_SURFACE: ClientSurface = import.meta.env.DEV
-  ? 'dev'
-  : isStandalone
-    ? 'desktop'
-    : 'web'
+export function clientSurface(dev: boolean, desktop: boolean): ClientSurface {
+  if (dev) return 'dev'
+  return desktop ? 'desktop' : 'web'
+}
+
+export const CLIENT_SURFACE = clientSurface(import.meta.env.DEV, isStandalone)
 
 /**
  * Only what is about an account carries the version. A signed-out read of

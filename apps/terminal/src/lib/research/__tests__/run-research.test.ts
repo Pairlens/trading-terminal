@@ -226,7 +226,7 @@ describe('runResearch', () => {
   test('goes on from what it had read, and pays for none of it twice', async () => {
     let kept: KeptMaterial | null = null
     const broke = scripted(...second, { error: 'Out of credit' })
-    expect(
+    await expect(
       runResearch({
         deps: world({ search: pages }),
         ask,

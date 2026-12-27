@@ -130,7 +130,7 @@ describe('deriveBiometricKek', () => {
     const b = await deriveBiometricKek(kek, randomBytes(32))
     const aad = protectorAad(1, { id: 'p', type: 'biometric' })
     const { iv, wrapped } = await wrapDek(a, generateRawDek(), aad)
-    expect(unwrapRawDek(b, iv, wrapped, aad)).rejects.toThrow()
+    await expect(unwrapRawDek(b, iv, wrapped, aad)).rejects.toThrow()
   })
 })
 

@@ -67,8 +67,9 @@ describe('isDevProxyAvailable', () => {
   })
 })
 
-// `import.meta.env.DEV` is undefined under bun, so these run as PRODUCTION
-// builds — which is the environment matrix the hosted web terminal broke in.
+// No dev server runs behind a test, and `isDevProxyAvailable` knows (`MODE` is
+// 'test' under bun 1.5, and there is no `DEV` before it), so these run as
+// PRODUCTION builds — which is the environment matrix the hosted web terminal broke in.
 describe('isCorsConstrained', () => {
   // Regression: the hosted web terminal is a production browser build with no
   // dev proxy and no Rust-side fetch, so plain `fetch` is subject to CORS.

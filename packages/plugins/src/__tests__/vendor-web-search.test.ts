@@ -247,7 +247,9 @@ describe('a web search on the AI that is connected', () => {
     const plugin = await connected(
       createAnthropicInferencePlugin(anthropicInferenceManifest),
     )
-    expect(plugin.searchWeb!(REQUEST)).rejects.toThrow('too_many_requests')
+    await expect(plugin.searchWeb!(REQUEST)).rejects.toThrow(
+      'too_many_requests',
+    )
     await Bun.sleep(1)
     expect(sent[1].body['messages'][1]).toEqual({
       role: 'assistant',
@@ -318,7 +320,9 @@ describe('a web search on the AI that is connected', () => {
     const plugin = await connected(
       createOpenaiInferencePlugin(openaiInferenceManifest),
     )
-    expect(plugin.searchWeb!(REQUEST)).rejects.toThrow('nothing it could cite')
+    await expect(plugin.searchWeb!(REQUEST)).rejects.toThrow(
+      'nothing it could cite',
+    )
   })
 
   test('an AI that cannot search does not say it can', () => {

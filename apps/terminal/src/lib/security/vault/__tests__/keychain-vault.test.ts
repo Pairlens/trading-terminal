@@ -17,7 +17,7 @@
  * the first block covers: with no vault, desktop writes plaintext to the OS
  * keychain and browser refuses to write at all.
  */
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 
 import { installBrowserGlobals } from './test-globals'
 
@@ -66,6 +66,9 @@ beforeEach(() => {
   storage.clear()
   __resetVaultSessionForTests()
 })
+
+// An open session answers the windows of the files that run after this one.
+afterAll(() => __resetVaultSessionForTests())
 
 describe('with no vault, on browser', () => {
   test('a credential write refuses rather than landing unencrypted', async () => {

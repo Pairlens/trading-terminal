@@ -14,7 +14,7 @@
  * The lock store is mocked so the backoff is observable and so the test does
  * not drag the settings dialog and analytics into a crypto test.
  */
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test'
 
 import { installBrowserGlobals } from './test-globals'
 
@@ -85,6 +85,9 @@ beforeEach(() => {
   backoff.failures = 0
   backoff.clears = 0
 })
+
+// An open session answers the windows of the files that run after this one.
+afterAll(() => __resetVaultSessionForTests())
 
 describe('createVault', () => {
   test('persists a record and leaves the vault open', async () => {

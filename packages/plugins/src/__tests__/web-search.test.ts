@@ -71,7 +71,7 @@ describe('fanOutWebSearch', () => {
   })
 
   test('throws when every query fails (bad API key surfaces)', async () => {
-    expect(
+    await expect(
       fanOutWebSearch(['a', 'b'], 10, async () => {
         throw new Error('API error 401')
       }),

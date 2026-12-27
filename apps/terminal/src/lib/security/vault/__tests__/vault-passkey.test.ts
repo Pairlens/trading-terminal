@@ -152,7 +152,7 @@ describe('derivePasskeyKek', () => {
     const b = await derivePasskeyKek(secret, randomBytes(32))
     const aad = protectorAad(1, { id: 'p', type: 'passkey' })
     const { iv, wrapped } = await wrapDek(a, generateRawDek(), aad)
-    expect(unwrapRawDek(b, iv, wrapped, aad)).rejects.toThrow()
+    await expect(unwrapRawDek(b, iv, wrapped, aad)).rejects.toThrow()
   })
 })
 
