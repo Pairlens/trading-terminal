@@ -94,6 +94,25 @@ function byInterest(
 }
 
 /**
+ * One row per event for as long as the event is the same. A refresh hands back
+ * the events that did not change as they were, and their cards should not draw
+ * themselves again because of the ones that did.
+ */
+const rowOf = new WeakMap<PredictionEventSummary, PredictionEventRow>()
+
+function rowFor(
+  market: string,
+  label: string,
+  event: PredictionEventSummary,
+): PredictionEventRow {
+  const had = rowOf.get(event)
+  if (had?.market === market && had.label === label) return had
+  const row = { market, label, event }
+  rowOf.set(event, row)
+  return row
+}
+
+/**
  * The merged board: every venue's showable events, interleaved one at a time
  * and capped. `limit` of 0 or less means "no cap" — the events screen wants
  * everything, in the same order the Discover strip previews.
@@ -117,7 +136,7 @@ export function mergePredictionEvents(
     for (const bucket of buckets) {
       const event = bucket.events[index]
       if (!event) continue
-      rows.push({ market: bucket.market, label: bucket.label, event })
+      rows.push(rowFor(bucket.market, bucket.label, event))
       if (limit > 0 && rows.length >= limit) return rows
     }
   }
