@@ -103,6 +103,7 @@ export type ChartActionsValue = Pick<
   | 'toggleReplayPlay'
   | 'setReplaySpeed'
   | 'applyTool'
+  | 'handleActiveToolChange'
   | 'addIndicator'
   | 'updateIndicator'
   | 'previewIndicators'
@@ -312,6 +313,7 @@ export function ChartTerminalProvider({
       toggleReplayPlay: state.toggleReplayPlay,
       setReplaySpeed: state.setReplaySpeed,
       applyTool: state.applyTool,
+      handleActiveToolChange: state.handleActiveToolChange,
       addIndicator: state.addIndicator,
       updateIndicator: state.updateIndicator,
       previewIndicators: state.previewIndicators,
@@ -348,6 +350,7 @@ export function ChartTerminalProvider({
       state.toggleReplayPlay,
       state.setReplaySpeed,
       state.applyTool,
+      state.handleActiveToolChange,
       state.addIndicator,
       state.updateIndicator,
       state.previewIndicators,

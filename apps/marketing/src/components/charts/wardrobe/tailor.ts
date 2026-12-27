@@ -9,8 +9,8 @@ import { isStock, styleOf, themeOf } from './costumes'
 import { fetchLetters } from './letters'
 import { paintWith } from './paint'
 import type {
+  Chart,
   ChartBar,
-  ChartEngine,
   PrimitivePaneRenderContext,
 } from '@pairlens/fast-financial-charts'
 import type { Costume } from './costumes'
@@ -39,7 +39,7 @@ export class Tailor {
   private lively = false
 
   constructor(
-    readonly engine: ChartEngine,
+    readonly chart: Chart,
     wears: Costume,
   ) {
     this.wears = wears
@@ -48,8 +48,8 @@ export class Tailor {
 
   show(wears: Costume, open = false) {
     this.wears = wears
-    const { engine } = this
-    engine.updateProps({
+    const { chart } = this
+    chart.setOptions({
       theme: themeOf(wears),
       chartType: isStock(wears) ? 'candles' : 'baseline',
     })
@@ -59,7 +59,7 @@ export class Tailor {
     void fetchLetters(wears.letters).then(() => {
       // A canvas does not hear of letters that come later.
       if (this.wears !== wears) return
-      engine.updateProps({ theme: themeOf(wears) })
+      chart.setOptions({ theme: themeOf(wears) })
     })
   }
 
@@ -96,13 +96,13 @@ export class Tailor {
 
   /** The library paints again when there is something new in it. */
   private repaint() {
-    const { engine, wears } = this
+    const { chart, wears } = this
     this.painted = performance.now()
-    engine.removePrimitive('own-candles')
+    chart.removePrimitive('own-candles')
     if (isStock(wears)) return
     const { brush } = brushOf(wears.brush)
     const own = paintWith(brush, styleOf(wears, SERIES))
-    engine.addPrimitive({
+    chart.addPrimitive({
       ...own,
       paneRenderer: (plot) =>
         own.paneRenderer?.(this.wave ? this.opened(plot) : plot),

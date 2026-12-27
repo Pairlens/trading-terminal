@@ -113,7 +113,7 @@ export default function Wardrobe() {
     if (how.from && box.current && tailor.current)
       flood(
         box.current,
-        tailor.current.engine,
+        tailor.current.chart,
         how.from,
         legible(look.ink, look.ground),
       )
@@ -141,9 +141,9 @@ export default function Wardrobe() {
     observer.observe(box.current)
     return () => observer.disconnect()
   }, [])
-  const chart = useRef<HTMLDivElement>(null)
+  const plot = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!chart.current) return
+    if (!plot.current) return
     const observer = new IntersectionObserver(
       ([{ isIntersecting }]) => {
         if (!isIntersecting || !tailor.current || opened.current) return
@@ -152,7 +152,7 @@ export default function Wardrobe() {
       },
       { threshold: 0.4 },
     )
-    observer.observe(chart.current)
+    observer.observe(plot.current)
     return () => observer.disconnect()
   }, [])
   const moves = seen && running
@@ -219,7 +219,7 @@ export default function Wardrobe() {
         </div>
 
         <div
-          ref={chart}
+          ref={plot}
           className="wardrobe-chart charts-plot"
           data-own={isStock(wears) ? undefined : ''}
         >
@@ -231,17 +231,17 @@ export default function Wardrobe() {
               chartType: 'baseline',
               baselineConfig: UNSEEN,
               onSizeChange: ({ width }) =>
-                tailor.current?.engine.executeCommand({
+                tailor.current?.chart.executeCommand({
                   type: 'scrollToLatest',
                   payload: { bars: barsIn(width) },
                 }),
             }}
-            onReady={(engine) => {
-              const made = new Tailor(engine, latest.current)
+            onReady={(chart) => {
+              const made = new Tailor(chart, latest.current)
               tailor.current = made
-              engine.executeCommand({
+              chart.executeCommand({
                 type: 'scrollToLatest',
-                payload: { bars: barsIn(chart.current?.clientWidth ?? 0) },
+                payload: { bars: barsIn(plot.current?.clientWidth ?? 0) },
               })
               return () => {
                 made.dispose()

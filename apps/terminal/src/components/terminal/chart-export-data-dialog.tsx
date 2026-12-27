@@ -36,9 +36,9 @@ import {
 } from '@pairlens/ui/components/ui/select'
 import type { RefObject } from 'react'
 import type {
+  Chart,
   ChartSeriesInput,
   ChartSnapshot,
-  FastFinancialChartRef,
 } from '@pairlens/fast-financial-charts/types'
 import type { ChartCsvTimeFormat } from '@/lib/chart-csv'
 import { toast } from '@/lib/messages'
@@ -68,7 +68,7 @@ type ExportRange = 'visible' | 'all'
 type ChartExportDataDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  chartRef: RefObject<FastFinancialChartRef | null>
+  chartRef: RefObject<Chart | null>
   /** Series id of the chart's primary instrument. */
   pairKey: string
   market: string
@@ -91,7 +91,7 @@ type ChartContents = {
  * we always request both, so this only teaches TypeScript what we know.
  */
 function isFullSnapshot(
-  snapshot: ReturnType<FastFinancialChartRef['getSnapshot']>,
+  snapshot: ReturnType<Chart['getSnapshot']>,
 ): snapshot is ChartSnapshot {
   return 'series' in snapshot
 }
@@ -101,10 +101,7 @@ function formatIndicatorLabel(type: string, period: unknown): string {
   return typeof period === 'number' ? `${label} (${period})` : label
 }
 
-function readChart(
-  chart: FastFinancialChartRef | null,
-  pairKey: string,
-): ChartContents | null {
+function readChart(chart: Chart | null, pairKey: string): ChartContents | null {
   if (!chart) return null
   const snapshot = chart.getSnapshot({
     includeSeries: true,

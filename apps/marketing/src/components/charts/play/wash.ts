@@ -4,7 +4,7 @@
 // was and is taken away: from left to right, the way a chart is read, or by the
 // new look, that pours out of the button somebody pressed.
 import { reducedMotion } from '@pairlens/design-system/behaviors'
-import type { ChartEngine } from '@pairlens/fast-financial-charts'
+import type { Chart } from '@pairlens/fast-financial-charts'
 
 const SWEEP = 620
 const FLOOD = 760
@@ -50,7 +50,7 @@ function run(
 export function sweep(
   box: HTMLElement,
   plot: HTMLElement,
-  engine: ChartEngine,
+  chart: Chart,
   { ground, edge }: { ground: string; edge: string },
 ) {
   running.get(box)?.()
@@ -75,7 +75,7 @@ export function sweep(
   pen.fillRect(0, 0, area.width, area.height)
   // A WebGL canvas forgets its picture as soon as it has been shown, so it is
   // painted once more, right before it is copied.
-  engine.redraw()
+  chart.redraw()
   for (const layer of plot.querySelectorAll('canvas')) {
     const { left, top, width, height } = layer.getBoundingClientRect()
     if (width && height)
@@ -96,7 +96,7 @@ export function sweep(
 }
 
 /** The whole demo as it is now, only to look at. */
-function photograph(box: HTMLElement, engine: ChartEngine): HTMLElement {
+function photograph(box: HTMLElement, chart: Chart): HTMLElement {
   const old = box.cloneNode(true) as HTMLElement
   old.dataset.old = ''
   old.inert = true
@@ -106,7 +106,7 @@ function photograph(box: HTMLElement, engine: ChartEngine): HTMLElement {
     named.removeAttribute('id')
     named.removeAttribute('name')
   }
-  engine.redraw()
+  chart.redraw()
   const copies = old.querySelectorAll('canvas')
   box.querySelectorAll('canvas').forEach((layer, at) => {
     if (layer.width && layer.height)
@@ -119,13 +119,13 @@ function photograph(box: HTMLElement, engine: ChartEngine): HTMLElement {
  * Call it just before the look changes. */
 export function flood(
   box: HTMLElement,
-  engine: ChartEngine,
+  chart: Chart,
   from: { x: number; y: number },
   edge: string,
 ) {
   running.get(box)?.()
   if (reducedMotion()) return
-  const old = photograph(box, engine)
+  const old = photograph(box, chart)
   box.before(old)
   // Only what is in the document can be scrolled.
   const scrolled = old.querySelectorAll('.charts-toys-body, .charts-types')

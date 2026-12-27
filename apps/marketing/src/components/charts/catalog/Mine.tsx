@@ -7,11 +7,11 @@ import { StillChart } from '../StillChart'
 import { COLOR, HOUSE, QUIET } from '../look'
 import { SERIES, history } from '../market'
 import { OWN, bigTrades, bubbles, flag, middleOf } from './yours'
-import type { ChartEngine } from '@pairlens/fast-financial-charts'
-import type { ChartOptions } from '../LiveChart'
+import type { Chart } from '@pairlens/fast-financial-charts'
+import type { LiveOptions } from '../LiveChart'
 import type { OwnKind } from './yours'
 
-const OPTIONS: Record<OwnKind, () => ChartOptions> = {
+const OPTIONS: Record<OwnKind, () => LiveOptions> = {
   indicators: () => ({}),
   drawings: () => {
     const bars = history()
@@ -40,10 +40,10 @@ const OPTIONS: Record<OwnKind, () => ChartOptions> = {
 }
 
 /** The indicator needs a piece of the library that is downloaded later. */
-async function addMiddle(engine: ChartEngine) {
+async function addMiddle(chart: Chart) {
   const { createCustomIndicatorPresenter } =
     await import('@pairlens/fast-financial-charts/indicators')
-  engine.registerIndicatorDefinition({
+  chart.registerIndicatorDefinition({
     type: 'custom:middle',
     pane: 'overlay',
     compute: ({ bars }) => middleOf(bars),
@@ -51,9 +51,9 @@ async function addMiddle(engine: ChartEngine) {
       series: [{ key: 'middle', style: 'line', color: COLOR.gold, width: 3 }],
     }),
   })
-  engine.setIndicators([
-    { type: 'custom:middle', seriesId: SERIES, pane: 'overlay' },
-  ])
+  chart.setOptions({
+    indicators: [{ type: 'custom:middle', seriesId: SERIES, pane: 'overlay' }],
+  })
 }
 
 export default function Mine({ kind }: { kind: OwnKind }) {
@@ -64,8 +64,8 @@ export default function Mine({ kind }: { kind: OwnKind }) {
       label={label}
       look={look}
       options={typeof window === 'undefined' ? undefined : OPTIONS[kind]()}
-      onReady={(engine) => {
-        if (kind === 'indicators') void addMiddle(engine)
+      onReady={(chart) => {
+        if (kind === 'indicators') void addMiddle(chart)
       }}
     >
       <StillChart />

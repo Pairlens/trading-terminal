@@ -7,7 +7,7 @@ import { isSmall } from '../LiveChart'
 import { themeOf } from '../look'
 import { SERIES, history } from '../market'
 import type {
-  ChartEngine,
+  Chart,
   ChartEvent,
   SeriesPrimitive,
 } from '@pairlens/fast-financial-charts'
@@ -56,7 +56,7 @@ export class Bench {
   private touched = false
 
   constructor(
-    private readonly engine: ChartEngine,
+    private readonly chart: Chart,
     private readonly tools: ReturnType<typeof createChartMcpAdapter>,
     private readonly look: Look,
     private readonly says: {
@@ -68,20 +68,25 @@ export class Bench {
 
   /** Everything on the chart, back to how it was. */
   clean() {
-    const { engine } = this
+    const { chart } = this
     // The next run reads its own events, and none of the last one.
     if (this.noted.length > 0)
       void this.tools.execute('unsubscribeEvents', { events: this.noted })
     this.noted = []
     this.asked.clear()
     this.says.point(null)
-    for (const { id } of engine.listPrimitives()) engine.removePrimitive(id)
-    for (const { id } of engine.listCustomSeries())
-      engine.removeCustomSeries(id)
-    engine.setIndicators([])
-    engine.setDrawings([])
-    for (const id of ['strength', 'volume']) engine.removePane(id)
-    engine.setSeries({
+    for (const { id } of chart.listPrimitives()) chart.removePrimitive(id)
+    for (const { id } of chart.listCustomSeries()) chart.removeCustomSeries(id)
+    chart.setOptions({
+      indicators: [],
+      drawings: [],
+      chartType: 'candles',
+      priceScaleMode: 'normal',
+      compareMode: 'price',
+      theme: themeOf(this.look),
+    })
+    for (const id of ['strength', 'volume']) chart.removePane(id)
+    chart.setSeries({
       series: [
         {
           id: SERIES,
@@ -92,14 +97,10 @@ export class Bench {
         },
       ],
     })
-    const { executeCommand } = engine
-    const run: typeof executeCommand = (command) =>
-      executeCommand.call(engine, command)
-    run({ type: 'setChartType', payload: { chartType: 'candles' } })
-    run({ type: 'setPriceScaleMode', payload: { mode: 'normal' } })
-    run({ type: 'setCompareMode', payload: { compareMode: 'price' } })
-    run({ type: 'setTheme', payload: { theme: themeOf(this.look) } })
-    run({ type: 'scrollToLatest', payload: { bars: barsInView() } })
+    chart.executeCommand({
+      type: 'scrollToLatest',
+      payload: { bars: barsInView() },
+    })
   }
 
   async run({ run }: AiTool) {

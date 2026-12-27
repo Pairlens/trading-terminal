@@ -880,7 +880,7 @@
     margin-bottom: 34px;
   }
 
-  /* ── Two steps ── */
+  /* ── Three steps ── */
   .charts-install {
     margin: 20px 0 44px;
   }
@@ -904,7 +904,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 20px 0 14px;
+    margin: 20px 0 44px;
   }
   .charts-ways > button {
     display: flex;
@@ -928,6 +928,9 @@
   }
   .charts-ways > button[aria-pressed='true'] {
     background: var(--field-orange);
+  }
+  .charts-examples {
+    margin-top: 20px;
   }
   .charts-pair {
     display: grid;
@@ -1451,6 +1454,20 @@
     }
     .charts-facts.pds-facts dd:not(:last-child) {
       margin-bottom: 26px;
+    }
+    .charts-ways {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .charts-ways > button {
+      gap: 10px;
+      min-height: 64px;
+      padding: 0 8px 0 14px;
+      font-size: 20px;
+    }
+    .charts-ways svg {
+      width: 28px;
+      height: 28px;
     }
     .charts-pair {
       gap: 16px;

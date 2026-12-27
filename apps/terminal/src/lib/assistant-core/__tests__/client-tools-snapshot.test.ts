@@ -6,7 +6,7 @@
 // only id/type/params.
 import { describe, expect, it } from 'bun:test'
 
-import type { FastFinancialChartRef } from '@pairlens/fast-financial-charts/types'
+import type { Chart } from '@pairlens/fast-financial-charts/types'
 import { buildChartSnapshot } from '@/lib/assistant-core/client-tools'
 
 const HOUR = 3_600_000
@@ -33,7 +33,7 @@ function fakeChart(opts: {
   indicators: Array<IndicatorRow>
   results: Array<{ id: string; values: Array<ValuePoint> }>
   timeframe?: string
-}): FastFinancialChartRef {
+}): Chart {
   const lite = {
     timeframe: opts.timeframe ?? '1h',
     indicators: opts.indicators,
@@ -58,7 +58,7 @@ function fakeChart(opts: {
     },
     data: () => Array.from({ length: 80 }, (_, i) => ({ ts: T0 + i * HOUR })),
     seriesOrder: () => ['BTC-USDT'],
-  } as unknown as FastFinancialChartRef
+  } as unknown as Chart
 }
 
 describe('buildChartSnapshot indicators', () => {

@@ -12,7 +12,7 @@ import { exampleOf, sceneOf } from './drawn'
 import { GROWTH, growth } from './growth'
 import type {
   BuiltInIndicatorType,
-  ChartEngine,
+  Chart,
   ChartType,
   PriceScaleMode,
 } from '@pairlens/fast-financial-charts'
@@ -56,19 +56,17 @@ export class Showcase {
   private market: string = SERIES
   private line = HOUSE.line
 
-  constructor(readonly engine: ChartEngine) {}
+  constructor(readonly chart: Chart) {}
 
   show(shown: Shown, numbers?: Numbers) {
-    const { engine } = this
+    const { chart } = this
     const { kind, type, color } = shown
     const look = lookFor(shown)
 
-    engine.setActiveTool(null)
-    engine.setDrawings([])
-    engine.setIndicators([])
+    chart.setOptions({ activeTool: null, drawings: [], indicators: [] })
     this.trade(kind === 'scale' ? GROWTH : SERIES, look.line)
     const theme = themeOf(look)
-    engine.updateProps({
+    chart.setOptions({
       // 50,000% takes more room than a price does.
       theme:
         kind === 'scale'
@@ -96,11 +94,13 @@ export class Showcase {
       const wide = type === 'PivotPoints' ? 3 : 1
       this.look((small ? 56 : 118) * wide)
     } else if (kind === 'drawing') {
-      engine.setDrawings([exampleOf(type, history().slice(0, PAST), color)])
+      chart.setOptions({
+        drawings: [exampleOf(type, history().slice(0, PAST), color)],
+      })
       const { from, bars } = sceneOf(type)
       const start = PAST - from
       const latest = history().length + RIGHT
-      engine.executeCommand({
+      chart.executeCommand({
         type: 'setViewport',
         payload: {
           startIndex: start,
@@ -111,7 +111,7 @@ export class Showcase {
     } else if (kind === 'type') {
       this.look(TIMELESS[type] ?? (small ? 48 : 110))
     } else {
-      engine.fitContent()
+      chart.fitContent()
     }
   }
 
@@ -119,14 +119,16 @@ export class Showcase {
   turn(shown: Shown, numbers: Numbers = {}) {
     if (shown.kind !== 'indicator') return
     const { type } = shown
-    this.engine.setIndicators([
-      instanceOf({ type, params: numbers, ink: 0 }, lookFor(shown)),
-    ])
+    this.chart.setOptions({
+      indicators: [
+        instanceOf({ type, params: numbers, ink: 0 }, lookFor(shown)),
+      ],
+    })
   }
 
   /** Puts the tool in somebody's hand. */
   arm(tool: Tool | null, preset?: string) {
-    this.engine.executeCommand({
+    this.chart.executeCommand({
       type: 'setActiveTool',
       payload: { tool, meta: preset ? { preset } : undefined },
     })
@@ -136,7 +138,7 @@ export class Showcase {
     if (market === this.market && line === this.line) return
     this.market = market
     this.line = line
-    this.engine.setSeries({
+    this.chart.setSeries({
       series: [
         market === GROWTH
           ? {
@@ -151,7 +153,7 @@ export class Showcase {
   }
 
   private look(bars: number) {
-    this.engine.executeCommand({ type: 'scrollToLatest', payload: { bars } })
+    this.chart.executeCommand({ type: 'scrollToLatest', payload: { bars } })
   }
 }
 

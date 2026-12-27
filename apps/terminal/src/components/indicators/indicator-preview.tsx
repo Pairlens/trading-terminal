@@ -3,11 +3,11 @@
 /** The open script drawn on real candles, the way a chart will draw it. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 
 import type {
+  Chart,
   ChartBar,
-  FastFinancialChartRef,
   IndicatorValuePoint,
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
@@ -52,7 +52,7 @@ export function IndicatorPreview({
 }) {
   // A region of a card, so the plot takes the card's surface.
   const theme = usePairlensChartTheme('card')
-  const chartRef = useRef<FastFinancialChartRef | null>(null)
+  const chartRef = useRef<Chart | null>(null)
   const [readyTick, setReadyTick] = useState(0)
 
   // The engine's compute reads the latest run through a ref, so new values do
@@ -67,7 +67,7 @@ export function IndicatorPreview({
   )
   const palettesKey = JSON.stringify(run.palettes)
 
-  const handleReady = useCallback((ref: FastFinancialChartRef) => {
+  const handleReady = useCallback((ref: Chart) => {
     chartRef.current = ref
     setReadyTick((n) => n + 1)
   }, [])

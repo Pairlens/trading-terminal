@@ -451,8 +451,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 '@pairlens/ui': '/_sdk/pairlens-ui.js',
                 '@pairlens/fast-financial-charts':
                   '/_sdk/fast-financial-charts.js',
-                '@pairlens/fast-financial-charts/react':
+                '@pairlens/fast-financial-charts-react':
                   '/_sdk/fast-financial-charts-react.js',
+                // The address of 2.x, for plugins that were built then.
+                '@pairlens/fast-financial-charts/react':
+                  '/_sdk/fast-financial-charts-react-2x.js',
               },
             }),
           }}

@@ -17,7 +17,7 @@ import { useChartReadings } from './chart-readings'
 import { IndicatorSetup } from './indicator-setup'
 import type { CSSProperties, RefObject } from 'react'
 import type {
-  FastFinancialChartRef,
+  Chart,
   IndicatorInstance,
   IndicatorInstanceInput,
 } from '@pairlens/fast-financial-charts/types'
@@ -102,7 +102,7 @@ function useHudUnderNames(ref: RefObject<HTMLElement | null>, width: number) {
 
 type IndicatorNamesProps = {
   indicators: Array<IndicatorInstance>
-  chartRef: RefObject<FastFinancialChartRef | null>
+  chartRef: RefObject<Chart | null>
   events: ChartEvents
   formatPrice: (value: number) => string
   /** The one whose settings are open. */

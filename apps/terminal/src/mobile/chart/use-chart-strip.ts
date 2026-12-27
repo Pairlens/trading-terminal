@@ -12,7 +12,7 @@ import { useLayoutEffect, useState } from 'react'
 import { CHART_TIME_AXIS_HEIGHT } from '../lib/mobile-geometry'
 import { WHOLE_PLOT, stripShift } from './limit-line-geometry'
 import type { RefObject } from 'react'
-import type { FastFinancialChartRef } from '@pairlens/fast-financial-charts/types'
+import type { Chart } from '@pairlens/fast-financial-charts/types'
 import type { ChartStrip } from './limit-line-geometry'
 
 /** How often it looks whether the price is still in view. */
@@ -36,7 +36,7 @@ export function useChartStrip({
 }: {
   on: boolean
   plotRef: RefObject<HTMLElement | null>
-  chartRef: RefObject<FastFinancialChartRef | null>
+  chartRef: RefObject<Chart | null>
   priceRef: RefObject<number | null>
   /** Another market or timeframe is another chart. */
   marketKey: string

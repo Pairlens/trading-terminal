@@ -3,14 +3,14 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 
-import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 import { Button } from '@pairlens/ui/components/ui/button'
 import type {
   BuiltInIndicatorType,
+  Chart,
   ChartBar,
   ChartType,
   DrawingToolType,
-  FastFinancialChartRef,
   IndicatorInstanceInput,
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
@@ -80,7 +80,7 @@ export const Route = createFileRoute('/chart-test')({
 })
 
 function ChartTestPage() {
-  const chartRef = useRef<FastFinancialChartRef>(null)
+  const chartRef = useRef<Chart>(null)
   const [bars] = useState(() => generateMockBars(300))
   const [chartType, setChartType] = useState<ChartType>('candles')
   const [activeTool, setActiveTool] = useState<DrawingToolType | null>(null)
@@ -173,7 +173,6 @@ function ChartTestPage() {
           chartType={chartType}
           activeTool={activeTool}
           indicators={indicators}
-          controlled={{ indicators: true }}
           timeScale={{ rightOffset: 10 }}
           baselineConfig={{ baseValue: bars[0]?.close ?? 42000 }}
           series={[

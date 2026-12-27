@@ -40,13 +40,13 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Crosshair, Loader2 } from 'lucide-react'
 
-import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 import { usePanePair } from '@pairlens/plugin-sdk'
 import { cn } from '@pairlens/ui/lib/utils'
 import { TIMEFRAME_TO_MS } from '@pairlens/shared/timeframe'
 import type {
+  Chart,
   ChartSeriesInput,
-  FastFinancialChartRef,
   PriceLine,
   PrimitivePaneRenderContext,
 } from '@pairlens/fast-financial-charts/types'
@@ -499,7 +499,7 @@ function LiquidationMapChart({
   const accounts = useFuturesAccounts()
   const { data: results } = useFuturesPositions(accounts)
 
-  const chartRef = useRef<FastFinancialChartRef | null>(null)
+  const chartRef = useRef<Chart | null>(null)
   const primitiveIdRef = useRef<string | null>(null)
 
   const timeframe = LIQUIDATION_WINDOW_TIMEFRAME[windowHours]
@@ -643,7 +643,7 @@ function LiquidationMapChart({
     ]
   }, [candles, bands, lastClose, pairKey, theme.downCandle, theme.upCandle])
 
-  const handleReady = useCallback((ref: FastFinancialChartRef) => {
+  const handleReady = useCallback((ref: Chart) => {
     chartRef.current = ref
     if (primitiveIdRef.current) ref.removePrimitive(primitiveIdRef.current)
     primitiveIdRef.current = ref.addPrimitive({

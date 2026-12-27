@@ -1,12 +1,12 @@
 ---
 title: Fast Financial Charts
 searchTitle: Fast Financial Charts, a charting library
-description: Use the WebGL2 charting engine that powers Pairlens in your own app. Free, MIT-licensed, with 91 indicators, drawings, multi-pane layouts, and an MCP tool surface.
+description: The WebGL2 chart engine of Pairlens for your own app, in React, Svelte, Solid, Vue, Angular or plain TypeScript. Free and MIT-licensed.
 group: builders
 order: 5
 eyebrow: For builders
 updated: 27 DEC 2026
-readTime: 3 min read
+readTime: 5 min read
 ---
 
 import { CodeTabs } from '@/components/docs/mdx/CodeTabs.tsx'
@@ -25,78 +25,260 @@ by the library itself.
 
 ## Install
 
+The chart is one package with no dependencies, written in plain TypeScript.
+React, Svelte, Solid, Vue and Angular each have a small package around it that
+works the way that framework does. Pick yours:
+
 <CodeTabs
   client:visible
   tabs={[
-    { label: 'bun', code: '$ bun add @pairlens/fast-financial-charts' },
-    { label: 'pnpm', code: '$ pnpm add @pairlens/fast-financial-charts' },
-    { label: 'npm', code: '$ npm i @pairlens/fast-financial-charts' },
+    {
+      label: 'React',
+      code: '$ npm i @pairlens/fast-financial-charts\n$ npm i @pairlens/fast-financial-charts-react',
+    },
+    {
+      label: 'Svelte',
+      code: '$ npm i @pairlens/fast-financial-charts\n$ npm i @pairlens/fast-financial-charts-svelte',
+    },
+    {
+      label: 'Solid',
+      code: '$ npm i @pairlens/fast-financial-charts\n$ npm i @pairlens/fast-financial-charts-solid',
+    },
+    {
+      label: 'Vue',
+      code: '$ npm i @pairlens/fast-financial-charts\n$ npm i @pairlens/fast-financial-charts-vue',
+    },
+    {
+      label: 'Angular',
+      code: '$ npm i @pairlens/fast-financial-charts\n$ npm i @pairlens/fast-financial-charts-angular',
+    },
+    {
+      label: 'TypeScript',
+      code: '$ npm i @pairlens/fast-financial-charts',
+    },
   ]}
 />
 
-Published to NPM, semver-versioned, MIT.
+`pnpm add`, `yarn add` and `bun add` take the same names.
+
+| Package                                   | What is in it              | Needs                |
+| ----------------------------------------- | -------------------------- | -------------------- |
+| `@pairlens/fast-financial-charts`         | The chart                  | Nothing              |
+| `@pairlens/fast-financial-charts-react`   | Components and hooks       | React 19             |
+| `@pairlens/fast-financial-charts-svelte`  | Components                 | Svelte 5.40 or newer |
+| `@pairlens/fast-financial-charts-solid`   | Components                 | Solid 2              |
+| `@pairlens/fast-financial-charts-vue`     | Components and composables | Vue 3.5 or newer     |
+| `@pairlens/fast-financial-charts-angular` | Components                 | Angular 21 or newer  |
+
+They have the same version number and come out together. All of them are ES
+modules with type declarations, so there is no loader to add. Bundlers need no
+configuration either, with one exception: Angular's own builder wants
+[one line for the worker](https://github.com/Pairlens/fast-financial-charts/tree/main/packages/angular#the-worker-for-the-indicators)
+that computes the indicators.
 
 <Callout type="note">
-  The package ships TypeScript source: entry points resolve to `.ts`/`.tsx`
-  files. Use a bundler that understands TypeScript (Vite, esbuild, Bun, Rspack,
-  webpack + TS loader). With Vite, exclude `@pairlens/fast-financial-charts`
-  from `optimizeDeps` so the indicator Web Worker (`new Worker(new URL(...))`)
-  resolves correctly.
+  On 2.x, React was part of the chart package. The [upgrade
+  guide](https://github.com/Pairlens/fast-financial-charts/blob/main/docs/UPGRADE-3.0.md)
+  is short: for most React apps it is one more package and one other import.
 </Callout>
 
-## Quick start (React)
+## Quick start
 
-React bindings live under the `@pairlens/fast-financial-charts/react` entry point. The core
-engine has no React dependency at all; React 19+ is only needed for the
-`/react` entries.
+The same chart six times: candles with an EMA over them, an RSI in a pane below,
+and trades that move the last candle. `bars` is a list of
+`{ ts, open, high, low, close, volume }` with `ts` in milliseconds.
+`listenToTrades` stands for your own feed: it calls the chart for every trade
+and returns how to stop.
+
+### React
 
 ```tsx
-import { useRef } from 'react'
-import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
-import type { FastFinancialChartRef } from '@pairlens/fast-financial-charts/types'
+import { useEffect, useState } from 'react'
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
+import type { Chart, ChartBar } from '@pairlens/fast-financial-charts'
 
-export function PairChart({ bars }) {
-  const chartRef = useRef<FastFinancialChartRef>(null)
+export function PairChart({ bars }: { bars: Array<ChartBar> }) {
+  const [chart, setChart] = useState<Chart | null>(null)
+
+  // Trades go straight to the chart: nothing renders for a price.
+  useEffect(() => {
+    if (chart) return listenToTrades('BTC-USD', chart.applyTick)
+  }, [chart])
 
   return (
     <FastFinancialChart
-      ref={chartRef}
-      style={{ height: '100%' }} // the chart fills its container, size it
-      series={[{ id: 'BTC-USD', label: 'BTC/USD', bars, pricePrecision: 2 }]}
-      timeframe="1m"
+      ref={setChart}
+      style={{ height: 420 }}
+      series={[{ id: 'BTC-USD', bars }]}
+      timeframe="1h"
       indicators={[
-        {
-          type: 'EMA',
-          seriesId: 'BTC-USD',
-          params: { period: 21 },
-          pane: 'overlay',
-        },
-        {
-          type: 'RSI',
-          seriesId: 'BTC-USD',
-          params: { period: 14 },
-          pane: 'separate',
-        },
+        { type: 'EMA', seriesId: 'BTC-USD', params: { period: 21 } },
+        { type: 'RSI', seriesId: 'BTC-USD', params: { period: 14 } },
       ]}
     />
   )
 }
 ```
 
-## Live ticks: the imperative hot path
+### Svelte
 
-For high-frequency feeds, push updates through the ref; ticks mutate the last
-bar in place (or roll into a new one) without a React re-render:
+```svelte
+<script lang="ts">
+  import { FastFinancialChart } from '@pairlens/fast-financial-charts-svelte'
+  import type { Chart, ChartBar } from '@pairlens/fast-financial-charts'
+
+  let { bars }: { bars: Array<ChartBar> } = $props()
+  let chart = $state.raw<Chart | null>(null)
+
+  // Trades go straight to the chart: nothing on the page runs for a price.
+  $effect(() => {
+    if (chart) return listenToTrades('BTC-USD', chart.applyTick)
+  })
+</script>
+
+<FastFinancialChart
+  bind:chart
+  style="height: 420px"
+  series={[{ id: 'BTC-USD', bars }]}
+  timeframe="1h"
+  indicators={[
+    { type: 'EMA', seriesId: 'BTC-USD', params: { period: 21 } },
+    { type: 'RSI', seriesId: 'BTC-USD', params: { period: 14 } },
+  ]}
+/>
+```
+
+### Solid
 
 ```tsx
-chartRef.current?.applyTick({
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-solid'
+import type { ChartBar } from '@pairlens/fast-financial-charts'
+
+export const PairChart = (props: { bars: Array<ChartBar> }) => (
+  <FastFinancialChart
+    style={{ height: '420px' }}
+    series={[{ id: 'BTC-USD', bars: props.bars }]}
+    timeframe="1h"
+    indicators={[
+      { type: 'EMA', seriesId: 'BTC-USD', params: { period: 21 } },
+      { type: 'RSI', seriesId: 'BTC-USD', params: { period: 14 } },
+    ]}
+    // Trades go straight to the chart. What this returns is the clean-up.
+    onReady={(chart) => listenToTrades('BTC-USD', chart.applyTick)}
+  />
+)
+```
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-vue'
+import type { Chart, ChartBar } from '@pairlens/fast-financial-charts'
+
+defineProps<{ bars: Array<ChartBar> }>()
+
+// Trades go straight to the chart: nothing on the page renders for a price.
+const listen = (chart: Chart, onCleanup: (stop: () => void) => void) =>
+  onCleanup(listenToTrades('BTC-USD', chart.applyTick))
+</script>
+
+<template>
+  <FastFinancialChart
+    style="height: 420px"
+    :series="[{ id: 'BTC-USD', bars }]"
+    timeframe="1h"
+    :indicators="[
+      { type: 'EMA', seriesId: 'BTC-USD', params: { period: 21 } },
+      { type: 'RSI', seriesId: 'BTC-USD', params: { period: 14 } },
+    ]"
+    @ready="listen"
+  />
+</template>
+```
+
+### Angular
+
+```ts
+import { Component, effect, input, viewChild } from '@angular/core'
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-angular'
+import type { ChartBar } from '@pairlens/fast-financial-charts'
+
+@Component({
+  selector: 'app-pair-chart',
+  imports: [FastFinancialChart],
+  template: `
+    <fast-financial-chart
+      style="height: 420px"
+      [series]="[{ id: 'BTC-USD', bars: bars() }]"
+      timeframe="1h"
+      [indicators]="[
+        { type: 'EMA', seriesId: 'BTC-USD', params: { period: 21 } },
+        { type: 'RSI', seriesId: 'BTC-USD', params: { period: 14 } },
+      ]"
+    />
+  `,
+})
+export class PairChart {
+  readonly bars = input.required<Array<ChartBar>>()
+  private readonly view = viewChild(FastFinancialChart)
+
+  constructor() {
+    // Trades go straight to the chart: nothing on the page renders for a price.
+    effect((onCleanup) => {
+      const chart = this.view()?.chart()
+      if (chart) onCleanup(listenToTrades('BTC-USD', chart.applyTick))
+    })
+  }
+}
+```
+
+### Plain TypeScript
+
+```ts
+import { createChart } from '@pairlens/fast-financial-charts'
+
+// The chart fills its element, so give that a height.
+const chart = createChart(document.querySelector('#chart')!, {
+  series: [{ id: 'BTC-USD', bars }],
+  timeframe: '1h',
+  indicators: [
+    { type: 'EMA', seriesId: 'BTC-USD', params: { period: 21 } },
+    { type: 'RSI', seriesId: 'BTC-USD', params: { period: 14 } },
+  ],
+})
+
+const stop = listenToTrades('BTC-USD', chart.applyTick)
+
+chart.setOptions({ chartType: 'line' }) // any option, at any time
+
+// When the page moves on:
+stop()
+chart.destroy()
+```
+
+Every option of `createChart` is a prop with the same name in the other five, and
+the callbacks are events in Vue and outputs in Angular.
+Building with something else? A wrapper is about thirty lines, and
+[the API guide has one](https://github.com/Pairlens/fast-financial-charts/blob/main/docs/API.md#a-wrapper-for-another-framework)
+to start from.
+
+## Live ticks: the hot path
+
+Prices do not go through props. They go to the chart itself, which is what
+`createChart` returns and what every component hands you. A trade within the last
+candle rewrites that one candle on the graphics card, and nothing else on your
+page renders:
+
+```ts
+chart.applyTick({
   seriesId: 'BTC-USD',
   ts: Date.now(),
   price: 64020.5,
   volume: 0.12,
 })
 
-chartRef.current?.applyTicks(batchOfTicks) // burst ingestion for batched feeds
+chart.applyTicks(batchOfTicks) // many at once, for busy feeds
 ```
 
 ## What's in the box
@@ -122,32 +304,40 @@ chartRef.current?.applyTicks(batchOfTicks) // burst ingestion for batched feeds
 
 ## Entry points
 
-Targeted imports keep bundles small (`sideEffects: false`):
+A page with a chart loads about 51 kB (brotli), with all indicators and drawing
+tools in it. The rest of the chart package loads only when you import it:
 
-| Entry point                                  | What it exports                                   |
-| -------------------------------------------- | ------------------------------------------------- |
-| `@pairlens/fast-financial-charts`            | Core engine (no React), theme tokens              |
-| `@pairlens/fast-financial-charts/react`      | `<FastFinancialChart />`, `<DepthChart />`, hooks |
-| `@pairlens/fast-financial-charts/types`      | All public types                                  |
-| `@pairlens/fast-financial-charts/mcp`        | MCP schema + executor                             |
-| `@pairlens/fast-financial-charts/theme`      | Theme presets and resolution                      |
-| `@pairlens/fast-financial-charts/indicators` | Indicator registry                                |
-| `@pairlens/fast-financial-charts/drawings`   | Drawing tools                                     |
+| Entry point                                   | What it exports                                                 |
+| --------------------------------------------- | --------------------------------------------------------------- |
+| `@pairlens/fast-financial-charts`             | `createChart`, the themes, every type                           |
+| `@pairlens/fast-financial-charts/types`       | Only the types                                                  |
+| `@pairlens/fast-financial-charts/depth-chart` | `createDepthChart`: the depth of an order book                  |
+| `@pairlens/fast-financial-charts/indicators`  | The formulas of the built-in indicators                         |
+| `@pairlens/fast-financial-charts/drawings`    | The shapes of the drawing tools                                 |
+| `@pairlens/fast-financial-charts/theme`       | Theme presets and resolution                                    |
+| `@pairlens/fast-financial-charts/mcp`         | The MCP schema and its executor                                 |
+| `@pairlens/fast-financial-charts/worker`      | What a worker file of your own imports, for the Angular builder |
+
+The five framework packages have one entry point each, with
+`FastFinancialChart` and `DepthChart` in it.
 
 ## Theming
 
 Pass a partial theme and override only what you need, or start from a preset:
 
-```tsx
+```ts
 import { getThemePreset } from '@pairlens/fast-financial-charts/theme'
-;<FastFinancialChart theme={getThemePreset('dark')} />
+
+chart.setOptions({ theme: getThemePreset('dark') })
 ```
+
+In a component it is the `theme` prop.
 
 Runtime theme updates only trigger the relevant overlay redraw paths.
 
 <Callout type="note">
   Inside the terminal, `@pairlens/fast-financial-charts` and
-  `@pairlens/fast-financial-charts/react` are also plugin runtime modules;
+  `@pairlens/fast-financial-charts-react` are also plugin runtime modules;
   plugins mark them as build externals and the host provides its own instances,
   so the WebGL engine is never duplicated into a plugin bundle. See the [Plugin
   SDK](/docs/plugin-sdk).
@@ -164,8 +354,8 @@ Runtime theme updates only trigger the relevant overlay redraw paths.
     },
     {
       title: 'Read the full API',
-      note: 'In the README on GitHub',
-      href: 'https://github.com/Pairlens/fast-financial-charts#readme',
+      note: 'In the API guide on GitHub',
+      href: 'https://github.com/Pairlens/fast-financial-charts/blob/main/docs/API.md',
     },
     {
       title: 'See it running',

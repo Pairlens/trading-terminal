@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 1
 eyebrow: For builders
-updated: 16 DEC 2026
+updated: 27 DEC 2026
 readTime: 4 min read
 ---
 
@@ -73,10 +73,10 @@ bun run package   # zips manifest.json + module.js (+ styles.css if present)
 The output is a single `.zip`. That is the distributable unit.
 
 <Callout type="note">
-  Mark React, `@pairlens/plugin-sdk`, `@pairlens/ui`, and
-  `@pairlens/fast-financial-charts` as build externals. The host provides them
-  at runtime, so bundling your own copies bloats the package and duplicates the
-  WebGL chart engine.
+  Mark React, `@pairlens/plugin-sdk`, `@pairlens/ui`,
+  `@pairlens/fast-financial-charts` and `@pairlens/fast-financial-charts-react`
+  as build externals. The host provides them at runtime, so bundling your own
+  copies bloats the package and duplicates the WebGL chart engine.
 </Callout>
 
 ## Load it

@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type {
-  FastFinancialChartRef,
+  Chart,
   IndicatorParams,
 } from '@pairlens/fast-financial-charts/types'
 
@@ -31,7 +31,7 @@ export function useRowValues({
   chartKey,
 }: {
   listRef: RefObject<HTMLElement | null>
-  chartRef: RefObject<FastFinancialChartRef | null>
+  chartRef: RefObject<Chart | null>
   /** In the order of the `data-row` elements inside the list. */
   rows: ReadonlyArray<ValueRow>
   /** Changes with the candles underneath: pair, venue, timeframe. */

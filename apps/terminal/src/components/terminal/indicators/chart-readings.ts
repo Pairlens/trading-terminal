@@ -11,8 +11,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type {
+  Chart,
   ChartEvent,
-  FastFinancialChartRef,
   IndicatorValuePoint,
 } from '@pairlens/fast-financial-charts/types'
 
@@ -69,7 +69,7 @@ function pointAt(
 const NOTHING: ReadonlyMap<string, number | null> = new Map()
 
 export function useChartReadings(
-  chartRef: RefObject<FastFinancialChartRef | null>,
+  chartRef: RefObject<Chart | null>,
   events: ChartEvents,
 ): ReadonlyMap<string, number | null> {
   const [readings, setReadings] = useState(NOTHING)

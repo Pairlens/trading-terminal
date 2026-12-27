@@ -157,6 +157,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
     setIndicatorPaletteOpen,
     setTimeframe,
     setMarket,
+    handleActiveToolChange,
     handleChartViewportChange,
     handleDrawingsChange,
     handleChartReady,
@@ -443,7 +444,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
             onContextMenu={setContextMenuState}
             setupId={setupId}
             onSetup={setSetupId}
-            onActiveToolChange={applyTool}
+            onActiveToolChange={handleActiveToolChange}
             onRequestTextInput={handleRequestTextInput}
             onViewportChange={handleChartViewportChange}
             onDrawingsChange={handleDrawingsChange}

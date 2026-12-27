@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { createDefaultDrawingRegistry } from '@pairlens/fast-financial-charts/drawings'
+import { createDefaultIndicatorRegistry } from '@pairlens/fast-financial-charts/indicators'
 import { describe, expect, test } from 'bun:test'
 import { drawnWith, firstDrawings } from '../bench'
 import { HOUSE, OUTFITS, contrast, onGround } from '../look'
@@ -20,34 +20,8 @@ import {
 import { codeOf } from '../play/recipe'
 import { SETS, isOurs, surprise, turns } from '../play/sets'
 import { UNDER, boxAt, folded, follow, wayAt } from '../play/stage'
-import type {
-  ChartBar,
-  DrawingShapeDefinition,
-  IndicatorPane,
-  SyncIndicatorComputeFn,
-} from '@pairlens/fast-financial-charts'
+import type { ChartBar, IndicatorType } from '@pairlens/fast-financial-charts'
 import type { Room } from '../play/stage'
-
-const LIBRARY = dirname(
-  fileURLToPath(import.meta.resolve('@pairlens/fast-financial-charts')),
-)
-const { createDefaultIndicatorRegistry } = (await import(
-  join(LIBRARY, 'core/indicators/registry.js')
-)) as {
-  createDefaultIndicatorRegistry: () => {
-    get: (type: string) => {
-      pane: IndicatorPane
-      compute: SyncIndicatorComputeFn
-    }
-  }
-}
-const { createDefaultDrawingRegistry } = (await import(
-  join(LIBRARY, 'core/drawings/registry.js')
-)) as {
-  createDefaultDrawingRegistry: () => {
-    get: (type: string) => DrawingShapeDefinition | undefined
-  }
-}
 
 const LOOKS = [HOUSE, ...OUTFITS]
 
@@ -55,10 +29,10 @@ describe('the indicators to pick from', () => {
   const registry = createDefaultIndicatorRegistry()
   const bars = makeBars(500)
   /** A short word for everything it draws. */
-  const drawn = (type: string, params: Record<string, number>) =>
+  const drawn = (type: IndicatorType, params: Record<string, number>) =>
     Bun.hash(
       JSON.stringify(
-        registry.get(type).compute({ bars, params, timeframeMs: 60_000 }),
+        registry.get(type)?.compute({ bars, params, timeframeMs: 60_000 }),
       ),
     )
 
@@ -70,7 +44,7 @@ describe('the indicators to pick from', () => {
 
   for (const { type, name, pane, dials } of ALL)
     test(`${name}: every number does something`, () => {
-      expect(registry.get(type).pane).toBe(pane)
+      expect(registry.get(type)?.pane).toBe(pane)
       const start = paramsOf({ type, ink: 0 })
       const before = drawn(type, start)
       for (const { key, start: from, min, max } of dials) {

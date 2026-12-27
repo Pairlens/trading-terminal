@@ -1,4 +1,4 @@
-// @pairlens/fast-financial-charts shim — exposes the host app's chart engine to dynamically
+// @pairlens/fast-financial-charts shim — exposes the host app's charts to dynamically
 // loaded plugins. Plugins import `@pairlens/fast-financial-charts` as an external; the import
 // map resolves it here. Re-exporting the host instance avoids duplicating the
 // WebGL engine into every plugin bundle.
@@ -11,5 +11,6 @@ export const {
   DARK_THEME_TOKENS,
   LIGHT_THEME_TOKENS,
   getThemePreset,
-  ChartEngine,
+  createChart,
+  diffOptions,
 } = C

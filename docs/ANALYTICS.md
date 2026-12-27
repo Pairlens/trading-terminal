@@ -76,7 +76,7 @@ below rides that posture, so declining costs no measurement.
 | /ai                  | `ask_example_opened` (example)                                                                                                                          |
 | /plugins             | `plugin_family_switched` (family, on), `plugin_searched` (found), `theme_previewed` (theme, mode)                                                       |
 | Consideration        | `faq_opened` (question), `license_question_picked` (question)                                                                                           |
-| /charts              | `chart_skin_changed` (control, value), `code_example_viewed`                                                                                            |
+| /charts              | `chart_skin_changed` (control, value), `code_example_viewed` (example, framework)                                                                       |
 | Docs                 | `docs_search_opened` (hotkey-vs-field) → `docs_search_selected` (target), `docs_agent_asked`, `docs_feedback_given` (page, helpful)                     |
 | Affiliates           | `affiliate_tier_picked` → `affiliate_venue_toggled` → `affiliate_code_sent` → `affiliate_link_saved` (tier, venue_count, how) → `affiliate_link_copied` |
 | Affiliates, not live | `affiliate_claim_refused` (reason), `affiliate_claim_copied` (a message for X: tier, venue_count)                                                       |

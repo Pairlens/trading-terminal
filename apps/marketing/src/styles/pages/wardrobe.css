@@ -229,7 +229,7 @@
   }
 
   /* What the library draws them with stays out of it. */
-  .wardrobe-chart[data-own] [data-candles] {
+  .wardrobe-chart[data-own] [data-chart-layer='candles'] {
     opacity: 0;
   }
 

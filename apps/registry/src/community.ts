@@ -87,6 +87,7 @@ const BUILD_EXTERNALS = [
   '@pairlens/plugin-sdk',
   '@pairlens/ui',
   '@pairlens/fast-financial-charts',
+  '@pairlens/fast-financial-charts-react',
   '@pairlens/fast-financial-charts/react',
 ]
 
