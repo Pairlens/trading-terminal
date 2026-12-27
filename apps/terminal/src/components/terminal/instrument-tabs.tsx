@@ -270,7 +270,7 @@ const OtherTab = memo(function OtherTab({
         {price != null && (
           <span
             className={cn(
-              'font-mono text-xs font-normal tabular-nums transition-colors duration-300',
+              'font-mono text-xs font-normal tabular-nums',
               TICK_CLASS[direction ?? 'none'],
             )}
           >

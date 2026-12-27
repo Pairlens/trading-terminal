@@ -38,6 +38,7 @@ export {
 } from './order-request'
 export { CandleBuffer } from './candle-buffer'
 export { aggregateCandles } from './candle-aggregator'
+export { BEAT_MS, Beat, beat } from './beat'
 export {
   StreamThrottle,
   type ThrottleMode,

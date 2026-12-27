@@ -26,6 +26,16 @@ type UseTickerStreamOptions = {
   market: string
   pairKey: string
   enabled?: boolean
+  /**
+   * Also hand out a frame that repeats the price on screen.
+   *
+   * Venues send one whenever the best bid, the volume or the day's high
+   * changes, none of which is in a snapshot, so on a busy pair most frames
+   * repeat the last one and drawing them again is work for nothing. Only the
+   * chart needs them: it puts each on top of its last candle, and their time
+   * is what opens the next one.
+   */
+  everyFrame?: boolean
 }
 
 type UseTickerStreamResult = {
@@ -56,6 +66,14 @@ const sameTradingStatus = (
     a.reason === b.reason &&
     a.sinceMs === b.sinceMs)
 
+/**
+ * Whether two tickers read the same. The time is left out: nobody sees it.
+ */
+export const readsTheSame = (a: TickerSnapshot, b: TickerSnapshot): boolean =>
+  a.last === b.last &&
+  a.change24h === b.change24h &&
+  a.tradingStatus === b.tradingStatus
+
 const mapStatus = (
   mdStatus: MarketDataStatus,
   enabled: boolean,
@@ -74,7 +92,7 @@ const mapStatus = (
 export function useTickerStream(
   options: UseTickerStreamOptions,
 ): UseTickerStreamResult {
-  const { market, pairKey, enabled = true } = options
+  const { market, pairKey, enabled = true, everyFrame = false } = options
 
   const { subscribeTicker, status: mdStatus, streamVersion } = useMarketData()
 
@@ -120,12 +138,15 @@ export function useTickerStream(
       if (!sameTradingStatus(statusRef.current, status)) {
         statusRef.current = status
       }
-      setTicker({
+      const next: TickerSnapshot = {
         last,
         ...(isFiniteNumber(change24h) ? { change24h } : {}),
         ts: isFiniteNumber(ts) ? ts : Date.now(),
         ...(statusRef.current ? { tradingStatus: statusRef.current } : {}),
-      })
+      }
+      setTicker((held) =>
+        held && !everyFrame && readsTheSame(held, next) ? held : next,
+      )
       setStreamError(null)
     })
 
@@ -134,6 +155,7 @@ export function useTickerStream(
     }
   }, [
     enabled,
+    everyFrame,
     market,
     normalizedPairKey,
     subscribeTicker,

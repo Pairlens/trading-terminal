@@ -241,7 +241,7 @@ function SinceLaunch({ token }: { token: LaunchpadToken }) {
 }
 
 /** The bolt where one press can buy, a chart where it can only be looked at. */
-export function RowAction({
+export const RowAction = memo(function RowAction({
   quickBuy,
   quickBuySol,
   token,
@@ -264,7 +264,7 @@ export function RowAction({
       <CandlestickChart className="size-4" strokeWidth={2} />
     </span>
   )
-}
+})
 
 /** The name, or the launchpad when the name only repeats the ticker. */
 export function subnameOf(token: LaunchpadToken): string {
@@ -348,8 +348,17 @@ export function Volume({
   )
 }
 
-/** What is wrong with it, how many hold it, where it talks. */
-function TokenFacts({ token }: { token: LaunchpadToken }) {
+/**
+ * What is wrong with it, how many hold it, where it talks.
+ *
+ * Kept while the token is the same: a row renders every time its age moves on,
+ * and that is all that changed then.
+ */
+const TokenFacts = memo(function TokenFacts({
+  token,
+}: {
+  token: LaunchpadToken
+}) {
   const { t } = useTranslation()
   const { telegram, twitter, website } = token.socials
 
@@ -385,7 +394,7 @@ function TokenFacts({ token }: { token: LaunchpadToken }) {
       )}
     </>
   )
-}
+})
 
 /** The same answer as the card it opens, down to the words. */
 function TokenVerdict({ token }: { token: LaunchpadToken }) {
@@ -492,7 +501,7 @@ export function TokenLink({
  * shrinks the image back into the row. Under reduced motion the id is dropped
  * and the lightbox simply fades.
  */
-export function TokenPicture({
+export const TokenPicture = memo(function TokenPicture({
   className,
   radius = 11,
   stage,
@@ -556,4 +565,4 @@ export function TokenPicture({
       />
     </>
   )
-}
+})

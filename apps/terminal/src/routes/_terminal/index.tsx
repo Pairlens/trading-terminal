@@ -20,6 +20,7 @@ import { WorkspaceProvider, useWorkspace } from '@/lib/layout/workspace-context'
 import { useApplyPreset } from '@/lib/layout/use-apply-preset'
 import { useRoutePresets } from '@/lib/layout/use-route-presets'
 import { track } from '@/lib/analytics-events'
+import { afterPaint } from '@/lib/after-paint'
 import { usePairlens } from '@/lib/pairlens-provider'
 import {
   DEFAULT_DISCOVERY_SECTION,
@@ -151,14 +152,26 @@ function DiscoveryBoard() {
     void navigate({ to: '/', search: { section: active }, replace: true })
   }, [preset, requestedSection, active, navigate])
 
+  // The tab answers the press at once and its board follows: building one is
+  // the most the terminal ever does in one go. Two quick presses build only
+  // the second.
+  const [pressed, setPressed] = useState<DiscoverySectionId | null>(null)
+  if (pressed === active) setPressed(null)
+  const building = useRef<(() => void) | null>(null)
   const selectSection = useCallback(
     (id: DiscoverySectionId) => {
-      setRemembered(id)
+      setPressed(id)
       track('discovery_section_selected', { section: id })
-      void navigate({ to: '/', search: { section: id }, replace: true })
+      building.current?.()
+      building.current = afterPaint(() => {
+        building.current = null
+        setRemembered(id)
+        void navigate({ to: '/', search: { section: id }, replace: true })
+      })
     },
     [navigate, setRemembered],
   )
+  useEffect(() => () => building.current?.(), [])
 
   const workspace = discoveryWorkspaceFor(active)
   const [reached, setReached] = useState<DiscoverySectionId | null>(null)
@@ -180,7 +193,7 @@ function DiscoveryBoard() {
           <main className={PAGE_FRAME}>
             <DiscoveryTopBar
               sections={sections}
-              activeSection={active}
+              activeSection={pressed ?? active}
               onSelectSection={selectSection}
               onReorderSections={reorder}
               onReachSection={setReached}

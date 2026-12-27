@@ -469,7 +469,7 @@ const VenueRow = memo(function VenueRow({
         <>
           <span
             className={cn(
-              'tick-cell justify-self-end font-mono text-xs tabular-nums transition-colors duration-700',
+              'tick-cell justify-self-end font-mono text-xs tabular-nums',
               direction === 'up'
                 ? 'tick-up text-up'
                 : direction === 'down'

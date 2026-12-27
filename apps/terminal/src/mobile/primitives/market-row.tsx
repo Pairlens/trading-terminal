@@ -134,9 +134,9 @@ const Quote = memo(function Quote({
       <span className="block">
         <span
           className={cn(
-            'inline-block text-[15px] leading-[1.3] font-medium transition-colors duration-700',
-            tick === 'up' && 'text-up duration-0',
-            tick === 'down' && 'text-down duration-0',
+            'inline-block text-[15px] leading-[1.3] font-medium',
+            tick === 'up' && 'text-up',
+            tick === 'down' && 'text-down',
             !quote && 'text-quiet',
           )}
           data-row="price"

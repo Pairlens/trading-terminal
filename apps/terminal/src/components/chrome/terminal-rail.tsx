@@ -29,15 +29,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@pairlens/ui/components/ui/dropdown-menu'
+import { useActiveSection } from './active-section'
 import { RailButton } from './rail-button'
 import { RAIL_SEPARATOR } from './rail-chrome'
 import { useTradedClass } from './use-traded-class'
 import type { ReactNode } from 'react'
-import type {
-  InstrumentClass,
-  InstrumentRef,
-} from '@pairlens/shared/market-ref'
-import type { RailSection } from './rail-chrome'
 
 import { AssistantSidebarBubbleItem } from '@/components/assistant-dock/assistant-sidebar-bubble'
 import { ResearchRailItem } from '@/components/research-page/research-rail-item'
@@ -47,37 +43,29 @@ import {
   PredictionAvatar,
 } from '@/components/pair-picker/pair-avatar'
 import { useKeybindingLabels } from '@/hooks/use-keybindings'
+import { usePersistedState } from '@/hooks/use-persisted-state'
+import { DESKTOP_CTA_SEEN_KEY } from '@/lib/desktop-download'
 import { chartTargetFor } from '@/lib/market-ref/link'
 import { isHosted } from '@/lib/platform'
 import { useRecentPairs } from '@/lib/recent-tickers'
+import { useDesktopCtaStore } from '@/stores/desktop-cta-store'
 import { useAvailableUpdateCount } from '@/stores/plugin-updates-store'
+import { useShellStore } from '@/stores/shell-store'
 
-type TerminalRailProps = {
-  active: RailSection
-  workspaceTreeOpen: boolean
-  onToggleWorkspaceTree: () => void
-  /** The one-time dot on the desktop button, until its dialog was read once. */
-  desktopCtaSeen: boolean
-  onOpenDesktopCta: () => void
-  onOpenFeedback: () => void
+/**
+ * It renders when the section changes. What follows the pair on the chart (the
+ * logo's price tag, the Charts mark and its list) reads it for itself.
+ */
+export function TerminalRail({
+  children,
+}: {
   /** The account menu, at the foot. */
   children: ReactNode
-}
-
-export function TerminalRail({
-  active,
-  workspaceTreeOpen,
-  onToggleWorkspaceTree,
-  desktopCtaSeen,
-  onOpenDesktopCta,
-  onOpenFeedback,
-  children,
-}: TerminalRailProps) {
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const shortcut = useKeybindingLabels()
-  const [recentPairs] = useRecentPairs()
-  const tradedClass = useTradedClass()
+  const active = useActiveSection()
 
   return (
     <nav
@@ -86,15 +74,7 @@ export function TerminalRail({
       // clips, and the assistant's line flies out of this box.
       className="no-scrollbar relative z-20 flex h-full w-[60px] shrink-0 flex-col items-center gap-1 bg-background pt-[13px] pb-3 [@media(max-height:690px)]:overflow-y-auto"
     >
-      {/* Not a control: a place to be glad to be here. The price in the lenses
-          wears the class you are trading, and the shades only drop for somebody
-          who rests on the logo itself for five seconds. */}
-      <Logo
-        glasses
-        peek="rest"
-        asset={tradedClass}
-        className="mb-[13px] w-[34px] shrink-0"
-      />
+      <RailLogo />
 
       <RailButton
         label={t('nav.pairs')}
@@ -106,8 +86,6 @@ export function TerminalRail({
       />
       <ChartsRailItem
         active={active === 'charts'}
-        tradedClass={tradedClass}
-        recentPairs={recentPairs}
         shortcut={shortcut('navigation.charts')}
       />
       {/* The default placement, and the only one the shell hosts itself. The
@@ -172,19 +150,9 @@ export function TerminalRail({
       />
 
       <hr className={RAIL_SEPARATOR} />
-      <RailButton
-        label={t('layout.workspaces')}
-        icon={Layers}
-        section="workspaces"
+      <WorkspacesRailItem
         active={active === 'workspaces'}
-        aria-expanded={workspaceTreeOpen}
-        className={
-          workspaceTreeOpen && active !== 'workspaces'
-            ? 'bg-card text-foreground'
-            : undefined
-        }
         shortcut={shortcut('navigation.workspaceTree')}
-        onClick={onToggleWorkspaceTree}
       />
       <RailButton
         label={t('nav.workspaceStore')}
@@ -196,22 +164,68 @@ export function TerminalRail({
       />
 
       <span className="min-h-2 flex-1" />
-      {isHosted && (
-        <RailButton
-          label={t('nav.getDesktopApp')}
-          icon={MonitorDown}
-          data-message-home="desktop-app"
-          badge={desktopCtaSeen ? null : <NewDot />}
-          onClick={onOpenDesktopCta}
-        />
-      )}
+      {isHosted && <DesktopAppRailItem />}
       <RailButton
         label={t('nav.feedback')}
         icon={Bug}
-        onClick={onOpenFeedback}
+        onClick={() => useShellStore.getState().setFeedbackOpen(true)}
       />
       {children}
     </nav>
+  )
+}
+
+/**
+ * Not a control: a place to be glad to be here. The price in the lenses wears
+ * the class you are trading, and the shades only drop for somebody who rests on
+ * the logo itself for five seconds.
+ */
+function RailLogo() {
+  return (
+    <Logo
+      glasses
+      peek="rest"
+      asset={useTradedClass()}
+      className="mb-[13px] w-[34px] shrink-0"
+    />
+  )
+}
+
+function WorkspacesRailItem({
+  active,
+  shortcut,
+}: {
+  active: boolean
+  shortcut: string
+}) {
+  const { t } = useTranslation()
+  const open = useShellStore((state) => state.workspaceTreeOpen)
+  const toggle = useShellStore((state) => state.toggleWorkspaceTree)
+  return (
+    <RailButton
+      label={t('layout.workspaces')}
+      icon={Layers}
+      section="workspaces"
+      active={active}
+      aria-expanded={open}
+      className={open && !active ? 'bg-card text-foreground' : undefined}
+      shortcut={shortcut}
+      onClick={toggle}
+    />
+  )
+}
+
+function DesktopAppRailItem() {
+  const { t } = useTranslation()
+  const [seen] = usePersistedState<boolean>(DESKTOP_CTA_SEEN_KEY, false)
+  return (
+    <RailButton
+      label={t('nav.getDesktopApp')}
+      icon={MonitorDown}
+      data-message-home="desktop-app"
+      badge={seen ? null : <NewDot />}
+      onClick={() => useDesktopCtaStore.getState().setOpen(true)}
+    />
   )
 }
 
@@ -237,17 +251,15 @@ function PluginUpdateBadge() {
 
 function ChartsRailItem({
   active,
-  tradedClass,
-  recentPairs,
   shortcut,
 }: {
   active: boolean
-  tradedClass: InstrumentClass
-  recentPairs: Array<InstrumentRef>
   shortcut: string
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const tradedClass = useTradedClass()
+  const [recentPairs] = useRecentPairs()
 
   return (
     <DropdownMenu>

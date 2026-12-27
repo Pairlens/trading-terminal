@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { beat } from './beat'
+
 export type ThrottleMode = 'performance' | 'balanced' | 'energy-saver'
 
 export type ThrottleConfig = {
@@ -34,8 +36,24 @@ const CONFIGS: Record<ThrottleMode, ThrottleConfig> = {
 }
 
 /**
+ * Streams whose frames wait for the next beat even when they come after a
+ * silence, instead of going out the moment they arrive.
+ *
+ * A list holds one ticker per row and most rows trade less than once every
+ * interval, so nearly all of their frames come after a silence: each was a
+ * render of its own, sixty a second on a watchlist of thirty. A price that is
+ * a few hundredths of a second later is the same price. The first frame of a
+ * subscription never waits, and neither do the book and the candles of the
+ * chart, of which a board has one.
+ */
+const WAITS_FOR_BEAT: ReadonlySet<ThrottleStream> = new Set(['ticker'])
+
+/**
  * Client-side stream throttle. Wraps callbacks with rate limiting
  * to reduce re-renders and CPU usage.
+ *
+ * What has to wait is handed out on the shared `beat`, so that the frames of
+ * all streams reach React together and are drawn once.
  *
  * The interval is read dynamically from the current mode on every call,
  * so changing mode via setMode() takes effect immediately for all
@@ -43,13 +61,13 @@ const CONFIGS: Record<ThrottleMode, ThrottleConfig> = {
  */
 export class StreamThrottle {
   private mode: ThrottleMode = 'balanced'
-  /** Live wrapped callbacks with a possibly-pending trailing-edge timer. */
+  /** Live wrapped callbacks, each of which may have a frame waiting. */
   private reschedulers = new Set<() => void>()
 
   setMode(mode: ThrottleMode): void {
     if (mode === this.mode) return
     this.mode = mode
-    // Reschedule any pending trailing-edge timers under the new interval —
+    // Queue whatever is waiting again under the new interval —
     // otherwise a frame queued under the old (slower) mode keeps its stale
     // delay after switching to a faster mode.
     for (const reschedule of this.reschedulers) reschedule()
@@ -62,11 +80,11 @@ export class StreamThrottle {
   /**
    * Wrap a callback with throttling for the given stream type.
    *
-   * The returned function carries a `cancel()` that clears any pending
-   * trailing-edge timer. Callers MUST call it on unsubscribe — otherwise the
-   * pending timer fires after teardown and delivers a stale frame to the (now
-   * defunct) callback, which on a market switch shows the previous pair's last
-   * tick on the new pair, and leaks the timer + callback reference.
+   * The returned function carries a `cancel()` that drops the frame that is
+   * waiting. Callers MUST call it on unsubscribe — otherwise that frame still
+   * goes out after teardown, to the (now defunct) callback, which on a market
+   * switch shows the previous pair's last tick on the new pair, and leaks the
+   * callback reference.
    *
    * `options.immediate` marks frames that must never be queued and never
    * dropped. The lossiness above is right for frames that supersede each
@@ -90,24 +108,42 @@ export class StreamThrottle {
     callback: (data: T) => void,
     options: { immediate?: (data: T) => boolean } = {},
   ): ((data: T) => void) & { cancel: () => void } {
-    let lastCall = 0
+    /** When the last frame went out. A first frame never has to wait. */
+    let lastCall = -Infinity
     let pending: T | null = null
-    let timer: ReturnType<typeof setTimeout> | null = null
+    /** Takes the queued delivery off the clock. Null when none is queued. */
+    let unqueue: (() => void) | null = null
+
+    const drop = () => {
+      unqueue?.()
+      unqueue = null
+      pending = null
+    }
 
     const fire = () => {
-      timer = null
+      unqueue = null
       if (pending !== null) {
-        lastCall = Date.now()
-        callback(pending)
+        const data = pending
         pending = null
+        lastCall = performance.now()
+        callback(data)
+      }
+    }
+
+    const queue = () => {
+      const intervalMs = CONFIGS[this.mode][streamType]
+      if (intervalMs === 0) {
+        const timer = setTimeout(fire, 0)
+        unqueue = () => clearTimeout(timer)
+      } else {
+        unqueue = beat.at(lastCall + intervalMs, fire)
       }
     }
 
     const reschedule = () => {
-      if (!timer) return
-      clearTimeout(timer)
-      const intervalMs = CONFIGS[this.mode][streamType]
-      timer = setTimeout(fire, Math.max(0, lastCall + intervalMs - Date.now()))
+      if (!unqueue) return
+      unqueue()
+      queue()
     }
     this.reschedulers.add(reschedule)
 
@@ -115,12 +151,8 @@ export class StreamThrottle {
       // Never queued, never superseded — see `options.immediate`. Any frame
       // already queued IS superseded: a snapshot carries the whole state.
       if (options.immediate?.(data) === true) {
-        if (timer) {
-          clearTimeout(timer)
-          timer = null
-        }
-        pending = null
-        lastCall = Date.now()
+        drop()
+        lastCall = performance.now()
         callback(data)
         return
       }
@@ -130,38 +162,30 @@ export class StreamThrottle {
       if (intervalMs === 0) {
         // Drop any frame queued under a slower mode — it's older than `data`
         // and would otherwise fire after it, delivering out of order.
-        if (timer) {
-          clearTimeout(timer)
-          timer = null
-          pending = null
-        }
+        drop()
         callback(data)
         return
       }
 
-      const now = Date.now()
-      const elapsed = now - lastCall
+      const now = performance.now()
+      const rested = now - lastCall >= intervalMs
+      const waits = lastCall !== -Infinity && WAITS_FOR_BEAT.has(streamType)
 
-      if (elapsed >= intervalMs) {
+      // Not while one is queued, also when its time is up: the beat it goes
+      // out on is a few hundredths of a second away, and going ahead of it
+      // would keep a busy stream off the beat for good.
+      if (rested && !waits && !unqueue) {
         lastCall = now
-        // A newer frame supersedes any queued one; the timer (if any) no-ops.
-        pending = null
         callback(data)
       } else {
         pending = data
-        if (!timer) {
-          timer = setTimeout(fire, intervalMs - elapsed)
-        }
+        if (!unqueue) queue()
       }
     }
 
     wrapped.cancel = () => {
       this.reschedulers.delete(reschedule)
-      if (timer) {
-        clearTimeout(timer)
-        timer = null
-      }
-      pending = null
+      drop()
     }
 
     return wrapped

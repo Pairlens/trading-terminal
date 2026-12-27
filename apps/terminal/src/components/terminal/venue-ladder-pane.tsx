@@ -327,7 +327,7 @@ const VenueLadderRow = memo(function VenueLadderRow({
         <>
           <span
             className={cn(
-              'tick-cell flex items-center justify-end justify-self-end transition-colors duration-700',
+              'tick-cell flex items-center justify-end justify-self-end',
               isTopBid && 'text-up',
               bidTick === 'up' && 'tick-up',
               bidTick === 'down' && 'tick-down',
@@ -338,7 +338,7 @@ const VenueLadderRow = memo(function VenueLadderRow({
           </span>
           <span
             className={cn(
-              'tick-cell flex items-center justify-end justify-self-end transition-colors duration-700',
+              'tick-cell flex items-center justify-end justify-self-end',
               isTopAsk && 'text-down',
               askTick === 'up' && 'tick-up',
               askTick === 'down' && 'tick-down',

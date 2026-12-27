@@ -1,19 +1,13 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from 'react'
+import { createContext, useContext, useMemo, useState } from 'react'
 
 import { OmniSearchPalette } from './omni-search-palette'
 import type { ShortcutDefinition } from '@/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts'
 
+/** Not whether it is open: every top bar reads this, and would render for it. */
 type OmniSearchContextValue = {
-  isOpen: boolean
   open: () => void
   close: () => void
 }
@@ -27,8 +21,10 @@ export function OmniSearchProvider({
 }) {
   const [isOpen, setIsOpen] = useState(false)
 
-  const open = useCallback(() => setIsOpen(true), [])
-  const close = useCallback(() => setIsOpen(false), [])
+  const value = useMemo<OmniSearchContextValue>(
+    () => ({ open: () => setIsOpen(true), close: () => setIsOpen(false) }),
+    [],
+  )
 
   // The palette answers from anywhere, including while a field has focus —
   // it's the one shortcut that has to work mid-typing.
@@ -45,7 +41,7 @@ export function OmniSearchProvider({
   useKeyboardShortcuts(shortcuts)
 
   return (
-    <OmniSearchContext.Provider value={{ isOpen, open, close }}>
+    <OmniSearchContext.Provider value={value}>
       {children}
       <OmniSearchPalette open={isOpen} onOpenChange={setIsOpen} />
     </OmniSearchContext.Provider>
