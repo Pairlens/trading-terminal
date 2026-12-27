@@ -225,6 +225,7 @@ export const themeOf = (look: Look): ChartThemeInput => ({
   axisBackground: look.ground,
   grid: look.grid,
   axisText: look.axis,
+  axisLabelText: look.ground,
   upCandle: look.rises,
   downCandle: look.falls,
   crosshair: look.axis,
@@ -263,6 +264,9 @@ export const themeOf = (look: Look): ChartThemeInput => ({
     timeAxisHeight: 26,
     gridRows: 4,
     gridColumns: 6,
+    labelHeight: 20,
+    labelRadius: 5,
+    indicatorPanes: 'grow',
   },
 })
 

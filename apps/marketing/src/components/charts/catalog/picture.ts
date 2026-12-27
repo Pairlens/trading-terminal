@@ -117,6 +117,7 @@ export function indicatorPicture(
     params,
     timeframeMs: MINUTE,
   }) as Array<IndicatorValuePoint>
+  const { low, high } = rangeOf(seen(scene))
   const paper = new Paper(width, room, LINES, LETTERS)
   paper.draw((ctx) =>
     definition.presenter({
@@ -140,6 +141,7 @@ export function indicatorPicture(
       },
       compareMode: 'price',
       theme: THEME,
+      priceToY: (price) => room - ((price - low) / (high - low)) * room,
     }),
   )
   const drawn = String(paper)

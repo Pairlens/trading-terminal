@@ -5,7 +5,7 @@
     "": {
       "name": "pairlens",
       "dependencies": {
-        "@pairlens/fast-financial-charts": "2.2.0",
+        "@pairlens/fast-financial-charts": "2.3.0",
       },
       "devDependencies": {
         "@tanstack/eslint-config": "^0.5.0",
@@ -62,7 +62,7 @@
         "@fontsource/press-start-2p": "^6.0.0",
         "@fontsource/rye": "^6.0.0",
         "@pairlens/design-system": "workspace:*",
-        "@pairlens/fast-financial-charts": "2.2.0",
+        "@pairlens/fast-financial-charts": "2.3.0",
         "@pairlens/shared": "workspace:*",
         "@tailwindcss/vite": "^4.3.5",
         "@vercel/analytics": "^2.0.1",
@@ -117,7 +117,7 @@
         "@lezer/highlight": "^1.2.5",
         "@pairlens/bot-engine": "workspace:*",
         "@pairlens/design-system": "workspace:*",
-        "@pairlens/fast-financial-charts": "2.2.0",
+        "@pairlens/fast-financial-charts": "2.3.0",
         "@pairlens/market-engine": "workspace:*",
         "@pairlens/notification-engine": "workspace:*",
         "@pairlens/persistence": "workspace:*",
@@ -411,7 +411,6 @@
   },
   "patchedDependencies": {
     "ccxt@4.5.99": "patches/ccxt@4.5.99.patch",
-    "@pairlens/fast-financial-charts@2.2.0": "patches/@pairlens%2Ffast-financial-charts@2.2.0.patch",
   },
   "packages": {
     "@adraffy/ens-normalize": ["@adraffy/ens-normalize@1.11.1", "", {}, "sha512-nhCBV3quEgesuf7c7KYfperqSS14T8bYuvJ8PcLJp6znkZpFc0AuW4qBtr8eKVyPPe/8RSr7sglCWPU5eaxwKQ=="],
@@ -868,7 +867,7 @@
 
     "@pairlens/desktop": ["@pairlens/desktop@workspace:apps/desktop"],
 
-    "@pairlens/fast-financial-charts": ["@pairlens/fast-financial-charts@2.2.0", "", { "peerDependencies": { "@types/react": ">=19", "react": ">=19", "react-dom": ">=19" }, "optionalPeers": ["@types/react", "react", "react-dom"] }, "sha512-7CazTUkS4UMgQkZ/zwC9FcXETvXcAheXgwUyCeQRta9EdJGXyEkVe4wfubm2YASNKk1wyFgpv/iQhQiXE0/c9A=="],
+    "@pairlens/fast-financial-charts": ["@pairlens/fast-financial-charts@2.3.0", "", { "peerDependencies": { "@types/react": ">=19", "react": ">=19", "react-dom": ">=19" }, "optionalPeers": ["@types/react", "react", "react-dom"] }, "sha512-YZQyaLHVND55C2+yNaudF4wuy2o4tFBfi/YuVPxq2zxVGq9YB9H0OOLyvhQVskxZ99sk7YfZDQSU2uzYvjyu1A=="],
 
     "@pairlens/market-engine": ["@pairlens/market-engine@workspace:packages/market-engine"],
 

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // The snippets under "Paste one of these", with and without React. Each one was
-// run against version 2.2.0 of the library before it went on the page.
+// run against version 2.3.0 of the library before it went on the page.
 
 /** What the chart next to a snippet does. */
 export type Runs = 'minimal' | 'indicators' | 'ticks' | 'agent'

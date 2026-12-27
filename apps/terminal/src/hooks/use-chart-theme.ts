@@ -94,6 +94,9 @@ export function usePairlensChartTheme(
     const down = o?.downCandle ?? (isDark ? '#e94f55' : '#cc2631')
     const quiet = isDark ? '#a29c94' : '#8a8378'
 
+    const axisBackground =
+      ground ?? o?.axisBackground ?? (isDark ? '#0c0a08' : '#efece8')
+
     return {
       background: ground ?? o?.background ?? (isDark ? '#0f0d0b' : '#f6f3ee'),
       upCandle: up,
@@ -101,8 +104,8 @@ export function usePairlensChartTheme(
       crosshair: o?.crosshair ?? (isDark ? '#a29c94' : '#8a8378'),
       grid: o?.grid ?? (isDark ? '#221f1a' : '#e0dcd5'),
       axisText: o?.axisText ?? (isDark ? '#96918c' : '#69625b'),
-      axisBackground:
-        ground ?? o?.axisBackground ?? (isDark ? '#0c0a08' : '#efece8'),
+      axisBackground,
+      axisLabelText: axisBackground,
       selection: o?.crosshair ?? (isDark ? '#929bf5' : '#575ac2'),
       hudBg:
         o?.hudBg ??
@@ -149,8 +152,14 @@ export function usePairlensChartTheme(
           cloudBearish: `${down}22`,
         },
       },
-      // Price lines only. Time reads off the axis.
-      layout: { gridColumns: 0 },
+      layout: {
+        // Price lines only. Time reads off the axis.
+        gridColumns: 0,
+        labelHeight: 20,
+        labelRadius: 5,
+        // Room for each strip, until somebody drags the divider.
+        indicatorPanes: 'grow',
+      },
     }
   }, [resolvedTheme, activeChartOverrides, surface])
 }
