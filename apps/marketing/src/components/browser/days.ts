@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// Three days on which a page moved a price, for the replay at the top of
+// Three days on which a page moved a price, for the replay on
 // /browser. The candles are Binance's own, from its public archive
 // (data-api.binance.vision). The words of the pages are quoted from the sources
 // named in each day. `__tests__/clock.test.ts` holds what the captions say

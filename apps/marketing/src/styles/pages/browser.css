@@ -5,7 +5,7 @@
 @layer page {
   /* ── The first screen ── */
   .browser-top {
-    padding: 26px var(--space-gutter) 40px;
+    padding: 26px var(--space-gutter) 0;
   }
   .browser-foot {
     display: flex;
@@ -13,16 +13,25 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: 22px 48px;
-    margin-top: 22px;
+    /* Clear of the letters that hang below the line. */
+    margin-top: clamp(22px, 2.9vw, 42px);
   }
   .browser-foot > p {
     flex: 0 1 640px;
     margin: 0;
   }
+  /* The real app, as wide as the page and standing on the edge of the colour. */
+  .browser-hero-film {
+    margin-top: 30px;
+  }
+  .browser-hero-film > .browser-app-wide {
+    height: auto;
+    aspect-ratio: 2160 / 1088;
+  }
 
   /* ── Three days, played again ── */
   .browser-replay {
-    margin-top: 44px;
+    margin-top: 36px;
   }
   .browser-replay-head {
     display: flex;
@@ -32,7 +41,7 @@
     gap: 14px 40px;
     margin-bottom: 16px;
   }
-  .browser-replay-head > h2 {
+  .browser-replay-head > h3 {
     margin: 0;
     font: 700 clamp(28px, 3vw, 42px) / 1 var(--font-display);
     letter-spacing: -0.05em;
@@ -84,7 +93,7 @@
     overflow: hidden;
   }
   .browser-mark {
-    background: var(--field-orange);
+    background: var(--field-cyan);
     white-space: nowrap;
     transform: translate(-50%, calc(-100% - 8px));
   }
@@ -136,7 +145,7 @@
     inset: auto 0 -7px;
     height: 3px;
     border-radius: 2px;
-    background: var(--field-orange);
+    background: var(--field-cyan);
     transform: scaleX(0);
     transform-origin: 0 50%;
     opacity: 0;
@@ -214,8 +223,8 @@
   }
   .browser-page .browser-post-text {
     margin-top: 6px;
-    font: 500 clamp(19px, 1.8vw, 26px) / 1.26 var(--font-text);
-    letter-spacing: -0.01em;
+    font: 500 clamp(20px, 2.3vw, 34px) / 1.2 var(--font-text);
+    letter-spacing: -0.02em;
     text-wrap: pretty;
   }
   .browser-post-wrong {
@@ -227,14 +236,14 @@
     margin-top: 12px;
     padding: 5px 11px 6px;
     border-radius: 8px;
-    background: var(--field-orange);
+    background: var(--field-cyan);
     font: 600 15px / 1.3 var(--font-text);
   }
 
   /* Reddit */
   .browser-thread > h3 {
-    font: 700 clamp(26px, 2.5vw, 36px) / 1.08 var(--font-display);
-    letter-spacing: -0.045em;
+    font: 700 clamp(26px, 3.4vw, 50px) / 1.02 var(--font-display);
+    letter-spacing: -0.05em;
     text-wrap: balance;
   }
   .browser-page .browser-thread > p {
@@ -293,7 +302,7 @@
     font: 600 15px / 1.2 var(--font-text);
   }
   .browser-video[data-live] > .browser-live {
-    background: var(--field-orange);
+    background: var(--field-gold);
     color: var(--ink);
   }
   .browser-youtube > :not(.browser-video) {
@@ -553,12 +562,12 @@
   .browser-app-tall {
     display: none;
   }
-  .browser-app-film .site-clip {
+  :is(.browser-hero-film, .browser-app-film) .site-clip {
     height: 100%;
     aspect-ratio: auto;
     border-radius: var(--radius-tile) var(--radius-tile) 0 0;
   }
-  .browser-app-film video {
+  :is(.browser-hero-film, .browser-app-film) video {
     object-position: 0 0;
   }
   .browser-app-film > figcaption {
@@ -768,6 +777,9 @@
     .browser-app-tall {
       display: block;
       aspect-ratio: 856 / 1386;
+    }
+    .browser-hero-film > .browser-app-tall {
+      aspect-ratio: 784 / 1416;
     }
     .browser-posts {
       margin-top: 30px;

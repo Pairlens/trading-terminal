@@ -1,10 +1,11 @@
 ---
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// The web browser inside the terminal. The order is the argument: what it is
-// good for (three days on which a page moved a price), what to open for each
-// market, what it does that a browser beside your charts does not, which
-// Pairlens has it, and whether a page can reach your keys.
+// The web browser inside the terminal. The order is the argument: the real app
+// with websites all around a chart, why anybody wants that (three days on which
+// a page moved a price), what to open for each market, what it does that a
+// browser beside your charts does not, which Pairlens has it, and whether a page
+// can reach your keys.
 import '@/styles/desk.css'
 import '@/styles/moving.css'
 import '@/styles/pages/browser.css'
@@ -25,6 +26,10 @@ import { faqJsonLd } from '@/lib/seo'
 const title = 'A trading terminal with a web browser built in'
 const description =
   'Open X, Reddit, YouTube or any other site in a panel beside your charts. The web browser is part of the free Pairlens app for Mac, Windows and Linux.'
+const HERO =
+  "Pairlens for desktop. A Bitcoin chart stands beside one web panel with three pages in it. Somebody pulls the pages apart until the Federal Reserve's press conference, StockTwits and Whale Alert on X stand around the chart, and presses play on the press conference."
+const HERO_TALL =
+  "Pairlens for desktop. Below a Bitcoin chart, a web panel gets one page after the other: StockTwits, Whale Alert on X, and the Federal Reserve's press conference, which starts to play."
 const FILM =
   'Pairlens for desktop with a chart and StockTwits open beside each other. The chart goes from Bitcoin to Dogecoin to XRP, and each time StockTwits opens its page about that coin.'
 const POSTS =
@@ -48,31 +53,46 @@ const FAKE =
           as="h1"
           question="Can I keep X open while I trade?"
         >
-          Browser included.
+          Open everything.
         </Answer>
         <div class="browser-foot">
           <p class={type.lead}>
-            Pairlens for desktop has a web browser built in. Open X, Reddit,
-            YouTube or any other site in a panel beside your chart, and stop
-            switching windows.
+            X, Reddit, YouTube and any other site, in panels around your chart.
+            Pairlens for desktop has a web browser built in.
           </p>
           <Button href="/install">Download for desktop</Button>
         </div>
-        <Replay client:load>
-          <p class="browser-source">
-            Real prices from Binance. The pages are redrawn, and their words are
-            quoted from the {' '}
-            {
-              DAYS.map(({ source }, at) => (
-                <>
-                  {['', ', ', ' and the '][at]}
-                  <a href={source.href} rel="noopener">{source.name}</a>
-                </>
-              ))
-            }. What a price did on one day says nothing about the next one.
-          </p>
-        </Replay>
+        <div class="browser-hero-film">
+          <div class="browser-app-wide">
+            <PlayingClip client:load name="browser-hero-wide" label={HERO} />
+          </div>
+          <div class="browser-app-tall">
+            <PlayingClip
+              client:load
+              name="browser-hero-phone"
+              label={HERO_TALL}
+            />
+          </div>
+        </div>
       </div>
+    </Ground>
+
+    <Ground on="cyan" band aria-labelledby="why">
+      <Answer id="why" question="Why keep X open?">Posts move prices.</Answer>
+      <Replay client:visible>
+        <p class="browser-source">
+          Real prices from Binance. The pages are redrawn, and their words are
+          quoted from the {' '}
+          {
+            DAYS.map(({ source }, at) => (
+              <>
+                {['', ', ', ' and the '][at]}
+                <a href={source.href} rel="noopener">{source.name}</a>
+              </>
+            ))
+          }. What a price did on one day says nothing about the next one.
+        </p>
+      </Replay>
     </Ground>
 
     <Ground on="page" band aria-labelledby="open">

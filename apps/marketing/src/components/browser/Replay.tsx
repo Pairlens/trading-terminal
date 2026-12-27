@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// The desk at the top of /browser: a chart, a page next to it, and three days on
+// The desk of /browser that plays: a chart, a page next to it, and three days on
 // which the page moved the chart. It plays by itself until somebody takes over.
 // What is on screen follows from one clock (clock.ts).
 import { cx } from '@pairlens/design-system/classes'
@@ -208,7 +208,7 @@ export default function Replay({ children }: { children?: ReactNode }) {
   return (
     <div className="browser-replay">
       <div className="browser-replay-head">
-        <h2>Three real days, replayed.</h2>
+        <h3>Three real days, replayed.</h3>
         <div
           ref={chips}
           className="pds-chips"
