@@ -161,11 +161,7 @@ describe('materializePerPaneChartPairs', () => {
 })
 
 describe('the shipped multi-chart presets', () => {
-  const MULTI = [
-    'template:dual-charts',
-    'template:triple-charts',
-    'template:quad-charts',
-  ]
+  const MULTI = ['template:dual-charts', 'template:quad-charts']
 
   test('carry a variable per chart into the route menu', () => {
     const presets = routePresets('pair', 'spot')

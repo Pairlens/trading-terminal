@@ -2856,7 +2856,7 @@
   "layout": {
     "workspaces": "Workspaces",
     "panes": "Painéis",
-    "presets": "Predefinições",
+    "presets": "Painéis prontos",
     "browseStore": "Explorar Workspace Store",
     "workspaceStore": "Workspace Store",
     "browseStoreSubtitle": "Layouts prontos",
@@ -2872,8 +2872,6 @@
     "gridRight": "Direita",
     "gridAbove": "Acima",
     "gridBelow": "Abaixo",
-    "resetConfirmTitle": "Restaurar padrão",
-    "resetConfirmDescription": "Isso substituirá seu layout atual pela predefinição padrão. Qualquer arranjo personalizado será perdido.",
     "emptyPlaceholder": "Adicione um painel",
     "searchPairs": "Pesquisar pares...",
     "searchPanes": "Buscar painéis",
@@ -4356,258 +4354,224 @@
     "mineSub": "Workspaces que você compartilhou",
     "noResultsTitle": "Nada corresponde",
     "templates": {
-      "ai-research-desk": {
-        "name": "Mesa de Pesquisa de IA",
-        "tagline": "Um gráfico entre as notícias do símbolo e o feed global.",
-        "description": "Combine um gráfico com o feed de notícias do símbolo e com o feed global, para negociação guiada por catalisadores, onde a história importa tanto quanto o preço. O assistente de IA fica no dock, então está à mão aqui sem ocupar uma coluna."
-      },
-      "chart-analysis": {
-        "name": "Análise do Gráfico",
-        "tagline": "Gráfico e dados à esquerda, execução à direita.",
-        "description": "Uma divisão voltada para estudo: gráfico, dados e risco à esquerda; livro de ofertas e painel de negociação à direita.",
-        "menuLabel": "Análise"
-      },
-      "chart-focus": {
-        "name": "Foco no Gráfico",
-        "tagline": "Um grande gráfico com dados em abas embaixo.",
-        "description": "Um layout de coluna única que dá ao gráfico o máximo de espaço, com posições, registro de dados e o painel de negociação reunidos em uma faixa de abas embaixo.",
-        "menuLabel": "Foco no Gráfico"
-      },
       "classic-terminal": {
         "name": "Execução Spot",
-        "tagline": "O melhor bid e ask em cada exchange que você conectou.",
-        "description": "O layout spot padrão: gráfico com a fita e posições abaixo dele, e uma barra que abre com o ranking de exchanges acima do livro de ofertas e do ticket.",
-        "menuLabel": "Padrão"
+        "menuLabel": "Padrão",
+        "tagline": "O gráfico, o livro e o ticket, com a exchange mais barata primeiro.",
+        "description": "O layout spot padrão: gráfico com a fita e posições abaixo dele, e uma barra que abre com o ranking de exchanges acima do livro de ofertas e do ticket."
       },
-      "command-center": {
-        "name": "Centro de Comando 4K",
-        "tagline": "O centro de comando completo para uma tela 4K.",
-        "description": "Tudo na tela para um monitor 4K: livro de ofertas e info do par, gráfico com a barra de risco, posições acima das notícias do par, e uma coluna com o painel de negociação."
+      "scalpers-cockpit": {
+        "name": "Scalping",
+        "tagline": "O livro de cima a baixo, os negócios embaixo do ticket.",
+        "description": "Para operações que duram minutos. O livro de ofertas tem uma coluna inteira, então você vê muito mais dele, e os negócios passam logo abaixo do ticket, onde você já está olhando quando compra."
+      },
+      "swing-overview": {
+        "name": "Swing trade",
+        "tagline": "Tudo o que você precisa para segurar por uma semana.",
+        "description": "O gráfico, os números da moeda, o que estão escrevendo sobre ela e como foi o dia do resto do setor. Não há livro de ofertas, de propósito: em uma operação de dias, ele é quase só ruído."
+      },
+      "order-flow": {
+        "name": "Fluxo de ordens",
+        "tagline": "Onde as ordens grandes esperam, e quem bate nelas.",
+        "description": "O mapa de calor de liquidez embaixo do gráfico mostra onde as ordens grandes ficaram paradas. Ao lado, a profundidade e o livro mostram o que há agora, e os negócios mostram quem está levando."
       },
       "cross-venue-desk": {
-        "name": "Mesa Multiexchange",
-        "tagline": "Um par, todas as corretoras, o melhor preço no topo.",
-        "description": "Construída em torno do painel Multipreço: o par ativo cotado em cada corretora que o lista, ordenado por preço para que a melhor execução fique na primeira linha. Ao lado, um gráfico e o fluxo de negócios, com o livro de ofertas e um painel de negociação prontos para aproveitar a diferença."
+        "name": "Melhor preço",
+        "tagline": "Uma moeda em todas as exchanges, da mais barata para a mais cara.",
+        "description": "O mesmo par em cada exchange que o lista, ao vivo e em ordem de preço. Clique em uma linha e o gráfico, o livro e o ticket passam para aquela exchange."
       },
-      "day-trader-pro": {
-        "name": "Day Trader Pro",
-        "tagline": "Escaneie, analise e opere a sessão intradiária.",
-        "description": "Uma mesa equilibrada de três colunas: um scanner de mercados à esquerda, um grande gráfico no centro e um livro de ofertas com painel de negociação e posições abertas à direita. O layout do dia a dia para negociação ativa de cripto."
+      "news-trading": {
+        "name": "Operar notícias",
+        "tagline": "As manchetes primeiro, o gráfico logo ao lado.",
+        "description": "O que acabou de sair sobre esta moeda, acima dos dados econômicos que ainda saem hoje. O gráfico fica ao lado, e o livro e o ticket estão prontos quando chega uma manchete."
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "Gráficos on-chain, swaps e as negociações ao vivo.",
-        "description": "Feito para a caça on-chain: um gráfico com ticket de swap, cada negociação do pool assim que é confirmada e os últimos pares que você viu. Roteie os swaps por um conector DEX como o Jupiter."
+      "chart-and-x": {
+        "name": "Gráfico e X",
+        "tagline": "O X ao lado do gráfico, sobre o que você está negociando.",
+        "description": "O X abre no par que você está vendo e muda junto com ele, então você lê o que as pessoas dizem enquanto vê o que o preço faz. O livro e o ticket ficam à direita. Qualquer outro site também funciona."
       },
-      "dex-terminal": {
-        "name": "Terminal DEX",
-        "tagline": "Negociação on-chain sem livro de ofertas de mentira.",
-        "description": "O layout on-chain padrão: um gráfico sobre as estatísticas da pool, a fita on-chain ao lado, e um ticket de swap acima da rota do agregador para que o slippage tenha uma causa declarada. Não há coluna de livro de ofertas: a profundidade cotada pela pool é sintética, então não é exibida.",
-        "menuLabel": "Padrão"
+      "three-timeframes": {
+        "name": "Três timeframes",
+        "tagline": "O dia, quatro horas e o seu próprio gráfico.",
+        "description": "O mesmo mercado três vezes. O dia e as quatro horas ficam à esquerda, e o gráfico grande é o seu, com o seu timeframe e os seus desenhos. Troque o par e os três acompanham."
       },
       "dual-charts": {
-        "name": "Gráficos Duplos",
-        "tagline": "Dois gráficos lado a lado.",
-        "description": "Dois painéis de gráfico independentes lado a lado. Cada um mantém seu próprio mercado, timeframe e tipo de gráfico. Defina um par diferente por painel com o seletor de par.",
-        "menuLabel": "Gráficos Duplos"
+        "name": "Dois gráficos",
+        "tagline": "Dois mercados, lado a lado.",
+        "description": "Dois gráficos que não têm nada a ver um com o outro: cada um guarda o seu mercado, o seu timeframe e os seus desenhos. Clique no par de um gráfico para trocar."
       },
-      "equities-desk": {
-        "name": "Mesa de Ações",
-        "tagline": "Negocie ações com scanner, gráfico e posições.",
-        "description": "Um layout para negociação de ações: o scanner de mercados, um gráfico, posições abertas e o feed de notícias. Conecte o plugin de corretora Alpaca para transmitir ações dos EUA e rotear ordens."
+      "quad-charts": {
+        "name": "Quatro gráficos",
+        "tagline": "Quatro mercados de uma vez.",
+        "description": "Quatro gráficos em grade, cada um com o seu mercado, o seu timeframe e os seus desenhos. Bom para ficar de olho nos que você acompanha enquanto trabalha em outro lugar."
       },
-      "equities-terminal": {
-        "name": "Terminal de Ações",
-        "tagline": "O relógio da sessão acima do gráfico, Level 1 acima do ticket.",
-        "description": "O layout de ações padrão: o relógio da sessão abre, depois o gráfico com negócios e posições abaixo dele, e uma barra carregando cotações Level 1 acima do ticket e das notícias do símbolo. Fora do horário regular o relógio avisa, e o ticket vira somente-limite.",
-        "menuLabel": "Padrão"
+      "chart-focus": {
+        "name": "Só o gráfico",
+        "tagline": "Um gráfico, a janela inteira.",
+        "description": "Para desenhar, para pensar ou para compartilhar a tela. Não há nada além do gráfico."
+      },
+      "bitcoin": {
+        "name": "Bitcoin por todos os lados",
+        "tagline": "A moeda, o perpétuo, as liquidações e as apostas.",
+        "description": "Um mercado lido de quatro formas. O gráfico spot, quanto custa segurar o perpétuo, onde quem estava alavancado foi forçado a sair e o que as pessoas apostam para os próximos minutos. Com as notícias e um ticket ao lado."
       },
       "home-pulse": {
         "name": "Descoberta Spot",
+        "menuLabel": "Padrão",
         "tagline": "Abra no que se moveu, e por quê.",
-        "description": "O painel inicial spot: à esquerda o pulso do mercado, Fear & Greed e os setores, no meio os movers e à direita sua watchlist acima das notícias. Tudo nele funciona sem conta.",
-        "menuLabel": "Padrão"
+        "description": "O painel inicial spot: à esquerda o pulso do mercado, Fear & Greed e os setores, no meio os movers e à direita sua watchlist acima das notícias. Tudo nele funciona sem conta."
       },
-      "laptop-focus": {
-        "name": "Foco no Laptop",
-        "tagline": "Layout vertical de coluna única ajustado para laptops.",
-        "description": "Um layout compacto e vertical que se ajusta à tela de um laptop: gráfico no topo, uma faixa de dados em abas e uma barra de risco fina."
+      "all-markets": {
+        "name": "Todos os mercados",
+        "tagline": "O que se mexeu hoje, seja o que for.",
+        "description": "Uma página para tudo o que o terminal lê: as moedas que se mexeram, os perpétuos que mais pagam, as probabilidades que mudaram, as memecoins prestes a se graduar e as notícias por trás de tudo."
       },
-      "laptop-split": {
-        "name": "Laptop Dividido",
-        "tagline": "Gráfico e dados à esquerda, painel à direita, no tamanho de um laptop.",
-        "description": "Uma divisão de duas colunas dimensionada para laptops: gráfico, posições e risco à esquerda, painel de negociação à direita."
-      },
-      "market-discovery": {
-        "name": "Descoberta de Mercados",
-        "tagline": "Descubra o que está se movendo antes de se comprometer.",
-        "description": "Um painel de descoberta pura: o scanner de mercados, os principais movers, um mapa de calor setorial, sua watchlist e o medidor de Medo e Ganância. Sem gráfico, sem painel de negociação, só para caçar o próximo setup."
+      "portfolio-command": {
+        "name": "Meu dinheiro",
+        "tagline": "O que você tem, antes do que poderia comprar.",
+        "description": "Tudo o que você tem nas contas que conectou, somado. Ao lado, suas posições abertas, seus limites do dia e as notícias."
       },
       "markets-board": {
-        "name": "Painel de Mercados",
-        "tagline": "Apenas o scanner de mercados, em tela cheia.",
-        "description": "O scanner de mercados em largura total, a forma mais simples de navegar e ordenar todos os pares negociáveis.",
-        "menuLabel": "Mercados"
+        "name": "Scanner",
+        "tagline": "Todos os mercados que existem, prontos para filtrar.",
+        "description": "A lista completa de mercados de todas as exchanges que você usa, com busca, filtros e ordenação. Sua watchlist e os últimos pares que você abriu ficam ao lado."
       },
-      "markets-overview": {
-        "name": "Visão Geral dos Mercados",
-        "tagline": "Scanner ao lado dos seus movers e watchlist.",
-        "description": "O scanner de mercados junto aos principais movers e sua watchlist, uma base equilibrada para encontrar e acompanhar setups.",
-        "menuLabel": "Visão Geral"
+      "sector-analysis": {
+        "name": "Mapa do mercado",
+        "tagline": "O mercado inteiro em uma imagem.",
+        "description": "Cada moeda é um bloco: grande quando vale muito, e da cor do seu dia. Os setores ficam embaixo, e à direita as que mais subiram e as que mais caíram."
       },
       "news-board": {
-        "name": "Painel de Notícias",
-        "tagline": "Mercados junto a movers e feed de notícias.",
-        "description": "O scanner de mercados ao lado dos principais movers e do feed de notícias ao vivo, uma base para negociação guiada por catalisadores.",
-        "menuLabel": "Notícias"
+        "name": "Notícias",
+        "tagline": "O que aconteceu, e o que está para acontecer.",
+        "description": "As notícias como uma página para ler, com o calendário econômico ao lado para que nada marcado pegue você de surpresa, e a sua watchlist para ver o efeito."
       },
       "perps-terminal": {
         "name": "Terminal de Perpétuos",
-        "tagline": "A mesa de futuros: posições com preço de marcação e liquidação.",
-        "description": "O layout padrão para futuros perpétuos: um grande gráfico com os negócios, os contratos abertos (entrada, marcação, liquidação) e os dados de mercado em abas abaixo dele, e à direita um livro de ofertas sobre um painel de negociação com alavancagem.",
-        "menuLabel": "Padrão"
-      },
-      "portfolio-command": {
-        "name": "Centro do Portfólio",
-        "tagline": "Saldos, posições e risco em um relance.",
-        "description": "Um cockpit centrado na conta: a divisão do seu portfólio, posições abertas, limites de risco em tempo real e uma watchlist para ficar de olho no restante da sua carteira. Para gerenciar o que você já possui."
-      },
-      "prediction-terminal": {
-        "name": "Terminal de Previsões",
-        "tagline": "A pergunta primeiro, depois as odds.",
-        "description": "O layout padrão de mercado de previsão: o cabeçalho do evento sobre um gráfico de probabilidade, com as manchetes que a moveram abaixo, o livro de ofertas e um ticket que declara o payout máximo e a perda máxima antes de você apostar, e os resultados vizinhos à direita.",
-        "menuLabel": "Padrão"
-      },
-      "prediction-discovery": {
-        "name": "Descoberta de previsões",
-        "tagline": "Navegue por mercados de eventos ao vivo, não por um catálogo de pares.",
-        "description": "Um painel inicial feito para contratos de eventos: as categorias acima do que resolve primeiro, o painel de eventos no meio e as janelas de cripto sobe ou desce acima dos maiores movimentos de odds. Instale uma exchange de previsão como Kalshi ou Polymarket para preenchê-lo.",
-        "menuLabel": "Padrão"
-      },
-      "quad-charts": {
-        "name": "Gráficos Quádruplos",
-        "tagline": "Uma grade 2×2 de gráficos.",
-        "description": "Quatro gráficos independentes em uma grade 2×2, um cockpit multi-gráfico completo para acompanhar vários mercados ao mesmo tempo.",
-        "menuLabel": "Gráficos Quádruplos"
-      },
-      "quant-signals": {
-        "name": "Sinais Quant",
-        "tagline": "Registro de dados, mapa de calor e risco para negociação guiada por sinais.",
-        "description": "Uma mesa focada em dados: um gráfico combinado com o registro de dados brutos, um mapa de calor de liquidez, o estado de risco em tempo real e o scanner de mercados. Para quem lê o mercado em números, não em candles."
-      },
-      "scalpers-cockpit": {
-        "name": "Cockpit do Scalper",
-        "tagline": "Gráfico, livro de ofertas e entrada em um clique. Nada além disso.",
-        "description": "Um cockpit minimalista de duas colunas para execução rápida: um gráfico ao lado de um livro de ofertas ao vivo, a profundidade de mercado e um painel de negociação. Feito para velocidade em uma única tela."
-      },
-      "sector-analysis": {
-        "name": "Análise Setorial",
-        "tagline": "Scanner, mapa de calor, movers e watchlist.",
-        "description": "Um painel de descoberta com um mapa de calor setorial no meio: scanner à esquerda, mapa de calor no centro, e movers sobre a watchlist à direita.",
-        "menuLabel": "Análise"
-      },
-      "swing-overview": {
-        "name": "Visão Geral Swing",
-        "tagline": "Contexto de tendência com watchlist e os movers.",
-        "description": "Um layout mais calmo para posições de vários dias: um gráfico completo ao lado da sua watchlist, os principais movers e os fundamentos do par. Contexto suficiente para dimensionar um swing sem o ruído de uma mesa de execução."
-      },
-      "trading": {
-        "name": "Negociação",
-        "tagline": "Livro de ofertas e painel ao lado de um gráfico de altura total.",
-        "description": "Uma mesa de execução de duas colunas: livro de ofertas sobre o painel de negociação à esquerda, e o gráfico com posições e risco ocupando o resto da largura.",
-        "menuLabel": "Negociação"
-      },
-      "triple-charts": {
-        "name": "Gráficos Triplos",
-        "tagline": "Um grande gráfico com outros dois empilhados ao lado.",
-        "description": "Um grande gráfico principal com dois gráficos menores empilhados à direita, cada um independente, para observar um par principal contra outros dois.",
-        "menuLabel": "Gráficos Triplos"
-      },
-      "ultrawide-dashboard": {
-        "name": "Dashboard Ultrawide",
-        "tagline": "Cada painel espalhado por um monitor ultrawide.",
-        "description": "Um dashboard de quatro colunas para telas ultrawide: livro de ofertas, gráfico com risco, posições e registro de dados, e uma coluna com o painel de negociação."
-      },
-      "ultrawide-trading": {
-        "name": "Negociação Ultrawide",
-        "tagline": "Livro de ofertas, profundidade, gráfico e execução em toda a largura.",
-        "description": "Um layout de execução ultrawide: livro de ofertas e profundidade de mercado à esquerda, gráfico com posições no centro, e o painel de negociação à direita."
-      },
-      "ultrawide-trading-floor": {
-        "name": "Ultrawide Trading Floor",
-        "tagline": "Tudo, em todo lugar, para a tela grande.",
-        "description": "Um centro de comando de quatro colunas que preenche um monitor ultrawide ou secundário: scanner, gráfico, livro de ofertas e profundidade, e um painel de negociação sobre suas posições abertas. O layout maximalista."
+        "menuLabel": "Padrão",
+        "tagline": "O gráfico, o livro e um ticket com alavancagem.",
+        "description": "O layout padrão para futuros perpétuos: um grande gráfico com os negócios, os contratos abertos (entrada, marcação, liquidação) e os dados de mercado em abas abaixo dele, e à direita um livro de ofertas sobre um painel de negociação com alavancagem."
       },
       "perps-discovery": {
         "name": "Descoberta de perpétuos",
-        "tagline": "Escaneie pelo custo de carregar a posição, não pelo preço.",
-        "description": "O painel inicial de futuros: a matriz de financiamento ocupa o lado largo, com os extremos de financiamento, os contratos em aberto e o monitor de base ao lado. Ele ranqueia os perpétuos pelo que custa mantê-los, que é a pergunta que um scanner de preço nunca responde.",
-        "menuLabel": "Padrão"
+        "menuLabel": "Padrão",
+        "tagline": "Quanto custa segurar cada perpétuo.",
+        "description": "O painel inicial de futuros: a matriz de financiamento ocupa o lado largo, com os extremos de financiamento, os contratos em aberto e o monitor de base ao lado. Ele ranqueia os perpétuos pelo que custa mantê-los, que é a pergunta que um scanner de preço nunca responde."
+      },
+      "perps-scalping": {
+        "name": "Scalping de perpétuos",
+        "menuLabel": "Scalping",
+        "tagline": "O livro e os negócios, de cima a baixo.",
+        "description": "Para operações que duram minutos. O livro de ofertas tem uma coluna só dele, o ticket fica acima dos negócios, e a contagem para o próximo pagamento de financiamento corre acima do gráfico."
+      },
+      "perps-carry": {
+        "name": "Financiamento",
+        "tagline": "Quanto isto paga, aqui e em outros lugares.",
+        "description": "Para um perpétuo que você pretende segurar. O próximo pagamento, a taxa atual e quanto o seu tamanho paga ou recebe ficam acima do gráfico. Ao lado, os contratos que mais e que menos pagam, e a distância de cada perpétuo para o spot."
+      },
+      "perps-risk": {
+        "name": "Liquidações",
+        "tagline": "Onde outros foram forçados a sair, e os seus limites.",
+        "description": "O mapa de liquidação ocupa o lugar do gráfico: os candles, com cada saída forçada dos últimos dias pintada por cima. Sua margem e seus limites ficam ao lado, e você pode mudar os limites ali mesmo."
+      },
+      "dex-terminal": {
+        "name": "Terminal DEX",
+        "menuLabel": "Padrão",
+        "tagline": "O gráfico, o pool e o swap. Sem livro de ofertas inventado.",
+        "description": "O layout on-chain padrão: um gráfico sobre as estatísticas da pool, a fita on-chain ao lado, e um ticket de swap acima da rota do agregador para que o slippage tenha uma causa declarada. Não há coluna de livro de ofertas: a profundidade cotada pela pool é sintética, então não é exibida."
       },
       "dex-discovery": {
         "name": "Descoberta DEX",
+        "menuLabel": "Padrão",
         "tagline": "Escolha a blockchain, depois o pool.",
-        "description": "O painel inicial on-chain: uma barra de blockchains com gas e liquidez, pools ranqueadas por volume contra liquidez sobre o gráfico de fluxo, e o pool selecionado à direita, a um clique do seu gráfico e de um swap. Blockchains para as quais você não tem conector nunca aparecem.",
-        "menuLabel": "Padrão"
-      },
-      "equities-discovery": {
-        "name": "Descoberta de ações",
-        "tagline": "O dia de negociação, pelo calendário que o rege.",
-        "description": "O painel inicial de ações: onde a sessão está agora, quem divulga resultados e quando, e as divulgações macroeconômicas previstas, com os movers e o mural de notícias ao lado. O relógio vem do calendário da corretora, então feriados e meios expedientes estão certos.",
-        "menuLabel": "Padrão"
-      },
-      "spot-research": {
-        "name": "Pesquisa Spot",
-        "tagline": "Um motivo antes de um ticket.",
-        "description": "Para posições mantidas por mais de uma sessão: gráfico sobre o dossiê do par, as notícias do próprio par ao lado, e um ticket dimensionado em cotação sobre os pares do setor. Sem livro de ofertas, então nenhum stream de profundidade é aberto.",
-        "menuLabel": "Pesquisa"
-      },
-      "perps-carry": {
-        "name": "Carry de Perpétuos",
-        "tagline": "O que o próximo pagamento de financiamento custa a você.",
-        "description": "Para um perpétuo que você pretende manter: a faixa de financiamento acima do gráfico com a contagem regressiva, a taxa atual e prevista e o que o seu tamanho paga ou ganha, os contratos abertos abaixo, e o livro de ofertas sobre um ticket com alavancagem.",
-        "menuLabel": "Carry"
-      },
-      "perps-risk": {
-        "name": "Risco de Perpétuos",
-        "tagline": "Onde a posição morre, e os limites que a impedem.",
-        "description": "O mesmo par lido como exposição: o gráfico sobre um mapa de liquidação, a saúde da margem acima dos seus controles de risco, e o ticket à direita. Os limites são editáveis no local, para que um limite de tamanho seja ajustado onde a negociação acontece, em vez de nas Configurações.",
-        "menuLabel": "Risco"
+        "description": "Escolha uma rede e veja os pools dela como um mapa: grandes quando negociam muito, da cor do seu dia. Clique em um e os números dele e o dinheiro que passa por ele aparecem ao lado, a um clique do gráfico e de um swap."
       },
       "dex-liquidity": {
         "name": "Liquidez DEX",
+        "menuLabel": "Liquidez",
         "tagline": "Sua faixa, suas taxas, sua perda impermanente.",
-        "description": "O lado de provedor de liquidez de um pool: o gráfico com sua faixa nele, taxas acumuladas e o APR que elas implicam, tempo dentro da faixa, e a perda impermanente medida contra simplesmente manter. O editor de faixa fica ao lado, para que uma posição seja reequilibrada sem sair do gráfico.",
-        "menuLabel": "Liquidez"
+        "description": "O lado de provedor de liquidez de um pool: o gráfico com sua faixa nele, taxas acumuladas e o APR que elas implicam, tempo dentro da faixa, e a perda impermanente medida contra simplesmente manter. O editor de faixa fica ao lado, para que uma posição seja reequilibrada sem sair do gráfico."
       },
       "dex-cross-chain": {
         "name": "DEX Cross-Chain",
+        "menuLabel": "Cross-Chain",
         "tagline": "O mesmo token, cada blockchain, gas incluído.",
-        "description": "Um painel para mover entre blockchains: o ranking de blockchains precifica o token em todo lugar com o gas incluído no total, a rota da ponte declara sua taxa e quanto tempo leva, e as transferências ainda confirmando ficam ao lado com sua etapa atual.",
-        "menuLabel": "Cross-Chain"
+        "description": "Um painel para mover entre blockchains: o ranking de blockchains precifica o token em todo lugar com o gas incluído no total, a rota da ponte declara sua taxa e quanto tempo leva, e as transferências ainda confirmando ficam ao lado com sua etapa atual."
+      },
+      "memecoin-discovery": {
+        "name": "Descoberta de memecoins",
+        "menuLabel": "Padrão",
+        "tagline": "Novas, quase graduadas, graduadas, e as grandes.",
+        "description": "O painel do launchpad: mintados na última hora, subindo a curva de bonding com o progresso até o limite de graduação, migrados para uma pool de verdade, e as grandes capitalizações que sobreviveram ao próprio ciclo. Cada linha traz capitalização, liquidez e compras contra vendas, e clicar numa delas abre o gráfico e um ticket de swap."
+      },
+      "memecoin-terminal": {
+        "name": "Terminal de memecoins",
+        "menuLabel": "Padrão",
+        "tagline": "O gráfico, quem está comprando e quem ainda pode emitir.",
+        "description": "O gráfico acima dos negócios desta moeda. Ao lado, os números dela, o que as verificações de segurança dizem sobre quem a criou e o pool em que ela é negociada. O ticket fica à direita, com as suas posições embaixo. Não há livro de ofertas, porque essas moedas não têm um."
+      },
+      "memecoin-sniper": {
+        "name": "Sniper de memecoins",
+        "menuLabel": "Sniper",
+        "tagline": "Moedas novas à esquerda, o ticket à direita.",
+        "description": "Feito para trabalhar lançamentos: os novos mints e a escada de graduação ficam na tela enquanto o gráfico, a faixa de fluxo e o ticket de swap preenchem o resto. O painel de segurança fica sob o ticket, porque a autoridade de mint é a última coisa que vale checar antes de uma ordem."
+      },
+      "memecoin-social": {
+        "name": "Memecoins e X",
+        "tagline": "O que as pessoas dizem, ao lado do que o preço faz.",
+        "description": "O X abre na moeda que você está vendo e muda junto com ela, bem ao lado do gráfico. O ticket e as verificações de segurança ficam à mão, então você lê, confere e compra sem sair da janela."
+      },
+      "equities-terminal": {
+        "name": "Terminal de Ações",
+        "menuLabel": "Padrão",
+        "tagline": "O gráfico, o pregão e o ticket.",
+        "description": "O layout de ações padrão: o relógio da sessão abre, depois o gráfico com negócios e posições abaixo dele, e uma barra carregando cotações Level 1 acima do ticket e das notícias do símbolo. Fora do horário regular o relógio avisa, e o ticket vira somente-limite."
+      },
+      "equities-news": {
+        "name": "Notícias e balanços",
+        "tagline": "Quem divulga resultados, e o que isso fez com o preço.",
+        "description": "Para operar pelo calendário. À esquerda, as notícias desta ação e quem divulga resultados em seguida; no centro, o gráfico acima dos dados econômicos do dia; à direita, o ticket."
+      },
+      "equities-discovery": {
+        "name": "Descoberta de ações",
+        "menuLabel": "Padrão",
+        "tagline": "Quem divulga resultados, o que está para sair e o que se mexeu.",
+        "description": "O painel inicial de ações: onde a sessão está agora, quem divulga resultados e quando, e as divulgações macroeconômicas previstas, com os movers e o mural de notícias ao lado. O relógio vem do calendário da corretora, então feriados e meios expedientes estão certos."
       },
       "equities-company": {
         "name": "Empresa de Ações",
+        "menuLabel": "Empresa",
         "tagline": "O negócio por trás do ticker.",
-        "description": "Para manter uma ação em vez de negociá-la: o gráfico sobre valuation, crescimento, margens, o próximo catalisador e a faixa dos analistas, com as notícias do símbolo ao lado e sua posição acima do ticket.",
-        "menuLabel": "Empresa"
+        "description": "Para manter uma ação em vez de negociá-la: o gráfico sobre valuation, crescimento, margens, o próximo catalisador e a faixa dos analistas, com as notícias do símbolo ao lado e sua posição acima do ticket."
       },
-      "prediction-race": {
-        "name": "Corrida de Previsões",
-        "tagline": "Cada resultado precificado, e a margem exibida.",
-        "description": "Para um evento com um conjunto de resultados em vez de dois lados: o cabeçalho com a contagem de resultados e a margem, um gráfico de participações empilhadas, e um ranking que precifica cada resultado e permite apostar direto na linha. A cesta soma até a margem, para que apostar em todo o conjunto visivelmente não seja dinheiro fácil.",
-        "menuLabel": "Corrida"
+      "prediction-terminal": {
+        "name": "Terminal de Previsões",
+        "menuLabel": "Padrão",
+        "tagline": "A pergunta, as regras, depois as probabilidades.",
+        "description": "O evento no topo, as probabilidades de cada resposta em um só gráfico e, embaixo, as manchetes que mexeram com elas. O ticket diz, antes da compra, o máximo que você pode ganhar e perder, e as regras que decidem o resultado ficam ao lado."
+      },
+      "prediction-discovery": {
+        "name": "Descoberta de previsões",
+        "menuLabel": "Padrão",
+        "tagline": "Todas as perguntas em aberto, por tema.",
+        "description": "Um painel inicial feito para contratos de eventos: as categorias acima do que resolve primeiro, o painel de eventos no meio e as janelas de cripto sobe ou desce acima dos maiores movimentos de odds. Instale uma exchange de previsão como Kalshi ou Polymarket para preenchê-lo."
       },
       "prediction-crypto-updown": {
         "name": "Cripto Sobe/Desce",
-        "tagline": "Cada janela aberta, contra o preço spot ao vivo.",
-        "description": "Os contratos cripto recorrentes das duas casas em uma tabela: a Kalshi abre uma janela de quinze minutos em cinco ativos e a Polymarket uma por hora e uma por dia em quatro. Cada linha traz a referência de liquidação, o spot ao vivo, a distância entre os dois e o que uma difusão sem deriva na volatilidade realizada recente faz do tempo restante, para que as probabilidades tenham com o que ser comparadas.",
-        "menuLabel": "Cripto Sobe/Desce"
+        "menuLabel": "Cripto Sobe/Desce",
+        "tagline": "Sobe ou desce, ao lado do preço ao vivo.",
+        "description": "O Bitcoin vai estar mais alto no fim dos próximos quinze minutos, da próxima hora ou do dia? As probabilidades ficam ao lado do preço ao vivo, então você vê quanto ainda falta, com o gráfico grande e os negócios ao lado. Precisa da Kalshi ou da Polymarket."
+      },
+      "prediction-race": {
+        "name": "Corrida de Previsões",
+        "menuLabel": "Corrida",
+        "tagline": "Todos na corrida, em um só gráfico.",
+        "description": "Para eventos com muitos vencedores possíveis. Um gráfico desenha todos, então você vê quem está alcançando quem, e a lista ao lado tem o preço de cada um. Escolha vários e compre todos juntos."
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "Padrão",
-        "tagline": "Uma coleção como livro de ofertas, não como galeria.",
+        "tagline": "O piso como gráfico, as listagens como livro.",
         "description": "O gráfico do piso com uma escada de dois lados ao lado, onde listagens e ofertas de coleção são a profundidade real. A grade de itens, a fita de vendas e os pisos por atributo dividem as abas abaixo do gráfico."
       },
       "nft-collector": {
@@ -4619,32 +4583,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "Padrão",
-        "tagline": "O que está se movendo nos mercados de NFT.",
-        "description": "Coleções ranqueadas por volume com os movimentos de piso ao lado, um filtro de blockchain, a visão geral do mercado, os mints novos e a fita das baleias."
+        "tagline": "O que se mexeu nas coleções de NFT.",
+        "description": "Coleções com 90 dias do seu preço de piso, rede por rede. Ao lado, os pisos que se mexeram, para onde foi o dinheiro, os novos mints e as maiores vendas."
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Fluxo",
-        "tagline": "A fita, em toda a largura.",
+        "tagline": "As maiores vendas, na hora em que acontecem.",
         "description": "Vendas de baleia em todas as coleções indexadas, com os movers de piso e a tabela de ranking ao lado."
-      },
-      "memecoin-discovery": {
-        "name": "Descoberta de memecoins",
-        "tagline": "Quatro colunas, uma para cada etapa da curva.",
-        "description": "O painel do launchpad: mintados na última hora, subindo a curva de bonding com o progresso até o limite de graduação, migrados para uma pool de verdade, e as grandes capitalizações que sobreviveram ao próprio ciclo. Cada linha traz capitalização, liquidez e compras contra vendas, e clicar numa delas abre o gráfico e um ticket de swap.",
-        "menuLabel": "Padrão"
-      },
-      "memecoin-terminal": {
-        "name": "Terminal de memecoins",
-        "tagline": "Capitalização, fluxo e quem ainda pode mintar.",
-        "description": "O layout padrão de memecoin: um gráfico sobre a faixa de fluxo que põe compras contra vendas em quatro horizontes, a oferta e a contagem de holders no meio, a auditoria do deployer embaixo e um ticket de swap à direita. Sem livro de ofertas: uma curva de bonding não tem um.",
-        "menuLabel": "Padrão"
-      },
-      "memecoin-sniper": {
-        "name": "Sniper de memecoins",
-        "tagline": "A curva à esquerda, o ticket à direita.",
-        "description": "Feito para trabalhar lançamentos: os novos mints e a escada de graduação ficam na tela enquanto o gráfico, a faixa de fluxo e o ticket de swap preenchem o resto. O painel de segurança fica sob o ticket, porque a autoridade de mint é a última coisa que vale checar antes de uma ordem.",
-        "menuLabel": "Sniper"
       }
     },
     "traderTypes": {
@@ -4796,7 +4742,8 @@
     "ownCopyTitle": "Sua cópia é separada",
     "ownCopyBody": "O que você muda no seu painel fica no seu painel.",
     "browseTemplates": "Ver a loja de workspaces",
-    "anyScreen": "Qualquer tela"
+    "anyScreen": "Qualquer tela",
+    "needsDesktop": "Precisa do app de desktop"
   },
   "notifications": {
     "newFlow": "Novo fluxo",
@@ -8197,7 +8144,9 @@
     "paneMoved": "Painel movido: {{pane}}",
     "panesMoved": "Painel e abas movidos: {{pane}}",
     "paneOnItsOwn": "{{pane}} agora é um painel separado",
-    "paneAdded": "Painel adicionado: {{pane}}"
+    "paneAdded": "Painel adicionado: {{pane}}",
+    "boardOpened": "{{board}} aberto",
+    "boardChanged": "O painel mudou"
   },
   "aiSwitch": {
     "title": "Quem responde",

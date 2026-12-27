@@ -179,13 +179,10 @@ describe('pairWorkspaceFor', () => {
       (t) => t.id !== 'template:perps-terminal',
     )
     const ws = pairWorkspaceFor('perp')
-    const menu = mergeRoutePresets(
-      ws.presets,
-      withoutFutures,
-      'pair',
-      'perp',
-      ws.defaultPreset,
-    )
+    const menu = mergeRoutePresets(ws.presets, withoutFutures, 'pair', 'perp', {
+      layout: ws.defaultPreset,
+      wide: ws.widePreset,
+    })
     const entries = Object.entries(menu)
     const defaults = entries.filter(([, p]) => p.label === 'Default')
     expect(defaults.length).toBe(1)
@@ -196,13 +193,10 @@ describe('pairWorkspaceFor', () => {
   test('the synthesized Default never doubles the plugin one', () => {
     for (const cls of INSTRUMENT_CLASSES) {
       const ws = pairWorkspaceFor(cls)
-      const menu = mergeRoutePresets(
-        ws.presets,
-        CONTRIBUTED,
-        'pair',
-        cls,
-        ws.defaultPreset,
-      )
+      const menu = mergeRoutePresets(ws.presets, CONTRIBUTED, 'pair', cls, {
+        layout: ws.defaultPreset,
+        wide: ws.widePreset,
+      })
       expect(
         Object.values(menu).filter((p) => p.label === 'Default').length,
         cls,
@@ -220,16 +214,19 @@ describe('pairWorkspaceFor', () => {
     }
   })
 
-  test('the spot menu keeps the full pre-split preset set', () => {
+  test('the spot menu lists every spot board, the default first', () => {
     expect(Object.keys(routePresets('pair', 'spot'))).toEqual([
       'template:classic-terminal',
-      'template:chart-focus',
-      'template:trading',
-      'template:chart-analysis',
-      'template:spot-research',
+      'template:scalpers-cockpit',
+      'template:swing-overview',
+      'template:order-flow',
+      'template:cross-venue-desk',
+      'template:news-trading',
+      'template:chart-and-x',
+      'template:three-timeframes',
       'template:dual-charts',
-      'template:triple-charts',
       'template:quad-charts',
+      'template:chart-focus',
     ])
     // No family plugin claims spot, so the merge changes nothing there.
     expect(Object.keys(menuFor('spot'))).toEqual(
@@ -241,7 +238,7 @@ describe('pairWorkspaceFor', () => {
     for (const cls of ['perp', 'dex', 'stocks', 'prediction'] as const) {
       const ids = Object.keys(menuFor(cls))
       expect(ids).not.toContain('template:classic-terminal')
-      expect(ids).not.toContain('template:trading')
+      expect(ids).not.toContain('template:scalpers-cockpit')
       // The multi-chart layouts are universal and stay offered everywhere.
       expect(ids).toContain('template:dual-charts')
     }

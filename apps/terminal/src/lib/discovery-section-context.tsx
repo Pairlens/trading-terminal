@@ -11,6 +11,9 @@
  * workspace, where there is no section and the answer is null.
  */
 import { createContext, useContext } from 'react'
+import { useParams } from '@tanstack/react-router'
+import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
+import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { ReactNode } from 'react'
 
 import type { DiscoverySectionId } from '@/lib/layout/workspaces/discovery-sections'
@@ -35,4 +38,19 @@ export function DiscoverySectionProvider({
  * render on both surfaces and "no section" is a real answer, not an error. */
 export function useDiscoverySection(): DiscoverySectionId | null {
   return useContext(DiscoverySectionContext)
+}
+
+/**
+ * What the board around a pane is about: the Discovery section, or the class of
+ * the pair whose page this is. Undefined in a custom workspace, which can hold
+ * anything.
+ *
+ * It is what keeps a list honest beside a chart. The movers and the news next
+ * to Apple are stocks, the same as on the Stocks section, and not the crypto
+ * ones those panes fall back to.
+ */
+export function useBoardClass():
+  DiscoverySectionId | InstrumentClass | undefined {
+  const routeClass = useParams({ strict: false }).cls
+  return useDiscoverySection() ?? normalizeInstrumentClass(routeClass)
 }

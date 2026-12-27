@@ -4,7 +4,7 @@ description: Extend Pairlens with capability-based plugins for connectors, AI pr
 group: builders
 order: 1
 eyebrow: For builders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 5 min read
 ---
 
@@ -53,7 +53,9 @@ which is how a plugin ships whole ready-made layouts. A contributed workspace
 appears in the Workspace Store, and if it declares `routeMenu` it also appears
 in the Workspaces menu of the pair or Discovery route it targets. Both leave
 with the plugin: disable it and its layouts stop being offered, without a
-reload. That is how each asset class ships its own default pair layout.
+reload. That is how each asset class ships its own default pair layout. Beside
+its `layout`, a workspace can carry a `wide` one of the same shape, which opens
+on ultrawide windows, from about 3,000 pixels.
 
 Chat and research are not separate capabilities. Both use `ai:inference` with a
 runtime `purpose` selector.

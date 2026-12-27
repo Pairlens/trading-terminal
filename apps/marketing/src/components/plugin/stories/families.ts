@@ -43,9 +43,11 @@ export const PACKS: Record<string, FamilyStory> = {
       'Perps Terminal':
         'A big chart, the order book and a ticket that knows about leverage.',
       'Perps Discovery': 'Every contract ranked by what it costs to hold.',
-      'Perps Carry':
+      'Perps scalping':
+        'For trades that last minutes: the book from top to bottom, the ticket over the trades.',
+      Funding:
         'For staying in: the countdown to the next payment sits over the chart.',
-      'Perps Risk':
+      Liquidations:
         'The same trade seen as danger: where others were closed out, and your own limits.',
     },
     off: 'Yes. Take it off if you only ever buy the coin itself. The tab, the boards and the panels go with it.',
@@ -83,8 +85,6 @@ export const PACKS: Record<string, FamilyStory> = {
     boards: {
       'DEX Terminal':
         'The chart, the pool under it, every swap, and the route of yours.',
-      'DEX Degen':
-        'Fast hands: chart, ticket, and the coins you looked at last.',
       'DEX Discovery': 'Pick a chain, see its pools as a map, and open one.',
       'DEX Liquidity':
         'For the other side of the trade: your range, your fees, your position.',
@@ -130,6 +130,8 @@ export const PACKS: Record<string, FamilyStory> = {
         'Chart, buyers and sellers, and the safety check next to the ticket.',
       'Memecoin Sniper':
         'New launches stay on screen while you trade the last one.',
+      'Memecoins and X':
+        'What people say about a coin, right beside its chart. Desktop only.',
     },
     off: 'Yes. Take it off if they tempt you. The tab, the boards and the panels go with it.',
     faq: [
@@ -166,7 +168,8 @@ export const PACKS: Record<string, FamilyStory> = {
     boards: {
       'Equities Terminal':
         'The clock on top, then the chart, the best prices and the ticket.',
-      'Equities Desk': 'A list to scan, a chart, what you hold, and the news.',
+      'News and earnings':
+        'Who reports, what is being said, and what it did to the price.',
       'Equities Discovery':
         'What moves today, who reports, and what the government is about to say.',
       'Equities Company':

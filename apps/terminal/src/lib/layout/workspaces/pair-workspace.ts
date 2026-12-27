@@ -26,12 +26,30 @@
  * layout the user already saved still boots.
  */
 import { INSTRUMENT_CLASSES } from '@pairlens/shared/market-ref'
-import { PERPS_TERMINAL_LAYOUT } from '@pairlens/plugins/pairlens-cex-futures/workspaces'
-import { PREDICTION_TERMINAL_LAYOUT } from '@pairlens/plugins/pairlens-predictions/workspaces'
-import { DEX_TERMINAL_LAYOUT } from '@pairlens/plugins/pairlens-dex/workspaces'
-import { MEMECOIN_TERMINAL_LAYOUT } from '@pairlens/plugins/pairlens-memecoins/workspaces'
-import { NFT_TERMINAL_LAYOUT } from '@pairlens/plugins/pairlens-nfts/workspaces'
-import { EQUITIES_TERMINAL_LAYOUT } from '@pairlens/plugins/pairlens-equities/workspaces'
+import {
+  PERPS_TERMINAL_LAYOUT,
+  PERPS_TERMINAL_WIDE,
+} from '@pairlens/plugins/pairlens-cex-futures/workspaces'
+import {
+  PREDICTION_TERMINAL_LAYOUT,
+  PREDICTION_TERMINAL_WIDE,
+} from '@pairlens/plugins/pairlens-predictions/workspaces'
+import {
+  DEX_TERMINAL_LAYOUT,
+  DEX_TERMINAL_WIDE,
+} from '@pairlens/plugins/pairlens-dex/workspaces'
+import {
+  MEMECOIN_TERMINAL_LAYOUT,
+  MEMECOIN_TERMINAL_WIDE,
+} from '@pairlens/plugins/pairlens-memecoins/workspaces'
+import {
+  NFT_TERMINAL_LAYOUT,
+  NFT_TERMINAL_WIDE,
+} from '@pairlens/plugins/pairlens-nfts/workspaces'
+import {
+  EQUITIES_TERMINAL_LAYOUT,
+  EQUITIES_TERMINAL_WIDE,
+} from '@pairlens/plugins/pairlens-equities/workspaces'
 import { PRESET_DEFAULT, PRESET_DEFAULT_WIDE } from '../presets'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 
@@ -46,6 +64,17 @@ const DEFAULT_PRESETS: Record<InstrumentClass, TerminalLayout> = {
   stocks: EQUITIES_TERMINAL_LAYOUT,
   prediction: PREDICTION_TERMINAL_LAYOUT,
   nft: NFT_TERMINAL_LAYOUT,
+}
+
+/** The same boards with the room of an ultrawide. See `default-layout.ts`. */
+const WIDE_PRESETS: Record<InstrumentClass, TerminalLayout> = {
+  spot: PRESET_DEFAULT_WIDE,
+  perp: PERPS_TERMINAL_WIDE,
+  dex: DEX_TERMINAL_WIDE,
+  memecoin: MEMECOIN_TERMINAL_WIDE,
+  stocks: EQUITIES_TERMINAL_WIDE,
+  prediction: PREDICTION_TERMINAL_WIDE,
+  nft: NFT_TERMINAL_WIDE,
 }
 
 function storageKeyFor(cls: InstrumentClass): string {
@@ -64,7 +93,7 @@ const PAIR_WORKSPACES: Record<InstrumentClass, WorkspaceConfig> =
         assetClass: cls,
         presetContext: 'pair',
         defaultPreset: DEFAULT_PRESETS[cls],
-        ...(cls === 'spot' ? { widePreset: PRESET_DEFAULT_WIDE } : {}),
+        widePreset: WIDE_PRESETS[cls],
         // The built-in quick-apply base, narrowed to what this asset class can
         // actually use. Plugin-contributed layouts join it at render time —
         // see `useRoutePresets` — so the menu tracks what is installed.

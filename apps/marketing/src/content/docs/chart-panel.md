@@ -4,7 +4,7 @@ description: 'How to read a candle, what a timeframe really changes, and everyth
 group: traders
 order: 1
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 27 DEC 2026
 readTime: 10 min read
 ---
 
@@ -257,10 +257,12 @@ lines.
 Add more than one chart panel and each keeps its own symbol, exchange,
 timeframe, type and indicators.
 
-**Dual Charts**, **Triple Charts** and **Quad Charts** in the Workspaces menu
-are the ready-made versions. The first panel follows the pair you were already
-on, the rest arrive with their own, and every one is changeable from its symbol
-chip.
+**Two charts** and **Four charts** in the Workspaces menu are the ready-made
+versions. The first panel follows the pair you were already on, the rest arrive
+with their own, and every one is changeable from its symbol chip.
+
+**Three timeframes** is the other way round: one market on the day, on four hours
+and on the timeframe you work in. All three follow the pair when you change it.
 
 Keyboard shortcuts go to the chart you last pointed at, so digits and tool
 chords land where you expect.

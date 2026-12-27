@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
 import type {
-  LayoutCell,
-  LayoutColumn,
-  PaneInstance,
   TerminalLayout,
   WorkspaceVariableDefinition,
 } from '@/lib/layout/types'
@@ -17,27 +14,43 @@ import type {
 } from './types'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import {
-  FOURK_COMMAND_CENTER,
-  LAPTOP_FOCUSED,
-  LAPTOP_SPLIT,
-  PRESET_ANALYSIS,
-  PRESET_CHART_FOCUS,
+  BEST_PRICE,
+  BEST_PRICE_WIDE,
+  BITCOIN,
+  BITCOIN_WIDE,
+  CHART_AND_X,
+  CHART_AND_X_WIDE,
+  CHART_ONLY,
+  FOUR_CHARTS,
+  NEWS_TRADING,
+  NEWS_TRADING_WIDE,
+  ORDER_FLOW,
+  ORDER_FLOW_WIDE,
   PRESET_DEFAULT,
-  PRESET_DUAL_CHARTS,
-  PRESET_QUAD_CHARTS,
-  PRESET_TRADING,
-  PRESET_TRIPLE_CHARTS,
-  SPOT_RESEARCH_LAYOUT,
-  ULTRAWIDE_FULL_DASHBOARD,
-  ULTRAWIDE_WIDE_TRADING,
+  PRESET_DEFAULT_WIDE,
+  SCALPING,
+  SCALPING_WIDE,
+  SWING_TRADING,
+  SWING_TRADING_WIDE,
+  THREE_TIMEFRAMES,
+  THREE_TIMEFRAMES_WIDE,
+  TWO_CHARTS,
 } from '@/lib/layout/presets'
 import {
-  DISCOVERY_ANALYSIS,
+  DISCOVERY_ALL_MARKETS,
+  DISCOVERY_ALL_MARKETS_WIDE,
   DISCOVERY_HOME,
-  DISCOVERY_MARKETS,
+  DISCOVERY_HOME_WIDE,
+  DISCOVERY_MARKET_MAP,
+  DISCOVERY_MARKET_MAP_WIDE,
+  DISCOVERY_MY_MONEY,
+  DISCOVERY_MY_MONEY_WIDE,
   DISCOVERY_NEWS,
-  DISCOVERY_OVERVIEW,
+  DISCOVERY_NEWS_WIDE,
+  DISCOVERY_SCANNER,
+  DISCOVERY_SCANNER_WIDE,
 } from '@/lib/layout/workspaces/discovery-presets'
+import { boardFor } from '@/lib/layout/default-layout'
 
 // ── Facet display metadata ──────────────────────────────────────────
 //
@@ -127,11 +140,11 @@ export const SCREEN_SIZE_META: Record<
   multi: { label: 'Many monitors', description: '4 columns or more' },
 }
 
-// ── Layout builder ──────────────────────────────────────────────────
+// ── What a pane needs ───────────────────────────────────────────────
 //
-// A tiny DSL so template layouts stay readable. Panes that structurally need
-// an active pair / wallet are auto-bound to the template's variables, matching
-// how the layout reducer wires panes when they're added interactively.
+// Panes that structurally need an active pair / wallet are bound to the
+// template's variables on copy, matching how the layout reducer wires panes
+// when they're added interactively.
 
 // These two sets restate what each panel declares in its manifest
 // (`requires: ['workspace:active-pair' | 'workspace:active-wallet']`, see
@@ -205,45 +218,6 @@ const PANES_NEEDING_WALLET = new Set([
   'nft-holdings',
 ])
 
-type CellSpec = { h: number; panes: Array<string> }
-type ColSpec = { w: number; cells: Array<CellSpec> }
-type BuildOpts = { pairVar?: string; walletVar?: string }
-
-function buildLayout(
-  prefix: string,
-  cols: Array<ColSpec>,
-  opts: BuildOpts = {},
-): TerminalLayout {
-  const { pairVar, walletVar } = opts
-  const columns: Array<LayoutColumn> = cols.map((col, ci) => {
-    const cells: Array<LayoutCell> = col.cells.map((cell, ei) => {
-      const panes: Array<PaneInstance> = cell.panes.map((type, pi) => {
-        const pane: PaneInstance = {
-          id: `${prefix}-p-${ci}-${ei}-${pi}`,
-          type,
-        }
-        const bindings: Record<string, string> = {}
-        if (pairVar && PANES_NEEDING_PAIR.has(type)) {
-          bindings['active-pair'] = pairVar
-        }
-        if (walletVar && PANES_NEEDING_WALLET.has(type)) {
-          bindings['active-wallet'] = walletVar
-        }
-        if (Object.keys(bindings).length > 0) pane.bindings = bindings
-        return pane
-      })
-      return {
-        id: `${prefix}-c-${ci}-${ei}`,
-        panes,
-        activeTabIndex: 0,
-        heightPercent: cell.h,
-      }
-    })
-    return { id: `${prefix}-col-${ci}`, cells, widthPercent: col.w }
-  })
-  return { version: 1, columns }
-}
-
 /** A `$pair` variable defaulting to a concrete market so charts render on open. */
 function pairVariable(
   pairKey: string,
@@ -263,9 +237,6 @@ const WALLET_VARIABLE: WorkspaceVariableDefinition = {
   label: 'Account',
   type: 'wallet',
 }
-
-const PAIR = '$pair'
-const WALLET = '$wallet'
 
 // ── Binding + copy ──────────────────────────────────────────────────
 
@@ -292,8 +263,14 @@ function layoutPaneTypes(layout: TerminalLayout): Set<string> {
 export function variablesForLayout(
   layout: TerminalLayout,
   pairDefault?: { pairKey: string; market: string } | null,
+  wide?: TerminalLayout,
 ): Array<WorkspaceVariableDefinition> {
-  const types = layoutPaneTypes(layout)
+  // Both arrangements: which one a copy gets is the window's business, and the
+  // variables have to serve either.
+  const types = new Set([
+    ...layoutPaneTypes(layout),
+    ...(wide ? layoutPaneTypes(wide) : []),
+  ])
   const vars: Array<WorkspaceVariableDefinition> = []
   if ([...types].some((t) => PANES_NEEDING_PAIR.has(t))) {
     // `null` means "no default": a prediction contract expires, so seeding a
@@ -355,7 +332,10 @@ export function bindLayoutVariables(
   }
 }
 
-/** Map a template to the params `createWorkspace` expects (bindings applied). */
+/**
+ * Map a template to the params `createWorkspace` expects (bindings applied). An
+ * ultrawide window copies the arrangement made for it.
+ */
 export function templateToWorkspaceParams(template: WorkspaceTemplate): {
   name: string
   description?: string
@@ -368,342 +348,21 @@ export function templateToWorkspaceParams(template: WorkspaceTemplate): {
     description: template.description,
     icon: template.icon,
     variables: template.variables,
-    defaultLayout: bindLayoutVariables(template.layout, template.variables),
+    defaultLayout: bindLayoutVariables(boardFor(template), template.variables),
   }
 }
 
 // ── The catalog ─────────────────────────────────────────────────────
 
-const STANDALONE_TEMPLATES: Array<WorkspaceTemplate> = [
-  {
-    id: 'template:scalpers-cockpit',
-    name: "Scalper's Cockpit",
-    tagline: 'Chart, book, and one-click entry — nothing else.',
-    description:
-      'A minimal two-column cockpit for fast execution: a chart beside a live order book, market depth, and a trade-entry ticket. Built for speed on a single screen.',
-    icon: 'Crosshair',
-    author: 'Pairlens',
-    featured: true,
-    facets: {
-      traderTypes: ['scalper', 'day-trader'],
-      assetClasses: ['crypto-spot'],
-      screenSizes: ['compact', 'standard'],
-    },
-    tags: ['execution', 'orderbook', 'fast'],
-    variables: [pairVariable('BTC-USDT', 'okx')],
-    layout: buildLayout(
-      'scalp',
-      [
-        { w: 62, cells: [{ h: 100, panes: ['chart'] }] },
-        {
-          w: 38,
-          cells: [
-            { h: 55, panes: ['orderbook'] },
-            { h: 45, panes: ['trade-entry'] },
-          ],
-        },
-      ],
-      { pairVar: PAIR, walletVar: WALLET },
-    ),
-  },
-  {
-    id: 'template:day-trader-pro',
-    name: 'Day Trader Pro',
-    tagline: 'Scan, chart, and trade the intraday session.',
-    description:
-      'A balanced three-column desk: a markets scanner on the left, a large chart in the middle, and an order book plus trade ticket and open positions on the right. The everyday driver for active crypto trading.',
-    icon: 'Zap',
-    author: 'Pairlens',
-    featured: true,
-    facets: {
-      traderTypes: ['day-trader', 'scalper'],
-      assetClasses: ['crypto-spot'],
-      screenSizes: ['standard', 'wide'],
-    },
-    tags: ['intraday', 'scanner', 'execution'],
-    variables: [pairVariable('BTC-USDT', 'okx'), WALLET_VARIABLE],
-    layout: buildLayout(
-      'daytrade',
-      [
-        { w: 26, cells: [{ h: 100, panes: ['markets'] }] },
-        { w: 46, cells: [{ h: 100, panes: ['chart'] }] },
-        {
-          w: 28,
-          cells: [
-            { h: 45, panes: ['orderbook'] },
-            { h: 30, panes: ['trade-entry'] },
-            { h: 25, panes: ['positions'] },
-          ],
-        },
-      ],
-      { pairVar: PAIR, walletVar: WALLET },
-    ),
-  },
-  {
-    id: 'template:cross-venue-desk',
-    name: 'Cross-Venue Desk',
-    tagline: 'One pair, every venue, cheapest fill on top.',
-    description:
-      'Built around the Multi-Price panel: the active pair quoted on every venue that lists it, ranked by price so the best fill is the top row. A chart and the tape sit beside it, with the order book and a trade ticket ready to act on the gap.',
-    icon: 'Scale',
-    author: 'Pairlens',
-    featured: true,
-    facets: {
-      traderTypes: ['scalper', 'day-trader', 'quant'],
-      assetClasses: ['crypto-spot', 'multi-asset'],
-      screenSizes: ['standard', 'wide'],
-    },
-    tags: ['multi-venue', 'spread', 'best-fill'],
-    variables: [pairVariable('BTC-USDT', 'okx'), WALLET_VARIABLE],
-    layout: buildLayout(
-      'venue',
-      [
-        {
-          w: 44,
-          cells: [
-            { h: 68, panes: ['chart'] },
-            { h: 32, panes: ['trades', 'data-log'] },
-          ],
-        },
-        { w: 30, cells: [{ h: 100, panes: ['multi-price'] }] },
-        {
-          w: 26,
-          cells: [
-            { h: 55, panes: ['orderbook'] },
-            { h: 45, panes: ['trade-entry'] },
-          ],
-        },
-      ],
-      { pairVar: PAIR, walletVar: WALLET },
-    ),
-  },
-  {
-    id: 'template:swing-overview',
-    name: 'Swing Overview',
-    tagline: 'Trend context with a watchlist and the movers.',
-    description:
-      'A calmer layout for multi-day positions: a full chart alongside your watchlist, the top movers, and pair fundamentals. Enough context to size a swing without the noise of an execution desk.',
-    icon: 'Activity',
-    author: 'Pairlens',
-    facets: {
-      traderTypes: ['swing-trader', 'position-investor'],
-      assetClasses: ['crypto-spot', 'multi-asset'],
-      screenSizes: ['standard'],
-    },
-    tags: ['trend', 'watchlist', 'context'],
-    variables: [pairVariable('BTC-USDT', 'okx')],
-    layout: buildLayout(
-      'swing',
-      [
-        {
-          w: 64,
-          cells: [
-            { h: 70, panes: ['chart'] },
-            { h: 30, panes: ['pair-info'] },
-          ],
-        },
-        {
-          w: 36,
-          cells: [
-            { h: 50, panes: ['watchlist'] },
-            { h: 50, panes: ['top-coins'] },
-          ],
-        },
-      ],
-      { pairVar: PAIR },
-    ),
-  },
-  {
-    id: 'template:ai-research-desk',
-    name: 'AI Research Desk',
-    tagline: 'A chart flanked by the symbol wire and the global feed.',
-    description:
-      'Pair a chart with both the symbol news feed and the global wire, for catalyst-driven trading where the story matters as much as the tape. The AI assistant rides in the dock, so it is on hand here without taking a column.',
-    icon: 'Brain',
-    author: 'Pairlens',
-    featured: true,
-    facets: {
-      traderTypes: ['news-trader', 'swing-trader'],
-      assetClasses: ['multi-asset', 'crypto-spot'],
-      screenSizes: ['wide', 'standard'],
-    },
-    tags: ['ai', 'news', 'research'],
-    variables: [pairVariable('BTC-USDT', 'okx')],
-    layout: buildLayout(
-      'airesearch',
-      [
-        { w: 60, cells: [{ h: 100, panes: ['chart'] }] },
-        {
-          w: 40,
-          cells: [
-            { h: 55, panes: ['symbol-news'] },
-            { h: 45, panes: ['news'] },
-          ],
-        },
-      ],
-      { pairVar: PAIR },
-    ),
-  },
-  {
-    id: 'template:market-discovery',
-    name: 'Market Discovery',
-    tagline: 'Find what is moving before you commit.',
-    description:
-      'A pure discovery board: the markets scanner, top movers, a sector heatmap, your watchlist, and the Fear & Greed gauge. No chart, no ticket — just for hunting the next setup.',
-    icon: 'Compass',
-    author: 'Pairlens',
-    facets: {
-      traderTypes: ['day-trader', 'swing-trader', 'news-trader'],
-      assetClasses: ['crypto-spot', 'multi-asset'],
-      screenSizes: ['standard', 'wide'],
-    },
-    tags: ['discovery', 'heatmap', 'movers'],
-    variables: [],
-    layout: buildLayout('discover', [
-      { w: 46, cells: [{ h: 100, panes: ['markets'] }] },
-      {
-        w: 30,
-        cells: [
-          { h: 60, panes: ['heatmap'] },
-          { h: 40, panes: ['top-coins'] },
-        ],
-      },
-      {
-        w: 24,
-        cells: [
-          { h: 60, panes: ['watchlist'] },
-          { h: 40, panes: ['fear-greed'] },
-        ],
-      },
-    ]),
-  },
-  {
-    id: 'template:portfolio-command',
-    name: 'Portfolio Command',
-    tagline: 'Balances, positions, and risk at a glance.',
-    description:
-      'An account-centric cockpit: your portfolio breakdown, open positions, live risk guardrails, and a watchlist to keep an eye on the rest of the book. For managing what you already hold.',
-    icon: 'Shield',
-    author: 'Pairlens',
-    facets: {
-      traderTypes: ['position-investor', 'swing-trader'],
-      assetClasses: ['multi-asset', 'crypto-spot'],
-      screenSizes: ['standard'],
-    },
-    tags: ['portfolio', 'risk', 'positions'],
-    variables: [WALLET_VARIABLE],
-    layout: buildLayout(
-      'portfolio',
-      [
-        {
-          w: 58,
-          cells: [
-            { h: 55, panes: ['portfolio'] },
-            { h: 45, panes: ['positions'] },
-          ],
-        },
-        {
-          w: 42,
-          cells: [
-            { h: 50, panes: ['risk'] },
-            { h: 50, panes: ['watchlist'] },
-          ],
-        },
-      ],
-      { walletVar: WALLET },
-    ),
-  },
-  {
-    id: 'template:quant-signals',
-    name: 'Quant Signals',
-    tagline: 'Data log, heatmap, and risk for signal-driven trading.',
-    description:
-      'A data-first desk: a chart paired with the raw data log, a liquidity heatmap, live risk state, and the markets scanner. For traders who read the tape as numbers, not candles.',
-    icon: 'Scan',
-    author: 'Pairlens',
-    facets: {
-      traderTypes: ['quant', 'day-trader'],
-      assetClasses: ['crypto-spot'],
-      screenSizes: ['wide'],
-    },
-    tags: ['data', 'signals', 'heatmap'],
-    variables: [pairVariable('BTC-USDT', 'okx')],
-    layout: buildLayout(
-      'quant',
-      [
-        {
-          w: 40,
-          cells: [
-            { h: 60, panes: ['chart'] },
-            { h: 40, panes: ['data-log'] },
-          ],
-        },
-        { w: 34, cells: [{ h: 100, panes: ['liquidity-heatmap'] }] },
-        {
-          w: 26,
-          cells: [
-            { h: 45, panes: ['risk'] },
-            { h: 55, panes: ['markets'] },
-          ],
-        },
-      ],
-      { pairVar: PAIR },
-    ),
-  },
-  {
-    id: 'template:ultrawide-trading-floor',
-    name: 'Ultrawide Trading Floor',
-    tagline: 'Everything, everywhere — for the big screen.',
-    description:
-      'A four-column command center that fills an ultrawide or second monitor: scanner, chart, order book and depth, and a trade ticket over your open positions. The maximalist layout.',
-    icon: 'Layers',
-    author: 'Pairlens',
-    facets: {
-      traderTypes: ['day-trader', 'scalper', 'quant'],
-      assetClasses: ['crypto-spot', 'multi-asset'],
-      screenSizes: ['multi', 'wide'],
-    },
-    tags: ['ultrawide', 'multi-monitor', 'everything'],
-    variables: [pairVariable('BTC-USDT', 'okx'), WALLET_VARIABLE],
-    layout: buildLayout(
-      'floor',
-      [
-        { w: 20, cells: [{ h: 100, panes: ['markets'] }] },
-        { w: 38, cells: [{ h: 100, panes: ['chart'] }] },
-        {
-          w: 22,
-          cells: [
-            { h: 55, panes: ['orderbook'] },
-            { h: 45, panes: ['depth'] },
-          ],
-        },
-        {
-          w: 20,
-          cells: [
-            { h: 50, panes: ['trade-entry'] },
-            { h: 50, panes: ['positions'] },
-          ],
-        },
-      ],
-      { pairVar: PAIR, walletVar: WALLET },
-    ),
-  },
-]
-
-// ── Migrated route presets ──────────────────────────────────────────
 //
-// The former ⌘⇧L "Workspaces" dropdown presets (pair + discovery routes),
-// promoted to first-class store templates. Their raw `.layout` is reused
-// verbatim as the in-place route preset (see `routePresets`); on copy it's
-// bound to the derived variables. `author`/`variables` are filled in for each.
+// A board is here because of a way of trading, not because of a screen: each
+// one says in its name what you would open it for, and brings its own
+// arrangement for an ultrawide window. Two boards that hold the same panels in
+// other proportions are one board.
 
-function presetTemplate(
+function template(
   input: Omit<WorkspaceTemplate, 'author' | 'variables'> & {
-    /**
-     * Seed for the derived `$pair` variable, so a copy of a class-specific
-     * layout opens on its own asset class instead of BTC-USDT on OKX.
-     * `null` derives the variable with no default at all.
-     */
+    /** Seeds the derived `$pair` variable of a copy. `null` leaves it empty. */
     pairDefault?: { pairKey: string; market: string } | null
   },
 ): WorkspaceTemplate {
@@ -711,18 +370,18 @@ function presetTemplate(
   return {
     author: 'Pairlens',
     ...rest,
-    variables: variablesForLayout(rest.layout, pairDefault),
+    variables: variablesForLayout(rest.layout, pairDefault, rest.wide),
   }
 }
 
 /**
- * A chart-only preset where each chart pane gets its OWN pair variable, so the
+ * A chart-only board where each chart pane gets its OWN pair variable, so the
  * charts stay independent when copied (the whole point of these layouts). On
  * the pair route the bindings are inert (no variables provider) and every chart
  * falls back to the route pair, matching the in-place preset. `chartDefaults`
  * seeds a different pair per chart, in document order.
  */
-function multiChartPreset(
+function multiChartTemplate(
   input: Omit<WorkspaceTemplate, 'author' | 'variables' | 'layout'> & {
     layout: TerminalLayout
     chartDefaults: Array<{ pairKey: string; market: string }>
@@ -762,260 +421,244 @@ function multiChartPreset(
   return { author: 'Pairlens', ...rest, variables, layout }
 }
 
-const PRESET_TEMPLATES: Array<WorkspaceTemplate> = [
-  // ── Pair-route layouts (quick-apply in the pair layout menu) ──
-  presetTemplate({
+const CHART_DEFAULTS = ['BTC-USDT', 'ETH-USDT', 'SOL-USDT', 'XRP-USDT'].map(
+  (pairKey) => ({ pairKey, market: 'okx' }),
+)
+
+/** Every class whose markets are drawn as candles on the ordinary chart. */
+const CANDLES: Array<AssetClass> = [
+  'crypto-spot',
+  'crypto-perp',
+  'equities',
+  'dex',
+  'memecoins',
+]
+
+// Order matters: it is the order of the Workspaces menu.
+export const BUILTIN_WORKSPACE_TEMPLATES: Array<WorkspaceTemplate> = [
+  // ── A pair page ──
+  template({
     id: 'template:classic-terminal',
     name: 'Spot Execution',
     menuLabel: 'Default',
     context: 'pair',
     routeMenu: true,
     icon: 'CandlestickChart',
-    tagline: 'Best bid and ask across every venue you connected.',
+    tagline: 'The chart, the book and the ticket, cheapest exchange first.',
     description:
       'The default spot layout: chart with the tape and positions below it, and a rail that leads with the cross-venue ladder above the book and ticket.',
     facets: {
       traderTypes: ['day-trader'],
       assetClasses: ['crypto-spot'],
-      screenSizes: ['standard', 'wide'],
+      screenSizes: ['compact', 'standard', 'wide'],
     },
     tags: ['default', 'balanced'],
     layout: PRESET_DEFAULT,
+    wide: PRESET_DEFAULT_WIDE,
   }),
-  presetTemplate({
-    id: 'template:chart-focus',
-    name: 'Chart Focus',
-    menuLabel: 'Chart Focus',
-    context: 'pair',
-    routeMenu: true,
-    icon: 'Target',
-    tagline: 'One big chart with tabbed data underneath.',
-    description:
-      'A single-column layout that gives the chart maximum room, with positions, the data log, and the trade ticket tucked into a tab strip below.',
-    facets: {
-      traderTypes: ['scalper', 'day-trader'],
-      assetClasses: ['crypto-spot'],
-      screenSizes: ['compact', 'standard'],
-    },
-    tags: ['chart', 'minimal'],
-    layout: PRESET_CHART_FOCUS,
-  }),
-  presetTemplate({
-    id: 'template:trading',
-    name: 'Trading',
-    menuLabel: 'Trading',
+  template({
+    id: 'template:scalpers-cockpit',
+    name: 'Scalping',
     context: 'pair',
     routeMenu: true,
     icon: 'Zap',
-    tagline: 'Order book and ticket beside a full-height chart.',
+    featured: true,
+    tagline: 'The book from top to bottom, the tape under the ticket.',
     description:
-      'A two-column execution desk: order book over the trade ticket on the left, and the chart with positions and risk taking the rest of the width.',
+      'For trades that last minutes. The order book has a whole column, so you see far more of it, and the trades run right under the ticket, where you are already looking when you buy.',
     facets: {
-      traderTypes: ['day-trader', 'scalper'],
+      traderTypes: ['scalper', 'day-trader'],
       assetClasses: ['crypto-spot'],
-      screenSizes: ['standard', 'wide'],
+      screenSizes: ['compact', 'standard', 'wide'],
     },
-    tags: ['execution', 'orderbook'],
-    layout: PRESET_TRADING,
+    tags: ['scalping', 'orderbook', 'fast'],
+    layout: SCALPING,
+    wide: SCALPING_WIDE,
   }),
-  presetTemplate({
-    id: 'template:chart-analysis',
-    name: 'Chart Analysis',
-    menuLabel: 'Analysis',
+  template({
+    id: 'template:swing-overview',
+    name: 'Swing trading',
     context: 'pair',
     routeMenu: true,
     icon: 'Activity',
-    tagline: 'Chart and data left, execution right.',
+    featured: true,
+    tagline: 'Everything you need to hold it for a week.',
     description:
-      'A study-oriented split: chart, data, and risk on the left; the order book and trade ticket on the right.',
-    facets: {
-      traderTypes: ['swing-trader', 'day-trader'],
-      assetClasses: ['crypto-spot'],
-      screenSizes: ['wide', 'standard'],
-    },
-    tags: ['analysis', 'research'],
-    layout: PRESET_ANALYSIS,
-  }),
-  presetTemplate({
-    id: 'template:spot-research',
-    name: 'Spot Research',
-    menuLabel: 'Research',
-    context: 'pair',
-    routeMenu: true,
-    icon: 'Brain',
-    tagline: 'A reason before a ticket.',
-    description:
-      "For positions held longer than a session: chart over the pair dossier, the pair's own news wire beside it, and a quote-sized ticket over its sector peers. No order book, so no depth stream opens.",
+      'The chart, the numbers behind the coin, what is being written about it, and how the rest of its sector did today. There is no order book, on purpose: for a trade of days it is mostly noise.',
     facets: {
       traderTypes: ['swing-trader', 'position-investor'],
       assetClasses: ['crypto-spot'],
       screenSizes: ['standard', 'wide'],
     },
-    tags: ['spot', 'research'],
-    layout: SPOT_RESEARCH_LAYOUT,
+    tags: ['swing', 'research', 'news'],
+    layout: SWING_TRADING,
+    wide: SWING_TRADING_WIDE,
   }),
-  // ── Per-asset-class pair defaults live in their family plugins ──
-  //
-  // `template:perps-terminal`, `template:prediction-terminal`,
-  // `template:dex-terminal` and `template:equities-terminal` used to sit here.
-  // Each is now shipped by the plugin whose asset class it serves, through
-  // `contributes.workspaces`, and reaches the store and the route menus via
-  // the workspace-template registry — so disabling the family takes its
-  // layouts with it. The same move carried `template:dex-degen` and
-  // `template:equities-desk` out of the standalone list above. Ids are
-  // unchanged, so translations, deep links and popularity survive.
-  multiChartPreset({
-    id: 'template:dual-charts',
-    name: 'Dual Charts',
-    menuLabel: 'Dual Charts',
-    context: 'pair',
-    routeMenu: true,
-    icon: 'Layers',
-    tagline: 'Two side-by-side charts.',
-    description:
-      'Two independent chart panes side by side — each keeps its own market, timeframe, and chart type. Set a different pair per pane with its pair picker.',
-    facets: {
-      traderTypes: ['quant', 'day-trader'],
-      assetClasses: ['crypto-spot', 'multi-asset'],
-      screenSizes: ['wide', 'multi'],
-    },
-    tags: ['multi-chart', 'compare'],
-    layout: PRESET_DUAL_CHARTS,
-    chartDefaults: [
-      { pairKey: 'BTC-USDT', market: 'okx' },
-      { pairKey: 'ETH-USDT', market: 'okx' },
-    ],
-  }),
-  multiChartPreset({
-    id: 'template:triple-charts',
-    name: 'Triple Charts',
-    menuLabel: 'Triple Charts',
-    context: 'pair',
-    routeMenu: true,
-    icon: 'Layers',
-    tagline: 'One large chart with two stacked beside it.',
-    description:
-      'A large primary chart with two smaller charts stacked to the right — each independent, for watching a lead pair against two others.',
-    facets: {
-      traderTypes: ['quant', 'day-trader'],
-      assetClasses: ['crypto-spot', 'multi-asset'],
-      screenSizes: ['wide', 'multi'],
-    },
-    tags: ['multi-chart', 'compare'],
-    layout: PRESET_TRIPLE_CHARTS,
-    chartDefaults: [
-      { pairKey: 'BTC-USDT', market: 'okx' },
-      { pairKey: 'ETH-USDT', market: 'okx' },
-      { pairKey: 'SOL-USDT', market: 'okx' },
-    ],
-  }),
-  multiChartPreset({
-    id: 'template:quad-charts',
-    name: 'Quad Charts',
-    menuLabel: 'Quad Charts',
+  template({
+    id: 'template:order-flow',
+    name: 'Order flow',
     context: 'pair',
     routeMenu: true,
     icon: 'Scan',
-    tagline: 'A 2×2 grid of charts.',
+    featured: true,
+    tagline: 'Where the big orders wait, and who is hitting them.',
     description:
-      'Four independent charts in a 2×2 grid — a full multi-chart cockpit for tracking several markets at once.',
+      'The liquidity heatmap under the chart shows where large orders have been sitting. Next to it, the depth and the book show what is there now, and the trades show who is taking it.',
+    facets: {
+      traderTypes: ['quant', 'scalper'],
+      assetClasses: ['crypto-spot', 'crypto-perp'],
+      screenSizes: ['standard', 'wide'],
+    },
+    tags: ['orderflow', 'heatmap', 'depth'],
+    layout: ORDER_FLOW,
+    wide: ORDER_FLOW_WIDE,
+  }),
+  template({
+    id: 'template:cross-venue-desk',
+    name: 'Best price',
+    context: 'pair',
+    routeMenu: true,
+    icon: 'Scale',
+    tagline: 'One coin on every exchange, cheapest first.',
+    description:
+      'The same pair on every exchange that lists it, live and sorted by price. Click a row and the chart, the book and the ticket move to that exchange.',
+    facets: {
+      traderTypes: ['quant', 'scalper', 'day-trader'],
+      assetClasses: ['crypto-spot'],
+      screenSizes: ['standard', 'wide'],
+    },
+    tags: ['multi-venue', 'spread', 'best-fill'],
+    layout: BEST_PRICE,
+    wide: BEST_PRICE_WIDE,
+  }),
+  template({
+    id: 'template:news-trading',
+    name: 'News trading',
+    context: 'pair',
+    routeMenu: true,
+    icon: 'Radio',
+    tagline: 'The headlines first, the chart right beside them.',
+    description:
+      'What was just published about this coin, over the economic releases still to come today. The chart is next to both, and the book and the ticket are ready when a headline lands.',
+    facets: {
+      traderTypes: ['news-trader', 'day-trader'],
+      assetClasses: ['crypto-spot', 'crypto-perp'],
+      screenSizes: ['standard', 'wide'],
+    },
+    tags: ['news', 'calendar', 'catalyst'],
+    layout: NEWS_TRADING,
+    wide: NEWS_TRADING_WIDE,
+  }),
+  template({
+    id: 'template:chart-and-x',
+    name: 'Chart and X',
+    context: 'pair',
+    routeMenu: true,
+    icon: 'Globe',
+    featured: true,
+    tagline: 'X beside the chart, on whatever you are trading.',
+    description:
+      'X opens on the pair you are looking at and changes with it, so you read what people say while you watch what the price does. The book and the ticket stay on the right. Any other site works too.',
+    facets: {
+      traderTypes: ['news-trader', 'day-trader', 'swing-trader'],
+      assetClasses: ['crypto-spot', 'crypto-perp', 'equities'],
+      screenSizes: ['standard', 'wide'],
+    },
+    tags: ['web', 'social', 'x'],
+    layout: CHART_AND_X,
+    wide: CHART_AND_X_WIDE,
+  }),
+  template({
+    id: 'template:three-timeframes',
+    name: 'Three timeframes',
+    context: 'pair',
+    routeMenu: true,
+    icon: 'BarChart3',
+    tagline: 'The day, four hours, and your own chart.',
+    description:
+      'The same market three times. The day and the four hours stand on the left, and the big chart is yours, with your timeframe and your drawings. Change the pair and all three follow.',
+    facets: {
+      traderTypes: ['swing-trader', 'day-trader'],
+      assetClasses: CANDLES,
+      screenSizes: ['compact', 'standard', 'wide'],
+    },
+    tags: ['multi-chart', 'timeframes', 'trend'],
+    layout: THREE_TIMEFRAMES,
+    wide: THREE_TIMEFRAMES_WIDE,
+  }),
+  multiChartTemplate({
+    id: 'template:dual-charts',
+    name: 'Two charts',
+    context: 'pair',
+    routeMenu: true,
+    icon: 'Layers',
+    tagline: 'Two markets, side by side.',
+    description:
+      'Two charts that have nothing to do with each other: each keeps its own market, timeframe and drawings. Click the pair on a chart to change it.',
     facets: {
       traderTypes: ['quant', 'day-trader'],
-      assetClasses: ['crypto-spot', 'multi-asset'],
-      screenSizes: ['multi', 'wide'],
+      assetClasses: ['multi-asset'],
+      screenSizes: ['compact', 'standard', 'wide'],
+    },
+    tags: ['multi-chart', 'compare'],
+    layout: TWO_CHARTS,
+    chartDefaults: CHART_DEFAULTS,
+  }),
+  multiChartTemplate({
+    id: 'template:quad-charts',
+    name: 'Four charts',
+    context: 'pair',
+    routeMenu: true,
+    icon: 'Layers',
+    tagline: 'Four markets at once.',
+    description:
+      'Four charts in a grid, each with its own market, timeframe and drawings. Good for keeping an eye on the ones you follow while you work somewhere else.',
+    facets: {
+      traderTypes: ['quant', 'day-trader'],
+      assetClasses: ['multi-asset'],
+      screenSizes: ['standard', 'wide', 'multi'],
     },
     tags: ['multi-chart', 'grid'],
-    layout: PRESET_QUAD_CHARTS,
-    chartDefaults: [
-      { pairKey: 'BTC-USDT', market: 'okx' },
-      { pairKey: 'ETH-USDT', market: 'okx' },
-      { pairKey: 'SOL-USDT', market: 'okx' },
-      { pairKey: 'BNB-USDT', market: 'okx' },
-    ],
+    layout: FOUR_CHARTS,
+    chartDefaults: CHART_DEFAULTS,
   }),
-  // ── Screen-tuned pair layouts (store-only, via the Screen filter) ──
-  presetTemplate({
-    id: 'template:laptop-focus',
-    name: 'Laptop Focus',
+  template({
+    id: 'template:chart-focus',
+    name: 'Chart only',
     context: 'pair',
-    icon: 'Eye',
-    tagline: 'Vertical single-column layout tuned for laptops.',
+    routeMenu: true,
+    icon: 'Target',
+    tagline: 'One chart, the whole window.',
     description:
-      'A compact, vertical layout that fits a laptop screen: chart on top, a data tab strip, and a slim risk bar.',
+      'For drawing, for thinking, or for sharing your screen. There is nothing on it but the chart.',
     facets: {
-      traderTypes: ['day-trader'],
-      assetClasses: ['crypto-spot'],
-      screenSizes: ['compact'],
+      traderTypes: ['swing-trader', 'day-trader'],
+      assetClasses: CANDLES,
+      screenSizes: ['compact', 'standard', 'wide'],
     },
-    tags: ['laptop', 'compact'],
-    layout: LAPTOP_FOCUSED,
+    tags: ['chart', 'minimal'],
+    layout: CHART_ONLY,
   }),
-  presetTemplate({
-    id: 'template:laptop-split',
-    name: 'Laptop Split',
-    context: 'pair',
-    icon: 'Layers',
-    tagline: 'Chart and data left, the ticket right, sized for laptops.',
-    description:
-      'A two-column split sized for laptops: chart, positions, and risk on the left, with the trade ticket on the right.',
-    facets: {
-      traderTypes: ['day-trader'],
-      assetClasses: ['crypto-spot'],
-      screenSizes: ['compact', 'standard'],
-    },
-    tags: ['laptop', 'split'],
-    layout: LAPTOP_SPLIT,
-  }),
-  presetTemplate({
-    id: 'template:ultrawide-dashboard',
-    name: 'Ultrawide Dashboard',
-    context: 'pair',
-    icon: 'Radio',
-    tagline: 'Every panel spread across an ultrawide monitor.',
-    description:
-      'A four-column dashboard for ultrawide displays: order book, chart with risk, positions and the data log, and a trade ticket rail.',
-    facets: {
-      traderTypes: ['day-trader'],
-      assetClasses: ['crypto-spot'],
-      screenSizes: ['wide', 'multi'],
-    },
-    tags: ['ultrawide', 'dashboard'],
-    layout: ULTRAWIDE_FULL_DASHBOARD,
-  }),
-  presetTemplate({
-    id: 'template:ultrawide-trading',
-    name: 'Ultrawide Trading',
-    context: 'pair',
-    icon: 'Zap',
-    tagline: 'Order book, depth, chart, and execution across the width.',
-    description:
-      'An ultrawide execution layout: order book and market depth on the left, chart with positions in the center, and the trade ticket on the right.',
-    facets: {
-      traderTypes: ['day-trader', 'scalper'],
-      assetClasses: ['crypto-spot'],
-      screenSizes: ['wide', 'multi'],
-    },
-    tags: ['ultrawide', 'execution'],
-    layout: ULTRAWIDE_WIDE_TRADING,
-  }),
-  presetTemplate({
-    id: 'template:command-center',
-    name: '4K Command Center',
-    context: 'pair',
+  // ── Across asset classes, as a workspace of its own ──
+  template({
+    id: 'template:bitcoin',
+    name: 'Bitcoin from every side',
     icon: 'Diamond',
-    tagline: 'The full command center for a 4K display.',
+    featured: true,
+    tagline: 'The coin, the perp, the liquidations and the bets.',
     description:
-      'Everything on screen for a 4K monitor: order book and pair info, chart with the risk bar, positions over the news on this pair, and a trade ticket rail.',
+      'One market, read four ways. The spot chart, what holding the perpetual costs, where leveraged traders were forced out, and what people bet on the next few minutes. With the news and a ticket next to it.',
     facets: {
-      traderTypes: ['day-trader'],
-      assetClasses: ['crypto-spot', 'multi-asset'],
-      screenSizes: ['multi'],
+      traderTypes: ['day-trader', 'quant'],
+      assetClasses: ['multi-asset'],
+      screenSizes: ['standard', 'wide'],
     },
-    tags: ['4k', 'command-center'],
-    layout: FOURK_COMMAND_CENTER,
+    tags: ['bitcoin', 'futures', 'predictions'],
+    layout: BITCOIN,
+    wide: BITCOIN_WIDE,
   }),
-  // ── Discovery-route layouts (quick-apply in the home layout menu) ──
-  presetTemplate({
+  // ── Discovery ──
+  template({
     id: 'template:home-pulse',
     name: 'Spot Discovery',
     menuLabel: 'Default',
@@ -1032,95 +675,125 @@ const PRESET_TEMPLATES: Array<WorkspaceTemplate> = [
     },
     tags: ['discovery', 'home', 'news'],
     layout: DISCOVERY_HOME,
+    wide: DISCOVERY_HOME_WIDE,
   }),
-  presetTemplate({
-    id: 'template:markets-board',
-    name: 'Markets Board',
-    menuLabel: 'Markets',
+  template({
+    id: 'template:all-markets',
+    name: 'All markets',
     context: 'discovery',
     routeMenu: true,
     icon: 'Compass',
-    tagline: 'Just the markets scanner, full-screen.',
+    featured: true,
+    tagline: 'What moved today, whatever it is.',
     description:
-      'The full-width markets scanner — the simplest way to browse and sort every tradable pair.',
+      'One page for everything the terminal reads: the coins that moved, the perps that pay the most, the odds that shifted, the memecoins about to graduate, and the news behind them.',
     facets: {
-      traderTypes: ['day-trader', 'swing-trader'],
+      traderTypes: ['day-trader', 'news-trader'],
       assetClasses: ['multi-asset'],
-      screenSizes: ['compact', 'standard'],
+      screenSizes: ['standard', 'wide'],
     },
-    tags: ['discovery', 'scanner'],
-    layout: DISCOVERY_MARKETS,
+    tags: ['discovery', 'movers', 'everything'],
+    layout: DISCOVERY_ALL_MARKETS,
+    wide: DISCOVERY_ALL_MARKETS_WIDE,
   }),
-  presetTemplate({
-    id: 'template:markets-overview',
-    name: 'Markets Overview',
-    menuLabel: 'Overview',
+  template({
+    id: 'template:portfolio-command',
+    name: 'My money',
     context: 'discovery',
     routeMenu: true,
-    icon: 'Eye',
-    tagline: 'Scanner beside your movers and watchlist.',
+    icon: 'Shield',
+    featured: true,
+    tagline: 'What you own, before what you could buy.',
     description:
-      'The markets scanner alongside the top movers and your watchlist — a balanced home for finding and tracking setups.',
+      'Everything you hold across the accounts you connected, added up. Next to it, your open positions, your limits for the day, and news while you are at it.',
     facets: {
-      traderTypes: ['swing-trader', 'day-trader'],
-      assetClasses: ['crypto-spot', 'crypto-perp', 'dex'],
-      screenSizes: ['standard'],
+      traderTypes: ['position-investor', 'swing-trader'],
+      assetClasses: ['multi-asset'],
+      screenSizes: ['standard', 'wide'],
     },
-    tags: ['discovery', 'watchlist'],
-    layout: DISCOVERY_OVERVIEW,
+    tags: ['portfolio', 'positions', 'risk'],
+    layout: DISCOVERY_MY_MONEY,
+    wide: DISCOVERY_MY_MONEY_WIDE,
   }),
-  presetTemplate({
+  template({
+    id: 'template:markets-board',
+    name: 'Scanner',
+    context: 'discovery',
+    routeMenu: true,
+    icon: 'ListOrdered',
+    tagline: 'Every market there is, ready to filter.',
+    description:
+      'The full list of markets from every exchange you use, with search, filters and sorting. Your watchlist and the pairs you opened last stay beside it.',
+    facets: {
+      traderTypes: ['day-trader', 'swing-trader'],
+      assetClasses: ['crypto-spot', 'crypto-perp', 'equities', 'dex'],
+      screenSizes: ['compact', 'standard', 'wide'],
+    },
+    tags: ['discovery', 'scanner'],
+    layout: DISCOVERY_SCANNER,
+    wide: DISCOVERY_SCANNER_WIDE,
+  }),
+  template({
     id: 'template:sector-analysis',
-    name: 'Sector Analysis',
-    menuLabel: 'Analysis',
+    name: 'Market map',
     context: 'discovery',
     routeMenu: true,
     icon: 'Gauge',
-    tagline: 'Scanner, heatmap, movers, and watchlist.',
+    tagline: 'The whole market in one picture.',
     description:
-      'A discovery board with a sector heatmap in the middle: scanner on the left, heatmap in the center, and movers over your watchlist on the right.',
+      'Every coin as a tile, big when it is worth a lot and colored by its day. The sectors run below, and the winners and the losers stand on the right.',
     facets: {
-      traderTypes: ['swing-trader'],
-      assetClasses: ['crypto-spot', 'crypto-perp', 'dex'],
-      screenSizes: ['standard', 'wide'],
+      traderTypes: ['swing-trader', 'day-trader'],
+      assetClasses: ['crypto-spot'],
+      screenSizes: ['compact', 'standard', 'wide'],
     },
-    tags: ['discovery', 'heatmap'],
-    layout: DISCOVERY_ANALYSIS,
+    tags: ['discovery', 'heatmap', 'sectors'],
+    layout: DISCOVERY_MARKET_MAP,
+    wide: DISCOVERY_MARKET_MAP_WIDE,
   }),
-  presetTemplate({
+  template({
     id: 'template:news-board',
-    name: 'News Board',
-    menuLabel: 'News',
+    name: 'News',
     context: 'discovery',
     routeMenu: true,
     icon: 'Globe',
-    tagline: 'Markets alongside movers and the news feed.',
+    tagline: 'What happened, and what is about to.',
     description:
-      'The markets scanner beside the top movers and the live news feed — a home base for catalyst-driven trading.',
+      'The news as a page to read, with the economic calendar beside it so nothing scheduled surprises you, and your watchlist to see what it did.',
     facets: {
-      traderTypes: ['news-trader'],
-      assetClasses: ['crypto-spot', 'crypto-perp', 'dex'],
-      screenSizes: ['standard'],
+      traderTypes: ['news-trader', 'position-investor'],
+      assetClasses: ['crypto-spot', 'crypto-perp', 'equities'],
+      screenSizes: ['standard', 'wide'],
     },
-    tags: ['discovery', 'news'],
+    tags: ['discovery', 'news', 'calendar'],
     layout: DISCOVERY_NEWS,
+    wide: DISCOVERY_NEWS_WIDE,
   }),
-]
-
-export const BUILTIN_WORKSPACE_TEMPLATES: Array<WorkspaceTemplate> = [
-  ...STANDALONE_TEMPLATES,
-  ...PRESET_TEMPLATES,
 ]
 
 export type RoutePreset = {
   label: string
+  /** The board's one line, for the menu. */
+  tagline?: string
   layout: TerminalLayout
+  /** Its arrangement for an ultrawide window. See `boardFor`. */
+  wide?: TerminalLayout
   /**
    * The template's variables, carried so an in-place apply can materialize
    * the ones no other pane shares — see `materializePerPaneChartPairs`. The
    * layout alone cannot say what `$chart2` was supposed to mean.
    */
   variables?: Array<WorkspaceVariableDefinition>
+}
+
+function toRoutePreset(t: WorkspaceTemplate): RoutePreset {
+  return {
+    label: t.menuLabel ?? t.name,
+    tagline: t.tagline,
+    layout: t.layout,
+    ...(t.wide ? { wide: t.wide } : {}),
+    variables: t.variables,
+  }
 }
 
 /**
@@ -1174,11 +847,7 @@ export function routePresets(
   for (const t of BUILTIN_WORKSPACE_TEMPLATES) {
     if ((t.context ?? 'standalone') !== context || !t.routeMenu) continue
     if (cls && !templateServesClass(t, cls)) continue
-    out[t.id] = {
-      label: t.menuLabel ?? t.name,
-      layout: t.layout,
-      variables: t.variables,
-    }
+    out[t.id] = toRoutePreset(t)
   }
   return out
 }
@@ -1195,15 +864,13 @@ export const CLASS_DEFAULT_PRESET_ID = 'preset:class-default'
 /**
  * Fold plugin-contributed templates into a route's built-in preset base.
  *
- * The class default now arrives from a plugin (the perps desk from
- * `pairlens-cex-futures`, the prediction desk from `pairlens-predictions`),
- * and a menu that opened with "Dual Charts" and buried "Default" at the bottom
- * would read as broken. So contributed entries labelled `Default` lead, the
- * built-in base follows in its own order, and the rest of the contributed
- * entries trail in registration order. Object key order is insertion order for
- * string keys, which is what the menu renders from.
+ * What the page is for comes first: the class's Default, then the boards its
+ * own family made for it (Funding and Liquidations on a perp), then the ones
+ * that suit any market, and last whatever other plugins bring. Object key
+ * order is insertion order for string keys, which is what the menu renders
+ * from.
  *
- * `defaultLayout` is the workspace's own `defaultPreset`. Disabling the family
+ * `defaults` is what the workspace itself opens on. Disabling the family
  * plugin takes the contributed Default with it, but the route still BOOTS on
  * that layout, so a menu with no way back to it is a dead end. When nothing
  * carries the Default slot, it is synthesized and leads.
@@ -1216,29 +883,43 @@ export function mergeRoutePresets(
   contributed: ReadonlyArray<WorkspaceTemplate>,
   context: TemplateContext,
   cls?: InstrumentClass,
-  defaultLayout?: TerminalLayout,
+  defaults?: Pick<RoutePreset, 'layout' | 'wide'>,
 ): Record<string, RoutePreset> {
   const leading: Record<string, RoutePreset> = {}
+  const family: Record<string, RoutePreset> = {}
   const trailing: Record<string, RoutePreset> = {}
 
   for (const t of contributed) {
     if ((t.context ?? 'standalone') !== context || !t.routeMenu) continue
     if (cls && !templateServesClass(t, cls)) continue
-    const label = t.menuLabel ?? t.name
-    const bucket = t.menuLabel === DEFAULT_PRESET_LABEL ? leading : trailing
-    bucket[t.id] = { label, layout: t.layout, variables: t.variables }
+    const bucket =
+      t.menuLabel === DEFAULT_PRESET_LABEL
+        ? leading
+        : t.origin === 'builtin'
+          ? family
+          : trailing
+    bucket[t.id] = toRoutePreset(t)
   }
 
-  const merged = { ...leading, ...base, ...trailing }
+  // Spot has no family plugin: its Default is the first of the base.
+  const [first, ...rest] = Object.entries(base)
+  const opensOnBase = first?.[1].label === DEFAULT_PRESET_LABEL
+  const merged: Record<string, RoutePreset> = {
+    ...leading,
+    ...(opensOnBase ? Object.fromEntries([first]) : {}),
+    ...family,
+    ...Object.fromEntries(opensOnBase ? rest : Object.entries(base)),
+    ...trailing,
+  }
   const hasDefault = Object.values(merged).some(
     (p) => p.label === DEFAULT_PRESET_LABEL,
   )
-  if (hasDefault || !defaultLayout) return merged
+  if (hasDefault || !defaults) return merged
 
   return {
     [CLASS_DEFAULT_PRESET_ID]: {
       label: DEFAULT_PRESET_LABEL,
-      layout: defaultLayout,
+      ...defaults,
     },
     ...merged,
   }

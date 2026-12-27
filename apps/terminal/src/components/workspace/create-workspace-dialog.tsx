@@ -36,6 +36,8 @@ import {
 } from '@/components/workspace-store/desk-drawing'
 import { MomentButton } from '@/components/chrome/moment'
 import { WorkspaceIconPicker } from '@/components/workspace/workspace-icon-picker'
+import { desktopPanels } from '@/lib/layout/desktop-panels'
+import { isStandalone } from '@/lib/platform'
 import { startingBoards } from '@/lib/workspace-store/starting-boards'
 import {
   templateDescription,
@@ -43,6 +45,7 @@ import {
   templateTagline,
 } from '@/lib/workspace-store/template-labels'
 import { uniqueWorkspaceName } from '@/lib/layout/save-workspace'
+import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { useAddDesk } from '@/components/workspace-store/use-add-desk'
 import { useCustomWorkspacesStore } from '@/stores/custom-workspaces-store'
 import { useMarketRefOrNull } from '@/lib/market-ref/use-market-ref'
@@ -113,9 +116,20 @@ function NewWorkspace({ onDone }: { onDone: () => void }) {
   const workspaces = useCustomWorkspacesStore((s) => s.workspaces)
   const createWorkspace = useCustomWorkspacesStore((s) => s.createWorkspace)
 
+  const panes = usePaneRegistry().getDefinitions()
+  // A start has to work where it is offered: in a browser that leaves out the
+  // boards built around a panel only the desktop app has.
   const starts = useMemo(
-    () => startingBoards(templates, cls, window.innerWidth),
-    [templates, cls],
+    () =>
+      startingBoards(
+        templates.filter(
+          (template) =>
+            isStandalone || desktopPanels(template.layout, panes).length === 0,
+        ),
+        cls,
+        window.innerWidth,
+      ),
+    [templates, cls, panes],
   )
   // An id, or null for the empty one. Until something is picked it is the
   // first board there is.

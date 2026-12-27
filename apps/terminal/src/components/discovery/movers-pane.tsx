@@ -57,7 +57,7 @@ import {
 } from '@/lib/spot-movers'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
-import { useDiscoverySection } from '@/lib/discovery-section-context'
+import { useBoardClass } from '@/lib/discovery-section-context'
 import { useEquityReasonTags } from '@/hooks/use-equity-reason-tags'
 import { useEquitySessionPhase } from '@/hooks/use-equity-session'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
@@ -143,8 +143,7 @@ const LISTINGS_GRID =
   'grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-x-2.5 @min-[24rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem] @min-[33rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem_5.25rem] @min-[37rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem_5.25rem_5.5rem]'
 
 export function MoversPane() {
-  const section = useDiscoverySection()
-  return section === 'stocks' ? <EquityMovers /> : <CryptoMovers />
+  return useBoardClass() === 'stocks' ? <EquityMovers /> : <CryptoMovers />
 }
 
 // ── Crypto ──────────────────────────────────────────────────────────
@@ -423,7 +422,10 @@ function MoversTable({
         <TabsList
           variant="line"
           aria-label={t('movers.rankings')}
-          className="no-scrollbar min-w-0 flex-1 justify-start overflow-x-auto"
+          // `relative`: the list scrolls its open tab into view, and measures
+          // where that is from the nearest positioned box. Without it, a narrow
+          // panel opened with Gainers and Losers scrolled out of sight.
+          className="no-scrollbar relative min-w-0 flex-1 justify-start overflow-x-auto"
         >
           {tabs.map((id) => (
             <TabsTrigger key={id} value={id} className="flex-none">
