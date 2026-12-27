@@ -75,7 +75,7 @@ jobs:
       # Set only when a tag was actually pushed — the build job keys off it.
       tag: ${{ steps.cut.outputs.tag }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # Releases are cut from main, whatever branch a manual dispatch ran
           # from. fetch-depth 0 because the decision reads the whole history

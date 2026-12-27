@@ -71,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -91,7 +91,7 @@ jobs:
       matrix:
         part: [exchanges, switching, sources, predictions]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -103,7 +103,7 @@ jobs:
         run: bun scripts/nightly/live.ts "$PART" "$OUT"
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: nightly-${{ matrix.part }}
           path: ${{ env.OUT }}
@@ -115,7 +115,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Build the app
         id: app
         uses: ./.github/actions/windows-check-app
@@ -136,7 +136,7 @@ jobs:
           exit $code
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: nightly-desktop
           path: ${{ env.OUT }}
@@ -150,7 +150,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -173,7 +173,7 @@ jobs:
           exit $LASTEXITCODE
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: nightly-release-windows
           path: ${{ env.OUT }}
@@ -195,7 +195,7 @@ jobs:
           - machine: macos-15-intel
             arch: x64
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -223,7 +223,7 @@ jobs:
         run: bun scripts/nightly/report.ts "$OUT" release-mac
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: mac-${{ matrix.arch }}
           path: ${{ env.OUT }}
@@ -243,11 +243,11 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       LABEL: nightly
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         # A report that is missing is news for the next step, not the end.
         continue-on-error: true
         with:
