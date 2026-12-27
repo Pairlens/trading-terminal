@@ -16,10 +16,10 @@ import {
 } from '@pairlens/ui/components/ui/tooltip'
 import { Lock, Trash2, Unlock } from 'lucide-react'
 import type {
+  Chart,
   ChartCommand,
   DrawingObject,
   DrawingToolType,
-  FastFinancialChartRef,
   LineStyleType,
 } from '@pairlens/fast-financial-charts/types'
 import { DRAWING_HUES } from '@/lib/drawing-look'
@@ -37,7 +37,7 @@ const LINE_STYLES: Array<{
 ]
 
 type ChartDrawingPropertiesProps = {
-  chartRef: React.RefObject<FastFinancialChartRef | null>
+  chartRef: React.RefObject<Chart | null>
   runCommand: (command: ChartCommand) => unknown
   /** Style edits become the default for future drawings of the same tool. */
   onStyleChange?: (

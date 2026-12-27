@@ -17,7 +17,7 @@
  * it; the co-pilot draws on it while its own sheet covers two thirds of it.
  */
 import { Suspense, memo, useCallback, useMemo, useRef } from 'react'
-import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 
 import { CHART_TIME_AXIS_HEIGHT } from '../lib/mobile-geometry'
 import { useMobileFocus } from '../mobile-focus-context'
@@ -81,7 +81,7 @@ export const MobileChart = memo(function MobileChart({
     drawingStyleDefaults,
   } = useChartConfig()
   const {
-    applyTool,
+    handleActiveToolChange,
     handleChartReady,
     handleChartViewportChange,
     handleDrawingsChange,
@@ -217,7 +217,7 @@ export const MobileChart = memo(function MobileChart({
         drawingStyleDefaults={drawingStyleDefaults}
         interaction={interaction}
         localization={localization}
-        onActiveToolChange={applyTool}
+        onActiveToolChange={handleActiveToolChange}
         onDrawingsChange={handleDrawingsChange}
         onEvent={events.emit}
         onReady={handleChartReady}

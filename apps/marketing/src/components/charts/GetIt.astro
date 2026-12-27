@@ -6,7 +6,7 @@
 import '@/styles/pages/charts-shared.css'
 import { Bubble, Door } from '@pairlens/design-system'
 import { type } from '@pairlens/design-system/classes'
-import { PACKAGE } from './examples'
+import { PACKAGE } from './frameworks'
 import { SITE } from '@/lib/site'
 
 const NPM = `https://www.npmjs.com/package/${PACKAGE}`
@@ -18,7 +18,7 @@ const NPM = `https://www.npmjs.com/package/${PACKAGE}`
     <Door main title="View on GitHub" href={SITE.chartsRepo} />
     <Door title="Install from npm" href={NPM}>
       <span class="charts-door-note">
-        Works with plain JavaScript. React bindings included.
+        For React, Svelte, Solid, Vue, Angular and plain TypeScript.
       </span>
     </Door>
   </div>

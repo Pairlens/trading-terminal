@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type {
+  Chart,
   ChartCommand,
   ChartContextMenuPayload,
   ChartType,
@@ -12,7 +13,6 @@ import type {
   DrawingStyleDefaults,
   DrawingToolMode,
   DrawingToolType,
-  FastFinancialChartRef,
   IndicatorInstanceInput,
   LineStyleType,
   PriceLine,
@@ -562,7 +562,7 @@ export function useChartTerminalState(
     currentText: string
   } | null>(null)
 
-  const chartRef = useRef<FastFinancialChartRef | null>(null)
+  const chartRef = useRef<Chart | null>(null)
   // Dev-only debug handle for driving the chart from the browser console.
   if (import.meta.env.DEV && typeof window !== 'undefined') {
     ;(window as unknown as Record<string, unknown>).__plChartRef = chartRef
@@ -848,7 +848,7 @@ export function useChartTerminalState(
   const drawingsPersistReadyRef = useRef(false)
   const appliedDrawingsRef = useRef<{
     key: string
-    chart: FastFinancialChartRef
+    chart: Chart
   } | null>(null)
   const drawingsSaveTimerRef = useRef<{
     timer: ReturnType<typeof setTimeout>
@@ -1473,18 +1473,26 @@ export function useChartTerminalState(
   const applyTool = useCallback(
     (tool: DrawingToolType | null, meta?: Record<string, unknown>) => {
       // Every source of a tool selection lands here — the rail, a keyboard
-      // chord, the copilot, the engine re-arming a sticky tool — so this is
-      // the one place recents can be recorded from.
+      // chord, the copilot — so this is the one place recents can be recorded
+      // from.
       if (tool) {
         track('drawing_tool_selected', { tool })
         trackDrawingToolUse(tool, meta)
       }
+      // The chart answers through handleActiveToolChange before this returns,
+      // without the meta. What is set after it stays.
+      runCommand({ type: 'setActiveTool', payload: { tool, meta } })
       setActiveTool(tool)
       setActiveToolMeta(meta ?? null)
-      runCommand({ type: 'setActiveTool', payload: { tool, meta } })
     },
     [runCommand],
   )
+
+  /** The chart put the tool down after a drawing, or an agent took one up. */
+  const handleActiveToolChange = useCallback((tool: DrawingToolType | null) => {
+    setActiveTool(tool)
+    setActiveToolMeta(null)
+  }, [])
 
   /** Hand one to the engine and keep the id it answers with. */
   const drawIndicator = useCallback(
@@ -1741,6 +1749,7 @@ export function useChartTerminalState(
     activeTool,
     activeToolMeta,
     applyTool,
+    handleActiveToolChange,
     handleDrawingsChange,
     handleChartReady,
     drawingHistory,

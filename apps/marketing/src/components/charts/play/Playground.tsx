@@ -119,7 +119,7 @@ export default function Playground() {
   const road = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const plot = useRef<HTMLDivElement>(null)
-  const chart = useRef<Dresser | null>(null)
+  const dresser = useRef<Dresser | null>(null)
   const open = useStage(road, box)
 
   const [recipe, setRecipe] = useState(FIRST)
@@ -147,17 +147,17 @@ export default function Playground() {
     of: string | null = null,
   ) => {
     const made = { ...recipe, ...next }
-    if (how && chart.current && box.current && plot.current) {
-      const { engine } = chart.current
+    if (how && dresser.current && box.current && plot.current) {
+      const { chart } = dresser.current
       const { ground: under, text: edge } = made.look
       if (how === 'sweep')
-        sweep(box.current, plot.current, engine, { ground: under, edge })
-      else flood(box.current, engine, how, edge)
+        sweep(box.current, plot.current, chart, { ground: under, edge })
+      else flood(box.current, chart, how, edge)
     }
-    chart.current?.show(made)
+    dresser.current?.show(made)
     // A whole set brings its own drawings, or none.
     if (drawings || (of && of !== set))
-      chart.current?.draw(drawings?.(history()) ?? [])
+      dresser.current?.draw(drawings?.(history()) ?? [])
     setRecipe(made)
     setSet(of)
     setTool(null)
@@ -171,7 +171,7 @@ export default function Playground() {
     // These types have no time to draw on, so the candles come back first.
     if (timeless) change({ type: 'candles' }, 'sweep')
     setTool(next)
-    chart.current?.engine.executeCommand({
+    dresser.current?.chart.executeCommand({
       type: 'setActiveTool',
       payload: {
         tool: next?.tool ?? null,
@@ -180,9 +180,9 @@ export default function Playground() {
     })
     played('tool', next?.name ?? 'cursor')
   }
-  const undo = () => chart.current?.engine.executeCommand({ type: 'undo' })
+  const undo = () => dresser.current?.chart.executeCommand({ type: 'undo' })
   const clear = () => {
-    chart.current?.engine.executeCommand({ type: 'clearDrawings' })
+    dresser.current?.chart.executeCommand({ type: 'clearDrawings' })
     setTool(null)
   }
   const pickType = (next: ChartType) => {
@@ -201,7 +201,7 @@ export default function Playground() {
   /** Shows an indicator while somebody only points at it. */
   const point = (one: BuiltInIndicatorType | null) => {
     if (timeless || (one && wears(one))) return
-    chart.current?.show(one ? { ...recipe, worn: add(worn, one) } : recipe)
+    dresser.current?.show(one ? { ...recipe, worn: add(worn, one) } : recipe)
   }
 
   // The first time it is the whole window and nobody has touched anything, it
@@ -222,7 +222,7 @@ export default function Playground() {
   // In the card a finger or a wheel always scrolls the page. In the whole
   // window a finger moves the chart sideways, and two of them zoom.
   useEffect(() => {
-    chart.current?.engine.updateProps({
+    dresser.current?.chart.setOptions({
       interaction: {
         wheelZoom: open,
         dragPan: open || !isSmall(),
@@ -418,15 +418,15 @@ export default function Playground() {
                   drawings: firstDrawings(history()),
                   drawingStyleDefaults: drawnIn(HOUSE),
                   baselineConfig: baselineOf(HOUSE, MIDDLE),
-                  onSizeChange: ({ width }) => chart.current?.resized(width),
+                  onSizeChange: ({ width }) => dresser.current?.resized(width),
                   onActiveToolChange: (active) => {
                     if (!active) setTool(null)
                   },
                 }}
-                onReady={(engine) => {
+                onReady={(chart) => {
                   if (!plot.current) return
-                  chart.current = new Dresser(engine, FIRST, plot.current)
-                  return () => (chart.current = null)
+                  dresser.current = new Dresser(chart, FIRST, plot.current)
+                  return () => (dresser.current = null)
                 }}
               >
                 <StillChart />

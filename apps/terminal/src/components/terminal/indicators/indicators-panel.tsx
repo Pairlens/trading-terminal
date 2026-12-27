@@ -28,7 +28,7 @@ import { cn } from '@pairlens/ui'
 import { useRowValues } from './use-row-values'
 import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from 'react'
 import type {
-  FastFinancialChartRef,
+  Chart,
   IndicatorInstanceInput,
   IndicatorParams,
   IndicatorType,
@@ -74,7 +74,7 @@ type IndicatorsPanelProps = {
   open: boolean
   onClose: () => void
   activeIndicators: Array<IndicatorInstanceInput>
-  chartRef: RefObject<FastFinancialChartRef | null>
+  chartRef: RefObject<Chart | null>
   /** Changes with the candles: venue, pair and timeframe. */
   chartKey: string
   formatPrice: (value: number) => string

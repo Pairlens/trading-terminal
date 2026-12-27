@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { memo, useCallback, useMemo, useRef } from 'react'
-import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 import { ChartHud } from './chart-hud'
 import { IndicatorNames } from './indicators/indicator-names'
 import { useChartEvents } from './indicators/chart-readings'
 import type { RefObject } from 'react'
 
 import type {
+  Chart,
   ChartContextMenuPayload,
   ChartSeriesInput,
   ChartType,
@@ -17,7 +18,6 @@ import type {
   DrawingStyleDefaults,
   DrawingToolMode,
   DrawingToolType,
-  FastFinancialChartRef,
   PriceScaleMode,
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
@@ -35,7 +35,7 @@ const noop = () => undefined
 const NO_BARS: ChartSeriesInput['bars'] = []
 
 type TerminalChartProps = {
-  chartRef: RefObject<FastFinancialChartRef | null>
+  chartRef: RefObject<Chart | null>
   series: Array<ChartSeriesInput>
   timeframe: Timeframe
   chartType: ChartType

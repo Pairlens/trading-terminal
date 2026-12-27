@@ -274,7 +274,7 @@ function Site() {
           <span className={code.key}>import</span> {'{ FastFinancialChart }'}{' '}
           <span className={code.key}>from</span>{' '}
           <span className={code.string}>
-            '@pairlens/fast-financial-charts/react'
+            '@pairlens/fast-financial-charts-react'
           </span>
         </ds.CodeBlock>
         <ds.Callout title="Your keys stay put">

@@ -14,7 +14,7 @@
 
 import type { RefObject } from 'react'
 import type {
-  FastFinancialChartRef,
+  Chart,
   IndicatorInstanceInput,
 } from '@pairlens/fast-financial-charts/types'
 import type { ChartActionsValue } from '@/lib/chart-terminal-context'
@@ -28,7 +28,7 @@ export const CHART_SERVICE_NAME = 'chart-actions'
 
 export type ChartServiceHandle = {
   /** The live engine, or null until the chart has mounted. */
-  chartRef: RefObject<FastFinancialChartRef | null>
+  chartRef: RefObject<Chart | null>
   addIndicator: (indicator: IndicatorInstanceInput) => void
   removeIndicator: (id: string) => void
   removeAllIndicators: () => void

@@ -13,8 +13,8 @@
 import { putScreenshot } from './screenshot-store'
 import type { useNavigate } from '@tanstack/react-router'
 import type {
+  Chart,
   ChartSnapshot,
-  FastFinancialChartRef,
   IndicatorInstanceInput,
   IndicatorValuePoint,
 } from '@pairlens/fast-financial-charts/types'
@@ -50,10 +50,7 @@ const DEFAULT_LINE_WIDTH = 1.5
 
 const drawingToolMap: Record<
   string,
-  (
-    p: Record<string, unknown>,
-    chart?: FastFinancialChartRef,
-  ) => Record<string, unknown>
+  (p: Record<string, unknown>, chart?: Chart) => Record<string, unknown>
 > = {
   draw_horizontal_line: (p) => ({
     type: 'hline',
@@ -322,7 +319,7 @@ export function executeClientTool(
       chart.executeCommand({
         type: 'addDrawing',
         payload: drawingMapper(p, chart),
-      } as Parameters<FastFinancialChartRef['executeCommand']>[0])
+      } as Parameters<Chart['executeCommand']>[0])
       return
     }
 
@@ -346,7 +343,7 @@ export function executeClientTool(
       chart.executeCommand({
         type: command,
         payload: p,
-      } as Parameters<FastFinancialChartRef['executeCommand']>[0])
+      } as Parameters<Chart['executeCommand']>[0])
     }
   } catch {
     // Client tool execution is best-effort — never break the chat loop.
@@ -357,7 +354,7 @@ export function executeClientTool(
 const INDICATOR_VALUE_BARS = 30
 
 function isValueSnapshot(
-  snapshot: ReturnType<FastFinancialChartRef['getSnapshot']>,
+  snapshot: ReturnType<Chart['getSnapshot']>,
 ): snapshot is ChartSnapshot {
   return 'indicatorResults' in snapshot
 }
@@ -368,7 +365,7 @@ function toIndicatorPoint(point: IndicatorValuePoint): CopilotIndicatorPoint {
 
 /** Extract a compact chart snapshot for the copilot's chart-query tools. */
 export function buildChartSnapshot(
-  chart: FastFinancialChartRef | null,
+  chart: Chart | null,
 ): CopilotChartSnapshot | null {
   if (!chart) return null
   try {

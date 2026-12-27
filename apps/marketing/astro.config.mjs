@@ -65,10 +65,9 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
-      // @pairlens/fast-financial-charts must stay unbundled: its indicator worker is created
-      // via `new URL('./indicator.worker.ts', import.meta.url)`, which breaks
-      // when the package is prebundled into .vite/deps (same rule as the
-      // terminal's vite config).
+      // The charts start their indicator worker from a file next to their own.
+      // Left as they are, the dev server loads the same files as a build does
+      // (the terminal's vite config has the same line).
       exclude: ['@pairlens/fast-financial-charts'],
     },
   },

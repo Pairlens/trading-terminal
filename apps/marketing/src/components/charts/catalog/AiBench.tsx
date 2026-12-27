@@ -11,7 +11,7 @@ import { Bench } from './agent'
 import { brief, pictureIn } from './brief'
 import { bubbles } from './yours'
 import { AI_TOOLS } from './tools'
-import type { ChartEngine } from '@pairlens/fast-financial-charts'
+import type { Chart } from '@pairlens/fast-financial-charts'
 import type { Note, Place } from './agent'
 import { useOnScreen } from '@/lib/motion'
 import { track } from '@/scripts/analytics-events'
@@ -117,18 +117,18 @@ export default function AiBench() {
   }
   useEffect(follow, [lines])
 
-  const start = (engine: ChartEngine) => {
+  const start = (chart: Chart) => {
     let stop = () => {}
     let gone = false
     void import('@pairlens/fast-financial-charts/mcp').then(
       ({ createChartMcpAdapter }) => {
         if (gone) return
-        const made = new Bench(engine, createChartMcpAdapter(engine), HOUSE, {
+        const made = new Bench(chart, createChartMcpAdapter(chart), HOUSE, {
           note: (note) => setLines((all) => [...all, note]),
           point: setPlace,
           clear: () => setLines([]),
         })
-        const deaf = engine.subscribe((event) => made.hear(event))
+        const deaf = chart.subscribe((event) => made.hear(event))
         stop = () => {
           made.stop()
           deaf()

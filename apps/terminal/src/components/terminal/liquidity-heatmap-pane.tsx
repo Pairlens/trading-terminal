@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { cn } from '@pairlens/ui'
-import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
+import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 import { usePanePair } from '@pairlens/plugin-sdk'
 import type {
+  Chart,
   ChartSeriesInput,
-  FastFinancialChartRef,
   PrimitiveCoordinateHelpers,
   PrimitivePaneRenderContext,
   Timeframe,
@@ -305,7 +305,7 @@ function LiquidityHeatmapInner({
   orderbookData: ReturnType<typeof useOptionalOrderbookData>
 }) {
   const { t } = useTranslation()
-  const chartRef = useRef<FastFinancialChartRef | null>(null)
+  const chartRef = useRef<Chart | null>(null)
   const primitiveIdRef = useRef<string | null>(null)
   const theme = usePairlensChartTheme()
 
@@ -333,7 +333,7 @@ function LiquidityHeatmapInner({
 
   // Register the heatmap primitive when the chart is ready
   const handleReady = useCallback(
-    (ref: FastFinancialChartRef) => {
+    (ref: Chart) => {
       chartRef.current = ref
 
       if (primitiveIdRef.current) {

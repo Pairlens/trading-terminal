@@ -90,7 +90,8 @@ so your bundle stays small and the WebGL chart engine is never duplicated:
 - React
 - `@pairlens/plugin-sdk` (hooks)
 - `@pairlens/ui` (the design system, imported from the package root)
-- `@pairlens/fast-financial-charts` and `@pairlens/fast-financial-charts/react`
+- `@pairlens/fast-financial-charts` and `@pairlens/fast-financial-charts-react`, version 3.
+  A plugin built for 2.x, which imports `@pairlens/fast-financial-charts/react`, keeps working
 
 ## Two ways to ship
 

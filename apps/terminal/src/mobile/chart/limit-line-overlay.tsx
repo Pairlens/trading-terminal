@@ -16,7 +16,7 @@
  *   - A DOM overlay — chosen.
  *
  * Chart API, verified against `@pairlens/fast-financial-charts` in
- * node_modules: `FastFinancialChartRef` exposes `priceToCoordinate(price)` and
+ * node_modules: `Chart` exposes `priceToCoordinate(price)` and
  * `coordinateToPrice(y)` DIRECTLY, both returning `number | null`, alongside
  * the `executeCommand({ type: 'priceToCoordinate' | 'coordinateToPrice' })`
  * forms the blueprint named (`src/types/mcp.ts`, `core/mcp/executor.ts`, both
@@ -76,7 +76,7 @@ import {
 import { limitLineScale } from './limit-line-scale'
 import { priceHeight } from './use-chart-strip'
 import type { ChartStrip } from './limit-line-geometry'
-import type { FastFinancialChartRef } from '@pairlens/fast-financial-charts/types'
+import type { Chart } from '@pairlens/fast-financial-charts/types'
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react'
 import { useChartConfig } from '@/lib/chart-terminal-context'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
@@ -116,7 +116,7 @@ function markPinned(
 const SETTLE_MS = 420
 
 function chartToY(
-  chartRef: RefObject<FastFinancialChartRef | null>,
+  chartRef: RefObject<Chart | null>,
   price: number,
 ): number | null {
   const y = chartRef.current?.priceToCoordinate(price)
@@ -254,7 +254,7 @@ const LimitLine = memo(function LimitLine({
   // exists only to re-attach after a remount replaces the engine.
   useEffect(() => {
     let detach: (() => void) | null = null
-    let attached: FastFinancialChartRef | null = null
+    let attached: Chart | null = null
 
     const attach = () => {
       const chart = chartRef.current

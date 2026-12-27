@@ -13,7 +13,7 @@ import { cn } from '@pairlens/ui'
 
 import { SiteLogo } from './site-logo'
 import { usePairClass } from './use-subject'
-import type { FastFinancialChartRef } from '@pairlens/fast-financial-charts/types'
+import type { Chart } from '@pairlens/fast-financial-charts/types'
 import type { RefObject } from 'react'
 import type { ChartEvents } from '@/components/terminal/indicators/chart-readings'
 import type { Bar } from '@/lib/web-panel/written'
@@ -25,7 +25,7 @@ import { useReadingMark } from '@/lib/web-panel/reading-mark'
 import { flagPlace, writtenAt } from '@/lib/web-panel/written'
 
 type PageMarkProps = {
-  chartRef: RefObject<FastFinancialChartRef | null>
+  chartRef: RefObject<Chart | null>
   events: ChartEvents
   bars: ReadonlyArray<Bar>
   pairKey: string

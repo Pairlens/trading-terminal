@@ -23,7 +23,7 @@ chart rather than a description of drawings.
 ```ts
 import { createChartMcpAdapter } from '@pairlens/fast-financial-charts/mcp'
 
-const mcp = createChartMcpAdapter(chartRef.current)
+const mcp = createChartMcpAdapter(chart)
 
 // Hand this to your agent framework as the tool list.
 const schema = mcp.getSchema()
@@ -40,7 +40,9 @@ one and returns its result. Payloads are validated at runtime, so a malformed
 call is rejected rather than half-applied. Determinism is the point: the same
 call with the same arguments produces the same chart state.
 
-The React binding `useFastChartMcp` gives you the same adapter from a hook.
+`chart` is what `createChart` returns, and what the component of your framework
+hands you: `ref` in React, `bind:chart` in Svelte, `onReady` in Solid, `@ready` in
+Vue and `(ready)` in Angular.
 
 ## The 53 tools
 
@@ -135,9 +137,10 @@ between a correct read of a pattern and a confident wrong one.
 
 ## Notes
 
-- The tool surface is in `@pairlens/fast-financial-charts/mcp`, which has no React dependency.
+- The tool surface is in `@pairlens/fast-financial-charts/mcp`, a part of the chart
+  package. It works the same with every framework and with none.
 - Tool names are stable across minor versions. New tools are additive.
 - Full argument shapes live in
-  [the README](https://github.com/Pairlens/fast-financial-charts#ai--mcp-integration).
+  [the API guide](https://github.com/Pairlens/fast-financial-charts/blob/main/docs/API.md#ai--mcp-integration).
 - This surface controls a chart. For the ways an agent can reach market data,
   the portfolio, or an order, see [agent interfaces](/docs/agent-interfaces).

@@ -169,8 +169,9 @@ export interface MarketingAnalyticsEvents {
   catalog_item_opened: { catalog: string; item: string }
   /** One of the 53 tools ran on the chart of /charts/ai-tools. */
   catalog_tool_run: { tool: string }
-  /** A code-example tab was switched. */
-  code_example_viewed: { example: string }
+  /** Another example, or the same one for another framework. `framework` says
+   * which of our packages people are after. */
+  code_example_viewed: { example: string; framework: string }
 
   // ── Docs ──────────────────────────────────────────────────────────
   docs_search_opened: { trigger: 'hotkey' | 'field' }

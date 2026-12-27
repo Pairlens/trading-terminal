@@ -13,8 +13,8 @@ import { LiveChart } from './LiveChart'
 import { HOUSE } from './look'
 import { barsIn, finished, opening, replay, setTable, timeAt } from './replay'
 import { StillChart } from './StillChart'
-import type { ChartEngine } from '@pairlens/fast-financial-charts'
-import type { ChartOptions } from './LiveChart'
+import type { Chart } from '@pairlens/fast-financial-charts'
+import type { LiveOptions } from './LiveChart'
 import type { Day } from './days'
 import type { Reading } from './replay'
 import { track } from '@/scripts/analytics-events'
@@ -48,7 +48,7 @@ const NOTES: Record<Phase, (rate: number) => string> = {
     `Your device just did it. That is ${roughly(rate)} a second, and the chart kept drawing all along.`,
 }
 
-const OPTIONS: ChartOptions = {
+const OPTIONS: LiveOptions = {
   timeframe: '5m',
   timeScale: { rightOffset: 200, shiftVisibleRangeOnNewBar: false },
   defaultViewport: {
@@ -78,7 +78,7 @@ export default function Speed() {
 
   const time = useRef<HTMLSpanElement>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const engine = useRef<ChartEngine | null>(null)
+  const chart = useRef<Chart | null>(null)
   const stop = useRef<(() => void) | undefined>(undefined)
   const day = DAYS[chosen]
   const latest = useRef(day)
@@ -89,13 +89,13 @@ export default function Speed() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const run = useCallback((next: Day) => {
-    if (!engine.current) return
+    if (!chart.current) return
     clearTimeout(timer.current)
     alone.current = false
     stop.current?.()
     setNow({ trades: 0, ms: 0 })
     setPhase('running')
-    stop.current = replay(engine.current, next, setNow, (reading) => {
+    stop.current = replay(chart.current, next, setNow, (reading) => {
       stop.current = undefined
       setNow(reading)
       setMine((before) => ({ ...before, [next.id]: reading.ms }))
@@ -112,11 +112,11 @@ export default function Speed() {
 
   /** Before the first trade. The day starts when somebody looks at the chart. */
   const wait = useCallback(() => {
-    if (!engine.current) return
+    if (!chart.current) return
     stop.current?.()
     stop.current = undefined
     alone.current = true
-    setTable(engine.current, latest.current, opening(latest.current))
+    setTable(chart.current, latest.current, opening(latest.current))
     setPhase('ready')
   }, [])
 
@@ -149,16 +149,16 @@ export default function Speed() {
   }, [start, leave])
 
   const ready = useCallback(
-    (chart: ChartEngine) => {
-      engine.current = chart
+    (made: Chart) => {
+      chart.current = made
       const first = latest.current
       const bars = reducedMotion() ? finished(first) : opening(first)
-      setTable(chart, first, bars)
+      setTable(made, first, bars)
       start()
       return () => {
         stop.current?.()
         stop.current = undefined
-        engine.current = null
+        chart.current = null
       }
     },
     [start],
@@ -174,7 +174,7 @@ export default function Speed() {
     track('chart_skin_changed', { control: 'speed', value: next.id })
     setChosen(index)
     // On a phone the days are far below the time. Nobody should miss it.
-    if (engine.current && hidden(time.current!)) {
+    if (chart.current && hidden(time.current!)) {
       latest.current = next
       wait()
       time.current!.scrollIntoView({

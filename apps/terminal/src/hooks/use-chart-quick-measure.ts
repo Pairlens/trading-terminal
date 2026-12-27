@@ -27,7 +27,7 @@ import { useTranslation } from 'react-i18next'
 import { TIMEFRAME_TO_MS } from '@pairlens/shared/timeframe'
 import type { RefObject } from 'react'
 import type {
-  FastFinancialChartRef,
+  Chart,
   PrimitivePaneRenderContext,
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
@@ -49,7 +49,7 @@ const MIN_TRAVEL_PX = 4
 
 type UseChartQuickMeasureOptions = {
   containerRef: RefObject<HTMLElement | null>
-  chartRef: RefObject<FastFinancialChartRef | null>
+  chartRef: RefObject<Chart | null>
   /** False while a drawing tool is armed. */
   enabled: boolean
   /** Crosshair magnet on: both ends snap to the nearest OHLC value. */

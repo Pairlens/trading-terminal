@@ -44,8 +44,10 @@ export function codeOf({ type, worn, look }: Recipe): string {
       color,
     })},`
   })
-  return `import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
+  return `import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 
+// Everything but the component at the end is the same for Svelte, Solid, Vue,
+// Angular and plain TypeScript: pairlens.finance/charts#start
 const theme = {
 ${Object.entries(theme)
   .map(([key, value]) => `  ${key}: '${value}',`)

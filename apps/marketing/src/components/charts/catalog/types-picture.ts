@@ -3,7 +3,7 @@
 // The small pictures of /charts/chart-types. The library draws a price on the
 // graphics card, which a build does not have, so these repeat what it does with
 // the same candles. What it makes of the time comes from the library itself.
-import { transformBarsForChartType } from '../../../../node_modules/@pairlens/fast-financial-charts/dist/esm/core/data/price-transforms.js'
+import { transformBarsForChartType } from '@pairlens/fast-financial-charts'
 import { COLOR, HOUSE } from '../look'
 import { MIDDLE } from '../market'
 import { BARS, SIZES, candlesOf, rangeOf, short, svg } from './picture'

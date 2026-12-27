@@ -23,8 +23,8 @@ system, etc. Mark these **external** in your build (do not bundle them):
 | `@tanstack/react-query`                 | The host's Query client (`useQuery`, `useMutation`)                                                   |
 | `@pairlens/plugin-sdk`                  | Hooks: `usePanePair`, `useAuth`, `useNotify`, `useStream`, `useServiceRegistry`, `usePluginConfig`, … |
 | `@pairlens/ui`                          | Design system — import from the **root** only: `import { Button, Badge, Dialog } from '@pairlens/ui'` |
-| `@pairlens/fast-financial-charts`       | Chart engine + theme tokens                                                                           |
-| `@pairlens/fast-financial-charts/react` | `FastFinancialChart`, `DepthChart`, chart hooks                                                       |
+| `@pairlens/fast-financial-charts`       | `createChart` and the theme tokens                                                                    |
+| `@pairlens/fast-financial-charts-react` | `FastFinancialChart`, `DepthChart`, `useChart`, `useChartState`, `useChartHud`                        |
 
 Example build (single-file ESM, externals shared deps):
 
@@ -32,7 +32,7 @@ Example build (single-file ESM, externals shared deps):
 bun build src/index.ts --outfile dist/my-plugin.js --format esm \
   --external react --external 'react/jsx-runtime' \
   --external @pairlens/plugin-sdk --external @pairlens/ui \
-  --external @pairlens/fast-financial-charts --external @pairlens/fast-financial-charts/react \
+  --external @pairlens/fast-financial-charts --external @pairlens/fast-financial-charts-react \
   --target browser --minify
 ```
 

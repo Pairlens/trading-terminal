@@ -13,7 +13,6 @@ import { Paper } from './paper'
 import type {
   ChartBar,
   DrawingObject,
-  IndicatorInstance,
   IndicatorValuePoint,
 } from '@pairlens/fast-financial-charts'
 import type { Indicator } from '../play/indicators'

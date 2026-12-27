@@ -18,7 +18,8 @@ import * as ReactJSXDev from 'react/jsx-dev-runtime'
 import * as ReactDOM from 'react-dom'
 import * as TanStackQuery from '@tanstack/react-query'
 import * as PairlensCharts from '@pairlens/fast-financial-charts'
-import * as PairlensChartsReact from '@pairlens/fast-financial-charts/react'
+import * as PairlensChartsReact from '@pairlens/fast-financial-charts-react'
+import * as PairlensChartsReact2x from './plugin-charts-2x'
 
 declare global {
   interface Window {
@@ -29,6 +30,7 @@ declare global {
     __PAIRLENS_TANSTACK_QUERY: typeof TanStackQuery
     __PAIRLENS_CHARTS: typeof PairlensCharts
     __PAIRLENS_CHARTS_REACT: typeof PairlensChartsReact
+    __PAIRLENS_CHARTS_REACT_2X: typeof PairlensChartsReact2x
   }
 }
 
@@ -40,4 +42,5 @@ if (typeof window !== 'undefined') {
   window.__PAIRLENS_TANSTACK_QUERY = TanStackQuery
   window.__PAIRLENS_CHARTS = PairlensCharts
   window.__PAIRLENS_CHARTS_REACT = PairlensChartsReact
+  window.__PAIRLENS_CHARTS_REACT_2X = PairlensChartsReact2x
 }

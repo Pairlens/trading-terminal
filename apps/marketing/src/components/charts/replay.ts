@@ -7,8 +7,8 @@
 //
 // How many trades there are is real (./days). Their prices are made up.
 import type {
+  Chart,
   ChartBar,
-  ChartEngine,
   TickUpdate,
 } from '@pairlens/fast-financial-charts'
 import type { Day } from './days'
@@ -170,11 +170,11 @@ export interface Reading {
 }
 
 /** Puts the day on the chart, one candle long, with room for the rest of it. */
-export function setTable(engine: ChartEngine, day: Day, bars: Array<ChartBar>) {
-  engine.setSeries({
+export function setTable(chart: Chart, day: Day, bars: Array<ChartBar>) {
+  chart.setSeries({
     series: [{ id: day.id, label: day.name, bars, pricePrecision: 2 }],
   })
-  engine.executeCommand({
+  chart.executeCommand({
     type: 'setViewport',
     payload: { startIndex: 0, endIndex: barsIn(day) - 1 },
   })
@@ -182,12 +182,12 @@ export function setTable(engine: ChartEngine, day: Day, bars: Array<ChartBar>) {
 
 /** Runs the day. Returns what stops it. */
 export function replay(
-  engine: ChartEngine,
+  chart: Chart,
   day: Day,
   onFrame: (reading: Reading) => void,
   onDone: (reading: Reading) => void,
 ): () => void {
-  setTable(engine, day, opening(day))
+  setTable(chart, day, opening(day))
   const path = pathOf(day)
   const batch: Array<TickUpdate> = Array.from({ length: BATCH }, () => ({
     seriesId: day.id,
@@ -205,7 +205,7 @@ export function replay(
     started ||= now
     while (trades < day.trades && performance.now() - now < SHARE) {
       const count = fill(batch, day, path, trades)
-      engine.applyTicks(count === BATCH ? batch : batch.slice(0, count))
+      chart.applyTicks(count === BATCH ? batch : batch.slice(0, count))
       trades += count
     }
     onFrame({ trades, ms: performance.now() - started })

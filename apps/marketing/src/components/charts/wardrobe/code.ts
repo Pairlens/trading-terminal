@@ -52,7 +52,7 @@ const plugins = {
   const behind = `
 const behind = ${written(layers.map(({ style }) => style))}
 `
-  return `${from ? `import { useEffect, useState } from 'react'\n` : ''}import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
+  return `${from ? `import { useEffect, useState } from 'react'\n` : ''}import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 ${from ? `// npm install ${from}\nimport '${from}'\n` : ''}
 const theme = ${written(themeOf(wears))}
 ${stock ? '' : own}${layers.length ? behind : ''}

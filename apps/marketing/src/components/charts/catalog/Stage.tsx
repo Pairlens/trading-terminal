@@ -73,7 +73,7 @@ export interface StageProps {
 
 export default function Stage({ catalog, shapes = [] }: StageProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const chart = useRef<Showcase | null>(null)
+  const showcase = useRef<Showcase | null>(null)
   const closing = useRef(false)
   const [open, setOpen] = useState<Open | null>(null)
   const [ready, setReady] = useState(false)
@@ -132,7 +132,7 @@ export default function Stage({ catalog, shapes = [] }: StageProps) {
   // The chart shows what is open. The picture lets go of it a moment later.
   useEffect(() => {
     if (!open || !ready) return
-    chart.current?.show(open.shown)
+    showcase.current?.show(open.shown)
     const timer = setTimeout(() => setStill(false), 420)
     return () => clearTimeout(timer)
   }, [open, ready])
@@ -143,7 +143,7 @@ export default function Stage({ catalog, shapes = [] }: StageProps) {
     closing.current = true
     setStill(true)
     setHeld(null)
-    chart.current?.arm(null)
+    showcase.current?.arm(null)
     // It may be another card than the one it opened from.
     card.removeAttribute('data-wait')
     const { top, bottom } = card.getBoundingClientRect()
@@ -184,13 +184,13 @@ export default function Stage({ catalog, shapes = [] }: StageProps) {
     if (!open) return
     const next = { ...numbers, [key]: value }
     setNumbers(next)
-    chart.current?.turn(open.shown, next)
+    showcase.current?.turn(open.shown, next)
   }
   const hold = (what: string, preset?: string) => {
     if (!drawing) return
     const next = held === what ? null : what
     setHeld(next)
-    chart.current?.arm(next === null ? null : drawing.tool, preset)
+    showcase.current?.arm(next === null ? null : drawing.tool, preset)
   }
 
   return (
@@ -228,11 +228,11 @@ export default function Stage({ catalog, shapes = [] }: StageProps) {
               if (!active) setHeld(null)
             },
           }}
-          onReady={(engine) => {
-            chart.current = new Showcase(engine)
+          onReady={(chart) => {
+            showcase.current = new Showcase(chart)
             setReady(true)
             return () => {
-              chart.current = null
+              showcase.current = null
               setReady(false)
             }
           }}
