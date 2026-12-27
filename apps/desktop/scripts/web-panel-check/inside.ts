@@ -466,13 +466,15 @@ const steps: Array<[string, () => Promise<unknown>]> = [
 
 async function run() {
   if (location.pathname.includes('splash')) return
-  if (localStorage.getItem(STEP) && !sessionStorage.getItem(STEP)) {
+  // A profile that was here before is not a second window of this run.
+  const thisRun = await (await fetch(`${HOST}/run`)).text()
+  if (localStorage.getItem(STEP) === thisRun && !sessionStorage.getItem(STEP)) {
     await post('/second-window', {})
     return
   }
   if (!sessionStorage.getItem(STEP)) {
     sessionStorage.setItem(STEP, 'started')
-    localStorage.setItem(STEP, 'started')
+    localStorage.setItem(STEP, thisRun)
     // It looks for buttons by their English words.
     localStorage.setItem('pairlens:language', '"en"')
     localStorage.setItem('pairlens:terminal.layout', JSON.stringify(board))

@@ -203,6 +203,8 @@ function piece(request: Request, name: string) {
   })
 }
 
+const thisRun = crypto.randomUUID()
+
 const server = Bun.serve({
   hostname: '127.0.0.1',
   port: PORT,
@@ -216,6 +218,7 @@ const server = Bun.serve({
       visits.push({ to: pathname + search, at: Date.now(), known })
       return site()
     }
+    if (pathname === '/run') return new Response(thisRun, { headers: open })
     if (pathname === '/visits') return Response.json(visits, { headers: open })
     if (pathname === '/video.mp4') return piece(request, 'video.mp4')
     if (pathname === '/beats') {
