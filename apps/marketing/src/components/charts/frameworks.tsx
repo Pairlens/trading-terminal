@@ -41,6 +41,15 @@ export const FRAMEWORKS: ReadonlyArray<Framework> = [
   },
 ]
 
+/** The address of the first steps with one of them, `/charts#start-vue`. The
+ * logos at the top of the page go there. */
+export const startOf = (way: Way) =>
+  `start-${way === 'plain' ? 'typescript' : way}`
+
+/** Its real logo, in its own colours. */
+export const logoOf = (way: Way) =>
+  `/logos/framework-${way === 'plain' ? 'typescript' : way}.svg`
+
 export const MANAGERS = [
   { value: 'npm', label: 'npm', command: 'npm install' },
   { value: 'pnpm', label: 'pnpm', command: 'pnpm add' },
