@@ -93,7 +93,12 @@ export type LayoutAction =
     }
   | { type: 'RESIZE_COLUMNS'; widths: Array<number> }
   | { type: 'RESIZE_CELLS'; columnId: string; heights: Array<number> }
-  | { type: 'ADD_PANE'; paneType: PaneType; targetCellId: string }
+  | {
+      type: 'ADD_PANE'
+      paneType: PaneType
+      targetCellId: string
+      overrides?: Record<string, unknown>
+    }
   | { type: 'ADD_PANE_NEW_COLUMN'; paneType: PaneType; columnIndex: number }
   | { type: 'REMOVE_PANE'; paneId: string }
   | {

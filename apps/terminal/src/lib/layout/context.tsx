@@ -27,11 +27,13 @@ import { LayoutAssistantSurface } from './layout-assistant-surface'
 import type { ReactNode, RefObject } from 'react'
 import type { DropTarget } from './moves'
 import type { LayoutAction, PaneInstance, TerminalLayout } from './types'
+import { WebPanesOfBoard } from '@/components/web-panel/web-panes-of-board'
 import { MOVE_COLOR, MOVE_ICON } from '@/components/layout/board/move-picture'
 import { track } from '@/lib/analytics-events'
 import i18n from '@/lib/i18n'
 import { localizedText } from '@/lib/plugin-text'
 import { MESSAGE_UNDO_MS, say } from '@/lib/messages'
+import { webTabName } from '@/lib/web-panel/tab-name'
 import {
   reportLayoutSnapshot,
   reportVisiblePanes,
@@ -75,7 +77,12 @@ type LayoutContextValue = {
    */
   addPane: (
     type: string,
-    options?: { at?: { x: number; y: number }; dragged?: boolean },
+    options?: {
+      at?: { x: number; y: number }
+      dragged?: boolean
+      /** What it starts with, like the website of a Web panel. */
+      overrides?: Record<string, unknown>
+    },
   ) => void
   /** Filled in by the board while there is one. */
   board: RefObject<BoardDoor | null>
@@ -102,7 +109,11 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   const registryRef = useRef(registry)
   registryRef.current = registry
 
-  const nameOf = useCallback((type: string) => {
+  const nameOf = useCallback((pane: PaneInstance) => {
+    const { type } = pane
+    // "YouTube closed" says which of three web panels it was.
+    const website = webTabName(pane)
+    if (website) return website
     const definition = registryRef.current.getDefinition(type)
     return definition
       ? i18n.t(definition.labelKey, {
@@ -115,13 +126,13 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   // the assistant.
   const sayPaneClosed = useCallback(
     (paneId: string, before: TerminalLayout) => {
-      const type = findPane(before, paneId)?.pane.type
-      if (!type) return
+      const pane = findPane(before, paneId)?.pane
+      if (!pane) return
       say(
         {
           icon: Undo2,
           color: 'var(--field-cyan)',
-          title: i18n.t('messages.paneClosed', { pane: nameOf(type) }),
+          title: i18n.t('messages.paneClosed', { pane: nameOf(pane) }),
           ms: MESSAGE_UNDO_MS,
           actions: [
             {
@@ -219,7 +230,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
         {
           icon: MOVE_ICON[kind],
           color: MOVE_COLOR[kind],
-          title: i18n.t(words, { pane: nameOf(pane.type) }),
+          title: i18n.t(words, { pane: nameOf(pane) }),
           ms: MESSAGE_UNDO_MS,
           actions: [
             {
@@ -238,11 +249,17 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
 
   const board = useRef<BoardDoor | null>(null)
   const addPane = useCallback<LayoutContextValue['addPane']>(
-    (type, { at, dragged = false } = {}) => {
+    (type, { at, dragged = false, overrides } = {}) => {
       const defs = registryRef.current.getDefinitions()
       const now = layoutRef.current
       if (!canAddPane(type, defs, workspaceRef.current, now)) return
-      const pane = createPaneInstance(type, defs, workspaceRef.current, now)
+      const pane = createPaneInstance(
+        type,
+        defs,
+        workspaceRef.current,
+        now,
+        overrides,
+      )
       board.current?.take(pane, at ?? null, !dragged)
     },
     [],
@@ -271,6 +288,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
       {/* Publishes add_pane / remove_pane to the assistant. Inside the
           provider so the actions withdraw when the board unmounts. */}
       <LayoutAssistantSurface />
+      <WebPanesOfBoard />
       {children}
     </LayoutContext>
   )

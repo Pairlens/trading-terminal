@@ -14,11 +14,15 @@
  */
 import type { UIMessage } from 'ai'
 
+/** Published by a Web panel with a page in it, so it is not always there. */
+export const READ_WEB_PAGE = 'read_web_page'
+
 export const OUTSIDE_TEXT_TOOLS = [
   'web_search',
   'deep_research',
   'read_research',
   'get_news',
+  READ_WEB_PAGE,
 ]
 
 /** For the model, wherever it asks about "don't ask again". */

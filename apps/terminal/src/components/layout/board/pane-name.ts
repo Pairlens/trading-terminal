@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PaneInstance } from '@/lib/layout/types'
+import type { TabFace } from '@/lib/web-panel/face'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { localizedText } from '@/lib/plugin-text'
 
@@ -35,10 +36,16 @@ function widthOf(text: string): number {
   return Math.ceil(pen.measureText(text).width)
 }
 
+/** A page can have a title as long as it likes. */
+const LONGEST = 150
+/** A page's own icon, and the air after it. */
+const ICON = 23
+
 /** How wide each name is, so a row can be laid out before it is drawn. */
 export function useLetters(
   panes: ReadonlyArray<PaneInstance>,
   nameOf: (type: string) => string,
+  faces: ReadonlyMap<string, TabFace>,
 ): ReadonlyMap<string, number> {
   const [font, setFont] = useState(0)
   useEffect(() => {
@@ -49,7 +56,10 @@ export function useLetters(
     }
   }, [])
 
-  const names = panes.map((pane) => `${pane.id}\n${nameOf(pane.type)}`)
+  const names = panes.map((pane) => {
+    const face = faces.get(pane.id)
+    return `${pane.id}\n${face?.name ?? nameOf(pane.type)}\n${face?.url ? ICON : 0}`
+  })
   const key = names.join('\n\n')
   return useMemo(() => {
     void font
@@ -58,8 +68,8 @@ export function useLetters(
         .split('\n\n')
         .filter(Boolean)
         .map((entry) => {
-          const [id, name] = entry.split('\n')
-          return [id, widthOf(name)]
+          const [id, name, icon] = entry.split('\n')
+          return [id, Math.min(widthOf(name), LONGEST) + Number(icon)]
         }),
     )
   }, [key, font])

@@ -10,11 +10,11 @@
  * words beside it.
  */
 import { memo, useCallback, useEffect } from 'react'
-import { GripVertical, PlugZap, Variable, X } from 'lucide-react'
+import { GripVertical, PlugZap, Plus, Variable, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui/lib/utils'
 import { EmptyBoard } from './empty-board'
-import { HEAD_HEIGHT, placeNames } from './geometry'
+import { HEAD_HEIGHT, opensTabs, placeNames } from './geometry'
 import { MOVE_COLOR } from './move-picture'
 import { PaneMenu } from './pane-menu'
 import { usePaneName } from './pane-name'
@@ -22,7 +22,10 @@ import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import type { Hand, Held } from './hand'
 import type { PlacedCell } from './geometry'
 import type { PaneInstance } from '@/lib/layout/types'
+import type { TabFace } from '@/lib/web-panel/face'
 import { PICK, PICK_ICON, PICK_ON } from '@/components/chrome/picks'
+import { PageIcon } from '@/components/web-panel/site-logo'
+import { useNewWebTab } from '@/components/web-panel/use-new-web-tab'
 import { AiSpotlight } from '@/components/assistant-dock/ai-spotlight'
 import { getPaneIcon } from '@/lib/layout/pane-icons'
 import { useAiSpotlightStore } from '@/stores/ai-spotlight-store'
@@ -47,6 +50,8 @@ const END =
 type CellFrameProps = {
   placed: PlacedCell
   letters: ReadonlyMap<string, number>
+  /** What the websites on the board are called. */
+  faces: ReadonlyMap<string, TabFace>
   hand: Hand
   /** What is in the hand, when it has to do with this cell. */
   held: Held | null
@@ -58,6 +63,7 @@ type CellFrameProps = {
 export const CellFrame = memo(function CellFrame({
   placed,
   letters,
+  faces,
   hand,
   held,
   empty,
@@ -65,6 +71,7 @@ export const CellFrame = memo(function CellFrame({
 }: CellFrameProps) {
   const { t } = useTranslation()
   const { dispatch } = useLayout()
+  const openPage = useNewWebTab()
   const nameOf = usePaneName()
   const { cell, head } = placed
   const open: PaneInstance | undefined = cell.panes[cell.activeTabIndex]
@@ -75,7 +82,7 @@ export const CellFrame = memo(function CellFrame({
 
   if (!open) return <EmptyBoard placed={placed} />
 
-  const label = nameOf(open.type)
+  const label = faces.get(open.id)?.name ?? nameOf(open.type)
   const lead = held?.hold.lead
   const row = placeNames(cell, placed.w, letters, lead)
   // Beside a crowded row the panel's own number would be a third of a word.
@@ -124,6 +131,7 @@ export const CellFrame = memo(function CellFrame({
                 pane={pane}
                 index={index}
                 placed={placed}
+                face={faces.get(pane.id)}
                 place={row.names.get(pane.id)}
                 hand={hand}
                 held={held}
@@ -131,6 +139,17 @@ export const CellFrame = memo(function CellFrame({
               />
             ))}
           </div>
+        )}
+        {head === 'tabs' && openPage && !held && opensTabs(cell) && (
+          <button
+            type="button"
+            onClick={() => openPage(cell.id)}
+            aria-label={t('webPane.openNew')}
+            title={t('webPane.openNew')}
+            className={cn(PICK_ICON, '-ml-1.5 hover:bg-well')}
+          >
+            <Plus />
+          </button>
         )}
         {head === 'name' && (
           <PaneMenu
@@ -221,6 +240,7 @@ function Name({
   pane,
   index,
   placed,
+  face,
   place,
   hand,
   held,
@@ -229,6 +249,7 @@ function Name({
   pane: PaneInstance
   index: number
   placed: PlacedCell
+  face: TabFace | undefined
   place: { x: number; w: number; icon: boolean } | undefined
   hand: Hand
   held: Held | null
@@ -238,7 +259,7 @@ function Name({
   const nameOf = usePaneName()
   const registry = usePaneRegistry()
   const { cell } = placed
-  const label = nameOf(pane.type)
+  const label = face?.name ?? nameOf(pane.type)
   const isOpen = cell.activeTabIndex === index
   const Icon = getPaneIcon(registry.getDefinition(pane.type)?.icon)
   const inRow = held?.target?.zone === 'tab'
@@ -316,7 +337,7 @@ function Name({
           data-message-home={`pane:${pane.type}`}
           className={cn(
             'board-name cursor-grab active:cursor-grabbing',
-            place.icon ? PICK_ICON : PICK,
+            place.icon ? cn(PICK_ICON, 'px-0') : PICK,
             isOpen && !moving && PICK_ON,
             // A new name is a folder tab on the place it opens.
             moving &&
@@ -337,11 +358,28 @@ function Name({
             hand.press(event.nativeEvent, pane.id, true)
           }}
           onClick={openIt}
+          // The way every browser closes a tab.
+          onAuxClick={(event) => {
+            if (!face || event.button !== 1) return
+            event.preventDefault()
+            dispatch({ type: 'REMOVE_PANE', paneId: pane.id })
+          }}
           onKeyDown={onKeyDown}
         />
       }
     >
-      {place.icon ? <Icon /> : label}
+      {face?.url ? (
+        <>
+          <span data-tab-icon="" className="size-4 shrink-0">
+            <PageIcon url={face.url} icon={face.icon} className="size-4" />
+          </span>
+          {!place.icon && <span className="min-w-0 truncate">{label}</span>}
+        </>
+      ) : place.icon ? (
+        <Icon />
+      ) : (
+        <span className="min-w-0 truncate">{label}</span>
+      )}
     </PaneMenu>
   )
 }

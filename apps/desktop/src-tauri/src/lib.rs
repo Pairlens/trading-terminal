@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window};
 
 mod awake;
 mod biometric;
@@ -13,6 +13,7 @@ mod csp;
 mod oauth_loopback;
 mod security_check;
 mod tray;
+mod web_panel;
 mod window_behavior;
 
 /// Window background while the webview has unpainted regions — matches the
@@ -45,9 +46,19 @@ const WINDOW_BG: tauri::window::Color = tauri::window::Color(10, 8, 6, 255);
 #[cfg(target_os = "windows")]
 const WEBVIEW2_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";
 
+// ── Asking for a terminal window ────────────────────────────────────
+//
+// Tauri calls a window a `WebviewWindow` only while its own webview is the one
+// thing in it. The moment the Web panel lays a page over the terminal it is a
+// `Window` with two webviews: `get_webview_window("main")` answers None and a
+// command that takes a `WebviewWindow` is refused. Until 0.11 that meant that
+// with a website open New Window did nothing, sign-in failed, and a window
+// hidden in the background could not be brought back. So everything that is
+// about a terminal window takes a `Window` and looks it up with `get_window`.
+
 /// Called from the terminal frontend once the UI is ready to show.
 #[tauri::command]
-fn close_splashscreen(window: WebviewWindow) {
+fn close_splashscreen(window: Window) {
     // Show the requesting window before closing the splash so there is never
     // a frame with no window on screen.
     let _ = window.show();
@@ -157,12 +168,12 @@ fn build_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
 /// the case where `main` is gone but `terminal-2` is merely hidden — a
 /// main-only lookup would build a *second* main window and orphan the hidden
 /// one, which the user has no way left to reach.
-fn front_terminal_window(app: &AppHandle) -> Option<WebviewWindow> {
-    if let Some(window) = app.get_webview_window("main") {
+fn front_terminal_window(app: &AppHandle) -> Option<Window> {
+    if let Some(window) = app.get_window("main") {
         return Some(window);
     }
     let mut labels: Vec<String> = app
-        .webview_windows()
+        .windows()
         .into_keys()
         .filter(|label| label.starts_with("terminal-"))
         .collect();
@@ -173,9 +184,7 @@ fn front_terminal_window(app: &AppHandle) -> Option<WebviewWindow> {
             .parse::<u32>()
             .unwrap_or(u32::MAX)
     });
-    labels
-        .first()
-        .and_then(|label| app.get_webview_window(label))
+    labels.first().and_then(|label| app.get_window(label))
 }
 
 /// Bring a terminal window to the front — showing it when background mode hid
@@ -236,7 +245,7 @@ static WINDOW_SPAWN_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 #[tauri::command]
 async fn open_terminal_window(
     app: AppHandle,
-    window: WebviewWindow,
+    window: Window,
     path: Option<String>,
 ) -> Result<String, String> {
     let path = path.unwrap_or_else(|| "/".to_string());
@@ -255,7 +264,7 @@ async fn open_terminal_window(
         .unwrap_or_else(|poisoned| poisoned.into_inner());
 
     let mut n: u32 = 2;
-    while app.get_webview_window(&format!("terminal-{n}")).is_some() {
+    while app.get_window(&format!("terminal-{n}")).is_some() {
         n += 1;
     }
     let label = format!("terminal-{n}");
@@ -559,7 +568,14 @@ pub fn run() {
             focus_main_window(app);
         }))
         .plugin(tauri_plugin_websocket::init())
-        .plugin(tauri_plugin_shell::init())
+        // Without its script: it would run in the websites of a Web panel too,
+        // and take the click from every link that wants a new tab. The terminal
+        // handles its own links (`openLinksInBrowser` in lib/platform.ts).
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         // Rust-side fetch for connector REST — bypasses the webview's CORS
         // enforcement, which blocks market history from exchanges that send no
         // Access-Control-Allow-Origin. Confined by the URL scope in
@@ -584,6 +600,8 @@ pub fn run() {
                         - tauri_plugin_window_state::StateFlags::VISIBLE,
                 )
                 .with_denylist(&["splashscreen", security_check::WINDOW_LABEL])
+                // A website's sign-in window has a size of its own every time.
+                .with_filter(|label| !web_panel::is_web_window(label))
                 .build(),
         )
         // "When the last window closes": hide it and keep running, or let the
@@ -630,7 +648,27 @@ pub fn run() {
             oauth_loopback::oauth_loopback_start,
             oauth_loopback::oauth_loopback_wait,
             oauth_loopback::oauth_loopback_cancel,
-            security_check::security_check
+            security_check::security_check,
+            web_panel::web_abilities,
+            web_panel::web_open,
+            web_panel::web_place,
+            web_panel::web_go,
+            web_panel::web_fake,
+            web_panel::web_trust,
+            web_panel::web_step,
+            web_panel::web_zoom,
+            web_panel::web_dark,
+            web_panel::web_read,
+            web_panel::web_text,
+            web_panel::web_picture,
+            web_panel::web_corner,
+            web_panel::web_window,
+            web_panel::web_window_title,
+            web_panel::web_window_top,
+            web_panel::web_window_close,
+            web_panel::web_close,
+            web_panel::web_close_all,
+            web_panel::web_forget
         ])
         .setup(|app| {
             // Before the first window exists: the close behavior has to be in

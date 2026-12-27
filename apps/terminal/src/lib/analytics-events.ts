@@ -206,6 +206,27 @@ export interface AnalyticsEvents {
   /** User clicked a venue signup (affiliate) link. */
   affiliate_link_clicked: { venue: string }
 
+  // ── Web panel ─────────────────────────────────────────────────────
+  /** A website was opened next to the board. `site` is one of ours or 'other':
+   * never an address, and never what it is about. `from` tells whether the
+   * list of sites is enough, or people type what is missing from it. */
+  web_page_opened: {
+    site: string
+    from: 'site' | 'look' | 'address' | 'search' | 'saved' | 'fake'
+  }
+  /** Somebody went from a coin that a page mentions to its chart. This is what
+   * a browser in a terminal is for, so it is the number to watch. */
+  web_coin_opened: { asset_class: string }
+  /** A video was put in the corner, by its button. */
+  web_corner_opened: { by: 'button' }
+  /** A page got a window of its own. */
+  web_window_opened: Record<string, never>
+  /** Somebody asked the assistant about the page they are on. */
+  web_page_asked: Record<string, never>
+  /** An address that pretends to be an exchange was stopped, and what they did
+   * next. Tells whether the notice stops people or gets in their way. */
+  web_fake_stopped: { then: 'real' | 'anyway' }
+
   // ── AI copilot / research ─────────────────────────────────────────
   /** A chat request reached the AI transport (content is never captured).
    * `provider` is the inference plugin id; `model` a model id, or

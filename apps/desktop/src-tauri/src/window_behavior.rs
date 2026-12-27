@@ -34,11 +34,14 @@ const PREFS_FILE: &str = "desktop-prefs.json";
 /// The splash window is never a "terminal window" for any of the counting below.
 const SPLASH_LABEL: &str = "splashscreen";
 
-/// Windows that are not terminal windows: the boot splash and the sign-in
-/// security check. They never count toward "the last window", are never
-/// hidden into the background, and their closing is just a close.
+/// Windows that are not terminal windows: the boot splash, the sign-in
+/// security check and the sign-in windows websites open. They never count
+/// toward "the last window", are never hidden into the background, and their
+/// closing is just a close.
 fn is_auxiliary(label: &str) -> bool {
-    label == SPLASH_LABEL || label == crate::security_check::WINDOW_LABEL
+    label == SPLASH_LABEL
+        || label == crate::security_check::WINDOW_LABEL
+        || crate::web_panel::is_web_window(label)
 }
 
 /// Emitted to the webview when its window is hidden (`true`) or shown again
@@ -316,6 +319,9 @@ pub fn handle_destroyed(window: &Window) {
     let app = window.app_handle();
     if other_window_count(app, window.label()) == 0 {
         crate::awake::release(app);
+        // A website's sign-in window on its own would keep the app running
+        // with no terminal in it.
+        crate::web_panel::close_windows(app);
     }
 }
 
@@ -398,6 +404,14 @@ pub fn is_quitting() -> bool {
 #[cfg(test)]
 mod tests {
     use super::{platform_default, CloseBehavior, DesktopPrefs, NOT_LOADED};
+
+    #[test]
+    fn a_websites_sign_in_window_is_not_a_terminal_window() {
+        assert!(super::is_auxiliary("web-popup-1"));
+        assert!(super::is_auxiliary("security-check"));
+        assert!(!super::is_auxiliary("main"));
+        assert!(!super::is_auxiliary("terminal-2"));
+    }
 
     #[test]
     fn serializes_to_the_wire_values_the_frontend_uses() {

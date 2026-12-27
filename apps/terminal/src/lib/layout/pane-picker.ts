@@ -23,6 +23,10 @@ export type PanePickerEntry = {
   categoryLabel: string
   /** The owning plugin's display name, so "nft" finds everything NFT. */
   sourceLabel: string
+  /** What else somebody may call it: X is twitter.com for many. */
+  alias?: string
+  /** What the panel starts with. A website is a Web panel that has one. */
+  overrides?: Record<string, unknown>
 }
 
 /**
@@ -59,9 +63,10 @@ function scoreEntry(entry: PanePickerEntry, token: string): number {
   const label = scoreField(entry.label.toLowerCase(), token)
   if (label) return label
 
-  const type = entry.type.toLowerCase().includes(token)
-    ? WEIGHT.typeContains
-    : 0
+  const type =
+    entry.type.toLowerCase().includes(token) || entry.alias?.includes(token)
+      ? WEIGHT.typeContains
+      : 0
   if (type) return type
 
   if (entry.description.toLowerCase().includes(token)) {

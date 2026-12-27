@@ -24,7 +24,7 @@ use std::sync::mpsc::{self, RecvTimeoutError, SyncSender};
 use std::time::Duration;
 
 use tauri::webview::NewWindowResponse;
-use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, Window, Wry};
 
 /// Label of the window. Excluded from the window-state plugin and from every
 /// "how many terminal windows are there" count in `window_behavior`.
@@ -171,6 +171,21 @@ impl Drop for OpenSlot {
     }
 }
 
+/// `WebviewWindowBuilder::parent`, for a window that may have a website open in
+/// the Web panel. The original only takes a `WebviewWindow`, which that one is
+/// not (see "Asking for a terminal window" in `lib.rs`).
+fn above<'a>(
+    builder: WebviewWindowBuilder<'a, Wry, AppHandle>,
+    window: &Window,
+) -> tauri::Result<WebviewWindowBuilder<'a, Wry, AppHandle>> {
+    #[cfg(target_os = "macos")]
+    return Ok(builder.parent_raw(window.ns_window()?));
+    #[cfg(target_os = "windows")]
+    return Ok(builder.owner_raw(window.hwnd()?));
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    return Ok(builder.transient_for_raw(&window.gtk_window()?));
+}
+
 /// Run one security check. Resolves with the token, or rejects with
 /// `closed`, `timeout`, `blocked`, `unsupported`, `busy` or `failed`; the
 /// terminal maps those onto its own messages (`lib/sign-in-check/config.ts`).
@@ -180,7 +195,7 @@ impl Drop for OpenSlot {
 #[tauri::command]
 pub async fn security_check(
     app: AppHandle,
-    window: WebviewWindow,
+    window: Window,
     site_key: String,
     theme: String,
     language: String,
@@ -264,11 +279,7 @@ pub async fn security_check(
 
     // Stays above the window that asked (a child window on macOS, an owned
     // one on Windows, transient on Linux).
-    if let Ok(with_parent) = builder.parent(&window) {
-        builder = with_parent;
-    } else {
-        return Err("failed".into());
-    }
+    builder = above(builder, &window).map_err(|_| "failed".to_string())?;
 
     let check = builder.build().map_err(|e| {
         eprintln!("[pairlens] security check window failed: {e}");

@@ -167,15 +167,15 @@ export function PanesToolbar() {
           className="block max-h-[min(720px,calc(var(--available-height)-10px))] w-auto bg-transparent p-0 shadow-none"
         >
           <AddPanel
-            onTake={(type, at) => {
+            onTake={(type, at, overrides) => {
               setOpen(false)
               took.current = true
-              addPane(type, at ? { at } : undefined)
+              addPane(type, { at: at ?? undefined, overrides })
             }}
-            onDrag={(type, at) => {
+            onDrag={(type, at, overrides) => {
               setOpen(false)
               took.current = true
-              addPane(type, { at, dragged: true })
+              addPane(type, { at, dragged: true, overrides })
             }}
           >
             {gridOpen && <GridPicker onSelect={handleGridSelect} />}

@@ -16,7 +16,14 @@
     "core:webview:allow-webview-show",
     "core:webview:allow-set-webview-focus",
     "websocket:default",
-    "shell:allow-open",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://*" },
+        { "url": "http://*" },
+        { "url": "mailto:*" }
+      ]
+    },
     "updater:default",
     "process:default",
     "notification:default",

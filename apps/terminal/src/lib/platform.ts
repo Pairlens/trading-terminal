@@ -103,11 +103,39 @@ export async function openExternalUrl(url: string): Promise<void> {
     throw new Error('Refused to open a link that is not a web address')
   }
   if (isStandalone) {
-    const { open } = await import('@tauri-apps/plugin-shell')
-    await open(url)
+    const { openUrl } = await import('@tauri-apps/plugin-opener')
+    await openUrl(url)
     return
   }
   window.open(url, '_blank', 'noopener')
+}
+
+/** The address a click asks a new tab for, or null when it is not a link of that kind. */
+export function newTabLink(
+  event: Pick<MouseEvent, 'button' | 'defaultPrevented' | 'target'>,
+): string | null {
+  if (event.defaultPrevented || event.button !== 0) return null
+  const link = (event.target as Element | null)?.closest?.('a')
+  if (!link || link.target !== '_blank') return null
+  return isOpenableExternalUrl(link.href) ? link.href : null
+}
+
+/**
+ * On desktop a link with `target="_blank"` has no tab to open in, and the
+ * webview would drop the click. This sends it to the user's own browser. Only
+ * the terminal's own page listens: the websites in a Web panel open their new
+ * tabs on the board. Returns the way to stop.
+ */
+export function openLinksInBrowser(): () => void {
+  if (!isStandalone) return () => {}
+  const onClick = (event: MouseEvent) => {
+    const url = newTabLink(event)
+    if (!url) return
+    event.preventDefault()
+    void openExternalUrl(url)
+  }
+  document.addEventListener('click', onClick)
+  return () => document.removeEventListener('click', onClick)
 }
 
 /** Close the Tauri splash screen and show the main window. No-op in browser. */

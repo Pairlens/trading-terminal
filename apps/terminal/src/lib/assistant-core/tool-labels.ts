@@ -55,6 +55,7 @@ const WORKSPACE_TOOL_LABELS = {
   create_workspace_folder: ['create', 'the folder'],
   list_workspace_templates: ['list', 'the workspace templates'],
   create_workspace_from_template: ['create', 'the workspace from a template'],
+  read_web_page: ['read', 'the page'],
 } as const satisfies ToolLabelMap
 
 export const ASSISTANT_ALL_TOOL_LABELS: ToolLabelMap = {
