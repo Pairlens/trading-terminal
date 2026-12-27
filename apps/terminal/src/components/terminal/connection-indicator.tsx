@@ -162,12 +162,18 @@ export function ConnectionIndicator() {
         <span className="text-[11px] font-medium text-muted-foreground">
           {label}
           {regionHint && (
-            <span className="ml-1 opacity-70">· {regionHint}</span>
+            // In a narrow chart the price needs the room; the tooltip has it.
+            <span className="ml-1 opacity-70 @max-[600px]/price:hidden">
+              · {regionHint}
+            </span>
           )}
         </span>
       </TooltipTrigger>
       <TooltipContent side="bottom">
-        <ConnectionTooltipBody status={connectionStatus} />
+        <ConnectionTooltipBody
+          status={connectionStatus}
+          regionHint={regionHint}
+        />
       </TooltipContent>
     </Tooltip>
   )
@@ -178,7 +184,13 @@ export function ConnectionIndicator() {
  * every render of the header. Nothing subscribes to it, and nothing should:
  * the number exists to be looked at once, deliberately.
  */
-function ConnectionTooltipBody({ status }: { status: string }) {
+function ConnectionTooltipBody({
+  status,
+  regionHint,
+}: {
+  status: string
+  regionHint: string | null
+}) {
   const { t } = useTranslation()
   const lastDeliveryAt = streamHealth.getLastDeliveryAt()
 
@@ -186,6 +198,7 @@ function ConnectionTooltipBody({ status }: { status: string }) {
     <>
       <div className="font-medium">
         {t(CONN_TOOLTIP_KEYS[status] ?? 'connection.tooltipOffline')}
+        {regionHint && <span className="ml-1 opacity-80">· {regionHint}</span>}
       </div>
       {lastDeliveryAt > 0 && (
         <div className="opacity-80">
