@@ -22,7 +22,7 @@ jobs:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       # `packageManager` in package.json is the one place that names a version:
       # every workflow reads it, and so does Railway for the plugin registry.
       # Never 1.3.7 or 1.3.8: about one start in a thousand never finishes
@@ -74,7 +74,7 @@ jobs:
         run: bun run test:e2e
       - name: Upload browser failure traces
         if: failure() && steps.smoke.outcome == 'failure'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: terminal-smoke
           path: apps/terminal/test-results/
@@ -88,7 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install Tauri system dependencies
         run: |
           sudo apt-get update
