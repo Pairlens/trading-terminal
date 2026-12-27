@@ -406,6 +406,12 @@ curl http://localhost:4046/api/auth/get-session -H "Authorization: Bearer $TOKEN
 
 Desktop releases are built by `.github/workflows/release.yml` (triggered by `v*` tags — cut them with `bun run release`) and published as draft releases on this repo; publishing the draft ships the update. Release builds bake `VITE_APP_SERVER_URL=https://api.pairlens.finance` (repo variable `APP_SERVER_URL` overrides) so shipped apps have cloud features. Installed apps auto-update via the Tauri updater plugin: they poll `latest.json` on the latest published release (requires the repo to be public — it will be), verify the minisign signature against the pubkey pinned in `apps/desktop/src-tauri/tauri.conf.json`, download, and relaunch. Frontend update UX lives in `apps/terminal/src/lib/updater.ts`; the update manifest is rebuilt deterministically by `scripts/release/updater-manifest.ts`. Full pipeline, one-time setup (secrets, signing keys) and troubleshooting: `docs/RELEASING.md`.
 
+### Vercel previews are built on request
+
+Vercel builds `main` and nothing else, unless a pull request carries the label **`preview`** (`gh api repos/Pairlens/trading-terminal/issues/<n>/labels -f 'labels[]=preview'`). While the label is on, every push to it is built; take it off when nobody needs to look any more. Ask for one when somebody has to see the change in a browser before it is merged: a new screen, a change of look, a phone layout, a page of the site. A fix that tests prove does not need one. The link is behind the "Vercel" lines among the checks of the pull request.
+
+How: `git.deploymentEnabled` in `apps/terminal/vercel.json` and `apps/marketing/vercel.json` switches every branch off except `main` and `preview/**`, and `.github/workflows/preview.yml` points `preview/<number>` at the last commit of the labelled pull request. Pull requests from forks get no preview, on purpose.
+
 ## Local Development
 
 ### Starting the environment
