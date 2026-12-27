@@ -13,9 +13,9 @@
  *    `/proc/<pid>/environ` included, into the served output. So nothing is
  *    built until the source passes a parse with the TypeScript compiler (a
  *    parser that executes nothing): no import attributes at all, no
- *    `require`, no `import.meta`, no dynamic `import()`, and every import
- *    either relative and inside the submission folder or one of a short list
- *    of packages. The folder itself may only hold a short list of file kinds:
+ *    `require` or `module`, no `import.meta`, no dynamic `import()`, and
+ *    every import either relative and inside the submission folder or one of
+ *    a short list of packages. The folder itself may only hold a short list of file kinds:
  *    no symlinks, no `package.json` or nested `tsconfig.json` whose fields
  *    would steer resolution, no dotfiles, no `node_modules`.
  *
@@ -334,6 +334,29 @@ function checkSpecifier(
   return `"${spec}" cannot be imported by a community plugin${hint ? ` (${hint})` : ''}`
 }
 
+/** True where an identifier only names a member, as in `x.module`. */
+function isMemberName(node: ts.Identifier): boolean {
+  const parent = node.parent
+  if (
+    ts.isBindingElement(parent) ||
+    ts.isImportSpecifier(parent) ||
+    ts.isExportSpecifier(parent)
+  ) {
+    return parent.propertyName === node
+  }
+  return (
+    (ts.isPropertyAccessExpression(parent) ||
+      ts.isPropertyAssignment(parent) ||
+      ts.isPropertyDeclaration(parent) ||
+      ts.isPropertySignature(parent) ||
+      ts.isMethodDeclaration(parent) ||
+      ts.isMethodSignature(parent) ||
+      ts.isEnumMember(parent) ||
+      ts.isJsxAttribute(parent)) &&
+    parent.name === node
+  )
+}
+
 /**
  * Parse one source file with the TypeScript compiler and check every way it
  * can reach another module. The parser executes nothing, which is the point:
@@ -429,6 +452,17 @@ export function checkSourceText(
       report(node, 'import.meta is not allowed')
     } else if (ts.isIdentifier(node) && node.text === 'require') {
       report(node, '`require` is not allowed; use an import')
+    } else if (
+      ts.isIdentifier(node) &&
+      node.text === 'module' &&
+      !isMemberName(node)
+    ) {
+      // The bundler follows `module['require']('../x')` out of the folder like
+      // any other require, and there the name is a string, not an identifier.
+      report(
+        node,
+        '`module` is not allowed; a plugin is an ES module. Give a variable of yours another name',
+      )
     }
     ts.forEachChild(node, visit)
   }
