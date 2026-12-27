@@ -33,6 +33,7 @@ import { captureEvent, registerProperties } from '@/scripts/analytics'
 /** Which page the visitor is on, coarse enough to group by in a dashboard. */
 export type PageArea =
   | 'landing'
+  | 'browser'
   | 'install'
   | 'charts'
   | 'ai'
@@ -111,8 +112,12 @@ export interface MarketingAnalyticsEvents {
   demo_request_sent: { request: string; source: 'chip' | 'box' }
   /** Two tiles on Home changed places. `how` tells dragging from the two
    * buttons, and `board` the coloured wall from the panes under the prompt,
-   * where nothing but a handle says that they move. */
-  tiles_swapped: { how: 'drag' | 'handles' | 'button'; board: 'wall' | 'desk' }
+   * where nothing but a handle says that they move. `browser` is the chart and
+   * the page at the top of /browser. */
+  tiles_swapped: {
+    how: 'drag' | 'handles' | 'button'
+    board: 'wall' | 'desk' | 'browser'
+  }
   /** A clip was opened over the whole wall. `clip` is our own tile id. */
   clip_opened: { clip: string }
   /** An asset class was opened by hand, never by the timer. */
@@ -135,6 +140,16 @@ export interface MarketingAnalyticsEvents {
   /** An FAQ disclosure was opened (never the close). `question` is our own
    * copy, truncated — it is the label, not a search. */
   faq_opened: { question: string }
+
+  // ── /browser, the web browser inside the terminal ─────────────────
+  /** Somebody took the replay of the three days into their own hands. `day` is
+   * our own name for it (x, reddit, youtube), `how` what they used: the name of
+   * the day, the buttons of the drawn browser, the slider or a mark on it. Never
+   * sent while it plays by itself. */
+  browser_day_opened: {
+    day: string
+    how: 'chip' | 'back' | 'forward' | 'reload' | 'slider' | 'mark'
+  }
 
   // ── /charts, the developer-facing product page ────────────────────
   /** Somebody played with the charts on the page. `control` is what they used
@@ -196,6 +211,7 @@ export function pageArea(pathname: string): PageArea {
   if (pathname === '/' || pathname === '') return 'landing'
   if (pathname.startsWith('/docs')) return 'docs'
   if (pathname.startsWith('/install')) return 'install'
+  if (pathname.startsWith('/browser')) return 'browser'
   if (pathname.startsWith('/charts')) return 'charts'
   // `/intelligence` is the old address of the same page; it redirects.
   if (pathname === '/ai' || pathname.startsWith('/ai/')) return 'ai'
@@ -274,8 +290,8 @@ function trackLink(anchor: HTMLAnchorElement) {
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return
   if (url.host === window.location.host) {
-    // Keep the hash: half the top nav is `/#features`-style deep links, and
-    // without it every one of them reports as a click on the landing page.
+    // Keep the hash: links like `/charts#play` and `/#features` go to a part of
+    // a page, and without it every one of them reports as a click on the page.
     track('nav_clicked', {
       location,
       label,

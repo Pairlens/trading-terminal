@@ -1,0 +1,194 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// The web browser inside the terminal. The order is the argument: the real app
+// with websites all around a chart, why anybody wants that (three days on which
+// a page moved a price), what to open for each market, what it does that a
+// browser beside your charts does not, which Pairlens has it, and whether a page
+// can reach your keys.
+import '@/styles/desk.css'
+import '@/styles/moving.css'
+import '@/styles/pages/browser.css'
+import { Answer, Button, Faq, Ground, Title } from '@pairlens/design-system'
+import { type } from '@pairlens/design-system/classes'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import PlayingClip from '@/components/PlayingClip'
+import Pairs from '@/components/browser/Pairs'
+import Replay from '@/components/browser/Replay'
+import Systems from '@/components/browser/Systems'
+import { FAQ, KNOWS, SAFE } from '@/components/browser/content'
+import { DAYS } from '@/components/browser/days'
+import { faqJsonLd } from '@/lib/seo'
+
+const title = 'A trading terminal with a web browser built in'
+const description =
+  'Open X, Reddit, YouTube or any other site in a panel beside your charts. The web browser is part of the free Pairlens app for Mac, Windows and Linux.'
+const HERO =
+  "Pairlens for desktop. A Bitcoin chart stands beside one web panel with three pages in it. Somebody pulls the pages apart until the Federal Reserve's press conference, StockTwits and Whale Alert on X stand around the chart, and presses play on the press conference."
+const HERO_TALL =
+  "Pairlens for desktop. Below a Bitcoin chart, a web panel gets one page after the other: StockTwits, Whale Alert on X, and the Federal Reserve's press conference, which starts to play."
+const FILM =
+  'Pairlens for desktop with a chart and StockTwits open beside each other. The chart goes from Bitcoin to Dogecoin to XRP, and each time StockTwits opens its page about that coin.'
+const POSTS =
+  "Pairlens for desktop with a Bitcoin chart beside the Telegram channel of Whale Alert. As its posts scroll by, a line on the chart moves to the minute each one was written and says how far the price has moved since."
+const FAKE =
+  'Someone types kraken-login.com into the web panel of Pairlens. The page does not open. A notice says: This is not Kraken, with a button to kraken.com.'
+---
+
+<SiteLayout
+  title={title}
+  description={description}
+  jsonLd={faqJsonLd(FAQ)}
+  themeColor="#ef852e"
+>
+  <main>
+    <Ground on="orange" className="browser-hero" aria-labelledby="browser">
+      <SiteHeader />
+      <div class="browser-top">
+        <Answer
+          id="browser"
+          as="h1"
+          question="Can I keep X open while I trade?"
+        >
+          Open everything.
+        </Answer>
+        <div class="browser-foot">
+          <p class={type.lead}>
+            X, Reddit, YouTube and any other site, in panels around your chart.
+            Pairlens for desktop has a web browser built in.
+          </p>
+          <Button href="/install">Download for desktop</Button>
+        </div>
+        <div class="browser-hero-film">
+          <div class="browser-app-wide">
+            <PlayingClip client:load name="browser-hero-wide" label={HERO} />
+          </div>
+          <div class="browser-app-tall">
+            <PlayingClip
+              client:load
+              name="browser-hero-phone"
+              label={HERO_TALL}
+            />
+          </div>
+        </div>
+      </div>
+    </Ground>
+
+    <Ground on="cyan" band aria-labelledby="why">
+      <Answer id="why" question="Why keep X open?">Posts move prices.</Answer>
+      <Replay client:visible>
+        <p class="browser-source">
+          Real prices from Binance. The pages are redrawn, and their words are
+          quoted from the {' '}
+          {
+            DAYS.map(({ source }, at) => (
+              <>
+                {['', ', ', ' and the '][at]}
+                <a href={source.href} rel="noopener">{source.name}</a>
+              </>
+            ))
+          }. What a price did on one day says nothing about the next one.
+        </p>
+      </Replay>
+    </Ground>
+
+    <Ground on="page" band aria-labelledby="open">
+      <Answer id="open" question="What should I keep open?">
+        Whatever moves it.
+      </Answer>
+      <Pairs client:visible />
+    </Ground>
+
+    <Ground on="magenta" band aria-labelledby="knows">
+      <Answer id="knows" question="Is it just a web browser?">
+        It knows the chart.
+      </Answer>
+      <p class:list={[type.lead, 'browser-lead']}>
+        While you scroll, a line on your chart marks when the post in front of
+        you was written, and how far the price has moved since.
+      </p>
+      <div class="browser-posts">
+        <div class="browser-app-wide">
+          <PlayingClip client:visible name="browser-posts-wide" label={POSTS} />
+        </div>
+        <div class="browser-app-tall">
+          <PlayingClip client:visible name="browser-posts-phone" label={POSTS} />
+        </div>
+      </div>
+      <div class="browser-knows">
+        <img
+          src="/screens/browser-corner.webp"
+          alt="The Discovery page of Pairlens. In the corner, a press conference of the Federal Reserve is still on, with a button that goes back to the board."
+          width="1120"
+          height="920"
+          loading="lazy"
+          decoding="async"
+        />
+        <dl class="browser-claims">
+          {
+            KNOWS.map(({ promise, proof }) => (
+              <div>
+                <dt>{promise}</dt>
+                <dd>{proof}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </Ground>
+
+    <Ground on="cream" className="browser-app" aria-labelledby="which">
+      <div class="browser-app-head">
+        <Answer id="which" question="Which version has it?">
+          The desktop app.
+        </Answer>
+        <p class={type.lead}>
+          It is built into Pairlens for desktop, which is free.
+        </p>
+        <Systems client:load />
+      </div>
+      <figure class="browser-app-film">
+        <figcaption>Change coin and the page follows.</figcaption>
+        {/* The same app twice: a phone gets a board that is tall. */}
+        <div class="browser-app-wide">
+          <PlayingClip client:visible name="browser-wide" label={FILM} />
+        </div>
+        <div class="browser-app-tall">
+          <PlayingClip client:visible name="browser-phone" label={FILM} />
+        </div>
+      </figure>
+    </Ground>
+
+    <Ground on="iris" band aria-labelledby="safe">
+      <Answer id="safe" question="Can a page reach my keys?">
+        No, never.
+      </Answer>
+      <div class="browser-safe">
+        <dl class="browser-claims">
+          {
+            SAFE.map(({ promise, proof }) => (
+              <div>
+                <dt>{promise}</dt>
+                <dd>{proof}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="browser-fake">
+          <PlayingClip client:visible name="browser-fake" label={FAKE} />
+        </div>
+      </div>
+    </Ground>
+
+    <Ground on="page" band className="site-faq" aria-labelledby="answers">
+      <Title id="answers" className="site-answers">Straight answers.</Title>
+      <Faq items={FAQ} />
+    </Ground>
+
+    <LaunchBlock first="desktop" />
+  </main>
+  <SiteFooter />
+</SiteLayout>
