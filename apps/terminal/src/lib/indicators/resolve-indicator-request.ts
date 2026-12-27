@@ -117,7 +117,7 @@ export function unknownIndicator(requested: string): string | null {
     )
   })
   return (
-    `There is no indicator called "${requested}", so nothing was added.` +
+    `There is no indicator called "${requested}".` +
     (close.length > 0 ? ` Close: ${close.slice(0, 5).join(', ')}.` : '')
   )
 }

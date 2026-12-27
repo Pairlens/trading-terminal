@@ -12,33 +12,45 @@ import { mainValue } from './indicator-look'
 import type {
   ChartBar,
   IndicatorParams,
+  IndicatorValuePoint,
 } from '@pairlens/fast-financial-charts/types'
 
 type Compute = (context: {
   bars: Array<ChartBar>
   params: IndicatorParams
   timeframeMs: number
-}) => Array<{ ts: number; value?: number }>
+}) => Array<IndicatorValuePoint>
 
 /** Enough candles for a 200 period average to settle, and never thousands. */
-const LOOK_BACK = 600
+export const LOOK_BACK = 600
+
+/**
+ * An indicator on these candles, the oldest first. Null for one the engine
+ * does not have: a script the user wrote runs in Python, in its own worker.
+ */
+export function pointsOf(
+  type: string,
+  params: IndicatorParams,
+  bars: ReadonlyArray<ChartBar>,
+): Array<IndicatorValuePoint> | null {
+  const compute = (INDICATOR_COMPUTE_DISPATCH as Record<string, Compute>)[type]
+  if (!compute || bars.length < 2) return null
+  const recent = bars.slice(-LOOK_BACK)
+  const last = recent[recent.length - 1]
+  const timeframeMs = last.ts - recent[recent.length - 2].ts
+  try {
+    return compute({ bars: recent, params, timeframeMs })
+  } catch {
+    return null
+  }
+}
 
 export function indicatorNow(
   type: string,
   params: IndicatorParams,
   bars: ReadonlyArray<ChartBar>,
 ): number | null {
-  const compute = (INDICATOR_COMPUTE_DISPATCH as Record<string, Compute>)[type]
-  // A script the user wrote runs in Python, in its own worker. Running every
-  // one of them to fill a list is not worth it: they answer once drawn.
-  if (!compute || bars.length < 2) return null
-  const recent = bars.slice(-LOOK_BACK)
-  const last = recent[recent.length - 1]
-  const timeframeMs = last.ts - recent[recent.length - 2].ts
-  try {
-    const points = compute({ bars: recent, params, timeframeMs })
-    return mainValue(points[points.length - 1])
-  } catch {
-    return null
-  }
+  // Running every script to fill a list is not worth it: they answer once
+  // drawn.
+  return mainValue(pointsOf(type, params, bars)?.at(-1))
 }

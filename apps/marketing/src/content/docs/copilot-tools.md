@@ -60,7 +60,7 @@ the order ticket is pointed at.
 | Tool                  | What it does                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------- |
 | `get_market_snapshot` | Candle summary (SMA 20/50/200, ATR14, trend), ticker, latest signal and regime, in one call |
-| `get_candles`         | OHLCV for any pair and timeframe, as a summary plus the most recent bars                    |
+| `get_candles`         | OHLCV for any pair and timeframe, plus any indicator you ask about computed on those bars   |
 | `get_ticker`          | Current price and 24h stats                                                                 |
 | `get_signals`         | The deterministic strategy signal (breakout, EMA pullback, mean reversion) and the regime   |
 | `get_orderbook`       | Top of book with spread and bid/ask imbalance                                               |
@@ -69,6 +69,14 @@ the order ticket is pointed at.
 | `compare_pairs`       | Percentage change and trend across several pairs, for relative strength                     |
 | `list_markets`        | Which venues this session has, with asset classes, timeframes, and capabilities             |
 | `search_instruments`  | Find pairs and long-tail tokens by name or symbol                                           |
+
+`get_candles` takes up to eight indicators at once, any of the 91 the chart has,
+and computes them the way the chart does, over up to 600 candles so a 200 period
+average has settled. They do not have to be on the chart, and asking adds nothing
+to it: "is ETH overbought on the 4-hour?" gets a real RSI while you look at
+something else. Each one comes back with its last 12 values. Indicators you wrote
+in Python work the same way, by their title. The first one takes a few seconds
+longer, because Python has to start.
 
 Signals come from [the strategy engine](/docs/strategies-and-backtests), which is
 pure deterministic math. The model reads its output; it does not invent it.
