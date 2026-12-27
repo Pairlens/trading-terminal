@@ -10,9 +10,9 @@ import {
   Answer,
   Bubble,
   Button,
-  CodeBlock,
   FactList,
   Ground,
+  LogoTile,
 } from '@pairlens/design-system'
 import { type } from '@pairlens/design-system/classes'
 import SiteLayout from '@/layouts/SiteLayout.astro'
@@ -26,7 +26,7 @@ import Playground from '@/components/charts/play/Playground'
 import Speed from '@/components/charts/Speed'
 import Wardrobe from '@/components/charts/wardrobe/Wardrobe'
 import { BOX } from '@/components/charts/box'
-import { PACKAGE } from '@/components/charts/frameworks'
+import { FRAMEWORKS, logoOf, startOf } from '@/components/charts/frameworks'
 import { SITE } from '@/lib/site'
 
 const title = 'Fast Financial Charts | Open source WebGL2 charts'
@@ -96,12 +96,22 @@ const PROMISES = [
         <div class="charts-hero-foot">
           <p>
             <a class={type.link} href={SITE.chartsRepo}>Fast Financial Charts</a
-            > is the MIT-licensed WebGL2 library behind Pairlens, for React,
-            Svelte, Solid, Vue, Angular and plain TypeScript. Try the chart
-            below, then copy the code.
+            > is the MIT-licensed WebGL2 library behind Pairlens. Try the chart
+            below, or pick what you build with and copy the code.
           </p>
-          <div class="pds-row">
-            <CodeBlock className="charts-command">npm install {PACKAGE}</CodeBlock>
+          <div class="charts-hero-doors">
+            <ul class="charts-for" aria-label="Get started with">
+              {
+                FRAMEWORKS.map(({ value, label }) => (
+                  <li>
+                    <a href={`#${startOf(value)}`}>
+                      <LogoTile src={logoOf(value)} alt="" size={72} loading="eager" />
+                      {label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
             <Button href={SITE.chartsRepo} variant="second"
               >See it on GitHub</Button
             >

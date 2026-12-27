@@ -1,8 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 import { EXAMPLES } from '../examples'
-import { FRAMEWORKS, PACKAGE } from '../frameworks'
+import { FRAMEWORKS, PACKAGE, logoOf, startOf } from '../frameworks'
+
+const PUBLIC = join(import.meta.dir, '../../../../public')
 
 describe('the first chart, on /charts', () => {
   for (const { value: way, label, packages } of FRAMEWORKS) {
@@ -41,5 +45,19 @@ describe('the first chart, on /charts', () => {
       expect(packages[0]).toBe(PACKAGE)
       expect(packages).toHaveLength(value === 'plain' ? 1 : 2)
     }
+  })
+
+  test('every framework has a logo at the top of the page, and an address', () => {
+    for (const { value } of FRAMEWORKS)
+      expect(existsSync(join(PUBLIC, logoOf(value)))).toBe(true)
+    // People share these.
+    expect(FRAMEWORKS.map(({ value }) => startOf(value))).toEqual([
+      'start-react',
+      'start-svelte',
+      'start-solid',
+      'start-vue',
+      'start-angular',
+      'start-typescript',
+    ])
   })
 })
