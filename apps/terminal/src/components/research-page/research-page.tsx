@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /** Research on a computer: its screens, and what its top bar can do. */
 import { useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, Copy, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
 import { useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -23,23 +23,15 @@ import {
   ResearchScreens,
   useReport,
 } from '@/components/research-page/research-screens'
+import { SaveMenu } from '@/components/research-page/save-menu'
 import { ResearchShellContext } from '@/components/research-page/shell'
 
 function ReportChips({ entry }: { entry: ResearchEntry }) {
   const { t } = useTranslation()
-  const { copy, forget } = useReportActions()
+  const { forget } = useReportActions()
   return (
     <>
-      {entry.status === 'done' ? (
-        <button
-          type="button"
-          className={HEADER_CHIP}
-          onClick={() => void copy(entry.id)}
-        >
-          <Copy className="size-4" strokeWidth={1.75} aria-hidden />
-          {t('researchPage.report.copy')}
-        </button>
-      ) : null}
+      {entry.status === 'done' ? <SaveMenu entry={entry} /> : null}
       <button
         type="button"
         className={HEADER_ICON}

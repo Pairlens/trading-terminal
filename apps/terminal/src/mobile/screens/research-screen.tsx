@@ -8,13 +8,14 @@
  */
 import { memo, useEffect, useLayoutEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Copy, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 
 import { useMobileActions } from '../mobile-focus-context'
 import { FullScreenOverlay } from '../primitives/full-screen-overlay'
 import { IconButton } from '../primitives/phone-kit'
 import { useMobileResearchShell } from '../lib/use-research-shell'
 import { ResearchMoment, momentOf } from './research/moments'
+import { SaveSheet } from './research/save-sheet'
 import type { MobileOverlay } from '../mobile-focus-context'
 import type { ResearchEntry } from '@/stores/research-store'
 import { useReportActions } from '@/components/research-page/report-actions'
@@ -29,20 +30,16 @@ import { useResearchQuestionStore } from '@/stores/research-question-store'
 
 type ResearchOverlay = Extract<MobileOverlay, { kind: 'research' }>
 
-function ReportButtons({ id }: { id: string }) {
+function ReportButtons({ entry }: { entry: ResearchEntry }) {
   const { t } = useTranslation()
-  const { copy, forget } = useReportActions()
+  const { forget } = useReportActions()
   return (
     <>
-      <IconButton
-        icon={Copy}
-        label={t('researchPage.report.copy')}
-        onClick={() => void copy(id)}
-      />
+      {entry.status === 'done' ? <SaveSheet entry={entry} /> : null}
       <IconButton
         icon={Trash2}
         label={t('researchPage.report.delete')}
-        onClick={() => forget(id)}
+        onClick={() => forget(entry.id)}
       />
     </>
   )
@@ -107,7 +104,7 @@ export default memo(function ResearchScreen({
   return (
     <ResearchShellContext.Provider value={shell}>
       <FullScreenOverlay
-        actions={entry && !working ? <ReportButtons id={entry.id} /> : null}
+        actions={entry && !working ? <ReportButtons entry={entry} /> : null}
         onBack={onClose}
         quietTitle={written}
         title={t(working ? 'researchPage.phone.work' : 'nav.research')}

@@ -20,7 +20,6 @@ import type { ResearchEntry } from '@/stores/research-store'
 import { useAiChoice } from '@/components/ai/use-ai-choice'
 import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
 import { ResearchMarkdown } from '@/components/research/research-markdown'
-import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { RESEARCH_AI, setOnScreen, settleFollowUps } from '@/lib/research/desk'
 import { researchEntry, useResearchStore } from '@/stores/research-store'
 import { AiPanel, AiWord } from '@/components/research-page/ai-word'
@@ -31,6 +30,7 @@ import {
   ActAsides,
   BasisAsides,
 } from '@/components/research-page/report-asides'
+import { WithNumbers } from '@/components/research-page/numbers'
 import {
   Block,
   blockName,
@@ -39,6 +39,7 @@ import {
 import { useResearchShell } from '@/components/research-page/shell'
 import { AboutMark, MembersMark } from '@/components/research-page/thing'
 import { useStart } from '@/components/research-page/use-start'
+import { useVenue } from '@/components/research-page/use-venue'
 import {
   aboutName,
   aiText,
@@ -113,15 +114,10 @@ function Meta({
 }) {
   const { t, i18n } = useTranslation()
   const { language } = i18n
-  const { markets } = useAvailableMarkets()
   const { ask, ai, price } = entry
   const { about } = ask
   const pages = report.sources.length
-  // Where its prices are from. For a company that is no more than a detail.
-  const venue =
-    about.kind === 'one' && about.ref.cls !== 'stocks'
-      ? markets.find(({ value }) => value === about.ref.market)?.label
-      : undefined
+  const venue = useVenue(ask)
   const written = writtenText(t, entry.finishedAt ?? entry.askedAt, language)
   return (
     <div className="rs-meta">
@@ -240,32 +236,44 @@ function Compared({ report: { compared } }: { report: ResearchReport }) {
   )
 }
 
-/** Everything in a report can be asked about where it stands. */
+/**
+ * A block where it stands. It can be asked about, and its figures can be read
+ * in its place.
+ */
 function Askable({
   block,
+  entry,
   chosen,
   onAsk,
   children,
 }: {
   block: ReportBlock
+  entry: ResearchEntry
   chosen: boolean
   onAsk: () => void
   children: ReactNode
 }) {
   const { t } = useTranslation()
+  const name = blockName(t, block)
   return (
-    <div className="rs-askable" data-chosen={chosen || undefined}>
+    <WithNumbers
+      block={block}
+      entry={entry}
+      chosen={chosen}
+      tools={
+        <button
+          type="button"
+          className="rs-tool"
+          aria-label={`${t('researchPage.follow.this')}: ${name}`}
+          onClick={onAsk}
+        >
+          <MessageCircleQuestion size={16} strokeWidth={2.2} aria-hidden />
+          {t('researchPage.follow.this')}
+        </button>
+      }
+    >
       {children}
-      <button
-        type="button"
-        className="rs-ask-this"
-        aria-label={`${t('researchPage.follow.this')}: ${blockName(t, block)}`}
-        onClick={onAsk}
-      >
-        <MessageCircleQuestion size={16} strokeWidth={2.2} aria-hidden />
-        {t('researchPage.follow.this')}
-      </button>
-    </div>
+    </WithNumbers>
   )
 }
 
@@ -305,6 +313,7 @@ export function ReportScreen({ entry }: { entry: ResearchEntry }) {
             <Askable
               key={places[i]}
               block={block}
+              entry={entry}
               chosen={about === places[i]}
               onAsk={() => setAbout(places[i])}
             >

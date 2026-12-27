@@ -117,12 +117,15 @@ const LOCK_SHIELD_SCRIPT = `(function(){
  * on the FIRST render — and what the CSS backstop in `mobile/mobile.css`
  * keys off. The listener keeps it honest across live resizes.
  *
- * Breakpoint matches MOBILE_BREAKPOINT (768) in @pairlens/ui.
+ * Breakpoint matches MOBILE_BREAKPOINT (768) in @pairlens/ui. A sheet of paper
+ * is wider than that: while the browser lays one out the stamp stays as it was,
+ * or a report saved as PDF from a phone would print the desktop instead.
  */
 const VIEWPORT_MODE_SCRIPT = `(function(){
   try {
     var mq = window.matchMedia('(max-width: 767px)');
     var set = function () {
+      if (window.matchMedia('print').matches) return;
       document.documentElement.dataset.viewport = mq.matches ? 'mobile' : 'desktop';
     };
     set();

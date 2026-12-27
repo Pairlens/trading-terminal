@@ -15,6 +15,7 @@
     "core:webview:allow-webview-hide",
     "core:webview:allow-webview-show",
     "core:webview:allow-set-webview-focus",
+    "core:webview:allow-print",
     "websocket:default",
     "shell:allow-open",
     "updater:default",
