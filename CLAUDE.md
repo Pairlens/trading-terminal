@@ -267,8 +267,8 @@ source and prediction venue asked live, a chart of each exchange opened in the r
 desktop app on a Windows runner, and the published release installed and opened on
 Windows and macOS. What fails is asked again five minutes later; what fails twice
 is one push to a phone (`ALERT_PUSH_URL` secret) and one rolling issue (label
-`nightly`). It never gates a merge. On a PR that touches its own files it is a
-rehearsal: red only when a part did not finish.
+`nightly`). It never gates a merge. On a PR that touches its own files, or updates ccxt,
+it is a rehearsal: red only when a part did not finish.
 
 - **A new connector or data source must be in it.** `__tests__/live/every-exchange.test.ts`
   runs in CI and fails until the plugin is in `drivers.ts`, in `sources.ts`, or in
