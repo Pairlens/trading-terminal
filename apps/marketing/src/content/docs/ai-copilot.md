@@ -171,8 +171,8 @@ coming back to you in between.
 
 **Markets.** Candles, prices, order books, signals, multi-timeframe reads and
 pair comparisons, for any instrument on any connected exchange, not just the one
-on screen. An RSI or an EMA does not have to be on your chart for it to read one.
-It can search for instruments it does not know.
+on screen. It reads any indicator the same way, your own Python ones too, whether
+or not it is on your chart. It can search for instruments it does not know.
 
 **Charts.** Add and configure indicators, draw lines, trendlines, rectangles and
 Fibonacci levels, mark entry, stop and target, change chart type and scale, add a

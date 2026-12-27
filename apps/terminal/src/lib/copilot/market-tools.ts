@@ -16,7 +16,8 @@ import {
 } from './tool-deps'
 import type { CopilotCandle, CopilotToolDeps } from './tool-deps'
 import type { Candle } from '@pairlens/shared/types'
-import { LOOK_BACK, readIndicator } from '@/lib/indicators/indicator-now'
+import { LOOK_BACK } from '@/lib/indicators/indicator-now'
+import { readIndicator } from '@/lib/indicators/read-indicator'
 
 // ---------------------------------------------------------------------------
 // Phase 1 — "give it sight": real market-data reads for ANY pair / timeframe /
@@ -207,7 +208,7 @@ export function buildMarketTools(deps: CopilotToolDeps) {
 
     get_candles: tool({
       description:
-        'Get OHLCV candle data for any pair/timeframe, and any indicator computed on it (RSI, EMA, MACD, BollingerBands, ADX: whatever the chart has), without touching the chart. Returns an aggregate summary plus the most recent candles and indicator values, the newest first. The newest candle is usually still open, so its values can still change.',
+        'Get OHLCV candle data for any pair/timeframe, and any indicator computed on it (RSI, EMA, MACD, BollingerBands: all the chart has, and the ones the user wrote in Python, by title), without touching the chart. Returns an aggregate summary plus the most recent candles and indicator values, the newest first. The newest candle is usually still open, so its values can still change.',
       inputSchema: z.object({
         market: z.string().optional(),
         pair: z.string().optional(),
@@ -216,7 +217,7 @@ export function buildMarketTools(deps: CopilotToolDeps) {
         indicators: z
           .array(
             z.object({
-              type: z.string().describe('RSI, EMA, MACD, ...'),
+              type: z.string().describe('RSI, EMA, or the title of a script'),
               period: z.number().int().min(1).max(500).optional(),
               params: z
                 .record(
@@ -247,8 +248,10 @@ export function buildMarketTools(deps: CopilotToolDeps) {
             recentCandles: newest.slice(0, 30),
             ...(indicators.length > 0
               ? {
-                  indicators: indicators.map((one) =>
-                    readIndicator(one, bars, INDICATOR_VALUES),
+                  indicators: await Promise.all(
+                    indicators.map((one) =>
+                      readIndicator(one, bars, target, INDICATOR_VALUES),
+                    ),
                   ),
                 }
               : {}),
