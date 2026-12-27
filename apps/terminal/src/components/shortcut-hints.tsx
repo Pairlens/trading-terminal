@@ -18,9 +18,9 @@ import { Kbd } from '@pairlens/ui/components/ui/kbd'
  * them.
  *
  * While hints are visible a `data-shortcut-hints` attribute also sits on
- * <body>, letting CSS highlight always-visible <Kbd> labels (see
- * styles.css). Quick chords (⌘C, ⌘K…) never show hints: any non-modifier
- * keypress cancels the pending reveal.
+ * <body>, and styles.css paints every <Kbd> on screen in the theme's colour,
+ * these badges and the always-visible labels alike. Quick chords (⌘C, ⌘K…)
+ * never show hints: any non-modifier keypress cancels the pending reveal.
  */
 
 const HINT_DELAY_MS = 450
@@ -32,6 +32,10 @@ type HintBadge = {
   keys: string
   left: number
   top: number
+  /** The control's own width: the keys end where it ends. */
+  width: number
+  /** From the control's left edge to the window's right one. */
+  room: number
 }
 
 /**
@@ -67,13 +71,14 @@ function collectBadges(): Array<HintBadge> {
   const badges: Array<HintBadge> = []
   // Some embedded webviews report every viewport measure as 0 even though
   // element rects are real — fall back to "unbounded" so hints still show
-  // there instead of all being culled as off-screen.
+  // there instead of all being culled as off-screen. A number rather than
+  // Infinity, because `room` ends up in a CSS length.
   const viewportWidth =
     Math.max(document.documentElement.clientWidth, window.innerWidth) ||
-    Infinity
+    Number.MAX_SAFE_INTEGER
   const viewportHeight =
     Math.max(document.documentElement.clientHeight, window.innerHeight) ||
-    Infinity
+    Number.MAX_SAFE_INTEGER
   document
     .querySelectorAll<HTMLElement>('span[data-shortcut-hint]')
     .forEach((marker, index) => {
@@ -93,10 +98,12 @@ function collectBadges(): Array<HintBadge> {
       badges.push({
         id: index,
         keys: marker.dataset.shortcutHint ?? '',
-        // Badge center sits on the control's top-right corner, nudged back
-        // into view for controls flush against the viewport edge.
-        left: Math.min(rect.right, viewportWidth - 14),
+        left: rect.left,
+        // Halfway over the control's top edge, nudged back into view for
+        // controls flush against the top of the window.
         top: Math.max(rect.top, 10),
+        width: rect.width,
+        room: viewportWidth - rect.left,
       })
     })
   return badges
@@ -173,9 +180,16 @@ export function ShortcutHintListener() {
       {badges.map((badge) => (
         <Kbd
           key={badge.id}
-          data-shortcut-hint="badge"
-          style={{ left: badge.left, top: badge.top }}
-          className="absolute h-4 min-w-4 -translate-x-2/3 -translate-y-1/2 bg-primary px-1 text-[11px] text-primary-foreground"
+          // The keys stand over their own control, at its right end. Keys
+          // wider than the control grow to the right and never to the left,
+          // where they would land on a neighbour's, unless the window ends.
+          style={{
+            left: badge.left,
+            top: badge.top,
+            minWidth: badge.width,
+            translate: `min(0px, ${badge.room}px - 100%) -50%`,
+          }}
+          className="absolute justify-end"
         >
           {badge.keys}
         </Kbd>
