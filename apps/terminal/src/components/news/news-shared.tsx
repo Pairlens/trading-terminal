@@ -21,7 +21,7 @@ import {
   newsFeedStalled,
   shouldAutofillNewsFeed,
 } from '@/components/news/news-feed-state'
-import { NearImage } from '@/components/panes/near-image'
+import { StoryImage } from '@/components/news/story-image'
 import { formatRelativeTime } from '@/lib/format-time'
 import i18n from '@/lib/i18n'
 
@@ -365,49 +365,6 @@ export function formatSentimentScore(score: number): string {
   return `${score > 0 ? '+' : ''}${score.toFixed(2)}`
 }
 
-/**
- * News banner image with a graceful fallback. Many feed images are hotlinked
- * from publishers and 404 over time — rather than surfacing the browser's
- * broken-image glyph, we swap in a quiet placeholder.
- */
-export function ArticleBanner({
-  src,
-  imgClassName,
-  fallbackClassName,
-  eager,
-}: {
-  src: string
-  imgClassName: string
-  fallbackClassName: string
-  eager?: boolean
-}) {
-  const [failed, setFailed] = useState(false)
-
-  if (failed) {
-    return (
-      <div
-        className={cn(
-          'flex items-center justify-center bg-well',
-          fallbackClassName,
-        )}
-        aria-hidden
-      >
-        <Newspaper className="size-7 text-muted-foreground" strokeWidth={1.5} />
-      </div>
-    )
-  }
-
-  const Picture = eager ? 'img' : NearImage
-  return (
-    <Picture
-      src={src}
-      className={imgClassName}
-      alt=""
-      onError={() => setFailed(true)}
-    />
-  )
-}
-
 // ── The row (every feed of stories on a board) ─────────────────────
 //
 // Which of the reader's assets a story is about, whether it reads well or
@@ -575,8 +532,8 @@ export function ArticleRow({
   const change = tag.changePct
   // Many of these pictures are borrowed from publishers and disappear. A row
   // without one is a shorter row, not a row with a hole in it.
-  const picture = broken ? null : article.bannerImage
-  const lead = big && picture !== null
+  const picture = article.bannerImage !== null && !broken
+  const lead = big && picture
 
   const image = picture && (
     <span
@@ -588,10 +545,11 @@ export function ArticleRow({
           : 'h-[62px] w-[68px] rounded-[9px]',
       )}
     >
-      <NearImage
-        src={picture}
-        alt=""
-        onError={() => setBroken(true)}
+      <StoryImage
+        article={article}
+        size={lead ? 'large' : 'small'}
+        near
+        onGone={() => setBroken(true)}
         className="size-full object-cover transition-[scale] duration-350 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/story:scale-[1.09] motion-reduce:transition-none"
       />
     </span>
