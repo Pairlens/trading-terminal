@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}} ist jetzt ein eigenes Panel",
     "paneAdded": "{{pane}} hinzugefügt",
     "boardOpened": "{{board}} geöffnet",
-    "boardChanged": "Board geändert"
+    "boardChanged": "Board geändert",
+    "boardsReplaced": "Boards aus deinem Konto haben die auf diesem Gerät ersetzt"
   },
   "aiSwitch": {
     "title": "Wer antwortet",

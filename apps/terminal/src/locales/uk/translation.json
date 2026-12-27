@@ -8504,7 +8504,8 @@
     "paneOnItsOwn": "{{pane}} тепер окрема панель",
     "paneAdded": "Додано: {{pane}}",
     "boardOpened": "Відкрито: {{board}}",
-    "boardChanged": "Розкладку змінено"
+    "boardChanged": "Розкладку змінено",
+    "boardsReplaced": "Розкладки з акаунта замінили ті, що були на цьому пристрої"
   },
   "aiSwitch": {
     "title": "Хто відповідає",

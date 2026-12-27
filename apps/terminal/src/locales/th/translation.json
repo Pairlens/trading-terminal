@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}} แยกเป็นแผงของตัวเองแล้ว",
     "paneAdded": "เพิ่ม {{pane}} แล้ว",
     "boardOpened": "เปิด{{board}}แล้ว",
-    "boardChanged": "เปลี่ยนบอร์ดแล้ว"
+    "boardChanged": "เปลี่ยนบอร์ดแล้ว",
+    "boardsReplaced": "บอร์ดจากบัญชีของคุณแทนที่บอร์ดในเครื่องนี้แล้ว"
   },
   "aiSwitch": {
     "title": "ใครเป็นผู้ตอบ",

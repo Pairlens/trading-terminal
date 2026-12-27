@@ -4,7 +4,7 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 14 min read
 ---
 
@@ -101,9 +101,11 @@ Three things about these switches are worth knowing before you flip one.
 
 **Switching something off never deletes anything.** It stays on this device and
 the copy already in your account is left alone. It just stops updating and goes
-stale. Switch it back on and the two sides merge, newest change winning, which
-means something you deleted while it was off can come back if your account still
-has it.
+stale. Switch it back on and the two sides merge, newest change winning. A
+workspace, a drawing or an indicator you deleted while it was off is then deleted
+in your account as well. A workflow or an alert can come back if your account
+still has it. [What syncs](/docs/workspaces#what-syncs) says how two devices with
+different boards agree.
 
 **Assistant is the one domain that ships off.** Every other
 switch here starts on and turning it off is the opt-out; this one starts off and

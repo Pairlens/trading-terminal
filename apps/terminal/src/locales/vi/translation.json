@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}} giờ là một panel riêng",
     "paneAdded": "Đã thêm {{pane}}",
     "boardOpened": "Đã mở {{board}}",
-    "boardChanged": "Đã đổi bảng"
+    "boardChanged": "Đã đổi bảng",
+    "boardsReplaced": "Các bảng từ tài khoản của bạn đã thay thế các bảng trên thiết bị này"
   },
   "aiSwitch": {
     "title": "Ai trả lời",

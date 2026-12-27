@@ -37,7 +37,8 @@ globalThis.localStorage = {
   },
 }
 
-const { SyncCoordinator } = await import('../sync-coordinator')
+const { SyncCoordinator, currentSyncStatus } =
+  await import('../sync-coordinator')
 const { SYNC_DOMAIN_IDS } = await import('../sync-domains')
 const { isDomainSyncEnabled, isDomainSyncUndecided } =
   await import('../sync-preferences')
@@ -61,11 +62,33 @@ const { setCloudSyncEnabled, setDomainSyncEnabled } =
 
 const TIER1_DEBOUNCE_MS = 1500
 const TIER2_DEBOUNCE_MS = 800
+const SETTLE_DEBOUNCE_MS = 2000
 
 type Call = { url: string; method: string; body?: string }
 
 let calls: Array<Call> = []
 let remoteEntries: Record<string, { value: unknown; updatedAt: number }> = {}
+/** Null is an account that has none of its boards saved yet. */
+let remoteBoards: Record<string, { value: unknown; at: number }> | null = null
+
+/** A board nobody ships: one chart that stays on one pair. */
+const chartOf = (pair: string) => ({
+  version: 1,
+  columns: [
+    {
+      id: pair,
+      widthPercent: 100,
+      cells: [
+        {
+          id: pair,
+          heightPercent: 100,
+          activeTabIndex: 0,
+          panes: [{ id: pair, type: 'chart', overrides: { pair } }],
+        },
+      ],
+    },
+  ],
+})
 
 const realFetch = globalThis.fetch
 
@@ -74,6 +97,13 @@ function installFetchStub() {
     const url = String(input)
     const method = init?.method ?? 'GET'
     calls.push({ url, method, body: init?.body as string | undefined })
+    if (method === 'GET' && url.includes('/api/user/workspace/')) {
+      return Promise.resolve(
+        remoteBoards && url.endsWith('/boards')
+          ? Response.json({ panels: { version: 1, items: remoteBoards } })
+          : new Response('', { status: 404 }),
+      )
+    }
     const payload =
       method === 'GET' && url.includes('/api/sync/preferences')
         ? { entries: remoteEntries }
@@ -99,6 +129,7 @@ beforeEach(async () => {
   backing.clear()
   calls = []
   remoteEntries = {}
+  remoteBoards = null
   installFetchStub()
   // Every domain on: the shipped default, and the state each test departs from.
   setCloudSyncEnabled(true)
@@ -172,9 +203,9 @@ describe('push gating', () => {
     // Both flushes are still queued at this point.
     setDomainSyncEnabled('preferences', false)
     setDomainSyncEnabled('workspaces', false)
-    await wait(TIER1_DEBOUNCE_MS + 300)
+    await wait(SETTLE_DEBOUNCE_MS + 300)
 
-    expect(calls.filter((c) => c.method === 'PUT')).toEqual([])
+    expect(calls).toEqual([])
   })
 })
 
@@ -258,23 +289,37 @@ describe('hydrate gating', () => {
 })
 
 describe('resume', () => {
-  test('re-enabling pushes what this device has, including dynamic keys', async () => {
+  test('re-enabling sends the workspaces made meanwhile, with their boards', async () => {
     setDomainSyncEnabled('workspaces', false)
+    const workspace = {
+      id: 'abc',
+      name: 'Mine',
+      variables: [],
+      defaultLayout: chartOf('BTC-USDT'),
+      createdAt: 1,
+      updatedAt: 1,
+    }
     localStorage.setItem(
       'pairlens:custom-workspaces',
-      JSON.stringify([{ id: 'a' }]),
+      JSON.stringify({ workspaces: [workspace], folders: [] }),
     )
     localStorage.setItem(
       'pairlens:workspace.abc.layout',
-      JSON.stringify({ panels: [] }),
+      JSON.stringify(chartOf('ETH-USDT')),
     )
     calls = []
 
     setDomainSyncEnabled('workspaces', true)
     await wait(TIER2_DEBOUNCE_MS + 300)
 
-    expect(puts('/api/user/workspace/custom-workspaces')).toHaveLength(1)
-    expect(puts('/api/user/workspace/abc-layout')).toHaveLength(1)
+    const [put, ...more] = puts('/api/user/workspace/')
+    expect(more).toEqual([])
+    const { items } = JSON.parse(String(put.body)).panels
+    expect(Object.keys(items).sort()).toEqual([
+      'workspace.abc.layout',
+      'workspace:abc',
+    ])
+    expect(currentSyncStatus()).toBe('synced')
   })
 
   test('re-enabling a tier-1 domain pulls first, then pushes the local value', async () => {
@@ -361,6 +406,50 @@ describe('resume', () => {
       (c) => c.method === 'GET' && c.url.includes('/api/sync/preferences'),
     )
     expect(gets).toHaveLength(1)
+  })
+})
+
+describe('boards', () => {
+  const key = 'terminal.layout'
+  const shown = (): unknown =>
+    JSON.parse(localStorage.getItem(`pairlens:${key}`) ?? 'null')
+
+  test('signing in brings the board of the account, and one press undoes it', async () => {
+    coordinator.destroy()
+    backing.clear()
+    remoteBoards = { [key]: { value: chartOf('ETH-USDT'), at: 1 } }
+    localStorage.setItem(`pairlens:${key}`, JSON.stringify(chartOf('BTC-USDT')))
+    const undos: Array<() => void> = []
+    coordinator = new SyncCoordinator(
+      'https://server.test',
+      async () => 'token',
+      { onBoardsReplaced: (putBack) => undos.push(putBack) },
+    )
+
+    await coordinator.setSession('user-1')
+    expect(shown()).toEqual(chartOf('ETH-USDT'))
+    expect(puts('/api/user/workspace/')).toEqual([])
+    expect(undos).toHaveLength(1)
+
+    undos[0]()
+    expect(shown()).toEqual(chartOf('BTC-USDT'))
+    await wait(SETTLE_DEBOUNCE_MS + 300)
+    const [put] = puts('/api/user/workspace/')
+    expect(JSON.parse(String(put.body)).panels.items[key].value).toEqual(
+      chartOf('BTC-USDT'),
+    )
+    expect(undos).toHaveLength(1)
+  })
+
+  test('switched off, they are not even asked for', async () => {
+    setDomainSyncEnabled('workspaces', false)
+    remoteBoards = { [key]: { value: chartOf('ETH-USDT'), at: 1 } }
+    calls = []
+    await coordinator.setSession('user-1')
+    expect(calls.filter((c) => c.url.includes('/api/user/workspace'))).toEqual(
+      [],
+    )
+    expect(shown()).toBeNull()
   })
 })
 

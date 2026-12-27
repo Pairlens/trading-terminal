@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}} artık ayrı bir panel",
     "paneAdded": "{{pane}} eklendi",
     "boardOpened": "{{board}} açıldı",
-    "boardChanged": "Pano değişti"
+    "boardChanged": "Pano değişti",
+    "boardsReplaced": "Hesabındaki panolar bu cihazdakilerin yerini aldı"
   },
   "aiSwitch": {
     "title": "Kim yanıtlıyor",

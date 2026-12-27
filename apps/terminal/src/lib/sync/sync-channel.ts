@@ -13,10 +13,22 @@
  *   keeps the SyncCoordinator from double-syncing and prevents loops.
  */
 
+/**
+ * Who wrote the value: another window of this device, or another device. Two
+ * windows may show the same board differently while they are open, so a board
+ * only listens to `account`.
+ */
+export type HydrateSource = 'window' | 'account'
+
 type Listener = (key: string, value: unknown) => void
+type HydrateListener = (
+  key: string,
+  value: unknown,
+  source: HydrateSource,
+) => void
 
 const writeListeners = new Set<Listener>()
-const hydrateListeners = new Set<Listener>()
+const hydrateListeners = new Set<HydrateListener>()
 
 // Keys that never cross window boundaries: secrets stay in their storage
 // backends, and the cached theme CSS is large and re-derived per window.
@@ -35,7 +47,7 @@ function isBridgeBlocked(key: string): boolean {
   return false
 }
 
-type BridgeMessage = { key: string; value: unknown }
+type BridgeMessage = { key: string; value: unknown; source?: HydrateSource }
 
 const bridge: BroadcastChannel | null =
   typeof window !== 'undefined' && 'BroadcastChannel' in window
@@ -44,8 +56,8 @@ const bridge: BroadcastChannel | null =
 
 if (bridge) {
   bridge.onmessage = (event: MessageEvent<BridgeMessage>) => {
-    const { key, value } = event.data
-    for (const fn of hydrateListeners) fn(key, value)
+    const { key, value, source = 'window' } = event.data
+    for (const fn of hydrateListeners) fn(key, value, source)
   }
 } else if (typeof window !== 'undefined') {
   // Older webviews without BroadcastChannel: the `storage` event fires in
@@ -53,29 +65,33 @@ if (bridge) {
   window.addEventListener('storage', (event) => {
     if (!event.key?.startsWith('pairlens:') || event.newValue === null) return
     if (event.key.startsWith('pairlens:sync-ts:')) return
+    if (event.key.startsWith('pairlens:sync-seen:')) return
     const key = event.key.slice('pairlens:'.length)
     if (isBridgeBlocked(key)) return
     try {
       const value: unknown = JSON.parse(event.newValue)
-      for (const fn of hydrateListeners) fn(key, value)
+      for (const fn of hydrateListeners) fn(key, value, 'window')
     } catch {
       // Non-JSON payloads (raw caches) aren't sync-channel values
     }
   })
 }
 
+function tellOtherWindows(message: BridgeMessage): void {
+  if (!bridge || isBridgeBlocked(message.key)) return
+  try {
+    bridge.postMessage(message)
+  } catch (err) {
+    // A function in the value, for one. This window is fine, the others are
+    // out of date from here on.
+    console.warn(`[sync] Other windows did not get '${message.key}':`, err)
+  }
+}
+
 /** Called by usePersistedState on every write. */
 export function emitWrite(key: string, value: unknown): void {
   for (const fn of writeListeners) fn(key, value)
-  if (bridge && !isBridgeBlocked(key)) {
-    try {
-      bridge.postMessage({ key, value } satisfies BridgeMessage)
-    } catch (err) {
-      // A function in the value, for one. This window is fine, the others are
-      // out of date from here on.
-      console.warn(`[sync] Other windows did not get '${key}':`, err)
-    }
-  }
+  tellOtherWindows({ key, value })
 }
 
 /** Subscribe to writes from hooks. Returns unsubscribe. */
@@ -86,11 +102,21 @@ export function onWrite(listener: Listener): () => void {
 
 /** Called by SyncCoordinator to push cloud-merged values to hooks. */
 export function emitHydrate(key: string, value: unknown): void {
-  for (const fn of hydrateListeners) fn(key, value)
+  for (const fn of hydrateListeners) fn(key, value, 'account')
+}
+
+/**
+ * The same, in the other windows too. For what only one window reads from the
+ * account: once it is in localStorage, the others find nothing new there and
+ * would go on showing (and later saving) what they had.
+ */
+export function emitHydrateEverywhere(key: string, value: unknown): void {
+  emitHydrate(key, value)
+  tellOtherWindows({ key, value, source: 'account' })
 }
 
 /** Subscribe to hydration events. Returns unsubscribe. */
-export function onHydrate(listener: Listener): () => void {
+export function onHydrate(listener: HydrateListener): () => void {
   hydrateListeners.add(listener)
   return () => hydrateListeners.delete(listener)
 }

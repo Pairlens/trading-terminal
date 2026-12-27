@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}} a maintenant son propre panneau",
     "paneAdded": "Panneau ajouté : {{pane}}",
     "boardOpened": "{{board}} ouvert",
-    "boardChanged": "Tableau modifié"
+    "boardChanged": "Tableau modifié",
+    "boardsReplaced": "Les tableaux de votre compte ont remplacé ceux de cet appareil"
   },
   "aiSwitch": {
     "title": "Qui répond",

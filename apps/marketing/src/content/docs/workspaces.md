@@ -418,9 +418,25 @@ chart history.
 
 ## What syncs
 
-Workspaces, their layouts, and their variables persist locally by default and
-sync across devices when you are signed in. Signing in changes where the layout
-is stored. It never changes where your credentials are stored.
+Your workspaces, their folders, layouts and variables are saved on this device.
+Sign in with [cloud sync](/docs/settings#cloud-sync) on, and your other devices
+have them too. The same goes for the boards you arranged on a pair page or on
+Discovery.
+
+**The newest change wins.** Every board and every workspace is compared by
+itself, so what you do to one on the laptop never undoes another on the desktop.
+Delete a workspace on one device and it is gone from the others.
+
+**A new device takes the boards of your account.** If you had arranged boards of
+your own there, a message tells you they were replaced, and **Undo** brings them
+back.
+
+**It takes a moment.** A change is sent two seconds after you make it. Another
+device picks it up when it starts, when you change something on it, or when you
+come back to it after five minutes or more.
+
+Which tab is open stays with each device. So do your credentials, signed in or
+not.
 
 ## Related
 
