@@ -1,0 +1,28 @@
+name: iOS start check (temporary)
+on:
+  push:
+    branches: [claude/project-thread-nlg0fq]
+    paths: ['ios-start-check/**', '.github/workflows/ios-start-check.yml']
+concurrency: { group: ios-start, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  look:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: ios27, machine: xcode-27, xcode: '27.2', device: 'iPhone 18 Pro', os: 'iOS 27.2' }
+          - { name: ios26, machine: macos-26, xcode: '26.6', device: 'iPhone 17', os: 'iOS 26.5' }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look
+        env: { DEVICE: '${{ matrix.device }}', OS: '${{ matrix.os }}' }
+        run: |
+          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+          bash ios-start-check/run.sh
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: 'ios-start-${{ matrix.name }}', path: /tmp/ios-start, retention-days: 5 }

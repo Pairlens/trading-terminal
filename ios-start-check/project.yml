@@ -1,0 +1,20 @@
+name: Start
+options: { bundleIdPrefix: finance.pairlens.check }
+settings: { CODE_SIGNING_ALLOWED: "NO", SWIFT_VERSION: "5.0", IPHONEOS_DEPLOYMENT_TARGET: "18.0" }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [App]
+    info: { path: App/Info.plist, properties: { UILaunchScreen: {} } }
+  StartUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    info: { path: UITests/Info.plist }
+    dependencies: [{ target: Host }]
+    settings: { TEST_TARGET_NAME: Host }
+schemes:
+  Start:
+    build: { targets: { Host: all, StartUITests: [test] } }
+    test: { targets: [StartUITests] }
