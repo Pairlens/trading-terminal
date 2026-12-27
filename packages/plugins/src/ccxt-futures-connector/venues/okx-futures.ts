@@ -144,7 +144,7 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
     // Deep subpath, dynamically: the barrel would pull ~130 exchange classes
     // into the graph. Same chunk as the spot venue — shared class, separate
     // instances.
-    const module = await import('ccxt/js/src/pro/okx.js')
+    const module = await import('ccxt/pro/okx.js')
     return (module.default ?? module) as unknown as CcxtExchangeCtor
   },
   options: {

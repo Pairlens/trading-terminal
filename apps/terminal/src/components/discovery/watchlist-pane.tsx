@@ -62,6 +62,7 @@ import {
 } from '@pairlens/ui/components/ui/popover'
 
 import { DEFAULT_WATCHLIST_ID } from '@pairlens/persistence'
+import type { ReactNode } from 'react'
 import type { DragEndEvent } from '@dnd-kit/core'
 
 import type { Instrument } from '@pairlens/shared/instrument-types'
@@ -606,9 +607,109 @@ type CachedTicker = {
   change24h?: number
 }
 
+/**
+ * The part of a row that moves: the small chart, the price and the day's move.
+ *
+ * On its own because it is all a new price changes. With the subscription in
+ * the row, each one also drew the logo, the name, the button and everything
+ * dnd-kit hangs on the row, for thirty rows several times a second.
+ */
+function WatchlistQuote({
+  market,
+  symbol,
+  priceCache,
+  children,
+}: {
+  market: string
+  symbol: string
+  priceCache: React.RefObject<Map<string, CachedTicker>>
+  /** What stands behind the price. The row's own, so it does not tick. */
+  children: ReactNode
+}) {
+  const { ticker } = useTickerStream({
+    market,
+    pairKey: symbol,
+  })
+
+  // Derived during render (cache fallback covers re-mounts and market
+  // switches) — keeping it out of state avoids a second render per tick.
+  const cached = priceCache.current?.get(symbol)
+  const displayPrice = ticker?.last ?? cached?.price ?? null
+  const displayChange = ticker?.change24h ?? cached?.change24h ?? null
+  const direction = usePriceTick(ticker?.last)
+  const unquoted = useGaveUp(displayPrice == null, `${market}:${symbol}`)
+
+  useEffect(() => {
+    if (ticker?.last == null) return
+
+    const prevCached = priceCache.current?.get(symbol)
+    priceCache.current?.set(symbol, {
+      price: ticker.last,
+      ...(ticker.change24h != null
+        ? { change24h: ticker.change24h }
+        : prevCached?.change24h != null
+          ? { change24h: prevCached.change24h }
+          : {}),
+    })
+  }, [ticker?.last, ticker?.change24h, symbol, priceCache])
+
+  return (
+    <>
+      {/* The first thing to go when the pane is docked narrower than the name
+          itself needs. */}
+      <MiniPriceChart
+        market={market}
+        pair={symbol}
+        className="hidden h-6 w-full @min-[17rem]/pane:block"
+        tone={moveTone(displayChange)}
+        {...(ticker?.last != null ? { live: ticker.last } : {})}
+      />
+      <div className="flex min-w-0 items-center justify-end gap-1.5">
+        <div className="min-w-0 text-right font-mono text-[12.5px] leading-[1.3] tabular-nums">
+          <p
+            className={cn(
+              'tick-cell flex items-center justify-end gap-0.5',
+              direction === 'up'
+                ? 'tick-up text-up'
+                : direction === 'down'
+                  ? 'tick-down text-down'
+                  : undefined,
+            )}
+          >
+            {displayPrice != null ? (
+              <>
+                <TickArrow direction={direction} />
+                {formatPrice(displayPrice)}
+              </>
+            ) : unquoted ? (
+              <span className="text-muted-foreground">--</span>
+            ) : (
+              <span className="my-0.5 inline-block h-3 w-14 animate-pulse rounded bg-well" />
+            )}
+          </p>
+          <p className="flex items-baseline justify-end gap-1.5">
+            {/* Which venue quoted this row. Real information, and the first
+                thing to go in a narrow rail: the pair, the price and the day's
+                move are what the rail is FOR. */}
+            <span className="hidden truncate font-sans text-[11.5px] text-muted-foreground @min-[22rem]/pane:inline">
+              {market}
+            </span>
+            {displayChange != null && (
+              <span className={moveClass(displayChange)}>
+                {formatMove(displayChange)}
+              </span>
+            )}
+          </p>
+        </div>
+        {children}
+      </div>
+    </>
+  )
+}
+
 // Memoized: rows receive stable props, so list-level re-renders (drag state,
 // virtualizer scroll, sibling ticker updates) skip rows whose data didn't
-// change. Each row still re-renders on its own ticker tick.
+// change. A new price re-renders `WatchlistQuote` and nothing around it.
 const SortableWatchlistItem = memo(function SortableWatchlistItem({
   inst,
   listId,
@@ -645,33 +746,6 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
     transition,
     opacity: isDragging ? 0.4 : 1,
   }
-
-  const { ticker } = useTickerStream({
-    market,
-    pairKey: inst.symbol,
-  })
-
-  // Derived during render (cache fallback covers re-mounts and market
-  // switches) — keeping it out of state avoids a second render per tick.
-  const cached = priceCache.current?.get(inst.symbol)
-  const displayPrice = ticker?.last ?? cached?.price ?? null
-  const displayChange = ticker?.change24h ?? cached?.change24h ?? null
-  const direction = usePriceTick(ticker?.last)
-  const unquoted = useGaveUp(displayPrice == null, `${market}:${inst.symbol}`)
-
-  useEffect(() => {
-    if (ticker?.last == null) return
-
-    const prevCached = priceCache.current?.get(inst.symbol)
-    priceCache.current?.set(inst.symbol, {
-      price: ticker.last,
-      ...(ticker.change24h != null
-        ? { change24h: ticker.change24h }
-        : prevCached?.change24h != null
-          ? { change24h: prevCached.change24h }
-          : {}),
-    })
-  }, [ticker?.last, ticker?.change24h, inst.symbol, priceCache])
 
   const handleRemove = useCallback(
     (e: React.MouseEvent) => {
@@ -762,52 +836,11 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
           className="text-[11.5px] leading-tight text-muted-foreground"
         />
       </div>
-      {/* The first thing to go when the pane is docked narrower than the name
-          itself needs. */}
-      <MiniPriceChart
+      <WatchlistQuote
         market={market}
-        pair={inst.symbol}
-        className="hidden h-6 w-full @min-[17rem]/pane:block"
-        tone={moveTone(displayChange)}
-        {...(ticker?.last != null ? { live: ticker.last } : {})}
-      />
-      <div className="flex min-w-0 items-center justify-end gap-1.5">
-        <div className="min-w-0 text-right font-mono text-[12.5px] leading-[1.3] tabular-nums">
-          <p
-            className={cn(
-              'tick-cell flex items-center justify-end gap-0.5 transition-colors duration-700',
-              direction === 'up'
-                ? 'tick-up text-up'
-                : direction === 'down'
-                  ? 'tick-down text-down'
-                  : undefined,
-            )}
-          >
-            {displayPrice != null ? (
-              <>
-                <TickArrow direction={direction} />
-                {formatPrice(displayPrice)}
-              </>
-            ) : unquoted ? (
-              <span className="text-muted-foreground">--</span>
-            ) : (
-              <span className="my-0.5 inline-block h-3 w-14 animate-pulse rounded bg-well" />
-            )}
-          </p>
-          <p className="flex items-baseline justify-end gap-1.5">
-            {/* Which venue quoted this row. Real information, and the first
-                thing to go in a narrow rail: the pair, the price and the day's
-                move are what the rail is FOR. */}
-            <span className="hidden truncate font-sans text-[11.5px] text-muted-foreground @min-[22rem]/pane:inline">
-              {market}
-            </span>
-            {displayChange != null && (
-              <span className={moveClass(displayChange)}>
-                {formatMove(displayChange)}
-              </span>
-            )}
-          </p>
-        </div>
+        symbol={inst.symbol}
+        priceCache={priceCache}
+      >
         {/* Unstarring is available from every other surface (the row's own
             chart page, the scanner, the palette), so a narrow rail spends its
             last pixels on the price instead. */}
@@ -821,7 +854,7 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
         >
           <Star className="size-3.5 fill-current" />
         </Button>
-      </div>
+      </WatchlistQuote>
     </div>
   )
 })

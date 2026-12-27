@@ -115,7 +115,7 @@ export const bybitCcxtVenue: CcxtVenueConfig = {
   ],
   defaultMode: 'paper',
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/bybit.js')
+    const module = await import('ccxt/pro/bybit.js')
     return (module.default ?? module) as unknown as CcxtExchangeCtor
   },
   options: {

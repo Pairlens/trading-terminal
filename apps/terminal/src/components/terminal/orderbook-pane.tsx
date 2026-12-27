@@ -22,9 +22,9 @@ import {
   useOptionalOrderbookData,
 } from '@/lib/chart-terminal-context'
 import { formatBookPrice, formatPredictionBookPrice } from '@/lib/format-price'
+import { DepthBar, SidesBar } from '@/components/terminal/depth-bar'
 import {
   computeMagnitudeReference,
-  magnitudeFillColor,
   magnitudeIntensity,
   magnitudeTextColor,
 } from '@/components/terminal/magnitude-intensity'
@@ -307,25 +307,17 @@ const OrderBookRow = memo(
     metric: BookMetric
     side: 'bid' | 'ask'
   }) {
-    const depthPct =
-      maxCumulative > 0 ? (row.cumulative / maxCumulative) * 100 : 0
     // Bar length = cumulative depth, bar strength = this level's own amount.
     const intensity = magnitudeIntensity(row.amount, amountReference)
 
     return (
       <div className="relative grid grid-cols-3 gap-1 font-mono text-xs leading-[19px]">
-        <div
-          className="absolute inset-y-px -left-1 rounded-[4px]"
-          style={{
-            width: `calc(${depthPct}% + 8px)`,
-            backgroundColor: magnitudeFillColor(
-              side === 'bid' ? 'up' : 'down',
-              intensity,
-            ),
-            // Colour eases on the same curve as width so a level filling in
-            // reads as one motion, not a resize plus a separate flash.
-            transition: 'width 300ms ease-out, background-color 300ms ease-out',
-          }}
+        <DepthBar
+          side={side}
+          share={maxCumulative > 0 ? row.cumulative / maxCumulative : 0}
+          amount={row.amount}
+          reference={amountReference}
+          className="-inset-x-1 rounded-[4px]"
         />
         <span
           className={cn(
@@ -339,10 +331,7 @@ const OrderBookRow = memo(
         </span>
         <span
           className="relative z-10 text-right"
-          style={{
-            color: magnitudeTextColor(intensity),
-            transition: 'color 300ms ease-out',
-          }}
+          style={{ color: magnitudeTextColor(intensity) }}
         >
           {formatAmount(row.amount, metric)}
         </span>
@@ -363,7 +352,7 @@ const OrderBookRow = memo(
     prev.side === next.side,
 )
 
-function TickSelector({
+const TickSelector = memo(function TickSelector({
   options,
   selectedIndex,
   isAuto,
@@ -412,7 +401,7 @@ function TickSelector({
       </DropdownMenuContent>
     </DropdownMenu>
   )
-}
+})
 
 /**
  * The second column's header is its own switch: it names the reading in force
@@ -426,7 +415,7 @@ function TickSelector({
  * readings live in the tooltip instead, and the hover affordance is the tick
  * selector's, three pixels to the right.
  */
-function MetricHeader({
+const MetricHeader = memo(function MetricHeader({
   metric,
   unit,
   onToggle,
@@ -454,7 +443,7 @@ function MetricHeader({
       {unit && <span className="@max-[15rem]/pane:hidden">, {unit}</span>}
     </button>
   )
-}
+})
 
 export function OrderbookPane() {
   const activePair = usePanePair()
@@ -939,19 +928,12 @@ const BuySellBar = memo(
     // side they add up to, and the figures are there for whoever hovers.
     return (
       <div
-        className="mt-1.5 flex h-[3px] shrink-0 gap-px overflow-hidden rounded-full"
+        className="relative mt-1.5 h-[3px] shrink-0 overflow-hidden rounded-full"
         role="img"
         aria-label={`${buyPct.toFixed(1)}% / ${sellPct.toFixed(1)}%`}
         title={`${buyPct.toFixed(1)}% / ${sellPct.toFixed(1)}%`}
       >
-        <div
-          className="bg-up transition-[width] duration-300"
-          style={{ width: `${buyPct}%` }}
-        />
-        <div
-          className="bg-down transition-[width] duration-300"
-          style={{ width: `${sellPct}%` }}
-        />
+        <SidesBar buyPct={buyPct} gapPx={1} up="bg-up" down="bg-down" />
       </div>
     )
   },

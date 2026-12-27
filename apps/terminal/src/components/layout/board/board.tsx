@@ -57,17 +57,26 @@ const openPanes = (layout: TerminalLayout) =>
     column.cells.flatMap((cell) => cell.panes[cell.activeTabIndex]?.id ?? []),
   )
 
+/**
+ * What the last board measured. Every page has its board in the same place, so
+ * the next one is nearly always this big too. Starting from it, its panels are
+ * laid out once: from nothing they are all drawn in a box of no size first,
+ * which is work to undo, and some pick their small version on it.
+ */
+let lastSize: { w: number; h: number } | null = null
+
 /** The board's own size, followed. */
 function useSize(
   surface: React.RefObject<HTMLElement | null>,
   still: () => void,
 ) {
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
+  const [size, setSize] = useState(lastSize)
   useLayoutEffect(() => {
     const element = surface.current
     if (!element) return
     const read = () => {
       const next = { w: element.clientWidth, h: element.clientHeight }
+      lastSize = next
       still()
       setSize((was) =>
         was && was.w === next.w && was.h === next.h ? was : next,

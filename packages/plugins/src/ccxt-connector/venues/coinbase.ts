@@ -152,7 +152,7 @@ export const coinbaseCcxtVenue: CcxtVenueConfig = {
   // not be refused.
   devProxy: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/coinbase.js')
+    const module = await import('ccxt/pro/coinbase.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
     return withCoinbaseBrackets(Base)
   },

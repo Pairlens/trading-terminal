@@ -34,7 +34,7 @@
  * with them (see that file's header).
  *
  * ccxt is reached ONLY through `venue.loadExchangeClass()`, which must be a
- * literal deep `import('ccxt/js/src/pro/<id>.js')`: the barrel would pull ~130
+ * literal deep `import('ccxt/pro/<id>.js')`: the barrel would pull ~130
  * exchange classes into the graph, and a literal deep import gives each venue
  * its own chunk.
  */

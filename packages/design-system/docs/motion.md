@@ -95,3 +95,4 @@ Keep it to one moving section at a time on screen. The price in the logo is the 
 - On a board, movement means the market moved. Nothing else may. Keep today's `--dur-fast`, `--dur-base` and `--dur-slow` for opening, closing and dragging.
 - `--ease-drop` fits a pane that has just been dropped into place. `--ease-pour` fits the assistant when it takes a request.
 - A price never slides, bounces or counts up. It changes.
+- A price that changed gets a wash behind it that fades, and an arrow. Its colour comes and goes at once. On anything live only `transform` and `opacity` may be animated: a colour or a width that fades is painted again for every frame, and with thirty rows the whole board stutters.

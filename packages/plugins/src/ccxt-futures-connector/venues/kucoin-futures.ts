@@ -320,7 +320,7 @@ export const kucoinFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   maxLeverage: KUCOIN_FUTURES_MAX_LEVERAGE,
   marginTerms: kucoinMarginTerms,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/kucoinfutures.js')
+    const module = await import('ccxt/pro/kucoinfutures.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
     // `pro/kucoinfutures` extends `pro/kucoin`, so it inherits the paging
     // defect, the margin-symbols call and the immortal bullet-URL memo along

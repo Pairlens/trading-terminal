@@ -416,7 +416,7 @@ export const kalshiPredictionVenue: PredictionVenueConfig = {
   marketId: 'kalshi',
   displayName: 'Kalshi',
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/prediction/kalshi.js')
+    const module = await import('ccxt/prediction/kalshi.js')
     return (module.default ?? module) as unknown as PredictionExchangeCtor
   },
   timeframes: [...KALSHI_TIMEFRAMES],

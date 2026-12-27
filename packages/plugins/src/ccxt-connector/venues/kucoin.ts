@@ -123,7 +123,7 @@ export const kucoinCcxtVenue: CcxtVenueConfig = {
   // not be refused. The FUTURES host has no prefix and declares none.
   devProxy: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/kucoin.js')
+    const module = await import('ccxt/pro/kucoin.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
     return withKucoinQuirks(Base)
   },

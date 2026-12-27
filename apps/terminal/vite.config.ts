@@ -200,15 +200,10 @@ const config = defineConfig({
       // ccxt support in the browser build. WsClient.js imports 'ws' at module
       // level but only dereferences it under Node — browsers use
       // self.WebSocket — so 'ws' maps to a shim exporting the native
-      // WebSocket. undici is reached only through lazy imports on Node-only
-      // paths; an empty shim keeps Rolldown satisfied without shipping it.
-      // protobufjs is NOT shimmed: MEXC's WS frames are protobuf and the real
-      // module (a dependency of @pairlens/plugins) must load in the browser.
-      // node:zlib/node:http stay on Vite's built-in browser-external handling
-      // (ccxt catches the failed import and falls back to fflate for WS
-      // decompression).
+      // WebSocket. Everything else ccxt wants from Node (undici, node:zlib,
+      // node:http) it asks for at run time and only under Node; in a browser
+      // it unpacks compressed frames with fflate.
       ws: join(import.meta.dirname, 'src/lib/ccxt/ws-shim.ts'),
-      undici: join(import.meta.dirname, 'src/lib/ccxt/empty-shim.ts'),
     },
   },
   define: {

@@ -38,9 +38,15 @@
  * - **Orderbook depth 50**, ccxt's default and the deeper of the two channels
  *   Crypto.com publishes; the native subscribes to `book.<pair>.10`.
  *
- * Two upstream ccxt defects are repaired by a thin subclass (`patchCryptocom`)
- * rather than in the shared parsers, because both are this venue's alone and
- * the shared path is correct for the other thirteen. See that function.
+ * - **The 24 h change is ccxt's to scale.** The raw `c` is a fraction. Up to
+ *   4.5.97 ccxt passed it on as a percent, 100x too small, and this file scaled
+ *   it. Since 4.5.99 both ticker parsers do it themselves, so the scaling came
+ *   off here: keeping it would report 100x too much. The venue suite runs
+ *   ccxt's own two parsers to pin it.
+ *
+ * One upstream ccxt defect is repaired by a thin subclass (`patchCryptocom`)
+ * rather than in the shared parsers, because it is this venue's alone. See that
+ * function.
  */
 
 import { isDevProxyAvailable } from '@pairlens/market-engine/platform'
@@ -103,9 +109,6 @@ export const CRYPTOCOM_BOOK_DEPTH = 50
  */
 declare class CryptocomPatchable {
   markets?: Record<string, unknown> | undefined
-  parseTicker(ticker: unknown, market?: unknown): Record<string, unknown>
-  /** The WS ticker channel has its OWN parser — patching one is half a fix. */
-  parseWsTicker(ticker: unknown, market?: unknown): Record<string, unknown>
   fetchTickers(
     symbols?: Array<string>,
     params?: Record<string, unknown>,
@@ -117,84 +120,23 @@ type CryptocomPatchableCtor = new (
 ) => CryptocomPatchable
 
 /**
- * Scale Crypto.com's 24 h change from a fraction to a percent.
+ * A Crypto.com Pro class whose bulk snapshot lists spot pairs only.
  *
- * The `c` field on `public/get-tickers` and the `ticker` channel is a rate
- * (`-0.0161`), and ccxt hands it to `safeTicker` as `percentage` untouched
- * (`cryptocom.js:2361`) — so unified tickers come out 100× too small. Measured
- * live 2026-08-11: BTC/USDT read `-0.0156` against `-1.58` on ByBit and
- * `-1.575` on Bitget for the same minute. The native connector multiplies by
- * 100 (`cryptocom-market-connector/parser.ts:139`); this restores that.
- *
- * The scaling happens on the RAW field, before `safeTicker` sees it, because
- * `safeTicker` derives `open` from `last` and `percentage`: patching the parsed
- * output would fix the percentage and leave a silently wrong open price behind
- * it.
- *
- * `toPrecision(12)` is not cosmetic — `-0.0161 * 100` is
- * `-1.6099999999999999` in binary floating point, and that value would ship
- * into a golden-conformance assertion and a UI label.
- *
- * Scaling is idempotent per payload. Today ccxt's REST and WS ticker parsers
- * are independent, but they are near-duplicates of each other and one upstream
- * de-duplication — `parseWsTicker` delegating to `this.parseTicker` — would put
- * the same object through both overrides and report a 24 h change 100× too
- * LARGE. That failure is as silent as the one being fixed, so the already-
- * scaled payloads are remembered rather than trusted not to come back.
- */
-const alreadyScaled = new WeakSet<object>()
-
-export function scaleCryptocomChangeToPercent(ticker: unknown): unknown {
-  if (!ticker || typeof ticker !== 'object') return ticker
-  if (alreadyScaled.has(ticker)) return ticker
-  const raw = ticker as Record<string, unknown>
-  const change = raw['c']
-  if (change === undefined || change === null || change === '') return ticker
-  const asNumber = Number(change)
-  if (!Number.isFinite(asNumber)) return ticker
-  const percent = Number.parseFloat((asNumber * 100).toPrecision(12))
-  const scaled = { ...raw, c: String(percent) }
-  alreadyScaled.add(scaled)
-  return scaled
-}
-
-/**
- * A Crypto.com Pro class with the two venue defects repaired.
- *
- * 1. `parseTicker` under-reports the 24 h change by 100× (above).
- * 2. `fetchTickers` returns all 925 instruments — 343 of them perpetuals. The
- *    bulk snapshot is the app's live LISTING signal, and a perpetual's unified
- *    symbol (`WAL/USD:USD`) loses its settlement suffix on the way to a
- *    Pairlens pair, so it arrives as a plausible-looking `WAL-USD` spot row
- *    and collides with the real one. The native never had the problem because
- *    it filtered on Crypto.com's own `_` spot-id convention. Filtering on the
- *    loaded market's `spot` flag is the same test, done against the market
- *    table instead of a string shape — and it holds on both the cache-hit path
- *    (spot-only table, perps fall through `safeMarket` to a raw id that
- *    resolves to nothing) and the cold path (full 925-row table).
+ * ccxt's `fetchTickers` returns all 925 instruments, 343 of them perpetuals.
+ * The bulk snapshot is the app's live LISTING signal, and a perpetual's unified
+ * symbol (`WAL/USD:USD`) loses its settlement suffix on the way to a Pairlens
+ * pair, so it arrives as a plausible-looking `WAL-USD` spot row and collides
+ * with the real one. The native never had the problem because it filtered on
+ * Crypto.com's own `_` spot-id convention. Filtering on the loaded market's
+ * `spot` flag is the same test, done against the market table instead of a
+ * string shape, and it holds on both the cache-hit path (spot-only table, perps
+ * fall through `safeMarket` to a raw id that resolves to nothing) and the cold
+ * path (full 925-row table).
  */
 export function patchCryptocom(
   Base: CryptocomPatchableCtor,
 ): CryptocomPatchableCtor {
   return class PatchedCryptocom extends Base {
-    override parseTicker(
-      ticker: unknown,
-      market?: unknown,
-    ): Record<string, unknown> {
-      return super.parseTicker(scaleCryptocomChangeToPercent(ticker), market)
-    }
-
-    // REST and WS tickers do not share a parser on this venue: `handleTicker`
-    // calls `parseWsTicker` (pro/cryptocom.js:594), which repeats the same
-    // `percentage: safeString(ticker, 'c')`. Patching only `parseTicker` fixes
-    // the bulk snapshot and leaves the live chart header 100× low.
-    override parseWsTicker(
-      ticker: unknown,
-      market?: unknown,
-    ): Record<string, unknown> {
-      return super.parseWsTicker(scaleCryptocomChangeToPercent(ticker), market)
-    }
-
     override async fetchTickers(
       symbols?: Array<string>,
       params?: Record<string, unknown>,
@@ -274,7 +216,7 @@ export const cryptocomCcxtVenue: CcxtVenueConfig = {
   // See CcxtVenueConfig.wsOrders for why this is per-venue opt-in.
   wsOrders: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/cryptocom.js')
+    const module = await import('ccxt/pro/cryptocom.js')
     const Base = (module.default ?? module) as unknown as CryptocomPatchableCtor
     return patchCryptocom(Base) as unknown as CcxtExchangeCtor
   },

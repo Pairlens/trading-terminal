@@ -8,11 +8,7 @@ import {
   mexcMarketConnectorManifest,
 } from '../venues/mexc'
 import { isMexcBlocked, resolveMexcCcxtUrls } from '../venues/mexc-regions'
-import {
-  isMexcProtobufReady,
-  parseMexcMiniTicker,
-  withMexcQuirks,
-} from '../venues/mexc-exchange'
+import { parseMexcMiniTicker, withMexcQuirks } from '../venues/mexc-exchange'
 import { parseCcxtTicker } from '../parser'
 import { PUBLIC_CTX } from './url-context'
 import type { CcxtExchangeCtor } from '../types'
@@ -121,36 +117,6 @@ describe('mexc paging', () => {
   })
 })
 
-// ── Protobuf warm-up ─────────────────────────────────────────────────────
-
-describe('isMexcProtobufReady', () => {
-  it('reads ccxt’s NotSupported guard as "not ready"', () => {
-    expect(
-      isMexcProtobufReady({
-        decodeProtoMsg: () => {
-          throw new Error(
-            'mexc requires protobuf to decode messages, please install it with `npm install protobufjs`',
-          )
-        },
-      }),
-    ).toBe(false)
-  })
-
-  it('reads any other failure as "loaded, just unhappy with the input"', () => {
-    expect(
-      isMexcProtobufReady({
-        decodeProtoMsg: () => {
-          throw new Error('index out of range')
-        },
-      }),
-    ).toBe(true)
-  })
-
-  it('reads a clean decode as ready', () => {
-    expect(isMexcProtobufReady({ decodeProtoMsg: () => ({}) })).toBe(true)
-  })
-})
-
 // ── miniTicker ───────────────────────────────────────────────────────────
 
 /** A real frame, captured live 2026-08-11. */
@@ -211,7 +177,6 @@ describe('parseMexcMiniTicker', () => {
 const SPOT_MARKET = { id: 'BTCUSDT', symbol: 'BTC/USDT', spot: true }
 
 function fakeMexcBase(state: {
-  ready: boolean
   calls: Array<string>
   channels?: Array<string>
 }) {
@@ -219,12 +184,6 @@ function fakeMexcBase(state: {
     options: Record<string, unknown> = {}
     markets: Record<string, unknown> = { 'BTC/USDT': SPOT_MARKET }
     tickers: Record<string, unknown> = {}
-    decodeProtoMsg(): unknown {
-      if (!state.ready) {
-        throw new Error('mexc requires protobuf to decode messages')
-      }
-      return {}
-    }
     async loadMarkets(): Promise<unknown> {
       return this.markets
     }
@@ -277,36 +236,8 @@ function fakeMexcBase(state: {
 }
 
 describe('withMexcQuirks', () => {
-  it('holds every watch until the decoder has landed', async () => {
-    const state = { ready: false, calls: [] as Array<string> }
-    const Exchange = fakeMexcBase(state)
-    const exchange = new Exchange({})
-
-    let settled = false
-    const pending = exchange.watchOHLCV('BTC/USDT', '1m').then(() => {
-      settled = true
-    })
-    await new Promise((resolve) => setTimeout(resolve, 30))
-    expect(settled).toBe(false)
-    expect(state.calls).toHaveLength(0)
-
-    state.ready = true
-    await pending
-    expect(state.calls).toEqual(['watchOHLCV'])
-  })
-
-  it('passes straight through once ready', async () => {
-    const state = { ready: true, calls: [] as Array<string> }
-    const Exchange = fakeMexcBase(state)
-    const exchange = new Exchange({})
-    await exchange.watchOrderBook('BTC/USDT')
-    await exchange.watchTrades('BTC/USDT')
-    expect(state.calls).toEqual(['watchOrderBook', 'watchTrades'])
-  })
-
   it('takes the ticker off bookTicker and onto the 24h miniTicker channel', async () => {
     const state = {
-      ready: true,
       calls: [] as Array<string>,
       channels: [] as Array<string>,
     }
@@ -319,25 +250,8 @@ describe('withMexcQuirks', () => {
     ])
   })
 
-  it('unsubscribes the channel it actually subscribed', async () => {
-    const state = {
-      ready: true,
-      calls: [] as Array<string>,
-      channels: [] as Array<string>,
-    }
-    const Exchange = fakeMexcBase(state)
-    const exchange = new Exchange({}) as unknown as {
-      unWatchTicker: (symbol: string) => Promise<unknown>
-    }
-    await exchange.unWatchTicker('BTC/USDT')
-    expect(state.calls).not.toContain('unWatchTicker')
-    expect(state.channels).toEqual([
-      'unsubscribe:ticker:BTC/USDT <- spot@public.miniTicker.v3.api.pb@BTCUSDT@UTC+0',
-    ])
-  })
-
   it('routes a miniTicker protobuf frame ccxt would have dropped', () => {
-    const state = { ready: true, calls: [] as Array<string> }
+    const state = { calls: [] as Array<string> }
     const Exchange = fakeMexcBase(state)
     const exchange = new Exchange({}) as unknown as {
       handleProtobufMessage: (client: unknown, message: unknown) => boolean
@@ -363,7 +277,7 @@ describe('withMexcQuirks', () => {
   })
 
   it('leaves every other protobuf channel to ccxt', () => {
-    const state = { ready: true, calls: [] as Array<string> }
+    const state = { calls: [] as Array<string> }
     const Exchange = fakeMexcBase(state)
     const exchange = new Exchange({}) as unknown as {
       handleProtobufMessage: (client: unknown, message: unknown) => boolean
@@ -376,12 +290,83 @@ describe('withMexcQuirks', () => {
   })
 
   it('drops the swap market fan-out', async () => {
-    const state = { ready: true, calls: [] as Array<string> }
+    const state = { calls: [] as Array<string> }
     const Exchange = fakeMexcBase(state)
     const exchange = new Exchange({}) as unknown as {
       fetchSwapMarkets: () => Promise<Array<unknown>>
     }
     expect(await exchange.fetchSwapMarkets()).toEqual([])
     expect(state.calls).toHaveLength(0)
+  })
+})
+
+/**
+ * On ccxt's own class. A fake kept saying yes while 4.5.99 changed how a
+ * channel is given back, and what we sent would have opened it a second time.
+ */
+describe('mexc on the wire', () => {
+  /** The ticker channel as MEXC sent it, 2026-12-27. */
+  const FRAME =
+    '0a2e73706f74407075626c69632e6d696e695469636b65722e76332e6170692e70624042544355534454405554432b301a074254435553445430b294b5b0ab34aa13790a0742544355534454120734393237362e321a062d302e30303222072d302e303031342a0834393732382e3931320834383638362e31353a0c3130373937333931352e3636420d323139312e37373636353238394a062d302e30303252072d302e303031325a0834393732382e3931620834383638362e3135'
+
+  async function mexc() {
+    const Mexc = await mexcCcxtVenue.loadExchangeClass()
+    const sent: Array<Record<string, unknown>> = []
+    const exchange = new Mexc({}) as unknown as {
+      setMarkets: (markets: Array<unknown>) => void
+      safeMarketStructure: (market: unknown) => unknown
+      watch: unknown
+      watchTicker: (symbol: string) => Promise<unknown>
+      unWatchTicker: (symbol: string) => Promise<unknown>
+      handleBinaryMessage: (client: unknown, frame: Uint8Array) => void
+    }
+    exchange.setMarkets([
+      exchange.safeMarketStructure({
+        ...SPOT_MARKET,
+        base: 'BTC',
+        quote: 'USDT',
+        type: 'spot',
+      }),
+    ])
+    exchange.watch = async (
+      _url: string,
+      _hash: string,
+      frame: Record<string, unknown>,
+    ) => {
+      sent.push(frame)
+      return {}
+    }
+    return { exchange, sent }
+  }
+
+  it('gives back the very channel it opened', async () => {
+    const { exchange, sent } = await mexc()
+    await exchange.watchTicker('BTC/USDT')
+    await exchange.unWatchTicker('BTC/USDT')
+    const params = ['spot@public.miniTicker.v3.api.pb@BTCUSDT@UTC+0']
+    expect(sent).toMatchObject([
+      { method: 'SUBSCRIPTION', params },
+      { method: 'UNSUBSCRIPTION', params },
+    ])
+  })
+
+  it('reads a binary frame into the ticker of the day', async () => {
+    const { exchange } = await mexc()
+    const resolved: Array<[unknown, string]> = []
+    exchange.handleBinaryMessage(
+      {
+        resolve: (value: unknown, hash: string) => resolved.push([value, hash]),
+      },
+      Uint8Array.from(Buffer.from(FRAME, 'hex')),
+    )
+    expect(resolved).toHaveLength(1)
+    expect(resolved[0]?.[1]).toBe('ticker:BTC/USDT')
+    expect(parseCcxtTicker(resolved[0]?.[0] as never)).toMatchObject({
+      last: 49276.2,
+      change24h: -0.2,
+      high24h: 49728.91,
+      low24h: 48686.15,
+      volume24h: 2191.77665289,
+    })
   })
 })

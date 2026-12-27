@@ -34,6 +34,33 @@ import type {
 /** How long to wait on `close()` before discarding the instance anyway. */
 const CLOSE_TIMEOUT_MS = 3_000
 
+/** Several boards of events, at some forty letters a slug. */
+const MAX_SHORT_SLUGS = 20_000
+
+/**
+ * Remembers how ccxt shortens a slug.
+ *
+ * Every outcome is named after its event and its market, and ccxt works each
+ * name out letter by letter and against twenty-five replacements, for the same
+ * event once per outcome and for the whole board again on every refresh. That
+ * was the largest single cost of opening Predictions, on the thread that draws.
+ * The answer only depends on the slug.
+ */
+export function rememberShortSlugs(exchange: object): void {
+  const host = exchange as { shortenSlug?: (slug?: string) => string }
+  const shorten = host.shortenSlug?.bind(exchange)
+  if (!shorten) return
+  const known = new Map<string | undefined, string>()
+  host.shortenSlug = (slug) => {
+    const short = known.get(slug)
+    if (short !== undefined) return short
+    if (known.size >= MAX_SHORT_SLUGS) known.clear()
+    const made = shorten(slug)
+    known.set(slug, made)
+    return made
+  }
+}
+
 export type PredictionExchangeLease = {
   exchange: PredictionExchangeLike
   /** Bumped on every close — stale work compares against `host.generation`. */
@@ -183,6 +210,8 @@ export class PredictionExchangeHost {
         ...(venue.options?.['options'] ?? {}),
       },
     })
+
+    rememberShortSlugs(exchange)
 
     // Must be assigned before the first request: ccxt memoizes the resolved
     // implementation the first time it fetches.

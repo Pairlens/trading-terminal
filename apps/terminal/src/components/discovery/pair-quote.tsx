@@ -50,10 +50,10 @@ export function quoteForPair(
 export type PairQuoteVariant = 'pane' | 'mobile' | 'rail'
 
 const PRICE_CLASS: Record<PairQuoteVariant, string> = {
-  pane: 'tick-cell flex items-center justify-end gap-0.5 font-mono text-[13px] font-medium transition-colors duration-700',
+  pane: 'tick-cell flex items-center justify-end gap-0.5 font-mono text-[13px] font-medium',
   mobile:
-    'tick-cell flex items-center justify-end gap-0.5 font-mono text-[13.5px] font-medium leading-none transition-colors duration-700',
-  rail: 'tick-cell flex items-center justify-end gap-0.5 font-mono text-[13px] font-medium leading-none transition-colors duration-700',
+    'tick-cell flex items-center justify-end gap-0.5 font-mono text-[13.5px] font-medium leading-none',
+  rail: 'tick-cell flex items-center justify-end gap-0.5 font-mono text-[13px] font-medium leading-none',
 }
 
 const CHANGE_CLASS: Record<PairQuoteVariant, string> = {

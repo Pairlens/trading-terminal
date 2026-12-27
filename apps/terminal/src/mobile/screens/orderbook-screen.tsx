@@ -49,8 +49,8 @@ import {
   formatAmount,
   formatSpreadPercent,
 } from '@/components/terminal/orderbook-pane'
+import { DepthBar, SidesBar } from '@/components/terminal/depth-bar'
 import {
-  magnitudeFillColor,
   magnitudeIntensity,
   magnitudeTextColor,
 } from '@/components/terminal/magnitude-intensity'
@@ -328,12 +328,16 @@ export default function OrderbookScreen({ onClose }: OrderbookScreenProps) {
               !ready && 'opacity-0',
             )}
           >
-            <div aria-hidden className="flex h-2.5 gap-1">
-              <div
-                className="rounded-full bg-up-fill transition-[flex-basis] duration-300 motion-reduce:transition-none"
-                style={{ flex: `0 0 ${ready ? buyPct : 50}%` }}
+            <div
+              aria-hidden
+              className="relative h-2.5 overflow-hidden rounded-full"
+            >
+              <SidesBar
+                buyPct={ready ? buyPct : 50}
+                gapPx={4}
+                up="bg-up-fill"
+                down="bg-down-fill"
               />
-              <div className="flex-1 rounded-full bg-down-fill" />
             </div>
             <div className="mt-2 flex items-center justify-between text-[13.5px] leading-none font-medium tabular-nums">
               <span>
@@ -403,8 +407,6 @@ const BookRow = memo(
     height: number
     formatPrice: (price: number) => string
   }) {
-    const depthPct =
-      maxCumulative > 0 ? (row.cumulative / maxCumulative) * 100 : 0
     // Length is cumulative depth; strength is THIS level's own amount. The two
     // are independent on purpose, see the file header.
     const intensity = magnitudeIntensity(row.amount, amountReference)
@@ -414,19 +416,12 @@ const BookRow = memo(
         className="relative grid shrink-0 grid-cols-[1.1fr_1.1fr_1fr] items-center px-4 font-mono text-[15px] tabular-nums"
         style={{ height }}
       >
-        <div
-          aria-hidden
-          className="absolute inset-y-px left-2 rounded-[6px]"
-          style={{
-            width: `calc((100% - 16px) * ${(depthPct / 100).toFixed(4)})`,
-            backgroundColor: magnitudeFillColor(
-              side === 'bid' ? 'up' : 'down',
-              intensity,
-            ),
-            // Colour eases on the same curve as width so a level filling in
-            // reads as one motion, not a resize plus a separate flash.
-            transition: 'width 300ms ease-out, background-color 300ms ease-out',
-          }}
+        <DepthBar
+          side={side}
+          share={maxCumulative > 0 ? row.cumulative / maxCumulative : 0}
+          amount={row.amount}
+          reference={amountReference}
+          className="inset-x-2 rounded-[6px]"
         />
         <span
           className={cn('relative', side === 'bid' ? 'text-up' : 'text-down')}
@@ -435,10 +430,7 @@ const BookRow = memo(
         </span>
         <span
           className="relative text-right"
-          style={{
-            color: magnitudeTextColor(intensity),
-            transition: 'color 300ms ease-out',
-          }}
+          style={{ color: magnitudeTextColor(intensity) }}
         >
           {formatAmount(row.amount, metric)}
         </span>

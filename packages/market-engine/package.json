@@ -23,6 +23,7 @@
     "./candle-aggregator": "./src/candle-aggregator.ts",
     "./candle-backfill": "./src/candle-backfill.ts",
     "./candle-paging": "./src/candle-paging.ts",
+    "./beat": "./src/beat.ts",
     "./throttle": "./src/throttle.ts",
     "./hmac-signer": "./src/hmac-signer.ts",
     "./http": "./src/http.ts",

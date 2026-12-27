@@ -237,7 +237,7 @@ export type PredictionVenueConfig = {
   /** Human label used in error messages and geo dialogs. */
   displayName: string
   /**
-   * MUST be a literal deep import of `ccxt/js/src/prediction/<id>.js`. The
+   * MUST be a literal deep import of `ccxt/prediction/<id>.js`. The
    * barrel pulls every exchange class into the graph; a literal deep import
    * gives each ~1 MB class its own chunk.
    */

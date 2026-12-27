@@ -132,11 +132,19 @@ export function AssistantChatWindow({
     )
     // Only these three change the size on purpose.
   }, [mode, listing, switchRoom])
-  useLayoutEffect(() => {
+  // The size it has at rest, told by the browser. Asked for after every render,
+  // the browser had to lay out the whole page on the spot to answer, also for
+  // a window that is closed.
+  useEffect(() => {
     const frame = frameRef.current
-    if (frame && growthRef.current?.playState !== 'running')
+    if (!frame) return
+    const watch = new ResizeObserver(() => {
+      if (growthRef.current?.playState === 'running') return
       sizeRef.current = { width: frame.offsetWidth, height: frame.offsetHeight }
-  })
+    })
+    watch.observe(frame)
+    return () => watch.disconnect()
+  }, [frameRef])
 
   // Whoever opens it wants to write, so the caret is already there (and Escape
   // closes it again). Not on the first render: a window that was left open must

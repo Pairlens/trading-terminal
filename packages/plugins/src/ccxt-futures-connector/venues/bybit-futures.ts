@@ -134,7 +134,7 @@ export const bybitFuturesCcxtVenue: CcxtFuturesVenueConfig = {
     // Deep subpath, dynamically: the barrel would pull ~130 exchange classes
     // into the graph. Same chunk as the spot venue — the class is shared, the
     // instances are not.
-    const module = await import('ccxt/js/src/pro/bybit.js')
+    const module = await import('ccxt/pro/bybit.js')
     return (module.default ?? module) as unknown as CcxtExchangeCtor
   },
   options: {

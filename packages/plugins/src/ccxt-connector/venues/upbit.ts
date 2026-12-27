@@ -192,7 +192,7 @@ export const upbitCcxtVenue: CcxtVenueConfig = {
   // runtime fetches a reference price and passes it through.
   marketBuyRequiresPrice: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/upbit.js')
+    const module = await import('ccxt/pro/upbit.js')
     const Base = (module.default ?? module) as unknown as UpbitPatchableCtor
     return patchUpbit(Base) as unknown as CcxtExchangeCtor
   },
