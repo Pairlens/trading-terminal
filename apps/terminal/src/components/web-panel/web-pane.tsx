@@ -478,6 +478,8 @@ function WebPaneNative() {
 
       {!starts && !over && !page.fake && !inCorner && !page.windowed && (
         <PageFoot
+          read={reading !== null}
+          expected={site !== null}
           coins={coins}
           subject={subject}
           mark={post && about ? markOn : null}

@@ -99,6 +99,8 @@ type Body = {
   aroundOf: HTMLElement | null
   /** The desktop app has it. */
   born: boolean
+  /** Where it was sent, until it is on its way there. */
+  going: string | null
   asked: Promise<void>
   place: Place | null
   seen: string
@@ -248,6 +250,7 @@ export class WebPages {
         around: [],
         aroundOf: null,
         born: false,
+        going: null,
         asked: Promise.resolve(),
         place: null,
         seen: '',
@@ -271,6 +274,7 @@ export class WebPages {
     if (this.bodies.get(body.id) !== body) return
     try {
       if (body.born) {
+        body.going = url
         body.zoom = this.zoomFor(body, url)
         await bridge.zoom(body.id, body.zoom)
         await bridge.go(body.id, url)
@@ -293,6 +297,7 @@ export class WebPages {
       body.shown = false
       this.keepFew()
     } catch (error) {
+      body.going = null
       const said = String(error)
       if (said.includes('gone')) {
         body.born = false
@@ -814,12 +819,24 @@ export class WebPages {
     const page = this.get(id)
     if (!page) return
     switch (news.kind) {
-      case 'started':
-        this.patch(id, { loading: true, url: news.url, fake: null })
-        return
-      case 'finished': {
-        this.patch(id, { loading: false, url: news.url })
+      case 'started': {
         const body = this.bodies.get(id)
+        if (body) body.going = null
+        // What the page before it said is over.
+        this.patch(id, {
+          loading: true,
+          url: news.url,
+          fake: null,
+          reading: null,
+        })
+        return
+      }
+      case 'finished': {
+        const body = this.bodies.get(id)
+        // A page sent away while it was still loading says it is done, too.
+        if (body?.going && !sameAddress(body.going, news.url)) return
+        if (body) body.going = null
+        this.patch(id, { loading: false, url: news.url })
         if (!body) return
         if (useWebPages.getState().corner?.id === id) {
           void this.env.bridge.corner(id, true).then(
@@ -858,6 +875,14 @@ export class WebPages {
         if (page.windowed) void this.home(id, news.url)
         return
     }
+  }
+}
+
+function sameAddress(a: string, b: string): boolean {
+  try {
+    return new URL(a).href === new URL(b).href
+  } catch {
+    return a === b
   }
 }
 
