@@ -70,6 +70,7 @@ import { startVaultBootstrap } from '@/lib/security/vault/vault-bootstrap'
 import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 import { resolveTargets } from '@/lib/indicators/backtest'
 import { fetchHistoryDepth } from '@/lib/indicators/fetch-depth'
+import { assetClassFor } from '@/lib/pairs'
 import { getCountrySetting } from '@/lib/region-settings'
 import {
   isKeepAwakeEnabled,
@@ -533,6 +534,7 @@ export class BotRuntime {
         'market-data:candles',
         { pair: bot.pair, timeframe: bot.timeframe },
         (data) => this.handleUpdate(bot.id, data),
+        { assetClass: assetClassFor(bot.pair) },
       )
     } catch (err) {
       // Connectors throw synchronously when they statically know the venue is

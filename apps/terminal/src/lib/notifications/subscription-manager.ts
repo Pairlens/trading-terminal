@@ -12,6 +12,7 @@ import type { PluginManager } from '@pairlens/plugin-system'
 import type { NotificationEventPayload } from '@pairlens/notification-engine/types'
 import type { Candle } from '@pairlens/shared/types'
 import { runHeadlessIndicatorAlerts } from '@/lib/indicators/headless-indicator-alerts'
+import { assetClassFor } from '@/lib/pairs'
 import { getCountrySetting } from '@/lib/region-settings'
 import { useNotificationStore } from '@/stores/notification-store'
 
@@ -221,6 +222,7 @@ export class NotificationSubscriptionManager {
           spec.capability as Parameters<PluginManager['subscribe']>[0],
           spec.params,
           (data) => this.handleData(key, data),
+          { assetClass: assetClassFor(String(spec.params.pair ?? '')) },
         )
         this.activeSubs.set(key, { unsub })
       } catch (err) {

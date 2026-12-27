@@ -181,6 +181,8 @@ export async function fakeOkx(context: BrowserContext) {
     leverage,
     /** Whether the terminal listens to what happens to its orders. */
     listening: () => accounts.size > 0,
+    /** Before the terminal is opened again, which starts over. */
+    hangUp: () => accounts.clear(),
     /** Something was bought or sold on this account. */
     fill(trade: Fill) {
       const order = filled(trade, `fill-${++fills}`)
