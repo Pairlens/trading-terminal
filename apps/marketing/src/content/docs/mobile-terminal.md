@@ -214,7 +214,10 @@ You can leave while it works. A message over the tabs says when a report or an a
 ready, or when a report has gone out of date. A phone pauses a page in the background, so the reading
 waits while you are in another app and goes on when you come back.
 
-Reports are kept on the phone. They do not travel to your computer yet.
+Reports are kept on the phone and do not travel to your computer by themselves yet. To
+take one along, press the arrow at the top and
+[save it](/docs/research-reports#save-a-report-or-its-figures) as PDF, Word or Excel. Your
+phone asks where it should go: a mail, a message or your files.
 
 ## Discover
 

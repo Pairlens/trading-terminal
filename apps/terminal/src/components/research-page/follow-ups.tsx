@@ -32,6 +32,7 @@ import { answerText } from '@/lib/research/report-text'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 import { AiPanel, AiWord } from '@/components/research-page/ai-word'
 import { hostOf } from '@/components/research-page/kit'
+import { WithNumbers } from '@/components/research-page/numbers'
 import { Block, blockName } from '@/components/research-page/report-block'
 import { useResearchShell } from '@/components/research-page/shell'
 import { connectAi } from '@/components/research-page/use-start'
@@ -202,14 +203,14 @@ function Answer({
             <ResearchMarkdown text={piece.text} sources={sources} roomy />
           </div>
         ) : (
-          <div key={i} className="rs-block">
+          <WithNumbers key={i} block={piece} entry={entry}>
             <Block
               block={piece}
               entry={entry}
               sources={sources}
               members={members}
             />
-          </div>
+          </WithNumbers>
         ),
       )}
       {status === 'done' ? (

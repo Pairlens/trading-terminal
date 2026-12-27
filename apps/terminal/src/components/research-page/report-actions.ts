@@ -4,6 +4,7 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { track } from '@/lib/analytics-events'
 import { toast } from '@/lib/messages'
 import { forgetResearch } from '@/lib/research/desk'
 import { reportText } from '@/lib/research/report-text'
@@ -23,6 +24,7 @@ export function useReportActions() {
           reportText(report, { most: Infinity }),
         )
         toast.success(t('researchPage.report.copied'))
+        track('research_saved', { as: 'text', of: 'report' })
       } catch {
         toast.error(t('researchPage.report.notCopied'))
       }

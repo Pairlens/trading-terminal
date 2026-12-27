@@ -6,7 +6,7 @@ parent: ai-copilot
 order: 1
 eyebrow: For traders
 updated: 27 DEC 2026
-readTime: 14 min read
+readTime: 15 min read
 ---
 
 Research answers one question properly. You name something, pick what you want to
@@ -107,7 +107,7 @@ that hides one.
 
 The blocks do things, too. Put the box and the turning points on your real chart as
 drawings you can move. Open everything the report named as a board of charts, or add it
-to your watchlist. Copy the report as text.
+to your watchlist. [Save the report](#save-a-report-or-its-figures) as a file.
 
 **All research** and **New research** stand at the top, next to the name of the page, for
 the way back and for the next question.
@@ -155,6 +155,28 @@ answer is there.
 The field shows which AI answers. An answer reads about half as much as a report on the
 same effort, because you are waiting for it. Under each one you can copy it, throw it
 away, or press **Make it a report** when the question deserves one of its own.
+
+## Save a report, or its figures
+
+**Save** at the top of a report has four choices:
+
+| Choice           | What you get                                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **PDF**          | The report as you see it, on white pages with numbers. The print window of your system opens: pick "Save as PDF" there |
+| **Word**         | A document to go on writing in. Its charts are real charts, so you can change a color, a title or a figure             |
+| **Excel**        | A front page, then a sheet for each part with its figures, and the chart next to them                                  |
+| **Copy as text** | The whole report as plain text, for a message                                                                          |
+
+All of them hold the questions you asked about the report too, with their answers. Pages
+that were read are numbered where they are cited and listed at the end with their links.
+A Word, Excel or CSV file does not say who made it: no name, no account.
+
+**The figures of one drawing.** On a computer, point at a drawing and press **See the
+numbers**. The table takes its place, and **CSV** and **Excel** save it.
+
+The files are made on your device and go nowhere else. A CSV file writes days as
+`2026-12-26` and uses a point for decimals, so that any program reads it the same way. In
+an Excel file, days are days and percentages are percentages, ready to calculate with.
 
 ## Why you can check it
 
