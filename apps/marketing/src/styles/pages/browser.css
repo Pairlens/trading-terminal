@@ -586,8 +586,7 @@
     height: auto;
     aspect-ratio: 1840 / 1152;
   }
-  .browser-posts .site-clip,
-  .browser-fake .site-clip {
+  .browser-posts .site-clip {
     height: 100%;
     aspect-ratio: auto;
   }
@@ -610,7 +609,14 @@
     grid-template-columns: minmax(0, 1fr) minmax(300px, 30%);
     margin-top: 36px;
   }
-  .browser-fake {
+  /* The notice is cream, like the pause button, so that one stands below. */
+  .browser-fake .site-clip {
+    aspect-ratio: auto;
+    padding-bottom: 58px;
+  }
+  .browser-fake video {
+    display: block;
+    height: auto;
     aspect-ratio: 766 / 1118;
   }
   .browser-claims {
