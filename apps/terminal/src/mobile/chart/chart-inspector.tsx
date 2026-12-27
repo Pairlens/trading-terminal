@@ -40,6 +40,7 @@ import {
   formatVolume,
   inspectPoint,
   showsClock,
+  withinBars,
 } from './chart-inspect'
 import { FingerMarks, useFrameRect } from './finger-marks'
 import type { InspectStore } from './use-chart-inspect'
@@ -164,7 +165,8 @@ export const ChartInspector = memo(function ChartInspector({
   // `coordinateToTime` already snaps an x onto a bar, which is what makes the
   // vertical hairline land on a candle rather than between two.
   const anchored = clampToPlot(touch, frame)
-  const ts = chart?.coordinateToTime(anchored.x) ?? null
+  const pointed = chart?.coordinateToTime(anchored.x) ?? null
+  const ts = pointed == null ? null : withinBars(series, pointed)
   const bar = ts == null ? null : findBarByTs(series, ts)
   onLiveBar.current = bar != null && series[series.length - 1]?.ts === bar.ts
 

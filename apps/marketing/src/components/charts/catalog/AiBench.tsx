@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// The chart next to the 52 tools on /charts/ai-tools. A press on any of them
+// The chart next to the 53 tools on /charts/ai-tools. A press on any of them
 // runs it here, with the call and its answer under the chart. The list itself is
 // plain HTML: this listens to it.
 import { useEffect, useRef, useState } from 'react'

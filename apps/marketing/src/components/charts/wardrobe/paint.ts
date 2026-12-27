@@ -89,7 +89,7 @@ export const paintWith = (
 ): SeriesPrimitiveInput => ({
   id: 'own-candles',
   seriesId: style.seriesId,
-  zOrder: 'behindSeries',
+  zOrder: 'afterSeries',
   paneRenderer: (plot) => {
     paint(brush, style, plot)
     if (plot.theme.axisBackground === 'transparent')

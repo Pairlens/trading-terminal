@@ -76,6 +76,17 @@ export function inspectPoint(
 }
 
 /**
+ * The same moment, or the bar at the end it lies past.
+ *
+ * The chart also knows the times of the empty space right of the last candle.
+ * There is no price to read there, so the crosshair stays on that candle.
+ */
+export function withinBars(bars: ReadonlyArray<ChartBar>, ts: number): number {
+  if (bars.length === 0) return ts
+  return Math.min(Math.max(ts, bars[0].ts), bars[bars.length - 1].ts)
+}
+
+/**
  * The bar with this exact timestamp, by binary search.
  *
  * `coordinateToTime` already snaps an x to a bar's ts, so this is a lookup and

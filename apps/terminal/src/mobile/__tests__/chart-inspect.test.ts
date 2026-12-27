@@ -25,6 +25,7 @@ import {
   inspectPoint,
   labelLeft,
   showsClock,
+  withinBars,
 } from '../chart/chart-inspect'
 import type { ChartBar } from '@pairlens/fast-financial-charts/types'
 
@@ -95,6 +96,19 @@ describe('inspectPoint', () => {
     // A touch near the top of the plot floats the crosshair off the chart
     // without the clamp — a negative y reads a price above the highest bar.
     expect(inspectPoint({ x: 10, y: 12 }, FRAME, null).y).toBe(0)
+  })
+})
+
+describe('withinBars', () => {
+  const bars = [bar(1_000), bar(2_000), bar(3_000)]
+
+  test('leaves a moment that has a candle alone', () => {
+    expect(withinBars(bars, 2_000)).toBe(2_000)
+  })
+
+  test('reads the last candle from the empty space beside it', () => {
+    expect(withinBars(bars, 9_000)).toBe(3_000)
+    expect(withinBars(bars, -500)).toBe(1_000)
   })
 })
 

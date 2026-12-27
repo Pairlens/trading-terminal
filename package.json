@@ -57,7 +57,7 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@pairlens/fast-financial-charts": "2.3.0"
+    "@pairlens/fast-financial-charts": "2.4.0"
   },
   "patchedDependencies": {
     "ccxt@4.5.99": "patches/ccxt@4.5.99.patch"

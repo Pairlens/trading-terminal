@@ -185,6 +185,12 @@ notch.
 **Swipe sideways** on a trackpad, or hold <kbd>Shift</kbd> and scroll, to pan.
 **Drag** the chart to pan too; let go while moving and it coasts to a stop.
 
+There is room on the right as well. Pan past the last candle, until two are left
+in view, and the time axis shows the days to come. That is where a
+[drawing](/docs/drawing-tools#ahead-of-the-last-candle) says when and not only
+how high. New candles leave you where you are, unless the latest one is on
+screen: then the chart moves along with it.
+
 **Pinch** on a trackpad to zoom the time axis about your fingers. Pinch and
 pan are the same gesture on the phone: see the
 [mobile terminal](/docs/mobile-terminal).

@@ -63,7 +63,7 @@ export class Dresser {
   /** Says how much of the bottom belongs to the indicators with a place of
    * their own, so their names stand next to them. */
   private measure() {
-    const { indicatorHeight } = this.engine['currentLayout']
+    const { indicatorHeight } = this.engine.getPaneLayout()
     this.host.style.setProperty('--under', `${indicatorHeight}px`)
   }
 

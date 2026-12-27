@@ -7,7 +7,7 @@ parent: chart-panel
 order: 1
 eyebrow: For traders
 updated: 27 DEC 2026
-readTime: 6 min read
+readTime: 7 min read
 ---
 
 ## Why draw on a chart
@@ -127,6 +127,17 @@ Switch the crosshair to **magnet** and your anchors snap to the nearest open,
 high, low or close. It is the difference between a support line sitting exactly
 on three wicks and one sitting nearly on three wicks, which matters when you are
 going to place an order against it.
+
+## Ahead of the last candle
+
+The empty space on the right has dates too. A trend line can end next week, a
+target can sit on the day you expect it, and **Forecast** and **Long Position**
+have room to say how long you give the trade. Drag the chart to the left to make
+more of that space: it goes on until two candles are left in view.
+
+The dates follow the market. Crypto goes on through the weekend. For a stock the
+candle after Friday's close is Monday's open, so a line you draw across a weekend
+keeps its angle when Monday comes.
 
 ## Styling
 

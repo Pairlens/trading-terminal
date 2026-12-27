@@ -306,7 +306,6 @@ export function buildCustomIndicatorDefinition(
     pane: meta.pane === 'overlay' ? 'overlay' : 'separate',
     compute: createCompute(entry, renderSpec),
     presenter: createCustomIndicatorPresenter(renderSpec),
-    supportsIncremental: false,
   }
 
   definitionCache.set(entry.type, { source: sourceKey, definition })

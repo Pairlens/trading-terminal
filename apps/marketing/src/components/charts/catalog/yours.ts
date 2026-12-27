@@ -37,7 +37,6 @@ export const OWN: Record<
 const middle = {
   type: 'custom:middle',
   pane: 'overlay',
-  supportsIncremental: false,
   compute: ({ bars }) =>
     bars.map(({ ts }, i) => {
       const last = bars.slice(Math.max(0, i - 19), i + 1)

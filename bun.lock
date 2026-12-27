@@ -5,7 +5,7 @@
     "": {
       "name": "pairlens",
       "dependencies": {
-        "@pairlens/fast-financial-charts": "2.3.0",
+        "@pairlens/fast-financial-charts": "2.4.0",
       },
       "devDependencies": {
         "@tanstack/eslint-config": "^0.5.0",
@@ -62,7 +62,7 @@
         "@fontsource/press-start-2p": "^6.0.0",
         "@fontsource/rye": "^6.0.0",
         "@pairlens/design-system": "workspace:*",
-        "@pairlens/fast-financial-charts": "2.3.0",
+        "@pairlens/fast-financial-charts": "2.4.0",
         "@pairlens/shared": "workspace:*",
         "@tailwindcss/vite": "^4.3.5",
         "@vercel/analytics": "^2.0.1",
@@ -117,7 +117,7 @@
         "@lezer/highlight": "^1.2.5",
         "@pairlens/bot-engine": "workspace:*",
         "@pairlens/design-system": "workspace:*",
-        "@pairlens/fast-financial-charts": "2.3.0",
+        "@pairlens/fast-financial-charts": "2.4.0",
         "@pairlens/market-engine": "workspace:*",
         "@pairlens/notification-engine": "workspace:*",
         "@pairlens/persistence": "workspace:*",
@@ -867,7 +867,7 @@
 
     "@pairlens/desktop": ["@pairlens/desktop@workspace:apps/desktop"],
 
-    "@pairlens/fast-financial-charts": ["@pairlens/fast-financial-charts@2.3.0", "", { "peerDependencies": { "@types/react": ">=19", "react": ">=19", "react-dom": ">=19" }, "optionalPeers": ["@types/react", "react", "react-dom"] }, "sha512-YZQyaLHVND55C2+yNaudF4wuy2o4tFBfi/YuVPxq2zxVGq9YB9H0OOLyvhQVskxZ99sk7YfZDQSU2uzYvjyu1A=="],
+    "@pairlens/fast-financial-charts": ["@pairlens/fast-financial-charts@2.4.0", "", { "peerDependencies": { "@types/react": ">=19", "react": ">=19", "react-dom": ">=19" }, "optionalPeers": ["@types/react", "react", "react-dom"] }, "sha512-51RnbAunKu3xw0F3ow+GZPT2/qhRz4CsTpGVTN8z8vWQVKRPRYxstvRNtKoFLvjrcmGms2Y5k7VVS/EZvmIpcg=="],
 
     "@pairlens/market-engine": ["@pairlens/market-engine@workspace:packages/market-engine"],
 

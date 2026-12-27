@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// /charts/ai-tools: the 52 tools an agent gets, with what each one does and a
+// /charts/ai-tools: the 53 tools an agent gets, with what each one does and a
 // call that shows it on the chart of the page. Every run starts from the same
 // clean chart. A test hands all of them to the library's own executor.
 import { SERIES } from '../market'
@@ -576,7 +576,7 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
     tools: [
       tool(
         'subscribeEvents',
-        'Asks for news: a new drawing, or an indicator that is ready. Your code hears all of it, and passes on what was asked for.',
+        'Asks the chart to write things down: a new drawing, say, or an indicator that is ready.',
         async ({ bars, call, look, before }) => {
           await call('subscribeEvents', {
             events: ['drawingsChange', 'indicatorComputeComplete'],
@@ -585,6 +585,19 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
           await before('addDrawing', trend(bars))
           await look()
           await before('addIndicator', BANDS)
+        },
+      ),
+      tool(
+        'getEvents',
+        'Reads what happened since the last time it asked.',
+        async ({ bars, call, look, before }) => {
+          await before('subscribeEvents', {
+            events: ['drawingsChange', 'indicatorComputeComplete'],
+          })
+          await before('addDrawing', trend(bars))
+          await before('addIndicator', BANDS)
+          await look()
+          await call('getEvents')
         },
       ),
       tool(

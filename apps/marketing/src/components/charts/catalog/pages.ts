@@ -45,7 +45,7 @@ export const CATALOG = {
     path: '/charts/ai-tools',
     name: 'AI tools',
     on: 'magenta',
-    count: 52,
+    count: 53,
     of: 'tools for an AI agent',
     one: 'tool',
   },

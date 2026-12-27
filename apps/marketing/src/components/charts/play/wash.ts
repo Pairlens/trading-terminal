@@ -13,17 +13,6 @@ const pour = (at: number) => 1 - (1 - at) ** 2.6
 
 const running = new WeakMap<HTMLElement, () => void>()
 
-/** A WebGL canvas forgets its picture as soon as it has been shown, so it is
- * painted once more, right before it is copied. The engine has no public way to
- * do that short of a whole PNG. */
-function paint(engine: ChartEngine) {
-  engine.executeCommand({
-    type: 'setViewport',
-    payload: engine.getSnapshot().viewport,
-  })
-  engine['renderFrame']()
-}
-
 /** Calls `draw` with 0 to 1 and then `stop`. The first two frames are left out,
  * so the new chart is there before anything of it shows. */
 function run(
@@ -84,7 +73,9 @@ export function sweep(
   pen.scale(scale, scale)
   pen.fillStyle = ground
   pen.fillRect(0, 0, area.width, area.height)
-  paint(engine)
+  // A WebGL canvas forgets its picture as soon as it has been shown, so it is
+  // painted once more, right before it is copied.
+  engine.redraw()
   for (const layer of plot.querySelectorAll('canvas')) {
     const { left, top, width, height } = layer.getBoundingClientRect()
     if (width && height)
@@ -115,7 +106,7 @@ function photograph(box: HTMLElement, engine: ChartEngine): HTMLElement {
     named.removeAttribute('id')
     named.removeAttribute('name')
   }
-  paint(engine)
+  engine.redraw()
   const copies = old.querySelectorAll('canvas')
   box.querySelectorAll('canvas').forEach((layer, at) => {
     if (layer.width && layer.height)
