@@ -1016,6 +1016,10 @@
     "sourceNote": "Every build is source-available and signed.",
     "releaseNotes": "Release notes",
     "benefits": {
+      "web": {
+        "title": "Any website next to your chart",
+        "detail": "Read X, scroll Reddit or play a YouTube analysis without taking your eyes off the price."
+      },
       "venues": {
         "title": "Every exchange",
         "detail": "All {{total}} connectors. {{venues}} do not let a browser read their prices, so they only run here."
@@ -2422,6 +2426,10 @@
     "newPage": "New page",
     "openNew": "Open another page",
     "sentence": "<site/> <quiet>about</quiet> <subject/>",
+    "key": {
+      "note": "Security keys and passkeys do not work in this panel. Google can give you a code instead: get it in a browser where you are signed in, then choose another way to sign in here.",
+      "code": "Get a code"
+    },
     "followTheChart": "Follow the chart",
     "followsTheChart": "Follows the chart",
     "stayOn": "Stay on {{name}}",
@@ -2496,7 +2504,7 @@
     "fileSaved": "{{name}} is in your downloads",
     "fileNotSaved": "{{name}} could not be downloaded",
     "desktopOnlyTitle": "The Web panel needs the desktop app",
-    "desktopOnlyDescription": "Most sites refuse to open inside a browser tab. The desktop app gives this one a real window, right here in your layout."
+    "desktopOnlyDescription": "X, Reddit, YouTube or any other website, right next to your chart. Websites do not open inside a browser tab, so this panel lives in the app."
   },
   "intelligence": {
     "analyzing": "Analyzing market…",

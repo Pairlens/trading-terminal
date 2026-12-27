@@ -290,6 +290,27 @@ const steps: Array<[string, () => Promise<unknown>]> = [
     },
   ],
   [
+    'The chart says when the post you can see was written',
+    async () => {
+      await goTo(`${HOST}/channel`)
+      const tab = await until(() => named('Channel '), 'the channel')
+      const at = Number(/\d{13}/.exec(tab.textContent)?.[0])
+      const time = new Intl.DateTimeFormat('en', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(at)
+      const mark = await until(
+        () => document.querySelector('[data-page-mark]'),
+        'the mark on the chart',
+      )
+      const words = mark.textContent
+      if (!words.includes(time)) throw new Error(`${words}, and not ${time}`)
+      await sleep(600)
+      await picture('3-written')
+      return words
+    },
+  ],
+  [
     'An address that is typed opens',
     async () => {
       await goTo(`${HOST}/video`)

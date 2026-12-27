@@ -51,21 +51,60 @@
       text.push(words)
     }
 
+    const dates = 'time[datetime],faceplate-timeago[ts]'
+    const written = document.querySelectorAll(dates)
+    // A list of posts with no tag that says so, like a Telegram channel: a post
+    // is the most there is around one date without a second one in it.
+    const around = (el) => {
+      let post = el
+      if (written.length < 2) return post
+      for (let up = el.parentElement; up; up = up.parentElement) {
+        if (up === document.body || up.querySelectorAll(dates).length > 1) break
+        post = up
+      }
+      return post
+    }
+    // From where to where a post can be seen. Its top may be under the site's
+    // own header, and all of it behind something the site opened on top.
+    const shown = (post, r) => {
+      const left = Math.max(r.left, 0)
+      const wide = Math.min(r.right, W) - left
+      const start = Math.max(r.top, 0) + 3
+      const step = Math.max(0, Math.min(r.bottom, H) - 3 - start) / 8
+      const seen = (i) =>
+        [0.5, 0.1, 0.9].some((part) => {
+          const top = document.elementFromPoint(
+            left + wide * part,
+            start + step * i,
+          )
+          return top !== null && (post.contains(top) || top.contains(post))
+        })
+      let first = 0
+      while (first <= 8 && !seen(first)) first++
+      if (first > 8) return null
+      let last = 8
+      while (last > first && !seen(last)) last--
+      return {
+        top: first ? start + step * first : r.top,
+        bottom: last < 8 ? start + step * last : r.bottom,
+      }
+    }
     const posts = []
-    for (const el of document.querySelectorAll(
-      'time[datetime],faceplate-timeago[ts]',
-    )) {
+    for (const el of written) {
       if (posts.length >= 40) break
+      const own = box(el)
+      if (own.bottom < -3 * H || own.top > 4 * H) continue
       const post =
         el.closest(
           'article,[role="article"],shreddit-post,shreddit-comment,li,tr',
-        ) || el
+        ) || around(el)
       const r = box(post)
-      if (!inView(r)) continue
+      const part = inView(r) && shown(post, r)
+      if (!part) continue
       posts.push({
         at: el.getAttribute('datetime') || el.getAttribute('ts'),
-        top: Math.round(r.top),
-        bottom: Math.round(r.bottom),
+        top: Math.round(part.top),
+        bottom: Math.round(part.bottom),
         text: (post.textContent || '').slice(0, 400),
       })
     }
