@@ -16,12 +16,18 @@ import {
 } from './tool-deps'
 import type { CopilotCandle, CopilotToolDeps } from './tool-deps'
 import type { Candle } from '@pairlens/shared/types'
+import { LOOK_BACK, readIndicator } from '@/lib/indicators/indicator-now'
 
 // ---------------------------------------------------------------------------
 // Phase 1 — "give it sight": real market-data reads for ANY pair / timeframe /
 // market, plus order book, multi-timeframe confluence, compare, and discovery.
 // All execute in the transport and return data.
 // ---------------------------------------------------------------------------
+
+/** What one question needs, and no more than a model can keep apart. */
+const MOST_INDICATORS = 8
+/** Enough to see a cross or a turn. */
+const INDICATOR_VALUES = 12
 
 const NO_PROVIDER =
   'Market data provider unavailable — only the current on-screen pair can be read right now.'
@@ -201,22 +207,51 @@ export function buildMarketTools(deps: CopilotToolDeps) {
 
     get_candles: tool({
       description:
-        'Get OHLCV candle data for any pair/timeframe. Returns an aggregate summary plus the most recent candles (not the full raw history, to stay concise).',
+        'Get OHLCV candle data for any pair/timeframe, and any indicator computed on it (RSI, EMA, MACD, BollingerBands, ADX: whatever the chart has), without touching the chart. Returns an aggregate summary plus the most recent candles and indicator values, the newest first. The newest candle is usually still open, so its values can still change.',
       inputSchema: z.object({
         market: z.string().optional(),
         pair: z.string().optional(),
         timeframe: timeframeSchema.optional(),
         limit: z.number().int().min(20).max(1000).optional().default(300),
+        indicators: z
+          .array(
+            z.object({
+              type: z.string().describe('RSI, EMA, MACD, ...'),
+              period: z.number().int().min(1).max(500).optional(),
+              params: z
+                .record(
+                  z.string(),
+                  z.union([z.string(), z.number(), z.boolean()]),
+                )
+                .optional()
+                .describe('Any other setting. Defaults when left out.'),
+            }),
+          )
+          .max(MOST_INDICATORS)
+          .optional(),
       }),
-      execute: async (args) => {
+      execute: async ({ indicators = [], ...args }) => {
         const target = resolveTarget(deps, args)
+        // An average over 200 candles needs more than 200 to settle.
+        const wanted = Math.max(
+          args.limit ?? 300,
+          indicators.length > 0 ? LOOK_BACK : 0,
+        )
         try {
-          const candles = await loadCandles(deps, target, args.limit ?? 300)
+          const candles = await loadCandles(deps, target, wanted)
           const newest = toNewestFirst(candles)
+          const bars = toOldestFirst(candles)
           return {
             target,
             summary: summarizeCandles(candles),
             recentCandles: newest.slice(0, 30),
+            ...(indicators.length > 0
+              ? {
+                  indicators: indicators.map((one) =>
+                    readIndicator(one, bars, INDICATOR_VALUES),
+                  ),
+                }
+              : {}),
           }
         } catch (err) {
           return {
