@@ -160,15 +160,23 @@ export function chartBlock(
   }
 }
 
-// ── A year in one line ───────────────────────────────────────────────
+// ── A long time in one line ──────────────────────────────────────────
+
+/** Fewer weeks than this say less than the days of a year. */
+const YEARS = 80
 
 export function lineBlock(
   { title, events }: DraftOf<'line'>,
   charts: ReadonlyArray<Chart>,
 ): LineBlock | null {
+  // Weeks are only there when the question goes back further than a year.
+  const weeks = charts.find(
+    ({ frame, candles }) => frame === '1w' && candles.length >= YEARS,
+  )
   const days = charts.find(({ frame }) => frame === '1d')
-  if (!days || days.candles.length < 30) return null
-  const bars = toOldestFirst(days.candles).slice(-366)
+  const read = weeks ?? days
+  if (!read || read.candles.length < 30) return null
+  const bars = toOldestFirst(read.candles).slice(-366)
   const [first] = bars
   const last = bars.at(-1)!
   return {

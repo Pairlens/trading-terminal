@@ -46,7 +46,7 @@ function Frame({
   title,
   children,
 }: {
-  look: 'cream' | 'iris'
+  look: 'cream' | 'research'
   small: string
   title: string
   children: ReactNode
@@ -126,7 +126,7 @@ function AgainMoment({
   const before = previous ? researchEntry(previous) : undefined
   return (
     <Frame
-      look="iris"
+      look="research"
       small={askTitle(t, ask, language)}
       title={t('researchPage.phone.again')}
     >

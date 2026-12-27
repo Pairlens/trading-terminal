@@ -6,7 +6,8 @@ import type { ResearchEntry } from '@/stores/research-store'
 /** What a report writes in the notifications. */
 export const RESEARCH_EVENT = 'research.report'
 
-export type ResearchNewsKind = 'done' | 'changed' | 'failed' | 'out'
+export type ResearchNewsKind =
+  'done' | 'changed' | 'failed' | 'out' | 'answered'
 
 export type ResearchNews = {
   kind: ResearchNewsKind
@@ -15,9 +16,11 @@ export type ResearchNews = {
 }
 
 function newsOf(entry: ResearchEntry): ResearchNews | null {
-  const { status, readAt, finishedAt, askedAt, out, outSeen, next } = entry
+  const { status, readAt, finishedAt, askedAt, out, outSeen, next, answered } =
+    entry
   // A newer look says it better.
   if (out && !outSeen && !next) return { kind: 'out', entry, at: out.at }
+  if (answered) return { kind: 'answered', entry, at: answered.at }
   if (readAt) return null
   const at = finishedAt ?? askedAt
   if (status === 'failed') return { kind: 'failed', entry, at }

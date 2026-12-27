@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { RECIPES, questionsFor } from '../ask'
 import { addTokens, wordsToTry } from '../gather'
-import { firstSearches, pageAllowed, withSites } from '../searches'
+import { firstSearches, pageAllowed, searchLine, withSites } from '../searches'
 import { askOf, coin, company } from './fixtures'
 import type { AskAbout } from '../ask'
 import type { FoundToken } from '../report'
@@ -16,7 +16,18 @@ describe('the first searches', () => {
   test('two to four for every question, as many as a provider runs', () => {
     const abouts: Array<AskAbout> = [
       nvda,
-      { kind: 'one', ...coin('SOL') },
+      { kind: 'one', ...company('SPY') },
+      ...['BTC', 'SOL', 'HYPE', 'USDC', 'XAUT', 'DOGE', 'EUR', 'WHO'].map(
+        (base) => ({ kind: 'one' as const, ...coin(base) }),
+      ),
+      {
+        kind: 'one',
+        ref: { cls: 'perp', market: 'x', id: 'A-B-B' },
+        name: 'A',
+      },
+      { kind: 'one', ref: { cls: 'dex', market: 'x', id: 'a-SOL' }, name: 'A' },
+      { kind: 'one', ref: { cls: 'nft', market: 'x', id: '0x1' }, name: 'A' },
+      { kind: 'group', name: 'Us', members: [company('A'), company('B')] },
       { kind: 'group', name: 'Mine', members: [coin('A'), coin('B')] },
       { kind: 'topic', words: 'penguins' },
     ]
@@ -43,6 +54,23 @@ describe('the first searches', () => {
     expect(objective).toContain(words)
     expect(search_queries!.join(' ')).toContain('December 2026')
     expect(search_queries!.join(' ')).not.toContain('crypto')
+  })
+
+  test('a question as long as a paragraph is searched for by its start', () => {
+    const words =
+      'Compare the leaders in quantum computing hardware over the next five years. Cover their technical progress, what they are worth, what could move them, the risks, and lean on filings and papers rather than on the press, please.'
+    const { objective, search_queries } = firstSearches(
+      askOf({ about: { kind: 'topic', words }, question: 'own', words }),
+      words,
+      now,
+    )!
+    expect(search_queries![0]).toBe(
+      'Compare the leaders in quantum computing hardware over the next five years.',
+    )
+    for (const query of search_queries!) expect(query.length).toBeLessThan(200)
+    // Whoever can read the whole question still gets it.
+    expect(objective).toContain('filings and papers')
+    expect(searchLine('word '.repeat(80)).length).toBeLessThanOrEqual(160)
   })
 
   test('nothing leaves when only the terminal may be read', () => {

@@ -10,6 +10,7 @@
  */
 import { computeSignals } from '@pairlens/strategy-engine'
 import { against, chartFacts } from './chart-facts'
+import { stockBehind } from './kinds'
 import { baseOf } from './subject'
 
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
@@ -54,7 +55,7 @@ export type Evidence = {
   facts: Array<Fact>
   /** Articles, which can be quoted like any page. */
   news: Array<WebSearchResult>
-  /** The longest frame first. */
+  /** The one a chart is read by first, the shortest last. */
   charts?: Array<Chart>
   /** The day a company reports next, as midnight UTC of that date. */
   numbersAt?: number | null
@@ -149,7 +150,7 @@ export async function within<T>(read: Promise<T>): Promise<T | null> {
 
 // ── What is read, per kind of instrument ─────────────────────────────
 
-type Read = {
+export type Read = {
   title: string
   tool: string
   input: Record<string, unknown>
@@ -221,9 +222,17 @@ const MOOD: Read = {
   input: {},
 }
 
+/** The share that a coin or a perpetual stands for, when it does. */
+const stockOf = (subject: ResearchSubject) =>
+  subject.cls === 'spot' || subject.cls === 'perp'
+    ? stockBehind(baseOf(subject), subject.cls)
+    : null
+
 function cryptoReads(subject: ResearchSubject): Array<Read> {
   const base = baseOf(subject)
   const { cls, id, market } = subject
+  const stock = stockOf(subject)
+  if (stock) return [bookOf(market, id), ...stockReads(stock)]
   const ownVenue = cls === 'perp' && LIQUIDATION_VENUES.includes(market)
   return [
     bookOf(market, id),
@@ -278,6 +287,36 @@ function cryptoReads(subject: ResearchSubject): Array<Read> {
   ]
 }
 
+const stockReads = (symbol: string): Array<Read> => [
+  {
+    title: 'The company: size, margins, growth, valuation, next report',
+    tool: 'get_company_fundamentals',
+    input: { symbol },
+    keep: ({ fundamentals, nextEarnings }) => ({
+      fundamentals,
+      nextEarnings,
+    }),
+  },
+  {
+    title: 'What insiders filed (Form 4)',
+    tool: 'get_insider_activity',
+    input: { symbol, limit: 10 },
+    keep: ({ summary, transactions }) => ({ summary, transactions }),
+  },
+  {
+    title: 'What it is',
+    tool: 'get_asset_overview',
+    input: { symbol },
+    keep: overviewOf,
+  },
+  {
+    title: 'The trading session',
+    tool: 'get_market_session',
+    input: {},
+  },
+  MACRO,
+]
+
 /** The profile without its pictures, its links and the raw answer. */
 function overviewOf({ overview }: { overview: Record<string, unknown> }) {
   if (!overview) return null
@@ -313,35 +352,7 @@ const READS: Record<
     },
     MOOD,
   ],
-  stocks: ({ id }) => [
-    {
-      title: 'The company: size, margins, growth, valuation, next report',
-      tool: 'get_company_fundamentals',
-      input: { symbol: id },
-      keep: ({ fundamentals, nextEarnings }) => ({
-        fundamentals,
-        nextEarnings,
-      }),
-    },
-    {
-      title: 'What insiders filed (Form 4)',
-      tool: 'get_insider_activity',
-      input: { symbol: id, limit: 10 },
-      keep: ({ summary, transactions }) => ({ summary, transactions }),
-    },
-    {
-      title: 'What the company is',
-      tool: 'get_asset_overview',
-      input: { symbol: id },
-      keep: overviewOf,
-    },
-    {
-      title: 'The trading session',
-      tool: 'get_market_session',
-      input: {},
-    },
-    MACRO,
-  ],
+  stocks: ({ id }) => stockReads(id),
   prediction: ({ market, leg }) => (leg ? [bookOf(market, leg)] : []),
   nft: ({ market, id }) => [
     {
@@ -353,9 +364,10 @@ const READS: Record<
 }
 
 /** What an asset is held up against, on the same venue. */
-function benchmarkOf({ cls, id }: ResearchSubject): string | null {
+function benchmarkOf(subject: ResearchSubject): string | null {
+  const { cls, id } = subject
   if (cls === 'stocks') return id === 'SPY' ? null : 'SPY'
-  if (cls !== 'spot' && cls !== 'perp') return null
+  if ((cls !== 'spot' && cls !== 'perp') || stockOf(subject)) return null
   const [base, ...quote] = id.split('-')
   return base === 'BTC' ? null : ['BTC', ...quote].join('-')
 }
@@ -369,6 +381,10 @@ export function knownName(subject: ResearchSubject): string | null {
     ? baseOf(subject)
     : null
 }
+
+/** What the world writes about it as: TSLA, where a venue lists TSLAX. */
+export const writtenAs = (subject: ResearchSubject): string | null =>
+  stockOf(subject) ?? knownName(subject)
 
 /** The rest are named by an address or an id, so somebody has to be asked. */
 async function identify(
@@ -504,30 +520,47 @@ export type GatherOptions = {
   pricesOnly?: boolean
   /** A look at the bars of four hours too. */
   fourHours?: boolean
+  /** The years before this one too, week by week. */
+  weeks?: boolean
   signal?: AbortSignal
 }
+
+/** What one of the assistant's own reads answers, or null. */
+export async function readWith(
+  tools: ToolSet,
+  { tool, input }: Pick<Read, 'tool' | 'input'>,
+  signal?: AbortSignal,
+): Promise<unknown> {
+  const execute = (tools[tool] as Tool<any, any> | undefined)?.execute
+  if (!execute) return null
+  const answer = await within(
+    Promise.resolve(
+      execute(input, {
+        toolCallId: `research-${tool}`,
+        messages: [],
+        abortSignal: signal,
+        context: undefined,
+      }),
+    ),
+  )
+  return isRefusal(answer) ? null : answer
+}
+
+/** As many weeks as most venues hand out in two goes: some six years. */
+const WEEKS = 320
 
 export async function gatherEvidence(
   deps: AssistantDeps,
   tools: ToolSet,
   given: ResearchSubject,
-  { pricesOnly = false, fourHours = false, signal }: GatherOptions = {},
+  {
+    pricesOnly = false,
+    fourHours = false,
+    weeks = false,
+    signal,
+  }: GatherOptions = {},
 ): Promise<Evidence> {
-  const ask = async ({ tool, input }: Read): Promise<unknown> => {
-    const execute = (tools[tool] as Tool<any, any> | undefined)?.execute
-    if (!execute) return null
-    const answer = await within(
-      Promise.resolve(
-        execute(input, {
-          toolCallId: `research-${tool}`,
-          messages: [],
-          abortSignal: signal,
-          context: undefined,
-        }),
-      ),
-    )
-    return isRefusal(answer) ? null : answer
-  }
+  const ask = (read: Read) => readWith(tools, read, signal)
 
   const known = await identify(deps, given, ask)
   const subject = known.leg ? { ...given, leg: known.leg } : given
@@ -539,12 +572,15 @@ export async function gatherEvidence(
     count: number,
   ) => (pair ? readBars(deps, market, pair, frame, count) : [])
 
+  const [longest, ...shorter] = CHARTS[cls]
   const frames: Array<[Timeframe, number]> = [
-    ...CHARTS[cls],
+    longest,
+    ...(weeks ? [['1w', WEEKS] satisfies [Timeframe, number]] : []),
+    ...shorter,
     ...(fourHours ? [['4h', 200] satisfies [Timeframe, number]] : []),
   ]
   const benchmark = benchmarkOf(subject)
-  const symbol = knownName(subject)
+  const symbol = writtenAs(subject)
   let numbersAt: number | null = null
   const [charts, standard, answers, articles] = await Promise.all([
     Promise.all(

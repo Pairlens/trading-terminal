@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { currentTool, isEmptyWork, toolSubject } from '../work'
+import { currentTool, isEmptyWork, thoughtPieces, toolSubject } from '../work'
 import type { WorkItem } from '../work'
 import type { NormalizedToolPart } from '@/components/copilot/tool-part'
 import type { UIMessage } from 'ai'
@@ -144,5 +144,37 @@ describe('thinking and tool calls fold into one line', () => {
     expect(isEmptyWork([thought(''), tool('wait', 'output-available')])).toBe(
       false,
     )
+  })
+})
+
+describe('what it thought', () => {
+  const said = (text: string) =>
+    thoughtPieces(text).map((piece) => [piece.as, piece.text])
+
+  test('a title in asterisks is a title, wherever the step before it ended', () => {
+    expect(
+      said(
+        '**Calculating the EMA**\n\nI need 20 bars.**Reading the book**\n\nIt is thin.',
+      ),
+    ).toEqual([
+      ['title', 'Calculating the EMA'],
+      ['plain', 'I need 20 bars.'],
+      ['title', 'Reading the book'],
+      ['plain', 'It is thin.'],
+    ])
+  })
+
+  test('a word in the middle of a sentence stays in it', () => {
+    expect(said('The **RSI** is at 31.')).toEqual([
+      ['plain', 'The '],
+      ['strong', 'RSI'],
+      ['plain', ' is at 31.'],
+    ])
+  })
+
+  test('nobody sees the asterisks of a title that is still arriving', () => {
+    for (const text of ['It is thin.\n\n**', '**Calcul', '**Calculating*'])
+      expect(JSON.stringify(said(text))).not.toContain('*')
+    expect(said('2 * 3 is 6')).toEqual([['plain', '2 * 3 is 6']])
   })
 })

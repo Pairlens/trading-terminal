@@ -23,7 +23,7 @@ import { RECIPES, readsPricesOnly } from './ask'
 import { buildReport, priceNow } from './build-report'
 import { depthOf } from './depth'
 import { readDraft } from './draft'
-import { YEAR, knownName, readVenueBars } from './evidence'
+import { YEAR, readVenueBars, writtenAs } from './evidence'
 import { addTokens, gatherFor, searchTokens } from './gather'
 import { settleGoodUntil } from './good-until'
 import { keepKnownLinks } from './known-links'
@@ -142,7 +142,7 @@ export async function runResearch({
       ? ask.about.words
       : ask.about.kind === 'group'
         ? ask.about.name
-        : (knownName(ask.about.ref) ?? (await gathering).evidence.name)
+        : (writtenAs(ask.about.ref) ?? (await gathering).evidence.name)
   const library = new Library(pageAllowed(ask, name))
   if (kept) library.restore(kept.pages)
   const first = kept ? null : firstSearches(ask, name)
@@ -167,12 +167,6 @@ export async function runResearch({
     evidence.searched = kept.searched
   }
   stopIfAsked()
-  if (
-    evidence.facts.length === 0 &&
-    library.size === 0 &&
-    !evidence.tokens?.length
-  )
-    throw new NothingToGoOnError(`Nothing could be read about ${name}.`)
 
   // Awaited: the bundled providers load their AI SDK on first use rather
   // than at boot, so the model arrives a promise the first time round.
@@ -237,6 +231,13 @@ export async function runResearch({
     }
     keep(true)
   }
+
+  // Only now: what the first searches did not find, a model may have.
+  if (
+    evidence.facts.length + findings.facts.length + library.size === 0 &&
+    !evidence.tokens?.length
+  )
+    throw new NothingToGoOnError(`Nothing could be read about ${name}.`)
 
   // ── Writing ──
   onEvent?.({ kind: 'step', step: 'writing' })
@@ -331,10 +332,10 @@ function neighbour(
  * asked, never whoever answers for it: another coin with the same letters
  * would put a move in the report that never happened.
  */
-async function barsAround(
+export async function barsAround(
   deps: AssistantDeps,
   ask: ResearchAsk,
-  { blocks }: ReportDraft,
+  { blocks }: Pick<ReportDraft, 'blocks'>,
   evidence: Evidence,
 ): Promise<Array<Around>> {
   const { about } = ask
@@ -475,7 +476,7 @@ async function write(
 }
 
 /** For an AI plugin from outside that offers no model, only answers. */
-function writeThroughPlugin(
+export function writeThroughPlugin(
   provider: PluginInstance,
   instructions: string,
   conversation: Array<ModelMessage & { content: string }>,

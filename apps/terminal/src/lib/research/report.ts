@@ -11,6 +11,7 @@
  * from it.
  */
 import type { AiEffort } from '@pairlens/shared/ai-models'
+import type { AiProviderErrorKind } from '@/lib/analytics-events'
 import type { Timeframe } from '@pairlens/shared/types'
 import type { AskInstrument, ResearchAsk } from './ask'
 import type { ResearchSource } from './web'
@@ -81,7 +82,7 @@ export type SplitBlock = {
   cited: Array<Cited>
 }
 
-/** A year of closes, with what happened written next to it. */
+/** A year of closes or several, with what happened written next to it. */
 export type LineBlock = {
   kind: 'line'
   title: string
@@ -190,7 +191,13 @@ export type FindsBlock = {
 
 export type FactsBlock = {
   kind: 'facts'
-  facts: Array<{ label: string; value: string; text: string }>
+  /** Without pages in the reports of 0.11.0. */
+  facts: Array<{
+    label: string
+    value: string
+    text: string
+    cited?: Array<Cited>
+  }>
 }
 
 export type TextBlock = {
@@ -301,4 +308,36 @@ export type ResearchReport = ReportBody & {
   sources: Array<ResearchSource>
   /** The things around the subject that trade here. */
   members: Array<AskInstrument>
+  /** What somebody asked about it afterwards, the oldest first. */
+  asked?: Array<FollowUp>
+}
+
+export type ResearchFailure = {
+  /** `nothing`: neither the terminal nor the web had a word about it. */
+  kind: AiProviderErrorKind | 'nothing' | 'interrupted'
+  /** What the provider said, in its words. */
+  reason?: string
+}
+
+// ── What was asked about it ──────────────────────────────────────────
+
+/** Words, or one more thing to look at, in the order they were written. */
+export type AnswerPiece = { kind: 'words'; text: string } | ReportBlock
+
+/** A question about a report. Its answer is a part of the report. */
+export type FollowUp = {
+  id: string
+  question: string
+  /** The block it is about, by its place. Left out: about all of it. */
+  at?: number
+  askedAt: number
+  finishedAt?: number
+  /** `waiting`: no AI is connected. */
+  status: 'working' | 'done' | 'failed' | 'waiting'
+  ai: ReportAi | null
+  pieces: Array<AnswerPiece>
+  /** Pages and instruments the report itself did not have. */
+  sources: Array<ResearchSource>
+  members: Array<AskInstrument>
+  failure?: ResearchFailure
 }

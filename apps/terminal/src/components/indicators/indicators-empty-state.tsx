@@ -26,16 +26,19 @@ import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 
 const HUE = 'var(--section-indicators)'
 
+/** Six in a row, and three. */
+const INDICATOR = 'aspect-[2.1] max-h-[17vh] min-h-[104px]'
+const STRATEGY = 'aspect-[3.6] max-h-[20vh] min-h-[124px]'
+
 /** The words on a card are enough here; what the script imports is not. */
-const card = (template: StarterTemplate, width: number, height: number) => ({
+const card = (template: StarterTemplate, className: string) => ({
   ...template,
   chips: [],
   picture: (
     <ScriptPicture
       kind={SCRIPT_PICTURES[template.id]}
       hue={HUE}
-      width={width}
-      height={height}
+      className={className}
     />
   ),
 })
@@ -48,11 +51,11 @@ export function IndicatorsEmptyState({ onImport }: { onImport: () => void }) {
   const indicators = useMemo(() => indicatorTemplates(t), [t])
   const strategies = useMemo(() => botTemplates(t), [t])
   const indicatorCards = useMemo(
-    () => indicators.map((template) => card(template, 220, 96)),
+    () => indicators.map((template) => card(template, INDICATOR)),
     [indicators],
   )
   const strategyCards = useMemo(
-    () => strategies.map((template) => card(template, 440, 84)),
+    () => strategies.map((template) => card(template, STRATEGY)),
     [strategies],
   )
 

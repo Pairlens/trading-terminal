@@ -107,8 +107,8 @@ export function FindsView({ block }: { block: FindsBlock }) {
             width={width - box.x - 4}
             height={up(SELLABLE.pool) - box.y}
             rx={10}
-            fill="color-mix(in srgb, var(--field-iris) 18%, transparent)"
-            stroke="var(--field-iris)"
+            fill="color-mix(in srgb, var(--section-research) 18%, transparent)"
+            stroke="var(--section-research)"
             strokeWidth={2}
             strokeDasharray="6 5"
           />

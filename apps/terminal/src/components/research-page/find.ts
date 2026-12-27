@@ -80,6 +80,15 @@ export function fromRef(
   return token && { ref, name: token.symbol }
 }
 
+/** Everything is priced in USDC, and who types it asks about USDC. */
+export function onlyPricedIn({ base, quote }: Instrument, typed: string) {
+  const wanted = typed.trim().toLowerCase()
+  return (
+    quote.toLowerCase().startsWith(wanted) &&
+    !base.toLowerCase().includes(wanted)
+  )
+}
+
 const sameThing = (about: AskInstrument) =>
   askKey({
     about: { kind: 'one', ...about },

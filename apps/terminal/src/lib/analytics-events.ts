@@ -244,6 +244,18 @@ export interface AnalyticsEvents {
     asked: boolean
     duration_ms: number
   }
+  /**
+   * Somebody asked something about a report they have, about all of it or
+   * from one of its blocks. `question` is what the report itself answers.
+   * Never the words. */
+  research_follow_up_asked: { question: string; of: 'report' | 'block' }
+  /** Its answer ended, and how many drawings it has. */
+  research_follow_up_answered: {
+    outcome: 'success' | 'error'
+    question: string
+    drawings: number
+    duration_ms: number
+  }
   /** There was a report already and it still holds. Did they read that one, or
    * ask for a new one anyway? Tells whether the time a report holds is right. */
   research_existing_shown: { choice: 'read' | 'new'; from: 'page' | 'chat' }

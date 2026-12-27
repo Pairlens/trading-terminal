@@ -114,7 +114,7 @@ const withoutEmpty = <T extends { symbol?: string }>(side: T): T => ({
   symbol: side.symbol || undefined,
 })
 
-function buildBlock(
+export function buildBlock(
   block: DraftBlock,
   { ask, evidence, library, around, now }: BuildContext,
 ): ReportBlock | null {
@@ -154,8 +154,12 @@ function buildBlock(
           cited: cite(sources),
         })),
       }
-    case 'facts':
-      return block
+    case 'facts': {
+      const facts = block.facts
+        .map(({ sources, ...fact }) => ({ ...fact, cited: cite(sources) }))
+        .filter(({ cited }) => cited.length > 0)
+      return facts.length > 0 ? { kind: 'facts', facts } : null
+    }
     case 'text': {
       const { sources, ...text } = block
       return { ...text, cited: cite(sources) }
@@ -186,7 +190,7 @@ function buildBlock(
 // ── Where to go from here ────────────────────────────────────────────
 
 /** Everything the report names that has a chart here, the subject first. */
-function membersOf({ ask, evidence, around }: BuildContext) {
+export function membersOf({ ask, evidence, around }: BuildContext) {
   const { about } = ask
   const named = new Map<string, AskInstrument>()
   const add = (instrument: AskInstrument) =>

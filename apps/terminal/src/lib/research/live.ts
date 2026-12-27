@@ -119,6 +119,38 @@ type LiveStore = {
   end: (id: string) => void
 }
 
+/** An answer to a question about a report, as far as it got. */
+export type AnswerLive = {
+  text: string
+  /** What it is looking for, or the page it has open. */
+  searching: string | null
+  reading: string | null
+}
+
+type AnswersLive = {
+  live: Record<string, AnswerLive>
+  /** Null ends it. */
+  tell: (id: string, step: Partial<AnswerLive> | null) => void
+}
+
+const SILENT: AnswerLive = { text: '', searching: null, reading: null }
+
+export const useAnswersLive = create<AnswersLive>((set) => ({
+  live: {},
+  tell: (id, step) =>
+    set(({ live: { [id]: before, ...live } }) => ({
+      live: step
+        ? {
+            ...live,
+            [id]: {
+              ...(before ?? SILENT),
+              ...step,
+            },
+          }
+        : live,
+    })),
+}))
+
 /** The state after an event. */
 function after(
   live: ResearchLive,

@@ -5,7 +5,7 @@ group: traders
 parent: automation
 order: 2
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 27 DEC 2026
 readTime: 7 min read
 ---
 
@@ -105,7 +105,8 @@ has arrived since you last looked.
 
 **See all** opens the full history, grouped by day, back to the last 200 firings.
 The Notifications page carries the recent ones under its list, so you can watch
-an alert work while you are editing it.
+an alert work while you are editing it. A long message is cut after a few lines
+in both places: press it to read the rest, and press again to fold it.
 
 The log is local to the machine and is deliberately not synced: it is a record
 of what this copy of Pairlens told you.

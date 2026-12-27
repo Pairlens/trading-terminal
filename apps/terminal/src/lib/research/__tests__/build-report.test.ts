@@ -89,6 +89,26 @@ describe('who says so', () => {
     expect((await claimWith('terminal'))?.figure).toBeDefined()
   })
 
+  test('of figures that stand alone, only those somebody measured', async () => {
+    const fact = (label: string, from?: string) => ({
+      label,
+      value: '1',
+      sources: from ? [from] : undefined,
+    })
+    const facts = async (...list: Array<object>) =>
+      (await build({ blocks: [{ kind: 'facts', facts: list }] })).report.blocks
+    const [block] = await facts(
+      fact('Read', PAGE),
+      fact('Measured', 'terminal'),
+      fact('Remembered'),
+      fact('Made up', 'https://evil.example'),
+    )
+    expect(
+      block.kind === 'facts' && block.facts.map(({ label }) => label),
+    ).toEqual(['Read', 'Measured'])
+    expect(await facts(fact('Remembered'))).toEqual([])
+  })
+
   test('a figure without a page is left out', async () => {
     const bars = (from: string) => ({
       blocks: [
