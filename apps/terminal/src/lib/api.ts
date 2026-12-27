@@ -33,6 +33,7 @@ import {
 import { createSessionTokenCache } from '@/lib/session-token'
 import { refuseSignedOutWrite } from '@/lib/signed-out-write'
 import { isDomainSyncEnabled } from '@/lib/sync/sync-preferences'
+import { sendPlugin, tellUnsent } from '@/lib/sync/unsent'
 import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
 import {
   hasSecretValues,
@@ -587,7 +588,12 @@ export const api = {
       config: stripSecretConfig(data.pluginId, data.config),
     }
     return isDomainSyncEnabled('plugins')
-      ? putPluginState(safe)
+      ? sendPlugin(safe.pluginId, () => putPluginState(safe)).catch(
+          (error: unknown) => {
+            tellUnsent()
+            throw error
+          },
+        )
       : Promise.resolve<PluginStateResponse>(safe)
   },
 

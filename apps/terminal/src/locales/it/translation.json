@@ -506,7 +506,7 @@
       "status": {
         "synced": "È tutto aggiornato.",
         "syncing": "Sincronizzazione…",
-        "error": "L’ultima sincronizzazione non è andata a buon fine. Riproverà alla tua prossima modifica.",
+        "error": "L’ultima sincronizzazione non è andata a buon fine. I tentativi continuano da soli.",
         "idle": "Per ora non c’è niente da inviare."
       },
       "domains": {

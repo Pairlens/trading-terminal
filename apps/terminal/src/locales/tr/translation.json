@@ -506,7 +506,7 @@
       "status": {
         "synced": "Her şey güncel.",
         "syncing": "Eşitleniyor…",
-        "error": "Son eşitleme tamamlanamadı. Bir sonraki değişikliğinde yeniden denenecek.",
+        "error": "Son eşitleme tamamlanamadı. Kendiliğinden yeniden denenmeye devam ediyor.",
         "idle": "Şu an gönderilecek bir şey yok."
       },
       "domains": {

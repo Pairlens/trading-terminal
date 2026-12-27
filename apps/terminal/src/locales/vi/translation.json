@@ -506,7 +506,7 @@
       "status": {
         "synced": "Mọi thứ đã được cập nhật.",
         "syncing": "Đang đồng bộ…",
-        "error": "Lần đồng bộ gần nhất không thành công. Sẽ thử lại ở thay đổi kế tiếp.",
+        "error": "Lần đồng bộ gần nhất không thành công. Ứng dụng sẽ tự động thử lại tiếp.",
         "idle": "Hiện chưa có gì để gửi."
       },
       "domains": {

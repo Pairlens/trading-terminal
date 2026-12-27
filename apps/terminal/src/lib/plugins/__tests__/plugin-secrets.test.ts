@@ -494,8 +494,10 @@ describe('every way out is covered', () => {
 
   test('the bulk re-upload strips them too', () => {
     const source = read('lib/sync/sync-coordinator.ts')
-    const resume = source.slice(source.indexOf('resumePluginStates(): '))
-    expect(resume.slice(0, 1600)).toContain('stripSecretConfig(')
+    const put = source.slice(source.indexOf('async putPlugin('))
+    expect(put.slice(0, 700)).toContain('stripSecretConfig(')
+    // It is the only way there.
+    expect(source.match(/`\/api\/plugins\//g)).toHaveLength(1)
   })
 
   test('activation is where the stored key comes back in', () => {

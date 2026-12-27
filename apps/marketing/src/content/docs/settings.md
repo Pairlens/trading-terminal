@@ -80,8 +80,10 @@ here.
 
 The switch at the top pauses everything without touching the switches below it,
 which is what you want for a machine you are borrowing. Under it is a live
-status line: syncing, up to date, nothing to send, or a failed attempt that will
-retry on your next change. If this version of Pairlens is too old for your
+status line: syncing, up to date, nothing to send, or an attempt that did not go
+through. A failed one is repeated by itself: after a few seconds, then less often,
+and right away when you are back online. What was still waiting when you closed
+Pairlens is sent the next time you open it. If this version of Pairlens is too old for your
 account, the line says so and puts the update next to it. See
 [updates](/docs/desktop-app#updates).
 

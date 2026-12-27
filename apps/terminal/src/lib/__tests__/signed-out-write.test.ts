@@ -46,11 +46,21 @@ describe('both transports ask first', () => {
   }
 
   test.each([
-    ['api.ts', 'export async function authFetch('],
-    ['sync/sync-coordinator.ts', 'private async fetch(path: string'],
-  ])('%s', (file, from) => {
+    [
+      'api.ts',
+      'export async function authFetch(',
+      'if (refused) return refused',
+    ],
+    // The sync only runs for somebody who is signed in, so no session means
+    // that it could not be read, and it tries again.
+    [
+      'sync/sync-coordinator.ts',
+      'private async fetch(path: string',
+      'if (!token) throw new OutOfReach(',
+    ],
+  ])('%s', (file, from, asking) => {
     const transport = body(file, from)
-    const asks = transport.indexOf('if (refused) return refused')
+    const asks = transport.indexOf(asking)
     const sends = transport.search(/await (?:fetch|appServerFetch)\(/)
     expect(asks).toBeGreaterThan(-1)
     expect(sends).toBeGreaterThan(asks)

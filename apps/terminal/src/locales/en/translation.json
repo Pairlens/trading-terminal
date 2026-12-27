@@ -506,7 +506,7 @@
       "status": {
         "synced": "Everything is up to date.",
         "syncing": "Syncing…",
-        "error": "The last sync did not go through. It will try again on your next change.",
+        "error": "The last sync did not go through. It keeps trying by itself.",
         "idle": "Nothing to send right now."
       },
       "domains": {

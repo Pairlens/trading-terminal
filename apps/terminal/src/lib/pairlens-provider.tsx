@@ -47,6 +47,7 @@ import { hasAppServer } from '@/lib/auth-client'
 import { useOptimisticSession } from '@/lib/session'
 import { sayBoardsReplaced } from '@/lib/sync/say-boards-replaced'
 import { SyncCoordinator } from '@/lib/sync/sync-coordinator'
+import { unsentPlugins } from '@/lib/sync/unsent'
 import {
   DynamicPaneRegistry,
   PaneRegistryContext,
@@ -1515,11 +1516,12 @@ export function PairlensProvider({
       const rest = queuePass(activateTheRest)
       if (askAccount) {
         const asked = getLedger()
+        const unsent = unsentPlugins()
         void api
           .getPluginStates()
           .then(async (states) => {
             if (destroyed) return
-            const changed = takeAccountStates(states, asked)
+            const changed = takeAccountStates(states, asked, unsent)
             if (states.some((state) => state.pluginId === 'basic-symbols')) {
               api.removePluginState('basic-symbols').catch(() => {})
             }

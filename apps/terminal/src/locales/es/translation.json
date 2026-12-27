@@ -506,7 +506,7 @@
       "status": {
         "synced": "Todo está al día.",
         "syncing": "Sincronizando…",
-        "error": "La última sincronización no se completó. Se reintentará con tu próximo cambio.",
+        "error": "La última sincronización no se completó. Se sigue intentando de forma automática.",
         "idle": "No hay nada que enviar por ahora."
       },
       "domains": {

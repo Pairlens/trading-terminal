@@ -66,6 +66,7 @@ if (bridge) {
     if (!event.key?.startsWith('pairlens:') || event.newValue === null) return
     if (event.key.startsWith('pairlens:sync-ts:')) return
     if (event.key.startsWith('pairlens:sync-seen:')) return
+    if (event.key.startsWith('pairlens:sync-unsent:')) return
     const key = event.key.slice('pairlens:'.length)
     if (isBridgeBlocked(key)) return
     try {
