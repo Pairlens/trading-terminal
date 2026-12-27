@@ -10,6 +10,12 @@
  *
  * Loaded in every window so the editor works anywhere, but only the leader
  * window's runtime acts on it — see `lib/bots/bot-runtime.ts`.
+ *
+ * Every window can change a bot, and so can the runtime when it stops one. A
+ * window that saved its whole list over the others' could switch a bot back on
+ * that had just been stopped. So what another window says is put together with
+ * what this one knows, bot by bot: the newest change counts, and whether it is
+ * on is kept apart from the rest (`together`).
  */
 import { create } from 'zustand'
 
@@ -20,6 +26,7 @@ import type {
   BotSizing,
 } from '@pairlens/bot-engine/types'
 import { emitWrite, onHydrate } from '@/lib/sync/sync-channel'
+import { printOf } from '@/lib/value-print'
 
 const STORAGE_KEY = 'pairlens:bots'
 const SYNC_KEY = 'bots'
@@ -49,6 +56,15 @@ function loadFromStorage(): Array<BotDefinition> {
   return []
 }
 
+/** Later than what it answers, also when the clock was turned back. */
+const after = (known: number): number => Math.max(Date.now(), known + 1)
+
+const switched = (bot: BotDefinition, enabled: boolean): BotDefinition => ({
+  ...bot,
+  enabled,
+  switchedAt: after(bot.switchedAt ?? 0),
+})
+
 /**
  * A live bot never resumes by itself across an app restart.
  *
@@ -56,23 +72,33 @@ function loadFromStorage(): Array<BotDefinition> {
  * were reading the release notes is the kind of surprise this feature cannot
  * afford. Paper bots resume freely — nothing is at stake.
  *
- * Only for a restart. A second window reads the same bots while the first one
- * runs them, and hears of every change there. When it did this to those too,
- * a live bot armed in one window never ran in the other, and the next change
- * switched it off for both.
+ * Only for a restart, or when the window that ran the bots is gone. A second
+ * window reads the same bots while the first one runs them, and hears of every
+ * change there. When it did this to those too, a live bot armed in one window
+ * never ran in the other, and the next change switched it off for both.
  */
 function waitForRearm(bot: BotDefinition): BotDefinition {
   if (bot.mode !== 'live' || !bot.enabled) return bot
-  return { ...bot, enabled: false, needsRearm: true }
+  return { ...switched(bot, false), needsRearm: true }
 }
 
-function saveToStorage(bots: Array<BotDefinition>) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(bots))
-  } catch {
-    // Ignore quota errors
+/** What two windows know of one bot. The same whichever comes first. */
+function together(a: BotDefinition, b: BotDefinition): BotDefinition {
+  const isB =
+    a.updatedAt === b.updatedAt
+      ? printOf(b) > printOf(a)
+      : b.updatedAt > a.updatedAt
+  const [atA, atB] = [a.switchedAt ?? 0, b.switchedAt ?? 0]
+  const last = atA > atB ? a : b
+  return {
+    ...(isB ? b : a),
+    // In the same moment off wins. A tab still open on 0.12 or older does not
+    // say when, so it can stop a bot of ours but not start one.
+    enabled: atA === atB ? a.enabled && b.enabled : last.enabled,
+    needsRearm:
+      atA === atB ? a.needsRearm || b.needsRearm || undefined : last.needsRearm,
+    switchedAt: last.switchedAt,
   }
-  emitWrite(SYNC_KEY, bots)
 }
 
 type BotsStore = {
@@ -104,118 +130,139 @@ type BotsStore = {
   holdAfterRestart: () => void
   /** Panic button: disarm everything at once. */
   stopAll: () => void
+  /** Another window changed something, and this is its whole list. */
+  hear: (value: unknown) => void
 }
 
-/** Whether this window has done what a restart asks for. */
-let held = false
+/**
+ * One window's copy. `tell` hands its list to the other windows. Only a test
+ * makes a second one.
+ */
+export function createBotsStore(tell: (bots: Array<BotDefinition>) => void) {
+  /** Whether this window has done what a restart asks for. */
+  let held = false
+  /** An id is never used twice, so what is deleted here stays deleted. */
+  const deleted = new Set<string>()
 
-export const useBotsStore = create<BotsStore>((set, get) => ({
-  bots: [],
-  loaded: false,
-
-  load() {
-    if (get().loaded) return
-    set({ bots: loadFromStorage(), loaded: true })
-  },
-
-  createBot(input) {
-    const id = crypto.randomUUID()
-    const now = Date.now()
-    const bot: BotDefinition = {
-      id,
-      name: input.name,
-      scriptId: input.scriptId,
-      params: input.params ?? {},
-      market: input.market,
-      pair: input.pair.toUpperCase(),
-      timeframe: input.timeframe,
-      mode: 'paper',
-      sizing: input.sizing ?? DEFAULT_SIZING,
-      guards: input.guards ?? DEFAULT_GUARDS,
-      enabled: false,
-      createdAt: now,
-      updatedAt: now,
+  return create<BotsStore>((set, get) => {
+    function save(bots: Array<BotDefinition>) {
+      set({ bots })
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(bots))
+      } catch {
+        // No room: the other windows still hear of it.
+      }
+      tell(bots)
     }
-    const next = [bot, ...get().bots]
-    set({ bots: next })
-    saveToStorage(next)
-    return id
-  },
 
-  updateBot(id, patch) {
-    const next = get().bots.map((bot) =>
-      bot.id === id ? { ...bot, ...patch, updatedAt: Date.now() } : bot,
-    )
-    set({ bots: next })
-    saveToStorage(next)
-  },
-
-  deleteBot(id) {
-    const next = get().bots.filter((bot) => bot.id !== id)
-    set({ bots: next })
-    saveToStorage(next)
-  },
-
-  duplicateBot(id, name) {
-    const source = get().bots.find((bot) => bot.id === id)
-    if (!source) return null
-    const newId = crypto.randomUUID()
-    const now = Date.now()
-    // A copy is always off and always paper, whatever the original was doing.
-    const copy: BotDefinition = {
-      ...source,
-      id: newId,
-      name,
-      mode: 'paper',
-      enabled: false,
-      needsRearm: undefined,
-      createdAt: now,
-      updatedAt: now,
+    function change(id: string, how: (bot: BotDefinition) => BotDefinition) {
+      save(get().bots.map((bot) => (bot.id === id ? how(bot) : bot)))
     }
-    const next = [copy, ...get().bots]
-    set({ bots: next })
-    saveToStorage(next)
-    return newId
-  },
 
-  setEnabled(id, enabled) {
-    const next = get().bots.map((bot) =>
-      bot.id === id
-        ? {
-            ...bot,
-            enabled,
-            needsRearm: enabled ? undefined : bot.needsRearm,
-            updatedAt: Date.now(),
-          }
-        : bot,
-    )
-    set({ bots: next })
-    saveToStorage(next)
-  },
+    return {
+      bots: [],
+      loaded: false,
 
-  holdAfterRestart() {
-    if (held) return
-    held = true
-    const bots = get().bots
-    const next = bots.map(waitForRearm)
-    if (next.every((bot, i) => bot === bots[i])) return
-    set({ bots: next })
-    saveToStorage(next)
-  },
+      load() {
+        if (get().loaded) return
+        set({ bots: loadFromStorage(), loaded: true })
+      },
 
-  stopAll() {
-    const next = get().bots.map((bot) =>
-      bot.enabled ? { ...bot, enabled: false, updatedAt: Date.now() } : bot,
-    )
-    set({ bots: next })
-    saveToStorage(next)
-  },
-}))
+      createBot(input) {
+        const id = crypto.randomUUID()
+        const now = Date.now()
+        const bot: BotDefinition = {
+          id,
+          name: input.name,
+          scriptId: input.scriptId,
+          params: input.params ?? {},
+          market: input.market,
+          pair: input.pair.toUpperCase(),
+          timeframe: input.timeframe,
+          mode: 'paper',
+          sizing: input.sizing ?? DEFAULT_SIZING,
+          guards: input.guards ?? DEFAULT_GUARDS,
+          enabled: false,
+          createdAt: now,
+          updatedAt: now,
+        }
+        save([bot, ...get().bots])
+        return id
+      },
 
-// Cross-window / cloud-merge hydration: in-memory only, so the writer's own
-// persist isn't echoed back as a second write.
+      updateBot: (id, patch) =>
+        change(id, (bot) => ({
+          ...bot,
+          ...patch,
+          ...('enabled' in patch || 'needsRearm' in patch
+            ? { switchedAt: after(bot.switchedAt ?? 0) }
+            : {}),
+          updatedAt: after(bot.updatedAt),
+        })),
+
+      deleteBot(id) {
+        deleted.add(id)
+        save(get().bots.filter((bot) => bot.id !== id))
+      },
+
+      duplicateBot(id, name) {
+        const source = get().bots.find((bot) => bot.id === id)
+        if (!source) return null
+        const newId = crypto.randomUUID()
+        const now = Date.now()
+        // A copy is always off and always paper, whatever the original was doing.
+        const copy: BotDefinition = {
+          ...source,
+          id: newId,
+          name,
+          mode: 'paper',
+          enabled: false,
+          needsRearm: undefined,
+          switchedAt: undefined,
+          createdAt: now,
+          updatedAt: now,
+        }
+        save([copy, ...get().bots])
+        return newId
+      },
+
+      setEnabled: (id, enabled) =>
+        change(id, (bot) => ({
+          ...switched(bot, enabled),
+          needsRearm: enabled ? undefined : bot.needsRearm,
+        })),
+
+      holdAfterRestart() {
+        if (held) return
+        held = true
+        const bots = get().bots
+        const next = bots.map(waitForRearm)
+        if (next.some((bot, i) => bot !== bots[i])) save(next)
+      },
+
+      stopAll: () =>
+        save(
+          get().bots.map((bot) => (bot.enabled ? switched(bot, false) : bot)),
+        ),
+
+      hear(value) {
+        if (!Array.isArray(value)) return
+        const theirs = value as Array<BotDefinition>
+        const mine = new Map(get().bots.map((bot) => [bot.id, bot]))
+        const bots = theirs
+          .filter((bot) => !deleted.has(bot.id))
+          .map((bot) => together(mine.get(bot.id) ?? bot, bot))
+        // Whoever knew more tells the others.
+        if (printOf(bots) !== printOf(theirs)) save(bots)
+        else set({ bots })
+        set({ loaded: true })
+      },
+    }
+  })
+}
+
+export const useBotsStore = createBotsStore((bots) => emitWrite(SYNC_KEY, bots))
+
 onHydrate((key, value) => {
-  if (key === SYNC_KEY && Array.isArray(value)) {
-    useBotsStore.setState({ bots: value, loaded: true })
-  }
+  if (key === SYNC_KEY) useBotsStore.getState().hear(value)
 })
