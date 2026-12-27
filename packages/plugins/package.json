@@ -86,10 +86,10 @@
     "./test-utils/*": "./src/test-utils/*.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.121",
-    "@ai-sdk/openai": "^4.0.136",
-    "@ai-sdk/openai-compatible": "^3.0.106",
-    "@ai-sdk/provider": "^4.0.41",
+    "@ai-sdk/anthropic": "^4.0.128",
+    "@ai-sdk/openai": "^4.0.144",
+    "@ai-sdk/openai-compatible": "^3.0.112",
+    "@ai-sdk/provider": "^4.0.43",
     "@pairlens/market-engine": "workspace:*",
     "@pairlens/plugin-system": "workspace:*",
     "@pairlens/shared": "workspace:*",
@@ -99,7 +99,7 @@
     "bs58": "^6.0.0",
     "ccxt": "4.5.97",
     "protobufjs": "^7.6.6",
-    "viem": "^2.58.13"
+    "viem": "^2.58.15"
   },
   "devDependencies": {
     "bun-types": "~1.5.0",

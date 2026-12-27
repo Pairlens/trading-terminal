@@ -47,7 +47,7 @@ jobs:
     environment: plugin-signing
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: main
           ssh-key: ${{ secrets.SIGNING_DEPLOY_KEY }}

@@ -53,11 +53,11 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.3",
-    "turbo": "^2.11.15",
+    "turbo": "^2.11.17",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@pairlens/fast-financial-charts": "^2.2.0"
+    "@pairlens/fast-financial-charts": "2.2.0"
   },
   "patchedDependencies": {
     "ccxt@4.5.97": "patches/ccxt@4.5.97.patch",
