@@ -137,6 +137,9 @@ means something.
 setup still looks convincing from the other side of the trade, which is a
 surprisingly effective way to catch your own bias.
 
+Indicators on the price and your drawings follow the scale you pick, and so do
+overlays you write yourself in [Python](/docs/custom-python-indicators).
+
 ### Bid and ask lines
 
 Toggle **Bid/Ask** to draw the live best buy and sell prices across the chart.
