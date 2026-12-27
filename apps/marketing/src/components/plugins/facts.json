@@ -168,17 +168,13 @@
     "name": "Pairlens Community",
     "version": "1.0.0",
     "code": "apps/terminal/src/lib/workspace-store/community-store-plugin.ts",
-    "can": [
-      "workspace-store:catalog"
-    ]
+    "can": ["workspace-store:catalog"]
   },
   "user-indicators": {
     "name": "My Indicators",
     "version": "1.0.0",
     "code": "apps/terminal/src/lib/indicators/user-indicators-plugin.ts",
-    "can": [
-      "chart:indicator"
-    ]
+    "can": ["chart:indicator"]
   },
   "pairlens-predictions": {
     "name": "Pairlens Predictions",
@@ -248,15 +244,11 @@
             "cells": [
               {
                 "height": 21,
-                "panes": [
-                  "Event header"
-                ]
+                "panes": ["Event header"]
               },
               {
                 "height": 40,
-                "panes": [
-                  "Probability chart"
-                ]
+                "panes": ["Probability chart"]
               },
               {
                 "height": 39,
@@ -274,15 +266,11 @@
             "cells": [
               {
                 "height": 36,
-                "panes": [
-                  "Order book"
-                ]
+                "panes": ["Order book"]
               },
               {
                 "height": 64,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               }
             ]
           },
@@ -291,15 +279,11 @@
             "cells": [
               {
                 "height": 46,
-                "panes": [
-                  "Event brief"
-                ]
+                "panes": ["Event brief"]
               },
               {
                 "height": 54,
-                "panes": [
-                  "Events"
-                ]
+                "panes": ["Events"]
               }
             ]
           }
@@ -313,15 +297,11 @@
             "cells": [
               {
                 "height": 71,
-                "panes": [
-                  "Categories"
-                ]
+                "panes": ["Categories"]
               },
               {
                 "height": 29,
-                "panes": [
-                  "Resolving soon"
-                ]
+                "panes": ["Resolving soon"]
               }
             ]
           },
@@ -330,9 +310,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Event board"
-                ]
+                "panes": ["Event board"]
               }
             ]
           },
@@ -341,15 +319,11 @@
             "cells": [
               {
                 "height": 72,
-                "panes": [
-                  "Crypto up/down"
-                ]
+                "panes": ["Crypto up/down"]
               },
               {
                 "height": 28,
-                "panes": [
-                  "Odds movers"
-                ]
+                "panes": ["Odds movers"]
               }
             ]
           }
@@ -363,9 +337,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Crypto up/down"
-                ]
+                "panes": ["Crypto up/down"]
               }
             ]
           },
@@ -374,16 +346,11 @@
             "cells": [
               {
                 "height": 68,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 32,
-                "panes": [
-                  "Prediction positions",
-                  "Odds movers"
-                ]
+                "panes": ["Prediction positions", "Odds movers"]
               }
             ]
           }
@@ -397,21 +364,15 @@
             "cells": [
               {
                 "height": 19,
-                "panes": [
-                  "Event header"
-                ]
+                "panes": ["Event header"]
               },
               {
                 "height": 43,
-                "panes": [
-                  "Probability chart"
-                ]
+                "panes": ["Probability chart"]
               },
               {
                 "height": 38,
-                "panes": [
-                  "Outcome ladder"
-                ]
+                "panes": ["Outcome ladder"]
               }
             ]
           },
@@ -420,15 +381,11 @@
             "cells": [
               {
                 "height": 30,
-                "panes": [
-                  "Order book"
-                ]
+                "panes": ["Order book"]
               },
               {
                 "height": 70,
-                "panes": [
-                  "Basket ticket"
-                ]
+                "panes": ["Basket ticket"]
               }
             ]
           },
@@ -437,21 +394,15 @@
             "cells": [
               {
                 "height": 40,
-                "panes": [
-                  "Event brief"
-                ]
+                "panes": ["Event brief"]
               },
               {
                 "height": 36,
-                "panes": [
-                  "Trades"
-                ]
+                "panes": ["Trades"]
               },
               {
                 "height": 24,
-                "panes": [
-                  "Prediction positions"
-                ]
+                "panes": ["Prediction positions"]
               }
             ]
           }
@@ -515,9 +466,7 @@
             "cells": [
               {
                 "height": 71,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 24,
@@ -531,9 +480,7 @@
               },
               {
                 "height": 5,
-                "panes": [
-                  "Risk"
-                ]
+                "panes": ["Risk"]
               }
             ]
           },
@@ -542,15 +489,11 @@
             "cells": [
               {
                 "height": 52,
-                "panes": [
-                  "Order book"
-                ]
+                "panes": ["Order book"]
               },
               {
                 "height": 48,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               }
             ]
           }
@@ -564,9 +507,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Funding matrix"
-                ]
+                "panes": ["Funding matrix"]
               }
             ]
           },
@@ -575,21 +516,15 @@
             "cells": [
               {
                 "height": 43,
-                "panes": [
-                  "Funding extremes"
-                ]
+                "panes": ["Funding extremes"]
               },
               {
                 "height": 26,
-                "panes": [
-                  "Open interest"
-                ]
+                "panes": ["Open interest"]
               },
               {
                 "height": 31,
-                "panes": [
-                  "Basis monitor"
-                ]
+                "panes": ["Basis monitor"]
               }
             ]
           }
@@ -603,22 +538,15 @@
             "cells": [
               {
                 "height": 15,
-                "panes": [
-                  "Funding belt"
-                ]
+                "panes": ["Funding belt"]
               },
               {
                 "height": 62,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 23,
-                "panes": [
-                  "Futures positions",
-                  "Data log"
-                ]
+                "panes": ["Futures positions", "Data log"]
               }
             ]
           },
@@ -627,9 +555,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Order book"
-                ]
+                "panes": ["Order book"]
               }
             ]
           },
@@ -638,15 +564,11 @@
             "cells": [
               {
                 "height": 62,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               },
               {
                 "height": 38,
-                "panes": [
-                  "Trades"
-                ]
+                "panes": ["Trades"]
               }
             ]
           }
@@ -660,22 +582,15 @@
             "cells": [
               {
                 "height": 15,
-                "panes": [
-                  "Funding belt"
-                ]
+                "panes": ["Funding belt"]
               },
               {
                 "height": 59,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 26,
-                "panes": [
-                  "Futures positions",
-                  "Data log"
-                ]
+                "panes": ["Futures positions", "Data log"]
               }
             ]
           },
@@ -684,15 +599,11 @@
             "cells": [
               {
                 "height": 55,
-                "panes": [
-                  "Funding extremes"
-                ]
+                "panes": ["Funding extremes"]
               },
               {
                 "height": 45,
-                "panes": [
-                  "Basis monitor"
-                ]
+                "panes": ["Basis monitor"]
               }
             ]
           },
@@ -701,15 +612,11 @@
             "cells": [
               {
                 "height": 30,
-                "panes": [
-                  "Order book"
-                ]
+                "panes": ["Order book"]
               },
               {
                 "height": 70,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               }
             ]
           }
@@ -723,17 +630,11 @@
             "cells": [
               {
                 "height": 68,
-                "panes": [
-                  "Liquidation map"
-                ]
+                "panes": ["Liquidation map"]
               },
               {
                 "height": 32,
-                "panes": [
-                  "Futures positions",
-                  "Trades",
-                  "Data log"
-                ]
+                "panes": ["Futures positions", "Trades", "Data log"]
               }
             ]
           },
@@ -742,15 +643,11 @@
             "cells": [
               {
                 "height": 38,
-                "panes": [
-                  "Margin health"
-                ]
+                "panes": ["Margin health"]
               },
               {
                 "height": 62,
-                "panes": [
-                  "Risk controls"
-                ]
+                "panes": ["Risk controls"]
               }
             ]
           },
@@ -759,15 +656,11 @@
             "cells": [
               {
                 "height": 30,
-                "panes": [
-                  "Order book"
-                ]
+                "panes": ["Order book"]
               },
               {
                 "height": 70,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               }
             ]
           }
@@ -843,15 +736,11 @@
             "cells": [
               {
                 "height": 65,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 35,
-                "panes": [
-                  "Pool stats"
-                ]
+                "panes": ["Pool stats"]
               }
             ]
           },
@@ -860,9 +749,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "On-chain trades"
-                ]
+                "panes": ["On-chain trades"]
               }
             ]
           },
@@ -871,15 +758,11 @@
             "cells": [
               {
                 "height": 77,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               },
               {
                 "height": 23,
-                "panes": [
-                  "Route"
-                ]
+                "panes": ["Route"]
               }
             ]
           }
@@ -893,9 +776,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Chains"
-                ]
+                "panes": ["Chains"]
               }
             ]
           },
@@ -904,15 +785,11 @@
             "cells": [
               {
                 "height": 74,
-                "panes": [
-                  "Pool map"
-                ]
+                "panes": ["Pool map"]
               },
               {
                 "height": 26,
-                "panes": [
-                  "Liquidity flow"
-                ]
+                "panes": ["Liquidity flow"]
               }
             ]
           },
@@ -921,9 +798,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Pool detail"
-                ]
+                "panes": ["Pool detail"]
               }
             ]
           }
@@ -937,15 +812,11 @@
             "cells": [
               {
                 "height": 69,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 31,
-                "panes": [
-                  "Fee accrual"
-                ]
+                "panes": ["Fee accrual"]
               }
             ]
           },
@@ -954,9 +825,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "LP position"
-                ]
+                "panes": ["LP position"]
               }
             ]
           },
@@ -965,9 +834,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Manage liquidity"
-                ]
+                "panes": ["Manage liquidity"]
               }
             ]
           }
@@ -981,15 +848,11 @@
             "cells": [
               {
                 "height": 34,
-                "panes": [
-                  "Chain ladder"
-                ]
+                "panes": ["Chain ladder"]
               },
               {
                 "height": 66,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               }
             ]
           },
@@ -998,9 +861,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Bridge route"
-                ]
+                "panes": ["Bridge route"]
               }
             ]
           },
@@ -1009,15 +870,11 @@
             "cells": [
               {
                 "height": 78,
-                "panes": [
-                  "In flight"
-                ]
+                "panes": ["In flight"]
               },
               {
                 "height": 22,
-                "panes": [
-                  "Recent tickers"
-                ]
+                "panes": ["Recent tickers"]
               }
             ]
           }
@@ -1069,9 +926,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "New mints"
-                ]
+                "panes": ["New mints"]
               }
             ]
           },
@@ -1080,9 +935,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Graduating"
-                ]
+                "panes": ["Graduating"]
               }
             ]
           },
@@ -1091,9 +944,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Graduated"
-                ]
+                "panes": ["Graduated"]
               }
             ]
           },
@@ -1102,9 +953,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Legendary"
-                ]
+                "panes": ["Legendary"]
               }
             ]
           }
@@ -1118,16 +967,11 @@
             "cells": [
               {
                 "height": 64,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 36,
-                "panes": [
-                  "On-chain trades",
-                  "Buy / sell flow"
-                ]
+                "panes": ["On-chain trades", "Buy / sell flow"]
               }
             ]
           },
@@ -1136,21 +980,15 @@
             "cells": [
               {
                 "height": 40,
-                "panes": [
-                  "Token stats"
-                ]
+                "panes": ["Token stats"]
               },
               {
                 "height": 25,
-                "panes": [
-                  "Token safety"
-                ]
+                "panes": ["Token safety"]
               },
               {
                 "height": 35,
-                "panes": [
-                  "Pool stats"
-                ]
+                "panes": ["Pool stats"]
               }
             ]
           },
@@ -1159,15 +997,11 @@
             "cells": [
               {
                 "height": 60,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               },
               {
                 "height": 40,
-                "panes": [
-                  "Positions"
-                ]
+                "panes": ["Positions"]
               }
             ]
           }
@@ -1181,15 +1015,11 @@
             "cells": [
               {
                 "height": 50,
-                "panes": [
-                  "New mints"
-                ]
+                "panes": ["New mints"]
               },
               {
                 "height": 50,
-                "panes": [
-                  "Graduating"
-                ]
+                "panes": ["Graduating"]
               }
             ]
           },
@@ -1198,15 +1028,11 @@
             "cells": [
               {
                 "height": 62,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 38,
-                "panes": [
-                  "Buy / sell flow"
-                ]
+                "panes": ["Buy / sell flow"]
               }
             ]
           },
@@ -1215,21 +1041,15 @@
             "cells": [
               {
                 "height": 50,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               },
               {
                 "height": 22,
-                "panes": [
-                  "Token safety"
-                ]
+                "panes": ["Token safety"]
               },
               {
                 "height": 28,
-                "panes": [
-                  "Positions"
-                ]
+                "panes": ["Positions"]
               }
             ]
           }
@@ -1243,17 +1063,11 @@
             "cells": [
               {
                 "height": 66,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 34,
-                "panes": [
-                  "On-chain trades",
-                  "Buy / sell flow",
-                  "Positions"
-                ]
+                "panes": ["On-chain trades", "Buy / sell flow", "Positions"]
               }
             ]
           },
@@ -1262,9 +1076,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Web panel"
-                ]
+                "panes": ["Web panel"]
               }
             ]
           },
@@ -1273,16 +1085,11 @@
             "cells": [
               {
                 "height": 58,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               },
               {
                 "height": 42,
-                "panes": [
-                  "Token safety",
-                  "Token stats"
-                ]
+                "panes": ["Token safety", "Token stats"]
               }
             ]
           }
@@ -1366,17 +1173,11 @@
             "cells": [
               {
                 "height": 58,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 42,
-                "panes": [
-                  "Items",
-                  "Sales",
-                  "Traits"
-                ]
+                "panes": ["Items", "Sales", "Traits"]
               }
             ]
           },
@@ -1385,16 +1186,11 @@
             "cells": [
               {
                 "height": 52,
-                "panes": [
-                  "Ladder"
-                ]
+                "panes": ["Ladder"]
               },
               {
                 "height": 48,
-                "panes": [
-                  "Listings",
-                  "Offers"
-                ]
+                "panes": ["Listings", "Offers"]
               }
             ]
           },
@@ -1403,16 +1199,11 @@
             "cells": [
               {
                 "height": 60,
-                "panes": [
-                  "NFT ticket"
-                ]
+                "panes": ["NFT ticket"]
               },
               {
                 "height": 40,
-                "panes": [
-                  "Collection",
-                  "My items"
-                ]
+                "panes": ["Collection", "My items"]
               }
             ]
           }
@@ -1426,15 +1217,11 @@
             "cells": [
               {
                 "height": 20,
-                "panes": [
-                  "Collection"
-                ]
+                "panes": ["Collection"]
               },
               {
                 "height": 80,
-                "panes": [
-                  "Items"
-                ]
+                "panes": ["Items"]
               }
             ]
           },
@@ -1443,15 +1230,11 @@
             "cells": [
               {
                 "height": 60,
-                "panes": [
-                  "Traits"
-                ]
+                "panes": ["Traits"]
               },
               {
                 "height": 40,
-                "panes": [
-                  "My items"
-                ]
+                "panes": ["My items"]
               }
             ]
           },
@@ -1460,15 +1243,11 @@
             "cells": [
               {
                 "height": 55,
-                "panes": [
-                  "NFT ticket"
-                ]
+                "panes": ["NFT ticket"]
               },
               {
                 "height": 45,
-                "panes": [
-                  "Sales"
-                ]
+                "panes": ["Sales"]
               }
             ]
           }
@@ -1482,9 +1261,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Collections"
-                ]
+                "panes": ["Collections"]
               }
             ]
           },
@@ -1493,23 +1270,15 @@
             "cells": [
               {
                 "height": 30,
-                "panes": [
-                  "Chains"
-                ]
+                "panes": ["Chains"]
               },
               {
                 "height": 40,
-                "panes": [
-                  "Floor movers",
-                  "New",
-                  "Big sales"
-                ]
+                "panes": ["Floor movers", "New", "Big sales"]
               },
               {
                 "height": 30,
-                "panes": [
-                  "Volume today"
-                ]
+                "panes": ["Volume today"]
               }
             ]
           }
@@ -1523,9 +1292,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Big sales"
-                ]
+                "panes": ["Big sales"]
               }
             ]
           },
@@ -1534,15 +1301,11 @@
             "cells": [
               {
                 "height": 45,
-                "panes": [
-                  "Floor movers"
-                ]
+                "panes": ["Floor movers"]
               },
               {
                 "height": 55,
-                "panes": [
-                  "Collections"
-                ]
+                "panes": ["Collections"]
               }
             ]
           }
@@ -1598,23 +1361,15 @@
             "cells": [
               {
                 "height": 8,
-                "panes": [
-                  "Session clock"
-                ]
+                "panes": ["Session clock"]
               },
               {
                 "height": 62,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 30,
-                "panes": [
-                  "Trades",
-                  "Positions",
-                  "Data log"
-                ]
+                "panes": ["Trades", "Positions", "Data log"]
               }
             ]
           },
@@ -1623,16 +1378,11 @@
             "cells": [
               {
                 "height": 26,
-                "panes": [
-                  "Level 1"
-                ]
+                "panes": ["Level 1"]
               },
               {
                 "height": 74,
-                "panes": [
-                  "Trade",
-                  "Symbol news"
-                ]
+                "panes": ["Trade", "Symbol news"]
               }
             ]
           }
@@ -1646,15 +1396,11 @@
             "cells": [
               {
                 "height": 58,
-                "panes": [
-                  "Symbol news"
-                ]
+                "panes": ["Symbol news"]
               },
               {
                 "height": 42,
-                "panes": [
-                  "Earnings calendar"
-                ]
+                "panes": ["Earnings calendar"]
               }
             ]
           },
@@ -1663,22 +1409,15 @@
             "cells": [
               {
                 "height": 7,
-                "panes": [
-                  "Session clock"
-                ]
+                "panes": ["Session clock"]
               },
               {
                 "height": 65,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 28,
-                "panes": [
-                  "Economic calendar",
-                  "Positions"
-                ]
+                "panes": ["Economic calendar", "Positions"]
               }
             ]
           },
@@ -1687,15 +1426,11 @@
             "cells": [
               {
                 "height": 26,
-                "panes": [
-                  "Level 1"
-                ]
+                "panes": ["Level 1"]
               },
               {
                 "height": 74,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               }
             ]
           }
@@ -1709,9 +1444,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Movers"
-                ]
+                "panes": ["Movers"]
               }
             ]
           },
@@ -1720,15 +1453,11 @@
             "cells": [
               {
                 "height": 55,
-                "panes": [
-                  "Session"
-                ]
+                "panes": ["Session"]
               },
               {
                 "height": 45,
-                "panes": [
-                  "Earnings calendar"
-                ]
+                "panes": ["Earnings calendar"]
               }
             ]
           },
@@ -1737,15 +1466,11 @@
             "cells": [
               {
                 "height": 60,
-                "panes": [
-                  "Economic calendar"
-                ]
+                "panes": ["Economic calendar"]
               },
               {
                 "height": 40,
-                "panes": [
-                  "News"
-                ]
+                "panes": ["News"]
               }
             ]
           }
@@ -1759,21 +1484,15 @@
             "cells": [
               {
                 "height": 45,
-                "panes": [
-                  "Chart"
-                ]
+                "panes": ["Chart"]
               },
               {
                 "height": 31,
-                "panes": [
-                  "Company"
-                ]
+                "panes": ["Company"]
               },
               {
                 "height": 24,
-                "panes": [
-                  "Insider activity"
-                ]
+                "panes": ["Insider activity"]
               }
             ]
           },
@@ -1782,9 +1501,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": [
-                  "Symbol news"
-                ]
+                "panes": ["Symbol news"]
               }
             ]
           },
@@ -1793,15 +1510,11 @@
             "cells": [
               {
                 "height": 77,
-                "panes": [
-                  "Your position"
-                ]
+                "panes": ["Your position"]
               },
               {
                 "height": 23,
-                "panes": [
-                  "Trade"
-                ]
+                "panes": ["Trade"]
               }
             ]
           }
@@ -1813,232 +1526,176 @@
     "name": "Groq Inference",
     "version": "0.1.0",
     "code": "packages/plugins/src/groq-inference",
-    "can": [
-      "ai:inference"
-    ],
+    "can": ["ai:inference"],
     "model": "llama-3.3-70b-versatile"
   },
   "openai-inference": {
     "name": "OpenAI Inference",
     "version": "0.1.0",
     "code": "packages/plugins/src/openai-inference",
-    "can": [
-      "ai:inference"
-    ],
+    "can": ["ai:inference"],
     "model": "gpt-6.2-sol"
   },
   "deepseek-inference": {
     "name": "DeepSeek Inference",
     "version": "0.1.0",
     "code": "packages/plugins/src/deepseek-inference",
-    "can": [
-      "ai:inference"
-    ],
+    "can": ["ai:inference"],
     "model": "deepseek-flash"
   },
   "anthropic-inference": {
     "name": "Anthropic Inference",
     "version": "0.1.0",
     "code": "packages/plugins/src/anthropic-inference",
-    "can": [
-      "ai:inference"
-    ],
+    "can": ["ai:inference"],
     "model": "claude-opus-5-6"
   },
   "openrouter-inference": {
     "name": "OpenRouter",
     "version": "0.1.0",
     "code": "packages/plugins/src/openrouter-inference",
-    "can": [
-      "ai:inference"
-    ],
+    "can": ["ai:inference"],
     "model": "openrouter/auto"
   },
   "xai-inference": {
     "name": "xAI (Grok)",
     "version": "0.1.0",
     "code": "packages/plugins/src/xai-inference",
-    "can": [
-      "ai:inference"
-    ],
+    "can": ["ai:inference"],
     "model": "grok-4.7"
   },
   "gemini-inference": {
     "name": "Google Gemini",
     "version": "0.1.0",
     "code": "packages/plugins/src/gemini-inference",
-    "can": [
-      "ai:inference"
-    ],
+    "can": ["ai:inference"],
     "model": "gemini-3.8-flash"
   },
   "local-inference": {
     "name": "Local or custom model",
     "version": "0.1.0",
     "code": "packages/plugins/src/local-inference",
-    "can": [
-      "ai:inference"
-    ]
+    "can": ["ai:inference"]
   },
   "tavily-search": {
     "name": "Tavily Search",
     "version": "0.1.0",
     "code": "packages/plugins/src/tavily-search",
-    "can": [
-      "ai:web-search"
-    ]
+    "can": ["ai:web-search"]
   },
   "exa-search": {
     "name": "Exa Search",
     "version": "0.1.0",
     "code": "packages/plugins/src/exa-search",
-    "can": [
-      "ai:web-search"
-    ]
+    "can": ["ai:web-search"]
   },
   "pairlens": {
     "name": "Pairlens",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/pairlens",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "zen-trading": {
     "name": "Zen Trading",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/zen-trading",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "cyberpunk-neon": {
     "name": "Cyberpunk Neon",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/cyberpunk-neon",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "earth-tones": {
     "name": "Earth Tones",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/earth-tones",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "terminal-classic": {
     "name": "Terminal Classic",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/terminal-classic",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "crypto-gold": {
     "name": "Crypto Gold",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/crypto-gold",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "arctic-blue": {
     "name": "Arctic Blue",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/arctic-blue",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "infrared": {
     "name": "Infrared",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/infrared",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "emerald-matrix": {
     "name": "Emerald Matrix",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/emerald-matrix",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "royal-violet": {
     "name": "Royal Violet",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/royal-violet",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "midnight-ember": {
     "name": "Midnight Ember",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/midnight-ember",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "sakura-bloom": {
     "name": "Sakura Bloom",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/sakura-bloom",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "electric-lime": {
     "name": "Electric Lime",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/electric-lime",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "burnt-orange": {
     "name": "Burnt Orange",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/burnt-orange",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "night-city": {
     "name": "Night City",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/night-city",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "eye-comfort": {
     "name": "Eye Comfort",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/eye-comfort",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "high-contrast": {
     "name": "High Contrast",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/high-contrast",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "boomerg": {
     "name": "Boomerg",
     "version": "0.1.0",
     "code": "packages/plugins/src/themes/boomerg",
-    "can": [
-      "theme:override"
-    ]
+    "can": ["theme:override"]
   },
   "okx-market-connector": {
     "name": "OKX Market Connector",
@@ -2069,11 +1726,7 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret",
-        "Passphrase"
-      ],
+      "fields": ["API Key", "API Secret", "Passphrase"],
       "paper": true
     }
   },
@@ -2106,10 +1759,7 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": true
     }
   },
@@ -2141,15 +1791,10 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": true
     },
-    "refused": [
-      "US"
-    ]
+    "refused": ["US"]
   },
   "bitvavo-market-connector": {
     "name": "Bitvavo Market Connector",
@@ -2178,15 +1823,10 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": false
     },
-    "refused": [
-      "US"
-    ]
+    "refused": ["US"]
   },
   "mexc-market-connector": {
     "name": "MEXC Market Connector",
@@ -2215,20 +1855,10 @@
     ],
     "stops": false,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": false
     },
-    "refused": [
-      "CA",
-      "CN",
-      "GB",
-      "HK",
-      "SG",
-      "US"
-    ]
+    "refused": ["CA", "CN", "GB", "HK", "SG", "US"]
   },
   "kucoin-market-connector": {
     "name": "KuCoin Market Connector",
@@ -2258,16 +1888,10 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret",
-        "Passphrase"
-      ],
+      "fields": ["API Key", "API Secret", "Passphrase"],
       "paper": true
     },
-    "refused": [
-      "US"
-    ]
+    "refused": ["US"]
   },
   "gate-market-connector": {
     "name": "Gate.io Market Connector",
@@ -2283,23 +1907,10 @@
       "market-data:ticker-snapshot",
       "market-data:trades"
     ],
-    "timeframes": [
-      "1m",
-      "5m",
-      "15m",
-      "30m",
-      "1h",
-      "4h",
-      "1d",
-      "1w",
-      "1M"
-    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "4h", "1d", "1w", "1M"],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": true
     }
   },
@@ -2331,10 +1942,7 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret (PEM)"
-      ],
+      "fields": ["API Key", "API Secret (PEM)"],
       "paper": true
     }
   },
@@ -2368,11 +1976,7 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret",
-        "Passphrase"
-      ],
+      "fields": ["API Key", "API Secret", "Passphrase"],
       "paper": true
     }
   },
@@ -2390,23 +1994,10 @@
       "market-data:ticker-snapshot",
       "market-data:trades"
     ],
-    "timeframes": [
-      "1m",
-      "5m",
-      "15m",
-      "30m",
-      "1h",
-      "2h",
-      "4h",
-      "1d",
-      "1w"
-    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d", "1w"],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": true
     }
   },
@@ -2438,10 +2029,7 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": false
     }
   },
@@ -2459,23 +2047,10 @@
       "market-data:ticker-snapshot",
       "market-data:trades"
     ],
-    "timeframes": [
-      "1m",
-      "5m",
-      "15m",
-      "30m",
-      "1h",
-      "2h",
-      "4h",
-      "1d",
-      "1M"
-    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d", "1M"],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": true
     }
   },
@@ -2507,10 +2082,7 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": false
     }
   },
@@ -2542,10 +2114,7 @@
     ],
     "stops": false,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": false
     }
   },
@@ -2578,10 +2147,7 @@
     ],
     "stops": true,
     "key": {
-      "fields": [
-        "API Key ID",
-        "Secret Key"
-      ],
+      "fields": ["API Key ID", "Secret Key"],
       "paper": true
     }
   },
@@ -2601,17 +2167,10 @@
       "trading:balances",
       "trading:positions"
     ],
-    "timeframes": [
-      "1m",
-      "1h",
-      "1d"
-    ],
+    "timeframes": ["1m", "1h", "1d"],
     "stops": false,
     "key": {
-      "fields": [
-        "API Key ID",
-        "RSA Private Key (PEM)"
-      ],
+      "fields": ["API Key ID", "RSA Private Key (PEM)"],
       "paper": true
     }
   },
@@ -2631,16 +2190,9 @@
       "trading:balances",
       "trading:positions"
     ],
-    "timeframes": [
-      "1m",
-      "5m",
-      "1h",
-      "1d"
-    ],
+    "timeframes": ["1m", "5m", "1h", "1d"],
     "stops": false,
-    "look": [
-      "US"
-    ]
+    "look": ["US"]
   },
   "binance-futures-market-connector": {
     "name": "Binance Futures Market Connector",
@@ -2673,16 +2225,11 @@
     "stops": true,
     "leverage": 125,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": true,
       "of": "binance"
     },
-    "refused": [
-      "US"
-    ]
+    "refused": ["US"]
   },
   "bybit-futures-market-connector": {
     "name": "ByBit Futures Market Connector",
@@ -2714,16 +2261,11 @@
     "stops": true,
     "leverage": 100,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": true,
       "of": "bybit"
     },
-    "refused": [
-      "US"
-    ]
+    "refused": ["US"]
   },
   "okx-futures-market-connector": {
     "name": "OKX Futures Market Connector",
@@ -2756,11 +2298,7 @@
     "stops": true,
     "leverage": 100,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret",
-        "Passphrase"
-      ],
+      "fields": ["API Key", "API Secret", "Passphrase"],
       "paper": true,
       "of": "okx"
     }
@@ -2780,31 +2318,15 @@
       "trading:balances",
       "trading:positions"
     ],
-    "timeframes": [
-      "1m",
-      "5m",
-      "15m",
-      "30m",
-      "1h",
-      "2h",
-      "4h",
-      "1d",
-      "1w"
-    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d", "1w"],
     "stops": true,
     "leverage": 125,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret",
-        "Passphrase"
-      ],
+      "fields": ["API Key", "API Secret", "Passphrase"],
       "paper": false,
       "of": "kucoin"
     },
-    "refused": [
-      "US"
-    ]
+    "refused": ["US"]
   },
   "kraken-futures-market-connector": {
     "name": "Kraken Futures Market Connector",
@@ -2821,23 +2343,11 @@
       "trading:balances",
       "trading:positions"
     ],
-    "timeframes": [
-      "1m",
-      "5m",
-      "15m",
-      "30m",
-      "1h",
-      "4h",
-      "1d",
-      "1w"
-    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "4h", "1d", "1w"],
     "stops": true,
     "leverage": 50,
     "key": {
-      "fields": [
-        "API Key",
-        "API Secret"
-      ],
+      "fields": ["API Key", "API Secret"],
       "paper": true
     }
   },
@@ -2845,17 +2355,13 @@
     "name": "Coinglass Liquidations",
     "version": "0.1.0",
     "code": "packages/plugins/src/coinglass-liquidations",
-    "can": [
-      "market-data:liquidations"
-    ]
+    "can": ["market-data:liquidations"]
   },
   "deribit-options-provider": {
     "name": "Deribit Options",
     "version": "0.1.0",
     "code": "packages/plugins/src/deribit-options-provider",
-    "can": [
-      "market-data:options"
-    ]
+    "can": ["market-data:options"]
   },
   "dexpaprika-data-provider": {
     "name": "DexPaprika",
@@ -2883,25 +2389,19 @@
     "name": "DexScreener",
     "version": "0.1.0",
     "code": "packages/plugins/src/dexscreener-data-provider",
-    "can": [
-      "market-data:pool-stats"
-    ]
+    "can": ["market-data:pool-stats"]
   },
   "memecoin-data-provider": {
     "name": "Memecoin Feed",
     "version": "0.1.0",
     "code": "packages/plugins/src/memecoin-data-provider",
-    "can": [
-      "market-data:launchpad"
-    ]
+    "can": ["market-data:launchpad"]
   },
   "helius-rpc-provider": {
     "name": "Helius Solana RPC",
     "version": "0.1.0",
     "code": "packages/plugins/src/helius-rpc-provider",
-    "can": [
-      "rpc:solana"
-    ]
+    "can": ["rpc:solana"]
   },
   "jupiter-dex-connector": {
     "name": "Jupiter DEX Connector",
@@ -2974,10 +2474,7 @@
     "name": "LI.FI Bridge",
     "version": "0.2.0",
     "code": "packages/plugins/src/lifi-bridge-connector",
-    "can": [
-      "market-data:bridge",
-      "trading:bridge"
-    ]
+    "can": ["market-data:bridge", "trading:bridge"]
   },
   "opensea-nft-connector": {
     "name": "OpenSea",
@@ -2996,17 +2493,13 @@
     "name": "CoinGecko NFT",
     "version": "0.1.0",
     "code": "packages/plugins/src/coingecko-nft-provider",
-    "can": [
-      "market-data:nft"
-    ]
+    "can": ["market-data:nft"]
   },
   "chatgpt-inference": {
     "name": "ChatGPT",
     "version": "0.1.0",
     "code": "packages/plugins/src/chatgpt-inference",
-    "can": [
-      "ai:inference"
-    ],
+    "can": ["ai:inference"],
     "model": ""
   }
 }
