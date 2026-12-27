@@ -41,7 +41,7 @@ bun run release patch          # Bump desktop version + tag (triggers Release wo
 ```bash
 bun run --cwd packages/plugins test          # Connector conformance + parser/order tests (largest suite, network off)
 bun test packages/market-engine              # Market engine tests
-bun test apps/terminal                       # Terminal unit tests
+bun run --cwd apps/terminal test             # Terminal unit tests (each file starts fresh: no leftovers of another)
 bun test packages/strategy-engine            # Strategy engine tests
 bun test packages/plugin-system              # Plugin system tests
 bun test packages/persistence                # Persistence adapter tests

@@ -14,7 +14,7 @@
     "build:internal": "vite build && bun run scripts/fix-spa-shell.ts",
     "build:app": "vite build && bun run scripts/fix-spa-shell.ts",
     "preview": "bun ../../scripts/env/with-worktree-env.ts -- vite preview",
-    "test": "bun test src/",
+    "test": "bun test --parallel src/",
     "test:e2e": "playwright test",
     "typecheck": "bun ../../scripts/env/with-worktree-env.ts -- tsc --noEmit",
     "format": "prettier --write ."
