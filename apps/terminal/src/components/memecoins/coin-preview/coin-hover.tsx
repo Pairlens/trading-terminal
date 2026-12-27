@@ -240,7 +240,6 @@ function CoinCard({
   const lookAlikes = useLookAlikes(token)
   const coin = coinKey(token)
 
-  const box = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const veil = useRef<HTMLElement>(null)
   const bridge = useRef<HTMLElement>(null)
@@ -254,7 +253,6 @@ function CoinCard({
     stood.current =
       standCard(
         {
-          box: box.current!,
           card: card.current!,
           veil: veil.current!,
           bridge: bridge.current!,
@@ -285,25 +283,23 @@ function CoinCard({
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-[35]">
       <i className="coin-veil absolute" ref={veil} />
-      <div className="absolute bg-background p-2.5" ref={box}>
-        <div
-          className="coin-read pds-float px-3.5 pt-3.5 pb-[13px]"
-          id={CARD_ID}
-          ref={card}
-          role="tooltip"
-        >
-          <CoinHead now={now} token={token} />
-          <CoinRead
-            chart={chart}
-            checking={checking}
-            lookAlikes={lookAlikes}
-            now={now}
-            token={token}
-          />
-          {chainNameOf(token) && (
-            <CopyKey address={token.address} key={coin} stage={stage} />
-          )}
-        </div>
+      <div
+        className="coin-read pds-float absolute px-3.5 pt-3.5 pb-[13px]"
+        id={CARD_ID}
+        ref={card}
+        role="tooltip"
+      >
+        <CoinHead now={now} token={token} />
+        <CoinRead
+          chart={chart}
+          checking={checking}
+          lookAlikes={lookAlikes}
+          now={now}
+          token={token}
+        />
+        {chainNameOf(token) && (
+          <CopyKey address={token.address} key={coin} stage={stage} />
+        )}
       </div>
       <i className="absolute bg-float" ref={bridge} />
       <i className="coin-corner absolute size-2.5" data-end="top" ref={above} />
