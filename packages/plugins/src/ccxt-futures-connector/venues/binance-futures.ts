@@ -130,7 +130,7 @@ export const binanceFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   loadExchangeClass: async () => {
     // Deep subpath, dynamically: the barrel would pull ~130 exchange classes
     // into the graph and a static import would put this one in the entry chunk.
-    const module = await import('ccxt/js/src/pro/binanceusdm.js')
+    const module = await import('ccxt/pro/binanceusdm.js')
     const Base = (module.default ?? module) as unknown as BinanceDemo
     return withBinanceDemo(Base) as unknown as CcxtExchangeCtor
   },

@@ -17,7 +17,7 @@
  * `watch*` API leaves entirely to the consumer (watch-driver.ts).
  *
  * ccxt itself is reached ONLY through `venue.loadExchangeClass()`, which must
- * be a dynamic `import('ccxt/js/src/pro/<id>.js')`. Two rules ride on that:
+ * be a dynamic `import('ccxt/pro/<id>.js')`. Two rules ride on that:
  * the barrel (`ccxt`) is never imported, because it pulls all ~130 exchange
  * classes into the graph; and no exchange class is constructed at module scope,
  * so each venue's ~1 MB chunk is fetched the first time someone actually uses

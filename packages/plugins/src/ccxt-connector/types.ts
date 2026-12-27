@@ -328,7 +328,7 @@ export type CcxtVenueConfig = {
   defaultMode: 'paper' | 'live'
   /**
    * Loads the ccxt Pro class. MUST be a dynamic `import()` of a deep subpath
-   * (`ccxt/js/src/pro/<id>.js`) so the venue's ~1 MB exchange class lands in
+   * (`ccxt/pro/<id>.js`) so the venue's ~1 MB exchange class lands in
    * its own chunk and is never in the app's initial graph.
    */
   loadExchangeClass: () => Promise<CcxtExchangeCtor>

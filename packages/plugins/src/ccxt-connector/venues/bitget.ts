@@ -188,7 +188,7 @@ type BitgetPatchableCtor = new (
 
 /**
  * Writes spot orders the way each kind of Bitget account reads them. ccxt
- * 4.5.97 covers half of it.
+ * 4.5.99 covers half of it.
  *
  * A classic account takes a stop loss or take profit as a plan order behind a
  * `triggerPrice`, and ccxt throws on `stopLossPrice` there. A unified account
@@ -303,7 +303,7 @@ export const bitgetCcxtVenue: CcxtVenueConfig = {
   // runtime fetches a reference price and passes it through.
   marketBuyRequiresPrice: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/bitget.js')
+    const module = await import('ccxt/pro/bitget.js')
     const Base = (module.default ?? module) as unknown as BitgetPatchableCtor
     return patchBitget(Base) as unknown as CcxtExchangeCtor
   },

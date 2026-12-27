@@ -55,7 +55,7 @@
  * the connector's own error path handles it and no promise is left unsettled.
  */
 
-import WsClient from 'ccxt/js/src/base/ws/WsClient.js'
+import WsClient from 'ccxt/base/ws/WsClient.js'
 
 /** Thrown in place of a request. Named so a stack trace explains itself. */
 export class OfflineTestError extends Error {

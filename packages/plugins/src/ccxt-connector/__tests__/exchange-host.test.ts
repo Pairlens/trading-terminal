@@ -120,7 +120,7 @@ describe('ws reconnect pacing', () => {
   })
 
   it('a zero ceiling really does make ccxt redial at once', async () => {
-    const module = await import('ccxt/js/src/pro/okx.js')
+    const module = await import('ccxt/pro/okx.js')
     const Exchange = (module.default ?? module) as unknown as new (
       config: Record<string, unknown>,
     ) => { calculateWsBackoffDelay: (url: string) => number }
