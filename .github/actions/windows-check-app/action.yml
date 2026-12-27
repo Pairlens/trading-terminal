@@ -26,8 +26,8 @@ runs:
     # A debug build without installers: the same webviews and windows as a
     # release, in a fraction of the compile time. WebView2's own automation
     # hooks never reach this app's browser process, so the check build
-    # appends --remote-debugging-port=9222 to WEBVIEW2_ARGS, in the Rust
-    # const and its TS copy alike, so every webview still matches.
+    # appends --remote-debugging-port=9222 to WEBVIEW2_ARGS, which every
+    # webview is created with, so they all still match.
     - name: Build the app
       id: build
       shell: pwsh
@@ -35,13 +35,12 @@ runs:
         NODE_OPTIONS: --max-old-space-size=6144
         VITE_APP_SERVER_URL: https://api.pairlens.finance
       run: |
-        foreach ($file in 'apps/desktop/src-tauri/src/lib.rs', 'apps/terminal/src/lib/webview2-args.ts') {
-          $text = Get-Content -Raw $file
-          $patched = $text -replace "occluded-windows(['""])", 'occluded-windows --remote-debugging-port=9222$1'
-          if ($patched -eq $text) { throw "WEBVIEW2 args not found in $file" }
-          Set-Content -NoNewline -Path $file -Value $patched
-        }
-        Select-String -Path apps/desktop/src-tauri/src/lib.rs, apps/terminal/src/lib/webview2-args.ts -Pattern 'remote-debugging-port'
+        $file = 'apps/desktop/src-tauri/src/lib.rs'
+        $text = Get-Content -Raw $file
+        $patched = $text -replace 'occluded-windows"', 'occluded-windows --remote-debugging-port=9222"'
+        if ($patched -eq $text) { throw "WEBVIEW2 args not found in $file" }
+        Set-Content -NoNewline -Path $file -Value $patched
+        Select-String -Path $file -Pattern 'remote-debugging-port'
         bun install --frozen-lockfile
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         Push-Location apps/desktop

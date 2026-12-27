@@ -5,7 +5,7 @@ group: traders
 parent: workspaces
 order: 1
 eyebrow: For traders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 15 min read
 ---
 
@@ -155,7 +155,7 @@ holding) are called out in their own footnotes rather than estimated. See
 | **Movers**            | The day's gainers and losers with the volume behind each, plus a New listings tab for what just started trading                                              |
 | **Sector tape**       | Every sector as a chip with its move and a breadth bar, so rotation reads in one glance; clicking one narrows the movers table and the markets scanner to it |
 | **Sector peers**      | How the rest of this pair's sector traded today, with the pair itself pinned on top                                                                          |
-| **Web**               | Any website, embedded as a panel (desktop app only)                                                                                                          |
+| **Web**               | X, Reddit, YouTube or any website, following what is on your chart (desktop app only). See [the Web panel](/docs/web-panel)                                  |
 | **Funding matrix**    | Funding for every perp on every venue you connected, annualised, in a grid you can sort by any column                                                        |
 | **Basis monitor**     | Perp against spot in basis points, measured against the venue's own index                                                                                    |
 | **Open interest**     | Open interest per contract with its 24h change, each row naming the venue that measured it                                                                   |
@@ -183,10 +183,13 @@ terminal with Pairlens DEX uninstalled has no Chains panel to add. These are
 also the panels the per-class [Discovery boards](/docs/workspaces) are built
 from.
 
-The Web panel is a genuine escape hatch. Put your exchange's own page, a
-TradingView idea, a Dune dashboard, or your notes app next to your chart.
+The Web panel is a browser next to your chart: the newest posts about the coin on
+X, this week's videos on YouTube, a Dune dashboard, or your exchange's own page.
+It follows the chart, lists the coins a page talks about, and keeps a video
+playing in the corner while you look elsewhere. [The Web panel](/docs/web-panel)
+has all of it.
 
-It runs in the desktop app only. Embedding a site takes a native window the app
+It runs in the desktop app only. Showing a site takes a native window the app
 places over the panel, and a browser tab has nothing but an iframe, which most
 sites refuse to load in. In the browser the panel is offered but marked Desktop
 only, and a layout that already has one says the same thing in place of the

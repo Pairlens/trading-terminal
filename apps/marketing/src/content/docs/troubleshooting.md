@@ -127,13 +127,13 @@ same feed either way.
 Panels declare requirements and say which one is unmet rather than rendering
 blank.
 
-| Message                           | Fix                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------- |
-| Which market goes here?           | Pick one, or bind the [workspace variable](/docs/workspaces#variables)    |
-| Connect a wallet                  | [Connect an account](/docs/connect-an-exchange) and select it             |
-| Unlock to load Alpaca data        | The vault is locked. Unlock it and the panel fills in                     |
-| Desktop only                      | The Web panel takes a native window. See [desktop app](/docs/desktop-app) |
-| BTC-USDT isn't available on Upbit | The pair is real, this venue does not carry it. Switch venue              |
+| Message                           | Fix                                                                         |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| Which market goes here?           | Pick one, or bind the [workspace variable](/docs/workspaces#variables)      |
+| Connect a wallet                  | [Connect an account](/docs/connect-an-exchange) and select it               |
+| Unlock to load Alpaca data        | The vault is locked. Unlock it and the panel fills in                       |
+| Desktop only                      | The [Web panel](/docs/web-panel) needs the [desktop app](/docs/desktop-app) |
+| BTC-USDT isn't available on Upbit | The pair is real, this venue does not carry it. Switch venue                |
 
 ## Panels are missing from the Add panel list
 

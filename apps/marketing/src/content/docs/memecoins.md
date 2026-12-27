@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 27 DEC 2026
 readTime: 15 min read
 ---
 
@@ -253,6 +253,10 @@ Market cap uses circulating supply and fully diluted value uses total supply. Fo
 most launchpad tokens the whole supply is circulating and the two agree. When
 they do not, the gap is supply that has not hit the market yet, which is supply
 that eventually can.
+
+**Put the talk next to it.** In the desktop app, a [Web panel](/docs/web-panel)
+beside the chart opens X on this coin's contract and ticker, its DexScreener page
+or its pump.fun page, and moves on when you open the next coin.
 
 Holder count, the launchpad and curve progress are Solana knowledge, and they
 read as a dash on a token opened on Ethereum, Base, BSC, Arbitrum or Polygon.

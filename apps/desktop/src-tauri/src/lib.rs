@@ -39,10 +39,10 @@ const WINDOW_BG: tauri::window::Color = tauri::window::Color(10, 8, 6, 255);
 /// splash screen came from tauri.conf.json with Tauri's defaults, so the main
 /// window built in `setup` was refused and no Windows machine ever saw a
 /// window (v0.2.0 hung invisible; v0.7.0 and v0.8.0 panicked). That is why the splash is built in Rust
-/// (`build_splashscreen`), and why the web pane passes the same string from
-/// `apps/terminal/src/lib/webview2-args.ts` (kept equal by
-/// `apps/terminal/src/lib/__tests__/webview2-args.test.ts`). A new window or
-/// webview, from Rust or JS, needs them too.
+/// (`build_splashscreen`), and why no webview is created from JS. A new window
+/// or webview needs them too:
+/// `apps/terminal/src/lib/__tests__/webview2-args.test.ts` reads the source for
+/// each one.
 #[cfg(target_os = "windows")]
 const WEBVIEW2_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";
 
