@@ -41,16 +41,19 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REF: heads/preview/${{ github.event.pull_request.number }}
       SHA: ${{ github.event.pull_request.head.sha }}
+      BASE: ${{ github.event.pull_request.base.sha }}
     steps:
+      # Vercel overlooks a branch that is new and already stands on the commit
+      # it should build (tried on pull request 229). It does notice a branch
+      # that moves, so a new one starts at the base and is moved from there.
       - name: Point the preview branch at the last commit
         run: |
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/$REF" --silent 2>/dev/null; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/$REF" \
-              -f sha="$SHA" -F force=true --silent
-          else
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/$REF" --silent 2>/dev/null; then
             gh api "repos/$GITHUB_REPOSITORY/git/refs" \
-              -f ref="refs/$REF" -f sha="$SHA" --silent
+              -f ref="refs/$REF" -f sha="$BASE" --silent
           fi
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/$REF" \
+            -f sha="$SHA" -F force=true --silent
 
   remove:
     name: Take the preview branch away
