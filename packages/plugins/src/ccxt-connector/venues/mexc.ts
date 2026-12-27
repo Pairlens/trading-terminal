@@ -21,7 +21,7 @@
  *   never been measured against live top-of-book, and a tape with the side
  *   inverted is worse than no tape. ccxt *has* `watchTrades` here; declaring it
  *   is a separate decision with a measurement attached.
- * - **The protobuf decoder and the swap market fan-out** are handled in
+ * - **The 24 h ticker and the swap market fan-out** are handled in
  *   `mexc-exchange.ts`; that file is where the interesting failure modes are.
  * - **`watchOrderBook` ignores `limit`.** It is fixed to
  *   `spot@public.aggre.depth.v3.api.pb@100ms`, an incremental channel seeded
@@ -107,7 +107,7 @@ export const mexcCcxtVenue: CcxtVenueConfig = {
   // browser dev reaches this venue and must not be refused.
   devProxy: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/mexc.js')
+    const module = await import('ccxt/pro/mexc.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
     return withMexcQuirks(Base)
   },

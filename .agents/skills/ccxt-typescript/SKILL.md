@@ -8,10 +8,10 @@ description: CCXT cryptocurrency exchange library for TypeScript and JavaScript 
 > **Pairlens note (local addition — everything below is upstream content**
 > **from ccxt/ccxt `.claude/skills/ccxt-typescript/SKILL.md`, reformatted by**
 > **this repo's Prettier):** in this repo
-> ccxt is pinned and patched (`patches/ccxt@4.5.97.patch`) and only
+> ccxt is pinned and patched (`patches/ccxt@4.5.99.patch`) and only
 > `packages/plugins` may depend on it. Never `import ccxt from 'ccxt'` — the
 > barrel pulls ~130 exchange classes into one chunk; venues dynamically
-> deep-import `ccxt/js/src/pro/<id>.js` through
+> deep-import `ccxt/pro/<id>.js` through
 > `CcxtVenueConfig.loadExchangeClass`. Instances are constructed by
 > `ccxt-connector/exchange-host.ts` (transport, liveness, sandbox and geo
 > routing), not ad hoc. Read the "CCXT bridge" section in CLAUDE.md before

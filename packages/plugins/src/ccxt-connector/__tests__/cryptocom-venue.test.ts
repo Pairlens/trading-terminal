@@ -1,17 +1,18 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Crypto.com venue wiring, and the two upstream ccxt defects the venue module
- * repairs.
+ * Crypto.com venue wiring, the ccxt defect the venue module repairs, and the
+ * one it no longer has to.
  *
  * Both were caught by a live cross-venue comparison rather than by types: ccxt
  * reported BTC/USDT at `-0.0156%` while ByBit said `-1.58%` and Bitget
  * `-1.575%` for the same minute, and the bulk snapshot came back with 925 rows
- * against 582 listed spot pairs. Both are silent — the shapes are valid, the
- * numbers are wrong — so they are pinned here.
+ * against 582 listed spot pairs. Both are silent: the shapes are valid, the
+ * numbers are wrong. ccxt 4.5.99 scales the change itself, which is why that
+ * half is tested on ccxt's own class: only that notices when it changes back.
  */
 
-import { describe, expect, it } from 'bun:test'
+import { beforeAll, describe, expect, it } from 'bun:test'
 import { parseCcxtBulkTickerRow, parseCcxtTicker } from '../parser'
 import {
   CRYPTOCOM_ADAPTER_INFO,
@@ -19,7 +20,6 @@ import {
   cryptocomCcxtVenue,
   cryptocomMarketConnectorManifest,
   patchCryptocom,
-  scaleCryptocomChangeToPercent,
 } from '../venues/cryptocom'
 import { PUBLIC_CTX } from './url-context'
 
@@ -29,27 +29,7 @@ function declaration(capability: string) {
   )
 }
 
-/** What ccxt's two ticker parsers both do with the raw payload. */
-function fakeParse(ticker: unknown): Record<string, unknown> {
-  const raw = (ticker ?? {}) as Record<string, unknown>
-  const last = Number(raw['a'])
-  const percentage = Number(raw['c'])
-  return {
-    symbol: 'BTC/USDT',
-    last,
-    close: last,
-    percentage,
-    // safeTicker back-derives the open price from `percentage`, so a wrong
-    // percentage silently poisons a second field.
-    open: last - (last * percentage) / 100,
-  }
-}
-
-/**
- * The slice of ccxt's Crypto.com class the patch wraps, reproduced faithfully:
- * `percentage` is the raw `c` field, and REST and WS have SEPARATE parsers
- * (`cryptocom.js:2361`, `pro/cryptocom.js:640`) that make the same mistake.
- */
+/** The slice of ccxt's Crypto.com class the patch wraps. */
 class FakeCryptocom {
   markets: Record<string, unknown> | undefined = {
     'BTC/USDT': { spot: true },
@@ -58,29 +38,11 @@ class FakeCryptocom {
 
   constructor(_config: Record<string, unknown>) {}
 
-  parseTicker(ticker: unknown, _market?: unknown): Record<string, unknown> {
-    return fakeParse(ticker)
-  }
-
-  parseWsTicker(ticker: unknown, _market?: unknown): Record<string, unknown> {
-    return fakeParse(ticker)
-  }
-
   async fetchTickers(): Promise<Record<string, unknown>> {
     return {
-      'BTC/USDT': fakeParse({ a: '64000', c: '-0.0158' }),
-      'WAL/USD:USD': fakeParse({ a: '0.4', c: '0.02' }),
+      'BTC/USDT': { last: 64000, percentage: -1.58 },
+      'WAL/USD:USD': { last: 0.4, percentage: 2 },
     }
-  }
-}
-
-/** The shape an upstream de-duplication of the two parsers would produce. */
-class FakeCryptocomDelegating extends FakeCryptocom {
-  override parseWsTicker(
-    ticker: unknown,
-    market?: unknown,
-  ): Record<string, unknown> {
-    return this.parseTicker(ticker, market)
   }
 }
 
@@ -119,60 +81,31 @@ describe('cryptocom manifest', () => {
   })
 })
 
-describe('cryptocom 24h change is a fraction upstream', () => {
-  it('scales the raw field, so the derived open price is right too', () => {
-    expect(scaleCryptocomChangeToPercent({ a: '64000', c: '-0.0158' })).toEqual(
-      {
-        a: '64000',
-        c: '-1.58',
-      },
-    )
+describe('cryptocom 24h change', () => {
+  type Parsers = Record<
+    'parseTicker' | 'parseWsTicker',
+    (ticker: unknown) => Record<string, unknown>
+  >
+  /** `c` is a fraction: this is -1.58%, and 65027.43 a day ago. */
+  const RAW = { i: 'BTC_USDT', a: '64000', c: '-0.0158' }
+  let exchange: Parsers
+
+  beforeAll(async () => {
+    const Cryptocom = await cryptocomCcxtVenue.loadExchangeClass()
+    exchange = new Cryptocom({}) as unknown as Parsers
   })
 
-  it('does not ship a binary floating point artifact into a UI label', () => {
-    // -0.0161 * 100 is -1.6099999999999999 in IEEE 754.
-    expect(scaleCryptocomChangeToPercent({ c: '-0.0161' })).toEqual({
-      c: '-1.61',
+  // They are separate methods with a scaling each: the snapshot goes through
+  // the first and the live chart header through the second.
+  for (const parser of ['parseTicker', 'parseWsTicker'] as const) {
+    it(`reaches the app as a percent through ccxt's ${parser}`, () => {
+      const parsed = exchange[parser](RAW)
+      expect(parsed['open']).toBeCloseTo(64000 / (1 - 0.0158), 6)
+      const ticker = parseCcxtTicker(parsed)
+      expect(ticker.change24h).toBe(-1.58)
+      expect(ticker.last).toBe(64000)
     })
-  })
-
-  it('leaves a missing or unparseable change alone rather than inventing 0', () => {
-    expect(scaleCryptocomChangeToPercent({ a: '1' })).toEqual({ a: '1' })
-    expect(scaleCryptocomChangeToPercent({ c: '' })).toEqual({ c: '' })
-    expect(scaleCryptocomChangeToPercent({ c: 'n/a' })).toEqual({ c: 'n/a' })
-    expect(scaleCryptocomChangeToPercent(null)).toBe(null)
-  })
-
-  it('fixes the REST parser and the WS parser — they are separate methods', () => {
-    const Patched = patchCryptocom(FakeCryptocom)
-    const exchange = new Patched({})
-    const raw = { a: '64000', c: '-0.0158' }
-
-    expect(exchange.parseTicker(raw)['percentage']).toBe(-1.58)
-    // handleTicker calls parseWsTicker, not parseTicker: patching one leaves
-    // the live chart header 100x low while the markets scanner reads right.
-    expect(exchange.parseWsTicker(raw)['percentage']).toBe(-1.58)
-  })
-
-  it('scales once even if upstream makes the WS parser delegate to the REST one', () => {
-    // Both overrides would then see the same payload; a second multiply is as
-    // silent as the bug being fixed, just 100x the other way.
-    const Patched = patchCryptocom(FakeCryptocomDelegating)
-    const exchange = new Patched({})
-    expect(
-      exchange.parseWsTicker({ a: '64000', c: '-0.0158' })['percentage'],
-    ).toBe(-1.58)
-  })
-
-  it('reaches the app as a percent through the shared normalizer', () => {
-    const Patched = patchCryptocom(FakeCryptocom)
-    const exchange = new Patched({})
-    const ticker = parseCcxtTicker(
-      exchange.parseWsTicker({ a: '64000', c: '-0.0158' }),
-    )
-    expect(ticker.change24h).toBe(-1.58)
-    expect(ticker.last).toBe(64000)
-  })
+  }
 })
 
 describe('cryptocom bulk snapshot is the listing signal', () => {

@@ -154,7 +154,7 @@ export const bitfinexCcxtVenue: CcxtVenueConfig = {
   // so browser dev reaches this venue and must not be refused.
   devProxy: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/bitfinex.js')
+    const module = await import('ccxt/pro/bitfinex.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
     return withBitfinexHistoryOrder(Base)
   },

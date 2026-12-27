@@ -4,9 +4,9 @@
  * Polymarket positions, read from Data API v2.
  *
  * Polymarket retired Data API v1 on 2026-11-02 and `/positions` now answers
- * 410. ccxt's `fetchPositions` still calls it (4.5.97 and 4.5.98 as of
- * 2026-12-23), even though its own redemption code already reads
- * `/v2/positions`. So the class is patched on load, in two places:
+ * 410. ccxt's `fetchPositions` still calls it (4.5.99, checked 2026-12-27),
+ * even though its own redemption code already reads `/v2/positions`. So the
+ * class is patched on load, in two places:
  *
  * - **The request** goes to the v2 route, and each row is handed back under
  *   the v1 field names ccxt's parser reads. This half stops being used by

@@ -134,7 +134,7 @@ export const bitvavoCcxtVenue: CcxtVenueConfig = {
   // See CcxtVenueConfig.wsOrders for why this is per-venue opt-in.
   wsOrders: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/bitvavo.js')
+    const module = await import('ccxt/pro/bitvavo.js')
     return (module.default ?? module) as unknown as CcxtExchangeCtor
   },
   // Bitvavo only takes a UUID. The terminal's id is one without its dashes.

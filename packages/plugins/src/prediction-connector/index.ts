@@ -27,7 +27,7 @@
  *   still reads as 'No credentials configured' rather than as a geo error.
  *
  * ccxt is reached only through `venue.loadExchangeClass()`, which must be a
- * literal `import('ccxt/js/src/prediction/<id>.js')`: the barrel would pull
+ * literal `import('ccxt/prediction/<id>.js')`: the barrel would pull
  * ~130 exchange classes into the graph, and a literal deep import gives each
  * venue its own chunk.
  */

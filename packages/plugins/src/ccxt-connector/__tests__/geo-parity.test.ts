@@ -85,7 +85,7 @@ import type {
   PluginExecuteParams,
   PluginInstance,
 } from '@pairlens/plugin-system/types'
-import type Okx from 'ccxt/js/src/pro/okx.js'
+import type Okx from 'ccxt/pro/okx.js'
 
 // ---------------------------------------------------------------------------
 // Environment

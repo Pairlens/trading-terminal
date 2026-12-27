@@ -26,8 +26,11 @@
  *   history from the charts endpoint underneath. That is also why `seedTrades`
  *   is NOT enabled here: a REST page of historical prints would be re-counted
  *   into the forming bar's volume.
- * - **Two WS ticker defects, both silent, both repaired below.** See
- *   `repairKrakenFuturesWsTicker`.
+ * - **The WS ticker's `change` is a percent.** Up to 4.5.97 ccxt put it in the
+ *   absolute slot, derived a wrong open price from it and read no timestamp, and
+ *   a repair here put the three right. Since 4.5.99 it reads the frame's own
+ *   `time`, `open`, `high` and `low`, so the repair came off. The venue suite
+ *   runs ccxt's own parser on a recorded frame to pin it.
  * - **REST paging needs an explicit window.** `fetchOHLCV` has no `until`; it
  *   derives `from`/`to` in SECONDS from `since` and `limit`, and its default
  *   (`to = now`) is only right for the unpaged first read. `historyParams`
@@ -83,65 +86,6 @@ export const KRAKEN_FUTURES_MAX_LEVERAGE = 50
 const KRAKEN_FUTURES_MAX_HISTORY = 2000
 
 /**
- * Repair the two defects in ccxt's `parseWsTicker` for this venue. Pure, so
- * both are pinned by a unit test rather than by a live socket.
- *
- * 1. **The timestamp never parses.** The parser reads
- *    `parse8601(safeString(ticker, 'lastTime'))`, but the `ticker` feed's field
- *    is `time`, an integer in milliseconds — there is no `lastTime` on the WS
- *    payload at all (that is the REST shape). `parse8601` of undefined is
- *    undefined, so every live ticker arrives stamped `undefined` and the shared
- *    normalizer falls back to `Date.now()`. Not fatal, but it hides genuine
- *    staleness, which is the one thing a timestamp is for.
- * 2. **The 24 h change is a PERCENT in the absolute-change slot.** The feed's
- *    `change` is `-0.771` meaning -0.771%, and the parser assigns it to
- *    `change` with `percentage: undefined`. `safeTicker` then back-derives
- *    `open = close - change`, which for a $28 000 contract is $28 059.27, and
- *    from that a percentage of -0.0027% — three orders of magnitude off, and
- *    silently so, with a wrong open price behind it. Same class of bug as
- *    Crypto.com's fraction-vs-percent (`scaleCryptocomChangeToPercent`),
- *    repaired the same way: at this venue, not in the shared parser, which is
- *    correct for everyone else.
- *
- * The repair runs on ccxt's OUTPUT rather than on the raw payload because
- * `safeTicker` has already consumed the bad field by then; recomputing `change`
- * and `open` from `last` and the true percentage puts all three back in
- * agreement.
- */
-export function repairKrakenFuturesWsTicker(
-  raw: unknown,
-  parsed: Record<string, unknown>,
-): Record<string, unknown> {
-  if (!raw || typeof raw !== 'object') return parsed
-  const payload = raw as Record<string, unknown>
-  const out: Record<string, unknown> = { ...parsed }
-
-  const time = numberOf(payload['time'])
-  if (time !== null && time > 0) {
-    out['timestamp'] = time
-    out['datetime'] = new Date(time).toISOString()
-  }
-
-  const percent = numberOf(payload['change'])
-  const last = numberOf(parsed['last']) ?? numberOf(parsed['close'])
-  if (percent !== null) {
-    out['percentage'] = percent
-    if (last !== null && last > 0) {
-      // toPrecision guards the binary-float artifact a UI label would show.
-      const absolute = Number(((last * percent) / 100).toPrecision(12))
-      out['change'] = absolute
-      out['open'] = Number((last - absolute).toPrecision(12))
-    } else {
-      // No price to anchor the absolute change to: drop it rather than leave
-      // ccxt's percent sitting in the absolute slot.
-      out['change'] = undefined
-      out['open'] = undefined
-    }
-  }
-  return out
-}
-
-/**
  * The slice of the ccxt class the patch overrides.
  *
  * Ambient CLASS rather than a type literal: TypeScript only lets a subclass
@@ -150,7 +94,6 @@ export function repairKrakenFuturesWsTicker(
  */
 declare class KrakenFuturesPatchable {
   markets_by_id?: Record<string, unknown>
-  parseWsTicker(ticker: unknown, market?: unknown): Record<string, unknown>
   parseFundingRate(
     row: Record<string, unknown>,
     market?: unknown,
@@ -162,8 +105,8 @@ type KrakenFuturesPatchableCtor = new (
 ) => KrakenFuturesPatchable
 
 /**
- * A Kraken Futures Pro class whose WS tickers carry a time and a percent, and
- * whose funding sweep survives a contract it does not know.
+ * A Kraken Futures Pro class whose funding sweep survives a contract it does
+ * not know.
  *
  * Kraken answers the sweep with its dated futures included, and the market list
  * kept between launches holds perpetuals only. ccxt looks every row up and
@@ -174,16 +117,6 @@ export function patchKrakenFutures(
   Base: KrakenFuturesPatchableCtor,
 ): KrakenFuturesPatchableCtor {
   return class PatchedKrakenFutures extends Base {
-    override parseWsTicker(
-      ticker: unknown,
-      market?: unknown,
-    ): Record<string, unknown> {
-      return repairKrakenFuturesWsTicker(
-        ticker,
-        super.parseWsTicker(ticker, market),
-      )
-    }
-
     override parseFundingRate(
       row: Record<string, unknown>,
       market?: unknown,
@@ -271,7 +204,7 @@ export const krakenFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   requiresDesktop: true,
   maxLeverage: KRAKEN_FUTURES_MAX_LEVERAGE,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/krakenfutures.js')
+    const module = await import('ccxt/pro/krakenfutures.js')
     const Base = (module.default ??
       module) as unknown as KrakenFuturesPatchableCtor
     return patchKrakenFutures(Base) as unknown as CcxtExchangeCtor

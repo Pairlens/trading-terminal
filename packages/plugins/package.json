@@ -97,8 +97,7 @@
     "@pairlens/workflow-engine": "workspace:*",
     "@solana/web3.js": "^3.2.1",
     "bs58": "^6.0.0",
-    "ccxt": "4.5.97",
-    "protobufjs": "^7.6.6",
+    "ccxt": "4.5.99",
     "viem": "^2.58.15"
   },
   "devDependencies": {

@@ -42,7 +42,6 @@ import {
   krakenFuturesCcxtVenue,
   krakenFuturesMarketConnectorManifest,
   patchKrakenFutures,
-  repairKrakenFuturesWsTicker,
 } from '../venues/kraken-futures'
 import type { PluginManifest } from '@pairlens/plugin-system/types'
 
@@ -301,100 +300,41 @@ describe('kraken-futures candle window', () => {
   })
 })
 
-describe('kraken-futures WS ticker defects', () => {
-  /** The `ticker` feed payload, trimmed to the fields that matter. */
+describe('kraken-futures WS ticker', () => {
+  /** A frame of the `ticker` feed as it came in, 2026-12-27. */
   const FRAME = {
+    time: 1_798_350_611_001,
     product_id: 'PF_XBTUSD',
-    time: 1_680_811_086_487,
-    last: 28053.5,
-    // A PERCENT, in a field ccxt treats as an absolute price delta.
-    change: -0.7710945651981715,
-    bid: 28060,
-    ask: 28070,
-    markPrice: 28064.92,
+    feed: 'ticker',
+    bid: 49229,
+    ask: 49230,
+    volume: 4882.0343,
+    last: 49230,
+    // A PERCENT. ccxt read it as dollars up to 4.5.97.
+    change: 0.42,
+    markPrice: 49229.98243307383,
+    volumeQuote: 240227638.5099,
+    open: 49024,
+    high: 49716,
+    low: 48621,
   }
 
-  /** What ccxt's parseWsTicker + safeTicker actually produce from that. */
-  function ccxtParsed(): Record<string, unknown> {
-    const change = FRAME.change
-    const close = FRAME.last
-    const open = close - change
-    return {
-      symbol: 'BTC/USD:USD',
-      // parse8601(safeString(ticker, 'lastTime')) — and there is no lastTime.
-      timestamp: undefined,
-      datetime: undefined,
-      last: close,
-      close,
-      open,
-      change,
-      percentage: (change / open) * 100,
-      bid: FRAME.bid,
-      ask: FRAME.ask,
+  // On ccxt's own class, because a repair of ours used to do this and only the
+  // class itself can say when it is needed again.
+  it('carries the day of the venue and the time it was sent', async () => {
+    const KrakenFutures = await krakenFuturesCcxtVenue.loadExchangeClass()
+    const exchange = new KrakenFutures({}) as unknown as {
+      parseWsTicker: (ticker: unknown) => Record<string, unknown>
     }
-  }
-
-  it('stamps the timestamp from `time`, which is the field the feed sends', () => {
-    const repaired = repairKrakenFuturesWsTicker(FRAME, ccxtParsed())
-    expect(repaired['timestamp']).toBe(1_680_811_086_487)
-    expect(repaired['datetime']).toBe(new Date(1_680_811_086_487).toISOString())
-  })
-
-  it('reads `change` as the percent it is, instead of ~280x too small', () => {
-    const wrong = ccxtParsed()
-    // The shipped behavior: -0.0027% where the venue means -0.77%.
-    expect(Math.abs(wrong['percentage'] as number)).toBeLessThan(0.01)
-
-    const repaired = repairKrakenFuturesWsTicker(FRAME, wrong)
-    expect(repaired['percentage']).toBe(-0.7710945651981715)
-  })
-
-  it('recomputes the absolute change and the open so all three agree', () => {
-    const repaired = repairKrakenFuturesWsTicker(FRAME, ccxtParsed())
-    const absolute = repaired['change'] as number
-    expect(absolute).toBeCloseTo((28053.5 * -0.7710945651981715) / 100, 6)
-    expect(repaired['open']).toBeCloseTo(28053.5 - absolute, 6)
-  })
-
-  it('reaches the app as a percent through the shared normalizer', () => {
-    const ticker = parseCcxtTicker(
-      repairKrakenFuturesWsTicker(FRAME, ccxtParsed()),
-    )
-    expect(ticker.change24h).toBeCloseTo(-0.771, 3)
-    expect(ticker.last).toBe(28053.5)
-    expect(ticker.ts).toBe(1_680_811_086_487)
-  })
-
-  it('drops the absolute change rather than leaving a percent in its slot', () => {
-    const priceless = { ...ccxtParsed(), last: undefined, close: undefined }
-    const repaired = repairKrakenFuturesWsTicker(FRAME, priceless)
-    expect(repaired['change']).toBeUndefined()
-    expect(repaired['percentage']).toBe(-0.7710945651981715)
-  })
-
-  it('leaves a frame carrying neither field alone', () => {
-    const parsed = { symbol: 'BTC/USD:USD', last: 1 }
-    expect(
-      repairKrakenFuturesWsTicker({ product_id: 'PF_XBTUSD' }, parsed),
-    ).toEqual(parsed)
-    expect(repairKrakenFuturesWsTicker(null, parsed)).toEqual(parsed)
-  })
-
-  it('is installed on the class, so no instance can exist without it', () => {
-    class FakeKrakenFutures {
-      constructor(_config: Record<string, unknown>) {}
-      parseWsTicker(_ticker: unknown, _market?: unknown) {
-        return ccxtParsed()
-      }
-      parseFundingRate(row: Record<string, unknown>) {
-        return row
-      }
-    }
-    const Patched = patchKrakenFutures(FakeKrakenFutures)
-    const exchange = new Patched({})
-    expect(exchange.parseWsTicker(FRAME)['percentage']).toBe(
-      -0.7710945651981715,
-    )
+    const parsed = exchange.parseWsTicker(FRAME)
+    expect(parsed).toMatchObject({ open: 49024, change: 206 })
+    expect(parseCcxtTicker(parsed)).toMatchObject({
+      last: 49230,
+      change24h: 0.42,
+      high24h: 49716,
+      low24h: 48621,
+      ts: 1_798_350_611_001,
+    })
   })
 })
 

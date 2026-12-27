@@ -116,7 +116,7 @@ export const gateCcxtVenue: CcxtVenueConfig = {
   // See CcxtVenueConfig.wsOrders for why this is per-venue opt-in.
   wsOrders: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/gate.js')
+    const module = await import('ccxt/pro/gate.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
     return withGateQuirks(Base)
   },

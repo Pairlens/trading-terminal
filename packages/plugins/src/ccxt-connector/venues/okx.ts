@@ -117,7 +117,7 @@ export const okxCcxtVenue: CcxtVenueConfig = {
   ],
   defaultMode: 'paper',
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/okx.js')
+    const module = await import('ccxt/pro/okx.js')
     return (module.default ?? module) as unknown as CcxtExchangeCtor
   },
   options: {

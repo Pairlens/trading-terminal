@@ -122,7 +122,7 @@ export const krakenCcxtVenue: CcxtVenueConfig = {
   // See CcxtVenueConfig.wsOrders for why this is per-venue opt-in.
   wsOrders: true,
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/pro/kraken.js')
+    const module = await import('ccxt/pro/kraken.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
     return withKrakenOhlcvGuard(withKrakenAltnames(Base))
   },

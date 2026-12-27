@@ -424,9 +424,9 @@ const GAMMA_MAX_AGE_MS = 30_000
  *
  * Polymarket removed `clob.polymarket.com/prices-history` on 2026-12-11: it
  * answers 410 with no CORS header, which a browser reports as a network
- * failure. ccxt's `fetchOHLCV` still calls it (4.5.97, 4.5.98 and master as of
- * 2026-12-23), and it is the first call behind every Polymarket candle, so
- * every chart on the venue came up empty.
+ * failure. ccxt's `fetchOHLCV` still calls it (4.5.99, checked 2026-12-27),
+ * and it is the first call behind every Polymarket candle, so every chart on
+ * the venue came up empty.
  *
  * The new route has the same 15-day cap on an explicit window. ccxt answers it
  * by shrinking the window, which left a daily chart with 15 bars and, while
@@ -516,7 +516,7 @@ export const polymarketPredictionVenue: PredictionVenueConfig = {
   marketId: 'polymarket',
   displayName: 'Polymarket',
   loadExchangeClass: async () => {
-    const module = await import('ccxt/js/src/prediction/polymarket.js')
+    const module = await import('ccxt/prediction/polymarket.js')
     const Base = (module.default ??
       module) as unknown as PolymarketPatchableCtor
     return patchPolymarketPositions(
