@@ -106,8 +106,8 @@
         "text": "Recently viewed pairs with live prices for quick switching"
       },
       {
-        "name": "Web panel",
-        "text": "Embed any website as a panel in your workspace"
+        "name": "Web",
+        "text": "X, Reddit, YouTube or any website, about what is on your chart"
       }
     ]
   },
@@ -1076,7 +1076,7 @@
             "cells": [
               {
                 "height": 100,
-                "panes": ["Web panel"]
+                "panes": ["Web"]
               }
             ]
           },

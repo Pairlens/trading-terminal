@@ -184,7 +184,11 @@ export const PaneBox = memo(function PaneBox({
             <PaneTitleSlotProvider value={title}>
               <PaneHeaderSlotProvider value={behind ? null : headerSlot}>
                 <PaneShownProvider value={!behind}>
-                  <PaneContent type={pane.type} paneId={pane.id} />
+                  <PaneContent
+                    type={pane.type}
+                    paneId={pane.id}
+                    overrides={pane.overrides}
+                  />
                 </PaneShownProvider>
               </PaneHeaderSlotProvider>
             </PaneTitleSlotProvider>

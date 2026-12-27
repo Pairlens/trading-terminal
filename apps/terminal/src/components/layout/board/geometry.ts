@@ -14,6 +14,7 @@ import type {
   LayoutCell,
   LayoutColumn,
   PaneDefinition,
+  PaneInstance,
   TerminalLayout,
 } from '@/lib/layout/types'
 
@@ -61,6 +62,9 @@ export function columnColor(column: LayoutColumn): string | undefined {
   return COLUMN_COLOR[cell.panes[0].type]
 }
 
+/** A website is a tab even alone: its name is the page, and pages have company. */
+const TAB: ReadonlySet<string> = new Set(['web'])
+
 export type HeadKind = 'tabs' | 'name' | 'own' | 'none'
 
 /** What a cell shows on top: its tabs, a name, the pane's own title, nothing. */
@@ -68,6 +72,7 @@ export function headKind(cell: LayoutCell, defs: Definitions): HeadKind {
   if (cell.panes.length !== 1) return cell.panes.length ? 'tabs' : 'none'
   const [pane] = cell.panes
   if (OWN_TITLE.has(pane.type)) return 'own'
+  if (TAB.has(pane.type)) return 'tabs'
   return defs[pane.type]?.compact ? 'none' : 'name'
 }
 
@@ -237,18 +242,27 @@ export const NAME_PAD = 20
 /** An icon alone, once the row is too short for every name. */
 export const NAME_ICON = 30
 export const NAME_GAP = 2
-/** The close and the grip at the end of the row. */
-export const ROW_ENDS = 48
+/** The least a name may take, with many of them in a narrow column. */
+const ICON_LEAST = 16
+const OPEN_LEAST = 72
+/** The close and the grip at the end of the row, and the gaps before them. */
+export const ROW_ENDS = 56
+/** Behind the names of a cell with a website: open another page. */
+export const NEW_TAB = 30
 /** Below this, what a pane has to say beside its name is not worth a line. */
 const ROW_ASIDE = 92
 /** What a name grows by while it is in your hand. */
 export const NAME_HELD = 6
 
+export const opensTabs = (cell: LayoutCell) =>
+  cell.panes.some((pane) => TAB.has(pane.type))
+
 export type PlacedName = { x: number; w: number; icon: boolean }
 
 /**
  * Where each name sits. When they do not all fit, the ones that are not open
- * shrink to their icon; the open one always says its name.
+ * shrink to their icon; the open one always says its name, or as much of it as
+ * there is room for. A row of ten websites still ends before the close button.
  */
 export function placeNames(
   cell: LayoutCell,
@@ -262,12 +276,35 @@ export function placeNames(
     (sum, pane) => sum + wide(pane.id) + NAME_GAP,
     -NAME_GAP,
   )
-  const tight = cell.panes.length > 1 && full > width - ROW_ENDS
+  const room = width - ROW_ENDS - (opensTabs(cell) ? NEW_TAB : 0)
+  const tight = cell.panes.length > 1 && full > room
+  const isIcon = (pane: PaneInstance, i: number) =>
+    tight && pane.id !== held && i !== cell.activeTabIndex
+  const icons = cell.panes.filter(isIcon).length
+  const words = cell.panes.length - icons
+  const iconWidth = Math.max(
+    ICON_LEAST,
+    Math.min(
+      NAME_ICON,
+      icons ? (room - words * (OPEN_LEAST + NAME_GAP)) / icons - NAME_GAP : 0,
+    ),
+  )
+  const wordWidth =
+    icons || cell.panes.length === 1
+      ? Math.max(
+          OPEN_LEAST,
+          (room - icons * (iconWidth + NAME_GAP)) / words - NAME_GAP,
+        )
+      : Infinity
   const names = new Map<string, PlacedName>()
   let x = 0
   cell.panes.forEach((pane, i) => {
-    const icon = tight && pane.id !== held && i !== cell.activeTabIndex
-    const w = icon ? NAME_ICON : wide(pane.id)
+    const icon = isIcon(pane, i)
+    const w = icon
+      ? iconWidth
+      : pane.id === held
+        ? wide(pane.id)
+        : Math.min(wide(pane.id), wordWidth)
     names.set(pane.id, { x, w, icon })
     x += w + NAME_GAP
   })
@@ -275,6 +312,6 @@ export function placeNames(
   return {
     names,
     width: end,
-    crowded: cell.panes.length > 1 && end > width - ROW_ENDS - ROW_ASIDE,
+    crowded: cell.panes.length > 1 && end > room - ROW_ASIDE,
   }
 }

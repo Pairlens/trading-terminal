@@ -10,9 +10,12 @@ import {
   COLUMN_GAP,
   COLUMN_PAD,
   DEFAULT_MIN_HEIGHT,
+  NEW_TAB,
+  ROW_ENDS,
   RULE,
   cellMinHeight,
   fitCellMaxHeight,
+  headKind,
   placeBoard,
   placeNames,
 } from '../geometry'
@@ -170,6 +173,33 @@ describe('placeNames', () => {
     expect(names.get('row-0')!.icon).toBe(false)
     expect(names.get('row-1')!.icon).toBe(true)
     expect(names.get('row-2')!.icon).toBe(true)
+  })
+
+  test('a row full of websites ends before the button that opens another', () => {
+    const many = cell('web', ...Array.from({ length: 9 }, () => 'web'))
+    const long = new Map(many.panes.map((pane) => [pane.id, 173]))
+    for (const width of [333, 480]) {
+      for (const open of [0, 4, 8]) {
+        const row = { ...many, activeTabIndex: open }
+        const { names, width: end } = placeNames(row, width, long)
+        expect(end).toBeLessThanOrEqual(width - ROW_ENDS - NEW_TAB)
+        expect(names.get(`web-${open}`)!.icon).toBe(false)
+      }
+    }
+  })
+
+  test('one website in a narrow column gives up part of its name', () => {
+    const { names } = placeNames(
+      cell('one', 'web'),
+      200,
+      new Map([['one-0', 173]]),
+    )
+    expect(names.get('one-0')).toEqual({ x: 0, w: 114 - 2, icon: false })
+  })
+
+  test('a website is a tab even alone', () => {
+    expect(headKind(cell('one', 'web'), DEFS)).toBe('tabs')
+    expect(headKind(cell('one', 'markets'), DEFS)).toBe('name')
   })
 })
 

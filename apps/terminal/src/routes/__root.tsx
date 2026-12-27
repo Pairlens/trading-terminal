@@ -26,7 +26,7 @@ import {
   initAnalytics,
   isAnalyticsConfigured,
 } from '@/lib/analytics'
-import { isStandalone } from '@/lib/platform'
+import { isStandalone, openLinksInBrowser } from '@/lib/platform'
 import { useOptimisticSession } from '@/lib/session'
 import { initChunkRecovery } from '@/lib/lazy-chunk'
 import { attachNavHistory } from '@/lib/nav-history'
@@ -356,6 +356,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     document.addEventListener('contextmenu', handler)
     return () => document.removeEventListener('contextmenu', handler)
   }, [])
+
+  useEffect(() => openLinksInBrowser(), [])
 
   // Desktop menu commands: native menubar on macOS, in-app keyboard
   // accelerators on Windows/Linux (no window menu there). No-op in browsers.

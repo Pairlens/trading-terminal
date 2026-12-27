@@ -246,7 +246,7 @@ const FIRST_PARTY_COMPONENTS: Record<
       })),
     ),
     web: lazyChunk(() =>
-      import('@/components/web-pane').then((m) => ({
+      import('@/components/web-panel/web-pane').then((m) => ({
         default: m.WebPane,
       })),
     ),

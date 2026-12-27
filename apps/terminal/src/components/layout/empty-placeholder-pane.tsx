@@ -38,11 +38,16 @@ export function EmptyPlaceholderPane() {
         className="block max-h-[min(640px,calc(var(--available-height)-10px))] w-auto bg-transparent p-0 shadow-none"
       >
         <AddPanel
-          onTake={(paneType) => {
+          onTake={(paneType, _at, overrides) => {
             setOpen(false)
             const cell = findPane(layout, paneId)?.cell
             if (cell) {
-              dispatch({ type: 'ADD_PANE', paneType, targetCellId: cell.id })
+              dispatch({
+                type: 'ADD_PANE',
+                paneType,
+                targetCellId: cell.id,
+                overrides,
+              })
             }
           }}
         />

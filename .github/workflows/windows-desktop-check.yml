@@ -29,8 +29,6 @@ on:
       - apps/desktop/scripts/windows-check/**
       - apps/terminal/public/turnstile*
       - apps/terminal/src/lib/sign-in-check/**
-      - apps/terminal/src/components/web-pane.tsx
-      - apps/terminal/src/lib/webview2-args.ts
       - .github/actions/windows-check-app/**
       - .github/workflows/windows-desktop-check.yml
 

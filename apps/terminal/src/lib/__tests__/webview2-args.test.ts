@@ -14,8 +14,6 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 
-import { WEBVIEW2_BROWSER_ARGS } from '../webview2-args'
-
 const REPO = join(import.meta.dir, '..', '..', '..', '..', '..')
 const TAURI_SRC = join(REPO, 'apps', 'desktop', 'src-tauri', 'src')
 const TAURI_CONF = join(REPO, 'apps', 'desktop', 'src-tauri', 'tauri.conf.json')
@@ -35,12 +33,6 @@ function walk(dir: string): Array<string> {
 }
 
 describe('WebView2 arguments', () => {
-  test('the terminal copy matches WEBVIEW2_ARGS in lib.rs', () => {
-    const lib = readFileSync(join(TAURI_SRC, 'lib.rs'), 'utf8')
-    const match = lib.match(/const WEBVIEW2_ARGS: &str = "([^"]+)";/)
-    expect(match?.[1]).toBe(WEBVIEW2_BROWSER_ARGS)
-  })
-
   test('every window Rust builds passes them', () => {
     for (const name of readdirSync(TAURI_SRC).filter((f) =>
       f.endsWith('.rs'),
@@ -74,16 +66,12 @@ describe('WebView2 arguments', () => {
     }
   })
 
-  test('every webview created from JS passes them', () => {
-    for (const path of walk(TERMINAL_SRC)) {
-      const text = readFileSync(path, 'utf8')
-      const webviews = count(text, /new Webview(?:Window)?\(/)
-      if (webviews === 0) continue
-      const withArgs = count(
-        text,
-        /additionalBrowserArgs: WEBVIEW2_BROWSER_ARGS/,
-      )
-      expect({ path, withArgs }).toEqual({ path, withArgs: webviews })
-    }
+  test('no webview is created from JS', () => {
+    // It would need a copy of the arguments, and the app no longer has the
+    // permission: windows and pages are Rust's to make.
+    const from = walk(TERMINAL_SRC).filter((path) =>
+      /new Webview(?:Window)?\(/.test(readFileSync(path, 'utf8')),
+    )
+    expect(from).toEqual([])
   })
 })

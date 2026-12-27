@@ -3,6 +3,7 @@
 #   win.ps1 screenshot <path.png>   whole virtual screen to a PNG
 #   win.ps1 windows <process name>  that process's top-level windows as JSON
 #   win.ps1 close <window title>    post WM_CLOSE, as the title bar's X does
+#   win.ps1 click <x>,<y>           press the mouse there, in physical pixels
 param(
   [Parameter(Mandatory = $true)][string]$Action,
   [string]$Arg = ''
@@ -28,6 +29,8 @@ public static class PairlensWin {
   [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr wparam, IntPtr lparam);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 
   [StructLayout(LayoutKind.Sequential)]
   public struct RECT { public int Left, Top, Right, Bottom; }
@@ -96,6 +99,14 @@ switch ($Action) {
       }
     }
     Write-Output $closed
+  }
+  'click' {
+    $x, $y = $Arg -split ',' | ForEach-Object { [int]$_ }
+    [PairlensWin]::SetCursorPos($x, $y) | Out-Null
+    Start-Sleep -Milliseconds 200
+    [PairlensWin]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 80
+    [PairlensWin]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
   }
   default { throw "unknown action $Action" }
 }

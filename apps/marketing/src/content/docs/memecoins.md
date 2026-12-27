@@ -254,6 +254,10 @@ most launchpad tokens the whole supply is circulating and the two agree. When
 they do not, the gap is supply that has not hit the market yet, which is supply
 that eventually can.
 
+**Put the talk next to it.** In the desktop app, a [Web panel](/docs/web-panel)
+beside the chart opens X on this coin's contract and ticker, its DexScreener page
+or its pump.fun page, and moves on when you open the next coin.
+
 Holder count, the launchpad and curve progress are Solana knowledge, and they
 read as a dash on a token opened on Ethereum, Base, BSC, Arbitrum or Polygon.
 That is most of the Legendary column. A curve is a launchpad's own mechanic, and

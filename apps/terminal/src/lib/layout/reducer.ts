@@ -66,8 +66,10 @@ export function createPaneInstance(
   paneDefinitions: Record<string, PaneDefinition>,
   workspace: WorkspaceConfig | undefined,
   layout: TerminalLayout,
+  overrides?: Record<string, unknown>,
 ): PaneInstance {
   const pane: PaneInstance = { id: layoutId(), type: paneType }
+  if (overrides) pane.overrides = overrides
   const def = paneDefinitions[paneType]
   if (
     def?.requires?.includes('workspace:active-pair') &&
@@ -295,6 +297,7 @@ export function layoutReducer(
         paneDefinitions,
         workspace,
         state,
+        action.overrides,
       )
       return {
         ...state,

@@ -62,8 +62,13 @@ export function EmptyBoard({ placed }: { placed: PlacedCell }) {
       .slice(0, 6)
   }, [defs, workspace, layout])
 
-  const add = (paneType: string) =>
-    dispatch({ type: 'ADD_PANE', paneType, targetCellId: placed.cell.id })
+  const add = (paneType: string, overrides?: Record<string, unknown>) =>
+    dispatch({
+      type: 'ADD_PANE',
+      paneType,
+      targetCellId: placed.cell.id,
+      overrides,
+    })
 
   return (
     <div
@@ -121,9 +126,9 @@ export function EmptyBoard({ placed }: { placed: PlacedCell }) {
             className="block max-h-[min(640px,calc(var(--available-height)-10px))] w-auto bg-transparent p-0 shadow-none"
           >
             <AddPanel
-              onTake={(type) => {
+              onTake={(type, _at, overrides) => {
                 setListOpen(false)
-                add(type)
+                add(type, overrides)
               }}
             />
           </PopoverContent>

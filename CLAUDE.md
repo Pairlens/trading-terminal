@@ -616,6 +616,18 @@ The canvas in `components/flow/` is the one well at page scale, and its steps ar
 
 **The chart is part of the surface it sits on.** `usePairlensChartTheme(surface)` (`hooks/use-chart-theme.ts`) resolves the plot and axis background from the live token, `card` on a board and `background` on the phone, so a WebGL plot never reads as a rectangle inset into its column.
 
+### The Web panel
+
+A browser inside the board, desktop only: `components/web-panel/` (what you see), `lib/web-panel/` (what it does, no React), `apps/desktop/src-tauri/src/web_panel.rs` (the webviews). Users read about it in `docs/web-panel.md`.
+
+- **A page is a system webview laid over the board, not part of it.** `lib/web-panel/pages.ts` owns them: it keeps each one on the `data-web-stage` element of its panel, takes a picture and hides the page when a menu, a dialog or a panel in somebody's hand covers it (`covered.ts`), keeps it alive behind a tab, and puts it to sleep after ten minutes unseen. Nothing drawn in React can lie on top of a live page.
+- **A page can never call the app.** No file in `capabilities/` may have a `remote` entry, and no script put in a page may talk back: the shell evaluates one of the fixed scripts next to `web_panel.rs` (`read.js`, `text.js`, `corner.js`) and gets one string. That string is a stranger's text: `reading.ts` checks every field.
+- **`tauri-plugin-shell` stays out.** It puts a script in every webview that swallows links to a new tab, which broke them in the panel. Links leave through `tauri-plugin-opener` with `open_js_links_on_click(false)`, and the terminal handles its own (`openLinksInBrowser` in `lib/platform.ts`).
+- **With a page open a terminal window is no longer a `WebviewWindow`.** Rust commands about a terminal window take a `Window` and look it up with `get_window`; `get_webview_window("main")` answers None.
+- **What a panel was told to show is in its `overrides`**: `site` (an id from `sites.ts`, follows the chart and wins), `url` (one address), `look` (`ticker`, `name`, `contract`) and `about` (the pair it stays on). Shipped boards may use them. Where somebody went from there, what they saved and the corner live in `stores/web-memory-store.ts` and never sync.
+- **The assistant reads a page only through `read_web_page`**, which the panel publishes while a page is open. It is in `OUTSIDE_TEXT_TOOLS`, so from then on orders wait for a tap.
+- **Try a change on all three systems.** `.github/workflows/web-panel-check.yml` opens the real app on a Mac and on Windows; `apps/desktop/scripts/web-panel-check/` says how to run the same thing by hand.
+
 ### Terminal Routing
 
 TanStack Router with file-based routing in `apps/terminal/src/routes/`. Route tree is auto-generated (`routeTree.gen.ts`). State management via TanStack Query. REST calls via `src/lib/api.ts`. Real-time data via plugin system.

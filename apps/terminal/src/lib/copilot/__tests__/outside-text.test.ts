@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { OUTSIDE_TEXT_TOOLS, readOutsideText } from '../outside-text'
+import {
+  OUTSIDE_TEXT_TOOLS,
+  READ_WEB_PAGE,
+  readOutsideText,
+} from '../outside-text'
 import type { UIMessage } from 'ai'
 import { buildAssistantToolSet } from '@/lib/assistant-core/tools'
 import { AssistantSurfaceRegistry } from '@/lib/assistant-core/surface-registry'
@@ -51,6 +55,8 @@ describe('text from the web', () => {
       registry: new AssistantSurfaceRegistry(),
       getWorkbench: () => null,
     } as never)
-    for (const name of OUTSIDE_TEXT_TOOLS) expect(tools).toHaveProperty(name)
+    // A Web panel brings its own, while it has a page in it.
+    for (const name of OUTSIDE_TEXT_TOOLS.filter((n) => n !== READ_WEB_PAGE))
+      expect(tools).toHaveProperty(name)
   })
 })
