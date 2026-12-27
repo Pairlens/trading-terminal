@@ -187,6 +187,32 @@ test('the money of one account counts once', async ({ page, context }) => {
   await expect(page.getByText('$210,000.00', { exact: true })).toHaveCount(2)
 })
 
+// A chart of a token on a chain used to hide every exchange from what asked
+// next. The account opened a moment later could not be read, its orders were
+// not heard, and nothing it lost reached the daily loss limit.
+test('an account opens beside a chart of a token', async ({
+  page,
+  context,
+}) => {
+  const okx = await fakeOkx(context)
+  await page.goto('/spot/okx/BTC-USDT')
+  await connect(page, 'Live')
+  await expect.poll(okx.listening).toBe(true)
+
+  // The next day, with the keys still locked.
+  okx.hangUp()
+  await page.goto(
+    '/dex/jupiter/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN-USDC',
+  )
+  await page.getByRole('button', { name: 'Accounts', exact: true }).click()
+  await page.getByRole('button', { name: 'Unlock' }).first().click()
+  await page.getByLabel('Password').fill('correct horse battery')
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByText('$210,000.00', { exact: true })).toHaveCount(2)
+  await expect.poll(okx.listening).toBe(true)
+})
+
 test('a live futures order, and the one that closes it', async ({
   page,
   context,

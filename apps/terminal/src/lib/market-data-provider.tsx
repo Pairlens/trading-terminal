@@ -45,11 +45,7 @@ import type { TerminalOrder } from '@/lib/orders/terminal-order'
 import type { OrderAccount } from '@/stores/order-events-store'
 import { clampTimeframeToVenue } from '@/lib/chart-timeframes'
 import { loadBalances, tellAccountUnread } from '@/lib/account-balances'
-import {
-  cancelParams,
-  getOrderEvents,
-  upsertOrderEvent,
-} from '@/stores/order-events-store'
+import { getOrderEvents, upsertOrderEvent } from '@/stores/order-events-store'
 import {
   clearBalancesForCredential,
   clearBalancesForScope,
@@ -63,7 +59,7 @@ import {
   cachedLastPrice,
   collectPricesUsd,
 } from '@/lib/cached-prices'
-import { createGuardedOrder } from '@/lib/orders/guarded-order'
+import { cancelAtVenue, createGuardedOrder } from '@/lib/orders/guarded-order'
 import { priceUsdFor } from '@/lib/risk/position-size'
 import { resolveSolanaRpcEndpoint } from '@/lib/dex/solana-rpc'
 import {
@@ -1317,12 +1313,12 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
             pair,
             timeframe,
             country: getCountrySetting(),
-            assetClass: assetClassFor(pair),
           })
           return pluginManager.subscribe(
             'market-data:candles',
             { pair, timeframe },
             dispatch,
+            { assetClass: assetClassFor(pair) },
           )
         },
         isCandleSnapshot,
@@ -1352,12 +1348,12 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               market,
               pair,
               country: getCountrySetting(),
-              assetClass: assetClassFor(pair),
             })
             return pluginManager.subscribe(
               'market-data:ticker',
               { pair },
               dispatch,
+              { assetClass: assetClassFor(pair) },
             )
           },
           // Cache the latest tick so late joiners get a price immediately.
@@ -1389,7 +1385,6 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               market,
               pair,
               country: getCountrySetting(),
-              assetClass: assetClassFor(pair),
             })
             let confirmed = false
             return pluginManager.subscribe(
@@ -1404,6 +1399,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 }
                 dispatch(book)
               },
+              { assetClass: assetClassFor(pair) },
             )
           },
           (d) => (d as { type?: string })?.type === 'snapshot',
@@ -1440,12 +1436,12 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               market,
               pair,
               country: getCountrySetting(),
-              assetClass: assetClassFor(pair),
             })
             return pluginManager.subscribe(
               'market-data:trades',
               { pair },
               dispatch,
+              { assetClass: assetClassFor(pair) },
             )
           },
           // No snapshot frame on this capability — a tape is inherently
@@ -1570,14 +1566,17 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
         pair,
         timeframe,
         country: getCountrySetting(),
-        assetClass: assetClassFor(pair),
       })
-      const result = await pluginManager.execute('market-data:history', {
-        pair,
-        timeframe,
-        limit,
-        ...(endTs !== undefined ? { endTs } : {}),
-      })
+      const result = await pluginManager.execute(
+        'market-data:history',
+        {
+          pair,
+          timeframe,
+          limit,
+          ...(endTs !== undefined ? { endTs } : {}),
+        },
+        { assetClass: assetClassFor(pair) },
+      )
       return result as Array<Candle>
     },
     [pluginManager, clampForMarket],
@@ -1704,11 +1703,11 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       orderId: string,
       pair: string,
     ): Promise<OrderResult> => {
-      pluginManager.setContext({ market, country: getCountrySetting() })
-      const result = (await pluginManager.execute(
-        'trading:orders',
-        cancelParams(orderId, pair),
-      )) as OrderResult
+      const result = await cancelAtVenue(pluginManager, {
+        market,
+        orderId,
+        pair,
+      })
       // Optimistically reflect the cancel in the local journal. CEX private
       // streams echo it anyway; DEX venues have no stream, so without this
       // the order would show as live until the next backfill.

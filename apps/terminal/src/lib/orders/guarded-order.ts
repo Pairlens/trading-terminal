@@ -38,18 +38,16 @@ import {
 import { balanceScopeFor } from '@/lib/venues/credential-alias'
 import { dexBalanceCredentialKey, getBalances } from '@/stores/balances-store'
 import { CREDENTIAL_SCHEMAS } from '@/stores/credentials-store'
+import { cancelParams } from '@/stores/order-events-store'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
 
 /** What the path needs of the plugin manager. */
 type OrderRouter = {
-  setContext: (context: {
-    market: string
-    country?: string
-    assetClass?: string
-  }) => void
+  setContext: (context: { market: string; country?: string }) => void
   execute: (
     capability: 'trading:orders',
     params: Record<string, unknown>,
+    scope: { assetClass?: string },
   ) => Promise<unknown>
 }
 
@@ -139,21 +137,24 @@ export function createGuardedOrder(
       router.setContext({
         market: order.market,
         country: getCountrySetting(),
-        assetClass: assetClassFor(order.pair),
       })
       // `analyticsSource` is client-side telemetry routing and `contractSize`
       // is the risk guard's own hint — neither is an order parameter, so
       // neither is forwarded to connector plugins.
       const { analyticsSource: _source, contractSize: _hint, ...sent } = order
-      const result = (await router.execute('trading:orders', {
-        ...sent,
-        // Idempotency key — generated once per logical order so a retried or
-        // double-clicked submit can't execute twice at the exchange. A venue
-        // that wants it shorter or with dashes has its connector rewrite it.
-        clientOrderId:
-          order.clientOrderId ?? crypto.randomUUID().replace(/-/g, ''),
-        action: 'place',
-      })) as OrderResult
+      const result = (await router.execute(
+        'trading:orders',
+        {
+          ...sent,
+          // Idempotency key — generated once per logical order so a retried or
+          // double-clicked submit can't execute twice at the exchange. A venue
+          // that wants it shorter or with dashes has its connector rewrite it.
+          clientOrderId:
+            order.clientOrderId ?? crypto.randomUUID().replace(/-/g, ''),
+          action: 'place',
+        },
+        { assetClass: assetClassFor(order.pair) },
+      )) as OrderResult
 
       // ── Post-order: increment trade count and evaluate breaches ──
       useRiskConfigStore.getState().incrementTradeCount()
@@ -167,6 +168,20 @@ export function createGuardedOrder(
       throw err
     }
   }
+}
+
+/**
+ * Takes an order back where it waits, whatever is on screen. Never gated:
+ * getting out always works.
+ */
+export async function cancelAtVenue(
+  router: OrderRouter,
+  { market, orderId, pair }: { market: string; orderId: string; pair: string },
+): Promise<OrderResult> {
+  router.setContext({ market, country: getCountrySetting() })
+  return (await router.execute('trading:orders', cancelParams(orderId, pair), {
+    assetClass: assetClassFor(pair),
+  })) as OrderResult
 }
 
 /**

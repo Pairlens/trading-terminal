@@ -40,6 +40,7 @@ import {
 import {
   account,
   botBuys,
+  cancelAfterASwap,
   closeTheApp,
   openAWindow,
   openTheApp,
@@ -463,3 +464,28 @@ describe.each([
     ])
   })
 })
+
+test.each([
+  ['alpaca', 'AAPL-USD'],
+  ['kalshi', 'KXBTC-26DEC31-T100000'],
+  ['polymarket', POLYMARKET_OUTCOMES.YES],
+])(
+  'an order waiting at %s can be cancelled after a swap',
+  async (market, pair) => {
+    const orderId = '1234567890'
+    const asked: Array<string> = []
+    globalThis.fetch = (async (input, init) => {
+      const request = new Request(input, init)
+      asked.push(`${request.url} ${await request.clone().text()}`)
+      return internet.answer(request)
+    }) as typeof fetch
+    try {
+      await cancelAfterASwap(app, { market, pair, orderId })
+    } finally {
+      globalThis.fetch = internet.answer as typeof fetch
+    }
+    const cancelled = asked.filter((request) => request.includes(orderId))
+    expect(cancelled).toHaveLength(1)
+    expect(new URL(cancelled[0].split(' ')[0]).host).toContain(market)
+  },
+)

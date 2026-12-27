@@ -42,6 +42,7 @@ import {
 import {
   account,
   botBuys,
+  cancelAfterASwap,
   closeTheApp,
   openAWindow,
   openTheApp,
@@ -440,3 +441,18 @@ describe.each([
     )
   }
 })
+
+test.each(connectors.map((venue) => [venue.market, venue] as const))(
+  'an order waiting at %s can be cancelled after a swap',
+  async (market, { pair, sent }) => {
+    const orderId = '1234567890'
+    expect(
+      await cancelAfterASwap(app, { market, pair, orderId }),
+    ).toBeUndefined()
+    // Some ask twice: over the socket, and where that fails by REST.
+    expect(sent).not.toEqual([])
+    for (const { path, body } of sent) {
+      expect(`${path} ${JSON.stringify(body)}`).toContain(orderId)
+    }
+  },
+)

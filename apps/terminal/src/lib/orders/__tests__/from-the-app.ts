@@ -43,7 +43,8 @@ export function openAWindow() {
 }
 openAWindow()
 
-const { createGuardedOrder } = await import('../guarded-order')
+const { cancelAtVenue, createGuardedOrder } = await import('../guarded-order')
+const { swapOrder } = await import('../terminal-order')
 const { executeBotOrder } = await import('@/lib/bots/bot-executor')
 const { setBotOrderSource } = await import('@/lib/bots/bot-order-source')
 const { createTicketExecutor } = await import('@/lib/workflows/ticket-executor')
@@ -83,10 +84,11 @@ export function placeWith(manager: PluginManager): Place {
   return createGuardedOrder(
     {
       setContext: (context) => manager.setContext(context),
-      execute: async (capability, params) => {
+      execute: async (capability, params, scope) => {
         const result = (await manager.execute(
           capability,
           params,
+          scope,
         )) as OrderResult
         return result.error?.includes(READ_NOT_SENT)
           ? { success: true, orderId: 'read' }
@@ -96,6 +98,31 @@ export function placeWith(manager: PluginManager): Place {
     () => new Map(),
     () => Promise.resolve(),
   )
+}
+
+/**
+ * The app's own way to take an order back, right after an order for a token on
+ * a chain. For a while that one left its kind of market behind, and every
+ * exchange was invisible to the next request.
+ */
+export async function cancelAfterASwap(
+  manager: PluginManager,
+  order: { market: string; pair: string; orderId: string },
+): Promise<string | undefined> {
+  const swap = swapOrder({
+    market: 'jupiter',
+    pair: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN-USDC',
+    side: 'buy',
+    type: 'market',
+    amount: '1',
+    amountIn: 'quote',
+    slippageBps: 50,
+    walletId: 'wallet',
+  })
+  // Whether it went anywhere does not matter here.
+  await placeWith(manager)(swap).catch(() => {})
+  const error = refusal(await cancelAtVenue(manager, order))
+  return error?.includes(READ_NOT_SENT) ? undefined : error
 }
 
 export const refusal = ({ success, error }: OrderResult) =>

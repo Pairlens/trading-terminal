@@ -93,6 +93,50 @@ describe('PluginManager', () => {
       manager.setContext({ pair: 'ETH-USDT' })
       expect(ctx1.pair).toBe('BTC-USDT') // original snapshot unchanged
     })
+
+    // An on-chain chart asked for 'dex', the class stayed, and from then on
+    // reading an exchange account or cancelling an order there had no plugin.
+    it('forgets the class of a call when the call is over', async () => {
+      const seen: Array<string | undefined> = []
+      const add = async (id: string, assetClass: string, markets: string) => {
+        await manager.installPlugin(
+          {
+            ...makeManifest(id, 'trading:orders', [markets]),
+            metadata: { assetClass },
+          },
+          (m) =>
+            makeInstance(m, {
+              execute: async ({ context }) => {
+                seen.push(context.assetClass)
+                return m.id
+              },
+              subscribe: (_, tell) => {
+                tell(m.id)
+                return () => {}
+              },
+            }),
+        )
+        await manager.activatePlugin(id, {})
+      }
+      await add('exchange', 'crypto-spot', 'okx')
+      await add('chain', 'dex', 'jupiter')
+      const ask = (scope?: { assetClass?: string }) =>
+        manager.execute('trading:orders', {}, scope)
+      const listen = (scope?: { assetClass?: string }) => {
+        const heard = mock()
+        manager.subscribe('trading:orders', {}, heard, scope)()
+        return heard.mock.calls
+      }
+
+      manager.setContext({ market: 'jupiter' })
+      expect(await ask({ assetClass: 'dex' })).toBe('chain')
+      expect(listen({ assetClass: 'dex' })).toEqual([['chain']])
+
+      manager.setContext({ market: 'okx' })
+      expect(await ask()).toBe('exchange')
+      expect(listen()).toEqual([['exchange']])
+      expect(seen).toEqual(['dex', undefined])
+    })
   })
 
   // -------------------------------------------------------------------------

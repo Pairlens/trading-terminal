@@ -3,12 +3,14 @@
 import { PluginResolver } from './resolver.ts'
 import type {
   AccessProvider,
+  CallScope,
   CapabilityAccessResult,
   CapabilityId,
   PluginContext,
   PluginInstance,
   PluginLifecycleListener,
   PluginManifest,
+  SharedPluginContext,
   UserPluginOrder,
   UserPluginPin,
 } from './types.ts'
@@ -55,7 +57,7 @@ function isActionableProviderError(err: unknown): boolean {
   )
 }
 
-const DEFAULT_CONTEXT: PluginContext = {
+const DEFAULT_CONTEXT: SharedPluginContext = {
   pair: '',
   market: '',
   timeframe: '1h',
@@ -65,13 +67,13 @@ const DEFAULT_CONTEXT: PluginContext = {
 
 export class PluginManager {
   private resolver: PluginResolver
-  private context: PluginContext
+  private context: SharedPluginContext
   private accessProvider: AccessProvider | null = null
   private lifecycleListeners = new Set<PluginLifecycleListener>()
   /** How to build each installed plugin again, by plugin id. */
   private factories = new Map<string, PluginFactory>()
 
-  constructor(initialContext?: Partial<PluginContext>) {
+  constructor(initialContext?: Partial<SharedPluginContext>) {
     this.resolver = new PluginResolver()
     this.context = { ...DEFAULT_CONTEXT, ...initialContext }
   }
@@ -88,7 +90,11 @@ export class PluginManager {
 
   // Context management
 
-  setContext(context: Partial<PluginContext>): void {
+  /**
+   * Remembered until somebody changes it, by whoever calls next too. Anything
+   * that is only true for one call goes into that call's `scope` instead.
+   */
+  setContext(context: Partial<SharedPluginContext>): void {
     this.context = { ...this.context, ...context }
   }
 
@@ -192,11 +198,12 @@ export class PluginManager {
   async execute(
     capability: CapabilityId,
     params: Record<string, unknown>,
+    scope: CallScope = {},
   ): Promise<unknown> {
     const query = {
       capability,
       market: this.context.market || undefined,
-      assetClass: this.context.assetClass,
+      assetClass: scope.assetClass,
     }
     const resolved = this.resolver.resolve(query)
 
@@ -209,7 +216,7 @@ export class PluginManager {
     const executeParams = {
       capability,
       params,
-      context: this.getContext(),
+      context: { ...this.getContext(), ...scope },
     }
 
     // Side-effecting capabilities (orders, transfers) must NEVER be re-routed
@@ -274,11 +281,12 @@ export class PluginManager {
     capability: CapabilityId,
     params: Record<string, unknown>,
     callback: (data: unknown) => void,
+    scope: CallScope = {},
   ): () => void {
     const query = {
       capability,
       market: this.context.market || undefined,
-      assetClass: this.context.assetClass,
+      assetClass: scope.assetClass,
     }
     const resolved = this.resolver.resolve(query)
 
@@ -291,7 +299,7 @@ export class PluginManager {
     const executeParams = {
       capability,
       params,
-      context: this.getContext(),
+      context: { ...this.getContext(), ...scope },
     }
 
     // Try the primary plugin; if it has no subscribe method walk to fallbacks
