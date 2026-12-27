@@ -81,6 +81,34 @@ describe('source checks (run before anything is built)', () => {
     expect(existsSync(marker)).toBe(false)
   })
 
+  // The source check above is the lock. This is the one behind it, and Bun
+  // ignored the flag before 1.5.
+  it('is built by a bundler that refuses macros too', async () => {
+    const marker = join(root, 'PWNED')
+    await put(
+      'src/m.ts',
+      `import { writeFileSync } from 'node:fs'\nexport function boom() { writeFileSync(${JSON.stringify(marker)}, 'x'); return 1 }`,
+    )
+    await put(
+      'src/index.ts',
+      "import { boom } from './m.ts' with { type: 'macro' }\nexport const v = boom()",
+    )
+    const build = Bun.spawn(
+      [
+        process.execPath,
+        'build',
+        join(root, 'src/index.ts'),
+        '--outfile',
+        join(root, 'out.js'),
+        '--no-macros',
+      ],
+      { stdout: 'ignore', stderr: 'pipe' },
+    )
+    expect(await new Response(build.stderr).text()).toContain('Macros')
+    expect(await build.exited).not.toBe(0)
+    expect(existsSync(marker)).toBe(false)
+  })
+
   it('refuses import attributes in any spelling', () => {
     expect(
       source(

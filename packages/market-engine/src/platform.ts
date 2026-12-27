@@ -54,9 +54,10 @@ export function isBrowserRuntime(): boolean {
  * prefixes resolve. Connectors MUST use this — not `isBrowserRuntime()` — to
  * choose between a proxy prefix and the exchange origin.
  *
- * `import.meta.env` is absent outside Vite (the CLI runs under bun), hence the
- * defensive read; a document context is required because the proxy is served by
- * the same origin as the page.
+ * `import.meta.env` has no `DEV` outside Vite (the CLI runs under bun), hence
+ * the defensive read; a document context is required because the proxy is served
+ * by the same origin as the page. The one exception is a test runner: `bun test`
+ * says `DEV` like Vitest does, with `MODE` 'test' and no dev server anywhere.
  *
  * The dev proxy is the user's own localhost, so nothing — market data or
  * signed request — leaves their machine before reaching the exchange. There is
@@ -65,8 +66,10 @@ export function isBrowserRuntime(): boolean {
  */
 export function isDevProxyAvailable(): boolean {
   if (typeof window === 'undefined') return false
-  const env = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env
-  return env?.DEV === true
+  const env = (
+    import.meta as ImportMeta & { env?: { DEV?: boolean; MODE?: string } }
+  ).env
+  return env?.DEV === true && env.MODE !== 'test'
 }
 
 /**

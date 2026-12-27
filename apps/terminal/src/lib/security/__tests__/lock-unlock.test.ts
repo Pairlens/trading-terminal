@@ -118,7 +118,7 @@ describe('with a vault password protector, the vault is the only authority', () 
     vaultBackendDown = true
     // Not 'wrong' and not 'missing': the caller must show a retry and keep
     // the screen up, never fall through to the verifier.
-    expect(attemptLockUnlock('whatever')).rejects.toThrow()
+    await expect(attemptLockUnlock('whatever')).rejects.toThrow()
   })
 })
 

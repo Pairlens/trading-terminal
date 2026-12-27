@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { CLIENT_VERSION_HEADER } from '@pairlens/shared/client-version'
 
-import { appServerFetch } from '@/lib/app-server-fetch'
+import { appServerFetch, clientSurface } from '@/lib/app-server-fetch'
 import { useUpdateStore } from '@/stores/update-store'
 
 const original = globalThis.fetch
@@ -31,11 +31,19 @@ const required = () => useUpdateStore.getState().required
 describe('appServerFetch', () => {
   test('says which version asks, whenever an account is involved', async () => {
     await appServerFetch(URL_, { headers: { Authorization: 'Bearer x' } })
-    expect(sent.get(CLIENT_VERSION_HEADER)).toMatch(/^web\/\d+\.\d+\.\d+/)
+    // `dev` here: `bun test` says it is a development build.
+    expect(sent.get(CLIENT_VERSION_HEADER)).toMatch(/^dev\/\d+\.\d+\.\d+/)
     expect(sent.get('Authorization')).toBe('Bearer x')
 
     await appServerFetch(URL_, { method: 'POST' })
     expect(sent.has(CLIENT_VERSION_HEADER)).toBe(true)
+  })
+
+  test('a shipped build says web or desktop, a checkout says dev', () => {
+    expect(clientSurface(false, false)).toBe('web')
+    expect(clientSurface(false, true)).toBe('desktop')
+    expect(clientSurface(true, false)).toBe('dev')
+    expect(clientSurface(true, true)).toBe('dev')
   })
 
   // The header is not CORS-safelisted, so it would double these requests.

@@ -107,7 +107,7 @@ describe('createVerifier / verifyPassword', () => {
     failNext = true
     // The overlay must be able to tell "nothing stored" from "the keychain
     // is down" — the second one keeps the terminal locked.
-    expect(verifyPassword('pw')).rejects.toThrow()
+    await expect(verifyPassword('pw')).rejects.toThrow()
   })
 
   test('clearVerifier removes it', async () => {

@@ -62,7 +62,7 @@ describe('wrap / unwrap', () => {
     const aad = protectorAad(1, A)
     const { iv, wrapped } = await wrapDek(await kek(), raw, aad)
 
-    expect(unwrapRawDek(await kek(), iv, wrapped, aad)).rejects.toThrow()
+    await expect(unwrapRawDek(await kek(), iv, wrapped, aad)).rejects.toThrow()
   })
 
   test('a blob cannot be moved to another protector entry', async () => {
@@ -72,8 +72,12 @@ describe('wrap / unwrap', () => {
 
     // Same key, same bytes on disk — only the entry it claims to belong to
     // changed. GCM must refuse.
-    expect(unwrapRawDek(key, iv, wrapped, protectorAad(1, B))).rejects.toThrow()
-    expect(unwrapRawDek(key, iv, wrapped, protectorAad(2, A))).rejects.toThrow()
+    await expect(
+      unwrapRawDek(key, iv, wrapped, protectorAad(1, B)),
+    ).rejects.toThrow()
+    await expect(
+      unwrapRawDek(key, iv, wrapped, protectorAad(2, A)),
+    ).rejects.toThrow()
   })
 
   test('a tampered blob fails rather than yielding garbage', async () => {
@@ -81,7 +85,7 @@ describe('wrap / unwrap', () => {
     const aad = protectorAad(1, A)
     const { iv, wrapped } = await wrapDek(key, generateRawDek(), aad)
     wrapped[0] ^= 0xff
-    expect(unwrapRawDek(key, iv, wrapped, aad)).rejects.toThrow()
+    await expect(unwrapRawDek(key, iv, wrapped, aad)).rejects.toThrow()
   })
 })
 
@@ -110,7 +114,7 @@ describe('KEK derivation', () => {
 
     const aad = protectorAad(1, A)
     const { iv, wrapped } = await wrapDek(pw, generateRawDek(), aad)
-    expect(unwrapRawDek(pk, iv, wrapped, aad)).rejects.toThrow()
+    await expect(unwrapRawDek(pk, iv, wrapped, aad)).rejects.toThrow()
   })
 })
 
@@ -128,22 +132,24 @@ describe('value encryption', () => {
     const stored = await encryptWithDek(dek, 'cred:abc', 'sk-secret')
     // Copying the value onto `wallet:x:secret` would otherwise point a
     // connector at a key it was never given.
-    expect(decryptWithDek(dek, 'wallet:x:secret', stored)).rejects.toThrow()
+    await expect(
+      decryptWithDek(dek, 'wallet:x:secret', stored),
+    ).rejects.toThrow()
   })
 
   test('another DEK cannot read it', async () => {
     const dek = await importDek(generateRawDek())
     const other = await importDek(generateRawDek())
     const stored = await encryptWithDek(dek, 'cred:abc', 'sk-secret')
-    expect(decryptWithDek(other, 'cred:abc', stored)).rejects.toThrow()
+    await expect(decryptWithDek(other, 'cred:abc', stored)).rejects.toThrow()
   })
 
   test('malformed input is rejected, never decoded', async () => {
     const dek = await importDek(generateRawDek())
-    expect(decryptWithDek(dek, 'cred:abc', 'plain')).rejects.toThrow()
-    expect(decryptWithDek(dek, 'cred:abc', 'plaintext')).rejects.toThrow()
-    expect(decryptWithDek(dek, 'cred:abc', 'enc.v2.')).rejects.toThrow()
-    expect(decryptWithDek(dek, 'cred:abc', 'enc.v2.zz')).rejects.toThrow()
+    await expect(decryptWithDek(dek, 'cred:abc', 'plain')).rejects.toThrow()
+    await expect(decryptWithDek(dek, 'cred:abc', 'plaintext')).rejects.toThrow()
+    await expect(decryptWithDek(dek, 'cred:abc', 'enc.v2.')).rejects.toThrow()
+    await expect(decryptWithDek(dek, 'cred:abc', 'enc.v2.zz')).rejects.toThrow()
   })
 
   test('a flipped bit in the ciphertext fails authentication', async () => {
@@ -154,7 +160,7 @@ describe('value encryption', () => {
     const flipped = btoa(
       String.fromCharCode(bytes.charCodeAt(0) ^ 0xff) + bytes.slice(1),
     )
-    expect(
+    await expect(
       decryptWithDek(dek, 'cred:abc', `${CIPHER_V2}${prefixIv}.${flipped}`),
     ).rejects.toThrow()
   })

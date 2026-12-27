@@ -29,6 +29,9 @@ afterAll(() => {
   mock.module('@/lib/platform', () => realPlatform)
   mock.module('@/lib/keychain', () => realKeychain)
   mock.module('../vault-storage', () => realStorage)
+  // Later files get a vault session of their own, and this one keeps listening
+  // on the lock channel. Left open, it would hand its key to their windows.
+  session.__resetVaultSessionForTests()
 })
 
 // Desktop is the only platform this runs on.

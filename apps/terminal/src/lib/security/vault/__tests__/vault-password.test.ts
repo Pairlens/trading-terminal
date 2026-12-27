@@ -125,7 +125,7 @@ describe('enroll / unlock', () => {
     const wrapped = fromBase64(protector.wrapped)
     wrapped[0] ^= 0xff
     const tampered = { ...protector, wrapped: toBase64(wrapped) }
-    expect(
+    await expect(
       recoverRawDekWithPassword(record([tampered]), 'pw'),
     ).rejects.toBeInstanceOf(VaultProtectorError)
   })
@@ -176,7 +176,7 @@ describe('domain separation from the lock verifier', () => {
       false,
       ['decrypt'],
     )
-    expect(
+    await expect(
       crypto.subtle.decrypt(
         { name: 'AES-GCM', iv: fromBase64(protector.iv) },
         asKey,
@@ -209,7 +209,7 @@ describe('rewrapPasswordProtectors', () => {
     expect(passwordProtectors(after)).toHaveLength(1)
     // The old password is dead, the new one works, and the value encrypted
     // before the rotation still reads.
-    expect(recoverRawDekWithPassword(after, 'old pw')).rejects.toThrow()
+    await expect(recoverRawDekWithPassword(after, 'old pw')).rejects.toThrow()
     const dek = await unlockWithPassword(after, 'new pw')
     expect(await decryptWithDek(dek, 'cred:a', stored)).toBe('sk')
   })
@@ -220,7 +220,7 @@ describe('rewrapPasswordProtectors', () => {
       iterations: FAST,
     })
     const before = record([protector])
-    expect(
+    await expect(
       rewrapPasswordProtectors(before, 'wrong', 'new'),
     ).rejects.toBeInstanceOf(VaultProtectorError)
     // Pure function: the caller's record is untouched, so there is nothing to

@@ -118,7 +118,7 @@ describe('add_indicator', () => {
     const { add_indicator } = buildChartTools({} as never)
     const answer = (type: string) =>
       add_indicator.execute({ type }, {} as never) as Promise<string>
-    expect(answer('Bollinger')).rejects.toThrow('BollingerBands')
+    await expect(answer('Bollinger')).rejects.toThrow('BollingerBands')
     expect(await answer('BollingerBands')).toContain('Added')
   })
 

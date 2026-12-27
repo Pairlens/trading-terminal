@@ -42,7 +42,7 @@ The pre-commit hook checks staged files and tells you the exact command if anyth
 
 ## Dev setup
 
-Requirements: [Bun](https://bun.sh) ≥ 1.3. Rust toolchain only if you work on the desktop app.
+Requirements: [Bun](https://bun.sh) ≥ 1.5. Rust toolchain only if you work on the desktop app.
 
 ```bash
 bun install

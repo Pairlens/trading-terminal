@@ -280,9 +280,9 @@ describe('fetchPositions', () => {
       fetchOpenOrders: down,
     })
     const r = runtime(exchange)
-    expect(r.fetchPositions(slot())).rejects.toThrow('rate limited')
-    expect(r.fetchBalances(slot())).rejects.toThrow('rate limited')
-    expect(r.fetchOpenOrders(slot())).rejects.toThrow('rate limited')
+    await expect(r.fetchPositions(slot())).rejects.toThrow('rate limited')
+    await expect(r.fetchBalances(slot())).rejects.toThrow('rate limited')
+    await expect(r.fetchOpenOrders(slot())).rejects.toThrow('rate limited')
   })
 })
 

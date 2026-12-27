@@ -10,7 +10,7 @@
  * because someone walked up behind them does not also have the terminal lock
  * configured, and "nothing happened" would be the worst possible answer.
  */
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 
 import { installBrowserGlobals } from './test-globals'
 
@@ -31,6 +31,9 @@ beforeEach(() => {
   clearLockState()
   unlockNow()
 })
+
+// An open session answers the windows of the files that run after this one.
+afterAll(() => __resetVaultSessionForTests())
 
 async function openVault(): Promise<void> {
   setDek(await importDek(generateRawDek()), { broadcast: false, proven: true })
