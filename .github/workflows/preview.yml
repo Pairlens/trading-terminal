@@ -7,8 +7,8 @@ name: Preview
 # How it works: `git.deploymentEnabled` in the two vercel.json files switches
 # every branch off except main and `preview/**`. This job points the branch
 # `preview/<number>` at the last commit of a labelled pull request, and Vercel
-# builds it because of its name. The result stands among the checks of the pull
-# request, because the commit is the same. It needs no Vercel token.
+# builds it because of its name. The link stands on the pull request ("View
+# deployment"), because the commit is the same. It needs no Vercel token.
 #
 # The label stays on: every later push is built too. Taking it off, or closing
 # the pull request, deletes the branch.

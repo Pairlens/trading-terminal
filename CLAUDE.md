@@ -408,7 +408,7 @@ Desktop releases are built by `.github/workflows/release.yml` (triggered by `v*`
 
 ### Vercel previews are built on request
 
-Vercel builds `main` and nothing else, unless a pull request carries the label **`preview`** (`gh api repos/Pairlens/trading-terminal/issues/<n>/labels -f 'labels[]=preview'`). While the label is on, every push to it is built; take it off when nobody needs to look any more. Ask for one when somebody has to see the change in a browser before it is merged: a new screen, a change of look, a phone layout, a page of the site. A fix that tests prove does not need one. The link is behind the "Vercel" lines among the checks of the pull request.
+Vercel builds `main` and nothing else, unless a pull request carries the label **`preview`** (`gh api repos/Pairlens/trading-terminal/issues/<n>/labels -f 'labels[]=preview'`). While the label is on, every push to it is built; take it off when nobody needs to look any more. Ask for one when somebody has to see the change in a browser before it is merged: a new screen, a change of look, a phone layout, a page of the site. A fix that tests prove does not need one. The links are the "View deployment" buttons on the pull request; `gh api "repos/Pairlens/trading-terminal/deployments?sha=<commit>"` has them too.
 
 How: `git.deploymentEnabled` in `apps/terminal/vercel.json` and `apps/marketing/vercel.json` switches every branch off except `main` and `preview/**`, and `.github/workflows/preview.yml` points `preview/<number>` at the last commit of the labelled pull request. Pull requests from forks get no preview, on purpose.
 
