@@ -21,6 +21,7 @@ import type {
 } from '@pairlens/shared/instrument-types'
 
 import { usePairlens } from '@/lib/pairlens-provider'
+import { eventsIn } from '@/lib/predictions/venue-events'
 import { getCountrySetting } from '@/lib/region-settings'
 import { predictionPluginsFor } from '@/lib/venues/venue-plugins'
 
@@ -152,7 +153,7 @@ export function usePredictionEvents({
             return {
               market,
               label,
-              events: Array.isArray(response?.events) ? response.events : [],
+              events: eventsIn(response),
               error: null,
               desktopOnly: false,
               fetchedAt: Date.now(),
@@ -257,7 +258,7 @@ export function usePredictionEventById({
         return {
           market,
           label,
-          events: Array.isArray(response?.events) ? response.events : [],
+          events: eventsIn(response),
           error: null,
           desktopOnly: false,
         }
