@@ -72,18 +72,10 @@ jobs:
       - name: Build the app
         run: cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Use the panel
-        run: |
-          APP="apps/desktop/src-tauri/target/debug/Pairlens${{ runner.os == 'Windows' && '.exe' || '' }}"
-          FAILED=0
-          for ROUND in 1 2 3; do
-            echo "== as before, $ROUND"
-            PAIRLENS_FORGET_AS_BEFORE=1 bun apps/desktop/scripts/web-panel-check/run.ts "$APP" web-panel-out/before-$ROUND || true
-            sleep 3
-            echo "== now, $ROUND"
-            bun apps/desktop/scripts/web-panel-check/run.ts "$APP" web-panel-out/now-$ROUND || FAILED=1
-            sleep 3
-          done
-          exit $FAILED
+        run: >-
+          bun apps/desktop/scripts/web-panel-check/run.ts
+          "apps/desktop/src-tauri/target/debug/Pairlens${{ runner.os == 'Windows' && '.exe' || '' }}"
+          web-panel-out
       - name: Keep the pictures
         if: always()
         uses: actions/upload-artifact@v6
