@@ -34,11 +34,14 @@
  * work. The venue enforces eligibility at trade time; see `kalshiTradeGeoCheck`.
  */
 
+import { timeframeToMs } from '@pairlens/shared'
 import { createPredictionConnectorManifest } from '../manifest'
 import { createPredictionConnectorPlugin } from '../index'
+import type { Timeframe } from '@pairlens/shared/types'
 import type {
   PredictionExchangeCtor,
   PredictionExchangeLike,
+  PredictionOhlcvRow,
   PredictionSlot,
   PredictionVenueConfig,
 } from '../types'
@@ -411,13 +414,102 @@ function readString(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
+/** The members of ccxt's class that are repaired below. */
+declare class KalshiPatchable {
+  constructor(config: Record<string, unknown>)
+  fetchOHLCV(
+    outcome: string,
+    timeframe?: string,
+    since?: number,
+    limit?: number,
+    params?: Record<string, unknown>,
+  ): Promise<Array<PredictionOhlcvRow>>
+  parseOHLCV(
+    ohlcv: Record<string, unknown>,
+    outcome?: Record<string, unknown>,
+  ): PredictionOhlcvRow
+}
+
+type KalshiPatchableCtor = new (
+  config: Record<string, unknown>,
+) => KalshiPatchable
+
+/** What the other side of a yes-or-no contract costs, without float dust. */
+const otherSide = (price: PredictionOhlcvRow[number]): number | undefined =>
+  price === undefined ? undefined : Number((1 - Number(price)).toFixed(6))
+
+/**
+ * Two repairs to ccxt's Kalshi candles (4.5.99).
+ *
+ * **The candle in progress.** Kalshi names a candle by its END and answers the
+ * ones that end inside the window. ccxt closes the window at now, so the candle
+ * being drawn is never in it: a chart stood still until its hour or day was
+ * over, and a contract younger than one candle had none at all, which the
+ * terminal reads as "not listed here" and hides the book and the ticket for.
+ * That is every hourly Bitcoin contract, the busiest on the venue, on its own
+ * 1h chart. Measured 2026-12-27, forty-three minutes into one: 0 candles up to
+ * now, 1 up to the end of the hour.
+ *
+ * One candle further is enough wherever the boundary lies (Kalshi's day ends at
+ * midnight in New York, not UTC), and it never brings more than the one: asked
+ * three days ahead, the venue still answers only the candle in progress. ccxt
+ * asking for it itself would do no harm here.
+ *
+ * **The No side.** Kalshi publishes candles for Yes alone. ccxt turns the
+ * ticker, the book and the trades around for No and forgets the candles, so a
+ * No contract at 58 cents was charted at 42. This one HAS to go once ccxt does
+ * it, or it turns them back: `kalshi-history.test.ts` runs on ccxt's own class
+ * and fails that day.
+ */
+export function patchKalshi(Base: KalshiPatchableCtor): KalshiPatchableCtor {
+  return class PatchedKalshi extends Base {
+    override fetchOHLCV(
+      outcome: string,
+      timeframe = '1m',
+      since?: number,
+      limit?: number,
+      params: Record<string, unknown> = {},
+    ): Promise<Array<PredictionOhlcvRow>> {
+      const candle = timeframeToMs(timeframe as Timeframe)
+      const inProgress = Date.now() + candle
+      const end =
+        since === undefined || limit === undefined
+          ? inProgress
+          : Math.min(since + limit * candle, inProgress)
+      return super.fetchOHLCV(outcome, timeframe, since, limit, {
+        end_ts: Math.floor(end / 1_000),
+        ...params,
+      })
+    }
+
+    override parseOHLCV(
+      ohlcv: Record<string, unknown>,
+      outcome?: Record<string, unknown>,
+    ): PredictionOhlcvRow {
+      const row = super.parseOHLCV(ohlcv, outcome)
+      if (outcome?.['label'] !== 'NO') return row
+      const [ts, open, high, low, close, volume] = row
+      // The dearest Yes is the cheapest No.
+      return [
+        ts,
+        otherSide(open),
+        otherSide(low),
+        otherSide(high),
+        otherSide(close),
+        volume,
+      ]
+    }
+  }
+}
+
 export const kalshiPredictionVenue: PredictionVenueConfig = {
   exchangeId: 'kalshi',
   marketId: 'kalshi',
   displayName: 'Kalshi',
   loadExchangeClass: async () => {
     const module = await import('ccxt/prediction/kalshi.js')
-    return (module.default ?? module) as unknown as PredictionExchangeCtor
+    const Base = (module.default ?? module) as unknown as KalshiPatchableCtor
+    return patchKalshi(Base) as unknown as PredictionExchangeCtor
   },
   timeframes: [...KALSHI_TIMEFRAMES],
   collateral: 'USD',
