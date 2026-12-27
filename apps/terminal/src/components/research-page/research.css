@@ -35,6 +35,15 @@
     --rs-5: var(--field-magenta);
   }
 
+  /* Paper is white in the dark too. */
+  .rs.rs-paper {
+    --rs-1: oklch(from var(--section-research) min(l, 0.58) c h);
+    --rs-2: oklch(from var(--field-orange) min(l, 0.58) c h);
+    --rs-3: oklch(from var(--field-iris) min(l, 0.58) c h);
+    --rs-4: oklch(from var(--field-gold) min(l, 0.58) c h);
+    --rs-5: oklch(from var(--field-magenta) min(l, 0.58) c h);
+  }
+
   .rs {
     container: research / inline-size;
     min-height: 0;
@@ -1715,11 +1724,25 @@
     inset: 0;
     pointer-events: none;
   }
-  .rs-ask-this {
+  .rs-tools {
     position: absolute;
     top: -15px;
     right: 12px;
-    z-index: 2;
+    z-index: 3;
+    display: flex;
+    gap: 5px;
+    opacity: 0;
+    transform: translateY(5px);
+    transition:
+      opacity 0.14s,
+      transform 0.2s var(--ease-settle);
+  }
+  .rs-askable:hover > .rs-tools,
+  .rs-tools:has(:focus-visible) {
+    opacity: 1;
+    transform: none;
+  }
+  .rs-tool {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -1730,22 +1753,80 @@
     color: var(--ink);
     font: 600 14.5px/1.2 var(--font-display);
     letter-spacing: -0.02em;
-    opacity: 0;
-    transform: translateY(5px);
-    transition:
-      opacity 0.14s,
-      transform 0.2s var(--ease-settle);
   }
-  .rs-askable:hover > .rs-ask-this,
-  .rs-ask-this:focus-visible {
-    opacity: 1;
-    transform: none;
+  .rs-tool[data-quiet] {
+    border-radius: 16px;
+    background: var(--key);
+    color: var(--foreground);
+  }
+  .rs-tool[data-quiet]:hover {
+    background: var(--lip);
   }
   /* A finger has nothing to hover with, and the field is right there. */
   @media (hover: none) {
-    .rs-ask-this {
+    .rs-tools {
       display: none;
     }
+  }
+
+  /* The figures one by one, in the place of the drawing. */
+  .rs-numbers-head {
+    flex-wrap: wrap;
+    align-items: center !important;
+  }
+  .rs-numbers-head > span:last-child {
+    display: flex;
+    flex: none;
+    gap: 6px;
+    letter-spacing: 0;
+  }
+  h3.rs-numbers-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    font: 600 15px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .rs-numbers {
+    overflow: auto;
+    max-height: 420px;
+    margin-top: 12px;
+  }
+  .rs-numbers table {
+    width: 100%;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .rs-numbers :is(th, td) {
+    padding: 8px 0 8px 22px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+  .rs-numbers :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .rs-numbers :is(th, td)[data-words] {
+    max-width: 420px;
+    font-family: var(--font-text);
+    text-align: left;
+    white-space: normal;
+  }
+  .rs-numbers th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-top: 0;
+    background: var(--card);
+    color: var(--quiet);
+    font: 400 12.5px/1.3 var(--font-text);
+    white-space: normal;
+  }
+  .rs-numbers tbody tr {
+    border-top: 1px solid var(--pane-rule);
   }
 
   .rs-follow-up {
@@ -3819,6 +3900,171 @@
     }
   }
 
+  /* ── On paper ─────────────────────────────────────────────────── */
+
+  /*
+   * A drawing measures its room beside the page, before it is printed. So the
+   * sheet keeps this width, and is made smaller to what A4 and Letter leave.
+   */
+  .rs.rs-paper {
+    position: absolute;
+    top: 0;
+    left: -10000px;
+    overflow: visible;
+    width: 760px;
+    background: var(--white);
+    color: var(--foreground);
+    color-scheme: light;
+    font: 400 14.5px/1.5 var(--font-text);
+    print-color-adjust: exact;
+  }
+  .rs-paper > .rs-bubble {
+    font-size: 15px;
+  }
+  .rs-paper > h1 {
+    margin-top: 16px;
+    font: 700 42px/1 var(--font-display);
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .rs-paper > h2 {
+    margin-top: 30px;
+    font: 600 19px/1.15 var(--font-display);
+    letter-spacing: -0.03em;
+    break-after: avoid;
+  }
+  .rs-paper > h3 {
+    margin-top: 20px;
+    font: 600 15.5px/1.25 var(--font-display);
+    letter-spacing: -0.02em;
+    break-after: avoid;
+  }
+  .rs-paper > p {
+    margin-top: 9px;
+    text-wrap: pretty;
+    orphans: 3;
+    widows: 3;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  .rs-paper > p[data-is='lead'] {
+    margin-top: 12px;
+    font-size: 17.5px;
+    line-height: 1.45;
+  }
+  .rs-paper > p[data-is='quiet'] {
+    color: var(--quiet);
+    font-size: 12px;
+  }
+  .rs-paper > p:last-child {
+    break-before: avoid;
+  }
+  .rs-paper > p[data-is='bullet'] {
+    position: relative;
+    margin-top: 6px;
+    padding-left: 17px;
+  }
+  .rs-paper > p[data-is='bullet']::before {
+    position: absolute;
+    top: 0.55em;
+    left: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rs-1);
+    content: '';
+  }
+  .rs-paper > p[data-is='source'] {
+    counter-increment: source;
+    margin-top: 7px;
+    padding-left: 26px;
+    font-size: 12px;
+    line-height: 1.45;
+    break-inside: avoid;
+  }
+  .rs-paper > p[data-is='source']::before {
+    float: left;
+    width: 26px;
+    margin-left: -26px;
+    color: var(--quiet);
+    content: counter(source);
+  }
+  .rs-paper > [data-is='box'] {
+    margin-top: 14px;
+    padding: 12px 16px 13px;
+    border-radius: 12px;
+    background: var(--well);
+    break-inside: avoid;
+  }
+  .rs-paper > blockquote {
+    margin-top: 12px;
+    padding-left: 14px;
+    border-left: 3px solid var(--rs-1);
+  }
+  .rs-paper > table {
+    width: 100%;
+    margin-top: 8px;
+    table-layout: fixed;
+  }
+  .rs-paper > table :is(th, td) {
+    padding: 8px 12px 8px 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .rs-paper > table[data-dense] :is(th, td) {
+    padding: 5px 6px 5px 0;
+    font-size: 11.5px;
+  }
+  .rs-paper > table th {
+    color: var(--quiet);
+    font-weight: 400;
+  }
+  .rs-paper > table tbody tr {
+    border-top: 1px solid var(--pane-rule);
+    break-inside: avoid;
+  }
+  .rs-paper sup,
+  .rs-paper-cites > a {
+    color: var(--quiet);
+    font-size: 10.5px;
+    line-height: 1;
+  }
+  .rs-paper-cites {
+    display: flex;
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .rs-paper-block {
+    margin-top: 28px;
+  }
+  .rs-paper-block:not([data-long]),
+  .rs-paper-block
+    :is(.rs-plot, .rs-heats, .rs-ways, .rs-flow, li, tr, blockquote) {
+    break-inside: avoid;
+  }
+  .rs-paper-block :is(h2, thead, li[data-head], .rs-axis, .rs-keys) {
+    break-after: avoid;
+  }
+  .rs-paper-block .rs-axis[data-across] {
+    break-before: avoid;
+  }
+  /* Nothing around them but white, so there is more of it in between. */
+  .rs-paper-block :is(.rs-two, .rs-facts, .rs-picks) {
+    gap: 22px 30px;
+  }
+  .rs-paper-block .rs-col {
+    padding: 0;
+    border-radius: 0;
+  }
+  /* What can only be pressed. */
+  .rs-paper-block :is(.rs-button, .rs-reading, .rs-read) {
+    display: none;
+  }
+  /* A page cannot be scrolled to the side, or down. */
+  .rs-paper-block :is(.rs-table, .rs-heats) {
+    overflow: visible;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .rs *,
     .rs *::before,
@@ -3826,5 +4072,50 @@
       animation: none !important;
       transition: none !important;
     }
+  }
+}
+
+/* Over any theme: ink on white, whatever the terminal looks like. */
+.rs.rs-paper {
+  --background: #ffffff;
+  --card: #ffffff;
+  --foreground: #231e19;
+  --muted-foreground: #69625b;
+  --border: #e0dcd5;
+  --up: oklch(0.56 0.14 158);
+  --down: oklch(0.55 0.2 24);
+  --pane-rule: var(--border);
+}
+
+/* Only what was laid out for it is printed, and all of it. */
+@media print {
+  html:has(> body > .rs-paper),
+  body:has(> .rs-paper) {
+    overflow: visible !important;
+    height: auto !important;
+    background: #ffffff !important;
+    color-scheme: light !important;
+  }
+  body:has(> .rs-paper) > :not(.rs-paper) {
+    display: none !important;
+  }
+  body > .rs.rs-paper {
+    position: static;
+    margin: 0 auto;
+    /* 760 of its pixels on 672 of the sheet's. */
+    zoom: 0.884;
+  }
+}
+@page {
+  margin: 15mm 16mm 17mm;
+  @bottom-left {
+    color: #69625b;
+    font-size: 8.5pt;
+    content: 'Pairlens';
+  }
+  @bottom-right {
+    color: #69625b;
+    font-size: 8.5pt;
+    content: counter(page);
   }
 }

@@ -284,6 +284,13 @@ export interface AnalyticsEvents {
   research_out_of_date: { by: 'day' | 'above' | 'below'; again: boolean }
   /** "Look again by itself" was turned on or off. */
   research_again_set: { on: boolean }
+  /**
+   * A report was taken out of the terminal: as which file, all of it or the
+   * figures of one block, and of which kind that block is. Tells which formats
+   * are worth keeping. Never what it is about. */
+  research_saved:
+    | { as: 'pdf' | 'word' | 'excel' | 'text'; of: 'report' }
+    | { as: 'excel' | 'csv'; of: 'block'; block: string }
   /** An assistant chat request reached the transport (content is never
    * captured). `surface` only applies to the per-page builder chats the
    * unified assistant replaces; it carries a persona instead. */

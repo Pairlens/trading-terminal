@@ -31,8 +31,15 @@ function query(): MediaQueryList | null {
   return window.matchMedia(MOBILE_QUERY)
 }
 
+/** While a page is laid out for paper, its width is the paper's. */
+function onPaper(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false
+  return window.matchMedia('print').matches
+}
+
 /** Write the attribute the CSS backstop and `getSnapshot` both read. */
 function stamp(): ViewportMode {
+  if (onPaper()) return getSnapshot()
   const mq = query()
   const mode: ViewportMode = mq?.matches ? 'mobile' : 'desktop'
   if (typeof document !== 'undefined') {
