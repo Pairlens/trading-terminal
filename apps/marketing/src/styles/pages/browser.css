@@ -493,9 +493,85 @@
     text-wrap: pretty;
   }
 
-  /* ── Where to get it ── */
-  .browser-get {
-    margin-top: 32px;
+  /* ── The app that has it ── */
+  .browser-app-head {
+    padding: var(--space-band) var(--space-gutter) 0;
+  }
+  .browser-app-head > p {
+    max-width: 620px;
+    margin: 22px 0 0;
+  }
+  .browser-systems {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 36px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .browser-systems a {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.5vw, 22px);
+    height: clamp(88px, 10vw, 148px);
+    padding: 0 clamp(16px, 2vw, 30px);
+    border-radius: var(--radius-tile);
+    background: var(--ground-second);
+    color: inherit;
+    font: 700 clamp(26px, 3.9vw, 58px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+    text-decoration: none;
+    transition:
+      background-color var(--time-move) var(--ease-settle),
+      color var(--time-move) var(--ease-settle);
+  }
+  .browser-systems a:is([data-own], :hover, :focus-visible) {
+    background: var(--ground-main);
+    color: var(--cream);
+  }
+  .browser-systems svg {
+    flex: none;
+    width: clamp(30px, 4vw, 58px);
+    height: auto;
+  }
+  .browser-systems-arrow {
+    margin-left: auto;
+    rotate: 180deg;
+    transition: translate var(--time-move) var(--ease-settle);
+  }
+  .browser-systems a:is(:hover, :focus-visible) .browser-systems-arrow {
+    translate: 0 6px;
+  }
+  /* The real app, standing on the lower edge of the section. */
+  .browser-app-film {
+    position: relative;
+    margin: 44px var(--space-gutter) 0;
+  }
+  .browser-app-wide {
+    height: min(50vw, 720px);
+  }
+  .browser-app-tall {
+    display: none;
+  }
+  .browser-app-film .site-clip {
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: var(--radius-tile) var(--radius-tile) 0 0;
+  }
+  .browser-app-film video {
+    object-position: 0 0;
+  }
+  .browser-app-film > figcaption {
+    position: absolute;
+    z-index: 1;
+    left: 14px;
+    bottom: 14px;
+    padding: 9px 14px 10px;
+    border-radius: var(--radius-control);
+    background: var(--field-magenta);
+    color: var(--ink);
+    font: 700 clamp(18px, 1.7vw, 24px) / 1.1 var(--font-display);
+    letter-spacing: -0.04em;
   }
 
   /* ── Three promises ── */
@@ -645,7 +721,33 @@
     }
   }
 
+  @media (max-width: 600px) {
+    .browser-app-wide {
+      display: none;
+    }
+    .browser-app-tall {
+      display: block;
+      aspect-ratio: 856 / 1386;
+    }
+  }
   @media (max-width: 800px) {
+    .browser-systems {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 28px;
+    }
+    .browser-systems a {
+      height: 84px;
+      font-size: 36px;
+    }
+    .browser-app-film {
+      margin-top: 34px;
+    }
+    .browser-app-film > figcaption {
+      position: static;
+      width: fit-content;
+      margin-bottom: 10px;
+    }
     /* One over the other, the way a phone stacks them. */
     .browser-pairs {
       gap: 14px;

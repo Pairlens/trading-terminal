@@ -87,7 +87,12 @@ export const FAQ: ReadonlyArray<FaqItem & { answer: string }> = [
   {
     question: 'Can I open more than one page?',
     answer:
-      'Yes. Add a web panel for each one. They move, resize and stack in tabs like every other panel, and each one keeps its own address in your workspace.',
+      'Yes. A web panel has tabs of its own, and a board holds as many web panels as you like. They move and resize like every other panel.',
+  },
+  {
+    question: 'Does the AI read what I read?',
+    answer:
+      'Only when you press "Ask about this page". The text of that page then goes to the AI provider you connected, like the rest of your question.',
   },
   {
     question: 'Does it work in the browser version of Pairlens?',

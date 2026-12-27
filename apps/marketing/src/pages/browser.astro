@@ -13,8 +13,10 @@ import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
 import LaunchBlock from '@/components/LaunchBlock.astro'
+import PlayingClip from '@/components/PlayingClip'
 import Pairs from '@/components/browser/Pairs'
 import Replay from '@/components/browser/Replay'
+import Systems from '@/components/browser/Systems'
 import { FAQ, SAFE } from '@/components/browser/content'
 import { DAYS } from '@/components/browser/days'
 import { faqJsonLd } from '@/lib/seo'
@@ -22,6 +24,8 @@ import { faqJsonLd } from '@/lib/seo'
 const title = 'A trading terminal with a web browser built in'
 const description =
   'Open X, Reddit, YouTube or any other site in a panel beside your charts. The web browser is part of the free Pairlens app for Mac, Windows and Linux.'
+const FILM =
+  'Pairlens for desktop with a chart and StockTwits open beside each other. The chart goes from Bitcoin to Dogecoin to XRP, and each time StockTwits opens its page about that coin.'
 ---
 
 <SiteLayout
@@ -73,17 +77,26 @@ const description =
       <Pairs client:visible />
     </Ground>
 
-    <Ground on="cream" band aria-labelledby="which">
-      <Answer id="which" question="Which version has it?">
-        The desktop app.
-      </Answer>
-      <div class="browser-foot browser-get">
+    <Ground on="cream" className="browser-app" aria-labelledby="which">
+      <div class="browser-app-head">
+        <Answer id="which" question="Which version has it?">
+          The desktop app.
+        </Answer>
         <p class={type.lead}>
-          The built-in browser is only in Pairlens for desktop. It is free, for
-          Mac, Windows and Linux.
+          It is built into Pairlens for desktop, which is free.
         </p>
-        <Button href="/install">Download for desktop</Button>
+        <Systems client:load />
       </div>
+      <figure class="browser-app-film">
+        <figcaption>Change coin and the page follows.</figcaption>
+        {/* The same app twice: a phone gets a board that is tall. */}
+        <div class="browser-app-wide">
+          <PlayingClip client:visible name="browser-wide" label={FILM} />
+        </div>
+        <div class="browser-app-tall">
+          <PlayingClip client:visible name="browser-phone" label={FILM} />
+        </div>
+      </figure>
     </Ground>
 
     <Ground on="iris" band aria-labelledby="safe">
