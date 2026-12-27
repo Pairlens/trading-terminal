@@ -113,6 +113,7 @@ Key facts an assistant should get right:
 - [Landing page](${SITE.url}/): product overview with real screenshots
 - [Launch the terminal](${SITE.launchUrl}): the hosted web terminal, no install and no account
 - [Install](${SITE.url}/install): the web terminal plus desktop installers for macOS, Windows, Linux, and build-from-source steps
+- [Built-in browser](${SITE.url}/browser): the web browser inside the desktop app, for keeping X, Reddit, YouTube or any other site in a panel beside a chart
 - [Your AI](${SITE.url}/ai): what the assistant does, with example asks, and which AI providers work with an API key, a sign-in or a local model
 - [Plugins](${SITE.url}/plugins): every bundled plugin by family, the 18 themes, and how to build or publish one
 - [Charts](${SITE.url}/charts): Fast Financial Charts, the MIT charting library inside the terminal, running live with code to copy

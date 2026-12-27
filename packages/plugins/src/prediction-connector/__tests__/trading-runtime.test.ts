@@ -281,7 +281,7 @@ describe('reads of the account', () => {
         throw new Error('rate limited')
       },
     })
-    expect(runtime(exchange).fetchOpenOrders(slot())).rejects.toThrow(
+    await expect(runtime(exchange).fetchOpenOrders(slot())).rejects.toThrow(
       'rate limited',
     )
   })
@@ -292,7 +292,7 @@ describe('reads of the account', () => {
         throw new Error('rate limited')
       },
     })
-    expect(runtime(exchange).fetchBalances(slot())).rejects.toThrow(
+    await expect(runtime(exchange).fetchBalances(slot())).rejects.toThrow(
       'rate limited',
     )
   })

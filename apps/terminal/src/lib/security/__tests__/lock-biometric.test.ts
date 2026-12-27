@@ -162,7 +162,7 @@ describe('outcomes', () => {
     const dismissed = Object.assign(new Error('nope'), {
       name: 'NotAllowedError',
     })
-    expect(
+    await expect(
       enrollLockBiometric(ENROLL, throwingPort(dismissed)),
     ).rejects.toThrow(LockBiometricError)
     // And nothing is written: a record naming a credential that was never
@@ -209,7 +209,7 @@ describe('clear', () => {
     // Otherwise the toggle sticks on over a door the user just turned off.
     await enrollLockBiometric(ENROLL, fakePort())
     failNext = true
-    expect(clearLockBiometric()).rejects.toThrow()
+    await expect(clearLockBiometric()).rejects.toThrow()
     expect(getLockBiometricEnrolled()).toBe(false)
   })
 })

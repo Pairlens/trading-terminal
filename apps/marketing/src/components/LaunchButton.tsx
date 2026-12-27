@@ -49,11 +49,18 @@ export function LaunchButton({
   )
 }
 
-/** The big green one at the end of a page. */
-export function LaunchDoor({ surface }: { surface: string }) {
+/** The big green one at the end of a page. `main` is off on a page about
+ * something only the desktop app has, where the other door is the big one. */
+export function LaunchDoor({
+  surface,
+  main = true,
+}: {
+  surface: string
+  main?: boolean
+}) {
   return (
     <Door
-      main
+      main={main}
       href={SITE.launchUrl}
       data-launch-terminal={surface}
       title={
