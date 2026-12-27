@@ -25,23 +25,54 @@
     font: 500 21px / 1.4 var(--font-text);
     text-wrap: pretty;
   }
-  /* The whole command on one line, with its button on the same line. */
-  .charts-hero-foot > div {
+  /* What it works with. Each logo goes to its own first steps further down. */
+  .charts-hero-doors {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 28px;
+  }
+  .charts-for {
+    display: grid;
+    /* All six side by side, on a phone as wide as the screen. */
+    grid-template-columns: repeat(6, minmax(0, 72px));
+    gap: clamp(8px, 1.6vw, 12px);
     min-width: 0;
-    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .charts-command {
-    max-width: 100%;
-    border-radius: var(--radius-control);
+  .charts-for a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    font: 600 clamp(11px, 3.1vw, 15px) / 1 var(--font-text);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
   }
-  .charts-command pre {
-    padding: 16px 92px 16px 20px;
-    font-size: 15px;
-    line-height: 20px;
+  .charts-for .pds-logo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 25%;
+    transition: transform var(--time-move) var(--ease-settle);
   }
-  .charts-command .pds-copy {
-    top: 4px;
-    right: 4px;
+  .charts-for a:active .pds-logo {
+    transform: translateY(2px);
+  }
+  @media (max-width: 350px) {
+    .charts-for {
+      grid-template-columns: repeat(3, 72px);
+      gap: 16px 20px;
+    }
+  }
+  @media (hover: hover) {
+    .charts-for a:hover .pds-logo {
+      transform: translateY(-4px);
+    }
   }
 
   /* The demo has a piece of road to itself. Its window sticks to the top of the
@@ -900,6 +931,11 @@
     margin: 14px 0 0;
     font: 500 18px / 1.45 var(--font-text);
   }
+  /* Where the logos at the top of the page lead. */
+  .charts-start > span[id] {
+    display: block;
+    scroll-margin-top: 24px;
+  }
   .charts-ways {
     display: flex;
     flex-wrap: wrap;
@@ -1172,13 +1208,6 @@
   }
 
   @media (max-width: 860px) {
-    .charts-command pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    .charts-command .pds-copy {
-      top: calc(50% - 22px);
-    }
     .charts-bench {
       --tray: calc(266px + env(safe-area-inset-bottom, 0px));
       padding: 12px;

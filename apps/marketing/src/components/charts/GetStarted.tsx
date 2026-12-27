@@ -4,12 +4,12 @@
 // code on the left with the chart that code makes on the right.
 import { ChipGroup, CodeBlock, Step } from '@pairlens/design-system'
 import { code, cx, ground } from '@pairlens/design-system/classes'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LiveChart } from './LiveChart'
 import { ScriptCode } from './ScriptCode'
 import { StillChart } from './StillChart'
 import { EXAMPLES } from './examples'
-import { FRAMEWORKS, MANAGERS, Mark } from './frameworks'
+import { FRAMEWORKS, MANAGERS, Mark, startOf } from './frameworks'
 import { COLOR, HOUSE } from './look'
 import { MINUTE, SERIES, last } from './market'
 import { instanceOf } from './play/indicators'
@@ -145,8 +145,34 @@ export default function GetStarted() {
     track('code_example_viewed', { example: asked, framework: next })
   }
 
+  // The logos at the top of the page, and an address that ends in one of them.
+  useEffect(() => {
+    const show = (hash: string) => {
+      const asked = FRAMEWORKS.find(
+        ({ value }) => hash === `#${startOf(value)}`,
+      )
+      if (asked && asked.value !== way) open(asked.value, runs)
+    }
+    const arrive = () => show(location.hash)
+    // Astro's router goes to a part of the page without a `hashchange`.
+    const press = ({ target }: MouseEvent) => {
+      const link = (target as Element).closest('a')
+      if (link) show(link.hash)
+    }
+    arrive()
+    addEventListener('hashchange', arrive)
+    document.addEventListener('click', press)
+    return () => {
+      removeEventListener('hashchange', arrive)
+      document.removeEventListener('click', press)
+    }
+  }, [way, runs])
+
   return (
     <div className="charts-start">
+      {FRAMEWORKS.map(({ value }) => (
+        <span key={value} id={startOf(value)} />
+      ))}
       <Step number={1} hue="green" as="h3">
         Pick what you build with
       </Step>
@@ -161,8 +187,11 @@ export default function GetStarted() {
             type="button"
             aria-pressed={value === way}
             onClick={() => {
+              if (value === way) return
+              // The address says it too, for whoever shares or reloads it.
+              history.replaceState(history.state, '', `#${startOf(value)}`)
               // Opens on the same example.
-              if (value !== way) open(value, runs)
+              open(value, runs)
             }}
           >
             <Mark of={value} />
