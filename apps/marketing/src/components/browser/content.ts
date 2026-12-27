@@ -1,85 +1,64 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// What /browser says: what people keep open for each kind of market, which sites
-// a web page may not show, and the questions.
+// What /browser says: what people keep open for each kind of market, what a page
+// cannot do, and the questions.
 import type { FaqItem } from '@pairlens/design-system'
 import type { Field } from '@pairlens/design-system/classes'
-import type { Page, Panel } from './sketches'
 
 export interface Pair {
   market: string
-  /** What is open in the web panel. */
-  opens: string
+  /** The site to keep open next to it. */
+  site: string
+  /** Its real mark, `public/logos/site-*.svg`. */
+  logo: string
   text: string
-  /** The panel next to it, by its name in the terminal. */
-  panel: string
-  draws: { panel: Panel; page: Page }
   hue: Field
 }
 
 export const PAIRS: ReadonlyArray<Pair> = [
   {
     market: 'Memecoins',
-    opens: 'X',
+    site: 'X',
+    logo: 'x',
     text: 'Search the ticker and read who is talking, next to who is buying.',
-    panel: 'Buy / sell flow',
-    draws: { panel: 'flow', page: 'posts' },
     hue: 'magenta',
   },
   {
     market: 'Crypto',
-    opens: 'YouTube',
+    site: 'YouTube',
+    logo: 'youtube',
     text: 'Watch an analysis and draw its levels on your own chart.',
-    panel: 'Chart',
-    draws: { panel: 'candles', page: 'video' },
     hue: 'gold',
   },
   {
     market: 'Stocks',
-    opens: 'Reddit',
+    site: 'Reddit',
+    logo: 'reddit',
     text: 'See what r/wallstreetbets is on about before the market opens.',
-    panel: 'Level 1',
-    draws: { panel: 'quote', page: 'posts' },
     hue: 'green',
   },
   {
     market: 'Predictions',
-    opens: 'The match',
-    text: 'Watch it live while its odds move.',
-    panel: 'Probability chart',
-    draws: { panel: 'odds', page: 'video' },
+    site: 'Twitch',
+    logo: 'twitch',
+    text: 'Watch the match live while its odds move.',
     hue: 'cyan',
   },
   {
     market: 'On-chain',
-    opens: 'Etherscan',
+    site: 'Etherscan',
+    logo: 'etherscan',
     text: 'Look up a wallet without leaving the pool it trades in.',
-    panel: 'Pool stats',
-    draws: { panel: 'pool', page: 'table' },
     hue: 'iris',
   },
   {
-    market: 'Perpetual futures',
-    opens: 'TradingView',
+    market: 'Perps',
+    site: 'TradingView',
+    logo: 'tradingview',
     text: 'Keep the ideas you saved there beside a ticket that can trade them.',
-    panel: 'Trade Entry',
-    draws: { panel: 'ticket', page: 'drawing' },
     hue: 'orange',
   },
 ]
-
-/** The day the sites below were asked whether another website may show them.
- * Each one answered no in its headers: `X-Frame-Options: SAMEORIGIN` from the
- * first three, `frame-ancestors 'none'` from TradingView. Ask again before
- * changing it: `curl -sI https://x.com`. */
-export const ASKED = '27 December 2026'
-
-export const REFUSE = [
-  'x.com',
-  'reddit.com',
-  'youtube.com',
-  'tradingview.com',
-] as const
 
 export const SAFE: ReadonlyArray<{ promise: string; proof: string }> = [
   {

@@ -150,8 +150,6 @@ export interface MarketingAnalyticsEvents {
     day: string
     how: 'chip' | 'back' | 'forward' | 'reload' | 'slider' | 'mark'
   }
-  /** The switch over the sites that no website may show. */
-  browser_sites_switched: { to: 'pairlens' | 'website' }
 
   // ── /charts, the developer-facing product page ────────────────────
   /** Somebody played with the charts on the page. `control` is what they used

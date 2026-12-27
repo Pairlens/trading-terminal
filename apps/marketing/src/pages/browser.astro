@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // The web browser inside the terminal. The order is the argument: what it is
 // good for (three days on which a page moved a price), what to open for each
-// market, why only an app can do it, and whether a page can reach your keys.
+// market, which Pairlens has it, and whether a page can reach your keys.
 import '@/styles/desk.css'
 import '@/styles/moving.css'
 import '@/styles/pages/browser.css'
@@ -15,8 +15,7 @@ import SiteFooter from '@/components/SiteFooter.astro'
 import LaunchBlock from '@/components/LaunchBlock.astro'
 import Pairs from '@/components/browser/Pairs'
 import Replay from '@/components/browser/Replay'
-import WhoRefuses from '@/components/browser/WhoRefuses'
-import { ASKED, FAQ, SAFE } from '@/components/browser/content'
+import { FAQ, SAFE } from '@/components/browser/content'
 import { DAYS } from '@/components/browser/days'
 import { faqJsonLd } from '@/lib/seo'
 
@@ -42,7 +41,7 @@ const description =
         >
           Browser included.
         </Answer>
-        <div class="browser-top-foot">
+        <div class="browser-foot">
           <p class={type.lead}>
             Pairlens for desktop has a web browser built in. Open X, Reddit,
             YouTube or any other site in a panel beside your chart, and stop
@@ -74,18 +73,17 @@ const description =
       <Pairs client:visible />
     </Ground>
 
-    <Ground on="cream" band aria-labelledby="why">
-      <Answer id="why" question="Why does it take an app?">
-        Websites can’t do this.
+    <Ground on="cream" band aria-labelledby="where">
+      <Answer id="where" question="Where do I get it?">
+        On your desktop.
       </Answer>
-      <p class:list={[type.lead, 'browser-why']}>
-        These four sites refuse to load inside any other website, so no terminal
-        in a browser tab can show them. Pairlens for desktop opens the real page.
-      </p>
-      <WhoRefuses client:visible />
-      <p class="browser-asked">
-        We asked each site on {ASKED}.
-      </p>
+      <div class="browser-foot browser-get">
+        <p class={type.lead}>
+          The built-in browser is only in Pairlens for desktop, a free app for
+          Mac, Windows and Linux.
+        </p>
+        <Button href="/install">Download for desktop</Button>
+      </div>
     </Ground>
 
     <Ground on="iris" band aria-labelledby="safe">

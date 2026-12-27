@@ -7,7 +7,7 @@
   .browser-top {
     padding: 26px var(--space-gutter) 40px;
   }
-  .browser-top-foot {
+  .browser-foot {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -15,7 +15,7 @@
     gap: 22px 48px;
     margin-top: 22px;
   }
-  .browser-top-foot > p {
+  .browser-foot > p {
     flex: 0 1 640px;
     margin: 0;
   }
@@ -423,150 +423,74 @@
     padding: 0;
     list-style: none;
   }
+  /* Two panels of one colour. The seam stands where the name of the market
+   * ends, and until the row is on screen the market has all of it. */
   .browser-pair {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 460px;
-    gap: 24px;
+    display: flex;
+    gap: 5px;
+    color: var(--ink);
+    font: 700 clamp(48px, 5.8vw, 84px) / 1 var(--font-display);
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+  }
+  .browser-pair > * {
+    --hue: inherit;
+    display: flex;
+    align-items: center;
+    height: 1.62em;
+    margin: 0;
+    padding: 0 0.32em 0.06em;
     border-radius: var(--radius-tile);
     background: var(--hue);
-    color: var(--ink);
+    transition:
+      flex-grow 0.8s 0.12s var(--ease-settle),
+      padding 0.8s 0.12s var(--ease-settle);
+  }
+  .browser-pair > h3 {
+    flex: 1 0 auto;
+    font: inherit;
+  }
+  .browser-pair > div {
+    flex: 0 1 0;
+    justify-content: space-between;
+    gap: 0.4em;
+    min-width: 0;
+    padding-inline: 0;
     overflow: hidden;
   }
-  .browser-pair > div:first-child {
-    padding: 20px 0 24px 26px;
+  .browser-pair[data-open] > h3 {
+    flex-grow: 0;
+  }
+  .browser-pair[data-open] > div {
+    flex-grow: 1;
+    padding-inline: 0.32em;
   }
   .browser-pair p {
     margin: 0;
   }
-  .browser-pair-market {
-    font: 600 17px / 1.3 var(--font-text);
+  .browser-pair-site {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.24em;
   }
-  .browser-pair h3 {
-    margin: 4px 0 0;
-    font: 700 clamp(56px, 8vw, 118px) / 0.9 var(--font-display);
-    letter-spacing: -0.07em;
+  .browser-pair-site > img {
+    width: 0.94em;
+    height: 0.94em;
+    margin-top: 0.06em;
+    border-radius: 0.2em;
   }
   .browser-pair-text {
-    max-width: 560px;
-    padding-top: 14px;
-    font: 500 20px / 1.36 var(--font-text);
+    flex: 0 0 330px;
+    font: 500 19px / 1.36 var(--font-text);
+    letter-spacing: 0;
+    white-space: normal;
     text-wrap: pretty;
   }
-  /* The desk: one panel, and the page that comes in and takes its share. */
-  .browser-little {
-    display: flex;
-    gap: 6px;
-    min-height: 172px;
-    margin: 10px 10px 10px 0;
-    padding: 6px;
-    border-radius: 13px;
-    background: var(--ink);
-    overflow: hidden;
-  }
-  .browser-little > div {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 14px;
-    min-width: 0;
-    padding: 11px 14px 14px;
-    border-radius: 8px;
-    background: var(--raised);
-    color: var(--white);
-    font: 600 16px / 1.2 var(--font-text);
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .browser-little svg {
-    display: block;
-    width: 100%;
-    max-width: 210px;
-    height: auto;
-    aspect-ratio: 200 / 96;
-  }
-  .browser-little > div:last-child {
-    flex: 0 0 calc(50% - 3px);
-    background: var(--white);
-    color: var(--ink);
-    margin-right: calc(-50% - 3px);
-    transition: margin 0.7s 0.15s var(--ease-settle);
-  }
-  .browser-pair[data-open] .browser-little > div:last-child {
-    margin: 0;
-  }
 
-  /* ── Four sites that say no ── */
-  .browser-why {
-    margin: 22px 0 0;
-  }
-  .browser-refuse {
-    margin-top: 34px;
-  }
-  .browser-refuse > ul {
-    margin: 18px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .browser-refuse li {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 10px 22px 16px;
-    border-radius: var(--radius-tile);
-    isolation: isolate;
-  }
-  /* It starts on the left edge, and moves in with the colour behind it. */
-  .browser-refuse li > span {
-    transition: translate 0.4s var(--turn) var(--ease-settle);
-  }
-  .browser-refuse:not(.browser-refuse-open) li > .browser-refuse-site {
-    translate: -22px;
-  }
-  .browser-refuse:not(.browser-refuse-open) li > .browser-refuse-says {
-    translate: 22px;
-  }
-  .browser-refuse li::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--field-green);
-    clip-path: inset(0 100% 0 0 round var(--radius-tile));
-    transition: clip-path 0.5s var(--turn) var(--ease-settle);
-  }
-  .browser-refuse-open li::before {
-    clip-path: inset(0 0 0 0 round var(--radius-tile));
-  }
-  .browser-refuse li + li {
-    margin-top: 6px;
-  }
-  .browser-refuse-site {
-    position: relative;
-    font: 700 clamp(44px, 8.6vw, 124px) / 0.98 var(--font-display);
-    letter-spacing: -0.07em;
-  }
-  .browser-refuse-site::after {
-    content: '';
-    position: absolute;
-    inset: 54% -0.06em auto 0;
-    height: 0.075em;
-    background: currentColor;
-    transform-origin: 100% 50%;
-    transition: transform 0.4s var(--turn) var(--ease-settle);
-  }
-  .browser-refuse-open .browser-refuse-site::after {
-    transform: scaleX(0);
-  }
-  .browser-refuse-says {
-    font: 600 clamp(17px, 1.9vw, 27px) / 1.2 var(--font-text);
-  }
-  .browser-asked {
-    margin: 18px 0 0;
-    font: 400 15px / 1.45 var(--font-text);
+  /* ── Where to get it ── */
+  .browser-get {
+    margin-top: 32px;
   }
 
   /* ── Three promises ── */
@@ -601,7 +525,11 @@
       gap: 8px 18px;
     }
     .browser-pair {
-      grid-template-columns: minmax(0, 1fr) 360px;
+      font-size: 5.1vw;
+    }
+    .browser-pair-text {
+      flex-basis: 250px;
+      font-size: 16px;
     }
   }
 
@@ -707,39 +635,51 @@
     .browser-time {
       gap: 16px;
     }
-    .browser-pair {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-    }
-    .browser-pair > div:first-child {
-      padding: 18px 20px 16px;
-    }
-    .browser-pair h3 {
-      font-size: min(15.6vw, 84px);
-    }
-    .browser-pair .browser-little {
-      min-height: 148px;
-      margin: 0 10px 10px;
-    }
-    .browser-refuse li {
-      flex-direction: column;
-      gap: 6px;
-      padding: 12px 16px 16px;
-    }
-    .browser-refuse:not(.browser-refuse-open) li > span[class] {
-      translate: -16px;
-    }
-    .browser-refuse-site {
-      font-size: min(11.4vw, 84px);
-    }
     .browser-safe > div {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .browser-little > div:last-child {
-      margin: 0;
+  @media (max-width: 800px) {
+    /* One over the other, the way a phone stacks them. */
+    .browser-pairs {
+      gap: 14px;
+    }
+    .browser-pair {
+      flex-direction: column;
+      gap: 4px;
+      font-size: min(13vw, 84px);
+    }
+    .browser-pair > *,
+    .browser-pair[data-open] > :is(h3, div) {
+      flex: none;
+      height: auto;
+      padding: 13px 18px 16px;
+    }
+    .browser-pair > h3 {
+      font-size: 24px;
+      letter-spacing: -0.045em;
+    }
+    .browser-pair > div {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .browser-pair-text {
+      flex: none;
+      font-size: 18px;
+    }
+  }
+
+  /* Without the movement, and without the script that starts it. */
+  @media (min-width: 801px) and (prefers-reduced-motion: reduce),
+    (min-width: 801px) and (scripting: none) {
+    .browser-pair > h3 {
+      flex-grow: 0;
+    }
+    .browser-pair > div {
+      flex-grow: 1;
+      padding-inline: 0.32em;
     }
   }
 }
