@@ -128,15 +128,19 @@ html[data-scrubbing] * {
   user-select: none !important;
 }
 
-/* Hold-⌘ shortcut hints: <ShortcutHintListener> renders badges into a fixed
-   top-of-stack overlay (see shortcut-hints.tsx) and flips data-shortcut-hints
-   on <body> while a modifier key is held; this rule highlights the
-   always-visible <Kbd> labels so users notice which controls already
-   advertise their shortcut. Overlay badges carry data-shortcut-hint and are
-   excluded — they style themselves. */
-body[data-shortcut-hints] [data-slot='kbd']:not([data-shortcut-hint]) {
-  color: var(--primary-foreground);
-  background-color: var(--primary);
+/* Hold-⌘ shortcut hints: <ShortcutHintListener> (shortcut-hints.tsx) flips
+   data-shortcut-hints on <body> while a modifier is held, and every key on
+   screen turns the theme's own colour: the ones laid over the controls and the
+   ones already printed beside them.
+
+   It is the KEYS that turn, through the tokens a key is painted with. A
+   background on the <Kbd> around them shows as a box behind keys that are
+   taller than it and rounder. Keys that bring their own paint (the assistant's,
+   the row you are on in search) keep it. */
+body[data-shortcut-hints] [data-slot='kbd'] {
+  --key: var(--primary);
+  --lip: color-mix(in oklab, var(--primary) 62%, var(--ink));
+  --foreground: var(--primary-foreground);
 }
 
 /* Workspace chrome — the board's one line.
