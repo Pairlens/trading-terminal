@@ -5,7 +5,8 @@
 // Spot exchanges do not report realized PnL (a futures concept), so to enforce
 // a daily-loss limit we derive it ourselves from order fills using the
 // average-cost method. The ledger is SESSION-SCOPED: it starts empty and only
-// realizes PnL for round-trips it actually observed. A sell against a position
+// realizes PnL for round-trips it actually observed. A window that opens later
+// takes over what the others have seen, see `shared-ledger.ts`. A sell against a position
 // with no known cost basis (e.g. coins bought before this session) realizes
 // nothing rather than fabricating profit against a zero cost basis.
 
@@ -18,11 +19,34 @@ export type Closed = { realized: number; cost: number }
 
 const NOTHING: Closed = { realized: 0, cost: 0 }
 
+/** Everything a ledger has seen, as it goes from one window to another. */
+export type LedgerNotes = {
+  /** When the one that saw the most began to look. */
+  since: number
+  positions: Array<[pair: string, position: Position]>
+  seenFill: Array<[orderId: string, filled: number]>
+}
+
 export class PositionLedger {
-  private positions = new Map<string, Position>()
+  private since: number
+  private positions: Map<string, Position>
   // Cumulative filled qty already accounted per order, so repeated order
   // updates (which carry CUMULATIVE fill size) only count the new increment.
-  private seenFill = new Map<string, number>()
+  private seenFill: Map<string, number>
+
+  constructor(notes?: LedgerNotes) {
+    this.since = notes?.since ?? Date.now()
+    this.positions = new Map(notes?.positions)
+    this.seenFill = new Map(notes?.seenFill)
+  }
+
+  notes(): LedgerNotes {
+    return {
+      since: this.since,
+      positions: [...this.positions],
+      seenFill: [...this.seenFill],
+    }
+  }
 
   /**
    * Account for an order update carrying a cumulative fill size. `pair` is
@@ -75,11 +99,5 @@ export class PositionLedger {
   /** Current tracked position for a pair (for inspection/tests). */
   position(pair: string): Readonly<Position> {
     return this.positions.get(pair) ?? { qty: 0, avgCost: 0 }
-  }
-
-  /** Forget all positions and fill history (e.g. on sign-out). */
-  reset(): void {
-    this.positions.clear()
-    this.seenFill.clear()
   }
 }

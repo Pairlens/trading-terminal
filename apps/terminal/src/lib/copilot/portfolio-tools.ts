@@ -79,8 +79,7 @@ export function buildPortfolioTools(deps: CopilotToolDeps) {
         'Get the user’s risk guardrails and current usage — max position size and max daily loss (both a percentage of the portfolio, 0 is no limit), max daily trades, the P&L of trades closed in this window (also a percentage of the portfolio), the trade count, and whether orders are currently locked. Every order the copilot places is enforced against these.',
       inputSchema: z.object({}),
       execute: async () => {
-        const r = useRiskConfigStore.getState()
-        r.checkWindowReset?.()
+        useRiskConfigStore.getState().catchUp()
         const s = useRiskConfigStore.getState()
         return {
           local: {

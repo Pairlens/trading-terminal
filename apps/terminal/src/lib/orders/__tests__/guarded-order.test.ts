@@ -66,6 +66,7 @@ beforeEach(() => {
   // Another test file may have left it locked, and a locked vault sends nothing.
   forgetTheVault()
   clearBalances()
+  localStorage.removeItem('pairlens:risk-config')
   useRiskConfigStore.setState(risk)
 })
 
@@ -92,7 +93,7 @@ describe('before "Before you trade" is done', () => {
 })
 
 test('a locked terminal sends nothing', async () => {
-  useRiskConfigStore.setState({ ordersLocked: true })
+  useRiskConfigStore.getState().lock()
   await refused(order())
 })
 
@@ -103,7 +104,7 @@ describe('while a loss is still being measured', () => {
     const placed = place(order())
     await Bun.sleep(1)
     expect(sent).toEqual([])
-    useRiskConfigStore.setState({ ordersLocked: true })
+    useRiskConfigStore.getState().lock()
     counted()
     await expect(placed).rejects.toThrow()
     expect(sent).toEqual([])
@@ -131,7 +132,7 @@ describe('the largest size of one order', () => {
   beforeEach(() => {
     // One KuCoin key signs for both, and each side has its own money.
     setCredentialAliases([[market, 'kucoin']])
-    useRiskConfigStore.setState({
+    useRiskConfigStore.getState().updateConfig({
       maxPositionSize: 10,
       positionSizeAction: 'block_all',
     })

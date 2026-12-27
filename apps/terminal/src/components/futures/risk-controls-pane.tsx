@@ -76,14 +76,8 @@ export function RiskControlsPane() {
   const ordersLocked = useRiskConfigStore((s) => s.ordersLocked)
   const buyOrdersLocked = useRiskConfigStore((s) => s.buyOrdersLocked)
   const updateConfig = useRiskConfigStore((s) => s.updateConfig)
+  const lock = useRiskConfigStore((s) => s.lock)
   const unlock = useRiskConfigStore((s) => s.unlock)
-  const checkWindowReset = useRiskConfigStore((s) => s.checkWindowReset)
-
-  // Mount-only: the window-reset check must not re-run on store updates, or a
-  // P&L write during a live session would re-evaluate the window on every tick.
-  useEffect(() => {
-    checkWindowReset()
-  }, [checkWindowReset])
 
   const locked = ordersLocked || buyOrdersLocked
 
@@ -198,9 +192,7 @@ export function RiskControlsPane() {
         </div>
         <Button
           className="shrink-0"
-          onClick={() =>
-            ordersLocked ? unlock() : updateConfig({ ordersLocked: true })
-          }
+          onClick={() => (ordersLocked ? unlock() : lock())}
           size="sm"
           variant={ordersLocked ? 'outline' : 'destructive'}
         >

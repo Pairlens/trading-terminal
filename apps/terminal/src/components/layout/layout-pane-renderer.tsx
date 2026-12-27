@@ -8,8 +8,9 @@ import { useNavigate } from '@tanstack/react-router'
 import { Button } from '@pairlens/ui/components/ui/button'
 
 import { PaneErrorBoundary } from './pane-error-boundary'
+import { useClaimedDesk, useDeskMatches } from '@/lib/instrument-desk-context'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
-import { PaneContextProvider } from '@/lib/layout/pane-context'
+import { PaneContextProvider, usePanePair } from '@/lib/layout/pane-context'
 import { PluginHostProvider } from '@/lib/plugin-host-provider'
 
 function PaneLoading() {
@@ -18,6 +19,18 @@ function PaneLoading() {
       <Loader2 className="size-5 animate-spin text-muted-foreground/40" />
     </div>
   )
+}
+
+/**
+ * A chart brings the venue, the account and the star with it. They are the
+ * chart's from the moment it is on the board, not from the moment its code is
+ * here: until then the top bar showed them, and a click on one of them fell
+ * between the two places.
+ */
+function ChartLoading() {
+  const pair = usePanePair()
+  useClaimedDesk(useDeskMatches(pair?.pairKey ?? '', pair?.market ?? ''))
+  return <PaneLoading />
 }
 
 function MissingPaneUI({ type }: { type: string }) {
@@ -74,7 +87,9 @@ export function LayoutPaneRenderer({
 
   const content = (
     <PaneErrorBoundary paneType={type}>
-      <Suspense fallback={<PaneLoading />}>
+      <Suspense
+        fallback={type === 'chart' ? <ChartLoading /> : <PaneLoading />}
+      >
         <Component />
       </Suspense>
     </PaneErrorBoundary>
