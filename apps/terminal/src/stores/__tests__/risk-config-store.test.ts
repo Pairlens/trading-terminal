@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { afterEach, describe, expect, it } from 'bun:test'
+import { afterAll, afterEach, describe, expect, it } from 'bun:test'
 import { useRiskConfigStore } from '../risk-config-store'
-import { emitHydrate } from '@/lib/sync/sync-channel'
+import { emitHydrate, onWrite } from '@/lib/sync/sync-channel'
 
 // The store is a module singleton; reset to a known state before each assertion.
 function reset() {
@@ -13,6 +13,7 @@ function reset() {
     dailyTradesAction: 'off',
     dailyPnl: 0,
     pnlByMode: { live: 0, paper: 0 },
+    countedTrades: [],
     dailyTradeCount: 0,
     ordersLocked: false,
     buyOrdersLocked: false,
@@ -23,6 +24,11 @@ function reset() {
 
 afterEach(reset)
 
+/** A trade that closed, for a gain or a loss in percent. */
+let trades = 0
+const closed = (percent: number, mode: 'live' | 'paper') =>
+  useRiskConfigStore.getState().addPnl(percent, mode, `trade-${++trades}`)
+
 describe('daily-loss guard — now driven by realized PnL', () => {
   it('locks all orders once a net loss reaches the limit', () => {
     reset()
@@ -31,12 +37,12 @@ describe('daily-loss guard — now driven by realized PnL', () => {
       .updateConfig({ maxDailyLoss: 100, dailyLossAction: 'block_all' })
 
     // A loss below the limit does not lock.
-    useRiskConfigStore.getState().addPnl(-50, 'live')
+    closed(-50, 'live')
     useRiskConfigStore.getState().checkAndLock()
     expect(useRiskConfigStore.getState().ordersLocked).toBe(false)
 
     // Crossing the limit locks.
-    useRiskConfigStore.getState().addPnl(-60, 'live') // dailyPnl now -110
+    closed(-60, 'live') // dailyPnl now -110
     useRiskConfigStore.getState().checkAndLock()
     expect(useRiskConfigStore.getState().ordersLocked).toBe(true)
   })
@@ -47,7 +53,7 @@ describe('daily-loss guard — now driven by realized PnL', () => {
       .getState()
       .updateConfig({ maxDailyLoss: 100, dailyLossAction: 'block_all' })
 
-    useRiskConfigStore.getState().addPnl(+500, 'live') // big gain
+    closed(+500, 'live') // big gain
     useRiskConfigStore.getState().checkAndLock()
     expect(useRiskConfigStore.getState().ordersLocked).toBe(false)
   })
@@ -57,7 +63,7 @@ describe('daily-loss guard — now driven by realized PnL', () => {
     useRiskConfigStore
       .getState()
       .updateConfig({ maxDailyLoss: 100, dailyLossAction: 'block_buys' })
-    useRiskConfigStore.getState().addPnl(-150, 'live')
+    closed(-150, 'live')
     useRiskConfigStore.getState().checkAndLock()
     expect(useRiskConfigStore.getState().buyOrdersLocked).toBe(true)
     expect(useRiskConfigStore.getState().ordersLocked).toBe(false)
@@ -67,9 +73,9 @@ describe('daily-loss guard — now driven by realized PnL', () => {
     reset()
     const store = useRiskConfigStore.getState()
     store.updateConfig({ maxDailyLoss: 3, dailyLossAction: 'block_all' })
-    store.addPnl(+40, 'paper')
+    closed(+40, 'paper')
     expect(useRiskConfigStore.getState().dailyPnl).toBe(40)
-    store.addPnl(-3, 'live')
+    closed(-3, 'live')
     store.checkAndLock()
     expect(useRiskConfigStore.getState().dailyPnl).toBe(-3)
     expect(useRiskConfigStore.getState().ordersLocked).toBe(true)
@@ -79,11 +85,51 @@ describe('daily-loss guard — now driven by realized PnL', () => {
     reset()
     const store = useRiskConfigStore.getState()
     store.updateConfig({ maxDailyLoss: 3, dailyLossAction: 'block_all' })
-    store.addPnl(+2, 'live')
-    store.addPnl(-4, 'live')
+    closed(+2, 'live')
+    closed(-4, 'live')
     store.checkAndLock()
     expect(useRiskConfigStore.getState().dailyPnl).toBe(-2)
     expect(useRiskConfigStore.getState().ordersLocked).toBe(false)
+  })
+})
+
+// The desktop app and the browser can both have several windows open.
+describe('with a second window open', () => {
+  /** What this window tells the other one. */
+  const told: Array<unknown> = []
+  const stop = onWrite((key, value) => {
+    // Messages to another window are copied, and a function cannot be.
+    if (key === 'risk-config') told.push(structuredClone(value))
+  })
+  afterAll(stop)
+
+  it('tells the other one its limits, count and locks', () => {
+    reset()
+    const store = useRiskConfigStore.getState()
+    store.updateConfig({ maxDailyLoss: 3, dailyLossAction: 'block_all' })
+    expect(told.at(-1)).toMatchObject({ maxDailyLoss: 3 })
+    closed(-4, 'live')
+    store.incrementTradeCount()
+    expect(told.at(-1)).toMatchObject({ dailyPnl: -4, dailyTradeCount: 1 })
+    store.checkAndLock()
+    expect(told.at(-1)).toMatchObject({ ordersLocked: true })
+    store.unlock()
+    expect(told.at(-1)).toMatchObject({ ordersLocked: false })
+  })
+
+  it('counts a trade once that both of them heard of', () => {
+    reset()
+    const { countedTrades: _, ...config } = useRiskConfigStore.getState()
+    emitHydrate('risk-config', {
+      ...config,
+      pnlByMode: { live: -2, paper: 0 },
+      countedTrades: ['okx:order-1:0.5'],
+    })
+    const store = useRiskConfigStore.getState()
+    store.addPnl(-2, 'live', 'okx:order-1:0.5')
+    expect(useRiskConfigStore.getState().dailyPnl).toBe(-2)
+    store.addPnl(-2, 'live', 'okx:order-1:1')
+    expect(useRiskConfigStore.getState().dailyPnl).toBe(-4)
   })
 })
 
@@ -95,7 +141,7 @@ describe('what an older version left behind', () => {
   it('keeps the loss it had counted until the window ends', () => {
     arrive(-12)
     expect(useRiskConfigStore.getState().dailyPnl).toBe(-12)
-    useRiskConfigStore.getState().addPnl(-1, 'live')
+    closed(-1, 'live')
     expect(useRiskConfigStore.getState().dailyPnl).toBe(-13)
   })
 
