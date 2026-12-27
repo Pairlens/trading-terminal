@@ -8,7 +8,7 @@
 import type { TFunction } from 'i18next'
 
 import type { ReportBlock } from '@/lib/research/report'
-import type { Cell, DataTable, Is } from '@/lib/office/table'
+import type { Cell, DataColumn, DataTable, Is } from '@/lib/office/table'
 import { dateText } from '@/lib/format-time'
 import { SERIES } from '@/lib/office/table'
 import { blockName } from '@/components/research-page/report-block'
@@ -98,6 +98,8 @@ function millionWord(language: string): string | undefined {
   return figure === '7' ? word : undefined
 }
 
+const column = (name: string, is: Is): DataColumn => ({ name, is })
+
 /** Every table of a block. The first is the one that was drawn. */
 export function tablesOf(block: ReportBlock, words: InWords): Array<DataTable> {
   const million = millionWord(words.language)
@@ -111,8 +113,8 @@ function figuresOf(
   { t, language }: InWords,
 ): Array<DataTable> {
   const title = blockName(t, block)
-  const day = { name: t('researchPage.save.day'), is: 'day' as Is }
-  const text = (name: string) => ({ name, is: 'text' as Is })
+  const day = column(t('researchPage.save.day'), 'day')
+  const text = (name: string) => column(name, 'text')
   const name = text(t('researchPage.save.name'))
   const symbol = text(t('researchPage.save.symbol'))
   const what = text(t('researchPage.save.what'))
@@ -136,10 +138,12 @@ function figuresOf(
             { name: t('researchPage.block.traded'), is: 'number' },
             { name: t('researchPage.save.top'), is: 'price' },
             { name: t('researchPage.save.bottom'), is: 'price' },
-            ...averages.map((average) => ({
-              name: t('researchPage.block.average', { days: average.days }),
-              is: 'price',
-            })),
+            ...averages.map((average) =>
+              column(
+                t('researchPage.block.average', { days: average.days }),
+                'price',
+              ),
+            ),
           ],
           rows: bars.map((bar, i) => [
             ...bar,
@@ -238,7 +242,7 @@ function figuresOf(
                 title: `${title}: ${t('researchPage.save.events')}`,
                 columns: [
                   day,
-                  { name: t('researchPage.save.close'), is: 'price' as Is },
+                  column(t('researchPage.save.close'), 'price'),
                   what,
                   note,
                 ],
@@ -503,9 +507,7 @@ function figuresOf(
           columns: [
             text(t('researchPage.block.outcome')),
             { name: t('researchPage.block.price'), is: 'share' },
-            ...(judged
-              ? [{ name: t('researchPage.block.says'), is: 'share' as Is }]
-              : []),
+            ...(judged ? [column(t('researchPage.block.says'), 'share')] : []),
           ],
           rows: block.rows.map((row) => [
             row.name,
@@ -535,10 +537,7 @@ function figuresOf(
           title,
           columns: [
             day,
-            ...block.rows.map((row) => ({
-              name: row.name,
-              is: 'percent',
-            })),
+            ...block.rows.map((row) => column(row.name, 'percent')),
           ],
           rows: byDay(block.rows.map(({ points }) => points)),
           chart: {
@@ -566,10 +565,9 @@ function figuresOf(
           title,
           columns: [
             text(t('researchPage.block.year')),
-            ...Array.from({ length: 12 }, (_, i) => ({
-              name: month.format(Date.UTC(2024, i, 15)),
-              is: 'percent',
-            })),
+            ...Array.from({ length: 12 }, (_, i) =>
+              column(month.format(Date.UTC(2024, i, 15)), 'percent'),
+            ),
             { name: t('researchPage.save.wholeYear'), is: 'percent' },
           ],
           rows: block.years.map(({ year, months, all }) => [
@@ -625,10 +623,7 @@ function figuresOf(
           title,
           columns: [
             symbol,
-            ...block.rows.map((row) => ({
-              name: row.symbol,
-              is: 'number',
-            })),
+            ...block.rows.map((row) => column(row.symbol, 'number')),
           ],
           rows: block.rows.map((row, i) => [
             row.symbol,
@@ -656,9 +651,9 @@ function figuresOf(
           columns: [
             { name: t('researchPage.save.daysAfter'), is: 'number' },
             ...(several
-              ? [{ name: t('researchPage.block.mean'), is: 'percent' as Is }]
+              ? [column(t('researchPage.block.mean'), 'percent')]
               : []),
-            ...rows.map(({ at }) => ({ name: said(at), is: 'percent' })),
+            ...rows.map(({ at }) => column(said(at), 'percent')),
           ],
           rows: Array.from({ length: count }, (_, i) => {
             const paths = rows.map(({ path }) => path.at(i) ?? null)
@@ -692,10 +687,7 @@ function figuresOf(
           columns: [
             { name: t('researchPage.block.theDay'), is: 'day' },
             what,
-            ...steps.map(({ is }) => ({
-              name: t(STEP[is]),
-              is: 'percent',
-            })),
+            ...steps.map(({ is }) => column(t(STEP[is]), 'percent')),
           ],
           rows: rows.map(({ at, text: happened, path }) => [
             at,
@@ -880,7 +872,7 @@ function figuresOf(
           columns: [
             name,
             text(t('researchPage.save.unit')),
-            ...figures.map(([, head]) => ({ name: t(head), is: 'number' })),
+            ...figures.map(([, head]) => column(t(head), 'number')),
           ],
           rows: block.rows.map((row) => [
             row.name,
@@ -901,7 +893,7 @@ function figuresOf(
             symbol,
             { name: headOf(block.unit, title), is: isOf(block.unit) },
             ...(moved
-              ? [{ name: t('researchPage.block.month30'), is: 'percent' as Is }]
+              ? [column(t('researchPage.block.month30'), 'percent')]
               : []),
           ],
           rows: [...block.parts]
