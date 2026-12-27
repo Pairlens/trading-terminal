@@ -12,6 +12,10 @@ export type Beat = {
   at: number
   width: number
   dark: boolean
+  /** Another one each time the page is loaded. */
+  load: string
+  /** What stood after the question mark of its address. */
+  asked: string
   /** Whether it already had its cookie when it was loaded. */
   knownBefore: boolean
   /** What came of asking the app for a saved key. */

@@ -412,8 +412,13 @@ const steps: Array<[string, () => Promise<unknown>]> = [
         document.body.textContent.includes('The sites have forgotten you')
       // Three times: it once worked only most of the time.
       for (const round of [1, 2, 3]) {
-        await goTo(`${HOST}/feed?before=${round}`)
-        await beatWhere('feed', (b) => b.knownBefore, 'the cookie it was given')
+        const asked = `?round=${round}`
+        await goTo(`${HOST}/feed${asked}`)
+        const before = await beatWhere(
+          'feed',
+          (b) => b.asked === asked && b.knownBefore,
+          'the cookie it was given',
+        )
         await until(() => !told(), 'the last answer to go')
         await menu()
         const forget = named('Forget what sites saved')
@@ -421,9 +426,14 @@ const steps: Array<[string, () => Promise<unknown>]> = [
         press(forget)
         press(await until(() => named('Press again'), 'the question'))
         await until(told, 'the answer')
-        // At once: the answer is only right if it holds from here on.
-        await goTo(`${HOST}/feed?after=${round}`)
-        await beatWhere('feed', (b) => !b.knownBefore, 'a website that forgot')
+        // The panel opens its page again by itself. That first visit has to be
+        // a stranger's: it leaves a new cookie for every later one.
+        const after = await beatWhere(
+          'feed',
+          (b) => b.asked === asked && b.load !== before.load,
+          'the page to come back',
+        )
+        if (after.knownBefore) throw new Error(`It was still known, ${round}`)
       }
       return 'three times'
     },

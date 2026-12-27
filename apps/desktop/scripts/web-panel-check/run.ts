@@ -59,6 +59,7 @@ mkdirSync(out, { recursive: true })
 const speaks = (page: string) => `<script>
   const knownBefore = document.cookie.includes('seen=1')
   document.cookie = 'seen=1; max-age=86400; path=/'
+  const load = String(Math.random())
   let key = ''
   const app = window.__TAURI_INTERNALS__
   if (!app) key = 'refused: there is no app to ask'
@@ -70,7 +71,7 @@ const speaks = (page: string) => `<script>
     const video = document.querySelector('video')
     const target = document.querySelector('a,video')?.getBoundingClientRect()
     fetch('/beat', { method: 'POST', body: JSON.stringify({
-      page: '${page}', width: innerWidth, knownBefore, key,
+      page: '${page}', load, asked: location.search, width: innerWidth, knownBefore, key,
       dark: matchMedia('(prefers-color-scheme: dark)').matches,
       playing: Boolean(video && !video.paused && video.currentTime > 0),
       time: video ? video.currentTime : 0,
