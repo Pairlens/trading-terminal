@@ -2872,7 +2872,7 @@
   "layout": {
     "workspaces": "Ruang Kerja",
     "panes": "Panel",
-    "presets": "Preset",
+    "presets": "Papan siap pakai",
     "browseStore": "Jelajahi Workspace Store",
     "workspaceStore": "Workspace Store",
     "browseStoreSubtitle": "Tata letak siap pakai",
@@ -2888,8 +2888,6 @@
     "gridRight": "Kanan",
     "gridAbove": "Atas",
     "gridBelow": "Bawah",
-    "resetConfirmTitle": "Reset ke default",
-    "resetConfirmDescription": "Ini akan mengganti tata letak Anda saat ini dengan preset default. Susunan kustom apa pun akan hilang.",
     "emptyPlaceholder": "Tambahkan panel",
     "searchPairs": "Cari pair...",
     "searchPanes": "Cari panel",
@@ -4376,258 +4374,224 @@
     "mineSub": "Ruang kerja yang Anda bagikan",
     "noResultsTitle": "Tidak ada yang cocok",
     "templates": {
-      "ai-research-desk": {
-        "name": "Meja Riset AI",
-        "tagline": "Chart diapit berita simbol dan feed berita global.",
-        "description": "Padukan chart dengan feed berita simbol dan feed berita global, untuk trading yang digerakkan katalis, di mana cerita di baliknya sama pentingnya dengan datanya. Asisten AI ada di dock, jadi tetap siap di sini tanpa memakan satu kolom."
-      },
-      "chart-analysis": {
-        "name": "Analisis Chart",
-        "tagline": "Chart dan data di kiri, eksekusi di kanan.",
-        "description": "Pembagian berorientasi studi: chart, data, dan risiko di kiri; order book dan tiket order di kanan.",
-        "menuLabel": "Analisis"
-      },
-      "chart-focus": {
-        "name": "Fokus Chart",
-        "tagline": "Satu chart besar dengan data bertab di bawahnya.",
-        "description": "Tata letak satu kolom yang memberi ruang maksimal pada chart, dengan posisi, log data, dan tiket order terselip dalam strip tab di bawah.",
-        "menuLabel": "Fokus Chart"
-      },
       "classic-terminal": {
         "name": "Eksekusi Spot",
-        "tagline": "Bid dan ask terbaik di setiap bursa yang Anda hubungkan.",
-        "description": "Tata letak spot default: chart dengan tape transaksi dan posisi di bawahnya, dan rel yang memimpin dengan peringkat bursa di atas order book dan tiket order.",
-        "menuLabel": "Default"
+        "menuLabel": "Default",
+        "tagline": "Chart, order book, dan tiket, exchange termurah di atas.",
+        "description": "Tata letak spot default: chart dengan tape transaksi dan posisi di bawahnya, dan rel yang memimpin dengan peringkat bursa di atas order book dan tiket order."
       },
-      "command-center": {
-        "name": "Pusat Komando 4K",
-        "tagline": "Pusat komando lengkap untuk layar 4K.",
-        "description": "Semuanya di layar untuk monitor 4K: order book dan info pair, chart dengan bar risiko, posisi di atas berita pair ini, serta kolom berisi tiket order."
+      "scalpers-cockpit": {
+        "name": "Scalping",
+        "tagline": "Order book dari atas sampai bawah, transaksi di bawah tiket.",
+        "description": "Untuk trade yang hanya beberapa menit. Order book mendapat satu kolom penuh, jadi Anda melihat jauh lebih banyak, dan transaksi berjalan tepat di bawah tiket, tempat mata Anda sudah berada saat membeli."
+      },
+      "swing-overview": {
+        "name": "Swing trading",
+        "tagline": "Semua yang Anda butuhkan untuk menahannya seminggu.",
+        "description": "Chart, angka di balik koinnya, arah setiap timeframe, dan apa yang ditulis tentangnya. Di atas tiket, berapa yang perlu dibeli supaya kalau salah, ruginya sebesar yang Anda tentukan. Order book sengaja tidak ada: untuk trade berhari-hari, isinya kebanyakan hanya noise."
+      },
+      "order-flow": {
+        "name": "Aliran order",
+        "tagline": "Di mana order besar menunggu, dan siapa yang mengambilnya.",
+        "description": "Heatmap likuiditas di bawah chart menunjukkan di mana order besar selama ini menunggu. Di sebelahnya, kedalaman dan order book menunjukkan apa yang ada sekarang, dan transaksi besar di hingga delapan bursa menunjukkan siapa yang mengambilnya."
       },
       "cross-venue-desk": {
-        "name": "Meja Multi-Bursa",
-        "tagline": "Satu pasangan, semua bursa, harga terbaik di atas.",
-        "description": "Dibangun di sekitar panel Multi-Harga: pasangan aktif dikutip di setiap bursa yang mencatatkannya, diurutkan berdasarkan harga sehingga eksekusi terbaik berada di baris teratas. Di sampingnya ada chart dan aliran transaksi, dengan order book dan tiket order siap memanfaatkan selisihnya."
+        "name": "Harga terbaik",
+        "tagline": "Satu koin di setiap exchange, termurah lebih dulu.",
+        "description": "Pair yang sama di setiap exchange yang mencatatkannya, langsung dan urut menurut harga. Klik satu baris, lalu chart, order book, dan tiket pindah ke exchange itu."
       },
-      "day-trader-pro": {
-        "name": "Day Trader Pro",
-        "tagline": "Pindai, analisis chart, dan trading sesi intraday.",
-        "description": "Meja kerja tiga kolom yang seimbang: scanner market di kiri, chart besar di tengah, dan order book plus tiket order serta posisi terbuka di kanan. Andalan harian untuk trading kripto aktif."
+      "news-trading": {
+        "name": "Trading berita",
+        "tagline": "Judul berita dulu, chart tepat di sebelahnya.",
+        "description": "Yang baru saja terbit tentang koin ini, di atas rilis ekonomi yang masih akan keluar hari ini. Chart ada di sebelah keduanya, dan order book serta tiket siap saat berita masuk."
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "Chart on-chain, swap, dan transaksi langsung.",
-        "description": "Dibuat untuk perburuan on-chain: chart dengan tiket swap, setiap transaksi di pool begitu terkonfirmasi, dan pair yang terakhir Anda lihat. Rutekan swap melalui konektor DEX seperti Jupiter."
+      "chart-and-x": {
+        "name": "Chart dan X",
+        "tagline": "X di samping chart, tentang apa pun yang Anda perdagangkan.",
+        "description": "X terbuka pada pair yang sedang Anda lihat dan ikut berganti dengannya, jadi Anda membaca kata orang sambil melihat gerak harganya. Order book dan tiket tetap di kanan. Situs lain apa pun juga bisa."
       },
-      "dex-terminal": {
-        "name": "Terminal DEX",
-        "tagline": "Trading on-chain tanpa order book palsu.",
-        "description": "Tata letak on-chain default: chart di atas statistik pool, strip transaksi on-chain di sampingnya, dan tiket swap di atas rute agregator sehingga slippage punya penyebab yang jelas. Tidak ada kolom order book: kedalaman yang berasal dari kuotasi pool bersifat sintetis, jadi tidak ditampilkan.",
-        "menuLabel": "Default"
+      "three-timeframes": {
+        "name": "Tiga timeframe",
+        "tagline": "Harian, empat jam, dan chart Anda sendiri.",
+        "description": "Market yang sama tiga kali. Harian dan empat jam ada di kiri, dan chart besarnya milik Anda, dengan timeframe dan gambar Anda. Ganti pair-nya, ketiganya ikut."
       },
       "dual-charts": {
-        "name": "Chart Ganda",
-        "tagline": "Dua chart berdampingan.",
-        "description": "Dua panel chart independen berdampingan. Masing-masing mempertahankan market, timeframe, dan jenis chart sendiri. Atur pair berbeda per panel dengan pemilih pair-nya.",
-        "menuLabel": "Chart Ganda"
+        "name": "Dua chart",
+        "tagline": "Dua market, berdampingan.",
+        "description": "Dua chart yang tidak ada hubungannya: masing-masing menyimpan market, timeframe, dan gambarnya sendiri. Klik pair di sebuah chart untuk menggantinya."
       },
-      "equities-desk": {
-        "name": "Meja Saham",
-        "tagline": "Trading saham dengan scanner, chart, dan posisi.",
-        "description": "Tata letak trading saham: scanner market, sebuah chart, posisi terbuka, dan feed berita. Hubungkan plugin broker Alpaca untuk streaming saham AS dan merutekan order."
+      "quad-charts": {
+        "name": "Empat chart",
+        "tagline": "Empat market sekaligus.",
+        "description": "Empat chart dalam grid, masing-masing dengan market, timeframe, dan gambarnya sendiri. Pas untuk mengawasi yang Anda ikuti sambil bekerja di tempat lain."
       },
-      "equities-terminal": {
-        "name": "Terminal Saham",
-        "tagline": "Jam sesi di atas chart, Level 1 di atas tiket order.",
-        "description": "Tata letak saham default: jam sesi memimpin, lalu chart dengan transaksi dan posisi di bawahnya, dan rel yang membawa kuotasi Level 1 di atas tiket order dan feed berita simbol. Di luar jam trading reguler, jam akan menunjukkannya, dan tiket order menjadi limit-only.",
-        "menuLabel": "Default"
+      "chart-focus": {
+        "name": "Hanya chart",
+        "tagline": "Satu chart, seluruh jendela.",
+        "description": "Untuk menggambar, berpikir, atau berbagi layar. Tidak ada apa-apa selain chart."
+      },
+      "bitcoin": {
+        "name": "Bitcoin dari semua sisi",
+        "tagline": "Koinnya, perp-nya, likuidasinya, dan taruhannya.",
+        "description": "Satu market dibaca dengan lima cara. Chart spot, biaya menahan perp, di mana trader dengan leverage dipaksa keluar, apa yang dipertaruhkan orang untuk beberapa menit ke depan, dan seberapa jauh harga akan bergerak menurut opsi. Dengan berita dan tiket di sebelahnya."
       },
       "home-pulse": {
         "name": "Penemuan Spot",
+        "menuLabel": "Default",
         "tagline": "Buka dengan apa yang bergerak, dan kenapa.",
-        "description": "Papan beranda spot: di kiri denyut market, Fear & Greed, dan sektor, di tengah para penggerak, di kanan daftar pantauan Anda di atas berita. Semua di dalamnya berfungsi tanpa akun.",
-        "menuLabel": "Default"
+        "description": "Papan beranda spot: di kiri denyut market, Fear & Greed, dan sektor, di tengah para penggerak, di kanan daftar pantauan Anda di atas berita. Semua di dalamnya berfungsi tanpa akun."
       },
-      "laptop-focus": {
-        "name": "Fokus Laptop",
-        "tagline": "Tata letak satu kolom vertikal yang disetel untuk laptop.",
-        "description": "Tata letak vertikal yang ringkas dan pas di layar laptop: chart di atas, strip tab data, dan bar risiko yang ramping."
+      "all-markets": {
+        "name": "Semua market",
+        "tagline": "Apa yang bergerak hari ini, apa pun itu.",
+        "description": "Satu halaman untuk semua yang dibaca terminal: koin yang bergerak, perp yang membayar paling banyak, peluang yang bergeser, memecoin yang hampir lulus, dan berita di baliknya."
       },
-      "laptop-split": {
-        "name": "Split Laptop",
-        "tagline": "Chart dan data di kiri, tiket di kanan, pas untuk laptop.",
-        "description": "Pembagian dua kolom berukuran laptop: chart, posisi, dan risiko di kiri, tiket order di kanan."
-      },
-      "market-discovery": {
-        "name": "Penemuan Market",
-        "tagline": "Temukan apa yang bergerak sebelum Anda berkomitmen.",
-        "description": "Papan penemuan murni: scanner market, para penggerak teratas, heatmap sektor, daftar pantauan Anda, dan pengukur Fear & Greed. Tanpa chart, tanpa tiket order, hanya untuk memburu setup berikutnya."
+      "portfolio-command": {
+        "name": "Uang saya",
+        "tagline": "Yang Anda punya, sebelum yang bisa Anda beli.",
+        "description": "Semua yang Anda pegang di akun yang terhubung, dijumlahkan. Di sebelahnya posisi terbuka, batas harian Anda, dan berapa taruhan berbeda semua itu sebenarnya."
       },
       "markets-board": {
-        "name": "Papan Market",
-        "tagline": "Hanya scanner market, layar penuh.",
-        "description": "Scanner market selebar penuh, cara termudah untuk menjelajahi dan mengurutkan setiap pair yang dapat diperdagangkan.",
-        "menuLabel": "Market"
+        "name": "Scanner",
+        "tagline": "Semua market yang ada, siap disaring.",
+        "description": "Daftar lengkap market dari setiap exchange yang Anda pakai, dengan pencarian, filter, dan pengurutan. Daftar pantauan dan pair yang terakhir dibuka tetap di sebelahnya."
       },
-      "markets-overview": {
-        "name": "Ringkasan Market",
-        "tagline": "Scanner bersebelahan dengan para penggerak dan daftar pantauan Anda.",
-        "description": "Scanner market bersebelahan dengan para penggerak teratas dan daftar pantauan Anda, beranda yang seimbang untuk menemukan dan melacak setup.",
-        "menuLabel": "Ringkasan"
+      "sector-analysis": {
+        "name": "Peta market",
+        "tagline": "Seluruh market dalam satu gambar.",
+        "description": "Setiap koin adalah satu kotak: besar jika nilainya besar, dan berwarna sesuai harinya. Sektor ada di bawah, dan yang paling naik serta paling turun ada di kanan."
       },
       "news-board": {
-        "name": "Papan Berita",
-        "tagline": "Market bersebelahan dengan para penggerak dan feed berita.",
-        "description": "Scanner market bersebelahan dengan para penggerak teratas dan feed berita langsung, basis utama untuk trading yang digerakkan katalis.",
-        "menuLabel": "Berita"
+        "name": "Berita",
+        "tagline": "Apa yang terjadi, dan apa yang akan terjadi.",
+        "description": "Berita sebagai halaman untuk dibaca, dengan kalender ekonomi di sebelahnya supaya tidak ada jadwal yang mengejutkan, dan daftar pantauan untuk melihat dampaknya."
       },
       "perps-terminal": {
         "name": "Terminal Perps",
-        "tagline": "Meja futures: posisi dengan harga mark dan likuidasi.",
-        "description": "Tata letak default untuk perpetual futures: chart besar dengan transaksi, kontrak terbuka (entry, mark, likuidasi), dan data market dalam tab di bawahnya, serta order book di atas tiket order yang memperhitungkan leverage di kanan.",
-        "menuLabel": "Default"
-      },
-      "portfolio-command": {
-        "name": "Komando Portofolio",
-        "tagline": "Saldo, posisi, dan risiko sekilas pandang.",
-        "description": "Kokpit yang berpusat pada akun: rincian portofolio Anda, posisi terbuka, guardrail risiko langsung, dan daftar pantauan untuk mengawasi sisa order book. Untuk mengelola apa yang sudah Anda miliki."
-      },
-      "prediction-terminal": {
-        "name": "Terminal Prediksi",
-        "tagline": "Pertanyaannya dulu, baru peluangnya.",
-        "description": "Tata letak market prediksi default: header acara di atas chart probabilitas, dengan headline yang menggerakkannya di bawah, order book dan tiket order yang menyatakan payout maksimum dan kerugian maksimum sebelum Anda stake, serta hasil-hasil tetangganya di kanan.",
-        "menuLabel": "Default"
-      },
-      "prediction-discovery": {
-        "name": "Penjelajahan Prediksi",
-        "tagline": "Jelajahi pasar peristiwa langsung, bukan katalog pasangan.",
-        "description": "Papan beranda yang dibuat untuk kontrak acara: kategori di atas yang paling cepat selesai, papan acara di tengah, dan jendela kripto naik atau turun di atas pergerakan peluang terbesar. Pasang venue prediksi seperti Kalshi atau Polymarket untuk mengisinya.",
-        "menuLabel": "Default"
-      },
-      "quad-charts": {
-        "name": "Empat Chart",
-        "tagline": "Grid chart 2×2.",
-        "description": "Empat chart independen dalam grid 2×2, kokpit multi-chart lengkap untuk memantau beberapa market sekaligus.",
-        "menuLabel": "Empat Chart"
-      },
-      "quant-signals": {
-        "name": "Sinyal Quant",
-        "tagline": "Log data, heatmap, dan risiko untuk trading berbasis sinyal.",
-        "description": "Meja kerja yang mengutamakan data: chart dipadukan dengan log data mentah, heatmap likuiditas, status risiko langsung, dan scanner market. Untuk trader yang membaca data sebagai angka, bukan candle."
-      },
-      "scalpers-cockpit": {
-        "name": "Kokpit Scalper",
-        "tagline": "Chart, order book, dan entry satu klik. Tidak ada yang lain.",
-        "description": "Kokpit dua kolom minimal untuk eksekusi cepat: chart bersebelahan dengan order book langsung, kedalaman market, dan tiket order. Dibuat untuk kecepatan dalam satu layar."
-      },
-      "sector-analysis": {
-        "name": "Analisis Sektor",
-        "tagline": "Scanner, heatmap, penggerak, dan daftar pantauan.",
-        "description": "Papan penemuan dengan heatmap sektor di tengah: scanner di kiri, heatmap di tengah, dan para penggerak di atas daftar pantauan Anda di kanan.",
-        "menuLabel": "Analisis"
-      },
-      "swing-overview": {
-        "name": "Ringkasan Swing",
-        "tagline": "Konteks tren dengan daftar pantauan dan para penggerak.",
-        "description": "Tata letak yang lebih tenang untuk posisi multi-hari: chart penuh bersebelahan dengan daftar pantauan Anda, para penggerak teratas, dan fundamental pair. Cukup konteks untuk menakar swing tanpa keramaian meja eksekusi."
-      },
-      "trading": {
-        "name": "Trading",
-        "tagline": "Order book dan tiket di samping chart setinggi layar.",
-        "description": "Meja eksekusi dua kolom: order book di atas tiket order di kiri, dan chart dengan posisi serta risiko mengisi sisa lebarnya.",
-        "menuLabel": "Trading"
-      },
-      "triple-charts": {
-        "name": "Tiga Chart",
-        "tagline": "Satu chart besar dengan dua bertumpuk di sampingnya.",
-        "description": "Satu chart utama besar dengan dua chart lebih kecil bertumpuk di kanan, masing-masing independen, untuk mengawasi satu pair utama terhadap dua lainnya.",
-        "menuLabel": "Tiga Chart"
-      },
-      "ultrawide-dashboard": {
-        "name": "Dashboard Ultrawide",
-        "tagline": "Setiap panel tersebar di monitor ultrawide.",
-        "description": "Dashboard empat kolom untuk layar ultrawide: order book, chart dengan risiko, posisi dan log data, serta kolom berisi tiket order."
-      },
-      "ultrawide-trading": {
-        "name": "Trading Ultrawide",
-        "tagline": "Order book, kedalaman, chart, dan eksekusi di sepanjang lebar layar.",
-        "description": "Tata letak eksekusi ultrawide: order book dan kedalaman market di kiri, chart dengan posisi di tengah, dan tiket order di kanan."
-      },
-      "ultrawide-trading-floor": {
-        "name": "Lantai Trading Ultrawide",
-        "tagline": "Semuanya, di mana-mana, untuk layar besar.",
-        "description": "Pusat komando empat kolom yang memenuhi monitor ultrawide atau kedua: scanner, chart, order book dan kedalaman, serta tiket order di atas posisi terbuka Anda. Tata letak paling maksimal."
+        "menuLabel": "Default",
+        "tagline": "Chart, order book, dan tiket dengan leverage.",
+        "description": "Tata letak default untuk perpetual futures: chart besar dengan transaksi, kontrak terbuka (entry, mark, likuidasi), dan data market dalam tab di bawahnya, serta order book di atas tiket order yang memperhitungkan leverage di kanan."
       },
       "perps-discovery": {
         "name": "Penjelajahan Perps",
-        "tagline": "Pindai berdasarkan biaya carry, bukan harga.",
-        "description": "Papan beranda futures: matriks funding mengisi sisi yang lebar, dengan funding ekstrem, minat terbuka, dan monitor basis di sampingnya. Ini memeringkat perp berdasarkan biaya menahannya, pertanyaan yang tidak pernah dijawab oleh scanner berbasis harga.",
-        "menuLabel": "Default"
+        "menuLabel": "Default",
+        "tagline": "Berapa biaya menahan setiap perp.",
+        "description": "Papan beranda futures: matriks funding mengisi sisi yang lebar, dengan funding ekstrem, minat terbuka, dan monitor basis di sampingnya. Ini memeringkat perp berdasarkan biaya menahannya, pertanyaan yang tidak pernah dijawab oleh scanner berbasis harga."
+      },
+      "perps-scalping": {
+        "name": "Scalping perp",
+        "menuLabel": "Scalping",
+        "tagline": "Order book dan transaksi, dari atas sampai bawah.",
+        "description": "Untuk trade yang hanya beberapa menit. Order book punya kolom sendiri, tiket ada di atas transaksi, dan pembayaran funding berikutnya dihitung mundur di atas chart."
+      },
+      "perps-carry": {
+        "name": "Funding",
+        "tagline": "Berapa bayarannya kalau ditahan, di sini dan di tempat lain.",
+        "description": "Untuk perp yang ingin Anda tahan. Pembayaran berikutnya, tarif saat ini, dan berapa yang dibayar atau didapat posisi Anda ada di atas chart. Di sebelahnya, kontrak yang membayar paling banyak dan paling sedikit, dan seberapa jauh setiap perp dari spot."
+      },
+      "perps-risk": {
+        "name": "Likuidasi",
+        "tagline": "Di mana orang lain dipaksa keluar, dan batas Anda sendiri.",
+        "description": "Peta likuidasi menggantikan chart: candle-nya, dengan setiap keluar paksa beberapa hari terakhir digambar di atasnya. Margin dan batas Anda ada di sebelahnya, dan batasnya bisa Anda ubah di situ juga."
+      },
+      "dex-terminal": {
+        "name": "Terminal DEX",
+        "menuLabel": "Default",
+        "tagline": "Chart, pool, dan swap. Tanpa order book karangan.",
+        "description": "Tata letak on-chain default: chart di atas statistik pool, strip transaksi on-chain di sampingnya, dan tiket swap di atas rute agregator sehingga slippage punya penyebab yang jelas. Tidak ada kolom order book: kedalaman yang berasal dari kuotasi pool bersifat sintetis, jadi tidak ditampilkan."
       },
       "dex-discovery": {
         "name": "Penjelajahan DEX",
+        "menuLabel": "Default",
         "tagline": "Pilih chain-nya dulu, baru pool-nya.",
-        "description": "Papan beranda on-chain: rel chain dengan gas dan likuiditas, pool diperingkat berdasarkan volume dibanding likuiditas di atas chart arus, dan pool yang dipilih di kanan, satu klik dari chart-nya dan sebuah swap. Chain yang tidak Anda miliki konektornya tidak akan pernah muncul.",
-        "menuLabel": "Default"
-      },
-      "equities-discovery": {
-        "name": "Penjelajahan Saham",
-        "tagline": "Hari trading, sesuai kalender yang menjalankannya.",
-        "description": "Papan beranda saham: di titik mana sesi berada sekarang, siapa yang melaporkan dan kapan, dan rilis data makro yang akan datang, dengan penggerak dan feed berita di sampingnya. Jamnya berasal dari kalender broker, jadi hari libur dan setengah hari selalu tepat.",
-        "menuLabel": "Default"
-      },
-      "spot-research": {
-        "name": "Riset Spot",
-        "tagline": "Ada alasan sebelum ada tiket.",
-        "description": "Untuk posisi yang ditahan lebih lama dari satu sesi: chart di atas profil pair, feed berita pair itu sendiri di sampingnya, dan tiket order seukuran kuotasi di atas peer sektornya. Tidak ada order book, jadi tidak ada stream kedalaman yang terbuka.",
-        "menuLabel": "Riset"
-      },
-      "perps-carry": {
-        "name": "Carry Perps",
-        "tagline": "Berapa biaya funding berikutnya bagi Anda.",
-        "description": "Untuk perp yang ingin Anda tahan: pita funding di atas chart dengan hitung mundurnya, rate saat ini dan yang diprediksi serta berapa yang dibayar atau didapat posisi Anda, kontrak terbuka di bawahnya, dan order book di atas tiket order yang memperhitungkan leverage.",
-        "menuLabel": "Carry"
-      },
-      "perps-risk": {
-        "name": "Risiko Perps",
-        "tagline": "Di mana posisi berakhir, dan batas yang menghentikannya.",
-        "description": "Pair yang sama dibaca sebagai eksposur: chart di atas peta likuidasi, kesehatan margin di atas guardrail Anda, dan tiket order di kanan. Batasnya bisa diedit langsung di tempat, jadi batas ukuran posisi disesuaikan di tempat trade terjadi, bukan di Pengaturan.",
-        "menuLabel": "Risiko"
+        "description": "Pilih chain dan lihat pool-nya sebagai peta: besar jika ramai diperdagangkan, berwarna sesuai harinya. Klik satu, lalu angkanya dan uang yang mengalir lewatnya muncul di sebelahnya, satu klik dari chart dan swap."
       },
       "dex-liquidity": {
         "name": "Likuiditas DEX",
+        "menuLabel": "Likuiditas",
         "tagline": "Rentang Anda, fee Anda, impermanent loss Anda.",
-        "description": "Sisi LP dari sebuah pool: chart dengan rentang harga Anda di atasnya, fee yang terakumulasi dan APR yang tersirat, waktu di dalam rentang, dan impermanent loss yang diukur terhadap sekadar hold. Editor rentang ada di sampingnya, jadi posisi bisa diseimbangkan ulang tanpa meninggalkan chart.",
-        "menuLabel": "Likuiditas"
+        "description": "Sisi LP dari sebuah pool: chart dengan rentang harga Anda di atasnya, fee yang terakumulasi dan APR yang tersirat, waktu di dalam rentang, dan impermanent loss yang diukur terhadap sekadar hold. Editor rentang ada di sampingnya, jadi posisi bisa diseimbangkan ulang tanpa meninggalkan chart."
       },
       "dex-cross-chain": {
         "name": "DEX Lintas Chain",
+        "menuLabel": "Lintas Chain",
         "tagline": "Token yang sama, setiap chain, gas sudah termasuk.",
-        "description": "Papan untuk berpindah antar chain: peringkat chain memberi harga token di mana saja dengan gas sudah termasuk dalam total, rute bridge menyatakan fee-nya dan berapa lama waktunya, dan transfer yang masih dikonfirmasi ada di sampingnya beserta tahap terkininya.",
-        "menuLabel": "Lintas Chain"
+        "description": "Papan untuk berpindah antar chain: peringkat chain memberi harga token di mana saja dengan gas sudah termasuk dalam total, rute bridge menyatakan fee-nya dan berapa lama waktunya, dan transfer yang masih dikonfirmasi ada di sampingnya beserta tahap terkininya."
+      },
+      "memecoin-discovery": {
+        "name": "Penjelajahan Memecoin",
+        "menuLabel": "Default",
+        "tagline": "Baru, hampir lulus, sudah lulus, dan yang besar.",
+        "description": "Papan launchpad: yang di-mint dalam satu jam terakhir, yang menaiki bonding curve lengkap dengan progres menuju ambang kelulusan, yang sudah pindah ke pool sungguhan, dan kapitalisasi besar yang selamat dari siklusnya sendiri. Tiap baris membawa kapitalisasi pasar, likuiditas, dan beli lawan jual, dan mengeklik satu baris membuka grafik serta tiket swap-nya."
+      },
+      "memecoin-terminal": {
+        "name": "Terminal Memecoin",
+        "menuLabel": "Default",
+        "tagline": "Chart, siapa yang membeli, dan siapa yang masih bisa mint.",
+        "description": "Chart di atas transaksi koin ini. Di sebelahnya angkanya, apa kata pemeriksaan keamanan tentang pembuatnya, dan pool tempatnya diperdagangkan. Tiket ada di kanan dengan posisi Anda di bawahnya. Tidak ada order book, karena koin seperti ini memang tidak punya."
+      },
+      "memecoin-sniper": {
+        "name": "Sniper Memecoin",
+        "menuLabel": "Sniper",
+        "tagline": "Koin baru di kiri, tiket di kanan.",
+        "description": "Dibuat untuk menggarap peluncuran: mint baru dan tangga kelulusan tetap di layar sementara grafik, strip aliran, dan tiket swap mengisi sisanya. Panel keamanan duduk di bawah tiket, karena otoritas mint adalah hal terakhir yang layak dicek sebelum order."
+      },
+      "memecoin-social": {
+        "name": "Memecoin dan X",
+        "tagline": "Kata orang, di sebelah gerak harganya.",
+        "description": "X terbuka pada koin yang sedang Anda lihat dan ikut berganti dengannya, tepat di samping chart. Tiket dan pemeriksaan keamanan tetap dalam jangkauan, jadi Anda bisa membaca, memeriksa, dan membeli tanpa meninggalkan jendela."
+      },
+      "equities-terminal": {
+        "name": "Terminal Saham",
+        "menuLabel": "Default",
+        "tagline": "Chart, hari bursa, dan tiket.",
+        "description": "Tata letak saham default: jam sesi memimpin, lalu chart dengan transaksi dan posisi di bawahnya, dan rel yang membawa kuotasi Level 1 di atas tiket order dan feed berita simbol. Di luar jam trading reguler, jam akan menunjukkannya, dan tiket order menjadi limit-only."
+      },
+      "equities-news": {
+        "name": "Berita dan laporan keuangan",
+        "tagline": "Siapa yang lapor, dan apa akibatnya pada harga.",
+        "description": "Untuk trading mengikuti kalender. Di kiri berita saham ini dan siapa yang lapor berikutnya, di tengah chart di atas rilis ekonomi hari ini, di kanan tiketnya."
+      },
+      "equities-discovery": {
+        "name": "Penjelajahan Saham",
+        "menuLabel": "Default",
+        "tagline": "Siapa yang lapor, apa yang akan rilis, dan apa yang bergerak.",
+        "description": "Papan beranda saham: di titik mana sesi berada sekarang, siapa yang melaporkan dan kapan, dan rilis data makro yang akan datang, dengan penggerak dan feed berita di sampingnya. Jamnya berasal dari kalender broker, jadi hari libur dan setengah hari selalu tepat."
       },
       "equities-company": {
         "name": "Perusahaan Saham",
+        "menuLabel": "Perusahaan",
         "tagline": "Bisnis di balik ticker-nya.",
-        "description": "Untuk menahan saham, bukan memperdagangkannya: chart di atas valuasi, pertumbuhan, margin, katalis berikutnya dan rentang estimasi analis, dengan feed berita simbol di sampingnya dan posisi Anda di atas tiket order.",
-        "menuLabel": "Perusahaan"
+        "description": "Untuk menahan saham, bukan memperdagangkannya: chart di atas valuasi, pertumbuhan, margin, katalis berikutnya dan rentang estimasi analis, dengan feed berita simbol di sampingnya dan posisi Anda di atas tiket order."
       },
-      "prediction-race": {
-        "name": "Balapan Prediksi",
-        "tagline": "Setiap hasil diberi harga, dan overround dinyatakan.",
-        "description": "Untuk acara dengan banyak peserta, bukan sekadar dua sisi: header dengan jumlah hasil dan overround, chart saham bertumpuk, dan sebuah peringkat yang memberi harga setiap hasil serta menerima stake langsung dari barisnya. Total keranjang sama persis dengan overround, jadi jelas terlihat menyapu semua hasil bukan uang gratis.",
-        "menuLabel": "Balapan"
+      "prediction-terminal": {
+        "name": "Terminal Prediksi",
+        "menuLabel": "Default",
+        "tagline": "Pertanyaannya, aturannya, baru peluangnya.",
+        "description": "Peristiwanya di atas, peluang setiap jawaban dalam satu chart, dan di bawahnya judul berita yang menggerakkannya. Tiket memberi tahu berapa paling banyak Anda bisa menang dan kalah sebelum membeli, dan aturan yang menentukan hasilnya ada di sebelahnya."
+      },
+      "prediction-discovery": {
+        "name": "Penjelajahan Prediksi",
+        "menuLabel": "Default",
+        "tagline": "Semua pertanyaan yang masih terbuka, menurut topik.",
+        "description": "Papan beranda yang dibuat untuk kontrak acara: kategori di atas yang paling cepat selesai, papan acara di tengah, dan jendela kripto naik atau turun di atas pergerakan peluang terbesar. Pasang venue prediksi seperti Kalshi atau Polymarket untuk mengisinya."
       },
       "prediction-crypto-updown": {
         "name": "Kripto Naik/Turun",
-        "tagline": "Setiap jendela terbuka, terhadap harga spot langsung.",
-        "description": "Kontrak kripto berulang dari kedua bursa dalam satu tabel: Kalshi membuka jendela lima belas menit pada lima aset, Polymarket satu per jam dan satu per hari pada empat aset. Setiap baris memuat acuan penyelesaian, spot langsung, jarak di antara keduanya, dan hasil difusi tanpa drift pada volatilitas terealisasi terkini atas sisa waktu, sehingga peluangnya punya pembanding.",
-        "menuLabel": "Kripto Naik/Turun"
+        "menuLabel": "Kripto Naik/Turun",
+        "tagline": "Naik atau turun, di sebelah harga langsung.",
+        "description": "Apakah Bitcoin akan lebih tinggi di akhir lima belas menit, satu jam, atau hari ini? Peluangnya ada di sebelah harga langsung, jadi Anda melihat seberapa jauh lagi, dengan chart besar dan transaksi di sampingnya. Butuh Kalshi atau Polymarket."
+      },
+      "prediction-race": {
+        "name": "Balapan Prediksi",
+        "menuLabel": "Balapan",
+        "tagline": "Semua yang ikut balapan, dalam satu chart.",
+        "description": "Untuk peristiwa dengan banyak calon pemenang. Satu chart menggambar semuanya, jadi Anda melihat siapa yang mendekati siapa, dan daftar di sebelahnya berisi harga masing-masing. Pilih beberapa dan beli sekaligus."
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "Default",
-        "tagline": "Koleksi sebagai order book, bukan galeri.",
+        "tagline": "Floor sebagai chart, listing sebagai order book.",
         "description": "Grafik floor dengan tangga dua sisi di sampingnya, di mana listing dan penawaran koleksi adalah kedalaman yang sebenarnya. Grid item, pita penjualan, dan floor per trait berbagi tab di bawah grafik."
       },
       "nft-collector": {
@@ -4639,32 +4603,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "Default",
-        "tagline": "Apa yang sedang bergerak di market NFT.",
-        "description": "Koleksi diurutkan menurut volume dengan pergerakan floor di sampingnya, filter chain, ringkasan seluruh market, mint terbaru, dan pita whale."
+        "tagline": "Apa yang bergerak di koleksi NFT.",
+        "description": "Koleksi dengan 90 hari harga floor-nya, chain demi chain. Di sebelahnya, floor yang bergerak, ke mana uangnya pergi, mint baru, dan penjualan terbesar."
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Aliran",
-        "tagline": "Pita transaksi, selebar layar.",
+        "tagline": "Penjualan terbesar, saat terjadi.",
         "description": "Penjualan whale dari seluruh koleksi terindeks, dengan pergerakan floor dan tabel peringkat di sampingnya."
-      },
-      "memecoin-discovery": {
-        "name": "Penjelajahan Memecoin",
-        "tagline": "Empat kolom, satu untuk tiap tahap curve.",
-        "description": "Papan launchpad: yang di-mint dalam satu jam terakhir, yang menaiki bonding curve lengkap dengan progres menuju ambang kelulusan, yang sudah pindah ke pool sungguhan, dan kapitalisasi besar yang selamat dari siklusnya sendiri. Tiap baris membawa kapitalisasi pasar, likuiditas, dan beli lawan jual, dan mengeklik satu baris membuka grafik serta tiket swap-nya.",
-        "menuLabel": "Default"
-      },
-      "memecoin-terminal": {
-        "name": "Terminal Memecoin",
-        "tagline": "Kapitalisasi pasar, aliran, dan siapa yang masih bisa mint.",
-        "description": "Tata letak memecoin bawaan: grafik di atas strip aliran yang menjajarkan beli lawan jual di empat rentang waktu, suplai dan jumlah holder di tengah, audit deployer di bawahnya, dan tiket swap di kanan. Tanpa order book: bonding curve memang tidak punya.",
-        "menuLabel": "Default"
-      },
-      "memecoin-sniper": {
-        "name": "Sniper Memecoin",
-        "tagline": "Curve di kiri, tiket di kanan.",
-        "description": "Dibuat untuk menggarap peluncuran: mint baru dan tangga kelulusan tetap di layar sementara grafik, strip aliran, dan tiket swap mengisi sisanya. Panel keamanan duduk di bawah tiket, karena otoritas mint adalah hal terakhir yang layak dicek sebelum order.",
-        "menuLabel": "Sniper"
       }
     },
     "traderTypes": {
@@ -4816,7 +4762,8 @@
     "ownCopyTitle": "Salinan Anda terpisah",
     "ownCopyBody": "Perubahan di papan Anda tetap di papan Anda.",
     "browseTemplates": "Lihat-lihat toko ruang kerja",
-    "anyScreen": "Layar apa pun"
+    "anyScreen": "Layar apa pun",
+    "needsDesktop": "Butuh aplikasi desktop"
   },
   "notifications": {
     "newFlow": "Alur baru",
@@ -8221,7 +8168,9 @@
     "paneMoved": "{{pane}} dipindahkan",
     "panesMoved": "{{pane}} dan tab-tabnya dipindahkan",
     "paneOnItsOwn": "{{pane}} sekarang menjadi panel sendiri",
-    "paneAdded": "{{pane}} ditambahkan"
+    "paneAdded": "{{pane}} ditambahkan",
+    "boardOpened": "{{board}} dibuka",
+    "boardChanged": "Papan diubah"
   },
   "aiSwitch": {
     "title": "Siapa yang menjawab",

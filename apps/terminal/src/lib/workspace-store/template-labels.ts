@@ -61,7 +61,7 @@ export function templateName(
 
 export function templateTagline(
   t: TFunction,
-  template: WorkspaceTemplate,
+  template: Pick<WorkspaceTemplate, 'id' | 'tagline'>,
 ): string {
   return t(`${templateBase(template.id)}.tagline`, {
     defaultValue: template.tagline,
@@ -85,9 +85,9 @@ export function templateDescription(
  * that reduced shape — id as the record key, English label as the value —
  * is what `layout-toolbar.tsx` renders from.
  *
- * The fallback chain mirrors that `menuLabel ?? name`: only 12 of the 27
- * templates carry a `menuLabel`, so falling straight through to the English
- * literal would leave the other 15 entries English in a translated menu.
+ * The fallback chain mirrors that `menuLabel ?? name`: most templates go by
+ * their name in the menu too and carry no `menuLabel`, so falling straight
+ * through to the English literal would leave them English in a translated menu.
  */
 export function templateMenuLabel(
   t: TFunction,

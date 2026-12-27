@@ -132,7 +132,7 @@ function Ladder({ market, pairKey }: OnPair) {
       </div>
       <div className={cn(GRID, 'h-5 shrink-0', PANE_COLUMN_HEADER)}>
         <span />
-        <span>{t('marketRead.timeframes.candles')}</span>
+        <span className="truncate">{t('marketRead.timeframes.candles')}</span>
         <span>{t('marketRead.timeframes.trend')}</span>
         <span>RSI</span>
       </div>

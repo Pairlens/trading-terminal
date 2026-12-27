@@ -192,7 +192,7 @@ describe('bundled family workspaces', () => {
 
   it('keeps the equities requirement the store surfaces', () => {
     const desk = templatesOf('pairlens-equities').find(
-      (t) => t.id === 'template:equities-desk',
+      (t) => t.id === 'template:equities-news',
     )!
     const report = analyzeTemplateDependencies(desk, [])
     expect(report.plugins.map((p) => p.pluginId)).toContain(
@@ -276,9 +276,8 @@ describe('WorkspaceTemplateRegistry', () => {
         trusted: true,
       })
     }
-    // Every family ships a discovery board — at least one per Discovery
-    // section, and predictions ships a second for the recurring crypto
-    // up/down windows — and none of them may show up as a pair-route preset.
+    // Every family ships a discovery board, at least one per Discovery
+    // section, and none of them may show up as a pair-route preset.
     const discovery = Object.keys(
       mergeRoutePresets({}, registry.getTemplates(), 'discovery'),
     ).sort()
@@ -296,6 +295,7 @@ describe('WorkspaceTemplateRegistry', () => {
     )
     expect(perpMenu).toEqual([
       'template:perps-terminal',
+      'template:perps-scalping',
       'template:perps-carry',
       'template:perps-risk',
     ])

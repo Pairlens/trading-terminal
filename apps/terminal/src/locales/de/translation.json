@@ -2872,7 +2872,7 @@
   "layout": {
     "workspaces": "Workspaces",
     "panes": "Panels",
-    "presets": "Voreinstellungen",
+    "presets": "Fertige Boards",
     "browseStore": "Workspace Store durchsuchen",
     "workspaceStore": "Workspace Store",
     "browseStoreSubtitle": "Fertige Layouts",
@@ -2888,8 +2888,6 @@
     "gridRight": "Rechts",
     "gridAbove": "Oben",
     "gridBelow": "Unten",
-    "resetConfirmTitle": "Auf Standard zurücksetzen",
-    "resetConfirmDescription": "Dadurch wird dein aktuelles Layout durch die Standardvoreinstellung ersetzt. Jede benutzerdefinierte Anordnung geht verloren.",
     "emptyPlaceholder": "Füg ein Panel hinzu",
     "searchPairs": "Paare suchen...",
     "searchPanes": "Panels suchen",
@@ -4376,258 +4374,224 @@
     "mineSub": "Von dir geteilte Workspaces",
     "noResultsTitle": "Keine Treffer",
     "templates": {
-      "ai-research-desk": {
-        "name": "KI-Research-Desk",
-        "tagline": "Ein Chart, flankiert von Symbol-News und globalem News-Ticker.",
-        "description": "Kombiniere einen Chart mit dem Symbol-News-Feed und dem globalen News-Ticker, für katalysatorgetriebenes Trading, bei dem die Story genauso zählt wie der Ticker. Der KI-Assistent sitzt im Dock und ist deshalb auch hier zur Hand, ohne eine Spalte zu belegen."
-      },
-      "chart-analysis": {
-        "name": "Chart-Analyse",
-        "tagline": "Chart und Daten links, Ausführung rechts.",
-        "description": "Eine studienorientierte Aufteilung: Chart, Daten und Risiko links; Orderbuch und Order-Ticket rechts.",
-        "menuLabel": "Analyse"
-      },
-      "chart-focus": {
-        "name": "Chart-Fokus",
-        "tagline": "Ein großer Chart mit Daten in Reitern darunter.",
-        "description": "Ein einspaltiges Layout, das dem Chart maximalen Platz gibt, mit Positionen, Daten-Log und Order-Ticket in einer Reiterleiste darunter.",
-        "menuLabel": "Chart-Fokus"
-      },
       "classic-terminal": {
         "name": "Spot-Ausführung",
-        "tagline": "Bestes Geld und Brief über jede verbundene Börse.",
-        "description": "Das Standard-Layout für Spot: Chart mit dem Trade-Ticker und Positionen darunter, und eine Spalte, angeführt von der Multi-Börsen-Ladder über Orderbuch und Ticket.",
-        "menuLabel": "Standard"
+        "menuLabel": "Standard",
+        "tagline": "Chart, Orderbuch und Ticket, die günstigste Börse zuerst.",
+        "description": "Das Standard-Layout für Spot: Chart mit dem Trade-Ticker und Positionen darunter, und eine Spalte, angeführt von der Multi-Börsen-Ladder über Orderbuch und Ticket."
       },
-      "command-center": {
-        "name": "4K-Kommandozentrale",
-        "tagline": "Die vollständige Kommandozentrale für ein 4K-Display.",
-        "description": "Alles auf dem Bildschirm für einen 4K-Monitor: Orderbuch und Paar-Infos, Chart mit Risikoleiste, Positionen über den News zum Paar, sowie eine Spalte mit dem Order-Ticket."
+      "scalpers-cockpit": {
+        "name": "Scalping",
+        "tagline": "Das Orderbuch von oben bis unten, die Trades unter dem Ticket.",
+        "description": "Für Trades, die Minuten dauern. Das Orderbuch hat eine ganze Spalte, du siehst also viel mehr davon, und die Trades laufen direkt unter dem Ticket, wo du beim Kaufen ohnehin hinschaust."
+      },
+      "swing-overview": {
+        "name": "Swing-Trading",
+        "tagline": "Alles, was du brauchst, um eine Woche dabeizubleiben.",
+        "description": "Der Chart, die Zahlen hinter dem Coin, wohin jede Zeitebene zeigt und was über ihn geschrieben wird. Über dem Ticket steht, wie viel du kaufen kannst, damit ein Irrtum so viel kostet, wie du festlegst. Ein Orderbuch fehlt mit Absicht: Für einen Trade über Tage ist es meist nur Rauschen."
+      },
+      "order-flow": {
+        "name": "Orderflow",
+        "tagline": "Wo die großen Orders warten und wer sie bedient.",
+        "description": "Die Liquiditäts-Heatmap unter dem Chart zeigt, wo große Orders gestanden haben. Daneben zeigen Markttiefe und Orderbuch, was jetzt da ist, und die großen Trades von bis zu acht Börsen, wer es sich holt."
       },
       "cross-venue-desk": {
-        "name": "Multi-Börsen-Desk",
-        "tagline": "Ein Paar, alle Börsen, der beste Preis ganz oben.",
-        "description": "Rund um das Preisvergleich-Panel gebaut: das aktive Paar auf jeder Börse, die es listet, nach Preis sortiert, sodass die beste Ausführung in der obersten Zeile steht. Daneben ein Chart und der Trade-Ticker, dazu Orderbuch und Order-Ticket, um die Differenz sofort zu handeln."
+        "name": "Bester Preis",
+        "tagline": "Ein Coin an jeder Börse, die günstigste zuerst.",
+        "description": "Dasselbe Paar an jeder Börse, die es listet, live und nach Preis sortiert. Klick auf eine Zeile, und Chart, Orderbuch und Ticket wechseln zu dieser Börse."
       },
-      "day-trader-pro": {
-        "name": "Day Trader Pro",
-        "tagline": "Scanne, verfolge den Chart und trade die Intraday-Session.",
-        "description": "Ein ausgewogenes dreispaltiges Setup: ein Markt-Scanner links, ein großer Chart in der Mitte und rechts ein Orderbuch mit Order-Ticket und offenen Positionen. Das Arbeitspferd für aktiven Krypto-Handel."
+      "news-trading": {
+        "name": "News-Trading",
+        "tagline": "Erst die Schlagzeilen, der Chart direkt daneben.",
+        "description": "Was gerade über diesen Coin erschienen ist, darunter die Wirtschaftsdaten, die heute noch kommen. Der Chart steht daneben, und Orderbuch und Ticket sind bereit, wenn eine Schlagzeile einschlägt."
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "On-Chain-Charts, Swaps und das Live-Tape.",
-        "description": "Gebaut für die On-Chain-Jagd: ein Chart mit Swap-Ticket, jeder Trade im Pool, sobald er bestätigt ist, und die Paare, die du zuletzt angesehen hast. Route Swaps über einen DEX-Connector wie Jupiter."
+      "chart-and-x": {
+        "name": "Chart und X",
+        "tagline": "X neben dem Chart, zu dem, was du gerade handelst.",
+        "description": "X öffnet sich zu dem Paar, das du ansiehst, und wechselt mit ihm. So liest du, was die Leute sagen, während du siehst, was der Preis macht. Orderbuch und Ticket bleiben rechts. Jede andere Website geht auch."
       },
-      "dex-terminal": {
-        "name": "DEX-Terminal",
-        "tagline": "On-Chain handeln, ohne falsches Orderbuch.",
-        "description": "Das Standard-Layout für On-Chain: ein Chart über Pool-Statistiken, der On-Chain-Trade-Ticker daneben, und ein Swap-Ticket über der Aggregator-Route, sodass Slippage eine benannte Ursache hat. Es gibt keine Orderbuch-Spalte: die vom Pool gestellte Tiefe ist synthetisch und wird deshalb nicht gezeigt.",
-        "menuLabel": "Standard"
+      "three-timeframes": {
+        "name": "Drei Zeitrahmen",
+        "tagline": "Der Tag, vier Stunden und dein eigener Chart.",
+        "description": "Derselbe Markt dreimal. Tag und vier Stunden stehen links, der große Chart ist deiner, mit deinem Zeitrahmen und deinen Zeichnungen. Wechsle das Paar, und alle drei ziehen mit."
       },
       "dual-charts": {
         "name": "Zwei Charts",
-        "tagline": "Zwei Charts nebeneinander.",
-        "description": "Zwei unabhängige Chart-Panels nebeneinander. Jedes behält seinen eigenen Markt, Zeitrahmen und Chart-Typ. Lege pro Panel über dessen Paar-Auswahl ein anderes Paar fest.",
-        "menuLabel": "Zwei Charts"
-      },
-      "equities-desk": {
-        "name": "Aktien-Desk",
-        "tagline": "Handle Aktien mit Scanner, Chart und Positionen.",
-        "description": "Ein Layout für den Aktienhandel: der Markt-Scanner, ein Chart, offene Positionen und der News-Ticker. Verbinde das Alpaca-Broker-Plugin, um US-Aktien zu streamen und Orders zu routen."
-      },
-      "equities-terminal": {
-        "name": "Aktien-Terminal",
-        "tagline": "Die Marktuhr über dem Chart, Level 1 über dem Ticket.",
-        "description": "Das Standard-Layout für Aktien: die Marktuhr führt, dann der Chart mit Time and Sales und Positionen darunter, und eine Spalte mit Level-1-Kursen über dem Ticket und dem Symbol-News-Ticker. Außerhalb der regulären Handelszeiten zeigt die Uhr das an, und das Ticket wird nur-Limit.",
-        "menuLabel": "Standard"
-      },
-      "home-pulse": {
-        "name": "Spot-Discovery",
-        "tagline": "Startet mit dem, was sich bewegt hat, und warum.",
-        "description": "Das Spot-Startboard: links Marktpuls, Fear & Greed und die Sektoren, in der Mitte die Movers, rechts deine Watchlist über den News. Alles darauf funktioniert ohne Konto.",
-        "menuLabel": "Standard"
-      },
-      "laptop-focus": {
-        "name": "Laptop-Fokus",
-        "tagline": "Vertikales einspaltiges Layout, abgestimmt auf Laptops.",
-        "description": "Ein kompaktes, vertikales Layout für Laptop-Bildschirme: Chart oben, eine Daten-Reiterleiste und eine schlanke Risikoleiste."
-      },
-      "laptop-split": {
-        "name": "Laptop-Split",
-        "tagline": "Chart und Daten links, Ticket rechts, passend für Laptops.",
-        "description": "Eine zweispaltige Aufteilung für Laptops: Chart, Positionen und Risiko links, das Order-Ticket rechts."
-      },
-      "market-discovery": {
-        "name": "Marktentdeckung",
-        "tagline": "Finde, was sich bewegt, bevor du einsteigst.",
-        "description": "Ein reines Discovery-Board: der Markt-Scanner, die Top-Movers, eine Sektor-Heatmap, deine Watchlist und der Angst-&-Gier-Indikator. Kein Chart, kein Ticket, nur zum Aufspüren des nächsten Setups."
-      },
-      "markets-board": {
-        "name": "Märkte-Board",
-        "tagline": "Nur der Markt-Scanner, im Vollbild.",
-        "description": "Der Markt-Scanner in voller Breite, der einfachste Weg, jedes handelbare Paar zu durchsuchen und zu sortieren.",
-        "menuLabel": "Märkte"
-      },
-      "markets-overview": {
-        "name": "Märkte-Überblick",
-        "tagline": "Scanner neben deinen Movern und deiner Watchlist.",
-        "description": "Der Markt-Scanner neben den Top-Movern und deiner Watchlist, eine ausgewogene Basis, um Setups zu finden und zu verfolgen.",
-        "menuLabel": "Überblick"
-      },
-      "news-board": {
-        "name": "News-Board",
-        "tagline": "Märkte neben Movern und dem News-Feed.",
-        "description": "Der Markt-Scanner neben den Top-Movern und dem Live-News-Feed, eine Basis für katalysatorgetriebenes Trading.",
-        "menuLabel": "News"
-      },
-      "perps-terminal": {
-        "name": "Perps-Terminal",
-        "tagline": "Das Futures-Setup: Positionen mit Mark-Preis und Liquidation.",
-        "description": "Das Standard-Layout für Perpetual Futures: ein großer Chart, darunter mit Reitern die Trades, offene Kontrakte (Einstieg, Mark-Preis, Liquidation) und Marktdaten, rechts ein Orderbuch über einem Order-Ticket mit Hebel.",
-        "menuLabel": "Standard"
-      },
-      "portfolio-command": {
-        "name": "Portfolio-Steuerung",
-        "tagline": "Guthaben, Positionen und Risiko auf einen Blick.",
-        "description": "Ein kontozentriertes Cockpit: deine Portfolio-Aufschlüsselung, offene Positionen, laufende Risiko-Guardrails und eine Watchlist, um den Rest deines Bestands im Blick zu behalten. Für die Verwaltung dessen, was du bereits hältst."
-      },
-      "prediction-terminal": {
-        "name": "Prognose-Terminal",
-        "tagline": "Erst die Frage, dann die Quote.",
-        "description": "Das Standard-Layout für Prognosemärkte: der Event-Header über einem Wahrscheinlichkeits-Chart, mit den Schlagzeilen, die ihn bewegt haben, darunter, das Orderbuch und ein Ticket, das maximale Auszahlung und maximalen Verlust nennt, bevor du einsetzt, und die benachbarten Ergebnisse rechts.",
-        "menuLabel": "Standard"
-      },
-      "prediction-discovery": {
-        "name": "Prognose-Discovery",
-        "tagline": "Durchsuche laufende Event-Märkte statt einer Paarliste.",
-        "description": "Ein Startboard, gebaut für Event-Kontrakte: Kategorien über dem, was als Nächstes abgerechnet wird, das Event-Board in der Mitte und die Krypto-Fenster Auf/Ab über den größten Quotenbewegungen. Installiere eine Prognosebörse wie Kalshi oder Polymarket, um es zu füllen.",
-        "menuLabel": "Standard"
+        "tagline": "Zwei Märkte nebeneinander.",
+        "description": "Zwei Charts, die nichts miteinander zu tun haben: Jeder behält seinen Markt, seinen Zeitrahmen und seine Zeichnungen. Klick auf das Paar in einem Chart, um es zu ändern."
       },
       "quad-charts": {
         "name": "Vier Charts",
-        "tagline": "Ein 2×2-Raster aus Charts.",
-        "description": "Vier unabhängige Charts in einem 2×2-Raster, ein vollständiges Multi-Chart-Cockpit, um mehrere Märkte gleichzeitig zu verfolgen.",
-        "menuLabel": "Vier Charts"
+        "tagline": "Vier Märkte auf einmal.",
+        "description": "Vier Charts im Raster, jeder mit eigenem Markt, Zeitrahmen und eigenen Zeichnungen. Gut, um im Blick zu behalten, was du verfolgst, während du woanders arbeitest."
       },
-      "quant-signals": {
-        "name": "Quant-Signale",
-        "tagline": "Daten-Log, Heatmap und Risiko für signalgetriebenes Trading.",
-        "description": "Ein datenorientiertes Setup: ein Chart gepaart mit dem rohen Daten-Log, einer Liquiditäts-Heatmap, laufendem Risikostatus und dem Markt-Scanner. Für Trader, die den Ticker als Zahlen lesen, nicht als Kerzen."
+      "chart-focus": {
+        "name": "Nur der Chart",
+        "tagline": "Ein Chart, das ganze Fenster.",
+        "description": "Zum Zeichnen, zum Nachdenken oder zum Bildschirmteilen. Hier ist nichts außer dem Chart."
       },
-      "scalpers-cockpit": {
-        "name": "Scalper-Cockpit",
-        "tagline": "Chart, Orderbuch und Ein-Klick-Einstieg. Sonst nichts.",
-        "description": "Ein minimalistisches zweispaltiges Cockpit für schnelle Ausführung: ein Chart neben einem Live-Orderbuch, der Markttiefe und einem Order-Ticket. Für Tempo auf einem einzigen Bildschirm gebaut."
+      "bitcoin": {
+        "name": "Bitcoin von allen Seiten",
+        "tagline": "Der Coin, der Perp, die Liquidationen und die Wetten.",
+        "description": "Ein Markt, fünfmal gelesen. Der Spot-Chart, was es kostet, den Perp zu halten, wo gehebelte Trader rausgeflogen sind, worauf die Leute für die nächsten Minuten wetten und wie weit sich der Preis laut Optionen bewegen dürfte. Daneben die News und ein Ticket."
+      },
+      "home-pulse": {
+        "name": "Spot-Discovery",
+        "menuLabel": "Standard",
+        "tagline": "Startet mit dem, was sich bewegt hat, und warum.",
+        "description": "Das Spot-Startboard: links Marktpuls, Fear & Greed und die Sektoren, in der Mitte die Movers, rechts deine Watchlist über den News. Alles darauf funktioniert ohne Konto."
+      },
+      "all-markets": {
+        "name": "Alle Märkte",
+        "tagline": "Was sich heute bewegt hat, egal was.",
+        "description": "Eine Seite für alles, was das Terminal liest: die Coins, die sich bewegt haben, die Perps, die am meisten zahlen, die Quoten, die sich verschoben haben, die Memecoins kurz vor der Graduierung und die News dahinter."
+      },
+      "portfolio-command": {
+        "name": "Mein Geld",
+        "tagline": "Erst was du hast, dann was du kaufen könntest.",
+        "description": "Alles, was du auf deinen verbundenen Konten hältst, zusammengezählt. Daneben deine offenen Positionen, deine Limits für den Tag und wie viele verschiedene Wetten das alles in Wahrheit ist."
+      },
+      "markets-board": {
+        "name": "Scanner",
+        "tagline": "Jeder Markt, bereit zum Filtern.",
+        "description": "Die ganze Liste der Märkte von allen Börsen, die du nutzt, mit Suche, Filtern und Sortierung. Deine Watchlist und die zuletzt geöffneten Paare bleiben daneben."
       },
       "sector-analysis": {
-        "name": "Sektor-Analyse",
-        "tagline": "Scanner, Heatmap, Movers und Watchlist.",
-        "description": "Ein Discovery-Board mit einer Sektor-Heatmap in der Mitte: Scanner links, Heatmap in der Mitte, und Movers über deiner Watchlist rechts.",
-        "menuLabel": "Analyse"
+        "name": "Marktkarte",
+        "tagline": "Der ganze Markt in einem Bild.",
+        "description": "Jeder Coin ist eine Kachel: groß, wenn er viel wert ist, und in der Farbe seines Tages. Darunter die Sektoren, rechts die Gewinner und die Verlierer."
       },
-      "swing-overview": {
-        "name": "Swing-Überblick",
-        "tagline": "Trendkontext mit Watchlist und den Movern.",
-        "description": "Ein ruhigeres Layout für mehrtägige Positionen: ein großer Chart neben deiner Watchlist, den Top-Movern und den Paar-Fundamentaldaten. Genug Kontext, um eine Swing-Position zu bemessen, ohne das Rauschen eines Ausführungs-Setups."
+      "news-board": {
+        "name": "News",
+        "tagline": "Was passiert ist und was gleich passiert.",
+        "description": "Die News als Seite zum Lesen, daneben der Wirtschaftskalender, damit dich kein Termin überrascht, und deine Watchlist, um zu sehen, was es bewirkt hat."
       },
-      "trading": {
-        "name": "Trading",
-        "tagline": "Orderbuch und Ticket neben einem Chart über die volle Höhe.",
-        "description": "Ein zweispaltiges Ausführungs-Setup: Orderbuch über dem Order-Ticket links, daneben der Chart mit Positionen und Risiko über die restliche Breite.",
-        "menuLabel": "Trading"
-      },
-      "triple-charts": {
-        "name": "Drei Charts",
-        "tagline": "Ein großer Chart mit zwei gestapelten daneben.",
-        "description": "Ein großer Hauptchart mit zwei kleineren, gestapelten Charts rechts daneben, jeder unabhängig, um ein Leitpaar gegen zwei andere zu beobachten.",
-        "menuLabel": "Drei Charts"
-      },
-      "ultrawide-dashboard": {
-        "name": "Ultrawide-Dashboard",
-        "tagline": "Jedes Panel verteilt über einen Ultrawide-Monitor.",
-        "description": "Ein vierspaltiges Dashboard für Ultrawide-Displays: Orderbuch, Chart mit Risiko, Positionen und Daten-Log, sowie eine Spalte mit dem Order-Ticket."
-      },
-      "ultrawide-trading": {
-        "name": "Ultrawide Trading",
-        "tagline": "Orderbuch, Tiefe, Chart und Ausführung über die gesamte Breite.",
-        "description": "Ein Ultrawide-Ausführungslayout: Orderbuch und Markttiefe links, Chart mit Positionen in der Mitte, das Order-Ticket rechts."
-      },
-      "ultrawide-trading-floor": {
-        "name": "Ultrawide-Handelsparkett",
-        "tagline": "Alles, überall, für den großen Bildschirm.",
-        "description": "Eine vierspaltige Kommandozentrale, die einen Ultrawide- oder zweiten Monitor ausfüllt: Scanner, Chart, Orderbuch und Tiefe, sowie ein Order-Ticket über deinen offenen Positionen. Das maximalistische Layout."
+      "perps-terminal": {
+        "name": "Perps-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Chart, Orderbuch und ein Ticket mit Hebel.",
+        "description": "Das Standard-Layout für Perpetual Futures: ein großer Chart, darunter mit Reitern die Trades, offene Kontrakte (Einstieg, Mark-Preis, Liquidation) und Marktdaten, rechts ein Orderbuch über einem Order-Ticket mit Hebel."
       },
       "perps-discovery": {
         "name": "Perps-Discovery",
-        "tagline": "Scanne nach Carry-Kosten, nicht nach Preis.",
-        "description": "Das Futures-Startboard: die Funding-Matrix nimmt die breite Seite ein, daneben stehen die Funding-Extreme, die offenen Positionen und der Basis-Monitor. Es rankt Perps danach, was das Halten kostet, die Frage, die ein Preis-Scanner nie beantwortet.",
-        "menuLabel": "Standard"
+        "menuLabel": "Standard",
+        "tagline": "Was es kostet, jeden Perp zu halten.",
+        "description": "Das Futures-Startboard: die Funding-Matrix nimmt die breite Seite ein, daneben stehen die Funding-Extreme, die offenen Positionen und der Basis-Monitor. Es rankt Perps danach, was das Halten kostet, die Frage, die ein Preis-Scanner nie beantwortet."
+      },
+      "perps-scalping": {
+        "name": "Perps-Scalping",
+        "menuLabel": "Scalping",
+        "tagline": "Orderbuch und Trades, von oben bis unten.",
+        "description": "Für Trades, die Minuten dauern. Das Orderbuch hat eine eigene Spalte, das Ticket steht über den Trades, und über dem Chart läuft der Countdown bis zur nächsten Funding-Zahlung."
+      },
+      "perps-carry": {
+        "name": "Funding",
+        "tagline": "Was das Halten bringt, hier und anderswo.",
+        "description": "Für einen Perp, den du halten willst. Die nächste Zahlung, die aktuelle Rate und was deine Größe zahlt oder verdient, stehen über dem Chart. Daneben die Kontrakte, die am meisten und am wenigsten zahlen, und wie weit jeder Perp vom Spot-Preis weg ist."
+      },
+      "perps-risk": {
+        "name": "Liquidationen",
+        "tagline": "Wo andere rausgeflogen sind, und deine eigenen Limits.",
+        "description": "Die Liquidations-Map nimmt den Platz des Charts ein: die Kerzen, darüber jeder erzwungene Ausstieg der letzten Tage. Daneben stehen deine Margin und deine Limits, und die Limits kannst du gleich dort ändern."
+      },
+      "dex-terminal": {
+        "name": "DEX-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Chart, Pool und Swap. Kein erfundenes Orderbuch.",
+        "description": "Das Standard-Layout für On-Chain: ein Chart über Pool-Statistiken, der On-Chain-Trade-Ticker daneben, und ein Swap-Ticket über der Aggregator-Route, sodass Slippage eine benannte Ursache hat. Es gibt keine Orderbuch-Spalte: die vom Pool gestellte Tiefe ist synthetisch und wird deshalb nicht gezeigt."
       },
       "dex-discovery": {
         "name": "DEX-Discovery",
+        "menuLabel": "Standard",
         "tagline": "Wähle die Chain, dann den Pool.",
-        "description": "Das On-Chain-Startboard: eine Chain-Spalte mit Gas und Liquidität, Pools gerankt nach Volumen gegen Liquidität über dem Flow-Chart, und der gewählte Pool rechts, einen Klick von seinem Chart und einem Swap entfernt. Chains, für die du keinen Connector hast, erscheinen nie.",
-        "menuLabel": "Standard"
-      },
-      "equities-discovery": {
-        "name": "Aktien-Discovery",
-        "tagline": "Der Handelstag, nach dem Kalender, der ihn steuert.",
-        "description": "Das Aktien-Startboard: wo die Sitzung gerade steht, wer wann berichtet, und welche Makro-Veröffentlichungen anstehen, mit den Movers und dem News-Ticker daneben. Die Uhr kommt aus dem Broker-Kalender, sodass Feiertage und halbe Handelstage stimmen.",
-        "menuLabel": "Standard"
-      },
-      "spot-research": {
-        "name": "Spot Research",
-        "tagline": "Ein Grund vor dem Ticket.",
-        "description": "Für Positionen, die länger als eine Sitzung gehalten werden: Chart über dem Paar-Dossier, der eigene News-Ticker des Paars daneben, und ein in der Kurswährung bemessenes Ticket über seinen Sektor-Peers. Kein Orderbuch, also öffnet sich kein Tiefen-Stream.",
-        "menuLabel": "Research"
-      },
-      "perps-carry": {
-        "name": "Perps-Carry",
-        "tagline": "Was dich der nächste Funding-Termin kostet.",
-        "description": "Für einen Perp, den du halten willst: die Funding-Leiste über dem Chart mit dem Countdown, der aktuellen und der erwarteten Rate und was deine Position zahlt oder verdient, offene Kontrakte darunter, und das Orderbuch über einem Ticket mit Hebel.",
-        "menuLabel": "Carry"
-      },
-      "perps-risk": {
-        "name": "Perps-Risiko",
-        "tagline": "Wo die Position stirbt, und die Limits, die sie stoppen.",
-        "description": "Dasselbe Paar gelesen als Exposure: der Chart über einer Liquidations-Map, Margin-Gesundheit über deinen Guardrails, und das Ticket rechts. Die Limits sind direkt editierbar, sodass eine Größenbegrenzung dort angepasst wird, wo der Trade passiert, statt in den Einstellungen.",
-        "menuLabel": "Risiko"
+        "description": "Wähle eine Chain und sieh ihre Pools als Karte: groß, wenn viel gehandelt wird, und in der Farbe ihres Tages. Klick auf einen, und daneben stehen seine Zahlen und das Geld, das durch ihn fließt, einen Klick von Chart und Swap entfernt."
       },
       "dex-liquidity": {
         "name": "DEX-Liquidität",
+        "menuLabel": "Liquidität",
         "tagline": "Deine Range, deine Gebühren, dein Impermanent Loss.",
-        "description": "Die LP-Seite eines Pools: der Chart mit deiner Range darauf, angefallene Gebühren und die daraus folgende APR, Zeit in der Range, und Impermanent Loss gemessen gegen einfaches Halten. Der Range-Editor sitzt daneben, sodass eine Position rebalanciert wird, ohne den Chart zu verlassen.",
-        "menuLabel": "Liquidität"
+        "description": "Die LP-Seite eines Pools: der Chart mit deiner Range darauf, angefallene Gebühren und die daraus folgende APR, Zeit in der Range, und Impermanent Loss gemessen gegen einfaches Halten. Der Range-Editor sitzt daneben, sodass eine Position rebalanciert wird, ohne den Chart zu verlassen."
       },
       "dex-cross-chain": {
         "name": "DEX Cross-Chain",
+        "menuLabel": "Cross-Chain",
         "tagline": "Derselbe Token, jede Chain, Gas inklusive.",
-        "description": "Ein Board für den Wechsel zwischen Chains: die Chain-Ladder bepreist den Token überall mit Gas eingerechnet in die Summe, die Bridge-Route nennt ihre Gebühr und wie lange es dauert, und noch bestätigende Transfers stehen daneben mit ihrer aktuellen Phase.",
-        "menuLabel": "Cross-Chain"
+        "description": "Ein Board für den Wechsel zwischen Chains: die Chain-Ladder bepreist den Token überall mit Gas eingerechnet in die Summe, die Bridge-Route nennt ihre Gebühr und wie lange es dauert, und noch bestätigende Transfers stehen daneben mit ihrer aktuellen Phase."
+      },
+      "memecoin-discovery": {
+        "name": "Memecoin-Discovery",
+        "menuLabel": "Standard",
+        "tagline": "Neu, kurz vor der Graduierung, graduiert und die Großen.",
+        "description": "Das Launchpad-Board: in der letzten Stunde gemintet, auf der Bonding-Curve nach oben mit dem Fortschritt bis zur Graduierungsschwelle, in einen echten Pool migriert, und die Large Caps, die ihren Zyklus überlebt haben. Jede Zeile trägt Marktkapitalisierung, Liquidität und Käufe gegen Verkäufe, und ein Klick öffnet ihren Chart und ein Swap-Ticket."
+      },
+      "memecoin-terminal": {
+        "name": "Memecoin-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Der Chart, wer kauft und wer noch neue Coins prägen kann.",
+        "description": "Der Chart über den Trades dieses Coins. Daneben seine Zahlen, was die Sicherheitsprüfung über den Ersteller sagt, und der Pool, in dem er gehandelt wird. Rechts das Ticket, darunter deine Positionen. Ein Orderbuch gibt es nicht, weil diese Coins keins haben."
+      },
+      "memecoin-sniper": {
+        "name": "Memecoin-Sniper",
+        "menuLabel": "Sniper",
+        "tagline": "Neue Coins links, das Ticket rechts.",
+        "description": "Gebaut, um Launches zu handeln: neue Mints und die Graduierungsleiter bleiben auf dem Schirm, während Chart, Fluss-Streifen und Swap-Ticket den Rest füllen. Das Sicherheitspanel sitzt unter dem Ticket, weil die Mint-Authority das Letzte ist, was sich vor einer Order zu prüfen lohnt."
+      },
+      "memecoin-social": {
+        "name": "Memecoins und X",
+        "tagline": "Was die Leute sagen, neben dem, was der Preis macht.",
+        "description": "X öffnet sich zu dem Coin, den du ansiehst, und wechselt mit ihm, direkt neben dem Chart. Ticket und Sicherheitsprüfung bleiben griffbereit. So kannst du lesen, prüfen und kaufen, ohne das Fenster zu verlassen."
+      },
+      "equities-terminal": {
+        "name": "Aktien-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Der Chart, der Handelstag und das Ticket.",
+        "description": "Das Standard-Layout für Aktien: die Marktuhr führt, dann der Chart mit Time and Sales und Positionen darunter, und eine Spalte mit Level-1-Kursen über dem Ticket und dem Symbol-News-Ticker. Außerhalb der regulären Handelszeiten zeigt die Uhr das an, und das Ticket wird nur-Limit."
+      },
+      "equities-news": {
+        "name": "News und Quartalszahlen",
+        "tagline": "Wer Zahlen vorlegt und was das mit dem Preis gemacht hat.",
+        "description": "Zum Handeln nach Kalender. Links die News zu dieser Aktie und wer als Nächstes Zahlen vorlegt, in der Mitte der Chart über den Wirtschaftsdaten des Tages, rechts das Ticket."
+      },
+      "equities-discovery": {
+        "name": "Aktien-Discovery",
+        "menuLabel": "Standard",
+        "tagline": "Wer Zahlen vorlegt, was ansteht und was sich bewegt hat.",
+        "description": "Das Aktien-Startboard: wo die Sitzung gerade steht, wer wann berichtet, und welche Makro-Veröffentlichungen anstehen, mit den Movers und dem News-Ticker daneben. Die Uhr kommt aus dem Broker-Kalender, sodass Feiertage und halbe Handelstage stimmen."
       },
       "equities-company": {
         "name": "Aktien-Unternehmen",
+        "menuLabel": "Unternehmen",
         "tagline": "Das Geschäft hinter dem Ticker.",
-        "description": "Für das Halten einer Aktie statt des Handelns damit: der Chart über Bewertung, Wachstum, Margen, dem nächsten Katalysator und der Analysten-Spanne, mit dem Symbol-News-Ticker daneben und deiner Position über dem Ticket.",
-        "menuLabel": "Unternehmen"
+        "description": "Für das Halten einer Aktie statt des Handelns damit: der Chart über Bewertung, Wachstum, Margen, dem nächsten Katalysator und der Analysten-Spanne, mit dem Symbol-News-Ticker daneben und deiner Position über dem Ticket."
       },
-      "prediction-race": {
-        "name": "Prognose-Rennen",
-        "tagline": "Jeder Teilnehmer bepreist, der Overround offen ausgewiesen.",
-        "description": "Für ein Event mit einem Feld statt zwei Seiten: der Header mit der Teilnehmerzahl und dem Overround, ein Chart mit gestapelten Anteilen, und eine Ladder, die jeden Teilnehmer bepreist und Einsätze direkt aus der Zeile erlaubt. Der Basket summiert sich zum Overround, sodass das Abdecken des gesamten Felds sichtbar kein geschenktes Geld ist.",
-        "menuLabel": "Rennen"
+      "prediction-terminal": {
+        "name": "Prognose-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Die Frage, die Regeln, dann die Quoten.",
+        "description": "Oben das Ereignis, darunter die Quoten aller Antworten in einem Chart und die Schlagzeilen, die sie bewegt haben. Das Ticket sagt dir vor dem Kauf, was du höchstens gewinnen und verlieren kannst, und die Regeln, die das Ergebnis entscheiden, stehen daneben."
+      },
+      "prediction-discovery": {
+        "name": "Prognose-Discovery",
+        "menuLabel": "Standard",
+        "tagline": "Jede offene Frage, nach Thema.",
+        "description": "Ein Startboard, gebaut für Event-Kontrakte: Kategorien über dem, was als Nächstes abgerechnet wird, das Event-Board in der Mitte und die Krypto-Fenster Auf/Ab über den größten Quotenbewegungen. Installiere eine Prognosebörse wie Kalshi oder Polymarket, um es zu füllen."
       },
       "prediction-crypto-updown": {
         "name": "Krypto Auf/Ab",
-        "tagline": "Jedes offene Fenster, gegen den Live-Spotkurs.",
-        "description": "Die wiederkehrenden Krypto-Kontrakte beider Börsen in einer Tabelle: Kalshi eröffnet alle fünfzehn Minuten ein Fenster auf fünf Assets, Polymarket ein stündliches und ein tägliches auf vier. Jede Zeile trägt die Abrechnungsreferenz, den Live-Spotkurs, den Abstand dazwischen und das, was eine driftfreie Diffusion mit der zuletzt realisierten Volatilität aus der Restlaufzeit macht. So haben die Quoten etwas, woran sie gemessen werden können.",
-        "menuLabel": "Krypto Auf/Ab"
+        "menuLabel": "Krypto Auf/Ab",
+        "tagline": "Hoch oder runter, neben dem Live-Preis.",
+        "description": "Steht Bitcoin am Ende der nächsten fünfzehn Minuten, der nächsten Stunde oder des Tages höher? Die Quoten stehen neben dem Live-Preis, du siehst also, wie weit er noch muss, mit dem großen Chart und den Trades daneben. Braucht Kalshi oder Polymarket."
+      },
+      "prediction-race": {
+        "name": "Prognose-Rennen",
+        "menuLabel": "Rennen",
+        "tagline": "Alle im Rennen, in einem Chart.",
+        "description": "Für Ereignisse mit vielen möglichen Siegern. Ein Chart zeichnet sie alle, du siehst also, wer wem näher kommt, und die Liste daneben hat den Preis von jedem. Wähle mehrere und kaufe sie zusammen."
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "Standard",
-        "tagline": "Eine Kollektion als Buch, nicht als Galerie.",
+        "tagline": "Der Floor als Chart, die Listings als Buch.",
         "description": "Floor-Chart mit einer zweiseitigen Ladder daneben, in der Listings und Kollektions-Gebote die echte Tiefe sind. Items-Grid, Verkaufs-Tape und Trait-Floors teilen sich die Tabs unter dem Chart."
       },
       "nft-collector": {
@@ -4639,32 +4603,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "Standard",
-        "tagline": "Was sich auf den NFT-Märkten bewegt.",
-        "description": "Kollektionen nach Volumen mit den Floor-Bewegungen daneben, ein Chain-Filter, der marktweite Überblick, frische Mints und das Whale-Tape."
+        "tagline": "Was sich bei den NFT-Kollektionen bewegt hat.",
+        "description": "Kollektionen mit 90 Tagen ihres Floor-Preises, Chain für Chain. Daneben die Floors, die sich bewegt haben, wohin das Geld ging, neue Mints und die größten Verkäufe."
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Flow",
-        "tagline": "Das Tape über die volle Breite.",
+        "tagline": "Die größten Verkäufe, sobald sie passieren.",
         "description": "Whale-Verkäufe über alle indexierten Kollektionen, daneben die Floor-Mover und die Ranking-Tabelle."
-      },
-      "memecoin-discovery": {
-        "name": "Memecoin-Discovery",
-        "tagline": "Vier Spalten, eine pro Stufe der Curve.",
-        "description": "Das Launchpad-Board: in der letzten Stunde gemintet, auf der Bonding-Curve nach oben mit dem Fortschritt bis zur Graduierungsschwelle, in einen echten Pool migriert, und die Large Caps, die ihren Zyklus überlebt haben. Jede Zeile trägt Marktkapitalisierung, Liquidität und Käufe gegen Verkäufe, und ein Klick öffnet ihren Chart und ein Swap-Ticket.",
-        "menuLabel": "Standard"
-      },
-      "memecoin-terminal": {
-        "name": "Memecoin-Terminal",
-        "tagline": "Marktkapitalisierung, Fluss, und wer noch minten darf.",
-        "description": "Das Standard-Memecoin-Layout: ein Chart über dem Fluss-Streifen, der Käufe gegen Verkäufe über vier Zeiträume stellt, Supply und Holder-Zahl in der Mitte, das Deployer-Audit darunter und ein Swap-Ticket rechts. Kein Orderbuch: Eine Bonding-Curve hat keines.",
-        "menuLabel": "Standard"
-      },
-      "memecoin-sniper": {
-        "name": "Memecoin-Sniper",
-        "tagline": "Die Curve links, das Ticket rechts.",
-        "description": "Gebaut, um Launches zu handeln: neue Mints und die Graduierungsleiter bleiben auf dem Schirm, während Chart, Fluss-Streifen und Swap-Ticket den Rest füllen. Das Sicherheitspanel sitzt unter dem Ticket, weil die Mint-Authority das Letzte ist, was sich vor einer Order zu prüfen lohnt.",
-        "menuLabel": "Sniper"
       }
     },
     "traderTypes": {
@@ -4816,7 +4762,8 @@
     "ownCopyTitle": "Deine Kopie ist unabhängig",
     "ownCopyBody": "Änderungen auf deinem Board bleiben auf deinem Board.",
     "browseTemplates": "Im Workspace Store stöbern",
-    "anyScreen": "Jeder Bildschirm"
+    "anyScreen": "Jeder Bildschirm",
+    "needsDesktop": "Braucht die Desktop-App"
   },
   "notifications": {
     "newFlow": "Neuer Flow",
@@ -8221,7 +8168,9 @@
     "paneMoved": "{{pane}} verschoben",
     "panesMoved": "{{pane}} und seine Tabs verschoben",
     "paneOnItsOwn": "{{pane}} ist jetzt ein eigenes Panel",
-    "paneAdded": "{{pane}} hinzugefügt"
+    "paneAdded": "{{pane}} hinzugefügt",
+    "boardOpened": "{{board}} geöffnet",
+    "boardChanged": "Board geändert"
   },
   "aiSwitch": {
     "title": "Wer antwortet",

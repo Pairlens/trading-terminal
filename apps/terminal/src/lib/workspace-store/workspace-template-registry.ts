@@ -139,6 +139,7 @@ export function contributedToTemplate(
 
   if (source.trusted) {
     const layout = toTerminalLayout(entry.layout)
+    const wide = entry.wide && toTerminalLayout(entry.wide)
     return {
       id: entry.id,
       name: entry.name,
@@ -153,8 +154,9 @@ export function contributedToTemplate(
       tags: entry.tags ?? [],
       // One rule for what `$pair` and `$wallet` mean, shared with the built-in
       // catalog: derived from the panes, seeded by the declared default market.
-      variables: variablesForLayout(layout, entry.pairDefault),
+      variables: variablesForLayout(layout, entry.pairDefault, wide),
       layout,
+      ...(wide ? { wide } : {}),
       requiredPlugins: entry.requiredPlugins ?? [],
       context: contextOf(entry),
       routeMenu: Boolean(entry.routeMenu),
@@ -166,6 +168,10 @@ export function contributedToTemplate(
   if (!isUsableWorkspaceLayout(entry.layout)) return null
 
   const layout = toTerminalLayout(entry.layout)
+  // A broken wide arrangement costs the board nothing but that arrangement.
+  const wide = isUsableWorkspaceLayout(entry.wide)
+    ? toTerminalLayout(entry.wide!)
+    : undefined
   const facets = entry.facets ?? {
     traderTypes: [],
     assetClasses: [],
@@ -194,8 +200,9 @@ export function contributedToTemplate(
       ) as Array<ScreenSize>,
     },
     tags: (entry.tags ?? []).slice(0, MAX_TAGS),
-    variables: variablesForLayout(layout, entry.pairDefault),
+    variables: variablesForLayout(layout, entry.pairDefault, wide),
     layout,
+    ...(wide ? { wide } : {}),
     requiredPlugins: (entry.requiredPlugins ?? []).slice(
       0,
       MAX_REQUIRED_PLUGINS,

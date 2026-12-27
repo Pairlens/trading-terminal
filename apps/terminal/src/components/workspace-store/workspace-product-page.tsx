@@ -6,6 +6,7 @@
  */
 import { useMemo, useState } from 'react'
 import {
+  AppWindow,
   Check,
   Heart,
   Layers,
@@ -32,6 +33,8 @@ import type { TemplateDependencyReport } from '@/lib/workspace-store/dependency-
 import type { WorkspaceTemplate } from '@/lib/workspace-store/types'
 import { deskClass } from '@/lib/workspace-store/desk-hue'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import { usePaneNames } from '@/hooks/use-pane-names'
+import { useMissingInBrowser } from '@/lib/layout/desktop-panels'
 import {
   assetClassLabel,
   screenSizeLabel,
@@ -98,6 +101,22 @@ function OpensOn({ template }: { template: WorkspaceTemplate }) {
     }
     return <DeskFact key={variable.name} icon={Layers} title={variable.label} />
   })
+}
+
+/** In a browser: the panels of this board that will have nothing to show. */
+function DesktopPanels({ layout }: { layout: WorkspaceTemplate['layout'] }) {
+  const { t } = useTranslation()
+  const names = usePaneNames()
+  const missing = useMissingInBrowser(layout)
+  if (missing.length === 0) return null
+  return (
+    <DeskFact
+      caution
+      icon={AppWindow}
+      title={t('workspaceStore.needsDesktop')}
+      note={missing.map((type) => names(type).name).join(' · ')}
+    />
+  )
 }
 
 export function WorkspaceProductPage({
@@ -247,6 +266,7 @@ export function WorkspaceProductPage({
               </>
             ) : null}
             <OpensOn template={template} />
+            <DesktopPanels layout={template.layout} />
             <DeskFact
               icon={Monitor}
               title={

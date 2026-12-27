@@ -2872,7 +2872,7 @@
   "layout": {
     "workspaces": "Workspaces",
     "panes": "Panels",
-    "presets": "Presets",
+    "presets": "Ready-made boards",
     "browseStore": "Browse Workspace Store",
     "workspaceStore": "Workspace Store",
     "browseStoreSubtitle": "Ready-made layouts",
@@ -2888,8 +2888,6 @@
     "gridRight": "Right",
     "gridAbove": "Above",
     "gridBelow": "Below",
-    "resetConfirmTitle": "Reset to default",
-    "resetConfirmDescription": "This will replace your current layout with the default preset. Any custom arrangement will be lost.",
     "emptyPlaceholder": "Add a panel",
     "searchPairs": "Search pairs...",
     "searchPanes": "Search panels",
@@ -4376,258 +4374,224 @@
     "mineSub": "Workspaces you shared",
     "noResultsTitle": "Nothing matches",
     "templates": {
-      "ai-research-desk": {
-        "name": "AI Research Desk",
-        "tagline": "A chart flanked by the symbol wire and the global feed.",
-        "description": "Pair a chart with both the symbol news feed and the global wire, for catalyst-driven trading where the story matters as much as the tape. The AI assistant rides in the dock, so it is on hand here without taking a column."
-      },
-      "chart-analysis": {
-        "name": "Chart Analysis",
-        "tagline": "Chart and data left, execution right.",
-        "description": "A study-oriented split: chart, data, and risk on the left; the order book and trade ticket on the right.",
-        "menuLabel": "Analysis"
-      },
-      "chart-focus": {
-        "name": "Chart Focus",
-        "tagline": "One big chart with tabbed data underneath.",
-        "description": "A single-column layout that gives the chart maximum room, with positions, the data log, and the trade ticket tucked into a tab strip below.",
-        "menuLabel": "Chart Focus"
-      },
       "classic-terminal": {
         "name": "Spot Execution",
-        "tagline": "Best bid and ask across every venue you connected.",
-        "description": "The default spot layout: chart with the tape and positions below it, and a rail that leads with the cross-venue ladder above the book and ticket.",
-        "menuLabel": "Default"
+        "menuLabel": "Default",
+        "tagline": "The chart, the book and the ticket, cheapest exchange first.",
+        "description": "The default spot layout: chart with the tape and positions below it, and a rail that leads with the cross-venue ladder above the book and ticket."
       },
-      "command-center": {
-        "name": "4K Command Center",
-        "tagline": "The full command center for a 4K display.",
-        "description": "Everything on screen for a 4K monitor: order book and pair info, chart with the risk bar, positions over the news on this pair, and a trade ticket rail."
+      "scalpers-cockpit": {
+        "name": "Scalping",
+        "tagline": "The book from top to bottom, the tape under the ticket.",
+        "description": "For trades that last minutes. The order book has a whole column, so you see far more of it, and the trades run right under the ticket, where you are already looking when you buy."
+      },
+      "swing-overview": {
+        "name": "Swing trading",
+        "tagline": "Everything you need to hold it for a week.",
+        "description": "The chart, the numbers behind the coin, which way each timeframe points, and what is being written about it. Over the ticket, how much to buy so that being wrong costs what you decided. There is no order book, on purpose: for a trade of days it is mostly noise."
+      },
+      "order-flow": {
+        "name": "Order flow",
+        "tagline": "Where the big orders wait, and who is hitting them.",
+        "description": "The liquidity heatmap under the chart shows where large orders have been sitting. Next to it, the depth and the book show what is there now, and the big trades on up to eight exchanges show who is taking it."
       },
       "cross-venue-desk": {
-        "name": "Cross-Venue Desk",
-        "tagline": "One pair, every venue, cheapest fill on top.",
-        "description": "Built around the Multi-Price panel: the active pair quoted on every venue that lists it, ranked by price so the best fill is the top row. A chart and the tape sit beside it, with the order book and a trade ticket ready to act on the gap."
+        "name": "Best price",
+        "tagline": "One coin on every exchange, cheapest first.",
+        "description": "The same pair on every exchange that lists it, live and sorted by price. Click a row and the chart, the book and the ticket move to that exchange."
       },
-      "day-trader-pro": {
-        "name": "Day Trader Pro",
-        "tagline": "Scan, chart, and trade the intraday session.",
-        "description": "A balanced three-column desk: a markets scanner on the left, a large chart in the middle, and an order book plus trade ticket and open positions on the right. The everyday driver for active crypto trading."
+      "news-trading": {
+        "name": "News trading",
+        "tagline": "The headlines first, the chart right beside them.",
+        "description": "What was just published about this coin, over the economic releases still to come today. The chart is next to both, and the book and the ticket are ready when a headline lands."
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "On-chain charts, swaps, and the live tape.",
-        "description": "Built for on-chain hunting: a chart with a swap ticket, every trade in the pool as it confirms, and the pairs you looked at last. Route swaps through a DEX connector such as Jupiter."
+      "chart-and-x": {
+        "name": "Chart and X",
+        "tagline": "X beside the chart, on whatever you are trading.",
+        "description": "X opens on the pair you are looking at and changes with it, so you read what people say while you watch what the price does. The book and the ticket stay on the right. Any other site works too."
       },
-      "dex-terminal": {
-        "name": "DEX Terminal",
-        "tagline": "On-chain trading without the fake order book.",
-        "description": "The default on-chain layout: a chart over pool stats, the on-chain tape beside it, and a swap ticket above the aggregator route so slippage has a stated cause. There is no order book column: pool-quoted depth is synthetic, so it is not shown.",
-        "menuLabel": "Default"
+      "three-timeframes": {
+        "name": "Three timeframes",
+        "tagline": "The day, four hours, and your own chart.",
+        "description": "The same market three times. The day and the four hours stand on the left, and the big chart is yours, with your timeframe and your drawings. Change the pair and all three follow."
       },
       "dual-charts": {
-        "name": "Dual Charts",
-        "tagline": "Two side-by-side charts.",
-        "description": "Two independent chart panels side by side. Each keeps its own market, timeframe, and chart type. Set a different pair per panel with its pair picker.",
-        "menuLabel": "Dual Charts"
+        "name": "Two charts",
+        "tagline": "Two markets, side by side.",
+        "description": "Two charts that have nothing to do with each other: each keeps its own market, timeframe and drawings. Click the pair on a chart to change it."
       },
-      "equities-desk": {
-        "name": "Equities Desk",
-        "tagline": "Trade stocks with a scanner, chart, and positions.",
-        "description": "A stock-trading layout: the markets scanner, a chart, open positions, and the news wire. Connect the Alpaca broker plugin to stream US equities and route orders."
+      "quad-charts": {
+        "name": "Four charts",
+        "tagline": "Four markets at once.",
+        "description": "Four charts in a grid, each with its own market, timeframe and drawings. Good for keeping an eye on the ones you follow while you work somewhere else."
       },
-      "equities-terminal": {
-        "name": "Equities Terminal",
-        "tagline": "The session clock over the chart, Level 1 over the ticket.",
-        "description": "The default stock layout: the session clock leads, then the chart with time and sales and positions below it, and a rail carrying Level 1 quotes over the ticket and the symbol wire. Outside regular hours the clock says so, and the ticket goes limit-only.",
-        "menuLabel": "Default"
+      "chart-focus": {
+        "name": "Chart only",
+        "tagline": "One chart, the whole window.",
+        "description": "For drawing, for thinking, or for sharing your screen. There is nothing on it but the chart."
+      },
+      "bitcoin": {
+        "name": "Bitcoin from every side",
+        "tagline": "The coin, the perp, the liquidations and the bets.",
+        "description": "One market, read five ways. The spot chart, what holding the perpetual costs, where leveraged traders were forced out, what people bet on the next few minutes, and how far options expect the price to move. With the news and a ticket next to it."
       },
       "home-pulse": {
         "name": "Spot Discovery",
+        "menuLabel": "Default",
         "tagline": "Open on what moved, and why.",
-        "description": "The spot home board: market pulse, Fear & Greed and the sectors down the left, the movers in the middle, and your watchlist over the news. Everything on it works without an account.",
-        "menuLabel": "Default"
+        "description": "The spot home board: market pulse, Fear & Greed and the sectors down the left, the movers in the middle, and your watchlist over the news. Everything on it works without an account."
       },
-      "laptop-focus": {
-        "name": "Laptop Focus",
-        "tagline": "Vertical single-column layout tuned for laptops.",
-        "description": "A compact, vertical layout that fits a laptop screen: chart on top, a data tab strip, and a slim risk bar."
+      "all-markets": {
+        "name": "All markets",
+        "tagline": "What moved today, whatever it is.",
+        "description": "One page for everything the terminal reads: the coins that moved, the perps that pay the most, the odds that shifted, the memecoins about to graduate, and the news behind them."
       },
-      "laptop-split": {
-        "name": "Laptop Split",
-        "tagline": "Chart and data left, the ticket right, sized for laptops.",
-        "description": "A two-column split sized for laptops: chart, positions, and risk on the left, with the trade ticket on the right."
-      },
-      "market-discovery": {
-        "name": "Market Discovery",
-        "tagline": "Find what is moving before you commit.",
-        "description": "A pure discovery board: the markets scanner, top movers, a sector heatmap, your watchlist, and the Fear & Greed gauge. No chart, no ticket. Just for hunting the next setup."
+      "portfolio-command": {
+        "name": "My money",
+        "tagline": "What you own, before what you could buy.",
+        "description": "Everything you hold across the accounts you connected, added up. Next to it, your open positions, your limits for the day, and how many different bets it all really is."
       },
       "markets-board": {
-        "name": "Markets Board",
-        "tagline": "Just the markets scanner, full-screen.",
-        "description": "The full-width markets scanner, the simplest way to browse and sort every tradable pair.",
-        "menuLabel": "Markets"
+        "name": "Scanner",
+        "tagline": "Every market there is, ready to filter.",
+        "description": "The full list of markets from every exchange you use, with search, filters and sorting. Your watchlist and the pairs you opened last stay beside it."
       },
-      "markets-overview": {
-        "name": "Markets Overview",
-        "tagline": "Scanner beside your movers and watchlist.",
-        "description": "The markets scanner alongside the top movers and your watchlist, a balanced home for finding and tracking setups.",
-        "menuLabel": "Overview"
+      "sector-analysis": {
+        "name": "Market map",
+        "tagline": "The whole market in one picture.",
+        "description": "Every coin as a tile, big when it is worth a lot and colored by its day. The sectors run below, and the winners and the losers stand on the right."
       },
       "news-board": {
-        "name": "News Board",
-        "tagline": "Markets alongside movers and the news feed.",
-        "description": "The markets scanner beside the top movers and the live news feed, a home base for catalyst-driven trading.",
-        "menuLabel": "News"
+        "name": "News",
+        "tagline": "What happened, and what is about to.",
+        "description": "The news as a page to read, with the economic calendar beside it so nothing scheduled surprises you, and your watchlist to see what it did."
       },
       "perps-terminal": {
         "name": "Perps Terminal",
-        "tagline": "The futures desk: positions with mark and liquidation.",
-        "description": "The default perpetual-futures layout: a large chart with the tape, open contracts (entry, mark, liquidation), and market data tabbed below it, with an order book over a leverage-aware ticket on the right.",
-        "menuLabel": "Default"
-      },
-      "portfolio-command": {
-        "name": "Portfolio Command",
-        "tagline": "Balances, positions, and risk at a glance.",
-        "description": "An account-centric cockpit: your portfolio breakdown, open positions, live risk guardrails, and a watchlist to keep an eye on the rest of the book. For managing what you already hold."
-      },
-      "prediction-terminal": {
-        "name": "Prediction Terminal",
-        "tagline": "The question first, then the odds.",
-        "description": "The default prediction-market layout: the event header over a probability chart, with the headlines that moved it below, the book and a ticket that states max payout and max loss before you stake, and the neighbouring outcomes on the right.",
-        "menuLabel": "Default"
-      },
-      "prediction-discovery": {
-        "name": "Prediction Discovery",
-        "tagline": "Browse live event markets, not a catalog of pairs.",
-        "description": "A home board built for event contracts: categories over what settles soonest, the event board in the middle, and crypto's up and down windows over the biggest odds moves. Install a prediction venue such as Kalshi or Polymarket to fill it.",
-        "menuLabel": "Default"
-      },
-      "quad-charts": {
-        "name": "Quad Charts",
-        "tagline": "A 2×2 grid of charts.",
-        "description": "Four independent charts in a 2×2 grid, a full multi-chart cockpit for tracking several markets at once.",
-        "menuLabel": "Quad Charts"
-      },
-      "quant-signals": {
-        "name": "Quant Signals",
-        "tagline": "Data log, heatmap, and risk for signal-driven trading.",
-        "description": "A data-first desk: a chart paired with the raw data log, a liquidity heatmap, live risk state, and the markets scanner. For traders who read the tape as numbers, not candles."
-      },
-      "scalpers-cockpit": {
-        "name": "Scalper's Cockpit",
-        "tagline": "Chart, book, and one-click entry. Nothing else.",
-        "description": "A minimal two-column cockpit for fast execution: a chart beside a live order book, market depth, and a trade-entry ticket. Built for speed on a single screen."
-      },
-      "sector-analysis": {
-        "name": "Sector Analysis",
-        "tagline": "Scanner, heatmap, movers, and watchlist.",
-        "description": "A discovery board with a sector heatmap in the middle: scanner on the left, heatmap in the center, and movers over your watchlist on the right.",
-        "menuLabel": "Analysis"
-      },
-      "swing-overview": {
-        "name": "Swing Overview",
-        "tagline": "Trend context with a watchlist and the movers.",
-        "description": "A calmer layout for multi-day positions: a full chart alongside your watchlist, the top movers, and pair fundamentals. Enough context to size a swing without the noise of an execution desk."
-      },
-      "trading": {
-        "name": "Trading",
-        "tagline": "Order book and ticket beside a full-height chart.",
-        "description": "A two-column execution desk: order book over the trade ticket on the left, and the chart with positions and risk taking the rest of the width.",
-        "menuLabel": "Trading"
-      },
-      "triple-charts": {
-        "name": "Triple Charts",
-        "tagline": "One large chart with two stacked beside it.",
-        "description": "A large primary chart with two smaller charts stacked to the right, each independent, for watching a lead pair against two others.",
-        "menuLabel": "Triple Charts"
-      },
-      "ultrawide-dashboard": {
-        "name": "Ultrawide Dashboard",
-        "tagline": "Every panel spread across an ultrawide monitor.",
-        "description": "A four-column dashboard for ultrawide displays: order book, chart with risk, positions and the data log, and a trade ticket rail."
-      },
-      "ultrawide-trading": {
-        "name": "Ultrawide Trading",
-        "tagline": "Order book, depth, chart, and execution across the width.",
-        "description": "An ultrawide execution layout: order book and market depth on the left, chart with positions in the center, and the trade ticket on the right."
-      },
-      "ultrawide-trading-floor": {
-        "name": "Ultrawide Trading Floor",
-        "tagline": "Everything, everywhere. For the big screen.",
-        "description": "A four-column command center that fills an ultrawide or second monitor: scanner, chart, order book and depth, and a trade ticket over your open positions. The maximalist layout."
+        "menuLabel": "Default",
+        "tagline": "The chart, the book and a ticket with leverage.",
+        "description": "The default perpetual-futures layout: a large chart with the tape, open contracts (entry, mark, liquidation), and market data tabbed below it, with an order book over a leverage-aware ticket on the right."
       },
       "perps-discovery": {
         "name": "Perps Discovery",
-        "tagline": "Scan by cost of carry, not by price.",
-        "description": "The futures home board: the funding matrix takes the wide side, with the funding extremes, open interest and the basis monitor beside it. It ranks perps by what holding them costs, which is the question a price scanner never answers.",
-        "menuLabel": "Default"
+        "menuLabel": "Default",
+        "tagline": "What it costs to hold each perp.",
+        "description": "The futures home board: the funding matrix takes the wide side, with the funding extremes, open interest and the basis monitor beside it. It ranks perps by what holding them costs, which is the question a price scanner never answers."
+      },
+      "perps-scalping": {
+        "name": "Perps scalping",
+        "menuLabel": "Scalping",
+        "tagline": "The book and the trades, top to bottom.",
+        "description": "For trades that last minutes. The order book has a column to itself, the ticket sits over the tape, and the next funding payment counts down above the chart."
+      },
+      "perps-carry": {
+        "name": "Funding",
+        "tagline": "What holding this pays, here and elsewhere.",
+        "description": "For a perp you mean to hold. The next payment, the current rate and what your size pays or earns stand above the chart. Beside it, the contracts that pay the most and the least, and how far each perp trades from spot."
+      },
+      "perps-risk": {
+        "name": "Liquidations",
+        "tagline": "Where others were forced out, and your own limits.",
+        "description": "The liquidation map takes the place of the chart: the candles, with every forced exit of the last days painted over them. Your margin and your own limits stand beside it, and you can change the limits right there."
+      },
+      "dex-terminal": {
+        "name": "DEX Terminal",
+        "menuLabel": "Default",
+        "tagline": "The chart, the pool and the swap. No made-up order book.",
+        "description": "The default on-chain layout: a chart over pool stats, the on-chain tape beside it, and a swap ticket above the aggregator route so slippage has a stated cause. There is no order book column: pool-quoted depth is synthetic, so it is not shown."
       },
       "dex-discovery": {
         "name": "DEX Discovery",
+        "menuLabel": "Default",
         "tagline": "Pick the chain, then the pool.",
-        "description": "The on-chain home board: a chain rail with gas and liquidity, pools ranked by volume against liquidity over the flow chart, and the selected pool on the right, one click from its chart and a swap. Chains you have no connector for never appear.",
-        "menuLabel": "Default"
-      },
-      "equities-discovery": {
-        "name": "Equities Discovery",
-        "tagline": "The trading day, by the calendar that runs it.",
-        "description": "The stock home board: where the session is right now, who reports and when, and the macro releases due, with the movers and the news wire beside them. The clock comes from the broker calendar, so holidays and half days are right.",
-        "menuLabel": "Default"
-      },
-      "spot-research": {
-        "name": "Spot Research",
-        "tagline": "A reason before a ticket.",
-        "description": "For positions held longer than a session: chart over the pair dossier, the pair's own news wire beside it, and a quote-sized ticket over its sector peers. No order book, so no depth stream opens.",
-        "menuLabel": "Research"
-      },
-      "perps-carry": {
-        "name": "Perps Carry",
-        "tagline": "What the next funding stamp costs you.",
-        "description": "For a perp you intend to hold: the funding belt above the chart with the countdown, the current and predicted rate and what your size pays or earns, open contracts below, and the book over a leverage-aware ticket.",
-        "menuLabel": "Carry"
-      },
-      "perps-risk": {
-        "name": "Perps Risk",
-        "tagline": "Where the position dies, and the limits that stop it.",
-        "description": "The same pair read as exposure: the chart over a liquidation map, margin health above your guardrails, and the ticket on the right. The limits are editable in place, so a size cap is adjusted where the trade happens rather than in Settings.",
-        "menuLabel": "Risk"
+        "description": "Pick a chain and see its pools as a map: big when they trade a lot, colored by their day. Click one and its figures and the money going through it stand beside it, one click from its chart and a swap."
       },
       "dex-liquidity": {
         "name": "DEX Liquidity",
+        "menuLabel": "Liquidity",
         "tagline": "Your range, your fees, your impermanent loss.",
-        "description": "The LP side of a pool: the chart with your range on it, fees accrued and the APR they imply, time in range, and impermanent loss measured against simply holding. The range editor sits beside it, so a position is rebalanced without leaving the chart.",
-        "menuLabel": "Liquidity"
+        "description": "The LP side of a pool: the chart with your range on it, fees accrued and the APR they imply, time in range, and impermanent loss measured against simply holding. The range editor sits beside it, so a position is rebalanced without leaving the chart."
       },
       "dex-cross-chain": {
         "name": "DEX Cross-Chain",
+        "menuLabel": "Cross-Chain",
         "tagline": "The same token, every chain, gas included.",
-        "description": "A board for moving between chains: the chain ladder prices the token everywhere with gas folded into the total, the bridge route states its fee and how long it takes, and transfers still confirming sit beside them with their current stage.",
-        "menuLabel": "Cross-Chain"
+        "description": "A board for moving between chains: the chain ladder prices the token everywhere with gas folded into the total, the bridge route states its fee and how long it takes, and transfers still confirming sit beside them with their current stage."
+      },
+      "memecoin-discovery": {
+        "name": "Memecoin Discovery",
+        "menuLabel": "Default",
+        "tagline": "New, graduating, graduated, and the big ones.",
+        "description": "The launchpad board: minted in the last hour, climbing the bonding curve with progress against the graduation threshold, migrated to a real pool, and the large caps that outlived their cycle. Every row carries market cap, liquidity, and buys against sells, and clicking one opens its chart and a swap ticket."
+      },
+      "memecoin-terminal": {
+        "name": "Memecoin Terminal",
+        "menuLabel": "Default",
+        "tagline": "The chart, who is buying, and who can still mint.",
+        "description": "The chart over the trades of this coin. Beside it, its numbers, what the safety checks say about whoever made it, and the pool it trades in. The ticket is on the right with your positions under it. There is no order book, because these coins do not have one."
+      },
+      "memecoin-sniper": {
+        "name": "Memecoin Sniper",
+        "menuLabel": "Sniper",
+        "tagline": "New coins on the left, the ticket on the right.",
+        "description": "Built for working launches: new mints and the graduating ladder stay on screen while the chart, the flow strip and the swap ticket fill the rest. The safety panel sits under the ticket, because the mint authority is the last thing worth checking before an order."
+      },
+      "memecoin-social": {
+        "name": "Memecoins and X",
+        "tagline": "What people say, next to what it does.",
+        "description": "X opens on the coin you are looking at and changes with it, right beside the chart. The ticket and the safety checks stay in reach, so you can read, check and buy without leaving the window."
+      },
+      "equities-terminal": {
+        "name": "Equities Terminal",
+        "menuLabel": "Default",
+        "tagline": "The chart, the trading day and the ticket.",
+        "description": "The default stock layout: the session clock leads, then the chart with time and sales and positions below it, and a rail carrying Level 1 quotes over the ticket and the symbol wire. Outside regular hours the clock says so, and the ticket goes limit-only."
+      },
+      "equities-news": {
+        "name": "News and earnings",
+        "tagline": "Who reports, and what it did to the price.",
+        "description": "For trading the calendar. The news on this stock and who reports next on the left, the chart in the middle over the economic releases of the day, the ticket on the right."
+      },
+      "equities-discovery": {
+        "name": "Equities Discovery",
+        "menuLabel": "Default",
+        "tagline": "Who reports, what is due, and what moved.",
+        "description": "The stock home board: where the session is right now, who reports and when, and the macro releases due, with the movers and the news wire beside them. The clock comes from the broker calendar, so holidays and half days are right."
       },
       "equities-company": {
         "name": "Equities Company",
+        "menuLabel": "Company",
         "tagline": "The business behind the ticker.",
-        "description": "For holding a stock rather than trading it: the chart over valuation, growth, margins, the next catalyst and the analyst range, with the symbol wire beside it and your position above the ticket.",
-        "menuLabel": "Company"
+        "description": "For holding a stock rather than trading it: the chart over valuation, growth, margins, the next catalyst and the analyst range, with the symbol wire beside it and your position above the ticket."
       },
-      "prediction-race": {
-        "name": "Prediction Race",
-        "tagline": "Every runner priced, and the overround stated.",
-        "description": "For an event with a field rather than two sides: the header with the runner count and the overround, a stacked-shares chart, and a ladder that prices every runner and stakes from the row. The basket sums to the overround, so sweeping the field is visibly not free money.",
-        "menuLabel": "Race"
+      "prediction-terminal": {
+        "name": "Prediction Terminal",
+        "menuLabel": "Default",
+        "tagline": "The question, the rules, then the odds.",
+        "description": "The event at the top, the odds of every answer on one chart, and under it the headlines that moved them. The ticket says the most you can win and lose before you buy, and the rules that decide the result stand beside it."
+      },
+      "prediction-discovery": {
+        "name": "Prediction Discovery",
+        "menuLabel": "Default",
+        "tagline": "Every live question, by topic.",
+        "description": "A home board built for event contracts: categories over what settles soonest, the event board in the middle, and crypto's up and down windows over the biggest odds moves. Install a prediction venue such as Kalshi or Polymarket to fill it."
       },
       "prediction-crypto-updown": {
         "name": "Crypto Up/Down",
-        "tagline": "Every open window, against the live spot price.",
-        "description": "The recurring crypto contracts on both venues in one table: Kalshi opens a fifteen-minute window on five assets, Polymarket an hourly and a daily one on four. Each row carries the settlement reference, live spot, the distance between them and what a driftless diffusion at recent realized volatility makes of the time remaining, so the odds have something to be compared against.",
-        "menuLabel": "Crypto Up/Down"
+        "menuLabel": "Crypto Up/Down",
+        "tagline": "Up or down, next to the live price.",
+        "description": "Will Bitcoin be higher at the end of the next fifteen minutes, the next hour or the day? The odds stand next to the live price, so you see how far it still has to go, with the big chart and the trades beside them. Needs Kalshi or Polymarket."
+      },
+      "prediction-race": {
+        "name": "Prediction Race",
+        "menuLabel": "Race",
+        "tagline": "Everyone in the race, on one chart.",
+        "description": "For events with many possible winners. One chart draws them all, so you see who is closing in on whom, and the list beside it has the price of each one. Pick several and buy them together."
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "Default",
-        "tagline": "A collection as a book, not a gallery.",
+        "tagline": "The floor as a chart, the listings as a book.",
         "description": "Floor chart with a two-sided ladder beside it, where listings and collection offers are the real depth. The items grid, the sales tape and trait floors share the tabs below the chart."
       },
       "nft-collector": {
@@ -4639,32 +4603,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "Default",
-        "tagline": "What is moving across NFT markets.",
-        "description": "Collections ranked by volume with floor moves beside them, a chain filter, the market-wide overview, fresh mints and the whale tape."
+        "tagline": "What moved across NFT collections.",
+        "description": "Collections with 90 days of their floor price, chain by chain. Beside them, the floors that moved, where the money went, new mints and the biggest sales."
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Flow",
-        "tagline": "The tape, full width.",
+        "tagline": "The biggest sales, as they happen.",
         "description": "Whale sales across every indexed collection, with floor movers and the rankings table alongside."
-      },
-      "memecoin-discovery": {
-        "name": "Memecoin Discovery",
-        "tagline": "Four columns, one for each stage of the curve.",
-        "description": "The launchpad board: minted in the last hour, climbing the bonding curve with progress against the graduation threshold, migrated to a real pool, and the large caps that outlived their cycle. Every row carries market cap, liquidity, and buys against sells, and clicking one opens its chart and a swap ticket.",
-        "menuLabel": "Default"
-      },
-      "memecoin-terminal": {
-        "name": "Memecoin Terminal",
-        "tagline": "Market cap, flow, and who can still mint.",
-        "description": "The default memecoin layout: a chart over the flow strip that puts buys against sells at four horizons, supply and holder count in the middle, the deployer audit under it, and a swap ticket on the right. No order book: a bonding curve does not have one.",
-        "menuLabel": "Default"
-      },
-      "memecoin-sniper": {
-        "name": "Memecoin Sniper",
-        "tagline": "The curve on the left, the ticket on the right.",
-        "description": "Built for working launches: new mints and the graduating ladder stay on screen while the chart, the flow strip and the swap ticket fill the rest. The safety panel sits under the ticket, because the mint authority is the last thing worth checking before an order.",
-        "menuLabel": "Sniper"
       }
     },
     "traderTypes": {
@@ -4816,7 +4762,8 @@
     "ownCopyTitle": "Your own copy is separate",
     "ownCopyBody": "Changes on your board stay on your board.",
     "browseTemplates": "Browse the Workspace Store",
-    "anyScreen": "Any screen"
+    "anyScreen": "Any screen",
+    "needsDesktop": "Needs the desktop app"
   },
   "notifications": {
     "newFlow": "New flow",
@@ -8226,7 +8173,9 @@
     "paneMoved": "{{pane}} moved",
     "panesMoved": "{{pane}} and its tabs moved",
     "paneOnItsOwn": "{{pane}} is its own panel now",
-    "paneAdded": "{{pane}} added"
+    "paneAdded": "{{pane}} added",
+    "boardOpened": "{{board}} opened",
+    "boardChanged": "Board changed"
   },
   "aiSwitch": {
     "title": "Who answers",

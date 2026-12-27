@@ -25,7 +25,7 @@ paragraph. The size follows from the stop, not from how confident you feel.
 
 The **Position size** panel does this sum for you. Say how much you can lose, drag
 the stop on the chart, and it says how much to buy and puts that amount in your
-ticket.
+ticket. On the **Swing trading** board it stands right over the ticket.
 
 Guardrails are the automated version. You decide your limits once, while calm,
 and the terminal enforces them later, when you are not. Find them in

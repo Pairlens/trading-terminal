@@ -2936,7 +2936,7 @@
   "layout": {
     "workspaces": "Obszary robocze",
     "panes": "Panele",
-    "presets": "Ustawienia wstępne",
+    "presets": "Gotowe układy",
     "browseStore": "Przeglądaj Workspace Store",
     "workspaceStore": "Workspace Store",
     "browseStoreSubtitle": "Gotowe układy",
@@ -2952,8 +2952,6 @@
     "gridRight": "Prawo",
     "gridAbove": "Powyżej",
     "gridBelow": "Poniżej",
-    "resetConfirmTitle": "Przywróć domyślne",
-    "resetConfirmDescription": "Spowoduje to zastąpienie bieżącego układu domyślnym ustawieniem wstępnym. Wszelkie niestandardowe rozmieszczenie zostanie utracone.",
     "emptyPlaceholder": "Dodaj panel",
     "searchPairs": "Szukaj par...",
     "searchPanes": "Szukaj paneli",
@@ -4456,258 +4454,224 @@
     "mineSub": "Obszary robocze, które udostępniłeś/aś",
     "noResultsTitle": "Nic nie pasuje",
     "templates": {
-      "ai-research-desk": {
-        "name": "AI Research Desk",
-        "tagline": "Wykres między wiadomościami o symbolu a globalnym kanałem.",
-        "description": "Połącz wykres z kanałem wiadomości o symbolu i z kanałem globalnym, do handlu napędzanego katalizatorami, gdzie historia liczy się tak samo jak cena. Asystent AI siedzi w docku, więc jest tu pod ręką i nie zabiera kolumny."
-      },
-      "chart-analysis": {
-        "name": "Analiza Wykresu",
-        "tagline": "Wykres i dane po lewej, egzekucja po prawej.",
-        "description": "Podział nastawiony na analizę: wykres, dane i ryzyko po lewej; arkusz zleceń i panel transakcyjny po prawej.",
-        "menuLabel": "Analiza"
-      },
-      "chart-focus": {
-        "name": "Wykres na Pierwszym Planie",
-        "tagline": "Jeden duży wykres z danymi w zakładkach na dole.",
-        "description": "Jednokolumnowy układ, który daje wykresowi maksymalnie dużo miejsca, z pozycjami, dziennikiem danych i panelem transakcyjnym schowanymi w pasku zakładek na dole.",
-        "menuLabel": "Wykres na Pierwszym Planie"
-      },
       "classic-terminal": {
         "name": "Egzekucja Spot",
-        "tagline": "Najlepszy bid i ask na każdej podłączonej giełdzie.",
-        "description": "Domyślny układ spot: wykres ze wstęgą i pozycjami pod spodem, oraz pasek, który zaczyna się rankingiem giełd nad arkuszem zleceń i panelem transakcyjnym.",
-        "menuLabel": "Domyślny"
+        "menuLabel": "Domyślny",
+        "tagline": "Wykres, arkusz i panel zlecenia, najtańsza giełda na górze.",
+        "description": "Domyślny układ spot: wykres ze wstęgą i pozycjami pod spodem, oraz pasek, który zaczyna się rankingiem giełd nad arkuszem zleceń i panelem transakcyjnym."
       },
-      "command-center": {
-        "name": "Centrum Dowodzenia 4K",
-        "tagline": "Pełne centrum dowodzenia dla ekranu 4K.",
-        "description": "Wszystko na ekranie dla monitora 4K: arkusz zleceń i informacje o parze, wykres z paskiem ryzyka, pozycje nad wiadomościami o parze oraz kolumna z panelem transakcyjnym."
+      "scalpers-cockpit": {
+        "name": "Scalping",
+        "tagline": "Arkusz od góry do dołu, transakcje pod panelem zlecenia.",
+        "description": "Do transakcji, które trwają minuty. Arkusz zleceń ma całą kolumnę, więc widzisz go o wiele więcej, a transakcje lecą tuż pod panelem zlecenia, tam gdzie i tak patrzysz, gdy kupujesz."
+      },
+      "swing-overview": {
+        "name": "Swing trading",
+        "tagline": "Wszystko, czego trzeba, żeby trzymać przez tydzień.",
+        "description": "Wykres, liczby stojące za coinem, kierunek na każdym interwale i to, co się o nim pisze. Nad panelem zlecenia widać, ile kupić, żeby pomyłka kosztowała tyle, ile postanowisz. Arkusza zleceń nie ma celowo: przy pozycji na kilka dni to głównie szum."
+      },
+      "order-flow": {
+        "name": "Przepływ zleceń",
+        "tagline": "Gdzie czekają duże zlecenia i kto je zbiera.",
+        "description": "Mapa cieplna płynności pod wykresem pokazuje, gdzie stały duże zlecenia. Obok głębokość i arkusz pokazują, co jest teraz, a duże transakcje z maksymalnie ośmiu giełd pokazują, kto to bierze."
       },
       "cross-venue-desk": {
-        "name": "Pulpit Wielogiełdowy",
-        "tagline": "Jedna para, wszystkie giełdy, najlepsza cena na górze.",
-        "description": "Zbudowany wokół panelu Porównanie cen: aktywna para notowana na każdej giełdzie, która ją oferuje, posortowana według ceny, więc najlepsza egzekucja trafia do pierwszego wiersza. Obok wykres i wstęga transakcji, a arkusz zleceń i panel transakcyjny czekają, by wykorzystać różnicę."
+        "name": "Najlepsza cena",
+        "tagline": "Jeden coin na każdej giełdzie, od najtańszej.",
+        "description": "Ta sama para na każdej giełdzie, która ją notuje, na żywo i według ceny. Kliknij wiersz, a wykres, arkusz i panel zlecenia przejdą na tę giełdę."
       },
-      "day-trader-pro": {
-        "name": "Day Trader Pro",
-        "tagline": "Skanuj, analizuj i handluj w sesji intraday.",
-        "description": "Zbalansowany trzykolumnowy desk: skaner rynków po lewej, duży wykres na środku oraz arkusz zleceń z panelem transakcyjnym i otwartymi pozycjami po prawej. Codzienny układ do aktywnego handlu kryptowalutami."
+      "news-trading": {
+        "name": "Handel na wiadomościach",
+        "tagline": "Najpierw nagłówki, wykres tuż obok.",
+        "description": "To, co właśnie napisano o tym coinie, nad danymi gospodarczymi, które dziś jeszcze wyjdą. Wykres stoi obok, a arkusz i panel zlecenia są gotowe, gdy pojawi się nagłówek."
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "Wykresy on-chain, swapy i transakcje na żywo.",
-        "description": "Stworzone do polowania on-chain: wykres z ticketem swapa, każda transakcja w puli zaraz po potwierdzeniu i pary, które ostatnio oglądałeś. Kieruj swapy przez konektor DEX, taki jak Jupiter."
+      "chart-and-x": {
+        "name": "Wykres i X",
+        "tagline": "X obok wykresu, o tym, czym właśnie handlujesz.",
+        "description": "X otwiera się na parze, którą oglądasz, i zmienia się razem z nią, więc czytasz, co mówią ludzie, i widzisz, co robi cena. Arkusz i panel zlecenia zostają po prawej. Każda inna strona też działa."
       },
-      "dex-terminal": {
-        "name": "Terminal DEX",
-        "tagline": "Handel on-chain bez udawanego arkusza zleceń.",
-        "description": "Domyślny układ on-chain: wykres nad statystykami puli, wstęga on-chain obok, oraz ticket swapa nad trasą agregatora, więc poślizg cenowy ma podaną przyczynę. Nie ma kolumny z arkuszem zleceń: głębokość wyliczona z puli jest syntetyczna, więc jej nie pokazujemy.",
-        "menuLabel": "Domyślny"
+      "three-timeframes": {
+        "name": "Trzy interwały",
+        "tagline": "Dzień, cztery godziny i twój własny wykres.",
+        "description": "Ten sam rynek trzy razy. Dzień i cztery godziny stoją po lewej, a duży wykres jest twój, z twoim interwałem i rysunkami. Zmień parę, a wszystkie trzy pójdą za nią."
       },
       "dual-charts": {
-        "name": "Podwójne Wykresy",
-        "tagline": "Dwa wykresy obok siebie.",
-        "description": "Dwa niezależne panele wykresu obok siebie. Każdy zachowuje własny rynek, interwał i typ wykresu. Ustaw inną parę dla każdego panelu za pomocą jego selektora pary.",
-        "menuLabel": "Podwójne Wykresy"
+        "name": "Dwa wykresy",
+        "tagline": "Dwa rynki obok siebie.",
+        "description": "Dwa wykresy, które nie mają ze sobą nic wspólnego: każdy trzyma swój rynek, interwał i rysunki. Kliknij parę na wykresie, żeby ją zmienić."
       },
-      "equities-desk": {
-        "name": "Desk Akcji",
-        "tagline": "Handluj akcjami ze skanerem, wykresem i pozycjami.",
-        "description": "Układ do handlu akcjami: skaner rynków, wykres, otwarte pozycje i kanał wiadomości. Podłącz wtyczkę brokera Alpaca, aby przesyłać dane o akcjach z USA i kierować zleceniami."
+      "quad-charts": {
+        "name": "Cztery wykresy",
+        "tagline": "Cztery rynki naraz.",
+        "description": "Cztery wykresy w siatce, każdy ze swoim rynkiem, interwałem i rysunkami. Dobre, żeby mieć oko na to, co śledzisz, gdy pracujesz gdzie indziej."
       },
-      "equities-terminal": {
-        "name": "Terminal Akcji",
-        "tagline": "Zegar sesji nad wykresem, Level 1 nad panelem transakcyjnym.",
-        "description": "Domyślny układ akcji: zegar sesji prowadzi, potem wykres z transakcjami i pozycjami pod spodem, oraz pasek niosący kwotowania Level 1 nad panelem transakcyjnym i wiadomościami o symbolu. Poza zwykłymi godzinami zegar to sygnalizuje, a panel transakcyjny staje się tylko limitowy.",
-        "menuLabel": "Domyślny"
+      "chart-focus": {
+        "name": "Sam wykres",
+        "tagline": "Jeden wykres, całe okno.",
+        "description": "Do rysowania, do myślenia albo do udostępniania ekranu. Nie ma tu nic poza wykresem."
+      },
+      "bitcoin": {
+        "name": "Bitcoin z każdej strony",
+        "tagline": "Coin, perp, likwidacje i zakłady.",
+        "description": "Jeden rynek czytany na pięć sposobów. Wykres spot, koszt trzymania perpa, miejsca, gdzie wyrzucono graczy z dźwignią, to, co ludzie obstawiają na najbliższe minuty, i to, jakiego ruchu ceny spodziewają się opcje. Obok wiadomości i panel zlecenia."
       },
       "home-pulse": {
         "name": "Odkrywanie Spot",
+        "menuLabel": "Domyślny",
         "tagline": "Otwórz na tym, co się poruszyło, i dlaczego.",
-        "description": "Domyślny pulpit spot: po lewej puls rynku, Fear & Greed i sektory, pośrodku liderzy rynku, a po prawej Twoja lista obserwowanych nad wiadomościami. Wszystko na nim działa bez konta.",
-        "menuLabel": "Domyślny"
+        "description": "Domyślny pulpit spot: po lewej puls rynku, Fear & Greed i sektory, pośrodku liderzy rynku, a po prawej Twoja lista obserwowanych nad wiadomościami. Wszystko na nim działa bez konta."
       },
-      "laptop-focus": {
-        "name": "Widok na Laptopa",
-        "tagline": "Pionowy, jednokolumnowy układ dopasowany do laptopów.",
-        "description": "Kompaktowy, pionowy układ dopasowany do ekranu laptopa: wykres na górze, pasek danych w zakładkach i wąski pasek ryzyka."
+      "all-markets": {
+        "name": "Wszystkie rynki",
+        "tagline": "Co się dziś ruszyło, cokolwiek to jest.",
+        "description": "Jedna strona na wszystko, co czyta terminal: coiny, które się ruszyły, perpy, które płacą najwięcej, szanse, które się przesunęły, memecoiny tuż przed graduacją i wiadomości, które za tym stoją."
       },
-      "laptop-split": {
-        "name": "Podział na Laptopie",
-        "tagline": "Wykres i dane po lewej, panel po prawej, w sam raz na laptopa.",
-        "description": "Dwukolumnowy podział dopasowany do laptopów: wykres, pozycje i ryzyko po lewej, panel transakcyjny po prawej."
-      },
-      "market-discovery": {
-        "name": "Odkrywanie Rynków",
-        "tagline": "Znajdź, co się rusza, zanim się zaangażujesz.",
-        "description": "Czysty pulpit odkrywania: skaner rynków, czołowi liderzy rynku, mapa cieplna sektorów, Twoja lista obserwowanych i wskaźnik Strachu i Chciwości. Bez wykresu, bez panelu transakcyjnego, tylko do polowania na kolejny setup."
+      "portfolio-command": {
+        "name": "Moje pieniądze",
+        "tagline": "Najpierw to, co masz, potem to, co można kupić.",
+        "description": "Wszystko, co trzymasz na podłączonych kontach, zsumowane. Obok otwarte pozycje, twoje limity na dziś i to, ile to naprawdę różnych zakładów."
       },
       "markets-board": {
-        "name": "Pulpit Rynków",
-        "tagline": "Tylko skaner rynków, na pełnym ekranie.",
-        "description": "Skaner rynków na pełną szerokość, najprostszy sposób przeglądania i sortowania każdej dostępnej pary.",
-        "menuLabel": "Rynki"
+        "name": "Skaner",
+        "tagline": "Każdy rynek, gotowy do filtrowania.",
+        "description": "Pełna lista rynków ze wszystkich giełd, z których korzystasz, z wyszukiwaniem, filtrami i sortowaniem. Lista obserwowanych i ostatnio otwarte pary zostają obok."
       },
-      "markets-overview": {
-        "name": "Przegląd Rynków",
-        "tagline": "Skaner obok liderów rynku i listy obserwowanych.",
-        "description": "Skaner rynków obok czołowych liderów rynku i Twojej listy obserwowanych, zbalansowana baza do wyszukiwania i śledzenia setupów.",
-        "menuLabel": "Przegląd"
+      "sector-analysis": {
+        "name": "Mapa rynku",
+        "tagline": "Cały rynek na jednym obrazku.",
+        "description": "Każdy coin to kafelek: duży, gdy jest dużo wart, i w kolorze swojego dnia. Pod spodem sektory, a po prawej ci, co najbardziej wzrośli i najbardziej spadli."
       },
       "news-board": {
-        "name": "Pulpit Wiadomości",
-        "tagline": "Rynki obok liderów rynku i kanału wiadomości.",
-        "description": "Skaner rynków obok czołowych liderów rynku i kanału wiadomości na żywo, baza do handlu napędzanego katalizatorami.",
-        "menuLabel": "Wiadomości"
+        "name": "Wiadomości",
+        "tagline": "Co się stało i co zaraz się stanie.",
+        "description": "Wiadomości jak strona do czytania, obok kalendarz ekonomiczny, żeby nic zaplanowanego cię nie zaskoczyło, i lista obserwowanych, żeby zobaczyć, co to dało."
       },
       "perps-terminal": {
         "name": "Terminal Perps",
-        "tagline": "Desk futures: pozycje z ceną mark i poziomem likwidacji.",
-        "description": "Domyślny układ dla wieczystych kontraktów futures: duży wykres, a pod nim w zakładkach transakcje, otwarte kontrakty (wejście, mark, likwidacja) i dane rynkowe, a po prawej arkusz zleceń nad panelem transakcyjnym uwzględniającym dźwignię.",
-        "menuLabel": "Domyślny"
-      },
-      "portfolio-command": {
-        "name": "Centrum Portfela",
-        "tagline": "Salda, pozycje i ryzyko na pierwszy rzut oka.",
-        "description": "Kokpit skupiony na koncie: podział Twojego portfela, otwarte pozycje, limity ryzyka na żywo i lista obserwowanych, by mieć oko na resztę Twojego portfela. Do zarządzania tym, co już posiadasz."
-      },
-      "prediction-terminal": {
-        "name": "Terminal Prognoz",
-        "tagline": "Najpierw pytanie, potem szanse.",
-        "description": "Domyślny układ rynku prognoz: nagłówek wydarzenia nad wykresem prawdopodobieństwa, z nagłówkami wiadomości, które nim poruszyły, poniżej, arkusz zleceń i panel transakcyjny, który podaje maksymalną wypłatę i maksymalną stratę przed postawieniem, oraz sąsiednie wyniki po prawej.",
-        "menuLabel": "Domyślny"
-      },
-      "prediction-discovery": {
-        "name": "Odkrywanie predykcji",
-        "tagline": "Przeglądaj żywe rynki zdarzeń, a nie katalog par.",
-        "description": "Pulpit startowy stworzony dla kontraktów na zdarzenia: kategorie nad tym, co rozliczy się najwcześniej, pulpit wydarzeń pośrodku, a okna krypto w górę lub w dół nad największymi ruchami szans. Zainstaluj giełdę predykcji, taką jak Kalshi lub Polymarket, aby go wypełnić.",
-        "menuLabel": "Domyślny"
-      },
-      "quad-charts": {
-        "name": "Poczwórne Wykresy",
-        "tagline": "Siatka wykresów 2×2.",
-        "description": "Cztery niezależne wykresy w siatce 2×2, pełny kokpit z wieloma wykresami do śledzenia kilku rynków naraz.",
-        "menuLabel": "Poczwórne Wykresy"
-      },
-      "quant-signals": {
-        "name": "Sygnały Quant",
-        "tagline": "Dziennik danych, mapa cieplna i ryzyko dla handlu napędzanego sygnałami.",
-        "description": "Desk skupiony na danych: wykres połączony z surowym dziennikiem danych, mapą cieplną płynności, stanem ryzyka na żywo i skanerem rynków. Dla traderów, którzy czytają rynek w liczbach, nie w świecach."
-      },
-      "scalpers-cockpit": {
-        "name": "Kokpit Scalpera",
-        "tagline": "Wykres, arkusz zleceń i wejście jednym kliknięciem. Nic więcej.",
-        "description": "Minimalistyczny dwukolumnowy kokpit do szybkiej egzekucji: wykres obok arkusza zleceń na żywo, głębokości rynku i panelu transakcyjnego. Stworzony pod szybkość na jednym ekranie."
-      },
-      "sector-analysis": {
-        "name": "Analiza Sektorów",
-        "tagline": "Skaner, mapa cieplna, liderzy rynku i lista obserwowanych.",
-        "description": "Pulpit odkrywania z mapą cieplną sektorów na środku: skaner po lewej, mapa cieplna na środku, a liderzy rynku nad listą obserwowanych po prawej.",
-        "menuLabel": "Analiza"
-      },
-      "swing-overview": {
-        "name": "Przegląd Swing",
-        "tagline": "Kontekst trendu z listą obserwowanych i liderami rynku.",
-        "description": "Spokojniejszy układ dla pozycji wielodniowych: pełny wykres obok Twojej listy obserwowanych, liderzy rynku i fundamenty pary. Wystarczający kontekst, by dobrać wielkość pozycji swingowej bez szumu desku egzekucyjnego."
-      },
-      "trading": {
-        "name": "Handel",
-        "tagline": "Arkusz zleceń i panel obok wykresu na pełną wysokość.",
-        "description": "Dwukolumnowy desk egzekucyjny: arkusz zleceń nad panelem transakcyjnym po lewej, a wykres z pozycjami i ryzykiem zajmuje resztę szerokości.",
-        "menuLabel": "Handel"
-      },
-      "triple-charts": {
-        "name": "Potrójne Wykresy",
-        "tagline": "Jeden duży wykres z dwoma ułożonymi obok niego.",
-        "description": "Duży wykres główny z dwoma mniejszymi wykresami ułożonymi po prawej, każdy niezależny, do obserwowania pary wiodącej na tle dwóch innych.",
-        "menuLabel": "Potrójne Wykresy"
-      },
-      "ultrawide-dashboard": {
-        "name": "Dashboard Ultrawide",
-        "tagline": "Każdy panel rozłożony na monitorze ultrawide.",
-        "description": "Czterokolumnowy dashboard dla ekranów ultrawide: arkusz zleceń, wykres z ryzykiem, pozycje i dziennik danych oraz kolumna z panelem transakcyjnym."
-      },
-      "ultrawide-trading": {
-        "name": "Handel Ultrawide",
-        "tagline": "Arkusz zleceń, głębokość, wykres i egzekucja na całej szerokości.",
-        "description": "Układ egzekucyjny ultrawide: arkusz zleceń i głębokość rynku po lewej, wykres z pozycjami na środku oraz panel transakcyjny po prawej."
-      },
-      "ultrawide-trading-floor": {
-        "name": "Ultrawide Trading Floor",
-        "tagline": "Wszystko, wszędzie, na duży ekran.",
-        "description": "Czterokolumnowe centrum dowodzenia, które wypełnia monitor ultrawide lub drugi ekran: skaner, wykres, arkusz zleceń i głębokość oraz panel transakcyjny nad Twoimi otwartymi pozycjami. Maksymalistyczny układ."
+        "menuLabel": "Domyślny",
+        "tagline": "Wykres, arkusz i panel zlecenia z dźwignią.",
+        "description": "Domyślny układ dla wieczystych kontraktów futures: duży wykres, a pod nim w zakładkach transakcje, otwarte kontrakty (wejście, mark, likwidacja) i dane rynkowe, a po prawej arkusz zleceń nad panelem transakcyjnym uwzględniającym dźwignię."
       },
       "perps-discovery": {
         "name": "Odkrywanie perps",
-        "tagline": "Skanuj według kosztu utrzymania pozycji, nie według ceny.",
-        "description": "Domyślny pulpit futures: macierz finansowania zajmuje szeroką stronę, a obok są ekstrema finansowania, otwarte pozycje i monitor bazy. Szereguje kontrakty wieczyste według tego, ile kosztuje ich trzymanie, a to pytanie, na które skaner cen nigdy nie odpowiada.",
-        "menuLabel": "Domyślny"
+        "menuLabel": "Domyślny",
+        "tagline": "Ile kosztuje trzymanie każdego perpa.",
+        "description": "Domyślny pulpit futures: macierz finansowania zajmuje szeroką stronę, a obok są ekstrema finansowania, otwarte pozycje i monitor bazy. Szereguje kontrakty wieczyste według tego, ile kosztuje ich trzymanie, a to pytanie, na które skaner cen nigdy nie odpowiada."
+      },
+      "perps-scalping": {
+        "name": "Scalping na perpach",
+        "menuLabel": "Scalping",
+        "tagline": "Arkusz i transakcje, od góry do dołu.",
+        "description": "Do transakcji, które trwają minuty. Arkusz zleceń ma własną kolumnę, panel zlecenia stoi nad transakcjami, a nad wykresem leci odliczanie do następnej płatności finansowania."
+      },
+      "perps-carry": {
+        "name": "Finansowanie",
+        "tagline": "Ile daje trzymanie, tutaj i gdzie indziej.",
+        "description": "Do perpa, którego chcesz potrzymać. Następna płatność, bieżąca stawka i to, ile twoja pozycja płaci albo zarabia, stoją nad wykresem. Obok kontrakty, które płacą najwięcej i najmniej, oraz to, jak daleko każdy perp jest od ceny spot."
+      },
+      "perps-risk": {
+        "name": "Likwidacje",
+        "tagline": "Gdzie wyrzuciło innych, i twoje własne limity.",
+        "description": "Mapa likwidacji zajmuje miejsce wykresu: świece, a na nich każde wymuszone wyjście z ostatnich dni. Obok są twój depozyt i twoje limity, a limity zmienisz od razu na miejscu."
+      },
+      "dex-terminal": {
+        "name": "Terminal DEX",
+        "menuLabel": "Domyślny",
+        "tagline": "Wykres, pula i swap. Bez zmyślonego arkusza zleceń.",
+        "description": "Domyślny układ on-chain: wykres nad statystykami puli, wstęga on-chain obok, oraz ticket swapa nad trasą agregatora, więc poślizg cenowy ma podaną przyczynę. Nie ma kolumny z arkuszem zleceń: głębokość wyliczona z puli jest syntetyczna, więc jej nie pokazujemy."
       },
       "dex-discovery": {
         "name": "Odkrywanie DEX",
+        "menuLabel": "Domyślny",
         "tagline": "Wybierz blockchain, potem pulę.",
-        "description": "Domyślny pulpit on-chain: pasek blockchainów z gas i płynnością, pule uszeregowane według wolumenu względem płynności nad wykresem przepływu, oraz wybrana pula po prawej, jedno kliknięcie od jej wykresu i swapa. Blockchainy, dla których nie masz konektora, nigdy się nie pojawiają.",
-        "menuLabel": "Domyślny"
-      },
-      "equities-discovery": {
-        "name": "Odkrywanie akcji",
-        "tagline": "Dzień sesyjny, według kalendarza, który nim rządzi.",
-        "description": "Domyślny pulpit akcji: gdzie teraz jest sesja, kto publikuje wyniki i kiedy, oraz jakie publikacje makro są zaplanowane, z liderami rynku i kanałem wiadomości obok. Zegar pochodzi z kalendarza brokera, więc święta i skrócone sesje są uwzględnione poprawnie.",
-        "menuLabel": "Domyślny"
-      },
-      "spot-research": {
-        "name": "Analiza Spot",
-        "tagline": "Powód przed panelem transakcyjnym.",
-        "description": "Dla pozycji trzymanych dłużej niż jedną sesję: wykres nad dossier pary, wiadomości samej pary obok, oraz ticket wyceniony w walucie kwotowanej nad odpowiednikami sektora. Bez arkusza zleceń, więc żaden strumień głębokości się nie otwiera.",
-        "menuLabel": "Analiza"
-      },
-      "perps-carry": {
-        "name": "Perps Carry",
-        "tagline": "Ile kosztuje Cię następna wypłata finansowania.",
-        "description": "Dla kontraktu wieczystego, który zamierzasz trzymać: pasek finansowania nad wykresem z odliczaniem, aktualną i przewidywaną stopą oraz tym, ile płaci lub zarabia Twoja pozycja, otwarte kontrakty poniżej, oraz arkusz zleceń nad panelem transakcyjnym uwzględniającym dźwignię.",
-        "menuLabel": "Carry"
-      },
-      "perps-risk": {
-        "name": "Ryzyko Perpsów",
-        "tagline": "Gdzie pozycja umiera, i limity, które to zatrzymują.",
-        "description": "Ta sama para odczytana jako ekspozycja: wykres nad mapą likwidacji, kondycja marginesu nad Twoją kontrolą ryzyka, i panel transakcyjny po prawej. Limity są edytowalne na miejscu, więc limit wielkości zmienia się tam, gdzie zawierana jest transakcja, a nie w Ustawieniach.",
-        "menuLabel": "Ryzyko"
+        "description": "Wybierz sieć i zobacz jej pule jako mapę: duże, gdy dużo się w nich handluje, w kolorze swojego dnia. Kliknij jedną, a obok pojawią się jej liczby i pieniądze, które przez nią płyną, o klik od wykresu i swapu."
       },
       "dex-liquidity": {
         "name": "Płynność DEX",
+        "menuLabel": "Płynność",
         "tagline": "Twój zakres, Twoje opłaty, Twoja strata nietrwała.",
-        "description": "Strona dostawcy płynności w puli: wykres z Twoim zakresem na nim, naliczone opłaty i wynikający z nich APR, czas w zakresie, oraz strata nietrwała mierzona względem zwykłego trzymania. Edytor zakresu znajduje się obok, więc pozycja jest rebalansowana bez opuszczania wykresu.",
-        "menuLabel": "Płynność"
+        "description": "Strona dostawcy płynności w puli: wykres z Twoim zakresem na nim, naliczone opłaty i wynikający z nich APR, czas w zakresie, oraz strata nietrwała mierzona względem zwykłego trzymania. Edytor zakresu znajduje się obok, więc pozycja jest rebalansowana bez opuszczania wykresu."
       },
       "dex-cross-chain": {
         "name": "DEX Cross-Chain",
+        "menuLabel": "Cross-Chain",
         "tagline": "Ten sam token, każdy blockchain, gas wliczony.",
-        "description": "Panel do przemieszczania się między blockchainami: ranking blockchainów wycenia token wszędzie z gas wliczonym do sumy, trasa mostu podaje jego opłatę i ile to trwa, a transfery wciąż się potwierdzające stoją obok ze swoim bieżącym etapem.",
-        "menuLabel": "Cross-Chain"
+        "description": "Panel do przemieszczania się między blockchainami: ranking blockchainów wycenia token wszędzie z gas wliczonym do sumy, trasa mostu podaje jego opłatę i ile to trwa, a transfery wciąż się potwierdzające stoją obok ze swoim bieżącym etapem."
+      },
+      "memecoin-discovery": {
+        "name": "Odkrywanie memecoinów",
+        "menuLabel": "Domyślny",
+        "tagline": "Nowe, przed graduacją, po graduacji i te duże.",
+        "description": "Tablica launchpadu: zmintowane w ostatniej godzinie, wspinające się po krzywej bondingu wraz z postępem do progu graduacji, przeniesione do prawdziwej puli oraz duże kapitalizacje, które przetrwały swój cykl. Każdy wiersz niesie kapitalizację, płynność i kupna przeciw sprzedażom, a kliknięcie otwiera wykres tokena i zlecenie swapu."
+      },
+      "memecoin-terminal": {
+        "name": "Terminal memecoinów",
+        "menuLabel": "Domyślny",
+        "tagline": "Wykres, kto kupuje i kto może jeszcze mintować.",
+        "description": "Wykres nad transakcjami tego coina. Obok jego liczby, to, co kontrola bezpieczeństwa mówi o jego twórcy, i pula, w której się nim handluje. Panel zlecenia jest po prawej, a pod nim twoje pozycje. Arkusza zleceń nie ma, bo te coiny go nie mają."
+      },
+      "memecoin-sniper": {
+        "name": "Sniper memecoinów",
+        "menuLabel": "Sniper",
+        "tagline": "Nowe coiny po lewej, panel zlecenia po prawej.",
+        "description": "Zbudowany do grania launchy: nowe minty i drabina graduacji zostają na ekranie, a wykres, pasek przepływu i zlecenie swapu wypełniają resztę. Panel bezpieczeństwa siedzi pod zleceniem, bo prawo mintowania to ostatnia rzecz, którą warto sprawdzić przed zleceniem."
+      },
+      "memecoin-social": {
+        "name": "Memecoiny i X",
+        "tagline": "Co mówią ludzie, obok tego, co robi cena.",
+        "description": "X otwiera się na coinie, który oglądasz, i zmienia się razem z nim, tuż obok wykresu. Panel zlecenia i kontrola bezpieczeństwa są pod ręką, więc czytasz, sprawdzasz i kupujesz bez wychodzenia z okna."
+      },
+      "equities-terminal": {
+        "name": "Terminal Akcji",
+        "menuLabel": "Domyślny",
+        "tagline": "Wykres, dzień na giełdzie i panel zlecenia.",
+        "description": "Domyślny układ akcji: zegar sesji prowadzi, potem wykres z transakcjami i pozycjami pod spodem, oraz pasek niosący kwotowania Level 1 nad panelem transakcyjnym i wiadomościami o symbolu. Poza zwykłymi godzinami zegar to sygnalizuje, a panel transakcyjny staje się tylko limitowy."
+      },
+      "equities-news": {
+        "name": "Wiadomości i wyniki",
+        "tagline": "Kto podaje wyniki i co to zrobiło z ceną.",
+        "description": "Do handlu według kalendarza. Po lewej wiadomości o tej spółce i to, kto następny poda wyniki, pośrodku wykres nad danymi gospodarczymi dnia, po prawej panel zlecenia."
+      },
+      "equities-discovery": {
+        "name": "Odkrywanie akcji",
+        "menuLabel": "Domyślny",
+        "tagline": "Kto podaje wyniki, co dziś wychodzi i co się ruszyło.",
+        "description": "Domyślny pulpit akcji: gdzie teraz jest sesja, kto publikuje wyniki i kiedy, oraz jakie publikacje makro są zaplanowane, z liderami rynku i kanałem wiadomości obok. Zegar pochodzi z kalendarza brokera, więc święta i skrócone sesje są uwzględnione poprawnie."
       },
       "equities-company": {
         "name": "Spółka Giełdowa",
+        "menuLabel": "Spółka",
         "tagline": "Biznes stojący za tickerem.",
-        "description": "Do trzymania akcji, a nie handlu nią: wykres nad wyceną, wzrostem, marżami, kolejnym katalizatorem i zakresem analityków, z wiadomościami o symbolu obok i Twoją pozycją nad panelem transakcyjnym.",
-        "menuLabel": "Spółka"
+        "description": "Do trzymania akcji, a nie handlu nią: wykres nad wyceną, wzrostem, marżami, kolejnym katalizatorem i zakresem analityków, z wiadomościami o symbolu obok i Twoją pozycją nad panelem transakcyjnym."
       },
-      "prediction-race": {
-        "name": "Wyścig Prognoz",
-        "tagline": "Każdy wynik wyceniony, a marża podana.",
-        "description": "Dla wydarzenia z zestawem wyników, a nie dwiema stronami: nagłówek z liczbą wyników i marżą, wykres skumulowanych udziałów, oraz ranking, który wycenia każdy wynik i pozwala postawić prosto z wiersza. Koszyk sumuje się do marży, więc obstawienie całego zestawu wyraźnie nie jest darmowymi pieniędzmi.",
-        "menuLabel": "Wyścig"
+      "prediction-terminal": {
+        "name": "Terminal Prognoz",
+        "menuLabel": "Domyślny",
+        "tagline": "Pytanie, zasady, a potem szanse.",
+        "description": "Na górze wydarzenie, szanse każdej odpowiedzi na jednym wykresie, a pod nim nagłówki, które je poruszyły. Panel zlecenia mówi przed zakupem, ile najwięcej możesz wygrać i stracić, a zasady, które rozstrzygają wynik, stoją obok."
+      },
+      "prediction-discovery": {
+        "name": "Odkrywanie predykcji",
+        "menuLabel": "Domyślny",
+        "tagline": "Każde otwarte pytanie, według tematu.",
+        "description": "Pulpit startowy stworzony dla kontraktów na zdarzenia: kategorie nad tym, co rozliczy się najwcześniej, pulpit wydarzeń pośrodku, a okna krypto w górę lub w dół nad największymi ruchami szans. Zainstaluj giełdę predykcji, taką jak Kalshi lub Polymarket, aby go wypełnić."
       },
       "prediction-crypto-updown": {
         "name": "Krypto W górę/W dół",
-        "tagline": "Każde otwarte okno, względem bieżącej ceny spot.",
-        "description": "Cykliczne kontrakty kryptowalutowe obu giełd w jednej tabeli: Kalshi otwiera piętnastominutowe okno na pięciu aktywach, Polymarket godzinowe i dzienne na czterech. Każdy wiersz zawiera odniesienie rozliczeniowe, kurs spot na żywo, odległość między nimi oraz to, co z pozostałego czasu wynika z dyfuzji bez dryfu przy ostatniej zrealizowanej zmienności, dzięki czemu kursy mają do czego być porównane.",
-        "menuLabel": "Krypto W górę/W dół"
+        "menuLabel": "Krypto W górę/W dół",
+        "tagline": "W górę czy w dół, obok ceny na żywo.",
+        "description": "Czy Bitcoin będzie wyżej na koniec najbliższych piętnastu minut, najbliższej godziny albo dnia? Szanse stoją obok ceny na żywo, więc widzisz, ile jeszcze brakuje, a duży wykres i transakcje są tuż obok. Wymaga Kalshi albo Polymarket."
+      },
+      "prediction-race": {
+        "name": "Wyścig Prognoz",
+        "menuLabel": "Wyścig",
+        "tagline": "Wszyscy w wyścigu, na jednym wykresie.",
+        "description": "Do wydarzeń z wieloma możliwymi zwycięzcami. Jeden wykres rysuje wszystkich, więc widzisz, kto kogo dogania, a lista obok ma cenę każdego. Wybierz kilku i kup ich razem."
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "Domyślny",
-        "tagline": "Kolekcja jako księga zleceń, a nie galeria.",
+        "tagline": "Floor jako wykres, wystawione sztuki jako arkusz.",
         "description": "Wykres floora, a obok dwustronna drabinka, w której wystawione przedmioty i oferty na kolekcję to prawdziwa głębokość. Siatka przedmiotów, wstęga sprzedaży i floory cech dzielą zakładki pod wykresem."
       },
       "nft-collector": {
@@ -4719,32 +4683,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "Domyślny",
-        "tagline": "Co się rusza na rynkach NFT.",
-        "description": "Kolekcje uszeregowane według wolumenu z ruchami floora obok, filtr blockchainów, przegląd całego rynku, świeże minty i wstęga wielorybów."
+        "tagline": "Co się ruszyło w kolekcjach NFT.",
+        "description": "Kolekcje z 90 dniami ich ceny floor, sieć po sieci. Obok floory, które się ruszyły, dokąd poszły pieniądze, nowe minty i największe sprzedaże."
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Flow",
-        "tagline": "Wstęga na całą szerokość.",
+        "tagline": "Największe sprzedaże, gdy tylko się dzieją.",
         "description": "Sprzedaże wielorybów ze wszystkich zaindeksowanych kolekcji, a obok ruchy floora i tabela rankingowa."
-      },
-      "memecoin-discovery": {
-        "name": "Odkrywanie memecoinów",
-        "tagline": "Cztery kolumny, po jednej na każdy etap krzywej.",
-        "description": "Tablica launchpadu: zmintowane w ostatniej godzinie, wspinające się po krzywej bondingu wraz z postępem do progu graduacji, przeniesione do prawdziwej puli oraz duże kapitalizacje, które przetrwały swój cykl. Każdy wiersz niesie kapitalizację, płynność i kupna przeciw sprzedażom, a kliknięcie otwiera wykres tokena i zlecenie swapu.",
-        "menuLabel": "Domyślny"
-      },
-      "memecoin-terminal": {
-        "name": "Terminal memecoinów",
-        "tagline": "Kapitalizacja, przepływ i kto wciąż może mintować.",
-        "description": "Domyślny układ dla memecoinów: wykres nad paskiem przepływu, który zestawia kupna ze sprzedażami na czterech horyzontach, podaż i liczba holderów pośrodku, audyt deployera pod spodem, a zlecenie swapu po prawej. Bez arkusza zleceń: krzywa bondingu go nie ma.",
-        "menuLabel": "Domyślny"
-      },
-      "memecoin-sniper": {
-        "name": "Sniper memecoinów",
-        "tagline": "Krzywa po lewej, zlecenie po prawej.",
-        "description": "Zbudowany do grania launchy: nowe minty i drabina graduacji zostają na ekranie, a wykres, pasek przepływu i zlecenie swapu wypełniają resztę. Panel bezpieczeństwa siedzi pod zleceniem, bo prawo mintowania to ostatnia rzecz, którą warto sprawdzić przed zleceniem.",
-        "menuLabel": "Sniper"
       }
     },
     "traderTypes": {
@@ -4906,7 +4852,8 @@
     "ownCopyTitle": "Twoja kopia jest osobna",
     "ownCopyBody": "Zmiany u ciebie zostają u ciebie.",
     "browseTemplates": "Przeglądaj sklep z obszarami",
-    "anyScreen": "Dowolny ekran"
+    "anyScreen": "Dowolny ekran",
+    "needsDesktop": "Wymaga aplikacji na komputer"
   },
   "notifications": {
     "newFlow": "Nowy przepływ",
@@ -8469,7 +8416,9 @@
     "paneMoved": "Przeniesiono: {{pane}}",
     "panesMoved": "Przeniesiono razem z kartami: {{pane}}",
     "paneOnItsOwn": "{{pane}} to teraz osobny panel",
-    "paneAdded": "Dodano: {{pane}}"
+    "paneAdded": "Dodano: {{pane}}",
+    "boardOpened": "Otwarto: {{board}}",
+    "boardChanged": "Zmieniono układ"
   },
   "aiSwitch": {
     "title": "Kto odpowiada",

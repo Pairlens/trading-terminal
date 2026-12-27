@@ -2872,7 +2872,7 @@
   "layout": {
     "workspaces": "Không gian làm việc",
     "panes": "Panel",
-    "presets": "Mẫu dựng sẵn",
+    "presets": "Bảng có sẵn",
     "browseStore": "Duyệt Workspace Store",
     "workspaceStore": "Workspace Store",
     "browseStoreSubtitle": "Bố cục dựng sẵn",
@@ -2888,8 +2888,6 @@
     "gridRight": "Phải",
     "gridAbove": "Trên",
     "gridBelow": "Dưới",
-    "resetConfirmTitle": "Đặt lại mặc định",
-    "resetConfirmDescription": "Thao tác này sẽ thay thế bố cục hiện tại của bạn bằng mẫu mặc định. Mọi sắp xếp tùy chỉnh sẽ bị mất.",
     "emptyPlaceholder": "Thêm một panel",
     "searchPairs": "Tìm cặp giao dịch...",
     "searchPanes": "Tìm panel",
@@ -4376,258 +4374,224 @@
     "mineSub": "Không gian làm việc bạn đã chia sẻ",
     "noResultsTitle": "Không có gì khớp",
     "templates": {
-      "ai-research-desk": {
-        "name": "Bàn Nghiên Cứu AI",
-        "tagline": "Biểu đồ nằm giữa tin tức mã và bảng tin toàn cầu.",
-        "description": "Ghép một biểu đồ với luồng tin tức theo mã và luồng tin toàn cầu, cho giao dịch theo sự kiện xúc tác, nơi câu chuyện đằng sau quan trọng không kém dữ liệu giá. Trợ lý AI luôn nằm ở dock, nên vẫn trong tầm tay ở đây mà không chiếm cột nào."
-      },
-      "chart-analysis": {
-        "name": "Phân Tích Biểu Đồ",
-        "tagline": "Biểu đồ và dữ liệu bên trái, thực thi bên phải.",
-        "description": "Một cách chia hướng nghiên cứu: biểu đồ, dữ liệu và rủi ro bên trái; sổ lệnh và phiếu đặt lệnh bên phải.",
-        "menuLabel": "Phân Tích"
-      },
-      "chart-focus": {
-        "name": "Tập Trung Biểu Đồ",
-        "tagline": "Một biểu đồ lớn duy nhất với dữ liệu dạng tab bên dưới.",
-        "description": "Một bố cục một cột cho biểu đồ không gian tối đa, với vị thế, nhật ký dữ liệu và phiếu đặt lệnh được gói gọn trong dải tab bên dưới.",
-        "menuLabel": "Tập Trung Biểu Đồ"
-      },
       "classic-terminal": {
         "name": "Thực Thi Spot",
-        "tagline": "Giá mua và bán tốt nhất trên mọi sàn bạn đã kết nối.",
-        "description": "Bố cục spot mặc định: biểu đồ với dòng giao dịch và vị thế bên dưới, và một dải dẫn đầu bằng bảng xếp hạng đa sàn phía trên sổ lệnh và phiếu đặt lệnh.",
-        "menuLabel": "Mặc định"
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, sổ lệnh và phiếu lệnh, sàn rẻ nhất ở trên cùng.",
+        "description": "Bố cục spot mặc định: biểu đồ với dòng giao dịch và vị thế bên dưới, và một dải dẫn đầu bằng bảng xếp hạng đa sàn phía trên sổ lệnh và phiếu đặt lệnh."
       },
-      "command-center": {
-        "name": "Trung Tâm Chỉ Huy 4K",
-        "tagline": "Trung tâm chỉ huy đầy đủ cho màn hình 4K.",
-        "description": "Mọi thứ trên màn hình cho một màn hình 4K: sổ lệnh và thông tin cặp, biểu đồ với thanh rủi ro, vị thế phía trên tin tức về cặp, và một cột phiếu đặt lệnh."
+      "scalpers-cockpit": {
+        "name": "Scalping",
+        "tagline": "Sổ lệnh từ trên xuống dưới, giao dịch ngay dưới phiếu lệnh.",
+        "description": "Dành cho các lệnh chỉ kéo dài vài phút. Sổ lệnh chiếm trọn một cột nên bạn thấy được nhiều hơn hẳn, còn các giao dịch chạy ngay dưới phiếu lệnh, đúng chỗ bạn đang nhìn khi mua."
+      },
+      "swing-overview": {
+        "name": "Swing trading",
+        "tagline": "Mọi thứ bạn cần để giữ lệnh một tuần.",
+        "description": "Biểu đồ, các con số phía sau đồng coin, từng khung thời gian đang chỉ hướng nào và những gì đang được viết về nó. Phía trên phiếu lệnh là nên mua bao nhiêu để nếu sai, bạn chỉ mất đúng mức mình đã chọn. Cố ý không có sổ lệnh: với lệnh giữ nhiều ngày, nó phần lớn chỉ là nhiễu."
+      },
+      "order-flow": {
+        "name": "Dòng lệnh",
+        "tagline": "Các lệnh lớn đang chờ ở đâu, và ai đang khớp chúng.",
+        "description": "Bản đồ nhiệt thanh khoản dưới biểu đồ cho thấy các lệnh lớn đã nằm chờ ở đâu. Bên cạnh, độ sâu và sổ lệnh cho thấy những gì đang có, còn các giao dịch lớn trên tối đa tám sàn cho thấy ai đang lấy đi."
       },
       "cross-venue-desk": {
-        "name": "Bàn Đa Sàn",
-        "tagline": "Một cặp, mọi sàn, giá tốt nhất ở trên cùng.",
-        "description": "Được xây dựng quanh bảng Giá đa sàn: cặp đang xem được niêm yết trên mọi sàn có giao dịch nó, sắp xếp theo giá để mức khớp tốt nhất nằm ở hàng đầu tiên. Bên cạnh là biểu đồ và dòng giao dịch, cùng sổ lệnh và phiếu đặt lệnh sẵn sàng tận dụng chênh lệch."
+        "name": "Giá tốt nhất",
+        "tagline": "Một đồng coin trên mọi sàn, rẻ nhất trước.",
+        "description": "Cùng một cặp trên mọi sàn có niêm yết, trực tiếp và xếp theo giá. Nhấp vào một dòng, biểu đồ, sổ lệnh và phiếu lệnh sẽ chuyển sang sàn đó."
       },
-      "day-trader-pro": {
-        "name": "Day Trader Pro",
-        "tagline": "Quét, xem biểu đồ và giao dịch trong phiên.",
-        "description": "Một bàn làm việc ba cột cân bằng: bộ quét thị trường bên trái, biểu đồ lớn ở giữa, và sổ lệnh cùng phiếu đặt lệnh và vị thế mở bên phải. Công cụ hằng ngày cho giao dịch crypto năng động."
+      "news-trading": {
+        "name": "Giao dịch theo tin",
+        "tagline": "Tiêu đề trước, biểu đồ ngay bên cạnh.",
+        "description": "Những gì vừa được đăng về đồng coin này, bên trên các số liệu kinh tế còn công bố trong hôm nay. Biểu đồ nằm cạnh cả hai, sổ lệnh và phiếu lệnh luôn sẵn sàng khi có tin."
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "Biểu đồ on-chain, swap và giao dịch trực tiếp.",
-        "description": "Được tạo ra để săn lùng on-chain: một biểu đồ với phiếu swap, mọi giao dịch trong pool ngay khi được xác nhận, và các cặp bạn vừa xem. Định tuyến swap qua một bộ kết nối DEX như Jupiter."
+      "chart-and-x": {
+        "name": "Biểu đồ và X",
+        "tagline": "X bên cạnh biểu đồ, về đúng thứ bạn đang giao dịch.",
+        "description": "X mở theo cặp bạn đang xem và đổi cùng với nó, nên bạn đọc được mọi người nói gì trong khi nhìn giá đang làm gì. Sổ lệnh và phiếu lệnh nằm bên phải. Trang web nào khác cũng dùng được."
       },
-      "dex-terminal": {
-        "name": "Terminal DEX",
-        "tagline": "Giao dịch on-chain mà không cần sổ lệnh giả.",
-        "description": "Bố cục on-chain mặc định: biểu đồ nằm trên thống kê pool, dải giao dịch on-chain bên cạnh, và một phiếu swap nằm trên tuyến định tuyến của bộ tổng hợp để mức trượt giá có nguyên nhân được nêu rõ. Không có cột sổ lệnh: độ sâu suy ra từ pool mang tính tổng hợp nhân tạo, nên không được hiển thị.",
-        "menuLabel": "Mặc định"
+      "three-timeframes": {
+        "name": "Ba khung thời gian",
+        "tagline": "Ngày, bốn giờ, và biểu đồ của riêng bạn.",
+        "description": "Cùng một thị trường ba lần. Khung ngày và bốn giờ nằm bên trái, biểu đồ lớn là của bạn, với khung thời gian và nét vẽ của bạn. Đổi cặp thì cả ba cùng đổi theo."
       },
       "dual-charts": {
-        "name": "Biểu Đồ Đôi",
-        "tagline": "Hai biểu đồ cạnh nhau.",
-        "description": "Hai khung biểu đồ độc lập cạnh nhau. Mỗi khung giữ riêng thị trường, khung thời gian và loại biểu đồ của mình. Đặt một cặp khác cho mỗi khung bằng bộ chọn cặp của nó.",
-        "menuLabel": "Biểu Đồ Đôi"
+        "name": "Hai biểu đồ",
+        "tagline": "Hai thị trường, cạnh nhau.",
+        "description": "Hai biểu đồ không liên quan gì đến nhau: mỗi cái giữ thị trường, khung thời gian và nét vẽ riêng. Nhấp vào cặp trên biểu đồ để đổi."
       },
-      "equities-desk": {
-        "name": "Bàn Cổ Phiếu",
-        "tagline": "Giao dịch cổ phiếu với bộ quét, biểu đồ và vị thế.",
-        "description": "Một bố cục giao dịch cổ phiếu: bộ quét thị trường, một biểu đồ, vị thế mở, và bảng tin. Kết nối plugin broker Alpaca để truyền trực tiếp cổ phiếu Mỹ và định tuyến lệnh."
+      "quad-charts": {
+        "name": "Bốn biểu đồ",
+        "tagline": "Bốn thị trường cùng lúc.",
+        "description": "Bốn biểu đồ xếp thành lưới, mỗi cái có thị trường, khung thời gian và nét vẽ riêng. Tiện để để mắt tới những cặp bạn theo dõi trong khi làm việc ở chỗ khác."
       },
-      "equities-terminal": {
-        "name": "Terminal Cổ Phiếu",
-        "tagline": "Đồng hồ phiên phía trên biểu đồ, Level 1 phía trên phiếu đặt lệnh.",
-        "description": "Bố cục cổ phiếu mặc định: đồng hồ phiên dẫn đầu, sau đó là biểu đồ với giao dịch và vị thế bên dưới, và một dải mang báo giá Level 1 phía trên phiếu đặt lệnh và luồng tin theo mã. Ngoài giờ giao dịch chính thức, đồng hồ sẽ báo rõ điều đó, và phiếu đặt lệnh chuyển sang chỉ nhận lệnh giới hạn.",
-        "menuLabel": "Mặc định"
+      "chart-focus": {
+        "name": "Chỉ biểu đồ",
+        "tagline": "Một biểu đồ, cả cửa sổ.",
+        "description": "Để vẽ, để suy nghĩ, hoặc để chia sẻ màn hình. Không có gì khác ngoài biểu đồ."
+      },
+      "bitcoin": {
+        "name": "Bitcoin từ mọi phía",
+        "tagline": "Đồng coin, hợp đồng perp, thanh lý và các kèo cược.",
+        "description": "Một thị trường, đọc theo năm cách. Biểu đồ spot, chi phí giữ hợp đồng perp, nơi những người dùng đòn bẩy bị buộc phải thoát, mọi người đang cược gì cho vài phút tới, và quyền chọn dự kiến giá sẽ đi xa đến đâu. Kèm tin tức và phiếu lệnh bên cạnh."
       },
       "home-pulse": {
         "name": "Khám Phá Spot",
+        "menuLabel": "Mặc định",
         "tagline": "Mở ra với những gì đã biến động, và vì sao.",
-        "description": "Bảng trang chủ spot: bên trái là nhịp đập thị trường, Fear & Greed và các lĩnh vực, ở giữa là các mã biến động mạnh, bên phải là danh sách theo dõi của bạn phía trên tin tức. Mọi thứ trên đó hoạt động mà không cần tài khoản.",
-        "menuLabel": "Mặc định"
+        "description": "Bảng trang chủ spot: bên trái là nhịp đập thị trường, Fear & Greed và các lĩnh vực, ở giữa là các mã biến động mạnh, bên phải là danh sách theo dõi của bạn phía trên tin tức. Mọi thứ trên đó hoạt động mà không cần tài khoản."
       },
-      "laptop-focus": {
-        "name": "Tập Trung Laptop",
-        "tagline": "Bố cục một cột theo chiều dọc được tinh chỉnh cho laptop.",
-        "description": "Một bố cục dọc, gọn gàng vừa với màn hình laptop: biểu đồ ở trên, dải tab dữ liệu, và một thanh rủi ro mảnh."
+      "all-markets": {
+        "name": "Mọi thị trường",
+        "tagline": "Hôm nay có gì biến động, bất kể là gì.",
+        "description": "Một trang cho mọi thứ terminal đọc được: các coin biến động, các perp trả nhiều nhất, các tỷ lệ cược vừa đổi, các memecoin sắp tốt nghiệp, và tin tức phía sau."
       },
-      "laptop-split": {
-        "name": "Chia Đôi Laptop",
-        "tagline": "Biểu đồ và dữ liệu bên trái, phiếu đặt lệnh bên phải, vừa cỡ laptop.",
-        "description": "Một cách chia hai cột vừa cỡ laptop: biểu đồ, vị thế và rủi ro bên trái, phiếu đặt lệnh bên phải."
-      },
-      "market-discovery": {
-        "name": "Khám Phá Thị Trường",
-        "tagline": "Tìm ra thứ đang biến động trước khi bạn vào lệnh.",
-        "description": "Một bảng khám phá thuần túy: bộ quét thị trường, các mã biến động mạnh nhất, bản đồ nhiệt theo lĩnh vực, danh sách theo dõi của bạn, và đồng hồ đo Sợ hãi & Tham lam. Không biểu đồ, không phiếu đặt lệnh, chỉ để săn tìm cơ hội tiếp theo."
+      "portfolio-command": {
+        "name": "Tiền của tôi",
+        "tagline": "Những gì bạn có, trước những gì bạn có thể mua.",
+        "description": "Mọi thứ bạn đang giữ trên các tài khoản đã kết nối, cộng lại. Bên cạnh là vị thế đang mở, giới hạn trong ngày của bạn và tất cả thật ra là bao nhiêu kèo khác nhau."
       },
       "markets-board": {
-        "name": "Bảng Thị Trường",
-        "tagline": "Chỉ bộ quét thị trường, toàn màn hình.",
-        "description": "Bộ quét thị trường rộng hết cỡ, cách đơn giản nhất để duyệt và sắp xếp mọi cặp có thể giao dịch.",
-        "menuLabel": "Thị trường"
+        "name": "Bộ quét",
+        "tagline": "Mọi thị trường hiện có, sẵn sàng để lọc.",
+        "description": "Danh sách đầy đủ các thị trường từ mọi sàn bạn dùng, có tìm kiếm, bộ lọc và sắp xếp. Danh sách theo dõi và các cặp vừa mở nằm ngay bên cạnh."
       },
-      "markets-overview": {
-        "name": "Tổng Quan Thị Trường",
-        "tagline": "Bộ quét bên cạnh các mã biến động mạnh và danh sách theo dõi của bạn.",
-        "description": "Bộ quét thị trường cùng với các mã biến động mạnh nhất và danh sách theo dõi của bạn, một trang chủ cân bằng để tìm và theo dõi cơ hội.",
-        "menuLabel": "Tổng quan"
+      "sector-analysis": {
+        "name": "Bản đồ thị trường",
+        "tagline": "Cả thị trường trong một bức hình.",
+        "description": "Mỗi đồng coin là một ô: to khi giá trị lớn, và mang màu của ngày hôm nay. Các lĩnh vực nằm bên dưới, còn bên phải là những đồng tăng và giảm mạnh nhất."
       },
       "news-board": {
-        "name": "Bảng Tin Tức",
-        "tagline": "Thị trường bên cạnh các mã biến động mạnh và luồng tin tức.",
-        "description": "Bộ quét thị trường bên cạnh các mã biến động mạnh nhất và luồng tin tức trực tiếp, một căn cứ cho giao dịch theo sự kiện xúc tác.",
-        "menuLabel": "Tin tức"
+        "name": "Tin tức",
+        "tagline": "Chuyện gì đã xảy ra, và sắp xảy ra.",
+        "description": "Tin tức như một trang để đọc, có lịch kinh tế bên cạnh để không sự kiện nào làm bạn bất ngờ, và danh sách theo dõi để xem nó tác động ra sao."
       },
       "perps-terminal": {
         "name": "Terminal Perps",
-        "tagline": "Bàn futures: vị thế kèm giá mark và giá thanh lý.",
-        "description": "Bố cục mặc định cho hợp đồng tương lai vĩnh cửu: một biểu đồ lớn với các tab giao dịch, hợp đồng đang mở (giá vào, giá mark, giá thanh lý) và dữ liệu thị trường bên dưới, bên phải là sổ lệnh nằm trên phiếu đặt lệnh có tính đòn bẩy.",
-        "menuLabel": "Mặc định"
-      },
-      "portfolio-command": {
-        "name": "Chỉ Huy Danh Mục",
-        "tagline": "Số dư, vị thế và rủi ro trong nháy mắt.",
-        "description": "Một buồng lái lấy tài khoản làm trung tâm: phân bổ danh mục của bạn, vị thế mở, giới hạn rủi ro trực tiếp, và một danh sách theo dõi để để mắt tới phần còn lại của sổ lệnh. Dành cho việc quản lý những gì bạn đã nắm giữ."
-      },
-      "prediction-terminal": {
-        "name": "Terminal Dự Đoán",
-        "tagline": "Câu hỏi trước, tỷ lệ cược sau.",
-        "description": "Bố cục thị trường dự đoán mặc định: phần đầu trang sự kiện phía trên một biểu đồ xác suất, với các tiêu đề tin tức đã tác động đến nó bên dưới, sổ lệnh và một phiếu đặt lệnh nêu rõ mức thắng tối đa và mức lỗ tối đa trước khi bạn đặt cược, và các kết quả lân cận bên phải.",
-        "menuLabel": "Mặc định"
-      },
-      "prediction-discovery": {
-        "name": "Khám phá thị trường dự đoán",
-        "tagline": "Duyệt các thị trường sự kiện đang mở, không phải danh mục cặp giao dịch.",
-        "description": "Một bảng trang chủ được xây dựng cho hợp đồng sự kiện: danh mục phía trên những gì sắp tất toán, bảng sự kiện ở giữa, và các khung crypto lên hoặc xuống phía trên những biến động tỷ lệ lớn nhất. Cài một sàn dự đoán như Kalshi hoặc Polymarket để lấp đầy nó.",
-        "menuLabel": "Mặc định"
-      },
-      "quad-charts": {
-        "name": "Bốn Biểu Đồ",
-        "tagline": "Lưới biểu đồ 2×2.",
-        "description": "Bốn biểu đồ độc lập trong một lưới 2×2, một buồng lái đa biểu đồ đầy đủ để theo dõi nhiều thị trường cùng lúc.",
-        "menuLabel": "Bốn Biểu Đồ"
-      },
-      "quant-signals": {
-        "name": "Tín Hiệu Quant",
-        "tagline": "Nhật ký dữ liệu, bản đồ nhiệt và rủi ro cho giao dịch theo tín hiệu.",
-        "description": "Một bàn làm việc ưu tiên dữ liệu: một biểu đồ kết hợp với nhật ký dữ liệu thô, bản đồ nhiệt thanh khoản, trạng thái rủi ro trực tiếp, và bộ quét thị trường. Dành cho trader đọc dữ liệu giá dưới dạng con số, không phải nến."
-      },
-      "scalpers-cockpit": {
-        "name": "Buồng Lái Scalper",
-        "tagline": "Biểu đồ, sổ lệnh và vào lệnh một chạm. Không gì khác.",
-        "description": "Buồng lái hai cột tối giản cho thực thi nhanh: một biểu đồ bên cạnh sổ lệnh trực tiếp, độ sâu thị trường và một phiếu đặt lệnh. Được tạo ra cho tốc độ trên một màn hình duy nhất."
-      },
-      "sector-analysis": {
-        "name": "Phân Tích Lĩnh Vực",
-        "tagline": "Bộ quét, bản đồ nhiệt, mã biến động và danh sách theo dõi.",
-        "description": "Một bảng khám phá với bản đồ nhiệt theo lĩnh vực ở giữa: bộ quét bên trái, bản đồ nhiệt ở giữa, và các mã biến động mạnh nằm trên danh sách theo dõi của bạn bên phải.",
-        "menuLabel": "Phân tích"
-      },
-      "swing-overview": {
-        "name": "Tổng Quan Swing",
-        "tagline": "Bối cảnh xu hướng với danh sách theo dõi và các mã biến động mạnh.",
-        "description": "Một bố cục điềm tĩnh hơn cho vị thế nhiều ngày: một biểu đồ đầy đủ cùng danh sách theo dõi của bạn, các mã biến động mạnh nhất và thông tin cơ bản của cặp. Đủ bối cảnh để định cỡ một swing mà không có sự ồn ào của bàn thực thi."
-      },
-      "trading": {
-        "name": "Giao Dịch",
-        "tagline": "Sổ lệnh và phiếu đặt lệnh bên cạnh một biểu đồ cao hết khung.",
-        "description": "Một bàn thực thi hai cột: sổ lệnh nằm trên phiếu đặt lệnh bên trái, còn biểu đồ với vị thế và rủi ro chiếm toàn bộ phần chiều rộng còn lại.",
-        "menuLabel": "Giao Dịch"
-      },
-      "triple-charts": {
-        "name": "Ba Biểu Đồ",
-        "tagline": "Một biểu đồ lớn với hai biểu đồ xếp chồng bên cạnh.",
-        "description": "Một biểu đồ chính lớn với hai biểu đồ nhỏ hơn xếp chồng bên phải, mỗi biểu đồ độc lập, để theo dõi một cặp dẫn đầu so với hai cặp khác.",
-        "menuLabel": "Ba Biểu Đồ"
-      },
-      "ultrawide-dashboard": {
-        "name": "Bảng Điều Khiển Ultrawide",
-        "tagline": "Mọi panel trải rộng trên một màn hình ultrawide.",
-        "description": "Một bảng điều khiển bốn cột cho màn hình ultrawide: sổ lệnh, biểu đồ với rủi ro, vị thế và nhật ký dữ liệu, và một cột phiếu đặt lệnh."
-      },
-      "ultrawide-trading": {
-        "name": "Giao Dịch Ultrawide",
-        "tagline": "Sổ lệnh, độ sâu, biểu đồ và thực thi trải suốt chiều rộng.",
-        "description": "Một bố cục thực thi ultrawide: sổ lệnh và độ sâu thị trường bên trái, biểu đồ với vị thế ở giữa, và phiếu đặt lệnh bên phải."
-      },
-      "ultrawide-trading-floor": {
-        "name": "Sàn Giao Dịch Ultrawide",
-        "tagline": "Mọi thứ, ở khắp mọi nơi, cho màn hình lớn.",
-        "description": "Một trung tâm chỉ huy bốn cột lấp đầy màn hình ultrawide hoặc màn hình phụ: bộ quét, biểu đồ, sổ lệnh và độ sâu, và một phiếu đặt lệnh nằm trên các vị thế đang mở của bạn. Bố cục tối đa nhất."
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, sổ lệnh và phiếu lệnh có đòn bẩy.",
+        "description": "Bố cục mặc định cho hợp đồng tương lai vĩnh cửu: một biểu đồ lớn với các tab giao dịch, hợp đồng đang mở (giá vào, giá mark, giá thanh lý) và dữ liệu thị trường bên dưới, bên phải là sổ lệnh nằm trên phiếu đặt lệnh có tính đòn bẩy."
       },
       "perps-discovery": {
         "name": "Khám phá Perps",
-        "tagline": "Quét theo chi phí carry, không phải theo giá.",
-        "description": "Bảng trang chủ futures: ma trận funding chiếm phía rộng, bên cạnh là funding cực trị, hợp đồng mở và theo dõi basis. Nó xếp hạng các perp theo chi phí nắm giữ chúng, câu hỏi mà một bộ quét theo giá không bao giờ trả lời được.",
-        "menuLabel": "Mặc định"
+        "menuLabel": "Mặc định",
+        "tagline": "Giữ mỗi perp tốn bao nhiêu.",
+        "description": "Bảng trang chủ futures: ma trận funding chiếm phía rộng, bên cạnh là funding cực trị, hợp đồng mở và theo dõi basis. Nó xếp hạng các perp theo chi phí nắm giữ chúng, câu hỏi mà một bộ quét theo giá không bao giờ trả lời được."
+      },
+      "perps-scalping": {
+        "name": "Scalping perp",
+        "menuLabel": "Scalping",
+        "tagline": "Sổ lệnh và giao dịch, từ trên xuống dưới.",
+        "description": "Dành cho các lệnh chỉ kéo dài vài phút. Sổ lệnh có cột riêng, phiếu lệnh nằm trên các giao dịch, và đồng hồ đếm ngược đến lần trả funding tiếp theo chạy phía trên biểu đồ."
+      },
+      "perps-carry": {
+        "name": "Funding",
+        "tagline": "Giữ lệnh được trả bao nhiêu, ở đây và nơi khác.",
+        "description": "Cho một perp bạn định giữ. Lần trả tiếp theo, mức hiện tại và số tiền vị thế của bạn trả hoặc nhận nằm trên biểu đồ. Bên cạnh là các hợp đồng trả nhiều nhất và ít nhất, và mỗi perp đang cách giá spot bao xa."
+      },
+      "perps-risk": {
+        "name": "Thanh lý",
+        "tagline": "Nơi người khác bị buộc thoát, và giới hạn của bạn.",
+        "description": "Bản đồ thanh lý thay chỗ biểu đồ: các cây nến, với mọi lần buộc thoát trong những ngày qua vẽ lên trên. Ký quỹ và giới hạn của bạn nằm bên cạnh, và bạn có thể đổi giới hạn ngay tại đó."
+      },
+      "dex-terminal": {
+        "name": "Terminal DEX",
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, pool và swap. Không có sổ lệnh bịa ra.",
+        "description": "Bố cục on-chain mặc định: biểu đồ nằm trên thống kê pool, dải giao dịch on-chain bên cạnh, và một phiếu swap nằm trên tuyến định tuyến của bộ tổng hợp để mức trượt giá có nguyên nhân được nêu rõ. Không có cột sổ lệnh: độ sâu suy ra từ pool mang tính tổng hợp nhân tạo, nên không được hiển thị."
       },
       "dex-discovery": {
         "name": "Khám phá DEX",
+        "menuLabel": "Mặc định",
         "tagline": "Chọn chuỗi trước, rồi đến pool.",
-        "description": "Bảng trang chủ on-chain: một dải chuỗi kèm gas và thanh khoản, các pool xếp hạng theo khối lượng so với thanh khoản phía trên biểu đồ dòng chảy, và pool đang chọn ở bên phải, cách biểu đồ của nó và một lệnh swap chỉ một cú nhấp. Các chuỗi bạn không có bộ kết nối sẽ không bao giờ xuất hiện.",
-        "menuLabel": "Mặc định"
-      },
-      "equities-discovery": {
-        "name": "Khám phá Cổ phiếu",
-        "tagline": "Ngày giao dịch, theo đúng lịch vận hành nó.",
-        "description": "Bảng trang chủ cổ phiếu: phiên giao dịch hiện đang ở đâu, ai báo cáo và khi nào, và các số liệu vĩ mô sắp công bố, với các mã biến động mạnh và luồng tin bên cạnh. Đồng hồ lấy theo lịch của sàn môi giới, nên ngày lễ và ngày làm nửa buổi đều chính xác.",
-        "menuLabel": "Mặc định"
-      },
-      "spot-research": {
-        "name": "Nghiên Cứu Spot",
-        "tagline": "Một lý do trước một phiếu lệnh.",
-        "description": "Dành cho vị thế giữ lâu hơn một phiên: biểu đồ nằm trên hồ sơ cặp, luồng tin tức riêng của cặp bên cạnh, và một phiếu đặt lệnh cỡ báo giá nằm trên các mã cùng lĩnh vực. Không có sổ lệnh, nên không luồng độ sâu nào được mở.",
-        "menuLabel": "Nghiên cứu"
-      },
-      "perps-carry": {
-        "name": "Carry Perps",
-        "tagline": "Lần thu funding tiếp theo tốn của bạn bao nhiêu.",
-        "description": "Dành cho một perp bạn định giữ: dải funding phía trên biểu đồ với bộ đếm ngược, tỷ lệ hiện tại và dự đoán cùng những gì khối lượng của bạn phải trả hay được nhận, hợp đồng đang mở bên dưới, và sổ lệnh nằm trên một phiếu đặt lệnh có tính đến đòn bẩy.",
-        "menuLabel": "Carry"
-      },
-      "perps-risk": {
-        "name": "Rủi Ro Perps",
-        "tagline": "Nơi vị thế kết thúc, và các giới hạn ngăn nó lại.",
-        "description": "Cùng một cặp được đọc như mức độ phơi nhiễm: biểu đồ nằm trên bản đồ thanh lý, sức khỏe ký quỹ phía trên các giới hạn bảo vệ của bạn, và phiếu đặt lệnh bên phải. Các giới hạn có thể chỉnh sửa ngay tại chỗ, nên một mức trần khối lượng được điều chỉnh ngay nơi giao dịch diễn ra thay vì trong Cài đặt.",
-        "menuLabel": "Rủi ro"
+        "description": "Chọn một chain và xem các pool của nó như một tấm bản đồ: to khi giao dịch nhiều, mang màu của ngày hôm nay. Nhấp vào một pool, các con số và dòng tiền chảy qua nó hiện ngay bên cạnh, chỉ cách biểu đồ và lệnh swap một cú nhấp."
       },
       "dex-liquidity": {
         "name": "Thanh Khoản DEX",
+        "menuLabel": "Thanh khoản",
         "tagline": "Khoảng giá của bạn, phí của bạn, tổn thất tạm thời của bạn.",
-        "description": "Phía LP của một pool: biểu đồ có khoảng giá của bạn trên đó, phí đã tích lũy và mức APR mà chúng ngụ ý, thời gian nằm trong khoảng, và tổn thất tạm thời đo so với việc chỉ nắm giữ đơn thuần. Trình chỉnh khoảng giá nằm ngay bên cạnh, nên một vị thế được cân bằng lại mà không cần rời khỏi biểu đồ.",
-        "menuLabel": "Thanh khoản"
+        "description": "Phía LP của một pool: biểu đồ có khoảng giá của bạn trên đó, phí đã tích lũy và mức APR mà chúng ngụ ý, thời gian nằm trong khoảng, và tổn thất tạm thời đo so với việc chỉ nắm giữ đơn thuần. Trình chỉnh khoảng giá nằm ngay bên cạnh, nên một vị thế được cân bằng lại mà không cần rời khỏi biểu đồ."
       },
       "dex-cross-chain": {
         "name": "DEX Đa Chuỗi",
+        "menuLabel": "Đa chuỗi",
         "tagline": "Cùng một token, mọi chuỗi, đã gồm cả gas.",
-        "description": "Một bảng để di chuyển giữa các chuỗi: bảng xếp hạng chuỗi định giá token ở mọi nơi với phí gas đã gộp vào tổng, tuyến cầu nối nêu rõ phí và mất bao lâu, và các giao dịch chuyển tiền vẫn đang xác nhận nằm bên cạnh cùng giai đoạn hiện tại của chúng.",
-        "menuLabel": "Đa chuỗi"
+        "description": "Một bảng để di chuyển giữa các chuỗi: bảng xếp hạng chuỗi định giá token ở mọi nơi với phí gas đã gộp vào tổng, tuyến cầu nối nêu rõ phí và mất bao lâu, và các giao dịch chuyển tiền vẫn đang xác nhận nằm bên cạnh cùng giai đoạn hiện tại của chúng."
+      },
+      "memecoin-discovery": {
+        "name": "Khám phá memecoin",
+        "menuLabel": "Mặc định",
+        "tagline": "Mới, sắp tốt nghiệp, đã tốt nghiệp, và các đồng lớn.",
+        "description": "Bảng launchpad: mint trong một giờ qua, đang leo đường cong bonding kèm tiến độ tới ngưỡng tốt nghiệp, đã chuyển sang pool thật, và những đồng vốn hóa lớn sống qua chu kỳ của chính mình. Mỗi dòng mang vốn hóa, thanh khoản và mua so với bán, bấm vào một dòng là mở biểu đồ và phiếu swap của nó."
+      },
+      "memecoin-terminal": {
+        "name": "Terminal memecoin",
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, ai đang mua, và ai còn có thể mint.",
+        "description": "Biểu đồ nằm trên các giao dịch của đồng coin này. Bên cạnh là các con số, kiểm tra an toàn nói gì về người tạo ra nó, và pool mà nó giao dịch. Phiếu lệnh ở bên phải, vị thế của bạn ở dưới. Không có sổ lệnh, vì những đồng này không có."
+      },
+      "memecoin-sniper": {
+        "name": "Sniper memecoin",
+        "menuLabel": "Sniper",
+        "tagline": "Coin mới bên trái, phiếu lệnh bên phải.",
+        "description": "Dựng để đánh các đợt ra mắt: mint mới và bậc thang tốt nghiệp luôn ở trên màn hình trong khi biểu đồ, dải dòng tiền và phiếu swap lấp phần còn lại. Bảng an toàn nằm dưới phiếu lệnh, vì quyền mint là thứ đáng xem cuối cùng trước khi đặt lệnh."
+      },
+      "memecoin-social": {
+        "name": "Memecoin và X",
+        "tagline": "Mọi người nói gì, bên cạnh giá đang làm gì.",
+        "description": "X mở theo đồng coin bạn đang xem và đổi cùng với nó, ngay cạnh biểu đồ. Phiếu lệnh và kiểm tra an toàn luôn trong tầm tay, nên bạn đọc, kiểm tra và mua mà không cần rời cửa sổ."
+      },
+      "equities-terminal": {
+        "name": "Terminal Cổ Phiếu",
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, phiên giao dịch và phiếu lệnh.",
+        "description": "Bố cục cổ phiếu mặc định: đồng hồ phiên dẫn đầu, sau đó là biểu đồ với giao dịch và vị thế bên dưới, và một dải mang báo giá Level 1 phía trên phiếu đặt lệnh và luồng tin theo mã. Ngoài giờ giao dịch chính thức, đồng hồ sẽ báo rõ điều đó, và phiếu đặt lệnh chuyển sang chỉ nhận lệnh giới hạn."
+      },
+      "equities-news": {
+        "name": "Tin tức và báo cáo lợi nhuận",
+        "tagline": "Ai công bố kết quả, và giá phản ứng ra sao.",
+        "description": "Để giao dịch theo lịch. Bên trái là tin về cổ phiếu này và ai sắp công bố kết quả, ở giữa là biểu đồ bên trên số liệu kinh tế trong ngày, bên phải là phiếu lệnh."
+      },
+      "equities-discovery": {
+        "name": "Khám phá Cổ phiếu",
+        "menuLabel": "Mặc định",
+        "tagline": "Ai công bố kết quả, sắp có gì, và cái gì đã biến động.",
+        "description": "Bảng trang chủ cổ phiếu: phiên giao dịch hiện đang ở đâu, ai báo cáo và khi nào, và các số liệu vĩ mô sắp công bố, với các mã biến động mạnh và luồng tin bên cạnh. Đồng hồ lấy theo lịch của sàn môi giới, nên ngày lễ và ngày làm nửa buổi đều chính xác."
       },
       "equities-company": {
         "name": "Cổ Phiếu Công Ty",
+        "menuLabel": "Công ty",
         "tagline": "Doanh nghiệp đằng sau mã cổ phiếu.",
-        "description": "Dành cho việc nắm giữ một cổ phiếu thay vì giao dịch nó: biểu đồ nằm trên định giá, tăng trưởng, biên lợi nhuận, chất xúc tác tiếp theo và biên độ dự báo của nhà phân tích, với luồng tin theo mã bên cạnh và vị thế của bạn nằm trên phiếu đặt lệnh.",
-        "menuLabel": "Công ty"
+        "description": "Dành cho việc nắm giữ một cổ phiếu thay vì giao dịch nó: biểu đồ nằm trên định giá, tăng trưởng, biên lợi nhuận, chất xúc tác tiếp theo và biên độ dự báo của nhà phân tích, với luồng tin theo mã bên cạnh và vị thế của bạn nằm trên phiếu đặt lệnh."
       },
-      "prediction-race": {
-        "name": "Đua Dự Đoán",
-        "tagline": "Mọi kết quả được định giá, và overround được nêu rõ.",
-        "description": "Dành cho một sự kiện có nhiều lựa chọn thay vì chỉ hai phía: phần đầu trang với số lượng kết quả và overround, một biểu đồ cổ phần xếp chồng, và một bảng xếp hạng định giá mọi kết quả và cho đặt cược ngay từ hàng. Giỏ cược cộng lại đúng bằng overround, nên việc gom hết các lựa chọn rõ ràng không phải tiền miễn phí.",
-        "menuLabel": "Đua"
+      "prediction-terminal": {
+        "name": "Terminal Dự Đoán",
+        "menuLabel": "Mặc định",
+        "tagline": "Câu hỏi, luật chơi, rồi đến tỷ lệ cược.",
+        "description": "Sự kiện ở trên cùng, tỷ lệ của mọi câu trả lời trên một biểu đồ, và bên dưới là các tiêu đề đã làm chúng thay đổi. Phiếu lệnh cho biết mức thắng và thua tối đa trước khi bạn mua, còn các quy tắc quyết định kết quả nằm ngay bên cạnh."
+      },
+      "prediction-discovery": {
+        "name": "Khám phá thị trường dự đoán",
+        "menuLabel": "Mặc định",
+        "tagline": "Mọi câu hỏi đang mở, theo chủ đề.",
+        "description": "Một bảng trang chủ được xây dựng cho hợp đồng sự kiện: danh mục phía trên những gì sắp tất toán, bảng sự kiện ở giữa, và các khung crypto lên hoặc xuống phía trên những biến động tỷ lệ lớn nhất. Cài một sàn dự đoán như Kalshi hoặc Polymarket để lấp đầy nó."
       },
       "prediction-crypto-updown": {
         "name": "Crypto Lên/Xuống",
-        "tagline": "Mọi cửa sổ đang mở, đối chiếu với giá giao ngay trực tiếp.",
-        "description": "Các hợp đồng crypto lặp lại của cả hai sàn trong một bảng: Kalshi mở cửa sổ mười lăm phút trên năm tài sản, Polymarket mở theo giờ và theo ngày trên bốn tài sản. Mỗi dòng có giá tham chiếu thanh toán, giá giao ngay trực tiếp, khoảng cách giữa chúng và kết quả mà một khuếch tán không trôi theo biến động thực tế gần đây rút ra từ thời gian còn lại, để tỷ lệ cược có thứ để so sánh.",
-        "menuLabel": "Crypto Lên/Xuống"
+        "menuLabel": "Crypto Lên/Xuống",
+        "tagline": "Lên hay xuống, ngay cạnh giá trực tiếp.",
+        "description": "Bitcoin có cao hơn vào cuối mười lăm phút tới, giờ tới hay cuối ngày không? Tỷ lệ cược nằm cạnh giá trực tiếp, nên bạn thấy còn cách bao xa, với biểu đồ lớn và các giao dịch bên cạnh. Cần Kalshi hoặc Polymarket."
+      },
+      "prediction-race": {
+        "name": "Đua Dự Đoán",
+        "menuLabel": "Đua",
+        "tagline": "Mọi người trong cuộc đua, trên một biểu đồ.",
+        "description": "Cho những sự kiện có nhiều người có thể thắng. Một biểu đồ vẽ tất cả, nên bạn thấy ai đang bám sát ai, và danh sách bên cạnh có giá của từng người. Chọn vài cái và mua cùng lúc."
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "Mặc định",
-        "tagline": "Một bộ sưu tập như một sổ lệnh, không phải phòng trưng bày.",
+        "tagline": "Giá sàn là biểu đồ, các niêm yết là sổ lệnh.",
         "description": "Biểu đồ giá sàn với bảng giá hai chiều bên cạnh, trong đó niêm yết và chào mua bộ sưu tập là độ sâu thật. Lưới vật phẩm, dòng khớp lệnh và giá sàn theo thuộc tính dùng chung các tab dưới biểu đồ."
       },
       "nft-collector": {
@@ -4639,32 +4603,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "Mặc định",
-        "tagline": "Thứ gì đang biến động trên các thị trường NFT.",
-        "description": "Bộ sưu tập xếp theo khối lượng với biến động giá sàn bên cạnh, bộ lọc chuỗi, tổng quan toàn thị trường, các đợt mint mới và dòng giao dịch cá voi."
+        "tagline": "Những gì đã biến động trong các bộ sưu tập NFT.",
+        "description": "Các bộ sưu tập với 90 ngày giá sàn, theo từng chain. Bên cạnh là các giá sàn đã biến động, tiền đã đi đâu, các mint mới và những lần bán lớn nhất."
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Flow",
-        "tagline": "Dòng khớp lệnh, rộng hết cỡ.",
+        "tagline": "Những lần bán lớn nhất, ngay khi diễn ra.",
         "description": "Giao dịch cá voi trên mọi bộ sưu tập được lập chỉ mục, kèm biến động giá sàn và bảng xếp hạng bên cạnh."
-      },
-      "memecoin-discovery": {
-        "name": "Khám phá memecoin",
-        "tagline": "Bốn cột, mỗi cột một giai đoạn của đường cong.",
-        "description": "Bảng launchpad: mint trong một giờ qua, đang leo đường cong bonding kèm tiến độ tới ngưỡng tốt nghiệp, đã chuyển sang pool thật, và những đồng vốn hóa lớn sống qua chu kỳ của chính mình. Mỗi dòng mang vốn hóa, thanh khoản và mua so với bán, bấm vào một dòng là mở biểu đồ và phiếu swap của nó.",
-        "menuLabel": "Mặc định"
-      },
-      "memecoin-terminal": {
-        "name": "Terminal memecoin",
-        "tagline": "Vốn hóa, dòng tiền, và ai còn quyền mint.",
-        "description": "Bố cục memecoin mặc định: biểu đồ nằm trên dải dòng tiền đặt mua cạnh bán trên bốn khung thời gian, nguồn cung và số holder ở giữa, phần kiểm tra người deploy bên dưới, và phiếu swap bên phải. Không có sổ lệnh: đường cong bonding vốn không có sổ lệnh.",
-        "menuLabel": "Mặc định"
-      },
-      "memecoin-sniper": {
-        "name": "Sniper memecoin",
-        "tagline": "Đường cong bên trái, phiếu lệnh bên phải.",
-        "description": "Dựng để đánh các đợt ra mắt: mint mới và bậc thang tốt nghiệp luôn ở trên màn hình trong khi biểu đồ, dải dòng tiền và phiếu swap lấp phần còn lại. Bảng an toàn nằm dưới phiếu lệnh, vì quyền mint là thứ đáng xem cuối cùng trước khi đặt lệnh.",
-        "menuLabel": "Sniper"
       }
     },
     "traderTypes": {
@@ -4816,7 +4762,8 @@
     "ownCopyTitle": "Bản sao của bạn là riêng",
     "ownCopyBody": "Thay đổi trên bảng của bạn chỉ nằm trên bảng của bạn.",
     "browseTemplates": "Xem cửa hàng không gian làm việc",
-    "anyScreen": "Mọi màn hình"
+    "anyScreen": "Mọi màn hình",
+    "needsDesktop": "Cần ứng dụng máy tính"
   },
   "notifications": {
     "newFlow": "Luồng mới",
@@ -8221,7 +8168,9 @@
     "paneMoved": "Đã chuyển {{pane}}",
     "panesMoved": "Đã chuyển {{pane}} cùng các tab",
     "paneOnItsOwn": "{{pane}} giờ là một panel riêng",
-    "paneAdded": "Đã thêm {{pane}}"
+    "paneAdded": "Đã thêm {{pane}}",
+    "boardOpened": "Đã mở {{board}}",
+    "boardChanged": "Đã đổi bảng"
   },
   "aiSwitch": {
     "title": "Ai trả lời",

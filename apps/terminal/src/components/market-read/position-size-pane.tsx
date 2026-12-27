@@ -445,7 +445,7 @@ function Lines({
   } satisfies Record<LevelId, { min: number; max: number }>
 
   return (
-    <div className="relative my-2.5 min-h-[170px] flex-1 touch-none overflow-hidden rounded-[8px]">
+    <div className="relative my-2.5 min-h-[136px] flex-1 touch-none overflow-hidden rounded-[8px]">
       <div className="absolute inset-y-0 right-[68px] left-0">
         {(['target', 'stop'] as const).map((id) => {
           const from = y(levels[id])

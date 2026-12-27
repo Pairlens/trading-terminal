@@ -27,7 +27,10 @@ import { ShareWorkspaceDialog } from '@/components/workspace-store/share-workspa
 import { escapeHtml } from '@/lib/escape-html'
 
 /** The board drawn where the list is still empty, so the word has a picture. */
-const FIRST_BOARD = BUILTIN_WORKSPACE_TEMPLATES[1]
+const FIRST_BOARD =
+  BUILTIN_WORKSPACE_TEMPLATES.find(
+    (template) => template.id === 'template:scalpers-cockpit',
+  ) ?? BUILTIN_WORKSPACE_TEMPLATES[0]
 
 export function WorkspaceTreeSidebar() {
   const { t } = useTranslation()

@@ -134,6 +134,11 @@ the stop is yours to set. If the size is over a limit from
 
 **Notes** stay on this device. They are not synced and not sent to the AI.
 
+Some of them already stand on a
+[ready-made board](/docs/workspaces#start-from-a-ready-made-board): Timeframes
+and Position size on **Swing trading**, Big trades on **Order flow**, Expected
+move on **Bitcoin from every side**, and Moves together on **My money**.
+
 ## Trading
 
 | Panel                    | What it shows                                                                                                         |

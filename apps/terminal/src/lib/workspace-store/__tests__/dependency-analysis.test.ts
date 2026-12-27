@@ -292,11 +292,11 @@ describe('analyzeTemplateDependencies', () => {
     )
   })
 
-  it('resolves intelligence panels to pairlens-intelligence', () => {
-    const aiTemplate = BUILTIN_WORKSPACE_TEMPLATES.find(
-      (t) => t.id === 'template:ai-research-desk',
+  it('resolves the panels Pairlens Cloud answers to pairlens-intelligence', () => {
+    const newsTemplate = BUILTIN_WORKSPACE_TEMPLATES.find(
+      (t) => t.id === 'template:news-trading',
     )!
-    const report = analyzeTemplateDependencies(aiTemplate, [
+    const report = analyzeTemplateDependencies(newsTemplate, [
       { manifest: CORE.manifest, status: 'active' },
       { manifest: INTEL.manifest, status: 'active' },
     ])
@@ -333,12 +333,8 @@ describe('routePresets', () => {
     expect(pair['template:classic-terminal']?.label).toBe('Default')
 
     const discovery = routePresets('discovery')
-    expect(discovery['template:markets-board']?.label).toBe('Markets')
-    // Standalone templates never leak into a route menu.
-    expect(
-      Object.keys(routePresets('pair')).some((id) =>
-        id.startsWith('template:scalpers'),
-      ),
-    ).toBe(false)
+    expect(discovery['template:markets-board']?.label).toBe('Scanner')
+    // A board for the store alone never shows up in a route menu.
+    expect(Object.keys(pair)).not.toContain('template:bitcoin')
   })
 })
