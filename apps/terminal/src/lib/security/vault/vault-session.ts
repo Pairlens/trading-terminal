@@ -25,7 +25,8 @@
  * so the key never sits unasked-for in a passive listener's queue. If the
  * clone fails — the WKWebView has surprised this codebase before — the
  * requester simply times out and that window stays sealed until someone
- * unlocks it. Annoying, never unsafe.
+ * unlocks it. Annoying, never unsafe. A sibling that is only slow is not that
+ * case: its answer is taken whenever it comes, unless a hard lock came first.
  */
 
 import { useSyncExternalStore } from 'react'
@@ -35,7 +36,10 @@ import { readUiMirror, readVaultRecord, writeUiMirror } from './vault-storage'
 import { VaultSealedError } from './vault-errors'
 import type { VaultRecord } from './vault-record'
 
-/** How long a joining window waits for a sibling to hand over the DEK. */
+/**
+ * How long a joining window waits for a sibling to hand over the DEK before it
+ * says that nobody did. An answer that comes later still counts.
+ */
 export const KEY_REQUEST_TIMEOUT_MS = 500
 
 type Session = {
@@ -180,6 +184,8 @@ function ensureBridge(): void {
         return
       }
       case 'vault:sealed': {
+        // An answer from before the lock may still be on its way.
+        pendingKeyRequests.clear()
         if (!session) return
         session = null
         notify()
@@ -193,6 +199,7 @@ function ensureBridge(): void {
       case 'reset': {
         // The device was erased. Whatever this window holds is a key to data
         // that no longer exists; lock-store reloads the page right after.
+        pendingKeyRequests.clear()
         session = null
         record = null
         loaded = false
@@ -213,6 +220,12 @@ function ensureBridge(): void {
  * the normal answer when this is the only window, or when the webview cannot
  * structured-clone a CryptoKey. Either way this window stays sealed and
  * prompts on demand.
+ *
+ * The question stays open after that. A sibling answers from its main thread,
+ * and one that is drawing charts on a slow computer can take longer than the
+ * wait. Its answer used to be thrown away, and because nobody asks a second
+ * time the new window stayed locked beside an open one: no orders heard, no
+ * loss counted, until somebody typed the password again.
  */
 export function requestDekFromSiblings(
   timeoutMs: number = KEY_REQUEST_TIMEOUT_MS,
@@ -227,13 +240,9 @@ export function requestDekFromSiblings(
       : `${Date.now()}-${Math.random()}`
 
   return new Promise<boolean>((resolve) => {
-    const timer = setTimeout(() => {
-      pendingKeyRequests.delete(nonce)
-      resolve(false)
-    }, timeoutMs)
+    const timer = setTimeout(() => resolve(session !== null), timeoutMs)
     pendingKeyRequests.set(nonce, (key) => {
       clearTimeout(timer)
-      pendingKeyRequests.delete(nonce)
       // Adopted, not announced: the sibling already knows. And not proven —
       // nobody answered anything here, the key arrived because another window
       // happens to be open.
@@ -408,6 +417,9 @@ export function setDek(
   opts: { broadcast: boolean; proven: boolean },
 ): void {
   ensureBridge()
+  // Whatever this window was still asking for, it has. A late answer must not
+  // replace a session somebody proved here with one that was handed over.
+  pendingKeyRequests.clear()
   session = { dek, unlockedAt: Date.now(), proven: opts.proven }
   notify()
   if (opts.broadcast) postLock({ type: 'vault:unlocked', at: Date.now() })
@@ -419,6 +431,7 @@ export function setDek(
  */
 export function sealVault(opts: { broadcast: boolean }): void {
   ensureBridge()
+  pendingKeyRequests.clear()
   if (!session) {
     if (opts.broadcast) postLock({ type: 'vault:sealed', at: Date.now() })
     return

@@ -242,6 +242,64 @@ describe('cross-window key sharing', () => {
     expect(isVaultProven()).toBe(false)
   })
 
+  describe('from a sibling that is slow to answer', () => {
+    /** Asks, is told "nobody", and hands back a way to answer after that. */
+    async function askInVain(key: CryptoKey) {
+      const peer = sibling()
+      let nonce: string | undefined
+      peer.onmessage = (event: MessageEvent) => {
+        const message = event.data as { type: string; nonce?: string }
+        if (message.type === 'vault:key-request') nonce = message.nonce
+      }
+      expect(await requestDekFromSiblings(50)).toBe(false)
+      expect(isVaultUnlocked()).toBe(false)
+      expect(nonce).toBeDefined()
+      return {
+        peer,
+        answer: () => peer.postMessage({ type: 'vault:key-offer', nonce, key }),
+      }
+    }
+
+    test('the key is taken when it comes', async () => {
+      const { answer } = await askInVain(await dek())
+      let calls = 0
+      const unsubscribe = subscribeVault(() => calls++)
+      answer()
+      await tick(80)
+      unsubscribe()
+      expect(isVaultUnlocked()).toBe(true)
+      expect(isVaultProven()).toBe(false)
+      // What reloads the accounts listens for this.
+      expect(calls).toBe(1)
+    })
+
+    test('it does not open a vault that was locked in between', async () => {
+      const { peer, answer } = await askInVain(await dek())
+      peer.postMessage({ type: 'vault:sealed', at: Date.now() })
+      answer()
+      await tick(80)
+      expect(isVaultUnlocked()).toBe(false)
+    })
+
+    test('nor one that this window locked', async () => {
+      const { answer } = await askInVain(await dek())
+      sealVault({ broadcast: false })
+      answer()
+      await tick(80)
+      expect(isVaultUnlocked()).toBe(false)
+    })
+
+    test('it does not replace what somebody proved here', async () => {
+      const { answer } = await askInVain(await dek())
+      const own = await dek()
+      setDek(own, { broadcast: false, proven: true })
+      answer()
+      await tick(80)
+      expect(getDekOrThrow()).toBe(own)
+      expect(isVaultProven()).toBe(true)
+    })
+  })
+
   test('an offer for a different request is ignored', async () => {
     const key = await dek()
     const peer = sibling()
