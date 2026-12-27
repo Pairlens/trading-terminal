@@ -157,7 +157,7 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
           })) as Array<unknown>
           expect(
             probed.length,
-            `${label} ${timeframe} availability probe`,
+            `${label} ${timeframe} availability probe (${key})`,
           ).toBeGreaterThan(0)
 
           const backfill = (await plugin.execute({
@@ -167,7 +167,7 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
           })) as Array<unknown>
           expect(
             backfill.length,
-            `${label} ${timeframe} backfill`,
+            `${label} ${timeframe} backfill (${key})`,
           ).toBeGreaterThan(0)
 
           const snapshot = await new Promise<Array<unknown> | null>(
@@ -195,7 +195,10 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
               }, 25_000)
             },
           )
-          expect(snapshot, `${label} ${timeframe} live snapshot`).not.toBeNull()
+          expect(
+            snapshot,
+            `${label} ${timeframe} live snapshot (${key})`,
+          ).not.toBeNull()
           expect(snapshot!.length).toBeGreaterThan(0)
         }
       } finally {
