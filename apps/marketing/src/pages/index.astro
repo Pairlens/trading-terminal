@@ -28,17 +28,21 @@ import { ScanSticker } from '@/components/home/ScanSticker'
 import { Promises } from '@/components/home/Promises'
 import { SNAPSHOT_DATE, barcode } from '@/lib/market'
 import { LaunchButton } from '@/components/LaunchButton'
+import { ORGANIZATION, organizationJsonLd } from '@/lib/seo'
 import { SITE } from '@/lib/site'
+import icon from '@/assets/icon.png'
 
 const title = 'Pairlens | Free AI trading terminal for seven asset classes'
 
 const jsonLd = [
+  organizationJsonLd(new URL(icon.src, Astro.site).href),
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE.name,
     url: SITE.url,
     description: SITE.description,
+    publisher: { '@id': ORGANIZATION },
   },
   {
     '@context': 'https://schema.org',
@@ -48,6 +52,9 @@ const jsonLd = [
     operatingSystem: 'Web browser, macOS, Windows, Linux',
     description: SITE.description,
     url: SITE.launchUrl,
+    downloadUrl: `${SITE.url}/install`,
+    isAccessibleForFree: true,
+    author: { '@id': ORGANIZATION },
     browserRequirements: 'Requires a modern browser with WebGL2',
     offers: {
       '@type': 'Offer',

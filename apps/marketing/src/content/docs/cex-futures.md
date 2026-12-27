@@ -1,5 +1,6 @@
 ---
 title: Perpetual futures
+searchTitle: Perpetual futures, leverage and funding
 description: Leverage, funding and liquidation explained with real numbers, then how to trade perps in Pairlens across five venues, with the funding scanners, the ticket, and the liquidation map.
 group: traders
 parent: trading

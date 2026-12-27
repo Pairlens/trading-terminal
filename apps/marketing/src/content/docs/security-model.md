@@ -1,5 +1,6 @@
 ---
 title: Security model
+searchTitle: 'Security model: keys stay on your device'
 description: Seven security guarantees, each with the mechanism that enforces it and where to verify it in the source. Written for a security review rather than for a brochure.
 group: institutions
 order: 2

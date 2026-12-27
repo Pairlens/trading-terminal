@@ -1,5 +1,6 @@
 ---
 title: Risk guardrails
+searchTitle: Position sizing and trading risk limits
 description: Position sizing in one paragraph, then the four limits Pairlens enforces before any order leaves your machine, and why the AI is deliberately not allowed near them.
 group: traders
 parent: trading

@@ -1,5 +1,6 @@
 ---
 title: Python scripts
+searchTitle: Python scripts for charts and bots
 description: Optional, and only for when the indicator you want does not exist. Write it in real Python, run it against live candles, backtest it, and ship it to your charts or a bot.
 group: traders
 order: 5

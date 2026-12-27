@@ -1,5 +1,6 @@
 ---
 title: Mobile terminal
+searchTitle: The trading terminal on your phone
 description: The same web address on a phone opens a chart-first trading terminal with five tabs, real order entry, drawings and the assistant. What it does, and the few things it leaves to the desktop.
 group: get-started
 order: 5

@@ -1,5 +1,6 @@
 ---
 title: Panels
+searchTitle: All trading panels and what they show
 description: The full catalogue of one hundred panels and what each one answers, plus the six that cover almost everything if you are building your first workspace.
 group: traders
 parent: workspaces

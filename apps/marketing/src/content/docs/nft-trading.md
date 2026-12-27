@@ -1,5 +1,6 @@
 ---
 title: NFT collections
+searchTitle: NFT floor prices, bids and order books
 description: 'Floor price, listings, offers and traits explained, then how Pairlens turns a collection into a real order book: an ask ladder, a bid ladder, a sales tape and a ticket with four intents.'
 group: traders
 parent: trading

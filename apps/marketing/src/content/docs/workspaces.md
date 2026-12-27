@@ -1,5 +1,6 @@
 ---
 title: Workspaces
+searchTitle: Trading layouts and workspaces
 description: Build layouts that suit how you trade, bind panels to variables so one workspace serves every pair, copy ready-made ones from the store, or ask the assistant to build one for you.
 group: traders
 order: 8

@@ -1,5 +1,6 @@
 ---
 title: Alerts and notifications
+searchTitle: Price alerts, with Telegram and webhooks
 description: Set a price alert in two fields, watch for a percent move inside a window, see what already fired, and build multi-step flows with conditions, Telegram, and webhooks when you need them.
 group: traders
 parent: automation

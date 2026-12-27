@@ -1,5 +1,6 @@
 ---
 title: The AI assistant
+searchTitle: The AI trading assistant
 description: Ask your AI to analyze a chart, write Python or draft an order. Learn what the assistant can see and how order approvals and risk limits work.
 group: traders
 order: 4

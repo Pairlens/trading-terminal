@@ -1,5 +1,6 @@
 ---
 title: Trading
+searchTitle: How an order reaches your exchange
 description: How an order actually reaches an exchange, why nothing routes through a Pairlens server, and where to go for each kind of market.
 group: traders
 order: 3

@@ -1,5 +1,6 @@
 ---
 title: US equities
+searchTitle: Trade US stocks and ETFs with Alpaca
 description: Stocks trade on a clock, and that changes everything. Market hours, extended sessions, earnings and macro releases explained, then how to trade US stocks and ETFs through Alpaca in Pairlens.
 group: traders
 parent: trading

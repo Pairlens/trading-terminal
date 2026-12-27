@@ -1,5 +1,6 @@
 ---
 title: Introduction
+searchTitle: What is Pairlens? A free trading terminal
 description: What Pairlens is, who it is for, and how a trading terminal differs from an exchange website. Charts, order books, orders, automation and an AI assistant, all running on your own machine.
 group: get-started
 order: 1

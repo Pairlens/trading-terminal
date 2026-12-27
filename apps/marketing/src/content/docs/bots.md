@@ -1,5 +1,6 @@
 ---
 title: Bots
+searchTitle: Trading bots on your own computer
 description: Rules that trade without you. Sizing, guards, paper mode, the live-arming gate, and the honest limits of running a bot on your own machine.
 group: traders
 order: 6

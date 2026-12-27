@@ -1,5 +1,6 @@
 ---
 title: Place an order
+searchTitle: Market and limit orders, step by step
 description: Market versus limit explained with numbers, how to size a trade, and everything on the Pairlens order ticket, including how it changes for stocks, perpetuals, on-chain swaps, predictions and NFTs.
 group: traders
 parent: trading

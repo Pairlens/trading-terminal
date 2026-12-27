@@ -1,5 +1,6 @@
 ---
 title: Depth and liquidity
+searchTitle: Depth charts and liquidity heatmaps
 description: Two panels that turn the order book into a picture. The depth curve tells you what a market order will really cost. The heatmap tells you which levels have actually been defended.
 group: traders
 parent: market-data

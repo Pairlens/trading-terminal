@@ -1,5 +1,6 @@
 ---
 title: Plugins
+searchTitle: Plugins for traders
 description: Add exchanges, AI providers, panels, indicators and themes, or remove the ones you never use. What a plugin is allowed to do, and how to tell before you install.
 group: traders
 order: 9

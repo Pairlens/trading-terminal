@@ -1,5 +1,6 @@
 ---
 title: Drawing tools
+searchTitle: Chart drawing tools and shortcuts
 description: Why traders draw on charts at all, which five tools carry most of the weight, and the full set of 45 with their shortcuts, snapping, style memory and undo.
 group: traders
 parent: chart-panel

@@ -1,5 +1,6 @@
 ---
 title: DEX and wallets
+searchTitle: DEX trading from your own wallet
 description: What a decentralized exchange is, how a liquidity pool sets a price, and what changes when you trade from your own wallet. Then swapping, bridging and liquidity positions in Pairlens.
 group: traders
 parent: trading
