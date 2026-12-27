@@ -62,10 +62,16 @@ const stageWidth = () =>
     document.querySelector('[data-web-stage]')?.getBoundingClientRect().width ??
       0,
   )
-/** A narrow panel shows a page smaller, so the page thinks it is this wide. */
+/**
+ * A narrow panel shows a page smaller, so the page thinks it is wider. The
+ * same numbers as in lib/web-panel/pages.ts.
+ */
 const FITS_FROM = 430
-const fillsPanel = (now: Beat) =>
-  Math.abs(now.width - Math.max(stageWidth(), FITS_FROM)) <= 5
+const SMALLEST = 0.6
+const fillsPanel = (now: Beat) => {
+  const zoom = Math.min(1, Math.max(SMALLEST, stageWidth() / FITS_FROM))
+  return Math.abs(now.width - stageWidth() / zoom) <= 5
+}
 
 function named(text: string): HTMLElement | null {
   const all = document.querySelectorAll<HTMLElement>(

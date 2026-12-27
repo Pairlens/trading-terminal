@@ -176,6 +176,11 @@ describe('what a page is called', () => {
     ['Doge to 1? - YouTube', 'https://www.youtube.com/watch?v=1', 'Doge to 1?'],
     ['CoinDesk', 'https://www.coindesk.com/', 'CoinDesk'],
     ['', 'https://www.coindesk.com/a', 'coindesk.com'],
+    [
+      'https://news.google.com/search?q=BTC',
+      'https://www.google.com/sorry/index',
+      'google.com',
+    ],
   ])('%s', (title, url, name) => {
     expect(pageName(title, url)).toBe(name)
   })

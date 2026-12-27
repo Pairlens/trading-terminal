@@ -318,7 +318,8 @@ export function Messages({ place }: { place: MessagePlace }) {
 
 /**
  * The assistant's window opens in the same corner, and its last line is where
- * you type. While it is there, messages stand beside it.
+ * you type. A video from the Web panel may play there too, and it stops being
+ * drawn under anything that lies on it. Messages stand beside either.
  */
 function stepAside(
   stack: HTMLElement | null,
@@ -326,18 +327,23 @@ function stepAside(
   atOnce = false,
 ): void {
   if (!stack || place === 'top') return
-  const chat = document
-    .querySelector('[data-assistant-window][data-open]')
-    ?.getBoundingClientRect()
-  const inTheWay =
-    chat !== undefined &&
-    chat.left < stack.offsetLeft + stack.offsetWidth &&
-    chat.bottom > window.innerHeight - 120 &&
-    chat.right + stack.offsetWidth + 20 < window.innerWidth
+  const inTheWay = [
+    ...document.querySelectorAll(
+      '[data-assistant-window][data-open], [data-web-corner]',
+    ),
+  ]
+    .map((element) => element.getBoundingClientRect())
+    .filter(
+      (it) =>
+        it.left < stack.offsetLeft + stack.offsetWidth &&
+        it.bottom > window.innerHeight - 120 &&
+        it.right + stack.offsetWidth + 20 < window.innerWidth,
+    )
+  const past = Math.max(0, ...inTheWay.map((it) => it.right))
   if (atOnce) stack.style.transition = 'none'
   stack.style.setProperty(
     '--msg-aside',
-    inTheWay ? `${Math.round(chat.right - 60)}px` : '0px',
+    past ? `${Math.round(past - 60)}px` : '0px',
   )
   if (atOnce) {
     void stack.offsetWidth

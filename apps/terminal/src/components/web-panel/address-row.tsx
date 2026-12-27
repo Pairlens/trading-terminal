@@ -106,6 +106,7 @@ export function AddressRow({
   }, [typing])
 
   const asksFirst = !page || typing
+  const name = page ? pageName(page.title, page.url) : ''
   /**
    * The empty part of the row, and not a word in it. The menu of a word hangs
    * outside the row, but React still tells the row about a press on it.
@@ -211,9 +212,9 @@ export function AddressRow({
                 </span>
                 <ChevronDown className="size-[13px] shrink-0 text-quiet" />
               </button>
-              {!page.fake && page.title && (
+              {!page.fake && page.title && name !== hostOf(page.url) && (
                 <span className="min-w-0 truncate pl-1.5 text-[13px] font-normal text-quiet">
-                  {pageName(page.title, page.url)}
+                  {name}
                 </span>
               )}
             </>

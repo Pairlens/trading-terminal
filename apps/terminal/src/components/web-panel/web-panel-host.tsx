@@ -80,11 +80,19 @@ const WIDTH = 372
 const EDGE = { left: 74, right: 22, top: 112, bottom: 22 }
 
 /** "Get started" stands bottom left until it is closed, over anything there. */
-function freeCorner(corner: Corner): Corner {
-  const taken = isNewProfile() && !isGetStartedDismissed()
-  return taken && corner.x === 'left' && corner.y === 'bottom'
+const getStartedThere = () => isNewProfile() && !isGetStartedDismissed()
+const GET_STARTED_ENDS = 458
+
+const freeCorner = (corner: Corner): Corner =>
+  corner.x === 'left' && corner.y === 'bottom' && getStartedThere()
     ? { x: 'right', y: 'bottom' }
     : corner
+
+/** What the window has room for, next to whatever is there already. */
+function widthAt({ y }: Corner): string {
+  const from =
+    y === 'bottom' && getStartedThere() ? GET_STARTED_ENDS : EDGE.left
+  return `min(${WIDTH}px, max(200px, calc(100vw - ${from + EDGE.right}px)))`
 }
 
 /** The video goes on while you are somewhere else in the terminal. */
@@ -166,9 +174,10 @@ function CornerVideo({ page }: { page: WebPage }) {
   return (
     <aside
       ref={card}
+      data-web-corner=""
       aria-label={t('webPane.corner')}
       style={{
-        width: `min(${WIDTH}px, calc(100vw - ${EDGE.left + EDGE.right}px))`,
+        width: widthAt(side),
         [side.x]: EDGE[side.x],
         [side.y]: EDGE[side.y],
       }}

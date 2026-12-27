@@ -102,6 +102,8 @@ export function siteAt(url: string): Site | null {
 export function pageName(title: string, url: string): string {
   const site = siteAt(url)
   let name = title.replace(/^\(\d[\d,.]*\+?\)\s*/, '').trim()
+  // A page without a title of its own goes by its address.
+  if (/^https?:\/\//i.test(name)) name = ''
   const host = hostOf(url)
   const own = [site?.name, host, host.split('.')[0]].filter(
     (word): word is string => Boolean(word),

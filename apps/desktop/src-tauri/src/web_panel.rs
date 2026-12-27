@@ -36,8 +36,8 @@ use serde::{Deserialize, Serialize};
 use tauri::http::{Response, StatusCode};
 use tauri::webview::{DownloadEvent, NewWindowFeatures, NewWindowResponse, PageLoadEvent};
 use tauri::{
-    AppHandle, Emitter, EventTarget, LogicalPosition, LogicalSize, Manager, Rect, Url, Webview,
-    WebviewBuilder, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent,
+    AppHandle, Emitter, EventTarget, LogicalPosition, LogicalSize, Manager, PhysicalPosition, Rect,
+    Url, Webview, WebviewBuilder, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent,
 };
 
 /// Sign-in windows that a page opened. Never terminal windows.
@@ -792,6 +792,32 @@ fn window_label(window: &Window, id: &str) -> Result<String, String> {
     ))
 }
 
+const OWN_WIDTH: f64 = 480.0;
+const OWN_HEIGHT: f64 = 760.0;
+
+/// Where a page's own window goes: right of the terminal as far as the screen
+/// has room for it, and no taller than the screen.
+fn beside(window: &Window) -> Option<(PhysicalPosition<i32>, f64)> {
+    let screen = window.current_monitor().ok()??;
+    let scale = screen.scale_factor();
+    let area = screen.work_area();
+    let (at, size) = (window.outer_position().ok()?, window.outer_size().ok()?);
+    let px = |logical: f64| (logical * scale).round() as i32;
+    // Its title bar and borders come on top of its size.
+    let height = OWN_HEIGHT.min(f64::from(area.size.height) / scale - 48.0);
+    let right = area.position.x + area.size.width as i32 - px(OWN_WIDTH + 16.0);
+    let low = area.position.y + area.size.height as i32 - px(height + 40.0);
+    Some((
+        PhysicalPosition::new(
+            (at.x + size.width as i32 + px(12.0))
+                .min(right)
+                .max(area.position.x),
+            at.y.min(low).max(area.position.y),
+        ),
+        height.max(240.0),
+    ))
+}
+
 /// A page in a window of its own, for the other screen or on top of another
 /// app. Its title is the terminal's to write (what it follows and the price),
 /// never the page's.
@@ -818,10 +844,14 @@ pub async fn web_window(
         return open.navigate(url).map_err(|e| e.to_string());
     }
     let (on_nav, on_window, on_file) = (reporter.clone(), reporter.clone(), reporter.clone());
+    let beside = beside(&window);
+    let height = beside.map_or(OWN_HEIGHT, |(_, height)| height);
     #[allow(unused_mut)]
     let mut builder = WebviewWindowBuilder::new(&app, &label, WebviewUrl::External(url))
         .title(title)
-        .inner_size(480.0, 760.0)
+        // Not before it is in its place.
+        .visible(false)
+        .inner_size(OWN_WIDTH, height)
         .min_inner_size(320.0, 240.0)
         .always_on_top(true)
         .disable_drag_drop_handler()
@@ -850,6 +880,10 @@ pub async fn web_window(
         e.to_string()
     })?;
     native::set_dark(own.as_ref(), dark);
+    if let Some((place, _)) = beside {
+        let _ = own.set_position(place);
+    }
+    own.show().map_err(|e| e.to_string())?;
     let closing = own.clone();
     own.on_window_event(move |event| {
         if let WindowEvent::CloseRequested { .. } = event {
