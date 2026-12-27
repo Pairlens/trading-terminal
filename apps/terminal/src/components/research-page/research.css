@@ -3956,8 +3956,21 @@
     color: var(--quiet);
     font-size: 12px;
   }
-  .rs-paper > p:last-child {
+  .rs-paper > p:last-of-type,
+  .rs-paper > footer {
     break-before: avoid;
+  }
+  /* Only where the margin of a page cannot be written in. */
+  .rs-paper > footer {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 22px;
+    padding-top: 13px;
+    border-top: 1px solid var(--pane-rule);
+    color: var(--quiet);
+    font-size: 12px;
+    white-space: pre;
   }
   .rs-paper > p[data-is='bullet'] {
     position: relative;
@@ -4048,6 +4061,19 @@
   .rs-paper-block .rs-axis[data-across] {
     break-before: avoid;
   }
+  /*
+   * Such a browser leaves a title alone at the end of a page too. So the title
+   * takes the room of what comes after it, and lies under it.
+   */
+  .rs-paper[data-plain] :is(h2, h3) {
+    margin-bottom: -90px;
+    padding-bottom: 90px;
+    break-inside: avoid;
+  }
+  .rs-paper[data-plain] h2:has(+ .rs-plot) {
+    margin-bottom: -330px;
+    padding-bottom: 330px;
+  }
   /* Nothing around them but white, so there is more of it in between. */
   .rs-paper-block :is(.rs-two, .rs-facts, .rs-picks) {
     gap: 22px 30px;
@@ -4106,16 +4132,7 @@
     zoom: 0.884;
   }
 }
+/* What stands in it is up to the report: `export/foot.ts`. */
 @page {
   margin: 15mm 16mm 17mm;
-  @bottom-left {
-    color: #69625b;
-    font-size: 8.5pt;
-    content: 'Pairlens';
-  }
-  @bottom-right {
-    color: #69625b;
-    font-size: 8.5pt;
-    content: counter(page);
-  }
 }

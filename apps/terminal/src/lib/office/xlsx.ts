@@ -6,9 +6,9 @@
  */
 import { chartXml, letterOf } from './chart-xml'
 import { HEAT, INK, QUIET, RULE, WASH, formatOfColumn, stored } from './table'
-import { NS, Package, esc } from './xml'
+import { NS, Package, emuOf, esc, pictureXml } from './xml'
 import type { DataTable } from './table'
-import type { Rel } from './xml'
+import type { Picture, Rel } from './xml'
 
 export type FrontLine = {
   text: string
@@ -23,7 +23,9 @@ export type Workbook = {
   title: string
   at: Date
   /** The page in front, with the name of its tab. */
-  front?: { name: string; lines: ReadonlyArray<FrontLine> }
+  front?: { name: string; lines: ReadonlyArray<FrontLine>; logo?: Picture }
+  /** On every page of paper, beside its number. */
+  foot?: string
   tables: ReadonlyArray<DataTable>
 }
 
@@ -145,7 +147,18 @@ function heatXml({ heat, columns, rows }: DataTable): string {
 const colsXml = (widths: ReadonlyArray<number>) =>
   `<cols>${widths.map((width, i) => `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`).join('')}</cols>`
 
-function tableSheet(table: DataTable, looks: Looks, drawing: boolean): string {
+/** Under a printed page. A `&` alone would be an order to Excel. */
+const footXml = (foot: string | undefined): string =>
+  foot
+    ? `<headerFooter><oddFooter>${esc(`&L${foot.replace(/&/g, '&&')}&R&P / &N`)}</oddFooter></headerFooter>`
+    : ''
+
+function tableSheet(
+  table: DataTable,
+  looks: Looks,
+  drawing: boolean,
+  foot?: string,
+): string {
   const { columns, rows } = table
   const widths = widthsOf(table)
   const styles = columns.map(({ is }, i) =>
@@ -180,7 +193,7 @@ function tableSheet(table: DataTable, looks: Looks, drawing: boolean): string {
       return `<row r="${r + 2}">${cells}</row>`
     })
     .join('')
-  return `<worksheet xmlns="${NS.main}" xmlns:r="${NS.rel}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${letterOf(columns.length - 1)}${rows.length + 1}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${colsXml(widths)}<sheetData><row r="1" ht="${high}" customHeight="1">${head}</row>${body}</sheetData>${heatXml(table)}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/>${drawing ? '<drawing r:id="rId1"/>' : ''}</worksheet>`
+  return `<worksheet xmlns="${NS.main}" xmlns:r="${NS.rel}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${letterOf(columns.length - 1)}${rows.length + 1}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${colsXml(widths)}<sheetData><row r="1" ht="${high}" customHeight="1">${head}</row>${body}</sheetData>${heatXml(table)}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/>${footXml(foot)}${drawing ? '<drawing r:id="rId1"/>' : ''}</worksheet>`
 }
 
 const FRONT_WIDTH = 96
@@ -188,6 +201,9 @@ const FRONT_WIDTH = 96
 function frontSheet(
   lines: ReadonlyArray<FrontLine>,
   names: ReadonlyArray<string>,
+  /** What stands under the last line. */
+  drawing?: string,
+  foot?: string,
 ): { xml: string; rels: Array<Rel> } {
   const rels: Array<Rel> = []
   const links: Array<string> = []
@@ -212,10 +228,18 @@ function frontSheet(
     const count = Math.max(1, Math.ceil(lettersWide(line.text) / letters))
     return `<row r="${i + 1}" ht="${count * high + (line.as === 'head' ? 8 : 0)}" customHeight="1">${line.text ? text(ref, line.text, look) : ''}</row>`
   })
+  const logo = `rId${rels.length + 1}`
+  if (drawing) rels.push({ id: logo, type: 'drawing', to: drawing })
   return {
     rels,
-    xml: `<worksheet xmlns="${NS.main}" xmlns:r="${NS.rel}"><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${colsXml([FRONT_WIDTH])}<sheetData>${rows.join('')}</sheetData>${links.length > 0 ? `<hyperlinks>${links.join('')}</hyperlinks>` : ''}<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>`,
+    xml: `<worksheet xmlns="${NS.main}" xmlns:r="${NS.rel}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${colsXml([FRONT_WIDTH])}<sheetData>${rows.join('')}</sheetData>${links.length > 0 ? `<hyperlinks>${links.join('')}</hyperlinks>` : ''}<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/><pageSetup fitToHeight="0"/>${footXml(foot)}${drawing ? `<drawing r:id="${logo}"/>` : ''}</worksheet>`,
   }
+}
+
+/** The logo, on a row of its own. */
+function logoXml(logo: Picture, row: number): string {
+  const { cx, cy } = emuOf(logo)
+  return `<xdr:wsDr xmlns:xdr="${NS.sheet}" xmlns:a="${NS.drawing}"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo" descr="${esc(logo.says)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>${pictureXml(logo, 'rId1', 'xdr')}</xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>`
 }
 
 /** Beside the table, from the second row, as large as a chart is read. */
@@ -226,7 +250,13 @@ function drawingXml(table: DataTable, id: number): string {
   return `<xdr:wsDr xmlns:xdr="${NS.sheet}" xmlns:a="${NS.drawing}"><xdr:twoCellAnchor><xdr:from><xdr:col>${from}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${from + 11}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${1 + high}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${id + 1}" name="Chart ${id}" descr="${esc(table.title)}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="${NS.chart}"><c:chart xmlns:c="${NS.chart}" xmlns:r="${NS.rel}" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`
 }
 
-export function xlsxOf({ title, at, front, tables }: Workbook): Uint8Array {
+export function xlsxOf({
+  title,
+  at,
+  front,
+  foot,
+  tables,
+}: Workbook): Uint8Array {
   const file = new Package()
   const looks = new Looks()
   const all = sheetNames([
@@ -245,15 +275,26 @@ export function xlsxOf({ title, at, front, tables }: Workbook): Uint8Array {
     })
   }
   if (front) {
-    const { xml, rels: links } = frontSheet(front.lines, names)
+    const { lines, logo } = front
+    const drawing = logo && '../drawings/front.xml'
+    const { xml, rels: links } = frontSheet(lines, names, drawing, foot)
     add(xml, links)
+    if (logo) {
+      file.bytes('xl/media/logo.png', logo.png)
+      file.part(
+        'xl/drawings/front.xml',
+        'drawing',
+        logoXml(logo, lines.length + 1),
+        [{ id: 'rId1', type: 'image', to: '../media/logo.png' }],
+      )
+    }
   }
   let drawings = 0
   tables.forEach((table, i) => {
     const { chart } = table
-    if (!chart) return add(tableSheet(table, looks, false))
+    if (!chart) return add(tableSheet(table, looks, false, foot))
     const n = ++drawings
-    add(tableSheet(table, looks, true), [
+    add(tableSheet(table, looks, true, foot), [
       { id: 'rId1', type: 'drawing', to: `../drawings/drawing${n}.xml` },
     ])
     file.part(`xl/drawings/drawing${n}.xml`, 'drawing', drawingXml(table, n), [
