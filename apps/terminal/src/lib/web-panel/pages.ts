@@ -684,6 +684,15 @@ export class WebPages {
     body.shown = false
     body.leaving = false
     body.seen = ''
+    // A hidden page stops its video on Linux, so one that plays only moves out
+    // of sight, past the left edge of the window. Without a panel in view it
+    // has to be heard to be worth that.
+    const video = this.get(body.id)?.reading?.video
+    const goesOn = video?.playing && (this.stageOf(body) || !video.muted)
+    if (goesOn && body.place) {
+      this.send(body, { ...body.place, x: -body.place.width - 50 })
+      return
+    }
     void this.env.bridge.place(body.id, null, false).catch(() => {})
   }
 

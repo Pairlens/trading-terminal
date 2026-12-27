@@ -102,7 +102,8 @@ function bridge(): WebBridge {
       if (refuses.has(url)) throw new Error('refused')
     },
     go: say('go'),
-    place: async (id: string, _: Place | null, visible?: boolean) => {
+    place: async (id: string, place: Place | null, visible?: boolean) => {
+      if (place && place.x + place.width < 0) asked.push(`aside ${id}`)
       if (visible !== undefined)
         asked.push(`${visible ? 'show' : 'hide'} ${id}`)
     },
@@ -390,6 +391,19 @@ describe('a video', () => {
     await draw()
     expect(useWebPages.getState().corner).toBeNull()
     expect(heard('corner')).toEqual(['corner a true', 'corner a false'])
+  })
+
+  test('goes on under a menu, out of sight and never hidden', async () => {
+    await playing('a')
+    cover = { menu: true }
+    await draw()
+    await wait(500)
+    await draw()
+    expect(heard('aside')).toEqual(['aside a'])
+    expect(heard('hide')).toEqual([])
+    cover = null
+    await draw()
+    expect(heard('show')).toHaveLength(2)
   })
 
   test('that is paused stays where it is', async () => {

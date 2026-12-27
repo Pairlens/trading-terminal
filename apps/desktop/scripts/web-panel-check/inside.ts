@@ -109,6 +109,11 @@ async function menu() {
   await until(() => named('Its own window'), 'the menu')
 }
 
+const closeMenu = () =>
+  document.body.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+  )
+
 async function goTo(address: string) {
   const row = await until(
     () => document.querySelector<HTMLElement>('.cursor-text'),
@@ -258,9 +263,7 @@ const steps: Array<[string, () => Promise<unknown>]> = [
     async () => {
       const item = named('Dark pages')
       if (!item) {
-        document.body.dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-        )
+        closeMenu()
         return 'not offered on this system'
       }
       const { dark } = await until(() => beat('feed'), 'the website')
@@ -272,9 +275,7 @@ const steps: Array<[string, () => Promise<unknown>]> = [
   [
     'A link to a new tab opens one in the panel',
     async () => {
-      document.body.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-      )
+      closeMenu()
       await sleep(400)
       await clickIn('feed')
       await beatWhere('second', fillsPanel, 'the second website')
@@ -291,19 +292,37 @@ const steps: Array<[string, () => Promise<unknown>]> = [
     },
   ],
   [
+    'A video goes on under a menu',
+    async () => {
+      // Only a video that can be heard follows by itself later on, and turning
+      // the sound on takes a press.
+      await clickIn('video')
+      const before = await beatWhere('video', (b) => b.heard, 'the sound')
+      await menu()
+      await sleep(2500)
+      const during = await until(() => beat('video'), 'the video')
+      closeMenu()
+      const after = await beatWhere(
+        'video',
+        (b) => b.playing && b.time !== during.time,
+        'the video after it',
+      )
+      const times = [before, during, after].map((b) => b.time.toFixed(1))
+      if (!during.playing) throw new Error(`it stopped: ${times.join(', ')} s`)
+      return `${times.join(', ')} s`
+    },
+  ],
+  [
     'A video goes on in the corner of another page',
     async () => {
       await until(() => named('Keep watching in the corner'), 'the video seen')
-      // Only a video that can be heard follows by itself, and turning the
-      // sound on takes a press.
-      await clickIn('video')
-      const before = await beatWhere('video', (b) => b.heard, 'the sound')
-      await sleep(2500)
+      const before = await beatWhere('video', (b) => b.playing, 'the video')
+      await sleep(1500)
       await pressNamed('Pairs')
       await until(() => named('Back to the board'), 'the corner')
       const now = await beatWhere(
         'video',
-        (b) => b.playing && b.time > before.time && b.width !== before.width,
+        (b) => b.playing && b.time !== before.time && b.width !== before.width,
         'the video in the corner',
       )
       await sleep(600)
