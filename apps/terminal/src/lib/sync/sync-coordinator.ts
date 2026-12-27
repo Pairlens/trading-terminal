@@ -15,6 +15,10 @@
  *
  * All reads remain local — sync is a background side-effect.
  *
+ * What does not get through is done again (see ./try-again), and what the
+ * account has not taken yet is written down (see ./unsent), so that closing
+ * the app in between loses nothing.
+ *
  * What may leave the machine at all is the user's call: every key is routed to
  * a domain (see ./sync-domains) and every domain has a switch (see
  * ./sync-preferences). A key whose domain is off is neither pushed nor
@@ -38,16 +42,26 @@ import { noteChangedHere, settle } from './account-copy'
 import { automationCopy } from './automation'
 import { boardsCopy, isBoard } from './boards'
 import { chartMarksCopy } from './chart-marks'
+import { OutOfReach, TryAgain, outOfReach } from './try-again'
+import {
+  noteSent,
+  noteUnsent,
+  onUnsent,
+  sendFor,
+  sendPlugin,
+  unsentPlugins,
+  unsentSettings,
+} from './unsent'
 import { watchlistsCopy } from './watchlists'
 import type { AccountCopy } from './account-copy'
 import type { Items } from './two-sides'
 import type { SyncDomainId } from './sync-domains'
+import type { PluginLedgerEntry } from '@/lib/plugins/plugin-ledger'
 import { handleUnauthorized } from '@/lib/api'
 import { appServerFetch } from '@/lib/app-server-fetch'
 import { APP_SERVER_CREDENTIALS } from '@/lib/auth-client'
-import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
+import { getInstallableEntries, getLedger } from '@/lib/plugins/plugin-ledger'
 import { stripSecretConfig } from '@/lib/plugins/plugin-secret-fields'
-import { refuseSignedOutWrite } from '@/lib/signed-out-write'
 import {
   MEMORY_KEY,
   mergeMemory,
@@ -66,15 +80,15 @@ const SETTLE_TIMEOUT_MS = 30_000
 const TS_PREFIX = 'pairlens:sync-ts:'
 
 /**
- * Record that this device changed a key at `now`, without sending anything.
+ * Record when this device changed a key, whether or not it is sent.
  *
  * This is what makes switching a domain back on non-destructive: the merge is
  * `remote.updatedAt > localTs`, so a value edited while sync was off needs a
  * fresh local stamp or the server's older copy wins and eats it.
  */
-function stampLocalWrite(key: string): void {
+function stampLocalWrite(key: string, at: number): void {
   try {
-    localStorage.setItem(`${TS_PREFIX}${key}`, String(Date.now()))
+    localStorage.setItem(`${TS_PREFIX}${key}`, String(at))
   } catch {
     // Ignore storage errors
   }
@@ -334,12 +348,21 @@ function hasSyncedBefore(): boolean {
   return false
 }
 
+/** One setting, and the moment somebody changed it. */
+type Change = { value: unknown; at: number }
+
+/** A no that would be the same tomorrow: too big, or not what is expected. */
+const isRefusal = (status: number): boolean =>
+  status === 400 || status === 413 || status === 422
+
 export type SyncCoordinatorOptions = {
   /**
    * Boards somebody arranged on this device that gave way to the account's.
    * `putBack` makes them the newest again, here and in the account.
    */
   onBoardsReplaced?: (putBack: () => void) => void
+  /** How long the first wait is after something did not get through. */
+  tryAgainMs?: number
 }
 
 /**
@@ -357,11 +380,13 @@ export class SyncCoordinator {
   private appServerUrl: string
   private getToken: () => Promise<string | null>
   private userId: string | null = null
-  private tier1Dirty = new Map<string, unknown>()
+  private tier1Dirty = new Map<string, Change>()
   private tier1Timer: ReturnType<typeof setTimeout> | null = null
   private tier2Timers = new Map<string, ReturnType<typeof setTimeout>>()
   private unsubWrite: (() => void) | null = null
   private unsubPreferences: (() => void) | null = null
+  private unsubUnsent: (() => void) | null = null
+  private again: TryAgain
   private enabledDomains: Set<SyncDomainId>
   private options: SyncCoordinatorOptions
   private settleTimers = new Map<AccountCopy, ReturnType<typeof setTimeout>>()
@@ -377,6 +402,7 @@ export class SyncCoordinator {
     this.appServerUrl = appServerUrl.replace(/\/+$/, '')
     this.getToken = getToken
     this.enabledDomains = enabledSyncDomains()
+    this.again = new TryAgain({ firstMs: options.tryAgainMs })
 
     // Listen to all writes from usePersistedState
     this.unsubWrite = onWrite((key, value) => {
@@ -390,6 +416,16 @@ export class SyncCoordinator {
       this.applyDomainFlags(source === 'write')
     })
 
+    // A plugin switched on or off sends itself. Here it is only done again.
+    this.unsubUnsent = onUnsent(() => {
+      if (!this.userId) return
+      this.tryLater(
+        'plugins',
+        this.sendPlugins,
+        new OutOfReach('a plugin that was switched'),
+      )
+    })
+
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', this.onLookedAt)
       window.addEventListener('focus', this.onLookedAt)
@@ -400,7 +436,9 @@ export class SyncCoordinator {
 
   /** Called when session state changes. Triggers pull-and-merge on login. */
   async setSession(userId: string | null): Promise<void> {
+    if (userId !== this.userId) this.forgetQueue()
     this.userId = userId
+    sendFor(userId)
     if (!userId) return
     // Asked before the preferences below arrive and leave their stamps.
     this.syncedBefore = hasSyncedBefore()
@@ -411,12 +449,43 @@ export class SyncCoordinator {
     // the GET would pull the whole preferences blob down only for
     // applyRemoteEntries to discard every entry.
     if (this.canHydratePreferences()) await this.pullAndMerge()
+    this.queueUnsent()
     // Opt-in, so unlike the rest this one only runs once the user has actually
     // said yes.
     if (this.enabledDomains.has('assistant')) {
       await this.pullAssistantConversations()
     }
     await settled
+  }
+
+  /** What was left over from before: closed too soon, or no way through. */
+  private queueUnsent(): void {
+    for (const { key, at } of unsentSettings()) {
+      if (this.tier1Dirty.has(key)) continue
+      const domain = domainForSyncKey(key)
+      // Switched off, it waits: switching it on sends everything.
+      if (domain && !this.enabledDomains.has(domain)) continue
+      const value = isTier1(key) ? readLocalValue(key) : undefined
+      if (value === undefined) {
+        noteSent(key)
+        continue
+      }
+      this.tier1Dirty.set(key, { value, at })
+      this.scheduleTier1Flush()
+    }
+    if (unsentPlugins().length > 0) void this.sendPlugins()
+  }
+
+  /** Somebody else is signing in: nothing queued here is theirs. */
+  private forgetQueue(): void {
+    this.tier1Dirty.clear()
+    if (this.tier1Timer) clearTimeout(this.tier1Timer)
+    this.tier1Timer = null
+    for (const timer of this.tier2Timers.values()) clearTimeout(timer)
+    this.tier2Timers.clear()
+    for (const timer of this.settleTimers.values()) clearTimeout(timer)
+    this.settleTimers.clear()
+    this.again.clear()
   }
 
   /**
@@ -444,16 +513,17 @@ export class SyncCoordinator {
     }
     if (!this.userId) return
 
+    const at = Date.now()
+    // Also when nothing leaves: this device did change the value, and the
+    // stamp is what makes it win the merge when sync comes back on.
+    if (isTier1(key)) stampLocalWrite(key, at)
+
     const domain = domainForSyncKey(key)
-    if (domain && !this.enabledDomains.has(domain)) {
-      // Nothing leaves, but this device did change the value — stamping the
-      // clock is what makes it win the merge when sync comes back on.
-      if (isTier1(key)) stampLocalWrite(key)
-      return
-    }
+    if (domain && !this.enabledDomains.has(domain)) return
 
     if (isTier1(key)) {
-      this.tier1Dirty.set(key, value)
+      noteUnsent(key, at)
+      this.tier1Dirty.set(key, { value, at })
       this.scheduleTier1Flush()
     } else {
       this.scheduleTier2Flush(key)
@@ -463,11 +533,9 @@ export class SyncCoordinator {
   destroy(): void {
     this.unsubWrite?.()
     this.unsubPreferences?.()
-    if (this.tier1Timer) clearTimeout(this.tier1Timer)
-    for (const t of this.tier2Timers.values()) clearTimeout(t)
-    this.tier2Timers.clear()
-    for (const t of this.settleTimers.values()) clearTimeout(t)
-    this.settleTimers.clear()
+    this.unsubUnsent?.()
+    this.forgetQueue()
+    this.again.stop()
     this.userId = null
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this.onLookedAt)
@@ -551,6 +619,7 @@ export class SyncCoordinator {
     this.setStatus('syncing')
     const results = await Promise.allSettled(
       due.map(async (copy) => {
+        this.again.done(copy.name)
         this.settledAt.set(copy, Date.now())
         const lost = await settle(copy, {
           userId,
@@ -566,7 +635,13 @@ export class SyncCoordinator {
         if (copy === boardsCopy) this.sayReplaced(userId, lost)
       }),
     )
-    const failed = results.some(({ status }) => status === 'rejected')
+    let failed = false
+    results.forEach((result, index) => {
+      if (result.status === 'fulfilled') return
+      failed = true
+      const copy = due[index]
+      this.tryLater(copy.name, () => this.settleAll([copy]), result.reason)
+    })
     this.setStatus(failed ? 'error' : 'synced')
   }
 
@@ -664,29 +739,55 @@ export class SyncCoordinator {
     // resume path re-reads the live snapshot; this one bulk-PUTs over a raw
     // `this.fetch`, so it has to check for itself.
     if (!this.enabledDomains.has('plugins')) return
-    const entries = getInstallableEntries()
-    if (entries.length === 0) return
-    try {
-      this.setStatus('syncing')
-      const results = await Promise.all(
-        entries.map((entry) =>
-          this.fetch(`/api/plugins/${encodeURIComponent(entry.pluginId)}`, {
-            method: 'PUT',
-            body: JSON.stringify({
-              pluginId: entry.pluginId,
-              enabled: entry.enabled,
-              // The ledger holds no secrets, but an entry written by an
-              // older build may until its migration runs. Never upload one.
-              config: stripSecretConfig(entry.pluginId, entry.config),
-            }),
-          }),
-        ),
-      )
-      if (results.some((res) => !res.ok)) throw new Error('plugin state PUT')
-      this.setStatus('synced')
-    } catch {
-      this.setStatus('error')
+    for (const { pluginId } of getInstallableEntries()) {
+      noteUnsent(`plugin:${pluginId}`)
     }
+    await this.sendPlugins()
+  }
+
+  /** Sends how the ledger has the plugins the account has not heard of. */
+  private sendPlugins = async (): Promise<void> => {
+    if (!this.userId || !this.enabledDomains.has('plugins')) return
+    this.again.done('plugins')
+    const ledger = getLedger()
+    const waiting = unsentPlugins().flatMap((pluginId) => {
+      const entry = ledger[pluginId] as PluginLedgerEntry | undefined
+      if (entry && !entry.tombstoned) return [entry]
+      // Uninstalled since. The account's copy is deleted where that happens.
+      noteSent(`plugin:${pluginId}`)
+      return []
+    })
+    if (waiting.length === 0) return
+    this.setStatus('syncing')
+    const results = await Promise.allSettled(
+      waiting.map((entry) =>
+        sendPlugin(entry.pluginId, () => this.putPlugin(entry)),
+      ),
+    )
+    const errors = results.flatMap((result) =>
+      result.status === 'rejected' ? [result.reason as unknown] : [],
+    )
+    const away = errors.find((error) => error instanceof OutOfReach)
+    this.tryLater('plugins', this.sendPlugins, away)
+    this.setStatus(errors.length > 0 ? 'error' : 'synced')
+  }
+
+  private async putPlugin(entry: PluginLedgerEntry): Promise<void> {
+    const { pluginId, enabled, config } = entry
+    const response = await this.fetch(
+      `/api/plugins/${encodeURIComponent(pluginId)}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({
+          pluginId,
+          enabled,
+          // The ledger holds no secrets, but an entry written by an older
+          // build may until its migration runs. Never upload one.
+          config: stripSecretConfig(pluginId, config),
+        }),
+      },
+    )
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
   }
 
   // ── Tier 1: batched preferences ──────────────────────────────────
@@ -699,37 +800,63 @@ export class SyncCoordinator {
     }, TIER1_DEBOUNCE_MS)
   }
 
-  private async flushTier1(): Promise<void> {
-    if (this.tier1Dirty.size === 0 || !this.userId) return
-
-    const entries: Record<string, { value: unknown; updatedAt: number }> = {}
-    const now = Date.now()
-    for (const [key, value] of this.tier1Dirty) {
-      entries[key] = { value, updatedAt: now }
-      try {
-        localStorage.setItem(`${TS_PREFIX}${key}`, String(now))
-      } catch {
-        // Ignore storage errors
-      }
-    }
+  private flushTier1 = async (): Promise<void> => {
+    const { userId } = this
+    if (this.tier1Dirty.size === 0 || !userId) return
+    const changes = new Map(this.tier1Dirty)
     this.tier1Dirty.clear()
-
+    this.again.done('settings')
+    this.setStatus('syncing')
     try {
-      this.setStatus('syncing')
-      const res = await this.fetch('/api/sync/preferences', {
-        method: 'PUT',
-        body: JSON.stringify({ entries }),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = (await res.json()) as {
-        entries: Record<string, { value: unknown; updatedAt: number }>
-      }
-      // Apply any server-wins back to localStorage
-      this.applyRemoteEntries(data.entries)
-      this.setStatus('synced')
-    } catch {
+      const taken = await this.sendSettings(changes)
+      this.setStatus(taken ? 'synced' : 'error')
+    } catch (error) {
       this.setStatus('error')
+      if (!(error instanceof OutOfReach) || this.userId !== userId) return
+      for (const [key, change] of changes) {
+        const domain = domainForSyncKey(key)
+        if (domain && !this.enabledDomains.has(domain)) continue
+        // Changed again meanwhile: that one is newer.
+        if (!this.tier1Dirty.has(key)) this.tier1Dirty.set(key, change)
+      }
+      this.tryLater('settings', this.flushTier1, error)
     }
+  }
+
+  /**
+   * False when the account took only a part. One setting it will never take,
+   * a list that grew too long, must not keep the others from getting there, so
+   * a refused bundle is sent again one by one and only the culprit stays here.
+   */
+  private async sendSettings(changes: Map<string, Change>): Promise<boolean> {
+    const entries = Object.fromEntries(
+      [...changes].map(([key, { value, at }]) => [
+        key,
+        { value, updatedAt: at },
+      ]),
+    )
+    const response = await this.fetch('/api/sync/preferences', {
+      method: 'PUT',
+      body: JSON.stringify({ entries }),
+    })
+    if (isRefusal(response.status)) {
+      const [first, ...rest] = [...changes]
+      if (rest.length === 0) {
+        console.warn(`[sync] The account does not take '${first[0]}'`)
+        noteSent(first[0], first[1].at)
+        return false
+      }
+      for (const change of changes) await this.sendSettings(new Map([change]))
+      return false
+    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const answer = (await response.json()) as {
+      entries: Record<string, { value: unknown; updatedAt: number }>
+    }
+    for (const [key, { at }] of changes) noteSent(key, at)
+    // Apply any server-wins back to localStorage
+    this.applyRemoteEntries(answer.entries)
+    return true
   }
 
   // ── Tier 2: conversations with the assistant ─────────────────────
@@ -747,11 +874,11 @@ export class SyncCoordinator {
   }
 
   private async flushTier2(key: string): Promise<void> {
-    if (!this.userId) return
-
     // Unknown tier 2 key: skip.
     if (key !== ASSISTANT_CONVERSATIONS_KEY) return
+    if (!this.userId || !this.enabledDomains.has('assistant')) return
 
+    this.again.done(key)
     try {
       this.setStatus('syncing')
       // The store only publishes its index. The messages are read here, so the
@@ -762,14 +889,17 @@ export class SyncCoordinator {
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       this.setStatus('synced')
-    } catch {
+    } catch (error) {
       this.setStatus('error')
+      this.tryLater(key, () => this.flushTier2(key), error)
     }
   }
 
   // ── Pull and merge on login ──────────────────────────────────────
 
-  private async pullAndMerge(): Promise<void> {
+  private pullAndMerge = async (): Promise<void> => {
+    if (!this.userId || !this.canHydratePreferences()) return
+    this.again.done('read settings')
     try {
       this.setStatus('syncing')
       const res = await this.fetch('/api/sync/preferences', { method: 'GET' })
@@ -782,8 +912,9 @@ export class SyncCoordinator {
       }
       this.applyRemoteEntries(data.entries)
       this.setStatus('synced')
-    } catch {
+    } catch (error) {
       this.setStatus('error')
+      this.tryLater('read settings', this.pullAndMerge, error)
     }
   }
 
@@ -810,6 +941,7 @@ export class SyncCoordinator {
       const localTs = localTsStr ? parseInt(localTsStr, 10) : 0
 
       if (remote.updatedAt > localTs) {
+        noteSent(key)
         // Newest wins, except for a list that two devices both add to: there
         // the newest copy would take out what the other one had just kept.
         const local = key === MEMORY_KEY ? readLocalValue(key) : undefined
@@ -844,7 +976,9 @@ export class SyncCoordinator {
    * right asymmetry for an opt-in domain, where the common case is a device
    * turning sync on with threads of its own already in hand.
    */
-  private async pullAssistantConversations(): Promise<void> {
+  private pullAssistantConversations = async (): Promise<void> => {
+    if (!this.userId || !this.enabledDomains.has('assistant')) return
+    this.again.done('read conversations')
     try {
       const res = await this.fetch('/api/assistant/conversations', {
         method: 'GET',
@@ -862,40 +996,61 @@ export class SyncCoordinator {
       writeAssistantMerge(merged)
       emitHydrate(ASSISTANT_CONVERSATIONS_KEY, merged)
       if (localAhead) this.scheduleTier2Flush(ASSISTANT_CONVERSATIONS_KEY)
-    } catch {
+    } catch (error) {
       // Offline / server unavailable — local threads remain authoritative
+      this.tryLater(
+        'read conversations',
+        this.pullAssistantConversations,
+        error,
+      )
     }
   }
 
   // ── Helpers ──────────────────────────────────────────────────────
 
+  /** Only what could not be asked is asked again. A no stays a no. */
+  private tryLater(
+    name: string,
+    job: () => Promise<void>,
+    error: unknown,
+  ): void {
+    if (!this.userId || !(error instanceof OutOfReach)) return
+    this.again.later(name, job, error)
+  }
+
+  /** Throws `OutOfReach` when there is no answer to go by. */
   private async fetch(path: string, init: RequestInit): Promise<Response> {
     const token = await this.getToken()
-    const headers: Record<string, string> = {
-      'content-type': 'application/json',
-    }
+    // Somebody is signed in, or nothing would be sent. So either their session
+    // just ended, and the queue goes with it in a moment, or the server could
+    // not say, which is what being offline looks like from here.
+    if (!token) throw new OutOfReach('no session to send it with')
     // Bearer, not a cookie header: browsers silently drop a manually-set
     // `cookie` (forbidden header name), and real cookies don't survive the
     // cross-origin setups we ship (desktop webview / dev → hosted API).
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`
+    const headers = {
+      'content-type': 'application/json',
+      Authorization: `Bearer ${token}`,
     }
-    // The session can go between a write being queued and being sent.
-    const refused = refuseSignedOutWrite(init.method, new Headers(headers))
-    if (refused) return refused
-    const response = await appServerFetch(`${this.appServerUrl}${path}`, {
-      ...init,
-      headers,
-      credentials: APP_SERVER_CREDENTIALS,
-    })
+    let response: Response
+    try {
+      response = await appServerFetch(`${this.appServerUrl}${path}`, {
+        ...init,
+        headers,
+        credentials: APP_SERVER_CREDENTIALS,
+      })
+    } catch (error) {
+      throw new OutOfReach(error instanceof Error ? error.message : 'offline')
+    }
+    const away = outOfReach(response)
+    if (away) throw away
     // Auth rejected mid-sync → sign out so the user can re-authenticate.
-    if (response.status === 401 && token) {
-      handleUnauthorized()
-    }
+    if (response.status === 401) handleUnauthorized()
     return response
   }
 
+  /** One part going through does not make up for another that waits. */
   private setStatus(status: SyncStatus): void {
-    publishStatus(status)
+    publishStatus(status === 'synced' && this.again.waiting ? 'error' : status)
   }
 }

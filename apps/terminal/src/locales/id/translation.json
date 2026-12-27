@@ -506,7 +506,7 @@
       "status": {
         "synced": "Semuanya sudah terbaru.",
         "syncing": "Menyinkronkan…",
-        "error": "Sinkronisasi terakhir gagal. Akan dicoba lagi pada perubahan berikutnya.",
+        "error": "Sinkronisasi terakhir gagal. Akan terus dicoba secara otomatis.",
         "idle": "Belum ada yang perlu dikirim."
       },
       "domains": {

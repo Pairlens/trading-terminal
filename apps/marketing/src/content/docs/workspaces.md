@@ -433,7 +433,8 @@ back.
 
 **It takes a moment.** A change is sent two seconds after you make it. Another
 device picks it up when it starts, when you change something on it, or when you
-come back to it after five minutes or more.
+come back to it after five minutes or more. Without a connection your changes
+wait on this device and go out once there is one.
 
 Which tab is open stays with each device. So do your credentials, signed in or
 not.

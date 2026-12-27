@@ -7,7 +7,8 @@
  * answer 401, and a run of those from one address looks like abuse to it.
  * Callers cannot be the ones to check: they ask whether cloud sync is on, it
  * is by default, and that says nothing about a session. So the check sits
- * under them, in the two transports: `authFetch` and the sync coordinator.
+ * under them, in `authFetch`. The sync coordinator has a transport of its own
+ * and sends nothing without a session either.
  *
  * The caller gets the 401 it would have got, so whatever it does about a
  * refused save (nothing, a toast, undoing the click) stays as it was.

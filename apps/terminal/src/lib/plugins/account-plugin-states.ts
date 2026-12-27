@@ -15,6 +15,7 @@ import { getLedger, saveLedger } from './plugin-ledger'
 import { secretFieldsOf, stripSecretConfig } from './plugin-secret-fields'
 import type { PluginManager } from '@pairlens/plugin-system'
 import type { PluginLedger, PluginLedgerEntry } from './plugin-ledger'
+import { unsentPlugins } from '@/lib/sync/unsent'
 
 export type AccountPluginState = {
   pluginId: string
@@ -44,13 +45,17 @@ const sameEntry = (
 /**
  * Writes the account's answer into the ledger and names the plugins it
  * changed. `asked` is the ledger as it was when the question went out: what
- * somebody switched in the meantime is newer than the answer, and stands.
+ * somebody switched in the meantime is newer than the answer, and stands. So
+ * does what the account had not heard of by then, `unsentThen`: a plugin
+ * switched off without a connection came back on at the next start.
  */
 export function takeAccountStates(
   states: Array<AccountPluginState>,
   asked: PluginLedger,
+  unsentThen: ReadonlyArray<string>,
 ): Array<string> {
   const ledger = getLedger()
+  const unsent = new Set([...unsentThen, ...unsentPlugins()])
   const changed: Array<string> = []
 
   const take = (
@@ -70,6 +75,7 @@ export function takeAccountStates(
     if (!entry || entry.tombstoned) continue
     const before = asked[state.pluginId] as PluginLedgerEntry | undefined
     if (before && !sameEntry(before, entry)) continue
+    if (unsent.has(state.pluginId)) continue
     // The server's copy never carries a secret (`api.getPluginStates` drops
     // them) and must not erase one the ledger is still holding for a sealed
     // vault, so those fields survive the assignment.

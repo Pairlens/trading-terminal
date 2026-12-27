@@ -506,7 +506,7 @@
       "status": {
         "synced": "Alles ist auf dem neuesten Stand.",
         "syncing": "Wird synchronisiert…",
-        "error": "Die letzte Synchronisierung ist nicht durchgegangen. Beim nächsten Wechsel wird es erneut versucht.",
+        "error": "Die letzte Synchronisierung ist nicht durchgegangen. Es wird von selbst weiter versucht.",
         "idle": "Im Moment gibt es nichts zu senden."
       },
       "domains": {

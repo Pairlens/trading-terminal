@@ -63,6 +63,7 @@ describe('takeAccountStates', () => {
         { pluginId: 'mexc', enabled: true, config: { fast: true } },
       ],
       getLedger(),
+      [],
     )
     expect(changed).toEqual(['gate', 'mexc'])
     expect(getLedger()['gate'].enabled).toBe(false)
@@ -79,6 +80,22 @@ describe('takeAccountStates', () => {
         { pluginId: 'gate', enabled: false, config: {} },
       ],
       asked,
+      [],
+    )
+    expect(changed).toEqual(['gate'])
+    expect(getLedger()['okx'].enabled).toBe(false)
+  })
+
+  test('what the account had not heard of stands', () => {
+    keep(entry('okx', { enabled: false }), entry('gate', { enabled: false }))
+    // Sent while the question was on its way, and the answer is from before.
+    const changed = takeAccountStates(
+      [
+        { pluginId: 'okx', enabled: true, config: {} },
+        { pluginId: 'gate', enabled: true, config: {} },
+      ],
+      getLedger(),
+      ['okx'],
     )
     expect(changed).toEqual(['gate'])
     expect(getLedger()['okx'].enabled).toBe(false)
@@ -93,6 +110,7 @@ describe('takeAccountStates', () => {
           { pluginId: 'never-here', enabled: true, config: {} },
         ],
         getLedger(),
+        [],
       ),
     ).toEqual([])
     expect(Object.keys(getLedger())).toEqual(['okx'])
@@ -113,6 +131,7 @@ describe('takeAccountStates', () => {
         },
       ],
       getLedger(),
+      [],
     )
     expect(getLedger()['some-ai'].config).toEqual({
       apiKey: 'mine',
@@ -125,8 +144,10 @@ describe('takeAccountStates', () => {
     const states = [
       { pluginId: 'basic-symbols', enabled: true, config: { extra: 'x' } },
     ]
-    expect(takeAccountStates(states, getLedger())).toEqual(['pairlens-core'])
-    expect(takeAccountStates(states, getLedger())).toEqual([])
+    expect(takeAccountStates(states, getLedger(), [])).toEqual([
+      'pairlens-core',
+    ])
+    expect(takeAccountStates(states, getLedger(), [])).toEqual([])
   })
 })
 
