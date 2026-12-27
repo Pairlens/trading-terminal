@@ -8,7 +8,7 @@
 // visit and full later can name both. The last one of every step is the
 // section's own icon in the rail, which is always there.
 //
-// The IDs mirror the `activeItem` values derived in `routes/_terminal.tsx`.
+// The IDs are the sections of the rail (`components/chrome/active-section.ts`).
 import {
   Bell,
   Bot,

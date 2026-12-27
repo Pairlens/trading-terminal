@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useCallback, useEffect, useState } from 'react'
-import { useLocation, useNavigate } from '@tanstack/react-router'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { FolderPlus, LayoutTemplate, Plus } from 'lucide-react'
 
@@ -35,7 +35,6 @@ const FIRST_BOARD =
 export function WorkspaceTreeSidebar() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const location = useLocation()
 
   // Load workspaces on mount
   const load = useCustomWorkspacesStore((s) => s.load)
@@ -73,10 +72,9 @@ export function WorkspaceTreeSidebar() {
     string | null | undefined
   >(undefined) // undefined = dialog closed
 
-  const activeWorkspaceId = (() => {
-    const match = location.pathname.match(/^\/workspace\/(.+)$/)
-    return match?.[1] ?? null
-  })()
+  const activeWorkspaceId = useRouterState({
+    select: (s) => /^\/workspace\/(.+)$/.exec(s.location.pathname)?.[1] ?? null,
+  })
 
   const handleDelete = useCallback(() => {
     if (!deleteTarget) return
