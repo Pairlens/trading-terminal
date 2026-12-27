@@ -26,7 +26,7 @@ import {
   initAnalytics,
   isAnalyticsConfigured,
 } from '@/lib/analytics'
-import { isStandalone, openLinksInBrowser } from '@/lib/platform'
+import { isMacDesktop, isStandalone, openLinksInBrowser } from '@/lib/platform'
 import { useOptimisticSession } from '@/lib/session'
 import { initChunkRecovery } from '@/lib/lazy-chunk'
 import { attachNavHistory } from '@/lib/nav-history'
@@ -398,8 +398,15 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     // web terminal was fetching all of that to run four no-ops. The guards
     // inside each module stay: other callers reach them by other paths.
     if (isStandalone) {
-      void import('@/lib/desktop-menu').then((m) => m.initDesktopMenu())
-      void import('@/lib/menu-shortcuts').then((m) => m.initMenuShortcuts())
+      // One or the other, never both at once. They share the menu model, and
+      // when two imports that share a module start together WebKit gives the
+      // second one that module before it has run (i18n.ts waits while it
+      // loads). That took Ctrl+N and Ctrl+Q away on Linux.
+      if (isMacDesktop) {
+        void import('@/lib/desktop-menu').then((m) => m.initDesktopMenu())
+      } else {
+        void import('@/lib/menu-shortcuts').then((m) => m.initMenuShortcuts())
+      }
       // Hide/show signal for background mode — must be listening before the
       // user can close a window, which is immediately.
       void import('@/lib/window-visibility').then((m) =>
