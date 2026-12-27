@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { knownNames, mentionsIn } from '../coins'
 import { postBeingRead, readPage } from '../reading'
-import { writtenAt } from '../written'
+import { flagPlace, writtenAt } from '../written'
 
 const NOW = Date.UTC(2026, 11, 27, 12)
 const said = (page: object) =>
@@ -122,5 +122,26 @@ describe('when a post was written, on the chart', () => {
       index: 1,
       since: null,
     })
+  })
+})
+
+describe('the flag on that line', () => {
+  test('flies towards the middle of the chart', () => {
+    expect(flagPlace(100, 800, 180)).toMatchObject({ side: 'right' })
+    expect(flagPlace(700, 800, 180)).toEqual({ side: 'left', shift: 0 })
+  })
+
+  test('slides back over the line in a narrow chart, and keeps its end', () => {
+    for (const x of [0, 90, 150, 151, 220, 300]) {
+      const { side, shift } = flagPlace(x, 300, 180)
+      const left = (side === 'right' ? x : x - 180) + shift
+      expect(left).toBeGreaterThanOrEqual(0)
+      expect(left + 180).toBeLessThanOrEqual(300)
+    }
+    expect(flagPlace(150, 300, 180)).toEqual({ side: 'right', shift: -30 })
+  })
+
+  test('keeps its beginning in a chart that is narrower than it is', () => {
+    expect(flagPlace(40, 120, 180)).toEqual({ side: 'right', shift: -40 })
   })
 })

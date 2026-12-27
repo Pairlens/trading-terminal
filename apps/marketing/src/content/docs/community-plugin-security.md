@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 6
 eyebrow: For builders
-updated: 24 DEC 2026
+updated: 27 DEC 2026
 readTime: 8 min read
 ---
 
@@ -53,7 +53,7 @@ nothing. That order matters: `bun build` is not inert, and an import marked
 build. Together the checks refuse:
 
 - import attributes of any kind (`with { ... }`)
-- `require`, `import.meta` and dynamic `import()`
+- `require`, `module`, `import.meta` and dynamic `import()`
 - value imports from anywhere other than `@pairlens/plugin-ui` and files inside
   the submission folder
 - `@jsx` and `// @bun` pragmas, which are bundler directives hiding in comments

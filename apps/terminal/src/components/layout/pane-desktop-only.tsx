@@ -18,6 +18,7 @@ import { Globe, Monitor } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { ReactNode } from 'react'
+import type { SceneId } from '@/components/feedback/desktop-scenes'
 import { OS_ICON } from '@/components/feedback/os-icons'
 import {
   NoticeTiles,
@@ -32,6 +33,7 @@ export function PaneDesktopOnly({
   descriptionKey,
   art,
   logo,
+  scene = 'venues',
 }: {
   titleKey: string
   descriptionKey: string
@@ -39,6 +41,8 @@ export function PaneDesktopOnly({
   art?: ReactNode
   /** The venue's mark, when the caller knows which venue refused. */
   logo?: string
+  /** What the download window starts with. */
+  scene?: SceneId
 }) {
   const { t } = useTranslation()
   const openDesktopCta = useDesktopCtaStore((s) => s.open)
@@ -60,7 +64,7 @@ export function PaneDesktopOnly({
       body={t(descriptionKey)}
       title={t(titleKey)}
     >
-      <PaneNoticeButton onClick={() => openDesktopCta()}>
+      <PaneNoticeButton onClick={() => openDesktopCta(scene)}>
         {OsIcon ? <OsIcon /> : <Monitor strokeWidth={2} />}
         {t('nav.getDesktopApp')}
       </PaneNoticeButton>

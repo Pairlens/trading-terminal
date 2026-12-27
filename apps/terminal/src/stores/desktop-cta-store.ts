@@ -12,16 +12,22 @@
  */
 import { create } from 'zustand'
 
+import type { SceneId } from '@/components/feedback/desktop-scenes'
+
 type DesktopCtaStore = {
   isOpen: boolean
+  /** What somebody ran into, so the window starts with that. */
+  scene: SceneId | null
   setOpen: (open: boolean) => void
-  open: () => void
+  open: (scene?: SceneId) => void
   close: () => void
 }
 
 export const useDesktopCtaStore = create<DesktopCtaStore>((set) => ({
   isOpen: false,
-  setOpen: (open) => set({ isOpen: open }),
-  open: () => set({ isOpen: true }),
+  scene: null,
+  setOpen: (open) =>
+    set(open ? { isOpen: true, scene: null } : { isOpen: false }),
+  open: (scene) => set({ isOpen: true, scene: scene ?? null }),
   close: () => set({ isOpen: false }),
 }))

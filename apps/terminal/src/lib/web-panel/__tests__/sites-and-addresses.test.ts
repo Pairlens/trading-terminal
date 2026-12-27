@@ -3,6 +3,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import {
+  asksForKey,
   hostOf,
   pageName,
   samePlace,
@@ -229,5 +230,30 @@ describe('the tab', () => {
     expect(faceOf({ url: 'https://coindesk.com/a' }, undefined)?.name).toBe(
       'coindesk.com',
     )
+  })
+})
+
+describe('a sign-in that waits for a security key', () => {
+  test('is known by the address of that step', () => {
+    for (const path of [
+      'v3/signin/challenge/sk/presend?TL=AHu&cid=2',
+      'v3/signin/challenge/pk/presend?continue=https%3A%2F%2Fx.com',
+      'signin/v2/challenge/sk/webauthn',
+      'signin/challenge/pk',
+    ]) {
+      expect(asksForKey(`https://accounts.google.com/${path}`)).toBe(true)
+    }
+  })
+
+  test('and no other step or site is taken for it', () => {
+    for (const url of [
+      'https://accounts.google.com/v3/signin/challenge/pwd?TL=AHu',
+      'https://accounts.google.com/v3/signin/challenge/skip',
+      'https://accounts.google.com/v3/signin/identifier?next=/challenge/sk',
+      'https://accounts.google.com.evil.com/v3/signin/challenge/sk',
+      'https://x.com/i/flow/login',
+    ]) {
+      expect(asksForKey(url)).toBe(false)
+    }
   })
 })

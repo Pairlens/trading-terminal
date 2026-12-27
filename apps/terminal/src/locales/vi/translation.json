@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "Khóa nằm trong keychain",
         "detail": "Khóa sàn nằm trong keychain hệ thống, không bao giờ ở bộ nhớ trình duyệt hay máy chủ của chúng tôi."
+      },
+      "web": {
+        "title": "Mọi trang web ngay cạnh biểu đồ",
+        "detail": "Đọc X, lướt Reddit hoặc xem một bài phân tích trên YouTube mà mắt vẫn không rời giá."
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} đã có trong thư mục tải xuống",
     "fileNotSaved": "Không tải được {{name}}",
     "desktopOnlyTitle": "Bảng Web cần ứng dụng máy tính",
-    "desktopOnlyDescription": "Hầu hết trang web không chịu mở bên trong một tab trình duyệt. Ứng dụng máy tính cho trang này một cửa sổ thật, ngay trong bố cục của bạn."
+    "desktopOnlyDescription": "X, Reddit, YouTube hoặc bất kỳ trang web nào khác, ngay cạnh biểu đồ của bạn. Trang web không mở được bên trong một tab trình duyệt, nên bảng này nằm trong ứng dụng.",
+    "key": {
+      "note": "Khoá bảo mật và passkey không dùng được trong bảng này. Google có thể cho bạn một mã để thay thế: lấy mã trong trình duyệt mà bạn đã đăng nhập, rồi chọn cách đăng nhập khác ở đây.",
+      "code": "Lấy mã"
+    }
   },
   "intelligence": {
     "analyzing": "Đang phân tích thị trường…",

@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Where a moment is among the candles of a chart, and what the price did
- * since. Pure, so it can be checked against real candles.
+ * Where a moment is among the candles of a chart, what the price did since,
+ * and where the flag that says so goes. Pure, so it can be checked against
+ * real candles.
  */
 export type Bar = { ts: number; open: number; close: number }
 
@@ -43,4 +44,21 @@ export function writtenAt(
     price,
     since: step <= HOUR && price > 0 ? (last.close / price - 1) * 100 : null,
   }
+}
+
+export type FlagPlace = {
+  side: 'left' | 'right'
+  /** How far it is pushed along to stay on the chart. */
+  shift: number
+}
+
+/**
+ * Where the flag of that line goes: towards the middle of the chart, where the
+ * room is. In a chart that is hardly wider than the flag it slides back over
+ * its line rather than lose its end.
+ */
+export function flagPlace(x: number, room: number, flag: number): FlagPlace {
+  return x > room / 2
+    ? { side: 'left', shift: Math.min(Math.max(0, flag - x), room - x) }
+    : { side: 'right', shift: -Math.min(Math.max(0, x + flag - room), x) }
 }

@@ -22,6 +22,7 @@ import {
   GripVertical,
   Link2,
   Monitor,
+  MonitorDown,
   Puzzle,
   Search,
   Wallet,
@@ -32,10 +33,12 @@ import { PanePreview, resolvePreviewArchetype } from './pane-preview'
 import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import type { PanePickerEntry, PaneRequirement } from '@/lib/layout/pane-picker'
 import type { SiteId } from '@/lib/web-panel/sites'
+import { OS_ICON } from '@/components/feedback/os-icons'
 import { SiteLogo } from '@/components/web-panel/site-logo'
 import { useWebsitesToAdd } from '@/components/web-panel/websites-to-add'
 import { PANE_CATEGORIES } from '@/lib/layout/pane-categories'
 import { canAddPane } from '@/lib/layout/reducer'
+import { detectOs } from '@/lib/desktop-download'
 import { getPaneIcon } from '@/lib/layout/pane-icons'
 import { isStandalone } from '@/lib/platform'
 import {
@@ -44,6 +47,7 @@ import {
   requirementKey,
 } from '@/lib/layout/pane-picker'
 import { track } from '@/lib/analytics-events'
+import { useDesktopCtaStore } from '@/stores/desktop-cta-store'
 import { useLayout } from '@/lib/layout/context'
 import { useLocalized } from '@/lib/plugin-text'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
@@ -110,6 +114,10 @@ const keyOf = (entry: PanePickerEntry) =>
 
 const siteOf = (entry: PanePickerEntry) =>
   entry.overrides?.site as SiteId | undefined
+
+/** What the download window starts with, for a panel only the app has. */
+const sceneOf = (entry: PanePickerEntry) =>
+  entry.type === 'web' ? 'web' : undefined
 
 /** Why a panel cannot be added right now, if it cannot. */
 type Blocked = 'there' | 'desktop' | null
@@ -182,8 +190,13 @@ export function AddPanel({ onTake, onDrag, children }: AddPanelProps) {
       rank: found.indexOf(entry),
     })
 
+  const getDesktop = useDesktopCtaStore((s) => s.open)
+
   const take = (entry: PanePickerEntry | undefined, at: Point | null) => {
-    if (!entry || blockOf(entry)) return
+    if (!entry) return
+    const blocked = blockOf(entry)
+    if (blocked === 'desktop') getDesktop(sceneOf(entry))
+    if (blocked) return
     committed(entry)
     onTake(entry.type, at, entry.overrides)
   }
@@ -238,7 +251,7 @@ export function AddPanel({ onTake, onDrag, children }: AddPanelProps) {
       id: `add-panel-${key}`,
       'data-panel': key,
       'aria-selected': current !== undefined && keyOf(current) === key,
-      'aria-disabled': blockOf(entry) !== null,
+      'aria-disabled': blockOf(entry) === 'there',
       tabIndex: -1,
       onPointerMove: () => {
         if (chosen !== key) setChosen(key)
@@ -261,9 +274,9 @@ export function AddPanel({ onTake, onDrag, children }: AddPanelProps) {
         className={cn(
           'group/panel flex h-[46px] w-full items-center gap-[11px] rounded-chip pr-2 pl-2.5 text-left',
           props['aria-selected'] && 'bg-raised',
-          blocked
+          blocked === 'there'
             ? 'cursor-default'
-            : onDrag
+            : onDrag && !blocked
               ? 'cursor-grab touch-none'
               : 'cursor-pointer',
         )}
@@ -274,11 +287,13 @@ export function AddPanel({ onTake, onDrag, children }: AddPanelProps) {
           <Icon
             className={cn(
               'size-[18px] shrink-0 text-muted-foreground',
-              blocked && 'opacity-50',
+              blocked === 'there' && 'opacity-50',
             )}
           />
         )}
-        <span className={cn('min-w-0 flex-1', blocked && 'opacity-60')}>
+        <span
+          className={cn('min-w-0 flex-1', blocked === 'there' && 'opacity-60')}
+        >
           <span className="block truncate text-[13.5px] leading-[1.25] font-medium">
             {entry.label}
           </span>
@@ -292,6 +307,9 @@ export function AddPanel({ onTake, onDrag, children }: AddPanelProps) {
         </span>
         {onDrag && !blocked && (
           <GripVertical className="size-[15px] shrink-0 text-muted-foreground" />
+        )}
+        {blocked === 'desktop' && (
+          <MonitorDown className="mr-0.5 size-4 shrink-0 text-muted-foreground group-hover/panel:text-foreground" />
         )}
       </button>
     )
@@ -454,12 +472,7 @@ function PanelCard({
                   key={
                     need.kind + ('capability' in need ? need.capability : '')
                   }
-                  className={cn(
-                    'flex items-start gap-2 text-[12.5px] leading-snug',
-                    blocked === 'desktop' && need.kind === 'desktop'
-                      ? 'text-caution'
-                      : 'text-muted-foreground',
-                  )}
+                  className="flex items-start gap-2 text-[12.5px] leading-snug text-muted-foreground"
                 >
                   <Icon className="mt-px size-3.5 shrink-0" />
                   <span>
@@ -476,6 +489,7 @@ function PanelCard({
             })}
           </ul>
         )}
+        {blocked === 'desktop' && <GetDesktopButton entry={entry} />}
         {entry.sourceLabel && (
           <p className="mt-3 text-[11px] text-muted-foreground">
             {t('addPaneDialog.source', { plugin: entry.sourceLabel })}
@@ -483,5 +497,23 @@ function PanelCard({
         )}
       </div>
     </div>
+  )
+}
+
+/** The way in, right where somebody finds out that they need it. */
+function GetDesktopButton({ entry }: { entry: PanePickerEntry }) {
+  const { t } = useTranslation()
+  const getDesktop = useDesktopCtaStore((s) => s.open)
+  const os = detectOs()
+  const OsIcon = os ? OS_ICON[os] : MonitorDown
+  return (
+    <button
+      type="button"
+      onClick={() => getDesktop(sceneOf(entry))}
+      className="mt-3 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-chip bg-solid px-4 text-[14px] font-semibold text-solid-foreground transition-transform duration-100 outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0.5"
+    >
+      <OsIcon className="size-[18px] shrink-0" />
+      <span className="truncate">{t('nav.getDesktopApp')}</span>
+    </button>
   )
 }

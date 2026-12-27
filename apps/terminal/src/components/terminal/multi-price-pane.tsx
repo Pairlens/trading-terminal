@@ -230,6 +230,7 @@ function MultiPricePaneInner({
       <DesktopDownloadDialog
         open={downloadOpen}
         onOpenChange={setDownloadOpen}
+        scene="venues"
       />
     </div>
   )

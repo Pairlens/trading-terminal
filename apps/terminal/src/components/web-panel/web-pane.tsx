@@ -29,6 +29,8 @@ import { AddressRow } from './address-row'
 import { FakeNotice } from './fake-notice'
 import { PageFoot } from './page-foot'
 import { PageMenu } from './page-menu'
+import { SiteLogo } from './site-logo'
+import { KeyNote } from './key-note'
 import { OnItsWay, StartPage } from './start-page'
 import { Typing } from './typing'
 import { flyIntoTab } from './fly-into-tab'
@@ -40,6 +42,7 @@ import type { KeyboardEvent } from 'react'
 import type { Look, SiteId } from '@/lib/web-panel/sites'
 import type { Suggestion } from '@/lib/web-panel/address'
 import {
+  NoticePile,
   NoticeTiles,
   NoticeWindow,
   PaneNotice,
@@ -51,7 +54,13 @@ import { askAssistant } from '@/stores/assistant-store'
 import { findPane } from '@/lib/layout/moves'
 import { isStandalone } from '@/lib/platform'
 import { postBeingRead } from '@/lib/web-panel/reading'
-import { samePlace, siteAt, suggestionsFor } from '@/lib/web-panel/address'
+import {
+  asksForKey,
+  samePlace,
+  siteAt,
+  suggestionsFor,
+} from '@/lib/web-panel/address'
+import { detectOs } from '@/lib/desktop-download'
 import { showMark, takeMark } from '@/lib/web-panel/reading-mark'
 import { track } from '@/lib/analytics-events'
 import { useLayout } from '@/lib/layout/context'
@@ -67,7 +76,14 @@ export function WebPane() {
   if (!isStandalone) {
     return (
       <PaneDesktopOnly
-        art={<NoticeWindow />}
+        art={
+          <NoticePile>
+            {Object.values(SITES).map(({ id }) => (
+              <SiteLogo key={id} site={id} className="size-full" />
+            ))}
+          </NoticePile>
+        }
+        scene="web"
         titleKey="webPane.desktopOnlyTitle"
         descriptionKey="webPane.desktopOnlyDescription"
       />
@@ -75,6 +91,9 @@ export function WebPane() {
   }
   return <WebPaneNative />
 }
+
+/** Windows lets any app ask for a security key. */
+const noKeys = detectOs() !== 'windows'
 
 const isLook = (value: unknown): value is Look =>
   value === 'ticker' || value === 'name' || value === 'contract'
@@ -476,6 +495,9 @@ function WebPaneNative() {
         )}
       </div>
 
+      {staged && !over && !page.windowed && noKeys && asksForKey(page.url) && (
+        <KeyNote />
+      )}
       {!starts && !over && !page.fake && !inCorner && !page.windowed && (
         <PageFoot
           read={reading !== null}

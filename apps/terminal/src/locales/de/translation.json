@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "Schlüssel im Schlüsselbund",
         "detail": "Börsenschlüssel liegen im System-Schlüsselbund, nie im Browser-Speicher und nie auf unseren Servern."
+      },
+      "web": {
+        "title": "Jede Website neben deinem Chart",
+        "detail": "Lies auf X, scroll durch Reddit oder schau eine Analyse auf YouTube, ohne den Kurs aus den Augen zu verlieren."
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} liegt in deinen Downloads",
     "fileNotSaved": "{{name}} konnte nicht heruntergeladen werden",
     "desktopOnlyTitle": "Das Web-Panel braucht die Desktop-App",
-    "desktopOnlyDescription": "Die meisten Seiten lassen sich nicht in einem Browser-Tab öffnen. Die Desktop-App gibt dieser ein echtes Fenster, direkt hier in deinem Layout."
+    "desktopOnlyDescription": "X, Reddit, YouTube oder jede andere Website, direkt neben deinem Chart. In einem Browser-Tab lassen sich Websites nicht öffnen, deshalb gibt es dieses Panel nur in der App.",
+    "key": {
+      "note": "Sicherheitsschlüssel und Passkeys funktionieren in diesem Panel nicht. Google kann dir stattdessen einen Code geben: Hol ihn dir in einem Browser, in dem du angemeldet bist, und wähle hier eine andere Anmeldeoption.",
+      "code": "Code holen"
+    }
   },
   "intelligence": {
     "analyzing": "Markt wird analysiert…",

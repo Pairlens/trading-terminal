@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * What the desktop app adds, acted out instead of claimed: six little scenes
+ * What the desktop app adds, acted out instead of claimed: seven little scenes
  * drawn on a 700 by 460 stage that is scaled to the room it gets.
  *
  * Every one of them is something this repository really does, so a change there
@@ -10,7 +10,7 @@
  */
 import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Layers } from 'lucide-react'
+import { ArrowBigUp, Layers, Play } from 'lucide-react'
 
 import { cn } from '@pairlens/ui/lib/utils'
 import type { CSSProperties, ReactNode } from 'react'
@@ -18,7 +18,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import './desktop-scenes.css'
 
 export type SceneId =
-  'venues' | 'bots' | 'alerts' | 'sleep' | 'windows' | 'keychain'
+  'web' | 'venues' | 'bots' | 'alerts' | 'sleep' | 'windows' | 'keychain'
 
 export type SceneVenue = {
   id: string
@@ -31,6 +31,7 @@ export type SceneVenue = {
 /** The scenes in order: the colour each is set in and how long it holds. */
 export const SCENES: ReadonlyArray<{ id: SceneId; fill: string; ms: number }> =
   [
+    { id: 'web', fill: 'var(--field-orange)', ms: 7000 },
     { id: 'venues', fill: 'var(--field-iris)', ms: 4400 },
     { id: 'bots', fill: 'var(--field-gold)', ms: 5600 },
     { id: 'alerts', fill: 'var(--field-magenta)', ms: 5000 },
@@ -86,6 +87,8 @@ export function Scene({
   venues: ReadonlyArray<SceneVenue>
 }) {
   switch (id) {
+    case 'web':
+      return <Web />
     case 'venues':
       return <Venues venues={venues} />
     case 'bots':
@@ -108,6 +111,66 @@ function Mark({ venue, size }: { venue: SceneVenue; size: number }) {
     <span className="da-mark-blank" style={{ width: size, height: size }}>
       <Layers strokeWidth={2} />
     </span>
+  )
+}
+
+const SITES = ['x', 'reddit', 'youtube']
+/** The coin they talk about, and how much is said before and after it. */
+const POSTS = [
+  [64, 92],
+  [128, 40],
+  [30, 150],
+]
+
+/** Three websites, one after the other, and a chart that never stops. */
+function Web() {
+  return (
+    <div className="da-scene da-web">
+      <span className="da-web-chart">
+        <b>DOGE-USDT</b>
+        <Candles seed={12} />
+      </span>
+      <span className="da-web-on" />
+      {SITES.map((site) => (
+        <span className="da-web-tab" key={site}>
+          <img alt="" src={`/sites/${site}.webp`} />
+        </span>
+      ))}
+      <div className="da-web-page da-web-x">
+        {POSTS.map(([before, after]) => (
+          <p key={before}>
+            <i />
+            <u />
+            <span>
+              <u style={{ width: before }} />
+              <b>$DOGE</b>
+              <u style={{ width: after }} />
+            </span>
+          </p>
+        ))}
+      </div>
+      <div className="da-web-page da-web-reddit">
+        {[412, 96, 31].map((votes) => (
+          <p key={votes}>
+            <span>
+              <ArrowBigUp fill="currentColor" strokeWidth={0} />
+              {votes}
+            </span>
+            <u />
+            <u />
+          </p>
+        ))}
+      </div>
+      <div className="da-web-page da-web-video">
+        <span>
+          <Candles seed={5} />
+          <Play fill="currentColor" strokeWidth={0} />
+          <s />
+        </span>
+        <u />
+        <u />
+      </div>
+    </div>
   )
 }
 

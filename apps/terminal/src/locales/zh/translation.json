@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "密钥存于系统钥匙串",
         "detail": "交易所密钥保存在系统钥匙串中，不会进入浏览器存储，也不会到我们的服务器。"
+      },
+      "web": {
+        "title": "任意网站，就在图表旁边",
+        "detail": "看 X、刷 Reddit、播放 YouTube 上的行情分析，价格始终在眼前。"
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} 已保存到下载文件夹",
     "fileNotSaved": "无法下载 {{name}}",
     "desktopOnlyTitle": "Web 面板需要桌面应用",
-    "desktopOnlyDescription": "大多数网站拒绝在浏览器标签页内打开。桌面应用会给它一个真正的窗口，就在你的布局里。"
+    "desktopOnlyDescription": "X、Reddit、YouTube 或任何其他网站，就在图表旁边。网站无法在浏览器标签页内打开，所以这个面板在应用里。",
+    "key": {
+      "note": "安全密钥和通行密钥无法在此面板中使用。Google 可以改为提供一个代码：在已登录的浏览器中获取，然后在这里选择其他登录方式。",
+      "code": "获取代码"
+    }
   },
   "intelligence": {
     "analyzing": "正在分析市场…",

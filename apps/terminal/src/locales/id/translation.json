@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "Kunci di keychain OS",
         "detail": "Kunci bursa tersimpan di keychain sistem, tidak pernah di penyimpanan browser atau server kami."
+      },
+      "web": {
+        "title": "Situs apa pun di samping chart",
+        "detail": "Baca X, gulir Reddit, atau putar analisis di YouTube tanpa melepaskan pandangan dari harga."
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} ada di folder unduhan Anda",
     "fileNotSaved": "{{name}} tidak bisa diunduh",
     "desktopOnlyTitle": "Panel Web memerlukan aplikasi desktop",
-    "desktopOnlyDescription": "Kebanyakan situs menolak dibuka di dalam tab browser. Aplikasi desktop memberi situs ini jendela sungguhan, tepat di tata letak Anda."
+    "desktopOnlyDescription": "X, Reddit, YouTube, atau situs lain apa pun, tepat di samping chart Anda. Situs tidak bisa dibuka di dalam tab browser, jadi panel ini ada di aplikasi.",
+    "key": {
+      "note": "Kunci keamanan dan passkey tidak berfungsi di panel ini. Google bisa memberi Anda kode sebagai gantinya: ambil di browser tempat Anda sudah masuk, lalu pilih cara masuk lain di sini.",
+      "code": "Ambil kode"
+    }
   },
   "intelligence": {
     "analyzing": "Menganalisis pasar…",

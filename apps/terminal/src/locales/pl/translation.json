@@ -1049,6 +1049,10 @@
       "keychain": {
         "title": "Klucze w magazynie systemu",
         "detail": "Klucze giełdowe zostają w magazynie systemowym, nigdy w przeglądarce ani na naszych serwerach."
+      },
+      "web": {
+        "title": "Dowolna strona obok wykresu",
+        "detail": "Czytaj X, przewijaj Reddita albo włącz analizę na YouTube, nie spuszczając ceny z oczu."
       }
     },
     "nudge": {
@@ -2556,7 +2560,11 @@
     "fileSaved": "{{name}} jest w pobranych plikach",
     "fileNotSaved": "Nie udało się pobrać {{name}}",
     "desktopOnlyTitle": "Panel Web wymaga aplikacji na komputer",
-    "desktopOnlyDescription": "Większość stron nie chce się otworzyć w karcie przeglądarki. Aplikacja na komputer daje tej prawdziwe okno, właśnie tu, w twoim układzie."
+    "desktopOnlyDescription": "X, Reddit, YouTube albo dowolna inna strona, tuż obok twojego wykresu. Strony nie otwierają się wewnątrz karty przeglądarki, dlatego ten panel działa w aplikacji.",
+    "key": {
+      "note": "Klucze bezpieczeństwa i passkeye nie działają w tym panelu. Google może zamiast tego podać kod: pobierz go w przeglądarce, w której masz otwartą sesję, a tutaj wybierz inny sposób logowania.",
+      "code": "Pobierz kod"
+    }
   },
   "intelligence": {
     "analyzing": "Analizowanie rynku…",

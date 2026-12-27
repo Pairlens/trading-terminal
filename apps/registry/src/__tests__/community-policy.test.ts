@@ -128,6 +128,39 @@ describe('source checks (run before anything is built)', () => {
     )
   })
 
+  it('refuses every way to spell require through `module`', () => {
+    for (const text of [
+      "export const a = module['require']('../../../keys.json')",
+      "export const a = module[`require`]('../../../keys.json')",
+      "export const a = module['requ' + 'ire']('../../../keys.json')",
+      "export const a = module['requir\\x65']('../../../keys.json')",
+      "export const a = (module as any)['require']('../../../keys.json')",
+      "export const a = module?.['require']('../../../keys.json')",
+      "export const a = m\\u006fdule['require']('../../../keys.json')",
+      "const m = module\nexport const a = m['require']('../../../keys.json')",
+      "const { ['require']: r } = module\nexport const a = r('../x.json')",
+      'export const a = { module }',
+    ]) {
+      expect([text, source(text).join()]).toEqual([
+        text,
+        expect.stringContaining('`module` is not allowed'),
+      ])
+    }
+  })
+
+  it('leaves a member that is called module alone', () => {
+    expect(
+      source(
+        [
+          'type Row = { module: string }',
+          "const row: Row = { module: 'a' }",
+          'const { module: name } = row',
+          'export const names = [row.module, name]',
+        ].join('\n'),
+      ),
+    ).toEqual([])
+  })
+
   it('refuses host packages with a hint', () => {
     const errors = source(
       "import { useState } from 'react'\nexport { useState }",
