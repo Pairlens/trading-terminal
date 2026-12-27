@@ -98,6 +98,8 @@ export type BotDefinition = {
    * loaded from storage, cleared when the user re-arms.
    */
   needsRearm?: boolean
+  /** When it was last turned on or off, by the user or by the runtime. */
+  switchedAt?: number
   createdAt: number
   updatedAt: number
 }

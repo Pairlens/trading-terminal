@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { beforeEach, describe, expect, it } from 'bun:test'
+import { afterAll, beforeEach, describe, expect, it } from 'bun:test'
 
 /**
  * A theme plugin does not own the tokens it painted: the injected style tag and
@@ -36,6 +36,15 @@ class MemoryStorage {
 
 let storage: MemoryStorage
 let styleTagRemoved: boolean
+
+const real = {
+  document: globalThis.document,
+  localStorage: globalThis.localStorage,
+}
+
+afterAll(() => {
+  Object.assign(globalThis, real)
+})
 
 beforeEach(() => {
   storage = new MemoryStorage()

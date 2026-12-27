@@ -192,6 +192,17 @@ or accept it, then **Re-arm** to resume.
 That is a deliberate speed bump. A bot that trips its losing-streak guard and
 restarts itself is not a guard, it is a delay.
 
+## Restarting, and more than one window
+
+After a restart your paper bots go on by themselves. Live ones do not: each waits
+with **Re-arm** until you say that real orders may flow again.
+
+With several windows or tabs open, one of them runs the bots and all of them show
+the same. You can change, stop or delete a bot from any window. When you close
+the one that runs them, the next takes over the paper bots and holds the live
+ones for **Re-arm**, as after a restart. So arm a live bot in a window you are
+going to keep open.
+
 ## Managing several
 
 The list on the left has every bot with its mode, what it made, and its switch.

@@ -1601,6 +1601,8 @@ export function PairlensProvider({
         const notifStore = useNotificationStore.getState()
         notifStore.load()
         useNotificationLogStore.getState().load()
+        useBotsStore.getState().load()
+        useBotRunsStore.getState().load()
         stopLeaderSub = onWindowLeader((isLeader) => {
           if (!isLeader || destroyed) return
           notificationRuntime.start(
@@ -1612,11 +1614,9 @@ export function PairlensProvider({
           notificationSubscriptionManager.start(manager)
           // Trading bots are leader-gated for a harder reason than alerts:
           // N windows running the runtime would place N copies of every
-          // order, on real money. The stores load here (rather than in the
-          // runtime) so the bots UI works in follower windows too.
-          useBotsStore.getState().load()
+          // order, on real money.
           useBotsStore.getState().holdAfterRestart()
-          useBotRunsStore.getState().load()
+          useBotRunsStore.getState().takeOver()
           botRuntime.start(manager)
           // Instrument-index TTL fill is leader-gated for the same reason as
           // alerts: N windows would fetch N copies of every venue table.

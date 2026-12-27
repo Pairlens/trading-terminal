@@ -8,9 +8,13 @@
  * window) just because a status dot changed.
  *
  * Broadcast across windows but never to the cloud. Only the leader window runs
- * bots, so without the broadcast a second terminal window would show every
- * armed bot as "stopped" — the run state would be sitting in another window's
- * memory. `SYNC_KEY` is deliberately absent from the sync coordinator's tier-2
+ * bots, so it is the only one that says how they are doing: it tells the others
+ * of every change, and once more when a window opens and asks. The others show
+ * what they hear. When somebody resets a bot there, they ask the leader to
+ * forget it, because their copy is older than its own: saving it would take a
+ * trailing stop back to where it was a while ago.
+ *
+ * `SYNC_KEY` is deliberately absent from the sync coordinator's tier-2
  * table, which skips keys it doesn't know: a run log is a record of what THIS
  * computer did, and merging two machines' ledgers for the same bot would
  * produce a history that never happened.
@@ -27,6 +31,9 @@ import { emitWrite, onHydrate } from '@/lib/sync/sync-channel'
 
 const STORAGE_KEY = 'pairlens:bot-runs'
 const SYNC_KEY = 'bot-runs'
+/** What a window asks of the one that runs the bots. */
+const ASK_KEY = 'bot-runs-ask'
+type Ask = 'how are they' | { forget: string }
 
 /** Keep the log useful without letting it grow unbounded in localStorage. */
 const MAX_EVENTS_PER_BOT = 200
@@ -94,24 +101,27 @@ export function emptyRunState(botId: string): BotRunState {
 
 type RunMap = Record<string, BotRunState>
 
-function loadFromStorage(): RunMap {
+/**
+ * A run that was live when its window died is not live now. Whatever the venue
+ * is holding, nobody is managing it until the user looks, so a run that was
+ * saved never reads as running.
+ */
+function stopped(runs: RunMap): RunMap {
+  return Object.fromEntries(
+    Object.entries(runs).map(([botId, run]) => [
+      botId,
+      ['running', 'warming-up', 'waiting-unlock'].includes(run.status)
+        ? { ...run, status: 'stopped', statusDetail: undefined }
+        : run,
+    ]),
+  )
+}
+
+function readSaved(): RunMap {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        // A run that was live when the window died is not live now. Whatever
-        // the venue is holding, this process is not managing it until the user
-        // looks — so never restore a 'running' status.
-        const runs = parsed as RunMap
-        for (const key of Object.keys(runs)) {
-          const run = runs[key]
-          if (run.status === 'running' || run.status === 'warming-up') {
-            runs[key] = { ...run, status: 'stopped' }
-          }
-        }
-        return runs
-      }
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+      return saved as RunMap
     }
   } catch {
     // Ignore corrupted data — a lost log must never block the page
@@ -119,13 +129,17 @@ function loadFromStorage(): RunMap {
   return {}
 }
 
-function saveToStorage(runs: RunMap) {
+function store(runs: RunMap) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(runs))
   } catch {
     // Ignore quota errors
   }
-  emitWrite(SYNC_KEY, runs)
+}
+
+function without(runs: RunMap, botId: string): RunMap {
+  const { [botId]: _, ...others } = runs
+  return others
 }
 
 type BotRunsStore = {
@@ -155,72 +169,130 @@ type BotRunsStore = {
   ) => void
   /** Wipe one bot's history — used by "reset" and on bot deletion. */
   resetRun: (botId: string) => void
+  /**
+   * This window runs the bots from now on. What ran in the one before it does
+   * not run any more until the runtime starts it here.
+   */
+  takeOver: () => void
+  /** The window that runs the bots said how they are doing. */
+  hear: (value: unknown) => void
+  /** Another window asks something of the one that runs the bots. */
+  answer: (ask: unknown) => void
 }
 
-export const useBotRunsStore = create<BotRunsStore>((set, get) => ({
-  runs: {},
-  loaded: false,
+/**
+ * One window's copy. `tell` and `ask` reach the other windows. Only a test
+ * makes a second one.
+ */
+export function createBotRunsStore({
+  tell,
+  ask,
+}: {
+  tell: (runs: RunMap) => void
+  ask: (what: Ask) => void
+}) {
+  /** Whether this window runs the bots. */
+  let runsThem = false
 
-  load() {
-    if (get().loaded) return
-    set({ runs: loadFromStorage(), loaded: true })
-  },
-
-  getRun(botId) {
-    return get().runs[botId] ?? emptyRunState(botId)
-  },
-
-  patchRun(botId, patch, options) {
-    const current = get().runs[botId] ?? emptyRunState(botId)
-    const next = { ...get().runs, [botId]: { ...current, ...patch } }
-    set({ runs: next })
-    if (options?.persist !== false) saveToStorage(next)
-  },
-
-  appendEvent(botId, event) {
-    const current = get().runs[botId] ?? emptyRunState(botId)
-    const events = [event, ...current.events].slice(0, MAX_EVENTS_PER_BOT)
-    const next = { ...get().runs, [botId]: { ...current, events } }
-    set({ runs: next })
-    saveToStorage(next)
-  },
-
-  appendTrade(botId, trade) {
-    const current = get().runs[botId] ?? emptyRunState(botId)
-    const trades = [trade, ...current.trades].slice(0, MAX_TRADES_PER_BOT)
-    const next = { ...get().runs, [botId]: { ...current, trades } }
-    set({ runs: next })
-    saveToStorage(next)
-  },
-
-  closeTrade(botId, patch) {
-    const current = get().runs[botId]
-    if (!current) return
-    const index = current.trades.findIndex((trade) => trade.exitTs === null)
-    if (index === -1) return
-    const trades = current.trades.slice()
-    trades[index] = { ...trades[index], ...patch }
-    const realizedPnl = current.realizedPnl + (patch.pnl ?? 0)
-    const next = {
-      ...get().runs,
-      [botId]: { ...current, trades, realizedPnl },
+  return create<BotRunsStore>((set, get) => {
+    function saveToStorage(runs: RunMap) {
+      store(runs)
+      tell(runs)
     }
-    set({ runs: next })
-    saveToStorage(next)
-  },
 
-  resetRun(botId) {
-    const next = { ...get().runs }
-    delete next[botId]
-    set({ runs: next })
-    saveToStorage(next)
-  },
-}))
+    return {
+      runs: {},
+      loaded: false,
 
-// Follower windows mirror the leader's run state so a bot armed in one window
-// doesn't read as stopped in another. In-memory only — the leader already
-// persisted, and echoing it back as a write would loop.
+      load() {
+        if (get().loaded) return
+        set({ runs: stopped(readSaved()), loaded: true })
+        ask('how are they')
+      },
+
+      getRun(botId) {
+        return get().runs[botId] ?? emptyRunState(botId)
+      },
+
+      patchRun(botId, patch, options) {
+        const current = get().runs[botId] ?? emptyRunState(botId)
+        const next = { ...get().runs, [botId]: { ...current, ...patch } }
+        set({ runs: next })
+        if (options?.persist !== false) saveToStorage(next)
+      },
+
+      appendEvent(botId, event) {
+        const current = get().runs[botId] ?? emptyRunState(botId)
+        const events = [event, ...current.events].slice(0, MAX_EVENTS_PER_BOT)
+        const next = { ...get().runs, [botId]: { ...current, events } }
+        set({ runs: next })
+        saveToStorage(next)
+      },
+
+      appendTrade(botId, trade) {
+        const current = get().runs[botId] ?? emptyRunState(botId)
+        const trades = [trade, ...current.trades].slice(0, MAX_TRADES_PER_BOT)
+        const next = { ...get().runs, [botId]: { ...current, trades } }
+        set({ runs: next })
+        saveToStorage(next)
+      },
+
+      closeTrade(botId, patch) {
+        const current = get().runs[botId]
+        if (!current) return
+        const index = current.trades.findIndex((trade) => trade.exitTs === null)
+        if (index === -1) return
+        const trades = current.trades.slice()
+        trades[index] = { ...trades[index], ...patch }
+        const realizedPnl = current.realizedPnl + (patch.pnl ?? 0)
+        const next = {
+          ...get().runs,
+          [botId]: { ...current, trades, realizedPnl },
+        }
+        set({ runs: next })
+        saveToStorage(next)
+      },
+
+      resetRun(botId) {
+        const next = without(get().runs, botId)
+        set({ runs: next })
+        if (runsThem) {
+          saveToStorage(next)
+          return
+        }
+        // Nobody may be running them yet, so what is saved forgets it here.
+        store(without(readSaved(), botId))
+        ask({ forget: botId })
+      },
+
+      takeOver() {
+        get().load()
+        runsThem = true
+        const next = stopped(get().runs)
+        set({ runs: next })
+        saveToStorage(next)
+      },
+
+      hear(value) {
+        if (runsThem || !value || typeof value !== 'object') return
+        set({ runs: value as RunMap, loaded: true })
+      },
+
+      answer(what) {
+        if (!runsThem) return
+        if (what === 'how are they') tell(get().runs)
+        else get().resetRun((what as { forget: string }).forget)
+      },
+    }
+  })
+}
+
+export const useBotRunsStore = createBotRunsStore({
+  tell: (runs) => emitWrite(SYNC_KEY, runs),
+  ask: (what) => emitWrite(ASK_KEY, what),
+})
+
 onHydrate((key, value) => {
-  if (key !== SYNC_KEY || !value || typeof value !== 'object') return
-  useBotRunsStore.setState({ runs: value as RunMap, loaded: true })
+  if (key === SYNC_KEY) useBotRunsStore.getState().hear(value)
+  if (key === ASK_KEY) useBotRunsStore.getState().answer(value)
 })

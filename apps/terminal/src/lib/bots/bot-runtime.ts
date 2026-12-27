@@ -418,8 +418,8 @@ export class BotRuntime {
         bot.id,
         'warning',
         'rearm-required',
-        'Live bot was disarmed on load',
-        'A live bot never resumes by itself across a restart. Re-arm it when you are ready for real orders to flow again.',
+        'Live bot was disarmed',
+        'Pairlens was restarted, or the window that ran this bot was closed. A live bot never resumes by itself. Re-arm it when you are ready for real orders to flow again.',
       )
     }
   }
@@ -617,6 +617,12 @@ export class BotRuntime {
     session.stopFillWatch?.()
     session.unsub()
     this.subs.delete(botId)
+    if (!useBotsStore.getState().bots.some((bot) => bot.id === botId)) {
+      // Deleted, and its record with it.
+      useBotRunsStore.getState().resetRun(botId)
+      void this.syncSleepBlock()
+      return
+    }
     const run = useBotRunsStore.getState().getRun(botId)
     // Never overwrite a halt: the reason it stopped is the whole message.
     if (run.status !== 'error' && run.status !== 'halted') {
