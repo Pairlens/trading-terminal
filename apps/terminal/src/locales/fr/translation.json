@@ -499,7 +499,7 @@
       "description": "Choisissez ce qu’un deuxième appareil doit récupérer. Tout ce qui est désactivé reste sur cet appareil.",
       "deviceOnly": "Ces interrupteurs ne concernent que cet appareil et ne sont jamais synchronisés eux-mêmes.",
       "nothingDeleted": "Désactiver quelque chose n’efface jamais rien. Cela reste sur cet appareil, et la copie déjà présente dans votre compte n’est pas touchée : elle cesse simplement d’être mise à jour et devient obsolète.",
-      "resumeNote": "Réactivez-le et les deux côtés fusionnent, la modification la plus récente l’emporte. Ce que vous avez supprimé pendant la pause peut réapparaître si votre compte l’a encore.",
+      "resumeNote": "Réactivez-le et les deux côtés fusionnent, la modification la plus récente l’emporte. Ce que vous avez supprimé pendant la pause est aussi supprimé de votre compte. Seules les conversations avec l’assistant peuvent réapparaître.",
       "cloudOnlyWarning": "Ceci n’est stocké que dans votre compte : désactivé, cela n’est enregistré nulle part.",
       "signedOutTitle": "Non connecté",
       "signedOut": "Rien n’est synchronisé. Tout ce que vous faites reste sur cet appareil.",
@@ -512,7 +512,7 @@
       "domains": {
         "preferences": {
           "title": "Réglages et préférences",
-          "description": "Langue, thème, raccourcis clavier, pays, réglages du registre de plugins et la paire que vous aviez ouverte."
+          "description": "Langue, thème, devise d’affichage, raccourcis clavier, listes de suivi, réglages du registre de plugins et la paire que vous aviez ouverte."
         },
         "charts": {
           "title": "Configuration du graphique",

@@ -499,7 +499,7 @@
       "description": "Pick what a second device should pick up. Anything switched off stays on this device.",
       "deviceOnly": "These switches apply to this device only and are never synced themselves.",
       "nothingDeleted": "Switching something off never deletes anything. It stays on this device, and the copy already in your account is left untouched. It just stops updating and goes stale.",
-      "resumeNote": "Switch it back on and both sides merge, with the newest change winning. Something you deleted while it was off can come back if your account still has it.",
+      "resumeNote": "Switch it back on and both sides merge, with the newest change winning. What you deleted while it was off is deleted from your account too. Only conversations with the assistant can come back.",
       "cloudOnlyWarning": "This one is only ever stored in your account, so switching it off means it is not recorded anywhere.",
       "signedOutTitle": "Not signed in",
       "signedOut": "Nothing is syncing. Everything you do stays on this device.",
@@ -512,7 +512,7 @@
       "domains": {
         "preferences": {
           "title": "Settings and preferences",
-          "description": "Language, theme, keyboard shortcuts, country, plugin registry settings, and the pair you had open."
+          "description": "Language, theme, display currency, keyboard shortcuts, watchlists, plugin registry settings, and the pair you had open."
         },
         "charts": {
           "title": "Chart setup",

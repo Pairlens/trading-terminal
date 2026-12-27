@@ -107,7 +107,7 @@ function installFetchStub() {
     const payload =
       method === 'GET' && url.includes('/api/sync/preferences')
         ? { entries: remoteEntries }
-        : { entries: {} }
+        : { entries: {}, workflows: [], rules: [], bindings: [] }
     return Promise.resolve(
       new Response(JSON.stringify(payload), {
         status: 200,
@@ -119,6 +119,13 @@ function installFetchStub() {
 
 function puts(pathFragment: string): Array<Call> {
   return calls.filter((c) => c.method === 'PUT' && c.url.includes(pathFragment))
+}
+
+/** Made on this device, and announced the way its store does it. */
+function makeWorkflow(): void {
+  const workflows = [{ id: 'w1', name: 'w1', steps: [], edges: [] }]
+  localStorage.setItem('pairlens:workflows', JSON.stringify(workflows))
+  coordinator.markDirty('workflows', workflows)
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -170,18 +177,18 @@ describe('push gating', () => {
     calls = []
 
     coordinator.markDirty('language', 'es')
-    coordinator.markDirty('workflows', [{ id: 'w1', updatedAt: 2 }])
-    await wait(TIER1_DEBOUNCE_MS + 300)
+    makeWorkflow()
+    await wait(SETTLE_DEBOUNCE_MS + 300)
 
-    expect(calls).toEqual([])
+    expect(calls.filter((c) => c.method === 'PUT')).toEqual([])
   })
 
   test('other domains keep syncing while one is off', async () => {
     setDomainSyncEnabled('preferences', false)
 
     coordinator.markDirty('language', 'es')
-    coordinator.markDirty('workflows', [{ id: 'w1', updatedAt: 2 }])
-    await wait(TIER2_DEBOUNCE_MS + 300)
+    makeWorkflow()
+    await wait(SETTLE_DEBOUNCE_MS + 300)
 
     expect(puts('/api/sync/preferences')).toEqual([])
     expect(puts('/api/workflows/bulk')).toHaveLength(1)
@@ -191,8 +198,8 @@ describe('push gating', () => {
     setCloudSyncEnabled(false)
 
     coordinator.markDirty('language', 'es')
-    coordinator.markDirty('workflows', [{ id: 'w1', updatedAt: 2 }])
-    await wait(TIER1_DEBOUNCE_MS + 300)
+    makeWorkflow()
+    await wait(SETTLE_DEBOUNCE_MS + 300)
 
     expect(calls.filter((c) => c.method === 'PUT')).toEqual([])
   })
@@ -446,9 +453,7 @@ describe('boards', () => {
     remoteBoards = { [key]: { value: chartOf('ETH-USDT'), at: 1 } }
     calls = []
     await coordinator.setSession('user-1')
-    expect(calls.filter((c) => c.url.includes('/api/user/workspace'))).toEqual(
-      [],
-    )
+    expect(calls.filter((c) => c.url.endsWith('/boards'))).toEqual([])
     expect(shown()).toBeNull()
   })
 })

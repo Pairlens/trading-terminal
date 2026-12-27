@@ -16,6 +16,7 @@ import { MEMORY_KEY } from '@/lib/assistant-memory/memory'
 export const TIER1_KEYS: ReadonlySet<string> = new Set([
   'plugin-registry-settings',
   'language',
+  'display-currency',
   'keybindings',
   'theme.activePluginId',
   'performance-mode',
@@ -27,6 +28,7 @@ export const TIER1_KEYS: ReadonlySet<string> = new Set([
   'terminal.priceScaleMode',
   'terminal.drawingToolMode',
   'terminal.drawingFavorites',
+  'terminal.drawingStyleDefaults',
   'terminal.orderbookMetric',
   'copilot.persona',
   // What the user told the assistant about themselves (lib/ai/trader-notes.ts).
@@ -53,9 +55,6 @@ export const TIER1_KEYS: ReadonlySet<string> = new Set([
   'pair-picker.viewMode',
   'pair-picker.recent',
   'pair-picker.assetClassMap',
-  'region.okx',
-  'region.binance',
-  'region.bybit',
 ])
 
 export function isTier1(key: string): boolean {
@@ -227,6 +226,8 @@ const CHART_KEYS = new Set([
   'terminal.priceScaleMode',
   'terminal.drawingToolMode',
   'terminal.drawingFavorites',
+  // The colour and width each tool was last used with.
+  'terminal.drawingStyleDefaults',
 ])
 
 const WORKSPACE_KEYS = new Set([

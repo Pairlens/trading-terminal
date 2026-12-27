@@ -10,6 +10,7 @@
  */
 import { INSTRUMENT_CLASSES } from '@pairlens/shared/market-ref'
 
+import { documentRow, isObject, readRow } from './document-row'
 import { emitHydrateEverywhere } from './sync-channel'
 import type { AccountCopy, AccountDocument, AccountFetch } from './account-copy'
 import type { Items, Seen } from './two-sides'
@@ -30,10 +31,6 @@ import { pairWorkspaceFor } from '@/lib/layout/workspaces/pair-workspace'
 import { printOf } from '@/lib/value-print'
 
 const PREFIX = 'pairlens:'
-const PATH = '/api/user/workspace/'
-/** Apart from the entry per board that 0.12 and older write and never read. */
-const DOCUMENT = 'boards'
-const VERSION = 1
 
 // ── Names ────────────────────────────────────────────────────────────
 //
@@ -50,14 +47,6 @@ const FOLDER = /^workspace-folder:([\w-]+)$/
 export function isBoard(name: string): boolean {
   return ROUTE_BOARD.test(name) || WORKSPACE_BOARD.test(name)
 }
-
-/** Whether a write under this key changes something in the document. */
-export function isBoardKey(key: string): boolean {
-  return key === 'custom-workspaces' || isBoard(key) || VARIABLES.test(key)
-}
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === 'object' && !Array.isArray(value)
 
 /** What an entry has to be before this device takes it over. */
 function isReadable(name: string, value: unknown): boolean {
@@ -219,68 +208,6 @@ function writeHere(changes: Items): boolean {
 
 // ── The account ──────────────────────────────────────────────────────
 
-type Entry = { value: unknown; at: number }
-
-function asDocument(entries: Record<string, unknown>): AccountDocument {
-  const document: AccountDocument = { items: {}, at: {}, foreign: {} }
-  for (const [name, entry] of Object.entries(entries)) {
-    const { value, at } = (isObject(entry) ? entry : {}) as Partial<Entry>
-    if (isReadable(name, value)) {
-      document.items[name] = value
-      document.at[name] = typeof at === 'number' ? at : 0
-    } else {
-      document.foreign[name] = entry
-    }
-  }
-  return document
-}
-
-/** One row of the account, or null when it has none by that name. */
-async function readRow(
-  fetch: AccountFetch,
-  id: string,
-): Promise<{ panels: unknown; updatedAt: number } | null> {
-  const response = await fetch(`${PATH}${id}`, { method: 'GET' })
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  const row = (await response.json()) as {
-    panels?: unknown
-    updatedAt?: number
-  }
-  return { panels: row.panels, updatedAt: row.updatedAt ?? 0 }
-}
-
-async function load(fetch: AccountFetch): Promise<AccountDocument | null> {
-  const row = await readRow(fetch, DOCUMENT)
-  if (row === null) return null
-  const { version, items } = (isObject(row.panels) ? row.panels : {}) as {
-    version?: unknown
-    items?: unknown
-  }
-  if (version !== VERSION || !isObject(items)) {
-    throw new Error(`boards document, version ${String(version)}`)
-  }
-  return asDocument(items)
-}
-
-async function save(
-  fetch: AccountFetch,
-  { items, at, foreign }: AccountDocument,
-): Promise<void> {
-  const entries: Record<string, unknown> = { ...foreign }
-  for (const [name, value] of Object.entries(items)) {
-    entries[name] = { value, at: at[name] ?? 0 } satisfies Entry
-  }
-  const response = await fetch(`${PATH}${DOCUMENT}`, {
-    method: 'PUT',
-    body: JSON.stringify({
-      name: DOCUMENT,
-      panels: { version: VERSION, items: entries },
-    }),
-  })
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-}
-
 async function loadOld(fetch: AccountFetch): Promise<AccountDocument> {
   const document: AccountDocument = { items: {}, at: {}, foreign: {} }
   const list = await readRow(fetch, 'custom-workspaces')
@@ -322,11 +249,14 @@ async function loadOld(fetch: AccountFetch): Promise<AccountDocument> {
 
 export const boardsCopy: AccountCopy = {
   name: 'boards',
+  domain: 'workspaces',
+  owns: (key) =>
+    key === 'custom-workspaces' || isBoard(key) || VARIABLES.test(key),
   readHere,
   writeHere,
-  load,
+  // Apart from the row per board that 0.12 and older write and never read.
+  ...documentRow('boards', isReadable),
   loadOld,
-  save,
   // Which tab is in front is not a change.
   print: (name, value) =>
     printOf(isBoard(name) ? arrangementOf(value as TerminalLayout) : value),

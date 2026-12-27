@@ -159,8 +159,8 @@ Run standalone and nothing leaves the perimeter. Build with
 and auth is off, cloud panels are hidden, and all persistence is local to the
 machine.
 
-With an App Server, what syncs is workspaces, chart layouts, alerts, workflows,
-the trade journal, and plugin settings. Assistant conversations, the notes you give
+With an App Server, what syncs is preferences, watchlists, workspaces, chart
+layouts, alerts, workflows, the trade journal, and plugin settings. Assistant conversations, the notes you give
 it about how you trade, and what you let it remember can join them, but only after
 you turn that domain on: it is the one switch that ships off, and until you flip it
 all three are written to the device they were typed on and nowhere else. Credentials never sync, under any switch.

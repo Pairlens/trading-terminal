@@ -5,103 +5,22 @@
  * way ours does. What is made on one has to be on the other, and nothing may
  * be lost on the way there.
  */
-import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
+import { beforeEach, describe, expect, test } from 'bun:test'
 
-import type { AccountFetch } from '../account-copy'
+import { Device, Server, pretendDevices } from './devices'
 import type { Items } from '../two-sides'
 import type {
   CustomWorkspaceDefinition,
   TerminalLayout,
 } from '@/lib/layout/types'
 
-/** One browser: a storage of its own. */
-class Device {
-  data = new Map<string, string>()
-  /** How many characters fit, for a device without room. */
-  room = Infinity
-
-  read(key: string): unknown {
-    const raw = this.data.get(`pairlens:${key}`)
-    return raw === undefined ? undefined : JSON.parse(raw)
-  }
-  write(key: string, value: unknown): void {
-    this.data.set(`pairlens:${key}`, JSON.stringify(value))
-  }
-}
-
-let device = new Device()
-const previousStorage = globalThis.localStorage as Storage | undefined
-globalThis.localStorage = {
-  getItem: (key) => device.data.get(key) ?? null,
-  setItem: (key, value) => {
-    if (value.length > device.room) throw new Error('QuotaExceededError')
-    device.data.set(key, value)
-  },
-  removeItem: (key) => void device.data.delete(key),
-  clear: () => device.data.clear(),
-  key: (index) => [...device.data.keys()][index] ?? null,
-  get length() {
-    return device.data.size
-  },
-}
-afterAll(() => {
-  if (previousStorage) globalThis.localStorage = previousStorage
-})
+const turnOn = pretendDevices()
 
 const { noteChangedHere, settle } = await import('../account-copy')
 const { boardsCopy } = await import('../boards')
 const { chartMarksCopy } = await import('../chart-marks')
 const { pairWorkspaceFor } =
   await import('@/lib/layout/workspaces/pair-workspace')
-
-// ── The server ───────────────────────────────────────────────────────
-
-/** What a jsonb column gives back: the same, with its fields in its order. */
-function asStored(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(asStored)
-  if (value === null || typeof value !== 'object') return value
-  return Object.fromEntries(
-    Object.entries(value)
-      .sort(([a], [b]) => a.length - b.length || (a < b ? -1 : 1))
-      .map(([field, inside]) => [field, asStored(inside)]),
-  )
-}
-
-class Server {
-  boards = new Map<string, { panels: unknown; updatedAt: number }>()
-  charts = new Map<string, Record<string, unknown>>()
-  puts = 0
-  /** Whether it can be reached to write. */
-  takesWrites = true
-
-  fetch: AccountFetch = (path, init) => {
-    const url = new URL(path, 'https://server.test')
-    const isPut = init.method === 'PUT'
-    if (isPut && !this.takesWrites) {
-      return Promise.resolve(new Response('', { status: 503 }))
-    }
-    if (isPut) this.puts += 1
-    const body = isPut
-      ? (asStored(JSON.parse(String(init.body))) as Record<string, unknown>)
-      : {}
-
-    if (url.pathname === '/api/user/chart-state') {
-      if (isPut) this.charts.set(String(body.pairKey), body)
-      const row = this.charts.get(url.searchParams.get('pairKey') ?? '')
-      return Promise.resolve(
-        Response.json(row ?? { drawings: [], indicators: [], settings: {} }),
-      )
-    }
-    const id = url.pathname.replace('/api/user/workspace/', '')
-    if (isPut) {
-      this.boards.set(id, { panels: body.panels, updatedAt: Date.now() })
-    }
-    const row = this.boards.get(id)
-    return Promise.resolve(
-      row ? Response.json(row) : new Response('', { status: 404 }),
-    )
-  }
-}
 
 // ── What happens ─────────────────────────────────────────────────────
 
@@ -119,7 +38,7 @@ async function sync(
   on: Device,
   { user = 'user-1', syncedBefore = false, allowed = () => true } = {},
 ): Promise<Items> {
-  device = on
+  turnOn(on)
   const context = { userId: user, fetch: server.fetch, allowed, syncedBefore }
   const lost = await settle(boardsCopy, context)
   await settle(chartMarksCopy, context)
@@ -129,7 +48,7 @@ async function sync(
 let clock = 0
 /** Somebody changes a board, a workspace or its variables. */
 function change(on: Device, key: string, value: unknown): void {
-  device = on
+  turnOn(on)
   on.write(key, value)
   noteChangedHere(key)
   // Two changes in the same test are not in the same millisecond.

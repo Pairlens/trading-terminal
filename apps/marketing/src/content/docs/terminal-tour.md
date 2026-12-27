@@ -230,8 +230,8 @@ notification fires once rather than once per window.
 ## Signed in or not
 
 Everything above works with no account. Signing in with your email adds
-cross-device sync for workspaces, chart layouts, alerts, workflows and your
-trade journal, and offers it for your assistant conversations, which stay on the
+cross-device sync for workspaces, watchlists, chart layouts, alerts, workflows and
+your trade journal, and offers it for your assistant conversations, which stay on the
 device that made them until you say otherwise.
 
 Signing in never changes where your keys live. Exchange credentials stay on your

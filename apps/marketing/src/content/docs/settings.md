@@ -87,25 +87,25 @@ account, the line says so and puts the update next to it. See
 
 Then one switch per domain:
 
-| Domain                       | What travels                                                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Settings and preferences** | Language, theme, keyboard shortcuts, country, plugin registry settings, your assistant persona, and the pair you had open |
-| **Chart setup**              | Indicators, drawings, chart type, favourite tools, and your default drawing styles                                        |
-| **Workspaces and layouts**   | Custom workspaces, folders, panel layouts, and workspace variables                                                        |
-| **Workflows and alerts**     | Automation workflows, alert rules, and the pairs they watch                                                               |
-| **Plugins**                  | Which plugins are enabled, their settings, and your provider pins                                                         |
-| **Assistant**                | Your chat threads with the assistant, your notes about how you trade, and what it remembers                               |
-| **Trade journal**            | Trades you or the assistant log                                                                                           |
+| Domain                       | What travels                                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Settings and preferences** | Language, theme, display currency, keyboard shortcuts, watchlists, plugin registry settings, your assistant persona, and the pair you had open |
+| **Chart setup**              | Indicators, drawings, chart type, favourite tools, and your default drawing styles                                                             |
+| **Workspaces and layouts**   | Custom workspaces, folders, panel layouts, and workspace variables                                                                             |
+| **Workflows and alerts**     | Automation workflows, alert rules, and the pairs they watch                                                                                    |
+| **Plugins**                  | Which plugins are enabled, their settings, and your provider pins                                                                              |
+| **Assistant**                | Your chat threads with the assistant, your notes about how you trade, and what it remembers                                                    |
+| **Trade journal**            | Trades you or the assistant log                                                                                                                |
 
 Three things about these switches are worth knowing before you flip one.
 
 **Switching something off never deletes anything.** It stays on this device and
 the copy already in your account is left alone. It just stops updating and goes
-stale. Switch it back on and the two sides merge, newest change winning. A
-workspace, a drawing or an indicator you deleted while it was off is then deleted
-in your account as well. A workflow or an alert can come back if your account
-still has it. [What syncs](/docs/workspaces#what-syncs) says how two devices with
-different boards agree.
+stale. Switch it back on and the two sides merge, newest change winning. What you
+deleted while it was off is then deleted in your account as well. A conversation
+with the assistant is the exception: it can come back if your account still has it.
+[What syncs](/docs/workspaces#what-syncs) says how two devices with different
+boards agree.
 
 **Assistant is the one domain that ships off.** Every other
 switch here starts on and turning it off is the opt-out; this one starts off and
@@ -125,6 +125,10 @@ wallet secrets never sync either, in any domain, with any switch on: they are on
 the blocklist alongside the terminal lock, and the App Server has no schema to
 put them in. See [Security](#security) and the
 [security model](/docs/security-model).
+
+**Some things stay on each device.** Your country, your risk limits, your Python
+scripts and your bots are not in any of these domains, so set them up on every
+device you trade from.
 
 The switches themselves are never synced. They describe what this device sends,
 so each device decides for itself.

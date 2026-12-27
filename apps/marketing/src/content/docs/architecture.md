@@ -4,7 +4,7 @@ description: Follow an order from your device to your exchange. See where Pairle
 group: get-started
 order: 6
 eyebrow: Get started
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 5 min read
 ---
 
@@ -73,8 +73,9 @@ You can run without it entirely.
 | ------------------------------ | ------------------------------------------------------------ |
 | Exchange keys and wallets      | Your OS keychain on desktop, an encrypted vault in a browser |
 | Price history and order books  | In memory on your machine, rebuilt live from the exchange    |
-| Workspaces, alerts, journal    | Your device, plus your account if you sign in                |
-| Python scripts                 | Your device, plus your account if you sign in                |
+| Workspaces, watchlists, alerts | Your device, plus your account if you sign in                |
+| Trade journal                  | Your account, once you sign in                               |
+| Python scripts                 | Your device                                                  |
 | Bot activity logs              | The machine running the bot                                  |
 | Assistant conversations, notes | Your device. Syncing them is off until you turn it on        |
 

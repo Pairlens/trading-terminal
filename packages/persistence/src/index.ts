@@ -3,5 +3,8 @@
 export type * from './types'
 export { DEFAULT_WATCHLIST_ID } from './types'
 export type { PersistenceAdapter } from './adapter'
-export { LocalPersistenceAdapter } from './local-adapter'
+export {
+  LocalPersistenceAdapter,
+  storageKey as persistenceStorageKey,
+} from './local-adapter'
 export { RemotePersistenceAdapter } from './remote-adapter'

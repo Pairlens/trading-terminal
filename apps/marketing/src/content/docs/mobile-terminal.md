@@ -284,19 +284,21 @@ opens, so you can send yourself the link by AirDrop, a message or email.
 
 ## It is the same terminal
 
-The phone is not a separate profile. On the same device it shares state with the
-desktop terminal, and with [cloud sync](/docs/settings#cloud-sync) on it follows
-you between devices:
+The phone is not a separate profile. On the same device it shares everything with
+the desktop terminal, connected accounts included. With
+[cloud sync](/docs/settings#cloud-sync) on, these follow you between devices:
 
 - Drawings, per pair. A level you drew on the phone is on the laptop.
 - Indicators, per pair.
 - Timeframe, venue, chart type and price scale.
-- Watchlists, recent pairs, risk settings, display currency, theme, and every
-  Settings section.
-- Connected accounts, through the same vault.
+- Watchlists, recent pairs, display currency, language and theme.
+- Alerts, and the pairs they watch.
 
-Two things stay on the phone, because they describe a thumb rather than a setup:
-your two earned toolbar slots and your pinned timeframes.
+Connected accounts never travel: a key stays on the device you typed it on. Risk
+limits do not either, so set them on the phone before you trade from it.
+
+Two more things stay on the phone, because they describe a thumb rather than a
+setup: your two earned toolbar slots and your pinned timeframes.
 
 ## Your keys on a phone
 

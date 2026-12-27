@@ -77,7 +77,8 @@ function isBridgeBlocked(key: string): boolean {
   return key.startsWith('pluginConfig:')
 }
 
-function storageKey(key: string): string {
+/** Where the local adapter keeps something in localStorage. */
+export function storageKey(key: string): string {
   return `${STORAGE_KEY_PREFIX}${key}`
 }
 

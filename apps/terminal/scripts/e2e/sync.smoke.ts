@@ -16,6 +16,12 @@ const LINE = {
 
 type Row = Record<string, unknown>
 
+/** Replaced whole with every write. */
+const SETS: Record<string, Row> = {
+  '/api/workflows/bulk': { workflows: [] },
+  '/api/notifications/sync': { rules: [], bindings: [] },
+}
+
 /** What the account's server keeps, by the address it is kept at. */
 class Account {
   rows = new Map<string, Row>()
@@ -41,6 +47,10 @@ class Account {
       const none = { drawings: [], indicators: [], settings: {} }
       return this.rows.get(key) ?? none
     }
+    if (url.pathname in SETS) {
+      if (method === 'PUT' && body) this.rows.set(url.pathname, body)
+      return this.rows.get(url.pathname) ?? SETS[url.pathname]
+    }
     if (url.pathname.startsWith('/api/user/workspace/')) {
       if (method === 'PUT' && body) {
         this.rows.set(url.pathname, { ...body, updatedAt: Date.now() })
@@ -55,6 +65,11 @@ class Account {
     const row = this.rows.get('/api/user/workspace/boards')
     const { items = {} } = (row?.panels ?? {}) as { items?: Row }
     return Object.keys(items)
+  }
+
+  get workflows(): Array<unknown> {
+    const { workflows } = this.rows.get('/api/workflows/bulk') ?? {}
+    return (workflows ?? []) as Array<unknown>
   }
 }
 
@@ -141,5 +156,44 @@ test('two devices show the same boards and drawings', async ({
   expect(await drawings(laptop)).toEqual(LINE)
 
   // A page that is still loading something would complain about it.
+  for (const page of [laptop, desktop]) await page.context().close()
+})
+
+test('a watchlist and a workflow are on both, and deleted on both', async ({
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(60_000)
+  const account = new Account()
+  const laptop = await device(browser, baseURL!, account)
+  await laptop.goto(PAIR)
+  await laptop.getByRole('button', { name: 'Manage watchlists' }).click()
+  await laptop.getByRole('button', { name: 'New watchlist' }).click()
+  await laptop.getByPlaceholder('List name...').fill('Majors')
+  await laptop.keyboard.press('Enter')
+  await expect
+    .poll(() =>
+      JSON.stringify(account.rows.get('/api/user/workspace/watchlists')),
+    )
+    .toContain('Majors')
+  await laptop.goto('/workflows')
+  await laptop.getByText('Bracket the fill').click()
+  await expect.poll(() => account.workflows).toHaveLength(1)
+
+  const desktop = await device(browser, baseURL!, account)
+  await desktop.goto(PAIR)
+  await desktop.getByRole('button', { name: 'Manage watchlists' }).click()
+  await expect(desktop.getByRole('checkbox', { name: 'Majors' })).toBeChecked()
+  await desktop.goto('/workflows')
+  await desktop
+    .getByRole('button', { name: 'More for Bracket the fill' })
+    .click()
+  await desktop.getByRole('menuitem', { name: 'Delete' }).click()
+  await desktop.getByRole('button', { name: 'Delete' }).click()
+  await expect.poll(() => account.workflows).toHaveLength(0)
+
+  await laptop.reload()
+  await expect(laptop.getByText('Start from a plan')).toBeVisible()
+  expect(account.workflows).toHaveLength(0)
   for (const page of [laptop, desktop]) await page.context().close()
 })

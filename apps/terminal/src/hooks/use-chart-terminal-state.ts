@@ -128,7 +128,8 @@ export type MarketOption = { value: string; label: string }
 
 // ── Per-tool drawing style defaults (global, not per pair) ──
 
-const DRAWING_STYLE_DEFAULTS_KEY = 'pairlens:terminal.drawingStyleDefaults'
+const DRAWING_STYLES_KEY = 'terminal.drawingStyleDefaults'
+const DRAWING_STYLE_DEFAULTS_KEY = `pairlens:${DRAWING_STYLES_KEY}`
 
 function loadDrawingStyleDefaults(): DrawingStyleDefaults {
   try {
@@ -146,6 +147,8 @@ function saveDrawingStyleDefaults(defaults: DrawingStyleDefaults) {
   } catch {
     // Ignore storage errors
   }
+  // Called from inside a state update, where nothing else may change state.
+  queueMicrotask(() => emitWrite(DRAWING_STYLES_KEY, defaults))
 }
 
 // ── Symbol compare (TradingView "Compare" overlay) ────────────────────
@@ -506,6 +509,14 @@ export function useChartTerminalState(
   const drawingStyleDefaults = useMemo(
     () => drawingStyles(pickedDrawingStyles),
     [pickedDrawingStyles],
+  )
+  useEffect(
+    () =>
+      onHydrate((hydratedKey) => {
+        if (hydratedKey !== DRAWING_STYLES_KEY) return
+        setPickedDrawingStyles(loadDrawingStyleDefaults())
+      }),
+    [],
   )
   const updateDrawingStyleDefault = useCallback(
     (

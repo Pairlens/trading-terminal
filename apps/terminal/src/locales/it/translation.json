@@ -499,7 +499,7 @@
       "description": "Scegli cosa deve ritrovare un secondo dispositivo. Tutto ciò che disattivi resta su questo dispositivo.",
       "deviceOnly": "Questi interruttori valgono solo per questo dispositivo e non vengono mai sincronizzati.",
       "nothingDeleted": "Disattivare qualcosa non cancella mai nulla. Resta su questo dispositivo e la copia già presente nel tuo account non viene toccata: semplicemente smette di aggiornarsi e diventa obsoleta.",
-      "resumeNote": "Riattivalo e i due lati vengono uniti, con la modifica più recente che vince. Qualcosa che hai eliminato mentre era disattivato può tornare se il tuo account ce l’ha ancora.",
+      "resumeNote": "Riattivalo e i due lati vengono uniti, con la modifica più recente che vince. Ciò che hai eliminato mentre era disattivato viene eliminato anche dal tuo account. Solo le conversazioni con l’assistente possono tornare.",
       "cloudOnlyWarning": "Questo viene salvato solo nel tuo account, quindi disattivarlo significa che non viene registrato da nessuna parte.",
       "signedOutTitle": "Non hai effettuato l’accesso",
       "signedOut": "Non si sincronizza nulla. Tutto quello che fai resta su questo dispositivo.",
@@ -512,7 +512,7 @@
       "domains": {
         "preferences": {
           "title": "Impostazioni e preferenze",
-          "description": "Lingua, tema, scorciatoie da tastiera, paese, impostazioni del registro dei plugin e la coppia che avevi aperta."
+          "description": "Lingua, tema, valuta di visualizzazione, scorciatoie da tastiera, watchlist, impostazioni del registro dei plugin e la coppia che avevi aperta."
         },
         "charts": {
           "title": "Configurazione del grafico",

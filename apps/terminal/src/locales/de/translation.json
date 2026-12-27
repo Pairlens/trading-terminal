@@ -499,7 +499,7 @@
       "description": "Entscheide, was ein zweites Gerät übernehmen soll. Alles Abgeschaltete bleibt auf diesem Gerät.",
       "deviceOnly": "Diese Schalter gelten nur für dieses Gerät und werden selbst nie synchronisiert.",
       "nothingDeleted": "Etwas abzuschalten löscht nie etwas. Es bleibt auf diesem Gerät, und die Kopie in deinem Konto bleibt unangetastet: sie wird nur nicht mehr aktualisiert und veraltet.",
-      "resumeNote": "Schaltest du es wieder ein, werden beide Seiten zusammengeführt und die neueste Änderung gewinnt. Was du im abgeschalteten Zustand gelöscht hast, kann zurückkommen, wenn dein Konto es noch hat.",
+      "resumeNote": "Schaltest du es wieder ein, werden beide Seiten zusammengeführt und die neueste Änderung gewinnt. Was du im abgeschalteten Zustand gelöscht hast, wird auch aus deinem Konto gelöscht. Nur Unterhaltungen mit dem Assistenten können zurückkommen.",
       "cloudOnlyWarning": "Das hier liegt ausschließlich in deinem Konto. Abgeschaltet wird es also nirgendwo festgehalten.",
       "signedOutTitle": "Nicht angemeldet",
       "signedOut": "Es wird nichts synchronisiert. Alles, was du tust, bleibt auf diesem Gerät.",
@@ -512,7 +512,7 @@
       "domains": {
         "preferences": {
           "title": "Einstellungen und Präferenzen",
-          "description": "Sprache, Theme, Tastenkürzel, Land, Plugin-Registry-Einstellungen und das zuletzt geöffnete Paar."
+          "description": "Sprache, Theme, Anzeigewährung, Tastenkürzel, Watchlists, Plugin-Registry-Einstellungen und das zuletzt geöffnete Paar."
         },
         "charts": {
           "title": "Chart-Einrichtung",

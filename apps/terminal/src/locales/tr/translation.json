@@ -499,7 +499,7 @@
       "description": "İkinci bir cihazın neyi bulmasını istediğini seç. Kapattığın her şey bu cihazda kalır.",
       "deviceOnly": "Bu anahtarlar yalnızca bu cihaz için geçerlidir ve kendileri asla eşitlenmez.",
       "nothingDeleted": "Bir şeyi kapatmak hiçbir şeyi silmez. Bu cihazda kalır ve hesabındaki mevcut kopyaya dokunulmaz; sadece güncellenmeyi bırakır ve eskir.",
-      "resumeNote": "Tekrar açtığında iki taraf birleşir ve en yeni değişiklik kazanır. Kapalıyken sildiğin bir şey, hesabında hâlâ duruyorsa geri gelebilir.",
+      "resumeNote": "Tekrar açtığında iki taraf birleşir ve en yeni değişiklik kazanır. Kapalıyken sildiğin şeyler hesabından da silinir. Yalnızca asistanla yapılan sohbetler geri gelebilir.",
       "cloudOnlyWarning": "Bu yalnızca hesabında saklanır; kapatmak hiçbir yere kaydedilmemesi demektir.",
       "signedOutTitle": "Oturum açılmadı",
       "signedOut": "Hiçbir şey eşitlenmiyor. Yaptığın her şey bu cihazda kalır.",
@@ -512,7 +512,7 @@
       "domains": {
         "preferences": {
           "title": "Ayarlar ve tercihler",
-          "description": "Dil, tema, klavye kısayolları, ülke, eklenti kayıt defteri ayarları ve açık bıraktığın parite."
+          "description": "Dil, tema, görüntüleme para birimi, klavye kısayolları, izleme listeleri, eklenti kayıt defteri ayarları ve açık bıraktığın parite."
         },
         "charts": {
           "title": "Grafik kurulumu",

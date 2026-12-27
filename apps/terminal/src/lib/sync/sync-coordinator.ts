@@ -6,11 +6,12 @@
  * Tier 1 (preferences): batched into a single PUT /api/user/config with
  * per-key timestamps for last-write-wins merge.
  *
- * Tier 2 (structured data): one debounced PUT per collection.
+ * Tier 2 (conversations with the assistant): one debounced PUT.
  *
- * Boards, workspaces, drawings and indicators are neither: see
- * ./account-copy. They are compared with the account's copy whenever this
- * device changes one, starts, or is looked at again after a while.
+ * Everything somebody made is neither: boards and workspaces, drawings and
+ * indicators, workflows, alerts and watchlists. See ./account-copy. They are
+ * compared with the account's copy whenever this device changes one, starts,
+ * or is looked at again after a while.
  *
  * All reads remain local — sync is a background side-effect.
  *
@@ -34,8 +35,10 @@ import {
 } from './sync-preferences'
 import { emitHydrate, onWrite } from './sync-channel'
 import { noteChangedHere, settle } from './account-copy'
-import { boardsCopy, isBoard, isBoardKey } from './boards'
-import { chartMarksCopy, isChartMarksKey } from './chart-marks'
+import { automationCopy } from './automation'
+import { boardsCopy, isBoard } from './boards'
+import { chartMarksCopy } from './chart-marks'
+import { watchlistsCopy } from './watchlists'
 import type { AccountCopy } from './account-copy'
 import type { Items } from './two-sides'
 import type { SyncDomainId } from './sync-domains'
@@ -118,30 +121,9 @@ function publishStatus(status: SyncStatus): void {
   for (const listener of [...statusListeners]) listener()
 }
 
-// ── Structured collection helpers ─────────────────────────────────────
+// ── Merging conversations ─────────────────────────────────────────────
 
 type SyncedItem = { id: string; updatedAt?: number } & Record<string, unknown>
-
-function readLocalArray(key: string): Array<SyncedItem> {
-  try {
-    const raw = localStorage.getItem(`pairlens:${key}`)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed as Array<SyncedItem>
-    }
-  } catch {
-    // Corrupted local data — treat as empty
-  }
-  return []
-}
-
-function writeLocalArray(key: string, value: Array<SyncedItem>): void {
-  try {
-    localStorage.setItem(`pairlens:${key}`, JSON.stringify(value))
-  } catch {
-    // Ignore quota errors
-  }
-}
 
 /**
  * Per-item last-write-wins merge. Items present on only one side are
@@ -329,19 +311,17 @@ function writeAssistantMerge(merged: Array<SyncedItem>): void {
   }
 }
 
-// ── Boards and chart marks ────────────────────────────────────────────
+// ── What is compared with the account ─────────────────────────────────
 
-type SettledDomain = 'workspaces' | 'charts'
+const COPIES: ReadonlyArray<AccountCopy> = [
+  boardsCopy,
+  chartMarksCopy,
+  automationCopy,
+  watchlistsCopy,
+]
 
-const COPIES: Record<SettledDomain, AccountCopy> = {
-  workspaces: boardsCopy,
-  charts: chartMarksCopy,
-}
-
-function settledDomainOf(key: string): SettledDomain | null {
-  if (isBoardKey(key)) return 'workspaces'
-  return isChartMarksKey(key) ? 'charts' : null
-}
+const copyOf = (key: string): AccountCopy | undefined =>
+  COPIES.find((copy) => copy.owns(key))
 
 /** Whether a version before the comparing one synced this device. */
 function hasSyncedBefore(): boolean {
@@ -384,8 +364,8 @@ export class SyncCoordinator {
   private unsubPreferences: (() => void) | null = null
   private enabledDomains: Set<SyncDomainId>
   private options: SyncCoordinatorOptions
-  private settleTimers = new Map<SettledDomain, ReturnType<typeof setTimeout>>()
-  private settledAt = new Map<SettledDomain, number>()
+  private settleTimers = new Map<AccountCopy, ReturnType<typeof setTimeout>>()
+  private settledAt = new Map<AccountCopy, number>()
   private syncedBefore = false
 
   constructor(
@@ -426,14 +406,13 @@ export class SyncCoordinator {
     this.syncedBefore = hasSyncedBefore()
     // The board on the screen is what somebody is waiting for, so it does not
     // queue behind the rest.
-    const settled = this.settleAll(['workspaces', 'charts'])
+    const settled = this.settleAll(COPIES)
     // Paused means paused in both directions: with nothing that could hydrate,
     // the GET would pull the whole preferences blob down only for
     // applyRemoteEntries to discard every entry.
     if (this.canHydratePreferences()) await this.pullAndMerge()
-    await this.pullStructuredCollections()
-    // Opt-in, so unlike the collections above this one only runs once the
-    // user has actually said yes.
+    // Opt-in, so unlike the rest this one only runs once the user has actually
+    // said yes.
     if (this.enabledDomains.has('assistant')) {
       await this.pullAssistantConversations()
     }
@@ -456,11 +435,11 @@ export class SyncCoordinator {
   /** Mark a key as dirty — schedule sync. */
   markDirty(key: string, value: unknown): void {
     if (isBlocked(key)) return
-    const settledDomain = settledDomainOf(key)
-    if (settledDomain) {
+    const copy = copyOf(key)
+    if (copy) {
       // Also signed out or switched off: it says which side is newer later on.
-      if (settledDomain === 'workspaces') noteChangedHere(key)
-      this.scheduleSettle(settledDomain)
+      if (copy === boardsCopy) noteChangedHere(key)
+      this.scheduleSettle(copy)
       return
     }
     if (!this.userId) return
@@ -477,7 +456,7 @@ export class SyncCoordinator {
       this.tier1Dirty.set(key, value)
       this.scheduleTier1Flush()
     } else {
-      this.scheduleTier2Flush(key, value)
+      this.scheduleTier2Flush(key)
     }
   }
 
@@ -543,63 +522,62 @@ export class SyncCoordinator {
         this.tier2Timers.delete(key)
       }
     }
-    if (id === 'workspaces' || id === 'charts') {
-      clearTimeout(this.settleTimers.get(id))
-      this.settleTimers.delete(id)
+    for (const [copy, timer] of [...this.settleTimers]) {
+      if (copy.domain !== id) continue
+      clearTimeout(timer)
+      this.settleTimers.delete(copy)
     }
   }
 
-  // ── Boards and chart marks ───────────────────────────────────────
+  // ── What is compared with the account ───────────────────────────
 
-  private scheduleSettle(domain: SettledDomain): void {
-    if (!this.userId || !this.enabledDomains.has(domain)) return
-    clearTimeout(this.settleTimers.get(domain))
+  private scheduleSettle(copy: AccountCopy): void {
+    if (!this.userId || !this.enabledDomains.has(copy.domain)) return
+    clearTimeout(this.settleTimers.get(copy))
     this.settleTimers.set(
-      domain,
+      copy,
       setTimeout(() => {
-        this.settleTimers.delete(domain)
-        void this.settleAll([domain])
+        this.settleTimers.delete(copy)
+        void this.settleAll([copy])
       }, SETTLE_DEBOUNCE_MS),
     )
   }
 
   /** Never rejects: what went wrong is the status. */
-  private async settleAll(
-    domains: ReadonlyArray<SettledDomain>,
-  ): Promise<void> {
+  private async settleAll(copies: ReadonlyArray<AccountCopy>): Promise<void> {
     const userId = this.userId
-    const due = domains.filter((id) => this.enabledDomains.has(id))
+    const due = copies.filter(({ domain }) => this.enabledDomains.has(domain))
     if (!userId || due.length === 0) return
     this.setStatus('syncing')
     const results = await Promise.allSettled(
-      due.map(async (domain) => {
-        this.settledAt.set(domain, Date.now())
-        const lost = await settle(COPIES[domain], {
+      due.map(async (copy) => {
+        this.settledAt.set(copy, Date.now())
+        const lost = await settle(copy, {
           userId,
           syncedBefore: this.syncedBefore,
           allowed: () =>
-            this.userId === userId && this.enabledDomains.has(domain),
+            this.userId === userId && this.enabledDomains.has(copy.domain),
           fetch: (path, init) =>
             this.fetch(path, {
               ...init,
               signal: AbortSignal.timeout(SETTLE_TIMEOUT_MS),
             }),
         })
-        if (domain === 'workspaces') this.sayReplaced(lost)
+        if (copy === boardsCopy) this.sayReplaced(userId, lost)
       }),
     )
     const failed = results.some(({ status }) => status === 'rejected')
     this.setStatus(failed ? 'error' : 'synced')
   }
 
-  private sayReplaced(lost: Items): void {
+  private sayReplaced(userId: string, lost: Items): void {
     const boards = Object.fromEntries(
       Object.entries(lost).filter(([name]) => isBoard(name)),
     )
     const names = Object.keys(boards)
     if (names.length === 0) return
     this.options.onBoardsReplaced?.(() => {
-      if (!boardsCopy.writeHere(boards)) return
+      if (!boardsCopy.writeHere(boards, userId)) return
       for (const name of names) this.markDirty(name, boards[name])
     })
   }
@@ -608,8 +586,8 @@ export class SyncCoordinator {
   private onLookedAt = (): void => {
     if (document.visibilityState !== 'visible') return
     const now = Date.now()
-    const due = (['workspaces', 'charts'] as const).filter(
-      (id) => now - (this.settledAt.get(id) ?? now) > SETTLE_AGAIN_MS,
+    const due = COPIES.filter(
+      (copy) => now - (this.settledAt.get(copy) ?? now) > SETTLE_AGAIN_MS,
     )
     if (due.length > 0) void this.settleAll(due)
   }
@@ -636,26 +614,23 @@ export class SyncCoordinator {
     ) {
       await this.pullAndMerge()
     }
-    await this.settleAll(
-      (['workspaces', 'charts'] as const).filter((id) => ids.includes(id)),
-    )
-    if (ids.includes('automation')) await this.pullStructuredCollections()
+    await this.settleAll(COPIES.filter(({ domain }) => ids.includes(domain)))
     if (ids.includes('plugins')) await this.resumePluginStates()
     // Turning this one on is the whole feature: pull what the account has,
     // merge, and push whatever this device was holding.
     if (ids.includes('assistant')) {
       await this.pullAssistantConversations()
-      this.scheduleTier2Flush(ASSISTANT_CONVERSATIONS_KEY, null)
+      this.scheduleTier2Flush(ASSISTANT_CONVERSATIONS_KEY)
     }
 
     for (const id of ids) {
-      // Handled above (automation, plugins) or nothing local to send.
-      if (id === 'automation' || id === 'plugins' || id === 'trades') continue
+      // Handled above, or nothing local to send.
+      if (id === 'plugins' || id === 'trades') continue
       for (const key of localKeysForDomain(id)) {
         // The conversations went above, as one collection.
         if (key === ASSISTANT_CONVERSATIONS_KEY) continue
         // Settled above, in both directions.
-        if (settledDomainOf(key)) continue
+        if (copyOf(key)) continue
         const value = readLocalValue(key)
         if (value === undefined) continue
         this.markDirty(key, value)
@@ -757,55 +732,33 @@ export class SyncCoordinator {
     }
   }
 
-  // ── Tier 2: individual structured data ───────────────────────────
+  // ── Tier 2: conversations with the assistant ─────────────────────
 
-  private scheduleTier2Flush(key: string, value: unknown): void {
+  private scheduleTier2Flush(key: string): void {
     const existing = this.tier2Timers.get(key)
     if (existing) clearTimeout(existing)
     this.tier2Timers.set(
       key,
       setTimeout(() => {
         this.tier2Timers.delete(key)
-        void this.flushTier2(key, value)
+        void this.flushTier2(key)
       }, TIER2_DEBOUNCE_MS),
     )
   }
 
-  private async flushTier2(key: string, value: unknown): Promise<void> {
+  private async flushTier2(key: string): Promise<void> {
     if (!this.userId) return
 
-    let endpoint: string
-    let body: unknown
-
-    if (key === 'workflows') {
-      endpoint = '/api/workflows/bulk'
-      body = { workflows: value }
-    } else if (key === ASSISTANT_CONVERSATIONS_KEY) {
-      // `value` is only the index the store published. The messages are
-      // read here, so the payload is whole however the write was triggered.
-      endpoint = '/api/assistant/conversations'
-      body = { conversations: buildAssistantPayload() }
-    } else if (
-      key === 'notification-rules' ||
-      key === 'notification-bindings'
-    ) {
-      // Rules and bindings are replaced together in one transaction so a
-      // binding never reaches the server before the rule it references.
-      endpoint = '/api/notifications/sync'
-      body = {
-        rules: readLocalArray('notification-rules'),
-        bindings: readLocalArray('notification-bindings'),
-      }
-    } else {
-      // Unknown tier 2 key — skip
-      return
-    }
+    // Unknown tier 2 key: skip.
+    if (key !== ASSISTANT_CONVERSATIONS_KEY) return
 
     try {
       this.setStatus('syncing')
-      const res = await this.fetch(endpoint, {
+      // The store only publishes its index. The messages are read here, so the
+      // payload is whole however the write was triggered.
+      const res = await this.fetch('/api/assistant/conversations', {
         method: 'PUT',
-        body: JSON.stringify(body),
+        body: JSON.stringify({ conversations: buildAssistantPayload() }),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       this.setStatus('synced')
@@ -878,36 +831,10 @@ export class SyncCoordinator {
     }
   }
 
-  // ── Structured collections (workflows, notification rules/bindings) ──
+  // ── Conversations with the assistant ────────────────────────────
   //
-  // Local-first collections synced as whole sets. On login, the server
-  // copy and the local copy are merged per item id (newest updatedAt
-  // wins; items only present on one side are kept), the merge is applied
-  // locally via emitHydrate, and — when the merge differs from what the
-  // server had — pushed back so both sides converge. Known limitation:
-  // an item deleted offline reappears if the server still has it.
-
-  private async pullStructuredCollections(): Promise<void> {
-    if (!this.enabledDomains.has('automation')) return
-    await Promise.allSettled([this.pullWorkflows(), this.pullNotifications()])
-  }
-
-  private async pullWorkflows(): Promise<void> {
-    try {
-      const res = await this.fetch('/api/workflows/bulk', { method: 'GET' })
-      if (!res.ok) return
-      const data = (await res.json()) as { workflows?: Array<SyncedItem> }
-      const remote = Array.isArray(data.workflows) ? data.workflows : []
-      const local = readLocalArray('workflows')
-      const { merged, localAhead } = mergeCollections(local, remote)
-
-      writeLocalArray('workflows', merged)
-      emitHydrate('workflows', merged)
-      if (localAhead) this.scheduleTier2Flush('workflows', merged)
-    } catch {
-      // Offline / server unavailable — local data remains authoritative
-    }
-  }
+  // One deleted here comes back when another device still has it: only the
+  // newest ones are sent, so one that is missing there says nothing.
 
   /**
    * Pull the account's threads and merge them per conversation.
@@ -934,43 +861,9 @@ export class SyncCoordinator {
       )
       writeAssistantMerge(merged)
       emitHydrate(ASSISTANT_CONVERSATIONS_KEY, merged)
-      if (localAhead) this.scheduleTier2Flush(ASSISTANT_CONVERSATIONS_KEY, null)
+      if (localAhead) this.scheduleTier2Flush(ASSISTANT_CONVERSATIONS_KEY)
     } catch {
       // Offline / server unavailable — local threads remain authoritative
-    }
-  }
-
-  private async pullNotifications(): Promise<void> {
-    try {
-      const res = await this.fetch('/api/notifications/sync', {
-        method: 'GET',
-      })
-      if (!res.ok) return
-      const data = (await res.json()) as {
-        rules?: Array<SyncedItem>
-        bindings?: Array<SyncedItem>
-      }
-      const remoteRules = Array.isArray(data.rules) ? data.rules : []
-      const remoteBindings = Array.isArray(data.bindings) ? data.bindings : []
-
-      const rules = mergeCollections(
-        readLocalArray('notification-rules'),
-        remoteRules,
-      )
-      const bindings = mergeCollections(
-        readLocalArray('notification-bindings'),
-        remoteBindings,
-      )
-
-      writeLocalArray('notification-rules', rules.merged)
-      writeLocalArray('notification-bindings', bindings.merged)
-      emitHydrate('notification-rules', rules.merged)
-      emitHydrate('notification-bindings', bindings.merged)
-      if (rules.localAhead || bindings.localAhead) {
-        this.scheduleTier2Flush('notification-rules', rules.merged)
-      }
-    } catch {
-      // Offline / server unavailable — local data remains authoritative
     }
   }
 
