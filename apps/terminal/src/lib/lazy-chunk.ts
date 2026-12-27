@@ -29,6 +29,12 @@
  * Suspense on its spinner. Resolving or rejecting would flash a section — or
  * an error panel — onto a page that is already going away.
  *
+ * A page somebody is leaving is never reloaded. Safari cuts off everything the
+ * old page is still loading the moment it starts on the next one, and says the
+ * same words about it as about a chunk that is gone. Taking one for the other
+ * reloaded the old address on top of the new one, so a link pressed while the
+ * terminal was still loading brought you back to where you were.
+ *
  * Desktop is excluded. Tauri serves the bundle from the installed app, where
  * the HTML and its chunks can never disagree (the updater relaunches the whole
  * app), so a chunk failure there is a real fault and reloading would cost the
@@ -43,6 +49,12 @@ import { isHosted } from '@/lib/platform'
 const RELOAD_COOLDOWN_MS = 30_000
 const RETRY_DELAY_MS = 300
 const RELOAD_KEY = 'pairlens:chunk-reload-at'
+/**
+ * How long somebody who started to leave counts as leaving. A page that is
+ * still here after that was not left: a download, or a link another app took.
+ */
+const LEAVING_MS = 10_000
+const LEAVING_CHECK_MS = 250
 
 /**
  * No engine agrees on the wording, and the same miss reads differently
@@ -94,6 +106,13 @@ function markReloadAttempt(): boolean {
   }
 }
 
+/** When somebody last started to leave this page. */
+let leavingSince: number | null = null
+
+function isLeaving(): boolean {
+  return leavingSince !== null && Date.now() - leavingSince < LEAVING_MS
+}
+
 /**
  * Reload onto the current deployment. Returns whether a reload was started —
  * callers that get `false` have to surface the original error, because
@@ -101,6 +120,7 @@ function markReloadAttempt(): boolean {
  */
 export function recoverFromStaleChunk(): boolean {
   if (typeof window === 'undefined' || !isHosted) return false
+  if (isLeaving()) return false
   if (reloadedRecently()) return false
   if (!markReloadAttempt()) return false
   window.location.reload()
@@ -123,13 +143,19 @@ export async function importChunk<T>(factory: () => Promise<T>): Promise<T> {
     return await factory()
   } catch (error) {
     if (!isChunkLoadError(error)) throw error
+  }
 
+  for (;;) {
+    await delay(RETRY_DELAY_MS)
+    // Nothing loads on a page that is being left. It is gone before this ends,
+    // or it stays after all and the chunk is asked for again.
+    while (isLeaving()) await delay(LEAVING_CHECK_MS)
     try {
-      await delay(RETRY_DELAY_MS)
       return await factory()
-    } catch (retryError) {
-      if (!isChunkLoadError(retryError)) throw retryError
-      if (!recoverFromStaleChunk()) throw retryError
+    } catch (error) {
+      if (!isChunkLoadError(error)) throw error
+      if (isLeaving()) continue
+      if (!recoverFromStaleChunk()) throw error
       // Reloading: never settle, so Suspense holds its fallback.
       return new Promise<never>(() => {})
     }
@@ -244,6 +270,14 @@ export function initChunkRecovery(): void {
   if (typeof window === 'undefined' || initialized) return
   initialized = true
 
+  // Before the browser cuts the old page's requests off, not after.
+  window.addEventListener('beforeunload', () => {
+    leavingSince = Date.now()
+  })
+  // Back from the browser's memory of the page.
+  window.addEventListener('pageshow', () => {
+    leavingSince = null
+  })
   window.addEventListener('vite:preloadError', (event) => {
     // The failure still reaches whoever asked, and `importChunk` recovers when
     // that was a screen somebody is waiting for.
