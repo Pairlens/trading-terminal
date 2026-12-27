@@ -4,7 +4,7 @@ description: Rules that trade without you. Sizing, guards, paper mode, the live-
 group: traders
 order: 6
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 27 DEC 2026
 readTime: 7 min read
 ---
 
@@ -69,6 +69,9 @@ The script the bot will run. There are three ways in, so it never dead-ends:
 - **Ready-made strategies.** The shipped strategies (EMA cross, RSI reversion,
   breakout) can be created right here. Picking one writes the script into your
   workbench and selects it, code and all, yours to edit afterwards.
+  Before your first bot, the page shows each of them on real Bitcoin candles
+  with every trade it would have made there after fees, losses included. That is
+  a few days in December 2026, a picture of how it trades and not a track record.
 - **Write your own.** The link at the bottom opens
   [Indicators & Strategies](/docs/strategies-and-backtests), the Python
   workbench where strategies are written. A strategy script there has a
