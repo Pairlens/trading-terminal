@@ -38,10 +38,11 @@
  * assets (`blockWidth`), and the Spread column, which needs two quotes to mean
  * anything, is not rendered below two answering venues.
  */
-import { useMemo, useState } from 'react'
+import { memo, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, ArrowUp, Grid3X3, Monitor, Timer } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
+import { useVirtualizer } from '@tanstack/react-virtual'
 
 import { cn } from '@pairlens/ui/lib/utils'
 
@@ -158,9 +159,17 @@ export function FundingMatrixPane() {
   // placeholders under a header promising a carry trade, which is worse than
   // no column at all.
   const showSpread = columns.length >= 2
-  const [blocksRef, blocks] = useFittingColumns(
+  const [fitRef, blocks] = useFittingColumns(
     blockWidth(columns.length, showSpread),
     BLOCK_GAP_PX,
+  )
+  const [scroller, setScroller] = useState<HTMLElement | null>(null)
+  const blocksRef = useCallback(
+    (element: HTMLElement | null) => {
+      fitRef(element)
+      setScroller(element)
+    },
+    [fitRef],
   )
   const ordered = useMemo(
     () => (sort ? sortRowsByVenue(rows, sort.market, sort.direction) : rows),
@@ -371,55 +380,37 @@ export function FundingMatrixPane() {
                 {ghosting && block === 0 && (
                   <SkeletonStatus label={t('funding.loading')} />
                 )}
-                {ghosting
-                  ? rowsOfBlock(ghostBases, block, blocks).map(
-                      ({ row: base, index }) => (
-                        <GhostRow
-                          base={base}
-                          columns={columns.length}
-                          index={index}
-                          key={base ?? `ghost:${index}`}
-                          logoUrl={
-                            base ? (topCoins.get(base)?.logoUrl ?? null) : null
-                          }
-                          showSpread={showSpread}
-                        />
-                      ),
-                    )
-                  : rowsOfBlock(ordered, block, blocks).map(
-                      ({ row, index }) => {
-                        const priced = interestCells.get(row.base)
-                        return (
-                          <MatrixRow
-                            columns={columns}
-                            interest={
-                              priced
-                                ? (readings.get(
-                                    fundingHistoryKey(
-                                      priced.market,
-                                      priced.pair,
-                                    ),
-                                  ) ?? null)
-                                : null
-                            }
-                            interestPending={
-                              interestPending && priced !== undefined
-                            }
-                            key={row.base}
-                            logoUrl={topCoins.get(row.base)?.logoUrl ?? null}
-                            onOpen={openContract}
-                            pendingMarkets={pendingMarkets}
-                            row={row}
-                            showSpread={showSpread}
-                            // A venue that is still out leaves a placeholder in EVERY
-                            // row a venue-wide sweep produced, which is hundreds of
-                            // them in a scroller a dozen rows tall.
-                            still={index >= SWEPT_ROWS * blocks}
-                            widest={widest}
-                          />
-                        )
-                      },
-                    )}
+                {ghosting ? (
+                  rowsOfBlock(ghostBases, block, blocks).map(
+                    ({ row: base, index }) => (
+                      <GhostRow
+                        base={base}
+                        columns={columns.length}
+                        index={index}
+                        key={base ?? `ghost:${index}`}
+                        logoUrl={
+                          base ? (topCoins.get(base)?.logoUrl ?? null) : null
+                        }
+                        showSpread={showSpread}
+                      />
+                    ),
+                  )
+                ) : (
+                  <MatrixRows
+                    columns={columns}
+                    interestCells={interestCells}
+                    interestPending={interestPending}
+                    onOpen={openContract}
+                    pendingMarkets={pendingMarkets}
+                    readings={readings}
+                    rows={rowsOfBlock(ordered, block, blocks)}
+                    scroller={scroller}
+                    showSpread={showSpread}
+                    sweptRows={SWEPT_ROWS * blocks}
+                    topCoins={topCoins}
+                    widest={widest}
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -581,7 +572,109 @@ function GhostRow({
   )
 }
 
-function MatrixRow({
+/** A row and the gap under it, and the header with the same. */
+const ROW_PITCH_PX = 31 + GRID_GAP_PX
+const HEAD_PITCH_PX = 26 + GRID_GAP_PX
+/** Rows drawn above and below the ones in sight. */
+const ROWS_BEYOND = 8
+
+/**
+ * The rows of one board that are in sight.
+ *
+ * A venue-wide sweep lists several hundred contracts and a panel shows about
+ * twenty: drawing all of them was a third of the time it took to get to the
+ * perps section. What is not drawn leaves its height behind, so the scrollbar
+ * and the header that sticks to the top know nothing of it.
+ */
+function MatrixRows({
+  rows,
+  scroller,
+  columns,
+  interestCells,
+  interestPending,
+  readings,
+  topCoins,
+  onOpen,
+  pendingMarkets,
+  showSpread,
+  sweptRows,
+  widest,
+}: {
+  rows: Array<{ row: FundingRow; index: number }>
+  scroller: HTMLElement | null
+  columns: Array<{ market: string }>
+  interestCells: Map<string, FundingCell>
+  interestPending: boolean
+  readings: Map<string, InterestReading | null>
+  topCoins: ReadonlyMap<string, { logoUrl?: string | null }>
+  onOpen: (market: string, pair: string) => void
+  pendingMarkets: Set<string>
+  showSpread: boolean
+  /** Rows that sweep while a venue is out; the ones below hold still. */
+  sweptRows: number
+  widest: { base: string; points: number } | null
+}) {
+  const virtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => scroller,
+    estimateSize: () => ROW_PITCH_PX,
+    overscan: ROWS_BEYOND,
+    paddingStart: HEAD_PITCH_PX,
+    // Before the panel is measured: about what one shows, never all of them.
+    initialRect: { width: 0, height: 480 },
+  })
+  const shown = virtualizer.getVirtualItems()
+  const above = shown[0]?.index ?? 0
+  const below = rows.length - 1 - (shown[shown.length - 1]?.index ?? -1)
+
+  return (
+    <>
+      <LeftOut rows={above} />
+      {shown.map(({ index: at }) => {
+        const { row, index } = rows[at]
+        const priced = interestCells.get(row.base)
+        return (
+          <MatrixRow
+            columns={columns}
+            interest={
+              priced
+                ? (readings.get(
+                    fundingHistoryKey(priced.market, priced.pair),
+                  ) ?? null)
+                : null
+            }
+            interestPending={interestPending && priced !== undefined}
+            key={row.base}
+            logoUrl={topCoins.get(row.base)?.logoUrl ?? null}
+            onOpen={onOpen}
+            pendingMarkets={pendingMarkets}
+            row={row}
+            showSpread={showSpread}
+            // A venue that is still out leaves a placeholder in EVERY row a
+            // venue-wide sweep produced, which is hundreds of them in a
+            // scroller a dozen rows tall.
+            still={index >= sweptRows}
+            widest={widest}
+          />
+        )
+      })}
+      <LeftOut rows={below} />
+    </>
+  )
+}
+
+/** The height of rows that are not drawn. The grid adds the last gap itself. */
+function LeftOut({ rows }: { rows: number }) {
+  return rows > 0 ? (
+    <span
+      aria-hidden
+      className="col-span-full"
+      style={{ height: rows * ROW_PITCH_PX - GRID_GAP_PX }}
+    />
+  ) : null
+}
+
+const MatrixRow = memo(function MatrixRow({
   row,
   columns,
   interest,
@@ -643,7 +736,8 @@ function MatrixRow({
               <i
                 aria-hidden
                 className={cn(
-                  'fill-grow hidden h-2.5 shrink-0 rounded-[5px] @min-[700px]/pane:block',
+                  'hidden h-2.5 shrink-0 rounded-[5px] @min-[700px]/pane:block',
+                  !still && 'fill-grow',
                   isWidest ? 'bg-field-orange' : 'bg-foreground/30',
                 )}
                 style={{ width: spreadBar(row.spreadPoints, widest) }}
@@ -661,7 +755,7 @@ function MatrixRow({
       </span>
     </>
   )
-}
+})
 
 /** The bar beside a spread, against the widest one on the leading rows. */
 function spreadBar(points: number, widest: { points: number } | null): string {

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 
@@ -19,6 +19,7 @@ import { WorkspaceProvider, useWorkspace } from '@/lib/layout/workspace-context'
 import { useApplyPreset } from '@/lib/layout/use-apply-preset'
 import { useRoutePresets } from '@/lib/layout/use-route-presets'
 import { track } from '@/lib/analytics-events'
+import { afterPaint } from '@/lib/after-paint'
 import {
   DEFAULT_DISCOVERY_SECTION,
   isDiscoverySectionId,
@@ -149,14 +150,26 @@ function DiscoveryBoard() {
     void navigate({ to: '/', search: { section: active }, replace: true })
   }, [preset, requestedSection, active, navigate])
 
+  // The tab answers the press at once and its board follows: building one is
+  // the most the terminal ever does in one go. Two quick presses build only
+  // the second.
+  const [pressed, setPressed] = useState<DiscoverySectionId | null>(null)
+  if (pressed === active) setPressed(null)
+  const building = useRef<(() => void) | null>(null)
   const selectSection = useCallback(
     (id: DiscoverySectionId) => {
-      setRemembered(id)
+      setPressed(id)
       track('discovery_section_selected', { section: id })
-      void navigate({ to: '/', search: { section: id }, replace: true })
+      building.current?.()
+      building.current = afterPaint(() => {
+        building.current = null
+        setRemembered(id)
+        void navigate({ to: '/', search: { section: id }, replace: true })
+      })
     },
     [navigate, setRemembered],
   )
+  useEffect(() => () => building.current?.(), [])
 
   const workspace = discoveryWorkspaceFor(active)
 
@@ -176,7 +189,7 @@ function DiscoveryBoard() {
           <main className={PAGE_FRAME}>
             <DiscoveryTopBar
               sections={sections}
-              activeSection={active}
+              activeSection={pressed ?? active}
               onSelectSection={selectSection}
               onReorderSections={reorder}
             />

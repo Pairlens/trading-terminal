@@ -577,7 +577,7 @@ export function useChartTerminalState(
     errorMessage: orderbookError,
   } = useOrderbookStream({ market, pairKey })
 
-  const { ticker } = useTickerStream({ market, pairKey })
+  const { ticker } = useTickerStream({ market, pairKey, everyFrame: true })
   const { fetchHistory } = useMarketData()
 
   const bestBid = orderbook?.bids[0]?.price ?? null

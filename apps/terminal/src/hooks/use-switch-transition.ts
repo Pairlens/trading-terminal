@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 
 /**
  * How long a pane may keep showing the previous stream's payload while the new
@@ -9,6 +9,54 @@ import { useEffect, useRef, useState } from 'react'
  * off as its own.
  */
 const DEFAULT_RETAIN_MS = 6_000
+
+/**
+ * What a pane shows of its stream: the newest payload, or the last one of the
+ * stream before while the new one has not answered.
+ */
+export class HeldPayload<T> {
+  switching = false
+  /** The venue changed, not just the pair. */
+  marketChanged = false
+  display: T | null
+  #market: string
+  #pairKey: string
+  /** The last payload taken in. Kept when `display` is dropped, so that an old
+   *  one handed over once more is never taken for an answer. */
+  #adopted: T | null
+
+  constructor(market: string, pairKey: string, data: T | null) {
+    this.#market = market
+    this.#pairKey = pairKey
+    this.#adopted = data
+    this.display = data
+  }
+
+  /** One render's worth of props. */
+  read(market: string, pairKey: string, data: T | null): void {
+    if (market !== this.#market || pairKey !== this.#pairKey) {
+      this.marketChanged = market !== this.#market
+      this.#market = market
+      this.#pairKey = pairKey
+      // Only worth dimming if there is a previous payload to show.
+      this.switching = this.display != null
+    }
+    // A genuinely fresh payload crossfades back to live.
+    if (data != null && data !== this.#adopted) {
+      this.#adopted = data
+      this.display = data
+      this.switching = false
+    }
+  }
+
+  /** Gives up on a stream that never answered. False when it has. */
+  drop(): boolean {
+    if (!this.switching) return false
+    this.switching = false
+    this.display = null
+    return true
+  }
+}
 
 /**
  * Drives the dim-stale→crossfade switch transition for market-data panes (see
@@ -41,9 +89,13 @@ const DEFAULT_RETAIN_MS = 6_000
  *
  * Correctness note: on a switch React briefly re-renders the pane with the NEW
  * key but the OLD (not-yet-nulled) payload still referentially identical to
- * what we already adopted. We detect the switch synchronously during render and
+ * what we already adopted. `HeldPayload` sees the switch during that render and
  * only adopt a payload whose identity actually changed, so that stale frame
  * can't prematurely clear the `'switching'` state.
+ *
+ * It is adopted in the render that brings it, not in an effect after it: this
+ * runs on every book update, and an effect that sets state made the whole pane
+ * render twice for each.
  */
 export function useSwitchTransition<T>(
   market: string,
@@ -57,52 +109,26 @@ export function useSwitchTransition<T>(
   marketChanged: boolean
 } {
   const retainMs = options?.retainMs ?? DEFAULT_RETAIN_MS
-  const streamKey = `${market}:${pairKey}`
 
-  const [display, setDisplay] = useState<T | null>(data)
-  const prevStreamKeyRef = useRef(streamKey)
-  const prevMarketRef = useRef(market)
-  const lastAdoptedRef = useRef<T | null>(data)
-  // Refs (not state) so we can flip them during render on a detected switch and
-  // still derive `phase` synchronously this same render.
-  const switchingRef = useRef(false)
-  const marketChangedRef = useRef(false)
+  const [, renderAgain] = useReducer((count: number) => count + 1, 0)
+  // Read during render (the "previous prop" pattern), so that the phase is
+  // right in the same render that brings the switch or the answer.
+  const [held] = useState(() => new HeldPayload<T>(market, pairKey, data))
+  held.read(market, pairKey, data)
 
-  // Detect a stream switch during render (the "previous prop" pattern).
-  if (prevStreamKeyRef.current !== streamKey) {
-    prevStreamKeyRef.current = streamKey
-    marketChangedRef.current = prevMarketRef.current !== market
-    prevMarketRef.current = market
-    // Only worth dimming if we actually have a previous payload to show.
-    switchingRef.current = display != null
-  }
-
-  // Adopt a genuinely-fresh payload, then crossfade back to live.
+  // Runs after the render that saw the switch, so `switching` is set already;
+  // the render that brings fresh data clears it, and there is nothing to drop.
   useEffect(() => {
-    if (data != null && data !== lastAdoptedRef.current) {
-      lastAdoptedRef.current = data
-      switchingRef.current = false
-      setDisplay(data)
-    }
-  }, [data])
-
-  // Give up on a stream that never answers. Runs after the render that detected
-  // the switch, so `switchingRef` is already set; the effect above clears it the
-  // moment fresh data lands, which makes the expiry a no-op.
-  useEffect(() => {
-    if (!switchingRef.current) return
+    if (!held.switching) return
     const timer = setTimeout(() => {
-      if (!switchingRef.current) return
-      switchingRef.current = false
-      lastAdoptedRef.current = null
-      setDisplay(null)
+      if (held.drop()) renderAgain()
     }, retainMs)
     return () => clearTimeout(timer)
-  }, [streamKey, retainMs])
+  }, [held, market, pairKey, retainMs])
 
   return {
-    phase: switchingRef.current ? 'switching' : 'live',
-    display,
-    marketChanged: marketChangedRef.current,
+    phase: held.switching ? 'switching' : 'live',
+    display: held.display,
+    marketChanged: held.marketChanged,
   }
 }

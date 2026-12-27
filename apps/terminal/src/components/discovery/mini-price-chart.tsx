@@ -209,8 +209,8 @@ export function MiniPriceChartView({
    * ends on it, and a ring leaves the dot each time it moves.
    */
   live?: number
-  /** Lands on the chart element, whichever state it is in. */
-  ref?: React.Ref<SVGSVGElement>
+  /** Lands on the chart's box, whichever state it is in. */
+  ref?: React.Ref<HTMLSpanElement>
 }) {
   const { t } = useTranslation()
   const rawId = useId()
@@ -250,14 +250,12 @@ export function MiniPriceChartView({
   )
 
   return (
-    // One element in every state, always the same box, so a chart arriving
-    // never nudges the row and the viewport observer never loses its target.
-    <svg
+    // One box in every state, always the same size, so a chart arriving never
+    // nudges the row and the viewport observer never loses its target.
+    <span
       ref={ref}
-      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-      preserveAspectRatio="none"
       className={cn(
-        'shrink-0 overflow-visible',
+        'relative block shrink-0',
         DEFAULT_BOX,
         geometry && tone !== 'muted'
           ? tone === 'up' || (tone === 'auto' && geometry.up)
@@ -266,77 +264,85 @@ export function MiniPriceChartView({
           : 'text-muted-foreground',
         className,
       )}
-      // Only the finished chart says anything; the placeholder and the
-      // nothing-to-show line are decoration, and the row already reads out
-      // its price and change.
-      {...(geometry
-        ? { role: 'img', 'aria-label': t('common.trendAriaLabel') }
-        : { 'aria-hidden': true })}
     >
-      {geometry ? (
-        <>
-          {area && (
-            <path
-              className="spark-fade-in"
-              d={geometry.area}
-              fill="currentColor"
-              fillOpacity={0.14}
-            />
-          )}
-          <path {...STROKE} d={geometry.line} stroke="var(--raised)" />
-          <path {...STROKE} ref={lineRef} d={geometry.line} />
-          {live !== undefined && (
+      {geometry && live !== undefined && (
+        <span
+          key={live}
+          aria-hidden
+          className="spark-ring"
+          style={{
+            left: `${(geometry.lastX / VIEW_W) * 100}%`,
+            top: `${(geometry.lastY / VIEW_H) * 100}%`,
+          }}
+        />
+      )}
+      <svg
+        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        preserveAspectRatio="none"
+        className="absolute inset-0 size-full overflow-visible"
+        // Only the finished chart says anything; the placeholder and the
+        // nothing-to-show line are decoration, and the row already reads out
+        // its price and change.
+        {...(geometry
+          ? { role: 'img', 'aria-label': t('common.trendAriaLabel') }
+          : { 'aria-hidden': true })}
+      >
+        {geometry ? (
+          <>
+            {area && (
+              <path
+                className="spark-fade-in"
+                d={geometry.area}
+                fill="currentColor"
+                fillOpacity={0.14}
+              />
+            )}
+            <path {...STROKE} d={geometry.line} stroke="var(--raised)" />
+            <path {...STROKE} ref={lineRef} d={geometry.line} />
             <path
               {...STROKE}
-              key={live}
-              className="spark-ring"
+              ref={dotRef}
               d={dotPath(geometry.lastX, geometry.lastY)}
               strokeWidth={4.8}
             />
-          )}
-          <path
+          </>
+        ) : skeleton ? (
+          <>
+            <path {...STROKE} d={skeleton.line} stroke="var(--raised)" />
+            {/* A short segment travelling the same path: the shimmer. */}
+            {animate && (
+              <>
+                <defs>
+                  <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
+                    <ClipWindow className="spark-sweep-window" />
+                  </clipPath>
+                </defs>
+                <path
+                  {...STROKE}
+                  className="spark-sweep"
+                  d={skeleton.line}
+                  clipPath={`url(#${clipId})`}
+                  strokeOpacity={0.45}
+                />
+              </>
+            )}
+          </>
+        ) : (
+          // Nothing to show: settle to a flat line, dimmer than the skeleton,
+          // so "this venue has no history for this pair" is legible as an
+          // answer rather than as a chart that never loaded.
+          <line
             {...STROKE}
-            ref={dotRef}
-            d={dotPath(geometry.lastX, geometry.lastY)}
-            strokeWidth={4.8}
+            className="spark-fade-in"
+            x1={0}
+            x2={VIEW_W}
+            y1={VIEW_H / 2}
+            y2={VIEW_H / 2}
+            strokeOpacity={0.22}
           />
-        </>
-      ) : skeleton ? (
-        <>
-          <path {...STROKE} d={skeleton.line} stroke="var(--raised)" />
-          {/* A short segment travelling the same path: the shimmer. */}
-          {animate && (
-            <>
-              <defs>
-                <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
-                  <ClipWindow className="spark-sweep-window" />
-                </clipPath>
-              </defs>
-              <path
-                {...STROKE}
-                className="spark-sweep"
-                d={skeleton.line}
-                clipPath={`url(#${clipId})`}
-                strokeOpacity={0.45}
-              />
-            </>
-          )}
-        </>
-      ) : (
-        // Nothing to show: settle to a flat line, dimmer than the skeleton,
-        // so "this venue has no history for this pair" is legible as an
-        // answer rather than as a chart that never loaded.
-        <line
-          {...STROKE}
-          className="spark-fade-in"
-          x1={0}
-          x2={VIEW_W}
-          y1={VIEW_H / 2}
-          y2={VIEW_H / 2}
-          strokeOpacity={0.22}
-        />
-      )}
-    </svg>
+        )}
+      </svg>
+    </span>
   )
 }
 

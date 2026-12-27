@@ -675,7 +675,7 @@ const MoverTableRow = memo(function MoverTableRow({
 
       <span
         className={cn(
-          'tick-cell hidden justify-end font-mono text-[12.5px] leading-none tabular-nums transition-colors duration-700 @min-[24rem]/pane:flex',
+          'tick-cell hidden justify-end font-mono text-[12.5px] leading-none tabular-nums @min-[24rem]/pane:flex',
           tick === 'up' ? 'tick-up' : tick === 'down' ? 'tick-down' : undefined,
         )}
       >
@@ -785,7 +785,7 @@ const DivergingRow = memo(function DivergingRow({
         />
         <span
           className={cn(
-            'tick-cell mt-[3px] flex font-mono text-[12.5px] leading-none text-muted-foreground tabular-nums transition-colors duration-700',
+            'tick-cell mt-[3px] flex font-mono text-[12.5px] leading-none text-muted-foreground tabular-nums',
             up ? 'flex-row-reverse justify-end' : 'justify-end',
             tick === 'up'
               ? 'tick-up'

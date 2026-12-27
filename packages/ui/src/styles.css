@@ -208,33 +208,45 @@
    its way. The rest is in the design system, `docs/motion.md`.
    ============================================================ */
 
-/* Price tick flash — bg flash on value change, fades out ~550ms.
-   Toggle .tick-up / .tick-down on a price cell when its value changes. */
+/* A price that changed: a wash behind it that fades out in 550ms.
+   Toggle .tick-up / .tick-down on a .tick-cell when its value changes.
+
+   The wash is a layer of its own that only gets more transparent, because that
+   is all the graphics card can do by itself. A background or a text colour
+   that fades is worked out and painted again for every frame, and on a list
+   where something always trades that is every frame there is: it took four
+   fifths of the time Discovery had. So no `transition` on the colour of a live
+   price: it turns green, and it turns back.
+   `live-cells.test.ts` holds that down. */
 .tick-cell {
+  position: relative;
+  isolation: isolate;
   border-radius: 5px;
   padding: 1px 5px;
   margin: -1px -5px;
 }
-.tick-up {
-  animation: tick-flash-up 550ms var(--ease-soft);
+.tick-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
 }
-.tick-down {
-  animation: tick-flash-down 550ms var(--ease-soft);
+.tick-up::before {
+  background-color: color-mix(in oklch, var(--up) 24%, transparent);
+  animation: tick-flash 550ms var(--ease-soft);
 }
-@keyframes tick-flash-up {
-  0% {
-    background-color: color-mix(in oklch, var(--up) 24%, transparent);
-  }
-  100% {
-    background-color: transparent;
-  }
+.tick-down::before {
+  background-color: color-mix(in oklch, var(--down) 24%, transparent);
+  animation: tick-flash 550ms var(--ease-soft);
 }
-@keyframes tick-flash-down {
-  0% {
-    background-color: color-mix(in oklch, var(--down) 24%, transparent);
+@keyframes tick-flash {
+  from {
+    opacity: 1;
   }
-  100% {
-    background-color: transparent;
+  to {
+    opacity: 0;
   }
 }
 
@@ -269,18 +281,27 @@
   }
 }
 
-/* Leaves the dot at the end of a mini chart when the price moves. The stroke
-   grows, not the shape: the chart's box is stretched, and so would a scale. */
+/* Leaves the dot at the end of a mini chart when the price moves. It lies
+   over the drawing instead of in it: the drawing's box is stretched, and so
+   would a circle in it be, and a line that gets thicker is laid out again for
+   every frame. A layer that only grows and fades costs next to nothing. */
 .spark-ring {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 9999px;
+  background-color: currentColor;
+  pointer-events: none;
   animation: spark-ring 0.7s ease-out both;
 }
 @keyframes spark-ring {
   from {
-    stroke-width: 4.8px;
+    transform: scale(0.24);
     opacity: 0.7;
   }
   to {
-    stroke-width: 20px;
+    transform: scale(1);
     opacity: 0;
   }
 }
@@ -368,8 +389,8 @@
   .skeleton-shimmer::after {
     display: none;
   }
-  .tick-up,
-  .tick-down,
+  .tick-up::before,
+  .tick-down::before,
   .spark-fade-in {
     animation: none;
   }

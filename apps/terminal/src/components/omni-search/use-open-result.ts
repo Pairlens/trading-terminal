@@ -22,6 +22,7 @@ import { useChartService } from '@/hooks/use-chart-service'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { useSwitchVenue } from '@/hooks/use-switch-venue'
+import { afterPaint } from '@/lib/after-paint'
 import { track } from '@/lib/analytics-events'
 import { hasMatchingIndicator } from '@/lib/assistant-core/client-tools'
 import { resolveIndicatorRequest } from '@/lib/indicators/resolve-indicator-request'
@@ -94,7 +95,9 @@ export function useOpenResult(): (result: SearchResult) => Landing {
           }
           const ref = entryToMarketRef(result.pair, resolveMarket(assetClass))
           trackRecent(ref)
-          void navigate(chartLinkProps(ref))
+          // The window folds and takes off in this frame, the page is built in
+          // the next: in one go, neither showed until the page was done.
+          afterPaint(() => void navigate(chartLinkProps(ref)))
           const tab = CSS.escape(formatMarketRef(ref))
           return () =>
             document.querySelector<HTMLElement>(`[data-open-tab="${tab}"]`)

@@ -254,7 +254,7 @@ const TradeRow = memo(
  * the narrow layout where the Side heading's word is `sr-only` and the chevron
  * is the only thing left in a 0.85rem track.
  */
-function TapeHeader({
+const TapeHeader = memo(function TapeHeader({
   column,
   label,
   ariaLabel,
@@ -291,7 +291,7 @@ function TapeHeader({
       {active && <Chevron className="size-2.5 shrink-0" aria-hidden="true" />}
     </button>
   )
-}
+})
 
 export function TradesPane() {
   const activePair = usePanePair()
@@ -350,7 +350,7 @@ function TradesPaneInner({
   const rows = useMemo(() => sortTrades(trades, sort), [trades, sort])
 
   // Every print is retained for 200 rows but a pane shows 20-40 of them, and
-  // the buffer is replaced wholesale on every publish — up to ten a second.
+  // the buffer is replaced wholesale on every publish — up to eight a second.
   // Without this, each publish allocates 200 elements for React to walk past
   // ~160 memo bailouts; with it, the work per publish is the viewport.
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -464,7 +464,7 @@ function TradesPaneInner({
 
       {/* Tape — newest first by default. Virtualized: the stream hook caps the
           buffer at 200 prints, of which a pane shows a fraction, and the whole
-          buffer is republished ten times a second. */}
+          buffer is republished eight times a second. */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto">
         <div style={{ paddingTop, paddingBottom }}>
           {virtualItems.map((virtualRow) => {

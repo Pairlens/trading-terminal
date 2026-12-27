@@ -576,6 +576,17 @@ A script exports `meta = indicator(title=..., pane='overlay'|'sub', inputs=[...]
 - **Plugin secrets are not plugin config.** A manifest field of `type: 'secret'` (an AI key) never enters the plugin ledger and never syncs. `lib/plugins/plugin-secrets.ts` stores it in the OS keychain on desktop, in the vault in a browser, or, in a browser profile with no vault yet, in plain localStorage (`pairlens:plugin-secrets`) with the dialog saying so and offering the vault. Legacy keys found in the ledger or in synced plugin state are moved out on boot. A new plugin setting that holds a credential must be `type: 'secret'`.
 - **Unchanged:** the agentic loop is client-side, and AI provider plugins expose `getLanguageModel()`. The App Server's OpenAI-compatible proxy (`/api/ai/v1/chat/completions`) is only reached by a build with hosted AI switched on.
 
+### Drawing live prices
+
+A board holds dozens of streams, so what one price costs is paid sixty times a second. On a computer without a graphics card Discovery drew 36 frames a second in 0.12 and 60 since. These rules made the difference:
+
+- **One clock** (`packages/market-engine/src/beat.ts`). Everything that waits its turn goes out on the shared `beat`, eight times a second: queued frames of `StreamThrottle`, the trades tape, the end of a price flash. React takes all state set in one task as one render, so forty prices cost eight renders instead of forty. Never give a stream or a row a timer of its own.
+- **What a tick changes is a component of its own.** The row, the logo and the drag handles around a price do not subscribe (`WatchlistQuote` in `watchlist-pane.tsx`). `useTickerStream` keeps quiet about a frame that reads the same; only the chart asks for `everyFrame`.
+- **Only `transform` and `opacity` may move on something live.** The graphics card does those alone. A fading colour, background or width is worked out and painted again for every frame, and it took four fifths of the time Discovery had. `components/terminal/__tests__/live-cells.test.ts` reads the source for it; bars go through `depth-bar.tsx`.
+- **`TerminalLayout` reads nothing that changes while somebody trades.** Everything hangs under it. The address, the account and the open windows are read by the leaves that show them (`components/chrome/`, `stores/shell-store.ts`), and `useLocation()` without a `select` renders for every address. `chrome/__tests__/shell-renders.test.ts` lists what the shell may call.
+- **A press answers before the page is built.** Navigating renders inside the event, so a press that builds a whole board goes through `afterPaint` (`lib/after-paint.ts`).
+- **The start waits for nobody.** `pairlens-provider.tsx` activates plugins from the ledger on the device; what the account says comes later and restarts only what it changed (`lib/plugins/account-plugin-states.ts`). No `await` on the App Server may come back into it.
+
 ### Board and page chrome
 
 The rules for the look are in `packages/design-system/docs/` (`look.md`, `words.md`, `motion.md`, `terminal.md`). Read `terminal.md` before restyling anything: it says which of three volumes a screen speaks at, which tokens survive all 18 themes, and that green and red mean money and nothing else. What follows is how the terminal is put together.

@@ -28,12 +28,21 @@ export function usePaneName(): (type: string) => string {
 
 let pen: CanvasRenderingContext2D | null = null
 
+/** Names measured before. The same few dozen come back on every page. */
+const measured = new Map<string, number>()
+/** Until the real letters are in, names are measured in a stand-in. */
+let lettersIn = false
+
 function widthOf(text: string): number {
+  const known = measured.get(text)
+  if (known !== undefined) return known
   pen ??= document.createElement('canvas').getContext('2d')
   if (!pen) return text.length * 7
   // The same letters a name is set in: 13px, medium.
   pen.font = `500 13px ${getComputedStyle(document.body).fontFamily}`
-  return Math.ceil(pen.measureText(text).width)
+  const width = Math.ceil(pen.measureText(text).width)
+  measured.set(text, width)
+  return width
 }
 
 /** A page can have a title as long as it likes. */
@@ -49,8 +58,13 @@ export function useLetters(
 ): ReadonlyMap<string, number> {
   const [font, setFont] = useState(0)
   useEffect(() => {
+    if (lettersIn) return
     let here = true
-    void document.fonts.ready.then(() => here && setFont((n) => n + 1))
+    void document.fonts.ready.then(() => {
+      if (!lettersIn) measured.clear()
+      lettersIn = true
+      if (here) setFont((n) => n + 1)
+    })
     return () => {
       here = false
     }
