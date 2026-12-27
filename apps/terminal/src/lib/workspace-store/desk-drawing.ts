@@ -37,6 +37,7 @@ const SHAPES: Record<Exclude<PaneShape, 'rows'>, ReadonlyArray<string>> = {
     'basket-ticket',
     'manage-liquidity',
     'route-bridge',
+    'position-size',
   ],
   grid: [
     'heatmap',
@@ -47,6 +48,7 @@ const SHAPES: Record<Exclude<PaneShape, 'rows'>, ReadonlyArray<string>> = {
     'nft-collections',
     'liquidity-heatmap',
     'crypto-updown',
+    'correlation',
   ],
   text: [
     'news',
@@ -58,6 +60,7 @@ const SHAPES: Record<Exclude<PaneShape, 'rows'>, ReadonlyArray<string>> = {
     'resolving-soon',
     'what-moved-it',
     'insider-activity',
+    'notes',
   ],
   site: ['web'],
   gauge: [
@@ -86,12 +89,16 @@ const SHAPES: Record<Exclude<PaneShape, 'rows'>, ReadonlyArray<string>> = {
     'meme-flow',
     'liquidation-map',
     'data-log',
+    'seasonality',
+    'expected-move',
   ],
   bars: [
     'open-interest',
     'basis-monitor',
     'venue-ladder',
     'multi-price',
+    'timeframes',
+    'big-trades',
     'outcome-ladder',
     'chain-ladder',
     'movers',

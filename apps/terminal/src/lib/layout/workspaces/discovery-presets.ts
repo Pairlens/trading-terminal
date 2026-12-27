@@ -71,20 +71,21 @@ export const DISCOVERY_ALL_MARKETS_WIDE: TerminalLayout = board(
 
 /**
  * What you own, before what you could buy. Every account in one column, the
- * open positions of every kind in the next, and the news on the right.
+ * open positions of every kind in the next, and on the right how many different
+ * bets all of it really is.
  */
 export const DISCOVERY_MY_MONEY: TerminalLayout = board(
   [42, [100, 'portfolio']],
   [33, [50, 'positions'], [50, 'futures-positions', 'prediction-positions']],
-  [25, [5, 'risk'], [50, 'watchlist'], [45, 'news']],
+  [25, [5, 'risk'], [52, 'correlation'], [43, 'news', 'watchlist']],
 )
 
 export const DISCOVERY_MY_MONEY_WIDE: TerminalLayout = board(
   [26, [100, 'portfolio']],
-  [23, [100, 'positions']],
-  [23, [50, 'futures-positions'], [50, 'prediction-positions']],
-  [14, [45, 'risk-controls'], [55, 'watchlist']],
-  [14, [60, 'news'], [40, 'economic-calendar']],
+  [21, [50, 'positions'], [50, 'futures-positions']],
+  [21, [42, 'prediction-positions'], [58, 'correlation']],
+  [16, [45, 'risk-controls'], [55, 'watchlist']],
+  [16, [60, 'news'], [40, 'economic-calendar']],
 )
 
 /** The scanner, with the pairs you keep beside the ones you look for. */

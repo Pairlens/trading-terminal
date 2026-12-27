@@ -6,7 +6,7 @@ parent: ai-copilot
 order: 1
 eyebrow: For traders
 updated: 27 DEC 2026
-readTime: 12 min read
+readTime: 14 min read
 ---
 
 Research answers one question properly. You name something, pick what you want to
@@ -91,7 +91,7 @@ The answer is the headline. Under it, the report is made of the blocks that fit 
 question. A chart question gets a chart with a box drawn in it. "Who pays NVIDIA" gets
 the money, from who pays to who gets paid. The story of a collection gets a line of
 time with prices on it. A search for memecoins gets every coin it found as a dot, with
-the few you could sell again marked.
+the few you could sell again marked. [All the drawings](#what-it-can-draw) are below.
 
 Some parts are in all of them:
 
@@ -111,6 +111,36 @@ to your watchlist. Copy the report as text.
 
 **All research** and **New research** stand at the top, next to the name of the page, for
 the way back and for the next question.
+
+## What it can draw
+
+There are about thirty kinds of blocks, and each question is offered the ones that fit it. Your AI
+picks from those and gives them a title. Where a drawing is made of prices, the terminal
+does the counting, from the candles of the venue you asked about:
+
+| Drawing                | What it shows                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Side by side           | Up to five of them in one chart, all starting at zero on the same day                                         |
+| Month by month         | What each month made, year under year, for up to five years                                                   |
+| Under the last high    | How far it stood below its highest close, with the five deepest falls and how long each one took to come back |
+| What came after        | The price after each report, Fed meeting or upgrade: two days, a week and a month later                       |
+| How far in a day       | How often it moves how much, and the range that nine of ten days end in                                       |
+| At which prices        | Where most of it changed hands over the last year                                                             |
+| Which ones move as one | How closely the days of up to eight of them go together, as a square                                          |
+
+Others are made of figures from the pages it read, each with its source: sales, profit
+and other series as lines or stacked, the steps from sales to profit, two figures of each
+company as dots (growth against price, say), what analysts expect as a range from the
+lowest to the highest, and what a fund holds as tiles sized by their share. When the
+steps from one figure to the next do not add up, the terminal adds what is missing as
+**The rest** and does not hide it.
+
+Two are made of words. Quotes are shown only when that sentence is on the page. The ways
+it can go come with what each one needs to be true, without odds and without a target
+price.
+
+**Point at a chart to read it.** The day and the figures appear beside your pointer. On a
+phone, drag along it. With a keyboard, move to the chart and use the arrow keys.
 
 ## Ask about the report
 

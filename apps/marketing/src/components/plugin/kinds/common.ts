@@ -96,6 +96,7 @@ const SHOWS: Record<string, string> = {
   'market-data:session': 'trading hours',
   'market-data:funding': 'funding rates',
   'market-data:liquidations': 'liquidations',
+  'market-data:options': 'what options expect',
   'market-data:bridge': 'prices for a transfer',
   'market-data:symbol-logo': 'logos',
   'market-data:discovery': 'lists of markets',

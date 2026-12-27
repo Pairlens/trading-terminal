@@ -25,6 +25,7 @@ export const BUNDLED_POSTERS: Record<string, string> = {
   'coinglass-liquidations': '/posters/coinglass-liquidations.png',
   'cryptocom-market-connector': '/posters/cryptocom-market-connector.png',
   'deepseek-inference': '/posters/deepseek-inference.png',
+  'deribit-options-provider': '/posters/deribit-options-provider.png',
   'dexpaprika-data-provider': '/posters/dexpaprika-data-provider.png',
   'dexscreener-data-provider': '/posters/dexscreener-data-provider.png',
   'ethereum-dex-connector': '/posters/ethereum-dex-connector.png',

@@ -282,6 +282,10 @@ export {
   createCoinglassLiquidationsPlugin,
 } from './coinglass-liquidations/index.ts'
 export {
+  createDeribitOptionsProviderPlugin,
+  deribitOptionsProviderManifest,
+} from './deribit-options-provider/index.ts'
+export {
   jupiterDexConnectorManifest,
   createJupiterDexConnectorPlugin,
 } from './jupiter-dex-connector/index.ts'

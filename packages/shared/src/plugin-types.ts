@@ -25,6 +25,7 @@ export type CapabilityId =
   | 'market-data:session'
   | 'market-data:funding'
   | 'market-data:liquidations'
+  | 'market-data:options'
   | 'market-data:bridge'
   | 'ai:inference'
   | 'ai:web-search'

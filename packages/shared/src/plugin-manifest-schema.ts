@@ -30,6 +30,7 @@ export const VALID_CAPABILITY_IDS: ReadonlyArray<CapabilityId> = [
   'market-data:session',
   'market-data:funding',
   'market-data:liquidations',
+  'market-data:options',
   'market-data:bridge',
   'market-data:symbol-logo',
   'ai:inference',

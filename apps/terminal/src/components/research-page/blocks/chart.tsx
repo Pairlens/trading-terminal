@@ -16,11 +16,17 @@ import type { Timeframe } from '@pairlens/shared/types'
 import type { Bar, ChartBlock, GoodUntil } from '@/lib/research/report'
 import type { AskAbout } from '@/lib/research/ask'
 import { useMarketData } from '@/lib/market-data-provider'
-import { dayText } from '@/lib/format-time'
+import { dateText, dayText } from '@/lib/format-time'
 import { Column, useWidth, vars } from '@/components/research-page/kit'
 import { priceText, tickText } from '@/components/research-page/words'
 import {
+  Reading,
+  Through,
+  moveRow,
+} from '@/components/research-page/blocks/reading'
+import {
   pathOf,
+  shortNumber,
   spread,
   ticksBetween,
 } from '@/components/research-page/blocks/plot'
@@ -138,6 +144,8 @@ export function ChartPlot({
   const last = bars.at(-1)
   const price = (value: number) =>
     about.kind === 'one' ? priceText(about.ref, value) : String(value)
+
+  const said = `${labels.inside}. ${t('researchPage.block.above', { price: price(top) })}: ${labels.above}. ${t('researchPage.block.below', { price: price(bottom) })}: ${labels.below}.`
 
   const draw = () => {
     if (!last || width === 0) return null
@@ -382,6 +390,44 @@ export function ChartPlot({
             {t('researchPage.block.traded')}
           </span>
         ) : null}
+        {brief ? null : (
+          <Reading
+            title={said}
+            width={width}
+            places={shown.map((bar, i) => ({
+              x: i < bars.length ? x(i) : later(bar[0]),
+            }))}
+            read={(i) => {
+              const [at, open, , , close] = shown[i]
+              return {
+                title: momentText(at, block.frame, language),
+                rows: [
+                  { name: t('researchPage.block.close'), value: price(close) },
+                  moveRow(((close - open) / open) * 100, {
+                    name: t('researchPage.block.candle'),
+                    digits: 2,
+                  }),
+                  ...(volume
+                    ? [
+                        {
+                          name: t('researchPage.block.traded'),
+                          value: shortNumber(shown[i][5], language),
+                        },
+                      ]
+                    : []),
+                ],
+              }
+            }}
+          >
+            {(i) => (
+              <Through
+                x={i < bars.length ? x(i) : later(shown[i][0])}
+                width={width}
+                height={height - BOTTOM}
+              />
+            )}
+          </Reading>
+        )}
       </>
     )
   }
@@ -391,8 +437,9 @@ export function ChartPlot({
       ref={plot}
       className="rs-plot"
       style={{ height }}
-      role="img"
-      aria-label={`${labels.inside}. ${t('researchPage.block.above', { price: price(top) })}: ${labels.above}. ${t('researchPage.block.below', { price: price(bottom) })}: ${labels.below}.`}
+      // Where it can be read bar by bar, that is what carries the words.
+      role={brief ? 'img' : undefined}
+      aria-label={brief ? said : undefined}
     >
       {draw()}
     </div>
@@ -465,3 +512,14 @@ const shortDay = (at: number, language: string) =>
   new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short' }).format(
     at,
   )
+
+/** The day of a candle, and the hour of one that is shorter than a day. */
+const momentText = (at: number, frame: Timeframe, language: string) =>
+  frame === '1d'
+    ? dateText(at, language)
+    : new Intl.DateTimeFormat(language, {
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(at)

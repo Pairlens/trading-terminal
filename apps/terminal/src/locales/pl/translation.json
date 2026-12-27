@@ -2618,7 +2618,15 @@
     "memeLegendary": "Legendarne",
     "memeTokenStats": "Statystyki tokena",
     "memeFlow": "Przepływ kup./sprz.",
-    "memeSafety": "Bezpieczeństwo tokena"
+    "memeSafety": "Bezpieczeństwo tokena",
+    "timeframes": "Interwały",
+    "bigTrades": "Duże transakcje",
+    "seasonality": "Sezonowość",
+    "correlation": "Idą razem",
+    "priceAlerts": "Alerty cenowe",
+    "notes": "Notatki",
+    "positionSize": "Wielkość pozycji",
+    "expectedMove": "Oczekiwany ruch"
   },
   "paneDescriptions": {
     "markets": "Przeglądaj wszystkie dostępne pary handlowe na giełdach",
@@ -2713,7 +2721,15 @@
     "memeLegendary": "Memecoiny o dużej kapitalizacji ze wszystkich łańcuchów, uszeregowane według kapitalizacji.",
     "memeTokenStats": "Kapitalizacja, FDV, płynność, holderzy i postęp krzywej bondingu aktywnego tokena.",
     "memeFlow": "Kupna przeciw sprzedażom na czterech horyzontach, wraz ze zmianą ceny i wolumenem za każdym z nich.",
-    "memeSafety": "Prawo mintowania i zamrażania, koncentracja holderów oraz historia deployera."
+    "memeSafety": "Prawo mintowania i zamrażania, koncentracja holderów oraz historia deployera.",
+    "timeframes": "Rośnie czy spada? Trend i RSI na sześciu interwałach naraz, od 5 minut do tygodnia",
+    "bigTrades": "Tylko transakcje duże jak na tę parę, z najaktywniejszych giełd naraz, i po której są stronie",
+    "seasonality": "Co zwykle robi ten miesiąc, ten dzień tygodnia albo ta godzina, liczone rok po roku",
+    "correlation": "Czy monety, które masz lub obserwujesz, to kilka zakładów, czy ten sam, z ostatnich 30 dni",
+    "priceAlerts": "Alerty tej pary, każdy w swojej odległości od ceny. Dodaj nowy, wpisując liczbę",
+    "notes": "Zapisz, co myślisz o parze, i zobacz, co cena zrobiła potem",
+    "positionSize": "Powiedz, ile możesz stracić, przeciągnij stop i zobacz, ile kupić",
+    "expectedMove": "Jak daleko cena może dojść do danego dnia, według tego, ile płaci się za opcje na Deribit"
   },
   "venueLadder": {
     "emptyTitle": "Brak giełdy do porównania",
@@ -3512,6 +3528,10 @@
       "local-inference": {
         "title": "Model lokalny lub własny",
         "description": "Model działający na Twoim komputerze (Ollama, LM Studio) albo dowolny serwer zgodny z OpenAI. Nic nie opuszcza urządzenia, chyba że podany adres wskazuje gdzie indziej."
+      },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "Co opcje na BTC, ETH, SOL, XRP, HYPE, TRX i AVAX mówią o najbliższych dniach: jak daleko ma się ruszyć cena i ile płaci się za zabezpieczenie. Zasila panel Oczekiwany ruch, czyta publiczne dane i nie wymaga klucza."
       }
     },
     "families": {
@@ -4448,12 +4468,12 @@
       "swing-overview": {
         "name": "Swing trading",
         "tagline": "Wszystko, czego trzeba, żeby trzymać przez tydzień.",
-        "description": "Wykres, liczby stojące za coinem, to, co się o nim pisze, i jak poszło dziś reszcie jego sektora. Arkusza zleceń nie ma celowo: przy pozycji na kilka dni to głównie szum."
+        "description": "Wykres, liczby stojące za coinem, kierunek na każdym interwale i to, co się o nim pisze. Nad panelem zlecenia widać, ile kupić, żeby pomyłka kosztowała tyle, ile postanowisz. Arkusza zleceń nie ma celowo: przy pozycji na kilka dni to głównie szum."
       },
       "order-flow": {
         "name": "Przepływ zleceń",
         "tagline": "Gdzie czekają duże zlecenia i kto je zbiera.",
-        "description": "Mapa cieplna płynności pod wykresem pokazuje, gdzie stały duże zlecenia. Obok głębokość i arkusz pokazują, co jest teraz, a transakcje pokazują, kto to bierze."
+        "description": "Mapa cieplna płynności pod wykresem pokazuje, gdzie stały duże zlecenia. Obok głębokość i arkusz pokazują, co jest teraz, a duże transakcje z maksymalnie ośmiu giełd pokazują, kto to bierze."
       },
       "cross-venue-desk": {
         "name": "Najlepsza cena",
@@ -4493,7 +4513,7 @@
       "bitcoin": {
         "name": "Bitcoin z każdej strony",
         "tagline": "Coin, perp, likwidacje i zakłady.",
-        "description": "Jeden rynek czytany na cztery sposoby. Wykres spot, koszt trzymania perpa, miejsca, gdzie wyrzucono graczy z dźwignią, i to, co ludzie obstawiają na najbliższe minuty. Obok wiadomości i panel zlecenia."
+        "description": "Jeden rynek czytany na pięć sposobów. Wykres spot, koszt trzymania perpa, miejsca, gdzie wyrzucono graczy z dźwignią, to, co ludzie obstawiają na najbliższe minuty, i to, jakiego ruchu ceny spodziewają się opcje. Obok wiadomości i panel zlecenia."
       },
       "home-pulse": {
         "name": "Odkrywanie Spot",
@@ -4509,7 +4529,7 @@
       "portfolio-command": {
         "name": "Moje pieniądze",
         "tagline": "Najpierw to, co masz, potem to, co można kupić.",
-        "description": "Wszystko, co trzymasz na podłączonych kontach, zsumowane. Obok otwarte pozycje, twoje limity na dziś i wiadomości."
+        "description": "Wszystko, co trzymasz na podłączonych kontach, zsumowane. Obok otwarte pozycje, twoje limity na dziś i to, ile to naprawdę różnych zakładów."
       },
       "markets-board": {
         "name": "Skaner",
@@ -6306,6 +6326,10 @@
       "launchpad": {
         "label": "Tokeny z launchpadów",
         "description": "Nowe tokeny i ile im brakuje do graduacji"
+      },
+      "options": {
+        "label": "Opcje",
+        "description": "Jak dużego ruchu monety oczekują opcje"
       }
     },
     "domains": {
@@ -9260,7 +9284,40 @@
       "openChart": "Otwórz wykres",
       "price": "Cena",
       "says": "Wartość według dowodów",
-      "outcome": "Wynik"
+      "outcome": "Wynik",
+      "span": "Od {{low}} do {{high}}",
+      "walk": "Strzałkami na klawiaturze przejrzysz wartości.",
+      "all": "Razem",
+      "ahead": "Od {{from}} to prognoza.",
+      "year": "Rok",
+      "rose": "W górę",
+      "under": "Poniżej najwyższego zamknięcia",
+      "from": "Od",
+      "lowest": "Najniżej",
+      "again": "Znów tak wysoko",
+      "notYet": "Jeszcze nie",
+      "theDay": "Ten dzień",
+      "twoDays": "Dwa dni później",
+      "week": "Tydzień później",
+      "month": "Miesiąc później",
+      "mean": "Średnio",
+      "usual": "Dziewięć na dziesięć dni skończyło się między tymi dwiema wartościami.",
+      "lastDay": "Ostatni dzień",
+      "mostTraded": "Siedem dziesiątych zmieniło właściciela między tymi dwiema cenami.",
+      "busiest": "Nigdzie nie handlowano więcej.",
+      "matrixNote": "Przy 1 ruszają się jak jedno, przy 0 nie mają ze sobą nic wspólnego, a poniżej 0 jedno zwykle spada, gdy drugie rośnie.",
+      "share": "Z całości",
+      "month30": "W 30 dni",
+      "tilesNote": "Wielkość to udział w całości. Zieleń i czerwień mówią, co się działo przez ostatnie 30 dni.",
+      "rest": "Reszta",
+      "band": "Od najniższej do najwyższej prognozy",
+      "middle": "Średnia prognoza",
+      "ownWord": "Co podała sama firma",
+      "lastTime": "Ostatnim razem",
+      "needs": "Czego do tego trzeba",
+      "sign": "Co zobaczysz najpierw",
+      "close": "Zamknięcie",
+      "candle": "W tej świecy"
     },
     "news": {
       "doneTitle": "Twój raport jest gotowy",
@@ -9304,6 +9361,213 @@
       "copied": "Odpowiedź jest w schowku.",
       "remove": "Usuń to pytanie",
       "stop": "Zatrzymaj"
+    }
+  },
+  "marketRead": {
+    "on": "{{coin}} na {{venue}}",
+    "now": "teraz",
+    "otherKind": {
+      "title": "Nie dla tego typu rynku",
+      "body": "Ten panel czyta monety, tokeny, kontrakty futures i akcje. Otwórz coś z nich, a się wypełni."
+    },
+    "timeframes": {
+      "noneTitle": "Nie ma jeszcze świec dla {{coin}}",
+      "noneBody": "Giełda nie przysłała historii. Nowe notowania potrzebują kilku dni.",
+      "noSide": "Brak wyraźnego kierunku",
+      "pointUp_one": "{{count}} z {{total}} wskazuje w górę",
+      "pointUp_other": "{{count}} z {{total}} wskazuje w górę",
+      "pointUp_few": "{{count}} z {{total}} wskazują w górę",
+      "pointUp_many": "{{count}} z {{total}} wskazuje w górę",
+      "pointDown_one": "{{count}} z {{total}} wskazuje w dół",
+      "pointDown_other": "{{count}} z {{total}} wskazuje w dół",
+      "pointDown_few": "{{count}} z {{total}} wskazują w dół",
+      "pointDown_many": "{{count}} z {{total}} wskazuje w dół",
+      "candles": "Ostatnie świece",
+      "trend": "Trend",
+      "up": "Rośnie",
+      "down": "Spada",
+      "mixed": "Różnie",
+      "foot": "Rośnie znaczy, że cena jest nad średnimi z 20 i 50 świec, a szybsza z nich jest wyżej.",
+      "press": "Naciśnij wiersz, aby pokazać go na wykresie.",
+      "putOnChart": "Pokaż {{timeframe}} na wykresie",
+      "tooYoung": "Za mało historii",
+      "noAnswer": "Brak odpowiedzi, ponowi za minutę"
+    },
+    "bigTrades": {
+      "noneTitle": "Tu nie ma transakcji do odczytania",
+      "noneBody": "Ta giełda nie wysyła transakcji jedna po drugiej. Wybierz tę parę na innej.",
+      "nextSize": "Inna wielkość",
+      "quiet": "Spokój",
+      "quietMany": "Na razie nic powyżej <size/>. Liczba giełd: {{venues}}. Pojawią się tu, gdy tylko do nich dojdzie.",
+      "quietOne": "Na razie nic powyżej <size/>. Transakcje pojawiają się tu, gdy tylko do nich dojdzie.",
+      "moreBought": "więcej kupiono niż sprzedano, w transakcjach powyżej <size/>",
+      "moreSold": "więcej sprzedano niż kupiono, w transakcjach powyżej <size/>",
+      "bought": "kupiono {{amount}}",
+      "sold": "sprzedano {{amount}}",
+      "countHours_one": "{{count}} w {{hours}} godz.",
+      "countHours_other": "{{count}} w {{hours}} godz.",
+      "countHours_few": "{{count}} w {{hours}} godz.",
+      "countHours_many": "{{count}} w {{hours}} godz.",
+      "countMinutes_one": "{{count}} w {{minutes}} min",
+      "countMinutes_other": "{{count}} w {{minutes}} min",
+      "countMinutes_few": "{{count}} w {{minutes}} min",
+      "countMinutes_many": "{{count}} w {{minutes}} min",
+      "buy": "Kupno",
+      "sell": "Sprzedaż",
+      "plot": "Cena, z kółkiem dla każdej dużej transakcji"
+    },
+    "seasonality": {
+      "by": "Co porównać",
+      "months": "Miesiące",
+      "weekdays": "Dni",
+      "hours": "Godziny",
+      "monthsFoot": "Przeszłość nie jest obietnicą.",
+      "lent": "{{venue}} nie sięga tak daleko, więc te miesiące pochodzą z {{lender}}.",
+      "since": "od {{year}}",
+      "monthSay": "razy {{name}} zakończył się wyżej. Zwykle było to <move/>.",
+      "soFar": "Ten jest na razie na <move/>.",
+      "weekdaySay": "razy dzień zamknął się wyżej ({{name}}). Zwykle było to <move/>.",
+      "weekdaysFoot": "{{coin}} na {{venue}}, gdzie dzień zaczyna się o {{time}} twojego czasu.",
+      "lastWeeks_one": "ostatni {{count}} tydzień",
+      "lastWeeks_other": "ostatnie {{count}} tygodnia",
+      "lastWeeks_few": "ostatnie {{count}} tygodnie",
+      "lastWeeks_many": "ostatnich {{count}} tygodni",
+      "hoursFoot_one": "{{coin}} na {{venue}}, ostatni {{count}} dzień.",
+      "hoursFoot_other": "{{coin}} na {{venue}}, ostatnie {{count}} dnia.",
+      "hoursFoot_few": "{{coin}} na {{venue}}, ostatnie {{count}} dni.",
+      "hoursFoot_many": "{{coin}} na {{venue}}, ostatnich {{count}} dni.",
+      "never": "Jeszcze nie",
+      "neverSay": "Nie było tu jeszcze pełnego miesiąca: {{name}}.",
+      "yourTime": "twój czas",
+      "hourNow": "tyle {{coin}} zwykle przechodzi w tej godzinie, od szczytu do dołka.",
+      "hourSay": "tyle {{coin}} zwykle przechodzi między {{from}} a {{to}}, od szczytu do dołka.",
+      "of": "{{up}} z {{of}}",
+      "cellNone": "{{name}} {{year}}: brak historii",
+      "youngTitle": "{{coin}} jest za nowe",
+      "youngBody": "Historii jest za mało, by mówić o zwyczajach. Spróbuj dni albo godzin."
+    },
+    "correlation": {
+      "of": "Które monety",
+      "holdings": "To, co masz",
+      "metric": "ostatnie 30 dni",
+      "metricList": "{{name}}, 30 dni",
+      "noneTitle": "Potrzebne są dwie monety",
+      "noneBody": "Połącz konto albo dodaj monety do listy obserwowanych, a zobaczysz tu, czy to różne zakłady.",
+      "bets_one": "Około {{bets}} zakładu",
+      "bets_other": "Około {{bets}} zakładu",
+      "bets_few": "Około {{bets}} zakładów",
+      "bets_many": "Około {{bets}} zakładów",
+      "addUp_one": "tyle daje ta moneta.",
+      "addUp_other": "tyle dają razem te monety ({{count}}).",
+      "addUp_few": "tyle dają razem te {{count}} monety.",
+      "addUp_many": "tyle daje razem tych {{count}} monet.",
+      "fallTogether": "Gdy jedna spada, inne zwykle spadają z nią.",
+      "someApart": "Niektóre idą własną drogą.",
+      "apart": "Większość idzie własną drogą.",
+      "leaveOut": "Pomiń {{coin}}",
+      "countAgain": "Licz znowu {{coin}}",
+      "cell": "{{a}} i {{b}}: {{value}} na 100",
+      "cellUnknown": "{{a}} i {{b}}: za mało wspólnych dni",
+      "plot": "{{a}} i {{b}} w ostatnim miesiącu",
+      "sameWay": "Szły w tę samą stronę przez <b>{{days}} z {{of}}</b> dni.",
+      "foot": "100 to zawsze razem, 0 to nic wspólnego. Naciśnij monetę u góry, aby ją pominąć."
+    },
+    "expectedMove": {
+      "say": "tyle wyceniają opcje do {{day}}: od <b>{{low}}</b> do <b>{{high}}</b>",
+      "until": "Do kiedy",
+      "from": "z {{source}}",
+      "plot": "Cena i zakres, którego opcje oczekują do {{day}}",
+      "puts": "Puty na każdego calla",
+      "cover": "więcej osób płaci za zabezpieczenie",
+      "rise": "więcej osób stawia na wzrost",
+      "even": "mniej więcej po równo",
+      "pain": "Tu kupujący tracą najwięcej",
+      "painNote": "nazywane też max pain",
+      "fear": "Wskaźnik strachu (DVOL)",
+      "fearNote_one": "między minimum a maksimum z {{count}} dnia",
+      "fearNote_other": "między minimum a maksimum z {{count}} dnia",
+      "fearNote_few": "między minimum a maksimum z {{count}} dni",
+      "fearNote_many": "między minimum a maksimum z {{count}} dni",
+      "foot": "Dwa razy na trzy cena powinna zostać w wewnętrznym paśmie. Mówi, jak daleko, nigdy w którą stronę.",
+      "noneTitle": "Brak opcji na {{coin}}",
+      "noneBody": "Tylko kilka monet ma rynek opcji na tyle duży, by go czytać. Oto trzy z nich:",
+      "see": "Zobacz {{coin}}",
+      "back": "Wróć do {{coin}}",
+      "offTitle": "Deribit Options jest wyłączony",
+      "offBody": "Ten panel czyta jego dane. Włącz wtyczkę ponownie w sekcji Wtyczki.",
+      "failedTitle": "Deribit nie odpowiedział",
+      "failedBody": "Stamtąd pochodzą dane. Panel pyta ponownie co pięć minut."
+    },
+    "positionSize": {
+      "noneTitle": "Nie ma jeszcze ceny {{coin}}",
+      "noneBody": "Bez niej nie ma z czego liczyć.",
+      "side": "Kupno czy sprzedaż",
+      "ask": "Jeśli się mylę, tracę <risk/> z moich <have/>",
+      "risk": "Jaką część zaryzykować",
+      "capital": "Ile masz, w {{quote}}",
+      "target": "Cel",
+      "stop": "Stop",
+      "buyAt": "Kup po",
+      "sellAt": "Sprzedaj po",
+      "toBuy": "tyle możesz kupić: {{units}} {{coin}}",
+      "toSell": "tyle możesz sprzedać: {{units}} {{coin}}",
+      "ifStop": "Jeśli dojdzie do stopu",
+      "ifTarget": "Jeśli dojdzie do celu",
+      "ratio": "Zysk na każde 1 ryzyka",
+      "overLimitTitle": "Ponad twoim limitem",
+      "overLimit": "To {{share}}% tego, co masz. Twój limit na jedną pozycję to {{limit}}%.",
+      "overAllTitle": "Więcej, niż masz",
+      "overAll": "To wymagałoby {{share}}% twoich pieniędzy. Odsuń stop albo kup mniej i ryzykuj mniej.",
+      "putInTicket": "Wstaw do ticketu",
+      "inTicket": "Jest w tickecie",
+      "otherTicket": "Twój ticket jest na innej parze",
+      "foot": "Do ticketu trafia ilość, nie stop: ten ustaw samodzielnie. Opłaty nie są wliczone.",
+      "buysAtOnce": "Cena jest już niżej, więc zlecenie tam kupi od razu.",
+      "sellsAtOnce": "Cena jest już wyżej, więc zlecenie tam sprzeda od razu.",
+      "past": "Cena przeszła jedną z twoich linii, więc ten plan jest skończony.",
+      "again": "Zacznij od nowa",
+      "nothingToLose": "Wpisz, ile masz, aby zobaczyć, ile kupić."
+    },
+    "alerts": {
+      "waiting_one": "{{count}} czeka",
+      "waiting_other": "{{count}} czeka",
+      "waiting_few": "{{count}} czekają",
+      "waiting_many": "{{count}} czeka",
+      "noneTitle": "Brak ceny {{coin}} w tym miejscu",
+      "noneBody": "Alert potrzebuje ceny, którą ma śledzić. Wybierz tę parę na innej giełdzie.",
+      "tellMe": "Daj znać, gdy {{coin}} dojdzie do",
+      "set": "Ustaw alert",
+      "dayHigh": "Maks. 24 h",
+      "dayLow": "Min. 24 h",
+      "percentUp": "{{percent}}% w górę",
+      "percentDown": "{{percent}}% w dół",
+      "above": "{{percent}}% wyżej",
+      "below": "{{percent}}% niżej",
+      "rangAt": "zadzwonił o {{time}}",
+      "off": "wyłączony",
+      "remove": "Usuń alert przy {{price}}",
+      "foot": "Dzwonią, gdy Pairlens jest otwarty."
+    },
+    "notes": {
+      "count_one": "{{count}} o {{coin}}",
+      "count_other": "{{count}} o {{coin}}",
+      "count_few": "{{count}} o {{coin}}",
+      "count_many": "{{count}} o {{coin}}",
+      "label": "Notatka o {{coin}}",
+      "placeholder": "Co widzisz na {{coin}}?",
+      "keep": "Zachowaj",
+      "keepAt": "Zachowaj przy <b>{{price}}</b>",
+      "plot_one": "Ostatni {{count}} dzień, z kropką dla każdej notatki",
+      "plot_other": "Ostatnie {{count}} dnia, z kropką dla każdej notatki",
+      "plot_few": "Ostatnie {{count}} dni, z kropką dla każdej notatki",
+      "plot_many": "Ostatnich {{count}} dni, z kropką dla każdej notatki",
+      "when": "{{when}} przy <b>{{price}}</b>",
+      "since": "{{move}} od tego czasu",
+      "remove": "Usuń tę notatkę",
+      "removed": "Notatka usunięta",
+      "none": "Każda notatka zapamiętuje cenę ze swojej chwili, więc później zobaczysz, czy była trafna. Notatki zostają na tym urządzeniu.",
+      "foot": "Notatki zostają na tym urządzeniu.",
+      "noRoom": "Na tym urządzeniu nie ma już miejsca, by ją zachować"
     }
   }
 }

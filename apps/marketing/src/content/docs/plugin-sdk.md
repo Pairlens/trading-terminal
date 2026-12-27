@@ -30,6 +30,7 @@ the best plugin for each requested capability at runtime.
 | `market-data:session`          | Trading-day clock and calendar, holidays and half days included   |
 | `market-data:funding`          | Perpetual funding rates, mark and index prices, and open interest |
 | `market-data:liquidations`     | Aggregated liquidation history for perpetual futures pairs        |
+| `market-data:options`          | What options expect of a coin: a move per expiry, puts per call   |
 | `market-data:bridge`           | Cross-chain route quotes and transfer status tracking             |
 | `trading:orders`               | Order placement and cancellation                                  |
 | `trading:balances`             | Account balances                                                  |

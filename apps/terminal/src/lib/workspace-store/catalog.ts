@@ -162,6 +162,13 @@ const PANES_NEEDING_PAIR = new Set([
   'trades',
   'pair-info',
   'multi-price',
+  'timeframes',
+  'big-trades',
+  'seasonality',
+  'price-alerts',
+  'notes',
+  'position-size',
+  'expected-move',
   'liquidity-heatmap',
   'trade-entry',
   'symbol-news',
@@ -204,6 +211,7 @@ const PANES_NEEDING_PAIR = new Set([
 
 const PANES_NEEDING_WALLET = new Set([
   'trade-entry',
+  'position-size',
   'positions',
   'portfolio',
   'margin-health',
@@ -484,7 +492,7 @@ export const BUILTIN_WORKSPACE_TEMPLATES: Array<WorkspaceTemplate> = [
     featured: true,
     tagline: 'Everything you need to hold it for a week.',
     description:
-      'The chart, the numbers behind the coin, what is being written about it, and how the rest of its sector did today. There is no order book, on purpose: for a trade of days it is mostly noise.',
+      'The chart, the numbers behind the coin, which way each timeframe points, and what is being written about it. Over the ticket, how much to buy so that being wrong costs what you decided. There is no order book, on purpose: for a trade of days it is mostly noise.',
     facets: {
       traderTypes: ['swing-trader', 'position-investor'],
       assetClasses: ['crypto-spot'],
@@ -503,7 +511,7 @@ export const BUILTIN_WORKSPACE_TEMPLATES: Array<WorkspaceTemplate> = [
     featured: true,
     tagline: 'Where the big orders wait, and who is hitting them.',
     description:
-      'The liquidity heatmap under the chart shows where large orders have been sitting. Next to it, the depth and the book show what is there now, and the trades show who is taking it.',
+      'The liquidity heatmap under the chart shows where large orders have been sitting. Next to it, the depth and the book show what is there now, and the big trades on up to eight exchanges show who is taking it.',
     facets: {
       traderTypes: ['quant', 'scalper'],
       assetClasses: ['crypto-spot', 'crypto-perp'],
@@ -647,7 +655,7 @@ export const BUILTIN_WORKSPACE_TEMPLATES: Array<WorkspaceTemplate> = [
     featured: true,
     tagline: 'The coin, the perp, the liquidations and the bets.',
     description:
-      'One market, read four ways. The spot chart, what holding the perpetual costs, where leveraged traders were forced out, and what people bet on the next few minutes. With the news and a ticket next to it.',
+      'One market, read five ways. The spot chart, what holding the perpetual costs, where leveraged traders were forced out, what people bet on the next few minutes, and how far options expect the price to move. With the news and a ticket next to it.',
     facets: {
       traderTypes: ['day-trader', 'quant'],
       assetClasses: ['multi-asset'],
@@ -705,7 +713,7 @@ export const BUILTIN_WORKSPACE_TEMPLATES: Array<WorkspaceTemplate> = [
     featured: true,
     tagline: 'What you own, before what you could buy.',
     description:
-      'Everything you hold across the accounts you connected, added up. Next to it, your open positions, your limits for the day, and news while you are at it.',
+      'Everything you hold across the accounts you connected, added up. Next to it, your open positions, your limits for the day, and how many different bets it all really is.',
     facets: {
       traderTypes: ['position-investor', 'swing-trader'],
       assetClasses: ['multi-asset'],

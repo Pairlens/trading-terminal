@@ -89,8 +89,9 @@ export const SCALPING_WIDE: TerminalLayout = board(
 )
 
 /**
- * Swing trading, for a position held longer than a session. Chart over the pair
- * dossier, the pair's own news beside it, and a ticket above sector peers.
+ * Swing trading, for a position held longer than a session. Which way each
+ * timeframe points stands over the pair's own news, and how much to buy stands
+ * over the ticket it fills in: with a stop days away, the size is the decision.
  *
  * No order book and no depth pane, which is the point rather than an omission:
  * those are the two panes that open a per-venue depth stream, and a board meant
@@ -99,35 +100,37 @@ export const SCALPING_WIDE: TerminalLayout = board(
  * traded.
  */
 export const SWING_TRADING: TerminalLayout = board(
-  [54, [66, 'chart'], [34, 'pair-dossier', 'positions']],
-  [23, [100, 'symbol-news']],
-  [23, [48, 'trade-entry'], [52, 'sector-peers']],
+  [52, [66, 'chart'], [34, 'pair-dossier', 'positions', 'notes']],
+  [24, [48, 'timeframes'], [52, 'symbol-news', 'sector-peers']],
+  [24, [50, 'position-size'], [50, 'trade-entry']],
 )
 
 export const SWING_TRADING_WIDE: TerminalLayout = board(
-  [10, [100, 'watchlist']],
-  [38, [68, 'chart'], [32, 'pair-dossier']],
-  [23, [50, chartAt('1d')], [50, chartAt('1w')]],
-  [16, [100, 'symbol-news']],
-  [13, [36, 'trade-entry'], [32, 'positions'], [32, 'sector-peers']],
+  [38, [68, 'chart'], [32, 'pair-dossier', 'positions']],
+  [21, [50, chartAt('1d')], [50, 'seasonality']],
+  [13.5, [34, 'timeframes'], [66, 'symbol-news']],
+  [13.5, [38, 'sector-peers'], [34, 'price-alerts'], [28, 'notes']],
+  [14, [50, 'position-size'], [50, 'trade-entry']],
 )
 
 /**
  * Order flow: where the resting orders are, and who is hitting them. The
  * heatmap takes the place under the chart because the two share a price axis in
- * the reader's head, and the depth curve stands on the book it sums up.
+ * the reader's head, and the depth curve stands on the book it sums up. The big
+ * trades of every exchange lead over the tape of this one, which is mostly
+ * crumbs.
  */
 export const ORDER_FLOW: TerminalLayout = board(
   [54, [54, 'chart'], [46, 'liquidity-heatmap']],
   [22, [32, 'depth'], [68, 'orderbook']],
-  [24, [50, 'trades'], [50, 'trade-entry']],
+  [24, [50, 'big-trades', 'trades'], [50, 'trade-entry']],
 )
 
 export const ORDER_FLOW_WIDE: TerminalLayout = board(
   [32, [76, 'chart'], [24, 'positions', 'data-log']],
   [30, [100, 'liquidity-heatmap']],
   [13, [32, 'depth'], [68, 'orderbook']],
-  [12, [100, 'trades']],
+  [12, [52, 'big-trades'], [48, 'trades']],
   [13, [50, 'trade-entry'], [22, 'venue-ladder'], [28, 'market-pulse']],
 )
 
@@ -145,7 +148,7 @@ export const THREE_TIMEFRAMES_WIDE: TerminalLayout = board(
   [27, [100, chartAt('1d')]],
   [27, [100, chartAt('4h')]],
   [33, [100, 'chart']],
-  [13, [45, 'orderbook'], [55, 'trade-entry']],
+  [13, [26, 'timeframes'], [41, 'position-size'], [33, 'trade-entry']],
 )
 
 /** Best price: one coin on every exchange that lists it, cheapest first. */
@@ -216,9 +219,10 @@ export const FOUR_CHARTS: TerminalLayout = board(
 )
 
 /**
- * Bitcoin from every side: the coin, the perpetual, the liquidations and what
- * people bet on its next minutes. The panes that are not about the spot pair
- * carry their own market, because no single `$pair` could mean all four.
+ * Bitcoin from every side: the coin, the perpetual, the liquidations, what
+ * people bet on its next minutes and what its options are priced for. The panes
+ * that are not about the spot pair carry their own market, because no single
+ * `$pair` could mean all five.
  */
 const BTC_PERP = { pairKey: 'BTC-USDT-USDT', market: 'okx-futures' }
 
@@ -239,7 +243,11 @@ export const BITCOIN: TerminalLayout = board(
       'futures-positions',
     ],
   ],
-  [24, [62, 'crypto-updown'], [38, onPair('funding-belt', BTC_PERP)]],
+  [
+    24,
+    [55, 'crypto-updown'],
+    [45, onPair('expected-move', BTC_PERP), onPair('funding-belt', BTC_PERP)],
+  ],
   [24, [50, 'symbol-news'], [50, 'trade-entry']],
 )
 
@@ -250,7 +258,7 @@ export const BITCOIN_WIDE: TerminalLayout = board(
     [13, onPair('funding-belt', BTC_PERP)],
     [87, onPair('liquidation-map', BTC_LIQUIDATIONS)],
   ],
-  [15, [100, 'crypto-updown']],
+  [15, [55, 'crypto-updown'], [45, onPair('expected-move', BTC_PERP)]],
   [13, [100, 'symbol-news']],
   [12, [20, 'venue-ladder'], [35, 'orderbook'], [45, 'trade-entry']],
 )

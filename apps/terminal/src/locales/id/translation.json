@@ -2558,7 +2558,15 @@
     "memeLegendary": "Legendaris",
     "memeTokenStats": "Statistik token",
     "memeFlow": "Aliran Beli/Jual",
-    "memeSafety": "Keamanan token"
+    "memeSafety": "Keamanan token",
+    "timeframes": "Timeframe",
+    "bigTrades": "Transaksi besar",
+    "seasonality": "Musiman",
+    "correlation": "Bergerak bersama",
+    "priceAlerts": "Peringatan harga",
+    "notes": "Catatan",
+    "positionSize": "Ukuran posisi",
+    "expectedMove": "Perkiraan gerak"
   },
   "paneDescriptions": {
     "markets": "Jelajahi semua pair trading yang tersedia di berbagai exchange",
@@ -2653,7 +2661,15 @@
     "memeLegendary": "Memecoin berkapitalisasi besar dari semua chain, diurutkan menurut kapitalisasi pasar.",
     "memeTokenStats": "Kapitalisasi pasar, FDV, likuiditas, holder, dan progres bonding curve token yang sedang aktif.",
     "memeFlow": "Beli lawan jual di empat rentang waktu, beserta pergerakan harga dan volume di baliknya.",
-    "memeSafety": "Otoritas mint dan freeze, konsentrasi holder, dan riwayat deployer."
+    "memeSafety": "Otoritas mint dan freeze, konsentrasi holder, dan riwayat deployer.",
+    "timeframes": "Naik atau turun? Tren dan RSI di enam timeframe sekaligus, dari 5 menit sampai seminggu",
+    "bigTrades": "Hanya transaksi yang besar untuk pasangan ini, dari bursa paling ramai sekaligus, dan di sisi mana",
+    "seasonality": "Apa yang biasanya terjadi di bulan, hari, atau jam ini, dihitung tahun demi tahun",
+    "correlation": "Apakah koin yang Anda miliki atau pantau itu beberapa taruhan atau satu yang sama, dari 30 hari terakhir",
+    "priceAlerts": "Peringatan pasangan ini, masing-masing pada jaraknya dari harga. Tambah dengan mengetik angka",
+    "notes": "Tulis pendapat Anda tentang satu pasangan, lalu lihat apa yang dilakukan harga setelahnya",
+    "positionSize": "Sebutkan berapa yang siap hilang, geser stop, dan lihat berapa yang bisa dibeli",
+    "expectedMove": "Sejauh mana harga bisa bergerak sampai suatu tanggal, dari harga opsi di Deribit"
   },
   "venueLadder": {
     "emptyTitle": "Tidak ada bursa pembanding",
@@ -3446,6 +3462,10 @@
       "local-inference": {
         "title": "Model lokal atau kustom",
         "description": "Model yang berjalan di mesin Anda sendiri (Ollama, LM Studio) atau server apa pun yang kompatibel dengan OpenAI. Tidak ada yang keluar dari perangkat kecuali alamat yang Anda atur mengarah ke tempat lain."
+      },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "Apa kata opsi BTC, ETH, SOL, XRP, HYPE, TRX, dan AVAX tentang hari-hari ke depan: sejauh mana harga diperkirakan bergerak dan berapa yang dibayar untuk perlindungan. Mengisi panel Perkiraan gerak, membaca angka publik, dan tidak butuh kunci."
       }
     },
     "families": {
@@ -4368,12 +4388,12 @@
       "swing-overview": {
         "name": "Swing trading",
         "tagline": "Semua yang Anda butuhkan untuk menahannya seminggu.",
-        "description": "Chart, angka di balik koinnya, apa yang ditulis tentangnya, dan bagaimana sisa sektornya hari ini. Order book sengaja tidak ada: untuk trade berhari-hari, isinya kebanyakan hanya noise."
+        "description": "Chart, angka di balik koinnya, arah setiap timeframe, dan apa yang ditulis tentangnya. Di atas tiket, berapa yang perlu dibeli supaya kalau salah, ruginya sebesar yang Anda tentukan. Order book sengaja tidak ada: untuk trade berhari-hari, isinya kebanyakan hanya noise."
       },
       "order-flow": {
         "name": "Aliran order",
         "tagline": "Di mana order besar menunggu, dan siapa yang mengambilnya.",
-        "description": "Heatmap likuiditas di bawah chart menunjukkan di mana order besar selama ini menunggu. Di sebelahnya, kedalaman dan order book menunjukkan apa yang ada sekarang, dan transaksi menunjukkan siapa yang mengambilnya."
+        "description": "Heatmap likuiditas di bawah chart menunjukkan di mana order besar selama ini menunggu. Di sebelahnya, kedalaman dan order book menunjukkan apa yang ada sekarang, dan transaksi besar di hingga delapan bursa menunjukkan siapa yang mengambilnya."
       },
       "cross-venue-desk": {
         "name": "Harga terbaik",
@@ -4413,7 +4433,7 @@
       "bitcoin": {
         "name": "Bitcoin dari semua sisi",
         "tagline": "Koinnya, perp-nya, likuidasinya, dan taruhannya.",
-        "description": "Satu market dibaca dengan empat cara. Chart spot, biaya menahan perp, di mana trader dengan leverage dipaksa keluar, dan apa yang dipertaruhkan orang untuk beberapa menit ke depan. Dengan berita dan tiket di sebelahnya."
+        "description": "Satu market dibaca dengan lima cara. Chart spot, biaya menahan perp, di mana trader dengan leverage dipaksa keluar, apa yang dipertaruhkan orang untuk beberapa menit ke depan, dan seberapa jauh harga akan bergerak menurut opsi. Dengan berita dan tiket di sebelahnya."
       },
       "home-pulse": {
         "name": "Penemuan Spot",
@@ -4429,7 +4449,7 @@
       "portfolio-command": {
         "name": "Uang saya",
         "tagline": "Yang Anda punya, sebelum yang bisa Anda beli.",
-        "description": "Semua yang Anda pegang di akun yang terhubung, dijumlahkan. Di sebelahnya posisi terbuka, batas harian Anda, dan berita."
+        "description": "Semua yang Anda pegang di akun yang terhubung, dijumlahkan. Di sebelahnya posisi terbuka, batas harian Anda, dan berapa taruhan berbeda semua itu sebenarnya."
       },
       "markets-board": {
         "name": "Scanner",
@@ -6172,6 +6192,10 @@
       "launchpad": {
         "label": "Token Launchpad",
         "description": "Token baru dan seberapa dekat dengan kelulusannya"
+      },
+      "options": {
+        "label": "Opsi",
+        "description": "Sejauh mana opsi memperkirakan koin bergerak"
       }
     },
     "domains": {
@@ -8986,7 +9010,40 @@
       "openChart": "Buka chart",
       "price": "Harga",
       "says": "Nilai menurut bukti",
-      "outcome": "Hasil"
+      "outcome": "Hasil",
+      "span": "{{low}} sampai {{high}}",
+      "walk": "Gunakan tombol panah untuk membaca nilainya.",
+      "all": "Total",
+      "ahead": "Mulai {{from}} ini perkiraan.",
+      "year": "Tahun",
+      "rose": "Naik",
+      "under": "Di bawah penutupan tertingginya",
+      "from": "Dari",
+      "lowest": "Terendah",
+      "again": "Setinggi itu lagi",
+      "notYet": "Belum",
+      "theDay": "Hari itu",
+      "twoDays": "Dua hari kemudian",
+      "week": "Seminggu kemudian",
+      "month": "Sebulan kemudian",
+      "mean": "Rata-rata",
+      "usual": "Sembilan dari sepuluh hari berakhir di antara keduanya.",
+      "lastDay": "Hari terakhir",
+      "mostTraded": "Tujuh per sepuluhnya berpindah tangan di antara dua harga ini.",
+      "busiest": "Tidak ada harga lain yang lebih ramai.",
+      "matrixNote": "Pada 1 keduanya bergerak seperti satu, pada 0 keduanya tidak berhubungan, dan di bawah 0 yang satu cenderung turun saat yang lain naik.",
+      "share": "Dari keseluruhan",
+      "month30": "Dalam 30 hari",
+      "tilesNote": "Ukurannya adalah bagiannya dari keseluruhan. Hijau dan merah menunjukkan geraknya dalam 30 hari terakhir.",
+      "rest": "Sisanya",
+      "band": "Dari perkiraan terendah sampai tertinggi",
+      "middle": "Perkiraan rata-rata",
+      "ownWord": "Yang dikatakannya sendiri",
+      "lastTime": "Terakhir kali",
+      "needs": "Yang dibutuhkan",
+      "sign": "Yang akan terlihat lebih dulu",
+      "close": "Ditutup di",
+      "candle": "Di candle itu"
     },
     "news": {
       "doneTitle": "Laporan Anda siap",
@@ -9026,6 +9083,189 @@
       "copied": "Jawaban ada di papan klip Anda.",
       "remove": "Hapus pertanyaan ini",
       "stop": "Hentikan"
+    }
+  },
+  "marketRead": {
+    "on": "{{coin}} di {{venue}}",
+    "now": "sekarang",
+    "otherKind": {
+      "title": "Bukan untuk jenis pasar ini",
+      "body": "Panel ini membaca koin, token, futures, dan saham. Buka salah satunya dan panel terisi."
+    },
+    "timeframes": {
+      "noneTitle": "Belum ada candle untuk {{coin}}",
+      "noneBody": "Bursa tidak mengirim riwayatnya. Yang baru terdaftar butuh beberapa hari.",
+      "noSide": "Arah belum jelas",
+      "pointUp_one": "{{count}} dari {{total}} mengarah naik",
+      "pointUp_other": "{{count}} dari {{total}} mengarah naik",
+      "pointDown_one": "{{count}} dari {{total}} mengarah turun",
+      "pointDown_other": "{{count}} dari {{total}} mengarah turun",
+      "candles": "Candle terakhir",
+      "trend": "Tren",
+      "up": "Naik",
+      "down": "Turun",
+      "mixed": "Campur",
+      "foot": "Naik berarti harga di atas rata-rata 20 dan 50 candle, dengan yang lebih cepat di atas.",
+      "press": "Tekan satu baris untuk menampilkannya di chart.",
+      "putOnChart": "Tampilkan {{timeframe}} di chart",
+      "tooYoung": "Riwayat kurang",
+      "noAnswer": "Tidak ada jawaban, dicoba lagi semenit lagi"
+    },
+    "bigTrades": {
+      "noneTitle": "Tidak ada transaksi untuk dibaca di sini",
+      "noneBody": "Bursa ini tidak mengirim transaksinya satu per satu. Pilih pasangan ini di bursa lain.",
+      "nextSize": "Ukuran lain",
+      "quiet": "Tenang",
+      "quietMany": "Belum ada yang di atas <size/> di {{venues}} bursa. Begitu terjadi, langsung muncul di sini.",
+      "quietOne": "Belum ada yang di atas <size/>. Transaksi muncul di sini begitu terjadi.",
+      "moreBought": "lebih banyak dibeli daripada dijual, pada transaksi di atas <size/>",
+      "moreSold": "lebih banyak dijual daripada dibeli, pada transaksi di atas <size/>",
+      "bought": "{{amount}} dibeli",
+      "sold": "{{amount}} dijual",
+      "countHours_one": "{{count}} dalam {{hours}} jam",
+      "countHours_other": "{{count}} dalam {{hours}} jam",
+      "countMinutes_one": "{{count}} dalam {{minutes}} mnt",
+      "countMinutes_other": "{{count}} dalam {{minutes}} mnt",
+      "buy": "Beli",
+      "sell": "Jual",
+      "plot": "Harga, dengan lingkaran untuk tiap transaksi besar"
+    },
+    "seasonality": {
+      "by": "Yang dibandingkan",
+      "months": "Bulan",
+      "weekdays": "Hari",
+      "hours": "Jam",
+      "monthsFoot": "Masa lalu bukan janji.",
+      "lent": "Riwayat {{venue}} tidak sejauh itu, jadi bulan-bulan ini dari {{lender}}.",
+      "since": "sejak {{year}}",
+      "monthSay": "kali {{name}} berakhir lebih tinggi. Biasanya <move/>.",
+      "soFar": "Yang ini sementara <move/>.",
+      "weekdaySay": "kali hari {{name}} ditutup lebih tinggi. Biasanya <move/>.",
+      "weekdaysFoot": "{{coin}} di {{venue}}, harinya mulai pukul {{time}} waktu Anda.",
+      "lastWeeks_one": "{{count}} minggu terakhir",
+      "lastWeeks_other": "{{count}} minggu terakhir",
+      "hoursFoot_one": "{{coin}} di {{venue}}, {{count}} hari terakhir.",
+      "hoursFoot_other": "{{coin}} di {{venue}}, {{count}} hari terakhir.",
+      "never": "Belum",
+      "neverSay": "Belum pernah melewati {{name}} penuh.",
+      "yourTime": "waktu Anda",
+      "hourNow": "sejauh itu {{coin}} biasanya bergerak pada jam ini, dari tertinggi ke terendah.",
+      "hourSay": "sejauh itu {{coin}} biasanya bergerak antara {{from}} dan {{to}}, dari tertinggi ke terendah.",
+      "of": "{{up}} dari {{of}}",
+      "cellNone": "{{name}} {{year}}: tidak ada riwayat",
+      "youngTitle": "{{coin}} masih terlalu baru",
+      "youngBody": "Riwayatnya belum cukup untuk disebut kebiasaan. Coba hari atau jam."
+    },
+    "correlation": {
+      "of": "Koin yang mana",
+      "holdings": "Yang Anda miliki",
+      "metric": "30 hari terakhir",
+      "metricList": "{{name}}, 30 hari",
+      "noneTitle": "Butuh dua koin untuk dibandingkan",
+      "noneBody": "Hubungkan akun, atau tambah koin ke daftar pantauan, dan di sini terlihat apakah itu taruhan yang berbeda.",
+      "bets_one": "Sekitar {{bets}} taruhan",
+      "bets_other": "Sekitar {{bets}} taruhan",
+      "addUp_one": "sebesar itulah koin ini.",
+      "addUp_other": "sebesar itulah {{count}} koin ini bila digabung.",
+      "fallTogether": "Saat satu turun, yang lain biasanya ikut turun.",
+      "someApart": "Beberapa jalan sendiri.",
+      "apart": "Sebagian besar jalan sendiri.",
+      "leaveOut": "Keluarkan {{coin}}",
+      "countAgain": "Hitung {{coin}} lagi",
+      "cell": "{{a}} dan {{b}}: {{value}} dari 100",
+      "cellUnknown": "{{a}} dan {{b}}: terlalu sedikit hari yang sama",
+      "plot": "{{a}} dan {{b}} selama sebulan terakhir",
+      "sameWay": "Keduanya searah pada <b>{{days}} dari {{of}}</b> hari.",
+      "foot": "100 berarti selalu bersama, 0 berarti tak ada kesamaan. Tekan koin di atas untuk mengeluarkannya."
+    },
+    "expectedMove": {
+      "say": "perkiraan harga opsi sampai {{day}}: <b>{{low}}</b> sampai <b>{{high}}</b>",
+      "until": "Sampai kapan",
+      "from": "dari {{source}}",
+      "plot": "Harga, dan rentang yang diperkirakan opsi sampai {{day}}",
+      "puts": "Put untuk tiap call",
+      "cover": "lebih banyak yang membayar perlindungan",
+      "rise": "lebih banyak yang bertaruh naik",
+      "even": "kira-kira seimbang",
+      "pain": "Paling merugikan pembeli di",
+      "painNote": "disebut juga max pain",
+      "fear": "Pengukur rasa takut (DVOL)",
+      "fearNote_one": "di antara terendah dan tertinggi {{count}} hari",
+      "fearNote_other": "di antara terendah dan tertinggi {{count}} hari",
+      "foot": "Dua dari tiga kali harga seharusnya tetap di pita dalam. Ini menunjukkan sejauh apa, bukan ke arah mana.",
+      "noneTitle": "Tidak ada opsi untuk {{coin}}",
+      "noneBody": "Hanya sedikit koin yang pasar opsinya cukup besar untuk dibaca. Ini tiga di antaranya:",
+      "see": "Lihat {{coin}}",
+      "back": "Kembali ke {{coin}}",
+      "offTitle": "Deribit Options mati",
+      "offBody": "Panel ini membaca angkanya. Nyalakan lagi pluginnya di Plugin.",
+      "failedTitle": "Deribit tidak menjawab",
+      "failedBody": "Angkanya dari sana. Panel bertanya lagi tiap lima menit."
+    },
+    "positionSize": {
+      "noneTitle": "Belum ada harga untuk {{coin}}",
+      "noneBody": "Tanpa harga, tidak ada yang bisa dihitung.",
+      "side": "Beli atau jual",
+      "ask": "Kalau saya salah, saya rugi <risk/> dari <have/> saya",
+      "risk": "Berapa bagian yang dirisikokan",
+      "capital": "Berapa yang Anda punya, dalam {{quote}}",
+      "target": "Target",
+      "stop": "Stop",
+      "buyAt": "Beli di",
+      "sellAt": "Jual di",
+      "toBuy": "sebanyak itu yang bisa dibeli: {{units}} {{coin}}",
+      "toSell": "sebanyak itu yang bisa dijual: {{units}} {{coin}}",
+      "ifStop": "Kalau sampai ke stop",
+      "ifTarget": "Kalau sampai ke target",
+      "ratio": "Untung per 1 yang dirisikokan",
+      "overLimitTitle": "Melewati batas Anda sendiri",
+      "overLimit": "Itu {{share}}% dari yang Anda punya. Anda menetapkan {{limit}}% sebagai batas untuk satu posisi.",
+      "overAllTitle": "Lebih dari yang Anda punya",
+      "overAll": "Itu butuh {{share}}% dari uang Anda. Jauhkan stop, atau beli lebih sedikit dan ambil risiko lebih kecil.",
+      "putInTicket": "Masukkan ke tiket",
+      "inTicket": "Sudah di tiket",
+      "otherTicket": "Tiket Anda ada di pasangan lain",
+      "foot": "Tiket menerima jumlahnya, bukan stop-nya: pasang sendiri. Biaya belum dihitung.",
+      "buysAtOnce": "Harga sudah di bawah itu, jadi order di sana langsung membeli.",
+      "sellsAtOnce": "Harga sudah di atas itu, jadi order di sana langsung menjual.",
+      "past": "Harga sudah melewati salah satu garis Anda, jadi rencana ini selesai.",
+      "again": "Mulai lagi",
+      "nothingToLose": "Ketik berapa yang Anda punya untuk melihat berapa yang bisa dibeli."
+    },
+    "alerts": {
+      "waiting_one": "{{count}} menunggu",
+      "waiting_other": "{{count}} menunggu",
+      "noneTitle": "Tidak ada harga {{coin}} di sini",
+      "noneBody": "Peringatan butuh harga untuk dipantau. Pilih pasangan ini di bursa lain.",
+      "tellMe": "Beri tahu saat {{coin}} mencapai",
+      "set": "Pasang peringatan",
+      "dayHigh": "Tertinggi 24 jam",
+      "dayLow": "Terendah 24 jam",
+      "percentUp": "Naik {{percent}}%",
+      "percentDown": "Turun {{percent}}%",
+      "above": "{{percent}}% di atas",
+      "below": "{{percent}}% di bawah",
+      "rangAt": "berbunyi pukul {{time}}",
+      "off": "dimatikan",
+      "remove": "Hapus peringatan di {{price}}",
+      "foot": "Berbunyi selama Pairlens terbuka."
+    },
+    "notes": {
+      "count_one": "{{count}} tentang {{coin}}",
+      "count_other": "{{count}} tentang {{coin}}",
+      "label": "Catatan tentang {{coin}}",
+      "placeholder": "Apa yang Anda lihat di {{coin}}?",
+      "keep": "Simpan",
+      "keepAt": "Simpan di <b>{{price}}</b>",
+      "plot_one": "{{count}} hari terakhir, dengan titik untuk tiap catatan",
+      "plot_other": "{{count}} hari terakhir, dengan titik untuk tiap catatan",
+      "when": "{{when}} di <b>{{price}}</b>",
+      "since": "{{move}} sejak itu",
+      "remove": "Hapus catatan ini",
+      "removed": "Catatan dihapus",
+      "none": "Tiap catatan menyimpan harga saat itu, jadi nanti Anda bisa melihat apakah Anda benar. Catatan tetap di perangkat ini.",
+      "foot": "Catatan tetap di perangkat ini.",
+      "noRoom": "Tidak ada ruang lagi di perangkat ini untuk menyimpannya"
     }
   }
 }

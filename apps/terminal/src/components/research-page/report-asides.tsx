@@ -9,7 +9,7 @@ import { formatInstrumentRef } from '@pairlens/shared/market-ref'
 import type { AskInstrument } from '@/lib/research/ask'
 import type { ChartBlock, ResearchReport } from '@/lib/research/report'
 import type { ResearchEntry } from '@/stores/research-store'
-import { dayText } from '@/lib/format-time'
+import { dateText, dayText } from '@/lib/format-time'
 import { readsPricesOnly } from '@/lib/research/ask'
 import { useChartService } from '@/hooks/use-chart-service'
 import { useLayoutBoard } from '@/components/research-page/use-board'
@@ -370,7 +370,7 @@ export function ActAsides({ entry, report }: Props) {
           <ul className="rs-dates">
             {dates.map(({ at, text }) => (
               <li key={`${at}${text}`}>
-                <span>{dayText(at, i18n.language)}</span>
+                <span>{dateText(at, i18n.language)}</span>
                 <span>{text}</span>
               </li>
             ))}

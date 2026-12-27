@@ -407,6 +407,75 @@ export const SERVICES: Record<string, Written> = {
       'pairlens-intelligence',
     ],
   },
+  'deribit-options-provider': {
+    ask: 'How far can Bitcoin go by Friday?',
+    lead: 'Traders put money on that question every day, with options. This plugin reads their prices on Deribit, the biggest market for them, and turns them into one number: how far, up or down.',
+    title: 'Expected move of BTC, ETH and SOL from options | Pairlens',
+    description:
+      'See how far options expect BTC, ETH, SOL and four more coins to move by the end of the week, and which side people pay to be covered on. Free, no key.',
+    gives: {
+      question: 'What does it add?',
+      answer: 'The Expected move panel.',
+      lead: 'It draws the range after the last price, for this week, this month or the next quarter.',
+      cards: [
+        {
+          span: 7,
+          hue: 'orange',
+          title: 'A distance, not a direction',
+          text: 'Two times out of three the price should stay inside the range. It says how far, never which way, so your stop and your target can be somewhere realistic.',
+        },
+        {
+          span: 5,
+          hue: 'gold',
+          title: 'Who is paying for cover',
+          text: 'Puts for every call, the price that hurts buyers most, and for BTC and ETH the fear gauge.',
+        },
+      ],
+    },
+    steps: {
+      question: 'How do I set it up?',
+      answer: 'You do not.',
+      steps: [
+        {
+          title: 'Open a coin with options',
+          text: 'BTC, ETH, SOL, XRP, HYPE, TRX or AVAX, on any exchange, spot or futures.',
+        },
+        {
+          title: 'Add the panel',
+          text: 'Press Panels, search for Expected move and drag it where you want it.',
+        },
+        {
+          title: 'Pick a day',
+          text: 'It starts a few days ahead. Press a later day and the range grows.',
+        },
+      ],
+      guide: { label: 'Read about perps', href: '/docs/cex-futures' },
+    },
+    faq: [
+      {
+        question: 'Can I trade options with it?',
+        answer:
+          'No. It only reads prices. Pairlens uses them to say something about the coin you are looking at.',
+      },
+      {
+        question: 'Do I need a Deribit account?',
+        answer:
+          'No account and no key. The prices are public, and they go from Deribit to your device without passing through us.',
+      },
+      {
+        question: 'Why is my coin missing?',
+        answer:
+          'Deribit has options on seven coins. On the others nobody trades enough of them to read anything, and the panel says so.',
+      },
+      whereItRuns('Deribit Options', false),
+    ],
+    near: [
+      'pairlens-cex-futures',
+      'coinglass-liquidations',
+      'binance-futures-market-connector',
+      'okx-futures-market-connector',
+    ],
+  },
   'memecoin-data-provider': {
     ask: 'What launched a minute ago?',
     lead: 'This plugin asks the launchpads all day, so you can watch new coins appear, climb and break out. No key, no account, and no server of ours in between.',

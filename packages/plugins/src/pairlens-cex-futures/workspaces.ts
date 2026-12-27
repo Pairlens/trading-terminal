@@ -146,7 +146,8 @@ export const PERPS_CARRY_WIDE = board(
  * `risk-controls` writes the same `risk-config-store` the 24px risk strip
  * summarises: max daily loss, max daily trades, max position size, kill
  * switch. Putting the limits where the trade happens is the whole point of the
- * board.
+ * board. With room for it, the size worked out from the stop stands over the
+ * ticket it fills in; on a laptop the leverage in the ticket needs that room.
  */
 export const PERPS_RISK_LAYOUT = board(
   [
@@ -160,10 +161,10 @@ export const PERPS_RISK_LAYOUT = board(
 
 export const PERPS_RISK_WIDE = board(
   [33, [70, 'liquidation-map'], [30, 'futures-positions', 'data-log']],
-  [31, [70, 'chart'], [30, 'trades']],
-  [12, [100, 'risk-controls']],
-  [12, [50, 'margin-health'], [50, 'open-interest']],
-  [12, [45, 'orderbook'], [55, 'trade-entry']],
+  [29, [70, 'chart'], [30, 'trades']],
+  [12.5, [45, 'margin-health'], [55, 'risk-controls']],
+  [12.5, [55, 'orderbook'], [45, 'open-interest']],
+  [13, [48, 'position-size'], [52, 'trade-entry']],
 )
 
 /** Id of the futures home board: the CEX Futures section opens on it. */
