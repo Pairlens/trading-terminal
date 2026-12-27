@@ -929,28 +929,76 @@ function RoutePreview() {
   )
 }
 
+/** The sites people keep beside a chart, each with its own mark. */
+const SITE_TABS = ['x', 'reddit', 'youtube'] as const
+/** Avatar, who, when, what they said with the ticker in the middle. */
+const POSTS = [
+  ['bg-field-iris', '2m', 'Volume on', '$DOGE', 'just woke up'],
+  ['bg-field-orange', '6m', 'Bids are back on', '$BTC', 'above 64k'],
+] as const
+/** Straight out of ROWS, so the picker never quotes two prices for a coin. */
+const NAMED = [ROWS[7], ROWS[0]]
+
 function BrowserPreview() {
   return (
-    <div className="flex h-full flex-col gap-2">
-      <div className="flex items-center gap-1.5 rounded-md bg-well px-2 py-1">
-        <span className="size-1.5 rounded-full bg-muted-foreground/40" />
-        <span
-          className={cn(MONO, 'truncate text-[11px] text-muted-foreground')}
-        >
-          tradingview.com
-        </span>
+    <div className="flex h-full flex-col gap-1.5">
+      <div className="flex shrink-0 items-center gap-1">
+        {SITE_TABS.map((site, i) => (
+          <span
+            key={site}
+            className={cn(
+              'flex h-6 items-center gap-1.5 rounded-pick px-1.5',
+              i === 0 && 'bg-raised',
+            )}
+          >
+            <img
+              alt=""
+              className="size-4 rounded-[22%]"
+              src={`/sites/${site}.webp`}
+            />
+            {i === 0 && (
+              <span className="pr-0.5 text-[11px] font-medium">DOGE</span>
+            )}
+          </span>
+        ))}
       </div>
-      <div className="flex min-h-0 flex-1 gap-2">
-        <div className="flex flex-1 flex-col gap-1.5">
-          <span className="block h-[6px] w-2/3 rounded-full bg-well" />
-          <span className="block flex-1 rounded-md bg-well" />
-        </div>
-        <div className="flex w-[30%] flex-col gap-1.5">
-          {[1, 2, 3, 4].map((i) => (
-            <span key={i} className="block h-[5px] rounded-full bg-well" />
-          ))}
-          <span className="block flex-1 rounded-md bg-well" />
-        </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden rounded-md bg-well p-2.5">
+        {POSTS.map(([avatar, when, before, ticker, after]) => (
+          <span key={ticker} className="flex items-start gap-2">
+            <span className={cn('size-5 shrink-0 rounded-full', avatar)} />
+            <span className="min-w-0 flex-1">
+              <span className="flex h-3 items-center justify-between">
+                <span className="block h-[5px] w-14 rounded-full bg-raised" />
+                <Label>{when}</Label>
+              </span>
+              <span className="mt-1 block text-[11.5px] leading-[1.3]">
+                {before} <b className="font-semibold">{ticker}</b> {after}
+              </span>
+            </span>
+          </span>
+        ))}
+      </div>
+      <div className="flex shrink-0 gap-1">
+        {NAMED.map(([name, , move, up], i) => (
+          <span
+            key={name}
+            className={cn(
+              'flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold',
+              i === 0 ? 'bg-field-gold text-ink' : 'bg-well',
+            )}
+          >
+            {name}
+            <span
+              className={cn(
+                MONO,
+                'font-normal',
+                i > 0 && (up ? 'text-up' : 'text-down'),
+              )}
+            >
+              {move}
+            </span>
+          </span>
+        ))}
       </div>
     </div>
   )

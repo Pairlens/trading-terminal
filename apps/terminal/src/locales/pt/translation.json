@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "Chaves no seu chaveiro",
         "detail": "As chaves da corretora ficam no chaveiro do sistema, nunca no navegador nem nos nossos servidores."
+      },
+      "web": {
+        "title": "Qualquer site ao lado do gráfico",
+        "detail": "Leia o X, role o Reddit ou veja uma análise no YouTube sem tirar os olhos do preço."
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} está nos seus downloads",
     "fileNotSaved": "Não foi possível baixar {{name}}",
     "desktopOnlyTitle": "O painel Web precisa do app de desktop",
-    "desktopOnlyDescription": "A maioria dos sites não abre dentro de uma aba do navegador. O app de desktop dá a este uma janela de verdade, aqui mesmo no seu layout."
+    "desktopOnlyDescription": "X, Reddit, YouTube ou qualquer outro site, bem ao lado do seu gráfico. Sites não abrem dentro de uma aba do navegador, por isso este painel fica no app.",
+    "key": {
+      "note": "Chaves de segurança e passkeys não funcionam neste painel. O Google pode dar um código no lugar delas: pegue o código em um navegador onde você já entrou na conta e escolha aqui outra forma de entrar.",
+      "code": "Pegar um código"
+    }
   },
   "intelligence": {
     "analyzing": "Analisando o mercado…",

@@ -259,7 +259,7 @@ export function ConnectWizard({
                 className={cn(CHOICE, 'bg-solid text-solid-foreground')}
                 onClick={() => {
                   flow.closeWizard(false)
-                  useDesktopCtaStore.getState().open()
+                  useDesktopCtaStore.getState().open('venues')
                 }}
               >
                 <MonitorDown className="size-9" aria-hidden />

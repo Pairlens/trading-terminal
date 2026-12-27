@@ -144,6 +144,7 @@ export function DesktopOnlyState({
       <DesktopDownloadDialog
         open={downloadOpen}
         onOpenChange={setDownloadOpen}
+        scene="venues"
       />
     </div>
   )

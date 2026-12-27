@@ -49,10 +49,16 @@ import { openExternalUrl } from '@/lib/platform'
 type DesktopDownloadDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** What somebody ran into on the way here. The scenes start with it. */
+  scene?: SceneId | null
 }
 
 /** Spelled out so the keys stay greppable. */
 const COPY: Record<SceneId, { title: string; detail: string }> = {
+  web: {
+    title: 'desktopCta.benefits.web.title',
+    detail: 'desktopCta.benefits.web.detail',
+  },
   venues: {
     title: 'desktopCta.benefits.venues.title',
     detail: 'desktopCta.benefits.venues.detail',
@@ -82,20 +88,21 @@ const COPY: Record<SceneId, { title: string; detail: string }> = {
 export function DesktopDownloadDialog({
   open,
   onOpenChange,
+  scene,
 }: DesktopDownloadDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="deskapp block max-h-[calc(100dvh-2rem)] w-[min(1180px,calc(100vw-2rem),calc((100dvh-2rem)*1.5526))] max-w-none overflow-x-clip overflow-y-auto rounded-[26px] p-0 max-md:w-[calc(100vw-1.5rem)] sm:max-w-none"
+        className="deskapp block max-h-[calc(100dvh-2rem)] w-[min(1180px,calc(100vw-2rem),calc((100dvh-2rem)*1.464))] max-w-none overflow-x-clip overflow-y-auto rounded-[26px] p-0 max-md:w-[calc(100vw-1.5rem)] sm:max-w-none"
         showCloseButton={false}
       >
-        <DesktopApp />
+        <DesktopApp from={scene ?? null} />
       </DialogContent>
     </Dialog>
   )
 }
 
-function DesktopApp() {
+function DesktopApp({ from }: { from: SceneId | null }) {
   const { t } = useTranslation()
   const currentOs = detectOs()
   const primaryBuild = DESKTOP_BUILDS.find((build) => build.os === currentOs)
@@ -203,7 +210,7 @@ function DesktopApp() {
           </p>
         </div>
       </div>
-      <Show />
+      <Show from={from} />
     </div>
   )
 }
@@ -216,7 +223,7 @@ const EXCHANGES: ReadonlySet<AssetClass> = new Set<AssetClass>([
 ])
 
 /** One scene after the other until you pick one. */
-function Show() {
+function Show({ from }: { from: SceneId | null }) {
   const { t, i18n } = useTranslation()
   const still = useReducedMotion()
   const { availableMarkets } = useMarketData()
@@ -234,7 +241,12 @@ function Show() {
         })),
     [availableMarkets],
   )
-  const [at, setAt] = useState(0)
+  const [at, setAt] = useState(() =>
+    Math.max(
+      0,
+      SCENES.findIndex(({ id }) => id === from),
+    ),
+  )
   // Goes up when the scene that is on is pressed again, so it starts over.
   const [run, setRun] = useState(0)
   const [picked, setPicked] = useState(false)
@@ -252,8 +264,12 @@ function Show() {
   const only = venues.filter((venue) => venue.appOnly)
   const list = new Intl.ListFormat(i18n.language, { type: 'conjunction' })
   const name = Math.min(
-    ...SCENES.map(({ id }) =>
-      fitTitle(t(COPY[id].title), { size: 24, width: 300, height: 26 }),
+    ...SCENES.map(({ id }, i) =>
+      fitTitle(t(COPY[id].title), {
+        size: 24,
+        width: i === 0 ? 630 : 300,
+        height: 26,
+      }),
     ),
   )
   return (
@@ -276,6 +292,8 @@ function Show() {
         {SCENES.map(({ id }, i) => (
           <button
             aria-pressed={i === at}
+            // An odd one out: the first has a row to itself.
+            data-wide={i === 0 ? '' : undefined}
             key={id}
             onClick={() => {
               setPicked(true)

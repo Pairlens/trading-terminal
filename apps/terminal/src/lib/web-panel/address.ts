@@ -84,6 +84,17 @@ export function hostOf(url: string): string {
   }
 }
 
+/**
+ * The step of Google's sign-in that waits for a security key or a passkey. A
+ * Mac hands those only to apps that Apple approved as a web browser, and the
+ * Linux engine has no way to use them, so nothing would ever happen there.
+ */
+export function asksForKey(url: string): boolean {
+  return /^https:\/\/accounts\.google\.com\/(?:[\w-]+\/)*challenge\/[sp]k(?:\/|\?|$)/.test(
+    url,
+  )
+}
+
 /** Which of our sites an address is, if it is one. */
 export function siteAt(url: string): Site | null {
   const host = hostOf(url)

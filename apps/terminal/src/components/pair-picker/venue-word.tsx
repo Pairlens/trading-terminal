@@ -50,7 +50,7 @@ export function VenueWord({
               ? {
                   instead: {
                     text: t('botsPage.write.needsDesktop'),
-                    onPress: () => askForDesktop(),
+                    onPress: () => askForDesktop('venues'),
                   },
                 }
               : {}),

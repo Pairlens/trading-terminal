@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "Chiavi nel portachiavi",
         "detail": "Le chiavi dell’exchange restano nel portachiavi di sistema, mai nel browser né sui nostri server."
+      },
+      "web": {
+        "title": "Qualsiasi sito accanto al grafico",
+        "detail": "Leggi X, scorri Reddit o guarda un’analisi su YouTube senza perdere di vista il prezzo."
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} è nei tuoi download",
     "fileNotSaved": "Non è stato possibile scaricare {{name}}",
     "desktopOnlyTitle": "Il pannello Web richiede l’app desktop",
-    "desktopOnlyDescription": "La maggior parte dei siti non si lascia aprire dentro una scheda del browser. L’app desktop dà a questo una finestra vera, proprio qui nel tuo layout."
+    "desktopOnlyDescription": "X, Reddit, YouTube o qualsiasi altro sito, proprio accanto al tuo grafico. I siti non si aprono dentro una scheda del browser, per questo il pannello sta nell’app.",
+    "key": {
+      "note": "Le chiavi di sicurezza e le passkey non funzionano in questo pannello. Google può darti un codice al loro posto: prendilo in un browser dove hai già fatto l’accesso, poi scegli qui un altro modo di accedere.",
+      "code": "Ottieni un codice"
+    }
   },
   "intelligence": {
     "analyzing": "Analisi del mercato…",
