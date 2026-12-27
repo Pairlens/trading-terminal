@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "{{count}} bản cập nhật plugin đã sẵn sàng để cài đặt",
     "pluginUpdatesReady_other": "{{count}} bản cập nhật plugin đã sẵn sàng để cài đặt",
     "pluginUpdatesDescription": "Các bản cập nhật sẽ được áp dụng sau khi khởi động lại terminal.",
+    "pluginUpdateStayed": "Bản cập nhật của {{name}} không khởi động được",
+    "pluginUpdateStayedDescription": "Bạn vẫn dùng phiên bản {{version}} và nó chạy như trước.",
     "restartNow": "Khởi động lại ngay",
     "later": "Để sau"
   },

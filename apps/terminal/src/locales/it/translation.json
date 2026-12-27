@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "{{count}} aggiornamento del plugin pronto per l’installazione",
     "pluginUpdatesReady_other": "{{count}} aggiornamenti dei plugin pronti per l’installazione",
     "pluginUpdatesDescription": "Gli aggiornamenti verranno applicati dopo il riavvio del terminale.",
+    "pluginUpdateStayed": "L’aggiornamento di {{name}} non si è avviato",
+    "pluginUpdateStayedDescription": "Hai ancora la versione {{version}}, che funziona come prima.",
     "restartNow": "Riavvia ora",
     "later": "Più tardi"
   },

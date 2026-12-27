@@ -169,6 +169,15 @@ export function setLedgerEnabled(pluginId: string, enabled: boolean): void {
   saveLedger(ledger)
 }
 
+/** An update started, so the ledger says the version that runs. */
+export function setLedgerVersion(pluginId: string, version: string): void {
+  const ledger = getLedger()
+  const entry = ledger[pluginId]
+  if (!entry) return
+  entry.version = version
+  saveLedger(ledger)
+}
+
 export function setLedgerConfig(
   pluginId: string,
   config: Record<string, unknown>,

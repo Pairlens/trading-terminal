@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "{{count}} 個外掛更新已就緒,可以安裝",
     "pluginUpdatesReady_other": "{{count}} 個外掛更新已就緒,可以安裝",
     "pluginUpdatesDescription": "更新將在終端重新啟動後生效。",
+    "pluginUpdateStayed": "{{name}} 的更新未能啟動",
+    "pluginUpdateStayedDescription": "你仍在使用 {{version}} 版本，運作一切如常。",
     "restartNow": "立即重新啟動",
     "later": "稍後"
   },

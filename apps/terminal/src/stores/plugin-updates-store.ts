@@ -1,6 +1,35 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * New versions of plugins: how the user wants them, and which ones there are.
+ *
+ * The Settings page and the badge read these through `usePersistedState`, the
+ * background check without React, so both sides have to spell the same key. For
+ * months they did not: "Automatic" and "Off" did nothing, and no badge ever
+ * showed. `stored` and `store` are the one place that adds the prefix.
+ */
 import { usePersistedState } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
+import { emitWrite } from '@/lib/sync/sync-channel'
+
+function stored<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFIX + key)
+    return raw === null ? fallback : (JSON.parse(raw) as T)
+  } catch {
+    return fallback
+  }
+}
+
+function store(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value))
+  } catch {
+    // Storage full
+  }
+  // To the hooks of this window: the badge, and an open Settings page.
+  emitWrite(key, value)
+}
 
 // ── Auto-update settings ────────────────────────────────────────────
 
@@ -11,6 +40,8 @@ export type PluginAutoUpdateSettings = {
   checkIntervalHours: number
 }
 
+const AUTO_UPDATE_KEY = 'plugin-auto-update-settings'
+
 const DEFAULT_AUTO_UPDATE: PluginAutoUpdateSettings = {
   mode: 'notify',
   checkIntervalHours: 6,
@@ -18,13 +49,18 @@ const DEFAULT_AUTO_UPDATE: PluginAutoUpdateSettings = {
 
 export function usePluginAutoUpdateSettings() {
   const [settings, setSettings] = usePersistedState<PluginAutoUpdateSettings>(
-    'plugin-auto-update-settings',
+    AUTO_UPDATE_KEY,
     DEFAULT_AUTO_UPDATE,
   )
   return { settings, setSettings }
 }
 
-// ── Available updates (discovered, not yet staged) ──────────────────
+/** The same outside React. */
+export function getPluginAutoUpdateSettings(): PluginAutoUpdateSettings {
+  return stored(AUTO_UPDATE_KEY, DEFAULT_AUTO_UPDATE)
+}
+
+// ── Available updates (discovered, not downloaded yet) ──────────────
 
 export type PluginUpdateInfo = {
   pluginId: string
@@ -43,25 +79,15 @@ export type PluginUpdateInfo = {
 const UPDATES_KEY = 'plugin-available-updates'
 
 export function getAvailableUpdates(): Array<PluginUpdateInfo> {
-  try {
-    const raw = localStorage.getItem(UPDATES_KEY)
-    if (!raw) return []
-    return JSON.parse(raw) as Array<PluginUpdateInfo>
-  } catch {
-    return []
-  }
+  return stored(UPDATES_KEY, [])
 }
 
 export function setAvailableUpdates(updates: Array<PluginUpdateInfo>): void {
-  try {
-    localStorage.setItem(UPDATES_KEY, JSON.stringify(updates))
-  } catch {
-    // Storage full
-  }
+  store(UPDATES_KEY, updates)
 }
 
 export function clearAvailableUpdates(): void {
-  localStorage.removeItem(UPDATES_KEY)
+  setAvailableUpdates([])
 }
 
 export function removeUpdateForPlugin(pluginId: string): void {
@@ -69,44 +95,19 @@ export function removeUpdateForPlugin(pluginId: string): void {
   setAvailableUpdates(updates)
 }
 
-// ── Staged updates (downloaded, apply on next boot) ─────────────────
+// ── Versions that did not start on this device ──────────────────────
 
-export type StagedUpdate = {
-  pluginId: string
-  version: string
-  stagedAt: number
+const REFUSED_KEY = 'plugin-updates-not-started'
+
+const notStarted = () => stored<Record<string, string>>(REFUSED_KEY, {})
+
+/** Remember the version of a plugin that did not start, one per plugin. */
+export function noteDidNotStart(pluginId: string, version: string): void {
+  store(REFUSED_KEY, { ...notStarted(), [pluginId]: version })
 }
 
-const STAGED_KEY = 'plugin-staged-updates'
-
-export function getStagedUpdates(): Array<StagedUpdate> {
-  try {
-    const raw = localStorage.getItem(STAGED_KEY)
-    if (!raw) return []
-    return JSON.parse(raw) as Array<StagedUpdate>
-  } catch {
-    return []
-  }
-}
-
-export function addStagedUpdate(update: StagedUpdate): void {
-  const existing = getStagedUpdates().filter(
-    (s) => s.pluginId !== update.pluginId,
-  )
-  existing.push(update)
-  try {
-    localStorage.setItem(STAGED_KEY, JSON.stringify(existing))
-  } catch {
-    // Storage full
-  }
-}
-
-export function clearStagedUpdates(): void {
-  localStorage.removeItem(STAGED_KEY)
-}
-
-export function hasStagedUpdates(): boolean {
-  return getStagedUpdates().length > 0
+export function hasNotStarted(pluginId: string, version: string): boolean {
+  return notStarted()[pluginId] === version
 }
 
 // ── Last check timestamp ────────────────────────────────────────────
@@ -114,27 +115,16 @@ export function hasStagedUpdates(): boolean {
 const LAST_CHECK_KEY = 'plugin-update-last-check'
 
 export function getLastUpdateCheck(): number {
-  try {
-    return Number(localStorage.getItem(LAST_CHECK_KEY) ?? '0')
-  } catch {
-    return 0
-  }
+  return stored(LAST_CHECK_KEY, 0)
 }
 
 export function setLastUpdateCheck(timestamp: number): void {
-  try {
-    localStorage.setItem(LAST_CHECK_KEY, String(timestamp))
-  } catch {
-    // Storage full
-  }
+  store(LAST_CHECK_KEY, timestamp)
 }
 
-// ── Hook: available update count (reactive via storage events) ──────
+// ── Hook: available update count (follows every write above) ──────
 
 export function useAvailableUpdateCount(): number {
-  const [updates] = usePersistedState<Array<PluginUpdateInfo>>(
-    'plugin-available-updates',
-    [],
-  )
+  const [updates] = usePersistedState<Array<PluginUpdateInfo>>(UPDATES_KEY, [])
   return updates.length
 }

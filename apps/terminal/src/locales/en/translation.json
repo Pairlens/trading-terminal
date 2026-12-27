@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "{{count}} plugin update ready to install",
     "pluginUpdatesReady_other": "{{count}} plugin updates ready to install",
     "pluginUpdatesDescription": "Updates will apply after restarting the terminal.",
+    "pluginUpdateStayed": "The update of {{name}} did not start",
+    "pluginUpdateStayedDescription": "You still have version {{version}}, and it runs as before.",
     "restartNow": "Restart now",
     "later": "Later"
   },

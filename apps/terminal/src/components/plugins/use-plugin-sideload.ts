@@ -12,7 +12,10 @@ import { unpackPlugin } from '@pairlens/shared/plugin-package'
 
 import { usePluginDesk } from './use-plugin-desk'
 import type { PluginManifest } from '@pairlens/plugin-system'
-import type { PluginModule } from '@/lib/plugins/plugin-module-loader'
+import type {
+  FreshModule,
+  PluginModule,
+} from '@/lib/plugins/plugin-module-loader'
 import type { PluginTrustLevel } from '@/lib/plugins/plugin-ledger'
 import type { PendingTrustEntry } from '@/stores/plugin-pending-trust-store'
 import type { PluginUpdateInfo } from '@/stores/plugin-updates-store'
@@ -22,6 +25,7 @@ import { ABOUT, toast } from '@/lib/messages'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { pluginTitle } from '@/lib/plugin-text'
 import { BOOTSTRAP_PLUGIN_IDS } from '@/lib/plugins/bootstrap-bundle'
+import { isCommunityEntry } from '@/lib/plugins/community-tier'
 import {
   hasLocalPluginStore,
   readLocalPlugin,
@@ -41,13 +45,9 @@ import {
 } from '@/lib/plugins/plugin-ledger'
 import { PluginFullTrustRequiredError } from '@/lib/plugins/plugin-module-loader'
 import { deletePluginSecrets } from '@/lib/plugins/plugin-secrets'
+import { stageUpdate as download } from '@/lib/plugins/plugin-updates'
 import { clearPendingFullTrust } from '@/stores/plugin-pending-trust-store'
-import {
-  addStagedUpdate,
-  clearAvailableUpdates,
-  clearStagedUpdates,
-  removeUpdateForPlugin,
-} from '@/stores/plugin-updates-store'
+import { clearAvailableUpdates } from '@/stores/plugin-updates-store'
 
 function defaultsOf(manifest: PluginManifest): Record<string, unknown> {
   return Object.fromEntries(
@@ -77,10 +77,10 @@ export function usePluginSideload() {
    * Load it in the sandbox. One that cannot run there is asked about, by name,
    * before it gets the whole page.
    */
-  const loadAsking = async (
-    load: (trust?: PluginTrustLevel) => Promise<PluginModule>,
-    who: { name: string; author?: string },
-  ): Promise<{ module: PluginModule; trust: PluginTrustLevel } | null> => {
+  const loadAsking = async <T>(
+    load: (trust?: PluginTrustLevel) => Promise<T>,
+    who: Parameters<typeof desk.requestFullTrust>[0],
+  ): Promise<{ module: T; trust: PluginTrustLevel } | null> => {
     try {
       return { module: await load(), trust: 'sandboxed' }
     } catch (err) {
@@ -93,19 +93,29 @@ export function usePluginSideload() {
     }
   }
 
+  /**
+   * Start it, over the version that is here if there is one, and keep it once
+   * it runs. When it does not, the version that was here runs again.
+   */
   const settle = async (
-    { module, trust }: { module: PluginModule; trust: PluginTrustLevel },
+    { module, trust }: { module: FreshModule; trust: PluginTrustLevel },
     source: 'local' | 'url',
-    onRunning?: () => Promise<void>,
   ) => {
     const { manifest } = module
     const config = defaultsOf(manifest)
-    await pluginManager.installPlugin(manifest, module.factory)
-    await pluginManager.activatePlugin(
-      manifest.id,
-      buildActivationConfig(manifest.id, config),
-    )
-    await onRunning?.()
+    try {
+      await pluginManager.installAndActivate(
+        manifest,
+        module.factory,
+        buildActivationConfig(manifest.id, config),
+      )
+    } catch (err) {
+      module.dispose?.()
+      // The one that was here went and came back.
+      notifyPluginStateChange()
+      throw err
+    }
+    await module.keep()
     upsertLedgerEntry({
       pluginId: manifest.id,
       source,
@@ -157,6 +167,13 @@ export function usePluginSideload() {
         },
       )
       if (!loaded) return false
+      const { id } = loaded.module.manifest
+      if (desk.isInstalled(id)) {
+        // An address names itself whatever it likes, and a plugin is handed the
+        // keys stored under its name. So it never replaces one that is here.
+        loaded.module.dispose?.()
+        throw new Error(`'${id}' is already installed. Uninstall it first.`)
+      }
       await settle(loaded, 'url')
       return true
     } catch (err) {
@@ -174,37 +191,35 @@ export function usePluginSideload() {
       const bytes = new Uint8Array(await file.arrayBuffer())
       // Checked and unpacked before anything else: a bad zip says why.
       const pkg = unpackPlugin(bytes)
-      const { id } = pkg.manifest
-      if (desk.isInstalled(id)) await pluginManager.uninstallPlugin(id)
+      const { manifest } = pkg
 
       const onDisk = hasLocalPluginStore()
       const loaded = await loadAsking(
-        (trust) =>
-          onDisk
-            ? loader.loadModuleWithStyle(
-                pkg.moduleText,
-                pkg.styleText,
-                id,
-                trust,
-              )
-            : loader.loadPackageBytes(
-                bytes,
-                { type: 'manual', url: file.name },
-                trust,
-              ),
-        { name: pkg.manifest.name, author: pkg.manifest.author },
+        async (trust): Promise<FreshModule> => {
+          const fresh = await loader.loadPackageBytes(
+            bytes,
+            { type: 'manual', url: file.name },
+            trust,
+          )
+          if (!onDisk) return fresh
+          return {
+            ...fresh,
+            // On desktop the folder is the plugin: what runs is what is on disk.
+            keep: async () => {
+              loader.showStyle(manifest.id, pkg.styleText ?? null)
+              await writeLocalPlugin({
+                id: manifest.id,
+                manifest: JSON.stringify(manifest, null, 2),
+                moduleText: pkg.moduleText,
+                styleText: pkg.styleText,
+              })
+            },
+          }
+        },
+        { name: manifest.name, author: manifest.author },
       )
       if (!loaded) return
-      await settle(loaded, onDisk ? 'local' : 'url', async () => {
-        // On desktop the folder is the plugin: what runs is what is on disk.
-        if (!onDisk) return
-        await writeLocalPlugin({
-          id,
-          manifest: JSON.stringify(pkg.manifest, null, 2),
-          moduleText: pkg.moduleText,
-          styleText: pkg.styleText,
-        })
-      })
+      await settle(loaded, onDisk ? 'local' : 'url')
     } catch (err) {
       toast.error(t('pluginStore.importFailedToast', { error: why(err) }))
     } finally {
@@ -214,28 +229,26 @@ export function usePluginSideload() {
 
   /** Download a newer version, ready for the next start. */
   const stageUpdate = async (update: PluginUpdateInfo): Promise<void> => {
-    const plugin = desk.instanceOf(update.pluginId)
-    if (!plugin) return
-    desk.setBusyId(update.pluginId)
+    const { pluginId } = update
+    const manifest = desk.instanceOf(pluginId)?.manifest
+    if (!manifest) return
+    desk.setBusyId(pluginId)
     try {
-      await loader.fetchAndCache({
-        // New version: the signature binds {id, version, content hashes}.
-        manifest: { ...plugin.manifest, version: update.latestVersion },
-        category: '',
-        tagline: '',
-        moduleUrl: update.moduleUrl,
-        moduleHash: update.moduleHash,
-        styleUrl: update.styleUrl,
-        styleHash: update.styleHash,
-        signature: update.signature,
-        publisherKeyId: update.publisherKeyId,
-      })
-      addStagedUpdate({
-        pluginId: update.pluginId,
-        version: update.latestVersion,
-        stagedAt: Date.now(),
-      })
-      removeUpdateForPlugin(update.pluginId)
+      const load = (trust?: PluginTrustLevel) =>
+        download(loader, manifest, update, trust)
+      if (isCommunityEntry(update)) {
+        // Always sandboxed, so there is nothing to ask when that fails.
+        await load()
+      } else {
+        const loaded = await loadAsking(load, {
+          id: pluginId,
+          icon: manifest.icon,
+          name: pluginTitle(manifest),
+          author: manifest.author,
+        })
+        if (!loaded) return
+        if (loaded.trust === 'full') setPluginTrust(pluginId, 'full')
+      }
       notifyPluginStateChange()
       toast.info(t('pluginStore.updateStagedToast'), {
         ...ABOUT.plugins,
@@ -266,7 +279,6 @@ export function usePluginSideload() {
       }
       // Lifts the tombstones too, so an uninstalled built-in comes back.
       clearTombstonesAndRemoteEntries()
-      clearStagedUpdates()
       clearAvailableUpdates()
       notifyPluginStateChange()
       toast.info(t('pluginStore.resetStagedToast'), {

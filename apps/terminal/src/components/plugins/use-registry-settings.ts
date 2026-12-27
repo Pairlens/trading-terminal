@@ -1,51 +1,23 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { usePersistedState } from '@/hooks/use-persisted-state'
-
-const DEFAULT_REGISTRY_URL = 'https://registry.pairlens.finance'
-
-export type RegistryMode = 'official' | 'custom'
-
-export type RegistrySettings = {
-  mode: RegistryMode
-  customUrl: string
-  customAcknowledged: boolean
-}
-
-const DEFAULT_SETTINGS: RegistrySettings = {
-  mode: 'official',
-  customUrl: '',
-  customAcknowledged: false,
-}
-
-function isValidUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
+import {
+  DEFAULT_REGISTRY_SETTINGS,
+  DEFAULT_REGISTRY_URL,
+  REGISTRY_SETTINGS_KEY,
+  registryUrlOf,
+} from '@/lib/plugins/registry-settings'
 
 export function useRegistrySettings() {
-  const [settings, setSettings] = usePersistedState<RegistrySettings>(
-    'plugin-registry-settings',
-    DEFAULT_SETTINGS,
+  const [settings, setSettings] = usePersistedState(
+    REGISTRY_SETTINGS_KEY,
+    DEFAULT_REGISTRY_SETTINGS,
   )
-
-  const customUrl = settings.customUrl.trim()
-  const effectiveUrl =
-    settings.mode === 'custom' &&
-    customUrl &&
-    settings.customAcknowledged &&
-    isValidUrl(customUrl)
-      ? customUrl
-      : DEFAULT_REGISTRY_URL
 
   return {
     settings,
     setSettings,
-    effectiveUrl,
+    effectiveUrl: registryUrlOf(settings),
     defaultUrl: DEFAULT_REGISTRY_URL,
   }
 }

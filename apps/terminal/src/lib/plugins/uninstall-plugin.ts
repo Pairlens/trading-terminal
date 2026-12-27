@@ -25,6 +25,7 @@ import { removeFromLedger } from '@/lib/plugins/plugin-ledger'
 import { deletePluginSecrets } from '@/lib/plugins/plugin-secrets'
 import { revokeNetworkGrant } from '@/lib/plugins/network-grants'
 import { releaseThemeIfActive } from '@/lib/plugins/theme-handoff'
+import { removeUpdateForPlugin } from '@/stores/plugin-updates-store'
 
 /** The plugin the terminal cannot run without — never uninstallable. */
 export const IRREDUCIBLE_PLUGIN_ID = 'pairlens-core'
@@ -90,6 +91,7 @@ export async function uninstallPluginEverywhere({
   leaveAnswerOrders(manager, pluginId, signedIn)
 
   await moduleLoader?.evict(pluginId)
+  removeUpdateForPlugin(pluginId)
   void revokeNetworkGrant(pluginId)
   api.removePluginState(pluginId).catch(() => {})
   track('plugin_uninstalled', { plugin_id: pluginId })

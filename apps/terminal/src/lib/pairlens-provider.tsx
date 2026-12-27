@@ -30,10 +30,7 @@ import type { PersistenceAdapter } from '@pairlens/persistence'
 import type { WorkflowStepTypeDefinition } from '@pairlens/workflow-engine/step-registry'
 import type { NotificationStepTypeDefinition } from '@pairlens/notification-engine/step-registry'
 import type { CustomIndicatorDescriptor } from '@pairlens/shared/plugin-types'
-import type {
-  PluginAutoUpdateSettings,
-  PluginUpdateInfo,
-} from '@/stores/plugin-updates-store'
+import type { StayedOn } from '@/lib/plugins/first-starts'
 import type { PluginModule } from '@/lib/plugins/plugin-module-loader'
 import { ABOUT, toast } from '@/lib/messages'
 import { startInstrumentIndexFill } from '@/lib/instruments/ttl-fill'
@@ -62,6 +59,7 @@ import {
   takeAccountStates,
 } from '@/lib/plugins/account-plugin-states'
 import { activatesBeforeReady } from '@/lib/plugins/boot-activation'
+import { FirstStarts } from '@/lib/plugins/first-starts'
 import { isFamilyExcluded } from '@/lib/plugins/plugin-families'
 import {
   applyServerPins,
@@ -72,6 +70,8 @@ import {
   PluginFullTrustRequiredError,
   PluginModuleLoader,
 } from '@/lib/plugins/plugin-module-loader'
+import { startUpdateCheckScheduler } from '@/lib/plugins/plugin-updates'
+import { getRegistryUrl } from '@/lib/plugins/registry-settings'
 import {
   clearPendingFullTrust,
   recordPendingFullTrust,
@@ -124,19 +124,6 @@ import { useNotificationLogStore } from '@/stores/notification-log-store'
 import { botRuntime } from '@/lib/bots/bot-runtime'
 import { useBotRunsStore } from '@/stores/bot-runs-store'
 import { useBotsStore } from '@/stores/bots-store'
-
-// ── Background update check ─────────────────────────────────────────
-
-import {
-  addStagedUpdate,
-  clearAvailableUpdates,
-  clearStagedUpdates,
-  getAvailableUpdates,
-  getLastUpdateCheck,
-  getStagedUpdates,
-  setAvailableUpdates,
-  setLastUpdateCheck,
-} from '@/stores/plugin-updates-store'
 
 // ── First-party component maps ──────────────────────────────────────
 
@@ -732,9 +719,6 @@ type PairlensProviderProps = {
   children: React.ReactNode
 }
 
-// Default Registry URL — used for background update checks
-const DEFAULT_REGISTRY_URL = 'https://registry.pairlens.finance'
-
 // ── Provider ────────────────────────────────────────────────────────
 
 export function PairlensProvider({
@@ -1275,38 +1259,7 @@ export function PairlensProvider({
 
       if (destroyed) return
 
-      // ── 1b. Apply staged updates (downloaded in previous session) ──
-      const staged = getStagedUpdates()
-      if (staged.length > 0) {
-        const registryUrl = getRegistryUrl()
-        const loader = new PluginModuleLoader(registryUrl)
-
-        for (const update of staged) {
-          try {
-            // Try to load the cached (newer) module
-            const cachedModule = await loader.loadCached(update.pluginId)
-            if (!cachedModule) continue
-
-            // Replace the bootstrap version with the cached one
-            await manager.uninstallPlugin(update.pluginId)
-            await manager.installPlugin(
-              cachedModule.manifest,
-              cachedModule.factory,
-            )
-            console.info(
-              `[plugins] Applied staged update: ${update.pluginId} → v${update.version}`,
-            )
-          } catch {
-            // Failed to apply staged update — keep the bootstrap version
-          }
-        }
-        clearStagedUpdates()
-        clearAvailableUpdates()
-      }
-
-      if (destroyed) return
-
-      // ── 1b2. Scan the local plugins folder (desktop) ──────────────
+      // ── 1b. Scan the local plugins folder (desktop) ───────────────
       // Folders dropped into <app-data>/plugins/ are discovered here and
       // recorded in the ledger so they install like any other plugin.
       {
@@ -1340,9 +1293,11 @@ export function PairlensProvider({
       // Registry/URL plugins have their code in the IndexedDB cache; local
       // plugins are read fresh from disk (the folder is the source of truth).
       // Bootstrap plugins are already installed above.
+      // A plugin that got a new version since the last start may turn out not
+      // to run here, and then it is its earlier version again.
+      const loader = new PluginModuleLoader(getRegistryUrl())
+      const firstStarts = new FirstStarts(loader, manager, sayStayedOn)
       {
-        const registryUrl = getRegistryUrl()
-        const loader = new PluginModuleLoader(registryUrl)
         for (const entry of getInstallableEntries()) {
           if (entry.source === 'bootstrap') continue
           const already = manager
@@ -1353,7 +1308,7 @@ export function PairlensProvider({
             const mod =
               entry.source === 'local'
                 ? await loadLocalModule(loader, entry.pluginId)
-                : await loader.loadCached(entry.pluginId)
+                : await firstStarts.load(entry.pluginId)
             if (!mod) {
               console.warn(
                 `[plugins] No cached module for '${entry.pluginId}' at boot — skipping (reinstall from the store to restore it)`,
@@ -1498,17 +1453,17 @@ export function PairlensProvider({
             .find((p) => p.manifest.id === entry.pluginId)
           if (!installed) continue
           if (installed.status === 'active') continue
+          const config = buildActivationConfig(entry.pluginId, entry.config)
           try {
-            await manager.activatePlugin(
-              entry.pluginId,
-              buildActivationConfig(entry.pluginId, entry.config),
-            )
+            await manager.activatePlugin(entry.pluginId, config)
+            await firstStarts.started(entry.pluginId)
           } catch (err) {
             // Plugin activation failed — skip, don't block boot
             console.warn(
               `[plugins] Boot activation failed for '${entry.pluginId}':`,
               err instanceof Error ? err.message : err,
             )
+            await firstStarts.didNotStart(entry.pluginId, config)
           }
           if (destroyed) return
         }
@@ -1711,153 +1666,15 @@ async function loadLocalModule(
   )
 }
 
-function getRegistryUrl(): string {
-  try {
-    const raw = localStorage.getItem('plugin-registry-settings')
-    if (raw) {
-      const s = JSON.parse(raw)
-      if (s.mode === 'custom' && s.customUrl && s.customAcknowledged) {
-        return s.customUrl
-      }
-    }
-  } catch {
-    // Fall through
-  }
-  return DEFAULT_REGISTRY_URL
-}
-
-function getAutoUpdateSettings(): PluginAutoUpdateSettings {
-  try {
-    const raw = localStorage.getItem('plugin-auto-update-settings')
-    if (raw) return JSON.parse(raw) as PluginAutoUpdateSettings
-  } catch {
-    // Fall through
-  }
-  return { mode: 'notify', checkIntervalHours: 6 }
-}
-
-function showRestartToast(count: number): void {
-  toast.info(i18n.t('connection.pluginUpdatesReady', { count }), {
+/** An update did not start, and the version before it runs. */
+function sayStayedOn({ pluginId, name, version }: StayedOn): void {
+  toast.warning(i18n.t('connection.pluginUpdateStayed', { name }), {
     ...ABOUT.plugins,
-    description: i18n.t('connection.pluginUpdatesDescription'),
-    duration: Infinity,
-    id: 'plugin-updates-staged',
-    action: {
-      label: i18n.t('connection.restartNow'),
-      onClick: () => window.location.reload(),
-    },
-    cancel: {
-      label: i18n.t('connection.later'),
-      onClick: () => toast.dismiss('plugin-updates-staged'),
-    },
+    id: `plugin-stayed:${pluginId}`,
+    description: i18n.t('connection.pluginUpdateStayedDescription', {
+      version,
+    }),
   })
-}
-
-async function runUpdateCheck(manager: PluginManager): Promise<void> {
-  const settings = getAutoUpdateSettings()
-  if (settings.mode === 'off') return
-
-  // Respect check interval
-  const now = Date.now()
-  const last = getLastUpdateCheck()
-  const intervalMs = settings.checkIntervalHours * 60 * 60 * 1000
-  if (now - last < intervalMs) return
-
-  setLastUpdateCheck(now)
-
-  const registryUrl = getRegistryUrl()
-  const loader = new PluginModuleLoader(registryUrl)
-
-  const installed = manager.getInstalledPlugins()
-  const foundUpdates: Array<PluginUpdateInfo> = await loader.checkForUpdates(
-    installed.map(({ manifest }) => ({
-      id: manifest.id,
-      version: manifest.version,
-    })),
-  )
-
-  if (foundUpdates.length === 0) return
-
-  // Merge with existing (don't lose updates the user hasn't acted on)
-  const existing = getAvailableUpdates()
-  const merged = new Map(existing.map((u) => [u.pluginId, u]))
-  for (const u of foundUpdates) merged.set(u.pluginId, u)
-  setAvailableUpdates(Array.from(merged.values()))
-
-  if (settings.mode === 'auto') {
-    // Auto mode: download + cache new versions, stage for next boot
-    let stagedCount = 0
-    for (const update of foundUpdates) {
-      try {
-        const plugin = installed.find((p) => p.manifest.id === update.pluginId)
-        if (!plugin) continue
-
-        // Download and cache the new module (but do NOT activate it).
-        // manifest.version must be the NEW version: fetchAndCache verifies the
-        // signature over {id, version, hashes}, and evaluateModule checks the
-        // module's own manifest matches this expected id+version.
-        const entry = {
-          manifest: { ...plugin.manifest, version: update.latestVersion },
-          category: '',
-          tagline: '',
-          moduleUrl: update.moduleUrl,
-          moduleHash: update.moduleHash,
-          styleUrl: update.styleUrl,
-          styleHash: update.styleHash,
-          signature: update.signature,
-          publisherKeyId: update.publisherKeyId,
-        }
-        await loader.fetchAndCache(entry)
-
-        // Mark as staged — will be loaded from cache on next boot
-        addStagedUpdate({
-          pluginId: update.pluginId,
-          version: update.latestVersion,
-          stagedAt: Date.now(),
-        })
-        stagedCount++
-
-        console.info(
-          `[plugins] Staged update: ${update.pluginId} ${update.currentVersion} → ${update.latestVersion}`,
-        )
-      } catch (err) {
-        console.warn(
-          `[plugins] Failed to stage update for ${update.pluginId}:`,
-          err,
-        )
-      }
-    }
-
-    if (stagedCount > 0) {
-      showRestartToast(stagedCount)
-    }
-  } else {
-    // Notify mode: just log + badge is already shown via available updates
-    console.info(
-      `[plugins] ${foundUpdates.length} update(s) available — check the Plugins page`,
-    )
-  }
-}
-
-/** Run the update check once, then schedule recurring checks. */
-function startUpdateCheckScheduler(manager: PluginManager): () => void {
-  // Initial check (delayed 10s to not compete with boot)
-  const initialTimeout = setTimeout(() => {
-    void runUpdateCheck(manager).catch(() => {})
-  }, 10_000)
-
-  // Recurring check every hour — the check itself respects the user's interval setting
-  const interval = setInterval(
-    () => {
-      void runUpdateCheck(manager).catch(() => {})
-    },
-    60 * 60 * 1000,
-  )
-
-  return () => {
-    clearTimeout(initialTimeout)
-    clearInterval(interval)
-  }
 }
 
 // ── Hooks ───────────────────────────────────────────────────────────

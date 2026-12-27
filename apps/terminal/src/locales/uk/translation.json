@@ -1308,6 +1308,8 @@
     "pluginUpdatesReady_many": "{{count}} оновлень плагіна готові до встановлення",
     "pluginUpdatesReady_other": "{{count}} оновлення плагіна готові до встановлення",
     "pluginUpdatesDescription": "Оновлення застосуються після перезапуску термінала.",
+    "pluginUpdateStayed": "Оновлення {{name}} не запустилося",
+    "pluginUpdateStayedDescription": "У вас залишилася версія {{version}}, вона працює, як і раніше.",
     "restartNow": "Перезапустити зараз",
     "later": "Пізніше"
   },

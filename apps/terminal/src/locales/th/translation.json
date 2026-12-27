@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "มีอัปเดตปลั๊กอินพร้อมติดตั้ง {{count}} รายการ",
     "pluginUpdatesReady_other": "มีอัปเดตปลั๊กอินพร้อมติดตั้ง {{count}} รายการ",
     "pluginUpdatesDescription": "อัปเดตจะมีผลหลังจากรีสตาร์ทเทอร์มินัล",
+    "pluginUpdateStayed": "อัปเดตของ {{name}} เริ่มทำงานไม่สำเร็จ",
+    "pluginUpdateStayedDescription": "คุณยังใช้เวอร์ชัน {{version}} อยู่ และทำงานได้ตามเดิม",
     "restartNow": "รีสตาร์ทตอนนี้",
     "later": "ภายหลัง"
   },

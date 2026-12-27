@@ -186,6 +186,40 @@ export class PluginManager {
     }
   }
 
+  /**
+   * Install a plugin and start it, over the version that is here if there is
+   * one. When it does not start, everything is as it was before, that version
+   * running again included, and the reason is thrown.
+   */
+  async installAndActivate(
+    manifest: PluginManifest,
+    factory: PluginFactory,
+    config: Record<string, unknown>,
+  ): Promise<void> {
+    const { id } = manifest
+    const before = this.resolver.getPlugin(id)
+    const factoryBefore = this.factories.get(id)
+
+    if (before !== undefined) await this.uninstallPlugin(id)
+    try {
+      await this.installPlugin(manifest, factory)
+      await this.activatePlugin(id, config)
+    } catch (err) {
+      if (this.resolver.getPlugin(id) !== undefined) {
+        await this.uninstallPlugin(id)
+      }
+      if (before !== undefined && factoryBefore !== undefined) {
+        await this.installPlugin(before.manifest, factoryBefore)
+        if (before.status === 'active') {
+          // It ran a moment ago. Should it refuse now, it is at least here, and
+          // what the caller has to hear is still why the new one did not run.
+          await this.activatePlugin(id, before.config).catch(() => {})
+        }
+      }
+      throw err
+    }
+  }
+
   // Execution — terminal calls these, never references plugin IDs
 
   async execute(

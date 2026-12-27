@@ -40,7 +40,7 @@ import {
   TWO_UP,
 } from './settings-kit'
 import type { PluginAutoUpdateMode } from '@/stores/plugin-updates-store'
-import type { RegistryMode } from '@/components/plugins/use-registry-settings'
+import type { RegistryMode } from '@/lib/plugins/registry-settings'
 import type { CustomPublisherKey } from '@/lib/plugins/custom-publisher-keys'
 import { FIELD } from '@/components/chrome/secret-input'
 import { useRegistrySettings } from '@/components/plugins/use-registry-settings'
