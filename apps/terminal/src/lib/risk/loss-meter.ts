@@ -21,6 +21,8 @@ export type MeteredTrade = ClosedTrade & {
   credentialId: string
   /** Where the balances of the account that traded are kept. */
   scope: string
+  /** When it closed, by the exchange's clock. */
+  at: number
 }
 
 /** One order often fills in several pieces: they are measured together. */

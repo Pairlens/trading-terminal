@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect } from 'react'
 import { Lock, ShieldCheck, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -49,10 +48,6 @@ const short = (value: number) =>
 export function RiskSection() {
   const { t } = useTranslation()
   const store = useRiskConfigStore()
-
-  useEffect(() => {
-    store.checkWindowReset()
-  }, []) // mount-only: window-reset check must not re-run on store updates
 
   const locked = store.ordersLocked || store.buyOrdersLocked
 

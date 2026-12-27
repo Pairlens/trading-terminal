@@ -21,7 +21,7 @@ import { streamHealth } from './stream-health'
 import { setIndicatorHistorySource } from './indicators/request-data'
 import { setBotOrderSource } from './bots/bot-order-source'
 import { createLossMeter, inTime } from './risk/loss-meter'
-import { PositionLedger } from './risk/position-ledger'
+import { sharedLedger } from './risk/shared-ledger'
 import { readPortfolio } from './risk/read-portfolio'
 import type { ThrottleMode, ThrottleStream } from '@pairlens/market-engine'
 import type { BulkTickersResponse } from '@pairlens/shared/instrument-types'
@@ -504,9 +504,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   const throttleRef = useRef(new StreamThrottle())
   const pausedRef = useRef(false)
   const activeUnsubs = useRef<Set<() => void>>(new Set())
-  // Session-scoped average-cost ledger that turns observed fills into realized
-  // PnL, feeding the daily-loss risk guard (spot exchanges don't report PnL).
-  const positionLedgerRef = useRef(new PositionLedger())
+  // What was bought in this session and at what price: it turns fills into
+  // realized PnL for the daily-loss guard (spot exchanges don't report PnL).
+  useEffect(() => void sharedLedger(), [])
 
   /** Prices already on screen, and one question per venue for the rest. */
   const pricesFor = useCallback(
@@ -549,8 +549,8 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               ),
             pricesFor,
           }),
-        count: (percent, { mode, id }) => {
-          useRiskConfigStore.getState().addPnl(percent, mode, id)
+        count: (percent, { mode, id, at }) => {
+          useRiskConfigStore.getState().addPnl(percent, mode, id, at)
           useRiskConfigStore.getState().checkAndLock()
         },
       }),
@@ -822,7 +822,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 // Only live-stream fills are counted — REST history backfill is
                 // excluded so prior days don't re-realize on every session.
                 // By account, because what one bought is not the other's to sell.
-                const { realized, cost } = positionLedgerRef.current.applyFill(
+                const { realized, cost } = sharedLedger().applyFill(
                   `${balanceScope}:${order.orderId}`,
                   `${balanceScope}:${order.pair}`,
                   order.side,
@@ -840,6 +840,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                     mode: cred.mode,
                     credentialId: cred.id,
                     scope: balanceScope,
+                    at: order.ts,
                   })
                 }
               },

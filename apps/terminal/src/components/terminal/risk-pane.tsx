@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect } from 'react'
 import { Ban, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui/lib/utils'
@@ -52,11 +51,6 @@ export function RiskPane() {
     totalValue > 0
       ? (Math.max(0, ...holdings.map((h) => h.value ?? 0)) / totalValue) * 100
       : 0
-
-  // Check for window reset on mount
-  useEffect(() => {
-    store.checkWindowReset()
-  }, []) // mount-only: window-reset check must not re-run on store updates
 
   const isLocked = store.ordersLocked || store.buyOrdersLocked
 

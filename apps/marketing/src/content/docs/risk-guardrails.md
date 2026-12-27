@@ -99,6 +99,19 @@ Your tracked profit and loss, trade count and any order lock reset on a schedule
 you pick: every 4 hours, every 12 hours, daily, or weekly. The Risk panel shows
 the current window's numbers, when it started, and how long until it resets.
 
+## More than one window open
+
+Limits, counts and locks are the same in every window of the app and every tab
+of the browser. A loss counts once, whichever window saw it. **Halt orders** in
+one of them stops them all, and so does a limit that locks.
+
+A window you open later takes over what the others have watched you buy, so it
+can tell what a sale has cost you. When the last one closes, that memory of your
+purchases ends. The losses already counted stay until the reset.
+
+Every device keeps its own limits and its own count. What you lose on the phone
+does not lock the laptop.
+
 ## Order confirmation
 
 The last guardrail is the one in your hand. By default you commit an order by

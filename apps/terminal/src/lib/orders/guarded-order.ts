@@ -123,8 +123,8 @@ export function createGuardedOrder(
       // after it would go out before the limit had seen it. Not for a close:
       // getting out never waits.
       if (order.reduceOnly !== true) await lossesCounted()
+      useRiskConfigStore.getState().catchUp()
       const riskStore = useRiskConfigStore.getState()
-      riskStore.checkWindowReset()
 
       if (riskStore.ordersLocked) {
         throw new Error(i18n.t('common.ordersLockedRiskLimit'))

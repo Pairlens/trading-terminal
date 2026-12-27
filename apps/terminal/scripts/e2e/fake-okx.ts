@@ -123,7 +123,11 @@ function answerSocket(
       socket.send(JSON.stringify({ arg, data: [quote(arg.instId)] }))
     }
   }, 500)
-  socket.onClose(() => clearInterval(ticks))
+  const told = new Set<(order: ReturnType<typeof filled>) => void>()
+  socket.onClose(() => {
+    clearInterval(ticks)
+    for (const tell of told) accounts.delete(tell)
+  })
   socket.onMessage((message) => {
     if (message === 'ping') return socket.send('pong')
     const { op, args = [] } = JSON.parse(String(message))
@@ -133,9 +137,10 @@ function answerSocket(
     for (const arg of args) {
       socket.send(JSON.stringify({ event: op, arg }))
       if (arg.channel === 'orders') {
-        accounts.add((order) =>
-          socket.send(JSON.stringify({ arg, data: [order] })),
-        )
+        const tell = (order: ReturnType<typeof filled>) =>
+          socket.send(JSON.stringify({ arg, data: [order] }))
+        told.add(tell)
+        accounts.add(tell)
       }
       if (arg.channel !== 'tickers') continue
       if (op === 'subscribe') priced.set(arg.instId, arg)
@@ -181,6 +186,8 @@ export async function fakeOkx(context: BrowserContext) {
     leverage,
     /** Whether the terminal listens to what happens to its orders. */
     listening: () => accounts.size > 0,
+    /** How many times over, with more than one window open. */
+    listeners: () => accounts.size,
     /** Before the terminal is opened again, which starts over. */
     hangUp: () => accounts.clear(),
     /** Something was bought or sold on this account. */

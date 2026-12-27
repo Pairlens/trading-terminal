@@ -213,6 +213,35 @@ test('a limit holds in every open window', async ({ page, context }) => {
   })
 })
 
+// Each window used to know only the purchases it had seen itself, so a loss
+// counted for nothing once the window that saw the purchase was closed.
+test('a loss counts once in two windows, and still in the last one', async ({
+  page,
+  context,
+}) => {
+  const okx = await fakeOkx(context)
+  await page.goto('/spot/okx/BTC-USDT')
+  await connect(page, 'Paper')
+  await expect.poll(okx.listening).toBe(true)
+  okx.fill({ side: 'buy', size: '1', price: 60_000 })
+
+  const other = await context.newPage()
+  const lost = () =>
+    other.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('pairlens:risk-config') ?? '{}')
+          .dailyPnl ?? 0,
+    )
+  const before = okx.listeners()
+  await other.goto('/spot/okx/BTC-USDT')
+  await expect.poll(okx.listeners).toBeGreaterThan(before)
+  okx.fill({ side: 'sell', size: '0.5', price: 59_000 })
+  await expect.poll(lost).toBeCloseTo((-500 / 210_000) * 100, 5)
+  await page.close()
+  okx.fill({ side: 'sell', size: '0.5', price: 58_000 })
+  await expect.poll(lost).toBeCloseTo((-1500 / 210_000) * 100, 5)
+})
+
 // One key opens spot and futures, and at OKX both are the same money.
 test('the money of one account counts once', async ({ page, context }) => {
   await fakeOkx(context)

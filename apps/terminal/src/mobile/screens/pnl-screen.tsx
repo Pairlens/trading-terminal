@@ -7,7 +7,7 @@
  * ## What this number actually is
  *
  * `dailyPnl` is the risk store's running total for the CURRENT reset window,
- * fed by `PositionLedger.applyFill` on live order updates. That ledger is
+ * fed by `sharedLedger().applyFill` on live order updates. That ledger is
  * session-scoped and average-cost: it realises a round trip it watched happen
  * and nothing else, so coins bought before this session sell for zero rather
  * than for an invented profit. Fees are not deducted. This screen says all of
