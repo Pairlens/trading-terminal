@@ -6,6 +6,7 @@ import {
   LOGO_HOLDS_MS,
   NO_LOGO_HOLDS_MS,
   keepLogo,
+  keepLogosOf,
   keptLogo,
   resetLogosForTests,
   saveLogosForTests,
@@ -64,6 +65,31 @@ describe('logo addresses', () => {
     expect(keptLogo('crypto:0', 700)).toBeDefined()
     expect(keptLogo('crypto:1', 700)).toBeUndefined()
     expect(keptLogo('crypto:599', 700)).toBeDefined()
+  })
+
+  test('come along with a list of coins, so nobody has to ask', () => {
+    keepLogo('crypto:zec', null, 1_000)
+    keepLogosOf(
+      [
+        { symbol: 'BTC', logoUrl: '/btc.webp' },
+        { symbol: 'ZEC', logoUrl: '/zec.webp' },
+        { symbol: 'NEW', logoUrl: null },
+        { symbol: 'ETH', logoUrl: 'https://coingecko.test/eth.png' },
+      ],
+      2_000,
+    )
+    restart()
+    expect(keptLogo('crypto:btc', 3_000)?.url).toBe('/btc.webp')
+    expect(keptLogo('crypto:zec', 3_000)?.url).toBe('/zec.webp')
+    // Not named, or a picture of somebody else's: those are still looked up.
+    expect(keptLogo('crypto:new', 3_000)).toBeUndefined()
+    expect(keptLogo('crypto:eth', 3_000)).toBeUndefined()
+  })
+
+  test('from a list do not make an address look newer than it is', () => {
+    keepLogo('crypto:btc', '/btc.webp', 0)
+    keepLogosOf([{ symbol: 'BTC', logoUrl: '/btc.webp' }], 1_000)
+    expect(keptLogo('crypto:btc', 1_000)?.at).toBe(0)
   })
 
   test('survive a storage somebody else wrote to', () => {

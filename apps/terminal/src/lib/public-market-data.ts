@@ -6,6 +6,7 @@ import type {
   TopCoin,
   TopCoinsResponse,
 } from '@pairlens/shared/instrument-types'
+import { keepLogosOf } from '@/lib/symbol-logos'
 
 /**
  * Keyless public fallbacks for the market-context panes.
@@ -150,7 +151,9 @@ export async function fetchTopCoinsWithFallback(
 ): Promise<TopCoinsResponse> {
   try {
     const res = await primaryDeadline(apiFetch('/api/top-coins'), 'top-coins')
-    return await jsonOrThrow<TopCoinsResponse>(res, 'top-coins')
+    const top = await jsonOrThrow<TopCoinsResponse>(res, 'top-coins')
+    keepLogosOf(top.coins)
+    return top
   } catch {
     return fetchCoinGeckoTopCoins()
   }
@@ -162,7 +165,9 @@ export async function fetchHeatmapWithFallback(
 ): Promise<HeatmapResponse> {
   try {
     const res = await primaryDeadline(apiFetch('/api/heatmap'), 'heatmap')
-    return await jsonOrThrow<HeatmapResponse>(res, 'heatmap')
+    const heatmap = await jsonOrThrow<HeatmapResponse>(res, 'heatmap')
+    keepLogosOf(heatmap.items)
+    return heatmap
   } catch {
     return topCoinsToHeatmap(await fetchCoinGeckoTopCoins())
   }

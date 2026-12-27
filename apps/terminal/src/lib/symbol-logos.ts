@@ -24,6 +24,10 @@ type KeptLogo = { url: string | null; at: number }
 let kept: Map<string, KeptLogo> | null = null
 let saving: ReturnType<typeof setTimeout> | null = null
 
+/** What an asset's logo is kept as: the same ticker can be a coin and a stock. */
+export const logoKey = (symbol: string, assetClass = 'crypto'): string =>
+  `${assetClass}:${symbol.toLowerCase()}`
+
 /** How long an answer is good for, whichever of the two it is. */
 export const logoHoldsMs = (url: string | null | undefined): number =>
   url ? LOGO_HOLDS_MS : NO_LOGO_HOLDS_MS
@@ -65,6 +69,23 @@ export function keepLogo(
   logos.set(key, { url, at: now })
   // They arrive by the dozen.
   saving ??= setTimeout(save, 1_000)
+}
+
+/**
+ * A list of coins from the App Server says where their logos are, so no row
+ * that shows one of them has to ask. Only what the server itself names: the
+ * public source it falls back to has pictures of its own, and those are no
+ * answer for the next start.
+ */
+export function keepLogosOf(
+  coins: ReadonlyArray<{ symbol: string; logoUrl: string | null }>,
+  now = Date.now(),
+): void {
+  for (const { symbol, logoUrl } of coins) {
+    if (!logoUrl?.startsWith('/')) continue
+    const key = logoKey(symbol)
+    if (!keptLogo(key, now)?.url) keepLogo(key, logoUrl, now)
+  }
 }
 
 function save(): void {

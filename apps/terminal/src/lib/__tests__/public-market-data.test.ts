@@ -9,6 +9,7 @@ import {
   normalizeCoinGeckoMarkets,
   topCoinsToHeatmap,
 } from '../public-market-data'
+import { keptLogo } from '../symbol-logos'
 import type { CoinGeckoMarket } from '../public-market-data'
 
 const CG_ROW: CoinGeckoMarket = {
@@ -103,6 +104,18 @@ describe('fetch*WithFallback', () => {
       Promise.resolve(new Response(JSON.stringify(payload), { status: 200 }))
     const out = await fetchTopCoinsWithFallback(apiFetch)
     expect(out.coins[0].symbol).toBe('BTC')
+  })
+
+  it('remembers where the logos are that the App Server names', async () => {
+    const payload = normalizeCoinGeckoMarkets([
+      { ...CG_ROW, symbol: 'qqq', image: '/api/storage/symbol-logos/qqq.webp' },
+    ])
+    await fetchTopCoinsWithFallback(() =>
+      Promise.resolve(Response.json(payload)),
+    )
+    expect(keptLogo('crypto:qqq')?.url).toBe(
+      '/api/storage/symbol-logos/qqq.webp',
+    )
   })
 
   it('falls back when the primary is unreachable', async () => {
