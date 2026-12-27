@@ -110,6 +110,47 @@ test('the styled desktop boots with a content blocker and opens the account pick
   await connect(page, false)
 })
 
+// Nobody would see it: every logo still shows, after twice as many requests.
+test('a logo the list of coins names is not looked up as well', async ({
+  context,
+  page,
+}) => {
+  const logo = '/api/storage/symbol-logos/smk.webp'
+  const change = { percentChange1h: 1, percentChange24h: 9, percentChange7d: 2 }
+  const coin = { symbol: 'SMK', name: 'Smoke', price: 1, volume24h: 1e9 }
+  await context.route('/api/top-coins', (route) =>
+    route.fulfill({
+      json: {
+        coins: [
+          {
+            ...coin,
+            ...change,
+            rank: 1,
+            slug: 'smoke',
+            marketCap: 1e12,
+            logoUrl: logo,
+          },
+        ],
+        updatedAt: new Date().toISOString(),
+      },
+    }),
+  )
+  await context.route(logo, (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>',
+    }),
+  )
+  const lookups: Array<string> = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    if (pathname.startsWith('/api/symbol-logo/')) lookups.push(pathname)
+  })
+  await start(page)
+  await expect(page.locator(`img[src$="${logo}"]`).first()).toBeAttached()
+  expect(lookups).not.toContain('/api/symbol-logo/smk')
+})
+
 test.describe('phone', () => {
   test.use({
     viewport: { width: 402, height: 874 },

@@ -5,8 +5,9 @@ import { useQuery } from '@tanstack/react-query'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { appServerUrl, resolveUrl } from '@/lib/api'
 import { hasAppServer } from '@/lib/auth-client'
-import { keepLogo, keptLogo, logoHoldsMs } from '@/lib/symbol-logos'
+import { keepLogo, keptLogo, logoHoldsMs, logoKey } from '@/lib/symbol-logos'
 
+/** Where an asset's logo is. An empty symbol asks nothing. */
 export function useSymbolLogo(
   symbol: string,
   assetClass?: string,
@@ -14,11 +15,14 @@ export function useSymbolLogo(
   const { pluginManager, pluginsReady } = usePairlens()
   const name = symbol.toLowerCase()
   const cls = assetClass ?? 'crypto'
-  const keptAs = `${cls}:${name}`
+  const keptAs = logoKey(symbol, assetClass)
 
   const { data } = useQuery({
     queryKey: ['symbol-logo', name, cls],
     queryFn: async () => {
+      // A list of coins may have said it since this row was drawn.
+      const known = keptLogo(keptAs)
+      if (known) return known.url
       const params: Record<string, unknown> = { symbol }
       if (assetClass) params['assetClass'] = assetClass
       const result = (await pluginManager.execute(

@@ -66,8 +66,9 @@ export function PairAvatar({
     market,
   )
   const ticker = tokenTicker(base, pinned).label
-  const resolvedUrl = useSymbolLogo(ticker, assetClass)
-  const logoUrl = logoUrlProp ?? resolvedUrl
+  // Whoever was told where the logo is does not ask for it again.
+  const resolvedUrl = useSymbolLogo(logoUrlProp ? '' : ticker, assetClass)
+  const logoUrl = logoUrlProp || resolvedUrl
   const [imgError, setImgError] = useState(false)
 
   const showLogo = logoUrl && !imgError
