@@ -1,10 +1,11 @@
 ---
 title: Agent interfaces
+searchTitle: 'AI agents: chart MCP tools, CLI and bots'
 description: 'Every way an AI agent can drive Pairlens: the in-app assistant, the chart MCP tools, the headless CLI, and deployed Python bots. What each can do, and where the trading boundary sits.'
 group: builders
 order: 2
 eyebrow: For builders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 6 min read
 ---
 
@@ -145,6 +146,16 @@ execution without either a human confirming it or you explicitly arming an
 unattended path with your own hands. Risk limits are enforced in the order path
 itself, below every one of these surfaces, so the guarantee holds no matter
 which one is driving. See [risk guardrails](/docs/risk-guardrails).
+
+## Point an agent at these docs
+
+Every page here also exists as plain Markdown. Add `.md` to its address:
+[/docs/cli-reference.md](https://pairlens.finance/docs/cli-reference.md) is the
+CLI reference without the page around it. Two more files cover the whole site:
+
+- [/llms.txt](https://pairlens.finance/llms.txt) is the map, one line per page
+- [/llms-full.txt](https://pairlens.finance/llms-full.txt) is every docs page in
+  one file
 
 ## Where to next
 

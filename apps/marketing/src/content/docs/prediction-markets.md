@@ -1,5 +1,6 @@
 ---
 title: Prediction markets
+searchTitle: 'Prediction markets: Kalshi and Polymarket'
 description: Contracts that pay $1 if something happens, so their price reads as a probability. What that means, how to read the payout, and how to trade Kalshi and Polymarket events from Pairlens.
 group: traders
 parent: trading

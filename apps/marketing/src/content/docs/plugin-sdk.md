@@ -1,5 +1,6 @@
 ---
 title: Plugin SDK
+searchTitle: Plugin SDK for a trading terminal
 description: Extend Pairlens with capability-based plugins for connectors, AI providers, panels, indicators, and themes, running sandboxed and signed.
 group: builders
 order: 1

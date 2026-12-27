@@ -1,5 +1,6 @@
 ---
 title: Build a workflow
+searchTitle: Bracket orders with stop and take-profit
 description: Bracket orders, explained and then built. Wire an entry, a take-profit, a stop-loss and conditional branches into one reusable chain you fire from the order ticket.
 group: traders
 parent: automation

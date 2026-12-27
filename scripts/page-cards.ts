@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 //
-// Takes the picture that a link shows when it is shared, for the page of a
-// plugin and for the pages under /charts: the first screen of that page, cut
-// down to its name and what it is about. Run with:
+// Takes the picture that a link shows when it is shared, for the main pages, for
+// the page of a plugin and for the pages under /charts: the first screen of that
+// page, cut down to its name and what it is about. Run with:
 //
 //   bun run build:marketing
 //   bun scripts/page-cards.ts [slug ...]
 //
-// It writes apps/marketing/public/og/plugins/<slug>.png and
-// apps/marketing/public/og/charts/<slug>.png, committed artifacts. A plugin
+// It writes apps/marketing/public/og/<page>.png, og/plugins/<slug>.png and
+// og/charts/<slug>.png, committed artifacts. A plugin
 // without one is shared with the picture of the site, so nothing
 // breaks when a new plugin arrives before somebody runs this.
 //
@@ -47,6 +47,55 @@ const CARD = `
   .catalog-room { margin-top: 0; }
 `
 
+/** The main pages open each in a way of their own, so all that stays is the
+ * question and its answer, at the bottom of the colour they stand on. */
+const TITLE_CARD = `
+  .card-ground { position: fixed !important; inset: 0; z-index: 9; }
+  .card-ground h1 {
+    position: fixed; inset: auto 60px 44px; z-index: 10;
+    display: block; margin: 0; padding: 0; text-align: left;
+  }
+  .card-ground h1 .pds-bubble {
+    max-width: none; font-size: 44px; white-space: nowrap;
+  }
+  .card-ground h1 .pds-answer {
+    display: block; margin: 26px 0 0; width: auto; line-height: 0.98;
+  }
+`
+
+/** Leaves the title and the logo of a page, and makes the answer as large as it
+ * can be. Runs in the page. */
+function onlyTheTitle() {
+  const title = document.querySelector('h1')!
+  const ground = title.closest('.pds-field')!
+  ground.classList.add('card-ground')
+  for (let at: Element = title; at !== document.body; at = at.parentElement!)
+    for (const other of at.parentElement!.children)
+      if (other !== at && !other.querySelector('.pds-header-logo, .pds-header'))
+        if (!other.matches('.pds-header, script, style, link'))
+          (other as HTMLElement).style.setProperty(
+            'display',
+            'none',
+            'important',
+          )
+  // The page of the AI says it in letters of another size, and once more for
+  // whoever cannot see them.
+  const answer = title.querySelector<HTMLElement>('.pds-answer, .pds-hidden')!
+  answer.className = 'pds-answer'
+  for (const twin of title.querySelectorAll('[aria-hidden]')) twin.remove()
+  // How many plugins there are is true for a week. A picture stays for months.
+  const counted = /^\s*\d+\s+(\w)/.exec(answer.textContent)
+  if (counted)
+    answer.textContent = answer.textContent.replace(
+      counted[0],
+      counted[1].toUpperCase(),
+    )
+  for (let size = 170; size > 60; size -= 2) {
+    answer.style.setProperty('font-size', `${size}px`, 'important')
+    if (answer.scrollWidth <= 1080 && answer.offsetHeight <= 330) break
+  }
+}
+
 const { chromium } = createRequire(
   join(repoRoot, 'apps/terminal/package.json'),
 )('@playwright/test') as { chromium: BrowserType }
@@ -61,8 +110,20 @@ function pagesIn(
     .map(({ name }) => ({ path: `/${folder}/${name}/`, slug: name, to }))
 }
 
+/** The pages of the top bar and the footer that have a title of their own. */
+const MAIN = [
+  'affiliates',
+  'ai',
+  'browser',
+  'charts',
+  'install',
+  'licensing',
+  'plugins',
+]
+
 const asked = process.argv.slice(2)
 const queue = [
+  ...MAIN.map((slug) => ({ path: `/${slug}/`, slug, to: '' })),
   ...pagesIn('plugins'),
   ...pagesIn('plugins/community', 'plugins'),
   ...pagesIn('charts'),
@@ -94,6 +155,10 @@ async function work() {
     await page.goto(new URL(next.path, server.url).href)
     await page.addStyleTag({ content: CARD })
     await page.evaluate(() => document.fonts.ready)
+    if (next.to === '') {
+      await page.addStyleTag({ content: TITLE_CARD })
+      await page.evaluate(onlyTheTitle)
+    }
     const png = await sharp(await page.screenshot())
       .png({ palette: true, colours: 128, effort: 10 })
       .toBuffer()

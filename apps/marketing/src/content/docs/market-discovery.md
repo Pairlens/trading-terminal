@@ -1,5 +1,6 @@
 ---
 title: Market discovery
+searchTitle: 'Find markets: search and watchlists'
 description: How to find something to trade among tens of thousands of markets. Search, watchlists, the per-asset-class Discovery boards, new listings, and the one privacy switch worth knowing about.
 group: traders
 parent: market-data

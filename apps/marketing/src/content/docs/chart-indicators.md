@@ -1,5 +1,6 @@
 ---
 title: Indicators
+searchTitle: Trading indicators for beginners
 description: What an indicator actually is, which ones are worth your time as a beginner, and how the indicators panel, their settings and templates work across 91 built-ins.
 group: traders
 parent: chart-panel

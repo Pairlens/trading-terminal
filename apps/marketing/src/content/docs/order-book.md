@@ -1,5 +1,6 @@
 ---
 title: The order book
+searchTitle: How to read an order book
 description: 'What an order book actually is, how bids and asks meet in the middle, and how to read the Pairlens book: grouping, size versus value, the depth bars, the spread, and the pressure gauge.'
 group: traders
 parent: market-data

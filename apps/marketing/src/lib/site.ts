@@ -10,6 +10,7 @@ export const SITE = {
     'Trade crypto, US stocks and more with your choice of AI. Your exchange keys stay on your device. The code is public. Pairlens adds no commission.',
   url: 'https://pairlens.finance',
   repo: 'https://github.com/Pairlens/trading-terminal',
+  github: 'https://github.com/Pairlens',
   chartsRepo: 'https://github.com/Pairlens/fast-financial-charts',
   /**
    * The hosted terminal, and the site's first call to action: every "Launch in
@@ -27,8 +28,7 @@ export const NAV = [
   { label: 'Plugins', href: '/plugins' },
   { label: 'Charts', href: '/charts' },
   { label: 'Licensing', href: '/licensing' },
-  // Deep-link straight to the quickstart: /docs is a static meta-refresh
-  // redirect page, and routing through it flashes a blank page mid-navigation.
+  // Straight to the quickstart: /docs only redirects there.
   { label: 'Docs', href: '/docs/quickstart' },
 ] as const
 

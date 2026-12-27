@@ -13,7 +13,10 @@ import DocsSidebar from '@/components/docs/DocsSidebar.astro'
 import DocsTOC from '@/components/docs/DocsTOC.astro'
 import SiteLayout from '@/layouts/SiteLayout.astro'
 import type { NavGroup } from '@/lib/docs'
-import { groupLabel, longDate, readingTime } from '@/lib/docs'
+import { isoDate, longDate } from '@/lib/doc-dates'
+import { groupLabel, readingTime } from '@/lib/docs'
+import { ORGANIZATION, breadcrumbJsonLd, shortDescription } from '@/lib/seo'
+import { SITE } from '@/lib/site'
 
 interface PageMeta {
   id: string
@@ -24,6 +27,8 @@ interface PageMeta {
 
 interface Props {
   title: string
+  /** The words somebody would search for, for the tab and a page of results. */
+  searchTitle?: string
   description: string
   eyebrow?: string
   group?: string
@@ -40,6 +45,7 @@ interface Props {
 
 const {
   title,
+  searchTitle = title,
   description,
   eyebrow,
   group = '',
@@ -55,6 +61,24 @@ const {
 /** The docs have no cover of their own: the quickstart is the way in. */
 const home = currentId === 'quickstart'
 const href = `/docs/${currentId}`
+
+const modified = updated && isoDate(updated)
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: title,
+    description,
+    url: `${SITE.url}${href}`,
+    ...(modified && { dateModified: modified }),
+    author: { '@type': 'Organization', '@id': ORGANIZATION, name: SITE.name },
+    isAccessibleForFree: true,
+  },
+  breadcrumbJsonLd([
+    { name: 'Docs', path: '/docs/quickstart' },
+    { name: title, path: href },
+  ]),
+]
 
 const section = pages.filter((page) => page.group === group)
 const place = section.findIndex(({ id }) => id === currentId) + 1
@@ -77,8 +101,11 @@ const titleSize = title.length > 24 ? 84 : title.length > 14 ? 104 : 136
 ---
 
 <SiteLayout
-  title={`${title} · Pairlens Docs`}
-  description={description}
+  title={`${searchTitle} · Pairlens Docs`}
+  description={shortDescription(description)}
+  modified={modified}
+  markdown={`${href}.md`}
+  jsonLd={jsonLd}
   mode="light"
   themeColor="#53cae1"
 >

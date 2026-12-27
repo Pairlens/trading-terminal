@@ -1,5 +1,6 @@
 ---
 title: Paper trading
+searchTitle: 'Paper trading: practise without money'
 description: Practising without money at risk. The three kinds of paper trading in Pairlens, what each one actually simulates, and the one thing none of them can model.
 group: traders
 parent: trading

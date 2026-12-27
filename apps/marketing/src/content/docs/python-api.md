@@ -1,5 +1,6 @@
 ---
 title: Python API reference
+searchTitle: Python API for trading indicators
 description: The full Python API for custom trading indicators in Pairlens, covering every builder, the compute context, and the 82 functions in pairlens.ta.
 group: traders
 parent: python-scripts

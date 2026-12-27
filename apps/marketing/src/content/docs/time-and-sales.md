@@ -1,5 +1,6 @@
 ---
 title: Time and sales
+searchTitle: How to read time and sales
 description: The tape is the record of trades that already happened. What the side column really means, how to spot one big order walking the book, and why the tape is the one panel nobody can fake.
 group: traders
 parent: market-data

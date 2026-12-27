@@ -1,5 +1,6 @@
 ---
 title: Automation
+searchTitle: 'Automate trading: alerts, workflows, bots'
 description: Three ways to stop watching a screen. Alerts tell you when something happens, workflows attach exits to an entry, and bots make the decision themselves.
 group: traders
 order: 7

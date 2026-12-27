@@ -1,5 +1,6 @@
 ---
 title: Keyboard shortcuts
+searchTitle: Keyboard shortcuts for trading
 description: Every shortcut in the terminal, on macOS, Windows and Linux, plus the two alternative keymaps and how to rebind anything you do not like.
 group: reference
 order: 3

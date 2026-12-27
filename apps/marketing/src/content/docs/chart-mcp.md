@@ -1,5 +1,6 @@
 ---
 title: The MCP tool surface
+searchTitle: MCP chart tools for AI agents
 description: 52 deterministic tools that let an AI agent drive a Fast Financial Chart the way a user does, with a generated schema and runtime validation.
 group: builders
 parent: charts

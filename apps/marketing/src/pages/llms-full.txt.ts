@@ -5,26 +5,12 @@
 // /llms.txt, which is the short map). Ordered to match the sidebar nav.
 import { getCollection } from 'astro:content'
 import type { APIRoute } from 'astro'
-import { flattenDocs } from '@/lib/docs'
-import { plainMarkdown } from '@/lib/plain-markdown'
+import { docMarkdown, flattenDocs } from '@/lib/docs'
 import { SITE } from '@/lib/site'
 
 export const GET: APIRoute = async () => {
   const docs = await getCollection('docs')
-  const ordered = flattenDocs(docs)
-
-  const sections = ordered.map((doc) => {
-    const header = [
-      `# ${doc.data.title}`,
-      '',
-      `> ${doc.data.description}`,
-      '',
-      `Canonical URL: ${SITE.url}/docs/${doc.id}`,
-      '',
-    ].join('\n')
-    const bodyText = plainMarkdown(doc.body ?? '')
-    return `${header}\n${bodyText}\n`
-  })
+  const sections = flattenDocs(docs).map(docMarkdown)
 
   const body = [
     `# ${SITE.name}: full documentation`,

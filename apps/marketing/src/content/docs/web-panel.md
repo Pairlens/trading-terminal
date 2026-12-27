@@ -1,5 +1,6 @@
 ---
 title: The Web panel
+searchTitle: A web browser beside your chart
 description: X, Reddit, YouTube or any website next to your chart, on the coin you are trading. How it follows the chart, how to keep a video running, and what websites can and cannot see.
 group: traders
 parent: workspaces

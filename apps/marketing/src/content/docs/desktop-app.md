@@ -1,5 +1,6 @@
 ---
 title: Desktop app
+searchTitle: Desktop app for Mac, Windows and Linux
 description: The free desktop app for macOS, Windows and Linux. Why it is the safest place for live-trading keys, the venues only it can reach, and how updates work.
 group: get-started
 order: 4

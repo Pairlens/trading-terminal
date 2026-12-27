@@ -1,5 +1,6 @@
 ---
 title: Cross-venue pricing
+searchTitle: Compare prices across crypto exchanges
 description: The same asset trades at a different price on every exchange. The Multi-Price panel shows all of them at once, ranked, with an honest note about why the gap is harder to capture than it looks.
 group: traders
 parent: market-data

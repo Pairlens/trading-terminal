@@ -1,5 +1,6 @@
 ---
 title: Connect an exchange
+searchTitle: 'Exchange API keys: what to allow'
 description: What an API key is, which permissions to grant and which to refuse, and where your key lives once Pairlens has it. Covers exchanges, brokers, wallets and prediction venues.
 group: traders
 parent: trading

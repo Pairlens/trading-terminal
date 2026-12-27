@@ -1,5 +1,6 @@
 ---
 title: Research
+searchTitle: AI research on stocks, coins and markets
 description: Ask about a company, a coin, an NFT collection, a whole sector or a topic, and get an answer built from your own market data and pages you can check. Every report says how long it holds and tells you when it no longer does.
 group: traders
 parent: ai-copilot

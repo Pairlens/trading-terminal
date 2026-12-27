@@ -1,5 +1,6 @@
 ---
 title: The chart
+searchTitle: How to read a candlestick chart
 description: 'How to read a candle, what a timeframe really changes, and everything the Pairlens chart panel does: 16 chart types, log and percentage scales, bar replay, symbol comparison, screenshots and CSV export.'
 group: traders
 order: 1

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // What a search engine reads about the page of a plugin.
 import type { PluginPage } from './page'
-import { faqJsonLd } from '@/lib/seo'
+import { breadcrumbJsonLd, faqJsonLd } from '@/lib/seo'
 import { SITE } from '@/lib/site'
 
 export function jsonLdOf(
@@ -19,7 +19,7 @@ export function jsonLdOf(
       name: `${page.name} for Pairlens`,
       alternateName: page.fullName,
       description: page.description,
-      url: at(`${page.address}/`),
+      url: at(page.address),
       image: at(image),
       applicationCategory: 'FinanceApplication',
       operatingSystem: page.desktopOnly
@@ -37,19 +37,10 @@ export function jsonLdOf(
           }
         : { '@type': 'Organization', name: SITE.name, url: at('/') },
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { name: 'Plugins', path: '/plugins/' },
-        { name: page.name, path: `${page.address}/` },
-      ].map(({ name: label, path }, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: label,
-        item: at(path),
-      })),
-    },
+    breadcrumbJsonLd([
+      { name: 'Plugins', path: '/plugins' },
+      { name: page.name, path: page.address },
+    ]),
     faqJsonLd(page.faq),
   ]
 }

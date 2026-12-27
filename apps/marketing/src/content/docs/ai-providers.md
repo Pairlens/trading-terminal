@@ -1,5 +1,6 @@
 ---
 title: Connect your AI
+searchTitle: Connect ChatGPT, Claude or a local AI
 description: The assistant is free and runs on an AI you bring. Use your ChatGPT plan, sign in with OpenRouter, paste an API key, or point it at a model on your own machine. Setup, costs, choosing a model and its effort, and where the key is kept.
 group: traders
 parent: ai-copilot
