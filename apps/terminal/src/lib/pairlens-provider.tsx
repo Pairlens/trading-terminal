@@ -45,6 +45,7 @@ import { notificationStep, workflowStep } from '@/lib/steps/step-chunks'
 import { api, appServerUrl, getSessionToken } from '@/lib/api'
 import { hasAppServer } from '@/lib/auth-client'
 import { useOptimisticSession } from '@/lib/session'
+import { sayBoardsReplaced } from '@/lib/sync/say-boards-replaced'
 import { SyncCoordinator } from '@/lib/sync/sync-coordinator'
 import {
   DynamicPaneRegistry,
@@ -765,10 +766,14 @@ export function PairlensProvider({
   // SyncCoordinator — singleton, bridges localStorage writes to App Server
   const coordinatorRef = useRef<SyncCoordinator | null>(null)
   if (!coordinatorRef.current && hasAppServer) {
-    coordinatorRef.current = new SyncCoordinator(appServerUrl, async () => {
-      const token = await getSessionToken()
-      return typeof token === 'string' ? token : null
-    })
+    coordinatorRef.current = new SyncCoordinator(
+      appServerUrl,
+      async () => {
+        const token = await getSessionToken()
+        return typeof token === 'string' ? token : null
+      },
+      { onBoardsReplaced: sayBoardsReplaced },
+    )
   }
 
   // Wire session changes to the coordinator for pull-and-merge on login

@@ -6,7 +6,7 @@ group: traders
 parent: chart-panel
 order: 1
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 27 DEC 2026
 readTime: 6 min read
 ---
 
@@ -151,7 +151,8 @@ hand. Worth knowing before you reach for the wider option to tidy a busy chart.
 Drawings are saved per pair alongside the rest of your chart state. Close the
 app, come back next week, and your levels are where you left them. Local by
 default, synced across devices when you are signed in, which is why a level you
-drew on your phone is on your laptop.
+drew on your phone is on your laptop. Draw on the same pair on both and you keep
+the drawings of both. Delete one and it is gone from the other device too.
 
 ## Custom shapes
 

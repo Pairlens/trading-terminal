@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}}現在是獨立的面板",
     "paneAdded": "已新增{{pane}}",
     "boardOpened": "已開啟{{board}}",
-    "boardChanged": "版面已變更"
+    "boardChanged": "版面已變更",
+    "boardsReplaced": "已用你帳號中的版面取代這台裝置上的版面"
   },
   "aiSwitch": {
     "title": "由誰回答",

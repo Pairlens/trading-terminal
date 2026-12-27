@@ -32,8 +32,14 @@ import {
   withCompareHues,
 } from '@/lib/drawing-look'
 import { useIdeaPriceLines } from '@/hooks/use-idea-price-lines'
-import { loadDrawingsForKey, saveDrawingsForKey } from '@/lib/saved-drawings'
+import {
+  DRAWINGS_KEY,
+  loadDrawingsForKey,
+  saveDrawingsForKey,
+  withUnsavedDrawings,
+} from '@/lib/saved-drawings'
 import { emitWrite, onHydrate, onWrite } from '@/lib/sync/sync-channel'
+import { printOf } from '@/lib/value-print'
 import {
   chartBucketMs,
   classScopedChartKey,
@@ -77,7 +83,8 @@ import { STORAGE_PREFIX, usePersistedState } from '@/hooks/use-persisted-state'
 const toChartTimeframe = (timeframe: string): Timeframe =>
   timeframe as Timeframe
 
-const INDICATORS_STORAGE_KEY = 'pairlens:terminal.indicators'
+const INDICATORS_KEY = 'terminal.indicators'
+const INDICATORS_STORAGE_KEY = `pairlens:${INDICATORS_KEY}`
 
 function loadIndicatorsForPair(pairKey: string): Array<IndicatorInstanceInput> {
   try {
@@ -104,13 +111,14 @@ function saveIndicatorsForPair(
     const map: Record<string, Array<IndicatorInstanceInput>> = stored
       ? JSON.parse(stored)
       : {}
+    if (printOf(map[pairKey] ?? []) === printOf(indicators)) return
     if (indicators.length > 0) {
       map[pairKey] = indicators
     } else {
       delete map[pairKey]
     }
     localStorage.setItem(INDICATORS_STORAGE_KEY, JSON.stringify(map))
-    emitWrite('terminal.indicators', map)
+    emitWrite(INDICATORS_KEY, map)
   } catch {
     // Ignore storage errors
   }
@@ -512,9 +520,17 @@ export function useChartTerminalState(
     },
     [],
   )
-  const [activeIndicators, setActiveIndicators] = useState<
-    Array<IndicatorInstanceInput>
-  >(() => loadIndicatorsForPair(chartStorageKey))
+  // The list as it was read, by identity: saving it again is not a change, and
+  // by then the account may have put a newer one in its place.
+  const readIndicatorsRef = useRef<Array<IndicatorInstanceInput> | null>(null)
+  const readIndicators = (): Array<IndicatorInstanceInput> => {
+    readIndicatorsRef.current = loadIndicatorsForPair(chartStorageKey)
+    return readIndicatorsRef.current
+  }
+  const [activeIndicators, setActiveIndicators] =
+    useState<Array<IndicatorInstanceInput>>(readIndicators)
+  /** Goes up when the account has other indicators for this chart. */
+  const [indicatorsArrived, setIndicatorsArrived] = useState(0)
   // The set as of the last commit, for the actions below: they are handed to
   // surfaces that outlive a render, and must not change identity with it.
   const activeIndicatorsRef = useRef(activeIndicators)
@@ -642,7 +658,7 @@ export function useChartTerminalState(
     // Handle indicator persistence on pair change
     if (prevIndicatorPairRef.current !== pairKey) {
       prevIndicatorPairRef.current = pairKey
-      setActiveIndicators(loadIndicatorsForPair(chartStorageKey))
+      setActiveIndicators(readIndicators())
       setCompareSymbols(loadCompareSymbolsForPair(chartStorageKey))
     }
     // Compare seeds are per market/pair/timeframe — always refetch on switch.
@@ -891,8 +907,10 @@ export function useChartTerminalState(
 
   // Debounced save — drag interactions emit a drawingsChange per pointermove,
   // so writes trail the last change instead of hitting localStorage per move.
+  const shownDrawingsRef = useRef<Array<DrawingObject>>([])
   const handleDrawingsChange = useCallback(
     (drawings: Array<DrawingObject>) => {
+      shownDrawingsRef.current = drawings
       refreshDrawingHistory()
       if (!drawingsPersistReadyRef.current) return
       const key = drawingsScopeKeyRef.current
@@ -911,6 +929,38 @@ export function useChartTerminalState(
     [refreshDrawingHistory],
   )
 
+  // Drawn on this chart in another window or on another device. A chart that
+  // went on without it would delete it with the next line somebody draws here.
+  useEffect(() => {
+    return onHydrate((hydratedKey) => {
+      if (hydratedKey !== DRAWINGS_KEY) return
+      const chart = chartRef.current
+      const key = drawingsScopeKeyRef.current
+      const applied = appliedDrawingsRef.current
+      // Not restored yet: that reads what is saved by then.
+      if (!chart || applied?.chart !== chart || applied.key !== key) return
+
+      const pending = drawingsSaveTimerRef.current
+      const drawings = withUnsavedDrawings(
+        loadDrawingsForKey(key),
+        pending?.key === key ? pending.drawings : undefined,
+      )
+      if (printOf(drawings) === printOf(shownDrawingsRef.current)) return
+      drawingsPersistReadyRef.current = false
+      chart.executeCommand({
+        type: 'setDrawings',
+        payload: { drawings, resetHistory: true },
+      })
+      drawingsPersistReadyRef.current = true
+      refreshDrawingHistory()
+      if (pending?.key === key) {
+        clearTimeout(pending.timer)
+        drawingsSaveTimerRef.current = null
+        saveDrawingsForKey(key, drawings)
+      }
+    })
+  }, [refreshDrawingHistory])
+
   // Flush a pending debounced save on unmount so the last edit isn't lost.
   useEffect(() => {
     return () => {
@@ -925,8 +975,21 @@ export function useChartTerminalState(
 
   // Persist indicator changes to localStorage
   useEffect(() => {
+    if (activeIndicators === readIndicatorsRef.current) return
     saveIndicatorsForPair(chartStorageKeyRef.current, activeIndicators)
   }, [activeIndicators])
+
+  // Two windows may show different indicators on the same pair, so this only
+  // listens to the account.
+  useEffect(() => {
+    return onHydrate((hydratedKey, _, source) => {
+      if (hydratedKey !== INDICATORS_KEY || source !== 'account') return
+      const saved = loadIndicatorsForPair(chartStorageKeyRef.current)
+      if (printOf(saved) === printOf(activeIndicatorsRef.current)) return
+      appliedIndicatorsRef.current = null
+      setIndicatorsArrived((times) => times + 1)
+    })
+  }, [])
 
   // Persist compare symbol changes to localStorage
   useEffect(() => {
@@ -1124,7 +1187,7 @@ export function useChartTerminalState(
     }
 
     setActiveIndicators(restoredIndicators)
-  }, [seedCandles, pairKey, chartStorageKey, chartEpoch])
+  }, [seedCandles, pairKey, chartStorageKey, chartEpoch, indicatorsArrived])
 
   // ── Pan-left history backfill (TradingView-style infinite scroll) ──
   //

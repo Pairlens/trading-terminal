@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}} ora è un pannello a sé",
     "paneAdded": "Pannello aggiunto: {{pane}}",
     "boardOpened": "{{board}} aperta",
-    "boardChanged": "La dashboard è cambiata"
+    "boardChanged": "La dashboard è cambiata",
+    "boardsReplaced": "Le dashboard del tuo account hanno sostituito quelle di questo dispositivo"
   },
   "aiSwitch": {
     "title": "Chi risponde",

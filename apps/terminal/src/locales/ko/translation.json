@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}}이(가) 별도 패널이 되었습니다",
     "paneAdded": "{{pane}} 추가함",
     "boardOpened": "{{board}} 열림",
-    "boardChanged": "보드를 바꿨습니다"
+    "boardChanged": "보드를 바꿨습니다",
+    "boardsReplaced": "이 기기의 보드를 계정의 보드로 바꿨습니다"
   },
   "aiSwitch": {
     "title": "누가 답하나요",

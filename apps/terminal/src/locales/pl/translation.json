@@ -8504,7 +8504,8 @@
     "paneOnItsOwn": "{{pane}} to teraz osobny panel",
     "paneAdded": "Dodano: {{pane}}",
     "boardOpened": "Otwarto: {{board}}",
-    "boardChanged": "Zmieniono układ"
+    "boardChanged": "Zmieniono układ",
+    "boardsReplaced": "Układy z Twojego konta zastąpiły te na tym urządzeniu"
   },
   "aiSwitch": {
     "title": "Kto odpowiada",

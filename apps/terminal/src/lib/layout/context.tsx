@@ -18,9 +18,10 @@ import {
   layoutReducer,
   sameBoard,
 } from './reducer'
+import { isSameArrangement } from './arrangement'
 import { MOVE_KIND, findPane } from './moves'
-import { loadLayout, saveLayoutDebounced } from './persistence'
-import { normalizeLayout } from './utils'
+import { loadLayout, saveFirstLayout, saveLayoutDebounced } from './persistence'
+import { isValidLayout, normalizeLayout } from './utils'
 import { useWorkspace } from './workspace-context'
 import { usePaneRegistry } from './pane-registry'
 import { LayoutAssistantSurface } from './layout-assistant-surface'
@@ -33,6 +34,7 @@ import { track } from '@/lib/analytics-events'
 import i18n from '@/lib/i18n'
 import { localizedText } from '@/lib/plugin-text'
 import { MESSAGE_UNDO_MS, say } from '@/lib/messages'
+import { onHydrate } from '@/lib/sync/sync-channel'
 import { webTabName } from '@/lib/web-panel/tab-name'
 import {
   reportLayoutSnapshot,
@@ -315,6 +317,25 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     },
     [],
   )
+
+  // The same board, arranged on another device. Before the save below, which
+  // would otherwise put the one from before the account answered over it.
+  useEffect(() => {
+    const show = (next: TerminalLayout) => {
+      if (isSameArrangement(layoutRef.current, next)) return
+      rawDispatch({ type: 'APPLY_PRESET', layout: next })
+    }
+    // It may have arrived while this one was being drawn.
+    show(loadLayout(workspaceRef.current))
+    // A first board is saved at once. The save below waits for a moment, and
+    // would take what somebody changes in it for the board they started with.
+    saveFirstLayout(normalizeLayout(layoutRef.current), workspace.storageKey)
+    return onHydrate((key, value, source) => {
+      if (source !== 'account') return
+      if (`pairlens:${key}` !== workspace.storageKey) return
+      if (isValidLayout(value)) show(value)
+    })
+  }, [workspace.storageKey])
 
   // Persist layout changes
   useEffect(() => {

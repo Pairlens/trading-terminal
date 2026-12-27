@@ -6,8 +6,11 @@
  * Tier 1 (preferences): batched into a single PUT /api/user/config with
  * per-key timestamps for last-write-wins merge.
  *
- * Tier 2 (structured data): individual debounced PUTs per key to existing
- * workspace / chart-state endpoints.
+ * Tier 2 (structured data): one debounced PUT per collection.
+ *
+ * Boards, workspaces, drawings and indicators are neither: see
+ * ./account-copy. They are compared with the account's copy whenever this
+ * device changes one, starts, or is looked at again after a while.
  *
  * All reads remain local — sync is a background side-effect.
  *
@@ -30,6 +33,11 @@ import {
   subscribeCloudSyncPreferences,
 } from './sync-preferences'
 import { emitHydrate, onWrite } from './sync-channel'
+import { noteChangedHere, settle } from './account-copy'
+import { boardsCopy, isBoard, isBoardKey } from './boards'
+import { chartMarksCopy, isChartMarksKey } from './chart-marks'
+import type { AccountCopy } from './account-copy'
+import type { Items } from './two-sides'
 import type { SyncDomainId } from './sync-domains'
 import { handleUnauthorized } from '@/lib/api'
 import { appServerFetch } from '@/lib/app-server-fetch'
@@ -47,6 +55,11 @@ export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error'
 
 const TIER1_DEBOUNCE_MS = 1500
 const TIER2_DEBOUNCE_MS = 800
+/** Reads before it writes, so it waits for somebody to be done dragging. */
+const SETTLE_DEBOUNCE_MS = 2000
+/** Two devices that are both open: how old the answer may be on coming back. */
+const SETTLE_AGAIN_MS = 5 * 60_000
+const SETTLE_TIMEOUT_MS = 30_000
 const TS_PREFIX = 'pairlens:sync-ts:'
 
 /**
@@ -108,21 +121,6 @@ function publishStatus(status: SyncStatus): void {
 // ── Structured collection helpers ─────────────────────────────────────
 
 type SyncedItem = { id: string; updatedAt?: number } & Record<string, unknown>
-
-function readLocalRecord(key: string): Record<string, unknown> {
-  try {
-    const raw = localStorage.getItem(`pairlens:${key}`)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return parsed as Record<string, unknown>
-      }
-    }
-  } catch {
-    // Corrupted local data — treat as empty
-  }
-  return {}
-}
 
 function readLocalArray(key: string): Array<SyncedItem> {
   try {
@@ -331,6 +329,39 @@ function writeAssistantMerge(merged: Array<SyncedItem>): void {
   }
 }
 
+// ── Boards and chart marks ────────────────────────────────────────────
+
+type SettledDomain = 'workspaces' | 'charts'
+
+const COPIES: Record<SettledDomain, AccountCopy> = {
+  workspaces: boardsCopy,
+  charts: chartMarksCopy,
+}
+
+function settledDomainOf(key: string): SettledDomain | null {
+  if (isBoardKey(key)) return 'workspaces'
+  return isChartMarksKey(key) ? 'charts' : null
+}
+
+/** Whether a version before the comparing one synced this device. */
+function hasSyncedBefore(): boolean {
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i)
+    if (key?.startsWith(TS_PREFIX) && isTier1(key.slice(TS_PREFIX.length))) {
+      return true
+    }
+  }
+  return false
+}
+
+export type SyncCoordinatorOptions = {
+  /**
+   * Boards somebody arranged on this device that gave way to the account's.
+   * `putBack` makes them the newest again, here and in the account.
+   */
+  onBoardsReplaced?: (putBack: () => void) => void
+}
+
 /**
  * The live coordinator, for surfaces that need its status without a prop
  * chain (the Cloud Sync settings section). Null in standalone builds, where
@@ -352,8 +383,17 @@ export class SyncCoordinator {
   private unsubWrite: (() => void) | null = null
   private unsubPreferences: (() => void) | null = null
   private enabledDomains: Set<SyncDomainId>
+  private options: SyncCoordinatorOptions
+  private settleTimers = new Map<SettledDomain, ReturnType<typeof setTimeout>>()
+  private settledAt = new Map<SettledDomain, number>()
+  private syncedBefore = false
 
-  constructor(appServerUrl: string, getToken: () => Promise<string | null>) {
+  constructor(
+    appServerUrl: string,
+    getToken: () => Promise<string | null>,
+    options: SyncCoordinatorOptions = {},
+  ) {
+    this.options = options
     this.appServerUrl = appServerUrl.replace(/\/+$/, '')
     this.getToken = getToken
     this.enabledDomains = enabledSyncDomains()
@@ -370,6 +410,11 @@ export class SyncCoordinator {
       this.applyDomainFlags(source === 'write')
     })
 
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onLookedAt)
+      window.addEventListener('focus', this.onLookedAt)
+    }
+
     activeCoordinator = this
   }
 
@@ -377,6 +422,11 @@ export class SyncCoordinator {
   async setSession(userId: string | null): Promise<void> {
     this.userId = userId
     if (!userId) return
+    // Asked before the preferences below arrive and leave their stamps.
+    this.syncedBefore = hasSyncedBefore()
+    // The board on the screen is what somebody is waiting for, so it does not
+    // queue behind the rest.
+    const settled = this.settleAll(['workspaces', 'charts'])
     // Paused means paused in both directions: with nothing that could hydrate,
     // the GET would pull the whole preferences blob down only for
     // applyRemoteEntries to discard every entry.
@@ -387,6 +437,7 @@ export class SyncCoordinator {
     if (this.enabledDomains.has('assistant')) {
       await this.pullAssistantConversations()
     }
+    await settled
   }
 
   /**
@@ -404,8 +455,15 @@ export class SyncCoordinator {
 
   /** Mark a key as dirty — schedule sync. */
   markDirty(key: string, value: unknown): void {
-    if (!this.userId) return
     if (isBlocked(key)) return
+    const settledDomain = settledDomainOf(key)
+    if (settledDomain) {
+      // Also signed out or switched off: it says which side is newer later on.
+      if (settledDomain === 'workspaces') noteChangedHere(key)
+      this.scheduleSettle(settledDomain)
+      return
+    }
+    if (!this.userId) return
 
     const domain = domainForSyncKey(key)
     if (domain && !this.enabledDomains.has(domain)) {
@@ -429,6 +487,13 @@ export class SyncCoordinator {
     if (this.tier1Timer) clearTimeout(this.tier1Timer)
     for (const t of this.tier2Timers.values()) clearTimeout(t)
     this.tier2Timers.clear()
+    for (const t of this.settleTimers.values()) clearTimeout(t)
+    this.settleTimers.clear()
+    this.userId = null
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.onLookedAt)
+      window.removeEventListener('focus', this.onLookedAt)
+    }
     if (activeCoordinator === this) {
       activeCoordinator = null
       // Nothing is transporting anything any more; a lingering 'syncing' would
@@ -478,6 +543,75 @@ export class SyncCoordinator {
         this.tier2Timers.delete(key)
       }
     }
+    if (id === 'workspaces' || id === 'charts') {
+      clearTimeout(this.settleTimers.get(id))
+      this.settleTimers.delete(id)
+    }
+  }
+
+  // ── Boards and chart marks ───────────────────────────────────────
+
+  private scheduleSettle(domain: SettledDomain): void {
+    if (!this.userId || !this.enabledDomains.has(domain)) return
+    clearTimeout(this.settleTimers.get(domain))
+    this.settleTimers.set(
+      domain,
+      setTimeout(() => {
+        this.settleTimers.delete(domain)
+        void this.settleAll([domain])
+      }, SETTLE_DEBOUNCE_MS),
+    )
+  }
+
+  /** Never rejects: what went wrong is the status. */
+  private async settleAll(
+    domains: ReadonlyArray<SettledDomain>,
+  ): Promise<void> {
+    const userId = this.userId
+    const due = domains.filter((id) => this.enabledDomains.has(id))
+    if (!userId || due.length === 0) return
+    this.setStatus('syncing')
+    const results = await Promise.allSettled(
+      due.map(async (domain) => {
+        this.settledAt.set(domain, Date.now())
+        const lost = await settle(COPIES[domain], {
+          userId,
+          syncedBefore: this.syncedBefore,
+          allowed: () =>
+            this.userId === userId && this.enabledDomains.has(domain),
+          fetch: (path, init) =>
+            this.fetch(path, {
+              ...init,
+              signal: AbortSignal.timeout(SETTLE_TIMEOUT_MS),
+            }),
+        })
+        if (domain === 'workspaces') this.sayReplaced(lost)
+      }),
+    )
+    const failed = results.some(({ status }) => status === 'rejected')
+    this.setStatus(failed ? 'error' : 'synced')
+  }
+
+  private sayReplaced(lost: Items): void {
+    const boards = Object.fromEntries(
+      Object.entries(lost).filter(([name]) => isBoard(name)),
+    )
+    const names = Object.keys(boards)
+    if (names.length === 0) return
+    this.options.onBoardsReplaced?.(() => {
+      if (!boardsCopy.writeHere(boards)) return
+      for (const name of names) this.markDirty(name, boards[name])
+    })
+  }
+
+  /** Back in this window, maybe from another device. */
+  private onLookedAt = (): void => {
+    if (document.visibilityState !== 'visible') return
+    const now = Date.now()
+    const due = (['workspaces', 'charts'] as const).filter(
+      (id) => now - (this.settledAt.get(id) ?? now) > SETTLE_AGAIN_MS,
+    )
+    if (due.length > 0) void this.settleAll(due)
   }
 
   /**
@@ -485,11 +619,9 @@ export class SyncCoordinator {
    * wins. Same rule as login, so there is one mental model — and turning a
    * switch back on can never destroy work on either device.
    *
-   * `workspaces` and the indicators/drawings half of `charts` have no GET
-   * endpoint at all, so for those "resume" can only mean "upload what this
-   * device has". `plugins` has no timestamp on either side, so it re-uploads
-   * the local ledger (see {@link resumePluginStates}). `copilot` and `trades`
-   * converge on their next read/write; there is nothing local to reconcile.
+   * `plugins` has no timestamp on either side, so it re-uploads the local
+   * ledger (see {@link resumePluginStates}). `trades` converges on its next
+   * read or write; there is nothing local to reconcile.
    */
   private async resumeDomains(ids: Array<SyncDomainId>): Promise<void> {
     if (!this.userId) return
@@ -504,6 +636,9 @@ export class SyncCoordinator {
     ) {
       await this.pullAndMerge()
     }
+    await this.settleAll(
+      (['workspaces', 'charts'] as const).filter((id) => ids.includes(id)),
+    )
     if (ids.includes('automation')) await this.pullStructuredCollections()
     if (ids.includes('plugins')) await this.resumePluginStates()
     // Turning this one on is the whole feature: pull what the account has,
@@ -519,6 +654,8 @@ export class SyncCoordinator {
       for (const key of localKeysForDomain(id)) {
         // The conversations went above, as one collection.
         if (key === ASSISTANT_CONVERSATIONS_KEY) continue
+        // Settled above, in both directions.
+        if (settledDomainOf(key)) continue
         const value = readLocalValue(key)
         if (value === undefined) continue
         this.markDirty(key, value)
@@ -640,52 +777,7 @@ export class SyncCoordinator {
     let endpoint: string
     let body: unknown
 
-    if (key === 'custom-workspaces') {
-      endpoint = '/api/user/workspace/custom-workspaces'
-      body = { name: 'custom-workspaces', panels: value }
-    } else if (key === 'terminal.layout') {
-      endpoint = '/api/user/workspace/terminal-layout'
-      body = { name: 'terminal-layout', panels: value }
-    } else if (key.startsWith('terminal.layout.')) {
-      // Per-asset-class pair layouts: terminal.layout.perp → terminal-layout-perp
-      const cls = key.slice('terminal.layout.'.length)
-      endpoint = `/api/user/workspace/terminal-layout-${encodeURIComponent(cls)}`
-      body = { name: `terminal-layout-${cls}`, panels: value }
-    } else if (key === 'discovery.layout') {
-      endpoint = '/api/user/workspace/discovery-layout'
-      body = { name: 'discovery-layout', panels: value }
-    } else if (key.startsWith('discovery.layout.')) {
-      // Per-section Discovery boards: discovery.layout.perp → discovery-layout-perp
-      const cls = key.slice('discovery.layout.'.length)
-      endpoint = `/api/user/workspace/discovery-layout-${encodeURIComponent(cls)}`
-      body = { name: `discovery-layout-${cls}`, panels: value }
-    } else if (key.startsWith('workspace.') && key.endsWith('.layout')) {
-      const id = key.replace('workspace.', '').replace('.layout', '')
-      endpoint = `/api/user/workspace/${encodeURIComponent(id)}-layout`
-      body = { name: `${id}-layout`, panels: value }
-    } else if (key.startsWith('workspace-vars:')) {
-      const id = key.replace('workspace-vars:', '')
-      endpoint = `/api/user/workspace/vars-${encodeURIComponent(id)}`
-      body = { name: `vars-${id}`, panels: value }
-    } else if (key === 'terminal.indicators' || key === 'terminal.drawings') {
-      // Indicators and drawings share the '_all' chart-state row and the PUT
-      // replaces the whole row — always send both maps (the one that changed
-      // plus the counterpart read from localStorage) so one flush never
-      // clobbers the other's persisted state.
-      endpoint = '/api/user/chart-state'
-      body = {
-        pairKey: '_all',
-        indicators:
-          key === 'terminal.indicators'
-            ? value
-            : readLocalRecord('terminal.indicators'),
-        drawings:
-          key === 'terminal.drawings'
-            ? value
-            : readLocalRecord('terminal.drawings'),
-        settings: {},
-      }
-    } else if (key === 'workflows') {
+    if (key === 'workflows') {
       endpoint = '/api/workflows/bulk'
       body = { workflows: value }
     } else if (key === ASSISTANT_CONVERSATIONS_KEY) {

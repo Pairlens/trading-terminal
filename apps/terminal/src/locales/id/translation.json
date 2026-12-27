@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}} sekarang menjadi panel sendiri",
     "paneAdded": "{{pane}} ditambahkan",
     "boardOpened": "{{board}} dibuka",
-    "boardChanged": "Papan diubah"
+    "boardChanged": "Papan diubah",
+    "boardsReplaced": "Papan dari akunmu menggantikan papan di perangkat ini"
   },
   "aiSwitch": {
     "title": "Siapa yang menjawab",

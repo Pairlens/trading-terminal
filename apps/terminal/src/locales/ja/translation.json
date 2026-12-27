@@ -8256,7 +8256,8 @@
     "paneOnItsOwn": "{{pane}} は独立したパネルになりました",
     "paneAdded": "{{pane}} を追加しました",
     "boardOpened": "{{board}}を開きました",
-    "boardChanged": "ボードを変更しました"
+    "boardChanged": "ボードを変更しました",
+    "boardsReplaced": "この端末のボードをアカウントのものに置き換えました"
   },
   "aiSwitch": {
     "title": "回答する AI",

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { create } from 'zustand'
 
+import type { SavedWorkspaces } from '@/lib/layout/saved-workspaces'
 import type {
   CustomWorkspaceDefinition,
   TerminalLayout,
@@ -9,45 +10,17 @@ import type {
   WorkspaceVariableDefinition,
 } from '@/lib/layout/types'
 import { track } from '@/lib/analytics-events'
+import {
+  SAVED_WORKSPACES_KEY,
+  asSavedWorkspaces,
+  readSavedWorkspaces,
+} from '@/lib/layout/saved-workspaces'
 import { layoutId } from '@/lib/layout/utils'
 import { emitWrite, onHydrate } from '@/lib/sync/sync-channel'
 
-const STORAGE_KEY = 'pairlens:custom-workspaces'
-
-type StorageData = {
-  workspaces: Array<CustomWorkspaceDefinition>
-  folders: Array<WorkspaceFolder>
-}
-
-function loadFromStorage(): StorageData {
+function saveToStorage(data: SavedWorkspaces) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      // Migrate: old format was a plain array of workspaces
-      if (Array.isArray(parsed)) {
-        return { workspaces: parsed, folders: [] }
-      }
-      if (
-        parsed &&
-        typeof parsed === 'object' &&
-        Array.isArray(parsed.workspaces)
-      ) {
-        return {
-          workspaces: parsed.workspaces,
-          folders: Array.isArray(parsed.folders) ? parsed.folders : [],
-        }
-      }
-    }
-  } catch {
-    // Ignore corrupted data
-  }
-  return { workspaces: [], folders: [] }
-}
-
-function saveToStorage(data: StorageData) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    localStorage.setItem(SAVED_WORKSPACES_KEY, JSON.stringify(data))
   } catch {
     // Ignore quota errors
   }
@@ -61,7 +34,7 @@ type CustomWorkspacesStore = {
 
   load: () => void
   /** Replace state from a cross-window or cloud hydrate — no re-persist. */
-  hydrate: (data: StorageData) => void
+  hydrate: (data: SavedWorkspaces) => void
   createWorkspace: (params: {
     name: string
     description?: string
@@ -84,7 +57,7 @@ type CustomWorkspacesStore = {
   moveFolder: (folderId: string, newParentId: string | null) => void
 }
 
-function getStorageData(state: CustomWorkspacesStore): StorageData {
+function getStorageData(state: CustomWorkspacesStore): SavedWorkspaces {
   return { workspaces: state.workspaces, folders: state.folders }
 }
 
@@ -96,7 +69,7 @@ export const useCustomWorkspacesStore = create<CustomWorkspacesStore>(
 
     load() {
       if (get().loaded) return
-      const data = loadFromStorage()
+      const data = readSavedWorkspaces()
       set({ workspaces: data.workspaces, folders: data.folders, loaded: true })
     },
 
@@ -279,20 +252,6 @@ export const useCustomWorkspacesStore = create<CustomWorkspacesStore>(
 // both arrive here so every window's tree stays consistent.
 onHydrate((key, value) => {
   if (key !== 'custom-workspaces') return
-  if (Array.isArray(value)) {
-    // Legacy shape: plain array of workspaces
-    useCustomWorkspacesStore
-      .getState()
-      .hydrate({ workspaces: value, folders: [] })
-    return
-  }
-  if (value && typeof value === 'object') {
-    const data = value as Partial<StorageData>
-    if (Array.isArray(data.workspaces)) {
-      useCustomWorkspacesStore.getState().hydrate({
-        workspaces: data.workspaces,
-        folders: Array.isArray(data.folders) ? data.folders : [],
-      })
-    }
-  }
+  const data = asSavedWorkspaces(value)
+  if (data) useCustomWorkspacesStore.getState().hydrate(data)
 })
