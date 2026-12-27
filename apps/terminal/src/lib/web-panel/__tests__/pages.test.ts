@@ -224,6 +224,35 @@ describe('a page in its panel', () => {
     expect(heard('go')).toEqual([`go a ${VIDEO}`])
   })
 
+  test('is not mixed up with the page it was sent away from', async () => {
+    const DOGE = 'https://stocktwits.com/symbol/DOGE.X'
+    const BTC = 'https://stocktwits.com/symbol/BTC.X'
+    pages.attach('a', panel())
+    void pages.open('a', DOGE)
+    await draw()
+    read = () => pageOf(DOGE)
+    tell({ id: 'a', kind: 'finished', url: DOGE })
+    await draw()
+    expect(page('a').reading?.url).toBe(DOGE)
+
+    // Another pair on the chart. What the old page still says no longer counts.
+    void pages.open('a', BTC)
+    await draw()
+    tell({ id: 'a', kind: 'finished', url: DOGE })
+    await draw()
+    expect(page('a')).toMatchObject({ url: BTC, loading: true, reading: null })
+
+    tell({ id: 'a', kind: 'started', url: BTC })
+    read = () => pageOf(BTC)
+    tell({ id: 'a', kind: 'finished', url: BTC })
+    await draw()
+    expect(page('a').loading).toBe(false)
+    expect(page('a').reading?.url).toBe(BTC)
+    // A link in the page: the same, from the moment it is on its way.
+    tell({ id: 'a', kind: 'started', url: X })
+    expect(page('a')).toMatchObject({ loading: true, reading: null })
+  })
+
   test('steps aside for a menu and comes back after it', async () => {
     pages.attach('a', panel())
     void pages.open('a', X)

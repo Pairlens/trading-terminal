@@ -4,8 +4,12 @@
  * The row under a page: the instruments it talks about, with their prices.
  * Pressing one puts it on the chart. It never trades and never fills a ticket:
  * these are a stranger's words.
+ *
+ * It holds its place between two pages. Each time it came or went the website
+ * above it was given another size, and a website takes a moment to draw itself
+ * again: it jumped by a row, twice for every pair on the chart.
  */
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Clock, PictureInPicture2 } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -29,13 +33,22 @@ import { track } from '@/lib/analytics-events'
 const CHIP =
   'flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full pr-2.5 pl-1.5 text-[13px] font-semibold whitespace-nowrap transition-[transform,background-color] duration-100 outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0.5'
 
+/** How long a page may have nothing to say before the row is given up. */
+const GIVE_UP_MS = 5000
+
 export function PageFoot({
+  read,
+  expected,
   coins,
   subject,
   mark,
   onMark,
   onCorner,
 }: {
+  /** The page is here and has been read. */
+  read: boolean
+  /** It was opened about what is on the chart, so it will name it. */
+  expected: boolean
   coins: ReadonlyArray<PageCoin>
   subject: Subject | null
   /** Whether the mark on the chart is on. Null where a page has no dates. */
@@ -49,7 +62,16 @@ export function PageFoot({
   const row = useRef<HTMLDivElement>(null)
   const shown = useFits(row, coins)
 
-  if (coins.length === 0 && mark === null && !onCorner) return null
+  const empty = coins.length === 0 && mark === null && !onCorner
+  const [holds, setHolds] = useState(expected)
+  if (!empty && !holds) setHolds(true)
+  useEffect(() => {
+    if (!empty || !read) return
+    const timer = setTimeout(() => setHolds(false), GIVE_UP_MS)
+    return () => clearTimeout(timer)
+  }, [empty, read])
+
+  if (empty && !holds) return null
 
   const press = (coin: PageCoin, chip: HTMLElement | null) => {
     if (coin.now) {
