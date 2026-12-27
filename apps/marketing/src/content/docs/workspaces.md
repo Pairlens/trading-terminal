@@ -290,7 +290,8 @@ market each. **Chart only** is one chart and nothing else.
 **Chart and X** is in the menu on spot, perps and stocks, and like **Memecoins
 and X** only in the [desktop app](/docs/desktop-app). It puts X next to the
 chart, opened on what you are trading, and it changes when you change the pair.
-Swap the site for any other you like. In a browser these two are left out of the
+Swap the site for any other you like: [the Web panel](/docs/web-panel) says what
+it can do. In a browser these two are left out of the
 menu, because most sites refuse to open inside a browser tab.
 
 The **Workspaces** menu follows the same rule as the defaults: on a prediction
