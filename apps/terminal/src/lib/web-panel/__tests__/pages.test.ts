@@ -40,6 +40,7 @@ const real = {
   clearTimeout: globalThis.clearTimeout,
   requestAnimationFrame: globalThis.requestAnimationFrame,
   document: globalThis.document,
+  window: globalThis.window,
 }
 
 /** Let every promise that can go on do so. */
@@ -179,6 +180,8 @@ beforeEach(() => {
       querySelector: () => null,
       elementFromPoint: () => cover,
     },
+    // Another file may have left one behind.
+    window: undefined,
   })
   useWebPages.setState({
     pages: {},

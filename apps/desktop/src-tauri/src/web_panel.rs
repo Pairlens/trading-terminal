@@ -27,7 +27,7 @@ mod lookalike;
 mod native;
 
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{mpsc, Mutex, MutexGuard};
 use std::time::Duration;
@@ -149,7 +149,9 @@ static PAGES: Mutex<Option<Pages>> = Mutex::new(None);
 static NEXT_POPUP: AtomicU32 = AtomicU32::new(1);
 
 fn pages() -> MutexGuard<'static, Option<Pages>> {
-    PAGES.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    PAGES
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 fn with_pages<T>(work: impl FnOnce(&mut Pages) -> T) -> T {
@@ -164,28 +166,44 @@ fn is_trusted(url: &Url) -> bool {
 // ── Telling the terminal ────────────────────────────────────────────
 
 #[derive(Clone, Serialize)]
-#[serde(tag = "kind", rename_all = "camelCase", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 enum News {
     /// A page started to load.
-    Started { url: String },
-    Finished { url: String },
-    Title { title: String },
+    Started {
+        url: String,
+    },
+    Finished {
+        url: String,
+    },
+    Title {
+        title: String,
+    },
     /// A link that wants a tab of its own.
-    Tab { url: String },
+    Tab {
+        url: String,
+    },
     /// The address pretends to be `brand`; nothing was opened.
     Fake {
         url: String,
         brand: String,
         real: String,
     },
-    DownloadStarted { name: String },
+    DownloadStarted {
+        name: String,
+    },
     DownloadFinished {
         name: String,
         path: Option<String>,
         ok: bool,
     },
     /// Its own window was closed. This is where it was.
-    WindowClosed { url: String },
+    WindowClosed {
+        url: String,
+    },
 }
 
 #[derive(Clone, Serialize)]
@@ -249,7 +267,7 @@ impl Reporter {
                 let known = with_pages(|p| p.downloads.remove(url.as_str()));
                 let path = path.or(known);
                 self.tell(News::DownloadFinished {
-                    name: path.as_ref().map(file_name).unwrap_or_default(),
+                    name: path.as_deref().map(file_name).unwrap_or_default(),
                     path: path.map(|p| p.to_string_lossy().into_owned()),
                     ok: success,
                 });
@@ -260,7 +278,7 @@ impl Reporter {
     }
 }
 
-fn file_name(path: &PathBuf) -> String {
+fn file_name(path: &Path) -> String {
     path.file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default()
@@ -268,7 +286,7 @@ fn file_name(path: &PathBuf) -> String {
 
 /// The Downloads folder, under the name the page gave it, never over a file
 /// that is already there.
-fn download_path(app: &AppHandle, url: &Url, suggested: &PathBuf) -> Option<PathBuf> {
+fn download_path(app: &AppHandle, url: &Url, suggested: &Path) -> Option<PathBuf> {
     let dir = app
         .path()
         .download_dir()
@@ -726,10 +744,9 @@ pub struct Reading {
 pub async fn web_read(window: Window, id: String) -> Result<Reading, String> {
     let page = page(&window, &id)?;
     let asked = page.clone();
-    let (back, forward) =
-        tauri::async_runtime::spawn_blocking(move || native::history(&asked))
-            .await
-            .unwrap_or((false, false));
+    let (back, forward) = tauri::async_runtime::spawn_blocking(move || native::history(&asked))
+        .await
+        .unwrap_or((false, false));
     Ok(Reading {
         back,
         forward,
@@ -1002,7 +1019,13 @@ mod tests {
     #[test]
     fn the_terminal_can_only_ask_for_websites() {
         assert!(website("https://x.com").is_ok());
-        for raw in ["about:blank", "tauri://localhost", "data:text/html,x", "x.com", ""] {
+        for raw in [
+            "about:blank",
+            "tauri://localhost",
+            "data:text/html,x",
+            "x.com",
+            "",
+        ] {
             assert!(website(raw).is_err(), "{raw}");
         }
         assert!(website(&format!("https://x.com/{}", "a".repeat(5000))).is_err());

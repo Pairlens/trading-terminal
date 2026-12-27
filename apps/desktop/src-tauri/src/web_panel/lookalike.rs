@@ -35,7 +35,10 @@ const BRANDS: &[(&str, &[&str])] = &[
     ),
     ("Coinbase", &["coinbase.com", "cb.me", "base.org"]),
     ("Kraken", &["kraken.com"]),
-    ("ByBit", &["bybit.com", "bybit.nl", "bybit.eu", "bybitglobal.com"]),
+    (
+        "ByBit",
+        &["bybit.com", "bybit.nl", "bybit.eu", "bybitglobal.com"],
+    ),
     ("OKX", &["okx.com", "okx.cab", "okx.org"]),
     ("KuCoin", &["kucoin.com", "kucoin.eu"]),
     ("Bitget", &["bitget.com", "bitgetapps.com", "bitget.site"]),
@@ -64,9 +67,30 @@ const NOT_A_FAKE: &[&str] = &["bitgert.com", "ledgers.com", "alpacas.com"];
 /// Words a fake adds to a real name. Next to the name they mean the page wants
 /// a password, a recovery phrase or a signature.
 const BAIT: &[&str] = &[
-    "account", "airdrop", "auth", "bonus", "claim", "connect", "gift", "giveaway", "help", "kyc",
-    "login", "official", "promo", "restore", "reward", "rewards", "secure", "security", "signin",
-    "support", "unlock", "verify", "verification", "wallet",
+    "account",
+    "airdrop",
+    "auth",
+    "bonus",
+    "claim",
+    "connect",
+    "gift",
+    "giveaway",
+    "help",
+    "kyc",
+    "login",
+    "official",
+    "promo",
+    "restore",
+    "reward",
+    "rewards",
+    "secure",
+    "security",
+    "signin",
+    "support",
+    "unlock",
+    "verify",
+    "verification",
+    "wallet",
 ];
 
 /// The address says one name and belongs to somebody else.
@@ -265,7 +289,10 @@ mod tests {
     fn a_real_name_that_asks_for_something() {
         assert_eq!(whose("https://kraken-login.com"), Some("kraken.com"));
         assert_eq!(whose("https://binance.support"), Some("binance.com"));
-        assert_eq!(whose("https://metamask.wallet-verify.io"), Some("metamask.io"));
+        assert_eq!(
+            whose("https://metamask.wallet-verify.io"),
+            Some("metamask.io")
+        );
         assert_eq!(whose("https://krakenlogin.net"), Some("kraken.com"));
         assert_eq!(whose("https://www-okx.secure-page.co.uk"), Some("okx.com"));
     }
