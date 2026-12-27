@@ -17,20 +17,25 @@ use tauri::Webview;
 /// A busy page may never answer. Nothing here is worth waiting longer for.
 const PATIENCE: Duration = Duration::from_secs(2);
 
+/// Except for this: sites can have saved a lot, and nobody may be told that it
+/// is gone while it is not.
+const PATIENCE_TO_FORGET: Duration = Duration::from_secs(20);
+
 /// Run `work` on the main thread with the system's own view and wait for what
 /// it sends back.
 fn ask<T: Send + 'static>(
     webview: &Webview,
+    patience: Duration,
     work: impl FnOnce(PlatformWebview, mpsc::Sender<T>) + Send + 'static,
 ) -> Option<T> {
     let (sender, receiver) = mpsc::channel();
     webview.with_webview(move |view| work(view, sender)).ok()?;
-    receiver.recv_timeout(PATIENCE).ok()
+    receiver.recv_timeout(patience).ok()
 }
 
 /// Whether there is a page to go back to, and one to go forward to.
 pub fn history(webview: &Webview) -> (bool, bool) {
-    ask(webview, |view, answer| {
+    ask(webview, PATIENCE, |view, answer| {
         let _ = answer.send(imp::history(&view));
     })
     .unwrap_or((false, false))
@@ -48,7 +53,7 @@ pub fn forward(webview: &Webview) {
 /// page while a menu is open over it: a system webview is always on top of
 /// everything the terminal draws.
 pub fn picture(webview: &Webview) -> Option<Vec<u8>> {
-    ask(webview, imp::picture).flatten()
+    ask(webview, PATIENCE, imp::picture).flatten()
 }
 
 /// Tell pages whether the terminal is dark. Only the hint a page can ask for
@@ -79,6 +84,13 @@ pub fn has_own_store() -> bool {
     imp::has_own_store()
 }
 
+/// Empty the store this page shares with every other page. True only once the
+/// system says that it is done: Tauri's own `clear_all_browsing_data` starts it
+/// and drops the answer. The page has to stay open until then.
+pub fn forget(webview: &Webview) -> bool {
+    ask(webview, PATIENCE_TO_FORGET, imp::forget).unwrap_or(false)
+}
+
 /// Call `closed` when the page closes itself (`window.close()`), on the
 /// systems that say so.
 pub fn on_page_closed(webview: &Webview, closed: impl Fn() + Send + 'static) {
@@ -96,9 +108,9 @@ mod imp {
         NSBitmapImageFileType, NSBitmapImageRep, NSImage,
     };
     use objc2_foundation::{
-        ns_string, NSDictionary, NSError, NSNumber, NSObjectNSKeyValueCoding, NSProcessInfo,
+        ns_string, NSDate, NSDictionary, NSError, NSNumber, NSObjectNSKeyValueCoding, NSProcessInfo,
     };
-    use objc2_web_kit::{WKSnapshotConfiguration, WKWebView};
+    use objc2_web_kit::{WKSnapshotConfiguration, WKWebView, WKWebsiteDataStore};
     use tauri::webview::PlatformWebview;
 
     /// # Safety
@@ -197,6 +209,25 @@ mod imp {
             >= 14
     }
 
+    pub fn forget(view: PlatformWebview, answer: Sender<bool>) {
+        let Some(mtm) = MainThreadMarker::new() else {
+            return;
+        };
+        let done = RcBlock::new(move || {
+            let _ = answer.send(true);
+        });
+        unsafe {
+            wk(&view)
+                .configuration()
+                .websiteDataStore()
+                .removeDataOfTypes_modifiedSince_completionHandler(
+                    &WKWebsiteDataStore::allWebsiteDataTypes(mtm),
+                    &NSDate::dateWithTimeIntervalSince1970(0.0),
+                    &done,
+                );
+        }
+    }
+
     /// WebKit only tells the view's own delegate, which is Tauri's. The script
     /// in `web_panel.rs` covers it.
     pub fn on_page_closed(_view: &PlatformWebview, _closed: impl Fn() + Send + 'static) {}
@@ -208,10 +239,14 @@ mod imp {
 
     use tauri::webview::PlatformWebview;
     use webview2_com::Microsoft::Web::WebView2::Win32::{
-        ICoreWebView2, ICoreWebView2_13, COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG,
-        COREWEBVIEW2_PREFERRED_COLOR_SCHEME_DARK, COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT,
+        ICoreWebView2, ICoreWebView2Profile2, ICoreWebView2_13,
+        COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, COREWEBVIEW2_PREFERRED_COLOR_SCHEME_DARK,
+        COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT,
     };
-    use webview2_com::{CapturePreviewCompletedHandler, WindowCloseRequestedEventHandler};
+    use webview2_com::{
+        CapturePreviewCompletedHandler, ClearBrowsingDataCompletedHandler,
+        WindowCloseRequestedEventHandler,
+    };
     use windows::core::{Interface, BOOL};
     use windows::Win32::Foundation::HGLOBAL;
     use windows::Win32::System::Com::StructuredStorage::CreateStreamOnHGlobal;
@@ -317,6 +352,23 @@ mod imp {
         true
     }
 
+    pub fn forget(view: PlatformWebview, answer: Sender<bool>) {
+        let Some(core) = core(&view) else {
+            return;
+        };
+        let done = ClearBrowsingDataCompletedHandler::create(Box::new(move |result| {
+            let _ = answer.send(result.is_ok());
+            Ok(())
+        }));
+        // Refused at once, `done` is dropped and nobody waits for it.
+        let _ = unsafe {
+            core.cast::<ICoreWebView2_13>()
+                .and_then(|core| core.Profile())
+                .and_then(|profile| profile.cast::<ICoreWebView2Profile2>())
+                .and_then(|profile| profile.ClearBrowsingDataAll(&done))
+        };
+    }
+
     pub fn on_page_closed(view: &PlatformWebview, closed: impl Fn() + Send + 'static) {
         let Some(core) = core(view) else {
             return;
@@ -335,7 +387,10 @@ mod imp {
     use std::sync::mpsc::Sender;
 
     use tauri::webview::PlatformWebview;
-    use webkit2gtk::{gio, SnapshotOptions, SnapshotRegion, WebViewExt};
+    use webkit2gtk::{
+        gio, glib, SnapshotOptions, SnapshotRegion, WebContextExt, WebViewExt,
+        WebsiteDataManagerExtManual, WebsiteDataTypes,
+    };
 
     pub fn history(view: &PlatformWebview) -> (bool, bool) {
         let view = view.inner();
@@ -377,6 +432,24 @@ mod imp {
 
     pub fn has_own_store() -> bool {
         true
+    }
+
+    pub fn forget(view: PlatformWebview, answer: Sender<bool>) {
+        let store = view
+            .inner()
+            .context()
+            .and_then(|c| c.website_data_manager());
+        let Some(store) = store else {
+            return;
+        };
+        store.clear(
+            WebsiteDataTypes::ALL,
+            glib::TimeSpan::from_seconds(0),
+            None::<&gio::Cancellable>,
+            move |result| {
+                let _ = answer.send(result.is_ok());
+            },
+        );
     }
 
     pub fn on_page_closed(view: &PlatformWebview, closed: impl Fn() + Send + 'static) {

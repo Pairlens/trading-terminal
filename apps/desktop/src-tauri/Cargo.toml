@@ -93,15 +93,18 @@ objc2-local-authentication = { version = "0.3", default-features = false, featur
     "LAError",
 ] }
 zeroize = "1"
-# Back and forward, a still picture of the page and dark pages for the Web panel
-# (src/web_panel/native.rs). The same crates and versions Tauri already uses.
+# Back and forward, a still picture of the page, dark pages and forgetting what
+# sites saved, for the Web panel (src/web_panel/native.rs). The same crates and
+# versions Tauri already uses.
 objc2 = "0.6"
 block2 = "0.6"
 objc2-foundation = { version = "0.3", features = [
     "NSData",
+    "NSDate",
     "NSDictionary",
     "NSError",
     "NSProcessInfo",
+    "NSSet",
     "NSString",
 ] }
 objc2-app-kit = { version = "0.3", features = [
@@ -117,6 +120,8 @@ objc2-web-kit = { version = "0.3", features = [
     "WKNavigation",
     "WKSnapshotConfiguration",
     "WKWebView",
+    "WKWebViewConfiguration",
+    "WKWebsiteDataStore",
 ] }
 
 [target.'cfg(windows)'.dependencies]

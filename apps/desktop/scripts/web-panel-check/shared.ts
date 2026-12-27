@@ -24,5 +24,8 @@ export type Beat = {
   target: { x: number; y: number } | null
 }
 
+/** A website was asked for: where, when, and whether it was known there. */
+export type Visit = { to: string; at: number; known: boolean }
+
 /** One line of the report. */
 export type Line = { check: string; ok: boolean; detail: string }

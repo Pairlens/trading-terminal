@@ -23,7 +23,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { HOST, PORT } from './shared'
-import type { Beat, Line } from './shared'
+import type { Beat, Line, Visit } from './shared'
 
 const HERE = import.meta.dir
 const CLIENT = resolve(HERE, '../../../terminal/dist/client')
@@ -144,6 +144,7 @@ const sites: Partial<Record<string, () => Response>> = {
 // ── What is heard ───────────────────────────────────────────────────
 
 const beats: Record<string, Beat> = {}
+const visits: Array<Visit> = []
 const lines: Array<Line> = []
 let second = false
 const done = Promise.withResolvers<string>()
@@ -202,15 +203,23 @@ function piece(request: Request, name: string) {
   })
 }
 
+const thisRun = crypto.randomUUID()
+
 const server = Bun.serve({
   hostname: '127.0.0.1',
   port: PORT,
   idleTimeout: 60,
   async fetch(request) {
-    const { pathname } = new URL(request.url)
+    const { pathname, search } = new URL(request.url)
     const open = { 'access-control-allow-origin': '*' }
     const site = sites[pathname]
-    if (site) return site()
+    if (site) {
+      const known = request.headers.get('cookie')?.includes('seen=1') ?? false
+      visits.push({ to: pathname + search, at: Date.now(), known })
+      return site()
+    }
+    if (pathname === '/run') return new Response(thisRun, { headers: open })
+    if (pathname === '/visits') return Response.json(visits, { headers: open })
     if (pathname === '/video.mp4') return piece(request, 'video.mp4')
     if (pathname === '/beats') {
       return Response.json({ now: Date.now(), pages: beats }, { headers: open })

@@ -524,6 +524,64 @@ describe('a page in a window of its own', () => {
   })
 })
 
+describe('forgetting what sites saved', () => {
+  test('is not done before the app says so', async () => {
+    pages.attach('a', panel())
+    void pages.open('a', X)
+    await draw()
+    const { done, forget } = later()
+    let forgotten = false
+    void pages.forget().then(() => (forgotten = true))
+    await settle()
+    expect(heard('close')).toEqual(['close a'])
+    expect(forgotten).toBe(false)
+
+    // Asked again meanwhile, and a site opened too early: both wait for it.
+    void pages.forget()
+    void pages.open('a', VIDEO)
+    await draw()
+    expect(forget).toHaveLength(1)
+    expect(heard('open')).toEqual([`open a ${X}`])
+
+    done()
+    await draw()
+    expect(forgotten).toBe(true)
+    expect(heard('open').at(-1)).toBe(`open a ${VIDEO}`)
+  })
+
+  test('says so when it did not work, and sites open again', async () => {
+    const { fail } = later()
+    const told = pages.forget().catch(String)
+    fail('still there')
+    expect(await told).toBe('still there')
+    void pages.open('a', X)
+    await draw()
+    expect(heard('open')).toEqual([`open a ${X}`])
+  })
+
+  test('takes a page along that was just opening', async () => {
+    const opening = Promise.withResolvers<void>()
+    pages['env'].bridge.open = () => opening.promise
+    void pages.open('a', X)
+    await settle()
+    void pages.forget()
+    opening.resolve()
+    await settle()
+    expect(heard('close')).toEqual(['close a'])
+  })
+
+  /** The desktop app takes as long as the test wants. */
+  function later() {
+    const answer = Promise.withResolvers<void>()
+    const forget: Array<string> = []
+    pages['env'].bridge.forget = () => {
+      forget.push('asked')
+      return answer.promise
+    }
+    return { forget, done: () => answer.resolve(), fail: answer.reject }
+  }
+})
+
 test('a link that wants a tab is handed to the board', async () => {
   void pages.open('a', X)
   await draw()

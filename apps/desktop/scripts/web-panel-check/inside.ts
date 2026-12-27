@@ -6,7 +6,7 @@
  * buttons, and asks the websites themselves what they see.
  */
 import { HOST } from './shared'
-import type { Beat, Line } from './shared'
+import type { Beat, Line, Visit } from './shared'
 
 const STEP = 'web-panel-check'
 const PAIR = '/spot/okx/DOGE-USDT'
@@ -408,21 +408,46 @@ const steps: Array<[string, () => Promise<unknown>]> = [
   [
     'Websites forget when they are told to',
     async () => {
-      await goTo(`${HOST}/feed`)
-      await beatWhere('feed', (b) => b.knownBefore, 'the cookie it was given')
-      await menu()
-      const forget = named('Forget what sites saved')
-      if (!forget) return 'not offered on this system'
-      press(forget)
-      press(await until(() => named('Press again'), 'the question'))
-      await until(
-        () =>
-          document.body.textContent.includes('The sites have forgotten you'),
-        'the answer',
-      )
-      await sleep(500)
-      await goTo(`${HOST}/feed?again`)
-      await beatWhere('feed', (b) => !b.knownBefore, 'a website that forgot')
+      const visits = async () =>
+        (await (await fetch(`${HOST}/visits`)).json()) as Array<Visit>
+      const told = () =>
+        document.body.textContent.includes('The sites have forgotten you')
+      // Six times: it once worked only most of the time.
+      const rounds = [1, 2, 3, 4, 5, 6]
+      const stillKnown: Array<number> = []
+      for (const round of rounds) {
+        const to = `/feed?round=${round}`
+        const visitsTo = async () => (await visits()).filter((v) => v.to === to)
+        await goTo(HOST + to)
+        await until(
+          async () => (await visitsTo()).some((visit) => visit.known),
+          `the cookie of round ${round}`,
+        )
+        await until(() => !told(), 'the last answer to go')
+        await menu()
+        const forget = named('Forget what sites saved')
+        if (!forget) return 'not offered on this system'
+        press(forget)
+        const again = await until(() => named('Press again'), 'the question')
+        const before = (await visitsTo()).length
+        press(again)
+        // The panel opens its page again by itself. That first visit has to be
+        // a stranger's: it leaves a new cookie for every later one.
+        const [first] = await until(async () => {
+          const since = (await visitsTo()).slice(before)
+          return since.length > 0 ? since : null
+        }, 'the page to come back')
+        await until(told, 'the answer')
+        if (first.known) stillKnown.push(round)
+      }
+      const all = (await visits())
+        .filter((v) => v.to.includes('?round='))
+        .map((v) => (v.known ? 'known' : 'new'))
+        .join(', ')
+      if (stillKnown.length > 0) {
+        throw new Error(`Still known in round ${stillKnown.join(', ')}: ${all}`)
+      }
+      return all
     },
   ],
   [
@@ -441,13 +466,15 @@ const steps: Array<[string, () => Promise<unknown>]> = [
 
 async function run() {
   if (location.pathname.includes('splash')) return
-  if (localStorage.getItem(STEP) && !sessionStorage.getItem(STEP)) {
+  // A profile that was here before is not a second window of this run.
+  const thisRun = await (await fetch(`${HOST}/run`)).text()
+  if (localStorage.getItem(STEP) === thisRun && !sessionStorage.getItem(STEP)) {
     await post('/second-window', {})
     return
   }
   if (!sessionStorage.getItem(STEP)) {
     sessionStorage.setItem(STEP, 'started')
-    localStorage.setItem(STEP, 'started')
+    localStorage.setItem(STEP, thisRun)
     // It looks for buttons by their English words.
     localStorage.setItem('pairlens:language', '"en"')
     localStorage.setItem('pairlens:terminal.layout', JSON.stringify(board))
