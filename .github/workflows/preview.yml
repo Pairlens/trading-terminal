@@ -1,0 +1,75 @@
+name: Preview
+
+# Vercel builds main, and a pull request only when somebody asks for it: put
+# the label `preview` on it. Until December 2026 every push to every branch was
+# built, 434 previews of the terminal in twelve days, and hardly any was opened.
+#
+# How it works: `git.deploymentEnabled` in the two vercel.json files switches
+# every branch off except main and `preview/**`. This job points the branch
+# `preview/<number>` at the last commit of a labelled pull request, and Vercel
+# builds it because of its name. The link stands on the pull request ("View
+# deployment"), because the commit is the same. It needs no Vercel token.
+#
+# The label stays on: every later push is built too. Taking it off, or closing
+# the pull request, deletes the branch.
+#
+# Not for forks, on purpose. Their pull requests run without write access, and
+# a branch of ours would get a stranger's code past Vercel's own question
+# whether to build it with our settings. Never move this to
+# pull_request_target.
+on:
+  pull_request:
+    types: [labeled, unlabeled, synchronize, reopened, closed]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Ask Vercel for a preview
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.action != 'closed' &&
+      contains(github.event.pull_request.labels.*.name, 'preview') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REF: heads/preview/${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+    steps:
+      # Vercel overlooks a branch that is new and already stands on the commit
+      # it should build (tried on pull request 229). It does notice a branch
+      # that moves, so a new one starts at the base and is moved from there.
+      - name: Point the preview branch at the last commit
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/$REF" --silent 2>/dev/null; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/$REF" -f sha="$BASE" --silent
+          fi
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/$REF" \
+            -f sha="$SHA" -F force=true --silent
+
+  remove:
+    name: Take the preview branch away
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      ((github.event.action == 'unlabeled' && github.event.label.name == 'preview') ||
+      (github.event.action == 'closed' &&
+      contains(github.event.pull_request.labels.*.name, 'preview')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REF: heads/preview/${{ github.event.pull_request.number }}
+    steps:
+      - name: Delete the preview branch
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/$REF" --silent 2>/dev/null; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/$REF"
+          fi
