@@ -68,11 +68,10 @@ their price and the day's move. Click one to put it on the chart. It only lists
 coins it can open, and it does this on your computer: the text of the page is not
 sent anywhere.
 
-On X, Reddit and other sites that date their posts there is one more button, off
-until you press it: **Show on the chart when each post was written**. As you
-scroll, a line on the chart marks the moment of the post you are reading, with
-how far the price has moved since. It is a quick way to see whether a post came
-before the move or after it.
+On X, Reddit and other sites that date their posts, a line on the chart marks the
+moment the post you are reading was written, with how far the price has moved
+since. It follows you as you scroll, and it is a quick way to see whether a post
+came before the move or after it. The clock button under the page turns it off.
 
 ## Keep a video in sight
 
