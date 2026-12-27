@@ -23,7 +23,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { HOST, PORT } from './shared'
-import type { Beat, Line } from './shared'
+import type { Beat, Line, Visit } from './shared'
 
 const HERE = import.meta.dir
 const CLIENT = resolve(HERE, '../../../terminal/dist/client')
@@ -59,7 +59,6 @@ mkdirSync(out, { recursive: true })
 const speaks = (page: string) => `<script>
   const knownBefore = document.cookie.includes('seen=1')
   document.cookie = 'seen=1; max-age=86400; path=/'
-  const load = String(Math.random())
   let key = ''
   const app = window.__TAURI_INTERNALS__
   if (!app) key = 'refused: there is no app to ask'
@@ -71,7 +70,7 @@ const speaks = (page: string) => `<script>
     const video = document.querySelector('video')
     const target = document.querySelector('a,video')?.getBoundingClientRect()
     fetch('/beat', { method: 'POST', body: JSON.stringify({
-      page: '${page}', load, asked: location.search, width: innerWidth, knownBefore, key,
+      page: '${page}', width: innerWidth, knownBefore, key,
       dark: matchMedia('(prefers-color-scheme: dark)').matches,
       playing: Boolean(video && !video.paused && video.currentTime > 0),
       time: video ? video.currentTime : 0,
@@ -145,6 +144,7 @@ const sites: Partial<Record<string, () => Response>> = {
 // ── What is heard ───────────────────────────────────────────────────
 
 const beats: Record<string, Beat> = {}
+const visits: Array<Visit> = []
 const lines: Array<Line> = []
 let second = false
 const done = Promise.withResolvers<string>()
@@ -208,10 +208,15 @@ const server = Bun.serve({
   port: PORT,
   idleTimeout: 60,
   async fetch(request) {
-    const { pathname } = new URL(request.url)
+    const { pathname, search } = new URL(request.url)
     const open = { 'access-control-allow-origin': '*' }
     const site = sites[pathname]
-    if (site) return site()
+    if (site) {
+      const known = request.headers.get('cookie')?.includes('seen=1') ?? false
+      visits.push({ to: pathname + search, at: Date.now(), known })
+      return site()
+    }
+    if (pathname === '/visits') return Response.json(visits, { headers: open })
     if (pathname === '/video.mp4') return piece(request, 'video.mp4')
     if (pathname === '/beats') {
       return Response.json({ now: Date.now(), pages: beats }, { headers: open })

@@ -12,10 +12,6 @@ export type Beat = {
   at: number
   width: number
   dark: boolean
-  /** Another one each time the page is loaded. */
-  load: string
-  /** What stood after the question mark of its address. */
-  asked: string
   /** Whether it already had its cookie when it was loaded. */
   knownBefore: boolean
   /** What came of asking the app for a saved key. */
@@ -27,6 +23,9 @@ export type Beat = {
   /** The middle of what there is to press on it, by its own measure. */
   target: { x: number; y: number } | null
 }
+
+/** A website was asked for: where, when, and whether it was known there. */
+export type Visit = { to: string; at: number; known: boolean }
 
 /** One line of the report. */
 export type Line = { check: string; ok: boolean; detail: string }

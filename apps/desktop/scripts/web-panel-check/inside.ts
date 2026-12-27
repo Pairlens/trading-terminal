@@ -6,7 +6,7 @@
  * buttons, and asks the websites themselves what they see.
  */
 import { HOST } from './shared'
-import type { Beat, Line } from './shared'
+import type { Beat, Line, Visit } from './shared'
 
 const STEP = 'web-panel-check'
 const PAIR = '/spot/okx/DOGE-USDT'
@@ -408,34 +408,41 @@ const steps: Array<[string, () => Promise<unknown>]> = [
   [
     'Websites forget when they are told to',
     async () => {
+      const visits = async () =>
+        (await (await fetch(`${HOST}/visits`)).json()) as Array<Visit>
       const told = () =>
         document.body.textContent.includes('The sites have forgotten you')
       // Three times: it once worked only most of the time.
       for (const round of [1, 2, 3]) {
-        const asked = `?round=${round}`
-        await goTo(`${HOST}/feed${asked}`)
-        const before = await beatWhere(
-          'feed',
-          (b) => b.asked === asked && b.knownBefore,
+        const to = `/feed?round=${round}`
+        const visitsTo = async () => (await visits()).filter((v) => v.to === to)
+        await goTo(HOST + to)
+        await until(
+          async () => (await visitsTo()).some((visit) => visit.known),
           'the cookie it was given',
         )
+        await beatWhere('feed', (b) => b.knownBefore, 'the page')
         await until(() => !told(), 'the last answer to go')
         await menu()
         const forget = named('Forget what sites saved')
         if (!forget) return 'not offered on this system'
         press(forget)
-        press(await until(() => named('Press again'), 'the question'))
-        await until(told, 'the answer')
+        const again = await until(() => named('Press again'), 'the question')
+        const before = (await visitsTo()).length
+        press(again)
         // The panel opens its page again by itself. That first visit has to be
         // a stranger's: it leaves a new cookie for every later one.
-        const after = await beatWhere(
-          'feed',
-          (b) => b.asked === asked && b.load !== before.load,
-          'the page to come back',
-        )
-        if (after.knownBefore) throw new Error(`It was still known, ${round}`)
+        const [first] = await until(async () => {
+          const since = (await visitsTo()).slice(before)
+          return since.length > 0 ? since : null
+        }, 'the page to come back')
+        await until(told, 'the answer')
+        if (first.known) {
+          throw new Error(`Still known, ${JSON.stringify(await visitsTo())}`)
+        }
       }
-      return 'three times'
+      const all = (await visits()).filter((v) => v.to.includes('?round='))
+      return all.map((v) => (v.known ? 'known' : 'new')).join(', ')
     },
   ],
   [
