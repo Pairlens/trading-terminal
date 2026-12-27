@@ -9,8 +9,10 @@
  * order goes to and from which account. So the header CLAIMS the controls while
  * it is mounted, and the top bar shows them whenever nobody has.
  *
- * A claim is made in a layout effect, before the first paint, so the controls
- * never appear in one place and jump to the other.
+ * A claim is made in a layout effect, before the first paint, and what stands
+ * in for a chart whose code is still on its way makes it too
+ * (`layout-pane-renderer.tsx`), so the controls never appear in one place and
+ * jump to the other.
  */
 import {
   createContext,
