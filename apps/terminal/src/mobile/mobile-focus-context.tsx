@@ -294,6 +294,7 @@ export function MobileFocusProvider({
   focusedPair,
   focusedInstrument,
   focusedClass,
+  opensOn,
   onFocusPair,
   onFocusPrediction,
   onSelectOutcome,
@@ -302,6 +303,8 @@ export function MobileFocusProvider({
   focusedPair: string
   focusedInstrument: string
   focusedClass: InstrumentClass
+  /** The tab it starts on. Only the first render reads it. */
+  opensOn: MobileTab
   /**
    * Owned by MobileTerminalRoot: sets the pair and its class. The URL is
    * `useMobileRouteSync`'s job, because the venue lives in chart config below
@@ -316,7 +319,7 @@ export function MobileFocusProvider({
   const { setMarket } = useChartActions()
   const router = useRouter()
 
-  const [activeTab, setTab] = useState<MobileTab>('chart')
+  const [activeTab, setTab] = useState<MobileTab>(opensOn)
   const [overlays, setOverlays] = useState<Array<MobileOverlay>>(NO_OVERLAYS)
 
   /**

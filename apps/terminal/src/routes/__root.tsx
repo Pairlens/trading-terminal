@@ -28,6 +28,7 @@ import {
 } from '@/lib/analytics'
 import { isMacDesktop, isStandalone, openLinksInBrowser } from '@/lib/platform'
 import { useOptimisticSession } from '@/lib/session'
+import { BOOT_ID, BOOT_SCRIPT, endBoot } from '@/lib/boot-screen'
 import { initChunkRecovery } from '@/lib/lazy-chunk'
 import { attachNavHistory } from '@/lib/nav-history'
 import { RouteError } from '@/components/route-error'
@@ -246,6 +247,9 @@ const RENDER_COUNTER_SCRIPT = `(function(){
   } catch (e) {}
 })()`
 
+/** From the moment the code runs. A slow phone needs three of these seconds. */
+const BOOT_LIMIT_MS = 12_000
+
 /** The web terminal, as a search engine and a shared link know it. */
 const HOSTED_AT = 'https://terminal.pairlens.finance/'
 const SHARE_PICTURE = 'https://pairlens.finance/og.png'
@@ -383,6 +387,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
   useEffect(() => openLinksInBrowser(), [])
 
+  // The screens end the outline a phone starts with themselves. This is for the
+  // start that ends in none of them, so it can never stay in anybody's way.
+  useEffect(() => {
+    const timer = window.setTimeout(endBoot, BOOT_LIMIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   // Desktop menu commands: native menubar on macOS, in-app keyboard
   // accelerators on Windows/Linux (no window menu there). No-op in browsers.
   useEffect(() => {
@@ -497,6 +508,21 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           disableTransitionOnChange
           enableSystem
         >
+          {/* What a phone shows until the code has run. A build fills it in
+              (`scripts/fix-spa-shell.ts`), the script behind it picks the
+              screen, and React leaves what is inside alone. After the theme's
+              own script on purpose, so it is never drawn in the wrong one. */}
+          <div
+            aria-hidden
+            dangerouslySetInnerHTML={{ __html: '' }}
+            id={BOOT_ID}
+            inert
+            suppressHydrationWarning
+          />
+          <script
+            dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }}
+            suppressHydrationWarning
+          />
           <TooltipProvider>
             {/* Routed content is client-only, and the shell has to say so.
                 `ssr: false` above already means no route renders on a server:

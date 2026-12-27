@@ -38,10 +38,20 @@
 // half: the prerenderer fetches that path and fails on a 404, and any real
 // route bakes in ITS assets for everyone else.
 //
+// THE OUTLINE IS DRAWN IN. A phone shows it until the code has run, see
+// `src/lib/boot-screen.ts`. It is rendered here and not in the app, so that no
+// browser ever downloads the code that draws it.
+//
 // Runs after `vite build` (see the `build:internal` script), because the shell
 // is written by the prerender pass at the very end of the build, after every
 // Vite plugin hook has already fired.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+import { BOOT_ID } from '../src/lib/boot-screen'
+import { BootOutlines } from '../src/mobile/boot/boot-outline'
+import english from '../src/locales/en/translation.json'
 
 const CLIENT_DIR = new URL('../dist/client/', import.meta.url)
 const SHELL = new URL('_shell.html', CLIENT_DIR)
@@ -93,12 +103,31 @@ const union = styleChunks
   )
   .join('')
 
+const word = (key: string): string => {
+  const found = key
+    .split('.')
+    .reduce<unknown>(
+      (at, part) => (at as Record<string, unknown> | undefined)?.[part],
+      english,
+    )
+  if (typeof found !== 'string') throw new Error(`[shell] no word at ${key}`)
+  return found
+}
+const outline = renderToStaticMarkup(createElement(BootOutlines, { t: word }))
+const outlinePlace = new RegExp(`(<div[^>]* id="${BOOT_ID}"[^>]*>)(</div>)`)
+if (!outlinePlace.test(html)) {
+  throw new Error('[shell] no place for the outline in the prerendered shell')
+}
+
 const lastSheet = sheets[sheets.length - 1][0]
 const fixed = html
   .replace(PRELOAD_LINK, '')
-  .replace(lastSheet, lastSheet + union)
+  .replace(lastSheet, () => lastSheet + union)
+  .replace(outlinePlace, (_, open: string, close: string) => {
+    return open + outline + close
+  })
 
 writeFileSync(SHELL, fixed)
 console.log(
-  `[shell] dropped ${preloads} baked modulepreload links, linked ${styleChunks.length} additional style chunks`,
+  `[shell] dropped ${preloads} baked modulepreload links, linked ${styleChunks.length} additional style chunks, drew the outline (${Math.round(outline.length / 1024)} KB)`,
 )

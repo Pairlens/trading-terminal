@@ -44,6 +44,7 @@ import { getInitialViewportMode } from './use-viewport-mode'
 import type { MobileFocusState } from './lib/prediction-focus'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import { MessageAction, MessageCard } from '@/components/chrome/page-message'
+import { endBoot } from '@/lib/boot-screen'
 import { useRecentPairs } from '@/lib/recent-tickers'
 import { ActivePairProvider } from '@/lib/active-pair-context'
 import { ActiveWalletProvider } from '@/lib/active-wallet-context'
@@ -52,6 +53,8 @@ import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useMarketData } from '@/lib/market-data-provider'
 import { useCredentialsStore } from '@/stores/credentials-store'
 import { track } from '@/lib/analytics-events'
+
+export { bringDiscover } from './mobile-surface'
 
 /** Last resort when there is no route pair and no history. */
 const FALLBACK_PAIR = 'BTC-USDT'
@@ -88,6 +91,11 @@ export function MobileTerminalRoot() {
     if (recent) return seedFocus(recent.id, recent.cls, '')
     return { instrument: FALLBACK_PAIR, pair: FALLBACK_PAIR, cls: 'spot' }
   })
+  // Which tab it opens on, from the same address and at the same moment. It
+  // was an effect once: every start showed the chart, and then left it.
+  const [opensOn] = useState(() =>
+    location.pathname === '/' ? 'discover' : 'chart',
+  )
   const focusedInstrument = focus.instrument
   const focusedPair = focus.pair
   const focusedClass = focus.cls
@@ -125,6 +133,12 @@ export function MobileTerminalRoot() {
       installed: runsAsApp(),
     })
   }, [])
+
+  const nothingToShow =
+    pluginsReady && (status !== 'connected' || markets.length === 0)
+  useEffect(() => {
+    if (nothingToShow) endBoot()
+  }, [nothingToShow])
 
   if (status !== 'connected' || markets.length === 0) {
     if (!pluginsReady) {
@@ -199,6 +213,7 @@ export function MobileTerminalRoot() {
               onFocusPair={setFocusedPair}
               onFocusPrediction={setFocusedPrediction}
               onSelectOutcome={setFocusedOutcome}
+              opensOn={opensOn}
             >
               <MobileSurface />
             </MobileFocusProvider>

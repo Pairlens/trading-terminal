@@ -8,6 +8,7 @@ import { devtools } from '@tanstack/devtools-vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { clientChunks } from './scripts/client-chunks.ts'
 import { copyPyodideAssets } from './scripts/copy-pyodide.ts'
 import type { Plugin } from 'vite'
 
@@ -189,6 +190,8 @@ function blockerSafeFileNames(): Plugin {
   }
 }
 
+const chunks = clientChunks()
+
 const config = defineConfig({
   resolve: {
     // Vite 8 resolves tsconfig `paths` itself, so the vite-tsconfig-paths
@@ -341,6 +344,17 @@ const config = defineConfig({
     // server loads the same files as a build does.
     exclude: ['@tauri-apps/plugin-keychain', '@pairlens/fast-financial-charts'],
   },
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            codeSplitting: { groups: chunks.groups },
+          },
+        },
+      },
+    },
+  },
   ssr: {
     noExternal: ['better-auth', /^@pairlens\//],
   },
@@ -358,6 +372,7 @@ const config = defineConfig({
   plugins: [
     pyodideAssets(),
     blockerSafeFileNames(),
+    chunks.plugin,
     chunkReport(),
     versionManifest(),
     devtools({

@@ -1,0 +1,55 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * The outline a phone starts with (`boot-outline.tsx`, `lib/boot-screen.ts`).
+ * It is in the page everywhere and stands still until the script right behind
+ * it says which of the two screens this start is about.
+ */
+@layer components {
+  #pl-boot {
+    --boot-title: 56px;
+    --boot-tile: 25px;
+
+    display: none;
+  }
+  html[data-viewport='mobile'][data-boot] #pl-boot {
+    position: fixed;
+    /* Over the shell and everything it stacks, under a dialog of the app: the
+       lock and the question about statistics may come first. */
+    z-index: 65;
+    inset: 0;
+    display: block;
+    color: var(--foreground);
+    transition: opacity 160ms ease-out;
+  }
+  html[data-boot-over] #pl-boot {
+    opacity: 0;
+    pointer-events: none;
+  }
+  html[data-boot='discover'] [data-boot-screen='chart'],
+  html[data-boot='chart'] [data-boot-screen='discover'] {
+    display: none;
+  }
+  .pl-boot-banner:not([data-banner] > *) {
+    display: none;
+  }
+  .pl-boot-title {
+    font-size: var(--boot-title);
+  }
+  .pl-boot-tile {
+    font-size: var(--boot-tile);
+  }
+  /* An empty word keeps the height of its line. */
+  #pl-boot [data-boot-word]:empty::before {
+    content: '\200b';
+  }
+  /* The lit tab is a block of its own here: nothing walks along this bar. */
+  #pl-boot .pl-tab[data-on] {
+    background: var(--raised);
+  }
+  /* It is the first thing on the screen, so it does not come in late. */
+  #pl-boot .pl-ghost {
+    animation: none;
+  }
+}

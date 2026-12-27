@@ -19,6 +19,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -36,6 +37,7 @@ import { IdeaMessage } from './lib/idea-message'
 import { ResearchMessage } from './lib/research-message'
 import { litTab } from './lib/overlay-tabs'
 import { InstallBanner, useInstallBanner } from './install/install-banner'
+import { useBootWords } from './boot/use-boot-words'
 import { ContextBar } from './primitives/context-bar'
 import { MobileTabBar } from './primitives/mobile-tab-bar'
 import { MobileChartSurface } from './chart/mobile-chart-surface'
@@ -49,7 +51,8 @@ import type { ComponentType, LazyExoticComponent, ReactNode } from 'react'
 import type { MobileOverlay, MobileTab } from './mobile-focus-context'
 import type { StageMoves } from './stage/stage-moves'
 import type { ChartToolSheetView } from './chart/chart-tool-sheet'
-import { importChunk, lazyChunk } from '@/lib/lazy-chunk'
+import { endBoot } from '@/lib/boot-screen'
+import { importChunk, lazyChunk, preloadChunk } from '@/lib/lazy-chunk'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 
 type PanelTab = Exclude<MobileTab, 'chart'>
@@ -79,6 +82,9 @@ const PANELS: Record<PanelTab, LazyExoticComponent<ComponentType>> = {
   copilot: lazyChunk(PANEL_IMPORTS.copilot),
   discover: lazyChunk(PANEL_IMPORTS.discover),
 }
+
+/** Discover, ready to be drawn at once: the page the app opens on. */
+export const bringDiscover = () => preloadChunk(PANELS.discover)
 
 /** Static keys: the i18n audit cannot follow a template literal. */
 const PANEL_LABEL_KEY: Record<PanelTab, string> = {
@@ -288,6 +294,7 @@ function StagePanel({
       {children(
         <Suspense fallback={<PanelWait />}>
           <Panel />
+          <BootEnds />
         </Suspense>,
       )}
     </Activity>
@@ -332,6 +339,7 @@ export function MobileSurface() {
   const { markets } = useAvailableMarkets()
 
   const banner = useInstallBanner()
+  useBootWords(banner.up)
 
   const { stage, played } = useStage(activeTab)
   const movesRef = useRef<StageMoves | null>(null)
@@ -483,6 +491,7 @@ export function MobileSurface() {
         }
         venueLabel={venueLabel}
       />
+      {activeTab === 'chart' ? <BootEnds /> : null}
       {toolsOpened ? (
         <Suspense fallback={null}>
           <ChartToolSheet
@@ -568,6 +577,15 @@ export function MobileSurface() {
       </Suspense>
     </StageRoot>
   )
+}
+
+/**
+ * The outline the page started with goes when the first screen is drawn, and
+ * not before: inside a `Suspense` this waits for the panel next to it.
+ */
+function BootEnds() {
+  useLayoutEffect(endBoot, [])
+  return null
 }
 
 /** For a tap that is faster than the network. */

@@ -22,6 +22,7 @@ import { BlockHead, IconButton } from '../primitives/phone-kit'
 import { MARKET_ROW_HEIGHT, MarketRow } from '../primitives/market-row'
 import { PRESS } from '../primitives/press'
 import { openFrom } from '../lib/open-from'
+import { discoverTitleSize } from '../lib/title-sizes'
 import { ClassTiles } from './class-tiles'
 import { FearGreedCard, PnlCard } from './figure-cards'
 import { useMobileNewsFeed } from './use-mobile-news-feed'
@@ -31,7 +32,6 @@ import type { MouseEvent } from 'react'
 import type { NewsArticle } from '@pairlens/shared/instrument-types'
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
 import type { SentimentDirection } from '@/components/news/news-shared'
-import { fitTitle } from '@/lib/fit-title'
 import { useTopCoinsSnapshot } from '@/hooks/use-top-coins-snapshot'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
@@ -93,14 +93,7 @@ export default memo(function MobileDiscoverPanel() {
         <h1
           className="-ml-[3px] min-w-0 flex-1 font-display leading-none font-bold tracking-[-0.055em]"
           data-move="title"
-          style={{
-            fontSize: fitTitle(title, {
-              size: 56,
-              width: Math.min(window.innerWidth, 480) - 90,
-              height: 56,
-              leading: 1,
-            }),
-          }}
+          style={{ fontSize: discoverTitleSize(title) }}
         >
           {title}
         </h1>

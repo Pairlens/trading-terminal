@@ -12,11 +12,10 @@
  * (`stage/tab-tricks.ts`).
  */
 import { memo, useCallback, useLayoutEffect, useMemo, useRef } from 'react'
-import { ArrowRightLeft, CandlestickChart, Compass, Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { TABS } from '../lib/tabs'
 import { measureBar, playTabIcon, walkBar } from '../stage/tab-tricks'
-import type { LucideIcon } from 'lucide-react'
 import type { MobileTab } from '../mobile-focus-context'
 import type { BarMeasure } from '../stage/tab-tricks'
 import { AssistantMark } from '@/components/assistant-dock/assistant-mark'
@@ -29,22 +28,6 @@ export type MobileTabBarProps = {
   /** The tab you are already on was pressed again. */
   onAgain?: (tab: MobileTab) => void
 }
-
-const TABS: Array<{
-  id: MobileTab
-  icon: LucideIcon | null
-  labelKey: string
-}> = [
-  { id: 'watchlist', icon: Star, labelKey: 'mobile.shell.tabs.watchlist' },
-  { id: 'trade', icon: ArrowRightLeft, labelKey: 'mobile.shell.tabs.trade' },
-  {
-    id: 'chart',
-    icon: CandlestickChart,
-    labelKey: 'mobile.shell.tabs.chart',
-  },
-  { id: 'copilot', icon: null, labelKey: 'mobile.shell.tabs.copilot' },
-  { id: 'discover', icon: Compass, labelKey: 'mobile.shell.tabs.discover' },
-]
 
 export const MobileTabBar = memo(function MobileTabBar({
   active,

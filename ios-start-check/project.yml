@@ -1,6 +1,11 @@
 name: Start
 options: { bundleIdPrefix: finance.pairlens.check }
-settings: { CODE_SIGNING_ALLOWED: "NO", SWIFT_VERSION: "5.0", IPHONEOS_DEPLOYMENT_TARGET: "18.0" }
+settings:
+  {
+    CODE_SIGNING_ALLOWED: 'NO',
+    SWIFT_VERSION: '5.0',
+    IPHONEOS_DEPLOYMENT_TARGET: '18.0',
+  }
 targets:
   Host:
     type: application
