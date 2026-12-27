@@ -415,7 +415,7 @@ function MoversTable({
         track('movers_tab_selected', { tab: value })
         onTabChange(value as MoverTab)
       }}
-      className="flex h-full flex-col gap-0 overflow-hidden"
+      className="flex h-full min-h-0 flex-col gap-0"
       ref={room}
     >
       <div className="flex shrink-0 items-center gap-2 pt-1 pb-1">
