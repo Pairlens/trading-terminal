@@ -4,7 +4,7 @@ description: Every exchange connector in the Pairlens crypto trading terminal, 1
 group: builders
 order: 4
 eyebrow: For builders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 5 min read
 ---
 
@@ -73,6 +73,11 @@ against the public node.
 for chains only. When an exchange doesn't answer you get its error, never the
 price of a pool with the same name. [DexScreener](/plugins/dexscreener) adds
 what lies on both sides of a pool.
+
+**Options data.** [Deribit Options](/plugins/deribit-options), keyless and read-only. It reads the
+prices of options on BTC, ETH, SOL, XRP, HYPE, TRX and AVAX for the
+[Expected move](/docs/cex-futures#expected-move) panel. You cannot trade options
+with it.
 
 **NFT data.** [CoinGecko NFT](/plugins/coingecko-nft), keyless and read-only. It answers a collection's
 floor, volume, supply and holders on every chain, and refuses the book, the

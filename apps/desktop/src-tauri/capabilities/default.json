@@ -65,7 +65,8 @@
         { "url": "https://mainnet.helius-rpc.com/*" },
         { "url": "https://*.jito.wtf/*" },
         { "url": "https://api.coingecko.com/*" },
-        { "url": "https://open-api-v4.coinglass.com/*" }
+        { "url": "https://open-api-v4.coinglass.com/*" },
+        { "url": "https://www.deribit.com/*" }
       ]
     }
   ]

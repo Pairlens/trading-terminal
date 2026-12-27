@@ -46,8 +46,36 @@
         "text": "The stats that decide a size: the day's range, volume, volatility, and what each venue's spread costs you"
       },
       {
+        "name": "Timeframes",
+        "text": "Is it going up or down? The trend and the RSI on six timeframes at once, from 5 minutes to a week"
+      },
+      {
+        "name": "Big trades",
+        "text": "Only the trades that are big for this pair, from the busiest exchanges at once, and which side they are on"
+      },
+      {
+        "name": "Seasonality",
+        "text": "What this month, this weekday or this hour usually does, counted year by year"
+      },
+      {
+        "name": "Moves together",
+        "text": "Whether the coins you own or watch are several bets or the same one, from the last 30 days"
+      },
+      {
+        "name": "Price alerts",
+        "text": "This pair's alerts, each at its distance from the price. Add one by typing a number"
+      },
+      {
+        "name": "Notes",
+        "text": "Write what you think about a pair and see what the price did after"
+      },
+      {
         "name": "Trade",
         "text": "Place market, limit, and stop orders with risk controls"
+      },
+      {
+        "name": "Position size",
+        "text": "Say how much you can lose, drag the stop, and get how much to buy"
       },
       {
         "name": "Positions",
@@ -399,6 +427,10 @@
       {
         "name": "Basis monitor",
         "text": "Perp against spot in basis points and annualised, so carry reads as a yield instead of a gap"
+      },
+      {
+        "name": "Expected move",
+        "text": "How far the price can get by a date, from what people pay for options on Deribit"
       },
       {
         "name": "Open interest",
@@ -2238,6 +2270,12 @@
     "version": "0.1.0",
     "code": "packages/plugins/src/coinglass-liquidations",
     "can": ["market-data:liquidations"]
+  },
+  "deribit-options-provider": {
+    "name": "Deribit Options",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/deribit-options-provider",
+    "can": ["market-data:options"]
   },
   "dexpaprika-data-provider": {
     "name": "DexPaprika",

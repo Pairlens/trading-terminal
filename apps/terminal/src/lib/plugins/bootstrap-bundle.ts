@@ -175,6 +175,10 @@ import {
   createCoinglassLiquidationsPlugin,
 } from '@pairlens/plugins/coinglass-liquidations'
 import {
+  createDeribitOptionsProviderPlugin,
+  deribitOptionsProviderManifest,
+} from '@pairlens/plugins/deribit-options-provider'
+import {
   createJupiterDexConnectorPlugin,
   jupiterDexConnectorManifest,
 } from '@pairlens/plugins/jupiter-dex-connector'
@@ -529,6 +533,12 @@ export const BOOTSTRAP_MARKET_CONNECTOR_PLUGINS: Array<BootstrapPlugin> = [
   {
     manifest: coinglassLiquidationsManifest,
     factory: createCoinglassLiquidationsPlugin,
+  },
+  // Not a connector either: it answers `market-data:options` about a coin,
+  // whichever exchange the coin is charted on.
+  {
+    manifest: deribitOptionsProviderManifest,
+    factory: createDeribitOptionsProviderPlugin,
   },
 ]
 

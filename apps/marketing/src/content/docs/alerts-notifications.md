@@ -6,7 +6,7 @@ parent: automation
 order: 2
 eyebrow: For traders
 updated: 27 DEC 2026
-readTime: 7 min read
+readTime: 8 min read
 ---
 
 An alert watches a market for you and tells you when something happens. It never
@@ -71,6 +71,14 @@ since yesterday, the number is too tight, and you found out before your phone di
 There is a third way in that is faster than both: right-click the chart at the
 price you care about and choose **Add alert at ...**. Same alert, level already
 filled in.
+
+### On the board
+
+The **Price alerts** panel keeps a pair's alerts beside its chart, drawn on a
+ruler at their distance from the price now, so you can see which one is about to
+go. Type a number and press the plus, or press **24h high**, **24h low**, **5%
+up** or **5% down**. They are the same alerts as everywhere else: the ones that already rang
+say when, and they still need Pairlens open to ring.
 
 ### Choosing how it reaches you
 
