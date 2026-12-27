@@ -22,6 +22,7 @@ export type PaneShape =
   | 'ticket'
   | 'grid'
   | 'text'
+  | 'site'
   | 'gauge'
   | 'columns'
   | 'bars'
@@ -57,8 +58,8 @@ const SHAPES: Record<Exclude<PaneShape, 'rows'>, ReadonlyArray<string>> = {
     'resolving-soon',
     'what-moved-it',
     'insider-activity',
-    'web',
   ],
+  site: ['web'],
   gauge: [
     'fear-greed',
     'market-pulse',
@@ -275,6 +276,30 @@ function drawText({ x, y, w, h, s }: Area, noise: Noise): Array<DrawnMark> {
   return [{ d, tone: 'ink' }]
 }
 
+/** A page in a window of its own: the address, then what people posted. */
+function drawSite({ x, y, w, h, s }: Area, noise: Noise): Array<DrawnMark> {
+  const marks: Array<DrawnMark> = [
+    { d: box(x, y, w, 8 * s, 4 * s), tone: 'ink', opacity: 0.4 },
+  ]
+  let d = dot(x + 4 * s, y + 4 * s, 2 * s)
+  let pictures = ''
+  const left = x + 11 * s
+  const room = w - 11 * s
+  for (let at = 15 * s, i = 0; at < h - 9 * s; i++) {
+    d += dot(x + 3.4 * s, y + at + 3.4 * s, 3.4 * s)
+    d += box(left, y + at, room * (0.35 + noise(i) * 0.2), 3 * s, 1.5 * s)
+    d += box(left, y + at + 5.6 * s, room, 3 * s, 1.5 * s)
+    at += 13 * s
+    const tall = Math.min(room * 0.5, 34 * s)
+    if (i % 2 === 0 && at + tall < h) {
+      pictures += box(left, y + at, room, tall, 3 * s)
+      at += tall + 6 * s
+    }
+  }
+  if (pictures) marks.push({ d: pictures, tone: 'ink', opacity: 0.55 })
+  return [...marks, { d, tone: 'ink' }]
+}
+
 function drawGauge({ x, y, w, h, s }: Area, noise: Noise): Array<DrawnMark> {
   let d = box(x, y, Math.min(w * 0.52, 60 * s), Math.min(11 * s, h), 3 * s)
   const marks: Array<DrawnMark> = []
@@ -338,6 +363,7 @@ const DRAW: Record<PaneShape, (area: Area, noise: Noise) => Array<DrawnMark>> =
     ticket: drawTicket,
     grid: drawGrid,
     text: drawText,
+    site: drawSite,
     gauge: drawGauge,
     columns: drawColumns,
     bars: drawBars,

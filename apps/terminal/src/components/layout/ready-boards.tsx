@@ -89,7 +89,7 @@ export function ReadyBoards({
                   ) : null}
                 </span>
                 {preset.tagline ? (
-                  <span className="mt-0.5 line-clamp-2 text-xs leading-[1.3] font-normal text-muted-foreground">
+                  <span className="mt-0.5 line-clamp-3 text-xs leading-[1.3] font-normal text-muted-foreground">
                     {templateTagline(t, { id, tagline: preset.tagline })}
                   </span>
                 ) : null}
