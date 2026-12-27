@@ -47,6 +47,13 @@ const FENCE =
   /^[ \t]*```[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)(?:^[ \t]*```[ \t]*$|(?![\s\S]))/gm
 /** The first characters of one, at the end of what has arrived so far. */
 const OPENING = /(?:^|\n)[ \t]*`{1,3}[\w-]*$/
+const withoutOpening = (text: string) => {
+  // The end of a piece of code looks the same as the start of the next one.
+  const fences = text.match(/^[ \t]*```/gm)?.length ?? 0
+  return text.endsWith('```') && fences % 2 === 0
+    ? text
+    : text.replace(OPENING, '')
+}
 
 export type AnswerPart =
   | { kind: 'words'; text: string }
@@ -76,7 +83,7 @@ export function partsOfAnswer(answer: string): Array<AnswerPart> {
     })
     last = found.index + fence.length
   }
-  say((words + answer.slice(last)).replace(OPENING, ''))
+  say(withoutOpening(words + answer.slice(last)))
   return parts
 }
 

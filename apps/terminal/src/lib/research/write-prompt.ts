@@ -290,8 +290,8 @@ const HOW: Record<BlockKind, ReadonlyArray<string>> = {
     'The terminal draws all the coins it found. You pick up to three that are worth a card of their own, by the id in the list, and say in one or two sentences what each one is.',
   ],
   facts: [
-    '{"kind":"facts","facts":[{"label":"People who own one","value":"4,990","text":"One in five holds more than one."}]}',
-    'Two to six figures that stand by themselves.',
+    '{"kind":"facts","facts":[{"label":"People who own one","value":"4,990","text":"One in five holds more than one.","sources":["https://…"]}]}',
+    'Two to six figures that stand by themselves, each with its source.',
   ],
   text: [
     '{"kind":"text","title":"Why NEAR did not","text":"Two to five sentences.","sources":["https://…"]}',

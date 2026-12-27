@@ -243,7 +243,7 @@ export function ReportRow({
       />
       <AboutMark about={ask.about} size={40} />
       <span className="min-w-0">
-        <small>{title}</small>
+        <small className="line-clamp-2">{title}</small>
         <b>{answer}</b>
       </span>
       <span className="rs-row-mid">{middle}</span>

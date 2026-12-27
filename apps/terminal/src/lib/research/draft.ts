@@ -244,9 +244,13 @@ export const BLOCKS = {
   facts: z.object({
     kind: z.literal('facts'),
     facts: listOf(
-      z.object({ label: text(40), value: text(40), text: maybeText(160) }),
+      z.object({
+        label: text(40),
+        value: text(40),
+        text: maybeText(160),
+        sources,
+      }),
       6,
-      2,
     ),
   }),
   text: z.object({

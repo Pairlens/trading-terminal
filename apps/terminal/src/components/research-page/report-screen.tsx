@@ -43,6 +43,7 @@ import {
   aboutName,
   aiText,
   askTitle,
+  isAllItSays,
   outReason,
   outSince,
   priceText,
@@ -124,14 +125,16 @@ function Meta({
   const written = writtenText(t, entry.finishedAt ?? entry.askedAt, language)
   return (
     <div className="rs-meta">
-      <span>
-        {about.kind === 'group' ? (
-          <MembersMark members={about.members} size={18} most={4} />
-        ) : (
-          <AboutMark about={about} size={18} />
-        )}
-        {venue ? `${aboutName(about)}, ${venue}` : aboutName(about)}
-      </span>
+      {isAllItSays(ask) ? null : (
+        <span>
+          {about.kind === 'group' ? (
+            <MembersMark members={about.members} size={18} most={4} />
+          ) : (
+            <AboutMark about={about} size={18} />
+          )}
+          {venue ? `${aboutName(about)}, ${venue}` : aboutName(about)}
+        </span>
+      )}
       <span>
         <Clock3 size={15} strokeWidth={1.9} aria-hidden />
         {written}

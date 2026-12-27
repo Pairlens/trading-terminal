@@ -154,8 +154,12 @@ export function buildBlock(
           cited: cite(sources),
         })),
       }
-    case 'facts':
-      return block
+    case 'facts': {
+      const facts = block.facts
+        .map(({ sources, ...fact }) => ({ ...fact, cited: cite(sources) }))
+        .filter(({ cited }) => cited.length > 0)
+      return facts.length > 0 ? { kind: 'facts', facts } : null
+    }
     case 'text': {
       const { sources, ...text } = block
       return { ...text, cited: cite(sources) }

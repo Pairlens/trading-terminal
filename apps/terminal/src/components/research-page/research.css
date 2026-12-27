@@ -667,7 +667,6 @@
     --row-ring: var(--solid);
   }
   .rs-row small {
-    display: block;
     color: var(--row-quiet);
     font-size: 13px;
     line-height: 1.35;

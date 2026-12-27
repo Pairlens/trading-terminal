@@ -108,7 +108,7 @@ export function Block({
     case 'finds':
       return <FindsView block={block} />
     case 'facts':
-      return <FactsView block={block} />
+      return <FactsView block={block} sources={sources} />
     case 'text':
       return <TextView block={block} sources={sources} />
     case 'table':

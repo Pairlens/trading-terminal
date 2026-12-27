@@ -134,7 +134,7 @@ export function ResearchRailItem({
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: -6, scale: 0.96 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="absolute top-1/2 left-11 z-50 flex origin-left -translate-y-1/2 items-center gap-3 rounded-[17px_17px_17px_5px] bg-(--section-research) py-2 pr-2 pl-3.5 text-ink shadow-lg"
+            className="absolute top-1/2 left-11 z-50 flex w-max origin-left -translate-y-1/2 items-center gap-3 rounded-[17px_17px_17px_5px] bg-(--section-research) py-2 pr-2 pl-3.5 text-ink shadow-lg"
           >
             <span className="grid max-w-[44ch] min-w-0 whitespace-nowrap">
               <span className="truncate text-[12px] leading-[1.35] font-medium">

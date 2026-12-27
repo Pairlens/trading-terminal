@@ -123,7 +123,8 @@ export function linesOf(block: ReportBlock): Array<string> {
       ]
     case 'facts':
       return block.facts.map(
-        ({ label, value, text }) => `- ${label}: ${value}. ${text}`,
+        ({ label, value, text, cited = [] }) =>
+          `- ${label}: ${value}. ${text}${from(cited)}`,
       )
     case 'text':
       return [`## ${block.title}${from(block.cited)}`, block.text]

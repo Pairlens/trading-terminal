@@ -191,7 +191,13 @@ export type FindsBlock = {
 
 export type FactsBlock = {
   kind: 'facts'
-  facts: Array<{ label: string; value: string; text: string }>
+  /** Without pages in the reports of 0.11.0. */
+  facts: Array<{
+    label: string
+    value: string
+    text: string
+    cited?: Array<Cited>
+  }>
 }
 
 export type TextBlock = {
