@@ -150,7 +150,8 @@ export function RankView({
               <i
                 style={vars({
                   '--size': share / most,
-                  '--tone': i === 0 ? 'var(--field-iris)' : 'var(--foreground)',
+                  '--tone':
+                    i === 0 ? 'var(--section-research)' : 'var(--foreground)',
                 })}
               />
             </span>

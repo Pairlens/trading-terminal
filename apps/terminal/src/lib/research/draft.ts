@@ -354,3 +354,10 @@ export async function readDraft(answer: string): Promise<ReportDraft | null> {
     ? read.data
     : null
 }
+
+/** One block by itself, for an answer that has one between its words. */
+export async function readBlock(written: string): Promise<DraftBlock | null> {
+  const { value } = await parsePartialJson(jsonIn(written))
+  const read = block.safeParse(value)
+  return read.success ? read.data : null
+}

@@ -31,7 +31,9 @@ export const Route = createFileRoute('/_terminal/research')({
 function ResearchRoute() {
   const { t } = useTranslation()
   const { report } = Route.useSearch()
-  // What can be done with the report that is open, drawn by the page.
+  // Both are drawn by the page: the way back stands beside the page's name,
+  // and what can be done with the report that is open at the other end.
+  const [way, setWay] = useState<HTMLElement | null>(null)
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   return (
     <main className={PAGE_FRAME}>
@@ -39,10 +41,11 @@ function ResearchRoute() {
         <PageTab section="research" icon={Telescope}>
           {t('nav.research')}
         </PageTab>
+        <div ref={setWay} className="contents" />
       </PageHeader>
       {/* The page is one light piece: a skeleton would only blink. */}
       <Suspense fallback={null}>
-        <ResearchPage reportId={report ?? null} slot={slot} />
+        <ResearchPage reportId={report ?? null} way={way} slot={slot} />
       </Suspense>
     </main>
   )

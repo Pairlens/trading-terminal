@@ -63,6 +63,12 @@ export function newsWords(
         title,
         open: t('researchPage.news.see'),
       }
+    case 'answered':
+      return {
+        small: t('researchPage.news.answeredTitle'),
+        title: entry.answered?.question ?? title,
+        open: t('researchPage.news.read'),
+      }
     case 'out':
       return {
         small: title,

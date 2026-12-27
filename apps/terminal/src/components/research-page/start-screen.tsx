@@ -295,7 +295,7 @@ function Home({
                     <span>
                       <button
                         type="button"
-                        className="text-left font-semibold hover:underline"
+                        className="line-clamp-2 text-left font-semibold hover:underline"
                         onClick={() => onOpen(id)}
                       >
                         {aboutName(ask.about)}

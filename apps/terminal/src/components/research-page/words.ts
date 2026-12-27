@@ -228,7 +228,10 @@ export function aiText(
 }
 
 /** What went wrong, by what can be done about it. */
-export function failureText(t: TFunction, { failure, ai }: ResearchEntry) {
+export function failureText(
+  t: TFunction,
+  { failure, ai }: Pick<ResearchEntry, 'failure' | 'ai'>,
+) {
   const name = { ai: ai?.providerName ?? '' }
   switch (failure?.kind) {
     case 'quota':

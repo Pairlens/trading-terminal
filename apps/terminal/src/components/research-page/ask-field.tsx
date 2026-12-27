@@ -16,7 +16,7 @@ import {
   MessageCircleQuestion,
   X,
 } from 'lucide-react'
-import { useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KeyboardEvent, ReactNode } from 'react'
 import type { TFunction } from 'i18next'
@@ -33,6 +33,7 @@ import {
   fromInstrument,
   namedIn,
   onlyOnce,
+  onlyPricedIn,
 } from '@/components/research-page/find'
 import { AboutMark, InstrumentMark } from '@/components/research-page/thing'
 import { aboutName } from '@/components/research-page/words'
@@ -51,7 +52,18 @@ function kindText(t: TFunction, about: AskInstrument): string {
   switch (kindOf({ kind: 'one', ...about })) {
     case 'company':
       return t('researchPage.field.kind.company')
+    case 'fund':
+      return t('researchPage.field.kind.fund')
+    case 'stable':
+      return t('researchPage.field.kind.stable')
+    case 'metal':
+      return t('researchPage.field.kind.metal')
+    case 'meme':
+      return t('researchPage.field.kind.meme')
+    case 'macro':
+      return t('researchPage.field.kind.macro')
     case 'token':
+    case 'memecoin':
       return t('researchPage.field.kind.token', {
         chain: dexChain(about.ref.market)?.displayName ?? about.ref.market,
       })
@@ -95,7 +107,9 @@ export function AskField({
   const listId = useId()
   const input = useRef<HTMLInputElement>(null)
   const ask = useResearchQuestionStore((state) => state.ask)
-  const { begin, change, clear } = useResearchQuestionStore.getState()
+  const { begin, change, clear, fresh, settled } =
+    useResearchQuestionStore.getState()
+  useEffect(settled, [settled])
   const about = ask?.about ?? null
   const [typed, setTyped] = useState('')
   const [at, setAt] = useState(0)
@@ -139,6 +153,7 @@ export function AskField({
       ...onlyOnce(
         // A token can be listed without so much as a name.
         (data ?? [])
+          .filter((inst) => !onlyPricedIn(inst, searching))
           .map((inst) => fromInstrument(inst, venueFor))
           .filter(({ name }) => name.trim() !== ''),
         MOST_FOUND,
@@ -232,7 +247,7 @@ export function AskField({
         ) : null}
         <input
           ref={input}
-          autoFocus={autoFocus}
+          autoFocus={autoFocus || fresh}
           value={typed}
           role="combobox"
           aria-expanded={open}
