@@ -22,7 +22,7 @@ export const SITE = {
 
 /** The links of the top bar, on every page. */
 export const NAV = [
-  { label: 'Features', href: '/#features' },
+  { label: 'Built-in browser', href: '/browser' },
   { label: 'Your AI', href: '/ai' },
   { label: 'Plugins', href: '/plugins' },
   { label: 'Charts', href: '/charts' },
