@@ -1308,6 +1308,8 @@
     "pluginUpdatesReady_many": "{{count}} aktualizacji wtyczek gotowych do instalacji",
     "pluginUpdatesReady_other": "{{count}} aktualizacji wtyczki gotowej do instalacji",
     "pluginUpdatesDescription": "Aktualizacje zostaną zastosowane po ponownym uruchomieniu terminala.",
+    "pluginUpdateStayed": "Aktualizacja {{name}} nie uruchomiła się",
+    "pluginUpdateStayedDescription": "Nadal masz wersję {{version}}, która działa jak wcześniej.",
     "restartNow": "Uruchom ponownie teraz",
     "later": "Później"
   },

@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "{{count}} Plugin-Update bereit zur Installation",
     "pluginUpdatesReady_other": "{{count}} Plugin-Updates bereit zur Installation",
     "pluginUpdatesDescription": "Updates werden nach einem Neustart des Terminals angewendet.",
+    "pluginUpdateStayed": "Das Update von {{name}} ist nicht gestartet",
+    "pluginUpdateStayedDescription": "Du hast weiterhin Version {{version}}, und sie läuft wie bisher.",
     "restartNow": "Jetzt neu starten",
     "later": "Später"
   },

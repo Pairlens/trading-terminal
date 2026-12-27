@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 5
 eyebrow: For builders
-updated: 25 DEC 2026
+updated: 27 DEC 2026
 readTime: 9 min read
 ---
 
@@ -228,6 +228,8 @@ Change the code, bump `version` in `manifest.json`, and open a new pull
 request. It goes through the same checks. Once it is merged and the registry has
 deployed, terminals find the new version on their next update check, and each
 user's update setting decides whether it installs on its own or waits for them.
+A version that throws while it starts is not kept: that terminal goes back to the
+one before it, and tries again with your next release.
 
 An update that asks for more (a new host, a new pane, access to the pair) still
 installs, but it runs inside what the user approved before. The Installed tab

@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "{{count}} 个插件更新已就绪,可以安装",
     "pluginUpdatesReady_other": "{{count}} 个插件更新已就绪,可以安装",
     "pluginUpdatesDescription": "更新将在终端重启后生效。",
+    "pluginUpdateStayed": "{{name}} 的更新未能启动",
+    "pluginUpdateStayedDescription": "你仍在使用 {{version}} 版本，运行一切如常。",
     "restartNow": "立即重启",
     "later": "稍后"
   },

@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "プラグインアップデートが{{count}}件、インストール可能です",
     "pluginUpdatesReady_other": "プラグインアップデートが{{count}}件、インストール可能です",
     "pluginUpdatesDescription": "アップデートはターミナルを再起動すると適用されます。",
+    "pluginUpdateStayed": "{{name}} のアップデートを起動できませんでした",
+    "pluginUpdateStayedDescription": "これまでのバージョン {{version}} がそのまま動いています。",
     "restartNow": "今すぐ再起動",
     "later": "後で"
   },

@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "Yüklemeye hazır {{count}} eklenti güncellemesi",
     "pluginUpdatesReady_other": "Yüklemeye hazır {{count}} eklenti güncellemesi",
     "pluginUpdatesDescription": "Güncellemeler, terminal yeniden başlatıldıktan sonra uygulanır.",
+    "pluginUpdateStayed": "{{name}} güncellemesi başlatılamadı",
+    "pluginUpdateStayedDescription": "{{version}} sürümünü kullanmaya devam ediyorsun, eskisi gibi çalışıyor.",
     "restartNow": "Şimdi yeniden başlat",
     "later": "Daha sonra"
   },

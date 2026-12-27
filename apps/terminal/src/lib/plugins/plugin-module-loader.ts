@@ -8,6 +8,7 @@ import {
 } from '@pairlens/shared/plugin-signing'
 import { publisherKeyTier } from '@pairlens/shared/publisher-keys'
 
+import { ModuleCache } from './module-cache'
 import { getPinnedPublisherKeys } from './pinned-publisher-keys'
 import { consentFor, permissionsOf } from './plugin-consent'
 import {
@@ -17,6 +18,7 @@ import {
 } from './plugin-ledger'
 import { loadPluginInSandbox } from './sandbox/sandboxed-plugin'
 import { SANDBOX_IMPORT_ERROR_HINT } from './sandbox/protocol'
+import type { CachedCode, CachedModuleMeta, Copy } from './module-cache'
 import type { PluginPermissions, PluginTrustLevel } from './plugin-ledger'
 import type { SandboxLoadPolicy } from './sandbox/protocol'
 import type { PluginSignature } from '@pairlens/shared/plugin-signing'
@@ -55,6 +57,16 @@ export type PluginModule = {
   dispose?: () => void
 }
 
+/**
+ * A module that was brought in just now. It loads, and nothing of it is on this
+ * device yet: what is kept is what runs, so a version that turns out not to
+ * start never takes the place of one that does.
+ */
+export type FreshModule = PluginModule & {
+  /** It runs: put its stylesheet on the page and write it to this device. */
+  keep: () => Promise<void>
+}
+
 // ── Version Info ────────────────────────────────────────────────────
 
 export type VersionInfo = {
@@ -66,30 +78,9 @@ export type VersionInfo = {
   styleUrl?: string
   styleHash?: string
   // Signature over the NEW version — required for the registry update path to
-  // pass mandatory signature verification in fetchAndCache.
+  // pass mandatory signature verification.
   signature?: string
   publisherKeyId?: string
-}
-
-// ── Cache Keys ──────────────────────────────────────────────────────
-
-const CACHE_DB_NAME = 'pairlens-plugin-cache'
-const CACHE_DB_VERSION = 2
-const CACHE_STORE = 'modules'
-const CACHE_META_STORE = 'meta'
-const CACHE_STYLES_STORE = 'styles'
-
-type CachedModuleMeta = {
-  pluginId: string
-  version: string
-  source: PluginInstallSource
-  cachedAt: number
-  /**
-   * Signature + content hash captured at first (verified) install. Re-checked
-   * on every cached load so a tampered IndexedDB entry fails closed.
-   */
-  signature?: PluginSignature
-  moduleHash?: string
 }
 
 /**
@@ -134,7 +125,7 @@ function sandboxPolicyFor(
  */
 export class PluginModuleLoader {
   private registryUrl: string
-  private dbPromise: Promise<IDBDatabase> | null = null
+  private cache = new ModuleCache()
 
   constructor(registryUrl: string) {
     this.registryUrl = registryUrl
@@ -144,14 +135,38 @@ export class PluginModuleLoader {
     this.registryUrl = url
   }
 
-  // ── Fetch & Cache ───────────────────────────────────────────────
+  // ── From the registry ───────────────────────────────────────────
 
-  async fetchAndCache(
+  /** Download it, check its signature and see that it loads. */
+  async fetchFromRegistry(
     entry: RegistryPluginEntry,
     trust?: PluginTrustLevel,
     /** What the user just approved on the install sheet, if it was shown. */
     consent?: PluginPermissions,
-  ): Promise<PluginModule> {
+  ): Promise<FreshModule> {
+    const { pluginModule, code } = await this.download(entry, trust, consent)
+    return this.fresh(pluginModule, code)
+  }
+
+  /**
+   * Download an update for the next start. The version that runs now stays on
+   * this device until the new one has started once (`first-starts.ts`).
+   */
+  async stage(
+    entry: RegistryPluginEntry,
+    trust?: PluginTrustLevel,
+  ): Promise<void> {
+    const { pluginModule, code } = await this.download(entry, trust)
+    // It loads, which is all that can be asked of it while the old one runs.
+    pluginModule.dispose?.()
+    await this.cache.write(entry.manifest.id, code, { keepEarlier: true })
+  }
+
+  private async download(
+    entry: RegistryPluginEntry,
+    trust?: PluginTrustLevel,
+    consent?: PluginPermissions,
+  ): Promise<{ pluginModule: PluginModule; code: CachedCode }> {
     if (!entry.moduleUrl) {
       throw new Error(
         `Plugin '${entry.manifest.id}' has no module URL in registry`,
@@ -206,44 +221,7 @@ export class PluginModuleLoader {
       )
     }
 
-    // Cache the module text (non-fatal — plugin still works for this session if cache fails)
-    try {
-      const db = await this.getDb()
-      const tx = db.transaction([CACHE_STORE, CACHE_META_STORE], 'readwrite')
-      tx.objectStore(CACHE_STORE).put(moduleText, entry.manifest.id)
-      tx.objectStore(CACHE_META_STORE).put(
-        {
-          pluginId: entry.manifest.id,
-          version: entry.manifest.version,
-          source: {
-            type: 'registry',
-            registryUrl: this.registryUrl,
-            pluginId: entry.manifest.id,
-            version: entry.manifest.version,
-          },
-          cachedAt: Date.now(),
-          signature,
-          moduleHash,
-        } satisfies CachedModuleMeta,
-        entry.manifest.id,
-      )
-      await new Promise<void>((resolve, reject) => {
-        tx.oncomplete = () => resolve()
-        tx.onerror = () => reject(tx.error)
-      })
-    } catch {
-      // Cache write failed (e.g. QuotaExceededError) — plugin still functions for this session
-      console.warn(
-        `[plugins] Failed to cache module for '${entry.manifest.id}' — plugin will not persist after reload`,
-      )
-    }
-
-    if (styleText) {
-      await this.cacheStyle(entry.manifest.id, styleText)
-      this.injectStyle(entry.manifest.id, styleText)
-    }
-
-    return await this.evaluateModule(moduleText, {
+    const pluginModule = await this.evaluateModule(moduleText, {
       pluginId: entry.manifest.id,
       expected: {
         id: entry.manifest.id,
@@ -259,6 +237,45 @@ export class PluginModuleLoader {
         consent,
       ),
     })
+
+    return {
+      pluginModule,
+      code: {
+        moduleText,
+        styleText,
+        meta: {
+          pluginId: entry.manifest.id,
+          version: entry.manifest.version,
+          source: {
+            type: 'registry',
+            registryUrl: this.registryUrl,
+            pluginId: entry.manifest.id,
+            version: entry.manifest.version,
+          },
+          cachedAt: Date.now(),
+          signature,
+          moduleHash,
+        },
+      },
+    }
+  }
+
+  private fresh(pluginModule: PluginModule, code: CachedCode): FreshModule {
+    const { id } = pluginModule.manifest
+    return {
+      ...pluginModule,
+      keep: async () => {
+        this.showStyle(id, code.styleText)
+        try {
+          await this.cache.write(id, code)
+        } catch {
+          // Out of room, or no storage at all: it runs until this window closes.
+          console.warn(
+            `[plugins] Could not store '${id}': it will be gone after a restart`,
+          )
+        }
+      },
+    }
   }
 
   /**
@@ -305,13 +322,13 @@ export class PluginModuleLoader {
 
   /**
    * Fetch a plugin from an arbitrary URL (manual install). Accepts either a
-   * single-file ESM `.js` module or a `.zip` plugin package — detected by the
-   * zip magic bytes. Caches with a `manual` source.
+   * single-file ESM `.js` module or a `.zip` plugin package, told apart by the
+   * zip magic bytes.
    */
   async fetchFromUrl(
     url: string,
     trust?: PluginTrustLevel,
-  ): Promise<PluginModule> {
+  ): Promise<FreshModule> {
     const response = await fetch(url)
     if (!response.ok) {
       throw new Error(
@@ -327,77 +344,42 @@ export class PluginModuleLoader {
     const moduleText = new TextDecoder().decode(buffer)
     const pluginModule = await this.evaluateModule(moduleText, { trust })
 
-    // Cache the module text so it persists across reloads
-    const db = await this.getDb()
-    const tx = db.transaction([CACHE_STORE, CACHE_META_STORE], 'readwrite')
-    tx.objectStore(CACHE_STORE).put(moduleText, pluginModule.manifest.id)
-    tx.objectStore(CACHE_META_STORE).put(
-      {
-        pluginId: pluginModule.manifest.id,
-        version: pluginModule.manifest.version,
-        source: { type: 'manual', url } satisfies PluginInstallSource,
+    const { id: pluginId, version } = pluginModule.manifest
+    return this.fresh(pluginModule, {
+      moduleText,
+      styleText: null,
+      meta: {
+        pluginId,
+        version,
+        source: { type: 'manual', url },
         cachedAt: Date.now(),
-      } satisfies CachedModuleMeta,
-      pluginModule.manifest.id,
-    )
-    await new Promise<void>((resolve, reject) => {
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error)
+      },
     })
-
-    return pluginModule
   }
 
   // ── Install from a .zip package ─────────────────────────────────
 
   /**
-   * Install a plugin from raw `.zip` package bytes (manifest.json + module.js
-   * + optional styles.css). Validates the manifest, evaluates the module,
-   * caches module + styles + meta (web fallback), and injects styles.
-   * Used by local-folder scans and file/drag-drop imports.
+   * Load a plugin from raw `.zip` package bytes (manifest.json + module.js +
+   * optional styles.css). Used by file and drag-drop imports.
    */
   async loadPackageBytes(
     bytes: Uint8Array,
     source: PluginInstallSource,
     trust?: PluginTrustLevel,
-  ): Promise<PluginModule> {
+  ): Promise<FreshModule> {
     const pkg = unpackPlugin(bytes) // validates the manifest; throws on error
     const pluginModule = await this.evaluateModule(pkg.moduleText, {
       pluginId: pkg.manifest.id,
       expected: { id: pkg.manifest.id, version: pkg.manifest.version },
       trust,
     })
-    const pluginId = pluginModule.manifest.id
-
-    try {
-      const db = await this.getDb()
-      const tx = db.transaction(
-        [CACHE_STORE, CACHE_META_STORE, CACHE_STYLES_STORE],
-        'readwrite',
-      )
-      tx.objectStore(CACHE_STORE).put(pkg.moduleText, pluginId)
-      tx.objectStore(CACHE_META_STORE).put(
-        {
-          pluginId,
-          version: pluginModule.manifest.version,
-          source,
-          cachedAt: Date.now(),
-        } satisfies CachedModuleMeta,
-        pluginId,
-      )
-      if (pkg.styleText) {
-        tx.objectStore(CACHE_STYLES_STORE).put(pkg.styleText, pluginId)
-      }
-      await new Promise<void>((resolve, reject) => {
-        tx.oncomplete = () => resolve()
-        tx.onerror = () => reject(tx.error)
-      })
-    } catch {
-      // Cache write failed (e.g. quota) — plugin still works this session
-    }
-
-    if (pkg.styleText) this.injectStyle(pluginId, pkg.styleText)
-    return pluginModule
+    const { id: pluginId, version } = pluginModule.manifest
+    return this.fresh(pluginModule, {
+      moduleText: pkg.moduleText,
+      styleText: pkg.styleText ?? null,
+      meta: { pluginId, version, source, cachedAt: Date.now() },
+    })
   }
 
   /**
@@ -412,35 +394,28 @@ export class PluginModuleLoader {
     trust?: PluginTrustLevel,
   ): Promise<PluginModule> {
     const mod = await this.evaluateModule(moduleText, { pluginId, trust })
-    if (styleText) this.injectStyle(mod.manifest.id, styleText)
+    this.showStyle(mod.manifest.id, styleText ?? null)
     return mod
   }
 
   // ── Load from Cache ─────────────────────────────────────────────
 
+  /**
+   * Load a plugin from this device. Null when it is not here or does not load;
+   * one that needs full trust throws, so that it can be asked for.
+   */
   async loadCached(
     pluginId: string,
     trust?: PluginTrustLevel,
+    copy: Copy = 'newest',
   ): Promise<PluginModule | null> {
     try {
-      const db = await this.getDb()
-      const tx = db.transaction(CACHE_STORE, 'readonly')
-      const request = tx.objectStore(CACHE_STORE).get(pluginId)
-
-      const moduleText = await new Promise<string | undefined>(
-        (resolve, reject) => {
-          request.onsuccess = () =>
-            resolve(request.result as string | undefined)
-          request.onerror = () => reject(request.error)
-        },
-      )
-
-      if (!moduleText) return null
+      const code = await this.cache.read(pluginId, copy)
+      if (!code) return null
+      const { moduleText, styleText, meta } = code
 
       // Re-verify signatures for registry plugins on every load so a tampered
       // IndexedDB cache fails closed (privilege-escalation defense).
-      const meta = await this.getCachedMeta(pluginId)
-      const styleText = await this.readCachedStyle(pluginId)
       if (meta?.source.type === 'registry') {
         const ok = await this.verifyCachedSignature(
           pluginId,
@@ -452,7 +427,7 @@ export class PluginModuleLoader {
           console.warn(
             `[plugins] Cached module for '${pluginId}' failed signature re-verification — evicting`,
           )
-          await this.evict(pluginId)
+          await this.cache.remove(pluginId, [copy])
           return null
         }
       }
@@ -463,7 +438,7 @@ export class PluginModuleLoader {
         expected: meta
           ? { id: meta.pluginId, version: meta.version }
           : undefined,
-        // Same community clamp as fetchAndCache — the cached signature was
+        // Same community clamp as a download — the cached signature was
         // re-verified above, so its key id is authoritative for this load.
         trust: publisherKeyId ? clampTrustForKey(publisherKeyId, trust) : trust,
         policy: sandboxPolicyFor(pluginId, publisherKeyId),
@@ -482,13 +457,44 @@ export class PluginModuleLoader {
           consentFor(permissionsOf(mod.manifest), mod.manifest.version),
         )
       }
-      if (styleText) this.injectStyle(pluginId, styleText)
+      // An earlier version is only looked at here. See `trialFailed`.
+      if (copy === 'newest') this.showStyle(pluginId, styleText)
       return mod
     } catch (err) {
       // Surface "needs full trust" so callers (boot, installer) can offer a
       // grant; all other failures are non-fatal (return null → skip).
       if (err instanceof PluginFullTrustRequiredError) throw err
+      console.warn(
+        `[plugins] '${pluginId}' did not load:`,
+        err instanceof Error ? err.message : err,
+      )
       return null
+    }
+  }
+
+  // ── A version that has not run here yet ─────────────────────────
+
+  /** The staged version, or null when the newest one has already run. */
+  async onTrial(pluginId: string): Promise<{ version: string | null } | null> {
+    try {
+      return await this.cache.onTrial(pluginId)
+    } catch {
+      return null
+    }
+  }
+
+  /** It started, so the version before it can go. */
+  async trialPassed(pluginId: string): Promise<void> {
+    await this.cache.dropEarlier(pluginId).catch(() => {})
+  }
+
+  /** It did not start: the version before it is the plugin again. */
+  async trialFailed(pluginId: string): Promise<void> {
+    try {
+      const earlier = await this.cache.putEarlierBack(pluginId)
+      if (earlier) this.showStyle(pluginId, earlier.styleText)
+    } catch {
+      // The next start finds the same two versions, and comes here again.
     }
   }
 
@@ -559,43 +565,9 @@ export class PluginModuleLoader {
   // ── Evict Cache ─────────────────────────────────────────────────
 
   async evict(pluginId: string): Promise<void> {
-    try {
-      const db = await this.getDb()
-      const tx = db.transaction(
-        [CACHE_STORE, CACHE_META_STORE, CACHE_STYLES_STORE],
-        'readwrite',
-      )
-      tx.objectStore(CACHE_STORE).delete(pluginId)
-      tx.objectStore(CACHE_META_STORE).delete(pluginId)
-      tx.objectStore(CACHE_STYLES_STORE).delete(pluginId)
-      await new Promise<void>((resolve, reject) => {
-        tx.oncomplete = () => resolve()
-        tx.onerror = () => reject(tx.error)
-      })
-    } catch {
-      // Cache eviction failure is non-fatal
-    }
-
-    // Remove injected stylesheet
-    this.removeStyle(pluginId)
-  }
-
-  // ── Get Install Metadata ────────────────────────────────────────
-
-  async getCachedMeta(pluginId: string): Promise<CachedModuleMeta | null> {
-    try {
-      const db = await this.getDb()
-      const tx = db.transaction(CACHE_META_STORE, 'readonly')
-      const request = tx.objectStore(CACHE_META_STORE).get(pluginId)
-
-      return await new Promise<CachedModuleMeta | null>((resolve, reject) => {
-        request.onsuccess = () =>
-          resolve((request.result as CachedModuleMeta) ?? null)
-        request.onerror = () => reject(request.error)
-      })
-    } catch {
-      return null
-    }
+    // Not being able to is no reason to stop an uninstall.
+    await this.cache.remove(pluginId, ['newest', 'earlier']).catch(() => {})
+    this.showStyle(pluginId, null)
   }
 
   // ── Private Helpers ─────────────────────────────────────────────
@@ -743,79 +715,18 @@ export class PluginModuleLoader {
       }
     }
 
-    // Persist CSS to IndexedDB cache (non-fatal on failure)
     return cssText
   }
 
-  private async cacheStyle(pluginId: string, cssText: string): Promise<void> {
-    try {
-      const db = await this.getDb()
-      const tx = db.transaction(CACHE_STYLES_STORE, 'readwrite')
-      tx.objectStore(CACHE_STYLES_STORE).put(cssText, pluginId)
-      await new Promise<void>((resolve, reject) => {
-        tx.oncomplete = () => resolve()
-        tx.onerror = () => reject(tx.error)
-      })
-    } catch {
-      // Non-fatal: style will still be injected, just not persisted
-    }
-  }
-
-  /** Read a plugin's cached stylesheet text (no injection). */
-  private async readCachedStyle(pluginId: string): Promise<string | null> {
-    try {
-      const db = await this.getDb()
-      const tx = db.transaction(CACHE_STYLES_STORE, 'readonly')
-      const request = tx.objectStore(CACHE_STYLES_STORE).get(pluginId)
-
-      return await new Promise<string | null>((resolve, reject) => {
-        request.onsuccess = () =>
-          resolve((request.result as string | undefined) ?? null)
-        request.onerror = () => reject(request.error)
-      })
-    } catch {
-      return null
-    }
-  }
-
-  private injectStyle(pluginId: string, cssText: string): void {
-    this.removeStyle(pluginId)
+  /** Put a plugin's stylesheet on the page, in place of the one it had. */
+  showStyle(pluginId: string, cssText: string | null): void {
+    document
+      .querySelector(`style[data-plugin-id="${CSS.escape(pluginId)}"]`)
+      ?.remove()
+    if (!cssText) return
     const style = document.createElement('style')
     style.dataset.pluginId = pluginId
     style.textContent = cssText
     document.head.appendChild(style)
-  }
-
-  private removeStyle(pluginId: string): void {
-    const existing = document.querySelector(
-      `style[data-plugin-id="${CSS.escape(pluginId)}"]`,
-    )
-    existing?.remove()
-  }
-
-  private async getDb(): Promise<IDBDatabase> {
-    if (!this.dbPromise) {
-      this.dbPromise = new Promise((resolve, reject) => {
-        const request = indexedDB.open(CACHE_DB_NAME, CACHE_DB_VERSION)
-        request.onupgradeneeded = () => {
-          const db = request.result
-          if (!db.objectStoreNames.contains(CACHE_STORE)) {
-            db.createObjectStore(CACHE_STORE)
-          }
-          if (!db.objectStoreNames.contains(CACHE_META_STORE)) {
-            db.createObjectStore(CACHE_META_STORE)
-          }
-          if (!db.objectStoreNames.contains(CACHE_STYLES_STORE)) {
-            db.createObjectStore(CACHE_STYLES_STORE)
-          }
-        }
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => {
-          this.dbPromise = null // allow retry on next call
-          reject(request.error)
-        }
-      })
-    }
-    return this.dbPromise
   }
 }

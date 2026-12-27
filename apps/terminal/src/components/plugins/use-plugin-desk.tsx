@@ -406,14 +406,13 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
     let trust: PluginTrustLevel = 'sandboxed'
     let pluginModule
     try {
-      pluginModule = await loader.fetchAndCache(entry, undefined, approved)
+      pluginModule = await loader.fetchFromRegistry(entry, undefined, approved)
     } catch (err) {
       if (!(err instanceof PluginFullTrustRequiredError)) throw err
       // Community plugins are permanently sandbox-only: never offer the
       // full-trust grant. (The loader independently clamps community-signed
       // code to the sandbox, so this is UX, not the enforcement.)
       if (community) {
-        await loader.evict(id)
         throw new Error(
           t('pluginStore.communityFullTrustBlocked', {
             name: entry.manifest.name,
@@ -426,19 +425,14 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
         name: entry.manifest.name,
         author: entry.manifest.author,
       })
-      if (!granted) {
-        // Leave nothing behind: without the cached code the plugin is simply
-        // not installed and can be tried again later.
-        await loader.evict(id)
-        return null
-      }
+      // Nothing is kept of it: not installed, and to be tried again any time.
+      if (!granted) return null
       trust = 'full'
-      pluginModule = await loader.fetchAndCache(entry, 'full')
+      pluginModule = await loader.fetchFromRegistry(entry, 'full')
     }
 
     if (pluginModule.manifest.id !== id) {
       pluginModule.dispose?.()
-      await loader.evict(id)
       throw new Error(
         `Plugin ID mismatch: registry says "${id}" but module declares "${pluginModule.manifest.id}"`,
       )
@@ -453,7 +447,6 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
       )
     ) {
       pluginModule.dispose?.()
-      await loader.evict(id)
       throw new Error(
         t('pluginStore.installConsent.mismatch', {
           name: pluginTitle(entry.manifest),
@@ -481,15 +474,17 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
     })
 
     try {
-      await pluginManager.installPlugin(
+      await pluginManager.installAndActivate(
         pluginModule.manifest,
         pluginModule.factory,
+        buildActivationConfig(id, config),
       )
-      await pluginManager.activatePlugin(id, buildActivationConfig(id, config))
     } catch (err) {
+      pluginModule.dispose?.()
       removeFromLedger(id)
       throw err
     }
+    await pluginModule.keep()
     track('plugin_installed', { plugin_id: id })
     saveState({ pluginId: id, enabled: true, config })
 

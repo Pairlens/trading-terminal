@@ -6,7 +6,7 @@ group: traders
 order: 9
 eyebrow: For traders
 updated: 27 DEC 2026
-readTime: 7 min read
+readTime: 8 min read
 ---
 
 A plugin is a small add-on that teaches the terminal something new: a new
@@ -56,6 +56,23 @@ registry.
 Installed plugins can be enabled, disabled, configured, or removed at any time.
 Disabling Pairlens Core is possible and will empty most of your terminal, so
 the app asks twice. Uninstalling it is not possible at all.
+
+## New versions
+
+Built-in plugins come with the app and are updated with it. A plugin you
+installed yourself gets new versions of its own, and **Settings → Plugins →
+Plugin updates** says what happens with them:
+
+- **Auto-update** downloads a new version and tells you it is ready.
+- **Notify** puts a number on the plug in the left nav. The update waits on the
+  **Installed** tab until you press it.
+- **Off** never looks.
+
+A new version takes over at the next restart, not while you are trading. If it
+turns out not to start on your computer, **the version you had comes back by
+itself** and a message says so. Auto-update then leaves that version alone and
+waits for the next one. The same goes for a `.zip` you import over a plugin you
+already have: when the new one does not run, the old one keeps running.
 
 ## Uninstalling and reinstalling built-ins
 

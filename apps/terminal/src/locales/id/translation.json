@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "{{count}} pembaruan plugin siap dipasang",
     "pluginUpdatesReady_other": "{{count}} pembaruan plugin siap dipasang",
     "pluginUpdatesDescription": "Pembaruan akan diterapkan setelah terminal dimulai ulang.",
+    "pluginUpdateStayed": "Pembaruan {{name}} gagal dijalankan",
+    "pluginUpdateStayedDescription": "Anda tetap memakai versi {{version}}, dan versi itu berjalan seperti biasa.",
     "restartNow": "Mulai ulang sekarang",
     "later": "Nanti"
   },

@@ -1294,6 +1294,8 @@
     "pluginUpdatesReady_one": "설치할 플러그인 업데이트가 {{count}}개 있습니다",
     "pluginUpdatesReady_other": "설치할 플러그인 업데이트가 {{count}}개 있습니다",
     "pluginUpdatesDescription": "업데이트는 터미널을 재시작하면 적용됩니다.",
+    "pluginUpdateStayed": "{{name}} 업데이트를 시작하지 못했습니다",
+    "pluginUpdateStayedDescription": "이전 버전 {{version}}을(를) 그대로 사용합니다.",
     "restartNow": "지금 재시작",
     "later": "나중에"
   },

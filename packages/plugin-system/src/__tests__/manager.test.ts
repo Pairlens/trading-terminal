@@ -276,6 +276,61 @@ describe('PluginManager', () => {
 
       expect(built).toHaveLength(1)
     })
+
+    describe('for another version of it', () => {
+      const version = (number: string) => ({
+        ...makeManifest('plugin-a'),
+        version: number,
+      })
+      const now = () => {
+        const [plugin] = manager.getInstalledPlugins()
+        return plugin && [plugin.manifest.version, plugin.status, plugin.config]
+      }
+      const broken = (m: PluginManifest) =>
+        makeInstance(m, {
+          initialize: () => Promise.reject(new Error('does not start')),
+        })
+
+      it('runs the new one', async () => {
+        const { built, factory } = makeOneLife()
+        await manager.installAndActivate(version('1.0.0'), factory, { key: 1 })
+        await manager.installAndActivate(version('2.0.0'), factory, { key: 2 })
+
+        expect(now()).toEqual(['2.0.0', 'active', { key: 2 }])
+        expect(built).toHaveLength(2)
+      })
+
+      it('runs the old one again when the new one does not start', async () => {
+        const { factory } = makeOneLife()
+        await manager.installAndActivate(version('1.0.0'), factory, { key: 1 })
+        await expect(
+          manager.installAndActivate(version('2.0.0'), broken, { key: 2 }),
+        ).rejects.toThrow('does not start')
+
+        expect(now()).toEqual(['1.0.0', 'active', { key: 1 }])
+        expect(await manager.execute('market-data:discovery', {}, OKX)).toBe(
+          'answered',
+        )
+      })
+
+      it('leaves one that was off as it was: off', async () => {
+        const { factory } = makeOneLife()
+        await manager.installPlugin(version('1.0.0'), factory)
+        await expect(
+          manager.installAndActivate(version('2.0.0'), broken, {}),
+        ).rejects.toThrow('does not start')
+
+        expect(now()).toEqual(['1.0.0', 'installed', {}])
+      })
+
+      it('leaves nothing of one that is new here and does not start', async () => {
+        await expect(
+          manager.installAndActivate(version('1.0.0'), broken, {}),
+        ).rejects.toThrow('does not start')
+
+        expect(manager.getInstalledPlugins()).toEqual([])
+      })
+    })
   })
 
   describe('deactivatePlugin', () => {
