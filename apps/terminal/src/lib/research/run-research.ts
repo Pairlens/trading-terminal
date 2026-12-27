@@ -23,12 +23,13 @@ import { RECIPES, readsPricesOnly } from './ask'
 import { buildReport, priceNow } from './build-report'
 import { depthOf } from './depth'
 import { readDraft } from './draft'
-import { YEAR, readVenueBars, writtenAs } from './evidence'
+import { YEAR, readVenueBars, readYears, writtenAs } from './evidence'
 import { addTokens, gatherFor, searchTokens } from './gather'
 import { settleGoodUntil } from './good-until'
 import { keepKnownLinks } from './known-links'
 import { lookFurther } from './look-further'
 import { firstSearches, pageAllowed } from './searches'
+import { FROM_YEARS } from './shapes'
 import { baseOf } from './subject'
 import { Library, parseWebSearchResponse } from './web'
 import {
@@ -274,11 +275,11 @@ export async function runResearch({
       })),
     }
 
-  const around = await barsAround(deps, ask, draft, evidence)
+  const drawn = await readForBlocks(deps, ask, draft, evidence)
   stopIfAsked()
   return {
     name: evidence.name,
-    ...buildReport(draft, { ask, evidence, library, around, now }),
+    ...buildReport(draft, { ask, library, now, ...drawn }),
   }
 }
 
@@ -311,11 +312,19 @@ const MOST_AROUND = 14
 
 /** A symbol of the same kind, on the same venue and against the same money. */
 function neighbour(
-  { ref }: AskInstrument,
+  { about, question }: ResearchAsk,
   symbol: string,
 ): AskInstrument['ref'] | null {
   const bare = symbol.trim().toUpperCase()
   if (!/^[A-Z0-9.]{1,12}$/.test(bare)) return null
+  // A subject has no venue. The companies that earn from it have the one that
+  // stocks trade on here. A coin with those letters could be anything.
+  if (about.kind === 'topic')
+    return question === 'companies'
+      ? { cls: 'stocks', market: 'alpaca', id: bare }
+      : null
+  const ref = about.kind === 'one' ? about.ref : about.members[0]?.ref
+  if (!ref) return null
   if (ref.cls === 'stocks')
     return { cls: 'stocks', market: ref.market, id: bare }
   if (ref.cls === 'spot' || ref.cls === 'perp')
@@ -327,12 +336,34 @@ function neighbour(
   return null
 }
 
+/** What the blocks of a draft still need before they can be drawn. */
+export async function readForBlocks(
+  deps: AssistantDeps,
+  ask: ResearchAsk,
+  draft: Pick<ReportDraft, 'blocks'>,
+  evidence: Evidence,
+): Promise<{ around: Array<Around>; evidence: Evidence }> {
+  const { about } = ask
+  const longer =
+    about.kind === 'one' &&
+    !evidence.years &&
+    draft.blocks.some(({ kind }) => FROM_YEARS.has(kind))
+  const [around, years] = await Promise.all([
+    barsAround(deps, ask, draft, evidence),
+    longer ? readYears(deps, about.ref) : [],
+  ])
+  return {
+    around,
+    evidence: years.length > 0 ? { ...evidence, years } : evidence,
+  }
+}
+
 /**
  * The year of everything the draft names that trades here. The venue itself is
  * asked, never whoever answers for it: another coin with the same letters
  * would put a move in the report that never happened.
  */
-export async function barsAround(
+async function barsAround(
   deps: AssistantDeps,
   ask: ResearchAsk,
   { blocks }: Pick<ReportDraft, 'blocks'>,
@@ -346,9 +377,8 @@ export async function barsAround(
       candles,
     }),
   )
-  if (about.kind !== 'one') return known
   const own = evidence.charts?.find(({ frame }) => frame === '1d')
-  if (own)
+  if (own && about.kind === 'one')
     known.unshift({
       instrument: about,
       symbol: baseOf(about.ref),
@@ -370,17 +400,23 @@ export async function barsAround(
       )
     }
   for (const block of blocks)
-    if (block.kind === 'moves')
+    if (
+      block.kind === 'moves' ||
+      block.kind === 'versus' ||
+      block.kind === 'matrix'
+    )
       block.symbols.forEach((symbol) => add(symbol, symbol))
+    else if (block.kind === 'tiles')
+      block.parts.forEach(({ symbol, name }) => add(symbol, name))
 
   const read = await Promise.all(
     [...named].slice(0, MOST_AROUND).map(async ([symbol, { name, side }]) => {
-      const ref = neighbour(about, symbol)
+      const ref = neighbour(ask, symbol)
       const candles = ref
         ? await readVenueBars(deps, ref.market, ref.id, '1d', YEAR)
         : []
       return ref && candles.length > 1
-        ? [{ instrument: { ref, name }, symbol, candles, side }]
+        ? [{ instrument: { ref, name }, symbol, candles, side, named: !side }]
         : []
     }),
   )

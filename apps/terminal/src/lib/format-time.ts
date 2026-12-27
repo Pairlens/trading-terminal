@@ -79,3 +79,20 @@ export const dayText = (at: number, language: string): string =>
   new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' }).format(
     at,
   )
+
+/** Past this, a day and a month alone would be read as the one next to now. */
+const NEAR_MS = 300 * 86_400_000
+
+/** "24 December", and "24 December 2023" when it is that long ago. */
+export const dateText = (
+  at: number,
+  language: string,
+  now = Date.now(),
+): string =>
+  Math.abs(at - now) < NEAR_MS
+    ? dayText(at, language)
+    : new Intl.DateTimeFormat(language, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(at)

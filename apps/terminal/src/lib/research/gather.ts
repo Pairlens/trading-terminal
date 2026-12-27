@@ -65,6 +65,7 @@ export async function gatherFor(
       pricesOnly: RECIPES[ask.question].chartOnly,
       fourHours: partsOf(ask).includes('fourHours'),
       weeks: ask.question === 'history' || ask.question === 'peg',
+      years: ask.question === 'history' || ask.question === 'risks',
       signal,
     }),
     ask.others?.length

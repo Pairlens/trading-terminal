@@ -14,6 +14,27 @@
  */
 
 @layer components {
+  /*
+   * Several things in one drawing, in this order. They hold apart for eyes
+   * that see no red or no green, on the dark ground and, a step darker, on the
+   * light one.
+   */
+  .rs,
+  .rs-chat {
+    --rs-1: oklch(from var(--section-research) min(l, 0.58) c h);
+    --rs-2: oklch(from var(--field-orange) min(l, 0.58) c h);
+    --rs-3: oklch(from var(--field-iris) min(l, 0.58) c h);
+    --rs-4: oklch(from var(--field-gold) min(l, 0.58) c h);
+    --rs-5: oklch(from var(--field-magenta) min(l, 0.58) c h);
+  }
+  .dark :is(.rs, .rs-chat) {
+    --rs-1: var(--section-research);
+    --rs-2: var(--field-orange);
+    --rs-3: var(--field-iris);
+    --rs-4: var(--field-gold);
+    --rs-5: var(--field-magenta);
+  }
+
   .rs {
     container: research / inline-size;
     min-height: 0;
@@ -2545,6 +2566,593 @@
     letter-spacing: -0.025em;
   }
 
+  /* ── The figures under your finger ──────────────────────────────── */
+
+  .rs-reading {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    /* A finger that goes up or down still scrolls the page. */
+    touch-action: pan-y;
+  }
+  .rs-reading:focus-visible {
+    outline: 3px solid
+      color-mix(in srgb, var(--section-research) 70%, transparent);
+    outline-offset: 4px;
+  }
+  .rs-through {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .rs-read {
+    position: absolute;
+    z-index: 2;
+    min-width: 116px;
+    max-width: 250px;
+    padding: 9px 13px 11px;
+    border-radius: 12px;
+    background: var(--float);
+    color: var(--foreground);
+    pointer-events: none;
+  }
+  .rs-read small {
+    display: block;
+    color: var(--quiet);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .rs-read dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .rs-read dt {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .rs-read dt > i {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 3px;
+  }
+  .rs-read dd {
+    margin-left: auto;
+    font: 500 13px/1.25 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  /* ── Lines from one day on ─────────────────────────────────────── */
+
+  .rs-end {
+    padding: 2px 0;
+    font-size: 13px;
+    line-height: 1.2;
+    transform: translateY(-50%);
+  }
+  .rs-end b {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font: 600 14px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .rs-end b > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rs-end[data-own] b {
+    font-size: 16px;
+  }
+  .rs-end i {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 3px;
+  }
+  .rs-end small {
+    display: block;
+    padding-left: 16px;
+    font: 500 12px/1.25 var(--font-mono);
+  }
+  .rs-total {
+    font: 600 13px/1.1 var(--font-display);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    transform: translate(-50%, -50%);
+  }
+  .rs-keys[data-square] i {
+    width: 11px;
+    height: 11px;
+    border-radius: 3.5px;
+  }
+  .rs-tick[data-last] {
+    transform: translateX(-100%);
+  }
+  .rs-nth {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--foreground);
+    color: var(--background);
+    font: 600 12px/1 var(--font-display);
+  }
+  .rs-plot > .rs-nth {
+    transform: translate(-50%, -50%);
+  }
+  .rs-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    flex: none;
+    align-self: center;
+    border-radius: 4px;
+    background: var(--key-colour, var(--raised));
+  }
+  .rs-ways[data-two] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* ── Figures in a square of colour ─────────────────────────────── */
+
+  .rs-heats {
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+  .rs-heats table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2px;
+    table-layout: fixed;
+  }
+  .rs-heats :is(thead th, tfoot :is(th, td)) {
+    color: var(--quiet);
+    font: 400 12px/1.3 var(--font-text);
+    text-align: center;
+  }
+  .rs-heats thead th {
+    padding-bottom: 4px;
+  }
+  .rs-heats tfoot :is(th, td) {
+    padding-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rs-heats :is(tbody, tfoot) th {
+    padding-right: 8px;
+    text-align: left;
+  }
+  .rs-heats tbody th {
+    font: 600 14px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .rs-heats :is(thead td, th[scope='row']):first-child {
+    width: 62px;
+  }
+  .rs-heats:not([data-matrix]) thead th:last-child {
+    width: 58px;
+  }
+  .rs-heat {
+    height: 36px;
+    border-radius: 7px;
+    background: color-mix(
+      in oklab,
+      var(--tone, var(--well)) calc(8% + var(--strength, 0) * 46%),
+      var(--well)
+    );
+    font: 500 12px/1 var(--font-mono);
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+  .rs-heats td.rs-num {
+    padding-left: 4px;
+    font-weight: 600;
+  }
+  .rs-tight {
+    display: none;
+  }
+  .rs-heats[data-matrix] table {
+    min-width: 420px;
+  }
+  .rs-heats[data-matrix] :is(thead td, th[scope='row']):first-child {
+    width: 96px;
+  }
+  .rs-heats[data-matrix] thead th {
+    overflow: hidden;
+    color: var(--foreground);
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+  .rs-heats[data-matrix] tbody th {
+    white-space: nowrap;
+  }
+  .rs-heats[data-matrix] tbody th > * {
+    vertical-align: middle;
+  }
+  .rs-heats[data-matrix] tbody th > span:last-child {
+    margin-left: 8px;
+  }
+  .rs-heats[data-matrix] .rs-heat {
+    height: 42px;
+    font-size: 13px;
+  }
+  .rs-heat[data-self] {
+    background: none;
+  }
+  .rs-heat[data-self]::before {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: var(--key);
+  }
+
+  .rs-table[data-figures] :is(td, th) {
+    padding-block: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rs-table[data-figures] :is(td, th) small {
+    display: block;
+    color: var(--quiet);
+    font: 400 12.5px/1.35 var(--font-text);
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+  .rs-table[data-figures] tfoot tr {
+    border-top: 1px solid var(--pane-rule);
+  }
+  .rs-table[data-figures] tfoot :is(td, th) {
+    padding-bottom: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .rs-axis {
+    margin-top: 12px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  .rs-axis + .rs-plot {
+    margin-top: 6px;
+  }
+  .rs-axis[data-across] {
+    margin-top: 2px;
+    text-align: right;
+  }
+  .rs-note-at[data-one] {
+    max-width: 150px;
+    overflow: hidden;
+    padding: 9px 0;
+    font-size: 14px;
+    text-overflow: ellipsis;
+  }
+  .rs-note-at[data-own] {
+    font-size: 17px;
+  }
+
+  .rs-tile {
+    position: absolute;
+    padding: 2px;
+  }
+  .rs-tile > div {
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: color-mix(
+      in oklab,
+      var(--tone, var(--well)) calc(8% + var(--strength, 0) * 46%),
+      var(--well)
+    );
+    font: 500 12px/1.3 var(--font-mono);
+  }
+  .rs-tile b {
+    overflow: hidden;
+    font: 600 14px/1.2 var(--font-display);
+    letter-spacing: -0.025em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rs-tile[data-roomy] b {
+    margin-top: 6px;
+    font-size: 18px;
+  }
+
+  /* ── From one figure to the next ───────────────────────────────── */
+
+  .rs-bridge {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .rs-bridge > li {
+    min-width: 0;
+    flex: 1;
+  }
+  .rs-bridge > li > span {
+    position: relative;
+    display: block;
+    height: 210px;
+    margin-top: 22px;
+  }
+  .rs-bridge i {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--from) * 100%);
+    left: 0;
+    height: calc(var(--size) * 100%);
+    min-height: 3px;
+    border-radius: 6px;
+    background: var(--foreground);
+    font-style: normal;
+  }
+  .rs-bridge li[data-is='less'] i {
+    background: var(--down-fill);
+  }
+  .rs-bridge li[data-is='more'] i {
+    background: var(--up-fill);
+  }
+  .rs-bridge li[data-is='rest'] i {
+    border: 1.5px dashed var(--quiet);
+    background: none;
+  }
+  /* What is left goes on into the next one. */
+  .rs-bridge li:not(:last-child) > span::after {
+    content: '';
+    position: absolute;
+    right: -6px;
+    bottom: calc(var(--at) * 100%);
+    width: 6px;
+    height: 1px;
+    background: var(--quiet);
+  }
+  .rs-bridge b {
+    position: absolute;
+    right: -4px;
+    bottom: calc(100% + 5px);
+    left: -4px;
+    font: 600 14px/1.1 var(--font-display);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .rs-bridge li[data-is='whole'] b {
+    font-size: 18px;
+  }
+  .rs-bridge small {
+    display: block;
+    margin-top: 9px;
+    color: var(--quiet);
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .rs-ranges {
+    margin-top: 6px;
+  }
+  .rs-ranges > li {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 26px;
+    padding: 14px 0;
+  }
+  .rs-ranges > li + li {
+    border-top: 1px solid var(--pane-rule);
+  }
+  .rs-ranges b {
+    display: block;
+    font: 600 16.5px/1.2 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .rs-ranges small {
+    color: var(--quiet);
+    font-size: 12.5px;
+  }
+  .rs-range {
+    position: relative;
+    height: 44px;
+    margin: 0 22px;
+  }
+  .rs-range::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    right: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--pane-rule);
+  }
+  .rs-range > i {
+    position: absolute;
+    top: 14px;
+    left: calc(var(--from) * 100%);
+    transform: translate(-50%, -50%);
+  }
+  .rs-range > i[data-mark='band'] {
+    top: 7px;
+    width: calc(var(--size) * 100%);
+    min-width: 4px;
+    height: 14px;
+    border-radius: 5px;
+    transform: none;
+  }
+  .rs-range > span {
+    position: absolute;
+    top: 28px;
+    left: calc(var(--from) * 100%);
+    font: 500 12px/1.3 var(--font-mono);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  :is(.rs-range, .rs-keys) i[data-mark='band'] {
+    background: color-mix(in oklab, var(--rs-1) 62%, var(--card));
+  }
+  :is(.rs-range, .rs-keys) i[data-mark='middle'] {
+    width: 4px;
+    height: 24px;
+    border-radius: 2px;
+    background: var(--foreground);
+  }
+  :is(.rs-range, .rs-keys) i[data-mark='own'] {
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--card);
+    border-radius: 3px;
+    background: var(--rs-2);
+    rotate: 45deg;
+  }
+  /* The turn comes first, so it has to be moved to its place without it. */
+  .rs-range > i[data-mark='own'] {
+    margin: -6.5px 0 0 -6.5px;
+    transform: none;
+  }
+  :is(.rs-range, .rs-keys) i[data-mark='before'] {
+    width: 13px;
+    height: 13px;
+    border: 2.5px solid var(--foreground);
+    border-radius: 50%;
+    background: var(--card);
+  }
+  .rs-keys[data-marks] i[data-mark='middle'] {
+    height: 14px;
+  }
+  .rs-keys[data-marks] i[data-mark='band'] {
+    width: 22px;
+    height: 10px;
+    border-radius: 4px;
+  }
+  .rs-ranges dl {
+    display: grid;
+    gap: 3px;
+  }
+  .rs-ranges dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .rs-ranges dt {
+    color: var(--quiet);
+  }
+  .rs-ranges dd {
+    font: 500 12.5px/1.35 var(--font-mono);
+  }
+
+  /* ── Words ─────────────────────────────────────────────────────── */
+
+  .rs-said {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 26px 30px;
+    margin-top: 14px;
+  }
+  .rs-said blockquote {
+    font: 600 21px/1.24 var(--font-display);
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+  }
+  .rs-said blockquote::before {
+    content: '';
+    display: block;
+    width: 26px;
+    height: 5px;
+    margin-bottom: 11px;
+    border-radius: 3px;
+    background: var(--section-research);
+  }
+  .rs-said p {
+    margin-top: 11px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .rs-said p span {
+    display: block;
+    color: var(--quiet);
+    font-size: 12.5px;
+  }
+
+  .rs-cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .rs-cases > li {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 15px 16px 16px;
+    border-radius: 12px;
+    background: var(--well);
+  }
+  .rs-cases > li > b {
+    font: 600 19px/1.15 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .rs-cases p {
+    margin-top: -6px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .rs-cases small {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--quiet);
+    font-size: 12.5px;
+  }
+  .rs-cases ul > li {
+    position: relative;
+    padding: 2px 0 2px 16px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .rs-cases ul > li::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 2.5px;
+    background: var(--quiet);
+  }
+  .rs-cases [data-sign] {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--pane-rule);
+  }
+  .rs-cases [data-sign] p {
+    margin-top: 0;
+    font-weight: 600;
+  }
+
   .rs-odds {
     margin-top: 10px;
   }
@@ -2914,6 +3522,90 @@
   }
 
   @container research (max-width: 620px) {
+    .rs-ways[data-two] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rs-heats :is(thead td, th[scope='row']):first-child {
+      width: 40px;
+    }
+    .rs-heats:not([data-matrix]) .rs-roomy {
+      display: none;
+    }
+    .rs-heats:not([data-matrix]) .rs-tight {
+      display: inline;
+    }
+    .rs-heats:not([data-matrix]) .rs-heat {
+      border-radius: 5px;
+      font-size: 10.5px;
+    }
+    .rs-heats :is(tbody, tfoot) th {
+      padding-right: 2px;
+      font-size: 12px;
+    }
+    .rs-heats:not([data-matrix]) thead th:last-child {
+      width: 40px;
+    }
+    .rs-heats td.rs-num {
+      padding-left: 0;
+      font-size: 11px;
+    }
+    .rs-table[data-figures] :is(td, th) {
+      padding-right: 9px;
+    }
+    .rs-heats tfoot td {
+      font-size: 10.5px;
+    }
+    /* Lying down: the words get the room they need. */
+    .rs-bridge {
+      display: grid;
+      gap: 2px;
+    }
+    .rs-bridge > li {
+      display: grid;
+      grid-template-columns: minmax(0, 118px) minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-height: 40px;
+    }
+    .rs-bridge > li > span {
+      height: 22px;
+      margin: 0 58px 0 0;
+      order: 2;
+    }
+    .rs-bridge i {
+      top: 0;
+      right: auto;
+      bottom: 0;
+      left: calc(var(--from) * 100%);
+      width: calc(var(--size) * 100%);
+      min-width: 3px;
+      height: auto;
+    }
+    .rs-bridge li:not(:last-child) > span::after {
+      right: auto;
+      bottom: -20px;
+      left: calc(var(--at) * 100%);
+      width: 1px;
+      height: 20px;
+    }
+    .rs-bridge b {
+      top: 50%;
+      right: auto;
+      bottom: auto;
+      left: calc(100% + 7px);
+      transform: translateY(-50%);
+    }
+    .rs-bridge small {
+      margin-top: 0;
+      text-align: left;
+    }
+    .rs-ranges > li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .rs-said {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .rs-kinds,
     .rs-how,
     .rs-two,
