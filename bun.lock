@@ -53,14 +53,14 @@
         "@astrojs/mdx": "^8.2.1",
         "@astrojs/react": "^7.1.11",
         "@astrojs/sitemap": "^3.7.8",
-        "@fontsource-variable/caveat": "^5.3.1",
-        "@fontsource-variable/hanken-grotesk": "^5.3.1",
-        "@fontsource-variable/jetbrains-mono": "^5.3.1",
-        "@fontsource-variable/space-grotesk": "^5.3.1",
-        "@fontsource/audiowide": "^5.3.1",
-        "@fontsource/bangers": "^5.3.1",
-        "@fontsource/press-start-2p": "^5.3.1",
-        "@fontsource/rye": "^5.3.1",
+        "@fontsource-variable/caveat": "^6.0.0",
+        "@fontsource-variable/hanken-grotesk": "^6.0.0",
+        "@fontsource-variable/jetbrains-mono": "^6.0.0",
+        "@fontsource-variable/space-grotesk": "^6.0.0",
+        "@fontsource/audiowide": "^6.0.0",
+        "@fontsource/bangers": "^6.0.0",
+        "@fontsource/press-start-2p": "^6.0.0",
+        "@fontsource/rye": "^6.0.0",
         "@pairlens/design-system": "workspace:*",
         "@pairlens/fast-financial-charts": "2.2.0",
         "@pairlens/shared": "workspace:*",
@@ -179,7 +179,7 @@
         "zustand": "^5.1.1",
       },
       "devDependencies": {
-        "@playwright/test": "1.62.1",
+        "@playwright/test": "1.66.1",
         "@tanstack/devtools-vite": "^0.8.8",
         "@tanstack/eslint-config": "^0.5.0",
         "@types/mdast": "^4.0.4",
@@ -237,9 +237,9 @@
     "packages/design-system": {
       "name": "@pairlens/design-system",
       "dependencies": {
-        "@fontsource-variable/hanken-grotesk": "^5.3.1",
-        "@fontsource-variable/jetbrains-mono": "^5.3.1",
-        "@fontsource-variable/space-grotesk": "^5.3.1",
+        "@fontsource-variable/hanken-grotesk": "^6.0.0",
+        "@fontsource-variable/jetbrains-mono": "^6.0.0",
+        "@fontsource-variable/space-grotesk": "^6.0.0",
         "@pairlens/shared": "workspace:*",
       },
       "devDependencies": {
@@ -376,9 +376,9 @@
       "name": "@pairlens/ui",
       "dependencies": {
         "@base-ui/react": "^1.10.0",
-        "@fontsource-variable/hanken-grotesk": "^5.3.1",
-        "@fontsource-variable/jetbrains-mono": "^5.3.1",
-        "@fontsource-variable/space-grotesk": "^5.3.1",
+        "@fontsource-variable/hanken-grotesk": "^6.0.0",
+        "@fontsource-variable/jetbrains-mono": "^6.0.0",
+        "@fontsource-variable/space-grotesk": "^6.0.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "input-otp": "^1.5.0",
@@ -674,21 +674,21 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.13", "", {}, "sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg=="],
 
-    "@fontsource-variable/caveat": ["@fontsource-variable/caveat@5.3.1", "", {}, "sha512-8fgFbsdZ9haWtTiHyBpojgjfTp+fKiy6zJYS7dLCFS9eY5gm+qbmBk/+u4V0OhfXHR3mokwuyOq5NLqG88rVHA=="],
+    "@fontsource-variable/caveat": ["@fontsource-variable/caveat@6.0.0", "", {}, "sha512-W4DkoHIs12+2Vr2AioWXn334ko2MZn5JAVHT4QBB54ib5vw+F4nAooT6uaJtYzTOdCAStM7Jwh2zzSdSUZAESw=="],
 
-    "@fontsource-variable/hanken-grotesk": ["@fontsource-variable/hanken-grotesk@5.3.1", "", {}, "sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA=="],
+    "@fontsource-variable/hanken-grotesk": ["@fontsource-variable/hanken-grotesk@6.0.0", "", {}, "sha512-sVO95FnG5UXGia0PJbsV6Gcu5UDbvlSMWw9kBfS2QLZinXQUIdTikhVhK9xZMR7yU61C+nTSFd62bDMJvKbYQg=="],
 
-    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
+    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.0", "", {}, "sha512-AT+eaG6UbSPcSRfaavnNI7qQMYWUW8lZEOM88VXM5LnTjCyIcLEkQvq8SK2/tvMpSUnBB3m40Ac6WoqhVR4eXg=="],
 
-    "@fontsource-variable/space-grotesk": ["@fontsource-variable/space-grotesk@5.3.1", "", {}, "sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg=="],
+    "@fontsource-variable/space-grotesk": ["@fontsource-variable/space-grotesk@6.0.0", "", {}, "sha512-yG/uFNahCBQBuT+j34AqiuaOk5IJvxO50+SILQeRfqmhYdWlUGsrbDBLv2//xRckBNsjYnVAZV7PVGrulejcmA=="],
 
-    "@fontsource/audiowide": ["@fontsource/audiowide@5.3.1", "", {}, "sha512-4IXduNq4xnH7lltESqFwBrnEkL6e9XwYsybIpaS2k42hvEETYLPS8bLdDhm71meQVkDXaqJRIC8HlOsS6aoj8Q=="],
+    "@fontsource/audiowide": ["@fontsource/audiowide@6.0.0", "", {}, "sha512-7VpFxOKI0XHAodLV/rUQO50W8/dG5RB3D6r1zdX/dGDo8IOByMyjWOy2JV/Th9I9FJ/n120Ir0I6sxoCQUB56Q=="],
 
-    "@fontsource/bangers": ["@fontsource/bangers@5.3.1", "", {}, "sha512-L1n8Io4bVm2JwEMvjq3wjlkR40faOhC1/LH7A/3aIKVG8+6j/ynoCKjIoWN8riIP2cHdi4oMZ0Z8nvMD/AWIkg=="],
+    "@fontsource/bangers": ["@fontsource/bangers@6.0.0", "", {}, "sha512-FT12pfxZU8C5iozm1qV185nTWjH67jqfChPcXu8YtE4+NgfgZOuUcis+AkAI8RNrLQYEe4R6cRSQ1JVSJ7GWyw=="],
 
-    "@fontsource/press-start-2p": ["@fontsource/press-start-2p@5.3.1", "", {}, "sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA=="],
+    "@fontsource/press-start-2p": ["@fontsource/press-start-2p@6.0.0", "", {}, "sha512-4xZ+lrIyzPSVJQgDDFPBzlDjkdw97XZfw/lEYdX3CXbNYcntlcApcTdNbGLvWa6FPP5EywfxIKR5SxoD40KV+w=="],
 
-    "@fontsource/rye": ["@fontsource/rye@5.3.1", "", {}, "sha512-/Sk7cj1qK4VjW9l3xpWsY/HWQF9eaCR7kBl3fgDgV/hsECxSdEg0N3UBWw3kpwv08jqH1qb5/+qoWej04FFLlw=="],
+    "@fontsource/rye": ["@fontsource/rye@6.0.0", "", {}, "sha512-G6ZbktLHRFtslLTgcMxAbs0r5Sgpp/qTqAEEp2mbB4TmoGY5X0Lu8TEdQ5hygg77vVydnNvEG7GPab9QfzCgOw=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 
@@ -898,7 +898,7 @@
 
     "@pairlens/workflow-engine": ["@pairlens/workflow-engine@workspace:packages/workflow-engine"],
 
-    "@playwright/test": ["@playwright/test@1.62.1", "", { "dependencies": { "playwright": "1.62.1" }, "bin": { "playwright": "cli.js" } }, "sha512-DTcUc8qii+cpHvtOwggMtBRMjKZHXYWdw8syRYu2vtzuq4Wxphqq4NfCs5Zt44L6mA8rfDfj+PHnxFc/FeK6mQ=="],
+    "@playwright/test": ["@playwright/test@1.66.1", "", { "dependencies": { "playwright": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA=="],
 
     "@posthog/browser-common": ["@posthog/browser-common@0.16.19", "", { "dependencies": { "@posthog/core": "^1.74.5", "@posthog/types": "^1.430.2", "dompurify": "^3.5.0", "fflate": "^0.4.8", "preact": "^10.29.3" } }, "sha512-8xPcP87fhasNOA3Vn5PE6G16bqEXUHVCierRpYbiyoMnOpRUH7N/AejrggucFK+VyKqJ9HJGUjqW0IEP+Y28Ew=="],
 
@@ -2146,9 +2146,9 @@
 
     "pkg-up": ["pkg-up@3.1.0", "", { "dependencies": { "find-up": "^3.0.0" } }, "sha512-nDywThFk1i4BQK4twPQ6TA4RT8bDY96yeuCVBWL3ePARCiEKDRSrNGbFIgUJpLp+XeIR65v8ra7WuJOFUBtkMA=="],
 
-    "playwright": ["playwright@1.62.1", "", { "dependencies": { "playwright-core": "1.62.1" }, "optionalDependencies": { "fsevents": "2.3.2" }, "bin": { "playwright": "cli.js" } }, "sha512-0M+L3LAD8/nm554LOla9Ayx0j0tmFZ0FBcoQ7F1VuVHpM/XpiC8RcDzBQB8W5+hA8L22THxELzeF+2WcUzvcLg=="],
+    "playwright": ["playwright@1.66.1", "", { "dependencies": { "playwright-core": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw=="],
 
-    "playwright-core": ["playwright-core@1.62.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-wPYSwEBJY9GHraISXqyqtx0na0LpO3XEX7jNDhntbex7tzUS7kLnZsOlFruFJB4Hi/rhDMjXGqHewDZ68nYZVw=="],
+    "playwright-core": ["playwright-core@1.66.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg=="],
 
     "postcss": ["postcss@8.5.35", "", { "dependencies": { "nanoid": "^3.3.20", "picocolors": "^1.1.1", "source-map-js": "^1.3.0" } }, "sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA=="],
 
@@ -2681,8 +2681,6 @@
     "parse-entities/@types/unist": ["@types/unist@2.0.11", "", {}, "sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA=="],
 
     "pkg-up/find-up": ["find-up@3.0.0", "", { "dependencies": { "locate-path": "^3.0.0" } }, "sha512-1yD6RmLI1XBfxugvORwlck6f75tYL+iR0jqwsOrOxMZyGYqUuDhJ0l4AXdO1iX/FTs9cBAMEk1gWSEx1kSbylg=="],
-
-    "playwright/fsevents": ["fsevents@2.3.2", "", { "os": "darwin" }, "sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA=="],
 
     "posthog-js/fflate": ["fflate@0.4.9", "", {}, "sha512-zdxgIEddhfsyCaWpJ2SdXEP8ZMrKJ6+5jl4OupODcywU0IhRk6gdXuVGcPICyfx2H97hVK7xmJtRLPjkxAX8Vw=="],
 
