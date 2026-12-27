@@ -931,8 +931,8 @@ pub async fn web_close(window: Window, id: String) -> Result<(), String> {
     page(&window, &id)?.close().map_err(|e| e.to_string())
 }
 
-fn close_pages_of(window: &Window) {
-    for page in pages_of(window) {
+fn close_pages(window: &Window, pages: Vec<Webview>) {
+    for page in pages {
         let _ = page.close();
     }
     let own = format!("{POPUP_PREFIX}{}-", window.label());
@@ -947,21 +947,29 @@ fn close_pages_of(window: &Window) {
 /// after a reload its old pages are still on screen with nobody to move them.
 #[tauri::command]
 pub async fn web_close_all(window: Window) {
-    close_pages_of(&window);
+    close_pages(&window, pages_of(&window));
 }
+
+/// How long the page that did the forgetting stays, for the next page to open
+/// next to it.
+const AFTER_FORGETTING: Duration = Duration::from_secs(60);
 
 /// Forget what websites saved: sign-ins, cookies, everything. Refused where
 /// pages share a store with the app, because it would empty that one too.
 ///
-/// A page made for it does the asking, never one that was open: that one is on
-/// its way out, and what it started goes with it.
+/// A page made for it does the asking, and it is there from before the others
+/// close until after the next one opens. WebView2 puts a store away with the
+/// last page that uses it and only then writes down the last cookies. A page
+/// that opened meanwhile got a store in which they were still there.
 #[tauri::command]
 pub async fn web_forget(app: AppHandle, window: Window) -> Result<(), String> {
+    static TIMES: AtomicU32 = AtomicU32::new(0);
     if !native::has_own_store() {
         return Err("shared".into());
     }
-    close_pages_of(&window);
-    let label = format!("{PAGE_PREFIX}{}-forget", window.label());
+    let open = pages_of(&window);
+    let time = TIMES.fetch_add(1, Ordering::Relaxed);
+    let label = format!("{PAGE_PREFIX}{}-forget-{time}", window.label());
     #[allow(unused_mut)]
     let mut builder = WebviewBuilder::new(
         &label,
@@ -990,11 +998,15 @@ pub async fn web_forget(app: AppHandle, window: Window) -> Result<(), String> {
             LogicalSize::new(1.0, 1.0),
         )
         .map_err(|e| e.to_string())?;
+    close_pages(&window, open);
     let asked = page.clone();
     let forgot = tauri::async_runtime::spawn_blocking(move || native::forget(&asked))
         .await
         .unwrap_or(false);
-    let _ = page.close();
+    std::thread::spawn(move || {
+        std::thread::sleep(AFTER_FORGETTING);
+        let _ = page.close();
+    });
     if forgot {
         Ok(())
     } else {

@@ -412,16 +412,17 @@ const steps: Array<[string, () => Promise<unknown>]> = [
         (await (await fetch(`${HOST}/visits`)).json()) as Array<Visit>
       const told = () =>
         document.body.textContent.includes('The sites have forgotten you')
-      // Three times: it once worked only most of the time.
-      for (const round of [1, 2, 3]) {
+      // Six times: it once worked only most of the time.
+      const rounds = [1, 2, 3, 4, 5, 6]
+      const stillKnown: Array<number> = []
+      for (const round of rounds) {
         const to = `/feed?round=${round}`
         const visitsTo = async () => (await visits()).filter((v) => v.to === to)
         await goTo(HOST + to)
         await until(
           async () => (await visitsTo()).some((visit) => visit.known),
-          'the cookie it was given',
+          `the cookie of round ${round}`,
         )
-        await beatWhere('feed', (b) => b.knownBefore, 'the page')
         await until(() => !told(), 'the last answer to go')
         await menu()
         const forget = named('Forget what sites saved')
@@ -437,12 +438,16 @@ const steps: Array<[string, () => Promise<unknown>]> = [
           return since.length > 0 ? since : null
         }, 'the page to come back')
         await until(told, 'the answer')
-        if (first.known) {
-          throw new Error(`Still known, ${JSON.stringify(await visitsTo())}`)
-        }
+        if (first.known) stillKnown.push(round)
       }
-      const all = (await visits()).filter((v) => v.to.includes('?round='))
-      return all.map((v) => (v.known ? 'known' : 'new')).join(', ')
+      const all = (await visits())
+        .filter((v) => v.to.includes('?round='))
+        .map((v) => (v.known ? 'known' : 'new'))
+        .join(', ')
+      if (stillKnown.length > 0) {
+        throw new Error(`Still known in round ${stillKnown.join(', ')}: ${all}`)
+      }
+      return all
     },
   ],
   [
