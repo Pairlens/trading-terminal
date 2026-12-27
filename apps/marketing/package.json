@@ -19,9 +19,9 @@
     "facts": "bun --cwd=../terminal ../../scripts/plugin-facts.ts"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.5.0",
-    "@astrojs/mdx": "^8.2.0",
-    "@astrojs/react": "^7.1.10",
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/react": "^7.1.11",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
@@ -32,13 +32,13 @@
     "@fontsource/press-start-2p": "^5.3.1",
     "@fontsource/rye": "^5.3.1",
     "@pairlens/design-system": "workspace:*",
-    "@pairlens/fast-financial-charts": "^2.0.0",
+    "@pairlens/fast-financial-charts": "2.2.0",
     "@pairlens/shared": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@vercel/analytics": "^2.0.1",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "matter-js": "^0.20.0",
-    "posthog-js": "^1.462.0",
+    "posthog-js": "^1.467.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "satteri": "^0.11.7",
@@ -51,7 +51,7 @@
     "@types/matter-js": "^0.20.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3"
   }
 }
