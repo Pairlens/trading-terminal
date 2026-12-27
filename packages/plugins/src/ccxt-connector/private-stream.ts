@@ -136,6 +136,9 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
   private missingSince: number | null = null
   private saidDown = false
   private settleTimer: ReturnType<typeof setTimeout> | null = null
+  /** The last connection the orders were watched on, by its generation. */
+  private ordersOn = -1
+  private behindOrders = new Set<() => void>()
 
   constructor(private readonly opts: CcxtPrivateStreamOptions) {}
 
@@ -194,6 +197,7 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
     this.onBalances = null
     this.credentials = null
     this.wakeSleepers()
+    this.letBalancesIn()
     this.stopLiveness()
     this.stopSettling()
     this.releaseWake?.()
@@ -219,6 +223,7 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
         if (!this.isCurrent(host)) return
         await this.opts.ensureMarkets(lease.exchange)
         if (!this.isCurrent(host)) return
+        if (lease.generation !== host.generation) continue
       } catch (error) {
         if (!this.isCurrent(host)) return
         this.warn('orders:acquire', error)
@@ -233,6 +238,8 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
 
       try {
         this.settle()
+        this.ordersOn = lease.generation
+        this.letBalancesIn()
         const rows = streams
           ? await requireMethod(exchange.watchOrders, exchange, 'watchOrders')()
           : await this.pollOpenOrders(exchange)
@@ -259,7 +266,7 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
         this.warn('orders', error)
         this.ordersDown()
         await this.backoff(state)
-        await this.startOver(host, lease.generation)
+        this.startOver(host, lease.generation)
       }
     }
   }
@@ -270,14 +277,29 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
    * and every later watch waits for an answer that is not coming.
    *
    * Only the orders do this. The balances share the socket, and what is wrong
-   * with them is no reason to miss an order.
+   * with them is no reason to miss an order. Nobody waits for the old one to
+   * say goodbye: on a line that was cut that takes three seconds.
    */
-  private async startOver(
-    host: CcxtExchangeHost,
-    generation: number,
-  ): Promise<void> {
+  private startOver(host: CcxtExchangeHost, generation: number): void {
     if (!this.isCurrent(host) || host.generation !== generation) return
-    await this.forceReconnect('refused')
+    void this.forceReconnect('refused')
+  }
+
+  /**
+   * The balances come in behind the orders, never first. A connection signs in
+   * once, for whoever watches first, and a refusal is only heard by those who
+   * wait at that moment. When the balances opened one between two tries of the
+   * orders and were refused on it, the orders waited there for ever.
+   */
+  private async waitForOrders(generation: number): Promise<void> {
+    while (this.running && this.ordersOn < generation) {
+      await new Promise<void>((resolve) => this.behindOrders.add(resolve))
+    }
+  }
+
+  private letBalancesIn(): void {
+    for (const comeIn of this.behindOrders) comeIn()
+    this.behindOrders.clear()
   }
 
   // ── How the order feed is doing ──────────────────────────────────────────
@@ -365,7 +387,9 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
         lease = await host.acquire()
         if (!this.isCurrent(host)) return
         await this.opts.ensureMarkets(lease.exchange)
+        await this.waitForOrders(lease.generation)
         if (!this.isCurrent(host)) return
+        if (lease.generation !== host.generation) continue
       } catch (error) {
         if (!this.isCurrent(host)) return
         this.warn('balance:acquire', error)

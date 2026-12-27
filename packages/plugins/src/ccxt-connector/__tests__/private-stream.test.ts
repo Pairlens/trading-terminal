@@ -98,10 +98,14 @@ class FakeExchange {
   createOrderCalls: Array<Array<unknown>> = []
   /**
    * The venue refuses the sign-in, on every instance until a test lets it
-   * accept again. An instance that was refused is no good after that, as with
-   * ccxt: it does not sign in twice, so its next watch waits for ever.
+   * accept again. An instance signs in once, for whoever watches first, as with
+   * ccxt: everybody who waits by then hears the answer, and who comes later
+   * waits for ever.
    */
-  static refusesOrders = false
+  static refusesSignIn = false
+  /** How long a closed instance takes to say goodbye. */
+  static goodbyeMs = 0
+  private signingIn: Promise<never> | null = null
   private wasRefused = false
 
   private pending: Array<Deferred<never>> = []
@@ -117,13 +121,20 @@ class FakeExchange {
   /** `has` patch applied to every instance built during a test. */
   static overrides: Record<string, unknown> | null = null
 
+  private signIn(): Promise<never> | null {
+    if (this.wasRefused) return new Promise<never>(() => {})
+    if (!FakeExchange.refusesSignIn) return null
+    this.signingIn ??= sleep(1).then(() => {
+      this.wasRefused = true
+      throw new Error('auth rejected')
+    })
+    return this.signingIn
+  }
+
   watchOrders = () => {
     this.orderCalls++
-    if (this.wasRefused) return new Promise<never>(() => {})
-    if (FakeExchange.refusesOrders) {
-      this.wasRefused = true
-      return Promise.reject(new Error('auth rejected'))
-    }
+    const refused = this.signIn()
+    if (refused) return refused
     const entry = deferred<Array<Record<string, unknown>>>()
     this.orderQueue.push(entry)
     this.pending.push(entry as unknown as Deferred<never>)
@@ -132,6 +143,8 @@ class FakeExchange {
 
   watchBalance = () => {
     this.balanceCalls++
+    const refused = this.signIn()
+    if (refused) return refused
     const entry = deferred<Record<string, unknown>>()
     this.balanceQueue.push(entry)
     this.pending.push(entry as unknown as Deferred<never>)
@@ -184,6 +197,7 @@ class FakeExchange {
     this.orderQueue = []
     this.balanceQueue = []
     for (const entry of parked) entry.reject(new ClosedByUser())
+    if (FakeExchange.goodbyeMs > 0) await sleep(FakeExchange.goodbyeMs)
   }
 }
 
@@ -229,7 +243,8 @@ function makeStream(
 function reset(): void {
   built.length = 0
   FakeExchange.overrides = null
-  FakeExchange.refusesOrders = false
+  FakeExchange.refusesSignIn = false
+  FakeExchange.goodbyeMs = 0
 }
 
 // ── Tests ────────────────────────────────────────────────────────────────
@@ -305,7 +320,7 @@ describe('CcxtPrivateStream', () => {
 
   it('says that the orders are not coming in, and since when they do again', async () => {
     reset()
-    FakeExchange.refusesOrders = true
+    FakeExchange.refusesSignIn = true
     const heard: Array<OrderFeedState> = []
     const from = Date.now()
     const stream = makeStream()
@@ -323,7 +338,7 @@ describe('CcxtPrivateStream', () => {
     expect(heard[0].since).toBeGreaterThanOrEqual(from)
 
     // Accepted: nobody trades, so the feed is silent, and it is up all the same.
-    FakeExchange.refusesOrders = false
+    FakeExchange.refusesSignIn = false
     await waitFor(() => heard.length === 2)
     expect(heard[1].state).toBe('up')
     expect(heard[1].since).toBe(heard[0].since)
@@ -333,11 +348,46 @@ describe('CcxtPrivateStream', () => {
     accepted.pushOrders([RAW_ORDER])
     await waitFor(() => heard.length === 3)
     await sleep(30)
-    FakeExchange.refusesOrders = true
+    FakeExchange.refusesSignIn = true
     await accepted.close()
     await waitFor(() => heard.length === 4)
     expect(heard[3].state).toBe('down')
     expect(heard[3].since).toBeGreaterThan(heard[0].since)
+    stream.destroy()
+  })
+
+  it('never leaves the sign-in to the balances, or a refusal goes by unheard', async () => {
+    // The old connection takes its time to close. The balances used to be back
+    // before that: they opened the next one, were refused on it, and the orders
+    // then waited on a connection that had nothing left to say.
+    reset()
+    FakeExchange.refusesSignIn = true
+    FakeExchange.goodbyeMs = 40
+    const orders: Array<NormalizedOrderUpdate> = []
+    const balances: Array<unknown> = []
+    const stream = makeStream()
+    stream.connect(
+      CREDENTIALS,
+      '',
+      false,
+      (update) => {
+        if ((update as OrderFeedState).type === 'feed') return
+        orders.push(update as NormalizedOrderUpdate)
+      },
+      (rows) => balances.push(rows),
+    )
+
+    await waitFor(() => built.length > 3)
+    FakeExchange.refusesSignIn = false
+    const last = () => built[built.length - 1]
+    await waitFor(() => last().orderCalls > 0 && last().balanceCalls > 0)
+    await waitFor(() => last().pushOrders([RAW_ORDER]))
+    await waitFor(() => last().pushBalance(RAW_BALANCE))
+    await waitFor(() => orders.length === 1 && balances.length === 1)
+    expect(orders.map((order) => order.orderId)).toEqual(['o-1'])
+    expect(balances).toHaveLength(1)
+    // Nobody was refused without the orders being there to hear it.
+    for (const one of built) expect(one.orderCalls).toBeGreaterThan(0)
     stream.destroy()
   })
 
@@ -453,7 +503,7 @@ describe('CcxtPrivateStream', () => {
 
   it('backs off on a rejected watchOrders instead of hot-looping', async () => {
     reset()
-    FakeExchange.refusesOrders = true
+    FakeExchange.refusesSignIn = true
     const stream = makeStream()
     stream.connect(
       CREDENTIALS,

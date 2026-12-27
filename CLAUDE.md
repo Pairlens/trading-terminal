@@ -247,7 +247,8 @@ when the feed is refused, cut off, back, or not there at all (Kalshi, Polymarket
 and wallets send no updates). While nobody tells it anything it asks every 30
 seconds, and what filled in a gap reaches the position ledger and the loss limit
 once. Two traps in ccxt. It never signs in twice on one instance, so a retry after
-a refusal needs a new one (`ccxt-connector/private-stream.ts`). And an OKX or
+a refusal needs a new one, and the balances wait there until the orders are
+listening (`ccxt-connector/private-stream.ts`). And an OKX or
 ByBit key serves the spot and the futures connector, which both hear every order
 of the account (`ccxt-connector/shared-key.ts`): a new pair of connectors
 on one key sets `ownsOrder` in both venue configs.
