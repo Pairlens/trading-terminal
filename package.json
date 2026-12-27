@@ -28,7 +28,7 @@
     "lint": "eslint --max-warnings 0 --cache --cache-location node_modules/.cache/eslint/ .",
     "check-look": "bun scripts/check-look.ts",
     "i18n:scan": "bun scripts/i18n-scan.ts",
-    "test": "bun scripts/env/with-worktree-env.ts -- turbo run test && bun test --cwd scripts",
+    "test": "turbo run test && bun test --cwd scripts",
     "test:conformance": "bun test --preload ./packages/plugins/src/test-utils/offline.ts packages/plugins packages/market-engine",
     "conformance": "bun scripts/conformance.ts",
     "test:connectors:live": "PAIRLENS_LIVE_CONNECTORS=1 bun test packages/plugins/src/__tests__/live",
