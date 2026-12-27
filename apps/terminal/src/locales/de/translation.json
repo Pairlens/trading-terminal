@@ -343,7 +343,11 @@
     "copied": "Kopiert",
     "venueSilent": "Antwortet gerade nicht.",
     "accountUnread": "Dein {{venue}}-Konto konnte nicht gelesen werden",
-    "accountUnreadBody": "Orders und Guthaben dort können fehlen oder veraltet sein. Prüfe sie direkt bei der Börse, bevor du handelst."
+    "accountUnreadBody": "Orders und Guthaben dort können fehlen oder veraltet sein. Prüfe sie direkt bei der Börse, bevor du handelst.",
+    "accountUnheard": "Keine Live-Updates zu deinen Orders von {{venue}}",
+    "accountUnheardBody": "Pairlens fragt {{venue}} alle 30 Sekunden, bis sie wieder da sind. Eine ausgeführte Order kann deshalb etwas später erscheinen.",
+    "accountBack": "{{venue}} ist wieder da",
+    "accountBackBody": "Deine Orders und Guthaben dort sind wieder aktuell."
   },
   "legal": {
     "terms": "Nutzungsbedingungen",

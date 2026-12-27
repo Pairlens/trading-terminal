@@ -374,8 +374,9 @@ export class CcxtExchangeHost {
         // requested without a symbol, and the connector genuinely has no symbol
         // to give at credential-provisioning time — the terminal asks for every
         // resting order before the user has picked a pair. Acknowledging the
-        // heavier rate-limit weight is the documented opt-in; the call runs once
-        // per credential, not on a timer.
+        // heavier rate-limit weight is the documented opt-in; the call runs when
+        // an account connects, and every 30 seconds only while its order feed is
+        // down.
         fetchOpenOrders: { warnWithoutSymbol: false },
         // ccxt retains 1000 trades and 1000 OHLCV rows per symbol in its WS
         // caches. The bridge copies everything out on delivery and keeps

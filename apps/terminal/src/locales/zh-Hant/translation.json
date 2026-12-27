@@ -343,7 +343,11 @@
     "copied": "已複製",
     "venueSilent": "目前沒有回應。",
     "accountUnread": "無法讀取你的 {{venue}} 帳戶",
-    "accountUnreadBody": "那裡的委託和餘額可能缺漏或已過時。交易前請直接到交易所核對。"
+    "accountUnreadBody": "那裡的委託和餘額可能缺漏或已過時。交易前請直接到交易所核對。",
+    "accountUnheard": "{{venue}} 沒有傳來委託的即時更新",
+    "accountUnheardBody": "恢復之前，Pairlens 每 30 秒向 {{venue}} 查詢一次，所以成交的委託可能會晚一點顯示。",
+    "accountBack": "{{venue}} 已恢復",
+    "accountBackBody": "你在那裡的委託和餘額已是最新。"
   },
   "legal": {
     "terms": "服務條款",

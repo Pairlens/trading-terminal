@@ -303,6 +303,23 @@ export type NormalizedOrderUpdate = {
 }
 
 /**
+ * How the order updates of an account are doing. A connector says it on the
+ * same `trading:orders` subscription, between the orders, so that whoever
+ * listens knows when silence stops meaning "nothing happened". One that never
+ * says anything is taken to be up.
+ */
+export type OrderFeedState = {
+  type: 'feed'
+  /**
+   * `down`: refused or cut off, and the connector keeps trying. `up`: back
+   * again. `none`: this venue sends no updates, its orders have to be asked for.
+   */
+  state: 'up' | 'down' | 'none'
+  /** From this moment on (ms) an update may have gone by unheard. */
+  since: number
+}
+
+/**
  * An open perpetual-futures position, as `trading:positions` reports it.
  *
  * Numbers rather than strings, unlike `NormalizedOrderUpdate`: every field here

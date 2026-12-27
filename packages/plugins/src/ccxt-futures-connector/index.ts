@@ -378,8 +378,10 @@ export function createCcxtFuturesConnectorPlugin(
     createPrivateWsClient: () => runtime.privateClient(),
     fetchCandles: (pair, timeframe, limit, country, endTs) =>
       runtime.fetchCandles(pair, timeframe, limit, country, endTs),
-    fetchOpenOrders: (slot) => runtime.trading.fetchOpenOrders(slot),
-    fetchOrderHistory: (slot) => runtime.trading.fetchOrderHistory(slot),
+    fetchOpenOrders: (slot, pair) =>
+      runtime.trading.fetchOpenOrders(slot, pair),
+    fetchOrderHistory: (slot, pair) =>
+      runtime.trading.fetchOrderHistory(slot, pair),
     fetchBalances: (slot) => runtime.trading.fetchBalances(slot),
     fetchPositions: (slot) => runtime.trading.fetchPositions(slot),
     cancelOrder: (orderId, pair, slot, opts) =>

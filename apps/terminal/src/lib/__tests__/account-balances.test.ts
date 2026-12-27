@@ -11,9 +11,9 @@ import {
   spyOn,
 } from 'bun:test'
 
-import { loadBalances } from '../account-balances'
+import { loadBalances, tellAccountNews } from '../account-balances'
 import { nextReadMs } from '@/hooks/use-futures-positions'
-import { toast } from '@/lib/messages'
+import { hush, toast, useMessagesStore } from '@/lib/messages'
 import {
   clearBalances,
   getBalances,
@@ -114,5 +114,34 @@ describe('asking an account for its positions again', () => {
     expect([0, 1, 2, 3, 4, 5, 500].map(nextReadMs)).toEqual([
       60_000, 5_000, 5_000, 5_000, 5_000, 60_000, 60_000,
     ])
+  })
+})
+
+describe('how an account is doing', () => {
+  const okx = (scope: string) => ({ market: 'okx', venue: 'OKX', scope })
+  const notices = () =>
+    useMessagesStore.getState().messages.filter((m) => !m.leaving)
+  afterEach(() => hush())
+
+  it('stays on screen while an exchange sends no updates, and says when it does again', () => {
+    tellAccountNews('unheard', okx('one'))
+    expect(notices()).toHaveLength(1)
+    expect(notices()[0].stays).toBe(true)
+    const words = notices()[0].title
+
+    tellAccountNews('fine', okx('one'))
+    expect(notices()).toHaveLength(1)
+    expect(notices()[0].title).not.toBe(words)
+    expect(notices()[0].stays).toBeFalsy()
+  })
+
+  it('waits for the second account at the same exchange', () => {
+    tellAccountNews('unheard', okx('one'))
+    tellAccountNews('unheard', okx('two'))
+    const words = notices()[0].title
+    tellAccountNews('fine', okx('one'))
+    expect(notices().map((m) => m.title)).toEqual([words])
+    tellAccountNews('gone', okx('two'))
+    expect(notices()).toEqual([])
   })
 })

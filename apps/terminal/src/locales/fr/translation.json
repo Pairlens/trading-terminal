@@ -343,7 +343,11 @@
     "copied": "Copié",
     "venueSilent": "Pas de réponse pour l’instant.",
     "accountUnread": "Impossible de lire votre compte {{venue}}",
-    "accountUnreadBody": "Des ordres et des soldes peuvent manquer ou être périmés. Vérifiez sur la plateforme elle-même avant de trader."
+    "accountUnreadBody": "Des ordres et des soldes peuvent manquer ou être périmés. Vérifiez sur la plateforme elle-même avant de trader.",
+    "accountUnheard": "{{venue}} n’envoie plus l’état de vos ordres en direct",
+    "accountUnheardBody": "Pairlens interroge {{venue}} toutes les 30 secondes en attendant. Un ordre exécuté peut donc s’afficher avec un léger retard.",
+    "accountBack": "{{venue}} répond à nouveau",
+    "accountBackBody": "Vos ordres et vos soldes y sont de nouveau à jour."
   },
   "legal": {
     "terms": "Conditions générales",

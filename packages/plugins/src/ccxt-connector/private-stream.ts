@@ -25,6 +25,11 @@
  *   a second fill stream would double-count realized PnL. The trade stream adds
  *   nothing the unified order does not already carry in `filled`/`average`.
  *
+ * An order feed that is refused or cut off is tried again for as long as it is
+ * wanted, and it says so on the way: `OrderFeedState` goes out between the
+ * orders. ccxt hands over updates from the moment it is connected and nothing
+ * from before, so whoever listens has to ask for what happened in between.
+ *
  * Where ccxt has no `watchBalance` at all (Coinbase declares it `false`,
  * Bitvavo does not declare it), the balance side degrades to a gentle REST
  * poll. That is a documented deviation from parity item 69 ("there is no
@@ -42,6 +47,7 @@ import {
 } from './orders'
 import type { CcxtExchangeLike, CcxtVenueConfig } from './types'
 import type { CexCredentials, CexPrivateWsClient } from '../cex-connector'
+import type { OrderFeedState } from '@pairlens/market-engine/types'
 import type { WakeSource } from '@pairlens/market-engine/wake-monitor'
 
 // Mirrors ReconnectingWsSession / CcxtStreamHub — see ws-session.ts for why
@@ -60,6 +66,13 @@ const MAX_LIVENESS_CHECK_MS = 10_000
  * signed request costs rate-limit budget the order path may want.
  */
 const DEFAULT_POLL_MS = 15_000
+/**
+ * How long a watch has to stand before the feed counts as up. ccxt has no word
+ * for "connected and signed in": the promise only settles with an order. A
+ * refusal comes back within a round trip and a dead address within the ten
+ * seconds ccxt gives a connection, so what stands longer than that is up.
+ */
+const DEFAULT_SETTLE_MS = 12_000
 /** See CcxtStreamHub — a close we asked for is a restart, not a fault. */
 const MAX_IMMEDIATE_REENTRIES = 3
 
@@ -92,6 +105,7 @@ export type CcxtPrivateStreamOptions = {
   /** 0 disables the watchdog. */
   livenessTimeoutMs?: number
   pollIntervalMs?: number
+  settleMs?: number
   random?: () => number
   now?: () => number
   /** Defaults to the shared wakeMonitor; null opts out. */
@@ -115,6 +129,13 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
   private livenessTimer: ReturnType<typeof setInterval> | null = null
   private releaseWake: (() => void) | null = null
   private sleepers = new Set<() => void>()
+  /** Whether the order feed has ever been up. */
+  private wasUp = false
+  private connectedAt = 0
+  /** Since when an order may have gone by unheard. Null while none can. */
+  private missingSince: number | null = null
+  private saidDown = false
+  private settleTimer: ReturnType<typeof setTimeout> | null = null
 
   constructor(private readonly opts: CcxtPrivateStreamOptions) {}
 
@@ -141,6 +162,7 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
     this.onOrderUpdate = onOrderUpdate
     this.onBalances = onBalances
     this.lastInboundAt = this.now()
+    this.connectedAt = this.lastInboundAt
 
     const create = this.opts.createHost ?? ((o) => new CcxtExchangeHost(o))
     const host = create({
@@ -173,6 +195,7 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
     this.credentials = null
     this.wakeSleepers()
     this.stopLiveness()
+    this.stopSettling()
     this.releaseWake?.()
     this.releaseWake = null
     const host = this.host
@@ -199,6 +222,7 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
       } catch (error) {
         if (!this.isCurrent(host)) return
         this.warn('orders:acquire', error)
+        this.ordersDown()
         await this.backoff(state)
         continue
       }
@@ -208,6 +232,7 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
       if (streams) this.startLiveness()
 
       try {
+        this.settle()
         const rows = streams
           ? await requireMethod(exchange.watchOrders, exchange, 'watchOrders')()
           : await this.pollOpenOrders(exchange)
@@ -216,7 +241,9 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
 
         this.noteInbound()
         this.noteSuccess(state)
+        this.ordersUp()
         for (const raw of rows) {
+          if (this.opts.venue.ownsOrder?.(raw) === false) continue
           this.onOrderUpdate?.(
             normalizeCcxtOrder(raw, '', this.opts.symbolToPair),
           )
@@ -224,14 +251,84 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
       } catch (error) {
         if (!this.isCurrent(host)) return
         state.firstSuccessAt = null
+        this.ordersMissing()
         if (this.isRestart(error, state)) {
           await this.sleep(0)
           continue
         }
         this.warn('orders', error)
+        this.ordersDown()
         await this.backoff(state)
+        await this.startOver(host, lease.generation)
       }
     }
+  }
+
+  /**
+   * The next try gets a connection of its own. After a refused sign-in ccxt
+   * remembers that it asked and not that it was refused: it never asks again,
+   * and every later watch waits for an answer that is not coming.
+   *
+   * Only the orders do this. The balances share the socket, and what is wrong
+   * with them is no reason to miss an order.
+   */
+  private async startOver(
+    host: CcxtExchangeHost,
+    generation: number,
+  ): Promise<void> {
+    if (!this.isCurrent(host) || host.generation !== generation) return
+    await this.forceReconnect('refused')
+  }
+
+  // ── How the order feed is doing ──────────────────────────────────────────
+
+  /** From the last frame heard on, or from the start if there never was one. */
+  private ordersMissing(): void {
+    this.stopSettling()
+    this.missingSince ??= this.wasUp ? this.lastInboundAt : this.connectedAt
+  }
+
+  private ordersDown(): void {
+    this.ordersMissing()
+    if (this.saidDown) return
+    this.saidDown = true
+    this.sayFeed('down')
+  }
+
+  /** Says something only when there was a gap: nobody waits for good news. */
+  private ordersUp(): void {
+    this.stopSettling()
+    this.wasUp = true
+    if (this.missingSince === null) return
+    this.sayFeed('up')
+    this.missingSince = null
+    this.saidDown = false
+  }
+
+  private sayFeed(state: OrderFeedState['state']): void {
+    if (this.missingSince === null) return
+    const said: OrderFeedState = {
+      type: 'feed',
+      state,
+      since: this.missingSince,
+    }
+    this.onOrderUpdate?.(said)
+  }
+
+  /** A watch that is still standing after a while is a feed that is up. */
+  private settle(): void {
+    this.stopSettling()
+    this.settleTimer = setTimeout(
+      () => this.ordersUp(),
+      this.opts.settleMs ?? DEFAULT_SETTLE_MS,
+    )
+    const unrefable = this.settleTimer as unknown as { unref?: () => void }
+    unrefable.unref?.()
+  }
+
+  private stopSettling(): void {
+    if (this.settleTimer) clearTimeout(this.settleTimer)
+    this.settleTimer = null
   }
 
   /**
@@ -464,6 +561,9 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
   private async forceReconnect(reason: string): Promise<void> {
     const host = this.host
     if (!host || !this.running) return
+    // Whatever the reason, updates between the last frame and the next sign-in
+    // are lost.
+    this.ordersMissing()
     // Reset first, or the watchdog fires again while the new socket is still
     // handshaking.
     this.lastInboundAt = this.now()

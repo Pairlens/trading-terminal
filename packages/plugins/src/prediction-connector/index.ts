@@ -46,6 +46,7 @@ import { fetchPredictionEvents, searchPredictionInstruments } from './events'
 import { parsePredictionOhlcvBatch } from './parser'
 import { PredictionStreamHub } from './streams'
 import { PredictionTradingRuntime } from './orders'
+import type { OrderFeedState } from '@pairlens/market-engine/types'
 import type {
   PluginExecuteParams,
   PluginInstance,
@@ -403,13 +404,18 @@ export function createPredictionConnectorPlugin(
     // Neither venue streams private state the bridge can use: Kalshi has no
     // socket at all, and Polymarket's user channel needs the derived L2
     // credentials that only exist after a signed REST round trip. The
-    // subscription is accepted and left quiet rather than refused, so the
-    // terminal's order pane keeps its REST-driven refresh instead of
-    // rendering the venue as unsupported.
+    // subscription is accepted, and says that nothing will come: whoever
+    // listens has to ask for the orders.
     if (capability === 'trading:orders') {
       const slot = getSlot(params)
       if (!slot) return () => {}
       slot.orderCallback = callback
+      const silent: OrderFeedState = {
+        type: 'feed',
+        state: 'none',
+        since: Date.now(),
+      }
+      callback(silent)
       return () => {
         slot.orderCallback = null
       }

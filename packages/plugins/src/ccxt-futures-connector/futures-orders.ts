@@ -378,10 +378,11 @@ export class CcxtFuturesTradingRuntime {
    */
   async fetchOpenOrders(
     slot: CexSlot<CexCredentials>,
+    pair = slot.currentPair,
   ): Promise<Array<NormalizedOrderUpdate>> {
     try {
       const { exchange } = await this.acquire(slot)
-      const symbol = slotSymbol(slot)
+      const symbol = symbolOf(pair)
       const fetch = exchange.fetchOpenOrders
       if (typeof fetch !== 'function') return []
 
@@ -399,11 +400,8 @@ export class CcxtFuturesTradingRuntime {
       const seen = new Set<string>()
       const out: Array<NormalizedOrderUpdate> = []
       for (const raw of [...regular, ...triggers]) {
-        const mapped = normalizeCcxtOrder(
-          raw,
-          slot.currentPair,
-          fromFuturesSymbol,
-        )
+        if (this.opts.venue.ownsOrder?.(raw) === false) continue
+        const mapped = normalizeCcxtOrder(raw, pair, fromFuturesSymbol)
         if (mapped.orderId && seen.has(mapped.orderId)) continue
         if (mapped.orderId) seen.add(mapped.orderId)
         out.push(mapped)
@@ -421,10 +419,11 @@ export class CcxtFuturesTradingRuntime {
    */
   async fetchOrderHistory(
     slot: CexSlot<CexCredentials>,
+    pair = slot.currentPair,
   ): Promise<Array<NormalizedOrderUpdate>> {
     try {
       const { exchange } = await this.acquire(slot)
-      const symbol = slotSymbol(slot)
+      const symbol = symbolOf(pair)
       const fetch = exchange.has['fetchClosedOrders']
         ? exchange.fetchClosedOrders
         : exchange.has['fetchOrders']
@@ -437,9 +436,9 @@ export class CcxtFuturesTradingRuntime {
         undefined,
         ORDER_HISTORY_LIMIT,
       )
-      return rows.map((raw) =>
-        normalizeCcxtOrder(raw, slot.currentPair, fromFuturesSymbol),
-      )
+      return rows
+        .filter((raw) => this.opts.venue.ownsOrder?.(raw) !== false)
+        .map((raw) => normalizeCcxtOrder(raw, pair, fromFuturesSymbol))
     } catch (error) {
       this.warn('order-history', error, slot)
       return []
@@ -661,8 +660,8 @@ export class CcxtFuturesTradingRuntime {
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 /** A venue-scoped symbol for the calls that need one (order history, cancel). */
-function slotSymbol(slot: CexSlot<CexCredentials>): string | undefined {
-  return slot.currentPair ? toFuturesSymbol(slot.currentPair) : undefined
+function symbolOf(pair: string): string | undefined {
+  return pair ? toFuturesSymbol(pair) : undefined
 }
 
 /**

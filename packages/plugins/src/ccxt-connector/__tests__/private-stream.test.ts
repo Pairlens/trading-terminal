@@ -26,6 +26,7 @@ import type { CcxtVenueConfig } from '../types'
 import type {
   NormalizedBalance,
   NormalizedOrderUpdate,
+  OrderFeedState,
 } from '@pairlens/market-engine/types'
 
 // ── Fakes ────────────────────────────────────────────────────────────────
@@ -95,8 +96,13 @@ class FakeExchange {
   balanceCalls = 0
   fetchBalanceCalls = 0
   createOrderCalls: Array<Array<unknown>> = []
-  /** When set, the matching watch rejects immediately instead of parking. */
-  rejectOrders = false
+  /**
+   * The venue refuses the sign-in, on every instance until a test lets it
+   * accept again. An instance that was refused is no good after that, as with
+   * ccxt: it does not sign in twice, so its next watch waits for ever.
+   */
+  static refusesOrders = false
+  private wasRefused = false
 
   private pending: Array<Deferred<never>> = []
   private orderQueue: Array<Deferred<Array<Record<string, unknown>>>> = []
@@ -113,7 +119,11 @@ class FakeExchange {
 
   watchOrders = () => {
     this.orderCalls++
-    if (this.rejectOrders) return Promise.reject(new Error('auth rejected'))
+    if (this.wasRefused) return new Promise<never>(() => {})
+    if (FakeExchange.refusesOrders) {
+      this.wasRefused = true
+      return Promise.reject(new Error('auth rejected'))
+    }
     const entry = deferred<Array<Record<string, unknown>>>()
     this.orderQueue.push(entry)
     this.pending.push(entry as unknown as Deferred<never>)
@@ -202,6 +212,7 @@ const FAST = {
   random: () => 1,
   wakeSource: null,
   livenessTimeoutMs: 0,
+  settleMs: 15,
 } as const
 
 function makeStream(
@@ -218,6 +229,7 @@ function makeStream(
 function reset(): void {
   built.length = 0
   FakeExchange.overrides = null
+  FakeExchange.refusesOrders = false
 }
 
 // ── Tests ────────────────────────────────────────────────────────────────
@@ -288,6 +300,77 @@ describe('CcxtPrivateStream', () => {
     built[0].pushOrders([{ ...RAW_ORDER, symbol: 'BTC/USDT:USDT' }])
     await waitFor(() => orders.length === 1)
     expect(orders[0].pair).toBe('BTC-USDT')
+    stream.destroy()
+  })
+
+  it('says that the orders are not coming in, and since when they do again', async () => {
+    reset()
+    FakeExchange.refusesOrders = true
+    const heard: Array<OrderFeedState> = []
+    const from = Date.now()
+    const stream = makeStream()
+    stream.connect(
+      CREDENTIALS,
+      '',
+      false,
+      (update) => heard.push(update as OrderFeedState),
+      () => {},
+    )
+
+    // Told once, however often it is refused, and every try is a new sign-in.
+    await waitFor(() => built.length > 3)
+    expect(heard.map((h) => [h.type, h.state])).toEqual([['feed', 'down']])
+    expect(heard[0].since).toBeGreaterThanOrEqual(from)
+
+    // Accepted: nobody trades, so the feed is silent, and it is up all the same.
+    FakeExchange.refusesOrders = false
+    await waitFor(() => heard.length === 2)
+    expect(heard[1].state).toBe('up')
+    expect(heard[1].since).toBe(heard[0].since)
+
+    // The second loss starts where the feed was last heard, not at the start.
+    const accepted = built[built.length - 1]
+    accepted.pushOrders([RAW_ORDER])
+    await waitFor(() => heard.length === 3)
+    await sleep(30)
+    FakeExchange.refusesOrders = true
+    await accepted.close()
+    await waitFor(() => heard.length === 4)
+    expect(heard[3].state).toBe('down')
+    expect(heard[3].since).toBeGreaterThan(heard[0].since)
+    stream.destroy()
+  })
+
+  it('names the gap a sleeping computer leaves, without calling it a fault', async () => {
+    reset()
+    const heard: Array<OrderFeedState> = []
+    let clock = 1_000
+    let wake = () => {}
+    const stream = makeStream({
+      now: () => clock,
+      wakeSource: {
+        subscribe: (listener) => {
+          wake = () => listener({ reason: 'resume', gapMs: 60_000 })
+          return () => {}
+        },
+      },
+    })
+    stream.connect(
+      CREDENTIALS,
+      '',
+      false,
+      (update) => heard.push(update as OrderFeedState),
+      () => {},
+    )
+    await waitFor(() => built.length > 0 && built[0].orderCalls > 0)
+    await sleep(40)
+    // A feed that came up and stayed up has nothing to report.
+    expect(heard).toEqual([])
+
+    clock = 61_000
+    wake()
+    await waitFor(() => heard.length === 1)
+    expect(heard).toEqual([{ type: 'feed', state: 'up', since: 1_000 }])
     stream.destroy()
   })
 
@@ -370,6 +453,7 @@ describe('CcxtPrivateStream', () => {
 
   it('backs off on a rejected watchOrders instead of hot-looping', async () => {
     reset()
+    FakeExchange.refusesOrders = true
     const stream = makeStream()
     stream.connect(
       CREDENTIALS,
@@ -379,14 +463,13 @@ describe('CcxtPrivateStream', () => {
       () => {},
     )
 
-    await waitFor(() => built.length > 0)
-    built[0].rejectOrders = true
-    await waitFor(() => built[0].orderCalls > 1)
-    const start = built[0].orderCalls
+    const calls = () => built.reduce((sum, e) => sum + e.orderCalls, 0)
+    await waitFor(() => calls() > 1)
+    const start = calls()
     await sleep(40)
     // Equal-jitter backoff from base 2 ms capped at 20 ms fits a handful of
     // attempts in 40 ms; an unpaced loop would fit thousands.
-    expect(built[0].orderCalls - start).toBeLessThan(12)
+    expect(calls() - start).toBeLessThan(12)
     stream.destroy()
   })
 

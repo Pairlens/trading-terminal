@@ -242,6 +242,34 @@ test('a loss counts once in two windows, and still in the last one', async ({
   await expect.poll(lost).toBeCloseTo((-1500 / 210_000) * 100, 5)
 })
 
+// A refused sign-in used to end the news about orders until the next start.
+// So did a trade in the perpetual, for the spot orders on the same key.
+test('a loss counts after OKX first refused to say anything', async ({
+  page,
+  context,
+}) => {
+  const okx = await fakeOkx(context)
+  // Spot and futures each sign in, and each is turned away twice.
+  okx.refuseSignIns(4)
+  await page.goto('/spot/okx/BTC-USDT')
+  await connect(page, 'Live')
+  await expect.poll(okx.listeners, { timeout: 20_000 }).toBe(2)
+  const lost = () =>
+    page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('pairlens:risk-config') ?? '{}')
+          .dailyPnl ?? 0,
+    )
+
+  // One contract is a hundredth of a bitcoin.
+  okx.fill({ side: 'buy', size: '1', price: 60_000, perpetual: true })
+  okx.fill({ side: 'sell', size: '1', price: 59_000, perpetual: true })
+  await expect.poll(lost).toBeCloseTo((-10 / 210_000) * 100, 5)
+  okx.fill({ side: 'buy', size: '1', price: 60_000 })
+  okx.fill({ side: 'sell', size: '1', price: 59_000 })
+  await expect.poll(lost).toBeCloseTo((-1010 / 210_000) * 100, 5)
+})
+
 // One key opens spot and futures, and at OKX both are the same money.
 test('the money of one account counts once', async ({ page, context }) => {
   await fakeOkx(context)

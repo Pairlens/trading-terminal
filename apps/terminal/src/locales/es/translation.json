@@ -343,7 +343,11 @@
     "copied": "Copiado",
     "venueSilent": "No responde ahora mismo.",
     "accountUnread": "No se pudo leer tu cuenta de {{venue}}",
-    "accountUnreadBody": "Puede que falten órdenes y saldos o que no estén al día. Compruébalo en el propio exchange antes de operar."
+    "accountUnreadBody": "Puede que falten órdenes y saldos o que no estén al día. Compruébalo en el propio exchange antes de operar.",
+    "accountUnheard": "{{venue}} no envía novedades de tus órdenes en vivo",
+    "accountUnheardBody": "Pairlens pregunta a {{venue}} cada 30 segundos hasta que vuelvan, así que una orden ejecutada puede aparecer un poco más tarde.",
+    "accountBack": "{{venue}} vuelve a responder",
+    "accountBackBody": "Tus órdenes y saldos allí vuelven a estar al día."
   },
   "legal": {
     "terms": "Términos y Condiciones",

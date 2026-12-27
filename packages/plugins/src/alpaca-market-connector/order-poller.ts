@@ -21,11 +21,13 @@ import {
 import type {
   NormalizedBalance,
   NormalizedOrderUpdate,
+  OrderFeedState,
 } from '@pairlens/market-engine/types'
 import type { AlpacaCredentials } from './rest-client'
 
 export type OrderUpdateCallback = (update: NormalizedOrderUpdate) => void
 export type BalanceUpdateCallback = (updates: Array<NormalizedBalance>) => void
+export type FeedStateCallback = (state: OrderFeedState) => void
 
 const POLL_INTERVAL_MS = 5_000
 
@@ -34,6 +36,10 @@ export class AlpacaOrderPoller {
   private paper = false
   private callback: OrderUpdateCallback | null = null
   private balanceCallback: BalanceUpdateCallback | null = null
+  private feedCallback: FeedStateCallback | null = null
+  /** The last time the orders were read, and whether that is still going on. */
+  private readAt = 0
+  private down = false
   private timer: ReturnType<typeof setInterval> | null = null
   private polling = false
   private destroyed = false
@@ -53,11 +59,15 @@ export class AlpacaOrderPoller {
     paper: boolean,
     cb: OrderUpdateCallback,
     onBalance?: BalanceUpdateCallback,
+    onFeed?: FeedStateCallback,
   ): void {
     this.credentials = credentials
     this.paper = paper
     this.callback = cb
     this.balanceCallback = onBalance ?? null
+    this.feedCallback = onFeed ?? null
+    this.readAt = Date.now()
+    this.down = false
     if (!this.timer) {
       this.timer = setInterval(() => void this.poll(), POLL_INTERVAL_MS)
     }
@@ -67,6 +77,7 @@ export class AlpacaOrderPoller {
   disconnect(): void {
     this.callback = null
     this.balanceCallback = null
+    this.feedCallback = null
     if (this.timer) clearInterval(this.timer)
     this.timer = null
     this.seen.clear()
@@ -83,6 +94,8 @@ export class AlpacaOrderPoller {
     if (this.polling || this.destroyed || !this.credentials || !this.callback)
       return
     this.polling = true
+    const askedAt = Date.now()
+    let ordersRead = false
 
     try {
       const mode = this.paper ? ('paper' as const) : ('live' as const)
@@ -90,6 +103,8 @@ export class AlpacaOrderPoller {
         fetchAlpacaOpenOrders(this.credentials, mode),
         fetchAlpacaOrderHistory(this.credentials, mode),
       ])
+
+      ordersRead = true
 
       // First poll seeds the baseline silently — only CHANGES are updates.
       const seeding = !this.seeded
@@ -105,6 +120,8 @@ export class AlpacaOrderPoller {
         }
       }
 
+      this.say('up', askedAt)
+
       if (this.balanceCallback) {
         const balances = await fetchAlpacaBalances(this.credentials, mode)
         const json = JSON.stringify(balances)
@@ -114,9 +131,23 @@ export class AlpacaOrderPoller {
         }
       }
     } catch {
-      // Transient network failure — next tick retries.
+      // The next tick asks again.
+      if (!ordersRead) this.say('down', askedAt)
     } finally {
       this.polling = false
     }
+  }
+  /**
+   * Says when the orders stop being read and when they are again. A change
+   * between two reads is told by the second one, except when there never was a
+   * first: what was found then is the baseline.
+   */
+  private say(state: 'up' | 'down', askedAt: number): void {
+    const down = state === 'down'
+    if (down !== this.down) {
+      this.down = down
+      this.feedCallback?.({ type: 'feed', state, since: this.readAt })
+    }
+    if (!down) this.readAt = askedAt
   }
 }

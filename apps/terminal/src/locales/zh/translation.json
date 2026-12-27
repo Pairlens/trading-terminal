@@ -343,7 +343,11 @@
     "copied": "已复制",
     "venueSilent": "目前没有响应。",
     "accountUnread": "无法读取你的 {{venue}} 账户",
-    "accountUnreadBody": "那里的订单和余额可能缺失或已过时。交易前请直接到交易所核对。"
+    "accountUnreadBody": "那里的订单和余额可能缺失或已过时。交易前请直接到交易所核对。",
+    "accountUnheard": "{{venue}} 没有发来订单的实时更新",
+    "accountUnheardBody": "恢复之前，Pairlens 每 30 秒向 {{venue}} 查询一次，所以成交的订单可能会晚一点显示。",
+    "accountBack": "{{venue}} 已恢复",
+    "accountBackBody": "你在那里的订单和余额已是最新。"
   },
   "legal": {
     "terms": "服务条款",

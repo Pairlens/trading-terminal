@@ -343,7 +343,11 @@
     "copied": "Đã sao chép",
     "venueSilent": "Hiện không phản hồi.",
     "accountUnread": "Không đọc được tài khoản {{venue}} của bạn",
-    "accountUnreadBody": "Lệnh và số dư ở đó có thể bị thiếu hoặc đã cũ. Hãy kiểm tra trực tiếp trên sàn trước khi giao dịch."
+    "accountUnreadBody": "Lệnh và số dư ở đó có thể bị thiếu hoặc đã cũ. Hãy kiểm tra trực tiếp trên sàn trước khi giao dịch.",
+    "accountUnheard": "{{venue}} không gửi cập nhật lệnh trực tiếp",
+    "accountUnheardBody": "Pairlens hỏi {{venue}} mỗi 30 giây cho đến khi có lại, nên lệnh đã khớp có thể hiện ra hơi trễ.",
+    "accountBack": "{{venue}} đã trở lại",
+    "accountBackBody": "Lệnh và số dư của bạn ở đó đã được cập nhật."
   },
   "legal": {
     "terms": "Điều khoản và Điều kiện",

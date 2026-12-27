@@ -343,7 +343,11 @@
     "copied": "Skopiowano",
     "venueSilent": "Brak odpowiedzi w tej chwili.",
     "accountUnread": "Nie udało się odczytać konta {{venue}}",
-    "accountUnreadBody": "Zlecenia i salda mogą być niepełne lub nieaktualne. Przed transakcją sprawdź je bezpośrednio na giełdzie."
+    "accountUnreadBody": "Zlecenia i salda mogą być niepełne lub nieaktualne. Przed transakcją sprawdź je bezpośrednio na giełdzie.",
+    "accountUnheard": "{{venue}} nie wysyła na żywo zmian w Twoich zleceniach",
+    "accountUnheardBody": "Do czasu ich powrotu Pairlens pyta {{venue}} co 30 sekund, więc zrealizowane zlecenie może pojawić się z małym opóźnieniem.",
+    "accountBack": "{{venue}} znów odpowiada",
+    "accountBackBody": "Twoje zlecenia i salda są tam znowu aktualne."
   },
   "legal": {
     "terms": "Regulamin",

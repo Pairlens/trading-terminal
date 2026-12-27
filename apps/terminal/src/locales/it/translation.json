@@ -343,7 +343,11 @@
     "copied": "Copiato",
     "venueSilent": "Al momento non risponde.",
     "accountUnread": "Impossibile leggere il tuo conto {{venue}}",
-    "accountUnreadBody": "Ordini e saldi potrebbero mancare o non essere aggiornati. Controlla direttamente sull’exchange prima di operare."
+    "accountUnreadBody": "Ordini e saldi potrebbero mancare o non essere aggiornati. Controlla direttamente sull’exchange prima di operare.",
+    "accountUnheard": "{{venue}} non invia aggiornamenti in tempo reale sui tuoi ordini",
+    "accountUnheardBody": "Pairlens chiede a {{venue}} ogni 30 secondi finché non tornano, quindi un ordine eseguito può comparire con un po’ di ritardo.",
+    "accountBack": "{{venue}} risponde di nuovo",
+    "accountBackBody": "I tuoi ordini e saldi lì sono di nuovo aggiornati."
   },
   "legal": {
     "terms": "Termini e Condizioni",

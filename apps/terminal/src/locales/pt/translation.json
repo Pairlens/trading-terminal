@@ -343,7 +343,11 @@
     "copied": "Copiado",
     "venueSilent": "Sem resposta no momento.",
     "accountUnread": "Não foi possível ler sua conta {{venue}}",
-    "accountUnreadBody": "Ordens e saldos podem estar faltando ou desatualizados. Confira na própria corretora antes de operar."
+    "accountUnreadBody": "Ordens e saldos podem estar faltando ou desatualizados. Confira na própria corretora antes de operar.",
+    "accountUnheard": "{{venue}} não está enviando atualizações das suas ordens ao vivo",
+    "accountUnheardBody": "O Pairlens pergunta à {{venue}} a cada 30 segundos até elas voltarem, então uma ordem executada pode aparecer com um pequeno atraso.",
+    "accountBack": "{{venue}} voltou a responder",
+    "accountBackBody": "Suas ordens e seus saldos lá estão atualizados de novo."
   },
   "legal": {
     "terms": "Termos e Condições",

@@ -343,7 +343,11 @@
     "copied": "Kopyalandı",
     "venueSilent": "Şu anda yanıt yok.",
     "accountUnread": "{{venue}} hesabın okunamadı",
-    "accountUnreadBody": "Oradaki emirler ve bakiyeler eksik ya da eski olabilir. İşlem yapmadan önce doğrudan borsadan kontrol et."
+    "accountUnreadBody": "Oradaki emirler ve bakiyeler eksik ya da eski olabilir. İşlem yapmadan önce doğrudan borsadan kontrol et.",
+    "accountUnheard": "{{venue}} emirlerindeki değişiklikleri canlı göndermiyor",
+    "accountUnheardBody": "Pairlens, düzelene kadar {{venue}} borsasına 30 saniyede bir soruyor. Bu yüzden gerçekleşen bir emir biraz geç görünebilir.",
+    "accountBack": "{{venue}} yeniden yanıt veriyor",
+    "accountBackBody": "Oradaki emirlerin ve bakiyelerin yeniden güncel."
   },
   "legal": {
     "terms": "Şartlar ve Koşullar",

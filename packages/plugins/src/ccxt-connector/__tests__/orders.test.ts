@@ -1144,6 +1144,41 @@ describe('binance through the spec hooks', () => {
     }
   })
 
+  it('asks every market somebody missed something on', async () => {
+    // Binance says what closed one market at a time, and nothing was traded
+    // here yet: a stop loss that went off is only found by naming its market.
+    const stub = stubFetch({
+      routes: [
+        ['/openOrders', []],
+        ['/allOrders', []],
+      ],
+    })
+    try {
+      const plugin = await track(
+        await build(
+          binanceCcxtVenue,
+          binanceMarketConnectorManifest,
+          BINANCE_MARKET,
+          { mode: 'live' },
+        ),
+      )
+      await plugin.execute({
+        capability: 'trading:orders',
+        params: { action: 'list', pairs: ['BTC-USDT'] },
+        context: context(),
+      })
+
+      const urls = stub.captured.map((c) => c.url)
+      const closed = urls.filter((url) => url.includes('allOrders'))
+      expect(closed.some((url) => url.includes('BTCUSDT'))).toBe(true)
+      const open = urls.filter((url) => url.includes('openOrders'))
+      expect(open.length).toBeGreaterThan(0)
+      expect(open.some((url) => url.includes('symbol='))).toBe(false)
+    } finally {
+      stub.restore()
+    }
+  })
+
   it('returns conformant balances with zero rows dropped', async () => {
     const stub = stubFetch({
       routes: [
