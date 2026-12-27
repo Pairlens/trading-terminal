@@ -538,6 +538,7 @@ export function themeOf(wears: Costume) {
     axisBackground: under,
     grid: grid === 'none' ? 'transparent' : linesOf(wears),
     axisText: quietOf(wears),
+    axisLabelText: ground,
     upCandle: up,
     downCandle: down,
     crosshair: quietOf(wears),
@@ -552,6 +553,8 @@ export function themeOf(wears: Costume) {
       timeAxisHeight: 28,
       gridRows: GRIDS[grid].rows,
       gridColumns: GRIDS[grid].columns,
+      labelHeight: 20,
+      labelRadius: 5,
     },
   } satisfies ChartThemeInput
 }

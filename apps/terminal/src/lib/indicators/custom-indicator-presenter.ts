@@ -12,11 +12,14 @@
  * folded into a small palette in Python and the value points carry float
  * indices into it under `<key>:c`.
  *
- * The scale math mirrors `@pairlens/fast-financial-charts`' own presenters so an overlay
- * plot lands exactly on the candles it was computed from.
+ * An overlay is drawn on the scale of the candles (`priceToY`), whatever that is
+ * set to. A strip of its own has a range of its own.
  */
+import {
+  forEachOnScreen,
+  rangeOfValues,
+} from '@pairlens/fast-financial-charts/indicators'
 import type {
-  ChartBar,
   ChartTheme,
   IndicatorPresenter,
   IndicatorPresenterContext,
@@ -70,40 +73,6 @@ const toSafeRange = (range: NumericRange): NumericRange => {
   return { min: 0, max: 1 }
 }
 
-const computePriceRange = (
-  bars: Array<ChartBar>,
-  paddingRatio = 0.05,
-): NumericRange => {
-  if (bars.length === 0) return { min: 0, max: 1 }
-  let min = Number.POSITIVE_INFINITY
-  let max = Number.NEGATIVE_INFINITY
-  for (const bar of bars) {
-    min = Math.min(min, bar.low)
-    max = Math.max(max, bar.high)
-  }
-  if (!Number.isFinite(min) || !Number.isFinite(max)) return { min: 0, max: 1 }
-  const spread = Math.max(1e-9, max - min)
-  return { min: min - spread * paddingRatio, max: max + spread * paddingRatio }
-}
-
-const computeNumericRange = (
-  values: Array<number>,
-  fallback: NumericRange,
-  paddingRatio = 0.08,
-): NumericRange => {
-  let min = Number.POSITIVE_INFINITY
-  let max = Number.NEGATIVE_INFINITY
-  for (const value of values) {
-    if (!Number.isFinite(value)) continue
-    min = Math.min(min, value)
-    max = Math.max(max, value)
-  }
-  if (!Number.isFinite(min) || !Number.isFinite(max)) return fallback
-  if (max <= min) return { min: min - 1, max: max + 1 }
-  const spread = max - min
-  return { min: min - spread * paddingRatio, max: max + spread * paddingRatio }
-}
-
 const valueToY = (
   value: number,
   range: NumericRange,
@@ -112,19 +81,6 @@ const valueToY = (
   const safe = toSafeRange(range)
   const ratio = (value - safe.min) / (safe.max - safe.min)
   return height - Math.max(0, Math.min(1, ratio)) * height
-}
-
-const findBarIndexByTs = (bars: Array<ChartBar>, ts: number): number => {
-  if (bars.length === 0) return -1
-  let lo = 0
-  let hi = bars.length - 1
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1
-    if (bars[mid].ts === ts) return mid
-    if (bars[mid].ts < ts) lo = mid + 1
-    else hi = mid - 1
-  }
-  return Math.max(0, Math.min(lo, bars.length - 1))
 }
 
 // ── Colors ──────────────────────────────────────────────────────────────────
@@ -237,21 +193,8 @@ type VisiblePoint = {
 const visiblePoints = (
   context: IndicatorPresenterContext,
 ): Array<VisiblePoint> => {
-  const { bars, values, viewport } = context
-  const pitch = barPitch(context)
   const out: Array<VisiblePoint> = []
-  // Fractional edges: a bar the edge cuts through is still on screen.
-  const first = Math.floor(viewport.startIndex)
-  const last = Math.ceil(viewport.endIndex)
-  for (const point of values) {
-    const index = findBarIndexByTs(bars, point.ts)
-    if (index < first || index > last) continue
-    out.push({
-      point,
-      index,
-      x: (index - viewport.startIndex + 0.5) * pitch,
-    })
-  }
+  forEachOnScreen(context, (point, x, index) => out.push({ point, index, x }))
   return out
 }
 
@@ -693,31 +636,29 @@ const computeSpecRange = (
   context: IndicatorPresenterContext,
   spec: CustomIndicatorRenderSpec,
 ): NumericRange => {
-  const numeric: Array<number> = []
   // Background tints carry palette indices, not values — they must not drag
   // the pane's scale toward zero.
-  const scaled = spec.series.filter((s) => s.style !== 'background')
-  for (const point of context.values) {
-    for (const series of scaled) {
-      const value = Number(point[series.key])
-      if (Number.isFinite(value)) numeric.push(value)
-    }
-  }
-  for (const hline of spec.hlines ?? []) {
-    if (Number.isFinite(hline.value)) numeric.push(hline.value)
-  }
-  for (const fill of spec.fills ?? []) {
-    if (fill.level !== undefined && Number.isFinite(fill.level)) {
-      numeric.push(fill.level)
-    }
-  }
-  return computeNumericRange(numeric, { min: -1, max: 1 }, 0.08)
+  const fields = spec.series
+    .filter((series) => series.style !== 'background')
+    .map((series) => series.key)
+  const levels = [
+    ...(spec.hlines ?? []).map((hline) => hline.value),
+    ...(spec.fills ?? []).map((fill) => fill.level),
+  ].filter((level): level is number => Number.isFinite(level))
+  return rangeOfValues(
+    context.values,
+    fields,
+    { min: -1, max: 1 },
+    {
+      padding: 0.08,
+      including: levels,
+    },
+  )
 }
 
 /**
- * Build the presenter for one script's render spec. Overlay indicators scale
- * against the visible price range (so they sit on the candles); sub-pane
- * indicators scale against their own values.
+ * Build the presenter for one script's render spec. Overlay indicators stand on
+ * the price axis, sub-pane indicators scale against their own values.
  */
 export const createCustomIndicatorPresenter = (
   spec: CustomIndicatorRenderSpec,
@@ -725,15 +666,10 @@ export const createCustomIndicatorPresenter = (
   return (context) => {
     const { ctx, height, theme, indicator } = context
     const isOverlay = indicator.pane === 'overlay'
-    const range = isOverlay
-      ? computePriceRange(
-          context.bars.slice(
-            Math.max(0, Math.floor(context.viewport.startIndex)),
-            Math.ceil(context.viewport.endIndex) + 1,
-          ),
-        )
-      : computeSpecRange(context, spec)
-    const yFromValue = (value: number): number => valueToY(value, range, height)
+    const range = isOverlay ? null : computeSpecRange(context, spec)
+    const yFromValue = range
+      ? (value: number) => valueToY(value, range, height)
+      : context.priceToY
     const points = visiblePoints(context)
 
     // Painter's order: background, fills, reference levels, plots, markers.
