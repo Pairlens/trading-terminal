@@ -108,7 +108,7 @@ export function EarningsCalendarPane() {
 
   return (
     <Tabs
-      className="flex h-full min-h-0 flex-col gap-0 overflow-hidden"
+      className="flex h-full min-h-0 flex-col gap-0"
       onValueChange={(value) => setView(value as ViewId)}
       value={view}
     >
@@ -329,7 +329,7 @@ function DayList({
   })
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="-mx-1.5 h-full overflow-y-auto px-1.5">
       {shown.map((day) => (
         <NamedDay date={day.date} key={day.date}>
           {day.slots.map((group) => (

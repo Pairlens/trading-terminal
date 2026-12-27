@@ -299,7 +299,7 @@ function NewsFeed({
   })
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Not a "Live" dot. The feed polls every two minutes, and a green pulse
           over a number that is ninety seconds old is a lie a trader will
           eventually act on. The timestamp says what it means, and it rides the
