@@ -27,6 +27,8 @@
 //   * apps/marketing/public/favicon.ico                the root-probe fallback
 //   * apps/marketing/src/assets/{icon,tab-icon}.png     imported, so their URLs are hashed
 //   * apps/marketing/public/og.png                     the picture for shared links
+//   * apps/terminal/src/components/research-page/export/logo.ts  for the foot of a
+//     saved report: the drawing for paper, and a picture of it for Word and Excel
 //   * apps/desktop/src-tauri/icons/AppIcon.png         the icon at 1024, full bleed
 //   * apps/desktop/src-tauri/icons/ios/*               opaque, full bleed
 //   * apps/desktop/src-tauri/icons/android/*           adaptive + legacy launcher
@@ -57,6 +59,10 @@ const iconsDir = join(repoRoot, 'apps/desktop/src-tauri/icons')
 const terminalPublic = join(repoRoot, 'apps/terminal/public')
 const marketingPublic = join(repoRoot, 'apps/marketing/public')
 const marketingAssets = join(repoRoot, 'apps/marketing/src/assets')
+const terminalExports = join(
+  repoRoot,
+  'apps/terminal/src/components/research-page/export',
+)
 const iosDir = join(iconsDir, 'ios')
 const androidDir = join(iconsDir, 'android')
 
@@ -367,6 +373,34 @@ async function main() {
       '</resources>\n',
   )
   written.push(`android/values/ic_launcher_background.xml (${ICON_GROUND})`)
+
+  // As text, so that the file of a report is made without asking for anything.
+  const paper = readFileSync(join(logoDir, 'logo-on-paper.svg'), 'utf8')
+  const picture: Buffer = await sharp(Buffer.from(paper))
+    .png({ palette: true, colours: 64, compressionLevel: 9 })
+    .toBuffer()
+  const line = paper
+    .replace(/<!--.*?-->/gs, '')
+    .replace(/>\s+</g, '><')
+    .replace(' width="1279" height="149"', '')
+    .trim()
+  writeFileSync(
+    join(terminalExports, 'logo.ts'),
+    `// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/** Written by scripts/generate-brand-icons.ts, from logo-on-paper.svg. */
+
+/** How many times it is as wide as it is high. */
+export const LOGO_SHAPE = ${(1279 / 149).toFixed(3)}
+/** It has no size of its own yet. */
+export const LOGO_DRAWING =
+  '${line}'
+/** The same as a PNG, in base64, for Word and Excel. */
+export const LOGO_PICTURE =
+  '${picture.toString('base64')}'
+`,
+  )
+  written.push('research-page/export/logo.ts (the foot of a saved report)')
 
   console.log(`Wrote ${written.length} files:`)
   for (const line of written) console.log(`  ${line}`)

@@ -17,6 +17,14 @@ const AT = new Date(Date.UTC(2026, 11, 26, 9, 30))
 const DAY = 86_400_000
 const CHRISTMAS = Date.UTC(2026, 11, 25)
 
+/** Not a picture anybody could look at, but the files only carry it. */
+const LOGO = {
+  png: new Uint8Array([137, 80, 78, 71]),
+  wide: 74,
+  high: 8.6,
+  says: 'Pairlens',
+}
+
 const sales: DataTable = {
   title: 'Sales & <profit>',
   columns: [
@@ -144,7 +152,9 @@ describe('a workbook', () => {
         { text: 'Sales', sheet: 0 },
         { text: 'A page', link: 'https://sec.example/a?b=1&c="2"' },
       ],
+      logo: LOGO,
     },
+    foot: 'NVDA & 5 others',
     tables: [sales, { ...sales, chart: undefined }],
   })
   const parts = partsOf(file)
@@ -187,6 +197,21 @@ describe('a workbook', () => {
     for (const name of names) expect(name.length).toBeLessThanOrEqual(31)
   })
 
+  test('a sign in the title is no order to the printer', () => {
+    // `& 5` would be a size of letters.
+    for (const n of [1, 2, 3])
+      expect(parts[`xl/worksheets/sheet${n}.xml`]).toContain(
+        '<oddFooter>&amp;LNVDA &amp;&amp; 5 others&amp;R&amp;P / &amp;N</oddFooter>',
+      )
+  })
+
+  test('the logo stands under the last line in front', () => {
+    expect(parts['xl/worksheets/sheet1.xml']).toMatch(
+      /<drawing r:id="rId2"\/><\/worksheet>$/,
+    )
+    expect(parts['xl/drawings/front.xml']).toContain('<xdr:row>4</xdr:row>')
+  })
+
   test('says what made it, and nothing about who uses it', () => {
     const core = parts['docProps/core.xml']
     expect(core).toContain('Pairlens</dc:creator>')
@@ -200,7 +225,7 @@ describe('a document', () => {
     at: AT,
     language: 'en',
     paper: 'a4',
-    foot: 'Pairlens',
+    foot: { logo: LOGO, text: 'It earns more & more' },
     parts: [
       { is: 'title', text: 'It earns & <more>\u0007' },
       {
@@ -226,6 +251,13 @@ describe('a document', () => {
 
   test('is whole', () => {
     expectWhole(file)
+  })
+
+  test('every page ends with the logo, the title and its number', () => {
+    const foot = partsOf(file)['word/footer1.xml']
+    expect(foot).toContain('r:embed="rId1"')
+    expect(foot).toContain('It earns more &amp; more')
+    expect(foot).toContain(' PAGE ')
   })
 
   test('has no letter that XML forbids', () => {

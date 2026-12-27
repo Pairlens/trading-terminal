@@ -6,10 +6,10 @@
  */
 import { chartXml } from './chart-xml'
 import { INK, QUIET, RULE, WASH } from './table'
-import { NS, Package, esc } from './xml'
+import { NS, Package, emuOf, esc, pictureXml } from './xml'
 import { sheetNames, xlsxOf } from './xlsx'
 import type { DataTable } from './table'
-import type { Rel } from './xml'
+import type { Picture, Rel } from './xml'
 
 /** A few words that look the same. */
 export type Words = {
@@ -71,7 +71,7 @@ export type Doc = {
   paper: 'a4' | 'letter'
   parts: ReadonlyArray<DocPart>
   /** On every page, beside its number. */
-  foot: string
+  foot: { logo?: Picture; text: string }
 }
 
 /** Twentieths of a point, which is how Word measures. */
@@ -389,6 +389,13 @@ const NUMBERING = `<w:numbering xmlns:w="${NS.word}"><w:abstractNum w:abstractNu
 const field = (name: string) =>
   `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${name} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`
 
+/** The logo, on the line of the words after it. */
+function logoXml(logo: Picture, id: number): string {
+  const { cx, cy } = emuOf(logo)
+  const name = `id="${id}" name="Logo" descr="${esc(logo.says)}"`
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr ${name}/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="${NS.drawing}"><a:graphicData uri="${NS.picture}"><pic:pic xmlns:pic="${NS.picture}"><pic:nvPicPr><pic:cNvPr ${name}/><pic:cNvPicPr/></pic:nvPicPr>${pictureXml(logo, 'rId1', 'pic')}</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+}
+
 export function docxOf({
   title,
   at,
@@ -430,7 +437,7 @@ export function docxOf({
   file.part(
     'word/document.xml',
     'document',
-    `<w:document xmlns:w="${NS.word}" xmlns:r="${NS.rel}" xmlns:wp="${NS.inline}"><w:body>${body}<w:sectPr><w:footerReference w:type="default" r:id="${footer}"/><w:pgSz w:w="${wide}" w:h="${high}"/><w:pgMar w:top="1134" w:right="${MARGIN}" w:bottom="1134" w:left="${MARGIN}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`,
+    `<w:document xmlns:w="${NS.word}" xmlns:r="${NS.rel}" xmlns:wp="${NS.inline}"><w:body>${body}<w:sectPr><w:footerReference w:type="default" r:id="${footer}"/><w:pgSz w:w="${wide}" w:h="${high}"/><w:pgMar w:top="1134" w:right="${MARGIN}" w:bottom="1304" w:left="${MARGIN}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`,
     writer.rels,
   )
   file.part('word/styles.xml', 'wordStyles', stylesXml(language))
@@ -440,10 +447,13 @@ export function docxOf({
     'settings',
     `<w:settings xmlns:w="${NS.word}"><w:zoom w:percent="100"/><w:defaultTabStop w:val="708"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`,
   )
+  const { logo } = foot
+  if (logo) file.bytes('word/media/logo.png', logo.png)
   file.part(
     'word/footer1.xml',
     'footer',
-    `<w:ftr xmlns:w="${NS.word}"><w:p><w:pPr><w:pStyle w:val="Footer"/><w:tabs><w:tab w:val="right" w:pos="${width}"/></w:tabs></w:pPr><w:r><w:t xml:space="preserve">${esc(foot)}</w:t></w:r><w:r><w:tab/></w:r>${field('PAGE')}<w:r><w:t xml:space="preserve"> / </w:t></w:r>${field('NUMPAGES')}</w:p></w:ftr>`,
+    `<w:ftr xmlns:w="${NS.word}" xmlns:wp="${NS.inline}"><w:p><w:pPr><w:pStyle w:val="Footer"/><w:pBdr><w:top w:val="single" w:sz="6" w:space="9" w:color="${RULE}"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="${width}"/></w:tabs></w:pPr>${logo ? logoXml(logo, writer.charts.length + 1) : ''}<w:r><w:t xml:space="preserve">${logo ? '    ' : ''}${esc(foot.text)}</w:t></w:r><w:r><w:tab/></w:r>${field('PAGE')}<w:r><w:t xml:space="preserve"> / </w:t></w:r>${field('NUMPAGES')}</w:p></w:ftr>`,
+    logo ? [{ id: 'rId1', type: 'image', to: 'media/logo.png' }] : [],
   )
   file.about(title, at)
   file.rels('', [

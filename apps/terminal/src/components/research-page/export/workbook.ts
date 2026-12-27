@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /** Every figure of a report as a workbook: a sheet per block, a page in front. */
 import { goodLines, metaText } from './document'
+import { footText, logoOf } from './foot'
 import { tablesOf } from './tables'
 import type { Exported } from './document'
 
@@ -39,8 +40,10 @@ export function workbookOf(from: Exported): Workbook {
   return {
     title: report.headline,
     at,
+    foot: `Pairlens  ·  ${footText(entry, report, language)}`,
     front: {
       name: t('researchPage.save.front'),
+      logo: logoOf(13),
       lines: [
         { text: askTitle(t, entry.ask, language), as: 'quiet' },
         { text: report.headline, as: 'title' },
