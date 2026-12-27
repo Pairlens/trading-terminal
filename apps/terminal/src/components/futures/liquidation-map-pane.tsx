@@ -208,11 +208,6 @@ function renderLiquidationHeatmap(
   if (grid.cellCount === 0 || grid.peak <= 0 || bucketWidth <= 0) return
   if (grid.barMs <= 0) return
 
-  // The engine reuses this overlay context for every later draw and does not
-  // save/restore around primitives — so start from a known alpha and leave it
-  // that way. Per-cell strength lives in the LUT, not in globalAlpha.
-  ctx.globalAlpha = 1
-
   // The viewport's edges are fractional; paint every bar they cut through.
   const start = Math.max(0, Math.floor(viewport.startIndex))
   const end = Math.min(bars.length - 1, Math.ceil(viewport.endIndex))
@@ -648,38 +643,17 @@ function LiquidationMapChart({
     ]
   }, [candles, bands, lastClose, pairKey, theme.downCandle, theme.upCandle])
 
-  // Primitives have no invalidation channel of their own: the chart repaints
-  // when its data moves, so a repaint is provoked by re-sending the last bar.
-  const nudgeRedraw = useCallback(() => {
-    const ref = chartRef.current
-    if (!ref) return
-    const bars = ref.data(SERIES_ID)
-    if (!bars.length) return
-    const last = bars[bars.length - 1]
-    ref.applyTick({
+  const handleReady = useCallback((ref: FastFinancialChartRef) => {
+    chartRef.current = ref
+    if (primitiveIdRef.current) ref.removePrimitive(primitiveIdRef.current)
+    primitiveIdRef.current = ref.addPrimitive({
       seriesId: SERIES_ID,
-      ts: last.ts,
-      price: last.close,
-      volume: last.volume,
+      zOrder: 'behindSeries',
+      paneRenderer: (renderCtx: PrimitivePaneRenderContext) => {
+        renderLiquidationHeatmap(renderCtx, paintRef.current)
+      },
     })
   }, [])
-
-  const handleReady = useCallback(
-    (ref: FastFinancialChartRef) => {
-      chartRef.current = ref
-      if (primitiveIdRef.current) ref.removePrimitive(primitiveIdRef.current)
-      primitiveIdRef.current = ref.addPrimitive({
-        seriesId: SERIES_ID,
-        zOrder: 'behindSeries',
-        paneRenderer: (renderCtx: PrimitivePaneRenderContext) => {
-          renderLiquidationHeatmap(renderCtx, paintRef.current)
-        },
-      })
-      // The chart finished its first render before the primitive existed.
-      requestAnimationFrame(nudgeRedraw)
-    },
-    [nudgeRedraw],
-  )
 
   useEffect(() => {
     return () => {
@@ -691,10 +665,10 @@ function LiquidationMapChart({
 
   // Unlike the liquidity heatmap, whose samples arrive off a socket the render
   // tree never sees, every input here is React state — so the repaint rides the
-  // data change directly instead of a 500 ms polling nudge.
+  // data change directly instead of a look every 500 ms.
   useEffect(() => {
-    nudgeRedraw()
-  }, [paint, nudgeRedraw])
+    chartRef.current?.redraw()
+  }, [paint])
 
   const defaultViewport = useMemo(
     () => ({

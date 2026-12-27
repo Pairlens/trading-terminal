@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // The snippets under "Paste one of these", with and without React. Each one was
-// run against version 2.3.0 of the library before it went on the page.
+// run against version 2.4.0 of the library before it went on the page.
 
 /** What the chart next to a snippet does. */
 export type Runs = 'minimal' | 'indicators' | 'ticks' | 'agent'
@@ -67,7 +67,7 @@ chartRef.current?.applyTicks(batch)`,
   {
     file: 'ai-tools.ts',
     runs: 'agent',
-    note: 'An agent gets 52 tools like this one. The call ran on this chart, and the reply is below.',
+    note: 'An agent gets 53 tools like this one. The call ran on this chart, and the reply is below.',
     code: `import { createChartMcpAdapter }
   from '@pairlens/fast-financial-charts/mcp'
 
@@ -156,7 +156,7 @@ chart.applyTicks(batch)`,
   {
     file: 'ai-tools.js',
     runs: 'agent',
-    note: 'An agent gets 52 tools like this one. The call ran on this chart, and the reply is below.',
+    note: 'An agent gets 53 tools like this one. The call ran on this chart, and the reply is below.',
     code: `import { createChartMcpAdapter }
   from '@pairlens/fast-financial-charts/mcp'
 

@@ -46,7 +46,6 @@ async function addMiddle(engine: ChartEngine) {
   engine.registerIndicatorDefinition({
     type: 'custom:middle',
     pane: 'overlay',
-    supportsIncremental: false,
     compute: ({ bars }) => middleOf(bars),
     presenter: createCustomIndicatorPresenter({
       series: [{ key: 'middle', style: 'line', color: COLOR.gold, width: 3 }],

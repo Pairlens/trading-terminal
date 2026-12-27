@@ -90,7 +90,6 @@ export function IndicatorPreview({
         fills: meta.fills,
         palettes,
       }),
-      supportsIncremental: false,
     })
     ref.executeCommand({ type: 'removeAllIndicators' })
     ref.executeCommand({

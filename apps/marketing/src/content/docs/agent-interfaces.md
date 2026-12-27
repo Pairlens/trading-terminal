@@ -67,7 +67,7 @@ Full list in the [assistant tool reference](/docs/copilot-tools).
 
 ## Chart MCP tools
 
-`@pairlens/fast-financial-charts` ships a genuine MCP tool surface: 52
+`@pairlens/fast-financial-charts` ships a genuine MCP tool surface: 53
 deterministic tools plus a machine-readable schema and an executor, so a model
 can add indicators, draw, navigate, read data back, and take screenshots without
 you writing a per-action bridge.

@@ -1,12 +1,12 @@
 ---
 title: The MCP tool surface
 searchTitle: MCP chart tools for AI agents
-description: 52 deterministic tools that let an AI agent drive a Fast Financial Chart the way a user does, with a generated schema and runtime validation.
+description: 53 deterministic tools that let an AI agent drive a Fast Financial Chart the way a user does, with a generated schema and runtime validation.
 group: builders
 parent: charts
 order: 1
 eyebrow: For builders
-updated: 25 DEC 2026
+updated: 27 DEC 2026
 readTime: 4 min read
 ---
 
@@ -42,7 +42,7 @@ call with the same arguments produces the same chart state.
 
 The React binding `useFastChartMcp` gives you the same adapter from a hook.
 
-## The 52 tools
+## The 53 tools
 
 You can [run every one of them on a live chart](/charts/ai-tools) and read what
 it takes and what it answers.
@@ -78,10 +78,10 @@ it takes and what it answers.
 
 **History (2).** `undo`, `redo`
 
-**Agent operations (9).** `getChartState`, `getVisibleData`,
+**Agent operations (10).** `getChartState`, `getVisibleData`,
 `getIndicatorValue`, `getDrawingState`, `getCapabilities`, `subscribeEvents`,
-`unsubscribeEvents`, `screenshot`, `takeScreenshot` (with `includeCrosshair`
-and `includeOverlays`)
+`getEvents`, `unsubscribeEvents`, `screenshot`, `takeScreenshot` (with
+`includeCrosshair` and `includeOverlays`)
 
 ## Reading before writing
 
@@ -96,7 +96,8 @@ cloned into a prompt.
 
 ## Event subscriptions
 
-For reactive workflows, subscribe rather than poll:
+An agent has no callback, so the chart keeps a list for it. Say what belongs on
+the list, and read it whenever you like:
 
 ```ts
 await mcp.execute('subscribeEvents', {
@@ -107,7 +108,16 @@ await mcp.execute('subscribeEvents', {
     'stateChange',
   ],
 })
+
+const { events } = await mcp.execute('getEvents', {})
+// [{ type, payload, at, count }, ...]
 ```
+
+`getEvents` answers with what happened since you last asked, oldest first, and
+then forgets it. Presses on the chart (`click`, `dblclick`, `contextmenu`) are
+listed one by one, up to the last 100, and `missed` counts the ones before that.
+Everything else is one entry per kind, with its newest payload and a `count`: a
+drawing that somebody dragged is one `drawingsChange`, not two hundred.
 
 `indicatorComputeComplete` fires after each indicator finishes computing, which
 is the signal that values are ready to query. Without it, an agent that adds an

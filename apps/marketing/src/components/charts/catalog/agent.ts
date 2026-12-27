@@ -49,7 +49,10 @@ class Stopped extends Error {}
 export class Bench {
   /** Which run it is. An older one finds out at its next step. */
   private turn = 0
+  /** What it still waits to hear. */
   private asked = new Set<string>()
+  /** What the chart writes down for it. */
+  private noted: Array<string> = []
   private touched = false
 
   constructor(
@@ -66,6 +69,10 @@ export class Bench {
   /** Everything on the chart, back to how it was. */
   clean() {
     const { engine } = this
+    // The next run reads its own events, and none of the last one.
+    if (this.noted.length > 0)
+      void this.tools.execute('unsubscribeEvents', { events: this.noted })
+    this.noted = []
     this.asked.clear()
     this.says.point(null)
     for (const { id } of engine.listPrimitives()) engine.removePrimitive(id)
@@ -110,7 +117,10 @@ export class Bench {
         ...paints,
       })) as Answer
       const { events } = (params ?? {}) as { events?: Array<string> }
-      if (tool === 'subscribeEvents') this.asked = new Set(events)
+      if (tool === 'subscribeEvents' && events) {
+        this.asked = new Set(events)
+        this.noted = events
+      }
       if (own) {
         // It is asked first and answers after that, also where it takes no time.
         await wait(260)

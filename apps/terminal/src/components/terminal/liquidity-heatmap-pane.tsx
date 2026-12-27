@@ -135,11 +135,6 @@ function renderHeatmapPrimitive(
   const startIdx = Math.max(0, Math.floor(viewport.startIndex))
   const endIdx = Math.min(bars.length - 1, Math.ceil(viewport.endIndex))
 
-  // The engine reuses this overlay context for every later draw and does not
-  // save/restore around primitives — so start from a known alpha and never
-  // leave it changed on return (projection is the only thing that fades it).
-  ctx.globalAlpha = 1
-
   // Find the latest sample for projection
   const latestSample = samples[samples.length - 1] ?? null
 
@@ -336,21 +331,6 @@ function LiquidityHeatmapInner({
     [pairKey, candles],
   )
 
-  // Nudge the chart to repaint by re-sending the last candle tick
-  const nudgeRedraw = useCallback(() => {
-    const ref = chartRef.current
-    if (!ref) return
-    const bars = ref.data(pairKey)
-    if (!bars?.length) return
-    const last = bars[bars.length - 1]
-    ref.applyTick({
-      seriesId: pairKey,
-      ts: last.ts,
-      price: last.close,
-      volume: last.volume,
-    })
-  }, [pairKey])
-
   // Register the heatmap primitive when the chart is ready
   const handleReady = useCallback(
     (ref: FastFinancialChartRef) => {
@@ -368,12 +348,8 @@ function LiquidityHeatmapInner({
         },
       })
       primitiveIdRef.current = id
-
-      // The chart already finished its initial render before the primitive
-      // was added — force a repaint so it shows immediately.
-      requestAnimationFrame(nudgeRedraw)
     },
-    [pairKey, heatmapStore, nudgeRedraw],
+    [pairKey, heatmapStore],
   )
 
   // Clean up primitive on unmount
@@ -396,11 +372,11 @@ function LiquidityHeatmapInner({
         versionRef.current = v
         const { maxLiquidity } = heatmapStore.current.meta
         setHeaviest(maxLiquidity > 0 ? formatCompactUsd(maxLiquidity) : null)
-        nudgeRedraw()
+        chartRef.current?.redraw()
       }
     }, 500)
     return () => clearInterval(id)
-  }, [heatmapStore, nudgeRedraw])
+  }, [heatmapStore])
 
   const defaultViewport = useMemo(
     () => ({ type: 'last-bars' as const, bars: 60 }),

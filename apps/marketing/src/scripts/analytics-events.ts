@@ -167,7 +167,7 @@ export interface MarketingAnalyticsEvents {
    * from its address or from the one next to it. `item` is our own name for
    * it. */
   catalog_item_opened: { catalog: string; item: string }
-  /** One of the 52 tools ran on the chart of /charts/ai-tools. */
+  /** One of the 53 tools ran on the chart of /charts/ai-tools. */
   catalog_tool_run: { tool: string }
   /** A code-example tab was switched. */
   code_example_viewed: { example: string }
