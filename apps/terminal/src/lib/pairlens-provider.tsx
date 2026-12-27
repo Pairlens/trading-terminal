@@ -55,6 +55,10 @@ import {
   BOOTSTRAP_PLUGINS,
   BOOTSTRAP_PLUGIN_IDS,
 } from '@/lib/plugins/bootstrap-bundle'
+import {
+  followLedger,
+  takeAccountStates,
+} from '@/lib/plugins/account-plugin-states'
 import { activatesBeforeReady } from '@/lib/plugins/boot-activation'
 import { isFamilyExcluded } from '@/lib/plugins/plugin-families'
 import {
@@ -75,7 +79,6 @@ import {
   getLedger,
   getLedgerEntry,
   isRemotePanelEntry,
-  saveLedger,
   seedBootstrap,
   upsertLedgerEntry,
 } from '@/lib/plugins/plugin-ledger'
@@ -84,7 +87,6 @@ import {
   registerSecretFields,
   secretFieldsOf,
   setSecretManifestLookup,
-  stripSecretConfig,
 } from '@/lib/plugins/plugin-secret-fields'
 import {
   settlePluginSecrets,
@@ -752,6 +754,13 @@ export function PairlensProvider({
     null,
   )
   const activatedRef = useRef(false)
+  // Plugins are started and stopped by one pass at a time: two over the same
+  // plugin would initialize it twice.
+  const passRef = useRef<Promise<void>>(Promise.resolve())
+  const queuePass = useCallback((pass: () => Promise<void>): Promise<void> => {
+    passRef.current = passRef.current.then(pass, pass)
+    return passRef.current
+  }, [])
 
   // SyncCoordinator — singleton, bridges localStorage writes to App Server
   const coordinatorRef = useRef<SyncCoordinator | null>(null)
@@ -836,6 +845,12 @@ export function PairlensProvider({
         })
     }
 
+    // Who is signed in is known already; the plan is what the server is asked
+    // for, and nobody is told to sign in while it thinks.
+    manager.setAccessProvider({
+      isAuthenticated: () => !!sessionRef.current,
+      getAccessLevel: () => null,
+    })
     refreshEntitlements()
     window.addEventListener(
       'pairlens:entitlements-changed',
@@ -1213,20 +1228,10 @@ export function PairlensProvider({
       }
       if (changed) notifyPluginStateChange()
     }
-    // One at a time, and never alongside boot's own activation loop: two
-    // passes over the same plugin would initialize it twice.
     let bootFinished = false
-    let waitingPass: Promise<void> = Promise.resolve()
-    const queueWaitingPass = (): Promise<void> => {
-      waitingPass = waitingPass.then(
-        activateWaitingForSecrets,
-        activateWaitingForSecrets,
-      )
-      return waitingPass
-    }
     const stopSecretsSync = startPluginSecretsSync(() => {
       if (destroyed || !bootFinished) return
-      void queueWaitingPass()
+      void queuePass(activateWaitingForSecrets)
     })
 
     const setup = async () => {
@@ -1387,73 +1392,13 @@ export function PairlensProvider({
       await settlePluginSecrets()
       if (destroyed) return
 
-      // ── 2. Fetch saved states, pins, entitlements (parallel) ──────
-      const isSignedIn = !!sessionRef.current
-      const emptyStates = [] as Array<{
-        pluginId: string
-        enabled: boolean
-        config: Record<string, unknown>
-      }>
-      const emptyEntitlements = {
-        entitlements: [] as Array<{
-          pluginId: string
-          accessLevel: string
-        }>,
-      }
-
-      const statesPromise =
-        hasAppServer && isSignedIn
-          ? api.getPluginStates().catch(() => emptyStates)
-          : Promise.resolve(emptyStates)
-      const pinsPromise =
-        hasAppServer && isSignedIn
-          ? api.getPluginPins().catch(() => null)
-          : Promise.resolve(null)
-      const entitlementsPromise =
-        hasAppServer && isSignedIn
-          ? api.getEntitlements().catch(() => emptyEntitlements)
-          : Promise.resolve(emptyEntitlements)
-
-      const savedStates = await statesPromise
-      if (destroyed) return
-
-      // ── 3. Merge server state into the local ledger ───────────────
-      // The local ledger is the device source of truth; the App Server provides
-      // enabled/config for plugins the user has not uninstalled on this device.
-      if (savedStates.length > 0) {
-        const ledger = getLedger()
-        for (const s of savedStates) {
-          const entry = ledger[s.pluginId]
-          if (!entry || entry.tombstoned) continue
-          entry.enabled = s.enabled
-          // The server's copy never carries a secret (`api.getPluginStates`
-          // drops them) and must not erase one the ledger is still holding
-          // for a sealed vault, so those fields survive the assignment.
-          const kept: Record<string, unknown> = {}
-          for (const field of secretFieldsOf(s.pluginId)) {
-            if (field in entry.config) kept[field] = entry.config[field]
-          }
-          entry.config = { ...stripSecretConfig(s.pluginId, s.config), ...kept }
-        }
-        saveLedger(ledger)
-      }
-      // Legacy basic-symbols → pairlens-core (config-only migration)
-      const legacyBasicState = savedStates.find(
-        (s) => s.pluginId === 'basic-symbols',
-      )
-      if (legacyBasicState) {
-        const ledger = getLedger()
-        const core = ledger['pairlens-core']
-        if (core && Object.keys(core.config).length === 0) {
-          core.config = legacyBasicState.config
-          saveLedger(ledger)
-        }
-        if (hasAppServer && isSignedIn) {
-          api.removePluginState('basic-symbols').catch(() => {})
-        }
-      }
-
-      // ── 4. Activate plugins by category, honoring ledger state ────
+      // ── 2. Activate plugins by category, honoring ledger state ────
+      // From what this device knows, and from nothing else. What the account
+      // says is asked for along the way and applied when it comes: which
+      // plugins are on just below, pins and entitlements in the effects above.
+      // No request to the App Server may stand between a user and their
+      // charts: one it takes and never answers left the board empty.
+      const askAccount = hasAppServer && !!sessionRef.current
       const ledgerSnapshot = getLedger()
       const isEnabled = (id: string): boolean => {
         const e = ledgerSnapshot[id]
@@ -1532,57 +1477,68 @@ export function PairlensProvider({
         if (destroyed) return
       }
 
-      // ── 6. Apply pins ─────────────────────────────────────────────
-      // Nothing from the server is not the same as "no pins": only an answer
-      // may undo what this device keeps.
-      const pins = await pinsPromise
-      if (pins) applyServerPins(manager, pins)
-
-      // ── 7. Wire AccessProvider ────────────────────────────────────
-      const { entitlements } = await entitlementsPromise
-      const levelMap = new Map(
-        entitlements.map((e) => [e.pluginId, e.accessLevel]),
-      )
-      manager.setAccessProvider({
-        isAuthenticated: () => !!sessionRef.current,
-        getAccessLevel: (pluginId) => levelMap.get(pluginId) ?? null,
-      })
-
-      // ── 8. Plugins ready ──────────────────────────────────────────
-      activatedRef.current = true
-      setPluginsReady(true)
-      notifyPluginStateChange()
-
-      // ── 9. Activate remaining enabled plugins ─────────────────────
+      // ── 3. Activate remaining enabled plugins ─────────────────────
+      // Queued, so that the account's answer below waits its turn.
       const autoActivated = new Set([
         'pairlens-core',
         'pairlens-intelligence',
         ...THEME_IDS,
         ...MARKET_CONNECTOR_IDS,
       ])
-      for (const entry of getInstallableEntries()) {
-        if (autoActivated.has(entry.pluginId) || !entry.enabled) continue
-        // Skip plugins that aren't actually installed into the manager
-        const installed = manager
-          .getInstalledPlugins()
-          .find((p) => p.manifest.id === entry.pluginId)
-        if (!installed) continue
-        if (installed.status === 'active') continue
-        try {
-          await manager.activatePlugin(
-            entry.pluginId,
-            buildActivationConfig(entry.pluginId, entry.config),
-          )
-        } catch (err) {
-          // Plugin activation failed — skip, don't block boot
-          console.warn(
-            `[plugins] Boot activation failed for '${entry.pluginId}':`,
-            err instanceof Error ? err.message : err,
-          )
+      const activateTheRest = async () => {
+        for (const entry of getInstallableEntries()) {
+          if (autoActivated.has(entry.pluginId) || !entry.enabled) continue
+          // Skip plugins that aren't actually installed into the manager
+          const installed = manager
+            .getInstalledPlugins()
+            .find((p) => p.manifest.id === entry.pluginId)
+          if (!installed) continue
+          if (installed.status === 'active') continue
+          try {
+            await manager.activatePlugin(
+              entry.pluginId,
+              buildActivationConfig(entry.pluginId, entry.config),
+            )
+          } catch (err) {
+            // Plugin activation failed — skip, don't block boot
+            console.warn(
+              `[plugins] Boot activation failed for '${entry.pluginId}':`,
+              err instanceof Error ? err.message : err,
+            )
+          }
+          if (destroyed) return
         }
-        if (destroyed) return
       }
-      // Step 8's notify fired BEFORE this loop — bump again so capability-
+      const rest = queuePass(activateTheRest)
+      if (askAccount) {
+        const asked = getLedger()
+        void api
+          .getPluginStates()
+          .then(async (states) => {
+            if (destroyed) return
+            const changed = takeAccountStates(states, asked)
+            if (states.some((state) => state.pluginId === 'basic-symbols')) {
+              api.removePluginState('basic-symbols').catch(() => {})
+            }
+            if (changed.length === 0) return
+            await queuePass(() =>
+              followLedger(manager, changed, () => destroyed),
+            )
+            if (!destroyed) notifyPluginStateChange()
+          })
+          .catch(() => {
+            // Offline or App Server unavailable: the ledger stands.
+          })
+      }
+
+      // ── 4. Plugins ready ──────────────────────────────────────────
+      activatedRef.current = true
+      setPluginsReady(true)
+      notifyPluginStateChange()
+      await rest
+      if (destroyed) return
+
+      // Step 4's notify fired BEFORE that loop ended — bump again so capability-
       // derived UI (theme picker, capability pins) sees plugins activated here
       // (e.g. registry-installed themes restored from cache).
       notifyPluginStateChange()
@@ -1591,15 +1547,15 @@ export function PairlensProvider({
       // case the secrets path stood down (boot was not finished) and a plugin
       // it would have started is still off.
       bootFinished = true
-      await queueWaitingPass()
+      await queuePass(activateWaitingForSecrets)
       if (destroyed) return
 
-      // ── 10. Start background update scheduler ────────────────────
+      // ── 5. Start background update scheduler ─────────────────────
       if (!destroyed) {
         stopUpdateScheduler = startUpdateCheckScheduler(manager)
       }
 
-      // ── 10b. Build the local instrument index at idle ─────────────
+      // ── 5b. Build the local instrument index at idle ──────────────
       // Every window needs its own in-memory index (search is synchronous),
       // but never on the boot critical path — idle callback with a timeout
       // floor, falling back to a plain timer. The server snapshot syncs
@@ -1618,7 +1574,7 @@ export function PairlensProvider({
         }
       }
 
-      // ── 11. Initialize notification system ─────────────────────────
+      // ── 6. Initialize notification system ──────────────────────────
       if (!destroyed) {
         // Register core notification steps in the global engine registry
         // (needed by evaluator, validator, and addStepAtPosition)
@@ -1691,7 +1647,7 @@ export function PairlensProvider({
       coordinatorRef.current?.destroy()
       coordinatorRef.current = null
     }
-  }, [enabled, getManager, getRegistry, notifyPluginStateChange])
+  }, [enabled, getManager, getRegistry, notifyPluginStateChange, queuePass])
 
   const registry = getRegistry()
   const serviceRegistry = getServiceRegistry()
