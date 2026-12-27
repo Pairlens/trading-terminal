@@ -204,15 +204,22 @@ export type Around = {
   symbol: string
   candles: Array<CopilotCandle>
   side?: 'own' | 'payer' | 'supplier'
+  /** It is here because a block named it, not because it was asked about. */
+  named?: boolean
 }
 
 export function movesBlock(
-  { title, since, notes }: DraftOf<'moves'>,
+  { title, since, symbols, notes }: DraftOf<'moves'>,
   around: ReadonlyArray<Around>,
   now: number,
 ): MovesBlock | null {
   const from = Math.min(since ?? now - 30 * DAY, now - DAY)
-  const rows = around.flatMap(({ instrument, symbol, candles, side }) => {
+  // What another block looked up has no business in this one.
+  const meant = new Set(symbols.map((symbol) => symbol.trim().toUpperCase()))
+  const shown = around.filter(
+    ({ named, symbol }) => !named || meant.has(symbol.toUpperCase()),
+  )
+  const rows = shown.flatMap(({ instrument, symbol, candles, side }) => {
     const percent = movedSince(candles, from + DAY - 1)
     return percent === null
       ? []

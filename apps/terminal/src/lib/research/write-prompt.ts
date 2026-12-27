@@ -6,11 +6,12 @@
  * It answers with one JSON document (draft.ts), made of the blocks that fit
  * what was asked: a chart with a box for a chart question, who pays whom for
  * the companies around one. It is shown only those, each with an example,
- * because a model that sees fifteen of them uses fifteen of them.
+ * because a model that sees thirty of them uses thirty of them.
  */
 import { kindOf, partsOf, questionsFor, readsPricesOnly } from './ask'
 import { tokensText } from './gather'
 import { stockBehind } from './kinds'
+import { IN_AN_ANSWER, SHAPES, drawable } from './shapes'
 import { baseOf } from './subject'
 import type { AskKind, AskQuestion, ResearchAsk } from './ask'
 import type { Evidence } from './evidence'
@@ -194,57 +195,9 @@ const PARTS: Record<string, string> = {
   howExposed: 'how much each one depends on it',
 }
 
-// ── What it may use ──────────────────────────────────────────────────
+// ── How each block is written ────────────────────────────────────────
 
-const SHAPES: Record<AskQuestion, ReadonlyArray<BlockKind>> = {
-  understand: ['bars', 'split', 'line', 'claims', 'facts'],
-  around: ['flow', 'moves', 'claims'],
-  expect: ['bars', 'claims', 'line', 'facts'],
-  chart: ['chart', 'claims'],
-  why: ['chart', 'claims', 'timeline'],
-  compare: ['table', 'moves', 'claims'],
-  worth: ['table', 'bars', 'claims', 'facts'],
-  inside: ['split', 'facts', 'moves', 'claims'],
-  flows: ['bars', 'claims', 'facts', 'line'],
-  history: ['line', 'table', 'claims', 'timeline'],
-  ahead: ['timeline', 'claims'],
-  risks: ['claims', 'timeline', 'facts'],
-  crowd: ['facts', 'claims', 'bars', 'chart'],
-  uses: ['facts', 'bars', 'claims', 'table'],
-  supply: ['split', 'bars', 'timeline', 'facts', 'claims'],
-  backing: ['split', 'facts', 'claims', 'timeline'],
-  peg: ['line', 'timeline', 'facts', 'claims'],
-  earns: ['split', 'bars', 'claims', 'facts'],
-  holders: ['facts', 'split', 'claims'],
-  talk: ['timeline', 'claims', 'facts'],
-  story: ['story', 'timeline', 'facts'],
-  traits: ['table', 'claims', 'facts'],
-  owners: ['facts', 'split', 'claims'],
-  odds: ['odds', 'claims'],
-  settles: ['timeline', 'facts', 'text'],
-  changes: ['timeline', 'claims'],
-  recovered: ['rank', 'claims'],
-  traded: ['rank', 'claims'],
-  common: ['rank', 'claims'],
-  reports: ['table', 'timeline', 'claims'],
-  explain: ['text', 'claims', 'timeline', 'facts', 'moves'],
-  companies: ['table', 'moves', 'claims'],
-  coins: ['finds', 'claims'],
-  nfts: ['table', 'claims'],
-  own: [
-    'claims',
-    'text',
-    'facts',
-    'bars',
-    'split',
-    'table',
-    'timeline',
-    'chart',
-    'line',
-  ],
-}
-
-const HOW: Record<BlockKind, ReadonlyArray<string>> = {
+export const HOW: Record<BlockKind, ReadonlyArray<string>> = {
   chart: [
     '{"kind":"chart","top":72.2,"bottom":63.45,"labels":{"above":"It goes on","inside":"No answer yet","below":"It is over"},"above":"What it means when a candle closes above the box","below":"What it means when one closes below it","onDay":"What to look at when the time is up","join":"lows"}',
     'A box the price is in now: top and bottom are the two prices that would settle it, taken from the turning points, averages, highs or lows the terminal measured. The labels are three or four words. `join` draws a line through the last "lows" or "highs" when they say something together; leave it out otherwise. The terminal draws the candles.',
@@ -254,7 +207,7 @@ const HOW: Record<BlockKind, ReadonlyArray<string>> = {
     'Three to twelve values of one thing in order of time. A forecast is marked as expected.',
   ],
   split: [
-    '{"kind":"split","title":"Who buys it","note":"The last quarter","unit":"Billions of dollars","parts":[{"name":"The biggest clouds","note":"Their data centers","value":60.1}],"sources":["https://…"]}',
+    '{"kind":"split","title":"Who buys it","note":"The last quarter","unit":"Billions of dollars","parts":[{"name":"The biggest clouds","note":"Their data centers","value":60.1},{"name":"Everybody else","value":55.7}],"sources":["https://…"]}',
     'The parts of one whole, the biggest first.',
   ],
   line: [
@@ -278,11 +231,11 @@ const HOW: Record<BlockKind, ReadonlyArray<string>> = {
     'The whole group in one picture. The terminal draws it from its own figures.',
   ],
   story: [
-    '{"kind":"story","title":"What the cheapest one cost","unit":"ETH","points":[{"day":"2021-07-22","price":0.03,"label":"Sold out in 20 minutes","note":"0.03 ETH"}],"sources":["https://…"]}',
+    '{"kind":"story","title":"What the cheapest one cost","unit":"ETH","points":[{"day":"2021-07-22","price":0.03,"label":"Sold out in 20 minutes","note":"0.03 ETH"},{"day":"2022-04-29","price":2.5,"label":"The first high"},{"day":"2023-01-05","price":7.1,"label":"New owners"}],"sources":["https://…"]}',
     'What it cost over the years, three to ten prices you really found, each with its day.',
   ],
   timeline: [
-    '{"kind":"timeline","title":"How it went","rows":[{"when":"April 2022","title":"Luca Netz buys it for 750 ETH","text":"He turns the pictures into a company.","value":"0.5 ETH","note":"the cheapest","sources":["https://…"]}]}',
+    '{"kind":"timeline","title":"How it went","rows":[{"when":"April 2022","title":"Luca Netz buys it for 750 ETH","text":"He turns the pictures into a company.","value":"0.5 ETH","note":"the cheapest","sources":["https://…"]},{"when":"May 2023","title":"The toys are in 2,000 shops","text":"The first thing it sells that is not a picture."}]}',
     'Up to ten things that happened or will, in order. `value` and `note` are for a figure of that day, and can be left out.',
   ],
   finds: [
@@ -298,8 +251,64 @@ const HOW: Record<BlockKind, ReadonlyArray<string>> = {
     'For what has no figure.',
   ],
   table: [
-    '{"kind":"table","title":"Side by side","columns":["Sales in a year","Against its profit"],"rows":[{"name":"AMD","cells":["42B","31×"]}],"sources":["https://…"]}',
+    '{"kind":"table","title":"Side by side","columns":["Sales in a year","Against its profit"],"rows":[{"name":"AMD","cells":["42B","31×"]},{"name":"NVIDIA","cells":["187B","38×"]}],"sources":["https://…"]}',
     'One row each, two to four columns, short cells.',
+  ],
+  versus: [
+    '{"kind":"versus","title":"The same half year, side by side","since":"2026-06-30","symbols":["AMD","AVGO"],"notes":[{"title":"They parted in September","text":"The day the big order went to the other one."}]}',
+    'It and up to four others in one chart, all starting at zero on that day. The terminal draws the lines. Take a day when something began. Only symbols that trade in the US, or coins.',
+  ],
+  months: [
+    '{"kind":"months","title":"Autumn was good to it, most years"}',
+    'What it made in each month of the last years, as a calendar in colour. The terminal works it out. You only say what stands out.',
+  ],
+  falls: [
+    '{"kind":"falls","title":"It has fallen this far twice before"}',
+    'How far it stood under its last high over the years, with its five deepest falls and how long each took to come back. The terminal works it out.',
+  ],
+  matrix: [
+    '{"kind":"matrix","title":"Which ones move as one","symbols":["AMD","AVGO","TSM"]}',
+    'How closely the days of each go together with the days of each other one, in a square. The terminal works it out. Three to eight of them; for a group, leave the symbols out.',
+  ],
+  after: [
+    '{"kind":"after","title":"What came after the last reports","days":[{"day":"2026-08-26","text":"Sales beat what was expected"},{"day":"2026-05-27","text":"It warned about China"}]}',
+    'Two to ten days on which the same kind of thing happened: its reports, a decision of the Fed, an upgrade. The terminal draws what the price did after each one, over two days, a week and a month. Only days you found on a page or in the material.',
+  ],
+  swings: [
+    '{"kind":"swings","title":"Three percent is a normal day"}',
+    'How far it moves in a day and how often, over the last year. The terminal counts them.',
+  ],
+  profile: [
+    '{"kind":"profile","title":"Most of it was bought between 62 and 68"}',
+    'At which prices it changed hands over the last year. The terminal works it out from the volume.',
+  ],
+  series: [
+    '{"kind":"series","as":"lines","title":"It sells more, and keeps less of it","unit":"Billions of dollars","labels":["Q1 25","Q2 25","Q3 25"],"expected":0,"series":[{"name":"Sales","values":[44.1,46.7,57]},{"name":"Profit","values":[18.8,26.4,31.9]}],"sources":["https://…"]}',
+    'Two to five things over the same three to sixteen quarters, months or years, all in one unit. "lines" compares them; "stack" puts parts of one whole on top of each other. One value per label, null where there is none. `expected` says how many of the last ones are a forecast.',
+  ],
+  bridge: [
+    '{"kind":"bridge","title":"What is left of a dollar it sells","unit":"Billions of dollars","start":{"label":"Sales","value":57},"steps":[{"label":"Making it","value":-15.2},{"label":"Research","value":-4.7}],"end":{"label":"Profit","value":31.9},"sources":["https://…"]}',
+    'From one figure to another in one to eight steps, each with its sign. The terminal adds them up and names what is left over.',
+  ],
+  dots: [
+    '{"kind":"dots","title":"It grows faster than it costs","across":"Growth of sales in a year, percent","up":"Price against profit","points":[{"name":"NVIDIA","symbol":"NVDA","x":62,"y":38},{"name":"AMD","symbol":"AMD","x":36,"y":51},{"name":"Broadcom","symbol":"AVGO","x":28,"y":61}],"sources":["https://…"]}',
+    'Two figures of each, one across and one up, for three to sixteen of them. For when the two belong together, such as growth and price.',
+  ],
+  ranges: [
+    '{"kind":"ranges","title":"What the next numbers should be","rows":[{"name":"Sales","unit":"billion dollars","low":61.5,"middle":65,"high":68.2,"before":57,"own":65}],"sources":["https://…"]}',
+    'What is expected: the lowest and the highest forecast, `middle` for the average of them, `before` for what it was the last time and `own` for what the company itself said. One row per figure, each with its own unit. Never a price.',
+  ],
+  tiles: [
+    '{"kind":"tiles","title":"What one share of it holds","unit":"%","parts":[{"name":"NVIDIA","symbol":"NVDA","value":8.1},{"name":"Apple","symbol":"AAPL","value":6.9},{"name":"Microsoft","symbol":"MSFT","value":5.6},{"name":"Cash","value":0.2}],"sources":["https://…"]}',
+    'A whole of four to 24 parts, each as large as its share: what a fund holds, how big the companies of a group are. The terminal colours them by the last month where it has a price.',
+  ],
+  quotes: [
+    '{"kind":"quotes","title":"What they said themselves","said":[{"who":"Jensen Huang","role":"runs NVIDIA","day":"2026-11-19","quote":"A sentence of that page, word for word","from":"https://…"}]}',
+    'Up to six sentences people said or wrote, exactly as the page has them and in its language. One that is not on its page is thrown away.',
+  ],
+  cases: [
+    '{"kind":"cases","title":"Three ways it can go","cases":[{"title":"It goes on","text":"One or two sentences on what that would look like.","needs":["The Fed cuts in January"],"sign":"What somebody would see first"},{"title":"It stops here","text":"The same for the other way.","needs":["Prices rise faster again"],"sign":"What would show that one"}]}',
+    'Two or three ways it can go, the likeliest first, each with what has to be true for it. No price to aim at and no odds.',
   ],
   odds: [
     '{"kind":"odds","title":"What it costs, and what it is worth","worth":[{"name":"The outcome, spelled as the terminal has it","cents":62}]}',
@@ -307,38 +316,12 @@ const HOW: Record<BlockKind, ReadonlyArray<string>> = {
   ],
 }
 
-/** The ones there is something to draw with. */
-function drawable(
-  kinds: ReadonlyArray<BlockKind>,
-  { charts = [], outcomes, others }: Evidence,
-): Array<BlockKind> {
-  const days = charts.some(({ frame }) => frame === '1d')
-  return kinds.filter(
-    (kind) =>
-      (kind !== 'chart' || charts.length > 0) &&
-      (kind !== 'line' || days) &&
-      (kind !== 'odds' || outcomes?.length) &&
-      (kind !== 'rank' || others?.length),
-  )
-}
-
-/** What an answer to a question about a report may draw. */
-const IN_AN_ANSWER: ReadonlyArray<BlockKind> = [
-  'facts',
-  'bars',
-  'split',
-  'table',
-  'timeline',
-  'claims',
-  'line',
-  'moves',
-  'chart',
-  'odds',
-]
-
 /** Each block an answer may have in it, with its example. */
-export const answerBlocks = (evidence: Evidence): Array<string> =>
-  drawable(IN_AN_ANSWER, evidence).flatMap((kind) => ['', ...HOW[kind]])
+export const answerBlocks = (
+  ask: ResearchAsk,
+  evidence: Evidence,
+): Array<string> =>
+  drawable(IN_AN_ANSWER, ask, evidence).flatMap((kind) => ['', ...HOW[kind]])
 
 // ── The instructions ─────────────────────────────────────────────────
 
@@ -374,7 +357,7 @@ export function buildWriterInstructions(
   evidence: Evidence,
   { language, howITrade = '', previous }: WriterOptions = {},
 ): string {
-  const kinds = drawable(SHAPES[ask.question], evidence)
+  const kinds = drawable(SHAPES[ask.question], ask, evidence)
   const questions = questionsFor(ask.about)
   return [
     'You write research for people who trade. They want what is true today, in plain words, with figures, dates and where it comes from.',

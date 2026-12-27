@@ -35,6 +35,37 @@ export function decadesBetween(low: number, high: number): Array<number> {
   return decades
 }
 
+/** Where a month or a year begins, as many as there is room for. */
+export function daysBetween(
+  from: number,
+  to: number,
+  count: number,
+  language: string,
+): Array<{ at: number; label: string }> {
+  const start = new Date(from)
+  const months =
+    (new Date(to).getFullYear() - start.getFullYear()) * 12 +
+    new Date(to).getMonth() -
+    start.getMonth()
+  const every =
+    [1, 2, 3, 6, 12, 24, 60].find((step) => months / step <= count) ?? 120
+  const ticks: Array<{ at: number; label: string }> = []
+  const first = every >= 12 ? 12 - start.getMonth() : 1
+  const format = new Intl.DateTimeFormat(
+    language,
+    every >= 12 ? { year: 'numeric' } : { month: 'short' },
+  )
+  for (let month = first; month <= months; month += every) {
+    const at = new Date(
+      start.getFullYear(),
+      start.getMonth() + month,
+      1,
+    ).getTime()
+    ticks.push({ at, label: format.format(at) })
+  }
+  return ticks
+}
+
 /**
  * Tags on one edge, moved apart until none covers another. The order stays,
  * and the group moves as little as it can.
@@ -142,9 +173,91 @@ export const pathOf = (points: ReadonlyArray<Point>): string =>
     .map(({ x, y }, i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`)
     .join('')
 
-/** `40K`, `8.1M`: a figure that is read, not added up. */
-export const shortNumber = (value: number, language: string): string =>
-  new Intl.NumberFormat(language, {
-    notation: Math.abs(value) >= 10_000 ? 'compact' : 'standard',
-    maximumSignificantDigits: 3,
+/** `40K`, `8.1M`, `130.5`: a figure that is read, not added up. */
+export const shortNumber = (value: number, language: string): string => {
+  const long = Math.abs(value) >= 10_000
+  return new Intl.NumberFormat(language, {
+    notation: long ? 'compact' : 'standard',
+    // What a page says with four figures is not rounded to three.
+    maximumSignificantDigits: long ? 3 : 4,
   }).format(value)
+}
+
+export type Tile = { left: number; top: number; width: number; height: number }
+
+/**
+ * A room cut into tiles as large as their share, each as near to a square as
+ * it gets: wide ones and thin ones can not be compared. The largest comes first.
+ */
+export function tilesIn(
+  values: ReadonlyArray<number>,
+  width: number,
+  height: number,
+): Array<Tile> {
+  const all = values.reduce((sum, value) => sum + value, 0)
+  if (!(all > 0) || !(width > 0) || !(height > 0)) return []
+  const areas = values.map((value) => (value / all) * width * height)
+  const tiles: Array<Tile> = []
+  let room: Tile = { left: 0, top: 0, width, height }
+  /** The longest side of the worst tile, against its other side. */
+  const worst = (row: ReadonlyArray<number>, side: number) => {
+    const thick = row.reduce((sum, area) => sum + area, 0) / side
+    return Math.max(
+      ...row.map((area) => Math.max(area / thick ** 2, thick ** 2 / area)),
+    )
+  }
+  for (let from = 0; from < areas.length;) {
+    const side = Math.min(room.width, room.height)
+    let to = from + 1
+    while (
+      to < areas.length &&
+      worst(areas.slice(from, to + 1), side) <=
+        worst(areas.slice(from, to), side)
+    )
+      to++
+    const row = areas.slice(from, to)
+    const thick = row.reduce((sum, area) => sum + area, 0) / side
+    const upright = room.width >= room.height
+    let along = 0
+    for (const area of row) {
+      const long = area / thick
+      tiles.push(
+        upright
+          ? {
+              left: room.left,
+              top: room.top + along,
+              width: thick,
+              height: long,
+            }
+          : {
+              left: room.left + along,
+              top: room.top,
+              width: long,
+              height: thick,
+            },
+      )
+      along += long
+    }
+    room = upright
+      ? { ...room, left: room.left + thick, width: room.width - thick }
+      : { ...room, top: room.top + thick, height: room.height - thick }
+    from = to
+  }
+  return tiles
+}
+
+/** The colours of several things in one drawing, in the order they came. */
+export const SERIES = [1, 2, 3, 4, 5].map((n) => `var(--rs-${n})`)
+
+/** `60 days`, the way the reader says it. */
+export const inDays = (
+  count: number,
+  language: string,
+  signDisplay: 'auto' | 'exceptZero' = 'auto',
+): string =>
+  new Intl.NumberFormat(language, {
+    style: 'unit',
+    unit: 'day',
+    unitDisplay: 'long',
+    signDisplay,
+  }).format(count)

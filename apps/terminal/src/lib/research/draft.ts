@@ -136,6 +136,9 @@ const flowSide = listOf(
   7,
 )
 
+/** Two things worth saying under a drawing of the terminal's own. */
+const notes = listOf(z.object({ title: text(70), text: maybeText(220) }), 2)
+
 export const BLOCKS = {
   chart: z.object({
     kind: z.literal('chart'),
@@ -201,7 +204,7 @@ export const BLOCKS = {
     title: text(70),
     since: day.optional().catch(undefined),
     symbols: listOf(text(16), 14),
-    notes: listOf(z.object({ title: text(70), text: maybeText(220) }), 2),
+    notes,
   }),
   rank: z.object({ kind: z.literal('rank'), title: text(70) }),
   story: z.object({
@@ -274,6 +277,130 @@ export const BLOCKS = {
     kind: z.literal('odds'),
     title: text(70),
     worth: listOf(z.object({ name: text(90), cents: number }), 12),
+  }),
+  versus: z.object({
+    kind: z.literal('versus'),
+    title: text(70),
+    since: day.optional().catch(undefined),
+    symbols: listOf(text(16), 6),
+    notes,
+  }),
+  months: z.object({ kind: z.literal('months'), title: text(70) }),
+  falls: z.object({ kind: z.literal('falls'), title: text(70) }),
+  matrix: z.object({
+    kind: z.literal('matrix'),
+    title: text(70),
+    symbols: listOf(text(16), 8),
+  }),
+  after: z.object({
+    kind: z.literal('after'),
+    title: text(70),
+    days: listOf(z.object({ day, text: maybeText(70) }), 10, 2),
+  }),
+  swings: z.object({ kind: z.literal('swings'), title: text(70) }),
+  profile: z.object({ kind: z.literal('profile'), title: text(70) }),
+  series: z.object({
+    kind: z.literal('series'),
+    as: z.enum(['lines', 'stack']).catch('lines'),
+    title: text(70),
+    unit: maybeText(40),
+    labels: listOf(text(14), 16, 2),
+    expected: number
+      .transform((value) => Math.max(0, Math.round(value)))
+      .catch(0),
+    // A value that is missing keeps its place: the next one is another month.
+    series: listOf(
+      z.object({
+        name: text(28),
+        values: z.array(number.nullable().catch(null)).max(24),
+      }),
+      5,
+      1,
+    ),
+    sources,
+  }),
+  bridge: z.object({
+    kind: z.literal('bridge'),
+    title: text(70),
+    unit: maybeText(40),
+    start: z.object({ label: text(24), value: number }),
+    steps: listOf(z.object({ label: text(24), value: number }), 8, 1),
+    end: z.object({ label: text(24), value: maybeNumber }),
+    sources,
+  }),
+  dots: z.object({
+    kind: z.literal('dots'),
+    title: text(70),
+    across: text(60),
+    up: text(60),
+    points: listOf(
+      z.object({ name: text(28), symbol: maybeText(16), x: number, y: number }),
+      16,
+      3,
+    ),
+    sources,
+  }),
+  ranges: z.object({
+    kind: z.literal('ranges'),
+    title: text(70),
+    rows: listOf(
+      z.object({
+        name: text(40),
+        unit: maybeText(24),
+        low: number,
+        middle: maybeNumber,
+        high: number,
+        before: maybeNumber,
+        own: maybeNumber,
+      }),
+      8,
+      1,
+    ),
+    sources,
+  }),
+  tiles: z.object({
+    kind: z.literal('tiles'),
+    title: text(70),
+    unit: maybeText(40),
+    parts: listOf(
+      z.object({
+        name: text(28),
+        symbol: maybeText(16),
+        value: number.pipe(z.number().positive()),
+      }),
+      24,
+      4,
+    ),
+    sources,
+  }),
+  quotes: z.object({
+    kind: z.literal('quotes'),
+    title: text(70),
+    said: listOf(
+      z.object({
+        who: text(48),
+        role: maybeText(60),
+        day: day.optional().catch(undefined),
+        quote: text(400),
+        from: z.string().min(1),
+      }),
+      6,
+      1,
+    ),
+  }),
+  cases: z.object({
+    kind: z.literal('cases'),
+    title: text(70),
+    cases: listOf(
+      z.object({
+        title: text(40),
+        text: maybeText(240),
+        needs: listOf(text(110), 4),
+        sign: maybeText(140),
+      }),
+      3,
+      2,
+    ),
   }),
 } as const
 

@@ -23,7 +23,7 @@ import { gatherFor } from './gather'
 import { keepKnownLinks } from './known-links'
 import { readsFor, webTools } from './look-further'
 import { answerText, linesOf, reportText } from './report-text'
-import { barsAround, writeThroughPlugin } from './run-research'
+import { readForBlocks, writeThroughPlugin } from './run-research'
 import { pageAllowed, withSites } from './searches'
 import { Library, parseWebSearchResponse } from './web'
 import { answerBlocks } from './write-prompt'
@@ -101,7 +101,11 @@ function depthFor(effort: AiEffort | null): ResearchDepth {
   }
 }
 
-const instructions = (evidence: Evidence, steps: number | null) =>
+const instructions = (
+  ask: ResearchAsk,
+  evidence: Evidence,
+  steps: number | null,
+) =>
   [
     'Somebody who trades has a research report in front of them and asks about it. Your answer is shown inside the report, right under their question.',
     '',
@@ -126,7 +130,7 @@ const instructions = (evidence: Evidence, steps: number | null) =>
     '{"kind":"facts","facts":[…]}',
     '```',
     'Many answers need none, and three are the most. Its texts are plain, without Markdown or links, in the language of the answer. A figure from a page has the address of that page in "sources", copied exactly, and one from the terminal has "terminal" there. Without it the drawing is thrown away. These are the kinds:',
-    ...answerBlocks(evidence),
+    ...answerBlocks(ask, evidence),
   ].join('\n')
 
 const EARLIER_CHARACTERS = 2_500
@@ -251,7 +255,7 @@ export async function answerFollowUp(
   const speak = (withTools: boolean) =>
     answer(model!, {
       effort,
-      instructions: instructions(evidence, withTools ? depth.steps : null),
+      instructions: instructions(ask, evidence, withTools ? depth.steps : null),
       prompt: material(options, evidence, library),
       steps: depth.steps,
       tools: withTools
@@ -295,7 +299,7 @@ export async function answerFollowUp(
     await lookUp()
     text = await writeThroughPlugin(
       ai.provider,
-      instructions(evidence, null),
+      instructions(ask, evidence, null),
       [{ role: 'user', content: material(options, evidence, library) }],
       { context: deps.pluginManager.getContext(), abortSignal: signal },
     )
@@ -394,9 +398,13 @@ async function finish(
       members: [],
     }
 
-  const evidence = await readEvidence()
-  const around = await barsAround(deps, ask, { blocks: drafts }, evidence)
-  const context = { ask, evidence, library, around, now: Date.now() }
+  const drawn = await readForBlocks(
+    deps,
+    ask,
+    { blocks: drafts },
+    await readEvidence(),
+  )
+  const context = { ask, library, now: Date.now(), ...drawn }
   return {
     pieces: parts.flatMap((part): Array<AnswerPiece> => {
       if (!part) return []

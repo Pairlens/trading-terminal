@@ -11,6 +11,7 @@
 import { computeSignals } from '@pairlens/strategy-engine'
 import { against, chartFacts } from './chart-facts'
 import { stockBehind } from './kinds'
+import { yearsFacts } from './price-figures'
 import { baseOf } from './subject'
 
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
@@ -57,6 +58,8 @@ export type Evidence = {
   news: Array<WebSearchResult>
   /** The one a chart is read by first, the shortest last. */
   charts?: Array<Chart>
+  /** Days of the last years, when something in the report looks that far back. */
+  years?: Array<CopilotCandle>
   /** The day a company reports next, as midnight UTC of that date. */
   numbersAt?: number | null
   /** The outcomes of an event, the likeliest first. */
@@ -160,6 +163,8 @@ export type Read = {
 
 /** A year of days, and as many as the longest average needs. */
 export const YEAR = 365
+/** Five years of them: long enough for a few falls and every season. */
+const YEARS = 5 * YEAR
 
 /** How the bars are read: what a holder of this kind of thing looks at. */
 const CHARTS: Record<InstrumentClass, ReadonlyArray<[Timeframe, number]>> = {
@@ -515,6 +520,21 @@ export async function readVenueBars(
   return bars ?? []
 }
 
+/** Which kinds have years behind them, and a venue that keeps them. */
+const HAVE_YEARS: ReadonlySet<InstrumentClass> = new Set([
+  'spot',
+  'perp',
+  'stocks',
+])
+
+/** The days of the last years of one instrument. Empty when nobody has them. */
+export async function readYears(
+  deps: Pick<AssistantDeps, 'getMarketData'>,
+  { cls, market, id }: Pick<ResearchSubject, 'cls' | 'market' | 'id'>,
+): Promise<Array<CopilotCandle>> {
+  return HAVE_YEARS.has(cls) ? readBars(deps, market, id, '1d', YEARS) : []
+}
+
 export type GatherOptions = {
   /** Only what a chart shows: no figures, no calendar and no article. */
   pricesOnly?: boolean
@@ -522,6 +542,8 @@ export type GatherOptions = {
   fourHours?: boolean
   /** The years before this one too, week by week. */
   weeks?: boolean
+  /** And day by day, for what looks back further than a chart does. */
+  years?: boolean
   signal?: AbortSignal
 }
 
@@ -557,6 +579,7 @@ export async function gatherEvidence(
     pricesOnly = false,
     fourHours = false,
     weeks = false,
+    years = false,
     signal,
   }: GatherOptions = {},
 ): Promise<Evidence> {
@@ -582,7 +605,7 @@ export async function gatherEvidence(
   const benchmark = benchmarkOf(subject)
   const symbol = writtenAs(subject)
   let numbersAt: number | null = null
-  const [charts, standard, answers, articles] = await Promise.all([
+  const [charts, standard, long, answers, articles] = await Promise.all([
     Promise.all(
       frames.map(async ([frame, count]) => ({
         pair: chartId ?? id,
@@ -591,6 +614,7 @@ export async function gatherEvidence(
       })),
     ),
     benchmark ? bars(benchmark, '1d', 200) : [],
+    years ? readYears(deps, subject) : [],
     Promise.all(
       (pricesOnly ? [] : READS[cls](subject)).map(async (read) => {
         const answer = await ask(read)
@@ -616,6 +640,7 @@ export async function gatherEvidence(
   }
   for (const { frame, candles } of charts)
     add(`Chart, ${frame} bars`, chartFacts(candles, frame))
+  add('Its last years, in closes of a day', yearsFacts(long))
   const [{ candles: main }] = charts
   if (benchmark)
     add(`Against ${benchmark}, day by day`, against(main, standard))
@@ -631,6 +656,7 @@ export async function gatherEvidence(
     facts,
     news: newsPages(articles),
     charts: charts.filter(({ candles }) => candles.length > 1),
+    years: long.length > 0 ? long : undefined,
     numbersAt,
     outcomes: known.outcomes,
   }
