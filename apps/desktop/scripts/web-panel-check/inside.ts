@@ -408,21 +408,24 @@ const steps: Array<[string, () => Promise<unknown>]> = [
   [
     'Websites forget when they are told to',
     async () => {
-      await goTo(`${HOST}/feed`)
-      await beatWhere('feed', (b) => b.knownBefore, 'the cookie it was given')
-      await menu()
-      const forget = named('Forget what sites saved')
-      if (!forget) return 'not offered on this system'
-      press(forget)
-      press(await until(() => named('Press again'), 'the question'))
-      await until(
-        () =>
-          document.body.textContent.includes('The sites have forgotten you'),
-        'the answer',
-      )
-      await sleep(500)
-      await goTo(`${HOST}/feed?again`)
-      await beatWhere('feed', (b) => !b.knownBefore, 'a website that forgot')
+      const told = () =>
+        document.body.textContent.includes('The sites have forgotten you')
+      // Three times: it once worked only most of the time.
+      for (const round of [1, 2, 3]) {
+        await goTo(`${HOST}/feed?before=${round}`)
+        await beatWhere('feed', (b) => b.knownBefore, 'the cookie it was given')
+        await until(() => !told(), 'the last answer to go')
+        await menu()
+        const forget = named('Forget what sites saved')
+        if (!forget) return 'not offered on this system'
+        press(forget)
+        press(await until(() => named('Press again'), 'the question'))
+        await until(told, 'the answer')
+        // At once: the answer is only right if it holds from here on.
+        await goTo(`${HOST}/feed?after=${round}`)
+        await beatWhere('feed', (b) => !b.knownBefore, 'a website that forgot')
+      }
+      return 'three times'
     },
   ],
   [

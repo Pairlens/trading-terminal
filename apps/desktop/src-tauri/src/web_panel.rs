@@ -931,11 +931,8 @@ pub async fn web_close(window: Window, id: String) -> Result<(), String> {
     page(&window, &id)?.close().map_err(|e| e.to_string())
 }
 
-/// Close every page of this window. The terminal asks for it when it starts:
-/// after a reload its old pages are still on screen with nobody to move them.
-#[tauri::command]
-pub async fn web_close_all(window: Window) {
-    for page in pages_of(&window) {
+fn close_pages_of(window: &Window) {
+    for page in pages_of(window) {
         let _ = page.close();
     }
     let own = format!("{POPUP_PREFIX}{}-", window.label());
@@ -946,18 +943,24 @@ pub async fn web_close_all(window: Window) {
     }
 }
 
+/// Close every page of this window. The terminal asks for it when it starts:
+/// after a reload its old pages are still on screen with nobody to move them.
+#[tauri::command]
+pub async fn web_close_all(window: Window) {
+    close_pages_of(&window);
+}
+
 /// Forget what websites saved: sign-ins, cookies, everything. Refused where
 /// pages share a store with the app, because it would empty that one too.
+///
+/// A page made for it does the asking, never one that was open: that one is on
+/// its way out, and what it started goes with it.
 #[tauri::command]
 pub async fn web_forget(app: AppHandle, window: Window) -> Result<(), String> {
     if !native::has_own_store() {
         return Err("shared".into());
     }
-    let open = pages_of(&window);
-    if let Some(page) = open.first() {
-        return page.clear_all_browsing_data().map_err(|e| e.to_string());
-    }
-    // No page to ask: one that shows nothing, for as long as it takes.
+    close_pages_of(&window);
     let label = format!("{PAGE_PREFIX}{}-forget", window.label());
     #[allow(unused_mut)]
     let mut builder = WebviewBuilder::new(
@@ -987,12 +990,16 @@ pub async fn web_forget(app: AppHandle, window: Window) -> Result<(), String> {
             LogicalSize::new(1.0, 1.0),
         )
         .map_err(|e| e.to_string())?;
-    let cleared = page.clear_all_browsing_data().map_err(|e| e.to_string());
-    tauri::async_runtime::spawn_blocking(|| std::thread::sleep(Duration::from_millis(800)))
+    let asked = page.clone();
+    let forgot = tauri::async_runtime::spawn_blocking(move || native::forget(&asked))
         .await
-        .ok();
+        .unwrap_or(false);
     let _ = page.close();
-    cleared
+    if forgot {
+        Ok(())
+    } else {
+        Err("still there".into())
+    }
 }
 
 #[cfg(test)]

@@ -138,6 +138,7 @@ export class WebPages {
   private cornerStage: HTMLElement | null = null
   private swept: Promise<void> | null = null
   private started: Promise<void> | null = null
+  private forgetting: Promise<void> | null = null
   private frame = 0
   private busyUntil = 0
   private lastPointer = 0
@@ -271,6 +272,8 @@ export class WebPages {
   private async bring(body: Body, url: string) {
     const { bridge } = this.env
     await this.start()
+    // A site opened now would still know them.
+    if (!body.born) await this.forgetting?.catch(() => {})
     if (this.bodies.get(body.id) !== body) return
     try {
       if (body.born) {
@@ -293,6 +296,11 @@ export class WebPages {
         ground: this.env.ground(),
       })
       body.born = true
+      if (this.bodies.get(body.id) !== body) {
+        // Nobody is left to show it, or to close it later.
+        void bridge.close(body.id).catch(() => {})
+        return
+      }
       body.place = place
       body.shown = false
       this.keepFew()
@@ -575,8 +583,15 @@ export class WebPages {
     void this.env.bridge.dark(this.env.dark()).catch(() => {})
   }
 
-  /** Signed out everywhere, and every page closed. */
-  async forget() {
+  /** Signed out everywhere, and every page closed. Done when it is done. */
+  forget(): Promise<void> {
+    this.forgetting ??= this.forgetAll().finally(() => {
+      this.forgetting = null
+    })
+    return this.forgetting
+  }
+
+  private async forgetAll() {
     for (const body of [...this.bodies.values()]) this.end(body)
     useWebPages.setState({ pages: {}, corner: null })
     await this.env.bridge.forget()
