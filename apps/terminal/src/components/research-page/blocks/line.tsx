@@ -125,7 +125,7 @@ export function LineView({
               cx={dot.x}
               cy={dot.y}
               r={5}
-              fill="var(--field-iris)"
+              fill="var(--section-research)"
               stroke="var(--card)"
               strokeWidth={2}
             />

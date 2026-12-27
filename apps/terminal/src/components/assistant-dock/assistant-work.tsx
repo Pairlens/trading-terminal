@@ -19,11 +19,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Brain } from 'lucide-react'
+import { cn } from '@pairlens/ui'
 
 import { AssistantMark } from './assistant-mark'
 import { AssistantToolRow, ToolStateIcon, toolLine } from './assistant-tool-row'
 import { DidLine } from './did-line'
-import { currentTool, isEmptyWork, toolsIn } from './work'
+import { currentTool, isEmptyWork, thoughtPieces, toolsIn } from './work'
 import type { ReactNode } from 'react'
 import type { WorkItem } from './work'
 import type { ToolLabelMap } from '@/lib/copilot/tool-labels'
@@ -179,7 +180,21 @@ function Thought({ text }: { text: string }) {
   if (!text.trim()) return null
   return (
     <div className="text-muted-foreground no-scrollbar max-h-64 overflow-y-auto px-1.5 py-1 text-[13px] leading-[1.45] whitespace-pre-wrap">
-      {text}
+      {thoughtPieces(text).map((piece, index) =>
+        piece.as === 'plain' ? (
+          piece.text
+        ) : (
+          <b
+            key={index}
+            className={cn(
+              'text-foreground font-semibold',
+              piece.as === 'title' && 'block [&:not(:first-child)]:mt-2',
+            )}
+          >
+            {piece.text}
+          </b>
+        ),
+      )}
     </div>
   )
 }

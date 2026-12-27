@@ -55,6 +55,12 @@ export function askTitle(
   return t(`researchPage.title.${question}`, { name })
 }
 
+/** A topic in the reader's own words is the whole question: once is enough. */
+export const isAllItSays = ({ about, question, words }: ResearchAsk): boolean =>
+  about.kind === 'topic' &&
+  question === 'own' &&
+  (words ?? about.words) === about.words
+
 /** A part by its id, or what the user added in their own words. */
 export function partName(
   t: TFunction,
@@ -228,7 +234,10 @@ export function aiText(
 }
 
 /** What went wrong, by what can be done about it. */
-export function failureText(t: TFunction, { failure, ai }: ResearchEntry) {
+export function failureText(
+  t: TFunction,
+  { failure, ai }: Pick<ResearchEntry, 'failure' | 'ai'>,
+) {
   const name = { ai: ai?.providerName ?? '' }
   switch (failure?.kind) {
     case 'quota':

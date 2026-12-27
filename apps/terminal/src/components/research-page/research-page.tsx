@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /** Research on a computer: its screens, and what its top bar can do. */
 import { useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, Copy, Trash2 } from 'lucide-react'
+import { ArrowLeft, Copy, Plus, Trash2 } from 'lucide-react'
 import { useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -12,12 +12,11 @@ import type { ResearchEntry } from '@/stores/research-store'
 import type { ResearchShell } from '@/components/research-page/shell'
 import {
   HEADER_CHIP,
-  HEADER_CHIP_MUTED,
+  HEADER_GROUP,
   HEADER_ICON,
 } from '@/components/chrome/header-chrome'
 import { PAGE_GROUND } from '@/components/chrome/page-chrome'
 import { chartLinkProps } from '@/lib/market-ref/link'
-import { askAssistant } from '@/stores/assistant-store'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 import { useReportActions } from '@/components/research-page/report-actions'
 import {
@@ -54,15 +53,42 @@ function ReportChips({ entry }: { entry: ResearchEntry }) {
   )
 }
 
+/** Back to the list, and on to the next question. */
+function Way({
+  onAll,
+  onNew,
+}: {
+  onAll: () => void
+  onNew: (() => void) | null
+}) {
+  const { t } = useTranslation()
+  return (
+    <nav className={HEADER_GROUP} aria-label={t('nav.research')}>
+      <button type="button" className={HEADER_CHIP} onClick={onAll}>
+        <ArrowLeft className="size-4" strokeWidth={2} aria-hidden />
+        {t('researchPage.home.back')}
+      </button>
+      {onNew ? (
+        <button type="button" className={HEADER_CHIP} onClick={onNew}>
+          <Plus className="size-4" strokeWidth={2} aria-hidden />
+          {t('researchPage.home.new')}
+        </button>
+      ) : null}
+    </nav>
+  )
+}
+
 export function ResearchPage({
   reportId,
+  way,
   slot,
 }: {
   reportId: string | null
+  /** Beside the page's name in the top bar: the way back. */
+  way: HTMLElement | null
   /** Where the page's own actions go, in the top bar. */
   slot: HTMLElement | null
 }) {
-  const { t } = useTranslation()
   const navigate = useNavigate()
   const entry = useReport(reportId)
   const asking = useResearchQuestionStore(({ ask }) => ask !== null)
@@ -77,38 +103,32 @@ export function ResearchPage({
           to: '/research',
           search: id === null ? {} : { report: id },
         }),
-      talk: (words) => askAssistant(words),
     }),
     [navigate],
   )
 
   return (
     <ResearchShellContext.Provider value={shell}>
-      {slot
+      {way && (reportId !== null || asking)
         ? createPortal(
-            <>
-              {reportId !== null || asking ? (
-                <button
-                  type="button"
-                  className={cn(HEADER_CHIP_MUTED, 'mr-auto')}
-                  onClick={() => {
-                    useResearchQuestionStore.getState().clear()
-                    shell.open(null)
-                  }}
-                >
-                  <ArrowLeft
-                    className="size-4"
-                    strokeWidth={1.75}
-                    aria-hidden
-                  />
-                  {t('researchPage.home.back')}
-                </button>
-              ) : null}
-              {entry ? <ReportChips entry={entry} /> : null}
-            </>,
-            slot,
+            <Way
+              onAll={() => {
+                useResearchQuestionStore.getState().clear()
+                shell.open(null)
+              }}
+              onNew={
+                reportId === null
+                  ? null
+                  : () => {
+                      useResearchQuestionStore.getState().startNew()
+                      shell.open(null)
+                    }
+              }
+            />,
+            way,
           )
         : null}
+      {slot && entry ? createPortal(<ReportChips entry={entry} />, slot) : null}
       <div className={cn(PAGE_GROUND, 'flex-col')}>
         <ResearchScreens reportId={reportId} />
       </div>

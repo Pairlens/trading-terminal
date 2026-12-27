@@ -64,3 +64,32 @@ export function toolSubject(tool: NormalizedToolPart): string | null {
     ? `${subject.slice(0, SUBJECT_LIMIT).trimEnd()}…`
     : subject
 }
+
+export type ThoughtPiece = { text: string; as: 'title' | 'strong' | 'plain' }
+
+/** `**Calculating the EMA**`, or the start of one that is still arriving. */
+const BOLD = /\*\*([^*\n]+)(?:\*{1,2}|$)/g
+
+/**
+ * Thinking comes as Markdown with one mark in it: OpenAI puts a title in
+ * asterisks over each step, now and then right behind the last sentence of the
+ * step before. A whole renderer for that would also draw links and pictures.
+ */
+export function thoughtPieces(text: string): Array<ThoughtPiece> {
+  const pieces: Array<ThoughtPiece> = []
+  const plain = (between: string) => {
+    if (between.trim()) pieces.push({ text: between, as: 'plain' })
+  }
+  let from = 0
+  for (const match of text.matchAll(BOLD)) {
+    const end = match.index + match[0].length
+    const title = end === text.length || text[end] === '\n'
+    const before = text.slice(from, match.index)
+    plain(title ? before.trimEnd() : before)
+    pieces.push({ text: match[1].trim(), as: title ? 'title' : 'strong' })
+    from = title ? end + /^\n*/.exec(text.slice(end))![0].length : end
+  }
+  // Two asterisks with nothing behind them yet.
+  plain(text.slice(from).replace(/\*+$/, '').trimEnd())
+  return pieces
+}

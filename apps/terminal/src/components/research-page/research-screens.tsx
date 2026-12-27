@@ -24,14 +24,16 @@ export const useReport = (id: string | null): ResearchEntry | undefined =>
 /** Whoever has it in front of them has seen it. */
 export function useSeen(entry: ResearchEntry | undefined): void {
   const change = useResearchStore((state) => state.change)
-  const { id, status, readAt, out, outSeen } = entry ?? {}
+  const { id, status, readAt, out, outSeen, answered } = entry ?? {}
   const ended = status === 'done' || status === 'failed'
-  const unread = (ended && !readAt) || (out !== undefined && !outSeen)
+  const unread =
+    (ended && !readAt) || (out !== undefined && !outSeen) || Boolean(answered)
   useEffect(() => {
     if (id && unread)
       change(id, (now) => ({
         readAt: now.readAt ?? Date.now(),
         ...(now.out ? { outSeen: true } : {}),
+        ...(now.answered ? { answered: undefined } : {}),
       }))
   }, [id, unread, change])
 }

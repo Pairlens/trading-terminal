@@ -226,12 +226,14 @@ export function ReportRow({
           t('researchPage.home.good', { day: dayText(good.day, language) }),
           entry.again ? t('researchPage.home.againToo') : asked,
         ]
+      if (entry.answered) state[0] = t('researchPage.news.answeredTitle')
   }
 
   return (
     <li
       className="rs-row"
       data-state={status === 'working' ? 'working' : out ? 'out' : status}
+      data-answered={entry.answered ? '' : undefined}
     >
       <button
         type="button"
@@ -241,7 +243,7 @@ export function ReportRow({
       />
       <AboutMark about={ask.about} size={40} />
       <span className="min-w-0">
-        <small>{title}</small>
+        <small className="line-clamp-2">{title}</small>
         <b>{answer}</b>
       </span>
       <span className="rs-row-mid">{middle}</span>

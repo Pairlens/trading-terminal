@@ -229,3 +229,115 @@ describe('after the terminal was closed', () => {
     expect(calls(model)).toBe(0)
   })
 })
+
+describe('a question about a report', () => {
+  const answer = { text: 'One fund did.' }
+  const asked = (id = 'r-1') => useResearchStore.getState().open(id)?.asked
+  const settledAnswer = async (id = 'r-1') => {
+    for (let i = 0; i < 200; i++) {
+      if (!asked(id)?.some(({ status }) => status === 'working')) break
+      await Bun.sleep(5)
+    }
+    return asked(id)
+  }
+  beforeEach(() => {
+    const entry = entryOf({ ask: chart, readAt: TODAY })
+    put(entry)
+    useResearchStore.getState().finish('r-1', reportOf(), entry)
+    desk.setOnScreen(null)
+  })
+
+  test('is answered in the report, and starts no other report', async () => {
+    open(by(scripted(answer)))
+    desk.setOnScreen('r-1')
+    desk.askFollowUp('r-1', '  Who sold?  ')
+    expect(await settledAnswer()).toMatchObject([
+      {
+        question: 'Who sold?',
+        status: 'done',
+        pieces: [{ kind: 'words', text: 'One fund did.' }],
+      },
+    ])
+    expect(useResearchStore.getState().items).toHaveLength(1)
+    // They are looking at it.
+    expect(researchEntry('r-1')?.answered).toBeUndefined()
+    // It is there after a restart.
+    useResearchStore.setState({ reports: {} })
+    expect(asked()).toHaveLength(1)
+  })
+
+  test('is told about to whoever left', async () => {
+    open(by(scripted(answer)))
+    desk.askFollowUp('r-1', 'Who sold?')
+    await settledAnswer()
+    await Bun.sleep(5)
+    expect(researchEntry('r-1')?.answered?.question).toBe('Who sold?')
+  })
+
+  test('comes after the one before it', async () => {
+    const model = scripted(answer, { text: 'No.' })
+    open(by(model))
+    desk.askFollowUp('r-1', 'Who sold?')
+    desk.askFollowUp('r-1', 'Will they sell more?')
+    const both = await settledAnswer()
+    expect(both?.map(({ status }) => status)).toEqual(['done', 'done'])
+    expect(JSON.stringify(model.doStreamCalls[1].prompt)).toContain(
+      'One fund did.',
+    )
+  })
+
+  test('waits when no AI is connected, and starts when one is', async () => {
+    open(null)
+    desk.askFollowUp('r-1', 'Who sold?')
+    expect(asked()?.[0].status).toBe('waiting')
+    open(by(scripted(answer)))
+    desk.answerWaiting()
+    expect((await settledAnswer())?.[0].status).toBe('done')
+  })
+
+  test('that failed says why, and is asked again only by hand', async () => {
+    const quiet = spyOn(console, 'warn').mockImplementation(() => {})
+    const model = scripted({ error: 'insufficient_quota' }, answer)
+    open(by(model))
+    const one = desk.askFollowUp('r-1', 'Who sold?')!
+    expect((await settledAnswer())?.[0]).toMatchObject({ status: 'failed' })
+    expect(calls(model)).toBe(1)
+    expect(desk.askFollowUpAgain('r-1', one.id)).toBe(true)
+    const [now] = (await settledAnswer())!
+    expect(now.status).toBe('done')
+    expect(now.failure).toBeUndefined()
+    quiet.mockRestore()
+  })
+
+  test('that was thrown away says nothing more', async () => {
+    open(by(scripted(answer)))
+    const one = desk.askFollowUp('r-1', 'Who sold?')!
+    desk.dropFollowUp('r-1', one.id)
+    await Bun.sleep(30)
+    expect(asked()).toEqual([])
+    expect(researchEntry('r-1')?.answered).toBeUndefined()
+  })
+
+  test('that was cut off does not go on by itself', async () => {
+    const model = scripted(answer)
+    open(by(model))
+    useResearchStore.getState().follow('r-1', () => [
+      {
+        id: 'q-1',
+        question: 'Who sold?',
+        askedAt: TODAY,
+        status: 'working',
+        ai: null,
+        pieces: [],
+        sources: [],
+        members: [],
+      },
+    ])
+    await desk.settleFollowUps('r-1')
+    expect(asked()?.[0]).toMatchObject({
+      status: 'failed',
+      failure: { kind: 'interrupted' },
+    })
+    expect(calls(model)).toBe(0)
+  })
+})

@@ -7,7 +7,6 @@ import { useMobileActions } from '../mobile-focus-context'
 import { useOpenOnChart } from '../screens/markets/list-frame'
 import type { MobileOverlay } from '../mobile-focus-context'
 import type { ResearchShell } from '@/components/research-page/shell'
-import { askAssistant } from '@/stores/assistant-store'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 
 export function useMobileResearchShell(
@@ -16,7 +15,7 @@ export function useMobileResearchShell(
   /** The screen this is, when it is one. */
   overlay?: Extract<MobileOverlay, { kind: 'research' }>,
 ): ResearchShell {
-  const { pushOverlay, closeOverlay, selectTab } = useMobileActions()
+  const { pushOverlay, closeOverlay } = useMobileActions()
   const openOnChart = useOpenOnChart()
   return useMemo(
     () => ({
@@ -32,11 +31,7 @@ export function useMobileResearchShell(
         else if (overlay) closeOverlay(overlay)
         else pushOverlay({ kind: 'research' })
       },
-      talk: (words) => {
-        selectTab('copilot')
-        askAssistant(words)
-      },
     }),
-    [sheet, overlay, pushOverlay, closeOverlay, selectTab, openOnChart],
+    [sheet, overlay, pushOverlay, closeOverlay, openOnChart],
   )
 }

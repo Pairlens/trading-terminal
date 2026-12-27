@@ -78,7 +78,7 @@ function SmallPoints({
           x2={W}
           y1={y(line)}
           y2={y(line)}
-          stroke="var(--field-iris)"
+          stroke="var(--section-research)"
           strokeWidth={2}
           strokeDasharray="4 4"
         />

@@ -121,7 +121,7 @@ export function buildResearchTools(deps: AssistantDeps) {
         question: z
           .enum(QUESTIONS)
           .describe(
-            'understand a company, around (who pays it and whom it pays), expect (before its numbers), chart (a technical read), why (it moved), compare, earns (how a coin earns), holders (who holds a token, can it be sold), talk (what people say), story, traits or owners of an NFT collection, odds, settles or changes of an event, recovered, traded or common for a group, coins or nfts about a topic, own for anything else.',
+            'About a company: understand, worth (is it expensive), expect (before its numbers), around (who pays it and whom it pays). About a fund: inside (what it holds). About a coin: uses (what it is for), supply (what is still to come), earns (only for a project that charges fees), backing or peg (a stablecoin), holders (who holds a token, can it be sold). With a price: why (it moved), chart (a technical read), flows (who buys and sells), history (has it been here before), ahead (dates that can move it), risks, crowd (borrowed bets, for a perpetual), compare, talk (what people say). An NFT collection: story, traits, owners. An event: odds, settles, changes. A group: recovered, traded, common, reports (companies only). A topic: explain, companies, coins, nfts. own for anything else.',
           ),
         words: z
           .string()

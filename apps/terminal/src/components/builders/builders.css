@@ -29,6 +29,16 @@
     animation: step-run 0.46s calc(var(--n) * 75ms) cubic-bezier(0.3, 0, 0.3, 1);
   }
 
+  /* On a chart: what it would have told you or done, in the order it did. */
+  .starter-card:hover .picture-mark {
+    animation: step-run 0.46s calc(var(--n) * 110ms)
+      cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  .starter-card:hover .picture-mark svg {
+    animation: bell-ring 0.7s calc(var(--n) * 110ms + 60ms) ease-in-out;
+  }
+
   .starter-card:hover .step-pile {
     transform: translate(9px, -9px);
   }
@@ -45,5 +55,19 @@
 
   70% {
     transform: translateY(1px) scale(0.98, 1.03);
+  }
+}
+
+@keyframes bell-ring {
+  20% {
+    transform: rotate(-16deg);
+  }
+
+  45% {
+    transform: rotate(13deg);
+  }
+
+  70% {
+    transform: rotate(-7deg);
   }
 }

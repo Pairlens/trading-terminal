@@ -105,14 +105,21 @@ export function SplitView({
   )
 }
 
-export function FactsView({ block: { facts } }: { block: FactsBlock }) {
+export function FactsView({
+  block: { facts },
+  sources,
+}: {
+  block: FactsBlock
+  sources: Sources
+}) {
   return (
     <ul className="rs-facts">
-      {facts.map(({ label, value, text }) => (
+      {facts.map(({ label, value, text, cited = [] }) => (
         <li key={label} className="rs-col">
           <small>{label}</small>
           <b>{value}</b>
           {text ? <p>{text}</p> : null}
+          <Cites cited={cited} sources={sources} />
         </li>
       ))}
     </ul>

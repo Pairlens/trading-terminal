@@ -11,6 +11,6 @@ export const SCRIPT_PICTURES: Record<string, ScriptPictureKind> = {
   supertrend: 'supertrend',
   htf: 'htf',
   'ema-cross': 'ema-cross',
-  'rsi-reversion': 'rsi',
+  'rsi-reversion': 'rsi-reversion',
   breakout: 'breakout',
 }

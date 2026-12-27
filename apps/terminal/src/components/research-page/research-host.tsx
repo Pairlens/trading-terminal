@@ -58,6 +58,7 @@ export function ResearchHost() {
               : 'done',
           entry,
         ),
+      onAnswered: (entry) => tellOf('answered', entry),
     })
     const stopWatching = watchReports({
       history: (...ask) =>

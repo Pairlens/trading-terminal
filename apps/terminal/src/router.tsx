@@ -30,6 +30,9 @@ export const getRouter = () => {
   const router = createRouter({
     routeTree,
     scrollRestoration: true,
+    // Its list and its reports take turns in one place, and each one begins at
+    // its top. Without this the next takes over where the last one stood.
+    scrollToTopSelectors: ['.rs'],
     // Route chunks are split per route, so the first visit to any nav entry
     // used to start with a download. Hovering a `Link` now fetches it, which
     // is the same trick the marketing site plays on the terminal itself.

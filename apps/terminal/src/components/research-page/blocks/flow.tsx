@@ -114,7 +114,7 @@ export function FlowView({
               fill="none"
               stroke={
                 paid
-                  ? 'color-mix(in srgb, var(--field-iris) 70%, var(--card))'
+                  ? 'color-mix(in srgb, var(--section-research) 70%, var(--card))'
                   : 'var(--lip)'
               }
               strokeWidth={paid ? weight * 5 : weight * 2 + 1}

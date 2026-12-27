@@ -36,7 +36,7 @@ export function ResearchButton({ beside }: { beside: boolean }) {
       {news ? (
         <span
           aria-hidden
-          className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-field-iris"
+          className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-(--section-research)"
         />
       ) : null}
     </button>
