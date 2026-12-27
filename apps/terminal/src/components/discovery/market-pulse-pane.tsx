@@ -23,8 +23,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@pairlens/ui/components/ui/tooltip'
-import { usePluginFetch, usePluginQuery } from '@pairlens/plugin-sdk'
-import type { FearGreedResponse } from '@pairlens/shared/instrument-types'
 
 import type { MarketPulse } from '@/lib/spot-market-stats'
 import {
@@ -37,11 +35,11 @@ import {
   summarizeMarket,
   summarizePairBreadth,
 } from '@/lib/spot-market-stats'
+import { useFearGreed } from '@/components/discovery/use-fear-greed'
 import { LayoutContext } from '@/lib/layout/context'
 import { classificationKey } from '@/lib/fear-greed'
 import { hasPaneType } from '@/lib/layout/reducer'
 import { formatCompactUsd } from '@/lib/format-price'
-import { fetchFearGreedWithFallback } from '@/lib/public-market-data'
 import {
   Caption,
   Figure,
@@ -403,15 +401,7 @@ function Value({
  */
 function FearGreedTile() {
   const { t } = useTranslation()
-  const apiFetch = usePluginFetch()
-
-  const { data, isLoading } = usePluginQuery<FearGreedResponse>({
-    queryKey: ['fear-greed'],
-    queryFn: () => fetchFearGreedWithFallback(apiFetch),
-    staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
-    retry: 1,
-  })
+  const { data, isLoading } = useFearGreed()
 
   const latest = data?.latest ?? null
 

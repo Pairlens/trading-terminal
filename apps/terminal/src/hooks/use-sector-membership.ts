@@ -20,6 +20,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import type { InstrumentCategory } from '@pairlens/shared/instrument-types'
 
+import { useCatalog } from '@/hooks/use-market-instruments'
 import { askCatalog } from '@/lib/instruments/ask-catalog'
 import { usePairlens } from '@/lib/pairlens-provider'
 
@@ -47,17 +48,11 @@ const EMPTY: SectorMembership = {
 }
 
 export function useSectorMembership(): SectorMembership {
-  const { pluginManager, pluginStateVersion, pluginsReady } = usePairlens()
-
-  const hasDiscovery = useMemo(
-    () =>
-      pluginManager.getPluginForCapability('market-data:discovery') !== null,
-    // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
-    [pluginManager, pluginStateVersion],
-  )
+  const { pluginManager, pluginsReady } = usePairlens()
+  const { key: catalog, hasDiscovery } = useCatalog()
 
   const { data } = useQuery({
-    queryKey: ['sector-membership', pluginStateVersion],
+    queryKey: ['sector-membership', catalog],
     queryFn: async () => {
       const page = await askCatalog(pluginManager, {
         assetClass: 'crypto',

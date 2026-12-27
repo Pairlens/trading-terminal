@@ -29,6 +29,9 @@ import { api } from '@/lib/api'
 const STALE = 30 * 60_000
 const GC = 2 * 60 * 60_000
 
+/** How far ahead the calendar looks until somebody picks another range. */
+export const DEFAULT_ECONOMIC_DAYS = 14
+
 export function useEconomicCalendar(options?: {
   /** Days ahead, inclusive of today. The server defaults to 14, caps at 92. */
   days?: number

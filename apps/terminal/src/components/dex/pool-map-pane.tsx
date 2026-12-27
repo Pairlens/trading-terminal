@@ -38,7 +38,6 @@ import { cn } from '@pairlens/ui/lib/utils'
 import type { TFunction } from 'i18next'
 import type { PoolListingEntry } from '@pairlens/shared/instrument-types'
 
-import type { SelectedPool } from '@/lib/dex/discovery-store'
 import type { PoolTileMode } from '@/lib/dex/pool-math'
 import {
   PANE_ROW_BUTTON,
@@ -52,7 +51,7 @@ import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { ShareBar } from '@/components/dex/dex-pane-primitives'
 import { PoolMapSkeleton } from '@/components/dex/dex-skeletons'
-import { DISCOVERY_POOL_LISTING, usePoolListing } from '@/hooks/use-pool-stats'
+import { toSelection, useChainPools } from '@/hooks/use-dex-board'
 import { useDexChains } from '@/hooks/use-dex-chains'
 import { useDexDiscoveryStore } from '@/lib/dex/discovery-store'
 import {
@@ -90,11 +89,8 @@ const MODES: ReadonlyArray<PoolTileMode> = [
 
 export function PoolMapPane() {
   const { t } = useTranslation()
-  const chain = useDexDiscoveryStore((s) => s.chain)
-  const selected = useDexDiscoveryStore((s) => s.selectedPool)
-  const userPicked = useDexDiscoveryStore((s) => s.userPicked)
+  const { chain, selected, listing } = useChainPools()
   const selectPool = useDexDiscoveryStore((s) => s.selectPool)
-  const autoSelectPool = useDexDiscoveryStore((s) => s.autoSelectPool)
   const chains = useDexChains()
   const navigate = useNavigate()
 
@@ -103,9 +99,6 @@ export function PoolMapPane() {
 
   const chainRow = chains.find((c) => c.market === chain) ?? null
   const chainName = chainRow?.displayName ?? chain ?? ''
-  // The volume ranking, three pages deep: on bot-heavy chains the provider's
-  // trending page holds almost none of the real top pools, and the quality bar
-  // needs a wide enough net to keep a full mosaic after it strips the fakes.
   const {
     pools,
     isLoading,
@@ -115,7 +108,7 @@ export function PoolMapPane() {
     throttled,
     retrying,
     retry,
-  } = usePoolListing(chain, true, DISCOVERY_POOL_LISTING)
+  } = listing
 
   // A listing with no trade counts anywhere is a provider that does not
   // publish them, and a mode that would draw an empty map is worse than a mode
@@ -161,35 +154,6 @@ export function PoolMapPane() {
     }
     return peak
   }, [rows])
-
-  /**
-   * The board's own default.
-   *
-   * Without it this map opened beside a detail pane reading "No pool selected"
-   * and a flow pane reading "Pick a pool", which is a discovery board asking to
-   * be told what to discover. Seeded from the deepest-volume pool regardless of
-   * the active mode, because that is the pool a chain is about. A click sets
-   * `userPicked` and the store stops listening.
-   */
-  const listed = useMemo(
-    () => new Set(pools.map((pool) => pool.address)),
-    [pools],
-  )
-  const needsSeed =
-    selected === null || (!userPicked && !listed.has(selected.address))
-  const topByVolume = useMemo(() => {
-    let top: PoolListingEntry | null = null
-    for (const pool of pools) {
-      if (!isRankablePool(pool)) continue
-      if (!top || (pool.volume24hUsd ?? 0) > (top.volume24hUsd ?? 0)) top = pool
-    }
-    return top
-  }, [pools])
-
-  useEffect(() => {
-    if (!chain || !needsSeed || !topByVolume) return
-    autoSelectPool(toSelection(topByVolume, chain))
-  }, [chain, needsSeed, topByVolume, autoSelectPool])
 
   const handleSelect = useCallback(
     (pool: PoolListingEntry) => {
@@ -664,34 +628,6 @@ const MODE_LABEL: Record<PoolTileMode, string> = {
 function tradeCount(pool: PoolListingEntry): number {
   const counts = pool.trades24h
   return counts ? counts.buys + counts.sells : 0
-}
-
-/**
- * A listing row carried over to the panes that follow the selection.
- *
- * Identity AND the row's own figures. The detail pane paints those figures
- * straight away instead of holding a column of dashes over a provider round
- * trip — they are the same numbers the tile the user just clicked is drawn
- * from, so the board cannot contradict itself while it waits.
- */
-function toSelection(pool: PoolListingEntry, market: string): SelectedPool {
-  return {
-    market,
-    address: pool.address,
-    name: pool.name,
-    dexName: pool.dexName,
-    baseAddress: pool.baseAddress,
-    baseSymbol: pool.baseSymbol,
-    quoteSymbol: pool.quoteSymbol,
-    listed: {
-      priceUsd: pool.priceUsd,
-      change24hPct: pool.change24hPct,
-      volume24hUsd: pool.volume24hUsd,
-      reserveUsd: pool.reserveUsd,
-      trades24h: pool.trades24h ?? null,
-      fdvUsd: pool.fdvUsd ?? null,
-    },
-  }
 }
 
 function PoolRow({

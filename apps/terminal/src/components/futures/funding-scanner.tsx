@@ -160,6 +160,10 @@ export type InterestReading = { value: number; change24h: number | null }
  * By venue as well as by pair: two venues both list BTC-USDT-USDT and their
  * marks differ, so a lookup by pair alone would price one venue's contracts at
  * the other one's mark.
+ *
+ * With `history` the figures come first and the 24h change after them. The
+ * change is a request of its own per contract, and a list that waited for the
+ * last of those held back numbers it already had.
  */
 export function useInterestReadings(
   venues: Array<FuturesVenue>,
@@ -170,6 +174,8 @@ export function useInterestReadings(
   /** Venues that were asked and publish no open interest at all. */
   silent: Array<{ market: string; label: string }>
   isPending: boolean
+  /** The figures are in and the change over the day is still on its way. */
+  isChangePending: boolean
 } {
   const pairsByMarket = useMemo(() => {
     const map: Record<string, Array<string>> = {}
@@ -179,7 +185,12 @@ export function useInterestReadings(
     return map
   }, [targets])
 
-  const { data, isPending } = useOpenInterest(venues, pairsByMarket, history)
+  const figures = useOpenInterest(venues, pairsByMarket)
+  const changes = useOpenInterest(venues, pairsByMarket, history)
+  // The second answer holds the first one too.
+  const data = changes.data ?? figures.data
+  const isPending = data === undefined
+  const isChangePending = history && !isPending && changes.isPending
 
   return useMemo(() => {
     const marks = new Map<string, number>()
@@ -210,8 +221,9 @@ export function useInterestReadings(
           !result.supported && (pairsByMarket[result.market]?.length ?? 0) > 0,
       ),
       isPending: targets.length > 0 && isPending,
+      isChangePending,
     }
-  }, [data, isPending, pairsByMarket, targets])
+  }, [data, isPending, isChangePending, pairsByMarket, targets])
 }
 
 /**

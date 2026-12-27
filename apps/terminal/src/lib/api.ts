@@ -27,8 +27,10 @@ import {
   APP_SERVER_CREDENTIALS,
   authClient,
   clearStoredAuthToken,
+  getStoredAuthToken,
   hasAppServer,
 } from '@/lib/auth-client'
+import { createSessionTokenCache } from '@/lib/session-token'
 import { refuseSignedOutWrite } from '@/lib/signed-out-write'
 import { isDomainSyncEnabled } from '@/lib/sync/sync-preferences'
 import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
@@ -55,38 +57,25 @@ const getAppServerUrl = () =>
 export const appServerUrl = getAppServerUrl()
 
 // ---------------------------------------------------------------------------
-// Session token cache — deduplicates concurrent getSession() calls and caches
-// the token for 60 seconds, eliminating redundant /api/auth/get-session
-// roundtrips during startup and normal operation.
+// Session token: see `session-token.ts` for what is remembered and for whom.
 // ---------------------------------------------------------------------------
 
-let cachedToken: string | null = null
-let cacheExpiry = 0
-let inflightPromise: Promise<string | null> | null = null
+const sessionToken = createSessionTokenCache({
+  heldToken: getStoredAuthToken,
+  ask: async () => {
+    const result = await authClient.getSession()
+    if (result.error) throw result.error
+    return result.data?.session?.token ?? null
+  },
+})
 
 export async function getSessionToken(): Promise<string | null> {
   if (!hasAppServer) return null
-  if (cachedToken && Date.now() < cacheExpiry) return cachedToken
-  if (inflightPromise) return inflightPromise
-  inflightPromise = authClient
-    .getSession()
-    .then((result) => {
-      cachedToken = result.data?.session?.token ?? null
-      cacheExpiry = Date.now() + 60_000
-      inflightPromise = null
-      return cachedToken
-    })
-    .catch(() => {
-      inflightPromise = null
-      return null
-    })
-  return inflightPromise
+  return sessionToken.get()
 }
 
 export function clearSessionCache(): void {
-  cachedToken = null
-  cacheExpiry = 0
-  inflightPromise = null
+  sessionToken.clear()
 }
 
 // ---------------------------------------------------------------------------

@@ -42,7 +42,10 @@ import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { CalendarDay } from '@/components/equities/calendar-day'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
-import { useEconomicCalendar } from '@/hooks/use-economic-calendar'
+import {
+  DEFAULT_ECONOMIC_DAYS,
+  useEconomicCalendar,
+} from '@/hooks/use-economic-calendar'
 import { splitCountdown } from '@/lib/equities/session'
 import {
   ECONOMIC_ZONE,
@@ -60,7 +63,7 @@ const SCOPES: ReadonlyArray<ScopeId> = ['week', 'fortnight', 'month']
 
 const SCOPE_DAYS: Record<ScopeId, number> = {
   week: 7,
-  fortnight: 14,
+  fortnight: DEFAULT_ECONOMIC_DAYS,
   month: 31,
 }
 

@@ -52,6 +52,15 @@ describe('appServerFetch', () => {
     expect(sent.has(CLIENT_VERSION_HEADER)).toBe(false)
   })
 
+  // Nor is a JSON content type, and a read has no body for it to describe.
+  test('names a content type for what is written, never for a read', async () => {
+    const headers = { 'Content-Type': 'application/json' }
+    await appServerFetch(URL_, { headers })
+    expect(sent.has('Content-Type')).toBe(false)
+    await appServerFetch(URL_, { headers, method: 'POST', body: '{}' })
+    expect(sent.get('Content-Type')).toBe('application/json')
+  })
+
   test('hears "too old" and still hands the answer on', async () => {
     answer = () =>
       Response.json(

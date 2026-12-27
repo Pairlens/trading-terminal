@@ -51,7 +51,6 @@ import {
   FundingTimeLeft,
   NullGlyph,
   VenueErrors,
-  answeringVenues,
   joinVenueNames,
   perpVenueName,
   ratePercent,
@@ -68,6 +67,11 @@ import {
   SkeletonStatus,
   useGhostBases,
 } from './funding-skeletons'
+import {
+  LEADING_ROWS,
+  interestTargetOf,
+  leadingCells,
+} from './interest-targets'
 import type { InterestReading } from './funding-scanner'
 import type { FundingCell, FundingRow } from '@/lib/futures/funding-rows'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
@@ -76,22 +80,7 @@ import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { fundingHistoryKey } from '@/hooks/use-funding-rates'
 import { useFittingColumns, useRoom } from '@/hooks/use-room'
 import { formatCompactUsd } from '@/lib/format-price'
-import {
-  primaryCell,
-  sortRowsByVenue,
-  widestSpread,
-} from '@/lib/futures/funding-rows'
-
-/**
- * Rows the pane asks open interest for, and the rows "Widest spread" is picked
- * from.
- *
- * Most venues answer open interest one contract per call, so the figure is
- * for the part of the board that is read, not for the few hundred contracts
- * below it. The same line keeps the widest spread honest: across the whole
- * universe it is always some contract with a thousand dollars open.
- */
-const LEADING_ROWS = 20
+import { sortRowsByVenue, widestSpread } from '@/lib/futures/funding-rows'
 
 /** The least a venue's cell is worth in a board that stands beside another. */
 const MIN_CELL_PX = 104
@@ -193,22 +182,12 @@ export function FundingMatrixPane() {
 
   // Open interest is asked of the one venue each asset's basis is read from,
   // so a row costs one call instead of one per column.
-  const interestCells = useMemo(() => {
-    const order = answeringVenues(results).map((result) => result.market)
-    const out = new Map<string, FundingCell>()
-    for (const row of ordered.slice(0, LEADING_ROWS)) {
-      const cell = primaryCell(row, order)
-      if (cell) out.set(row.base, cell)
-    }
-    return out
-  }, [ordered, results])
+  const interestCells = useMemo(
+    () => leadingCells(ordered.slice(0, LEADING_ROWS), results, LEADING_ROWS),
+    [ordered, results],
+  )
   const interestTargets = useMemo(
-    () =>
-      [...interestCells.values()].map((cell) => ({
-        market: cell.market,
-        pair: cell.pair,
-        ...(cell.markPrice !== undefined ? { mark: cell.markPrice } : {}),
-      })),
+    () => [...interestCells.values()].map(interestTargetOf),
     [interestCells],
   )
   const { readings, isPending: interestPending } = useInterestReadings(

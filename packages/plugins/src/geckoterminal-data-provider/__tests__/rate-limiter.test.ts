@@ -319,6 +319,79 @@ describe('createRequestLimiter', () => {
     ])
   })
 
+  it('keeps the burst for what somebody is looking at', async () => {
+    const clock = virtualClock()
+    const limiter = createRequestLimiter({
+      capacity: 25,
+      windowMs: 60_000,
+      burst: 2,
+      minSpacingMs: 1_200,
+      now: clock.now,
+      delay: clock.delay,
+    })
+    const at: Array<[string, number]> = []
+    const ask = (name: string, priority?: 'high' | 'low') =>
+      limiter.acquire(priority).then(() => {
+        at.push([name, clock.time - 1_000_000])
+      })
+    await Promise.all([
+      ask('a chain', 'low'),
+      ask('the map'),
+      ask('the pool', 'high'),
+    ])
+    expect(at).toEqual([
+      ['the pool', 0],
+      ['the map', 0],
+      ['a chain', 1_200],
+    ])
+  })
+
+  it('cuts a sweep s wait short for a caller that need not wait', async () => {
+    // The order a cold board really asks in: the map and the rail together,
+    // and the pool only once the map has picked it.
+    let t = 1_000_000
+    const timers: Array<{ at: number; go: () => void }> = []
+    const limiter = createRequestLimiter({
+      capacity: 25,
+      windowMs: 60_000,
+      burst: 2,
+      minSpacingMs: 1_200,
+      now: () => t,
+      delay: (ms) =>
+        new Promise((go) => {
+          timers.push({ at: t + ms, go })
+        }),
+    })
+    const settle = async () => {
+      for (let i = 0; i < 20; i += 1) await Promise.resolve()
+    }
+    const passTo = async (to: number) => {
+      t = to
+      for (const timer of timers.splice(0)) {
+        if (timer.at <= t) timer.go()
+        else timers.push(timer)
+      }
+      await settle()
+    }
+
+    const served: Array<string> = []
+    void limiter.acquire().then(() => served.push('the map'))
+    void limiter.acquire('low').then(() => served.push('a chain'))
+    await settle()
+    expect(served).toEqual(['the map'])
+
+    await passTo(1_000_300)
+    void limiter.acquire('high').then(() => served.push('the pool'))
+    await settle()
+    expect(served).toEqual(['the map', 'the pool'])
+
+    // The chain keeps its gap, measured from the request that went before it.
+    await passTo(1_001_200)
+    expect(served).toEqual(['the map', 'the pool'])
+    await passTo(1_001_500)
+    expect(served).toEqual(['the map', 'the pool', 'a chain'])
+  })
+
   it('keeps arrival order inside a priority', async () => {
     const clock = virtualClock()
     const limiter = limiterOn(clock)

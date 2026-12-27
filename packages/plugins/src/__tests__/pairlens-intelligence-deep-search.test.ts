@@ -161,3 +161,43 @@ describe('deep-search consent gate', () => {
     expect(result.items[0]?.kind).toBe('cex-pair')
   })
 })
+
+describe('the list of pairs', () => {
+  const discover = (
+    plugin: Awaited<ReturnType<typeof pluginWithGate>>,
+    params: Record<string, unknown>,
+  ) =>
+    plugin.execute({
+      capability: 'market-data:discovery',
+      params,
+      context,
+    }) as Promise<{ items: Array<{ symbol: string }>; total: number }>
+
+  const rows = [
+    { symbol: 'BTC-USDT', assetClass: 'crypto', categories: ['store'] },
+    { symbol: 'AAPL', assetClass: 'stocks', categories: [] },
+  ]
+
+  test('panels that each want a part of it share one request', async () => {
+    const plugin = await pluginWithGate(() => true)
+    responder = () => Response.json(rows)
+    const [crypto, stocks, watched] = await Promise.all([
+      discover(plugin, { assetClass: 'crypto' }),
+      discover(plugin, { assetClass: 'stocks' }),
+      discover(plugin, { symbols: 'AAPL' }),
+    ])
+    expect(crypto.items.map((i) => i.symbol)).toEqual(['BTC-USDT'])
+    expect(stocks.items.map((i) => i.symbol)).toEqual(['AAPL'])
+    expect(watched.items.map((i) => i.symbol)).toEqual(['AAPL'])
+    expect(fetchCalls).toEqual(['https://api.example.test/api/instruments'])
+  })
+
+  test('one that failed is asked for again', async () => {
+    const plugin = await pluginWithGate(() => true)
+    await discover(plugin, { symbols: 'AAPL' })
+    responder = () => Response.json(rows)
+    const { total } = await discover(plugin, {})
+    expect(total).toBe(2)
+    expect(fetchCalls).toHaveLength(2)
+  })
+})

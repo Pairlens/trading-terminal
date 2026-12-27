@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 5
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 27 DEC 2026
 readTime: 15 min read
 ---
 
@@ -122,14 +122,16 @@ time. The pool's own address links to the block explorer.
 
 Fields nobody publishes are left out rather than filled with dashes.
 
-### Why the board takes a few seconds
+### Why the board can take a few seconds
 
 On-chain data comes from public APIs with tight free-tier limits, shared with
 whatever your charts are already polling. Pairlens paces itself inside that
 budget rather than bursting through it and taking a rate limit that would knock
 out your chart too.
 
-So the board fills in progressively: the pool you are looking at jumps the queue,
+So Discovery asks for this board in the background, while you are still reading
+another one, and it is usually filled in by the time you open it. When you get
+there first it fills in progressively: the pool you are looking at jumps the queue,
 the chain rail fills one chain at a time, the map draws its first page as soon as
 it lands, and the last ranking is cached so your next visit paints instantly
 while a fresh copy loads behind it. Panels waiting on data draw their own shape
