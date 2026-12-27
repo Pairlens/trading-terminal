@@ -246,6 +246,12 @@ const RENDER_COUNTER_SCRIPT = `(function(){
   } catch (e) {}
 })()`
 
+/** The web terminal, as a search engine and a shared link know it. */
+const HOSTED_AT = 'https://terminal.pairlens.finance/'
+const SHARE_PICTURE = 'https://pairlens.finance/og.png'
+const ABOUT =
+  'Live charts, order books and your own AI for crypto, US stocks, futures, predictions, memecoins and NFTs. Free, in your browser, with no account needed.'
+
 export const Route = createRootRouteWithContext<RouterContext>()({
   ssr: false,
   head: () => ({
@@ -276,8 +282,26 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       {
         title: 'Pairlens Terminal',
       },
+      // For a search engine, and for the card under a link somebody shares. Every
+      // address answers with this same page, so it speaks for the whole terminal.
+      { name: 'description', content: ABOUT },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:site_name', content: 'Pairlens' },
+      { property: 'og:title', content: 'Pairlens Terminal' },
+      { property: 'og:description', content: ABOUT },
+      { property: 'og:image', content: SHARE_PICTURE },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:site', content: '@pairlens' },
     ],
     links: [
+      {
+        // Thousands of addresses, one per market, and the same empty page for
+        // whoever does not run it. One of them is enough in a search engine.
+        rel: 'canonical',
+        href: HOSTED_AT,
+      },
       {
         rel: 'stylesheet',
         href: appCss,

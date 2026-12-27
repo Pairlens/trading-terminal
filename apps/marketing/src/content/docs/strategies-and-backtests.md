@@ -1,5 +1,6 @@
 ---
 title: Strategies and backtesting
+searchTitle: Backtest a trading strategy in Python
 description: Turn an indicator into something that trades, replay it against history with next-bar fills, and read the report honestly.
 group: traders
 parent: python-scripts

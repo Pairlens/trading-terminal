@@ -318,19 +318,17 @@ export const krakenFuturesCcxtVenue: CcxtFuturesVenueConfig = {
  */
 async function krakenFuturesOpenInterest(
   exchange: CcxtFuturesExchangeLike,
-  symbols: Array<string>,
 ): Promise<Array<Record<string, unknown>>> {
   if (!exchange.fetchFundingRates) return []
-  const raw = await exchange.fetchFundingRates(symbols)
+  const raw = await exchange.fetchFundingRates()
   const rows =
     raw && typeof raw === 'object'
       ? Object.values(raw as Record<string, Record<string, unknown>>)
       : []
-  const wanted = new Set(symbols)
   const out: Array<Record<string, unknown>> = []
   for (const row of rows) {
     const symbol = typeof row['symbol'] === 'string' ? row['symbol'] : ''
-    if (!symbol || !wanted.has(symbol)) continue
+    if (!symbol) continue
     const info = (row['info'] ?? {}) as Record<string, unknown>
     const amount = numberOf(info['openInterest'])
     if (amount === null) continue

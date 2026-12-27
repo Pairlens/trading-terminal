@@ -14,7 +14,7 @@
  * be summed over the pools the provider sampled, and the subtitle switches to
  * say so rather than presenting a top-20 sum as a chain's whole day.
  */
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { Link2, Plus } from 'lucide-react'
@@ -31,11 +31,9 @@ import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { ShareBar } from '@/components/dex/dex-pane-primitives'
 import { PacedNote } from '@/components/dex/dex-skeletons'
-import { useChainGas, useDexChains } from '@/hooks/use-dex-chains'
-import { useChainStats } from '@/hooks/use-pool-stats'
+import { useChainRail } from '@/hooks/use-dex-board'
 import { useRoom } from '@/hooks/use-room'
 import { useSlowLoad } from '@/hooks/use-slow-load'
-import { useDexDiscoveryStore } from '@/lib/dex/discovery-store'
 import { formatCompactUsd } from '@/lib/format-price'
 
 /** What one chain takes at full size, in px. */
@@ -43,49 +41,8 @@ const ROOMY_ROW = 122
 
 export function ChainsPane() {
   const { t } = useTranslation()
-  const rows = useDexChains()
-  const chain = useDexDiscoveryStore((s) => s.chain)
-  const setChain = useDexDiscoveryStore((s) => s.setChain)
-
-  const connected = useMemo(() => rows.filter((r) => r.connected), [rows])
-  const markets = useMemo(() => connected.map((r) => r.market), [connected])
-  const displayNames = useMemo(
-    () =>
-      Object.fromEntries(
-        connected.map((r) => [r.market, r.displayName]),
-      ) as Record<string, string>,
-    [connected],
-  )
-
-  // The board opens on a chain rather than on nothing: the first connected
-  // one, which is also what the pool map needs before it can rank anything.
-  const firstConnected = connected[0]?.market ?? null
-
-  // The selected chain leads the sweep. Its aggregate is summed from the same
-  // listing page the pool map is already fetching for it, so the two collapse
-  // into one request and the row the reader is looking at fills first rather
-  // than last.
-  //
-  // `?? firstConnected` is doing real work: the selection is not persisted, so
-  // on a cold board `chain` is null for the first render and the effect below
-  // fills it on the second. React Query keeps the queryFn a fetch started
-  // with, so a lead named one render late is a lead that never applies, and
-  // the row the reader lands on would queue with the rest of the sweep. The
-  // board opens on the first connected chain; naming it here is the same
-  // answer the effect is about to reach.
-  const {
-    byMarket,
-    pendingMarkets,
-    error: statsError,
-    throttled,
-  } = useChainStats(markets, displayNames, {
-    leadMarket: chain ?? firstConnected,
-  })
-  const { gweiByMarket } = useChainGas(rows)
-
-  useEffect(() => {
-    if (chain === null && firstConnected) setChain(firstConnected)
-  }, [chain, firstConnected, setChain])
+  const { rows, chain, setChain, stats, gweiByMarket } = useChainRail()
+  const { byMarket, pendingMarkets, error: statsError, throttled } = stats
 
   const peakVolume = useMemo(() => {
     let peak = 0

@@ -178,6 +178,41 @@ test('a daily loss limit is a share of the portfolio', async ({
   expect(okx.orders).toHaveLength(1)
 })
 
+// The limit used to stay in the window it was set in, and the next order from
+// the other one wrote its own over it: no limit.
+test('a limit holds in every open window', async ({ page, context }) => {
+  const okx = await fakeOkx(context)
+  await page.goto('/spot/okx/BTC-USDT')
+  await connect(page, 'Paper')
+  const other = await context.newPage()
+  await other.goto('/spot/okx/BTC-USDT')
+  const amount = other.getByLabel('Amount', { exact: true })
+  await expect(amount).toBeVisible()
+
+  // Not by its shortcut: that is another key on a Mac, which WebKit says it is.
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Settings' }).click()
+  const settings = page.getByRole('dialog').last()
+  await settings.getByText(/^Risk/).first().click()
+  await settings
+    .getByRole('radiogroup', { name: 'Max trades' })
+    .getByText('Block all orders')
+    .click()
+
+  await other.bringToFront()
+  await amount.fill('600')
+  await confirm(other, /^Buy BTC/)
+  await expect.poll(() => okx.orders).toHaveLength(1)
+  const saved = () =>
+    page.evaluate(() =>
+      JSON.parse(localStorage.getItem('pairlens:risk-config')!),
+    )
+  await expect.poll(saved).toMatchObject({
+    dailyTradesAction: 'block_all',
+    dailyTradeCount: 1,
+  })
+})
+
 // One key opens spot and futures, and at OKX both are the same money.
 test('the money of one account counts once', async ({ page, context }) => {
   await fakeOkx(context)

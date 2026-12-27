@@ -1,5 +1,6 @@
 ---
 title: Glossary
+searchTitle: Trading glossary
 description: 'Two lists: the words Pairlens uses in a particular way, and the ordinary trading vocabulary the rest of the docs assume. Start with the second one if you are new.'
 group: reference
 order: 1

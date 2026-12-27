@@ -41,6 +41,8 @@
  * one round trip instead of four.
  */
 
+import { isCorsConstrained } from '@pairlens/market-engine/platform'
+import { SharedReads } from '../lib/shared-reads'
 import { fromFuturesSymbol, toFuturesSymbol } from './futures-symbols'
 import type {
   FundingHistoryPoint,
@@ -189,10 +191,11 @@ export class CcxtFundingProvider {
     string,
     { at: number; value: FundingSnapshotResponse }
   >()
-  private readonly openInterest = new Map<
-    string,
-    { at: number; value: OpenInterestResponse }
-  >()
+  /** The whole venue in one call, for those that answer that way. */
+  private readonly interestOfVenue: SharedReads<Array<Record<string, unknown>>>
+  /** One contract per call, for those that do not. */
+  private readonly interestOf: SharedReads<Record<string, unknown>>
+  private readonly interestChangeOf: SharedReads<number | null>
   private readonly history = new Map<
     string,
     { at: number; value: FundingHistoryResponse }
@@ -204,7 +207,11 @@ export class CcxtFundingProvider {
   constructor(
     private readonly venue: CcxtFuturesVenueConfig,
     private readonly now: () => number = Date.now,
-  ) {}
+  ) {
+    this.interestOfVenue = new SharedReads(OI_TTL_MS, now)
+    this.interestOf = new SharedReads(OI_TTL_MS, now)
+    this.interestChangeOf = new SharedReads(OI_TTL_MS, now)
+  }
 
   async handle(
     exchange: CcxtFuturesExchangeLike,
@@ -395,20 +402,15 @@ export class CcxtFundingProvider {
       .map(toFuturesSymbol)
       .filter((symbol) => !hasMarkets(exchange) || marketOf(exchange, symbol))
       .slice(0, MAX_OI_SYMBOLS)
-    const key = `${request.history ? 'h' : 'c'}:${symbols.slice().sort().join(',')}`
-    const hit = this.openInterest.get(key)
-    if (hit && this.now() - hit.at < OI_TTL_MS) return hit.value
 
     const rows = await this.readOpenInterest(exchange, symbols)
     if (rows === null) {
-      const value: OpenInterestResponse = {
+      return {
         market: this.venue.marketId,
         entries: [],
         supported: false,
         ts: this.now(),
       }
-      this.openInterest.set(key, { at: this.now(), value })
-      return value
     }
 
     const entries: Array<OpenInterestEntry> = []
@@ -419,36 +421,52 @@ export class CcxtFundingProvider {
     if (request.history) {
       await this.attachChange(exchange, entries)
     }
-    const value: OpenInterestResponse = {
+    return {
       market: this.venue.marketId,
       entries,
       supported: true,
       ts: this.now(),
     }
-    this.openInterest.set(key, { at: this.now(), value })
-    return value
   }
 
-  /** Rows, or null when the venue publishes no open interest at all. */
+  /**
+   * Rows, or null when the venue publishes no open interest at all.
+   *
+   * Three panes of the perps board ask at the same moment, each about contracts
+   * of its own. A venue that answers for all of them in one call is asked once
+   * and everybody takes their rows out of that; one that answers per contract
+   * is asked once per contract, whoever wants it.
+   */
   private async readOpenInterest(
     exchange: CcxtFuturesExchangeLike,
     symbols: Array<string>,
   ): Promise<Array<Record<string, unknown>> | null> {
-    if (this.venue.openInterestFallback) {
-      return this.venue.openInterestFallback(exchange, symbols)
-    }
-    if (exchange.has['fetchOpenInterests'] && exchange.fetchOpenInterests) {
-      const all = asRows(await exchange.fetchOpenInterests(symbols))
+    const readAll = this.venueWideInterest(exchange)
+    if (readAll) {
       const wanted = new Set(symbols)
+      const all = await this.interestOfVenue.read('*', readAll)
       return all.filter((row) => wanted.has(str(row['symbol'])))
     }
     if (exchange.has['fetchOpenInterest'] && exchange.fetchOpenInterest) {
       const fetchOne = exchange.fetchOpenInterest.bind(exchange)
       return settledRows(
         await mapWithConcurrency(symbols, REQUEST_CONCURRENCY, (symbol) =>
-          fetchOne(symbol),
+          this.interestOf.read(symbol, () => fetchOne(symbol)),
         ),
       )
+    }
+    return null
+  }
+
+  /** The one call that covers every contract, where the venue has one. */
+  private venueWideInterest(
+    exchange: CcxtFuturesExchangeLike,
+  ): (() => Promise<Array<Record<string, unknown>>>) | null {
+    const { openInterestFallback } = this.venue
+    if (openInterestFallback) return () => openInterestFallback(exchange)
+    if (exchange.has['fetchOpenInterests'] && exchange.fetchOpenInterests) {
+      const fetchAll = exchange.fetchOpenInterests.bind(exchange)
+      return async () => asRows(await fetchAll())
     }
     return null
   }
@@ -471,30 +489,21 @@ export class CcxtFundingProvider {
     ) {
       return
     }
+    // Not worth asking: the answer would come back and the browser would keep
+    // it, after it held up the reads that do work.
+    if (this.venue.openInterestHistoryWithoutCors && isCorsConstrained()) return
+
     const fetchHistory = exchange.fetchOpenInterestHistory.bind(exchange)
     // 25 hourly buckets: the oldest is a shade over 24h back, so the first and
     // last samples bracket the window even when the venue drops a bucket.
     const since = this.now() - 25 * 3_600_000
-    const changes = await mapWithConcurrency(
-      entries,
-      REQUEST_CONCURRENCY,
-      async (entry) => {
-        const rows = asRows(
-          await fetchHistory(toFuturesSymbol(entry.pair), '1h', since, 25),
-        )
-        return { pair: entry.pair, change: changeOverSeries(rows) }
-      },
-    )
-    const byPair = new Map<string, number>()
-    for (const result of changes) {
-      if (result.status !== 'fulfilled') continue
-      if (result.value.change === null) continue
-      byPair.set(result.value.pair, result.value.change)
-    }
-    for (const entry of entries) {
-      const change = byPair.get(entry.pair)
-      if (change !== undefined) entry.change24h = change
-    }
+    await mapWithConcurrency(entries, REQUEST_CONCURRENCY, async (entry) => {
+      const symbol = toFuturesSymbol(entry.pair)
+      const change = await this.interestChangeOf.read(symbol, async () =>
+        changeOverSeries(asRows(await fetchHistory(symbol, '1h', since, 25))),
+      )
+      if (change !== null) entry.change24h = change
+    })
   }
 
   // ── History ────────────────────────────────────────────────────────────

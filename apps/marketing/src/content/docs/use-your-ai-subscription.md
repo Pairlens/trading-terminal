@@ -1,5 +1,6 @@
 ---
 title: Use your AI subscription
+searchTitle: Can I use my ChatGPT or Claude plan?
 description: Whether a ChatGPT, Claude, Grok or Gemini plan can power the Pairlens assistant, vendor by vendor, with the route that works today for each.
 group: traders
 parent: ai-copilot

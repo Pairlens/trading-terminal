@@ -44,24 +44,15 @@ import {
   useOpenContract,
 } from './funding-scanner'
 import { FundingExtremesSkeleton, SkeletonStatus } from './funding-skeletons'
+import { extremeCandidates, interestTargetOf } from './interest-targets'
 import type { FundingExtreme } from '@/lib/futures/funding-rows'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { percentileOf } from '@/lib/futures/funding-math'
-import { rankedExtremes } from '@/lib/futures/funding-rows'
 import {
   fundingHistoryKey,
   useFundingHistories,
 } from '@/hooks/use-funding-rates'
-
-/**
- * Contracts taken from each end of the board.
- *
- * Sixteen candidates is the whole cost model of this pane: one 30-day history
- * and one open-interest read each, both bounded and both paced. Widening it is
- * a REST bill, not a layout change.
- */
-const PER_SIDE = 8
 
 /**
  * Open interest a contract needs before its funding is worth ranking, in USD.
@@ -82,15 +73,10 @@ export function FundingExtremesPane() {
   const { venues, rows, isPending, isSettling, errors } = useFundingScanner()
   const openContract = useOpenContract()
 
-  const candidates = useMemo(() => rankedExtremes(rows, PER_SIDE), [rows])
+  const candidates = useMemo(() => extremeCandidates(rows), [rows])
 
   const contracts = useMemo(
-    () =>
-      candidates.map(({ cell }) => ({
-        market: cell.market,
-        pair: cell.pair,
-        ...(cell.markPrice !== undefined ? { mark: cell.markPrice } : {}),
-      })),
+    () => candidates.map(({ cell }) => interestTargetOf(cell)),
     [candidates],
   )
   // No `history` pass: this read is a floor test, and the 24h change it would

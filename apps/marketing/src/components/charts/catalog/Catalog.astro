@@ -17,6 +17,7 @@ import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
 import { HEX } from '@/components/plugin/page'
+import { breadcrumbJsonLd } from '@/lib/seo'
 import { SITE } from '@/lib/site'
 import Box from '../Box.astro'
 import GetIt from '../GetIt.astro'
@@ -47,19 +48,10 @@ const own = `/og${page.path}.png`
 const at = (path: string) => new URL(path, Astro.site).href
 
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { name: 'Charts', path: '/charts/' },
-      { name: page.name, path: `${page.path}/` },
-    ].map(({ name, path }, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name,
-      item: at(path),
-    })),
-  },
+  breadcrumbJsonLd([
+    { name: 'Charts', path: '/charts' },
+    { name: page.name, path: page.path },
+  ]),
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -72,7 +64,7 @@ const jsonLd = [
         '@type': 'ListItem',
         position: index + 1,
         name,
-        url: at(`${page.path}/#${slug}`),
+        url: at(`${page.path}#${slug}`),
       })),
   },
 ]

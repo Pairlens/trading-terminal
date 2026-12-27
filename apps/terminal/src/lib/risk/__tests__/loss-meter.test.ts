@@ -6,6 +6,7 @@ import type { MeteredTrade } from '../loss-meter'
 import type { PortfolioReading } from '../portfolio-share'
 
 const loss = (more?: Partial<MeteredTrade>): MeteredTrade => ({
+  id: 'order-1:1',
   realized: -10,
   cost: 100,
   leverage: 1,
@@ -31,7 +32,7 @@ function meter(
         asked.push(`${trade.scope} ${trade.pair}`)
         return read(trade)
       },
-      count: (percent, mode) =>
+      count: (percent, { mode }) =>
         counted.push([Math.round(percent * 100) / 100, mode]),
       gatherMs: 1,
       readLimitMs: 20,

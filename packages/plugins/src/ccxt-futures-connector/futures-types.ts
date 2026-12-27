@@ -176,7 +176,7 @@ export type CcxtFuturesVenueConfig = CcxtVenueConfig & {
   /**
    * Open interest for venues ccxt gives no `fetchOpenInterest*` method.
    *
-   * Returns rows in ccxt's own open-interest shape (`symbol`,
+   * Every contract of the venue, in ccxt's own open-interest shape (`symbol`,
    * `openInterestAmount`, `openInterestValue`, `timestamp`) so the caller has
    * one mapping path. Kraken Futures is the case it exists for: its ticker
    * payload carries `openInterest` on every contract and ccxt parses those
@@ -184,8 +184,13 @@ export type CcxtFuturesVenueConfig = CcxtVenueConfig & {
    */
   openInterestFallback?: (
     exchange: CcxtFuturesExchangeLike,
-    symbols: Array<string>,
   ) => Promise<Array<Record<string, unknown>>>
+  /**
+   * The venue serves its open-interest series from an address that sends no
+   * `Access-Control-Allow-Origin`, although the rest of its public REST does.
+   * A browser would wait for the answer and then not be allowed to read it.
+   */
+  openInterestHistoryWithoutCors?: boolean
   /**
    * Mark and index prices, keyed by ccxt symbol, for venues whose funding rows
    * carry neither.

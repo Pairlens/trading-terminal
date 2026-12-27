@@ -37,15 +37,22 @@ export const CLIENT_SURFACE = clientSurface(import.meta.env.DEV, isStandalone)
  * public data is never refused, and the header would cost it a preflight.
  */
 function concernsAccount(headers: Headers, method: string): boolean {
-  return headers.has('Authorization') || !/^(GET|HEAD)$/i.test(method)
+  return headers.has('Authorization') || !isRead(method)
 }
+
+const isRead = (method: string): boolean => /^(GET|HEAD)$/i.test(method)
 
 export async function appServerFetch(
   input: string | URL | Request,
   init: RequestInit = {},
 ): Promise<Response> {
   const headers = new Headers(init.headers)
-  if (concernsAccount(headers, init.method ?? 'GET')) {
+  const method = init.method ?? 'GET'
+  // A read has no body to name the type of, and naming one anyway is not free:
+  // `application/json` is what turns a public read into two trips, one to ask
+  // the server whether the header is welcome and one for the answer.
+  if (isRead(method)) headers.delete('Content-Type')
+  if (concernsAccount(headers, method)) {
     headers.set(
       CLIENT_VERSION_HEADER,
       clientVersionHeader(CLIENT_SURFACE, BUILD_VERSION),

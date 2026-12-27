@@ -39,6 +39,7 @@ const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
 <SiteLayout
   title={title}
   description={description}
+  image="/og/licensing.png"
   jsonLd={faqJsonLd(FAQ)}
   themeColor="#ddb049"
 >
@@ -47,7 +48,7 @@ const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
       <SiteHeader />
       <div class="lic-hero">
         <h1 class={type.heading}>
-          <Bubble>What license does Pairlens use?</Bubble>
+          <Bubble>What license does Pairlens use?</Bubble>{' '}
           <a class={cx(type.answer, 'lic-name')} href={LICENSE}
             >The Functional<br /> Source License.</a
           >

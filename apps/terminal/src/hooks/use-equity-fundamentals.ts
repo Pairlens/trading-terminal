@@ -65,6 +65,9 @@ export function useCompanyOverview(symbol: string): {
   return { data, isLoading, unavailable: reasonOf(error) }
 }
 
+/** Today: what the earnings calendar opens on. */
+export const DEFAULT_EARNINGS_DAYS = 1
+
 export function useEarningsCalendar(options?: {
   days?: number
   symbols?: Array<string>

@@ -1,5 +1,6 @@
 ---
 title: CLI reference
+searchTitle: Command line for crypto trading
 description: Candles, tickers, order books, signals, and orders from the command line, using the same connectors and strategy engine as the terminal.
 group: builders
 order: 3

@@ -1,11 +1,12 @@
 ---
 title: Market discovery
+searchTitle: 'Find markets: search and watchlists'
 description: How to find something to trade among tens of thousands of markets. Search, watchlists, the per-asset-class Discovery boards, new listings, and the one privacy switch worth knowing about.
 group: traders
 parent: market-data
 order: 5
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 27 DEC 2026
 readTime: 9 min read
 ---
 
@@ -91,6 +92,20 @@ it is whether the market is even open.
 
 The **Spot** board carries an exchange button in the top bar. Spot rows are
 priced and opened on whichever exchange you last picked there.
+
+### Boards load before you open them
+
+While you read one board, Pairlens asks for the others in the background, one at
+a time and slowest first, so On-chain and Perps are filled in when you get there.
+It starts a few seconds after the page has settled and goes round again every nine
+minutes. Resting the pointer on a tab moves that board to the front.
+
+It asks only for the panels you have on each board, from the same providers and
+inside the same limits the panels themselves keep to, and it steps aside for
+whatever you are looking at. It stops while the window is hidden. NFTs are asked
+for only when you reach for their tab, because a free OpenSea key has a small
+hourly allowance. If your browser is set to save data, nothing is loaded until you
+reach for a tab.
 
 ## Watchlists
 

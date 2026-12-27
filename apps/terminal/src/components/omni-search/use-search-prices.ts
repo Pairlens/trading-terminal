@@ -12,10 +12,7 @@ import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
-import {
-  EMPTY_SNAPSHOTS,
-  useBulkTickerSnapshots,
-} from '@/hooks/use-bulk-ticker-quotes'
+import { useBulkTickers } from '@/hooks/use-bulk-ticker-quotes'
 import { useOnline } from '@/hooks/use-online'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { entryToMarketRef } from '@/lib/market-ref/entry'
@@ -45,7 +42,7 @@ const PRICED_IN_BULK = new Set(['spot', 'perp', 'stocks'])
 export function useSearchPrices(
   marketOf?: (pair: PairEntry) => string,
 ): SearchPrices {
-  const snapshots = useBulkTickerSnapshots()
+  const { snapshots, settled } = useBulkTickers()
   const resolveMarket = usePreferredMarketResolver()
   const online = useOnline()
 
@@ -80,9 +77,9 @@ export function useSearchPrices(
         const other = quotes.get(ref.id)
         if (other) return other
       }
-      return snapshots === EMPTY_SNAPSHOTS && online ? 'waiting' : null
+      return !settled && online ? 'waiting' : null
     },
-    [refOf, byVenue, snapshots, online],
+    [refOf, byVenue, settled, online],
   )
 
   const priceAt = useCallback(

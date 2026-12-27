@@ -15,15 +15,13 @@ import { useTranslation } from 'react-i18next'
 import { Gauge } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
-import { usePluginFetch, usePluginQuery } from '@pairlens/plugin-sdk'
-import type { FearGreedResponse } from '@pairlens/shared/instrument-types'
 
 import type { FearGreedDay } from '@/lib/fear-greed'
+import { useFearGreed } from '@/components/discovery/use-fear-greed'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { classificationKey, fearGreedDays } from '@/lib/fear-greed'
 import { formatRelativeTime } from '@/lib/format-time'
-import { fetchFearGreedWithFallback } from '@/lib/public-market-data'
 
 /** Days ago, and the words for it. Oldest first, the way the bars run. */
 const AGO = [
@@ -37,14 +35,7 @@ const BAR_SHARE = 0.7
 
 export function FearGreedPane() {
   const { t } = useTranslation()
-  const apiFetch = usePluginFetch()
-
-  const { data, isLoading, error } = usePluginQuery<FearGreedResponse>({
-    queryKey: ['fear-greed'],
-    queryFn: () => fetchFearGreedWithFallback(apiFetch),
-    staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
-  })
+  const { data, isLoading, error } = useFearGreed()
 
   const days = useMemo(() => fearGreedDays(data), [data])
 

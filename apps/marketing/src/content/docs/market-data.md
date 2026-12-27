@@ -1,5 +1,6 @@
 ---
 title: Reading the market
+searchTitle: How to read live market data
 description: Underneath the chart is a live market of people buying and selling. These panels show you who is offering what, who is actually trading, and what a market order would really cost you.
 group: traders
 order: 2

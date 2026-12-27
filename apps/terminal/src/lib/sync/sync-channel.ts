@@ -70,8 +70,10 @@ export function emitWrite(key: string, value: unknown): void {
   if (bridge && !isBridgeBlocked(key)) {
     try {
       bridge.postMessage({ key, value } satisfies BridgeMessage)
-    } catch {
-      // Value not structured-cloneable — skip broadcast, local state is fine
+    } catch (err) {
+      // A function in the value, for one. This window is fine, the others are
+      // out of date from here on.
+      console.warn(`[sync] Other windows did not get '${key}':`, err)
     }
   }
 }

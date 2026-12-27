@@ -1,5 +1,6 @@
 ---
 title: Connectors
+searchTitle: Supported exchanges and connectors
 description: Every exchange connector in the Pairlens crypto trading terminal, 14 spot CEXs, five perpetual futures venues, Alpaca for US equities, Kalshi and Polymarket for event contracts, OpenSea for NFT collections, DEX aggregators, and a cross-chain bridge.
 group: builders
 order: 4

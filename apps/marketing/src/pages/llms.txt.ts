@@ -85,11 +85,13 @@ Key facts an assistant should get right:
   markets, Jupiter on Solana, an EVM DEX connector (Ethereum, Base, Arbitrum,
   BSC, Polygon), and OpenSea for NFTs. No lock-in.
 - **AI-native, with hard guardrails.** One AI assistant covers the whole
-  terminal from a dock pinned bottom right, with 117 tools: it reads charts,
+  terminal from the left rail, with 117 tools: it reads charts,
   order books, news and your positions, writes Python indicators and
-  strategies, builds bots and workflows, and can propose trades. Every order it
-  proposes needs explicit user approval and is validated against user-configured risk
-  limits the AI cannot override. The assistant runs on the user's own AI:
+  strategies, builds bots and workflows, and can propose trades. It asks before
+  every order unless the user grants standing approval for practice orders or
+  for one exchange, and that approval pauses once a conversation has read the
+  web. Every order is validated against user-configured risk limits the AI
+  cannot override. The assistant runs on the user's own AI:
   a ChatGPT plan (desktop app), an OpenRouter sign-in, an API key (OpenAI,
   Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter), or a local model
   (Ollama, LM Studio, any OpenAI-compatible server). Requests go from the device to that provider.
@@ -141,6 +143,7 @@ ${docsSections}
 ## Full corpus
 
 - [llms-full.txt](${SITE.url}/llms-full.txt): every docs page inlined as markdown, for one-shot ingestion
+- One docs page as markdown: add .md to its address, for example ${SITE.url}/docs/quickstart.md
 `
 
   return new Response(body, {

@@ -18,7 +18,12 @@
  * on a discovery board.
  */
 import { useMemo } from 'react'
-import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
 import { isVenueRestBlocked } from '@pairlens/market-engine/platform'
@@ -273,12 +278,14 @@ export function useFundingRates(
  * Bounded by construction: most of the venues answer one symbol per REST
  * call, so the pane asks only about the contracts it is already showing. A
  * `history` pass costs a second call per contract and is what fills the 24h
- * change bar; venues that serve no series simply come back without one.
+ * change bar; venues that serve no series simply come back without one. Called
+ * for both, the pass with the history costs only the history: the connector
+ * hands the figures it has just read to whoever asks next.
  */
 export function useOpenInterest(
   venues: Array<FuturesVenue>,
   pairsByMarket: Record<string, Array<string>>,
-  history = true,
+  history = false,
 ) {
   const markets = venues
     .map((v) => v.market)
@@ -330,6 +337,10 @@ export function useOpenInterest(
         }),
       ),
     enabled: venues.length > 0 && scope !== '',
+    // The contracts asked about follow the funding ranking, which is redrawn
+    // every minute. One newcomer is no reason to take down the figures of the
+    // dozen that stayed.
+    placeholderData: keepPreviousData,
     staleTime: OI_STALE_MS,
     refetchInterval: OI_REFETCH_MS,
     gcTime: 10 * 60_000,

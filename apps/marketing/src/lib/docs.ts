@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { plainMarkdown } from './plain-markdown'
 import { SITE } from './site'
 import type { Field } from '@pairlens/design-system/classes'
 import type { CollectionEntry } from 'astro:content'
@@ -86,30 +87,6 @@ export function docEditUrl(doc: Doc): string {
   return `${SITE.repo}/edit/main/apps/marketing/${path}`
 }
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
-
-/** "22 DEC 2026", as the files write it, said in full. */
-export function longDate(updated: string): string {
-  const [day, short, year] = updated.split(' ')
-  const month = MONTHS.find((name) =>
-    name.toUpperCase().startsWith(short.toUpperCase()),
-  )
-  return `${Number(day)} ${month} ${year}`
-}
-
 const COUNTED = [
   'Zero',
   'One',
@@ -128,4 +105,18 @@ const COUNTED = [
 export function readingTime(readTime: string): string {
   const minutes = Number.parseInt(readTime, 10)
   return `${COUNTED[minutes] ?? minutes} ${minutes === 1 ? 'minute' : 'minutes'} to read`
+}
+
+/** One article with its title, its description and its address on top. */
+export function docMarkdown({ id, body, data }: Doc): string {
+  return [
+    `# ${data.title}`,
+    '',
+    `> ${data.description}`,
+    '',
+    `Canonical URL: ${SITE.url}/docs/${id}`,
+    '',
+    plainMarkdown(body ?? ''),
+    '',
+  ].join('\n')
 }

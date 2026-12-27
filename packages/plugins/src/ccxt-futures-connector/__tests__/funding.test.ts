@@ -476,8 +476,8 @@ describe('open interest', () => {
   it('routes through the venue fallback where one is declared', async () => {
     const provider = new CcxtFundingProvider({
       ...VENUE,
-      openInterestFallback: async (_exchange, symbols) =>
-        symbols.map((symbol) => ({
+      openInterestFallback: async () =>
+        ['ENJ/USD:USD', 'XBT/USD:USD'].map((symbol) => ({
           symbol,
           openInterestAmount: 72_513,
           openInterestValue: 3_146.09,
@@ -488,11 +488,129 @@ describe('open interest', () => {
       pairs: ['ENJ-USD-USD'],
     })) as OpenInterestResponse
     expect(oi.supported).toBe(true)
+    expect(oi.entries).toHaveLength(1)
     expect(oi.entries[0]).toMatchObject({
       pair: 'ENJ-USD-USD',
       amount: 72_513,
       value: 3_146.09,
     })
+  })
+})
+
+describe('three panes asking for open interest at once', () => {
+  const row = (symbol: string) => ({ symbol, openInterestAmount: 100 })
+  const ask = (
+    provider: CcxtFundingProvider,
+    exchange: CcxtFuturesExchangeLike,
+    pairs: Array<string>,
+    history = false,
+  ) =>
+    provider.handle(exchange, {
+      action: 'open-interest',
+      pairs,
+      ...(history ? { history } : {}),
+    }) as Promise<OpenInterestResponse>
+
+  it('asks a venue that answers for everything once', async () => {
+    let calls = 0
+    const exchange = fakeExchange(
+      { fetchOpenInterests: true },
+      {
+        fetchOpenInterests: async () => {
+          calls += 1
+          return [row('BTC/USDT:USDT'), row('ETH/USDT:USDT')]
+        },
+      },
+    )
+    const provider = new CcxtFundingProvider(VENUE)
+    const [one, other] = await Promise.all([
+      ask(provider, exchange, ['BTC-USDT-USDT']),
+      ask(provider, exchange, ['ETH-USDT-USDT', 'BTC-USDT-USDT'], true),
+    ])
+    expect(one.entries.map((e) => e.pair)).toEqual(['BTC-USDT-USDT'])
+    expect(other.entries).toHaveLength(2)
+    await ask(provider, exchange, ['ETH-USDT-USDT'])
+    expect(calls).toBe(1)
+  })
+
+  it('asks a venue that answers one at a time once per contract', async () => {
+    const asked: Array<string> = []
+    const exchange = fakeExchange(
+      { fetchOpenInterest: true },
+      {
+        fetchOpenInterest: async (symbol: string) => {
+          asked.push(symbol)
+          return row(symbol)
+        },
+      },
+    )
+    const provider = new CcxtFundingProvider(VENUE)
+    await Promise.all([
+      ask(provider, exchange, ['BTC-USDT-USDT', 'ETH-USDT-USDT']),
+      ask(provider, exchange, ['BTC-USDT-USDT', 'SOL-USDT-USDT']),
+    ])
+    expect(asked.sort()).toEqual([
+      'BTC/USDT:USDT',
+      'ETH/USDT:USDT',
+      'SOL/USDT:USDT',
+    ])
+  })
+
+  it('asks again when the answer is old, and after a refusal', async () => {
+    let clock = 0
+    let calls = 0
+    let broken = true
+    const exchange = fakeExchange(
+      { fetchOpenInterests: true },
+      {
+        fetchOpenInterests: async () => {
+          calls += 1
+          if (broken) throw new Error('503')
+          return [row('BTC/USDT:USDT')]
+        },
+      },
+    )
+    const provider = new CcxtFundingProvider(VENUE, () => clock)
+    const pairs = ['BTC-USDT-USDT']
+    await expect(ask(provider, exchange, pairs)).rejects.toThrow('503')
+    broken = false
+    await ask(provider, exchange, pairs)
+    expect(calls).toBe(2)
+    clock = 121_000
+    await ask(provider, exchange, pairs)
+    expect(calls).toBe(3)
+  })
+
+  it('leaves out the series a browser is not allowed to read', async () => {
+    let series = 0
+    const exchange = fakeExchange(
+      { fetchOpenInterests: true, fetchOpenInterestHistory: true },
+      {
+        fetchOpenInterests: async () => [row('BTC/USDT:USDT')],
+        fetchOpenInterestHistory: async () => {
+          series += 1
+          return [row('BTC/USDT:USDT'), { openInterestAmount: 150 }]
+        },
+      },
+    )
+    const venue = { ...VENUE, openInterestHistoryWithoutCors: true }
+    const pairs = ['BTC-USDT-USDT']
+    const change = async () =>
+      (await ask(new CcxtFundingProvider(venue), exchange, pairs, true))
+        .entries[0].change24h
+
+    // The desktop app and the command line have no such rule.
+    expect(await change()).toBe(0.5)
+    const scope = globalThis as { window?: unknown }
+    const before = scope.window
+    scope.window = {}
+    try {
+      expect(await change()).toBeUndefined()
+    } finally {
+      if (before === undefined) delete scope.window
+      else scope.window = before
+    }
+    expect(series).toBe(1)
   })
 })
 

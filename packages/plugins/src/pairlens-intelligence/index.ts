@@ -6,6 +6,7 @@ import {
 } from '@pairlens/shared/billing-types'
 import { queryInstruments } from '../catalog'
 import { loadOpenAiCompatible } from '../lib/ai-sdk-lazy'
+import { SharedReads } from '../lib/shared-reads'
 import type {
   PluginExecuteParams,
   PluginInstance,
@@ -256,6 +257,9 @@ function normalizeServerInstruments(raw: Array<Instrument>): Array<Instrument> {
   })
 }
 
+/** How long the list of pairs is kept: as long as the panels that show it do. */
+const CATALOG_TTL_MS = 5 * 60_000
+
 export function createPairlensIntelligencePlugin(
   manifest: PluginManifest,
 ): PluginInstance {
@@ -263,6 +267,24 @@ export function createPairlensIntelligencePlugin(
 
   function getAppServerUrl(): string {
     return String(config['appServerUrl'] ?? PAIRLENS_APP_SERVER_URL)
+  }
+
+  const catalog = new SharedReads<Array<Instrument>>(CATALOG_TTL_MS)
+
+  async function fetchCatalog(url: string): Promise<Array<Instrument>> {
+    const response = await fetch(url)
+    if (!response.ok) {
+      throw new Error(
+        `pairlens-intelligence: instruments fetch failed (${response.status})`,
+      )
+    }
+    const seen = new Map<string, Instrument>()
+    for (const inst of normalizeServerInstruments(
+      (await response.json()) as Array<Instrument>,
+    )) {
+      if (!seen.has(inst.symbol)) seen.set(inst.symbol, inst)
+    }
+    return Array.from(seen.values())
   }
 
   /**
@@ -428,23 +450,12 @@ export function createPairlensIntelligencePlugin(
         if (q) qs.set('q', q)
         const qsStr = qs.toString()
         const url = `${appUrl}/api/instruments${qsStr ? `?${qsStr}` : ''}`
-        const response = await fetch(url)
-        if (!response.ok) {
-          throw new Error(
-            `pairlens-intelligence: instruments fetch failed (${response.status})`,
-          )
-        }
-        const rawItems = normalizeServerInstruments(
-          (await response.json()) as Array<Instrument>,
-        )
-
-        const seen = new Map<string, Instrument>()
-        for (const inst of rawItems) {
-          if (!seen.has(inst.symbol)) {
-            seen.set(inst.symbol, inst)
-          }
-        }
-        let items = Array.from(seen.values())
+        // The server sends the whole list whatever is asked of it here: the
+        // class, the page and the watched symbols are picked out below. So the
+        // panels of a board that each want their own part share one request.
+        let items = await (q
+          ? fetchCatalog(url)
+          : catalog.read(url, () => fetchCatalog(url)))
 
         if (assetClass) {
           items = items.filter((inst) => inst.assetClass === assetClass)

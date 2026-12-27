@@ -26,6 +26,11 @@ interface Props {
   description?: string
   /** Absolute or root-relative OG image. */
   image?: string
+  /** The day an article was last changed, as 2026-12-27. Makes the page an
+   * article for whoever shows a link to it. */
+  modified?: string
+  /** The same page as plain Markdown, for an agent. */
+  markdown?: string
   /** Structured-data JSON-LD object(s) to embed. */
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>
   noindex?: boolean
@@ -40,6 +45,8 @@ const {
   title,
   description = SITE.description,
   image = '/og.png',
+  modified,
+  markdown,
   jsonLd,
   noindex = false,
   mode = 'dark',
@@ -147,18 +154,32 @@ const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {
+      markdown && (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={new URL(markdown, Astro.site)}
+        />
+      )
+    }
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={modified ? 'article' : 'website'} />
+    {modified && <meta property="article:modified_time" content={modified} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@pairlens" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />

@@ -41,7 +41,7 @@ function loadFromStorage(): Array<BotDefinition> {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed.map(rearmOnLoad)
+      if (Array.isArray(parsed)) return parsed
     }
   } catch {
     // Ignore corrupted data
@@ -55,8 +55,13 @@ function loadFromStorage(): Array<BotDefinition> {
  * Coming back to a terminal that quietly started routing real orders while you
  * were reading the release notes is the kind of surprise this feature cannot
  * afford. Paper bots resume freely — nothing is at stake.
+ *
+ * Only for a restart. A second window reads the same bots while the first one
+ * runs them, and hears of every change there. When it did this to those too,
+ * a live bot armed in one window never ran in the other, and the next change
+ * switched it off for both.
  */
-function rearmOnLoad(bot: BotDefinition): BotDefinition {
+function waitForRearm(bot: BotDefinition): BotDefinition {
   if (bot.mode !== 'live' || !bot.enabled) return bot
   return { ...bot, enabled: false, needsRearm: true }
 }
@@ -92,9 +97,17 @@ type BotsStore = {
   duplicateBot: (id: string, name: string) => string | null
   /** Turn a bot on or off. Live bots clear `needsRearm` when turned on. */
   setEnabled: (id: string, enabled: boolean) => void
+  /**
+   * The app has just started, and this window is the one that runs the bots:
+   * live ones wait until the user arms them again. Does so once.
+   */
+  holdAfterRestart: () => void
   /** Panic button: disarm everything at once. */
   stopAll: () => void
 }
+
+/** Whether this window has done what a restart asks for. */
+let held = false
 
 export const useBotsStore = create<BotsStore>((set, get) => ({
   bots: [],
@@ -180,6 +193,16 @@ export const useBotsStore = create<BotsStore>((set, get) => ({
     saveToStorage(next)
   },
 
+  holdAfterRestart() {
+    if (held) return
+    held = true
+    const bots = get().bots
+    const next = bots.map(waitForRearm)
+    if (next.every((bot, i) => bot === bots[i])) return
+    set({ bots: next })
+    saveToStorage(next)
+  },
+
   stopAll() {
     const next = get().bots.map((bot) =>
       bot.enabled ? { ...bot, enabled: false, updatedAt: Date.now() } : bot,
@@ -193,9 +216,6 @@ export const useBotsStore = create<BotsStore>((set, get) => ({
 // persist isn't echoed back as a second write.
 onHydrate((key, value) => {
   if (key === SYNC_KEY && Array.isArray(value)) {
-    useBotsStore.setState({
-      bots: (value as Array<BotDefinition>).map(rearmOnLoad),
-      loaded: true,
-    })
+    useBotsStore.setState({ bots: value, loaded: true })
   }
 })

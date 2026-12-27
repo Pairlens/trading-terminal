@@ -30,41 +30,34 @@ import { RefreshCw } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
-import { usePluginFetch, usePluginInfiniteQuery } from '@pairlens/plugin-sdk'
-import type {
-  NewsArticle,
-  NewsFeedParams,
-  NewsFeedResponse,
-} from '@pairlens/shared/instrument-types'
+import type { NewsArticle } from '@pairlens/shared/instrument-types'
 
 import type { NewsTickerRef } from '@/components/news/news-shared'
+import type { NewsScope } from '@/components/news/news-wire'
 import { NewsReaderDialog } from '@/components/news/news-reader'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import {
   ArticleRow,
   ArticleRowSkeleton,
-  NEWS_PAGE_TIME_FROM,
-  NEWS_POLL_INTERVAL_MS,
-  NEWS_TICKERS_CRYPTO,
-  NEWS_TOPIC_EARNINGS,
-  NEWS_TOPIC_MACRO,
   NewsFeedEnd,
   NewsFeedStatus,
   NewsRefreshError,
   countWatchedMentions,
-  fetchNewsPage,
   flattenNewsPages,
   formatRelativeTime,
   isCryptoNewsTicker,
   isEquityNewsTicker,
   newsFeedView,
-  newsPollInterval,
   newsRowTag,
   newsTickerBase,
-  nextNewsPageParam,
   useNewsFeedAutofill,
   useNewsFeedResume,
 } from '@/components/news/news-shared'
+import {
+  NEWS_SCOPE_KEY,
+  newsWireParams,
+  useNewsWire,
+} from '@/components/news/news-wire'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { useBoardClass } from '@/lib/discovery-section-context'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
@@ -72,9 +65,6 @@ import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useTopCoinsSnapshot } from '@/hooks/use-top-coins-snapshot'
 import { useWatchlistsStore } from '@/stores/watchlists-store'
-
-/** Which slice of the wire is on screen. */
-type NewsScope = 'assets' | 'macro' | 'all'
 
 type ScopeChip = { id: NewsScope; label: string }
 
@@ -86,7 +76,10 @@ export function NewsPane() {
 
 function CryptoNews() {
   const { t } = useTranslation()
-  const [scope, setScope] = usePersistedState<NewsScope>('news.scope', 'assets')
+  const [scope, setScope] = usePersistedState<NewsScope>(
+    NEWS_SCOPE_KEY.crypto,
+    'assets',
+  )
   const allSymbolsSet = useWatchlistsStore((s) => s.allSymbolsSet)
   const coins = useTopCoinsSnapshot()
 
@@ -136,8 +129,7 @@ function CryptoNews() {
       scope={scope}
       onScopeChange={setScope}
       scopeTo={scopeTo}
-      // What makes this the crypto board's wire rather than the wire.
-      tickers={scope === 'macro' ? undefined : NEWS_TICKERS_CRYPTO}
+      board="crypto"
       // "Your assets" with an empty watchlist would silently widen to the whole
       // wire, which looks like the filter is broken. Say so instead.
       scopedEmptyBody={
@@ -161,7 +153,7 @@ function CryptoNews() {
 function EquityNews() {
   const { t } = useTranslation()
   const [scope, setScope] = usePersistedState<NewsScope>(
-    'news.scope.stocks',
+    NEWS_SCOPE_KEY.stocks,
     'assets',
   )
   const allSymbolsSet = useWatchlistsStore((s) => s.allSymbolsSet)
@@ -216,7 +208,7 @@ function EquityNews() {
       // "about" any one ticker, and scoping it to fifty of them is how you get
       // a macro tab that returns nothing.
       scopeTo={scopeTo}
-      topics={scope === 'assets' ? NEWS_TOPIC_EARNINGS : undefined}
+      board="stocks"
       filteredEmptyBody={t('news.noStockNews')}
       changeFor={changeFor}
       watched={watched}
@@ -231,8 +223,7 @@ function NewsFeed({
   scope,
   onScopeChange,
   scopeTo,
-  topics,
-  tickers,
+  board,
   scopedEmptyBody = null,
   filteredEmptyBody = null,
   changeFor,
@@ -250,14 +241,10 @@ function NewsFeed({
    */
   scopeTo: ((rawTicker: string) => boolean) | null
   /**
-   * Symbols sent to the provider, which is a different lever from `scopeTo`:
-   * this one decides which wire arrives, that one narrows the wire once it is
-   * here. Keep it short. The provider rate-limits a long list, and a request
-   * that names fifty symbols is a request no page satisfies.
+   * Whose wire to ask for, which is a different lever from `scopeTo`: this one
+   * decides which wire arrives, that one narrows the wire once it is here.
    */
-  tickers?: string
-  /** Topic slug for the leading chip, when that chip is a topic filter. */
-  topics?: string
+  board: 'crypto' | 'stocks'
   /** Why this scope has nothing to ask for, when that is the reason it is empty. */
   scopedEmptyBody?: string | null
   /** Why the filter, rather than the wire, is the reason there are no rows. */
@@ -266,39 +253,9 @@ function NewsFeed({
   watched: Array<string>
 }) {
   const { t } = useTranslation()
-  const apiFetch = usePluginFetch()
   const [readerIndex, setReaderIndex] = useState<number | null>(null)
 
   const watchedSet = useMemo(() => new Set(watched), [watched])
-
-  /**
-   * What the provider is asked for: a topic, and a short anchor of symbols.
-   *
-   * The anchor is what decides which wire arrives. The default feed is US
-   * equities almost end to end, so a crypto board that only filtered would be
-   * filtering a page with no crypto on it; two crypto symbols turn the same
-   * endpoint over to token coverage (measured: fifty of fifty articles
-   * crypto-tagged). It stays SHORT deliberately. A long list narrows toward
-   * stories about every symbol at once and is rate-limited besides, so the
-   * reader's own watchlist is never what gets sent.
-   *
-   * Everything finer than that is applied client-side over the page this
-   * returns, which is also why switching chips inside a board costs no request.
-   */
-  const params: NewsFeedParams = useMemo(
-    () => ({
-      sort: 'LATEST',
-      ...(tickers ? { tickers } : {}),
-      ...(scope === 'macro'
-        ? { topics: NEWS_TOPIC_MACRO }
-        : topics
-          ? { topics }
-          : {}),
-    }),
-    [scope, tickers, topics],
-  )
-
-  const serializedParams = JSON.stringify(params)
 
   const {
     data,
@@ -310,39 +267,7 @@ function NewsFeed({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = usePluginInfiniteQuery<NewsFeedResponse, Error, string | null>({
-    queryKey: ['news-feed', serializedParams],
-    queryFn: async ({ pageParam }) => {
-      const qs = new URLSearchParams()
-      if (params.tickers) qs.set('tickers', params.tickers)
-      if (params.topics) qs.set('topics', params.topics)
-      if (params.sort) qs.set('sort', params.sort)
-      if (pageParam) {
-        qs.set('time_from', NEWS_PAGE_TIME_FROM)
-        qs.set('time_to', pageParam)
-      }
-      return fetchNewsPage(apiFetch, qs.toString())
-    },
-    initialPageParam: null,
-    getNextPageParam: (lastPage, _pages, lastPageParam) => {
-      const next = nextNewsPageParam(lastPage)
-      // A non-advancing cursor would refetch the same page forever.
-      return next && next !== lastPageParam ? next : null
-    },
-    // The wire refreshes itself. Refetching an infinite query walks its pages
-    // in order and recomputes each cursor from the page before it, so stories
-    // that shift the page boundaries leave the feed contiguous rather than
-    // punching a hole in the middle of it — which is why this is a refetch of
-    // the whole query rather than a cheaper poll of its head. The interval
-    // stands down once the feed has been paged past `NEWS_POLL_MAX_PAGES`,
-    // where that walk stops being one request.
-    refetchInterval: (query) =>
-      newsPollInterval(query.state.data?.pages.length ?? 1),
-    staleTime: NEWS_POLL_INTERVAL_MS,
-    gcTime: 30 * 60_000,
-    // A provider outage isn't worth three rounds of backoff before we say so.
-    retry: 1,
-  })
+  } = useNewsWire(newsWireParams(board, scope))
 
   // A cancelled fetch reverts to pending+idle with nothing scheduled; kick it
   // so the loading skeletons below always resolve into an answer.

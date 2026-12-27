@@ -1,5 +1,6 @@
 ---
 title: Memecoins
+searchTitle: Memecoins, bonding curves and graduation
 description: What a bonding curve is, why graduation matters, and how to read a launchpad token before you buy it. Then the four-column Pairlens board, the preview that opens on every coin, the safety panel, and where the data comes from.
 group: traders
 parent: trading

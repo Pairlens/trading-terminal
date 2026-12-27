@@ -1,5 +1,6 @@
 ---
 title: Self-hosting and standalone mode
+searchTitle: Self-host a trading terminal
 description: For teams evaluating Pairlens. No credential custody to review, nothing that has to leave your perimeter, asset classes you can remove at build time, and a licence that permits internal use.
 group: institutions
 order: 1

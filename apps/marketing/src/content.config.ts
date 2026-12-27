@@ -9,6 +9,10 @@ const docs = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    /** What the page is called in a page of results, where "Bots" or "The chart"
+     * says too little: the words somebody would search for. At most 44
+     * characters, because " · Pairlens Docs" comes after it. */
+    searchTitle: z.string().max(44).optional(),
     /** Sidebar group (audience-oriented). Omit to hide from the grouped nav. */
     group: z
       .enum(['get-started', 'traders', 'builders', 'institutions', 'reference'])

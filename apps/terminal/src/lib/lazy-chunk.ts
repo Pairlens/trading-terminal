@@ -137,15 +137,56 @@ export async function importChunk<T>(factory: () => Promise<T>): Promise<T> {
 }
 
 /**
+ * Chunks being fetched ahead of anybody asking for them.
+ *
+ * A miss in one of those is nobody's problem yet, so it must not reload the
+ * page under somebody who is reading it. The chunk is asked for again, with the
+ * recovery around it, the moment it is needed.
+ */
+let quietLoads = 0
+
+/** Import something nobody is waiting for. Null when it did not come. */
+export async function quietImport<T>(
+  factory: () => Promise<T>,
+): Promise<T | null> {
+  quietLoads++
+  try {
+    return await factory()
+  } catch {
+    return null
+  } finally {
+    quietLoads--
+  }
+}
+
+/** What `preloadChunk` runs, by the component `lazyChunk` handed out. */
+const preloaders = new WeakMap<object, () => Promise<void>>()
+
+/**
  * `React.lazy`, with the recovery above wrapped around the import. The
  * constraint mirrors React's own signature verbatim — narrowing the props
  * type here would make the result stop matching every `LazyExoticComponent`
  * the pane and panel registries hold.
+ *
+ * A chunk that `preloadChunk` already brought is drawn at once: see
+ * `lazyChunkParts` for why `React.lazy` does not do that by itself.
  */
 export function lazyChunk<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
 ): React.LazyExoticComponent<T> {
-  return React.lazy(() => importChunk(factory))
+  let here: { default: T } | null = null
+  const component = React.lazy(() =>
+    here ? ready(here) : importChunk(factory),
+  )
+  preloaders.set(component, async () => {
+    here ??= await quietImport(factory)
+  })
+  return component
+}
+
+/** Fetch the chunk behind a `lazyChunk` component. Anything else is left alone. */
+export async function preloadChunk(component: object): Promise<void> {
+  await preloaders.get(component)?.()
 }
 
 /**
@@ -204,6 +245,9 @@ export function initChunkRecovery(): void {
   initialized = true
 
   window.addEventListener('vite:preloadError', (event) => {
+    // The failure still reaches whoever asked, and `importChunk` recovers when
+    // that was a screen somebody is waiting for.
+    if (quietLoads > 0) return
     if (recoverFromStaleChunk()) event.preventDefault()
   })
 }

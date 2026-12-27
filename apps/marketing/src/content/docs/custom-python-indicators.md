@@ -1,5 +1,6 @@
 ---
 title: Custom Python indicators
+searchTitle: Write trading indicators in Python
 description: Write chart indicators in real Python, numpy included, that run entirely on your machine and drop into any chart's indicator picker.
 group: traders
 parent: python-scripts
