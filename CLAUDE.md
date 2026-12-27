@@ -146,7 +146,7 @@ Market connectors are standard plugins that implement the `MarketAdapter` interf
 - **Never key a query on `pluginStateVersion`.** It moves on every install, activation and setting, so a start fetched the same list up to seven times. Key it on who answers (`hooks/use-answering.ts`).
 - **One request, many readers.** Panels that want parts of the same answer share it below them: `useBulkTickers` (one query per venue), `packages/plugins/src/lib/shared-reads.ts` (a venue's open interest, the App Server's list of pairs), `lib/session-token.ts` (who is signed in).
 - **GeckoTerminal's budget has a front of the line** (`geckoterminal-data-provider/rate-limiter.ts`): the chart and the pool on screen are `high` and cut the waiting short, a list is `normal`, and the chains nobody is looking at are `low`, which never takes a place of the burst.
-- **An App Server GET carries no `Content-Type`**: it bought every read a CORS preflight. And pictures in lists go through `components/panes/near-image.tsx`, which waits until they come near the view.
+- **An App Server GET carries no `Content-Type`**: it bought every read a CORS preflight. And pictures in lists go through `components/panes/near-image.tsx`, which waits until they come near the view. A story's picture goes through `components/news/story-image.tsx`, never through its `bannerImage` directly: the App Server makes two small copies (320 and 960 pixels wide), and the publisher's original, up to three megabytes, is what is tried when a copy does not come.
 
 ### Memecoins
 

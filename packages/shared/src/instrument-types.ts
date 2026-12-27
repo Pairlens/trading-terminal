@@ -597,6 +597,14 @@ export type NewsArticle = {
   authors: Array<string>
   summary: string
   bannerImage: string | null
+  /**
+   * `bannerImage` made small, as paths on the App Server: 320 pixels wide for a
+   * row in a list, 960 for the top of a story. Missing when the server has none
+   * (an older one, a site that refuses, a drawing). A copy can stop answering,
+   * so whoever shows one falls back to `bannerImage`.
+   */
+  bannerSmall?: string
+  bannerLarge?: string
   source: string
   sourceDomain: string
   topics: Array<NewsTopic>

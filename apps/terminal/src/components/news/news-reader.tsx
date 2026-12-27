@@ -40,6 +40,7 @@ import {
   sentimentWord,
   useNewsFeedAnchor,
 } from '@/components/news/news-shared'
+import { StoryImage } from '@/components/news/story-image'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { entryToMarketRef } from '@/lib/market-ref/entry'
@@ -593,10 +594,10 @@ function StoryPicture({ story }: { story: NewsArticle }) {
   const [broken, setBroken] = useState(false)
   if (story.bannerImage && !broken) {
     return (
-      <img
-        src={story.bannerImage}
-        alt=""
-        onError={() => setBroken(true)}
+      <StoryImage
+        article={story}
+        size="large"
+        onGone={() => setBroken(true)}
         className="size-full object-cover"
       />
     )

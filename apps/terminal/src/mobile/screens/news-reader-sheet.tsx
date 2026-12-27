@@ -52,6 +52,7 @@ import {
   topNewsTicker,
   useNewsFeedAnchor,
 } from '@/components/news/news-shared'
+import { StoryImage } from '@/components/news/story-image'
 import { fitTitle } from '@/lib/fit-title'
 
 /** One after the other. Green and red are money, so they are not here. */
@@ -256,7 +257,7 @@ export default memo(function NewsReaderSheet({
             key={article.url}
             onBroken={onBroken}
             onNext={next}
-            picture={broken.has(article.url) ? null : article.bannerImage}
+            picture={article.bannerImage !== null && !broken.has(article.url)}
           />
         ))}
 
@@ -405,7 +406,7 @@ const ReaderStory = memo(function ReaderStory({
   onNext,
 }: {
   article: NewsArticle
-  picture: string | null
+  picture: boolean
   ground: string
   eager: boolean
   /** On screen now: its reading slides out from the middle. */
@@ -457,12 +458,12 @@ const ReaderStory = memo(function ReaderStory({
       {picture ? (
         <div className="pl-story-picture relative shrink-0 overflow-hidden">
           <div className="pl-story-drift absolute inset-x-0 -inset-y-6">
-            <img
-              alt=""
+            <StoryImage
+              article={article}
               className="pl-story-zoom size-full object-cover"
               loading={eager ? undefined : 'lazy'}
-              onError={() => onBroken(article.url)}
-              src={picture}
+              onGone={() => onBroken(article.url)}
+              size="large"
             />
           </div>
         </div>
