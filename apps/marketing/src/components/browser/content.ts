@@ -60,6 +60,25 @@ export const PAIRS: ReadonlyArray<Pair> = [
   },
 ]
 
+/** What the panel does with the page it shows. */
+export const KNOWS: ReadonlyArray<{ promise: string; proof: string }> = [
+  {
+    promise: 'The video comes along.',
+    proof:
+      'Go to another board, and the press conference you were watching plays on in the corner.',
+  },
+  {
+    promise: 'Coins come with a price.',
+    proof:
+      'The coins a page talks about are listed under it. Click one, and it is on your chart.',
+  },
+  {
+    promise: 'A window of its own.',
+    proof:
+      'Move a page to your second screen and keep it on top, with the live price in its title.',
+  },
+]
+
 export const SAFE: ReadonlyArray<{ promise: string; proof: string }> = [
   {
     promise: 'Pages stay outside.',
@@ -75,6 +94,11 @@ export const SAFE: ReadonlyArray<{ promise: string; proof: string }> = [
     promise: 'You sign in at the site.',
     proof:
       'Your password for X or Reddit goes to X or Reddit, like in any browser. It never goes to Pairlens.',
+  },
+  {
+    promise: 'Fakes do not open.',
+    proof:
+      'An address that only looks like an exchange or a wallet is stopped, and you get a button to the real one.',
   },
 ]
 

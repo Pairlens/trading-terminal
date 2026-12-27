@@ -16,7 +16,7 @@ change the pair, and the page moves to the new one.
 
 It runs in the [desktop app](/docs/desktop-app) only. Most sites refuse to load
 inside a page in a browser tab, and the desktop app gives each one a real window
-of its own inside your layout.
+of its own inside your layout. [A page on this site](/browser) shows it at work.
 
 ## Add one
 

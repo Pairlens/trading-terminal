@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // The web browser inside the terminal. The order is the argument: what it is
 // good for (three days on which a page moved a price), what to open for each
-// market, which Pairlens has it, and whether a page can reach your keys.
+// market, what it does that a browser beside your charts does not, which
+// Pairlens has it, and whether a page can reach your keys.
 import '@/styles/desk.css'
 import '@/styles/moving.css'
 import '@/styles/pages/browser.css'
@@ -17,7 +18,7 @@ import PlayingClip from '@/components/PlayingClip'
 import Pairs from '@/components/browser/Pairs'
 import Replay from '@/components/browser/Replay'
 import Systems from '@/components/browser/Systems'
-import { FAQ, SAFE } from '@/components/browser/content'
+import { FAQ, KNOWS, SAFE } from '@/components/browser/content'
 import { DAYS } from '@/components/browser/days'
 import { faqJsonLd } from '@/lib/seo'
 
@@ -26,6 +27,10 @@ const description =
   'Open X, Reddit, YouTube or any other site in a panel beside your charts. The web browser is part of the free Pairlens app for Mac, Windows and Linux.'
 const FILM =
   'Pairlens for desktop with a chart and StockTwits open beside each other. The chart goes from Bitcoin to Dogecoin to XRP, and each time StockTwits opens its page about that coin.'
+const POSTS =
+  "Pairlens for desktop with a Bitcoin chart beside the Telegram channel of Whale Alert. As its posts scroll by, a line on the chart moves to the minute each one was written and says how far the price has moved since."
+const FAKE =
+  'Someone types kraken-login.com into the web panel of Pairlens. The page does not open. A notice says: This is not Kraken, with a button to kraken.com.'
 ---
 
 <SiteLayout
@@ -77,6 +82,44 @@ const FILM =
       <Pairs client:visible />
     </Ground>
 
+    <Ground on="magenta" band aria-labelledby="knows">
+      <Answer id="knows" question="Is it just a web browser?">
+        It knows the chart.
+      </Answer>
+      <p class:list={[type.lead, 'browser-lead']}>
+        While you scroll, a line on your chart marks when the post in front of
+        you was written, and how far the price has moved since.
+      </p>
+      <div class="browser-posts">
+        <div class="browser-app-wide">
+          <PlayingClip client:visible name="browser-posts-wide" label={POSTS} />
+        </div>
+        <div class="browser-app-tall">
+          <PlayingClip client:visible name="browser-posts-phone" label={POSTS} />
+        </div>
+      </div>
+      <div class="browser-knows">
+        <img
+          src="/screens/browser-corner.webp"
+          alt="The Discovery page of Pairlens. In the corner, a press conference of the Federal Reserve is still on, with a button that goes back to the board."
+          width="1120"
+          height="920"
+          loading="lazy"
+          decoding="async"
+        />
+        <dl class="browser-claims">
+          {
+            KNOWS.map(({ promise, proof }) => (
+              <div>
+                <dt>{promise}</dt>
+                <dd>{proof}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </Ground>
+
     <Ground on="cream" className="browser-app" aria-labelledby="which">
       <div class="browser-app-head">
         <Answer id="which" question="Which version has it?">
@@ -103,16 +146,21 @@ const FILM =
       <Answer id="safe" question="Can a page reach my keys?">
         No, never.
       </Answer>
-      <dl class="browser-safe">
-        {
-          SAFE.map(({ promise, proof }) => (
-            <div>
-              <dt>{promise}</dt>
-              <dd>{proof}</dd>
-            </div>
-          ))
-        }
-      </dl>
+      <div class="browser-safe">
+        <dl class="browser-claims">
+          {
+            SAFE.map(({ promise, proof }) => (
+              <div>
+                <dt>{promise}</dt>
+                <dd>{proof}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="browser-fake">
+          <PlayingClip client:visible name="browser-fake" label={FAKE} />
+        </div>
+      </div>
     </Ground>
 
     <Ground on="page" band className="site-faq" aria-labelledby="answers">
