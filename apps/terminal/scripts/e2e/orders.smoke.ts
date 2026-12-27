@@ -189,7 +189,9 @@ test('a limit holds in every open window', async ({ page, context }) => {
   const amount = other.getByLabel('Amount', { exact: true })
   await expect(amount).toBeVisible()
 
-  await page.keyboard.press('Control+,')
+  // Not by its shortcut: that is another key on a Mac, which WebKit says it is.
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Settings' }).click()
   const settings = page.getByRole('dialog').last()
   await settings.getByText(/^Risk/).first().click()
   await settings
