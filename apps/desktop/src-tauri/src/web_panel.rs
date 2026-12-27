@@ -967,6 +967,11 @@ pub async fn web_forget(app: AppHandle, window: Window) -> Result<(), String> {
     if !native::has_own_store() {
         return Err("shared".into());
     }
+    // TEMPORARY: the order of before, to measure both in one run.
+    let as_before = std::env::var_os("PAIRLENS_FORGET_AS_BEFORE").is_some();
+    if as_before {
+        close_pages(&window, pages_of(&window));
+    }
     let open = pages_of(&window);
     let time = TIMES.fetch_add(1, Ordering::Relaxed);
     let label = format!("{PAGE_PREFIX}{}-forget-{time}", window.label());
@@ -1004,7 +1009,9 @@ pub async fn web_forget(app: AppHandle, window: Window) -> Result<(), String> {
         .await
         .unwrap_or(false);
     std::thread::spawn(move || {
-        std::thread::sleep(AFTER_FORGETTING);
+        if !as_before {
+            std::thread::sleep(AFTER_FORGETTING);
+        }
         let _ = page.close();
     });
     if forgot {
