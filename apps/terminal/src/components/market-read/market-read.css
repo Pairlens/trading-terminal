@@ -1,0 +1,48 @@
+/* Copyright (c) 2026 Juan Ignacio Molina Estrada
+   SPDX-License-Identifier: FSL-1.1-Apache-2.0 */
+
+/* What moves in the panels that read a market. Everything else about them is
+   utilities. */
+
+/* A trade, a note or an alert that was not there a moment ago. */
+.read-new {
+  animation: read-new 0.42s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+@keyframes read-new {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.read-pop {
+  animation: read-pop 0.45s cubic-bezier(0.2, 1.4, 0.3, 1);
+}
+@keyframes read-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* The bell of an alert that just went off. */
+.read-ring {
+  transform-origin: 50% 10%;
+  animation: read-ring 0.5s 3 ease-in-out;
+}
+@keyframes read-ring {
+  25% {
+    transform: rotate(18deg);
+  }
+  75% {
+    transform: rotate(-18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .read-new,
+  .read-pop,
+  .read-ring {
+    animation: none;
+  }
+}

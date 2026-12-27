@@ -4,7 +4,7 @@ description: Extend Pairlens with capability-based plugins for connectors, AI pr
 group: builders
 order: 1
 eyebrow: For builders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 5 min read
 ---
 
@@ -30,6 +30,7 @@ the best plugin for each requested capability at runtime.
 | `market-data:session`          | Trading-day clock and calendar, holidays and half days included   |
 | `market-data:funding`          | Perpetual funding rates, mark and index prices, and open interest |
 | `market-data:liquidations`     | Aggregated liquidation history for perpetual futures pairs        |
+| `market-data:options`          | What options expect of a coin: a move per expiry, puts per call   |
 | `market-data:bridge`           | Cross-chain route quotes and transfer status tracking             |
 | `trading:orders`               | Order placement and cancellation                                  |
 | `trading:balances`             | Account balances                                                  |

@@ -84,6 +84,7 @@ const DOMAINS: Record<string, string> = {
   'dexpaprika-data-provider': 'dexpaprika.com',
   'dexscreener-data-provider': 'dexscreener.com',
   'coinglass-liquidations': 'coinglass.com',
+  'deribit-options-provider': 'deribit.com',
   'lifi-bridge-connector': 'li.fi',
   'helius-rpc-provider': 'helius.dev',
   // Both prediction venues refuse direct image fetches (kalshi.com resets the

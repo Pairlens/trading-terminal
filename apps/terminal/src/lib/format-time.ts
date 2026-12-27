@@ -65,6 +65,15 @@ export function shortMoment(ts: number, language: string): string {
   }).format(ts)
 }
 
+/** "06:00", on the reader's own clock. */
+export function clockTime(ts: number, language: string): string {
+  return new Intl.DateTimeFormat(language, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(ts)
+}
+
 /** "Dec 24". Days are counted in UTC, as the exchanges and the guards do. */
 export function shortDay(ts: number, language: string): string {
   return new Intl.DateTimeFormat(language, {

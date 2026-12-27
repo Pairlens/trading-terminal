@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 3
 eyebrow: For traders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 5 min read
 ---
 
@@ -22,6 +22,10 @@ stop to 10% and the position halves to $1,000.
 
 That is position sizing, and it is the whole of risk management in one
 paragraph. The size follows from the stop, not from how confident you feel.
+
+The **Position size** panel does this sum for you. Say how much you can lose, drag
+the stop on the chart, and it says how much to buy and puts that amount in your
+ticket.
 
 Guardrails are the automated version. You decide your limits once, while calm,
 and the terminal enforces them later, when you are not. Find them in

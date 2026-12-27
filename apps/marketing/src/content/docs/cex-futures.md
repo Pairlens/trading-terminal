@@ -5,8 +5,8 @@ group: traders
 parent: trading
 order: 8
 eyebrow: For traders
-updated: 25 DEC 2026
-readTime: 13 min read
+updated: 27 DEC 2026
+readTime: 14 min read
 ---
 
 ## Read this part first
@@ -315,6 +315,26 @@ Your daily loss cap, trade count, maximum position size and kill switch, editabl
 beside the chart instead of behind Settings. It is not a second risk system:
 these write the same settings the order path reads, so a limit set here is live
 on the next order with no save button.
+
+## Expected move
+
+People who buy options put money on how far a coin will go, and the price they
+pay says what they expect. The **Expected move** panel reads those prices on
+Deribit, the largest market for them, and turns them into one number: Bitcoin,
+7% either way by next Friday.
+
+It is a distance and never a direction. Two times out of three the price should
+stay inside the inner band, which also means that one time out of three it does
+not. That makes it useful for where to put things: a stop well inside the band
+sits in the range the market calls normal, and a target far outside it needs a
+week that options do not expect.
+
+Below the drawing, how many puts are open for each call, the price at which option
+buyers lose the most, and, on BTC and ETH, the fear gauge (DVOL) against its last
+90 days. None of it needs a key.
+
+Only BTC, ETH, SOL, XRP, HYPE, TRX and AVAX have options on Deribit. On another
+coin the panel says so and offers three of those. It works on spot pairs too.
 
 ## Guardrails still apply
 
