@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "Clés dans votre trousseau",
         "detail": "Les clés d’API restent dans le trousseau du système, jamais dans le navigateur ni sur nos serveurs."
+      },
+      "web": {
+        "title": "N’importe quel site à côté du graphique",
+        "detail": "Lire X, parcourir Reddit ou lancer une analyse sur YouTube, sans quitter le cours des yeux."
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} est dans vos téléchargements",
     "fileNotSaved": "{{name}} n’a pas pu être téléchargé",
     "desktopOnlyTitle": "Le panneau Web nécessite l’app de bureau",
-    "desktopOnlyDescription": "La plupart des sites refusent de s’ouvrir dans un onglet. L’application de bureau donne à celui-ci une vraie fenêtre, ici même dans votre disposition."
+    "desktopOnlyDescription": "X, Reddit, YouTube ou n’importe quel autre site, juste à côté de votre graphique. Les sites ne s’ouvrent pas à l’intérieur d’un onglet, ce panneau se trouve donc dans l’app.",
+    "key": {
+      "note": "Les clés de sécurité et les passkeys ne fonctionnent pas dans ce panneau. Google peut vous donner un code à la place : obtenez-le dans un navigateur où vous êtes connecté, puis choisissez ici une autre façon de vous connecter.",
+      "code": "Obtenir un code"
+    }
   },
   "intelligence": {
     "analyzing": "Analyse du marché…",

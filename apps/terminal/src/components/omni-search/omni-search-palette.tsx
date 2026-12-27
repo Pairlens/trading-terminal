@@ -118,7 +118,11 @@ export function OmniSearchPalette({
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>
-      <DesktopDownloadDialog open={getDesktop} onOpenChange={setGetDesktop} />
+      <DesktopDownloadDialog
+        open={getDesktop}
+        onOpenChange={setGetDesktop}
+        scene="venues"
+      />
     </>
   )
 }

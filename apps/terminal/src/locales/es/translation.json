@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "Claves en tu llavero",
         "detail": "Las claves del exchange viven en el llavero del sistema, nunca en el navegador ni en nuestros servidores."
+      },
+      "web": {
+        "title": "Cualquier web junto a tu gráfico",
+        "detail": "Lee X, recorre Reddit o pon un análisis de YouTube sin perder de vista el precio."
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} está en tus descargas",
     "fileNotSaved": "No se ha podido descargar {{name}}",
     "desktopOnlyTitle": "El panel Web necesita la app de escritorio",
-    "desktopOnlyDescription": "La mayoría de los sitios no se dejan abrir dentro de una pestaña del navegador. La app de escritorio le da a este una ventana de verdad, aquí mismo en tu espacio."
+    "desktopOnlyDescription": "X, Reddit, YouTube o cualquier otra web, justo al lado de tu gráfico. Las webs no se abren dentro de una pestaña del navegador, por eso este panel vive en la app.",
+    "key": {
+      "note": "Las llaves de seguridad y las passkeys no funcionan en este panel. Google puede darte un código en su lugar: consíguelo en un navegador donde ya tengas la sesión abierta y elige aquí otra forma de iniciar sesión.",
+      "code": "Conseguir un código"
+    }
   },
   "intelligence": {
     "analyzing": "Analizando el mercado…",

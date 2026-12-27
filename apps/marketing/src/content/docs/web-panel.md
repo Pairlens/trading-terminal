@@ -16,7 +16,8 @@ change the pair, and the page moves to the new one.
 
 It runs in the [desktop app](/docs/desktop-app) only. Most sites refuse to load
 inside a page in a browser tab, and the desktop app gives each one a real window
-of its own inside your layout.
+of its own inside your layout. In the web terminal the panel is on the list too,
+with a button to get the app.
 
 ## Add one
 
@@ -126,6 +127,13 @@ does not share sign-ins with your browser.
 
 **Signing in with Google is refused.** Google sometimes blocks sign-in outside
 the browsers it knows. Use the site's own email and password sign-in instead.
+
+**A sign-in asks for a security key or a passkey.** Neither works in the panel on
+macOS and Linux: a Mac lets only the apps that Apple approved as web browsers ask
+for one. Google can give you a code instead. When it asks for your key, press
+**Get a code** under the page. It opens g.co/sc in your usual browser, where you
+are signed in already. Then choose another way to sign in, in the panel. An
+account that accepts nothing but keys stays signed out there.
 
 **A page went back to its start.** A page nobody has looked at for ten minutes is
 put to sleep to save memory, and it loads again when you return to it. One that

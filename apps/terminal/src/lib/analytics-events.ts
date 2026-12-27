@@ -226,6 +226,9 @@ export interface AnalyticsEvents {
   /** An address that pretends to be an exchange was stopped, and what they did
    * next. Tells whether the notice stops people or gets in their way. */
   web_fake_stopped: { then: 'real' | 'anyway' }
+  /** A sign-in asked for a security key or passkey, which macOS and Linux keep
+   * from the panel. Tells whether asking Apple for it is worth the work. */
+  web_key_refused: { then: 'told' | 'code' }
 
   // ── AI copilot / research ─────────────────────────────────────────
   /** A chat request reached the AI transport (content is never captured).

@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "金鑰存於系統鑰匙圈",
         "detail": "交易所金鑰保存在系統鑰匙圈中，不會進入瀏覽器儲存空間，也不會到我們的伺服器。"
+      },
+      "web": {
+        "title": "任何網站，就在圖表旁邊",
+        "detail": "看 X、滑 Reddit、播放 YouTube 上的行情分析，價格始終在眼前。"
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} 已存到下載資料夾",
     "fileNotSaved": "無法下載 {{name}}",
     "desktopOnlyTitle": "Web 面板需要桌面應用程式",
-    "desktopOnlyDescription": "大多數網站拒絕在瀏覽器分頁內開啟。桌面應用程式會給它一個真正的視窗，就在你的版面裡。"
+    "desktopOnlyDescription": "X、Reddit、YouTube 或任何其他網站，就在圖表旁邊。網站無法在瀏覽器分頁內開啟，所以這個面板在應用程式裡。",
+    "key": {
+      "note": "安全金鑰和通行密鑰無法在這個面板使用。Google 可以改為提供一組代碼：在已登入的瀏覽器取得，再於這裡選擇其他登入方式。",
+      "code": "取得代碼"
+    }
   },
   "intelligence": {
     "analyzing": "正在分析市場…",

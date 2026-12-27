@@ -85,7 +85,9 @@ export function DesktopSurfaceNudge({
               below: true,
               onPress: () => {
                 track('desktop_nudge_clicked', { surface })
-                useDesktopCtaStore.getState().open()
+                useDesktopCtaStore
+                  .getState()
+                  .open(surface === 'bots' ? 'bots' : 'alerts')
               },
             },
           ],

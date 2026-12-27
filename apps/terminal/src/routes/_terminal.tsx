@@ -153,6 +153,7 @@ function TerminalLayout() {
   // Store rather than local state: the Notifications/Bots nudge opens this
   // same dialog from deep in the tree (see stores/desktop-cta-store).
   const desktopCtaOpen = useDesktopCtaStore((state) => state.isOpen)
+  const desktopCtaScene = useDesktopCtaStore((state) => state.scene)
   const setDesktopCtaOpen = useDesktopCtaStore((state) => state.setOpen)
   // Device-local: the ping badge is a one-time nudge, not a permanent decoration.
   const [desktopCtaSeen, setDesktopCtaSeen] = usePersistedState<boolean>(
@@ -335,6 +336,7 @@ function TerminalLayout() {
                 {isHosted && (
                   <DesktopDownloadDialog
                     open={desktopCtaOpen}
+                    scene={desktopCtaScene}
                     onOpenChange={setDesktopCtaOpen}
                   />
                 )}

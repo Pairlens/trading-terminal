@@ -107,6 +107,24 @@ const posts = () =>
     )
     .join('')
 
+/**
+ * A channel like Telegram's: no tag says what a post is, and the site's header
+ * lies over the older one, right where the eyes would be.
+ */
+const channel = () => {
+  const at = Date.now() - 65 * 60_000
+  const message = (when: number, height: number, text: string) =>
+    `<div style="min-height: ${height}vh; padding: 16px"><p>${text}</p>
+      <a><time datetime="${new Date(when).toISOString()}">earlier</time></a></div>`
+  return website(
+    `Channel ${at}`,
+    'channel',
+    `<header style="position: fixed; inset: 0 0 auto; height: 45vh; background: #38f"></header>
+    <main><section>${message(at - 3 * 3_600_000, 36, 'Behind the header. $DOGE')}
+    ${message(at, 40, 'The one you can read. $DOGE')}</section></main>`,
+  )
+}
+
 const VIDEO = `<video muted autoplay playsinline loop src="/video.mp4"
     onclick="this.muted = false; void this.play()"></video>
   <h2>Video for the check</h2><p>Dogecoin, and nothing else.</p>`
@@ -118,6 +136,7 @@ const sites: Partial<Record<string, () => Response>> = {
       'feed',
       `${posts()}<article><a target="_blank" href="/second">A link to a new tab</a></article>`,
     ),
+  '/channel': channel,
   '/second': () => website('Second page', 'second', '<h2>Second page</h2>'),
   '/video': () => website('Video for the check', 'video', VIDEO),
 }

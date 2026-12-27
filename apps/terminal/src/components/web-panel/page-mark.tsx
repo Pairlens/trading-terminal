@@ -22,7 +22,7 @@ import { formatMove, moveClass } from '@/lib/format-move'
 import { siteAt } from '@/lib/web-panel/address'
 import { subjectOf } from '@/lib/web-panel/subject'
 import { useReadingMark } from '@/lib/web-panel/reading-mark'
-import { writtenAt } from '@/lib/web-panel/written'
+import { flagPlace, writtenAt } from '@/lib/web-panel/written'
 
 type PageMarkProps = {
   chartRef: RefObject<FastFinancialChartRef | null>
@@ -50,6 +50,7 @@ function Mark({
   const ours = subjectOf({ pairKey, market, cls }).key === mark.about
   const written = ours ? writtenAt(bars, mark.at, Date.now()) : null
   const line = useRef<HTMLDivElement>(null)
+  const flag = useRef<HTMLSpanElement>(null)
   const index = written?.index ?? -1
 
   useEffect(() => {
@@ -58,8 +59,9 @@ function Mark({
     const place = () => {
       frame = 0
       const element = line.current
+      const words = flag.current
       const chart = chartRef.current
-      if (!element || !chart) return
+      if (!element || !words || !chart) return
       const { viewport } = chart.getSnapshot({ includeSeries: false })
       const x = chart.timeToCoordinate(bars[index]?.ts ?? 0)
       const beside = bars[index > 0 ? index - 1 : index + 1]
@@ -70,8 +72,10 @@ function Mark({
       const shown = x !== null && x >= 0 && x <= wide
       element.style.visibility = shown ? '' : 'hidden'
       if (!shown) return
+      const { side, shift } = flagPlace(x, wide, words.offsetWidth)
       element.style.transform = `translateX(${Math.round(x)}px)`
-      element.dataset.side = x > wide / 2 ? 'left' : 'right'
+      element.dataset.side = side
+      words.style.translate = shift ? `${Math.round(shift)}px` : ''
     }
     const soon = () => {
       if (!frame) frame = requestAnimationFrame(place)
@@ -100,7 +104,10 @@ function Mark({
       className="group/mark pointer-events-none absolute top-0 bottom-[26px] left-0 z-10 w-0 transition-transform duration-150 ease-settle motion-reduce:transition-none"
     >
       <span className="absolute top-9 bottom-0 -left-px w-0.5 bg-foreground" />
-      <span className="absolute top-9 flex h-[30px] items-center gap-2 rounded-r-[9px] bg-raised pr-2.5 pl-1.5 text-[13px] font-semibold whitespace-nowrap text-foreground group-data-[side=left]/mark:-right-px group-data-[side=left]/mark:rounded-l-[9px] group-data-[side=left]/mark:rounded-r-none group-data-[side=right]/mark:-left-px">
+      <span
+        ref={flag}
+        className="absolute top-9 flex h-[30px] items-center gap-2 rounded-r-[9px] bg-raised pr-2.5 pl-1.5 text-[13px] font-semibold whitespace-nowrap text-foreground group-data-[side=left]/mark:-right-px group-data-[side=left]/mark:rounded-l-[9px] group-data-[side=left]/mark:rounded-r-none group-data-[side=right]/mark:-left-px"
+      >
         {site && <SiteLogo site={site.id} className="size-[18px]" />}
         {t('webPane.written', { time: whenWritten(mark.at, i18n.language) })}
         {since !== null && (

@@ -1039,6 +1039,10 @@
       "keychain": {
         "title": "Anahtarlar sistem kasanızda",
         "detail": "Borsa anahtarları sistem anahtar zincirinde kalır, tarayıcı deposunda ya da sunucularımızda asla."
+      },
+      "web": {
+        "title": "Grafiğinin yanında istediğin site",
+        "detail": "Gözünü fiyattan ayırmadan X oku, Reddit’te gezin ya da YouTube’da bir analiz izle."
       }
     },
     "nudge": {
@@ -2496,7 +2500,11 @@
     "fileSaved": "{{name}} indirilenler klasöründe",
     "fileNotSaved": "{{name}} indirilemedi",
     "desktopOnlyTitle": "Web paneli masaüstü uygulamasını gerektiriyor",
-    "desktopOnlyDescription": "Çoğu site bir tarayıcı sekmesinin içinde açılmayı reddeder. Masaüstü uygulaması buna, tam burada düzeninin içinde gerçek bir pencere verir."
+    "desktopOnlyDescription": "X, Reddit, YouTube ya da başka herhangi bir site, grafiğinin hemen yanında. Siteler bir tarayıcı sekmesinin içinde açılmaz, bu yüzden bu panel uygulamada.",
+    "key": {
+      "note": "Güvenlik anahtarları ve passkey’ler bu panelde çalışmaz. Google bunun yerine bir kod verebilir: kodu oturumunun açık olduğu bir tarayıcıda al, sonra burada başka bir giriş yolu seç.",
+      "code": "Kod al"
+    }
   },
   "intelligence": {
     "analyzing": "Piyasa analiz ediliyor…",

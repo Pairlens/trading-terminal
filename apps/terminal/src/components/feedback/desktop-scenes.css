@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  */
 /*
- * The desktop app window and its six scenes (`desktop-scenes.tsx`). The window
- * is drawn 1180 by 760 and grows and shrinks with its own width: one drawn
+ * The desktop app window and its seven scenes (`desktop-scenes.tsx`). The window
+ * is drawn 1180 by 806 and grows and shrinks with its own width: one drawn
  * pixel is `--u`. The scenes are drawn in plain pixels on a 700 by 460 stage,
  * which is scaled as a whole.
  */
@@ -17,7 +17,7 @@
 .da-frame {
   display: grid;
   grid-template-columns: 480fr 700fr;
-  min-height: calc(var(--u) * 760);
+  min-height: calc(var(--u) * 806);
 }
 .da-say {
   position: relative;
@@ -150,6 +150,9 @@
     color 0.2s,
     translate 0.15s;
 }
+.da-names button[data-wide] {
+  grid-column: 1 / -1;
+}
 .da-names button:hover {
   color: var(--foreground);
 }
@@ -196,6 +199,298 @@
 }
 .da-scene :is(i, em) {
   font-style: normal;
+}
+
+/* The charts in here stand on ink in a light theme too, whose own green and red
+   are too dark for that. */
+@supports (color: oklch(from red l c h)) {
+  .da-scene {
+    --up-fill: oklch(from var(--up) max(l, 0.7) c h);
+    --down-fill: oklch(from var(--down) max(l, 0.66) c h);
+  }
+}
+
+/* a website next to the chart */
+.da-web {
+  --turn: cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.da-web-chart {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 16px;
+  width: 304px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--cream);
+}
+.da-web-chart b {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  font: 600 22px/1 var(--font-display);
+  letter-spacing: -0.045em;
+}
+.da-web-chart .da-candles {
+  inset: 60px 14px 18px;
+  width: calc(100% - 28px);
+  height: calc(100% - 78px);
+  animation: da-web-goes 6.6s 0.2s linear both;
+}
+@keyframes da-web-goes {
+  from {
+    clip-path: inset(0 82% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.da-web-tab {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  float: left;
+  place-items: center;
+  width: 112px;
+  height: 108px;
+  margin: 16px 8px 0 0;
+}
+.da-web-on + .da-web-tab {
+  margin-left: 332px;
+}
+.da-web-tab:nth-of-type(5) {
+  margin-right: 0;
+}
+.da-web-tab img {
+  width: 66px;
+  height: 66px;
+  border-radius: 19px;
+}
+/* The tab that is open is one piece with the page under it. */
+.da-web-on {
+  position: absolute;
+  top: 16px;
+  left: 332px;
+  width: 112px;
+  height: 136px;
+  border-radius: 24px 24px 0 0;
+  background: var(--cream);
+  transform: translateX(240px);
+  animation: da-web-on 6.6s both;
+}
+@keyframes da-web-on {
+  0%,
+  31% {
+    transform: none;
+    animation-timing-function: var(--turn);
+  }
+  37%,
+  62% {
+    transform: translateX(120px);
+    animation-timing-function: var(--turn);
+  }
+  68%,
+  100% {
+    transform: translateX(240px);
+  }
+}
+.da-web-page {
+  position: absolute;
+  top: 124px;
+  right: 16px;
+  bottom: 16px;
+  left: 332px;
+  overflow: hidden;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--cream);
+}
+.da-web-page :is(p, span) {
+  margin: 0;
+}
+.da-web-page u {
+  display: block;
+  flex: none;
+  height: 10px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+.da-web-x {
+  padding-top: 30px;
+  visibility: hidden;
+  animation: da-web-first 6.6s step-end both;
+}
+.da-web-reddit {
+  visibility: hidden;
+  animation: da-web-second 6.6s step-end both;
+}
+.da-web-video {
+  animation: da-web-third 6.6s step-end both;
+}
+@keyframes da-web-first {
+  0% {
+    visibility: visible;
+  }
+  32% {
+    visibility: hidden;
+  }
+}
+@keyframes da-web-second {
+  0% {
+    visibility: hidden;
+  }
+  32% {
+    visibility: visible;
+  }
+  63% {
+    visibility: hidden;
+  }
+}
+@keyframes da-web-third {
+  0% {
+    visibility: hidden;
+  }
+  63% {
+    visibility: visible;
+  }
+}
+.da-web-x p {
+  position: relative;
+  display: grid;
+  gap: 11px;
+  align-content: start;
+  height: 96px;
+  padding: 6px 0 0 62px;
+  animation: da-web-rise 0.5s calc(0.15s + var(--k, 0) * 0.09s) var(--turn) both;
+}
+.da-web-page p:nth-child(2) {
+  --k: 1;
+}
+.da-web-page p:nth-child(3) {
+  --k: 2;
+}
+.da-web-x i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--field-iris);
+}
+.da-web-x p:nth-child(2) i {
+  background: var(--field-cyan);
+}
+.da-web-x p:nth-child(3) i {
+  background: var(--field-magenta);
+}
+.da-web-x p > u {
+  width: 84px;
+}
+.da-web-x p > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+}
+.da-web-x b {
+  font: 700 21px/1 var(--font-display);
+  letter-spacing: -0.045em;
+}
+.da-web-reddit p {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 10px 14px;
+  align-content: center;
+  height: 84px;
+  margin-bottom: 10px !important;
+  padding: 0 16px 0 10px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  animation: da-web-rise 0.5s calc(2.15s + var(--k, 0) * 0.09s) var(--turn) both;
+}
+.da-web-reddit p > span {
+  display: flex;
+  grid-row: span 2;
+  align-items: center;
+  gap: 3px;
+  font: 700 21px/1 var(--font-display);
+  letter-spacing: -0.045em;
+}
+.da-web-reddit svg {
+  width: 26px;
+  height: 26px;
+  color: var(--field-orange);
+}
+.da-web-reddit u:last-child {
+  width: 62%;
+}
+@keyframes da-web-rise {
+  from {
+    transform: translateY(300px);
+  }
+}
+.da-web-video > span {
+  position: relative;
+  display: block;
+  height: 208px;
+  margin: -8px -8px 16px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--cream);
+  animation: da-web-rise 0.5s 4.2s var(--turn) both;
+}
+.da-web-video .da-candles {
+  inset: 12px 14px 34px;
+  height: calc(100% - 46px);
+  opacity: 0.5;
+}
+.da-web-video span > svg:last-of-type {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 66px;
+  height: 66px;
+  margin: -40px 0 0 -30px;
+  animation: da-web-play 0.35s 5s cubic-bezier(0.4, 0, 1, 1) both;
+}
+@keyframes da-web-play {
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+.da-web-video s {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  left: 14px;
+  height: 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--cream) 26%, transparent);
+}
+.da-web-video s::after {
+  display: block;
+  width: 34%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--field-gold);
+  animation: da-web-watch 1.7s 5s linear both;
+  content: '';
+}
+@keyframes da-web-watch {
+  from {
+    width: 3%;
+  }
+}
+.da-web-video > u {
+  width: 82%;
+  margin-bottom: 10px;
+}
+.da-web-video > u:last-child {
+  width: 44%;
 }
 
 /* every venue */
@@ -909,6 +1204,7 @@
 @media (prefers-reduced-motion: reduce) {
   .da-scene,
   .da-scene *,
+  .da-scene *::after,
   .da-detail > span {
     animation: none !important;
   }
