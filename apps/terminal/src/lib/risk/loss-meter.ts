@@ -13,6 +13,8 @@ import type { ClosedTrade, PortfolioReading } from './portfolio-share'
 export type AccountMode = 'paper' | 'live'
 
 export type MeteredTrade = ClosedTrade & {
+  /** The same in every window that hears of this trade. */
+  id: string
   market: string
   pair: string
   mode: AccountMode
@@ -33,7 +35,7 @@ export function createLossMeter({
   readLimitMs = READ_LIMIT_MS,
 }: {
   read: (trade: MeteredTrade) => Promise<PortfolioReading>
-  count: (percent: number, mode: AccountMode) => void
+  count: (percent: number, trade: MeteredTrade) => void
   gatherMs?: number
   readLimitMs?: number
 }) {
@@ -43,7 +45,7 @@ export function createLossMeter({
   async function measure(trades: Array<MeteredTrade>): Promise<void> {
     const reading = await inTime(read(trades[0]), readLimitMs)
     for (const trade of trades) {
-      count(shareOfPortfolio(trade, reading), trade.mode)
+      count(shareOfPortfolio(trade, reading), trade)
     }
   }
 

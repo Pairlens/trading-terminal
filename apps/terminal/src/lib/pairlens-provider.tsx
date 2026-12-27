@@ -1654,6 +1654,7 @@ export function PairlensProvider({
           // order, on real money. The stores load here (rather than in the
           // runtime) so the bots UI works in follower windows too.
           useBotsStore.getState().load()
+          useBotsStore.getState().holdAfterRestart()
           useBotRunsStore.getState().load()
           botRuntime.start(manager)
           // Instrument-index TTL fill is leader-gated for the same reason as

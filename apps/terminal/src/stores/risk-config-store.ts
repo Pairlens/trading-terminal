@@ -38,6 +38,11 @@ export type RiskConfig = {
   pnlByMode: Record<AccountMode, number>
   /** The one of the two the limit goes by: the worst loss, else the best gain. */
   dailyPnl: number
+  /**
+   * The closed trades in it. Every open window hears of every trade and tells
+   * the others what it counted, so a trade counts once by its name.
+   */
+  countedTrades: Array<string>
   dailyTradeCount: number
   windowStart: number
 
@@ -56,11 +61,15 @@ const DEFAULTS: RiskConfig = {
   resetInterval: 'daily',
   pnlByMode: { live: 0, paper: 0 },
   dailyPnl: 0,
+  countedTrades: [],
   dailyTradeCount: 0,
   windowStart: Date.now(),
   ordersLocked: false,
   buyOrdersLocked: false,
 }
+
+/** Far more than can still be on their way to another window. */
+const COUNTED_KEPT = 500
 
 // ── Interval durations ──────────────────────────────────────────────
 
@@ -105,7 +114,18 @@ function loadConfig(): RiskConfig {
   return { ...DEFAULTS }
 }
 
-function saveConfig(config: RiskConfig) {
+/**
+ * Only what is to be kept. The store's own functions cannot go to another
+ * window, and with them in it nothing else arrived there either: a limit set in
+ * one window was unknown to the next, which wrote its old ones over it.
+ */
+function configOf(state: RiskConfig): RiskConfig {
+  const kept = Object.keys(DEFAULTS) as Array<keyof RiskConfig>
+  return Object.fromEntries(kept.map((key) => [key, state[key]])) as RiskConfig
+}
+
+function saveConfig(state: RiskConfig) {
+  const config = configOf(state)
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
     emitWrite('risk-config', config)
@@ -124,6 +144,7 @@ function applyWindowReset(config: RiskConfig): RiskConfig {
       ...config,
       pnlByMode: DEFAULTS.pnlByMode,
       dailyPnl: 0,
+      countedTrades: [],
       dailyTradeCount: 0,
       ordersLocked: false,
       buyOrdersLocked: false,
@@ -181,7 +202,7 @@ type RiskConfigStore = RiskConfig & {
   /** Increment trade count by 1. Persists immediately. */
   incrementTradeCount: () => void
   /** Count a closed trade, in percent of the portfolio. Persists immediately. */
-  addPnl: (percent: number, mode: AccountMode) => void
+  addPnl: (percent: number, mode: AccountMode, trade: string) => void
   /** Clear all locks. Persists immediately. */
   unlock: () => void
   /**
@@ -229,13 +250,19 @@ export const useRiskConfigStore = create<RiskConfigStore>((set, get) => {
       })
     },
 
-    addPnl: (percent, mode) => {
+    addPnl: (percent, mode, trade) => {
       set((state) => {
+        if (state.countedTrades.includes(trade)) return state
         const pnlByMode = {
           ...state.pnlByMode,
           [mode]: state.pnlByMode[mode] + percent,
         }
-        const next = { ...state, pnlByMode, dailyPnl: judged(pnlByMode) }
+        const next = {
+          ...state,
+          pnlByMode,
+          dailyPnl: judged(pnlByMode),
+          countedTrades: [...state.countedTrades, trade].slice(-COUNTED_KEPT),
+        }
         saveConfig(next)
         return next
       })

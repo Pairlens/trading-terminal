@@ -549,8 +549,8 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               ),
             pricesFor,
           }),
-        count: (percent, mode) => {
-          useRiskConfigStore.getState().addPnl(percent, mode)
+        count: (percent, { mode, id }) => {
+          useRiskConfigStore.getState().addPnl(percent, mode, id)
           useRiskConfigStore.getState().checkAndLock()
         },
       }),
@@ -831,6 +831,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 )
                 if (realized !== 0) {
                   lossMeter.add({
+                    id: `${balanceScope}:${order.orderId}:${order.fillSize}`,
                     realized,
                     cost,
                     leverage: mostLent(getConnectorAdapterInfo(plugin)),
