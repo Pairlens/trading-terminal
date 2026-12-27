@@ -66,7 +66,7 @@ import {
   useNewsFeedResume,
 } from '@/components/news/news-shared'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
-import { useDiscoverySection } from '@/lib/discovery-section-context'
+import { useBoardClass } from '@/lib/discovery-section-context'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { usePersistedState } from '@/hooks/use-persisted-state'
@@ -79,8 +79,7 @@ type NewsScope = 'assets' | 'macro' | 'all'
 type ScopeChip = { id: NewsScope; label: string }
 
 export function NewsPane() {
-  const section = useDiscoverySection()
-  return section === 'stocks' ? <EquityNews /> : <CryptoNews />
+  return useBoardClass() === 'stocks' ? <EquityNews /> : <CryptoNews />
 }
 
 // ── Crypto (the spot board) ─────────────────────────────────────────

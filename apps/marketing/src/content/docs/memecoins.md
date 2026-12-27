@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 27 DEC 2026
 readTime: 15 min read
 ---
 
@@ -254,6 +254,10 @@ most launchpad tokens the whole supply is circulating and the two agree. When
 they do not, the gap is supply that has not hit the market yet, which is supply
 that eventually can.
 
+**Put the talk next to it.** In the desktop app, a [Web panel](/docs/web-panel)
+beside the chart opens X on this coin's contract and ticker, its DexScreener page
+or its pump.fun page, and moves on when you open the next coin.
+
 Holder count, the launchpad and curve progress are Solana knowledge, and they
 read as a dash on a token opened on Ethereum, Base, BSC, Arbitrum or Polygon.
 That is most of the Legendary column. A curve is a launchpad's own mechanic, and
@@ -293,6 +297,10 @@ reports no audit rather than inventing a clean one.
 Graduating columns stay on screen beside the chart, the flow strip and the
 ticket, so the two columns that decide the entry are still visible while the
 order goes in.
+
+**Memecoins and X** is the third, in the [desktop app](/docs/desktop-app): X
+opens on the coin you are looking at, right beside its chart, and follows it when
+you move to the next one. The ticket and the safety checks stay within reach.
 
 ## Where the data comes from
 

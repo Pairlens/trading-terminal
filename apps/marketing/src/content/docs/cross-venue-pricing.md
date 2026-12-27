@@ -5,7 +5,7 @@ group: traders
 parent: market-data
 order: 4
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 27 DEC 2026
 readTime: 5 min read
 ---
 
@@ -142,9 +142,10 @@ reading a row rather than watching one.
 
 ## Try it as a workspace
 
-The [Workspace Store](/docs/workspaces#the-workspace-store) ships a Cross-Venue
-Desk template with this board next to a chart and an order ticket. It is the
-fastest way to see what the panel is for.
+Pick **Best price** in the **Workspaces** menu on a spot pair. It puts this panel
+next to a chart, the order book and an order ticket, and it is the fastest way to
+see what the panel is for. See
+[ready-made boards](/docs/workspaces#start-from-a-ready-made-board).
 
 ## Where to next
 

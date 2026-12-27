@@ -4,8 +4,8 @@
  *
  * Research: a question, the wait, and the report.
  *
- * What you ask and what is being done for you is iris, as everywhere the
- * assistant speaks. What waits for you, a report that is out of date or the
+ * What you ask and what is being done for you is in the colour of the section,
+ * which is not the assistant's: its window opens on top of this page. What waits for you, a report that is out of date or the
  * button that starts one, is the cream solid. The report itself is quiet: tiles
  * on the ground, and colour only for money and for what it says.
  *
@@ -14,6 +14,36 @@
  */
 
 @layer components {
+  /*
+   * Several things in one drawing, in this order. They hold apart for eyes
+   * that see no red or no green, on the dark ground and, a step darker, on the
+   * light one.
+   */
+  .rs,
+  .rs-chat {
+    --rs-1: oklch(from var(--section-research) min(l, 0.58) c h);
+    --rs-2: oklch(from var(--field-orange) min(l, 0.58) c h);
+    --rs-3: oklch(from var(--field-iris) min(l, 0.58) c h);
+    --rs-4: oklch(from var(--field-gold) min(l, 0.58) c h);
+    --rs-5: oklch(from var(--field-magenta) min(l, 0.58) c h);
+  }
+  .dark :is(.rs, .rs-chat) {
+    --rs-1: var(--section-research);
+    --rs-2: var(--field-orange);
+    --rs-3: var(--field-iris);
+    --rs-4: var(--field-gold);
+    --rs-5: var(--field-magenta);
+  }
+
+  /* Paper is white in the dark too. */
+  .rs.rs-paper {
+    --rs-1: oklch(from var(--section-research) min(l, 0.58) c h);
+    --rs-2: oklch(from var(--field-orange) min(l, 0.58) c h);
+    --rs-3: oklch(from var(--field-iris) min(l, 0.58) c h);
+    --rs-4: oklch(from var(--field-gold) min(l, 0.58) c h);
+    --rs-5: oklch(from var(--field-magenta) min(l, 0.58) c h);
+  }
+
   .rs {
     container: research / inline-size;
     min-height: 0;
@@ -32,11 +62,16 @@
   .rs :where(button, a, input):focus-visible,
   /* A field is all of its box, not the letters in it. */
   .rs :where(.rs-part, .rs-add, .rs-question):has(> input:focus-visible) {
-    outline: 3px solid color-mix(in srgb, var(--field-iris) 70%, transparent);
+    outline: 3px solid
+      color-mix(in srgb, var(--section-research) 70%, transparent);
     outline-offset: 2px;
   }
   .rs :where(.rs-part, .rs-add, .rs-question) > input:focus-visible {
     outline: 0;
+  }
+  /* It is as wide as its column, and there is nothing beside that. */
+  .rs .rs-question:has(> input:focus-visible) {
+    outline-offset: -3px;
   }
 
   .rs-page {
@@ -93,7 +128,7 @@
     max-width: min(520px, 100%);
     padding: 9px 17px 12px;
     border-radius: 21px 21px 21px 6px;
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
     font: 600 18px/1.18 var(--font-display);
     letter-spacing: -0.025em;
@@ -104,7 +139,7 @@
 
   .rs-field {
     border-radius: 26px;
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
   }
 
@@ -309,7 +344,7 @@
     color: inherit;
     font: inherit;
     letter-spacing: inherit;
-    caret-color: var(--field-iris);
+    caret-color: var(--section-research);
   }
   /* The caret says it, in a field that is most of the page. */
   .rs-inq input:focus-visible {
@@ -354,7 +389,7 @@
     width: 54px;
     height: 54px;
     border-radius: 18px 18px 18px 6px;
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
     transition: transform var(--time-press);
   }
@@ -636,7 +671,7 @@
     text-align: left;
     --row-quiet: var(--quiet);
     --row-track: var(--raised);
-    --row-fill: color-mix(in srgb, var(--field-iris) 42%, transparent);
+    --row-fill: color-mix(in srgb, var(--section-research) 42%, transparent);
     --row-now: var(--foreground);
     --row-ring: var(--card);
     transition: background-color 0.15s;
@@ -646,7 +681,7 @@
     --row-ring: var(--well);
   }
   .rs-row[data-state='working'] {
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
     --row-quiet: var(--ink);
     --row-track: var(--rs-well);
@@ -662,7 +697,6 @@
     --row-ring: var(--solid);
   }
   .rs-row small {
-    display: block;
     color: var(--row-quiet);
     font-size: 13px;
     line-height: 1.35;
@@ -706,6 +740,11 @@
   .rs-row[data-state='out'] .rs-row-go {
     background: var(--solid-foreground);
     color: var(--solid);
+  }
+
+  .rs-row[data-answered] .rs-row-go {
+    background: var(--section-research);
+    color: var(--ink);
   }
 
   /* Where something stands between two ends: the price in its box, or today
@@ -779,7 +818,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--row-fill, var(--field-iris));
+    background: var(--row-fill, var(--section-research));
     transform: scaleX(var(--done));
     transform-origin: left;
     transition: transform 1s linear;
@@ -868,7 +907,7 @@
     white-space: nowrap;
   }
   .rs-choice[aria-checked='true'] .rs-tag {
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
   }
 
@@ -937,7 +976,7 @@
     transform: translateY(2px);
   }
   .rs-part[aria-pressed='true'] {
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
   }
   .rs-part input {
@@ -1049,7 +1088,7 @@
     color: var(--foreground);
   }
   .rs-steps > li[data-state='on'] {
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
     font-weight: 600;
   }
@@ -1120,7 +1159,7 @@
     color: var(--quiet);
   }
   .rs-page-row[data-state='reading'] {
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
     font-weight: 600;
   }
@@ -1151,7 +1190,7 @@
     position: absolute;
     inset: 0;
     border-radius: 6px;
-    background: var(--field-iris);
+    background: var(--section-research);
     transform: translateX(calc((var(--done) - 1) * 100%));
     transition: transform 1s linear;
   }
@@ -1332,7 +1371,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--field-iris);
+    background: var(--section-research);
     clip-path: circle(0 at calc(100% - 41px) calc(100% - 60px));
     transition: clip-path 0.55s var(--ease-pour);
   }
@@ -1392,7 +1431,7 @@
     background: var(--ink);
   }
   .rs-good[data-on] .rs-switch::after {
-    background: var(--field-iris);
+    background: var(--section-research);
   }
 
   /* A figure inside a sentence. */
@@ -1417,7 +1456,8 @@
   .rs-dates > li {
     display: grid;
     grid-template-columns: 86px minmax(0, 1fr);
-    align-items: baseline;
+    /* Not the baseline: a button of two lines has it on the second. */
+    align-items: start;
     gap: 12px;
     padding: 10px 0;
     font-size: 13.5px;
@@ -1610,16 +1650,285 @@
     color: var(--quiet);
     opacity: 1;
   }
-  .rs-question button {
-    display: flex;
+  .rs-question .rs-word {
+    flex: 0 1 auto;
+    padding: 5px 11px 5px 7px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .rs-ask-go {
+    display: grid;
     flex: none;
-    align-items: center;
-    justify-content: center;
+    place-items: center;
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
+    transition: transform var(--time-press);
+  }
+  .rs-ask-go:active {
+    transform: scale(0.92);
+  }
+  .rs-ask-go:disabled {
+    background: var(--raised);
+    color: var(--quiet);
+  }
+  /* The part of the report it is about. */
+  .rs-about {
+    display: inline-flex;
+    max-width: 38%;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    margin-left: -12px;
+    padding: 6px 9px 8px 13px;
+    border-radius: 15px 15px 15px 5px;
+    background: var(--section-research);
+    color: var(--ink);
+    font: 600 15px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+    animation: rs-about 0.24s var(--ease-settle);
+  }
+  .rs-about > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rs-about > svg {
+    flex: none;
+  }
+  @keyframes rs-about {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+  }
+
+  /* ── Asked about it ───────────────────────────────────────────── */
+
+  .rs-askable {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .rs-askable[data-chosen]::after {
+    position: absolute;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 3px var(--section-research);
+    content: '';
+    inset: 0;
+    pointer-events: none;
+  }
+  .rs-tools {
+    position: absolute;
+    top: -15px;
+    right: 12px;
+    z-index: 3;
+    display: flex;
+    gap: 5px;
+    opacity: 0;
+    transform: translateY(5px);
+    transition:
+      opacity 0.14s,
+      transform 0.2s var(--ease-settle);
+  }
+  .rs-askable:hover > .rs-tools,
+  .rs-tools:has(:focus-visible) {
+    opacity: 1;
+    transform: none;
+  }
+  .rs-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 3px 13px 5px 10px;
+    border-radius: 16px 16px 16px 5px;
+    background: var(--section-research);
+    color: var(--ink);
+    font: 600 14.5px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .rs-tool[data-quiet] {
+    border-radius: 16px;
+    background: var(--key);
+    color: var(--foreground);
+  }
+  .rs-tool[data-quiet]:hover {
+    background: var(--lip);
+  }
+  /* A finger has nothing to hover with, and the field is right there. */
+  @media (hover: none) {
+    .rs-tools {
+      display: none;
+    }
+  }
+
+  /* The figures one by one, in the place of the drawing. */
+  .rs-numbers-head {
+    flex-wrap: wrap;
+    align-items: center !important;
+  }
+  .rs-numbers-head > span:last-child {
+    display: flex;
+    flex: none;
+    gap: 6px;
+    letter-spacing: 0;
+  }
+  h3.rs-numbers-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    font: 600 15px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .rs-numbers {
+    overflow: auto;
+    max-height: 420px;
+    margin-top: 12px;
+  }
+  .rs-numbers table {
+    width: 100%;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .rs-numbers :is(th, td) {
+    padding: 8px 0 8px 22px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+  .rs-numbers :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .rs-numbers :is(th, td)[data-words] {
+    max-width: 420px;
+    font-family: var(--font-text);
+    text-align: left;
+    white-space: normal;
+  }
+  .rs-numbers th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-top: 0;
+    background: var(--card);
+    color: var(--quiet);
+    font: 400 12.5px/1.3 var(--font-text);
+    white-space: normal;
+  }
+  .rs-numbers tbody tr {
+    border-top: 1px solid var(--pane-rule);
+  }
+
+  .rs-follow-up {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-top: 14px;
+  }
+  .rs-follow-up > .rs-bubble {
+    max-width: min(720px, 100%);
+    text-wrap: pretty;
+  }
+  .rs-answer {
+    padding: 20px 24px;
+  }
+  .rs-answer > :first-child > :last-child {
+    margin-bottom: 0;
+  }
+  .rs-doing {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .rs-doing > i {
+    flex: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 50% 50% 50% 3px;
+    background: var(--section-research);
+    animation: rs-doing 1.1s ease-in-out infinite alternate;
+  }
+  .rs-doing > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  @keyframes rs-doing {
+    to {
+      transform: scale(0.55);
+    }
+  }
+  .rs-follow-up > footer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 2px 0 10px;
+  }
+  .rs-follow-up > footer > small {
+    min-width: 0;
+    flex: 1;
+    color: var(--quiet);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .rs-follow-act,
+  .rs-follow-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    border-radius: 10px;
+    transition: background-color 0.15s;
+  }
+  .rs-follow-act {
+    padding: 2px 12px 2px 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .rs-follow-icon {
+    width: 34px;
+    color: var(--quiet);
+  }
+  :is(.rs-follow-act, .rs-follow-icon):hover {
+    background: var(--raised);
+    color: var(--foreground);
+  }
+  .rs-stopped {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 12px 14px 20px;
+  }
+  .rs-stopped > div {
+    flex: 1;
+  }
+  .rs-stopped b {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .rs-stopped p {
+    margin-top: 2px;
+    color: var(--quiet);
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
 
   .rs-checked {
@@ -1706,7 +2015,7 @@
     max-width: 62%;
     padding: 3px 10px;
     border-radius: 9px;
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
     font-size: 12.5px;
     font-weight: 600;
@@ -2006,7 +2315,7 @@
     background: var(--raised);
   }
   .rs-node[data-centre] {
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
   }
   .rs-node[data-centre] small {
@@ -2105,7 +2414,7 @@
     height: calc(100% + 8px);
     margin-left: -2px;
     border-radius: 2px;
-    background: var(--field-iris);
+    background: var(--section-research);
   }
   .rs-num {
     font: 500 13px/1.2 var(--font-mono);
@@ -2179,7 +2488,7 @@
   .rs-dot[data-top] {
     width: 22px;
     height: 22px;
-    background: var(--field-iris);
+    background: var(--section-research);
   }
   .rs-dot[data-faint] {
     width: 9px;
@@ -2338,6 +2647,593 @@
     letter-spacing: -0.025em;
   }
 
+  /* ── The figures under your finger ──────────────────────────────── */
+
+  .rs-reading {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    /* A finger that goes up or down still scrolls the page. */
+    touch-action: pan-y;
+  }
+  .rs-reading:focus-visible {
+    outline: 3px solid
+      color-mix(in srgb, var(--section-research) 70%, transparent);
+    outline-offset: 4px;
+  }
+  .rs-through {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .rs-read {
+    position: absolute;
+    z-index: 2;
+    min-width: 116px;
+    max-width: 250px;
+    padding: 9px 13px 11px;
+    border-radius: 12px;
+    background: var(--float);
+    color: var(--foreground);
+    pointer-events: none;
+  }
+  .rs-read small {
+    display: block;
+    color: var(--quiet);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .rs-read dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .rs-read dt {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .rs-read dt > i {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 3px;
+  }
+  .rs-read dd {
+    margin-left: auto;
+    font: 500 13px/1.25 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  /* ── Lines from one day on ─────────────────────────────────────── */
+
+  .rs-end {
+    padding: 2px 0;
+    font-size: 13px;
+    line-height: 1.2;
+    transform: translateY(-50%);
+  }
+  .rs-end b {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font: 600 14px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .rs-end b > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rs-end[data-own] b {
+    font-size: 16px;
+  }
+  .rs-end i {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 3px;
+  }
+  .rs-end small {
+    display: block;
+    padding-left: 16px;
+    font: 500 12px/1.25 var(--font-mono);
+  }
+  .rs-total {
+    font: 600 13px/1.1 var(--font-display);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    transform: translate(-50%, -50%);
+  }
+  .rs-keys[data-square] i {
+    width: 11px;
+    height: 11px;
+    border-radius: 3.5px;
+  }
+  .rs-tick[data-last] {
+    transform: translateX(-100%);
+  }
+  .rs-nth {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--foreground);
+    color: var(--background);
+    font: 600 12px/1 var(--font-display);
+  }
+  .rs-plot > .rs-nth {
+    transform: translate(-50%, -50%);
+  }
+  .rs-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    flex: none;
+    align-self: center;
+    border-radius: 4px;
+    background: var(--key-colour, var(--raised));
+  }
+  .rs-ways[data-two] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* ── Figures in a square of colour ─────────────────────────────── */
+
+  .rs-heats {
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+  .rs-heats table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2px;
+    table-layout: fixed;
+  }
+  .rs-heats :is(thead th, tfoot :is(th, td)) {
+    color: var(--quiet);
+    font: 400 12px/1.3 var(--font-text);
+    text-align: center;
+  }
+  .rs-heats thead th {
+    padding-bottom: 4px;
+  }
+  .rs-heats tfoot :is(th, td) {
+    padding-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rs-heats :is(tbody, tfoot) th {
+    padding-right: 8px;
+    text-align: left;
+  }
+  .rs-heats tbody th {
+    font: 600 14px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .rs-heats :is(thead td, th[scope='row']):first-child {
+    width: 62px;
+  }
+  .rs-heats:not([data-matrix]) thead th:last-child {
+    width: 58px;
+  }
+  .rs-heat {
+    height: 36px;
+    border-radius: 7px;
+    background: color-mix(
+      in oklab,
+      var(--tone, var(--well)) calc(8% + var(--strength, 0) * 46%),
+      var(--well)
+    );
+    font: 500 12px/1 var(--font-mono);
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+  .rs-heats td.rs-num {
+    padding-left: 4px;
+    font-weight: 600;
+  }
+  .rs-tight {
+    display: none;
+  }
+  .rs-heats[data-matrix] table {
+    min-width: 420px;
+  }
+  .rs-heats[data-matrix] :is(thead td, th[scope='row']):first-child {
+    width: 96px;
+  }
+  .rs-heats[data-matrix] thead th {
+    overflow: hidden;
+    color: var(--foreground);
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+  .rs-heats[data-matrix] tbody th {
+    white-space: nowrap;
+  }
+  .rs-heats[data-matrix] tbody th > * {
+    vertical-align: middle;
+  }
+  .rs-heats[data-matrix] tbody th > span:last-child {
+    margin-left: 8px;
+  }
+  .rs-heats[data-matrix] .rs-heat {
+    height: 42px;
+    font-size: 13px;
+  }
+  .rs-heat[data-self] {
+    background: none;
+  }
+  .rs-heat[data-self]::before {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: var(--key);
+  }
+
+  .rs-table[data-figures] :is(td, th) {
+    padding-block: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rs-table[data-figures] :is(td, th) small {
+    display: block;
+    color: var(--quiet);
+    font: 400 12.5px/1.35 var(--font-text);
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+  .rs-table[data-figures] tfoot tr {
+    border-top: 1px solid var(--pane-rule);
+  }
+  .rs-table[data-figures] tfoot :is(td, th) {
+    padding-bottom: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .rs-axis {
+    margin-top: 12px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  .rs-axis + .rs-plot {
+    margin-top: 6px;
+  }
+  .rs-axis[data-across] {
+    margin-top: 2px;
+    text-align: right;
+  }
+  .rs-note-at[data-one] {
+    max-width: 150px;
+    overflow: hidden;
+    padding: 9px 0;
+    font-size: 14px;
+    text-overflow: ellipsis;
+  }
+  .rs-note-at[data-own] {
+    font-size: 17px;
+  }
+
+  .rs-tile {
+    position: absolute;
+    padding: 2px;
+  }
+  .rs-tile > div {
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: color-mix(
+      in oklab,
+      var(--tone, var(--well)) calc(8% + var(--strength, 0) * 46%),
+      var(--well)
+    );
+    font: 500 12px/1.3 var(--font-mono);
+  }
+  .rs-tile b {
+    overflow: hidden;
+    font: 600 14px/1.2 var(--font-display);
+    letter-spacing: -0.025em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rs-tile[data-roomy] b {
+    margin-top: 6px;
+    font-size: 18px;
+  }
+
+  /* ── From one figure to the next ───────────────────────────────── */
+
+  .rs-bridge {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .rs-bridge > li {
+    min-width: 0;
+    flex: 1;
+  }
+  .rs-bridge > li > span {
+    position: relative;
+    display: block;
+    height: 210px;
+    margin-top: 22px;
+  }
+  .rs-bridge i {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--from) * 100%);
+    left: 0;
+    height: calc(var(--size) * 100%);
+    min-height: 3px;
+    border-radius: 6px;
+    background: var(--foreground);
+    font-style: normal;
+  }
+  .rs-bridge li[data-is='less'] i {
+    background: var(--down-fill);
+  }
+  .rs-bridge li[data-is='more'] i {
+    background: var(--up-fill);
+  }
+  .rs-bridge li[data-is='rest'] i {
+    border: 1.5px dashed var(--quiet);
+    background: none;
+  }
+  /* What is left goes on into the next one. */
+  .rs-bridge li:not(:last-child) > span::after {
+    content: '';
+    position: absolute;
+    right: -6px;
+    bottom: calc(var(--at) * 100%);
+    width: 6px;
+    height: 1px;
+    background: var(--quiet);
+  }
+  .rs-bridge b {
+    position: absolute;
+    right: -4px;
+    bottom: calc(100% + 5px);
+    left: -4px;
+    font: 600 14px/1.1 var(--font-display);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .rs-bridge li[data-is='whole'] b {
+    font-size: 18px;
+  }
+  .rs-bridge small {
+    display: block;
+    margin-top: 9px;
+    color: var(--quiet);
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .rs-ranges {
+    margin-top: 6px;
+  }
+  .rs-ranges > li {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 26px;
+    padding: 14px 0;
+  }
+  .rs-ranges > li + li {
+    border-top: 1px solid var(--pane-rule);
+  }
+  .rs-ranges b {
+    display: block;
+    font: 600 16.5px/1.2 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .rs-ranges small {
+    color: var(--quiet);
+    font-size: 12.5px;
+  }
+  .rs-range {
+    position: relative;
+    height: 44px;
+    margin: 0 22px;
+  }
+  .rs-range::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    right: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--pane-rule);
+  }
+  .rs-range > i {
+    position: absolute;
+    top: 14px;
+    left: calc(var(--from) * 100%);
+    transform: translate(-50%, -50%);
+  }
+  .rs-range > i[data-mark='band'] {
+    top: 7px;
+    width: calc(var(--size) * 100%);
+    min-width: 4px;
+    height: 14px;
+    border-radius: 5px;
+    transform: none;
+  }
+  .rs-range > span {
+    position: absolute;
+    top: 28px;
+    left: calc(var(--from) * 100%);
+    font: 500 12px/1.3 var(--font-mono);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  :is(.rs-range, .rs-keys) i[data-mark='band'] {
+    background: color-mix(in oklab, var(--rs-1) 62%, var(--card));
+  }
+  :is(.rs-range, .rs-keys) i[data-mark='middle'] {
+    width: 4px;
+    height: 24px;
+    border-radius: 2px;
+    background: var(--foreground);
+  }
+  :is(.rs-range, .rs-keys) i[data-mark='own'] {
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--card);
+    border-radius: 3px;
+    background: var(--rs-2);
+    rotate: 45deg;
+  }
+  /* The turn comes first, so it has to be moved to its place without it. */
+  .rs-range > i[data-mark='own'] {
+    margin: -6.5px 0 0 -6.5px;
+    transform: none;
+  }
+  :is(.rs-range, .rs-keys) i[data-mark='before'] {
+    width: 13px;
+    height: 13px;
+    border: 2.5px solid var(--foreground);
+    border-radius: 50%;
+    background: var(--card);
+  }
+  .rs-keys[data-marks] i[data-mark='middle'] {
+    height: 14px;
+  }
+  .rs-keys[data-marks] i[data-mark='band'] {
+    width: 22px;
+    height: 10px;
+    border-radius: 4px;
+  }
+  .rs-ranges dl {
+    display: grid;
+    gap: 3px;
+  }
+  .rs-ranges dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .rs-ranges dt {
+    color: var(--quiet);
+  }
+  .rs-ranges dd {
+    font: 500 12.5px/1.35 var(--font-mono);
+  }
+
+  /* ── Words ─────────────────────────────────────────────────────── */
+
+  .rs-said {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 26px 30px;
+    margin-top: 14px;
+  }
+  .rs-said blockquote {
+    font: 600 21px/1.24 var(--font-display);
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+  }
+  .rs-said blockquote::before {
+    content: '';
+    display: block;
+    width: 26px;
+    height: 5px;
+    margin-bottom: 11px;
+    border-radius: 3px;
+    background: var(--section-research);
+  }
+  .rs-said p {
+    margin-top: 11px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .rs-said p span {
+    display: block;
+    color: var(--quiet);
+    font-size: 12.5px;
+  }
+
+  .rs-cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .rs-cases > li {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 15px 16px 16px;
+    border-radius: 12px;
+    background: var(--well);
+  }
+  .rs-cases > li > b {
+    font: 600 19px/1.15 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .rs-cases p {
+    margin-top: -6px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .rs-cases small {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--quiet);
+    font-size: 12.5px;
+  }
+  .rs-cases ul > li {
+    position: relative;
+    padding: 2px 0 2px 16px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .rs-cases ul > li::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 2.5px;
+    background: var(--quiet);
+  }
+  .rs-cases [data-sign] {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--pane-rule);
+  }
+  .rs-cases [data-sign] p {
+    margin-top: 0;
+    font-weight: 600;
+  }
+
   .rs-odds {
     margin-top: 10px;
   }
@@ -2386,7 +3282,8 @@
   }
   .rs-chat button:focus-visible {
     border-radius: 8px;
-    outline: 3px solid color-mix(in srgb, var(--field-iris) 70%, transparent);
+    outline: 3px solid
+      color-mix(in srgb, var(--section-research) 70%, transparent);
     outline-offset: 2px;
   }
   .rs-chat-head {
@@ -2403,7 +3300,7 @@
     height: 26px;
     place-items: center;
     border-radius: 8px;
-    background: var(--field-iris);
+    background: var(--section-research);
     color: var(--ink);
   }
   .rs-chat-head > b {
@@ -2517,8 +3414,8 @@
     background: var(--solid);
     color: var(--solid-foreground);
   }
-  .rs-moment[data-look='iris'] {
-    background: var(--field-iris);
+  .rs-moment[data-look='research'] {
+    background: var(--section-research);
     color: var(--ink);
   }
   .rs-moment > p {
@@ -2595,7 +3492,7 @@
     background: var(--solid-foreground);
     color: var(--solid);
   }
-  .rs-moment[data-look='iris'] .rs-go {
+  .rs-moment[data-look='research'] .rs-go {
     background: var(--ink);
     color: var(--cream);
   }
@@ -2686,8 +3583,8 @@
     .rs-report[data-wide] .rs-side > .rs-good {
       order: 2;
     }
-    .rs-report[data-wide] > .rs-main > .rs-question {
-      position: static;
+    /* The last answers stand right above the field. */
+    .rs-report[data-wide] > .rs-main > :is([data-end], .rs-question) {
       order: 5;
     }
     .rs-report[data-wide] > .rs-main > .rs-legal {
@@ -2706,6 +3603,90 @@
   }
 
   @container research (max-width: 620px) {
+    .rs-ways[data-two] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rs-heats :is(thead td, th[scope='row']):first-child {
+      width: 40px;
+    }
+    .rs-heats:not([data-matrix]) .rs-roomy {
+      display: none;
+    }
+    .rs-heats:not([data-matrix]) .rs-tight {
+      display: inline;
+    }
+    .rs-heats:not([data-matrix]) .rs-heat {
+      border-radius: 5px;
+      font-size: 10.5px;
+    }
+    .rs-heats :is(tbody, tfoot) th {
+      padding-right: 2px;
+      font-size: 12px;
+    }
+    .rs-heats:not([data-matrix]) thead th:last-child {
+      width: 40px;
+    }
+    .rs-heats td.rs-num {
+      padding-left: 0;
+      font-size: 11px;
+    }
+    .rs-table[data-figures] :is(td, th) {
+      padding-right: 9px;
+    }
+    .rs-heats tfoot td {
+      font-size: 10.5px;
+    }
+    /* Lying down: the words get the room they need. */
+    .rs-bridge {
+      display: grid;
+      gap: 2px;
+    }
+    .rs-bridge > li {
+      display: grid;
+      grid-template-columns: minmax(0, 118px) minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-height: 40px;
+    }
+    .rs-bridge > li > span {
+      height: 22px;
+      margin: 0 58px 0 0;
+      order: 2;
+    }
+    .rs-bridge i {
+      top: 0;
+      right: auto;
+      bottom: 0;
+      left: calc(var(--from) * 100%);
+      width: calc(var(--size) * 100%);
+      min-width: 3px;
+      height: auto;
+    }
+    .rs-bridge li:not(:last-child) > span::after {
+      right: auto;
+      bottom: -20px;
+      left: calc(var(--at) * 100%);
+      width: 1px;
+      height: 20px;
+    }
+    .rs-bridge b {
+      top: 50%;
+      right: auto;
+      bottom: auto;
+      left: calc(100% + 7px);
+      transform: translateY(-50%);
+    }
+    .rs-bridge small {
+      margin-top: 0;
+      text-align: left;
+    }
+    .rs-ranges > li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .rs-said {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .rs-kinds,
     .rs-how,
     .rs-two,
@@ -2713,6 +3694,24 @@
     .rs-ways,
     .rs-then {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .rs-question {
+      gap: 7px;
+      padding-left: 18px;
+    }
+    /* Its mark says who it is, and the panel behind it the rest. */
+    .rs-question .rs-word {
+      flex: none;
+      padding: 8px;
+    }
+    .rs-question .rs-word > span:last-child {
+      display: none;
+    }
+    .rs-answer {
+      padding: 16px 18px;
+    }
+    .rs-stopped {
+      flex-wrap: wrap;
     }
     .rs-door {
       padding: 22px 16px 16px;
@@ -2901,6 +3900,171 @@
     }
   }
 
+  /* ── On paper ─────────────────────────────────────────────────── */
+
+  /*
+   * A drawing measures its room beside the page, before it is printed. So the
+   * sheet keeps this width, and is made smaller to what A4 and Letter leave.
+   */
+  .rs.rs-paper {
+    position: absolute;
+    top: 0;
+    left: -10000px;
+    overflow: visible;
+    width: 760px;
+    background: var(--white);
+    color: var(--foreground);
+    color-scheme: light;
+    font: 400 14.5px/1.5 var(--font-text);
+    print-color-adjust: exact;
+  }
+  .rs-paper > .rs-bubble {
+    font-size: 15px;
+  }
+  .rs-paper > h1 {
+    margin-top: 16px;
+    font: 700 42px/1 var(--font-display);
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .rs-paper > h2 {
+    margin-top: 30px;
+    font: 600 19px/1.15 var(--font-display);
+    letter-spacing: -0.03em;
+    break-after: avoid;
+  }
+  .rs-paper > h3 {
+    margin-top: 20px;
+    font: 600 15.5px/1.25 var(--font-display);
+    letter-spacing: -0.02em;
+    break-after: avoid;
+  }
+  .rs-paper > p {
+    margin-top: 9px;
+    text-wrap: pretty;
+    orphans: 3;
+    widows: 3;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  .rs-paper > p[data-is='lead'] {
+    margin-top: 12px;
+    font-size: 17.5px;
+    line-height: 1.45;
+  }
+  .rs-paper > p[data-is='quiet'] {
+    color: var(--quiet);
+    font-size: 12px;
+  }
+  .rs-paper > p:last-child {
+    break-before: avoid;
+  }
+  .rs-paper > p[data-is='bullet'] {
+    position: relative;
+    margin-top: 6px;
+    padding-left: 17px;
+  }
+  .rs-paper > p[data-is='bullet']::before {
+    position: absolute;
+    top: 0.55em;
+    left: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rs-1);
+    content: '';
+  }
+  .rs-paper > p[data-is='source'] {
+    counter-increment: source;
+    margin-top: 7px;
+    padding-left: 26px;
+    font-size: 12px;
+    line-height: 1.45;
+    break-inside: avoid;
+  }
+  .rs-paper > p[data-is='source']::before {
+    float: left;
+    width: 26px;
+    margin-left: -26px;
+    color: var(--quiet);
+    content: counter(source);
+  }
+  .rs-paper > [data-is='box'] {
+    margin-top: 14px;
+    padding: 12px 16px 13px;
+    border-radius: 12px;
+    background: var(--well);
+    break-inside: avoid;
+  }
+  .rs-paper > blockquote {
+    margin-top: 12px;
+    padding-left: 14px;
+    border-left: 3px solid var(--rs-1);
+  }
+  .rs-paper > table {
+    width: 100%;
+    margin-top: 8px;
+    table-layout: fixed;
+  }
+  .rs-paper > table :is(th, td) {
+    padding: 8px 12px 8px 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .rs-paper > table[data-dense] :is(th, td) {
+    padding: 5px 6px 5px 0;
+    font-size: 11.5px;
+  }
+  .rs-paper > table th {
+    color: var(--quiet);
+    font-weight: 400;
+  }
+  .rs-paper > table tbody tr {
+    border-top: 1px solid var(--pane-rule);
+    break-inside: avoid;
+  }
+  .rs-paper sup,
+  .rs-paper-cites > a {
+    color: var(--quiet);
+    font-size: 10.5px;
+    line-height: 1;
+  }
+  .rs-paper-cites {
+    display: flex;
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .rs-paper-block {
+    margin-top: 28px;
+  }
+  .rs-paper-block:not([data-long]),
+  .rs-paper-block
+    :is(.rs-plot, .rs-heats, .rs-ways, .rs-flow, li, tr, blockquote) {
+    break-inside: avoid;
+  }
+  .rs-paper-block :is(h2, thead, li[data-head], .rs-axis, .rs-keys) {
+    break-after: avoid;
+  }
+  .rs-paper-block .rs-axis[data-across] {
+    break-before: avoid;
+  }
+  /* Nothing around them but white, so there is more of it in between. */
+  .rs-paper-block :is(.rs-two, .rs-facts, .rs-picks) {
+    gap: 22px 30px;
+  }
+  .rs-paper-block .rs-col {
+    padding: 0;
+    border-radius: 0;
+  }
+  /* What can only be pressed. */
+  .rs-paper-block :is(.rs-button, .rs-reading, .rs-read) {
+    display: none;
+  }
+  /* A page cannot be scrolled to the side, or down. */
+  .rs-paper-block :is(.rs-table, .rs-heats) {
+    overflow: visible;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .rs *,
     .rs *::before,
@@ -2908,5 +4072,50 @@
       animation: none !important;
       transition: none !important;
     }
+  }
+}
+
+/* Over any theme: ink on white, whatever the terminal looks like. */
+.rs.rs-paper {
+  --background: #ffffff;
+  --card: #ffffff;
+  --foreground: #231e19;
+  --muted-foreground: #69625b;
+  --border: #e0dcd5;
+  --up: oklch(0.56 0.14 158);
+  --down: oklch(0.55 0.2 24);
+  --pane-rule: var(--border);
+}
+
+/* Only what was laid out for it is printed, and all of it. */
+@media print {
+  html:has(> body > .rs-paper),
+  body:has(> .rs-paper) {
+    overflow: visible !important;
+    height: auto !important;
+    background: #ffffff !important;
+    color-scheme: light !important;
+  }
+  body:has(> .rs-paper) > :not(.rs-paper) {
+    display: none !important;
+  }
+  body > .rs.rs-paper {
+    position: static;
+    margin: 0 auto;
+    /* 760 of its pixels on 672 of the sheet's. */
+    zoom: 0.884;
+  }
+}
+@page {
+  margin: 15mm 16mm 17mm;
+  @bottom-left {
+    color: #69625b;
+    font-size: 8.5pt;
+    content: 'Pairlens';
+  }
+  @bottom-right {
+    color: #69625b;
+    font-size: 8.5pt;
+    content: counter(page);
   }
 }

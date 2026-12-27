@@ -4,7 +4,7 @@ description: The free desktop app for macOS, Windows and Linux. Why it is the sa
 group: get-started
 order: 4
 eyebrow: Get started
-updated: 25 DEC 2026
+updated: 27 DEC 2026
 readTime: 3 min read
 ---
 
@@ -34,6 +34,11 @@ Futures and Kraken Futures refuse connections from web pages as a security
 policy of their own. A browser cannot reach them at all. The desktop app can,
 which takes you from 14 venues to all 22. If a venue looks greyed out in the
 browser terminal, this is why.
+
+**Websites next to your chart.** X, Reddit, YouTube or any other site as a panel
+on your board. It follows the coin you are trading, and a video keeps playing in
+the corner while you work. Most sites refuse to load inside a page in a browser
+tab, so this one is desktop only. See [the Web panel](/docs/web-panel).
 
 **Bots that keep running.** A browser tab throttles or suspends background work
 when you switch away. The desktop app keeps a running bot alive and can stop the

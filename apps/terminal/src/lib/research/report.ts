@@ -11,6 +11,7 @@
  * from it.
  */
 import type { AiEffort } from '@pairlens/shared/ai-models'
+import type { AiProviderErrorKind } from '@/lib/analytics-events'
 import type { Timeframe } from '@pairlens/shared/types'
 import type { AskInstrument, ResearchAsk } from './ask'
 import type { ResearchSource } from './web'
@@ -81,7 +82,7 @@ export type SplitBlock = {
   cited: Array<Cited>
 }
 
-/** A year of closes, with what happened written next to it. */
+/** A year of closes or several, with what happened written next to it. */
 export type LineBlock = {
   kind: 'line'
   title: string
@@ -190,7 +191,13 @@ export type FindsBlock = {
 
 export type FactsBlock = {
   kind: 'facts'
-  facts: Array<{ label: string; value: string; text: string }>
+  /** Without pages in the reports of 0.11.0. */
+  facts: Array<{
+    label: string
+    value: string
+    text: string
+    cited?: Array<Cited>
+  }>
 }
 
 export type TextBlock = {
@@ -215,6 +222,210 @@ export type OddsBlock = {
   rows: Array<{ name: string; price: number; worth?: number }>
 }
 
+// ── Drawn from the prices the terminal read ──────────────────────────
+
+/** Several of them from the same day on, each in percent since then. */
+export type VersusBlock = {
+  kind: 'versus'
+  title: string
+  since: number
+  rows: Array<{
+    name: string
+    symbol: string
+    /** The one the report is about. */
+    own?: boolean
+    points: Array<[at: number, percent: number]>
+  }>
+  notes: Array<{ title: string; text: string }>
+}
+
+/** What each month did, year under year. */
+export type MonthsBlock = {
+  kind: 'months'
+  title: string
+  years: Array<{
+    year: number
+    /** January to December, in percent. Null: no prices, or still to come. */
+    months: Array<number | null>
+    /** All of that year that there are prices for. */
+    all: number
+    /** Without its first or last months. */
+    part?: boolean
+  }>
+}
+
+/** How far it stood under its last high, and the times it fell the most. */
+export type FallsBlock = {
+  kind: 'falls'
+  title: string
+  /** Percent under the highest close until then. 0 is a new high. */
+  under: Array<[at: number, percent: number]>
+  /** The deepest first. */
+  falls: Array<{
+    from: number
+    low: number
+    /** Below zero. */
+    percent: number
+    /** The day it stood as high again. Null: it has not yet. */
+    back: number | null
+  }>
+}
+
+/** How closely the days of each go together with the days of each other. */
+export type MatrixBlock = {
+  kind: 'matrix'
+  title: string
+  rows: Array<{ name: string; symbol: string }>
+  /** Row by row, from -1 to 1. Null: too few days that both have. */
+  values: Array<Array<number | null>>
+  days: number
+}
+
+/** What the price did after each of a few days. */
+export type AfterBlock = {
+  kind: 'after'
+  title: string
+  rows: Array<{
+    at: number
+    text: string
+    /** Percent against the last close before that day, bar by bar. */
+    path: Array<number>
+  }>
+  /** The place in a path of the last close before the day. */
+  start: number
+  /** Bars after it that are read out: two days, a week, a month. */
+  steps: Array<{ bars: number; is: 'days' | 'week' | 'month' }>
+}
+
+/** How far it moves in a day, and how often. */
+export type SwingsBlock = {
+  kind: 'swings'
+  title: string
+  /** How wide one bar is, in percent. */
+  width: number
+  bars: Array<{ from: number; days: number }>
+  days: number
+  /** Nine of ten days ended between these two. */
+  usual: [low: number, high: number]
+  last: number
+}
+
+/** At which prices it changed hands. */
+export type ProfileBlock = {
+  kind: 'profile'
+  title: string
+  closes: Array<[at: number, close: number]>
+  /** From the lowest price up. The shares add up to 1. */
+  shelves: Array<{ low: number; high: number; share: number }>
+  /** Seven tenths of it changed hands between these two. */
+  most: [low: number, high: number]
+}
+
+// ── Drawn from figures of a page ─────────────────────────────────────
+
+/** Several things over the same stretch of time, as lines or on top of each other. */
+export type SeriesBlock = {
+  kind: 'series'
+  as: 'lines' | 'stack'
+  title: string
+  unit: string
+  labels: Array<string>
+  /** How many of the last ones are a forecast. */
+  expected: number
+  rows: Array<{ name: string; values: Array<number | null> }>
+  cited: Array<Cited>
+}
+
+/** From one figure to the next: what is left of the sales, and why. */
+export type BridgeBlock = {
+  kind: 'bridge'
+  title: string
+  unit: string
+  start: { label: string; value: number }
+  steps: Array<{
+    label: string
+    value: number
+    /** What the page does not account for. The terminal added it. */
+    rest?: boolean
+  }>
+  end: { label: string; value: number }
+  cited: Array<Cited>
+}
+
+/** Two figures of each, one across and one up. */
+export type DotsBlock = {
+  kind: 'dots'
+  title: string
+  across: string
+  up: string
+  points: Array<{
+    name: string
+    symbol?: string
+    x: number
+    y: number
+    own?: boolean
+  }>
+  cited: Array<Cited>
+}
+
+/** What is expected: the lowest and highest forecast, and what they start from. */
+export type RangesBlock = {
+  kind: 'ranges'
+  title: string
+  rows: Array<{
+    name: string
+    unit: string
+    low: number
+    middle?: number
+    high: number
+    before?: number
+    /** What the company itself said. */
+    own?: number
+  }>
+  cited: Array<Cited>
+}
+
+/** A whole in tiles as large as their share, with what each did. */
+export type TilesBlock = {
+  kind: 'tiles'
+  title: string
+  unit: string
+  parts: Array<{
+    name: string
+    symbol?: string
+    value: number
+    /** The last 30 days. Only of what trades here. */
+    percent?: number
+  }>
+  cited: Array<Cited>
+}
+
+/** What people said, word for word. Every one was found on its page. */
+export type QuotesBlock = {
+  kind: 'quotes'
+  title: string
+  said: Array<{
+    who: string
+    role: string
+    at?: number
+    quote: string
+    from: string
+  }>
+}
+
+/** The ways it can go. No odds, and no price to aim at. */
+export type CasesBlock = {
+  kind: 'cases'
+  title: string
+  cases: Array<{
+    title: string
+    text: string
+    needs: Array<string>
+    /** What somebody would see first. */
+    sign: string
+  }>
+}
+
 export type ReportBlock =
   | ChartBlock
   | BarsBlock
@@ -231,6 +442,20 @@ export type ReportBlock =
   | TextBlock
   | TableBlock
   | OddsBlock
+  | VersusBlock
+  | MonthsBlock
+  | FallsBlock
+  | MatrixBlock
+  | AfterBlock
+  | SwingsBlock
+  | ProfileBlock
+  | SeriesBlock
+  | BridgeBlock
+  | DotsBlock
+  | RangesBlock
+  | TilesBlock
+  | QuotesBlock
+  | CasesBlock
 
 export type BlockKind = ReportBlock['kind']
 
@@ -301,4 +526,36 @@ export type ResearchReport = ReportBody & {
   sources: Array<ResearchSource>
   /** The things around the subject that trade here. */
   members: Array<AskInstrument>
+  /** What somebody asked about it afterwards, the oldest first. */
+  asked?: Array<FollowUp>
+}
+
+export type ResearchFailure = {
+  /** `nothing`: neither the terminal nor the web had a word about it. */
+  kind: AiProviderErrorKind | 'nothing' | 'interrupted'
+  /** What the provider said, in its words. */
+  reason?: string
+}
+
+// ── What was asked about it ──────────────────────────────────────────
+
+/** Words, or one more thing to look at, in the order they were written. */
+export type AnswerPiece = { kind: 'words'; text: string } | ReportBlock
+
+/** A question about a report. Its answer is a part of the report. */
+export type FollowUp = {
+  id: string
+  question: string
+  /** The block it is about, by its place. Left out: about all of it. */
+  at?: number
+  askedAt: number
+  finishedAt?: number
+  /** `waiting`: no AI is connected. */
+  status: 'working' | 'done' | 'failed' | 'waiting'
+  ai: ReportAi | null
+  pieces: Array<AnswerPiece>
+  /** Pages and instruments the report itself did not have. */
+  sources: Array<ResearchSource>
+  members: Array<AskInstrument>
+  failure?: ResearchFailure
 }

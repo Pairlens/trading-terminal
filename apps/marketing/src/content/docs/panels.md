@@ -1,15 +1,15 @@
 ---
 title: Panels
-description: The full catalogue of ninety-two panels and what each one answers, plus the six that cover almost everything if you are building your first workspace.
+description: The full catalogue of one hundred panels and what each one answers, plus the six that cover almost everything if you are building your first workspace.
 group: traders
 parent: workspaces
 order: 1
 eyebrow: For traders
-updated: 26 DEC 2026
-readTime: 15 min read
+updated: 27 DEC 2026
+readTime: 17 min read
 ---
 
-This is the full catalogue: ninety-two panels, each doing one job. You will not
+This is the full catalogue: one hundred panels, each doing one job. You will not
 need most of them, and that is fine. It is a reference to come back to when you
 want something specific on screen.
 
@@ -64,6 +64,12 @@ leave with it, which is how you drop a whole asset class you do not trade. See
 | **Event header**      | The question, when and how it resolves, and the probability the market is paying right now                                                                                                               |
 | **Probability chart** | Every outcome in the event on one time axis, as lines or as stacked bands, with a crosshair that reads them all at once                                                                                  |
 | **Event brief**       | What the contract pays on, in the venue's own words, with the settlement date and what has traded through it                                                                                             |
+| **Timeframes**        | The trend and the RSI on six timeframes at once, from 5 minutes to a week. Press a row to put it on the chart                                                                                            |
+| **Big trades**        | Only the trades that are large for this pair, from up to eight exchanges at once, and which side they were on                                                                                            |
+| **Seasonality**       | What this month, this weekday or this hour usually does, counted year by year                                                                                                                            |
+| **Expected move**     | How far options expect BTC, ETH, SOL and four more coins to go by a date. See [perpetual futures](/docs/cex-futures#expected-move)                                                                       |
+| **Price alerts**      | This pair's alerts on a ruler, each at its distance from the price. Type a number to add one                                                                                                             |
+| **Notes**             | What you thought about a pair, kept with the price of that moment and what happened after                                                                                                                |
 
 The Liquidity heatmap is the one people miss. It renders where resting
 liquidity has actually sat over the last few hours, which shows you the levels
@@ -94,6 +100,45 @@ history. Every cell is a real print rather than a model, which is the difference
 between this and most liquidation heatmaps sold elsewhere. See
 [perpetual futures](/docs/cex-futures#reading-the-risk).
 
+### Panels that answer one question
+
+Eight panels lead with an answer in big type and put the working underneath.
+What each one counts, and where it stops:
+
+**Timeframes** calls a timeframe up when the price is over its 20 candle average
+and that one is over the 50, down when it is the other way round, and mixed the
+rest of the time. Mixed is common, and it is an answer.
+
+**Big trades** picks a size that fits the pair, about one part in ten thousand of
+its daily volume: $25,000 or so on Bitcoin, $500 on a coin nobody has heard of.
+Press the amount to choose another. The pieces of one large order are added up
+before they are measured. It starts counting when you open it and keeps 45
+minutes, because exchanges do not hand out the past. On-chain pairs start with
+what the pool traded in the last day.
+
+**Seasonality** needs years, and a coin may have been listed on your exchange
+last spring. Then the months come from the exchange with the longest history and
+the panel names it. The month a coin was listed is left out, since a first month
+measures the listing and not the season. Nine Decembers are a small sample: read
+it as a habit, never as a forecast.
+
+**Moves together** compares the last 30 days of the coins you hold, or of your
+watchlist, and says how many separate bets they add up to. Eight coins that fall
+on the same day are close to one bet eight times over. Press a coin to see the
+number without it.
+
+**Position size** turns "I can lose 1%" into an amount. Drag the stop and it
+recalculates, then puts the amount in your ticket. It never places the order, and
+the stop is yours to set. If the size is over a limit from
+[risk guardrails](/docs/risk-guardrails) it says so and offers the most that fits.
+
+**Notes** stay on this device. They are not synced and not sent to the AI.
+
+Some of them already stand on a
+[ready-made board](/docs/workspaces#start-from-a-ready-made-board): Timeframes
+and Position size on **Swing trading**, Big trades on **Order flow**, Expected
+move on **Bitcoin from every side**, and Moves together on **My money**.
+
 ## Trading
 
 | Panel                    | What it shows                                                                                                         |
@@ -118,6 +163,7 @@ between this and most liquidation heatmaps sold elsewhere. See
 | **Token stats**          | Market cap, FDV, liquidity, holders and bonding-curve progress. See [memecoins](/docs/memecoins)                      |
 | **Buy / sell flow**      | Buys against sells at 5m, 1h, 6h and 24h, each with the move and the traded volume behind it                          |
 | **Token safety**         | Mint and freeze authority, holder concentration, and how many tokens the deployer has launched before                 |
+| **Position size**        | Say how much you can lose, drag the stop, and it says how much to buy. One press puts the amount in the ticket        |
 
 Trading panels get their own page: see
 [positions and portfolio](/docs/positions-and-portfolio).
@@ -153,9 +199,10 @@ holding) are called out in their own footnotes rather than estimated. See
 | **Fear & Greed**      | The market sentiment gauge                                                                                                                                   |
 | **Market pulse**      | The whole market on one card: total cap, volume, BTC dominance, how many pairs are up against down, and Fear & Greed. A strip shows the same as one line     |
 | **Movers**            | The day's gainers and losers with the volume behind each, plus a New listings tab for what just started trading                                              |
+| **Moves together**    | Whether the coins you own or watch are several bets or the same one, from their last 30 days                                                                 |
 | **Sector tape**       | Every sector as a chip with its move and a breadth bar, so rotation reads in one glance; clicking one narrows the movers table and the markets scanner to it |
 | **Sector peers**      | How the rest of this pair's sector traded today, with the pair itself pinned on top                                                                          |
-| **Web**               | Any website, embedded as a panel (desktop app only)                                                                                                          |
+| **Web**               | X, Reddit, YouTube or any website, following what is on your chart (desktop app only). See [the Web panel](/docs/web-panel)                                  |
 | **Funding matrix**    | Funding for every perp on every venue you connected, annualised, in a grid you can sort by any column                                                        |
 | **Basis monitor**     | Perp against spot in basis points, measured against the venue's own index                                                                                    |
 | **Open interest**     | Open interest per contract with its 24h change, each row naming the venue that measured it                                                                   |
@@ -183,10 +230,13 @@ terminal with Pairlens DEX uninstalled has no Chains panel to add. These are
 also the panels the per-class [Discovery boards](/docs/workspaces) are built
 from.
 
-The Web panel is a genuine escape hatch. Put your exchange's own page, a
-TradingView idea, a Dune dashboard, or your notes app next to your chart.
+The Web panel is a browser next to your chart: the newest posts about the coin on
+X, this week's videos on YouTube, a Dune dashboard, or your exchange's own page.
+It follows the chart, lists the coins a page talks about, and keeps a video
+playing in the corner while you look elsewhere. [The Web panel](/docs/web-panel)
+has all of it.
 
-It runs in the desktop app only. Embedding a site takes a native window the app
+It runs in the desktop app only. Showing a site takes a native window the app
 places over the panel, and a browser tab has nothing but an iframe, which most
 sites refuse to load in. In the browser the panel is offered but marked Desktop
 only, and a layout that already has one says the same thing in place of the
@@ -285,12 +335,15 @@ Panels declare what they need to render:
 - Nearly every charting panel needs an **active pair**, Level 1, Company,
   Insider activity, Pool stats, On-chain trades, Chain ladder, Funding belt,
   Liquidation map, Event header, Probability chart and Event brief included. So
-  do Route, Outcome ladder and Sector peers. Session clock is the exception:
+  do Timeframes, Big trades, Seasonality, Expected move, Price alerts, Notes, Route, Outcome ladder and Sector peers. Session clock is the exception:
   the market is open or closed whatever pair is on screen, which is exactly why
   it heads the chart column
 - Positions, Portfolio, Margin health and In flight need an **active wallet**,
   which is one of your connected accounts. Trade, Your position, Basket
   ticket, NFT ticket, Bridge route and the three LP panels need a pair **and** a wallet
+- Position size needs a pair. With an account connected it knows what you have,
+  and without one you type it. Moves together reads your accounts or your
+  watchlist and needs neither
 - Futures positions, Prediction positions, Risk controls and the scanner
   panels need neither. A futures or prediction account is an API credential
   rather than a workspace wallet, so those panels read across every connected

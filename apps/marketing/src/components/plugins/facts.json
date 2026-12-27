@@ -46,8 +46,36 @@
         "text": "The stats that decide a size: the day's range, volume, volatility, and what each venue's spread costs you"
       },
       {
+        "name": "Timeframes",
+        "text": "Is it going up or down? The trend and the RSI on six timeframes at once, from 5 minutes to a week"
+      },
+      {
+        "name": "Big trades",
+        "text": "Only the trades that are big for this pair, from the busiest exchanges at once, and which side they are on"
+      },
+      {
+        "name": "Seasonality",
+        "text": "What this month, this weekday or this hour usually does, counted year by year"
+      },
+      {
+        "name": "Moves together",
+        "text": "Whether the coins you own or watch are several bets or the same one, from the last 30 days"
+      },
+      {
+        "name": "Price alerts",
+        "text": "This pair's alerts, each at its distance from the price. Add one by typing a number"
+      },
+      {
+        "name": "Notes",
+        "text": "Write what you think about a pair and see what the price did after"
+      },
+      {
         "name": "Trade",
         "text": "Place market, limit, and stop orders with risk controls"
+      },
+      {
+        "name": "Position size",
+        "text": "Say how much you can lose, drag the stop, and get how much to buy"
       },
       {
         "name": "Positions",
@@ -78,8 +106,8 @@
         "text": "Recently viewed pairs with live prices for quick switching"
       },
       {
-        "name": "Web panel",
-        "text": "Embed any website as a panel in your workspace"
+        "name": "Web",
+        "text": "X, Reddit, YouTube or any website, about what is on your chart"
       }
     ]
   },
@@ -305,7 +333,7 @@
         "name": "Crypto Up/Down",
         "columns": [
           {
-            "width": 68,
+            "width": 58,
             "cells": [
               {
                 "height": 100,
@@ -314,15 +342,15 @@
             ]
           },
           {
-            "width": 32,
+            "width": 42,
             "cells": [
               {
-                "height": 50,
-                "panes": ["Watchlist"]
+                "height": 68,
+                "panes": ["Chart"]
               },
               {
-                "height": 50,
-                "panes": ["Odds movers"]
+                "height": 32,
+                "panes": ["Prediction positions", "Odds movers"]
               }
             ]
           }
@@ -399,6 +427,10 @@
       {
         "name": "Basis monitor",
         "text": "Perp against spot in basis points and annualised, so carry reads as a yield instead of a gap"
+      },
+      {
+        "name": "Expected move",
+        "text": "How far the price can get by a date, from what people pay for options on Deribit"
       },
       {
         "name": "Open interest",
@@ -499,53 +531,79 @@
         ]
       },
       {
-        "name": "Perps Carry",
+        "name": "Perps scalping",
         "columns": [
           {
-            "width": 80,
+            "width": 55,
             "cells": [
               {
-                "height": 12,
+                "height": 15,
                 "panes": ["Funding belt"]
               },
               {
-                "height": 63,
+                "height": 62,
                 "panes": ["Chart"]
               },
               {
-                "height": 25,
-                "panes": ["Futures positions", "Trades", "Data log"]
+                "height": 23,
+                "panes": ["Futures positions", "Data log"]
               }
             ]
           },
           {
-            "width": 20,
+            "width": 21,
             "cells": [
               {
-                "height": 31,
+                "height": 100,
                 "panes": ["Order book"]
+              }
+            ]
+          },
+          {
+            "width": 24,
+            "cells": [
+              {
+                "height": 62,
+                "panes": ["Trade"]
               },
               {
-                "height": 69,
-                "panes": ["Trade"]
+                "height": 38,
+                "panes": ["Trades"]
               }
             ]
           }
         ]
       },
       {
-        "name": "Perps Risk",
+        "name": "Funding",
         "columns": [
           {
-            "width": 59,
+            "width": 55,
             "cells": [
               {
-                "height": 71,
+                "height": 15,
+                "panes": ["Funding belt"]
+              },
+              {
+                "height": 59,
                 "panes": ["Chart"]
               },
               {
-                "height": 29,
-                "panes": ["Liquidation map"]
+                "height": 26,
+                "panes": ["Futures positions", "Data log"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
+                "height": 55,
+                "panes": ["Funding extremes"]
+              },
+              {
+                "height": 45,
+                "panes": ["Basis monitor"]
               }
             ]
           },
@@ -553,20 +611,55 @@
             "width": 23,
             "cells": [
               {
-                "height": 41,
+                "height": 30,
+                "panes": ["Order book"]
+              },
+              {
+                "height": 70,
+                "panes": ["Trade"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Liquidations",
+        "columns": [
+          {
+            "width": 54,
+            "cells": [
+              {
+                "height": 68,
+                "panes": ["Liquidation map"]
+              },
+              {
+                "height": 32,
+                "panes": ["Futures positions", "Trades", "Data log"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
+                "height": 38,
                 "panes": ["Margin health"]
               },
               {
-                "height": 59,
+                "height": 62,
                 "panes": ["Risk controls"]
               }
             ]
           },
           {
-            "width": 18,
+            "width": 24,
             "cells": [
               {
-                "height": 100,
+                "height": 30,
+                "panes": ["Order book"]
+              },
+              {
+                "height": 70,
                 "panes": ["Trade"]
               }
             ]
@@ -670,37 +763,6 @@
               {
                 "height": 23,
                 "panes": ["Route"]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "DEX Degen",
-        "columns": [
-          {
-            "width": 60,
-            "cells": [
-              {
-                "height": 68,
-                "panes": ["Chart"]
-              },
-              {
-                "height": 32,
-                "panes": ["Trade"]
-              }
-            ]
-          },
-          {
-            "width": 40,
-            "cells": [
-              {
-                "height": 50,
-                "panes": ["Recent tickers"]
-              },
-              {
-                "height": 50,
-                "panes": ["On-chain trades"]
               }
             ]
           }
@@ -978,12 +1040,56 @@
             "width": 22,
             "cells": [
               {
+                "height": 50,
+                "panes": ["Trade"]
+              },
+              {
+                "height": 22,
+                "panes": ["Token safety"]
+              },
+              {
+                "height": 28,
+                "panes": ["Positions"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Memecoins and X",
+        "columns": [
+          {
+            "width": 45,
+            "cells": [
+              {
+                "height": 66,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 34,
+                "panes": ["On-chain trades", "Buy / sell flow", "Positions"]
+              }
+            ]
+          },
+          {
+            "width": 33,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Web"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
                 "height": 58,
                 "panes": ["Trade"]
               },
               {
                 "height": 42,
-                "panes": ["Token safety"]
+                "panes": ["Token safety", "Token stats"]
               }
             ]
           }
@@ -1283,36 +1389,48 @@
         ]
       },
       {
-        "name": "Equities Desk",
+        "name": "News and earnings",
         "columns": [
-          {
-            "width": 28,
-            "cells": [
-              {
-                "height": 100,
-                "panes": ["Markets"]
-              }
-            ]
-          },
-          {
-            "width": 46,
-            "cells": [
-              {
-                "height": 68,
-                "panes": ["Chart"]
-              },
-              {
-                "height": 32,
-                "panes": ["Positions"]
-              }
-            ]
-          },
           {
             "width": 26,
             "cells": [
               {
-                "height": 100,
-                "panes": ["News"]
+                "height": 58,
+                "panes": ["Symbol news"]
+              },
+              {
+                "height": 42,
+                "panes": ["Earnings calendar"]
+              }
+            ]
+          },
+          {
+            "width": 52,
+            "cells": [
+              {
+                "height": 7,
+                "panes": ["Session clock"]
+              },
+              {
+                "height": 65,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 28,
+                "panes": ["Economic calendar", "Positions"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
+                "height": 26,
+                "panes": ["Level 1"]
+              },
+              {
+                "height": 74,
+                "panes": ["Trade"]
               }
             ]
           }
@@ -2238,6 +2356,12 @@
     "version": "0.1.0",
     "code": "packages/plugins/src/coinglass-liquidations",
     "can": ["market-data:liquidations"]
+  },
+  "deribit-options-provider": {
+    "name": "Deribit Options",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/deribit-options-provider",
+    "can": ["market-data:options"]
   },
   "dexpaprika-data-provider": {
     "name": "DexPaprika",

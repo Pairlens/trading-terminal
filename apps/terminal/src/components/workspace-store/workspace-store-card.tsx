@@ -11,6 +11,7 @@ import { DeskDrawing } from './desk-drawing'
 import { DeskMaker } from './desk-maker'
 import type { TemplateReadiness } from '@/lib/workspace-store/dependency-analysis'
 import type { WorkspaceTemplate } from '@/lib/workspace-store/types'
+import { useMissingInBrowser } from '@/lib/layout/desktop-panels'
 import {
   templateName,
   templateTagline,
@@ -49,6 +50,7 @@ export const WorkspaceStoreCard = memo(function WorkspaceStoreCard({
 }: Props) {
   const { t } = useTranslation()
   const name = templateName(t, template)
+  const missingHere = useMissingInBrowser(template.layout).length > 0
   const addLabel = owned
     ? t('workspaceStore.openCopy')
     : t('workspaceStore.addToMine')
@@ -114,6 +116,10 @@ export const WorkspaceStoreCard = memo(function WorkspaceStoreCard({
         ) : readiness !== 'ready' ? (
           <span className="shrink-0 text-xs text-muted-foreground">
             {t(NOT_READY[readiness])}
+          </span>
+        ) : missingHere ? (
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {t('workspaceStore.needsDesktop')}
           </span>
         ) : null}
       </div>

@@ -3,15 +3,12 @@
 /**
  * Workspace presets shipped by `pairlens-predictions`.
  *
- * A leaf data module: type-only imports, plain object literals, no runtime
- * dependency on the plugin system or on ccxt. The terminal imports it through
+ * A leaf data module: plain boards, no runtime dependency on the plugin system or on ccxt. The terminal imports it through
  * its own subpath (`@pairlens/plugins/pairlens-predictions/workspaces`) to seed
  * the prediction class default at boot.
  */
-import type {
-  ContributedWorkspace,
-  ContributedWorkspaceLayout,
-} from '@pairlens/shared/plugin-types'
+import { board, onPair } from '@pairlens/shared/board'
+import type { ContributedWorkspace } from '@pairlens/shared/plugin-types'
 
 /**
  * Prediction Terminal — the default pair layout for the `prediction` asset
@@ -42,79 +39,25 @@ import type {
  * browser, because the question next door is half the analysis and the rules
  * for the question in front of you are the other half.
  */
-export const PREDICTION_TERMINAL_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 58,
-      cells: [
-        {
-          id: 'cell-event-header',
-          heightPercent: 21,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-event-header', type: 'event-header' }],
-        },
-        {
-          id: 'cell-chart',
-          heightPercent: 40,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'prediction-chart' }],
-        },
-        {
-          id: 'cell-bottom',
-          heightPercent: 39,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-outcome-ladder', type: 'outcome-ladder' },
-            { id: 'pane-what-moved-it', type: 'what-moved-it' },
-            { id: 'pane-trades', type: 'trades' },
-            {
-              id: 'pane-prediction-positions',
-              type: 'prediction-positions',
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'col-market',
-      widthPercent: 19,
-      cells: [
-        {
-          id: 'cell-orderbook',
-          heightPercent: 36,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-trade',
-          heightPercent: 64,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
-    {
-      id: 'col-event',
-      widthPercent: 23,
-      cells: [
-        {
-          id: 'cell-event-brief',
-          heightPercent: 46,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-event-brief', type: 'event-brief' }],
-        },
-        {
-          id: 'cell-events',
-          heightPercent: 54,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-events', type: 'events' }],
-        },
-      ],
-    },
+export const PREDICTION_TERMINAL_LAYOUT = board(
+  [
+    58,
+    [21, 'event-header'],
+    [40, 'prediction-chart'],
+    [39, 'outcome-ladder', 'what-moved-it', 'trades', 'prediction-positions'],
   ],
-} satisfies ContributedWorkspaceLayout
+  [19, [36, 'orderbook'], [64, 'trade-entry']],
+  [23, [46, 'event-brief'], [54, 'events']],
+)
+
+/** Nothing behind a tab: the tape, the reasons and your contracts all show. */
+export const PREDICTION_TERMINAL_WIDE = board(
+  [15, [100, 'events']],
+  [40, [15, 'event-header'], [47, 'prediction-chart'], [38, 'outcome-ladder']],
+  [17, [45, 'event-brief'], [55, 'what-moved-it']],
+  [15, [55, 'trades'], [45, 'prediction-positions']],
+  [13, [42, 'orderbook'], [58, 'trade-entry']],
+)
 
 /**
  * Prediction Race — the layout for an event with many runners rather than two.
@@ -135,79 +78,19 @@ export const PREDICTION_TERMINAL_LAYOUT = {
  * heads the right rail because a race publishes one settlement rule per runner
  * and picking the wrong strike is the cheapest way to lose on a correct call.
  */
-export const PREDICTION_RACE_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 63,
-      cells: [
-        {
-          id: 'cell-event-header',
-          heightPercent: 19,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-event-header', type: 'event-header' }],
-        },
-        {
-          id: 'cell-chart',
-          heightPercent: 43,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'prediction-chart' }],
-        },
-        {
-          id: 'cell-ladder',
-          heightPercent: 38,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-outcome-ladder', type: 'outcome-ladder' }],
-        },
-      ],
-    },
-    {
-      id: 'col-basket',
-      widthPercent: 17,
-      cells: [
-        {
-          id: 'cell-orderbook',
-          heightPercent: 30,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-basket',
-          heightPercent: 70,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-basket-ticket', type: 'basket-ticket' }],
-        },
-      ],
-    },
-    {
-      id: 'col-tape',
-      widthPercent: 20,
-      cells: [
-        {
-          id: 'cell-event-brief',
-          heightPercent: 40,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-event-brief', type: 'event-brief' }],
-        },
-        {
-          id: 'cell-trades',
-          heightPercent: 36,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trades', type: 'trades' }],
-        },
-        {
-          id: 'cell-positions',
-          heightPercent: 24,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-prediction-positions', type: 'prediction-positions' },
-          ],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const PREDICTION_RACE_LAYOUT = board(
+  [63, [19, 'event-header'], [43, 'prediction-chart'], [38, 'outcome-ladder']],
+  [17, [30, 'orderbook'], [70, 'basket-ticket']],
+  [20, [40, 'event-brief'], [36, 'trades'], [24, 'prediction-positions']],
+)
+
+export const PREDICTION_RACE_WIDE = board(
+  [42, [16, 'event-header'], [84, 'prediction-chart']],
+  [20, [100, 'outcome-ladder']],
+  [12, [36, 'orderbook'], [64, 'basket-ticket']],
+  [14, [45, 'event-brief'], [55, 'what-moved-it']],
+  [12, [60, 'trades'], [40, 'prediction-positions']],
+)
 
 /**
  * Prediction Discovery — the home board for event markets. The scanner on the
@@ -221,64 +104,19 @@ export const PREDICTION_RACE_LAYOUT = {
  * believes. Cents appear on the two buttons that trade a crypto window, and no
  * dollar figure appears beside either.
  */
-export const PREDICTION_DISCOVERY_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-categories',
-      widthPercent: 16,
-      cells: [
-        {
-          id: 'cell-categories',
-          heightPercent: 71,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-categories', type: 'categories' }],
-        },
-        {
-          id: 'cell-resolving',
-          heightPercent: 29,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-resolving-soon', type: 'resolving-soon' }],
-        },
-      ],
-    },
-    {
-      id: 'col-board',
-      widthPercent: 58,
-      cells: [
-        {
-          id: 'cell-event-board',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-event-board', type: 'event-board' }],
-        },
-      ],
-    },
-    {
-      id: 'col-rail',
-      widthPercent: 26,
-      cells: [
-        // The recurring crypto windows get the top of their own column rather
-        // than a tab. They are the busiest contracts either venue lists and
-        // the only ones a trader comes back to on a schedule: a board that
-        // made you go looking for the thing that opens every fifteen minutes
-        // would have the wrong thing on screen.
-        {
-          id: 'cell-crypto-updown',
-          heightPercent: 72,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-crypto-updown', type: 'crypto-updown' }],
-        },
-        {
-          id: 'cell-odds-movers',
-          heightPercent: 28,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-odds-movers', type: 'odds-movers' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const PREDICTION_DISCOVERY_LAYOUT = board(
+  [16, [71, 'categories'], [29, 'resolving-soon']],
+  [58, [100, 'event-board']],
+  [26, [72, 'crypto-updown'], [28, 'odds-movers']],
+)
+
+export const PREDICTION_DISCOVERY_WIDE = board(
+  [10, [100, 'categories']],
+  [44, [100, 'event-board']],
+  [18, [100, 'crypto-updown']],
+  [14, [50, 'odds-movers'], [50, 'resolving-soon']],
+  [14, [62, 'news'], [38, 'prediction-positions']],
+)
 
 /**
  * Crypto Up/Down — the board for the one prediction product that never stops.
@@ -295,46 +133,24 @@ export const PREDICTION_DISCOVERY_LAYOUT = {
  * rows, not within one. Five windows close on the same boundary and the
  * question is which of them the market has wrong.
  *
- * The rail is the spot side and the venues' own movers, in that order. A
- * watchlist beside the scanner is not decoration: the model column is only as
- * good as the volatility behind it, and the chart the reference came from is
- * the sanity check on both.
+ * The other side is bitcoin itself, on the chart. These windows settle on the
+ * spot price a few minutes from now, so the price is the one thing nobody
+ * should have to switch boards for. It keeps its own market whatever the board
+ * is on, and the pair chip on it changes the coin.
  */
-export const PREDICTION_CRYPTO_UPDOWN_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-scanner',
-      widthPercent: 68,
-      cells: [
-        {
-          id: 'cell-crypto-updown',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-crypto-updown', type: 'crypto-updown' }],
-        },
-      ],
-    },
-    {
-      id: 'col-rail',
-      widthPercent: 32,
-      cells: [
-        {
-          id: 'cell-watchlist',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-watchlist', type: 'watchlist' }],
-        },
-        {
-          id: 'cell-odds-movers',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-odds-movers', type: 'odds-movers' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+const BTC = { pairKey: 'BTC-USDT', market: 'okx' }
+
+export const PREDICTION_CRYPTO_UPDOWN_LAYOUT = board(
+  [58, [100, 'crypto-updown']],
+  [42, [68, onPair('chart', BTC)], [32, 'prediction-positions', 'odds-movers']],
+)
+
+export const PREDICTION_CRYPTO_UPDOWN_WIDE = board(
+  [38, [100, 'crypto-updown']],
+  [36, [100, onPair('chart', BTC)]],
+  [13, [100, onPair('trades', BTC)]],
+  [13, [50, 'watchlist'], [50, 'prediction-positions', 'odds-movers']],
+)
 
 /**
  * Id of the event-market home board. Exported because the terminal's markets
@@ -353,7 +169,7 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     icon: 'Scale',
     tagline: 'The question, the rules, then the odds.',
     description:
-      'The default prediction-market layout: the event header over a probability chart built for contracts rather than candles, with the headlines that moved it below, the book and a ticket that states max payout and max loss before you stake, and the resolution criteria over the neighbouring outcomes on the right.',
+      'The event at the top, the odds of every answer on one chart, and under it the headlines that moved them. The ticket says the most you can win and lose before you buy, and the rules that decide the result stand beside it.',
     facets: {
       traderTypes: ['news-trader', 'swing-trader'],
       assetClasses: ['predictions'],
@@ -361,6 +177,7 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['predictions', 'events', 'contracts'],
     layout: PREDICTION_TERMINAL_LAYOUT,
+    wide: PREDICTION_TERMINAL_WIDE,
     // No default market: a contract expires, so seeding a copied workspace
     // with one would chart a settled outcome next month.
     pairDefault: null,
@@ -374,7 +191,7 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'discovery',
     routeMenu: true,
     icon: 'Vote',
-    tagline: 'Browse live event markets, not a catalog of pairs.',
+    tagline: 'Every live question, by topic.',
     description:
       "A home board built for event contracts: categories over what settles soonest, the event board in the middle, and crypto's up and down windows over the biggest odds moves. Install a prediction venue such as Kalshi or Polymarket to fill it.",
     facets: {
@@ -384,6 +201,7 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['discovery', 'predictions', 'events'],
     layout: PREDICTION_DISCOVERY_LAYOUT,
+    wide: PREDICTION_DISCOVERY_WIDE,
   },
   {
     id: 'template:prediction-crypto-updown',
@@ -392,9 +210,9 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'discovery',
     routeMenu: true,
     icon: 'Timer',
-    tagline: 'Every open window, against the live spot price.',
+    tagline: 'Up or down, next to the live price.',
     description:
-      'The recurring crypto contracts on both venues in one table: Kalshi opens a fifteen-minute window on five assets, Polymarket an hourly and a daily one on four. Each row carries the settlement reference, live spot, the distance between them and what a driftless diffusion at recent realized volatility makes of the time remaining, so the odds have something to be compared against. Needs a prediction venue; the spot columns need any CEX connector.',
+      'Will Bitcoin be higher at the end of the next fifteen minutes, the next hour or the day? The odds stand next to the live price, so you see how far it still has to go, with the big chart and the trades beside them. Needs Kalshi or Polymarket.',
     facets: {
       traderTypes: ['scalper', 'day-trader', 'news-trader'],
       assetClasses: ['predictions', 'crypto-spot'],
@@ -402,6 +220,7 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['discovery', 'predictions', 'crypto', 'short-dated'],
     layout: PREDICTION_CRYPTO_UPDOWN_LAYOUT,
+    wide: PREDICTION_CRYPTO_UPDOWN_WIDE,
   },
   {
     id: 'template:prediction-race',
@@ -410,9 +229,9 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'pair',
     routeMenu: true,
     icon: 'ListOrdered',
-    tagline: 'Every runner on one chart, and the overround stated.',
+    tagline: 'Everyone in the race, on one chart.',
     description:
-      'For an event with a field rather than two sides: the header with the runner count and the overround, a probability chart that draws every runner on one axis so you can see who is closing on whom, and a ladder that prices the whole field and stakes from the row. Where only one of them can win, the basket sums to the overround, so sweeping the field is visibly not free money.',
+      'For events with many possible winners. One chart draws them all, so you see who is closing in on whom, and the list beside it has the price of each one. Pick several and buy them together.',
     facets: {
       traderTypes: ['news-trader', 'swing-trader'],
       assetClasses: ['predictions'],
@@ -420,6 +239,7 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['predictions', 'events', 'race'],
     layout: PREDICTION_RACE_LAYOUT,
+    wide: PREDICTION_RACE_WIDE,
     // No default market: a contract expires, so seeding a copied workspace
     // with one would chart a settled outcome next month.
     pairDefault: null,

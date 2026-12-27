@@ -20,6 +20,22 @@ import {
   rankBlock,
 } from './figures'
 import { knownAddress } from './known-links'
+import {
+  bridgeBlock,
+  dotsBlock,
+  rangesBlock,
+  seriesBlock,
+  tilesBlock,
+} from './page-figures'
+import {
+  afterBlock,
+  fallsBlock,
+  matrixBlock,
+  monthsBlock,
+  profileBlock,
+  swingsBlock,
+  versusBlock,
+} from './price-figures'
 import { baseOf, priceUnit } from './subject'
 import type { AskInstrument, ResearchAsk } from './ask'
 import type { DraftBlock, DraftOf, ReportDraft } from './draft'
@@ -114,12 +130,14 @@ const withoutEmpty = <T extends { symbol?: string }>(side: T): T => ({
   symbol: side.symbol || undefined,
 })
 
-function buildBlock(
+export function buildBlock(
   block: DraftBlock,
   { ask, evidence, library, around, now }: BuildContext,
 ): ReportBlock | null {
   const cite = citer(library)
   const charts = evidence.charts ?? []
+  const year = charts.find(({ frame }) => frame === '1d')?.candles ?? []
+  const years = evidence.years?.length ? evidence.years : year
   switch (block.kind) {
     case 'chart':
       return chartBlock(block, chartFor(charts, ask), ask)
@@ -133,6 +151,35 @@ function buildBlock(
       return findsBlock(block, evidence)
     case 'odds':
       return oddsBlock(block, evidence)
+    case 'versus':
+      return versusBlock(block, around, now)
+    case 'matrix':
+      return matrixBlock(block, around)
+    case 'months':
+      return monthsBlock(block, years)
+    case 'falls':
+      return fallsBlock(block, years)
+    case 'after':
+      return afterBlock(block, years)
+    case 'swings':
+      return swingsBlock(block, year)
+    case 'profile':
+      return profileBlock(block, year)
+    case 'cases':
+      return block
+    case 'quotes': {
+      // Only what the page really says. A made-up quote is worse than a wrong
+      // figure: it puts words into the mouth of somebody.
+      const said = block.said.flatMap(({ from, day, quote, ...who }) => {
+        const [kept] = cite([{ from, quote }])
+        return kept?.quote
+          ? [{ ...who, at: day, quote: kept.quote, from: kept.from }]
+          : []
+      })
+      return said.length > 0
+        ? { kind: 'quotes', title: block.title, said }
+        : null
+    }
     case 'claims': {
       const sides = block.sides.map(({ title, claims }) => ({
         title,
@@ -154,8 +201,12 @@ function buildBlock(
           cited: cite(sources),
         })),
       }
-    case 'facts':
-      return block
+    case 'facts': {
+      const facts = block.facts
+        .map(({ sources, ...fact }) => ({ ...fact, cited: cite(sources) }))
+        .filter(({ cited }) => cited.length > 0)
+      return facts.length > 0 ? { kind: 'facts', facts } : null
+    }
     case 'text': {
       const { sources, ...text } = block
       return { ...text, cited: cite(sources) }
@@ -168,6 +219,16 @@ function buildBlock(
   switch (figure.kind) {
     case 'flow':
       return flowBlock(figure as DraftOf<'flow'>, cited, ask)
+    case 'series':
+      return seriesBlock(figure, cited)
+    case 'bridge':
+      return bridgeBlock(figure, cited)
+    case 'dots':
+      return dotsBlock(figure, cited, ask)
+    case 'ranges':
+      return rangesBlock(figure, cited)
+    case 'tiles':
+      return tilesBlock(figure, cited, around, now)
     case 'story':
       return {
         kind: 'story',
@@ -186,7 +247,7 @@ function buildBlock(
 // ── Where to go from here ────────────────────────────────────────────
 
 /** Everything the report names that has a chart here, the subject first. */
-function membersOf({ ask, evidence, around }: BuildContext) {
+export function membersOf({ ask, evidence, around }: BuildContext) {
   const { about } = ask
   const named = new Map<string, AskInstrument>()
   const add = (instrument: AskInstrument) =>

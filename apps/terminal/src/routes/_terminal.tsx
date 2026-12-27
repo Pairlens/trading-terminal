@@ -29,6 +29,7 @@ import { AssistantDock } from '@/components/assistant-dock/assistant-dock'
 import { AiSpotlight } from '@/components/assistant-dock/ai-spotlight'
 import { IdeaWatcher } from '@/components/assistant-memory/idea-watcher'
 import { ResearchHost } from '@/components/research-page/research-host'
+import { WebPanelHost } from '@/components/web-panel/web-panel-host'
 import { SHELL_SPOTLIGHT_ID } from '@/stores/ai-spotlight-store'
 import {
   ASSISTANT_BAR,
@@ -345,6 +346,7 @@ function TerminalLayout() {
                     conversation survive every navigation. */}
                 <AssistantProvider>
                   <ResearchHost />
+                  <WebPanelHost />
                   {/* The phone gets its own shell, branched here so that every
                     global provider above stays mounted across a resize in
                     both directions — plugins, sockets, watchlists and theme

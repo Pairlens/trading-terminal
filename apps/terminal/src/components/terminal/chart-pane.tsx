@@ -438,6 +438,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
             activeTool={activeTool}
             drawingStyleDefaults={drawingStyleDefaults}
             pairKey={pairKey}
+            market={chartConfig.market}
             predictionPrices={predictionPrices}
             onContextMenu={setContextMenuState}
             setupId={setupId}

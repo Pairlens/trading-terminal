@@ -224,7 +224,7 @@ function withoutBars(answer: unknown): unknown {
 }
 
 /** The same reads, with everything they answer kept for the writer. */
-function readsFor(
+export function readsFor(
   ask: ResearchAsk,
   tools: ToolSet,
   facts: Array<Fact>,
@@ -248,7 +248,7 @@ function readsFor(
   return kept
 }
 
-function webTools(
+export function webTools(
   search: WebSearch | null,
   ask: ResearchAsk,
   library: Library,

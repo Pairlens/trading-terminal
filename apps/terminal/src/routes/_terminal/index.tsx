@@ -14,11 +14,11 @@ import { LayoutShell } from '@/components/layout/layout-shell'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { useDiscoverySections } from '@/hooks/use-discovery-sections'
 import { usePersistedState } from '@/hooks/use-persisted-state'
-import { LayoutProvider, useLayout } from '@/lib/layout/context'
+import { LayoutProvider } from '@/lib/layout/context'
 import { WorkspaceProvider, useWorkspace } from '@/lib/layout/workspace-context'
+import { useApplyPreset } from '@/lib/layout/use-apply-preset'
 import { useRoutePresets } from '@/lib/layout/use-route-presets'
 import { track } from '@/lib/analytics-events'
-import { workspaceAnalyticsKind } from '@/lib/analytics-panels'
 import {
   DEFAULT_DISCOVERY_SECTION,
   isDiscoverySectionId,
@@ -69,21 +69,19 @@ export const Route = createFileRoute('/_terminal/')({
 function PresetFromSearch() {
   const { preset: requested, section } = Route.useSearch()
   const navigate = useNavigate()
-  const { dispatch } = useLayout()
-  const workspace = useWorkspace()
-  const presets = useRoutePresets(workspace)
+  const applyPreset = useApplyPreset()
+  const presets = useRoutePresets(useWorkspace())
+  // A board can hold panels of several plugins: with only some of them up it
+  // would open with holes.
+  const { pluginsReady } = useMarketInstruments()
   const applied = useRef(false)
 
   const preset = requested ? presets[requested] : undefined
 
   useEffect(() => {
-    if (!requested || !preset || applied.current) return
+    if (!pluginsReady || !requested || !preset || applied.current) return
     applied.current = true
-    track('preset_applied', {
-      preset: requested,
-      workspace: workspaceAnalyticsKind(workspace.storageKey),
-    })
-    dispatch({ type: 'APPLY_PRESET', layout: structuredClone(preset.layout) })
+    applyPreset(requested, preset)
     // Strip the preset, keep the section: the board is a one-shot instruction,
     // the section is where the user now is.
     void navigate({
@@ -91,7 +89,7 @@ function PresetFromSearch() {
       search: section ? { section } : {},
       replace: true,
     })
-  }, [requested, preset, section, dispatch, navigate, workspace.storageKey])
+  }, [pluginsReady, requested, preset, section, applyPreset, navigate])
 
   return null
 }

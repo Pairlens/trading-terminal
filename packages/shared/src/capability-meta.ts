@@ -123,6 +123,14 @@ export const CAPABILITY_META: Array<CapabilityMeta> = [
     description: 'Aggregated liquidation history for perpetual futures pairs',
   },
   {
+    id: 'market-data:options',
+    label: 'Options',
+    domain: 'market-data',
+    domainLabel: 'Market Data',
+    singleton: false,
+    description: 'How far options say a coin may move, and what cover costs',
+  },
+  {
     id: 'market-data:bridge',
     label: 'Bridge Quotes',
     domain: 'market-data',

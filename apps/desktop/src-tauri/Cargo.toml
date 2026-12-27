@@ -14,13 +14,17 @@ path = "src/main.rs"
 tauri-build = { version = "2.0", features = [] }
 
 [dependencies]
-# `unstable` is required for multi-webview: the in-app web pane creates child
-# webviews (`new Webview()` from @tauri-apps/api in web-pane.tsx).
+# `unstable` is required for multi-webview: the Web panel lays its pages over
+# the terminal as child webviews (src/web_panel.rs).
 # `tray-icon` backs background mode on Windows/Linux (tray.rs) — the only way
 # back to a window that was hidden instead of closed. macOS uses the Dock icon.
 tauri = { version = "2.0", features = ["unstable", "tray-icon"] }
 tauri-plugin-websocket = "2.0"
-tauri-plugin-shell = "2.0"
+# Opens a link in the user's own browser. Not `tauri-plugin-shell`: that one
+# runs a script in every page of every webview which swallows the click on any
+# link that asks for a new tab, so in a Web panel half the links of X, Reddit
+# and YouTube did nothing. This one lets us leave its script out (src/lib.rs).
+tauri-plugin-opener = "2"
 # Connector REST from the Rust side. The webview's own fetch enforces CORS just
 # like a browser, and several exchanges (OKX EEA, Coinbase Advanced Trade,
 # KuCoin, Bitfinex, MEXC, Gate, HTX) send no Access-Control-Allow-Origin at all,
@@ -49,6 +53,9 @@ serde_json = "1"
 # per-response by nonce + 'strict-dynamic' instead of 'unsafe-inline'.
 base64 = "0.22"
 getrandom = "0.2"
+# Reads `xn--` addresses the way a person sees them, to spot one that only looks
+# like an exchange (src/web_panel/lookalike.rs). Already in the tree through `url`.
+idna = "1"
 # Idle-sleep inhibition while trading bots are armed (awake.rs). Bots run
 # locally, so a machine that suspends mid-position stops managing it.
 keepawake = { version = "0.6", default-features = false }
@@ -86,6 +93,44 @@ objc2-local-authentication = { version = "0.3", default-features = false, featur
     "LAError",
 ] }
 zeroize = "1"
+# Back and forward, a still picture of the page and dark pages for the Web panel
+# (src/web_panel/native.rs). The same crates and versions Tauri already uses.
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3", features = [
+    "NSData",
+    "NSDictionary",
+    "NSError",
+    "NSProcessInfo",
+    "NSString",
+] }
+objc2-app-kit = { version = "0.3", features = [
+    "NSAppearance",
+    "NSBitmapImageRep",
+    "NSImage",
+    "NSImageRep",
+    "NSView",
+] }
+objc2-web-kit = { version = "0.3", features = [
+    "block2",
+    "objc2-app-kit",
+    "WKNavigation",
+    "WKSnapshotConfiguration",
+    "WKWebView",
+] }
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "3", features = ["v2_40"] }
+# `png` writes the still picture; WebKitGTK hands over a cairo surface.
+cairo-rs = { version = "0.22", features = ["png"] }
 
 [features]
 default = ["custom-protocol"]

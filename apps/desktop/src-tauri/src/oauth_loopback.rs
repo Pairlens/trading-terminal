@@ -31,7 +31,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use tauri::WebviewWindow;
+use tauri::Window;
 
 const CALLBACK_PATH: &str = "/auth/callback";
 /// Long enough to find a password manager and a second factor.
@@ -90,7 +90,7 @@ fn slot() -> std::sync::MutexGuard<'static, Slot> {
 /// opens the browser only after this has answered.
 #[tauri::command]
 pub fn oauth_loopback_start(
-    window: WebviewWindow,
+    window: Window,
     state: String,
     page: PageText,
 ) -> Result<Started, String> {

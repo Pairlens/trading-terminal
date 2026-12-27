@@ -2414,13 +2414,87 @@
     "percentOf": "{{current}}% / {{max}}%"
   },
   "webPane": {
-    "placeholder": "輸入網址…",
-    "go": "前往",
-    "refresh": "重新整理",
-    "emptyTitle": "在上方輸入網址以嵌入網站",
+    "address": "網址或關鍵字",
+    "addressHint": "搜尋或輸入網址",
     "forward": "前進",
-    "failedToLoad": "載入失敗",
-    "viewPaused": "網頁檢視已暫停",
+    "reload": "重新載入",
+    "more": "更多",
+    "newPage": "新頁面",
+    "openNew": "再開一個頁面",
+    "sentence": "<site/> <quiet>上的</quiet> <subject/>",
+    "followTheChart": "跟隨圖表",
+    "followsTheChart": "正在跟隨圖表",
+    "stayOn": "固定在 {{name}}",
+    "staysOn": "已固定在 {{name}}",
+    "lookFor": "搜尋內容",
+    "contract": "合約地址",
+    "nextTo": "要在 {{name}} 旁邊開什麼？",
+    "nextToAlone": "要在圖表旁邊開什麼？",
+    "otherPlace": "換個地方看 {{name}}",
+    "otherPlaceAlone": "去別的網站",
+    "saved": "已儲存",
+    "before": "之前看過",
+    "hints": {
+      "x": "最新貼文",
+      "reddit": "大家的提問和回答",
+      "youtube": "本週影片",
+      "googleNews": "今日頭條",
+      "tradingview": "別人的圖表",
+      "stocktwits": "交易者怎麼說",
+      "dexscreener": "池子、成交量和持有者",
+      "pumpFun": "代幣和留言",
+      "coingecko": "供應量、市場和連結"
+    },
+    "finds": {
+      "x": "最新貼文",
+      "reddit": "貼文和回答",
+      "youtube": "影片",
+      "googleNews": "新聞"
+    },
+    "goTo": "前往 <b>{{address}}</b>",
+    "onSite": "在 {{site}} 上搜尋 <b>{{words}}</b>",
+    "onTheWeb": "在網路上搜尋 <b>{{words}}</b>",
+    "ask": "詢問這個頁面",
+    "askFor": "請閱讀我在網頁面板中開啟的頁面（{{address}}）。其中有哪些內容對我圖表上的商品很重要？",
+    "save": "儲存這個頁面",
+    "unsave": "從已儲存中移除",
+    "ownWindow": "在獨立視窗中開啟",
+    "inBrowser": "在瀏覽器中開啟",
+    "size": "大小",
+    "fits": "適合",
+    "smaller": "縮小",
+    "bigger": "放大",
+    "darkPages": "深色頁面",
+    "forget": "清除網站儲存的資料",
+    "forgetSure": "再按一次，全部清除",
+    "forgetNote": "你會登出所有網站。交易所、金鑰和看板存放在別處，不受影響。",
+    "forgotten": "網站資料已清除",
+    "notForgotten": "清除失敗。請關閉 Pairlens，重新開啟後再試一次。",
+    "fake": {
+      "title": "這不是 {{brand}}",
+      "body": "網址只是看起來像。這類頁面會騙取你的密碼或金鑰。Pairlens 沒有開啟它。",
+      "real": "前往 {{address}}",
+      "anyway": "仍然開啟"
+    },
+    "failed": "這個頁面沒有開啟",
+    "failedBody": "請檢查網址和網路連線。",
+    "onThisPage": "這個頁面上",
+    "onTheChartNow": "正在圖表上",
+    "putOnTheChart": "在圖表上開啟 {{name}}",
+    "moreCoins": "還有 {{count}} 個",
+    "mark": "在圖表上顯示每則貼文的發布時間",
+    "written": "發布於 {{time}}",
+    "toCorner": "在角落繼續觀看",
+    "corner": "角落的影片",
+    "backToBoard": "返回看板",
+    "stopVideo": "停止影片",
+    "inCorner": "正在角落播放",
+    "inWindow": "這個頁面在獨立視窗中",
+    "bringBack": "放回這裡",
+    "staysOnTop": "永遠置頂",
+    "goesUnder": "可能被其他視窗遮住",
+    "fileSaved": "{{name}} 已存到下載資料夾",
+    "fileNotSaved": "無法下載 {{name}}",
     "desktopOnlyTitle": "Web 面板需要桌面應用程式",
     "desktopOnlyDescription": "大多數網站拒絕在瀏覽器分頁內開啟。桌面應用程式會給它一個真正的視窗，就在你的版面裡。"
   },
@@ -2484,7 +2558,7 @@
     "social": "社群動態",
     "risk": "風險",
     "symbolNews": "商品新聞",
-    "web": "網頁面板",
+    "web": "網頁",
     "liquidityHeatmap": "流動性熱力圖",
     "recentTickers": "近期行情",
     "empty": "空白",
@@ -2558,7 +2632,15 @@
     "memeLegendary": "傳奇",
     "memeTokenStats": "代幣統計",
     "memeFlow": "買賣流向",
-    "memeSafety": "代幣安全"
+    "memeSafety": "代幣安全",
+    "timeframes": "多週期",
+    "bigTrades": "大額成交",
+    "seasonality": "季節性",
+    "correlation": "連動",
+    "priceAlerts": "價格提醒",
+    "notes": "筆記",
+    "positionSize": "部位大小",
+    "expectedMove": "預期波動"
   },
   "paneDescriptions": {
     "markets": "瀏覽各交易所所有可用的交易對",
@@ -2580,7 +2662,7 @@
     "social": "交易對的社群情緒與討論動態",
     "risk": "投資組合風險指標與護欄設定",
     "symbolNews": "目前交易對的新聞與情緒分析",
-    "web": "在工作區中嵌入任何網站作為面板",
+    "web": "X、Reddit、YouTube 或任何網站，內容跟隨圖表上的商品",
     "liquidityHeatmap": "委託簿流動性熱力圖，呈現各價位隨時間的深度變化",
     "recentTickers": "近期查看過的交易對即時報價，方便快速切換",
     "events": "瀏覽預測市場事件並開啟某個結果的圖表",
@@ -2653,7 +2735,15 @@
     "memeLegendary": "各條鏈上的大市值迷因幣，按市值排序。",
     "memeTokenStats": "目前代幣的市值、FDV、流動性、持幣人數與綁定曲線進度。",
     "memeFlow": "四個時間視窗下的買入與賣出對比，附上各自的漲跌與成交額。",
-    "memeSafety": "鑄造權限與凍結權限、持幣集中度，以及部署者的歷史。"
+    "memeSafety": "鑄造權限與凍結權限、持幣集中度，以及部署者的歷史。",
+    "timeframes": "在漲還是在跌？一次看六個週期的趨勢和 RSI，從 5 分鐘到一週",
+    "bigTrades": "只看對這個交易對來說較大的成交，彙整成交最活躍的交易所，並標明是買是賣",
+    "seasonality": "這個月、這個星期幾或這個小時通常怎麼走，逐年統計",
+    "correlation": "你持有或關注的幣是幾個不同的押注，還是同一個，依據最近 30 天",
+    "priceAlerts": "這個交易對的提醒，依離價格的遠近排列。輸入一個數字即可新增",
+    "notes": "寫下你對一個交易對的看法，再看看之後價格怎麼走",
+    "positionSize": "說出你能虧多少，拖動停損，就知道該買多少",
+    "expectedMove": "根據 Deribit 上選擇權的價格，看價格到某天能走多遠"
   },
   "venueLadder": {
     "emptyTitle": "沒有可比較的交易所",
@@ -2838,6 +2928,10 @@
     "aiResearch": "AI 與研究"
   },
   "addPaneDialog": {
+    "websitesNextTo": "在 {{name}} 旁邊開網站",
+    "websites": "網站",
+    "anyAddress": "其他任何網址",
+    "searchWithWebsites": "尋找面板或網站",
     "sampleData": "範例資料，並非即時面板。",
     "alreadyOnBoard": "已在此工作區中。",
     "desktopOnlyDetail": "僅在桌面應用程式中可用。",
@@ -2856,7 +2950,7 @@
   "layout": {
     "workspaces": "工作區",
     "panes": "面板",
-    "presets": "預設版面",
+    "presets": "現成的版面",
     "browseStore": "瀏覽工作區商店",
     "workspaceStore": "工作區商店",
     "browseStoreSubtitle": "現成的版面",
@@ -2872,8 +2966,6 @@
     "gridRight": "右側",
     "gridAbove": "上方",
     "gridBelow": "下方",
-    "resetConfirmTitle": "重設為預設值",
-    "resetConfirmDescription": "這會以預設版面取代你目前的版面，所有自訂排列都將遺失。",
     "emptyPlaceholder": "加一個面板",
     "searchPairs": "搜尋交易對…",
     "searchPanes": "搜尋面板",
@@ -3448,6 +3540,10 @@
       "local-inference": {
         "title": "本機或自訂模型",
         "description": "在你自己機器上執行的模型（Ollama、LM Studio），或任何相容 OpenAI 的伺服器。除非你設定的位址指向別處，否則沒有任何資料離開裝置。"
+      },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "BTC、ETH、SOL、XRP、HYPE、TRX 和 AVAX 的選擇權對未來幾天的看法：預計價格會走多遠，以及人們為保護付了多少錢。為「預期波動」面板提供資料，只讀取公開數字，不需要金鑰。"
       }
     },
     "families": {
@@ -4356,258 +4452,224 @@
     "mineSub": "你分享過的工作區",
     "noResultsTitle": "沒有符合的結果",
     "templates": {
-      "ai-research-desk": {
-        "name": "AI 研究台",
-        "tagline": "圖表旁邊是商品新聞與全球新聞流。",
-        "description": "把圖表與商品新聞和全球新聞流搭配在一起，專為催化劑驅動的交易而生，消息面與盤面同樣重要。AI 助理常駐在停駐列裡，不佔一整欄也能隨時在這裡叫出來。"
-      },
-      "chart-analysis": {
-        "name": "圖表分析",
-        "tagline": "左側圖表與數據，右側交易執行。",
-        "description": "偏研究型的分欄版面：左側是圖表、數據與風險，右側是委託簿與下單面板。",
-        "menuLabel": "分析"
-      },
-      "chart-focus": {
-        "name": "圖表聚焦",
-        "tagline": "一張大圖表，底部是標籤式資料。",
-        "description": "單欄版面把最大空間留給圖表，持倉部位、資料日誌與下單面板都收進下方的標籤條。",
-        "menuLabel": "圖表聚焦"
-      },
       "classic-terminal": {
         "name": "現貨執行",
-        "tagline": "所有已連接交易所中的最優買一賣一。",
-        "description": "現貨預設版面：圖表，其下方是成交紀錄與部位，以交易所階梯打頭，依序接上委託簿與下單面板的邊欄。",
-        "menuLabel": "預設"
+        "menuLabel": "預設",
+        "tagline": "圖表、委託簿和下單面板，最便宜的交易所排在最前面。",
+        "description": "現貨預設版面：圖表，其下方是成交紀錄與部位，以交易所階梯打頭，依序接上委託簿與下單面板的邊欄。"
       },
-      "command-center": {
-        "name": "4K 指揮中心",
-        "tagline": "為 4K 螢幕打造的完整指揮中心。",
-        "description": "為 4K 螢幕鋪滿全部內容：委託簿與交易對資訊、帶風險條的圖表、持倉部位與該交易對的新聞，以及下單面板欄。"
+      "scalpers-cockpit": {
+        "name": "剝頭皮",
+        "tagline": "從上到下的委託簿，成交就在下單面板下方。",
+        "description": "適合幾分鐘就結束的交易。委託簿獨占一整欄，看得到的深度多得多；成交紀錄就在下單面板正下方捲動，買進時你本來就看著那裡。"
+      },
+      "swing-overview": {
+        "name": "波段交易",
+        "tagline": "抱上一週所需要的一切。",
+        "description": "圖表、幣背後的數字、每個週期指向哪邊，以及外界正在怎麼寫它。下單面板上方會算出該買多少，讓看錯的代價正好是你定下的數字。這裡刻意不放委託簿：對抱幾天的交易來說，它大多是雜訊。"
+      },
+      "order-flow": {
+        "name": "訂單流",
+        "tagline": "大單在哪裡等著，又是誰在吃掉它們。",
+        "description": "圖表下方的流動性熱力圖顯示大單一直掛在哪裡。旁邊的深度和委託簿顯示現在有什麼，最多八家交易所的大額成交顯示是誰在拿走。"
       },
       "cross-venue-desk": {
-        "name": "多平台交易台",
-        "tagline": "一個交易對，所有平台，最優價格置頂。",
-        "description": "圍繞多平台價格面板打造：把目前交易對在每個上架平台的報價依價格排序，最優成交價始終排在第一列。旁邊是圖表與成交紀錄，搭配委託簿和下單面板，隨時抓住價差。"
+        "name": "最佳價格",
+        "tagline": "一個幣，看遍所有交易所，最便宜的在前。",
+        "description": "同一個交易對在每家上架它的交易所的即時價格，依價格排序。點一列，圖表、委託簿和下單面板就會切到那家交易所。"
       },
-      "day-trader-pro": {
-        "name": "當沖交易專業版",
-        "tagline": "掃描、看圖、交易當沖行情。",
-        "description": "均衡的三欄工作台：左側是市場掃描器，中間是大圖表，右側是委託簿、下單面板與持倉部位。活躍加密貨幣交易的日常主力。"
+      "news-trading": {
+        "name": "新聞交易",
+        "tagline": "先看標題，圖表就在旁邊。",
+        "description": "關於這個幣剛剛發布的消息，下方是今天還要公布的經濟數據。圖表緊挨著它們，消息一來，委託簿和下單面板已經就位。"
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "鏈上圖表、兌換與即時成交。",
-        "description": "為鏈上獵尋而生：圖表搭配兌換面板、資金池每一筆確認的成交，以及你最近看過的交易對。透過 Jupiter 等 DEX 連接器路由兌換。"
+      "chart-and-x": {
+        "name": "圖表和 X",
+        "tagline": "圖表旁邊就是 X，聊的正是你在交易的東西。",
+        "description": "X 會打開你正在看的交易對，並隨它一起切換，你可以一邊看價格怎麼走，一邊讀大家在說什麼。委託簿和下單面板留在右側。換成別的網站也可以。"
       },
-      "dex-terminal": {
-        "name": "DEX 終端",
-        "tagline": "鏈上交易，不需要假的委託簿。",
-        "description": "鏈上預設版面：圖表，其下方是資金池數據，旁邊是鏈上成交紀錄，聚合器路由上方是兌換面板，讓滑點有據可查。沒有委託簿欄位：由資金池推算的深度是合成的，因此不予顯示。",
-        "menuLabel": "預設"
+      "three-timeframes": {
+        "name": "三個週期",
+        "tagline": "日線、四小時，還有你自己的圖表。",
+        "description": "同一個市場看三遍。左邊是日線和四小時，大圖是你自己的，保留你的時間週期和畫線。換一個交易對，三張圖一起換。"
       },
       "dual-charts": {
-        "name": "雙圖表",
-        "tagline": "兩張圖表並排顯示。",
-        "description": "兩個獨立圖表面板並排。各自保留自己的市場、時間週期與圖表類型。用面板自帶的交易對選擇器為每個面板設定不同的交易對。",
-        "menuLabel": "雙圖表"
+        "name": "兩張圖表",
+        "tagline": "兩個市場，並排看。",
+        "description": "兩張互不相干的圖表：各自保留自己的市場、時間週期和畫線。點擊圖表上的交易對即可更換。"
       },
-      "equities-desk": {
-        "name": "股票交易台",
-        "tagline": "用掃描器、圖表與持倉部位交易股票。",
-        "description": "股票交易版面：市場掃描器、圖表、持倉部位與新聞。連接 Alpaca 券商外掛即可串流美股資料並路由訂單。"
+      "quad-charts": {
+        "name": "四張圖表",
+        "tagline": "同時看四個市場。",
+        "description": "四張圖表排成網格，各有自己的市場、時間週期和畫線。適合在做別的事時順便盯著你關注的標的。"
       },
-      "equities-terminal": {
-        "name": "股票終端",
-        "tagline": "交易時鐘置於圖表之上，Level 1 置於下單面板之上。",
-        "description": "股票預設版面：交易時鐘領頭，其下方是圖表，再加上成交紀錄與部位，以及把 Level 1 報價放在下單面板和商品新聞之上的邊欄。正常交易時間之外，時鐘會明確標示，下單面板也只接受限價單。",
-        "menuLabel": "預設"
+      "chart-focus": {
+        "name": "只有圖表",
+        "tagline": "一張圖表，占滿視窗。",
+        "description": "用來畫線、思考或分享螢幕。除了圖表，什麼都沒有。"
+      },
+      "bitcoin": {
+        "name": "全方位看比特幣",
+        "tagline": "幣本身、永續、強平和押注。",
+        "description": "一個市場，五種讀法。現貨圖表、持有永續的成本、帶槓桿的人在哪裡被強平、大家在押接下來幾分鐘的什麼，以及選擇權預期價格會走多遠。旁邊還有新聞和下單面板。"
       },
       "home-pulse": {
         "name": "現貨探索",
+        "menuLabel": "預設",
         "tagline": "打開就看到誰在動，為什麼動。",
-        "description": "現貨首頁看板：左側是市場脈動、Fear & Greed 和產業，中間是漲跌幅排行榜，右側是自選清單和下方的新聞。全部功能無需帳戶即可使用。",
-        "menuLabel": "預設"
+        "description": "現貨首頁看板：左側是市場脈動、Fear & Greed 和產業，中間是漲跌幅排行榜，右側是自選清單和下方的新聞。全部功能無需帳戶即可使用。"
       },
-      "laptop-focus": {
-        "name": "筆電聚焦",
-        "tagline": "為筆電調校的直式單欄版面。",
-        "description": "精簡的直式版面，適配筆電螢幕：圖表在上，下接資料標籤條與細窄的風險條。"
+      "all-markets": {
+        "name": "所有市場",
+        "tagline": "今天什麼動了，不管是哪一類。",
+        "description": "終端能讀到的一切，放在一頁裡：動了的幣、付得最多的永續、變了的賠率、快要畢業的 meme 幣，以及背後的新聞。"
       },
-      "laptop-split": {
-        "name": "筆電分欄",
-        "tagline": "左側圖表與數據，右側下單面板，按筆電尺寸裁切。",
-        "description": "為筆電設計的雙欄版面：左側是圖表、持倉部位與風險，右側是下單面板。"
-      },
-      "market-discovery": {
-        "name": "市場探索",
-        "tagline": "在下單之前，先找到正在動的行情。",
-        "description": "純粹的探索看板：市場掃描器、漲跌幅排行榜、產業熱力圖、你的自選清單與恐懼與貪婪指數。沒有圖表，沒有下單面板，只為尋找下一個機會。"
+      "portfolio-command": {
+        "name": "我的資金",
+        "tagline": "先看你有什麼，再看能買什麼。",
+        "description": "你已連接帳戶裡的所有資產，加在一起。旁邊是未平倉部位、你當天的限額，還有這一切其實算幾個不同的押注。"
       },
       "markets-board": {
-        "name": "市場看板",
-        "tagline": "只有市場掃描器，全螢幕鋪開。",
-        "description": "全寬市場掃描器，瀏覽與排序所有可交易對的最簡單方式。",
-        "menuLabel": "市場"
+        "name": "掃描器",
+        "tagline": "所有市場都在這裡，隨時篩選。",
+        "description": "你使用的每家交易所的完整市場清單，支援搜尋、篩選和排序。自選清單和最近打開的交易對就在旁邊。"
       },
-      "markets-overview": {
-        "name": "市場總覽",
-        "tagline": "掃描器旁邊是漲跌幅排行榜與自選清單。",
-        "description": "市場掃描器搭配漲跌幅排行榜和你的自選清單，尋找與追蹤交易機會的均衡首頁。",
-        "menuLabel": "總覽"
+      "sector-analysis": {
+        "name": "市場地圖",
+        "tagline": "一張圖看完整個市場。",
+        "description": "每個幣是一塊：市值越大塊越大，顏色是它今天的漲跌。下方是產業，右側是漲得最多和跌得最多的。"
       },
       "news-board": {
-        "name": "新聞看板",
-        "tagline": "市場行情搭配漲跌幅排行榜與新聞動態。",
-        "description": "市場掃描器搭配漲跌幅排行榜和即時新聞動態，催化劑驅動交易的大本營。",
-        "menuLabel": "新聞"
+        "name": "新聞",
+        "tagline": "發生了什麼，接下來要發生什麼。",
+        "description": "把新聞做成一頁可讀的內容，旁邊是財經日曆，不會被任何既定行程嚇一跳，還有自選清單，看看它帶來了什麼。"
       },
       "perps-terminal": {
         "name": "永續合約終端",
-        "tagline": "期貨工作台：帶標記價格與強平價的部位。",
-        "description": "永續合約的預設版面：一張大圖表，下方以標籤頁顯示成交紀錄、持有合約（進場價、標記價格、強平價）與市場資料，右側是委託簿疊加支援槓桿的下單面板。",
-        "menuLabel": "預設"
-      },
-      "portfolio-command": {
-        "name": "投資組合控制台",
-        "tagline": "餘額、持倉部位與風險，一覽無遺。",
-        "description": "以帳戶為核心的駕駛艙：你的投資組合明細、持倉部位、即時風險護欄，以及用來關注其餘部位的自選清單。為管理你已持有的資產而生。"
-      },
-      "prediction-terminal": {
-        "name": "預測市場終端",
-        "tagline": "先看問題，賠率隨後。",
-        "description": "預測市場預設版面：事件資訊，其下方是機率圖表，再往下是引發波動的頭條新聞，以及在下注前顯示最高賠付與最大損失的委託簿與下單面板，右側是相鄰的其他結果。",
-        "menuLabel": "預設"
-      },
-      "prediction-discovery": {
-        "name": "預測市場探索",
-        "tagline": "瀏覽正在進行的事件市場，而不是交易對目錄。",
-        "description": "為事件合約打造的首頁看板：左側是分類和即將結算的合約，中間是事件看板，右側是加密漲跌和最大的機率變動。安裝 Kalshi 或 Polymarket 等預測平台即可填滿看板。",
-        "menuLabel": "預設"
-      },
-      "quad-charts": {
-        "name": "四圖表",
-        "tagline": "2×2 網格圖表。",
-        "description": "2×2 網格中的四張獨立圖表，完整的多圖駕駛艙，同時追蹤多個市場。",
-        "menuLabel": "四圖表"
-      },
-      "quant-signals": {
-        "name": "量化訊號",
-        "tagline": "資料日誌、熱力圖與風險，服務於訊號驅動交易。",
-        "description": "數據優先的工作台：圖表搭配原始資料日誌、流動性熱力圖、即時風險狀態與市場掃描器。為那些把盤面讀作數字而非 K 線的交易者而生。"
-      },
-      "scalpers-cockpit": {
-        "name": "剝頭皮駕駛艙",
-        "tagline": "圖表、委託簿與一鍵下單。僅此而已。",
-        "description": "極簡雙欄駕駛艙，專為快速執行打造：圖表旁是即時委託簿、市場深度與下單面板。為單一螢幕上的速度而生。"
-      },
-      "sector-analysis": {
-        "name": "產業分析",
-        "tagline": "掃描器、熱力圖、漲跌幅排行榜與自選清單。",
-        "description": "中間是產業熱力圖的探索看板：左側是掃描器，中間是熱力圖，右側是漲跌幅排行榜疊加你的自選清單。",
-        "menuLabel": "分析"
-      },
-      "swing-overview": {
-        "name": "波段總覽",
-        "tagline": "趨勢脈絡，搭配自選清單與漲跌幅排行榜。",
-        "description": "更從容的多日部位版面：完整圖表旁是你的自選清單、漲跌幅排行榜與交易對基本面。足夠的脈絡助你判斷波段部位，卻沒有交易台的喧囂。"
-      },
-      "trading": {
-        "name": "交易",
-        "tagline": "委託簿與下單面板緊鄰一張通高圖表。",
-        "description": "雙欄執行工作台：左側是委託簿疊加下單面板，剩下的寬度全部留給帶持倉部位與風險的圖表。",
-        "menuLabel": "交易"
-      },
-      "triple-charts": {
-        "name": "三圖表",
-        "tagline": "一張大圖表，旁邊疊放兩張小圖表。",
-        "description": "一張大的主圖表，右側疊放兩張較小的圖表，彼此獨立，方便你對照領先交易對與另外兩個交易對。",
-        "menuLabel": "三圖表"
-      },
-      "ultrawide-dashboard": {
-        "name": "超寬螢幕儀表板",
-        "tagline": "每個面板都鋪展在超寬螢幕上。",
-        "description": "為超寬螢幕設計的四欄儀表板：委託簿、帶風險的圖表、持倉部位與資料日誌，以及下單面板欄。"
-      },
-      "ultrawide-trading": {
-        "name": "超寬螢幕交易",
-        "tagline": "委託簿、深度、圖表與交易執行，橫貫整個寬度。",
-        "description": "超寬螢幕執行版面：左側是委託簿與市場深度，中間是帶持倉部位的圖表，右側是下單面板。"
-      },
-      "ultrawide-trading-floor": {
-        "name": "超寬螢幕交易大廳",
-        "tagline": "應有盡有，為大螢幕而生。",
-        "description": "填滿超寬螢幕或第二個螢幕的四欄指揮中心：掃描器、圖表、委託簿與深度，以及疊在你持倉部位之上的下單面板。極繁主義版面。"
+        "menuLabel": "預設",
+        "tagline": "圖表、委託簿，還有帶槓桿的下單面板。",
+        "description": "永續合約的預設版面：一張大圖表，下方以標籤頁顯示成交紀錄、持有合約（進場價、標記價格、強平價）與市場資料，右側是委託簿疊加支援槓桿的下單面板。"
       },
       "perps-discovery": {
         "name": "永續合約探索",
-        "tagline": "按持倉成本掃描，而不是按價格。",
-        "description": "期貨首頁看板：較寬的一側是資金費率矩陣，旁邊是資金費極值、未平倉量和基差監控。它按持有成本給永續合約排名，這正是價格掃描器永遠回答不了的問題。",
-        "menuLabel": "預設"
+        "menuLabel": "預設",
+        "tagline": "持有每個永續要花多少。",
+        "description": "期貨首頁看板：較寬的一側是資金費率矩陣，旁邊是資金費極值、未平倉量和基差監控。它按持有成本給永續合約排名，這正是價格掃描器永遠回答不了的問題。"
+      },
+      "perps-scalping": {
+        "name": "永續剝頭皮",
+        "menuLabel": "剝頭皮",
+        "tagline": "委託簿和成交，從上到下。",
+        "description": "適合幾分鐘就結束的交易。委託簿獨占一欄，下單面板在成交紀錄上方，圖表上方倒數著下一次資金費結算。"
+      },
+      "perps-carry": {
+        "name": "資金費",
+        "tagline": "抱著能拿多少，這裡和別處。",
+        "description": "適合你打算持有的永續。下一次結算、目前費率，以及你的部位要付或能收多少，都在圖表上方。旁邊是付得最多和最少的合約，以及每個永續離現貨有多遠。"
+      },
+      "perps-risk": {
+        "name": "強平",
+        "tagline": "別人在哪裡被強平，以及你自己的限額。",
+        "description": "強平地圖占據圖表的位置：K 線之上，畫著最近幾天的每一次強制平倉。旁邊是你的保證金和你的限額，限額當場就能改。"
+      },
+      "dex-terminal": {
+        "name": "DEX 終端",
+        "menuLabel": "預設",
+        "tagline": "圖表、池子和兌換。沒有編出來的委託簿。",
+        "description": "鏈上預設版面：圖表，其下方是資金池數據，旁邊是鏈上成交紀錄，聚合器路由上方是兌換面板，讓滑點有據可查。沒有委託簿欄位：由資金池推算的深度是合成的，因此不予顯示。"
       },
       "dex-discovery": {
         "name": "DEX 探索",
+        "menuLabel": "預設",
         "tagline": "先選鏈，再選池。",
-        "description": "鏈上首頁看板：顯示 Gas 費與流動性的鏈上欄，按成交量對流動性排名的資金池，其下方是流向圖表，右側是已選資金池，一鍵直達圖表與兌換。沒有連接器的鏈不會出現。",
-        "menuLabel": "預設"
-      },
-      "equities-discovery": {
-        "name": "股票探索",
-        "tagline": "交易日，跟著驅動它的日曆走。",
-        "description": "股票首頁看板：目前交易時段的狀態、誰將在何時發布財報、即將公布的總體經濟數據，旁邊是漲跌幅排行榜和新聞來源。時鐘資料來自券商日曆，因此假期與半日市都準確無誤。",
-        "menuLabel": "預設"
-      },
-      "spot-research": {
-        "name": "現貨研究",
-        "tagline": "下單之前，先要有理由。",
-        "description": "面向持倉超過一個交易時段的部位：交易對檔案上方是圖表，旁邊是這個交易對專屬的新聞來源，同產業上方是報價規模的下單面板。沒有委託簿，因此不會開啟深度資料流。",
-        "menuLabel": "研究"
-      },
-      "perps-carry": {
-        "name": "永續合約資金成本",
-        "tagline": "下一次資金費結算，會花你多少錢。",
-        "description": "面向打算持續持有的永續合約：圖表上方是帶倒數的資金費倒數條，顯示目前與預測費率，以及你的部位規模要支付或賺取的金額，下方是未平倉合約，委託簿下方是支援槓桿的下單面板。",
-        "menuLabel": "資金成本"
-      },
-      "perps-risk": {
-        "name": "永續合約風險",
-        "tagline": "部位在哪裡歸零，以及阻止它的限額。",
-        "description": "把同一個交易對當作風險敞口來看：圖表下方是強平地圖，保證金狀況下方是護欄設定，右側是下單面板。限額可就地編輯，規模上限的調整就在交易發生的地方，而不必跑去設定頁面。",
-        "menuLabel": "風險"
+        "description": "選一條鏈，把它的池子當地圖看：交易越多塊越大，顏色是今天的漲跌。點一個，它的數據和流經的資金就出現在旁邊，再點一下就能打開圖表和兌換。"
       },
       "dex-liquidity": {
         "name": "DEX 流動性",
+        "menuLabel": "流動性",
         "tagline": "你的區間，你的手續費，你的無常損失。",
-        "description": "資金池的 LP 視角：圖表上疊加你的價格區間，累積的手續費及由此推算的 APR，區間內停留時間，以及相對於單純持有測算的無常損失。旁邊就是區間編輯器，無需離開圖表即可調整部位。",
-        "menuLabel": "流動性"
+        "description": "資金池的 LP 視角：圖表上疊加你的價格區間，累積的手續費及由此推算的 APR，區間內停留時間，以及相對於單純持有測算的無常損失。旁邊就是區間編輯器，無需離開圖表即可調整部位。"
       },
       "dex-cross-chain": {
         "name": "DEX 跨鏈",
+        "menuLabel": "跨鏈",
         "tagline": "同一枚代幣，每條鏈都有，Gas 費全部算進去。",
-        "description": "用於跨鏈轉移的看板：跨鏈階梯以計入 Gas 費的總成本，在每條鏈上為代幣報價，跨鏈路由註明手續費與所需時間，旁邊並列著仍在確認中的轉帳及其目前階段。",
-        "menuLabel": "跨鏈"
+        "description": "用於跨鏈轉移的看板：跨鏈階梯以計入 Gas 費的總成本，在每條鏈上為代幣報價，跨鏈路由註明手續費與所需時間，旁邊並列著仍在確認中的轉帳及其目前階段。"
+      },
+      "memecoin-discovery": {
+        "name": "迷因幣探索",
+        "menuLabel": "預設",
+        "tagline": "新幣、快畢業的、已畢業的，還有大幣。",
+        "description": "Launchpad 看板：過去一小時內鑄造的、正沿綁定曲線上行並顯示距畢業門檻進度的、已遷移到真實池子的，以及熬過自己那輪週期的大市值幣。每一列都帶市值、流動性和買賣對比，點開一列就打開它的圖表和一張兌換單。"
+      },
+      "memecoin-terminal": {
+        "name": "迷因幣終端",
+        "menuLabel": "預設",
+        "tagline": "圖表、誰在買，以及誰還能增發。",
+        "description": "圖表下方是這個幣的成交。旁邊是它的數據、安全檢查對創建者的判斷，以及它所在的池子。右側是下單面板，下面是你的部位。沒有委託簿，因為這類幣本來就沒有。"
+      },
+      "memecoin-sniper": {
+        "name": "迷因幣狙擊",
+        "menuLabel": "狙擊",
+        "tagline": "左邊是新幣，右邊是下單面板。",
+        "description": "為盯盤打新而做：新鑄造和畢業階梯始終留在畫面上，圖表、流向條和兌換單佔滿其餘空間。安全面板放在兌換單下方，因為下單前最後該看的就是鑄造權限。"
+      },
+      "memecoin-social": {
+        "name": "Meme 幣和 X",
+        "tagline": "大家在說什麼，就在價格走勢旁邊。",
+        "description": "X 會打開你正在看的幣，並隨它一起切換，就在圖表旁邊。下單面板和安全檢查伸手可及，不用離開視窗就能讀、查、買。"
+      },
+      "equities-terminal": {
+        "name": "股票終端",
+        "menuLabel": "預設",
+        "tagline": "圖表、交易日和下單面板。",
+        "description": "股票預設版面：交易時鐘領頭，其下方是圖表，再加上成交紀錄與部位，以及把 Level 1 報價放在下單面板和商品新聞之上的邊欄。正常交易時間之外，時鐘會明確標示，下單面板也只接受限價單。"
+      },
+      "equities-news": {
+        "name": "新聞與財報",
+        "tagline": "誰要發財報，對價格做了什麼。",
+        "description": "按日曆交易。左邊是這檔股票的新聞和接下來誰發財報，中間是圖表和當天的經濟數據，右邊是下單面板。"
+      },
+      "equities-discovery": {
+        "name": "股票探索",
+        "menuLabel": "預設",
+        "tagline": "誰發財報，什麼要公布，什麼動了。",
+        "description": "股票首頁看板：目前交易時段的狀態、誰將在何時發布財報、即將公布的總體經濟數據，旁邊是漲跌幅排行榜和新聞來源。時鐘資料來自券商日曆，因此假期與半日市都準確無誤。"
       },
       "equities-company": {
         "name": "股票公司",
+        "menuLabel": "公司",
         "tagline": "股票代碼背後的生意。",
-        "description": "面向持有而非交易股票的畫面：圖表下方是估值、成長率、利潤率、下一個催化劑、分析師預期區間，旁邊是商品新聞，下單面板上方是持倉明細。",
-        "menuLabel": "公司"
+        "description": "面向持有而非交易股票的畫面：圖表下方是估值、成長率、利潤率、下一個催化劑、分析師預期區間，旁邊是商品新聞，下單面板上方是持倉明細。"
       },
-      "prediction-race": {
-        "name": "預測競猜",
-        "tagline": "每個結果都標價，超額機率也一併列明。",
-        "description": "面向多個候選而非二選一的事件：頁首顯示結果數量與超額機率，一個堆疊份額圖表，以及為每個結果標價、可直接在列內下注的階梯。籃子的總價等於超額機率部分，所以掃光全部結果顯然不是免費的錢。",
-        "menuLabel": "競猜"
+      "prediction-terminal": {
+        "name": "預測市場終端",
+        "menuLabel": "預設",
+        "tagline": "先看問題，再看規則，然後是賠率。",
+        "description": "最上面是事件，所有答案的賠率畫在一張圖上，下面是推動它們的新聞標題。下單面板在你買進前就告訴你最多能贏多少、虧多少，決定結果的規則就在旁邊。"
+      },
+      "prediction-discovery": {
+        "name": "預測市場探索",
+        "menuLabel": "預設",
+        "tagline": "所有進行中的問題，依主題排列。",
+        "description": "為事件合約打造的首頁看板：左側是分類和即將結算的合約，中間是事件看板，右側是加密漲跌和最大的機率變動。安裝 Kalshi 或 Polymarket 等預測平台即可填滿看板。"
       },
       "prediction-crypto-updown": {
         "name": "加密漲跌",
-        "tagline": "每個未結算視窗，都對著即時現貨價格。",
-        "description": "把兩家平台循環開出的加密合約放進一張表：Kalshi 在五個幣種上開十五分鐘視窗，Polymarket 在四個幣種上開小時與日視窗。每一列都帶著結算基準、即時現貨、兩者之間的距離，以及近期已實現波動率下的無漂移擴散從剩餘時間得出的機率，讓賠率有了可比對象。",
-        "menuLabel": "加密漲跌"
+        "menuLabel": "加密漲跌",
+        "tagline": "漲還是跌，就在即時價格旁邊。",
+        "description": "接下來十五分鐘、一小時或一天結束時，比特幣會更高嗎？賠率就在即時價格旁邊，你能看到還差多遠，大圖和成交紀錄也在一旁。需要 Kalshi 或 Polymarket。"
+      },
+      "prediction-race": {
+        "name": "預測競猜",
+        "menuLabel": "競猜",
+        "tagline": "所有參賽者，都在一張圖上。",
+        "description": "適合可能有很多贏家候選的事件。一張圖畫出所有人，誰在追上誰一目了然，旁邊的清單有每一個的價格。挑幾個，一起買進。"
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "預設",
-        "tagline": "把系列當成盤口，而不是畫廊。",
+        "tagline": "地板價看圖表，掛售看盤口。",
         "description": "地板價圖表旁邊是雙邊階梯，掛售與系列出價構成真實深度。物品清單、成交明細與屬性地板價共用圖表下方的分頁。"
       },
       "nft-collector": {
@@ -4619,32 +4681,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "預設",
-        "tagline": "NFT 市場上正在變動的東西。",
-        "description": "依成交額排列的系列，旁邊是地板價變動，還有鏈別篩選、全市場概況、最新鑄造與大額成交明細。"
+        "tagline": "NFT 系列裡什麼動了。",
+        "description": "系列及其 90 天地板價，逐條鏈查看。旁邊是變動的地板價、資金的去向、新鑄造和最大的成交。"
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Flow",
-        "tagline": "成交明細，佔滿整個寬度。",
+        "tagline": "最大的成交，發生時就能看到。",
         "description": "所有已收錄系列的大額成交，旁邊是地板價漲跌與排行表。"
-      },
-      "memecoin-discovery": {
-        "name": "迷因幣探索",
-        "tagline": "四欄，對應曲線的四個階段。",
-        "description": "Launchpad 看板：過去一小時內鑄造的、正沿綁定曲線上行並顯示距畢業門檻進度的、已遷移到真實池子的，以及熬過自己那輪週期的大市值幣。每一列都帶市值、流動性和買賣對比，點開一列就打開它的圖表和一張兌換單。",
-        "menuLabel": "預設"
-      },
-      "memecoin-terminal": {
-        "name": "迷因幣終端",
-        "tagline": "市值、資金流向，以及誰還能繼續鑄造。",
-        "description": "預設的迷因幣版面：圖表在上，下面是把四個時間視窗的買入與賣出並排的流向條，中間是供應量與持幣人數，再往下是部署者稽核，右側是兌換單。沒有掛單簿：綁定曲線本來就沒有。",
-        "menuLabel": "預設"
-      },
-      "memecoin-sniper": {
-        "name": "迷因幣狙擊",
-        "tagline": "曲線在左，下單在右。",
-        "description": "為盯盤打新而做：新鑄造和畢業階梯始終留在畫面上，圖表、流向條和兌換單佔滿其餘空間。安全面板放在兌換單下方，因為下單前最後該看的就是鑄造權限。",
-        "menuLabel": "狙擊"
       }
     },
     "traderTypes": {
@@ -4796,7 +4840,8 @@
     "ownCopyTitle": "你的副本是獨立的",
     "ownCopyBody": "你在自己版面上的變更只留在你這裡。",
     "browseTemplates": "瀏覽工作區商店",
-    "anyScreen": "任意螢幕"
+    "anyScreen": "任意螢幕",
+    "needsDesktop": "需要桌面應用程式"
   },
   "notifications": {
     "newFlow": "新增流程",
@@ -6225,6 +6270,10 @@
       "launchpad": {
         "label": "Launchpad 代幣",
         "description": "新代幣以及它們離畢業還有多遠"
+      },
+      "options": {
+        "label": "選擇權",
+        "description": "選擇權預計一個幣會走多遠"
       }
     },
     "domains": {
@@ -8197,7 +8246,9 @@
     "paneMoved": "已移動{{pane}}",
     "panesMoved": "已移動{{pane}}及其分頁",
     "paneOnItsOwn": "{{pane}}現在是獨立的面板",
-    "paneAdded": "已新增{{pane}}"
+    "paneAdded": "已新增{{pane}}",
+    "boardOpened": "已開啟{{board}}",
+    "boardChanged": "版面已變更"
   },
   "aiSwitch": {
     "title": "由誰回答",
@@ -8484,11 +8535,22 @@
       "understand": "幫我看懂 {{name}}",
       "around": "誰供貨給 {{name}}，誰付錢？",
       "expect": "大家對 {{name}} 下次財報有什麼預期？",
+      "worth": "{{name}} 貴不貴？",
+      "inside": "{{name}} 裡面有什麼，費用多少？",
       "chart": "解讀 {{name}} 的圖表",
       "why": "{{name}} 為什麼在動？",
       "compare": "把 {{name}} 和 {{others}} 比一比",
       "compareAny": "把 {{name}} 和同類比一比",
+      "flows": "誰在買 {{name}}，誰在賣？",
+      "history": "{{name}} 以前到過這裡嗎？",
+      "ahead": "{{name}} 接下來有什麼？",
+      "risks": "{{name}} 可能出什麼問題？",
+      "crowd": "大家在 {{name}} 上押哪一邊？",
+      "uses": "{{name}} 有什麼用，誰在用？",
       "earns": "{{name}} 靠什麼賺錢？",
+      "supply": "還有多少 {{name}} 會放出來？",
+      "backing": "每個 {{name}} 背後有什麼？",
+      "peg": "{{name}} 一直守得住價值嗎？",
       "holders": "誰持有 {{name}}？",
       "talk": "還有人在聊 {{name}} 嗎？",
       "story": "{{name}} 背後有什麼故事？",
@@ -8500,6 +8562,9 @@
       "recovered": "{{name}}：哪些從上次下跌中漲回來了？",
       "traded": "{{name}}：哪些交易最多？",
       "common": "{{name}}：它們有什麼共同點？",
+      "reports": "{{name}}：接下來誰發財報，有什麼預期？",
+      "explain": "跟我說說 {{name}}",
+      "companies": "哪些公司靠 {{name}} 賺錢？",
       "coins": "哪些迷因幣和 {{name}} 有關？",
       "nfts": "哪些 NFT 和 {{name}} 有關？",
       "own": "說說 {{name}}"
@@ -8508,10 +8573,21 @@
       "understand": "幫我看懂它",
       "around": "誰供貨，誰付錢？",
       "expect": "大家對下次財報有什麼預期？",
+      "worth": "貴不貴？",
+      "inside": "裡面有什麼，費用多少？",
       "chart": "解讀它的圖表",
       "why": "它為什麼在動？",
       "compare": "和別的比一比",
+      "flows": "誰在買，誰在賣？",
+      "history": "以前到過這裡嗎？",
+      "ahead": "接下來有什麼？",
+      "risks": "可能出什麼問題？",
+      "crowd": "大家押哪一邊？",
+      "uses": "有什麼用，誰在用？",
       "earns": "它靠什麼賺錢？",
+      "supply": "還有多少會放出來？",
+      "backing": "每一個背後有什麼？",
+      "peg": "一直守得住價值嗎？",
       "holders": "誰持有它？",
       "talk": "還有人在聊它嗎？",
       "story": "講講它的故事",
@@ -8523,6 +8599,9 @@
       "recovered": "哪些從上次下跌中漲回來了？",
       "traded": "哪些交易最多？",
       "common": "它們有什麼共同點？",
+      "reports": "接下來誰發財報，有什麼預期？",
+      "explain": "跟我說說",
+      "companies": "哪些公司靠它賺錢？",
       "coins": "哪些迷因幣和它有關？",
       "nfts": "哪些 NFT 和它有關？",
       "own": "你輸入的內容"
@@ -8531,10 +8610,21 @@
       "understand": "賣什麼、賺多少、值多少、可能出什麼問題",
       "around": "它周圍的公司，以及它們怎麼一起動",
       "expect": "價格裡已經有什麼，什麼會出乎意料",
+      "worth": "價格對比獲利、自己的過去和對手",
+      "inside": "持有什麼、收多少費、走勢如何",
       "chart": "趨勢、均線、成交量，以及在哪裡走壞",
-      "why": "新聞、基金、誰在買誰在賣",
+      "why": "新聞、日期、誰在買誰在賣",
       "compare": "和誰比由你來選",
+      "flows": "基金、大戶，以及進出的錢",
+      "history": "以前同樣的時候，以及後來怎樣",
+      "ahead": "可能推動它的升級、裁決和日期",
+      "risks": "薄弱的地方，以及以前出過的問題",
+      "crowd": "持有成本、未平倉的押注，以及誰會被擠出去",
+      "uses": "它做什麼，用的人是不是越來越多",
       "earns": "產生什麼、誰付錢、誰拿到",
+      "supply": "一共有多少、剩下的歸誰、什麼時候",
+      "backing": "留了什麼作保、誰來查、怎麼換回來",
+      "peg": "什麼時候脫鉤、偏了多少、為什麼",
       "holders": "最大的持有者、建立者，以及可能賣出多少",
       "talk": "最近幾週的新聞和貼文",
       "story": "誰做的、發生過什麼、花了多少錢",
@@ -8546,6 +8636,9 @@
       "recovered": "每個從自己的低點算起，放在一張圖裡",
       "traded": "現在，以及之前",
       "common": "以及哪個走自己的路",
+      "reports": "日期、預測，以及前幾次的結果",
+      "explain": "它是什麼、誰靠它賺錢、它會帶動什麼",
+      "companies": "對每家有多重要，以及它們的走勢",
       "coins": "以及其中哪些你還能賣出去",
       "nfts": "最便宜的多少錢，賣出了多少",
       "own": "它自己判斷該讀什麼"
@@ -8554,10 +8647,21 @@
       "understand": "你會得到一頁看完的公司",
       "around": "你會得到錢的去向，從付錢的到收錢的",
       "expect": "你會得到價格裡有什麼，沒有什麼",
+      "worth": "你會得到價格和獲利的對照",
+      "inside": "你會得到一份基金裡你擁有什麼",
       "chart": "你會得到一張圖表，重點都畫在上面",
       "why": "你會得到各種原因，最有力的排在最前",
       "compare": "你會得到並排的比較",
+      "flows": "你會得到錢去了哪裡，一週一週地看",
+      "history": "你會得到以前幾次的並排對照",
+      "ahead": "你會得到各個日期，以及每個日期關係到什麼",
+      "risks": "你會得到薄弱的地方，最糟的排在最前",
+      "crowd": "你會得到誰在押什麼，哪裡會痛",
+      "uses": "你會得到它做什麼，用得有多多",
       "earns": "你會得到錢從哪裡來",
+      "supply": "你會得到每個放出新幣的日期，以及歸誰",
+      "backing": "你會得到作保的東西，一項一項列出",
+      "peg": "你會得到每一次脫鉤",
       "holders": "你會得到誰可能賣，能賣多少",
       "talk": "你會得到熱度有多高，從什麼時候開始",
       "story": "你會得到從第一天到今天發生的事",
@@ -8569,6 +8673,9 @@
       "recovered": "你會得到一張圖看完整組",
       "traded": "你會得到錢流向哪裡",
       "common": "你會得到誰和誰一起動",
+      "reports": "你會得到行事曆，附上各方預期",
+      "explain": "你會得到白話的說明，以及它會帶動什麼",
+      "companies": "你會得到這些公司的並排對照",
       "coins": "你會得到全部，以及少數你能賣掉的",
       "nfts": "你會得到並排的各個系列",
       "own": "你會得到一個答案，以及反對它的理由"
@@ -8644,7 +8751,40 @@
       "pool": "池子裡的錢",
       "trades": "每天的成交筆數",
       "fakes": "假貨",
-      "sales": "賣出了多少"
+      "sales": "賣出了多少",
+      "multiples": "價格對比獲利",
+      "itsPast": "自己的過去",
+      "growing": "有沒有在成長",
+      "holds": "持有什麼",
+      "fees": "一年的費用",
+      "inOut": "進出的錢",
+      "bigHolders": "最大的持有者",
+      "borrowed": "借錢押的注",
+      "howFar": "走了多遠",
+      "howLong": "持續了多久",
+      "different": "這次有什麼不同",
+      "upgrades": "升級",
+      "rulings": "法院和主管機關",
+      "wrong": "薄弱的地方",
+      "funding": "持有成本",
+      "openBets": "未平倉的押注",
+      "forced": "誰會被擠出去",
+      "turns": "以前怎麼收場",
+      "whatFor": "有什麼用",
+      "whoUses": "誰在用",
+      "howMuch": "一共有多少",
+      "toCome": "還有多少會放出來",
+      "burned": "銷毀了多少",
+      "reserves": "留了什麼作保",
+      "checkedBy": "誰來查",
+      "getBack": "怎麼換回來",
+      "issuer": "誰在營運",
+      "slips": "每一次脫鉤",
+      "whyThen": "為什麼會這樣",
+      "whatItIs": "它是什麼",
+      "whoEarns": "誰靠它賺錢",
+      "moves": "它會帶動什麼",
+      "howExposed": "對每家有多重要"
     },
     "field": {
       "title": "你想知道什麼？",
@@ -8660,7 +8800,12 @@
       "wholeNote": "它自己判斷該讀什麼",
       "kind": {
         "company": "一家公司",
+        "fund": "一檔基金",
         "coin": "一個幣",
+        "stable": "一個穩定幣",
+        "meme": "一個迷因幣",
+        "metal": "一個由黃金或白銀支持的幣",
+        "macro": "一種貨幣或大宗商品",
         "token": "{{chain}} 上的代幣",
         "nft": "一個 NFT 系列",
         "event": "一個預測"
@@ -8774,6 +8919,7 @@
       "out": "已過期",
       "working": "進行中",
       "back": "全部報告",
+      "new": "新研究",
       "none": "這裡什麼也沒有。",
       "good": "有效期至{{day}}",
       "outSince": "{{day}}過期",
@@ -8868,7 +9014,6 @@
       "at": "當時價格 {{price}}",
       "pages_one": "讀了 {{count}} 頁",
       "pages_other": "讀了 {{count}} 頁",
-      "copy": "複製為文字",
       "copied": "報告已複製到剪貼簿。",
       "delete": "刪除",
       "deleted": "報告已刪除。",
@@ -8912,7 +9057,6 @@
       "still": "仍然成立",
       "gone_claim": "不再成立",
       "new_claim": "新的",
-      "question": "關於我的報告「{{title}}」：{{question}}",
       "legal": "本報告僅供參考，不構成財務建議。",
       "notCopied": "瀏覽器不允許 Pairlens 複製它。"
     },
@@ -8943,7 +9087,40 @@
       "openChart": "開啟圖表",
       "price": "價格",
       "says": "按證據的價值",
-      "outcome": "結果"
+      "outcome": "結果",
+      "span": "{{low}} 至 {{high}}",
+      "walk": "用方向鍵可以逐個讀出數值。",
+      "all": "合計",
+      "ahead": "從{{from}}起是預測。",
+      "year": "全年",
+      "rose": "上漲",
+      "under": "低於最高收盤價",
+      "from": "開始",
+      "lowest": "最低點",
+      "again": "重回高點",
+      "notYet": "還沒有",
+      "theDay": "當天",
+      "twoDays": "兩天後",
+      "week": "一週後",
+      "month": "一個月後",
+      "mean": "平均",
+      "usual": "十天裡有九天收在這兩者之間。",
+      "lastDay": "最近一天",
+      "mostTraded": "七成的成交發生在這兩個價格之間。",
+      "busiest": "沒有哪個價位成交更多。",
+      "matrixNote": "為 1 時兩者完全同步，為 0 時互不相干，低於 0 時一個上漲另一個往往下跌。",
+      "share": "佔整體",
+      "month30": "30 天內",
+      "tilesNote": "面積是它在整體中的佔比。綠色和紅色表示最近 30 天的漲跌。",
+      "rest": "其餘",
+      "band": "從最低預測到最高預測",
+      "middle": "平均預測",
+      "ownWord": "公司自己的說法",
+      "lastTime": "上一次",
+      "needs": "需要什麼",
+      "sign": "最先會看到什麼",
+      "close": "收於",
+      "candle": "在這根K線裡"
     },
     "news": {
       "doneTitle": "你的報告寫好了",
@@ -8953,7 +9130,8 @@
       "changed": "看看變了什麼",
       "see": "看一看",
       "outAbove": "已過期：{{name}} 收在 {{limit}} 上方",
-      "outBelow": "已過期：{{name}} 收在 {{limit}} 下方"
+      "outBelow": "已過期：{{name}} 收在 {{limit}} 下方",
+      "answeredTitle": "你的問題有答案了"
     },
     "card": {
       "read": "閱讀報告",
@@ -8969,6 +9147,253 @@
       "invite": "關於公司、幣或主題的報告",
       "reports_one": "{{count}} 份報告",
       "reports_other": "{{count}} 份報告"
+    },
+    "follow": {
+      "this": "問問這個",
+      "whole": "問整份報告",
+      "chart": "圖表",
+      "facts": "數字",
+      "working": "正在查",
+      "drawing": "正在畫給你看",
+      "report": "做成報告",
+      "copy": "複製答案",
+      "copied": "答案已複製到剪貼簿。",
+      "remove": "移除這個問題",
+      "stop": "停止"
+    },
+    "save": {
+      "save": "儲存",
+      "pdf": "PDF",
+      "pdfNote": "在開啟的列印視窗中選擇「另存為 PDF」",
+      "word": "Word",
+      "wordNote": "方便繼續撰寫，圖表也可以編輯",
+      "excel": "Excel",
+      "excelNote": "全部數據，每個部分一張工作表",
+      "text": "複製為文字",
+      "textNote": "方便貼到訊息裡",
+      "numbers": "查看數據",
+      "drawing": "查看圖表",
+      "failed": "無法儲存。",
+      "front": "報告",
+      "sheets": "各工作表的數據",
+      "asked": "針對報告的提問",
+      "day": "日期",
+      "when": "時間",
+      "name": "名稱",
+      "symbol": "代碼",
+      "label": "項目",
+      "value": "數值",
+      "unit": "單位",
+      "note": "備註",
+      "what": "發生了什麼",
+      "events": "發生了什麼",
+      "way": "方向",
+      "network": "網路",
+      "address": "地址",
+      "open": "開盤",
+      "high": "最高",
+      "low": "最低",
+      "close": "收盤",
+      "top": "區間上緣",
+      "bottom": "區間下緣",
+      "prices": "價格",
+      "atLeast": "不低於",
+      "lessThan": "低於",
+      "days": "天數",
+      "daysAfter": "之後天數",
+      "after": "之後的走勢",
+      "deepest": "最大的幾次下跌",
+      "wholeYear": "全年",
+      "lowest": "最低預測",
+      "highest": "最高預測",
+      "who": "人物",
+      "role": "職位",
+      "said": "說了什麼",
+      "page": "頁面",
+      "csv": "CSV"
+    }
+  },
+  "marketRead": {
+    "on": "{{venue}} 上的 {{coin}}",
+    "now": "現在",
+    "otherKind": {
+      "title": "不適用於這類市場",
+      "body": "這個面板讀取幣、代幣、期貨和股票。開啟其中一種就會顯示內容。"
+    },
+    "timeframes": {
+      "noneTitle": "還沒有 {{coin}} 的 K 線",
+      "noneBody": "交易所沒有傳回歷史資料。新上市的商品需要幾天時間。",
+      "noSide": "方向不明",
+      "pointUp_one": "{{total}} 個中有 {{count}} 個向上",
+      "pointUp_other": "{{total}} 個中有 {{count}} 個向上",
+      "pointDown_one": "{{total}} 個中有 {{count}} 個向下",
+      "pointDown_other": "{{total}} 個中有 {{count}} 個向下",
+      "candles": "最近 K 線",
+      "trend": "趨勢",
+      "up": "上漲",
+      "down": "下跌",
+      "mixed": "不一",
+      "foot": "上漲表示價格高於 20 根和 50 根 K 線的均線，而且較快的均線在上方。",
+      "press": "點一列即可放到圖表上。",
+      "putOnChart": "把 {{timeframe}} 放到圖表上",
+      "tooYoung": "歷史資料不足",
+      "noAnswer": "沒有回應，一分鐘後再問"
+    },
+    "bigTrades": {
+      "noneTitle": "這裡沒有可讀取的成交",
+      "noneBody": "這家交易所不會逐筆傳送成交。請在另一家選擇這個交易對。",
+      "nextSize": "換個大小",
+      "quiet": "平靜",
+      "quietMany": "{{venues}} 家交易所暫無超過 <size/> 的成交。一有就會顯示在這裡。",
+      "quietOne": "暫無超過 <size/> 的成交。一有就會顯示在這裡。",
+      "moreBought": "買進多於賣出，統計超過 <size/> 的成交",
+      "moreSold": "賣出多於買進，統計超過 <size/> 的成交",
+      "bought": "買進 {{amount}}",
+      "sold": "賣出 {{amount}}",
+      "countHours_one": "{{hours}} 小時 {{count}} 筆",
+      "countHours_other": "{{hours}} 小時 {{count}} 筆",
+      "countMinutes_one": "{{minutes}} 分鐘 {{count}} 筆",
+      "countMinutes_other": "{{minutes}} 分鐘 {{count}} 筆",
+      "buy": "買進",
+      "sell": "賣出",
+      "plot": "價格，每筆大額成交畫一個圓"
+    },
+    "seasonality": {
+      "by": "依什麼比較",
+      "months": "月份",
+      "weekdays": "星期",
+      "hours": "小時",
+      "monthsFoot": "過去不代表承諾。",
+      "lent": "{{venue}} 的歷史沒有那麼久，所以這些月份來自 {{lender}}。",
+      "since": "自 {{year}} 年",
+      "monthSay": "{{name}}收漲。通常為 <move/>。",
+      "soFar": "這次目前為 <move/>。",
+      "weekdaySay": "{{name}}收漲。通常為 <move/>。",
+      "weekdaysFoot": "{{venue}} 上的 {{coin}}，一天從你的時間 {{time}} 開始。",
+      "lastWeeks_one": "最近 {{count}} 週",
+      "lastWeeks_other": "最近 {{count}} 週",
+      "hoursFoot_one": "{{venue}} 上的 {{coin}}，最近 {{count}} 天。",
+      "hoursFoot_other": "{{venue}} 上的 {{coin}}，最近 {{count}} 天。",
+      "never": "還沒有",
+      "neverSay": "還沒有經歷過完整的{{name}}。",
+      "yourTime": "你的時間",
+      "hourNow": "是 {{coin}} 在這個小時通常走的幅度，從最高到最低。",
+      "hourSay": "是 {{coin}} 在 {{from}} 到 {{to}} 之間通常走的幅度，從最高到最低。",
+      "of": "{{of}} 次中 {{up}} 次",
+      "cellNone": "{{year}} 年{{name}}：無歷史",
+      "youngTitle": "{{coin}} 太新了",
+      "youngBody": "歷史資料不夠，談不上習慣。試試星期或小時。"
+    },
+    "correlation": {
+      "of": "哪些幣",
+      "holdings": "你持有的",
+      "metric": "最近 30 天",
+      "metricList": "{{name}}，30 天",
+      "noneTitle": "需要兩個幣來比較",
+      "noneBody": "連結帳戶，或把幣加入自選清單，這裡就會告訴你它們是不是不同的押注。",
+      "bets_one": "約 {{bets}} 個押注",
+      "bets_other": "約 {{bets}} 個押注",
+      "addUp_one": "這就是這個幣加起來的結果。",
+      "addUp_other": "這就是這 {{count}} 個幣加起來的結果。",
+      "fallTogether": "一個下跌時，其他的通常也跟著跌。",
+      "someApart": "其中有些走自己的路。",
+      "apart": "它們大多各走各的路。",
+      "leaveOut": "拿掉 {{coin}}",
+      "countAgain": "重新計入 {{coin}}",
+      "cell": "{{a}} 和 {{b}}：100 中的 {{value}}",
+      "cellUnknown": "{{a}} 和 {{b}}：共同的天數太少",
+      "plot": "最近一個月的 {{a}} 和 {{b}}",
+      "sameWay": "<b>{{of}} 天中有 {{days}} 天</b>走向相同。",
+      "foot": "100 表示總是一起走，0 表示毫無關係。點頂端的幣即可拿掉它。"
+    },
+    "expectedMove": {
+      "say": "是選擇權對 {{day}} 之前的定價：<b>{{low}}</b> 到 <b>{{high}}</b>",
+      "until": "到什麼時候",
+      "from": "來自 {{source}}",
+      "plot": "價格，以及選擇權預計到 {{day}} 的範圍",
+      "puts": "每份買權對應的賣權",
+      "cover": "花錢買保護的人較多",
+      "rise": "押注上漲的人較多",
+      "even": "大致持平",
+      "pain": "買方虧得最多的價格",
+      "painNote": "也叫最大痛點",
+      "fear": "恐慌指數（DVOL）",
+      "fearNote_one": "位於最近 {{count}} 天最低與最高之間",
+      "fearNote_other": "位於最近 {{count}} 天最低與最高之間",
+      "foot": "三次裡有兩次，價格會留在內側區間。它只說多遠，從不說往哪邊。",
+      "noneTitle": "{{coin}} 沒有選擇權",
+      "noneBody": "只有少數幣的選擇權市場大到值得讀取。這裡是其中三個：",
+      "see": "查看 {{coin}}",
+      "back": "返回 {{coin}}",
+      "offTitle": "Deribit Options 已關閉",
+      "offBody": "這個面板讀取它的數字。請在「外掛」中重新開啟它。",
+      "failedTitle": "Deribit 沒有回應",
+      "failedBody": "數字來自那裡。面板每五分鐘會再問一次。"
+    },
+    "positionSize": {
+      "noneTitle": "還沒有 {{coin}} 的價格",
+      "noneBody": "沒有價格就無法計算。",
+      "side": "買進或賣出",
+      "ask": "如果我錯了，我會虧掉 <have/> 中的 <risk/>",
+      "risk": "拿多少來冒險",
+      "capital": "你有多少，單位 {{quote}}",
+      "target": "目標",
+      "stop": "停損",
+      "buyAt": "買進價",
+      "sellAt": "賣出價",
+      "toBuy": "是可以買進的金額：{{units}} {{coin}}",
+      "toSell": "是可以賣出的金額：{{units}} {{coin}}",
+      "ifStop": "如果觸及停損",
+      "ifTarget": "如果觸及目標",
+      "ratio": "每冒險 1 可賺",
+      "overLimitTitle": "超過你自己設的限制",
+      "overLimit": "這是你資金的 {{share}}%。你設定單一部位最多 {{limit}}%。",
+      "overAllTitle": "超過你擁有的資金",
+      "overAll": "這需要你資金的 {{share}}%。把停損放遠一些，或者少買一點、少冒點險。",
+      "putInTicket": "放入下單面板",
+      "inTicket": "已放入下單面板",
+      "otherTicket": "你的下單面板在另一個交易對上",
+      "foot": "下單面板只會收到數量，不包括停損：請自己設定。未計入手續費。",
+      "buysAtOnce": "價格已經低於這裡，所以在這裡下單會立即買進。",
+      "sellsAtOnce": "價格已經高於這裡，所以在這裡下單會立即賣出。",
+      "past": "價格已越過你的一條線，這個計畫到此結束。",
+      "again": "重新開始",
+      "nothingToLose": "輸入你有多少，就能看到該買多少。"
+    },
+    "alerts": {
+      "waiting_one": "{{count}} 個等待中",
+      "waiting_other": "{{count}} 個等待中",
+      "noneTitle": "這裡沒有 {{coin}} 的價格",
+      "noneBody": "提醒需要一個可以盯著的價格。請在另一家交易所選擇這個交易對。",
+      "tellMe": "當 {{coin}} 到達時告訴我",
+      "set": "設定提醒",
+      "dayHigh": "24 小時最高",
+      "dayLow": "24 小時最低",
+      "percentUp": "漲 {{percent}}%",
+      "percentDown": "跌 {{percent}}%",
+      "above": "高 {{percent}}%",
+      "below": "低 {{percent}}%",
+      "rangAt": "{{time}} 已提醒",
+      "off": "已關閉",
+      "remove": "移除 {{price}} 的提醒",
+      "foot": "Pairlens 開啟時才會提醒。"
+    },
+    "notes": {
+      "count_one": "{{coin}} 有 {{count}} 則",
+      "count_other": "{{coin}} 有 {{count}} 則",
+      "label": "關於 {{coin}} 的筆記",
+      "placeholder": "你怎麼看 {{coin}}？",
+      "keep": "保留",
+      "keepAt": "在 <b>{{price}}</b> 保留",
+      "plot_one": "最近 {{count}} 天，每則筆記一個點",
+      "plot_other": "最近 {{count}} 天，每則筆記一個點",
+      "when": "{{when}}，價格 <b>{{price}}</b>",
+      "since": "此後 {{move}}",
+      "remove": "移除這則筆記",
+      "removed": "筆記已移除",
+      "none": "每則筆記都會記住當時的價格，方便以後看看你是否說對了。筆記只留在這台裝置上。",
+      "foot": "筆記只留在這台裝置上。",
+      "noRoom": "這台裝置沒有空間儲存它了"
     }
   }
 }

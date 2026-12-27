@@ -44,6 +44,7 @@ import type { PointerEvent, ReactNode } from 'react'
 import type { HandEnv, Held, Landing } from './hand'
 import type { Pull } from './seams'
 import type { TerminalLayout } from '@/lib/layout/types'
+import { useTabFaces } from '@/components/web-panel/use-tab-faces'
 import { hush } from '@/lib/messages'
 import { MOVED_MESSAGE, useLayout } from '@/lib/layout/context'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
@@ -158,7 +159,8 @@ export function Board() {
     const list = allPanes(layout)
     return held?.fresh ? [...list, ...held.panes] : list
   }, [layout, held?.fresh, held?.panes])
-  const letters = useLetters(panes, nameOf)
+  const faces = useTabFaces(panes)
+  const letters = useLetters(panes, nameOf, faces)
 
   // ── The hand ────────────────────────────────────────────────────
 
@@ -312,6 +314,7 @@ export function Board() {
           key={`row-${placed.cell.id}-${id}`}
           placed={placed}
           letters={letters}
+          faces={faces}
           hand={hand}
           held={ours ? held : null}
           empty={Boolean(alone && !inRow) || flying}
@@ -369,6 +372,7 @@ export function Board() {
         key={`row-${placed.cell.id}`}
         placed={placed}
         letters={letters}
+        faces={faces}
         hand={hand}
         held={null}
         empty={false}

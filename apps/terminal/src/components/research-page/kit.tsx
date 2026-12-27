@@ -10,13 +10,14 @@ import type { CSSProperties, ComponentProps, ReactNode, RefObject } from 'react'
 
 import type { Cited } from '@/lib/research/report'
 import type { ResearchSource } from '@/lib/research/web'
-import { dayText } from '@/lib/format-time'
+import { dateText } from '@/lib/format-time'
 import {
   isOpenableExternalUrl,
   isStandalone,
   openExternalUrl,
 } from '@/lib/platform'
 import { TERMINAL } from '@/lib/research/build-report'
+import { usePaperNumbers } from '@/components/research-page/paper-store'
 
 /** What time it is, for whoever counts down. Stands still when hidden. */
 export function useNow(every: number): number {
@@ -188,7 +189,7 @@ function SourceChip({
             <footer>
               <span>
                 {t('researchPage.report.quote')}
-                {Number.isNaN(at) ? '' : `, ${dayText(at, i18n.language)}`}
+                {Number.isNaN(at) ? '' : `, ${dateText(at, i18n.language)}`}
               </span>
               <PageLink className="rs-button" data-size="sm" to={from}>
                 {t('researchPage.report.open')}
@@ -209,7 +210,20 @@ export function Cites({
   cited: ReadonlyArray<Cited>
   sources: ReadonlyArray<ResearchSource>
 }) {
+  const numberOf = usePaperNumbers()
   if (cited.length === 0) return null
+  if (numberOf) {
+    const numbers = new Set(cited.flatMap(({ from }) => numberOf(from) ?? []))
+    return (
+      <p className="rs-paper-cites">
+        {[...numbers].map((n) => (
+          <a key={n} href={`#rs-page${n}`}>
+            {n}
+          </a>
+        ))}
+      </p>
+    )
+  }
   return (
     <div className="rs-cites">
       {cited.map((one) => (

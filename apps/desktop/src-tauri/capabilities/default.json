@@ -8,15 +8,16 @@
     "core:window:default",
     "core:window:allow-start-dragging",
     "core:webview:default",
-    "core:webview:allow-create-webview",
-    "core:webview:allow-set-webview-position",
-    "core:webview:allow-set-webview-size",
-    "core:webview:allow-webview-close",
-    "core:webview:allow-webview-hide",
-    "core:webview:allow-webview-show",
-    "core:webview:allow-set-webview-focus",
+    "core:webview:allow-print",
     "websocket:default",
-    "shell:allow-open",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://*" },
+        { "url": "http://*" },
+        { "url": "mailto:*" }
+      ]
+    },
     "updater:default",
     "process:default",
     "notification:default",
@@ -65,7 +66,8 @@
         { "url": "https://mainnet.helius-rpc.com/*" },
         { "url": "https://*.jito.wtf/*" },
         { "url": "https://api.coingecko.com/*" },
-        { "url": "https://open-api-v4.coinglass.com/*" }
+        { "url": "https://open-api-v4.coinglass.com/*" },
+        { "url": "https://www.deribit.com/*" }
       ]
     }
   ]

@@ -4,7 +4,7 @@ description: A guided walk around the screen. What the left rail does, what a wo
 group: get-started
 order: 3
 eyebrow: Get started
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 8 min read
 ---
 
@@ -61,29 +61,31 @@ to move it: the board opens the place it would land in and says what will
 happen, a new column, a split or a tab. **Panels** in the top bar lists everything
 you can add.
 
-Ninety-two panels ship in the box. You will use six of them daily. Broadly:
+One hundred panels ship in the box. You will use six of them daily. Broadly:
 
 **Finding something to trade.** Scanner, watchlist, movers, heatmaps, the
 funding and basis scanners for perps, the launchpad columns for memecoins, the
 event board for predictions, the earnings and economic calendars for stocks.
 
 **Reading a market.** Chart, order book, market depth, liquidity heatmap,
-multi-price, plus the ones specific to a market type: funding on a perp, pool
+multi-price, timeframes, big trades, seasonality, plus the ones specific to a market type: funding on a perp, pool
 stats on-chain, the session clock on a stock, the probability chart on an event.
 
-**Trading it.** Trade entry, positions, portfolio, risk, and the class-specific
+**Trading it.** Trade entry, position size, positions, portfolio, risk, and the class-specific
 tickets like the NFT sweep ticket or the prediction basket.
 
-**Context.** News, symbol news, the pair dossier, and What moved it.
+**Context.** News, symbol news, the pair dossier, your own notes, and What moved
+it.
 
 Full catalogue in [panels](/docs/panels); the layout model in
 [workspaces](/docs/workspaces).
 
 Each market type keeps its own layout, with a default built for what it trades.
 Rearranging your perpetuals desk leaves your spot desk alone. Beyond the
-default, each type carries named boards in the <kbd>⌘⇧L</kbd> menu: Research on
-spot, Carry and Risk on perps, Liquidity and Cross-Chain on-chain, Company on
-stocks, Race on predictions.
+default, each type carries boards for a way of trading in the <kbd>⌘⇧L</kbd>
+menu, each one drawn the way it will look: Scalping, Swing trading and Order flow
+on spot, Funding and Liquidations on perps, News and earnings on stocks, and more
+on every other tab.
 
 ## Discovery: where to look when you do not know what to trade
 

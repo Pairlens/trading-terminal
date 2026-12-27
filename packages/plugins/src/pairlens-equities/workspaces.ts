@@ -3,16 +3,13 @@
 /**
  * Workspace presets shipped by `pairlens-equities`.
  *
- * A leaf data module: type-only imports, plain object literals, no runtime
- * dependency on the plugin system or on the Alpaca connector. The terminal
+ * A leaf data module: plain boards, no runtime dependency on the plugin system or on the Alpaca connector. The terminal
  * imports it through its own subpath
  * (`@pairlens/plugins/pairlens-equities/workspaces`) to seed the stocks class
  * default at boot.
  */
-import type {
-  ContributedWorkspace,
-  ContributedWorkspaceLayout,
-} from '@pairlens/shared/plugin-types'
+import { board, chartAt } from '@pairlens/shared/board'
+import type { ContributedWorkspace } from '@pairlens/shared/plugin-types'
 
 const ALPACA_REQUIREMENT = {
   pluginId: 'alpaca-market-connector',
@@ -35,60 +32,32 @@ const ALPACA_REQUIREMENT = {
  * left. The rail is 22% because the ticket lives in it and a stock ticket at
  * 240px wraps its own quantity field.
  */
-export const EQUITIES_TERMINAL_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 78,
-      cells: [
-        {
-          id: 'cell-session-clock',
-          heightPercent: 8,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-session-clock', type: 'session-clock' }],
-        },
-        {
-          id: 'cell-chart',
-          heightPercent: 62,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-bottom',
-          heightPercent: 30,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-trades', type: 'trades' },
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'col-rail',
-      widthPercent: 22,
-      cells: [
-        {
-          id: 'cell-level-1',
-          heightPercent: 26,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-level-1', type: 'level-1' }],
-        },
-        {
-          id: 'cell-trade',
-          heightPercent: 74,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-trade-entry', type: 'trade-entry' },
-            { id: 'pane-symbol-news', type: 'symbol-news' },
-          ],
-        },
-      ],
-    },
+export const EQUITIES_TERMINAL_LAYOUT = board(
+  [
+    78,
+    [8, 'session-clock'],
+    [62, 'chart'],
+    [30, 'trades', 'positions', 'data-log'],
   ],
-} satisfies ContributedWorkspaceLayout
+  [22, [26, 'level-1'], [74, 'trade-entry', 'symbol-news']],
+)
+
+/**
+ * The rest of the list on the left, and the business beside the chart: with
+ * this much room nobody has to choose between the price and the company.
+ */
+export const EQUITIES_TERMINAL_WIDE = board(
+  [15, [100, 'movers']],
+  [
+    40,
+    [5, 'session-clock'],
+    [66, 'chart'],
+    [29, 'trades', 'positions', 'data-log'],
+  ],
+  [21, [45, chartAt('1d')], [55, 'company']],
+  [13, [62, 'symbol-news'], [38, 'insider-activity']],
+  [11, [16, 'level-1'], [48, 'trade-entry'], [36, 'your-position']],
+)
 
 /**
  * Equities Company — the pair as a business rather than a price. Chart over
@@ -112,114 +81,49 @@ export const EQUITIES_TERMINAL_LAYOUT = {
  * entire job is to show them. On this board the price is the context and the
  * business is the subject, so the split now says that.
  */
-export const EQUITIES_COMPANY_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 54,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 45,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-company',
-          heightPercent: 31,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-company', type: 'company' }],
-        },
-        {
-          id: 'cell-insider',
-          heightPercent: 24,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-insider-activity', type: 'insider-activity' }],
-        },
-      ],
-    },
-    {
-      id: 'col-news',
-      widthPercent: 24,
-      cells: [
-        {
-          id: 'cell-news',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-symbol-news', type: 'symbol-news' }],
-        },
-      ],
-    },
-    {
-      id: 'col-rail',
-      widthPercent: 22,
-      cells: [
-        {
-          id: 'cell-your-position',
-          heightPercent: 77,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-your-position', type: 'your-position' }],
-        },
-        {
-          id: 'cell-trade',
-          heightPercent: 23,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const EQUITIES_COMPANY_LAYOUT = board(
+  [54, [45, 'chart'], [31, 'company'], [24, 'insider-activity']],
+  [24, [100, 'symbol-news']],
+  [22, [77, 'your-position'], [23, 'trade-entry']],
+)
 
-/** Equities Desk — the standalone scanner-led stock board. */
-export const EQUITIES_DESK_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'equities-col-0',
-      widthPercent: 28,
-      cells: [
-        {
-          id: 'equities-c-0-0',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'equities-p-0-0-0', type: 'markets' }],
-        },
-      ],
-    },
-    {
-      id: 'equities-col-1',
-      widthPercent: 46,
-      cells: [
-        {
-          id: 'equities-c-1-0',
-          heightPercent: 68,
-          activeTabIndex: 0,
-          panes: [{ id: 'equities-p-1-0-0', type: 'chart' }],
-        },
-        {
-          id: 'equities-c-1-1',
-          heightPercent: 32,
-          activeTabIndex: 0,
-          panes: [{ id: 'equities-p-1-1-0', type: 'positions' }],
-        },
-      ],
-    },
-    {
-      id: 'equities-col-2',
-      widthPercent: 26,
-      cells: [
-        {
-          id: 'equities-c-2-0',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'equities-p-2-0-0', type: 'news' }],
-        },
-      ],
-    },
+export const EQUITIES_COMPANY_WIDE = board(
+  [38, [100, 'chart']],
+  [23, [62, 'company'], [38, 'insider-activity']],
+  [16, [100, 'symbol-news']],
+  [11.5, [100, 'earnings-calendar']],
+  [11.5, [45, 'your-position'], [55, 'trade-entry']],
+)
+
+/**
+ * News and earnings, for trading the calendar. What was written about the stock
+ * and who reports next stand on the left, because on this board they are read
+ * before the chart. The economic releases sit under the chart: a rate decision
+ * moves every ticker, this one included.
+ */
+export const EQUITIES_NEWS_LAYOUT = board(
+  [26, [58, 'symbol-news'], [42, 'earnings-calendar']],
+  [
+    52,
+    [7, 'session-clock'],
+    [65, 'chart'],
+    [28, 'economic-calendar', 'positions'],
   ],
-} satisfies ContributedWorkspaceLayout
+  [22, [26, 'level-1'], [74, 'trade-entry']],
+)
+
+export const EQUITIES_NEWS_WIDE = board(
+  [15, [100, 'symbol-news']],
+  [15, [100, 'news']],
+  [
+    43,
+    [5, 'session-clock'],
+    [67, 'chart'],
+    [28, 'positions', 'trades', 'data-log'],
+  ],
+  [15, [55, 'earnings-calendar'], [45, 'economic-calendar']],
+  [12, [16, 'level-1'], [48, 'trade-entry'], [36, 'your-position']],
+)
 
 /**
  * Equities Discovery, the home board for stocks.
@@ -234,59 +138,19 @@ export const EQUITIES_DESK_LAYOUT = {
  * matters. No sentiment gauge and no heatmap here: both read a crypto index
  * and would be quietly wrong above a list of tickers.
  */
-export const EQUITIES_DISCOVERY_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-movers',
-      widthPercent: 25,
-      cells: [
-        {
-          id: 'cell-movers',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-movers', type: 'movers' }],
-        },
-      ],
-    },
-    {
-      id: 'col-session',
-      widthPercent: 50.5,
-      cells: [
-        {
-          id: 'cell-session',
-          heightPercent: 55,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-session', type: 'session' }],
-        },
-        {
-          id: 'cell-earnings',
-          heightPercent: 45,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-earnings-calendar', type: 'earnings-calendar' }],
-        },
-      ],
-    },
-    {
-      id: 'col-econ',
-      widthPercent: 24.5,
-      cells: [
-        {
-          id: 'cell-econ',
-          heightPercent: 60,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-economic-calendar', type: 'economic-calendar' }],
-        },
-        {
-          id: 'cell-news',
-          heightPercent: 40,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-news', type: 'news' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const EQUITIES_DISCOVERY_LAYOUT = board(
+  [25, [100, 'movers']],
+  [50.5, [55, 'session'], [45, 'earnings-calendar']],
+  [24.5, [60, 'economic-calendar'], [40, 'news']],
+)
+
+export const EQUITIES_DISCOVERY_WIDE = board(
+  [17, [100, 'movers']],
+  [35, [50, 'session'], [50, 'earnings-calendar']],
+  [16, [100, 'economic-calendar']],
+  [16, [100, 'news']],
+  [16, [100, 'watchlist']],
+)
 
 /** Id of the stock home board — the Equities section opens on it. */
 export const EQUITIES_DISCOVERY_TEMPLATE_ID = 'template:equities-discovery'
@@ -299,7 +163,7 @@ export const EQUITIES_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'pair',
     routeMenu: true,
     icon: 'BarChart3',
-    tagline: 'The session clock over the chart, Level 1 over the ticket.',
+    tagline: 'The chart, the trading day and the ticket.',
     description:
       'The default stock layout: the session clock leads, then the chart with time and sales and positions below it, and a rail carrying Level 1 quotes over the ticket and the symbol wire. Outside regular hours the clock says so, and the ticket goes limit-only.',
     facets: {
@@ -309,23 +173,27 @@ export const EQUITIES_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['equities', 'stocks', 'news'],
     layout: EQUITIES_TERMINAL_LAYOUT,
+    wide: EQUITIES_TERMINAL_WIDE,
     pairDefault: { pairKey: 'AAPL', market: 'alpaca' },
     requiredPlugins: [ALPACA_REQUIREMENT],
   },
   {
-    id: 'template:equities-desk',
-    name: 'Equities Desk',
-    icon: 'BarChart3',
-    tagline: 'Trade stocks with a scanner, chart, and positions.',
+    id: 'template:equities-news',
+    name: 'News and earnings',
+    context: 'pair',
+    routeMenu: true,
+    icon: 'Radio',
+    tagline: 'Who reports, and what it did to the price.',
     description:
-      'A stock-trading layout: the markets scanner, a chart, open positions, and the news wire. Connect the Alpaca broker plugin to stream US equities and route orders.',
+      'For trading the calendar. The news on this stock and who reports next on the left, the chart in the middle over the economic releases of the day, the ticket on the right.',
     facets: {
-      traderTypes: ['day-trader', 'position-investor'],
+      traderTypes: ['news-trader', 'day-trader'],
       assetClasses: ['equities'],
-      screenSizes: ['standard'],
+      screenSizes: ['standard', 'wide'],
     },
-    tags: ['equities', 'stocks', 'broker'],
-    layout: EQUITIES_DESK_LAYOUT,
+    tags: ['stocks', 'news', 'earnings'],
+    layout: EQUITIES_NEWS_LAYOUT,
+    wide: EQUITIES_NEWS_WIDE,
     pairDefault: { pairKey: 'AAPL', market: 'alpaca' },
     requiredPlugins: [ALPACA_REQUIREMENT],
   },
@@ -336,7 +204,7 @@ export const EQUITIES_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'discovery',
     routeMenu: true,
     icon: 'BarChart3',
-    tagline: 'The trading day, by the calendar that runs it.',
+    tagline: 'Who reports, what is due, and what moved.',
     description:
       'The stock home board: where the session is right now, who reports and when, and the macro releases due, with the movers and the news wire beside them. The clock comes from the broker calendar, so holidays and half days are right.',
     facets: {
@@ -346,6 +214,7 @@ export const EQUITIES_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['discovery', 'equities', 'stocks'],
     layout: EQUITIES_DISCOVERY_LAYOUT,
+    wide: EQUITIES_DISCOVERY_WIDE,
     requiredPlugins: [ALPACA_REQUIREMENT],
   },
   {
@@ -365,6 +234,7 @@ export const EQUITIES_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['equities', 'stocks', 'fundamentals'],
     layout: EQUITIES_COMPANY_LAYOUT,
+    wide: EQUITIES_COMPANY_WIDE,
     pairDefault: { pairKey: 'AAPL', market: 'alpaca' },
     requiredPlugins: [ALPACA_REQUIREMENT],
   },

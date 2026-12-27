@@ -4,8 +4,8 @@ description: Build layouts that suit how you trade, bind panels to variables so 
 group: traders
 order: 8
 eyebrow: For traders
-updated: 24 DEC 2026
-readTime: 14 min read
+updated: 27 DEC 2026
+readTime: 16 min read
 ---
 
 A workspace is a saved arrangement of panels, and it is the feature that turns a
@@ -50,12 +50,30 @@ the arrows walk it around the board, <kbd>Space</kbd> drops it and
 <kbd>Esc</kbd> puts it away.
 
 At the foot of the list, **Grid layout** cuts the board into an even grid to
-fill in, and **Reset to default** brings back the arrangement it came with.
+fill in, and **Reset to default** brings back the arrangement it came with. If
+that was one click too many, **Undo** on the message at the bottom left brings
+yours back.
 
 Panels marked as singletons appear once per workspace, which is why you cannot
 end up with two Portfolio panels quietly disagreeing.
 
 Rename a workspace, change its icon, or delete it from its context menu.
+
+## Start from a ready-made board
+
+**Workspaces** in the top bar (<kbd>⌘⇧L</kbd>) lists the boards made for the page
+you are on. Each one is drawn the way it will look, the one on your screen has a
+check, and a line says what it is for. Click one and your panels move to their
+new places. A panel that is on both boards stays open, so a chart keeps its
+drawings and its zoom.
+
+A message at the bottom left says which board opened and offers **Undo**, which
+brings back your own arrangement exactly as it was. To keep the one you have for
+good, choose **Save as workspace** at the top of the same menu before you pick.
+
+On an ultrawide monitor, from about 3,000 pixels, every board opens on an
+arrangement of its own: more panels beside each other, not the same ones
+stretched. A board you already arranged stays the way you left it.
 
 ## Or ask for one
 
@@ -69,8 +87,8 @@ plugin panes are in that catalogue the moment you install them.
 It creates the folder, builds the board, wires the panes that follow a pair to
 the workspace's `$pair` variable, seeds that variable with whatever you had on
 screen, and opens it. Then you can keep going in the same breath: "add a tape
-under the book", "call it Funding desk instead", "copy the Scalper's Cockpit
-into that folder too".
+under the book", "call it Funding desk instead", "copy the Scalping board into
+that folder too".
 
 It also works the other way round. Rearrange a board by hand and say **save
 this as a workspace**, and what is on screen becomes a saved one, variables
@@ -143,7 +161,7 @@ navigating away, and a chip on the table says which
 sector it is holding; click the chip to let all of them back in. Every pane on
 this board works with no account connected. The full markets scanner is not on
 it, since the list you want by name is a keystroke away in omni-search: add the
-panel from **Panels**, or open the **Markets** board from the workspaces menu,
+panel from **Panels**, or open the **Scanner** board from the workspaces menu,
 and it follows the same sector selection.
 
 **Stocks** is built around the calendar rather than the tape. The movers take
@@ -192,9 +210,13 @@ suggestions match the markets in front of you. A tab appears only while the
 plugin that owns its board is installed, which makes uninstalling Pairlens
 Predictions the way to remove predictions from Discovery entirely.
 
-On an ultrawide monitor, from about 3,000 pixels, the Spot board and the spot
-pair page open on a wider arrangement: more panels and more columns, not the
-same ones stretched. If you already arranged yours, it stays yours.
+The same menu carries a few boards for looking around rather than for one class.
+**All markets** puts what moved today on one page, whatever it is: coins, funding
+rates, odds, memecoins about to graduate, and the news behind them. **My money**
+adds up everything you hold, with your open positions and your limits for the day
+next to it, and says how many different bets it all really is. On the Spot tab there are also **Scanner**, every market with filters,
+**Market map**, every coin as a tile, **News**, a page to read with the economic
+calendar beside it, and **Crypto Up/Down**.
 
 ## One pair layout per asset class
 
@@ -247,16 +269,30 @@ ladder, the ticket leads the right column over the collection and your items,
 and the items grid shares the tabs under the chart with the sales and the trait
 breakdown.
 
-Beyond the default, each class carries its own named boards in the same menu:
+Beyond the default, each class carries its own boards in the same menu. They are
+there for a way of trading, so pick the one that matches what you are about to
+do:
 
-| Class       | Boards beside Default                                                                                                                                                                    |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spot        | **Research** for a position held longer than a session: chart over the pair dossier, the pair's own wire beside it, sector peers under the ticket, and no depth stream open              |
-| Perps       | **Carry**, with the funding belt above the chart; **Risk**, with the liquidation map, margin health and your guardrails editable in place                                                |
-| On-chain    | **Liquidity** for the LP side of the pool, with the manage panel beside it; **Cross-Chain** for the same token priced per chain, with the bridge quote and in-flight transfers beside it |
-| Stocks      | **Company**, the ticker read as a business rather than a price, with its insider filings under it                                                                                        |
-| Predictions | **Race**, for a field of a hundred rather than a handful: the outcome ladder gets the whole strip and the basket ticket sits beside it                                                   |
-| NFTs        | **Collector**, for picking a token rather than the floor: the items grid takes the wide column with the trait breakdown beside it, and the ticket still there                            |
+| Class       | Boards beside Default                                                                                                                                                                                                                                                                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spot        | **Scalping**, with the order book from top to bottom. **Swing trading**, with the numbers and the news behind a coin, how much to buy over the ticket, and no book at all. **Order flow**, for where the big orders wait and who is hitting them, on up to eight exchanges at once. **Best price**, the same coin on every exchange. **News trading**, headlines first |
+| Perps       | **Scalping**, with the next funding payment counting down above the chart. **Funding**, for a contract you mean to hold. **Liquidations**, with the map in place of the chart, and your margin and your limits next to it                                                                                                                                              |
+| On-chain    | **Liquidity**, for the other side of the pool, with the manage panel beside it. **Cross-Chain**, for the same token priced on every chain, with the bridge beside it                                                                                                                                                                                                   |
+| Memecoins   | **Sniper**, with the new coins on the left and the ticket on the right. **Memecoins and X**, with what people say about a coin next to its chart                                                                                                                                                                                                                       |
+| Stocks      | **News and earnings**, for trading around the calendar. **Company**, the ticker read as a business rather than a price, with its insider filings under it                                                                                                                                                                                                              |
+| Predictions | **Race**, for a field of a hundred rather than a handful: the outcome ladder gets the whole strip and the basket ticket sits beside it                                                                                                                                                                                                                                 |
+| NFTs        | **Collector**, for picking a token rather than the floor: the items grid takes the wide column with the trait breakdown beside it, and the ticket still there                                                                                                                                                                                                          |
+
+Four more work on almost any market. **Three timeframes** puts the day and four
+hours beside the chart you draw on. **Two charts** and **Four charts** hold a
+market each. **Chart only** is one chart and nothing else.
+
+**Chart and X** is in the menu on spot, perps and stocks, and like **Memecoins
+and X** only in the [desktop app](/docs/desktop-app). It puts X next to the
+chart, opened on what you are trading, and it changes when you change the pair.
+Swap the site for any other you like: [the Web panel](/docs/web-panel) says what
+it can do. In a browser these two are left out of the
+menu, because most sites refuse to open inside a browser tab.
 
 The **Workspaces** menu follows the same rule as the defaults: on a prediction
 market it suggests layouts built for prediction markets, not a spot execution
@@ -317,8 +353,8 @@ you are about to affect before you change one.
 
 A panel can also hold an instrument of its own without a variable behind it.
 That is what the chart's [symbol chip](/docs/chart-panel#symbol) writes, and
-what the ready-made Dual, Triple and Quad chart boards arrive with: one panel
-per instrument, changeable panel by panel. Its pane menu clears the pin and
+what the ready-made **Two charts** and **Four charts** boards arrive with: one
+panel per instrument, changeable panel by panel. Its pane menu clears the pin and
 hands the panel back to the page's pair.
 
 Panels declare what they need. A chart needs an active pair; a trade ticket
@@ -338,7 +374,8 @@ rail opens on a sentence you finish: "Show me desks for any trader who trades
 anything on any screen, made by anyone". Change a word and the wall below
 follows. Every card draws the real arrangement in the colour of what it trades,
 and the plus on it copies the desk into your workspaces. Your copy is separate:
-changing it never touches the original.
+changing it never touches the original. A desk with a panel that needs the
+desktop app says so on its card when you browse from a tab.
 
 Open a card to see who it is for, which screen it fits, and what it needs before
 you take it:

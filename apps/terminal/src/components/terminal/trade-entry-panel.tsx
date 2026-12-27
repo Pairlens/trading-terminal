@@ -59,6 +59,12 @@ import { toast } from '@/lib/messages'
 import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { OutcomeSwitch } from '@/components/predictions/outcome-switch'
 import { track } from '@/lib/analytics-events'
+import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
+import {
+  ticketFields,
+  ticketKey,
+  useTicketDraftStore,
+} from '@/stores/ticket-draft-store'
 import { useSwapPresets } from '@/hooks/use-swap-presets'
 import { swapExecutionOf } from '@/lib/trading/swap-presets'
 import {
@@ -942,6 +948,48 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   const handleSideChange = (newSide: 'buy' | 'sell') => {
     setSide(newSide)
   }
+
+  // ── An order worked out in another panel ──
+  // It fills the fields and stops there. The press, the account and every
+  // check are still this ticket's.
+  const draft = useTicketDraftStore((s) => s.draft)
+  const draftKey = ticketKey(market, pairKey)
+  useEffect(() => useTicketDraftStore.getState().arrive(draftKey), [draftKey])
+  useEffect(() => {
+    // Contracts can only be counted once their size is known.
+    if (!draft || isPrediction || (isPerp && !contractSizeKnown)) return
+    const taken = useTicketDraftStore.getState().take(draftKey)
+    if (!taken) return
+    const fields = ticketFields(taken, isPerp ? contractSize : null)
+    setReceipt(null)
+    setSide(taken.side)
+    if (fields.unit) setSizeCcy(fields.unit)
+    setSize(fields.size)
+    const resting = taken.price !== null && (!isDex || dexSupportsLimit)
+    setOrderType(resting ? 'limit' : 'market')
+    if (resting) setLimitPrice(String(taken.price))
+    if (prefersReducedMotion()) return
+    amountRef.current?.closest('label')?.animate(
+      [
+        {
+          background: 'var(--solid)',
+          color: 'var(--solid-foreground)',
+        },
+        {},
+      ],
+      { duration: 900, easing: 'ease-out' },
+    )
+  }, [
+    contractSize,
+    contractSizeKnown,
+    dexSupportsLimit,
+    draft,
+    draftKey,
+    isDex,
+    isPerp,
+    isPrediction,
+    setSizeCcy,
+  ])
 
   const handleSellShare = (percent: number) => {
     setSize(computeSellSize(availableBase, percent))

@@ -17,6 +17,7 @@ import { newsWords } from '@/components/research-page/news-words'
 import { progressOf, useResearchLive } from '@/lib/research/live'
 import { researchNews } from '@/lib/research/news'
 import { useAssistantStore } from '@/stores/assistant-store'
+import { useResearchQuestionStore } from '@/stores/research-question-store'
 import { useResearchStore } from '@/stores/research-store'
 
 const SAYS_FOR_MS = 20_000
@@ -54,7 +55,7 @@ function Ring() {
         height={33.5}
         rx={9.5}
         pathLength={100}
-        stroke="var(--field-iris)"
+        stroke="var(--section-research)"
         strokeLinecap="round"
         strokeDasharray={`${done} 100`}
         className="transition-[stroke-dasharray] duration-1000 ease-linear motion-reduce:transition-none"
@@ -91,6 +92,8 @@ export function ResearchRailItem({
   const speaks = Boolean(words) && saying !== said && !active && !chatOpen
   const open = (report?: string) => {
     setSaid(saying)
+    // Pressed from inside Research it leads to the list, whatever was open.
+    if (active && !report) useResearchQuestionStore.getState().clear()
     void navigate({ to: '/research', search: report ? { report } : {} })
   }
 
@@ -117,7 +120,7 @@ export function ResearchRailItem({
             {news.length > 0 && !active ? (
               <span
                 aria-hidden
-                className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-field-iris ring-2 ring-background"
+                className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-(--section-research) ring-2 ring-background"
               />
             ) : null}
           </>
@@ -131,7 +134,7 @@ export function ResearchRailItem({
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: -6, scale: 0.96 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="absolute top-1/2 left-11 z-50 flex origin-left -translate-y-1/2 items-center gap-3 rounded-[17px_17px_17px_5px] bg-field-iris py-2 pr-2 pl-3.5 text-ink shadow-lg"
+            className="absolute top-1/2 left-11 z-50 flex w-max origin-left -translate-y-1/2 items-center gap-3 rounded-[17px_17px_17px_5px] bg-(--section-research) py-2 pr-2 pl-3.5 text-ink shadow-lg"
           >
             <span className="grid max-w-[44ch] min-w-0 whitespace-nowrap">
               <span className="truncate text-[12px] leading-[1.35] font-medium">

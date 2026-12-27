@@ -2414,13 +2414,87 @@
     "percentOf": "%{{current}} / %{{max}}"
   },
   "webPane": {
-    "placeholder": "Bir URL gir...",
-    "go": "Git",
-    "refresh": "Yenile",
-    "emptyTitle": "Bir web sitesi eklemek için yukarıya bir URL gir",
+    "address": "Adres veya kelimeler",
+    "addressHint": "Ara veya adres yaz",
     "forward": "İleri",
-    "failedToLoad": "Yükleme başarısız oldu",
-    "viewPaused": "Web görünümü duraklatıldı",
+    "reload": "Yeniden yükle",
+    "more": "Daha fazla",
+    "newPage": "Yeni sayfa",
+    "openNew": "Başka bir sayfa aç",
+    "sentence": "<site/> <quiet>üzerinde</quiet> <subject/>",
+    "followTheChart": "Grafiği izle",
+    "followsTheChart": "Grafiği izliyor",
+    "stayOn": "{{name}} üzerinde kal",
+    "staysOn": "{{name}} üzerinde kalıyor",
+    "lookFor": "Şunu ara",
+    "contract": "Kontrat",
+    "nextTo": "{{name}} yanında ne açmak istersin?",
+    "nextToAlone": "Grafiğin yanında ne açmak istersin?",
+    "otherPlace": "{{name}} için başka bir site",
+    "otherPlaceAlone": "Başka bir yere git",
+    "saved": "Kaydedilenler",
+    "before": "Daha önce buradaydın",
+    "hints": {
+      "x": "En yeni gönderiler",
+      "reddit": "Soranlar ve yanıtlayanlar",
+      "youtube": "Bu haftanın videoları",
+      "googleNews": "Bugünün manşetleri",
+      "tradingview": "Başkalarının grafikleri",
+      "stocktwits": "Trader’lar ne diyor",
+      "dexscreener": "Havuzlar, hacim ve sahipler",
+      "pumpFun": "Coin ve yorumları",
+      "coingecko": "Arz, piyasalar ve bağlantılar"
+    },
+    "finds": {
+      "x": "En yeni gönderiler",
+      "reddit": "Gönderiler ve yanıtlar",
+      "youtube": "Videolar",
+      "googleNews": "Haberler"
+    },
+    "goTo": "<b>{{address}}</b> adresine git",
+    "onSite": "{{site}} üzerinde <b>{{words}}</b>",
+    "onTheWeb": "Web’de <b>{{words}}</b>",
+    "ask": "Bu sayfa hakkında sor",
+    "askFor": "Web panelinde açık olan sayfayı oku ({{address}}). Grafiğimdeki varlık için önemli olan ne söylüyor?",
+    "save": "Bu sayfayı kaydet",
+    "unsave": "Kaydedilenlerden çıkar",
+    "ownWindow": "Ayrı pencerede aç",
+    "inBrowser": "Tarayıcında aç",
+    "size": "Boyut",
+    "fits": "Sığdır",
+    "smaller": "Küçült",
+    "bigger": "Büyüt",
+    "darkPages": "Koyu sayfalar",
+    "forget": "Sitelerin kaydettiklerini sil",
+    "forgetSure": "Hepsini silmek için tekrar bas",
+    "forgetNote": "Tüm sitelerdeki oturumun kapanır. Borsaların, anahtarların ve panoların başka yerde saklanır.",
+    "forgotten": "Siteler artık seni hatırlamıyor",
+    "notForgotten": "Olmadı. Pairlens’i kapat, yeniden aç ve bir kez daha dene.",
+    "fake": {
+      "title": "Bu {{brand}} değil",
+      "body": "Adres yalnızca benziyor. Böyle sayfalar parolanı veya anahtarlarını ister. Pairlens bu sayfayı açmadı.",
+      "real": "{{address}} adresine git",
+      "anyway": "Yine de aç"
+    },
+    "failed": "Bu sayfa açılmadı",
+    "failedBody": "Adresi ve bağlantını kontrol et.",
+    "onThisPage": "Bu sayfada",
+    "onTheChartNow": "Şu an grafikte",
+    "putOnTheChart": "{{name}} grafiğini aç",
+    "moreCoins": "{{count}} tane daha",
+    "mark": "Her gönderinin ne zaman yazıldığını grafikte göster",
+    "written": "Yazıldı: {{time}}",
+    "toCorner": "Köşede izlemeye devam et",
+    "corner": "Köşedeki video",
+    "backToBoard": "Panoya dön",
+    "stopVideo": "Videoyu durdur",
+    "inCorner": "Köşede oynatılıyor",
+    "inWindow": "Bu sayfa ayrı bir pencerede",
+    "bringBack": "Buraya geri getir",
+    "staysOnTop": "Hep üstte kalır",
+    "goesUnder": "Altta kalabilir",
+    "fileSaved": "{{name}} indirilenler klasöründe",
+    "fileNotSaved": "{{name}} indirilemedi",
     "desktopOnlyTitle": "Web paneli masaüstü uygulamasını gerektiriyor",
     "desktopOnlyDescription": "Çoğu site bir tarayıcı sekmesinin içinde açılmayı reddeder. Masaüstü uygulaması buna, tam burada düzeninin içinde gerçek bir pencere verir."
   },
@@ -2484,7 +2558,7 @@
     "social": "Sosyal",
     "risk": "Risk",
     "symbolNews": "Sembol haberleri",
-    "web": "Web paneli",
+    "web": "Web",
     "liquidityHeatmap": "Likidite ısı haritası",
     "recentTickers": "Son görülen pariteler",
     "empty": "Boş",
@@ -2558,7 +2632,15 @@
     "memeLegendary": "Efsaneler",
     "memeTokenStats": "Token istatistiği",
     "memeFlow": "Alım/Satım akışı",
-    "memeSafety": "Token güvenliği"
+    "memeSafety": "Token güvenliği",
+    "timeframes": "Zaman dilimleri",
+    "bigTrades": "Büyük işlemler",
+    "seasonality": "Mevsimsellik",
+    "correlation": "Birlikte hareket",
+    "priceAlerts": "Fiyat uyarıları",
+    "notes": "Notlar",
+    "positionSize": "Pozisyon büyüklüğü",
+    "expectedMove": "Beklenen hareket"
   },
   "paneDescriptions": {
     "markets": "Borsalar genelindeki tüm mevcut işlem paritelerine göz at",
@@ -2580,7 +2662,7 @@
     "social": "Bir parite için sosyal duyarlılık ve topluluk aktivitesi",
     "risk": "Portföy risk ölçümleri ve sınır yapılandırması",
     "symbolNews": "Aktif işlem paritesi için haberler ve duyarlılık analizi",
-    "web": "Herhangi bir web sitesini çalışma alanına panel olarak yerleştir",
+    "web": "Grafiğindeki varlık hakkında X, Reddit, YouTube ya da herhangi bir site",
     "liquidityHeatmap": "Zaman içinde fiyat seviyeleri genelinde derinliği gösteren emir defteri likidite ısı haritası",
     "recentTickers": "Hızlı geçiş için canlı fiyatlarla son görüntülenen pariteler",
     "events": "Tahmin piyasası olaylarına göz atın ve bir sonucun grafiğini açın",
@@ -2653,7 +2735,15 @@
     "memeLegendary": "Tüm zincirlerdeki yüksek piyasa değerli memecoinler, piyasa değerine göre sıralanır.",
     "memeTokenStats": "Aktif tokenın piyasa değeri, FDV, likidite, holder sayısı ve bonding eğrisi ilerlemesi.",
     "memeFlow": "Dört zaman aralığında alımlara karşı satımlar, her birinin arkasındaki fiyat hareketi ve işlem hacmiyle.",
-    "memeSafety": "Mint ve freeze yetkisi, holder yoğunlaşması ve dağıtıcının geçmişi."
+    "memeSafety": "Mint ve freeze yetkisi, holder yoğunlaşması ve dağıtıcının geçmişi.",
+    "timeframes": "Yükseliyor mu, düşüyor mu? 5 dakikadan bir haftaya, altı zaman diliminde trend ve RSI bir arada",
+    "bigTrades": "Yalnızca bu parite için büyük olan işlemler, en hareketli borsalardan birden, ve hangi tarafta oldukları",
+    "seasonality": "Bu ayın, bu günün ya da bu saatin genelde ne yaptığı, yıl yıl sayılmış",
+    "correlation": "Sahip olduğun ya da izlediğin coin’ler ayrı bahisler mi, yoksa aynısı mı, son 30 güne göre",
+    "priceAlerts": "Bu paritenin uyarıları, her biri fiyata olan uzaklığında. Yenisini eklemek için bir sayı yaz",
+    "notes": "Bir parite hakkında ne düşündüğünü yaz, fiyatın sonra ne yaptığını gör",
+    "positionSize": "Ne kadar kaybedebileceğini söyle, stopu sürükle, ne kadar alacağını gör",
+    "expectedMove": "Deribit’te opsiyonlara ödenene göre fiyatın bir tarihe kadar nereye gidebileceği"
   },
   "venueLadder": {
     "emptyTitle": "Karşılaştırılacak borsa yok",
@@ -2838,6 +2928,10 @@
     "aiResearch": "Yapay Zeka ve Araştırma"
   },
   "addPaneDialog": {
+    "websitesNextTo": "{{name}} yanında bir site",
+    "websites": "Bir web sitesi",
+    "anyAddress": "Başka bir adres",
+    "searchWithWebsites": "Panel veya site bul",
     "sampleData": "Örnek veri, canlı panel değil.",
     "alreadyOnBoard": "Bu çalışma alanında zaten var.",
     "desktopOnlyDetail": "Yalnızca masaüstü uygulamasında çalışır.",
@@ -2856,7 +2950,7 @@
   "layout": {
     "workspaces": "Çalışma alanları",
     "panes": "Paneller",
-    "presets": "Ön ayarlar",
+    "presets": "Hazır panolar",
     "browseStore": "Çalışma Alanı Mağazasına Göz At",
     "workspaceStore": "Çalışma Alanı Mağazası",
     "browseStoreSubtitle": "Hazır düzenler",
@@ -2872,8 +2966,6 @@
     "gridRight": "Sağ",
     "gridAbove": "Üst",
     "gridBelow": "Alt",
-    "resetConfirmTitle": "Varsayılana sıfırla",
-    "resetConfirmDescription": "Bu, mevcut düzenini varsayılan ön ayarla değiştirir. Özel düzenlemen kaybolacak.",
     "emptyPlaceholder": "Bir panel ekle",
     "searchPairs": "Parite ara...",
     "searchPanes": "Panel ara",
@@ -3448,6 +3540,10 @@
       "local-inference": {
         "title": "Yerel veya özel model",
         "description": "Kendi makinende çalışan bir model (Ollama, LM Studio) veya OpenAI uyumlu herhangi bir sunucu. Girdiğin adres başka bir yeri göstermediği sürece cihazdan hiçbir şey çıkmaz."
+      },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "BTC, ETH, SOL, XRP, HYPE, TRX ve AVAX opsiyonlarının önümüzdeki günler için söyledikleri: fiyatın ne kadar hareket etmesi bekleniyor ve korunmak için ne kadar ödeniyor. Beklenen hareket panelini besler, herkese açık verileri okur ve anahtar istemez."
       }
     },
     "families": {
@@ -4356,258 +4452,224 @@
     "mineSub": "Paylaştığın çalışma alanları",
     "noResultsTitle": "Hiçbir şey eşleşmiyor",
     "templates": {
-      "ai-research-desk": {
-        "name": "Yapay Zeka Araştırma Masası",
-        "tagline": "Sembol haberleri ile genel haber akışı arasında bir grafik.",
-        "description": "Bir grafiği sembol haber akışı ve genel haber akışıyla eşleştir. Hikayenin tape kadar önemli olduğu katalizör odaklı işlemler için tasarlandı. Yapay zekâ asistanı zaten dock’ta durur, yani burada bir sütun kaplamadan elinin altında."
-      },
-      "chart-analysis": {
-        "name": "Grafik Analizi",
-        "tagline": "Solda grafik ve veri, sağda işlem.",
-        "description": "Çalışma odaklı bir bölünme: solda grafik, veri ve risk; sağda emir defteri ve işlem paneli.",
-        "menuLabel": "Analiz"
-      },
-      "chart-focus": {
-        "name": "Grafik Odağı",
-        "tagline": "Altında sekmeli veri olan tek büyük bir grafik.",
-        "description": "Grafiğe maksimum alan veren tek sütunlu bir düzen; pozisyonlar, veri günlüğü ve işlem paneli altta bir sekme şeridine sığdırılmış.",
-        "menuLabel": "Grafik Odağı"
-      },
       "classic-terminal": {
         "name": "Spot İşlem",
-        "tagline": "Bağladığın her borsada en iyi alış ve satış.",
-        "description": "Varsayılan spot düzen: altında işlem akışı ve pozisyonların olduğu grafik, ve emir defteri ile işlem panelinin üzerinde borsalar arası sıralamayla başlayan bir ray.",
-        "menuLabel": "Varsayılan"
+        "menuLabel": "Varsayılan",
+        "tagline": "Grafik, emir defteri ve işlem paneli, en ucuz borsa en üstte.",
+        "description": "Varsayılan spot düzen: altında işlem akışı ve pozisyonların olduğu grafik, ve emir defteri ile işlem panelinin üzerinde borsalar arası sıralamayla başlayan bir ray."
       },
-      "command-center": {
-        "name": "4K Komuta Merkezi",
-        "tagline": "4K bir ekran için tam komuta merkezi.",
-        "description": "4K bir monitör için ekrandaki her şey: emir defteri ve parite bilgisi, risk çubuğuyla grafik, pozisyonların altında paritenin haberleri, ve bir işlem paneli sütunu."
+      "scalpers-cockpit": {
+        "name": "Scalping",
+        "tagline": "Baştan sona emir defteri, işlem panelinin altında işlemler.",
+        "description": "Dakikalar süren işlemler için. Emir defteri tam bir sütun kaplar, yani çok daha fazlasını görürsün. İşlemler de panelin hemen altında akar, alırken zaten baktığın yerde."
+      },
+      "swing-overview": {
+        "name": "Swing trading",
+        "tagline": "Bir hafta tutmak için gereken her şey.",
+        "description": "Grafik, coinin arkasındaki rakamlar, her zaman diliminin yönü ve hakkında yazılanlar. İşlem panelinin üstünde, yanılırsan yalnızca senin belirlediğin kadar kaybetmen için ne kadar alacağın yazar. Emir defteri bilerek yok: günler süren bir işlemde çoğu gürültüdür."
+      },
+      "order-flow": {
+        "name": "Emir akışı",
+        "tagline": "Büyük emirler nerede bekliyor, onları kim alıyor.",
+        "description": "Grafiğin altındaki likidite ısı haritası büyük emirlerin nerede beklediğini gösterir. Yanında derinlik ve emir defteri şu an ne olduğunu, en fazla sekiz borsadaki büyük işlemler de kimin aldığını gösterir."
       },
       "cross-venue-desk": {
-        "name": "Çoklu Borsa Masası",
-        "tagline": "Tek parite, tüm borsalar, en iyi fiyat en üstte.",
-        "description": "Çoklu Fiyat paneli etrafında kuruldu: aktif parite, onu listeleyen her borsada fiyatlanır ve fiyata göre sıralanır, böylece en iyi gerçekleşme en üst satırda olur. Yanında bir grafik ve işlem akışı, farkı değerlendirmeye hazır bir emir defteri ve işlem paneli bulunur."
+        "name": "En iyi fiyat",
+        "tagline": "Bir coin, her borsada, en ucuzu önce.",
+        "description": "Aynı parite, onu listeleyen her borsada, canlı ve fiyata göre sıralı. Bir satıra tıkla, grafik, emir defteri ve işlem paneli o borsaya geçsin."
       },
-      "day-trader-pro": {
-        "name": "Day Trader Pro",
-        "tagline": "Gün içi seansı tara, grafikle takip et, işlem yap.",
-        "description": "Dengeli üç sütunlu bir masa: solda bir piyasa tarayıcısı, ortada büyük bir grafik, sağda ise emir defteri, işlem paneli ve açık pozisyonlar. Aktif kripto işlemleri için günlük sürücü."
+      "news-trading": {
+        "name": "Haberle işlem",
+        "tagline": "Önce başlıklar, grafik hemen yanında.",
+        "description": "Bu coin hakkında az önce çıkanlar, altında bugün açıklanacak ekonomik veriler. Grafik yanlarında durur, emir defteri ve işlem paneli de başlık düştüğünde hazırdır."
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "Zincir üstü grafikler, takaslar ve canlı işlemler.",
-        "description": "Zincir üstü avlanmak için tasarlandı: takas paneli olan bir grafik, onaylandığı anda havuzdaki her işlem ve son baktığın pariteler. Takasları Jupiter gibi bir DEX bağlayıcısı üzerinden yönlendir."
+      "chart-and-x": {
+        "name": "Grafik ve X",
+        "tagline": "Grafiğin yanında X, neyle işlem yapıyorsan onun hakkında.",
+        "description": "X baktığın paritede açılır ve onunla birlikte değişir. Böylece fiyat ne yapıyor diye bakarken insanların ne dediğini okursun. Emir defteri ve işlem paneli sağda kalır. Başka her site de çalışır."
       },
-      "dex-terminal": {
-        "name": "DEX Terminali",
-        "tagline": "Sahte emir defteri olmadan zincir üstü işlem.",
-        "description": "Varsayılan zincir üstü düzen: havuz istatistiklerinin üzerinde grafik, yanında zincir üstü işlem şeridi, ve kaymanın belirtilen bir nedeni olması için aggregator rotasının üzerinde bir takas paneli. Emir defteri sütunu yok: havuzdan fiyatlanan derinlik sentetiktir, bu yüzden gösterilmez.",
-        "menuLabel": "Varsayılan"
+      "three-timeframes": {
+        "name": "Üç zaman dilimi",
+        "tagline": "Gün, dört saat ve kendi grafiğin.",
+        "description": "Aynı piyasa üç kez. Gün ve dört saat solda durur, büyük grafik ise senindir: zaman dilimin ve çizimlerinle. Pariteyi değiştir, üçü de takip etsin."
       },
       "dual-charts": {
-        "name": "Çift Grafik",
-        "tagline": "Yan yana iki grafik.",
-        "description": "Yan yana iki bağımsız grafik panosu. Her biri kendi piyasasını, zaman dilimini ve grafik türünü korur. Parite seçicisiyle her pano için farklı bir parite ayarla.",
-        "menuLabel": "Çift Grafik"
+        "name": "İki grafik",
+        "tagline": "İki piyasa, yan yana.",
+        "description": "Birbiriyle ilgisi olmayan iki grafik: her biri kendi piyasasını, zaman dilimini ve çizimlerini tutar. Değiştirmek için grafikteki pariteye tıkla."
       },
-      "equities-desk": {
-        "name": "Hisse Senedi Masası",
-        "tagline": "Tarayıcı, grafik ve pozisyonlarla hisse senedi işlemi yap.",
-        "description": "Bir hisse senedi işlem düzeni: piyasa tarayıcısı, bir grafik, açık pozisyonlar ve haber akışı. ABD hisse senetlerini akış olarak almak ve emirleri yönlendirmek için Alpaca broker eklentisini bağla."
+      "quad-charts": {
+        "name": "Dört grafik",
+        "tagline": "Aynı anda dört piyasa.",
+        "description": "Izgarada dört grafik, her birinin kendi piyasası, zaman dilimi ve çizimleri var. Başka bir yerde çalışırken takip ettiklerine göz atmak için iyidir."
       },
-      "equities-terminal": {
-        "name": "Hisse Senedi Terminali",
-        "tagline": "Grafiğin üzerinde seans saati, işlem panelinin üzerinde Level 1.",
-        "description": "Varsayılan hisse düzeni: önce seans saati, ardından altında işlem akışı ve zaman ve satışlar ile pozisyonların olduğu grafik, ve işlem panelinin ve sembol haber akışının üzerinde Level 1 kotasyonları taşıyan bir ray. Normal seans dışında saat bunu belirtir, ve işlem paneli yalnızca limit emre döner.",
-        "menuLabel": "Varsayılan"
+      "chart-focus": {
+        "name": "Sadece grafik",
+        "tagline": "Tek grafik, bütün pencere.",
+        "description": "Çizmek, düşünmek ya da ekranını paylaşmak için. Grafikten başka hiçbir şey yok."
+      },
+      "bitcoin": {
+        "name": "Her yönüyle Bitcoin",
+        "tagline": "Coin, perp, likidasyonlar ve bahisler.",
+        "description": "Tek piyasa, beş ayrı okuma. Spot grafik, perp tutmanın maliyeti, kaldıraçlı işlemcilerin nerede zorla çıkarıldığı, insanların önümüzdeki dakikalar için neye bahis yaptığı ve opsiyonların fiyattan ne kadar hareket beklediği. Yanında haberler ve işlem paneli."
       },
       "home-pulse": {
         "name": "Spot Keşfi",
+        "menuLabel": "Varsayılan",
         "tagline": "Neyin hareket ettiğiyle aç, ve nedenini.",
-        "description": "Spot ana sayfa panosu: solda piyasa nabzı, Fear & Greed ve sektörler, ortada hareket edenler, sağda haberlerin üzerinde izleme listen. Üzerindeki her şey hesap olmadan çalışır.",
-        "menuLabel": "Varsayılan"
+        "description": "Spot ana sayfa panosu: solda piyasa nabzı, Fear & Greed ve sektörler, ortada hareket edenler, sağda haberlerin üzerinde izleme listen. Üzerindeki her şey hesap olmadan çalışır."
       },
-      "laptop-focus": {
-        "name": "Dizüstü Odağı",
-        "tagline": "Dizüstü bilgisayarlar için ayarlanmış dikey tek sütunlu düzen.",
-        "description": "Bir dizüstü ekranına sığan kompakt, dikey bir düzen: üstte grafik, bir veri sekme şeridi ve ince bir risk çubuğu."
+      "all-markets": {
+        "name": "Tüm piyasalar",
+        "tagline": "Bugün ne hareket ettiyse, ne olursa olsun.",
+        "description": "Terminalin okuduğu her şey tek sayfada: hareket eden coinler, en çok ödeyen perpler, değişen olasılıklar, mezun olmak üzere olan memecoinler ve arkalarındaki haberler."
       },
-      "laptop-split": {
-        "name": "Dizüstü Bölünmesi",
-        "tagline": "Solda grafik ve veri, sağda işlem paneli, dizüstü ölçüsünde.",
-        "description": "Dizüstü bilgisayarlar için boyutlandırılmış iki sütunlu bir bölünme: solda grafik, pozisyonlar ve risk, sağda işlem paneli."
-      },
-      "market-discovery": {
-        "name": "Piyasa Keşfi",
-        "tagline": "Taahhüt etmeden önce nelerin hareket ettiğini bul.",
-        "description": "Saf bir keşif panosu: piyasa tarayıcısı, en çok hareket edenler, bir sektör ısı haritası, izleme listen ve Korku ve Açgözlülük göstergesi. Grafik yok, işlem paneli yok, yalnızca bir sonraki kurulumu avlamak için."
+      "portfolio-command": {
+        "name": "Param",
+        "tagline": "Önce elindekiler, sonra alabileceklerin.",
+        "description": "Bağladığın hesaplarda tuttuğun her şey, toplanmış halde. Yanında açık pozisyonların, günlük sınırların ve bütün bunların aslında kaç farklı bahis olduğu."
       },
       "markets-board": {
-        "name": "Piyasalar Panosu",
-        "tagline": "Yalnızca piyasa tarayıcısı, tam ekran.",
-        "description": "Tam genişlikte piyasa tarayıcısı, işlem yapılabilir her pariteye göz atmanın ve sıralamanın en basit yolu.",
-        "menuLabel": "Piyasalar"
+        "name": "Tarayıcı",
+        "tagline": "Var olan her piyasa, filtrelemeye hazır.",
+        "description": "Kullandığın her borsanın tam piyasa listesi, arama, filtre ve sıralamayla. İzleme listen ve en son açtığın pariteler yanında kalır."
       },
-      "markets-overview": {
-        "name": "Piyasalar Genel Bakış",
-        "tagline": "En çok hareket edenlerin ve izleme listenin yanında tarayıcı.",
-        "description": "Piyasa tarayıcısı, en çok hareket edenler ve izleme listenle birlikte, kurulum bulmak ve izlemek için dengeli bir ana sayfa.",
-        "menuLabel": "Genel Bakış"
+      "sector-analysis": {
+        "name": "Piyasa haritası",
+        "tagline": "Bütün piyasa tek resimde.",
+        "description": "Her coin bir karo: değeri çoksa büyük, rengi de gününün rengi. Altta sektörler, sağda en çok yükselenler ve düşenler."
       },
       "news-board": {
-        "name": "Haberler Panosu",
-        "tagline": "En çok hareket edenlerin ve haber akışının yanında piyasalar.",
-        "description": "En çok hareket edenlerin ve canlı haber akışının yanında piyasa tarayıcısı, katalizör odaklı işlemler için bir ana üs.",
-        "menuLabel": "Haberler"
+        "name": "Haberler",
+        "tagline": "Ne oldu, ve birazdan ne olacak.",
+        "description": "Okunacak bir sayfa olarak haberler. Planlı hiçbir şey seni şaşırtmasın diye yanında ekonomik takvim, etkisini görmek için de izleme listen."
       },
       "perps-terminal": {
         "name": "Perp Terminali",
-        "tagline": "Vadeli işlem masası: mark fiyatı ve likidasyonla birlikte pozisyonlar.",
-        "description": "Sürekli vadeli işlemler için varsayılan düzen: altında sekmeler halinde işlemler, açık sözleşmeler (giriş, mark, likidasyon) ve piyasa verileri bulunan büyük bir grafik, sağda ise kaldıracı hesaba katan işlem panelinin üzerinde emir defteri.",
-        "menuLabel": "Varsayılan"
-      },
-      "portfolio-command": {
-        "name": "Portföy Komutası",
-        "tagline": "Bir bakışta bakiyeler, pozisyonlar ve risk.",
-        "description": "Hesap odaklı bir kokpit: portföy dağılımın, açık pozisyonların, canlı risk sınırların ve defterin geri kalanını gözünün önünde tutmak için bir izleme listesi. Zaten sahip olduklarını yönetmek için."
-      },
-      "prediction-terminal": {
-        "name": "Tahmin Terminali",
-        "tagline": "Önce soru, sonra olasılıklar.",
-        "description": "Varsayılan tahmin piyasası düzeni: bir olasılık grafiğinin üzerinde olay başlığı, altında onu hareket ettiren başlıklar, bahis koymadan önce maksimum kazanç ve maksimum zararı belirten emir defteri ve işlem paneli, ve sağda komşu sonuçlar.",
-        "menuLabel": "Varsayılan"
-      },
-      "prediction-discovery": {
-        "name": "Tahmin Keşfi",
-        "tagline": "Parite listesi değil, canlı olay piyasalarına göz atın.",
-        "description": "Olay kontratları için kurulmuş bir ana pano: en yakında sonuçlanacakların üzerinde kategoriler, ortada olay panosu, en büyük olasılık hareketlerinin üzerinde kripto yukarı/aşağı pencereleri. Doldurmak için Kalshi ya da Polymarket gibi bir tahmin borsası kur.",
-        "menuLabel": "Varsayılan"
-      },
-      "quad-charts": {
-        "name": "Dörtlü Grafik",
-        "tagline": "2×2’lik bir grafik ızgarası.",
-        "description": "2×2’lik bir ızgarada dört bağımsız grafik, birden çok piyasayı aynı anda izlemek için tam bir çoklu grafik kokpiti.",
-        "menuLabel": "Dörtlü Grafik"
-      },
-      "quant-signals": {
-        "name": "Quant Sinyalleri",
-        "tagline": "Sinyal odaklı işlemler için veri günlüğü, ısı haritası ve risk.",
-        "description": "Veri öncelikli bir masa: ham veri günlüğü, bir likidite ısı haritası, canlı risk durumu ve piyasa tarayıcısıyla eşleştirilmiş bir grafik. Tape’i mum değil, sayı olarak okuyan traderlar için."
-      },
-      "scalpers-cockpit": {
-        "name": "Scalper Kokpiti",
-        "tagline": "Grafik, defter ve tek tıkla emir girişi. Başka hiçbir şey yok.",
-        "description": "Hızlı işlem için minimal iki sütunlu bir kokpit: canlı bir emir defteri, piyasa derinliği ve bir işlem paneli eşliğinde bir grafik. Tek ekranda hız için tasarlandı."
-      },
-      "sector-analysis": {
-        "name": "Sektör Analizi",
-        "tagline": "Tarayıcı, ısı haritası, hareket edenler ve izleme listesi.",
-        "description": "Ortada bir sektör ısı haritası olan bir keşif panosu: solda tarayıcı, ortada ısı haritası, sağda ise izleme listenin üzerinde hareket edenler.",
-        "menuLabel": "Analiz"
-      },
-      "swing-overview": {
-        "name": "Swing Genel Bakış",
-        "tagline": "İzleme listesi ve en çok hareket edenlerle trend bağlamı.",
-        "description": "Çok günlük pozisyonlar için daha sakin bir düzen: izleme listen, en çok hareket edenler ve parite temel verileriyle birlikte tam bir grafik. Bir işlem masasının gürültüsü olmadan bir swing’i ölçeklendirmeye yetecek bağlam."
-      },
-      "trading": {
-        "name": "İşlem",
-        "tagline": "Tam yükseklikte bir grafiğin yanında emir defteri ve panel.",
-        "description": "İki sütunlu bir işlem masası: solda işlem panelinin üzerinde emir defteri, kalan genişliği ise pozisyonlar ve riskle birlikte grafik dolduruyor.",
-        "menuLabel": "İşlem"
-      },
-      "triple-charts": {
-        "name": "Üçlü Grafik",
-        "tagline": "Yanında iki tane üst üste olan büyük bir grafik.",
-        "description": "Sağda üst üste iki küçük grafik olan büyük bir ana grafik, her biri bağımsız, bir öncü pariteyi diğer ikisine karşı izlemek için.",
-        "menuLabel": "Üçlü Grafik"
-      },
-      "ultrawide-dashboard": {
-        "name": "Ultra Geniş Gösterge Paneli",
-        "tagline": "Ultra geniş bir monitöre yayılmış her panel.",
-        "description": "Ultra geniş ekranlar için dört sütunlu bir gösterge paneli: emir defteri, riskle grafik, pozisyonlar ve veri günlüğü, ve bir işlem paneli sütunu."
-      },
-      "ultrawide-trading": {
-        "name": "Ultra Geniş İşlem",
-        "tagline": "Genişlik boyunca emir defteri, derinlik, grafik ve işlem.",
-        "description": "Ultra geniş bir işlem düzeni: solda emir defteri ve piyasa derinliği, ortada pozisyonlarla grafik, sağda ise işlem paneli."
-      },
-      "ultrawide-trading-floor": {
-        "name": "Ultra Geniş İşlem Katı",
-        "tagline": "Her şey, her yerde, büyük ekran için.",
-        "description": "Ultra geniş veya ikinci bir monitörü dolduran dört sütunlu bir komuta merkezi: tarayıcı, grafik, emir defteri ve derinlik, ve açık pozisyonlarının üzerinde bir işlem paneli. Maksimalist düzen."
+        "menuLabel": "Varsayılan",
+        "tagline": "Grafik, emir defteri ve kaldıraçlı bir işlem paneli.",
+        "description": "Sürekli vadeli işlemler için varsayılan düzen: altında sekmeler halinde işlemler, açık sözleşmeler (giriş, mark, likidasyon) ve piyasa verileri bulunan büyük bir grafik, sağda ise kaldıracı hesaba katan işlem panelinin üzerinde emir defteri."
       },
       "perps-discovery": {
         "name": "Perp Keşfi",
-        "tagline": "Fiyata değil, taşıma maliyetine göre tara.",
-        "description": "Vadeli işlemler ana panosu: geniş tarafta fonlama matrisi, yanında fonlama uçları, açık pozisyon ve bazis takibi. Perp’leri onları tutmanın maliyetine göre sıralar; bu da bir fiyat tarayıcısının asla yanıtlamadığı sorudur.",
-        "menuLabel": "Varsayılan"
+        "menuLabel": "Varsayılan",
+        "tagline": "Her perpi tutmanın maliyeti.",
+        "description": "Vadeli işlemler ana panosu: geniş tarafta fonlama matrisi, yanında fonlama uçları, açık pozisyon ve bazis takibi. Perp’leri onları tutmanın maliyetine göre sıralar; bu da bir fiyat tarayıcısının asla yanıtlamadığı sorudur."
+      },
+      "perps-scalping": {
+        "name": "Perp scalping",
+        "menuLabel": "Scalping",
+        "tagline": "Emir defteri ve işlemler, baştan sona.",
+        "description": "Dakikalar süren işlemler için. Emir defterinin kendi sütunu var, işlem paneli işlemlerin üstünde durur ve bir sonraki fonlama ödemesi grafiğin üstünde geri sayar."
+      },
+      "perps-carry": {
+        "name": "Fonlama",
+        "tagline": "Tutmak ne ödüyor, burada ve başka yerde.",
+        "description": "Tutmayı düşündüğün bir perp için. Sıradaki ödeme, güncel oran ve pozisyonunun ne ödediği ya da kazandığı grafiğin üstünde durur. Yanında en çok ve en az ödeyen sözleşmeler ve her perpin spottan ne kadar uzak olduğu."
+      },
+      "perps-risk": {
+        "name": "Likidasyonlar",
+        "tagline": "Başkaları nerede çıkarıldı, ve kendi sınırların.",
+        "description": "Likidasyon haritası grafiğin yerini alır: mumlar ve üzerlerinde son günlerin her zorunlu çıkışı. Marjın ve sınırların yanında durur, sınırları da orada değiştirebilirsin."
+      },
+      "dex-terminal": {
+        "name": "DEX Terminali",
+        "menuLabel": "Varsayılan",
+        "tagline": "Grafik, havuz ve swap. Uydurma emir defteri yok.",
+        "description": "Varsayılan zincir üstü düzen: havuz istatistiklerinin üzerinde grafik, yanında zincir üstü işlem şeridi, ve kaymanın belirtilen bir nedeni olması için aggregator rotasının üzerinde bir takas paneli. Emir defteri sütunu yok: havuzdan fiyatlanan derinlik sentetiktir, bu yüzden gösterilmez."
       },
       "dex-discovery": {
         "name": "DEX Keşfi",
+        "menuLabel": "Varsayılan",
         "tagline": "Önce zinciri seç, sonra havuzu.",
-        "description": "Zincir üstü ana panosu: gaz ve likiditeli bir zincir rayı, akış grafiğinin üzerinde likiditeye karşı hacme göre sıralanmış havuzlar, ve sağda seçili havuz, grafiğine ve bir takasa tek tık uzaklıkta. Bağlayıcın olmayan zincirler asla görünmez.",
-        "menuLabel": "Varsayılan"
-      },
-      "equities-discovery": {
-        "name": "Hisse Keşfi",
-        "tagline": "İşlem günü, onu yöneten takvime göre.",
-        "description": "Hisse ana panosu: seansın şu an nerede olduğu, kimin ne zaman rapor vereceği, ve gelecek makro veriler, yanlarında hareket edenler ve haber akışı. Saat, aracı kurum takviminden gelir; bu yüzden tatiller ve yarım günler doğrudur.",
-        "menuLabel": "Varsayılan"
-      },
-      "spot-research": {
-        "name": "Spot Araştırma",
-        "tagline": "Bir işlem panelinden önce bir gerekçe.",
-        "description": "Bir seanstan daha uzun tutulan pozisyonlar için: parite dosyasının üzerinde grafik, yanında paritenin kendi haber akışı, ve sektör emsallerinin üzerinde teklif boyutunda bir işlem paneli. Emir defteri yok, bu yüzden hiçbir derinlik akışı açılmaz.",
-        "menuLabel": "Araştırma"
-      },
-      "perps-carry": {
-        "name": "Perp Taşıma Maliyeti",
-        "tagline": "Bir sonraki fonlama anının sana maliyeti.",
-        "description": "Tutmayı planladığın bir perp için: geri sayımlı fonlama kuşağı grafiğin üzerinde, güncel ve tahmini oran ile boyutunun ne ödediği ya da kazandığı, altında açık kontratlar, ve kaldıracı hesaba katan bir işlem panelinin üzerinde emir defteri.",
-        "menuLabel": "Taşıma"
-      },
-      "perps-risk": {
-        "name": "Perp Riski",
-        "tagline": "Pozisyonun nerede biteceği, ve onu durduran sınırlar.",
-        "description": "Aynı parite maruziyet olarak okunur: bir likidasyon haritasının üzerinde grafik, korkuluklarının üzerinde marjin sağlığı, ve sağda işlem paneli. Sınırlar yerinde düzenlenebilir; böylece bir boyut sınırı Ayarlar’da değil, işlemin yapıldığı yerde ayarlanır.",
-        "menuLabel": "Risk"
+        "description": "Bir zincir seç ve havuzlarını harita olarak gör: çok işlem görüyorsa büyük, rengi de gününün rengi. Birine tıkla, rakamları ve içinden geçen para yanında belirsin, grafiği ve swap bir tık ötede."
       },
       "dex-liquidity": {
         "name": "DEX Likiditesi",
+        "menuLabel": "Likidite",
         "tagline": "Senin aralığın, senin ücretlerin, senin kalıcı olmayan zararın.",
-        "description": "Bir havuzun LP tarafı: üzerinde aralığının işaretli olduğu grafik, biriken ücretler ve işaret ettikleri APR, aralıkta geçirilen süre, ve sadece elde tutmaya karşı ölçülen kalıcı olmayan zarar. Aralık düzenleyici yanında durur; böylece bir pozisyon grafikten ayrılmadan yeniden dengelenir.",
-        "menuLabel": "Likidite"
+        "description": "Bir havuzun LP tarafı: üzerinde aralığının işaretli olduğu grafik, biriken ücretler ve işaret ettikleri APR, aralıkta geçirilen süre, ve sadece elde tutmaya karşı ölçülen kalıcı olmayan zarar. Aralık düzenleyici yanında durur; böylece bir pozisyon grafikten ayrılmadan yeniden dengelenir."
       },
       "dex-cross-chain": {
         "name": "DEX Çoklu Zincir",
+        "menuLabel": "Çoklu Zincir",
         "tagline": "Aynı token, her zincir, gaz dahil.",
-        "description": "Zincirler arasında geçiş için bir pano: zincir sıralaması token’ı her yerde gaz toplama dahil edilmiş halde fiyatlar, köprü rotası ücretini ve ne kadar sürdüğünü belirtir, ve hâlâ onaylanmakta olan transferler mevcut aşamalarıyla yanlarında durur.",
-        "menuLabel": "Çoklu Zincir"
+        "description": "Zincirler arasında geçiş için bir pano: zincir sıralaması token’ı her yerde gaz toplama dahil edilmiş halde fiyatlar, köprü rotası ücretini ve ne kadar sürdüğünü belirtir, ve hâlâ onaylanmakta olan transferler mevcut aşamalarıyla yanlarında durur."
+      },
+      "memecoin-discovery": {
+        "name": "Memecoin Keşfi",
+        "menuLabel": "Varsayılan",
+        "tagline": "Yeniler, mezun olacaklar, mezunlar ve büyükler.",
+        "description": "Launchpad panosu: son bir saatte mintlenenler, mezuniyet eşiğine kalan ilerlemeyle bonding eğrisini tırmananlar, gerçek bir havuza geçenler ve kendi döngüsünden sağ çıkan yüksek piyasa değerli coinler. Her satırda piyasa değeri, likidite ve alımlara karşı satımlar var; bir satıra tıklamak onun grafiğini ve bir takas emrini açar."
+      },
+      "memecoin-terminal": {
+        "name": "Memecoin Terminali",
+        "menuLabel": "Varsayılan",
+        "tagline": "Grafik, kimin aldığı ve kimin hâlâ mint edebildiği.",
+        "description": "Bu coinin işlemlerinin üstünde grafiği. Yanında rakamları, güvenlik kontrollerinin onu çıkaran hakkında söyledikleri ve işlem gördüğü havuz. İşlem paneli sağda, altında pozisyonların. Emir defteri yok, çünkü bu coinlerin emir defteri olmaz."
+      },
+      "memecoin-sniper": {
+        "name": "Memecoin Sniper",
+        "menuLabel": "Sniper",
+        "tagline": "Yeni coinler solda, işlem paneli sağda.",
+        "description": "Lansmanları çalışmak için kuruldu: yeni mintler ve mezuniyet merdiveni ekranda kalırken grafik, akış şeridi ve takas emri geri kalanı doldurur. Güvenlik paneli emrin altında durur, çünkü emir vermeden önce bakılacak son şey mint yetkisidir."
+      },
+      "memecoin-social": {
+        "name": "Memecoinler ve X",
+        "tagline": "İnsanların dediği, fiyatın yaptığının yanında.",
+        "description": "X baktığın coinde açılır ve onunla birlikte değişir, grafiğin hemen yanında. İşlem paneli ve güvenlik kontrolleri el altında kalır, yani pencereden çıkmadan okur, kontrol eder ve alırsın."
+      },
+      "equities-terminal": {
+        "name": "Hisse Senedi Terminali",
+        "menuLabel": "Varsayılan",
+        "tagline": "Grafik, borsa günü ve işlem paneli.",
+        "description": "Varsayılan hisse düzeni: önce seans saati, ardından altında işlem akışı ve zaman ve satışlar ile pozisyonların olduğu grafik, ve işlem panelinin ve sembol haber akışının üzerinde Level 1 kotasyonları taşıyan bir ray. Normal seans dışında saat bunu belirtir, ve işlem paneli yalnızca limit emre döner."
+      },
+      "equities-news": {
+        "name": "Haberler ve bilançolar",
+        "tagline": "Kim bilanço açıklıyor, ve fiyata ne yaptı.",
+        "description": "Takvime göre işlem yapmak için. Solda bu hissenin haberleri ve sırada kimin bilanço açıklayacağı, ortada günün ekonomik verilerinin üstünde grafik, sağda işlem paneli."
+      },
+      "equities-discovery": {
+        "name": "Hisse Keşfi",
+        "menuLabel": "Varsayılan",
+        "tagline": "Kim bilanço açıklıyor, ne bekleniyor ve ne hareket etti.",
+        "description": "Hisse ana panosu: seansın şu an nerede olduğu, kimin ne zaman rapor vereceği, ve gelecek makro veriler, yanlarında hareket edenler ve haber akışı. Saat, aracı kurum takviminden gelir; bu yüzden tatiller ve yarım günler doğrudur."
       },
       "equities-company": {
         "name": "Hisse Şirketi",
+        "menuLabel": "Şirket",
         "tagline": "Ticker’ın arkasındaki iş.",
-        "description": "Bir hisseyi işlem yapmak yerine elde tutmak için: değerleme, büyüme, marjlar, bir sonraki katalizör ve analist aralığının üzerinde grafik, yanında sembol haber akışı ve işlem panelinin üzerinde pozisyonun.",
-        "menuLabel": "Şirket"
+        "description": "Bir hisseyi işlem yapmak yerine elde tutmak için: değerleme, büyüme, marjlar, bir sonraki katalizör ve analist aralığının üzerinde grafik, yanında sembol haber akışı ve işlem panelinin üzerinde pozisyonun."
       },
-      "prediction-race": {
-        "name": "Tahmin Yarışı",
-        "tagline": "Her sonuç fiyatlanmış, ve overround belirtilmiş.",
-        "description": "İki taraf yerine bir alanın olduğu bir olay için: sonuç sayısı ve overround’ı gösteren başlık, yığılmış paylar grafiği, ve her sonucu fiyatlayan ve satırdan bahis alan bir sıralama. Sepet overround’a denk gelir; böylece tüm alanı süpürmenin bedava para olmadığı açıkça görülür.",
-        "menuLabel": "Yarış"
+      "prediction-terminal": {
+        "name": "Tahmin Terminali",
+        "menuLabel": "Varsayılan",
+        "tagline": "Soru, kurallar, sonra olasılıklar.",
+        "description": "Üstte etkinlik, her cevabın olasılığı tek grafikte, altında da onları oynatan başlıklar. İşlem paneli almadan önce en çok ne kazanıp ne kaybedebileceğini söyler, sonucu belirleyen kurallar da yanında durur."
+      },
+      "prediction-discovery": {
+        "name": "Tahmin Keşfi",
+        "menuLabel": "Varsayılan",
+        "tagline": "Açık olan her soru, konusuna göre.",
+        "description": "Olay kontratları için kurulmuş bir ana pano: en yakında sonuçlanacakların üzerinde kategoriler, ortada olay panosu, en büyük olasılık hareketlerinin üzerinde kripto yukarı/aşağı pencereleri. Doldurmak için Kalshi ya da Polymarket gibi bir tahmin borsası kur."
       },
       "prediction-crypto-updown": {
         "name": "Kripto Yukarı/Aşağı",
-        "tagline": "Her açık pencere, canlı spot fiyata karşı.",
-        "description": "İki borsanın yinelenen kripto sözleşmeleri tek tabloda: Kalshi beş varlıkta on beş dakikalık, Polymarket dört varlıkta saatlik ve günlük pencere açar. Her satırda uzlaşma referansı, canlı spot, aradaki mesafe ve son gerçekleşen oynaklıkta sürüklenmesiz bir difüzyonun kalan süreden çıkardığı olasılık yer alır; böylece oranların karşılaştırılacağı bir şey olur.",
-        "menuLabel": "Kripto Yukarı/Aşağı"
+        "menuLabel": "Kripto Yukarı/Aşağı",
+        "tagline": "Yukarı mı aşağı mı, canlı fiyatın yanında.",
+        "description": "Bitcoin önümüzdeki on beş dakikanın, saatin ya da günün sonunda daha yukarıda mı olacak? Olasılıklar canlı fiyatın yanında durur, yani ne kadar yolu kaldığını görürsün. Büyük grafik ve işlemler de yanında. Kalshi ya da Polymarket gerekir."
+      },
+      "prediction-race": {
+        "name": "Tahmin Yarışı",
+        "menuLabel": "Yarış",
+        "tagline": "Yarıştaki herkes, tek grafikte.",
+        "description": "Birçok olası kazananı olan etkinlikler için. Tek grafik hepsini çizer, yani kimin kime yaklaştığını görürsün. Yanındaki listede her birinin fiyatı var. Birkaçını seç ve birlikte al."
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "Varsayılan",
-        "tagline": "Bir koleksiyon, galeri değil defter olarak.",
+        "tagline": "Grafik olarak taban, defter olarak listelemeler.",
         "description": "Taban grafiği ve yanında çift taraflı bir sıralama; gerçek derinlik listelemeler ve koleksiyon teklifleridir. Öğe ızgarası, satış akışı ve özellik tabanları grafiğin altındaki sekmeleri paylaşır."
       },
       "nft-collector": {
@@ -4619,32 +4681,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "Varsayılan",
-        "tagline": "NFT piyasalarında ne hareket ediyor.",
-        "description": "Hacme göre sıralanmış koleksiyonlar, yanlarında taban hareketleri, bir zincir filtresi, piyasa geneli özet, yeni basımlar ve balina akışı."
+        "tagline": "NFT koleksiyonlarında ne hareket etti.",
+        "description": "Koleksiyonlar, 90 günlük taban fiyatlarıyla, zincir zincir. Yanında hareket eden tabanlar, paranın nereye gittiği, yeni mintler ve en büyük satışlar."
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Akış",
-        "tagline": "İşlem akışı, tam genişlikte.",
+        "tagline": "En büyük satışlar, olduğu anda.",
         "description": "İndekslenen tüm koleksiyonlardaki balina satışları, yanında taban hareketleri ve sıralama tablosu."
-      },
-      "memecoin-discovery": {
-        "name": "Memecoin Keşfi",
-        "tagline": "Dört sütun, eğrinin her aşaması için bir tane.",
-        "description": "Launchpad panosu: son bir saatte mintlenenler, mezuniyet eşiğine kalan ilerlemeyle bonding eğrisini tırmananlar, gerçek bir havuza geçenler ve kendi döngüsünden sağ çıkan yüksek piyasa değerli coinler. Her satırda piyasa değeri, likidite ve alımlara karşı satımlar var; bir satıra tıklamak onun grafiğini ve bir takas emrini açar.",
-        "menuLabel": "Varsayılan"
-      },
-      "memecoin-terminal": {
-        "name": "Memecoin Terminali",
-        "tagline": "Piyasa değeri, akış ve kimin hâlâ mintleyebildiği.",
-        "description": "Varsayılan memecoin düzeni: alımları dört zaman aralığında satımlarla karşılaştıran akış şeridinin üstünde bir grafik, ortada arz ve holder sayısı, altında dağıtıcı denetimi, sağda takas emri. Emir defteri yok: bir bonding eğrisinde emir defteri olmaz.",
-        "menuLabel": "Varsayılan"
-      },
-      "memecoin-sniper": {
-        "name": "Memecoin Sniper",
-        "tagline": "Eğri solda, emir sağda.",
-        "description": "Lansmanları çalışmak için kuruldu: yeni mintler ve mezuniyet merdiveni ekranda kalırken grafik, akış şeridi ve takas emri geri kalanı doldurur. Güvenlik paneli emrin altında durur, çünkü emir vermeden önce bakılacak son şey mint yetkisidir.",
-        "menuLabel": "Sniper"
       }
     },
     "traderTypes": {
@@ -4796,7 +4840,8 @@
     "ownCopyTitle": "Senin kopyan ayrıdır",
     "ownCopyBody": "Kendi alanında yaptığın değişiklikler orada kalır.",
     "browseTemplates": "Çalışma alanı mağazasına göz at",
-    "anyScreen": "Her ekran"
+    "anyScreen": "Her ekran",
+    "needsDesktop": "Masaüstü uygulaması gerekiyor"
   },
   "notifications": {
     "newFlow": "Yeni akış",
@@ -6225,6 +6270,10 @@
       "launchpad": {
         "label": "Launchpad Tokenları",
         "description": "Yeni token’lar ve mezuniyete ne kadar yakın oldukları"
+      },
+      "options": {
+        "label": "Opsiyonlar",
+        "description": "Opsiyonların bir coin’den beklediği hareket"
       }
     },
     "domains": {
@@ -8197,7 +8246,9 @@
     "paneMoved": "{{pane}} taşındı",
     "panesMoved": "{{pane}} ve sekmeleri taşındı",
     "paneOnItsOwn": "{{pane}} artık ayrı bir panel",
-    "paneAdded": "{{pane}} eklendi"
+    "paneAdded": "{{pane}} eklendi",
+    "boardOpened": "{{board}} açıldı",
+    "boardChanged": "Pano değişti"
   },
   "aiSwitch": {
     "title": "Kim yanıtlıyor",
@@ -8484,11 +8535,22 @@
       "understand": "{{name}} nedir, anlamama yardım et",
       "around": "{{name}} için kim tedarik ediyor, kim ödüyor?",
       "expect": "{{name}} için sıradaki bilançodan ne bekleniyor?",
+      "worth": "{{name}} pahalı mı?",
+      "inside": "{{name}} içinde ne var, ne kadara mal oluyor?",
       "chart": "{{name}} grafiğini oku",
       "why": "{{name}} neden hareket ediyor?",
       "compare": "Karşılaştır: {{name}} ile {{others}}",
       "compareAny": "{{name}} ile benzerlerini karşılaştır",
+      "flows": "{{name}} alan kim, satan kim?",
+      "history": "{{name}} daha önce burada oldu mu?",
+      "ahead": "{{name}} için sırada ne var?",
+      "risks": "{{name}} için ne ters gidebilir?",
+      "crowd": "{{name}} için çoğunluk ne tarafta?",
+      "uses": "{{name}} ne işe yarıyor, kim kullanıyor?",
       "earns": "{{name}} nasıl para kazanıyor?",
+      "supply": "Daha ne kadar {{name}} gelecek?",
+      "backing": "Her {{name}} için arkada ne var?",
+      "peg": "{{name}} değerini hep koruyor mu?",
       "holders": "{{name}} kimin elinde?",
       "talk": "{{name}} hâlâ konuşuluyor mu?",
       "story": "{{name}} hikâyesi ne?",
@@ -8500,6 +8562,9 @@
       "recovered": "{{name}}: son düşüşten hangileri toparlandı?",
       "traded": "{{name}}: en çok hangileri işlem görüyor?",
       "common": "{{name}}: ortak yanları ne?",
+      "reports": "{{name}}: sırada kim bilanço açıklıyor, ne bekleniyor?",
+      "explain": "Bana {{name}} konusunu anlat",
+      "companies": "{{name}} hangi şirketlere kazandırıyor?",
       "coins": "Hangi memecoin’ler {{name}} hakkında?",
       "nfts": "Hangi NFT’ler {{name}} hakkında?",
       "own": "Bana {{name}} hakkında bilgi ver"
@@ -8508,10 +8573,21 @@
       "understand": "Anlamama yardım et",
       "around": "Kim tedarik ediyor, kim ödüyor?",
       "expect": "Sıradaki bilançodan ne bekleniyor?",
+      "worth": "Pahalı mı?",
+      "inside": "İçinde ne var, ne kadara mal oluyor?",
       "chart": "Grafiğini oku",
       "why": "Neden hareket ediyor?",
       "compare": "Başkalarıyla karşılaştır",
+      "flows": "Alan kim, satan kim?",
+      "history": "Daha önce burada oldu mu?",
+      "ahead": "Sırada ne var?",
+      "risks": "Ne ters gidebilir?",
+      "crowd": "Çoğunluk ne tarafta?",
+      "uses": "Ne işe yarıyor, kim kullanıyor?",
       "earns": "Nasıl para kazanıyor?",
+      "supply": "Daha ne kadar gelecek?",
+      "backing": "Her birinin arkasında ne var?",
+      "peg": "Değerini hep koruyor mu?",
       "holders": "Kimin elinde?",
       "talk": "Hâlâ konuşuluyor mu?",
       "story": "Hikâyesini anlat",
@@ -8523,6 +8599,9 @@
       "recovered": "Son düşüşten hangileri toparlandı?",
       "traded": "En çok hangileri işlem görüyor?",
       "common": "Ortak yanları ne?",
+      "reports": "Sırada kim bilanço açıklıyor, ne bekleniyor?",
+      "explain": "Bana bunu anlat",
+      "companies": "Hangi şirketlere kazandırıyor?",
       "coins": "Hangi memecoin’ler bunun hakkında?",
       "nfts": "Hangi NFT’ler bunun hakkında?",
       "own": "Yazdığın şey"
@@ -8531,10 +8610,21 @@
       "understand": "Ne satıyor, ne kazanıyor, ne kadar ediyor, ne ters gidebilir",
       "around": "Çevresindeki şirketler ve onunla nasıl hareket ettikleri",
       "expect": "Fiyatta şimdiden ne var, ne şaşırtır",
+      "worth": "Fiyatı kazancına, geçmişine ve rakiplerine göre",
+      "inside": "Neler tuttuğu, ücretleri ve nasıl hareket ettiği",
       "chart": "Trend, ortalamalar, hacim ve nerede kırıldığı",
-      "why": "Haberler, fonlar, kim alıyor, kim satıyor",
+      "why": "Haberler, tarihler, kim alıyor, kim satıyor",
       "compare": "Hangileriyle olacağını sen seçersin",
+      "flows": "Fonlar, büyük sahipler, giren ve çıkan para",
+      "history": "Böyle olduğu diğer zamanlar ve sonrasında ne geldiği",
+      "ahead": "Onu hareket ettirebilecek güncellemeler, kararlar ve tarihler",
+      "risks": "Zayıf noktalar ve daha önce ne ters gitti",
+      "crowd": "Tutmanın maliyeti, açık bahisler ve kimin dışarı atıldığı",
+      "uses": "Ne yaptığı ve kullananların artıp artmadığı",
       "earns": "Ne getiriyor, kim ödüyor, kim alıyor",
+      "supply": "Ne kadar var, kalanı kim alacak ve ne zaman",
+      "backing": "Karşılığında ne saklanıyor, kim denetliyor, nasıl geri alınır",
+      "peg": "Ne zaman kaydı, ne kadar ve neden",
       "holders": "En büyükler, yaratıcısı ve ne kadarının satılabileceği",
       "talk": "Son haftaların haberleri ve paylaşımları",
       "story": "Kim yaptı, ne oldu, kaça mal oldu",
@@ -8546,6 +8636,9 @@
       "recovered": "Her biri kendi dibinden, tek resimde",
       "traded": "Şimdi ve önce",
       "common": "Ve hangisi kendi yoluna gidiyor",
+      "reports": "Tarihler, tahminler ve önceki seferler",
+      "explain": "Ne olduğu, kimin kazandığı ve neyi hareket ettirdiği",
+      "companies": "Her biri için ne kadar önemli olduğu ve nasıl hareket ettikleri",
       "coins": "Ve hangilerini tekrar satabilirsin",
       "nfts": "En ucuzu kaç para, kaç tanesi satılıyor",
       "own": "Ne okuyacağını kendi bulur"
@@ -8554,10 +8647,21 @@
       "understand": "Şirketi tek sayfada görürsün",
       "around": "Parayı görürsün: ödeyenden alana",
       "expect": "Fiyatta ne olduğunu ve ne olmadığını görürsün",
+      "worth": "Fiyatını kazancının yanında görürsün",
+      "inside": "Tek payla neye sahip olduğunu görürsün",
       "chart": "Grafiği, önemli olan üzerine çizilmiş görürsün",
       "why": "Nedenleri görürsün, en güçlüsü önce",
       "compare": "Hepsini yan yana görürsün",
+      "flows": "Paranın nereye gittiğini hafta hafta görürsün",
+      "history": "Önceki seferleri yan yana görürsün",
+      "ahead": "Tarihleri ve her birine neyin bağlı olduğunu görürsün",
+      "risks": "Zayıf noktaları görürsün, en kötüsü önce",
+      "crowd": "Kimin neye bahis yaptığını ve nerede can yaktığını görürsün",
+      "uses": "Ne yaptığını ve ne kadar kullanıldığını görürsün",
       "earns": "Paranın nereden geldiğini görürsün",
+      "supply": "Yenilerin geldiği her tarihi ve kime gittiğini görürsün",
+      "backing": "Karşılığında ne saklandığını parça parça görürsün",
+      "peg": "Kaydığı her seferi görürsün",
       "holders": "Kimin, ne kadar satabileceğini görürsün",
       "talk": "Ne kadar konuşulduğunu ve ne zamandır olduğunu görürsün",
       "story": "İlk günden bugüne ne olduğunu görürsün",
@@ -8569,6 +8673,9 @@
       "recovered": "Bütün grubu tek resimde görürsün",
       "traded": "Paranın nereye gittiğini görürsün",
       "common": "Kimin kiminle hareket ettiğini görürsün",
+      "reports": "Takvimi ve ne beklendiğini görürsün",
+      "explain": "Sade sözlerle anlatımını ve neyi hareket ettirdiğini görürsün",
+      "companies": "Şirketleri yan yana görürsün",
       "coins": "Hepsini ve satabileceğin birkaç tanesini görürsün",
       "nfts": "Koleksiyonları yan yana görürsün",
       "own": "Bir cevap ve ona karşı olanı görürsün"
@@ -8644,7 +8751,40 @@
       "pool": "Havuzdaki para",
       "trades": "Günlük işlem sayısı",
       "fakes": "Sahteler",
-      "sales": "Kaç tanesi satılıyor"
+      "sales": "Kaç tanesi satılıyor",
+      "multiples": "Fiyat ve kazanç",
+      "itsPast": "Kendi geçmişi",
+      "growing": "Büyüyüp büyümediği",
+      "holds": "Neler tuttuğu",
+      "fees": "Yıllık maliyeti",
+      "inOut": "Giren ve çıkan para",
+      "bigHolders": "En büyük sahipleri",
+      "borrowed": "Borç parayla bahisler",
+      "howFar": "Nereye kadar gitti",
+      "howLong": "Ne kadar sürdü",
+      "different": "Şimdi farklı olan ne",
+      "upgrades": "Güncellemeler",
+      "rulings": "Mahkemeler ve kurumlar",
+      "wrong": "Zayıf noktaları",
+      "funding": "Tutmanın maliyeti",
+      "openBets": "Açık bahisler",
+      "forced": "Kim dışarı atılıyor",
+      "turns": "Daha önce nasıl bitti",
+      "whatFor": "Ne işe yarıyor",
+      "whoUses": "Kim kullanıyor",
+      "howMuch": "Ne kadar var",
+      "toCome": "Daha ne kadar gelecek",
+      "burned": "Ne eksiliyor",
+      "reserves": "Karşılığında ne saklanıyor",
+      "checkedBy": "Kim denetliyor",
+      "getBack": "Nasıl geri alınır",
+      "issuer": "Kim işletiyor",
+      "slips": "Kaydığı her sefer",
+      "whyThen": "Neden kaydı",
+      "whatItIs": "Ne olduğu",
+      "whoEarns": "Kim kazanıyor",
+      "moves": "Neyi hareket ettiriyor",
+      "howExposed": "Her biri için ne kadar önemli"
     },
     "field": {
       "title": "Ne bilmek istiyorsun?",
@@ -8660,7 +8800,12 @@
       "wholeNote": "Ne okuyacağını kendi bulur",
       "kind": {
         "company": "Bir şirket",
+        "fund": "Bir fon",
         "coin": "Bir coin",
+        "stable": "Bir stablecoin",
+        "meme": "Bir memecoin",
+        "metal": "Altın veya gümüş karşılığı olan bir coin",
+        "macro": "Bir para birimi veya emtia",
         "token": "{{chain}} üzerinde bir token",
         "nft": "Bir NFT koleksiyonu",
         "event": "Bir tahmin"
@@ -8774,6 +8919,7 @@
       "out": "Güncel değil",
       "working": "Çalışıyor",
       "back": "Tüm raporlar",
+      "new": "Yeni araştırma",
       "none": "Burada bir şey yok.",
       "good": "{{day}} gününe kadar geçerli",
       "outSince": "{{day}} gününden beri güncel değil",
@@ -8868,7 +9014,6 @@
       "at": "{{price}} fiyatında",
       "pages_one": "{{count}} sayfa okundu",
       "pages_other": "{{count}} sayfa okundu",
-      "copy": "Metin olarak kopyala",
       "copied": "Rapor panonda.",
       "delete": "Sil",
       "deleted": "Rapor silindi.",
@@ -8912,7 +9057,6 @@
       "still": "Hâlâ doğru",
       "gone_claim": "Artık doğru değil",
       "new_claim": "Yeni",
-      "question": "“{{title}}” raporum hakkında: {{question}}",
       "legal": "Bu rapor yalnızca bilgilendirme amaçlıdır ve finansal tavsiye niteliği taşımaz.",
       "notCopied": "Tarayıcı Pairlens’in kopyalamasına izin vermedi."
     },
@@ -8943,7 +9087,40 @@
       "openChart": "Grafiği aç",
       "price": "Fiyat",
       "says": "Kanıtlara göre değeri",
-      "outcome": "Sonuç"
+      "outcome": "Sonuç",
+      "span": "{{low}} ile {{high}} arası",
+      "walk": "Ok tuşlarıyla değerleri tek tek okuyabilirsin.",
+      "all": "Toplam",
+      "ahead": "{{from}} ve sonrası tahmin.",
+      "year": "Yıl",
+      "rose": "Yükseldi",
+      "under": "En yüksek kapanışının altında",
+      "from": "Başlangıç",
+      "lowest": "En düşük",
+      "again": "Yeniden aynı yükseklikte",
+      "notYet": "Henüz değil",
+      "theDay": "O gün",
+      "twoDays": "İki gün sonra",
+      "week": "Bir hafta sonra",
+      "month": "Bir ay sonra",
+      "mean": "Ortalama",
+      "usual": "On günün dokuzu bu ikisinin arasında bitti.",
+      "lastDay": "Son gün",
+      "mostTraded": "Onda yedisi bu iki fiyat arasında el değiştirdi.",
+      "busiest": "Başka hiçbir fiyatta daha çok işlem olmadı.",
+      "matrixNote": "1’de tek vücut gibi hareket ederler, 0’da birbirleriyle ilgileri yoktur, 0’ın altında ise biri yükselirken öteki genelde düşer.",
+      "share": "Bütünün içinde",
+      "month30": "30 günde",
+      "tilesNote": "Büyüklüğü bütündeki payıdır. Yeşil ve kırmızı son 30 günde ne yaptığını söyler.",
+      "rest": "Geri kalanı",
+      "band": "En düşük tahminden en yükseğe",
+      "middle": "Ortalama tahmin",
+      "ownWord": "Şirketin kendi söylediği",
+      "lastTime": "Geçen sefer",
+      "needs": "Bunun için gerekenler",
+      "sign": "İlk göreceğin şey",
+      "close": "Kapanış",
+      "candle": "O mumda"
     },
     "news": {
       "doneTitle": "Raporun hazır",
@@ -8953,7 +9130,8 @@
       "changed": "Ne değiştiğini gör",
       "see": "Bir bak",
       "outAbove": "Güncel değil: {{name}} {{limit}} üzerinde kapandı",
-      "outBelow": "Güncel değil: {{name}} {{limit}} altında kapandı"
+      "outBelow": "Güncel değil: {{name}} {{limit}} altında kapandı",
+      "answeredTitle": "Sorunun cevabı hazır"
     },
     "card": {
       "read": "Raporu oku",
@@ -8969,6 +9147,253 @@
       "invite": "Bir şirket, coin ya da konu hakkında raporlar",
       "reports_one": "{{count}} rapor",
       "reports_other": "{{count}} rapor"
+    },
+    "follow": {
+      "this": "Bunu sor",
+      "whole": "Raporun tamamını sor",
+      "chart": "Grafik",
+      "facts": "Rakamlar",
+      "working": "Bakıyorum",
+      "drawing": "Gösterecek bir şey çiziyorum",
+      "report": "Bunu rapor yap",
+      "copy": "Cevabı kopyala",
+      "copied": "Cevap panonda.",
+      "remove": "Bu soruyu kaldır",
+      "stop": "Durdur"
+    },
+    "save": {
+      "save": "Kaydet",
+      "pdf": "PDF",
+      "pdfNote": "Açılan yazdırma penceresinde “PDF olarak kaydet”i seçin",
+      "word": "Word",
+      "wordNote": "Yazmaya devam etmek için. Grafikleri düzenlenebilir",
+      "excel": "Excel",
+      "excelNote": "Tüm rakamlar, her bölüm için ayrı bir sayfa",
+      "text": "Metin olarak kopyala",
+      "textNote": "Bir mesaja yapıştırmak için",
+      "numbers": "Rakamları gör",
+      "drawing": "Grafiği gör",
+      "failed": "Kaydedilemedi.",
+      "front": "Rapor",
+      "sheets": "Rakamlar, sayfa sayfa",
+      "asked": "Hakkında sorulanlar",
+      "day": "Gün",
+      "when": "Ne zaman",
+      "name": "Ad",
+      "symbol": "Sembol",
+      "label": "Başlık",
+      "value": "Değer",
+      "unit": "Birim",
+      "note": "Not",
+      "what": "Ne oldu",
+      "events": "Ne oldu",
+      "way": "Yön",
+      "network": "Ağ",
+      "address": "Adres",
+      "open": "Açılış",
+      "high": "Yüksek",
+      "low": "Düşük",
+      "close": "Kapanış",
+      "top": "Aralığın üst sınırı",
+      "bottom": "Aralığın alt sınırı",
+      "prices": "Fiyatlar",
+      "atLeast": "En az",
+      "lessThan": "Şundan az",
+      "days": "Gün sayısı",
+      "daysAfter": "Kaç gün sonra",
+      "after": "Sonrasında olanlar",
+      "deepest": "En derin düşüşler",
+      "wholeYear": "Bütün yıl",
+      "lowest": "En düşük tahmin",
+      "highest": "En yüksek tahmin",
+      "who": "Kim",
+      "role": "Görevi",
+      "said": "Ne dedi",
+      "page": "Sayfa",
+      "csv": "CSV"
+    }
+  },
+  "marketRead": {
+    "on": "{{venue}} üzerinde {{coin}}",
+    "now": "şimdi",
+    "otherKind": {
+      "title": "Bu tür piyasa için değil",
+      "body": "Bu panel coin’leri, token’ları, vadeli işlemleri ve hisseleri okur. Birini aç, panel dolsun."
+    },
+    "timeframes": {
+      "noneTitle": "{{coin}} için henüz mum yok",
+      "noneBody": "Borsa geçmişi göndermedi. Yeni listelenenlerin birkaç güne ihtiyacı var.",
+      "noSide": "Net bir yön yok",
+      "pointUp_one": "{{total}} dilimden {{count}} tanesi yukarı",
+      "pointUp_other": "{{total}} dilimden {{count}} tanesi yukarı",
+      "pointDown_one": "{{total}} dilimden {{count}} tanesi aşağı",
+      "pointDown_other": "{{total}} dilimden {{count}} tanesi aşağı",
+      "candles": "Son mumlar",
+      "trend": "Trend",
+      "up": "Yukarı",
+      "down": "Aşağı",
+      "mixed": "Karışık",
+      "foot": "Yukarı, fiyatın 20 ve 50 mumluk ortalamalarının üstünde ve hızlı olanın en üstte olduğu anlamına gelir.",
+      "press": "Grafiğe almak için bir satıra bas.",
+      "putOnChart": "{{timeframe}} dilimini grafiğe al",
+      "tooYoung": "Geçmiş yetersiz",
+      "noAnswer": "Yanıt yok, bir dakika sonra yeniden sorar"
+    },
+    "bigTrades": {
+      "noneTitle": "Burada okunacak işlem yok",
+      "noneBody": "Bu borsa işlemlerini tek tek göndermiyor. Pariteyi başka bir borsada seç.",
+      "nextSize": "Başka bir büyüklük",
+      "quiet": "Sakin",
+      "quietMany": "{{venues}} borsada henüz <size/> üstünde bir şey yok. Gerçekleştikleri an burada görünürler.",
+      "quietOne": "Henüz <size/> üstünde bir şey yok. İşlemler gerçekleştikleri an burada görünür.",
+      "moreBought": "satıştan fazla alış, <size/> üstü işlemlerde",
+      "moreSold": "alıştan fazla satış, <size/> üstü işlemlerde",
+      "bought": "{{amount}} alındı",
+      "sold": "{{amount}} satıldı",
+      "countHours_one": "{{hours}} saatte {{count}}",
+      "countHours_other": "{{hours}} saatte {{count}}",
+      "countMinutes_one": "{{minutes}} dk içinde {{count}}",
+      "countMinutes_other": "{{minutes}} dk içinde {{count}}",
+      "buy": "Alış",
+      "sell": "Satış",
+      "plot": "Fiyat ve her büyük işlem için bir daire"
+    },
+    "seasonality": {
+      "by": "Ne karşılaştırılsın",
+      "months": "Aylar",
+      "weekdays": "Günler",
+      "hours": "Saatler",
+      "monthsFoot": "Geçmiş bir söz değildir.",
+      "lent": "{{venue}} o kadar geriye gitmiyor, bu yüzden bu aylar {{lender}} verisi.",
+      "since": "{{year}} yılından beri",
+      "monthSay": "kez {{name}} daha yukarıda bitti. Tipik hareket <move/>.",
+      "soFar": "Bu seferki şimdilik <move/>.",
+      "weekdaySay": "kez {{name}} günü daha yukarıda kapandı. Tipik hareket <move/>.",
+      "weekdaysFoot": "{{venue}} üzerinde {{coin}}, burada gün senin saatinle {{time}} itibarıyla başlar.",
+      "lastWeeks_one": "son {{count}} hafta",
+      "lastWeeks_other": "son {{count}} hafta",
+      "hoursFoot_one": "{{venue}} üzerinde {{coin}}, son {{count}} gün.",
+      "hoursFoot_other": "{{venue}} üzerinde {{coin}}, son {{count}} gün.",
+      "never": "Henüz değil",
+      "neverSay": "Henüz tam bir {{name}} ayı geçirmedi.",
+      "yourTime": "senin saatin",
+      "hourNow": "{{coin}} bu saatte genelde en yüksekten en düşüğe bu kadar yol alır.",
+      "hourSay": "{{coin}} {{from}} ile {{to}} arasında genelde en yüksekten en düşüğe bu kadar yol alır.",
+      "of": "{{up}} / {{of}}",
+      "cellNone": "{{name}} {{year}}: geçmiş yok",
+      "youngTitle": "{{coin}} çok yeni",
+      "youngBody": "Alışkanlık demek için yeterli geçmiş yok. Günleri ya da saatleri dene."
+    },
+    "correlation": {
+      "of": "Hangi coin’ler",
+      "holdings": "Sahip oldukların",
+      "metric": "son 30 gün",
+      "metricList": "{{name}}, 30 gün",
+      "noneTitle": "Karşılaştırmak için iki coin gerek",
+      "noneBody": "Bir hesap bağla ya da izleme listene coin ekle, burada ayrı bahisler olup olmadıklarını gör.",
+      "bets_one": "Yaklaşık {{bets}} bahis",
+      "bets_other": "Yaklaşık {{bets}} bahis",
+      "addUp_one": "bu coin bu kadar ediyor.",
+      "addUp_other": "bu {{count}} coin toplamda bu kadar ediyor.",
+      "fallTogether": "Biri düştüğünde diğerleri de genelde düşer.",
+      "someApart": "Bazıları kendi yoluna gidiyor.",
+      "apart": "Çoğu kendi yoluna gidiyor.",
+      "leaveOut": "{{coin}} dışarıda kalsın",
+      "countAgain": "{{coin}} yeniden sayılsın",
+      "cell": "{{a}} ve {{b}}: 100 üzerinden {{value}}",
+      "cellUnknown": "{{a}} ve {{b}}: ortak gün çok az",
+      "plot": "Son bir ayda {{a}} ve {{b}}",
+      "sameWay": "<b>{{of}} günün {{days}} tanesinde</b> aynı yöne gittiler.",
+      "foot": "100 hep birlikte, 0 ortak hiçbir şey yok demektir. Dışarıda bırakmak için üstteki bir coin’e bas."
+    },
+    "expectedMove": {
+      "say": "opsiyonların {{day}} tarihine kadar fiyatladığı bu: <b>{{low}}</b> ile <b>{{high}}</b> arası",
+      "until": "Ne zamana kadar",
+      "from": "kaynak {{source}}",
+      "plot": "Fiyat ve opsiyonların {{day}} tarihine kadar beklediği aralık",
+      "puts": "Her call için put",
+      "cover": "korunmak için ödeyen daha çok",
+      "rise": "yükselişe oynayan daha çok",
+      "even": "aşağı yukarı eşit",
+      "pain": "Alıcıların en çok kaybettiği yer",
+      "painNote": "max pain de denir",
+      "fear": "Korku göstergesi (DVOL)",
+      "fearNote_one": "son {{count}} günün en düşüğü ile en yükseği arasında",
+      "fearNote_other": "son {{count}} günün en düşüğü ile en yükseği arasında",
+      "foot": "Üç seferin ikisinde fiyat iç bandın içinde kalmalı. Ne kadar uzağa gideceğini söyler, hangi yöne gideceğini asla.",
+      "noneTitle": "{{coin}} için opsiyon yok",
+      "noneBody": "Okunacak kadar büyük opsiyon piyasası olan coin az. Üç tanesi:",
+      "see": "{{coin}} aç",
+      "back": "{{coin}} paritesine dön",
+      "offTitle": "Deribit Options kapalı",
+      "offBody": "Bu panel onun verilerini okur. Eklentiyi Eklentiler sayfasından yeniden aç.",
+      "failedTitle": "Deribit yanıt vermedi",
+      "failedBody": "Veriler oradan geliyor. Panel beş dakikada bir yeniden sorar."
+    },
+    "positionSize": {
+      "noneTitle": "{{coin}} için henüz fiyat yok",
+      "noneBody": "Fiyat olmadan hesaplanacak bir şey yok.",
+      "side": "Alış ya da satış",
+      "ask": "Yanılırsam <have/> paramın <risk/> kadarını kaybederim",
+      "risk": "Ne kadarı riske girsin",
+      "capital": "Ne kadarın var, {{quote}}",
+      "target": "Hedef",
+      "stop": "Stop",
+      "buyAt": "Alış",
+      "sellAt": "Satış",
+      "toBuy": "alabileceğin miktar: {{units}} {{coin}}",
+      "toSell": "satabileceğin miktar: {{units}} {{coin}}",
+      "ifStop": "Stopa ulaşırsa",
+      "ifTarget": "Hedefe ulaşırsa",
+      "ratio": "Riske giren her 1 için kazanç",
+      "overLimitTitle": "Kendi sınırının üstünde",
+      "overLimit": "Bu, elindekinin %{{share}} kadarı. Bir pozisyon için en fazla %{{limit}} belirlemiştin.",
+      "overAllTitle": "Elindekinden fazla",
+      "overAll": "Paranın %{{share}} kadarı gerekirdi. Stopu uzaklaştır ya da daha az al ve daha az riske gir.",
+      "putInTicket": "İşlem paneline koy",
+      "inTicket": "İşlem panelinde",
+      "otherTicket": "İşlem panelin başka bir paritede",
+      "foot": "İşlem paneline miktar gider, stop gitmez: onu sen koy. Ücretler hesaba katılmadı.",
+      "buysAtOnce": "Fiyat zaten bunun altında, bu yüzden oradaki emir hemen alır.",
+      "sellsAtOnce": "Fiyat zaten bunun üstünde, bu yüzden oradaki emir hemen satar.",
+      "past": "Fiyat çizgilerinden birini geçti, bu plan artık bitti.",
+      "again": "Yeniden başla",
+      "nothingToLose": "Ne kadar alacağını görmek için ne kadarın olduğunu yaz."
+    },
+    "alerts": {
+      "waiting_one": "{{count}} bekliyor",
+      "waiting_other": "{{count}} bekliyor",
+      "noneTitle": "Burada {{coin}} fiyatı yok",
+      "noneBody": "Bir uyarının izleyeceği bir fiyat olmalı. Pariteyi başka bir borsada seç.",
+      "tellMe": "{{coin}} şu fiyata gelince haber ver:",
+      "set": "Uyarıyı kur",
+      "dayHigh": "24s en yüksek",
+      "dayLow": "24s en düşük",
+      "percentUp": "%{{percent}} yukarı",
+      "percentDown": "%{{percent}} aşağı",
+      "above": "%{{percent}} üstünde",
+      "below": "%{{percent}} altında",
+      "rangAt": "{{time}} itibarıyla çaldı",
+      "off": "kapalı",
+      "remove": "{{price}} uyarısını kaldır",
+      "foot": "Pairlens açıkken çalarlar."
+    },
+    "notes": {
+      "count_one": "{{coin}} için {{count}}",
+      "count_other": "{{coin}} için {{count}}",
+      "label": "{{coin}} hakkında bir not",
+      "placeholder": "{{coin}} için ne görüyorsun?",
+      "keep": "Sakla",
+      "keepAt": "<b>{{price}}</b> ile sakla",
+      "plot_one": "Son {{count}} gün, her not için bir nokta",
+      "plot_other": "Son {{count}} gün, her not için bir nokta",
+      "when": "{{when}}, fiyat <b>{{price}}</b>",
+      "since": "o zamandan beri {{move}}",
+      "remove": "Bu notu kaldır",
+      "removed": "Not kaldırıldı",
+      "none": "Her not o anın fiyatını saklar, böylece haklı olup olmadığını sonra görürsün. Notlar bu cihazda kalır.",
+      "foot": "Notlar bu cihazda kalır.",
+      "noRoom": "Saklamak için bu cihazda yer kalmadı"
     }
   }
 }

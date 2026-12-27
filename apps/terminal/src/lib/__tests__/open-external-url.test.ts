@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
-import { isOpenableExternalUrl, openExternalUrl } from '../platform'
+import { isOpenableExternalUrl, newTabLink, openExternalUrl } from '../platform'
 
 describe('openExternalUrl', () => {
   test('opens web and mail links', () => {
@@ -47,5 +47,32 @@ describe('openExternalUrl', () => {
     } finally {
       g.window = previous
     }
+  })
+})
+
+describe('a click on a link that asks for a new tab', () => {
+  const click = (
+    link: { href: string; target: string } | null,
+    more: Partial<{ button: number; defaultPrevented: boolean }> = {},
+  ) =>
+    newTabLink({
+      button: 0,
+      defaultPrevented: false,
+      target: { closest: () => link } as unknown as EventTarget,
+      ...more,
+    })
+
+  test('goes to the browser', () => {
+    const href = 'https://www.okx.com/account/users'
+    expect(click({ href, target: '_blank' })).toBe(href)
+  })
+
+  test('is left alone when it is not one, or somebody already took it', () => {
+    const link = { href: 'https://www.okx.com/', target: '_blank' }
+    expect(click(null)).toBeNull()
+    expect(click({ ...link, target: '' })).toBeNull()
+    expect(click({ ...link, href: 'javascript:alert(1)' })).toBeNull()
+    expect(click(link, { defaultPrevented: true })).toBeNull()
+    expect(click(link, { button: 1 })).toBeNull()
   })
 })

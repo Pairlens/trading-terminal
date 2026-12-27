@@ -16,9 +16,9 @@ describe('the boards somebody can start from', () => {
       slugs(startingBoards(BUILTIN_WORKSPACE_TEMPLATES, 'spot', 1500)),
     ).toEqual([
       'scalpers-cockpit',
-      'day-trader-pro',
-      'ai-research-desk',
       'swing-overview',
+      'order-flow',
+      'chart-and-x',
     ])
   })
 

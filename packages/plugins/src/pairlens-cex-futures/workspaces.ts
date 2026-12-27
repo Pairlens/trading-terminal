@@ -3,258 +3,174 @@
 /**
  * Workspace presets shipped by `pairlens-cex-futures`.
  *
- * A leaf data module: type-only imports, plain object literals, no runtime
- * dependency on the plugin system or on ccxt. The terminal imports it through
- * its own subpath (`@pairlens/plugins/pairlens-cex-futures/workspaces`) to seed
- * the perp class default at boot, so pulling in the futures workspaces never
- * drags a connector runtime into the main bundle.
+ * A leaf data module: plain boards, no runtime dependency on the plugin system
+ * or on ccxt. The terminal imports it through its own subpath
+ * (`@pairlens/plugins/pairlens-cex-futures/workspaces`) to seed the perp class
+ * default at boot, so pulling in the futures workspaces never drags a connector
+ * runtime into the main bundle.
+ *
+ * Every board has a `_WIDE` twin for an ultrawide window: the panels keep about
+ * the size they have on one monitor, and the room that is left goes to what a
+ * perp trader would otherwise open a second window for.
  */
-import type {
-  ContributedWorkspace,
-  ContributedWorkspaceLayout,
-} from '@pairlens/shared/plugin-types'
+import { board, chartAt } from '@pairlens/shared/board'
+import type { ContributedWorkspace } from '@pairlens/shared/plugin-types'
 
 /**
- * Perps Terminal — the default pair layout for the `perp` asset class. Same
+ * Perps Terminal, the default pair layout for the `perp` asset class. Same
  * skeleton as the spot default so a spot trader feels at home, but the data
  * strip carries `futures-positions` (entry, mark, liquidation, per-venue
  * contracts) instead of the spot positions pane, which reads nothing from a
  * futures account.
  */
-export const PERPS_TERMINAL_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 79,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 71,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-bottom',
-          heightPercent: 24,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-trades', type: 'trades' },
-            { id: 'pane-futures-positions', type: 'futures-positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-            { id: 'pane-depth', type: 'depth' },
-            { id: 'pane-pair-info', type: 'pair-info' },
-          ],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-    {
-      id: 'col-market',
-      widthPercent: 21,
-      cells: [
-        {
-          id: 'cell-orderbook',
-          heightPercent: 52,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-trade',
-          heightPercent: 48,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
+export const PERPS_TERMINAL_LAYOUT = board(
+  [
+    79,
+    [71, 'chart'],
+    [24, 'trades', 'futures-positions', 'data-log', 'depth', 'pair-info'],
+    [5, 'risk'],
   ],
-} satisfies ContributedWorkspaceLayout
+  [21, [52, 'orderbook'], [48, 'trade-entry']],
+)
 
 /**
- * Perps Discovery — the home board for the futures section. It scans by cost
- * of carry rather than by price, which is the thing a perp desk actually
- * shops for: the funding matrix takes the wide column, and the funding
- * extremes, open interest and the basis monitor share the narrow one.
+ * The carry on every other contract on the left, the four hours and the
+ * liquidations of this one beside the chart, and margin under the ticket.
+ */
+export const PERPS_TERMINAL_WIDE = board(
+  [11.5, [44, 'funding-extremes'], [56, 'open-interest']],
+  [
+    43,
+    [9, 'funding-belt'],
+    [63, 'chart'],
+    [23, 'futures-positions', 'data-log', 'depth', 'pair-info'],
+    [5, 'risk'],
+  ],
+  [23.5, [50, chartAt('4h')], [50, 'liquidation-map']],
+  [11, [50, 'orderbook'], [50, 'trades']],
+  [11, [55, 'trade-entry'], [45, 'margin-health']],
+)
+
+/**
+ * Perps Discovery, the home board for the futures section. It scans by cost of
+ * carry rather than by price, which is the thing a perp desk actually shops
+ * for: the funding matrix takes the wide column, and the funding extremes, open
+ * interest and the basis monitor share the narrow one.
  *
  * A price scanner already lives on the spot board, and repeating it here made
  * the section the same page a fifth time. All four panes read the
  * `fetchFundingRates` / `fetchOpenInterest` pair the perps venues already
  * serve, so the board opens nothing new.
  */
-export const PERPS_DISCOVERY_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-funding',
-      widthPercent: 75,
-      cells: [
-        {
-          id: 'cell-funding-matrix',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-funding-matrix', type: 'funding-matrix' }],
-        },
-      ],
-    },
-    {
-      id: 'col-oi',
-      widthPercent: 25,
-      cells: [
-        {
-          id: 'cell-extremes',
-          heightPercent: 43,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-funding-extremes', type: 'funding-extremes' }],
-        },
-        {
-          id: 'cell-oi',
-          heightPercent: 26,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-open-interest', type: 'open-interest' }],
-        },
-        {
-          id: 'cell-basis',
-          heightPercent: 31,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-basis-monitor', type: 'basis-monitor' }],
-        },
-      ],
-    },
-  ],
-} satisfies ContributedWorkspaceLayout
+export const PERPS_DISCOVERY_LAYOUT = board(
+  [75, [100, 'funding-matrix']],
+  [25, [43, 'funding-extremes'], [26, 'open-interest'], [31, 'basis-monitor']],
+)
+
+export const PERPS_DISCOVERY_WIDE = board(
+  [42, [100, 'funding-matrix']],
+  [14, [100, 'funding-extremes']],
+  [14, [50, 'open-interest'], [50, 'basis-monitor']],
+  [16, [100, 'movers']],
+  [14, [60, 'news'], [40, 'futures-positions']],
+)
 
 /**
- * Perps Carry — the desk for holding a perp rather than scalping one. The
- * funding belt gets a 12% cell of its own above the chart: the countdown to
- * the next stamp, the current and predicted rate, what the last 8h, 24h and 7d
- * paid or earned, and what holding the current size to the next stamp costs.
- *
- * A cell rather than chart chrome, so removing the pane gives the height back
- * to the candles instead of leaving a gap.
+ * Scalping a perp: the same instrument at the smallest scale the venue sends.
+ * The book and the tape get a full-height column each, because on this board
+ * they are read more than the chart is, and the next funding stamp stays in
+ * sight, because a position held a minute too long pays it.
  */
-export const PERPS_CARRY_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 80,
-      cells: [
-        {
-          id: 'cell-funding-belt',
-          heightPercent: 12,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-funding-belt', type: 'funding-belt' }],
-        },
-        {
-          id: 'cell-chart',
-          heightPercent: 63,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-bottom',
-          heightPercent: 25,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-futures-positions', type: 'futures-positions' },
-            { id: 'pane-trades', type: 'trades' },
-            { id: 'pane-data-log', type: 'data-log' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'col-market',
-      widthPercent: 20,
-      cells: [
-        {
-          id: 'cell-orderbook',
-          heightPercent: 31,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-trade',
-          heightPercent: 69,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
+export const PERPS_SCALPING_LAYOUT = board(
+  [
+    55,
+    [15, 'funding-belt'],
+    [62, 'chart'],
+    [23, 'futures-positions', 'data-log'],
   ],
-} satisfies ContributedWorkspaceLayout
+  [21, [100, 'orderbook']],
+  [24, [62, 'trade-entry'], [38, 'trades']],
+)
+
+export const PERPS_SCALPING_WIDE = board(
+  [
+    39,
+    [9, 'funding-belt'],
+    [67, 'chart'],
+    [24, 'futures-positions', 'data-log'],
+  ],
+  [22, [50, chartAt('1h')], [50, 'liquidation-map']],
+  [13, [100, 'orderbook']],
+  [13, [100, 'trades']],
+  [13, [55, 'trade-entry'], [45, 'margin-health']],
+)
 
 /**
- * Perps Risk — the same pair, read as exposure. The chart sits over the
- * liquidation map, margin health leads the middle column, and the guardrails
- * are editable right there instead of behind Settings.
+ * Perps Carry, the desk for holding a perp rather than scalping one. The
+ * funding belt gets a cell of its own above the chart: the countdown to the
+ * next stamp, the current and predicted rate, what the last 8h, 24h and 7d paid
+ * or earned, and what holding the current size to the next stamp costs. Beside
+ * it stands what the same trade pays elsewhere, because carry is chosen by
+ * comparing.
+ */
+export const PERPS_CARRY_LAYOUT = board(
+  [
+    55,
+    [15, 'funding-belt'],
+    [59, 'chart'],
+    [26, 'futures-positions', 'data-log'],
+  ],
+  [22, [55, 'funding-extremes'], [45, 'basis-monitor']],
+  [23, [30, 'orderbook'], [70, 'trade-entry']],
+)
+
+export const PERPS_CARRY_WIDE = board(
+  [
+    36,
+    [9, 'funding-belt'],
+    [65, 'chart'],
+    [26, 'futures-positions', 'data-log'],
+  ],
+  [28, [100, 'funding-matrix']],
+  [13, [55, 'funding-extremes'], [45, 'open-interest']],
+  [11.5, [55, 'basis-monitor'], [45, 'margin-health']],
+  [11.5, [45, 'orderbook'], [55, 'trade-entry']],
+)
+
+/**
+ * Perps Risk, the same pair read as exposure. The liquidation map draws the
+ * contract's own candles behind the prints, so it IS the chart of this board
+ * and gets the room of one, with open contracts under it and margin beside
+ * them.
  *
  * `risk-controls` writes the same `risk-config-store` the 24px risk strip
  * summarises: max daily loss, max daily trades, max position size, kill
  * switch. Putting the limits where the trade happens is the whole point of the
- * board.
+ * board. With room for it, the size worked out from the stop stands over the
+ * ticket it fills in; on a laptop the leverage in the ticket needs that room.
  */
-export const PERPS_RISK_LAYOUT = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 59,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 71,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-liq-map',
-          heightPercent: 29,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-liquidation-map', type: 'liquidation-map' }],
-        },
-      ],
-    },
-    {
-      id: 'col-margin',
-      widthPercent: 23,
-      cells: [
-        {
-          id: 'cell-margin',
-          heightPercent: 41,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-margin-health', type: 'margin-health' }],
-        },
-        {
-          id: 'cell-risk-controls',
-          heightPercent: 59,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk-controls', type: 'risk-controls' }],
-        },
-      ],
-    },
-    {
-      id: 'col-trade',
-      widthPercent: 18,
-      cells: [
-        {
-          id: 'cell-trade',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
+export const PERPS_RISK_LAYOUT = board(
+  [
+    54,
+    [68, 'liquidation-map'],
+    [32, 'futures-positions', 'trades', 'data-log'],
   ],
-} satisfies ContributedWorkspaceLayout
+  [22, [38, 'margin-health'], [62, 'risk-controls']],
+  [24, [30, 'orderbook'], [70, 'trade-entry']],
+)
 
-/** Id of the futures home board — the CEX Futures section opens on it. */
+export const PERPS_RISK_WIDE = board(
+  [33, [70, 'liquidation-map'], [30, 'futures-positions', 'data-log']],
+  [29, [70, 'chart'], [30, 'trades']],
+  [12.5, [45, 'margin-health'], [55, 'risk-controls']],
+  [12.5, [55, 'orderbook'], [45, 'open-interest']],
+  [13, [48, 'position-size'], [52, 'trade-entry']],
+)
+
+/** Id of the futures home board: the CEX Futures section opens on it. */
 export const PERPS_DISCOVERY_TEMPLATE_ID = 'template:perps-discovery'
+
+const PERP_PAIR = { pairKey: 'BTC-USDT-USDT', market: 'binance-futures' }
 
 export const CEX_FUTURES_WORKSPACES: Array<ContributedWorkspace> = [
   {
@@ -264,7 +180,7 @@ export const CEX_FUTURES_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'pair',
     routeMenu: true,
     icon: 'TrendingUp',
-    tagline: 'The futures desk: positions with mark and liquidation.',
+    tagline: 'The chart, the book and a ticket with leverage.',
     description:
       'The default perpetual-futures layout: a large chart with the tape, open contracts (entry, mark, liquidation), and market data tabbed below it, with an order book over a leverage-aware ticket on the right.',
     facets: {
@@ -274,7 +190,8 @@ export const CEX_FUTURES_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['futures', 'perps', 'leverage'],
     layout: PERPS_TERMINAL_LAYOUT,
-    pairDefault: { pairKey: 'BTC-USDT-USDT', market: 'binance-futures' },
+    wide: PERPS_TERMINAL_WIDE,
+    pairDefault: PERP_PAIR,
   },
   {
     id: PERPS_DISCOVERY_TEMPLATE_ID,
@@ -283,7 +200,7 @@ export const CEX_FUTURES_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'discovery',
     routeMenu: true,
     icon: 'TrendingUp',
-    tagline: 'Scan by cost of carry, not by price.',
+    tagline: 'What it costs to hold each perp.',
     description:
       'The futures home board: the funding matrix takes the wide side, with the funding extremes, open interest and the basis monitor beside it. It ranks perps by what holding them costs, which is the question a price scanner never answers.',
     facets: {
@@ -293,17 +210,37 @@ export const CEX_FUTURES_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['discovery', 'futures', 'perps'],
     layout: PERPS_DISCOVERY_LAYOUT,
+    wide: PERPS_DISCOVERY_WIDE,
+  },
+  {
+    id: 'template:perps-scalping',
+    name: 'Perps scalping',
+    menuLabel: 'Scalping',
+    context: 'pair',
+    routeMenu: true,
+    icon: 'Zap',
+    tagline: 'The book and the trades, top to bottom.',
+    description:
+      'For trades that last minutes. The order book has a column to itself, the ticket sits over the tape, and the next funding payment counts down above the chart.',
+    facets: {
+      traderTypes: ['scalper', 'day-trader'],
+      assetClasses: ['crypto-perp'],
+      screenSizes: ['standard', 'wide'],
+    },
+    tags: ['futures', 'perps', 'scalping'],
+    layout: PERPS_SCALPING_LAYOUT,
+    wide: PERPS_SCALPING_WIDE,
+    pairDefault: PERP_PAIR,
   },
   {
     id: 'template:perps-carry',
-    name: 'Perps Carry',
-    menuLabel: 'Carry',
+    name: 'Funding',
     context: 'pair',
     routeMenu: true,
     icon: 'Timer',
-    tagline: 'What the next funding stamp costs you.',
+    tagline: 'What holding this pays, here and elsewhere.',
     description:
-      'For a perp you intend to hold: the funding belt above the chart with the countdown, the current and predicted rate and what your size pays or earns, open contracts below, and the book over a leverage-aware ticket.',
+      'For a perp you mean to hold. The next payment, the current rate and what your size pays or earns stand above the chart. Beside it, the contracts that pay the most and the least, and how far each perp trades from spot.',
     facets: {
       traderTypes: ['swing-trader', 'day-trader'],
       assetClasses: ['crypto-perp'],
@@ -311,18 +248,18 @@ export const CEX_FUTURES_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['futures', 'perps', 'funding'],
     layout: PERPS_CARRY_LAYOUT,
-    pairDefault: { pairKey: 'BTC-USDT-USDT', market: 'binance-futures' },
+    wide: PERPS_CARRY_WIDE,
+    pairDefault: PERP_PAIR,
   },
   {
     id: 'template:perps-risk',
-    name: 'Perps Risk',
-    menuLabel: 'Risk',
+    name: 'Liquidations',
     context: 'pair',
     routeMenu: true,
     icon: 'ShieldCheck',
-    tagline: 'Where the position dies, and the limits that stop it.',
+    tagline: 'Where others were forced out, and your own limits.',
     description:
-      'The same pair read as exposure: the chart over a liquidation map, margin health above your guardrails, and the ticket on the right. The limits are editable in place, so a size cap is adjusted where the trade happens rather than in Settings.',
+      'The liquidation map takes the place of the chart: the candles, with every forced exit of the last days painted over them. Your margin and your own limits stand beside it, and you can change the limits right there.',
     facets: {
       traderTypes: ['day-trader', 'swing-trader'],
       assetClasses: ['crypto-perp'],
@@ -330,6 +267,7 @@ export const CEX_FUTURES_WORKSPACES: Array<ContributedWorkspace> = [
     },
     tags: ['futures', 'perps', 'risk'],
     layout: PERPS_RISK_LAYOUT,
-    pairDefault: { pairKey: 'BTC-USDT-USDT', market: 'binance-futures' },
+    wide: PERPS_RISK_WIDE,
+    pairDefault: PERP_PAIR,
   },
 ]

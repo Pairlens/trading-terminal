@@ -206,6 +206,27 @@ export interface AnalyticsEvents {
   /** User clicked a venue signup (affiliate) link. */
   affiliate_link_clicked: { venue: string }
 
+  // ── Web panel ─────────────────────────────────────────────────────
+  /** A website was opened next to the board. `site` is one of ours or 'other':
+   * never an address, and never what it is about. `from` tells whether the
+   * list of sites is enough, or people type what is missing from it. */
+  web_page_opened: {
+    site: string
+    from: 'site' | 'look' | 'address' | 'search' | 'saved' | 'fake'
+  }
+  /** Somebody went from a coin that a page mentions to its chart. This is what
+   * a browser in a terminal is for, so it is the number to watch. */
+  web_coin_opened: { asset_class: string }
+  /** A video was put in the corner, by its button. */
+  web_corner_opened: { by: 'button' }
+  /** A page got a window of its own. */
+  web_window_opened: Record<string, never>
+  /** Somebody asked the assistant about the page they are on. */
+  web_page_asked: Record<string, never>
+  /** An address that pretends to be an exchange was stopped, and what they did
+   * next. Tells whether the notice stops people or gets in their way. */
+  web_fake_stopped: { then: 'real' | 'anyway' }
+
   // ── AI copilot / research ─────────────────────────────────────────
   /** A chat request reached the AI transport (content is never captured).
    * `provider` is the inference plugin id; `model` a model id, or
@@ -244,6 +265,18 @@ export interface AnalyticsEvents {
     asked: boolean
     duration_ms: number
   }
+  /**
+   * Somebody asked something about a report they have, about all of it or
+   * from one of its blocks. `question` is what the report itself answers.
+   * Never the words. */
+  research_follow_up_asked: { question: string; of: 'report' | 'block' }
+  /** Its answer ended, and how many drawings it has. */
+  research_follow_up_answered: {
+    outcome: 'success' | 'error'
+    question: string
+    drawings: number
+    duration_ms: number
+  }
   /** There was a report already and it still holds. Did they read that one, or
    * ask for a new one anyway? Tells whether the time a report holds is right. */
   research_existing_shown: { choice: 'read' | 'new'; from: 'page' | 'chat' }
@@ -251,6 +284,13 @@ export interface AnalyticsEvents {
   research_out_of_date: { by: 'day' | 'above' | 'below'; again: boolean }
   /** "Look again by itself" was turned on or off. */
   research_again_set: { on: boolean }
+  /**
+   * A report was taken out of the terminal: as which file, all of it or the
+   * figures of one block, and of which kind that block is. Tells which formats
+   * are worth keeping. Never what it is about. */
+  research_saved:
+    | { as: 'pdf' | 'word' | 'excel' | 'text'; of: 'report' }
+    | { as: 'excel' | 'csv'; of: 'block'; block: string }
   /** An assistant chat request reached the transport (content is never
    * captured). `surface` only applies to the per-page builder chats the
    * unified assistant replaces; it carries a persona instead. */
@@ -623,6 +663,9 @@ export interface AnalyticsEvents {
    * pixels. Flushed periodically, on tab-hide, and on workspace switch. */
   panel_dwell: { pane_type: string; seconds: number; workspace: WorkspaceKind }
   preset_applied: { preset: string; workspace: WorkspaceKind }
+  /** They took their own board back right after: the ready-made one did not
+   * convince. Read against `preset_applied`, it says which boards to fix. */
+  preset_undone: { preset: string; workspace: WorkspaceKind }
   /**
    * A chart pane was given a symbol of its own from its toolbar chip —
    * the thing that makes a Dual/Triple/Quad board worth opening. `scope`

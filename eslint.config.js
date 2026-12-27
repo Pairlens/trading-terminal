@@ -20,6 +20,9 @@ export default [
       // src/lib/__tests__/referral.test.ts.
       'apps/terminal/public/turnstile-bridge.js',
       'apps/terminal/public/go.js',
+      // What the Web panel runs in a page: whole scripts that Rust includes as
+      // text (apps/desktop/src-tauri/src/web_panel.rs).
+      'apps/desktop/src-tauri/src/web_panel/*.js',
       'apps/registry/static/**',
       'apps/desktop/src-tauri/target/**',
       'apps/desktop/src-tauri/gen/**',

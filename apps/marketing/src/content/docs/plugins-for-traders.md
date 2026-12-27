@@ -4,7 +4,7 @@ description: Add exchanges, AI providers, panels, indicators and themes, or remo
 group: traders
 order: 9
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 27 DEC 2026
 readTime: 7 min read
 ---
 
@@ -110,7 +110,7 @@ What you installed yourself has a group of its own, **Added by you**.
 | **Core**               | The terminal itself: charts, order book, trade entry, workspaces                                                      |
 | **Pairlens Cloud**     | Instrument discovery, search, symbol logos, news feeds and liquidation data                                           |
 | **Crypto Exchanges**   | The 14 centralized spot venues                                                                                        |
-| **Crypto Futures**     | Binance, KuCoin and Kraken perpetuals, the positions panel, the perps desk, Coinglass Liquidations                    |
+| **Crypto Futures**     | Binance, KuCoin and Kraken perpetuals, the positions panel, the perps desk, Deribit Options, Coinglass Liquidations   |
 | **On-Chain DEX**       | Swap venues, the LI.FI bridge, the Solana RPC provider, DEX data providers, and Pairlens DEX for the on-chain layouts |
 | **Memecoins**          | The keyless launchpad feed and Pairlens Memecoins for the four-column board and the memecoin layouts                  |
 | **Equities**           | Alpaca, and Pairlens Equities for the stock layouts                                                                   |

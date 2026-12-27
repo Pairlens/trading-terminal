@@ -17,10 +17,8 @@ import {
   PaneNotice,
   PaneNoticeButton,
 } from '@/components/panes/pane-notice'
-import { track } from '@/lib/analytics-events'
-import { workspaceAnalyticsKind } from '@/lib/analytics-panels'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
-import { useLayout } from '@/lib/layout/context'
+import { useApplyPreset } from '@/lib/layout/use-apply-preset'
 import { useRoutePresets } from '@/lib/layout/use-route-presets'
 import { useWorkspace } from '@/lib/layout/workspace-context'
 import { workspaceTemplateRegistry } from '@/lib/workspace-store/workspace-template-registry'
@@ -41,7 +39,7 @@ function useOpenBoard(
   section: 'prediction' | 'nft',
 ): { exists: boolean; open: () => void } {
   const navigate = useNavigate()
-  const { dispatch } = useLayout()
+  const applyPreset = useApplyPreset()
   const workspace = useWorkspace()
   const presets = useRoutePresets(workspace)
   const preset = presets[templateId]
@@ -63,14 +61,7 @@ function useOpenBoard(
     exists: Boolean(preset) || registered,
     open: () => {
       if (preset) {
-        track('preset_applied', {
-          preset: templateId,
-          workspace: workspaceAnalyticsKind(workspace.storageKey),
-        })
-        dispatch({
-          type: 'APPLY_PRESET',
-          layout: structuredClone(preset.layout),
-        })
+        applyPreset(templateId, preset)
         return
       }
       if (registered) {

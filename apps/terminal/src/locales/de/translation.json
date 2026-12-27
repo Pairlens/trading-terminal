@@ -2414,13 +2414,87 @@
     "percentOf": "{{current}} % von {{max}} %"
   },
   "webPane": {
-    "placeholder": "URL eingeben...",
-    "go": "Los",
-    "refresh": "Aktualisieren",
-    "emptyTitle": "Gib oben eine URL ein, um eine Website einzubetten",
+    "address": "Adresse oder Suchwörter",
+    "addressHint": "Suche oder Adresse",
     "forward": "Vorwärts",
-    "failedToLoad": "Laden fehlgeschlagen",
-    "viewPaused": "Web-Ansicht pausiert",
+    "reload": "Neu laden",
+    "more": "Mehr",
+    "newPage": "Neue Seite",
+    "openNew": "Weitere Seite öffnen",
+    "sentence": "<site/> <quiet>über</quiet> <subject/>",
+    "followTheChart": "Dem Chart folgen",
+    "followsTheChart": "Folgt dem Chart",
+    "stayOn": "Bei {{name}} bleiben",
+    "staysOn": "Bleibt bei {{name}}",
+    "lookFor": "Suchen nach",
+    "contract": "Contract-Adresse",
+    "nextTo": "Was willst du neben {{name}} sehen?",
+    "nextToAlone": "Was willst du neben deinem Chart sehen?",
+    "otherPlace": "Mehr über {{name}} auf einer anderen Seite",
+    "otherPlaceAlone": "Woanders hingehen",
+    "saved": "Gespeichert",
+    "before": "Hier warst du schon",
+    "hints": {
+      "x": "Die neuesten Beiträge",
+      "reddit": "Was Leute fragen und antworten",
+      "youtube": "Videos dieser Woche",
+      "googleNews": "Schlagzeilen von heute",
+      "tradingview": "Charts von anderen",
+      "stocktwits": "Was Trader sagen",
+      "dexscreener": "Pools, Volumen und Holder",
+      "pumpFun": "Der Coin und seine Kommentare",
+      "coingecko": "Umlauf, Märkte und Links"
+    },
+    "finds": {
+      "x": "Neueste Beiträge",
+      "reddit": "Beiträge und Antworten",
+      "youtube": "Videos",
+      "googleNews": "Nachrichten"
+    },
+    "goTo": "Weiter zu <b>{{address}}</b>",
+    "onSite": "<b>{{words}}</b> auf {{site}}",
+    "onTheWeb": "<b>{{words}}</b> im Web",
+    "ask": "Zu dieser Seite fragen",
+    "askFor": "Lies die Seite, die ich im Web-Panel offen habe ({{address}}). Was steht dort, das für meinen aktuellen Chart wichtig ist?",
+    "save": "Diese Seite speichern",
+    "unsave": "Aus Gespeichert entfernen",
+    "ownWindow": "In eigenem Fenster",
+    "inBrowser": "Im Browser öffnen",
+    "size": "Größe",
+    "fits": "Passend",
+    "smaller": "Kleiner",
+    "bigger": "Größer",
+    "darkPages": "Dunkle Seiten",
+    "forget": "Gespeicherte Website-Daten löschen",
+    "forgetSure": "Zum Löschen noch einmal drücken",
+    "forgetNote": "Du wirst auf allen Websites abgemeldet. Deine Börsen, Schlüssel und Boards liegen woanders.",
+    "forgotten": "Die Websites kennen dich nicht mehr",
+    "notForgotten": "Das hat nicht geklappt. Schließe Pairlens, öffne es wieder und versuche es noch einmal.",
+    "fake": {
+      "title": "Das ist nicht {{brand}}",
+      "body": "Die Adresse sieht nur so aus. Solche Seiten fragen nach deinem Passwort oder deinen Schlüsseln. Pairlens hat sie nicht geöffnet.",
+      "real": "Weiter zu {{address}}",
+      "anyway": "Trotzdem öffnen"
+    },
+    "failed": "Diese Seite wurde nicht geöffnet",
+    "failedBody": "Prüfe die Adresse und deine Verbindung.",
+    "onThisPage": "Auf dieser Seite",
+    "onTheChartNow": "Gerade im Chart",
+    "putOnTheChart": "{{name}} im Chart öffnen",
+    "moreCoins": "{{count}} weitere",
+    "mark": "Im Chart zeigen, wann jeder Beitrag geschrieben wurde",
+    "written": "Geschrieben {{time}}",
+    "toCorner": "In der Ecke weiterschauen",
+    "corner": "Video in der Ecke",
+    "backToBoard": "Zurück zum Board",
+    "stopVideo": "Video stoppen",
+    "inCorner": "Läuft in der Ecke",
+    "inWindow": "Diese Seite hat ein eigenes Fenster",
+    "bringBack": "Zurückholen",
+    "staysOnTop": "Bleibt im Vordergrund",
+    "goesUnder": "Kann verdeckt werden",
+    "fileSaved": "{{name}} liegt in deinen Downloads",
+    "fileNotSaved": "{{name}} konnte nicht heruntergeladen werden",
     "desktopOnlyTitle": "Das Web-Panel braucht die Desktop-App",
     "desktopOnlyDescription": "Die meisten Seiten lassen sich nicht in einem Browser-Tab öffnen. Die Desktop-App gibt dieser ein echtes Fenster, direkt hier in deinem Layout."
   },
@@ -2484,7 +2558,7 @@
     "social": "Social",
     "risk": "Risiko",
     "symbolNews": "Symbol-News",
-    "web": "Web-Panel",
+    "web": "Web",
     "liquidityHeatmap": "Liquiditäts-Heatmap",
     "recentTickers": "Zuletzt angesehene Ticker",
     "empty": "Leer",
@@ -2558,7 +2632,15 @@
     "memeLegendary": "Legendär",
     "memeTokenStats": "Token-Statistik",
     "memeFlow": "Kauf-/Verkaufsfluss",
-    "memeSafety": "Token-Sicherheit"
+    "memeSafety": "Token-Sicherheit",
+    "timeframes": "Zeitebenen",
+    "bigTrades": "Große Trades",
+    "seasonality": "Saisonalität",
+    "correlation": "Gleichlauf",
+    "priceAlerts": "Kursalarme",
+    "notes": "Notizen",
+    "positionSize": "Positionsgröße",
+    "expectedMove": "Erwartete Bewegung"
   },
   "paneDescriptions": {
     "markets": "Durchsuche alle verfügbaren Handelspaare über alle Exchanges hinweg",
@@ -2580,7 +2662,7 @@
     "social": "Social-Stimmung und Community-Aktivität für ein Paar",
     "risk": "Portfolio-Risikokennzahlen und Guardrail-Konfiguration",
     "symbolNews": "News und Stimmungsanalyse für das aktive Handelspaar",
-    "web": "Bette jede beliebige Website als Panel in deinem Workspace ein",
+    "web": "X, Reddit, YouTube oder jede andere Website, passend zu deinem Chart",
     "liquidityHeatmap": "Orderbuch-Liquiditäts-Heatmap, die die Tiefe über Preisniveaus im Zeitverlauf zeigt",
     "recentTickers": "Zuletzt angesehene Paare mit Live-Kursen zum schnellen Wechseln",
     "events": "Ereignisse der Prognosemärkte durchsuchen und den Chart eines Ergebnisses öffnen",
@@ -2653,7 +2735,15 @@
     "memeLegendary": "Memecoins mit hoher Marktkapitalisierung über alle Chains, nach Marktkapitalisierung sortiert.",
     "memeTokenStats": "Marktkapitalisierung, FDV, Liquidität, Holder und Bonding-Curve-Fortschritt des aktiven Tokens.",
     "memeFlow": "Käufe gegen Verkäufe über vier Zeiträume, mit der Bewegung und dem gehandelten Volumen dahinter.",
-    "memeSafety": "Mint- und Freeze-Authority, Holder-Konzentration und die Historie des Deployers."
+    "memeSafety": "Mint- und Freeze-Authority, Holder-Konzentration und die Historie des Deployers.",
+    "timeframes": "Geht es rauf oder runter? Trend und RSI auf sechs Zeitebenen zugleich, von 5 Minuten bis zu einer Woche",
+    "bigTrades": "Nur die Trades, die für dieses Paar groß sind, von den aktivsten Börsen zugleich, und auf welcher Seite sie stehen",
+    "seasonality": "Was dieser Monat, dieser Wochentag oder diese Stunde sonst macht, Jahr für Jahr gezählt",
+    "correlation": "Ob die Coins, die du hältst oder beobachtest, mehrere Wetten sind oder dieselbe, aus den letzten 30 Tagen",
+    "priceAlerts": "Die Alarme dieses Paars, jeder in seinem Abstand zum Kurs. Tippe eine Zahl für einen neuen",
+    "notes": "Schreib auf, was du über ein Paar denkst, und sieh, was der Kurs danach gemacht hat",
+    "positionSize": "Sag, wie viel du verlieren darfst, zieh den Stop, und du siehst, wie viel du kaufen kannst",
+    "expectedMove": "Wie weit der Kurs bis zu einem Tag kommen kann, nach dem, was auf Deribit für Optionen gezahlt wird"
   },
   "venueLadder": {
     "emptyTitle": "Keine Börse zum Vergleichen",
@@ -2838,6 +2928,10 @@
     "aiResearch": "KI & Research"
   },
   "addPaneDialog": {
+    "websitesNextTo": "Eine Website neben {{name}}",
+    "websites": "Eine Website",
+    "anyAddress": "Jede andere Adresse",
+    "searchWithWebsites": "Panel oder Website finden",
     "sampleData": "Beispieldaten, kein Live-Panel.",
     "alreadyOnBoard": "Bereits in diesem Workspace.",
     "desktopOnlyDetail": "Funktioniert nur in der Desktop-App.",
@@ -2856,7 +2950,7 @@
   "layout": {
     "workspaces": "Workspaces",
     "panes": "Panels",
-    "presets": "Voreinstellungen",
+    "presets": "Fertige Boards",
     "browseStore": "Workspace Store durchsuchen",
     "workspaceStore": "Workspace Store",
     "browseStoreSubtitle": "Fertige Layouts",
@@ -2872,8 +2966,6 @@
     "gridRight": "Rechts",
     "gridAbove": "Oben",
     "gridBelow": "Unten",
-    "resetConfirmTitle": "Auf Standard zurücksetzen",
-    "resetConfirmDescription": "Dadurch wird dein aktuelles Layout durch die Standardvoreinstellung ersetzt. Jede benutzerdefinierte Anordnung geht verloren.",
     "emptyPlaceholder": "Füg ein Panel hinzu",
     "searchPairs": "Paare suchen...",
     "searchPanes": "Panels suchen",
@@ -3448,6 +3540,10 @@
       "local-inference": {
         "title": "Lokales oder eigenes Modell",
         "description": "Ein Modell auf deinem eigenen Rechner (Ollama, LM Studio) oder jeder OpenAI-kompatible Server. Nichts verlässt das Gerät, außer die eingetragene Adresse zeigt woandershin."
+      },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "Was Optionen auf BTC, ETH, SOL, XRP, HYPE, TRX und AVAX über die nächsten Tage sagen: wie weit sich der Kurs voraussichtlich bewegt und wie viel für Absicherung gezahlt wird. Speist das Panel Erwartete Bewegung, liest öffentliche Zahlen und braucht keinen Schlüssel."
       }
     },
     "families": {
@@ -4356,258 +4452,224 @@
     "mineSub": "Von dir geteilte Workspaces",
     "noResultsTitle": "Keine Treffer",
     "templates": {
-      "ai-research-desk": {
-        "name": "KI-Research-Desk",
-        "tagline": "Ein Chart, flankiert von Symbol-News und globalem News-Ticker.",
-        "description": "Kombiniere einen Chart mit dem Symbol-News-Feed und dem globalen News-Ticker, für katalysatorgetriebenes Trading, bei dem die Story genauso zählt wie der Ticker. Der KI-Assistent sitzt im Dock und ist deshalb auch hier zur Hand, ohne eine Spalte zu belegen."
-      },
-      "chart-analysis": {
-        "name": "Chart-Analyse",
-        "tagline": "Chart und Daten links, Ausführung rechts.",
-        "description": "Eine studienorientierte Aufteilung: Chart, Daten und Risiko links; Orderbuch und Order-Ticket rechts.",
-        "menuLabel": "Analyse"
-      },
-      "chart-focus": {
-        "name": "Chart-Fokus",
-        "tagline": "Ein großer Chart mit Daten in Reitern darunter.",
-        "description": "Ein einspaltiges Layout, das dem Chart maximalen Platz gibt, mit Positionen, Daten-Log und Order-Ticket in einer Reiterleiste darunter.",
-        "menuLabel": "Chart-Fokus"
-      },
       "classic-terminal": {
         "name": "Spot-Ausführung",
-        "tagline": "Bestes Geld und Brief über jede verbundene Börse.",
-        "description": "Das Standard-Layout für Spot: Chart mit dem Trade-Ticker und Positionen darunter, und eine Spalte, angeführt von der Multi-Börsen-Ladder über Orderbuch und Ticket.",
-        "menuLabel": "Standard"
+        "menuLabel": "Standard",
+        "tagline": "Chart, Orderbuch und Ticket, die günstigste Börse zuerst.",
+        "description": "Das Standard-Layout für Spot: Chart mit dem Trade-Ticker und Positionen darunter, und eine Spalte, angeführt von der Multi-Börsen-Ladder über Orderbuch und Ticket."
       },
-      "command-center": {
-        "name": "4K-Kommandozentrale",
-        "tagline": "Die vollständige Kommandozentrale für ein 4K-Display.",
-        "description": "Alles auf dem Bildschirm für einen 4K-Monitor: Orderbuch und Paar-Infos, Chart mit Risikoleiste, Positionen über den News zum Paar, sowie eine Spalte mit dem Order-Ticket."
+      "scalpers-cockpit": {
+        "name": "Scalping",
+        "tagline": "Das Orderbuch von oben bis unten, die Trades unter dem Ticket.",
+        "description": "Für Trades, die Minuten dauern. Das Orderbuch hat eine ganze Spalte, du siehst also viel mehr davon, und die Trades laufen direkt unter dem Ticket, wo du beim Kaufen ohnehin hinschaust."
+      },
+      "swing-overview": {
+        "name": "Swing-Trading",
+        "tagline": "Alles, was du brauchst, um eine Woche dabeizubleiben.",
+        "description": "Der Chart, die Zahlen hinter dem Coin, wohin jede Zeitebene zeigt und was über ihn geschrieben wird. Über dem Ticket steht, wie viel du kaufen kannst, damit ein Irrtum so viel kostet, wie du festlegst. Ein Orderbuch fehlt mit Absicht: Für einen Trade über Tage ist es meist nur Rauschen."
+      },
+      "order-flow": {
+        "name": "Orderflow",
+        "tagline": "Wo die großen Orders warten und wer sie bedient.",
+        "description": "Die Liquiditäts-Heatmap unter dem Chart zeigt, wo große Orders gestanden haben. Daneben zeigen Markttiefe und Orderbuch, was jetzt da ist, und die großen Trades von bis zu acht Börsen, wer es sich holt."
       },
       "cross-venue-desk": {
-        "name": "Multi-Börsen-Desk",
-        "tagline": "Ein Paar, alle Börsen, der beste Preis ganz oben.",
-        "description": "Rund um das Preisvergleich-Panel gebaut: das aktive Paar auf jeder Börse, die es listet, nach Preis sortiert, sodass die beste Ausführung in der obersten Zeile steht. Daneben ein Chart und der Trade-Ticker, dazu Orderbuch und Order-Ticket, um die Differenz sofort zu handeln."
+        "name": "Bester Preis",
+        "tagline": "Ein Coin an jeder Börse, die günstigste zuerst.",
+        "description": "Dasselbe Paar an jeder Börse, die es listet, live und nach Preis sortiert. Klick auf eine Zeile, und Chart, Orderbuch und Ticket wechseln zu dieser Börse."
       },
-      "day-trader-pro": {
-        "name": "Day Trader Pro",
-        "tagline": "Scanne, verfolge den Chart und trade die Intraday-Session.",
-        "description": "Ein ausgewogenes dreispaltiges Setup: ein Markt-Scanner links, ein großer Chart in der Mitte und rechts ein Orderbuch mit Order-Ticket und offenen Positionen. Das Arbeitspferd für aktiven Krypto-Handel."
+      "news-trading": {
+        "name": "News-Trading",
+        "tagline": "Erst die Schlagzeilen, der Chart direkt daneben.",
+        "description": "Was gerade über diesen Coin erschienen ist, darunter die Wirtschaftsdaten, die heute noch kommen. Der Chart steht daneben, und Orderbuch und Ticket sind bereit, wenn eine Schlagzeile einschlägt."
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "On-Chain-Charts, Swaps und das Live-Tape.",
-        "description": "Gebaut für die On-Chain-Jagd: ein Chart mit Swap-Ticket, jeder Trade im Pool, sobald er bestätigt ist, und die Paare, die du zuletzt angesehen hast. Route Swaps über einen DEX-Connector wie Jupiter."
+      "chart-and-x": {
+        "name": "Chart und X",
+        "tagline": "X neben dem Chart, zu dem, was du gerade handelst.",
+        "description": "X öffnet sich zu dem Paar, das du ansiehst, und wechselt mit ihm. So liest du, was die Leute sagen, während du siehst, was der Preis macht. Orderbuch und Ticket bleiben rechts. Jede andere Website geht auch."
       },
-      "dex-terminal": {
-        "name": "DEX-Terminal",
-        "tagline": "On-Chain handeln, ohne falsches Orderbuch.",
-        "description": "Das Standard-Layout für On-Chain: ein Chart über Pool-Statistiken, der On-Chain-Trade-Ticker daneben, und ein Swap-Ticket über der Aggregator-Route, sodass Slippage eine benannte Ursache hat. Es gibt keine Orderbuch-Spalte: die vom Pool gestellte Tiefe ist synthetisch und wird deshalb nicht gezeigt.",
-        "menuLabel": "Standard"
+      "three-timeframes": {
+        "name": "Drei Zeitrahmen",
+        "tagline": "Der Tag, vier Stunden und dein eigener Chart.",
+        "description": "Derselbe Markt dreimal. Tag und vier Stunden stehen links, der große Chart ist deiner, mit deinem Zeitrahmen und deinen Zeichnungen. Wechsle das Paar, und alle drei ziehen mit."
       },
       "dual-charts": {
         "name": "Zwei Charts",
-        "tagline": "Zwei Charts nebeneinander.",
-        "description": "Zwei unabhängige Chart-Panels nebeneinander. Jedes behält seinen eigenen Markt, Zeitrahmen und Chart-Typ. Lege pro Panel über dessen Paar-Auswahl ein anderes Paar fest.",
-        "menuLabel": "Zwei Charts"
-      },
-      "equities-desk": {
-        "name": "Aktien-Desk",
-        "tagline": "Handle Aktien mit Scanner, Chart und Positionen.",
-        "description": "Ein Layout für den Aktienhandel: der Markt-Scanner, ein Chart, offene Positionen und der News-Ticker. Verbinde das Alpaca-Broker-Plugin, um US-Aktien zu streamen und Orders zu routen."
-      },
-      "equities-terminal": {
-        "name": "Aktien-Terminal",
-        "tagline": "Die Marktuhr über dem Chart, Level 1 über dem Ticket.",
-        "description": "Das Standard-Layout für Aktien: die Marktuhr führt, dann der Chart mit Time and Sales und Positionen darunter, und eine Spalte mit Level-1-Kursen über dem Ticket und dem Symbol-News-Ticker. Außerhalb der regulären Handelszeiten zeigt die Uhr das an, und das Ticket wird nur-Limit.",
-        "menuLabel": "Standard"
-      },
-      "home-pulse": {
-        "name": "Spot-Discovery",
-        "tagline": "Startet mit dem, was sich bewegt hat, und warum.",
-        "description": "Das Spot-Startboard: links Marktpuls, Fear & Greed und die Sektoren, in der Mitte die Movers, rechts deine Watchlist über den News. Alles darauf funktioniert ohne Konto.",
-        "menuLabel": "Standard"
-      },
-      "laptop-focus": {
-        "name": "Laptop-Fokus",
-        "tagline": "Vertikales einspaltiges Layout, abgestimmt auf Laptops.",
-        "description": "Ein kompaktes, vertikales Layout für Laptop-Bildschirme: Chart oben, eine Daten-Reiterleiste und eine schlanke Risikoleiste."
-      },
-      "laptop-split": {
-        "name": "Laptop-Split",
-        "tagline": "Chart und Daten links, Ticket rechts, passend für Laptops.",
-        "description": "Eine zweispaltige Aufteilung für Laptops: Chart, Positionen und Risiko links, das Order-Ticket rechts."
-      },
-      "market-discovery": {
-        "name": "Marktentdeckung",
-        "tagline": "Finde, was sich bewegt, bevor du einsteigst.",
-        "description": "Ein reines Discovery-Board: der Markt-Scanner, die Top-Movers, eine Sektor-Heatmap, deine Watchlist und der Angst-&-Gier-Indikator. Kein Chart, kein Ticket, nur zum Aufspüren des nächsten Setups."
-      },
-      "markets-board": {
-        "name": "Märkte-Board",
-        "tagline": "Nur der Markt-Scanner, im Vollbild.",
-        "description": "Der Markt-Scanner in voller Breite, der einfachste Weg, jedes handelbare Paar zu durchsuchen und zu sortieren.",
-        "menuLabel": "Märkte"
-      },
-      "markets-overview": {
-        "name": "Märkte-Überblick",
-        "tagline": "Scanner neben deinen Movern und deiner Watchlist.",
-        "description": "Der Markt-Scanner neben den Top-Movern und deiner Watchlist, eine ausgewogene Basis, um Setups zu finden und zu verfolgen.",
-        "menuLabel": "Überblick"
-      },
-      "news-board": {
-        "name": "News-Board",
-        "tagline": "Märkte neben Movern und dem News-Feed.",
-        "description": "Der Markt-Scanner neben den Top-Movern und dem Live-News-Feed, eine Basis für katalysatorgetriebenes Trading.",
-        "menuLabel": "News"
-      },
-      "perps-terminal": {
-        "name": "Perps-Terminal",
-        "tagline": "Das Futures-Setup: Positionen mit Mark-Preis und Liquidation.",
-        "description": "Das Standard-Layout für Perpetual Futures: ein großer Chart, darunter mit Reitern die Trades, offene Kontrakte (Einstieg, Mark-Preis, Liquidation) und Marktdaten, rechts ein Orderbuch über einem Order-Ticket mit Hebel.",
-        "menuLabel": "Standard"
-      },
-      "portfolio-command": {
-        "name": "Portfolio-Steuerung",
-        "tagline": "Guthaben, Positionen und Risiko auf einen Blick.",
-        "description": "Ein kontozentriertes Cockpit: deine Portfolio-Aufschlüsselung, offene Positionen, laufende Risiko-Guardrails und eine Watchlist, um den Rest deines Bestands im Blick zu behalten. Für die Verwaltung dessen, was du bereits hältst."
-      },
-      "prediction-terminal": {
-        "name": "Prognose-Terminal",
-        "tagline": "Erst die Frage, dann die Quote.",
-        "description": "Das Standard-Layout für Prognosemärkte: der Event-Header über einem Wahrscheinlichkeits-Chart, mit den Schlagzeilen, die ihn bewegt haben, darunter, das Orderbuch und ein Ticket, das maximale Auszahlung und maximalen Verlust nennt, bevor du einsetzt, und die benachbarten Ergebnisse rechts.",
-        "menuLabel": "Standard"
-      },
-      "prediction-discovery": {
-        "name": "Prognose-Discovery",
-        "tagline": "Durchsuche laufende Event-Märkte statt einer Paarliste.",
-        "description": "Ein Startboard, gebaut für Event-Kontrakte: Kategorien über dem, was als Nächstes abgerechnet wird, das Event-Board in der Mitte und die Krypto-Fenster Auf/Ab über den größten Quotenbewegungen. Installiere eine Prognosebörse wie Kalshi oder Polymarket, um es zu füllen.",
-        "menuLabel": "Standard"
+        "tagline": "Zwei Märkte nebeneinander.",
+        "description": "Zwei Charts, die nichts miteinander zu tun haben: Jeder behält seinen Markt, seinen Zeitrahmen und seine Zeichnungen. Klick auf das Paar in einem Chart, um es zu ändern."
       },
       "quad-charts": {
         "name": "Vier Charts",
-        "tagline": "Ein 2×2-Raster aus Charts.",
-        "description": "Vier unabhängige Charts in einem 2×2-Raster, ein vollständiges Multi-Chart-Cockpit, um mehrere Märkte gleichzeitig zu verfolgen.",
-        "menuLabel": "Vier Charts"
+        "tagline": "Vier Märkte auf einmal.",
+        "description": "Vier Charts im Raster, jeder mit eigenem Markt, Zeitrahmen und eigenen Zeichnungen. Gut, um im Blick zu behalten, was du verfolgst, während du woanders arbeitest."
       },
-      "quant-signals": {
-        "name": "Quant-Signale",
-        "tagline": "Daten-Log, Heatmap und Risiko für signalgetriebenes Trading.",
-        "description": "Ein datenorientiertes Setup: ein Chart gepaart mit dem rohen Daten-Log, einer Liquiditäts-Heatmap, laufendem Risikostatus und dem Markt-Scanner. Für Trader, die den Ticker als Zahlen lesen, nicht als Kerzen."
+      "chart-focus": {
+        "name": "Nur der Chart",
+        "tagline": "Ein Chart, das ganze Fenster.",
+        "description": "Zum Zeichnen, zum Nachdenken oder zum Bildschirmteilen. Hier ist nichts außer dem Chart."
       },
-      "scalpers-cockpit": {
-        "name": "Scalper-Cockpit",
-        "tagline": "Chart, Orderbuch und Ein-Klick-Einstieg. Sonst nichts.",
-        "description": "Ein minimalistisches zweispaltiges Cockpit für schnelle Ausführung: ein Chart neben einem Live-Orderbuch, der Markttiefe und einem Order-Ticket. Für Tempo auf einem einzigen Bildschirm gebaut."
+      "bitcoin": {
+        "name": "Bitcoin von allen Seiten",
+        "tagline": "Der Coin, der Perp, die Liquidationen und die Wetten.",
+        "description": "Ein Markt, fünfmal gelesen. Der Spot-Chart, was es kostet, den Perp zu halten, wo gehebelte Trader rausgeflogen sind, worauf die Leute für die nächsten Minuten wetten und wie weit sich der Preis laut Optionen bewegen dürfte. Daneben die News und ein Ticket."
+      },
+      "home-pulse": {
+        "name": "Spot-Discovery",
+        "menuLabel": "Standard",
+        "tagline": "Startet mit dem, was sich bewegt hat, und warum.",
+        "description": "Das Spot-Startboard: links Marktpuls, Fear & Greed und die Sektoren, in der Mitte die Movers, rechts deine Watchlist über den News. Alles darauf funktioniert ohne Konto."
+      },
+      "all-markets": {
+        "name": "Alle Märkte",
+        "tagline": "Was sich heute bewegt hat, egal was.",
+        "description": "Eine Seite für alles, was das Terminal liest: die Coins, die sich bewegt haben, die Perps, die am meisten zahlen, die Quoten, die sich verschoben haben, die Memecoins kurz vor der Graduierung und die News dahinter."
+      },
+      "portfolio-command": {
+        "name": "Mein Geld",
+        "tagline": "Erst was du hast, dann was du kaufen könntest.",
+        "description": "Alles, was du auf deinen verbundenen Konten hältst, zusammengezählt. Daneben deine offenen Positionen, deine Limits für den Tag und wie viele verschiedene Wetten das alles in Wahrheit ist."
+      },
+      "markets-board": {
+        "name": "Scanner",
+        "tagline": "Jeder Markt, bereit zum Filtern.",
+        "description": "Die ganze Liste der Märkte von allen Börsen, die du nutzt, mit Suche, Filtern und Sortierung. Deine Watchlist und die zuletzt geöffneten Paare bleiben daneben."
       },
       "sector-analysis": {
-        "name": "Sektor-Analyse",
-        "tagline": "Scanner, Heatmap, Movers und Watchlist.",
-        "description": "Ein Discovery-Board mit einer Sektor-Heatmap in der Mitte: Scanner links, Heatmap in der Mitte, und Movers über deiner Watchlist rechts.",
-        "menuLabel": "Analyse"
+        "name": "Marktkarte",
+        "tagline": "Der ganze Markt in einem Bild.",
+        "description": "Jeder Coin ist eine Kachel: groß, wenn er viel wert ist, und in der Farbe seines Tages. Darunter die Sektoren, rechts die Gewinner und die Verlierer."
       },
-      "swing-overview": {
-        "name": "Swing-Überblick",
-        "tagline": "Trendkontext mit Watchlist und den Movern.",
-        "description": "Ein ruhigeres Layout für mehrtägige Positionen: ein großer Chart neben deiner Watchlist, den Top-Movern und den Paar-Fundamentaldaten. Genug Kontext, um eine Swing-Position zu bemessen, ohne das Rauschen eines Ausführungs-Setups."
+      "news-board": {
+        "name": "News",
+        "tagline": "Was passiert ist und was gleich passiert.",
+        "description": "Die News als Seite zum Lesen, daneben der Wirtschaftskalender, damit dich kein Termin überrascht, und deine Watchlist, um zu sehen, was es bewirkt hat."
       },
-      "trading": {
-        "name": "Trading",
-        "tagline": "Orderbuch und Ticket neben einem Chart über die volle Höhe.",
-        "description": "Ein zweispaltiges Ausführungs-Setup: Orderbuch über dem Order-Ticket links, daneben der Chart mit Positionen und Risiko über die restliche Breite.",
-        "menuLabel": "Trading"
-      },
-      "triple-charts": {
-        "name": "Drei Charts",
-        "tagline": "Ein großer Chart mit zwei gestapelten daneben.",
-        "description": "Ein großer Hauptchart mit zwei kleineren, gestapelten Charts rechts daneben, jeder unabhängig, um ein Leitpaar gegen zwei andere zu beobachten.",
-        "menuLabel": "Drei Charts"
-      },
-      "ultrawide-dashboard": {
-        "name": "Ultrawide-Dashboard",
-        "tagline": "Jedes Panel verteilt über einen Ultrawide-Monitor.",
-        "description": "Ein vierspaltiges Dashboard für Ultrawide-Displays: Orderbuch, Chart mit Risiko, Positionen und Daten-Log, sowie eine Spalte mit dem Order-Ticket."
-      },
-      "ultrawide-trading": {
-        "name": "Ultrawide Trading",
-        "tagline": "Orderbuch, Tiefe, Chart und Ausführung über die gesamte Breite.",
-        "description": "Ein Ultrawide-Ausführungslayout: Orderbuch und Markttiefe links, Chart mit Positionen in der Mitte, das Order-Ticket rechts."
-      },
-      "ultrawide-trading-floor": {
-        "name": "Ultrawide-Handelsparkett",
-        "tagline": "Alles, überall, für den großen Bildschirm.",
-        "description": "Eine vierspaltige Kommandozentrale, die einen Ultrawide- oder zweiten Monitor ausfüllt: Scanner, Chart, Orderbuch und Tiefe, sowie ein Order-Ticket über deinen offenen Positionen. Das maximalistische Layout."
+      "perps-terminal": {
+        "name": "Perps-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Chart, Orderbuch und ein Ticket mit Hebel.",
+        "description": "Das Standard-Layout für Perpetual Futures: ein großer Chart, darunter mit Reitern die Trades, offene Kontrakte (Einstieg, Mark-Preis, Liquidation) und Marktdaten, rechts ein Orderbuch über einem Order-Ticket mit Hebel."
       },
       "perps-discovery": {
         "name": "Perps-Discovery",
-        "tagline": "Scanne nach Carry-Kosten, nicht nach Preis.",
-        "description": "Das Futures-Startboard: die Funding-Matrix nimmt die breite Seite ein, daneben stehen die Funding-Extreme, die offenen Positionen und der Basis-Monitor. Es rankt Perps danach, was das Halten kostet, die Frage, die ein Preis-Scanner nie beantwortet.",
-        "menuLabel": "Standard"
+        "menuLabel": "Standard",
+        "tagline": "Was es kostet, jeden Perp zu halten.",
+        "description": "Das Futures-Startboard: die Funding-Matrix nimmt die breite Seite ein, daneben stehen die Funding-Extreme, die offenen Positionen und der Basis-Monitor. Es rankt Perps danach, was das Halten kostet, die Frage, die ein Preis-Scanner nie beantwortet."
+      },
+      "perps-scalping": {
+        "name": "Perps-Scalping",
+        "menuLabel": "Scalping",
+        "tagline": "Orderbuch und Trades, von oben bis unten.",
+        "description": "Für Trades, die Minuten dauern. Das Orderbuch hat eine eigene Spalte, das Ticket steht über den Trades, und über dem Chart läuft der Countdown bis zur nächsten Funding-Zahlung."
+      },
+      "perps-carry": {
+        "name": "Funding",
+        "tagline": "Was das Halten bringt, hier und anderswo.",
+        "description": "Für einen Perp, den du halten willst. Die nächste Zahlung, die aktuelle Rate und was deine Größe zahlt oder verdient, stehen über dem Chart. Daneben die Kontrakte, die am meisten und am wenigsten zahlen, und wie weit jeder Perp vom Spot-Preis weg ist."
+      },
+      "perps-risk": {
+        "name": "Liquidationen",
+        "tagline": "Wo andere rausgeflogen sind, und deine eigenen Limits.",
+        "description": "Die Liquidations-Map nimmt den Platz des Charts ein: die Kerzen, darüber jeder erzwungene Ausstieg der letzten Tage. Daneben stehen deine Margin und deine Limits, und die Limits kannst du gleich dort ändern."
+      },
+      "dex-terminal": {
+        "name": "DEX-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Chart, Pool und Swap. Kein erfundenes Orderbuch.",
+        "description": "Das Standard-Layout für On-Chain: ein Chart über Pool-Statistiken, der On-Chain-Trade-Ticker daneben, und ein Swap-Ticket über der Aggregator-Route, sodass Slippage eine benannte Ursache hat. Es gibt keine Orderbuch-Spalte: die vom Pool gestellte Tiefe ist synthetisch und wird deshalb nicht gezeigt."
       },
       "dex-discovery": {
         "name": "DEX-Discovery",
+        "menuLabel": "Standard",
         "tagline": "Wähle die Chain, dann den Pool.",
-        "description": "Das On-Chain-Startboard: eine Chain-Spalte mit Gas und Liquidität, Pools gerankt nach Volumen gegen Liquidität über dem Flow-Chart, und der gewählte Pool rechts, einen Klick von seinem Chart und einem Swap entfernt. Chains, für die du keinen Connector hast, erscheinen nie.",
-        "menuLabel": "Standard"
-      },
-      "equities-discovery": {
-        "name": "Aktien-Discovery",
-        "tagline": "Der Handelstag, nach dem Kalender, der ihn steuert.",
-        "description": "Das Aktien-Startboard: wo die Sitzung gerade steht, wer wann berichtet, und welche Makro-Veröffentlichungen anstehen, mit den Movers und dem News-Ticker daneben. Die Uhr kommt aus dem Broker-Kalender, sodass Feiertage und halbe Handelstage stimmen.",
-        "menuLabel": "Standard"
-      },
-      "spot-research": {
-        "name": "Spot Research",
-        "tagline": "Ein Grund vor dem Ticket.",
-        "description": "Für Positionen, die länger als eine Sitzung gehalten werden: Chart über dem Paar-Dossier, der eigene News-Ticker des Paars daneben, und ein in der Kurswährung bemessenes Ticket über seinen Sektor-Peers. Kein Orderbuch, also öffnet sich kein Tiefen-Stream.",
-        "menuLabel": "Research"
-      },
-      "perps-carry": {
-        "name": "Perps-Carry",
-        "tagline": "Was dich der nächste Funding-Termin kostet.",
-        "description": "Für einen Perp, den du halten willst: die Funding-Leiste über dem Chart mit dem Countdown, der aktuellen und der erwarteten Rate und was deine Position zahlt oder verdient, offene Kontrakte darunter, und das Orderbuch über einem Ticket mit Hebel.",
-        "menuLabel": "Carry"
-      },
-      "perps-risk": {
-        "name": "Perps-Risiko",
-        "tagline": "Wo die Position stirbt, und die Limits, die sie stoppen.",
-        "description": "Dasselbe Paar gelesen als Exposure: der Chart über einer Liquidations-Map, Margin-Gesundheit über deinen Guardrails, und das Ticket rechts. Die Limits sind direkt editierbar, sodass eine Größenbegrenzung dort angepasst wird, wo der Trade passiert, statt in den Einstellungen.",
-        "menuLabel": "Risiko"
+        "description": "Wähle eine Chain und sieh ihre Pools als Karte: groß, wenn viel gehandelt wird, und in der Farbe ihres Tages. Klick auf einen, und daneben stehen seine Zahlen und das Geld, das durch ihn fließt, einen Klick von Chart und Swap entfernt."
       },
       "dex-liquidity": {
         "name": "DEX-Liquidität",
+        "menuLabel": "Liquidität",
         "tagline": "Deine Range, deine Gebühren, dein Impermanent Loss.",
-        "description": "Die LP-Seite eines Pools: der Chart mit deiner Range darauf, angefallene Gebühren und die daraus folgende APR, Zeit in der Range, und Impermanent Loss gemessen gegen einfaches Halten. Der Range-Editor sitzt daneben, sodass eine Position rebalanciert wird, ohne den Chart zu verlassen.",
-        "menuLabel": "Liquidität"
+        "description": "Die LP-Seite eines Pools: der Chart mit deiner Range darauf, angefallene Gebühren und die daraus folgende APR, Zeit in der Range, und Impermanent Loss gemessen gegen einfaches Halten. Der Range-Editor sitzt daneben, sodass eine Position rebalanciert wird, ohne den Chart zu verlassen."
       },
       "dex-cross-chain": {
         "name": "DEX Cross-Chain",
+        "menuLabel": "Cross-Chain",
         "tagline": "Derselbe Token, jede Chain, Gas inklusive.",
-        "description": "Ein Board für den Wechsel zwischen Chains: die Chain-Ladder bepreist den Token überall mit Gas eingerechnet in die Summe, die Bridge-Route nennt ihre Gebühr und wie lange es dauert, und noch bestätigende Transfers stehen daneben mit ihrer aktuellen Phase.",
-        "menuLabel": "Cross-Chain"
+        "description": "Ein Board für den Wechsel zwischen Chains: die Chain-Ladder bepreist den Token überall mit Gas eingerechnet in die Summe, die Bridge-Route nennt ihre Gebühr und wie lange es dauert, und noch bestätigende Transfers stehen daneben mit ihrer aktuellen Phase."
+      },
+      "memecoin-discovery": {
+        "name": "Memecoin-Discovery",
+        "menuLabel": "Standard",
+        "tagline": "Neu, kurz vor der Graduierung, graduiert und die Großen.",
+        "description": "Das Launchpad-Board: in der letzten Stunde gemintet, auf der Bonding-Curve nach oben mit dem Fortschritt bis zur Graduierungsschwelle, in einen echten Pool migriert, und die Large Caps, die ihren Zyklus überlebt haben. Jede Zeile trägt Marktkapitalisierung, Liquidität und Käufe gegen Verkäufe, und ein Klick öffnet ihren Chart und ein Swap-Ticket."
+      },
+      "memecoin-terminal": {
+        "name": "Memecoin-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Der Chart, wer kauft und wer noch neue Coins prägen kann.",
+        "description": "Der Chart über den Trades dieses Coins. Daneben seine Zahlen, was die Sicherheitsprüfung über den Ersteller sagt, und der Pool, in dem er gehandelt wird. Rechts das Ticket, darunter deine Positionen. Ein Orderbuch gibt es nicht, weil diese Coins keins haben."
+      },
+      "memecoin-sniper": {
+        "name": "Memecoin-Sniper",
+        "menuLabel": "Sniper",
+        "tagline": "Neue Coins links, das Ticket rechts.",
+        "description": "Gebaut, um Launches zu handeln: neue Mints und die Graduierungsleiter bleiben auf dem Schirm, während Chart, Fluss-Streifen und Swap-Ticket den Rest füllen. Das Sicherheitspanel sitzt unter dem Ticket, weil die Mint-Authority das Letzte ist, was sich vor einer Order zu prüfen lohnt."
+      },
+      "memecoin-social": {
+        "name": "Memecoins und X",
+        "tagline": "Was die Leute sagen, neben dem, was der Preis macht.",
+        "description": "X öffnet sich zu dem Coin, den du ansiehst, und wechselt mit ihm, direkt neben dem Chart. Ticket und Sicherheitsprüfung bleiben griffbereit. So kannst du lesen, prüfen und kaufen, ohne das Fenster zu verlassen."
+      },
+      "equities-terminal": {
+        "name": "Aktien-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Der Chart, der Handelstag und das Ticket.",
+        "description": "Das Standard-Layout für Aktien: die Marktuhr führt, dann der Chart mit Time and Sales und Positionen darunter, und eine Spalte mit Level-1-Kursen über dem Ticket und dem Symbol-News-Ticker. Außerhalb der regulären Handelszeiten zeigt die Uhr das an, und das Ticket wird nur-Limit."
+      },
+      "equities-news": {
+        "name": "News und Quartalszahlen",
+        "tagline": "Wer Zahlen vorlegt und was das mit dem Preis gemacht hat.",
+        "description": "Zum Handeln nach Kalender. Links die News zu dieser Aktie und wer als Nächstes Zahlen vorlegt, in der Mitte der Chart über den Wirtschaftsdaten des Tages, rechts das Ticket."
+      },
+      "equities-discovery": {
+        "name": "Aktien-Discovery",
+        "menuLabel": "Standard",
+        "tagline": "Wer Zahlen vorlegt, was ansteht und was sich bewegt hat.",
+        "description": "Das Aktien-Startboard: wo die Sitzung gerade steht, wer wann berichtet, und welche Makro-Veröffentlichungen anstehen, mit den Movers und dem News-Ticker daneben. Die Uhr kommt aus dem Broker-Kalender, sodass Feiertage und halbe Handelstage stimmen."
       },
       "equities-company": {
         "name": "Aktien-Unternehmen",
+        "menuLabel": "Unternehmen",
         "tagline": "Das Geschäft hinter dem Ticker.",
-        "description": "Für das Halten einer Aktie statt des Handelns damit: der Chart über Bewertung, Wachstum, Margen, dem nächsten Katalysator und der Analysten-Spanne, mit dem Symbol-News-Ticker daneben und deiner Position über dem Ticket.",
-        "menuLabel": "Unternehmen"
+        "description": "Für das Halten einer Aktie statt des Handelns damit: der Chart über Bewertung, Wachstum, Margen, dem nächsten Katalysator und der Analysten-Spanne, mit dem Symbol-News-Ticker daneben und deiner Position über dem Ticket."
       },
-      "prediction-race": {
-        "name": "Prognose-Rennen",
-        "tagline": "Jeder Teilnehmer bepreist, der Overround offen ausgewiesen.",
-        "description": "Für ein Event mit einem Feld statt zwei Seiten: der Header mit der Teilnehmerzahl und dem Overround, ein Chart mit gestapelten Anteilen, und eine Ladder, die jeden Teilnehmer bepreist und Einsätze direkt aus der Zeile erlaubt. Der Basket summiert sich zum Overround, sodass das Abdecken des gesamten Felds sichtbar kein geschenktes Geld ist.",
-        "menuLabel": "Rennen"
+      "prediction-terminal": {
+        "name": "Prognose-Terminal",
+        "menuLabel": "Standard",
+        "tagline": "Die Frage, die Regeln, dann die Quoten.",
+        "description": "Oben das Ereignis, darunter die Quoten aller Antworten in einem Chart und die Schlagzeilen, die sie bewegt haben. Das Ticket sagt dir vor dem Kauf, was du höchstens gewinnen und verlieren kannst, und die Regeln, die das Ergebnis entscheiden, stehen daneben."
+      },
+      "prediction-discovery": {
+        "name": "Prognose-Discovery",
+        "menuLabel": "Standard",
+        "tagline": "Jede offene Frage, nach Thema.",
+        "description": "Ein Startboard, gebaut für Event-Kontrakte: Kategorien über dem, was als Nächstes abgerechnet wird, das Event-Board in der Mitte und die Krypto-Fenster Auf/Ab über den größten Quotenbewegungen. Installiere eine Prognosebörse wie Kalshi oder Polymarket, um es zu füllen."
       },
       "prediction-crypto-updown": {
         "name": "Krypto Auf/Ab",
-        "tagline": "Jedes offene Fenster, gegen den Live-Spotkurs.",
-        "description": "Die wiederkehrenden Krypto-Kontrakte beider Börsen in einer Tabelle: Kalshi eröffnet alle fünfzehn Minuten ein Fenster auf fünf Assets, Polymarket ein stündliches und ein tägliches auf vier. Jede Zeile trägt die Abrechnungsreferenz, den Live-Spotkurs, den Abstand dazwischen und das, was eine driftfreie Diffusion mit der zuletzt realisierten Volatilität aus der Restlaufzeit macht. So haben die Quoten etwas, woran sie gemessen werden können.",
-        "menuLabel": "Krypto Auf/Ab"
+        "menuLabel": "Krypto Auf/Ab",
+        "tagline": "Hoch oder runter, neben dem Live-Preis.",
+        "description": "Steht Bitcoin am Ende der nächsten fünfzehn Minuten, der nächsten Stunde oder des Tages höher? Die Quoten stehen neben dem Live-Preis, du siehst also, wie weit er noch muss, mit dem großen Chart und den Trades daneben. Braucht Kalshi oder Polymarket."
+      },
+      "prediction-race": {
+        "name": "Prognose-Rennen",
+        "menuLabel": "Rennen",
+        "tagline": "Alle im Rennen, in einem Chart.",
+        "description": "Für Ereignisse mit vielen möglichen Siegern. Ein Chart zeichnet sie alle, du siehst also, wer wem näher kommt, und die Liste daneben hat den Preis von jedem. Wähle mehrere und kaufe sie zusammen."
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "Standard",
-        "tagline": "Eine Kollektion als Buch, nicht als Galerie.",
+        "tagline": "Der Floor als Chart, die Listings als Buch.",
         "description": "Floor-Chart mit einer zweiseitigen Ladder daneben, in der Listings und Kollektions-Gebote die echte Tiefe sind. Items-Grid, Verkaufs-Tape und Trait-Floors teilen sich die Tabs unter dem Chart."
       },
       "nft-collector": {
@@ -4619,32 +4681,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "Standard",
-        "tagline": "Was sich auf den NFT-Märkten bewegt.",
-        "description": "Kollektionen nach Volumen mit den Floor-Bewegungen daneben, ein Chain-Filter, der marktweite Überblick, frische Mints und das Whale-Tape."
+        "tagline": "Was sich bei den NFT-Kollektionen bewegt hat.",
+        "description": "Kollektionen mit 90 Tagen ihres Floor-Preises, Chain für Chain. Daneben die Floors, die sich bewegt haben, wohin das Geld ging, neue Mints und die größten Verkäufe."
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Flow",
-        "tagline": "Das Tape über die volle Breite.",
+        "tagline": "Die größten Verkäufe, sobald sie passieren.",
         "description": "Whale-Verkäufe über alle indexierten Kollektionen, daneben die Floor-Mover und die Ranking-Tabelle."
-      },
-      "memecoin-discovery": {
-        "name": "Memecoin-Discovery",
-        "tagline": "Vier Spalten, eine pro Stufe der Curve.",
-        "description": "Das Launchpad-Board: in der letzten Stunde gemintet, auf der Bonding-Curve nach oben mit dem Fortschritt bis zur Graduierungsschwelle, in einen echten Pool migriert, und die Large Caps, die ihren Zyklus überlebt haben. Jede Zeile trägt Marktkapitalisierung, Liquidität und Käufe gegen Verkäufe, und ein Klick öffnet ihren Chart und ein Swap-Ticket.",
-        "menuLabel": "Standard"
-      },
-      "memecoin-terminal": {
-        "name": "Memecoin-Terminal",
-        "tagline": "Marktkapitalisierung, Fluss, und wer noch minten darf.",
-        "description": "Das Standard-Memecoin-Layout: ein Chart über dem Fluss-Streifen, der Käufe gegen Verkäufe über vier Zeiträume stellt, Supply und Holder-Zahl in der Mitte, das Deployer-Audit darunter und ein Swap-Ticket rechts. Kein Orderbuch: Eine Bonding-Curve hat keines.",
-        "menuLabel": "Standard"
-      },
-      "memecoin-sniper": {
-        "name": "Memecoin-Sniper",
-        "tagline": "Die Curve links, das Ticket rechts.",
-        "description": "Gebaut, um Launches zu handeln: neue Mints und die Graduierungsleiter bleiben auf dem Schirm, während Chart, Fluss-Streifen und Swap-Ticket den Rest füllen. Das Sicherheitspanel sitzt unter dem Ticket, weil die Mint-Authority das Letzte ist, was sich vor einer Order zu prüfen lohnt.",
-        "menuLabel": "Sniper"
       }
     },
     "traderTypes": {
@@ -4796,7 +4840,8 @@
     "ownCopyTitle": "Deine Kopie ist unabhängig",
     "ownCopyBody": "Änderungen auf deinem Board bleiben auf deinem Board.",
     "browseTemplates": "Im Workspace Store stöbern",
-    "anyScreen": "Jeder Bildschirm"
+    "anyScreen": "Jeder Bildschirm",
+    "needsDesktop": "Braucht die Desktop-App"
   },
   "notifications": {
     "newFlow": "Neuer Flow",
@@ -6225,6 +6270,10 @@
       "launchpad": {
         "label": "Launchpad-Tokens",
         "description": "Neue Token und wie nah sie an der Graduation sind"
+      },
+      "options": {
+        "label": "Optionen",
+        "description": "Wie weit sich ein Coin laut Optionen bewegt"
       }
     },
     "domains": {
@@ -8197,7 +8246,9 @@
     "paneMoved": "{{pane}} verschoben",
     "panesMoved": "{{pane}} und seine Tabs verschoben",
     "paneOnItsOwn": "{{pane}} ist jetzt ein eigenes Panel",
-    "paneAdded": "{{pane}} hinzugefügt"
+    "paneAdded": "{{pane}} hinzugefügt",
+    "boardOpened": "{{board}} geöffnet",
+    "boardChanged": "Board geändert"
   },
   "aiSwitch": {
     "title": "Wer antwortet",
@@ -8484,11 +8535,22 @@
       "understand": "Hilf mir, {{name}} zu verstehen",
       "around": "Wer beliefert {{name}}, und wer bezahlt?",
       "expect": "Was erwartet man von den nächsten Zahlen von {{name}}?",
+      "worth": "Ist {{name}} teuer?",
+      "inside": "Was steckt in {{name}}, und was kostet es?",
       "chart": "Lies den Chart von {{name}}",
       "why": "Warum bewegt sich {{name}}?",
       "compare": "Vergleiche {{name}} mit {{others}}",
       "compareAny": "Vergleiche {{name}} mit Ähnlichem",
+      "flows": "Wer kauft {{name}}, und wer verkauft?",
+      "history": "War {{name}} schon einmal hier?",
+      "ahead": "Was steht bei {{name}} an?",
+      "risks": "Was könnte bei {{name}} schiefgehen?",
+      "crowd": "Worauf wetten die meisten bei {{name}}?",
+      "uses": "Wofür ist {{name}} da, und wer nutzt es?",
       "earns": "Womit verdient {{name}} Geld?",
+      "supply": "Wie viel {{name}} kommt noch dazu?",
+      "backing": "Was steckt hinter jedem {{name}}?",
+      "peg": "Hält {{name}} immer seinen Wert?",
       "holders": "Wer hält {{name}}?",
       "talk": "Spricht noch jemand über {{name}}?",
       "story": "Was steckt hinter {{name}}?",
@@ -8500,6 +8562,9 @@
       "recovered": "{{name}}: Was hat sich vom letzten Einbruch erholt?",
       "traded": "{{name}}: Was wird am meisten gehandelt?",
       "common": "{{name}}: Was haben sie gemeinsam?",
+      "reports": "{{name}}: Wer legt als Nächstes Zahlen vor, und was wird erwartet?",
+      "explain": "Erklär mir {{name}}",
+      "companies": "Welche Firmen verdienen an {{name}}?",
       "coins": "Welche Memecoins drehen sich um {{name}}?",
       "nfts": "Welche NFTs drehen sich um {{name}}?",
       "own": "Erzähl mir von {{name}}"
@@ -8508,10 +8573,21 @@
       "understand": "Hilf mir, das zu verstehen",
       "around": "Wer liefert, und wer bezahlt?",
       "expect": "Was erwartet man von den nächsten Zahlen?",
+      "worth": "Ist es teuer?",
+      "inside": "Was steckt drin, und was kostet es?",
       "chart": "Lies den Chart",
       "why": "Warum bewegt es sich?",
       "compare": "Vergleiche es mit anderen",
+      "flows": "Wer kauft, und wer verkauft?",
+      "history": "War es schon einmal hier?",
+      "ahead": "Was steht an?",
+      "risks": "Was könnte schiefgehen?",
+      "crowd": "Worauf wetten die meisten?",
+      "uses": "Wofür ist es da, und wer nutzt es?",
       "earns": "Womit verdient es Geld?",
+      "supply": "Wie viel kommt noch dazu?",
+      "backing": "Was steckt hinter jedem einzelnen?",
+      "peg": "Hält es immer seinen Wert?",
       "holders": "Wer hält es?",
       "talk": "Spricht noch jemand darüber?",
       "story": "Erzähl mir die Geschichte",
@@ -8523,6 +8599,9 @@
       "recovered": "Was hat sich vom letzten Einbruch erholt?",
       "traded": "Was wird am meisten gehandelt?",
       "common": "Was haben sie gemeinsam?",
+      "reports": "Wer legt als Nächstes Zahlen vor, und was wird erwartet?",
+      "explain": "Erklär es mir",
+      "companies": "Welche Firmen verdienen daran?",
       "coins": "Welche Memecoins drehen sich darum?",
       "nfts": "Welche NFTs drehen sich darum?",
       "own": "Was du getippt hast"
@@ -8531,10 +8610,21 @@
       "understand": "Was sie verkauft, was sie verdient, was sie kostet, was schiefgehen kann",
       "around": "Die Firmen drumherum, und wie sie sich mit ihr bewegen",
       "expect": "Was schon im Preis steckt, und was überraschen würde",
+      "worth": "Der Preis gegen den Gewinn, die eigene Vergangenheit und die Konkurrenz",
+      "inside": "Was drin ist, die Gebühren, und wie es sich bewegt hat",
       "chart": "Trend, Durchschnitte, Volumen, und wo er bricht",
-      "why": "Nachrichten, Fonds, wer kauft und wer verkauft",
+      "why": "Nachrichten, Termine, wer kauft und wer verkauft",
       "compare": "Du suchst aus, womit",
+      "flows": "Fonds, große Halter, und Geld, das kommt und geht",
+      "history": "Die anderen Male, als es so stand, und was danach kam",
+      "ahead": "Upgrades, Urteile und Termine, die es bewegen können",
+      "risks": "Die Schwachstellen, und was schon einmal schiefging",
+      "crowd": "Was das Halten kostet, offene Wetten, und wer hinausgedrängt wird",
+      "uses": "Was es tut, und ob es mehr Leute nutzen",
       "earns": "Was es einbringt, wer bezahlt und wer es bekommt",
+      "supply": "Wie viel es gibt, wer den Rest bekommt, und wann",
+      "backing": "Was dafür verwahrt wird, wer es prüft, und wie man es zurückbekommt",
+      "peg": "Wann es abrutschte, wie weit, und warum",
       "holders": "Die größten, der Ersteller, und was verkauft werden könnte",
       "talk": "Nachrichten und Posts der letzten Wochen",
       "story": "Wer es gemacht hat, was passiert ist, was es gekostet hat",
@@ -8546,6 +8636,9 @@
       "recovered": "Jeder ab seinem Tief, in einem Bild",
       "traded": "Jetzt, und vorher",
       "common": "Und wer eigene Wege geht",
+      "reports": "Die Termine, die Prognosen, und die letzten Male",
+      "explain": "Was es ist, wer daran verdient, und was es bewegt",
+      "companies": "Wie wichtig es für jede ist, und wie sie sich bewegt haben",
       "coins": "Und welche du auch wieder verkaufen könntest",
       "nfts": "Was das billigste kostet, und wie viele sich verkaufen",
       "own": "Er findet selbst heraus, was er lesen muss"
@@ -8554,10 +8647,21 @@
       "understand": "Du bekommst die Firma auf einer Seite",
       "around": "Du bekommst das Geld, vom Zahler bis zum Empfänger",
       "expect": "Du bekommst, was im Preis steckt, und was nicht",
+      "worth": "Du bekommst den Preis neben dem Gewinn",
+      "inside": "Du bekommst, was dir mit einem Anteil gehört",
       "chart": "Du bekommst den Chart, das Wichtige ist eingezeichnet",
       "why": "Du bekommst die Gründe, den stärksten zuerst",
       "compare": "Du bekommst sie nebeneinander",
+      "flows": "Du bekommst, wohin das Geld geht, Woche für Woche",
+      "history": "Du bekommst die letzten Male, nebeneinander",
+      "ahead": "Du bekommst die Termine, und was an jedem hängt",
+      "risks": "Du bekommst die Schwachstellen, die schlimmste zuerst",
+      "crowd": "Du bekommst, wer worauf wettet, und wo es wehtut",
+      "uses": "Du bekommst, was es tut, und wie viel es genutzt wird",
       "earns": "Du bekommst, woher das Geld kommt",
+      "supply": "Du bekommst jeden Termin, an dem neue kommen, und für wen",
+      "backing": "Du bekommst, was dafür verwahrt wird, Teil für Teil",
+      "peg": "Du bekommst jedes Mal, als es abrutschte",
       "holders": "Du bekommst, wer verkaufen könnte, und wie viel",
       "talk": "Du bekommst, wie laut es ist, und seit wann",
       "story": "Du bekommst, was passiert ist, vom ersten Tag bis heute",
@@ -8569,6 +8673,9 @@
       "recovered": "Du bekommst die ganze Gruppe in einem Bild",
       "traded": "Du bekommst, wohin das Geld geht",
       "common": "Du bekommst, wer sich mit wem bewegt",
+      "reports": "Du bekommst den Kalender, mit dem, was erwartet wird",
+      "explain": "Du bekommst es in einfachen Worten, mit dem, was es bewegt",
+      "companies": "Du bekommst die Firmen, nebeneinander",
       "coins": "Du bekommst alle, und die wenigen, die du verkaufen könntest",
       "nfts": "Du bekommst die Kollektionen nebeneinander",
       "own": "Du bekommst eine Antwort, und was dagegen spricht"
@@ -8644,7 +8751,40 @@
       "pool": "Geld im Pool",
       "trades": "Trades am Tag",
       "fakes": "Fälschungen",
-      "sales": "Wie viele sich verkaufen"
+      "sales": "Wie viele sich verkaufen",
+      "multiples": "Preis gegen Gewinn",
+      "itsPast": "Die eigene Vergangenheit",
+      "growing": "Ob es wächst",
+      "holds": "Was drin ist",
+      "fees": "Was es im Jahr kostet",
+      "inOut": "Geld rein und raus",
+      "bigHolders": "Die größten Halter",
+      "borrowed": "Wetten mit geliehenem Geld",
+      "howFar": "Wie weit es ging",
+      "howLong": "Wie lange es dauerte",
+      "different": "Was jetzt anders ist",
+      "upgrades": "Upgrades",
+      "rulings": "Gerichte und Behörden",
+      "wrong": "Die Schwachstellen",
+      "funding": "Was das Halten kostet",
+      "openBets": "Offene Wetten",
+      "forced": "Wer hinausgedrängt wird",
+      "turns": "Wie es früher ausging",
+      "whatFor": "Wofür es da ist",
+      "whoUses": "Wer es nutzt",
+      "howMuch": "Wie viel es gibt",
+      "toCome": "Wie viel noch kommt",
+      "burned": "Was wegfällt",
+      "reserves": "Was dafür verwahrt wird",
+      "checkedBy": "Wer es prüft",
+      "getBack": "Wie man es zurückbekommt",
+      "issuer": "Wer dahintersteht",
+      "slips": "Jedes Mal, als es abrutschte",
+      "whyThen": "Warum es das tat",
+      "whatItIs": "Was es ist",
+      "whoEarns": "Wer daran verdient",
+      "moves": "Was es bewegt",
+      "howExposed": "Wie wichtig es für jede ist"
     },
     "field": {
       "title": "Was willst du wissen?",
@@ -8660,7 +8800,12 @@
       "wholeNote": "Er findet selbst heraus, was er lesen muss",
       "kind": {
         "company": "Eine Firma",
+        "fund": "Ein Fonds",
         "coin": "Ein Coin",
+        "stable": "Ein Stablecoin",
+        "meme": "Ein Memecoin",
+        "metal": "Ein Coin, hinter dem Gold oder Silber steht",
+        "macro": "Eine Währung oder ein Rohstoff",
         "token": "Ein Token auf {{chain}}",
         "nft": "Eine NFT-Kollektion",
         "event": "Eine Prognose"
@@ -8774,6 +8919,7 @@
       "out": "Veraltet",
       "working": "In Arbeit",
       "back": "Alle Berichte",
+      "new": "Neue Recherche",
       "none": "Hier ist nichts.",
       "good": "Gilt bis {{day}}",
       "outSince": "Veraltet seit {{day}}",
@@ -8868,7 +9014,6 @@
       "at": "Bei {{price}}",
       "pages_one": "{{count}} Seite gelesen",
       "pages_other": "{{count}} Seiten gelesen",
-      "copy": "Als Text kopieren",
       "copied": "Der Bericht ist in deiner Zwischenablage.",
       "delete": "Löschen",
       "deleted": "Der Bericht ist weg.",
@@ -8912,7 +9057,6 @@
       "still": "Stimmt noch",
       "gone_claim": "Stimmt nicht mehr",
       "new_claim": "Neu",
-      "question": "Zu meinem Bericht „{{title}}“: {{question}}",
       "legal": "Dieser Bericht dient nur der Information und ist keine Finanzberatung.",
       "notCopied": "Der Browser hat Pairlens nicht kopieren lassen."
     },
@@ -8943,7 +9087,40 @@
       "openChart": "Chart öffnen",
       "price": "Preis",
       "says": "Wert nach Beleglage",
-      "outcome": "Ausgang"
+      "outcome": "Ausgang",
+      "span": "{{low}} bis {{high}}",
+      "walk": "Mit den Pfeiltasten gehst du die Werte durch.",
+      "all": "Zusammen",
+      "ahead": "Ab {{from}} ist es eine Prognose.",
+      "year": "Jahr",
+      "rose": "Gestiegen",
+      "under": "Unter dem höchsten Schlusskurs",
+      "from": "Von",
+      "lowest": "Tiefpunkt",
+      "again": "Wieder so hoch",
+      "notYet": "Noch nicht",
+      "theDay": "Der Tag",
+      "twoDays": "Zwei Tage später",
+      "week": "Eine Woche später",
+      "month": "Einen Monat später",
+      "mean": "Im Schnitt",
+      "usual": "Neun von zehn Tagen endeten zwischen diesen beiden.",
+      "lastDay": "Der letzte Tag",
+      "mostTraded": "Sieben Zehntel davon wechselten zwischen diesen beiden Preisen den Besitzer.",
+      "busiest": "Nirgends wurde mehr gehandelt.",
+      "matrixNote": "Bei 1 bewegen sie sich wie eins, bei 0 haben sie nichts miteinander zu tun, und unter 0 fällt das eine meist, wenn das andere steigt.",
+      "share": "Vom Ganzen",
+      "month30": "In 30 Tagen",
+      "tilesNote": "Die Größe zeigt den Anteil am Ganzen. Grün und Rot zeigen, was es in den letzten 30 Tagen gemacht hat.",
+      "rest": "Der Rest",
+      "band": "Von der niedrigsten bis zur höchsten Prognose",
+      "middle": "Die Prognose im Schnitt",
+      "ownWord": "Was es selbst gesagt hat",
+      "lastTime": "Beim letzten Mal",
+      "needs": "Was es dafür braucht",
+      "sign": "Woran du es zuerst siehst",
+      "close": "Schluss bei",
+      "candle": "In dieser Kerze"
     },
     "news": {
       "doneTitle": "Dein Bericht ist fertig",
@@ -8953,7 +9130,8 @@
       "changed": "Sehen, was sich geändert hat",
       "see": "Ansehen",
       "outAbove": "Veraltet: {{name}} schloss über {{limit}}",
-      "outBelow": "Veraltet: {{name}} schloss unter {{limit}}"
+      "outBelow": "Veraltet: {{name}} schloss unter {{limit}}",
+      "answeredTitle": "Deine Frage hat eine Antwort"
     },
     "card": {
       "read": "Bericht lesen",
@@ -8969,6 +9147,253 @@
       "invite": "Berichte über eine Firma, einen Coin oder ein Thema",
       "reports_one": "{{count}} Bericht",
       "reports_other": "{{count}} Berichte"
+    },
+    "follow": {
+      "this": "Dazu fragen",
+      "whole": "Zum ganzen Bericht fragen",
+      "chart": "Der Chart",
+      "facts": "Die Zahlen",
+      "working": "Es sieht nach",
+      "drawing": "Es zeichnet dir etwas dazu",
+      "report": "Daraus einen Bericht machen",
+      "copy": "Antwort kopieren",
+      "copied": "Die Antwort ist in deiner Zwischenablage.",
+      "remove": "Diese Frage entfernen",
+      "stop": "Stopp"
+    },
+    "save": {
+      "save": "Speichern",
+      "pdf": "PDF",
+      "pdfNote": "Wähle im Druckfenster „Als PDF speichern“",
+      "word": "Word",
+      "wordNote": "Zum Weiterschreiben. Die Diagramme lassen sich bearbeiten",
+      "excel": "Excel",
+      "excelNote": "Jede Zahl, mit einem Blatt für jeden Teil",
+      "text": "Als Text kopieren",
+      "textNote": "Zum Einfügen in eine Nachricht",
+      "numbers": "Zahlen ansehen",
+      "drawing": "Diagramm ansehen",
+      "failed": "Das ließ sich nicht speichern.",
+      "front": "Bericht",
+      "sheets": "Die Zahlen, Blatt für Blatt",
+      "asked": "Was dazu gefragt wurde",
+      "day": "Tag",
+      "when": "Wann",
+      "name": "Name",
+      "symbol": "Symbol",
+      "label": "Bezeichnung",
+      "value": "Wert",
+      "unit": "Einheit",
+      "note": "Anmerkung",
+      "what": "Was passiert ist",
+      "events": "Was passiert ist",
+      "way": "Richtung",
+      "network": "Netzwerk",
+      "address": "Adresse",
+      "open": "Eröffnung",
+      "high": "Hoch",
+      "low": "Tief",
+      "close": "Schluss",
+      "top": "Oberkante der Spanne",
+      "bottom": "Unterkante der Spanne",
+      "prices": "Preise",
+      "atLeast": "Mindestens",
+      "lessThan": "Weniger als",
+      "days": "Tage",
+      "daysAfter": "Tage danach",
+      "after": "Was danach kam",
+      "deepest": "Die tiefsten Stürze",
+      "wholeYear": "Das ganze Jahr",
+      "lowest": "Niedrigste Prognose",
+      "highest": "Höchste Prognose",
+      "who": "Wer",
+      "role": "Funktion",
+      "said": "Was gesagt wurde",
+      "page": "Seite",
+      "csv": "CSV"
+    }
+  },
+  "marketRead": {
+    "on": "{{coin}} auf {{venue}}",
+    "now": "jetzt",
+    "otherKind": {
+      "title": "Nicht für diese Art von Markt",
+      "body": "Dieses Panel liest Coins, Token, Futures und Aktien. Öffne eins davon, dann füllt es sich."
+    },
+    "timeframes": {
+      "noneTitle": "Noch keine Kerzen für {{coin}}",
+      "noneBody": "Die Börse hat keinen Verlauf geschickt. Neu Gelistetes braucht ein paar Tage.",
+      "noSide": "Keine klare Richtung",
+      "pointUp_one": "{{count}} von {{total}} zeigt nach oben",
+      "pointUp_other": "{{count}} von {{total}} zeigen nach oben",
+      "pointDown_one": "{{count}} von {{total}} zeigt nach unten",
+      "pointDown_other": "{{count}} von {{total}} zeigen nach unten",
+      "candles": "Letzte Kerzen",
+      "trend": "Trend",
+      "up": "Rauf",
+      "down": "Runter",
+      "mixed": "Gemischt",
+      "foot": "Rauf heißt: Der Kurs liegt über seinen Durchschnitten aus 20 und 50 Kerzen, und der schnellere liegt oben.",
+      "press": "Drück auf eine Zeile, um sie in den Chart zu holen.",
+      "putOnChart": "{{timeframe}} in den Chart holen",
+      "tooYoung": "Zu wenig Verlauf",
+      "noAnswer": "Keine Antwort, fragt in einer Minute erneut"
+    },
+    "bigTrades": {
+      "noneTitle": "Hier gibt es keine Trades zu lesen",
+      "noneBody": "Diese Börse schickt ihre Trades nicht einzeln. Wähle das Paar auf einer anderen.",
+      "nextSize": "Andere Größe",
+      "quiet": "Ruhig",
+      "quietMany": "Noch nichts über <size/> auf {{venues}} Börsen. Sobald etwas passiert, steht es hier.",
+      "quietOne": "Noch nichts über <size/>. Trades stehen hier, sobald sie passieren.",
+      "moreBought": "mehr gekauft als verkauft, in Trades über <size/>",
+      "moreSold": "mehr verkauft als gekauft, in Trades über <size/>",
+      "bought": "{{amount}} gekauft",
+      "sold": "{{amount}} verkauft",
+      "countHours_one": "{{count}} in {{hours}} Std.",
+      "countHours_other": "{{count}} in {{hours}} Std.",
+      "countMinutes_one": "{{count}} in {{minutes}} Min.",
+      "countMinutes_other": "{{count}} in {{minutes}} Min.",
+      "buy": "Kauf",
+      "sell": "Verkauf",
+      "plot": "Der Kurs, mit einem Kreis für jeden großen Trade"
+    },
+    "seasonality": {
+      "by": "Was verglichen wird",
+      "months": "Monate",
+      "weekdays": "Wochentage",
+      "hours": "Stunden",
+      "monthsFoot": "Die Vergangenheit ist kein Versprechen.",
+      "lent": "{{venue}} reicht nicht so weit zurück, daher kommen diese Monate von {{lender}}.",
+      "since": "seit {{year}}",
+      "monthSay": "Mal endete der {{name}} höher. Typisch waren <move/>.",
+      "soFar": "Dieser steht bisher bei <move/>.",
+      "weekdaySay": "Mal schloss der {{name}} höher. Typisch waren <move/>.",
+      "weekdaysFoot": "{{coin}} auf {{venue}}, wo der Tag um {{time}} deiner Zeit beginnt.",
+      "lastWeeks_one": "letzte {{count}} Woche",
+      "lastWeeks_other": "letzte {{count}} Wochen",
+      "hoursFoot_one": "{{coin}} auf {{venue}}, letzter {{count}} Tag.",
+      "hoursFoot_other": "{{coin}} auf {{venue}}, letzte {{count}} Tage.",
+      "never": "Noch nicht",
+      "neverSay": "Einen ganzen {{name}} gab es hier noch nicht.",
+      "yourTime": "deine Zeit",
+      "hourNow": "so weit läuft {{coin}} in dieser Stunde meistens, vom Hoch bis zum Tief.",
+      "hourSay": "so weit läuft {{coin}} zwischen {{from}} und {{to}} meistens, vom Hoch bis zum Tief.",
+      "of": "{{up}} von {{of}}",
+      "cellNone": "{{name}} {{year}}: kein Verlauf",
+      "youngTitle": "{{coin}} ist zu neu",
+      "youngBody": "Für eine Gewohnheit reicht der Verlauf nicht. Versuch es mit Wochentagen oder Stunden."
+    },
+    "correlation": {
+      "of": "Welche Coins",
+      "holdings": "Was du hältst",
+      "metric": "letzte 30 Tage",
+      "metricList": "{{name}}, 30 Tage",
+      "noneTitle": "Zwei Coins zum Vergleichen",
+      "noneBody": "Verbinde ein Konto oder füge Coins zu deiner Watchlist hinzu, dann siehst du hier, ob es verschiedene Wetten sind.",
+      "bets_one": "Etwa {{bets}} Wette",
+      "bets_other": "Etwa {{bets}} Wetten",
+      "addUp_one": "ergibt dieser Coin.",
+      "addUp_other": "ergeben diese {{count}} Coins zusammen.",
+      "fallTogether": "Fällt einer, fallen die anderen meistens mit.",
+      "someApart": "Einige gehen ihren eigenen Weg.",
+      "apart": "Die meisten gehen ihren eigenen Weg.",
+      "leaveOut": "{{coin}} weglassen",
+      "countAgain": "{{coin}} wieder mitzählen",
+      "cell": "{{a}} und {{b}}: {{value}} von 100",
+      "cellUnknown": "{{a}} und {{b}}: zu wenige gemeinsame Tage",
+      "plot": "{{a}} und {{b}} im letzten Monat",
+      "sameWay": "An <b>{{days}} von {{of}}</b> Tagen liefen sie in dieselbe Richtung.",
+      "foot": "100 heißt immer zusammen, 0 heißt nichts gemeinsam. Drück oben auf einen Coin, um ihn wegzulassen."
+    },
+    "expectedMove": {
+      "say": "erwarten Optionen bis zum {{day}}: <b>{{low}}</b> bis <b>{{high}}</b>",
+      "until": "Bis wann",
+      "from": "von {{source}}",
+      "plot": "Der Kurs und die Spanne, die Optionen bis zum {{day}} erwarten",
+      "puts": "Puts pro Call",
+      "cover": "mehr Leute zahlen für Absicherung",
+      "rise": "mehr Leute wetten auf steigende Kurse",
+      "even": "etwa ausgeglichen",
+      "pain": "Hier verlieren Käufer am meisten",
+      "painNote": "auch Max Pain genannt",
+      "fear": "Angstbarometer (DVOL)",
+      "fearNote_one": "zwischen Tief und Hoch aus {{count}} Tag",
+      "fearNote_other": "zwischen Tief und Hoch aus {{count}} Tagen",
+      "foot": "In zwei von drei Fällen sollte der Kurs im inneren Band bleiben. Es sagt, wie weit, nie wohin.",
+      "noneTitle": "Keine Optionen auf {{coin}}",
+      "noneBody": "Nur wenige Coins haben einen Optionsmarkt, der groß genug zum Lesen ist. Drei davon:",
+      "see": "{{coin}} ansehen",
+      "back": "Zurück zu {{coin}}",
+      "offTitle": "Deribit Options ist aus",
+      "offBody": "Dieses Panel liest seine Zahlen. Schalte das Plugin unter Plugins wieder ein.",
+      "failedTitle": "Deribit hat nicht geantwortet",
+      "failedBody": "Von dort kommen die Zahlen. Das Panel fragt alle fünf Minuten neu."
+    },
+    "positionSize": {
+      "noneTitle": "Noch kein Kurs für {{coin}}",
+      "noneBody": "Ohne ihn lässt sich nichts ausrechnen.",
+      "side": "Kaufen oder verkaufen",
+      "ask": "Liege ich falsch, verliere ich <risk/> von meinen <have/>",
+      "risk": "Welcher Anteil im Risiko steht",
+      "capital": "Wie viel du hast, in {{quote}}",
+      "target": "Ziel",
+      "stop": "Stop",
+      "buyAt": "Kauf bei",
+      "sellAt": "Verkauf bei",
+      "toBuy": "kannst du kaufen: {{units}} {{coin}}",
+      "toSell": "kannst du verkaufen: {{units}} {{coin}}",
+      "ifStop": "Wenn der Stop erreicht wird",
+      "ifTarget": "Wenn das Ziel erreicht wird",
+      "ratio": "Gewinn pro 1 im Risiko",
+      "overLimitTitle": "Über deinem eigenen Limit",
+      "overLimit": "Das sind {{share}} % von dem, was du hast. Du hast {{limit}} % als Maximum für eine Position gesetzt.",
+      "overAllTitle": "Mehr, als du hast",
+      "overAll": "Dafür bräuchte es {{share}} % deines Geldes. Setz den Stop weiter weg, oder kauf weniger und riskier weniger.",
+      "putInTicket": "Ins Ticket übernehmen",
+      "inTicket": "Steht im Ticket",
+      "otherTicket": "Dein Ticket ist auf einem anderen Paar",
+      "foot": "Das Ticket bekommt die Menge, nicht den Stop: Den setzt du selbst. Gebühren sind nicht eingerechnet.",
+      "buysAtOnce": "Der Kurs liegt schon darunter, eine Order dort kauft also sofort.",
+      "sellsAtOnce": "Der Kurs liegt schon darüber, eine Order dort verkauft also sofort.",
+      "past": "Der Kurs hat eine deiner Linien überschritten, dieser Plan ist also vorbei.",
+      "again": "Neu anfangen",
+      "nothingToLose": "Gib ein, wie viel du hast, dann siehst du, wie viel du kaufen kannst."
+    },
+    "alerts": {
+      "waiting_one": "{{count}} wartet",
+      "waiting_other": "{{count}} warten",
+      "noneTitle": "Hier gibt es keinen Kurs für {{coin}}",
+      "noneBody": "Ein Alarm braucht einen Kurs zum Beobachten. Wähle das Paar auf einer anderen Börse.",
+      "tellMe": "Sag Bescheid, wenn {{coin}} hier ist:",
+      "set": "Alarm setzen",
+      "dayHigh": "24h-Hoch",
+      "dayLow": "24h-Tief",
+      "percentUp": "{{percent}} % höher",
+      "percentDown": "{{percent}} % tiefer",
+      "above": "{{percent}} % darüber",
+      "below": "{{percent}} % darunter",
+      "rangAt": "ausgelöst um {{time}}",
+      "off": "ausgeschaltet",
+      "remove": "Alarm bei {{price}} entfernen",
+      "foot": "Sie melden sich, solange Pairlens offen ist."
+    },
+    "notes": {
+      "count_one": "{{count}} zu {{coin}}",
+      "count_other": "{{count}} zu {{coin}}",
+      "label": "Eine Notiz zu {{coin}}",
+      "placeholder": "Was siehst du bei {{coin}}?",
+      "keep": "Behalten",
+      "keepAt": "Bei <b>{{price}}</b> behalten",
+      "plot_one": "Der letzte {{count}} Tag, mit einem Punkt für jede Notiz",
+      "plot_other": "Die letzten {{count}} Tage, mit einem Punkt für jede Notiz",
+      "when": "{{when}} bei <b>{{price}}</b>",
+      "since": "{{move}} seitdem",
+      "remove": "Diese Notiz entfernen",
+      "removed": "Notiz entfernt",
+      "none": "Jede Notiz merkt sich den Kurs ihres Moments, damit du später siehst, ob du recht hattest. Notizen bleiben auf diesem Gerät.",
+      "foot": "Notizen bleiben auf diesem Gerät.",
+      "noRoom": "Auf diesem Gerät ist kein Platz mehr dafür"
     }
   }
 }

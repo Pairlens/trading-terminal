@@ -13,11 +13,12 @@
  */
 import { askKey } from './ask'
 import { depthOf } from './depth'
-import { useResearchLive } from './live'
+import { answerFollowUp } from './follow-up'
+import { useAnswersLive, useResearchLive } from './live'
 import { NothingToGoOnError, runResearch } from './run-research'
 import type { ResearchAsk } from './ask'
-import type { OutOfDate, ReportAi } from './report'
-import type { ResearchEntry, ResearchFailure } from '@/stores/research-store'
+import type { FollowUp, OutOfDate, ReportAi, ResearchFailure } from './report'
+import type { ResearchEntry } from '@/stores/research-store'
 import type { AiChoice } from '@/lib/ai/ai-choice'
 import type { AssistantDeps } from '@/lib/assistant-core/tool-deps'
 import { resolveAiChoice } from '@/lib/ai/ai-choice'
@@ -69,13 +70,15 @@ type Host = {
   deps: () => AssistantDeps
   /** A report is there, or it is not coming. */
   onEnded: (entry: ResearchEntry) => void
+  /** A question about a report has its answer, and nobody is looking. */
+  onAnswered?: (entry: ResearchEntry) => void
 }
 
 let host: Host | null = null
 const runs = new Map<string, Run>()
 
-const newId = () =>
-  `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+const newId = (letter = 'r') =>
+  `${letter}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
 const describeAi = ({ provider, model, effort }: AiChoice): ReportAi => ({
   provider: provider.manifest.id,
@@ -329,6 +332,7 @@ export const isWorkingHere = (id: string): boolean => runs.has(id)
 /** Throws it away, finished or not. */
 export function forgetResearch(id: string): void {
   runs.get(id)?.stop.abort()
+  for (const one of answers.values()) if (one.report === id) one.stop.abort()
   useResearchStore.getState().remove(id)
 }
 
@@ -346,6 +350,172 @@ export function askLess(id: string, words: string): void {
   }))
 }
 
+// ── Questions about a report ─────────────────────────────────────────
+
+/** The answers being written, or next in line for it. */
+const answers = new Map<string, { report: string; stop: AbortController }>()
+/** One after the other for each report: the next may lean on the last. */
+const lines = new Map<string, Promise<void>>()
+/** The report somebody has in front of them, in this window. */
+let onScreen: string | null = null
+
+export function setOnScreen(id: string | null): void {
+  onScreen = id
+}
+
+/**
+ * Asks something about a report. The answer is written into the report, by
+ * the AI that is picked on the page, and goes on wherever they are by then.
+ */
+export function askFollowUp(
+  id: string,
+  words: string,
+  at?: number,
+): FollowUp | null {
+  const question = words.trim()
+  const entry = researchEntry(id)
+  if (!question || entry?.status !== 'done') return null
+  const choice = researchAi()
+  const one: FollowUp = {
+    id: newId('q'),
+    question,
+    ...(at === undefined ? {} : { at }),
+    askedAt: Date.now(),
+    status: choice ? 'working' : 'waiting',
+    ai: choice ? describeAi(choice) : null,
+    pieces: [],
+    sources: [],
+    members: [],
+  }
+  useResearchStore.getState().follow(id, (asked) => [...asked, one])
+  track('research_follow_up_asked', {
+    question: entry.ask.question,
+    of: at === undefined ? 'report' : 'block',
+  })
+  if (choice) lineUp(id, one.id, choice)
+  return one
+}
+
+/** Once more, with whoever is picked now. */
+export function askFollowUpAgain(id: string, answer: string): boolean {
+  const choice = researchAi()
+  if (!choice || answers.has(answer)) return false
+  changeAnswer(id, answer, {
+    status: 'working',
+    ai: describeAi(choice),
+    failure: undefined,
+  })
+  lineUp(id, answer, choice)
+  return true
+}
+
+export function dropFollowUp(id: string, answer: string): void {
+  answers.get(answer)?.stop.abort()
+  useResearchStore
+    .getState()
+    .follow(id, (asked) => asked.filter((one) => one.id !== answer))
+}
+
+const changeAnswer = (
+  id: string,
+  answer: string,
+  step: Partial<FollowUp>,
+): void =>
+  useResearchStore
+    .getState()
+    .follow(id, (asked) =>
+      asked.map((one) => (one.id === answer ? { ...one, ...step } : one)),
+    )
+
+function lineUp(id: string, answer: string, ai: AiChoice): void {
+  const stop = new AbortController()
+  answers.set(answer, { report: id, stop })
+  useAnswersLive.getState().tell(answer, {})
+  const before = lines.get(id) ?? Promise.resolve()
+  const mine = before.then(() =>
+    alone(answer, () => reply(id, answer, ai, stop.signal)).finally(() => {
+      answers.delete(answer)
+      useAnswersLive.getState().tell(answer, null)
+      if (lines.get(id) === mine) lines.delete(id)
+    }),
+  )
+  lines.set(id, mine)
+}
+
+async function reply(
+  id: string,
+  answer: string,
+  ai: AiChoice,
+  signal: AbortSignal,
+): Promise<void> {
+  const entry = researchEntry(id)
+  const report = useResearchStore.getState().open(id)
+  const one = report?.asked?.find((asked) => asked.id === answer)
+  if (!host || !entry || !report || !one || signal.aborted) return
+  const { tell } = useAnswersLive.getState()
+  const began = Date.now()
+  const ended = (outcome: 'success' | 'error', pieces = 0) =>
+    track('research_follow_up_answered', {
+      outcome,
+      question: entry.ask.question,
+      drawings: pieces,
+      duration_ms: Date.now() - began,
+    })
+  try {
+    const answered = await answerFollowUp({
+      deps: host.deps(),
+      key: id,
+      ask: entry.ask,
+      report,
+      question: one.question,
+      at: one.at,
+      ai,
+      onText: (text) => tell(answer, { text }),
+      onEvent: (event) => {
+        if (event.kind === 'search')
+          tell(answer, { searching: event.words, reading: null })
+        else if (event.kind === 'open') tell(answer, { reading: event.url })
+        else tell(answer, { searching: null, reading: null })
+      },
+      signal,
+    })
+    if (signal.aborted) return
+    const at = Date.now()
+    changeAnswer(id, answer, { ...answered, status: 'done', finishedAt: at })
+    ended(
+      'success',
+      answered.pieces.filter(({ kind }) => kind !== 'words').length,
+    )
+    // Whoever has the report open sees it there.
+    if (onScreen === id) return
+    useResearchStore.getState().change(id, () => ({
+      answered: { id: answer, question: one.question, at },
+    }))
+    const told = researchEntry(id)
+    if (told) host?.onAnswered?.(told)
+  } catch (error) {
+    if (signal.aborted) return
+    console.warn('[research] a question could not be answered:', error)
+    changeAnswer(id, answer, { status: 'failed', failure: failureOf(error) })
+    ended('error')
+  }
+}
+
+/** What was being answered when the terminal was closed says that it stopped. */
+export async function settleFollowUps(id: string): Promise<void> {
+  const open = (useResearchStore.getState().open(id)?.asked ?? []).filter(
+    (one) => one.status === 'working' && !answers.has(one.id),
+  )
+  if (open.length === 0) return
+  const held = await heldLocks()
+  for (const { id: answer } of open)
+    if (!answers.has(answer) && !held.has(lockOf(answer)))
+      changeAnswer(id, answer, {
+        status: 'failed',
+        failure: { kind: 'interrupted' },
+      })
+}
+
 // ── With the terminal ────────────────────────────────────────────────
 
 /**
@@ -360,11 +530,14 @@ export function openDesk(terminal: Host): () => void {
   }
 }
 
-async function pickUp(): Promise<void> {
+/** What any window of the terminal is working on. */
+async function heldLocks(): Promise<Set<string | undefined>> {
   const locks = (globalThis.navigator as Navigator | undefined)?.locks
-  const held = new Set(
-    ((await locks?.query())?.held ?? []).map(({ name }) => name),
-  )
+  return new Set(((await locks?.query())?.held ?? []).map(({ name }) => name))
+}
+
+async function pickUp(): Promise<void> {
+  const held = await heldLocks()
   for (const entry of useResearchStore.getState().items) {
     const { id, status, askedAt, tries, ai } = entry
     if (status !== 'working' || runs.has(id) || held.has(lockOf(id))) continue
@@ -387,6 +560,11 @@ async function pickUp(): Promise<void> {
 export function answerWaiting(): void {
   const choice = researchAi()
   if (!choice) return
-  for (const { id, status } of useResearchStore.getState().items)
+  const { items, reports } = useResearchStore.getState()
+  for (const { id, status } of items)
     if (status === 'waiting') goOnWith(id, choice)
+  // Asked in this window, so its report is open in it.
+  for (const [id, { asked = [] }] of Object.entries(reports))
+    for (const { id: answer, status } of asked)
+      if (status === 'waiting') askFollowUpAgain(id, answer)
 }

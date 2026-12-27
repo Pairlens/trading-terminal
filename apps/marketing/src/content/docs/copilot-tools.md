@@ -5,7 +5,7 @@ group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 15 min read
 ---
 
@@ -60,7 +60,7 @@ the order ticket is pointed at.
 | Tool                  | What it does                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------- |
 | `get_market_snapshot` | Candle summary (SMA 20/50/200, ATR14, trend), ticker, latest signal and regime, in one call |
-| `get_candles`         | OHLCV for any pair and timeframe, as a summary plus the most recent bars                    |
+| `get_candles`         | OHLCV for any pair and timeframe, plus any indicator you ask about computed on those bars   |
 | `get_ticker`          | Current price and 24h stats                                                                 |
 | `get_signals`         | The deterministic strategy signal (breakout, EMA pullback, mean reversion) and the regime   |
 | `get_orderbook`       | Top of book with spread and bid/ask imbalance                                               |
@@ -69,6 +69,14 @@ the order ticket is pointed at.
 | `compare_pairs`       | Percentage change and trend across several pairs, for relative strength                     |
 | `list_markets`        | Which venues this session has, with asset classes, timeframes, and capabilities             |
 | `search_instruments`  | Find pairs and long-tail tokens by name or symbol                                           |
+
+`get_candles` takes up to eight indicators at once, any of the 91 the chart has,
+and computes them the way the chart does, over up to 600 candles so a 200 period
+average has settled. They do not have to be on the chart, and asking adds nothing
+to it: "is ETH overbought on the 4-hour?" gets a real RSI while you look at
+something else. Each one comes back with its last 12 values. Indicators you wrote
+in Python work the same way, by their title. The first one takes a few seconds
+longer, because Python has to start.
 
 Signals come from [the strategy engine](/docs/strategies-and-backtests), which is
 pure deterministic math. The model reads its output; it does not invent it.
@@ -400,8 +408,8 @@ Paper or live on the card decides which of your accounts gets the order. With no
 account of that kind on the exchange, the order is refused and nothing is sent.
 
 An order you allowed to run without asking still waits for your tap once the
-conversation has read the web (`web_search`, `get_news`, or a report through
-`deep_research` or `read_research`).
+conversation has read the web (`web_search`, `get_news`, `read_web_page`, or a
+report through `deep_research` or `read_research`).
 [Why](/docs/ai-copilot#order-proposals-and-the-boundary).
 
 The model is told to call `get_risk_limits` and `get_portfolio` before sizing
@@ -435,6 +443,13 @@ A published action can also require approval, in which case the call parks and
 the chat renders a card, the same mechanism the order proposals use.
 `apply_board_layout` is one: it replaces every pane, so you see the geometry
 before it lands.
+
+A [Web panel](/docs/web-panel) publishes one tool for as long as a website is
+open in it:
+
+| Tool            | What it does                                                              |
+| --------------- | ------------------------------------------------------------------------- |
+| `read_web_page` | The address, title and text of the page that is open, cut when it is long |
 
 ### Building workspaces
 

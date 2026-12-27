@@ -160,15 +160,23 @@ export function chartBlock(
   }
 }
 
-// ── A year in one line ───────────────────────────────────────────────
+// ── A long time in one line ──────────────────────────────────────────
+
+/** Fewer weeks than this say less than the days of a year. */
+const YEARS = 80
 
 export function lineBlock(
   { title, events }: DraftOf<'line'>,
   charts: ReadonlyArray<Chart>,
 ): LineBlock | null {
+  // Weeks are only there when the question goes back further than a year.
+  const weeks = charts.find(
+    ({ frame, candles }) => frame === '1w' && candles.length >= YEARS,
+  )
   const days = charts.find(({ frame }) => frame === '1d')
-  if (!days || days.candles.length < 30) return null
-  const bars = toOldestFirst(days.candles).slice(-366)
+  const read = weeks ?? days
+  if (!read || read.candles.length < 30) return null
+  const bars = toOldestFirst(read.candles).slice(-366)
   const [first] = bars
   const last = bars.at(-1)!
   return {
@@ -196,15 +204,22 @@ export type Around = {
   symbol: string
   candles: Array<CopilotCandle>
   side?: 'own' | 'payer' | 'supplier'
+  /** It is here because a block named it, not because it was asked about. */
+  named?: boolean
 }
 
 export function movesBlock(
-  { title, since, notes }: DraftOf<'moves'>,
+  { title, since, symbols, notes }: DraftOf<'moves'>,
   around: ReadonlyArray<Around>,
   now: number,
 ): MovesBlock | null {
   const from = Math.min(since ?? now - 30 * DAY, now - DAY)
-  const rows = around.flatMap(({ instrument, symbol, candles, side }) => {
+  // What another block looked up has no business in this one.
+  const meant = new Set(symbols.map((symbol) => symbol.trim().toUpperCase()))
+  const shown = around.filter(
+    ({ named, symbol }) => !named || meant.has(symbol.toUpperCase()),
+  )
+  const rows = shown.flatMap(({ instrument, symbol, candles, side }) => {
     const percent = movedSince(candles, from + DAY - 1)
     return percent === null
       ? []

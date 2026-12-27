@@ -1,12 +1,31 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * The ready-made boards for a pair page, as geometry.
+ *
+ * Each one is for a way of trading, never for a screen size: the ones that need
+ * another arrangement on an ultrawide have a `_WIDE` twin, and the window picks
+ * (`default-layout.ts`). In a twin the panels keep about the size they have on
+ * one monitor, and the room that is left goes to what you would otherwise open
+ * a second window for. Names, texts and who gets offered which are in the
+ * Workspace Store catalog.
+ *
+ * The boards for perps, predictions, on-chain, stocks, memecoins and NFTs are
+ * not here. They ship with the family plugin that owns each class, through
+ * `contributes.workspaces`, so uninstalling a family takes its boards out of
+ * the store, the Workspaces menu and Discovery with it.
+ * `workspaces/pair-workspace.ts` imports the raw geometry of their defaults
+ * statically, because a saved layout has to boot whether or not the plugin is
+ * installed.
+ */
+import { board, chartAt, onPair, open, webAt } from '@pairlens/shared/board'
 import { layoutId, normalizeLayout } from './utils'
 import type { TerminalLayout } from './types'
 
 /**
- * Spot Execution — the spot pair default. Chart, tabbed data strip and the
- * risk bar on the left; a rail that leads with the cross-venue ladder above
- * the order book and the ticket.
+ * Spot Execution, the spot pair default. Chart, tabbed data strip and the risk
+ * bar on the left; a rail that leads with the cross-venue ladder above the
+ * order book and the ticket.
  *
  * The ladder goes first on purpose. `use-venue-quotes` already streams every
  * connected venue's best bid and ask for the latency probe, so ranking them by
@@ -19,807 +38,230 @@ import type { TerminalLayout } from './types'
  * has no positions to show, so opening on them was an empty state on every
  * install; the tape is live the moment the chart is.
  */
-export const PRESET_DEFAULT: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 76.6,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 71,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-bottom',
-          heightPercent: 24,
-          activeTabIndex: 1,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-trades', type: 'trades' },
-            { id: 'pane-data-log', type: 'data-log' },
-            { id: 'pane-depth', type: 'depth' },
-            { id: 'pane-pair-info', type: 'pair-info' },
-          ],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-    {
-      id: 'col-market',
-      widthPercent: 23.4,
-      cells: [
-        {
-          id: 'cell-venue-ladder',
-          heightPercent: 23,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-venue-ladder', type: 'venue-ladder' }],
-        },
-        {
-          id: 'cell-orderbook',
-          heightPercent: 34,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-trade',
-          heightPercent: 43,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
+export const PRESET_DEFAULT: TerminalLayout = board(
+  [
+    76.6,
+    [71, 'chart'],
+    [24, 'positions', open('trades'), 'data-log', 'depth', 'pair-info'],
+    [5, 'risk'],
   ],
-}
+  [23.4, [23, 'venue-ladder'], [34, 'orderbook'], [43, 'trade-entry']],
+)
 
 /**
  * The same desk in an ultrawide window: the usual board keeps its sizes, and
  * what is left goes to the watchlist, the hour and the day of the same pair,
  * and a tape of its own.
  */
-export const PRESET_DEFAULT_WIDE: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-watchlist',
-      widthPercent: 9.9,
-      cells: [
-        {
-          id: 'cell-watchlist',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-watchlist', type: 'watchlist' }],
-        },
-      ],
-    },
-    {
-      id: 'col-left',
-      widthPercent: 44,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 71,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-bottom',
-          heightPercent: 24,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-            { id: 'pane-depth', type: 'depth' },
-            { id: 'pane-pair-info', type: 'pair-info' },
-          ],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-    {
-      id: 'col-charts',
-      widthPercent: 25.2,
-      cells: [
-        {
-          id: 'cell-chart-hour',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [
-            {
-              id: 'pane-chart-hour',
-              type: 'chart',
-              overrides: { 'active-timeframe': '1h' },
-            },
-          ],
-        },
-        {
-          id: 'cell-chart-day',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [
-            {
-              id: 'pane-chart-day',
-              type: 'chart',
-              overrides: { 'active-timeframe': '1d' },
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'col-market',
-      widthPercent: 10.1,
-      cells: [
-        {
-          id: 'cell-venue-ladder',
-          heightPercent: 19,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-venue-ladder', type: 'venue-ladder' }],
-        },
-        {
-          id: 'cell-orderbook',
-          heightPercent: 38,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-trades',
-          heightPercent: 43,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trades', type: 'trades' }],
-        },
-      ],
-    },
-    {
-      id: 'col-trade',
-      widthPercent: 10.8,
-      cells: [
-        {
-          id: 'cell-trade',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-        {
-          id: 'cell-pulse',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-market-pulse', type: 'market-pulse' }],
-        },
-      ],
-    },
+export const PRESET_DEFAULT_WIDE: TerminalLayout = board(
+  [9.9, [100, 'watchlist']],
+  [
+    44,
+    [71, 'chart'],
+    [24, 'positions', 'data-log', 'depth', 'pair-info'],
+    [5, 'risk'],
   ],
-}
+  [25.2, [50, chartAt('1h')], [50, chartAt('1d')]],
+  [10.1, [19, 'venue-ladder'], [38, 'orderbook'], [43, 'trades']],
+  [10.8, [50, 'trade-entry'], [50, 'market-pulse']],
+)
+
+/** One chart and nothing else. What is not here is the point. */
+export const CHART_ONLY: TerminalLayout = board([100, [100, 'chart']])
 
 /**
- * Spot Research — for a position held longer than a session. Chart over the
- * pair dossier, the pair's own news wire beside it, and a ticket above sector
- * peers.
+ * Scalping. The book has a column from top to bottom, so far more of it shows
+ * than on any other board, and the tape runs under the ticket, where the eyes
+ * already are when an order goes in.
+ */
+export const SCALPING: TerminalLayout = board(
+  [54, [76, 'chart'], [24, 'positions', 'data-log']],
+  [22, [100, 'orderbook']],
+  [24, [50, 'trade-entry'], [50, 'trades']],
+)
+
+export const SCALPING_WIDE: TerminalLayout = board(
+  [38, [76, 'chart'], [24, 'positions', 'data-log']],
+  [22, [55, chartAt('1h')], [45, 'depth']],
+  [14, [100, 'orderbook']],
+  [13, [100, 'trades']],
+  [13, [50, 'trade-entry'], [22, 'venue-ladder'], [28, 'market-pulse']],
+)
+
+/**
+ * Swing trading, for a position held longer than a session. Which way each
+ * timeframe points stands over the pair's own news, and how much to buy stands
+ * over the ticket it fills in: with a stop days away, the size is the decision.
  *
- * No order book and no depth pane, which is the point rather than an
- * omission: those are the two panes that open a per-venue depth stream, and a
- * board meant to stay open all day should not hold one. What replaces them is
- * context: what the pair did, what is being written about it, and how the rest
- * of its sector traded.
+ * No order book and no depth pane, which is the point rather than an omission:
+ * those are the two panes that open a per-venue depth stream, and a board meant
+ * to stay open all day should not hold one. What replaces them is context: what
+ * the pair did, what is being written about it, and how the rest of its sector
+ * traded.
  */
-export const SPOT_RESEARCH_LAYOUT: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 59,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 69,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-dossier',
-          heightPercent: 31,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-pair-dossier', type: 'pair-dossier' }],
-        },
-      ],
-    },
-    {
-      id: 'col-news',
-      widthPercent: 23,
-      cells: [
-        {
-          id: 'cell-news',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-symbol-news', type: 'symbol-news' }],
-        },
-      ],
-    },
-    {
-      id: 'col-rail',
-      widthPercent: 18,
-      cells: [
-        {
-          id: 'cell-trade',
-          heightPercent: 43,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-        {
-          id: 'cell-peers',
-          heightPercent: 57,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-sector-peers', type: 'sector-peers' }],
-        },
-      ],
-    },
-  ],
-}
+export const SWING_TRADING: TerminalLayout = board(
+  [52, [66, 'chart'], [34, 'pair-dossier', 'positions', 'notes']],
+  [24, [48, 'timeframes'], [52, 'symbol-news', 'sector-peers']],
+  [24, [50, 'position-size'], [50, 'trade-entry']],
+)
 
-// The per-asset-class pair defaults (perps, predictions, DEX, equities) used
-// to live here. They now ship with the family plugin that owns each class —
-// `contributes.workspaces` in packages/plugins/src/pairlens-{cex-futures,
-// predictions,dex,equities} — so uninstalling a family takes its layouts out
-// of the Workspace Store, the workspaces menu and Discovery with it.
-// `lib/layout/workspaces/pair-workspace.ts` still imports the raw geometry
-// statically, because a saved layout has to boot whether or not the plugin
-// is installed.
-
-/** Chart Focus — Single column: Chart (77%) + Positions/Data tabs (18%) + Risk (5%) */
-export const PRESET_CHART_FOCUS: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-main',
-      widthPercent: 100,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 77,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-bottom',
-          heightPercent: 18,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-            { id: 'pane-trade-entry', type: 'trade-entry' },
-          ],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-  ],
-}
-
-/** Trading — 2 columns: Orderbook+Trade (20%), Chart+Positions+Risk (80%) */
-export const PRESET_TRADING: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 20,
-      cells: [
-        {
-          id: 'cell-orderbook',
-          heightPercent: 55,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-trade',
-          heightPercent: 45,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
-    {
-      id: 'col-center',
-      widthPercent: 80,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 67,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-positions',
-          heightPercent: 28,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-          ],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-  ],
-}
+export const SWING_TRADING_WIDE: TerminalLayout = board(
+  [38, [68, 'chart'], [32, 'pair-dossier', 'positions']],
+  [21, [50, chartAt('1d')], [50, 'seasonality']],
+  [13.5, [34, 'timeframes'], [66, 'symbol-news']],
+  [13.5, [38, 'sector-peers'], [34, 'price-alerts'], [28, 'notes']],
+  [14, [50, 'position-size'], [50, 'trade-entry']],
+)
 
 /**
- * Analysis — Chart+Data+Risk left (82%) with a squeezed Order Book+Trade rail
- * (18%) beside it. The rail keeps its width; the column the copilot used to
- * hold goes to the chart.
+ * Order flow: where the resting orders are, and who is hitting them. The
+ * heatmap takes the place under the chart because the two share a price axis in
+ * the reader's head, and the depth curve stands on the book it sums up. The big
+ * trades of every exchange lead over the tape of this one, which is mostly
+ * crumbs.
  */
-export const PRESET_ANALYSIS: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 82,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 67,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-data',
-          heightPercent: 28,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-          ],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-    {
-      id: 'col-market',
-      widthPercent: 18,
-      cells: [
-        {
-          id: 'cell-orderbook',
-          heightPercent: 52,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-trade',
-          heightPercent: 48,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
-  ],
-}
+export const ORDER_FLOW: TerminalLayout = board(
+  [54, [54, 'chart'], [46, 'liquidity-heatmap']],
+  [22, [32, 'depth'], [68, 'orderbook']],
+  [24, [50, 'big-trades', 'trades'], [50, 'trade-entry']],
+)
+
+export const ORDER_FLOW_WIDE: TerminalLayout = board(
+  [32, [76, 'chart'], [24, 'positions', 'data-log']],
+  [30, [100, 'liquidity-heatmap']],
+  [13, [32, 'depth'], [68, 'orderbook']],
+  [12, [52, 'big-trades'], [48, 'trades']],
+  [13, [50, 'trade-entry'], [22, 'venue-ladder'], [28, 'market-pulse']],
+)
 
 /**
- * Dual Charts — two side-by-side chart panes (TradingView 2-chart layout).
- * Each pane persists its own market/timeframe/chart-type via its pane id, and
- * holds its own instrument: the catalog binds a `$chartN` variable per pane,
- * which `materializePerPaneChartPairs` turns into a pane pin when the board is
- * applied in place. The chart's symbol chip is what edits it afterwards.
+ * The same coin three times. The day and the four hours stand on the left,
+ * because they are read first, and the big chart is the one you already had:
+ * your timeframe, your drawings.
  */
-export const PRESET_DUAL_CHARTS: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-chart-1',
-      widthPercent: 50,
-      cells: [
-        {
-          id: 'cell-chart-1',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart-1', type: 'chart' }],
-        },
-      ],
-    },
-    {
-      id: 'col-chart-2',
-      widthPercent: 50,
-      cells: [
-        {
-          id: 'cell-chart-2',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart-2', type: 'chart' }],
-        },
-      ],
-    },
-  ],
+export const THREE_TIMEFRAMES: TerminalLayout = board(
+  [34, [50, chartAt('1d')], [50, chartAt('4h')]],
+  [66, [100, 'chart']],
+)
+
+export const THREE_TIMEFRAMES_WIDE: TerminalLayout = board(
+  [27, [100, chartAt('1d')]],
+  [27, [100, chartAt('4h')]],
+  [33, [100, 'chart']],
+  [13, [26, 'timeframes'], [41, 'position-size'], [33, 'trade-entry']],
+)
+
+/** Best price: one coin on every exchange that lists it, cheapest first. */
+export const BEST_PRICE: TerminalLayout = board(
+  [44, [74, 'chart'], [26, 'positions', 'data-log']],
+  [32, [66, 'multi-price'], [34, 'trades']],
+  [24, [50, 'orderbook'], [50, 'trade-entry']],
+)
+
+export const BEST_PRICE_WIDE: TerminalLayout = board(
+  [40, [72, 'chart'], [28, 'positions', 'data-log']],
+  [22, [55, 'multi-price'], [45, chartAt('1h')]],
+  [13, [60, 'orderbook'], [40, 'depth']],
+  [12, [100, 'trades']],
+  [13, [50, 'trade-entry'], [50, 'symbol-news']],
+)
+
+/**
+ * News trading. The headlines about this coin lead, on the left, over the
+ * releases that move everything at once.
+ */
+export const NEWS_TRADING: TerminalLayout = board(
+  [26, [60, 'symbol-news', 'news'], [40, 'economic-calendar']],
+  [51, [74, 'chart'], [26, 'positions', open('trades'), 'data-log']],
+  [23, [48, 'orderbook'], [52, 'trade-entry']],
+)
+
+export const NEWS_TRADING_WIDE: TerminalLayout = board(
+  [15, [100, 'symbol-news']],
+  [15, [100, 'news']],
+  [43, [74, 'chart'], [26, 'positions', 'data-log']],
+  [14, [55, 'economic-calendar'], [45, 'trades']],
+  [13, [45, 'orderbook'], [55, 'trade-entry']],
+)
+
+/**
+ * The chart beside a site. The Web panel knows X by name and opens it on what
+ * is on the chart, so changing the pair changes both.
+ */
+export const CHART_AND_X: TerminalLayout = board(
+  [45, [74, 'chart'], [26, 'positions', open('trades'), 'data-log']],
+  [32, [100, webAt('x')]],
+  [23, [48, 'orderbook'], [52, 'trade-entry']],
+)
+
+export const CHART_AND_X_WIDE: TerminalLayout = board(
+  [10, [100, 'watchlist']],
+  [40, [76, 'chart'], [24, 'positions', open('trades'), 'data-log']],
+  [21, [100, webAt('x')]],
+  [16, [100, 'symbol-news']],
+  [13, [45, 'orderbook'], [55, 'trade-entry']],
+)
+
+/**
+ * Two and four charts. Each holds its own instrument: the catalog binds a
+ * `$chartN` variable per pane, which `materializePerPaneChartPairs` turns into a
+ * pane pin when the board is applied in place. The chart's symbol chip is what
+ * edits it afterwards.
+ */
+export const TWO_CHARTS: TerminalLayout = board(
+  [50, [100, 'chart']],
+  [50, [100, 'chart']],
+)
+
+export const FOUR_CHARTS: TerminalLayout = board(
+  [50, [50, 'chart'], [50, 'chart']],
+  [50, [50, 'chart'], [50, 'chart']],
+)
+
+/**
+ * Bitcoin from every side: the coin, the perpetual, the liquidations, what
+ * people bet on its next minutes and what its options are priced for. The panes
+ * that are not about the spot pair carry their own market, because no single
+ * `$pair` could mean all five.
+ */
+const BTC_PERP = { pairKey: 'BTC-USDT-USDT', market: 'okx-futures' }
+
+/** Of the venues that publish their liquidations, the biggest. */
+const BTC_LIQUIDATIONS = {
+  pairKey: 'BTC-USDT-USDT',
+  market: 'binance-futures',
 }
 
-/** Quad Charts — 2×2 chart grid (TradingView 4-chart layout). */
-export const PRESET_QUAD_CHARTS: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-charts-left',
-      widthPercent: 50,
-      cells: [
-        {
-          id: 'cell-chart-1',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart-1', type: 'chart' }],
-        },
-        {
-          id: 'cell-chart-3',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart-3', type: 'chart' }],
-        },
-      ],
-    },
-    {
-      id: 'col-charts-right',
-      widthPercent: 50,
-      cells: [
-        {
-          id: 'cell-chart-2',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart-2', type: 'chart' }],
-        },
-        {
-          id: 'cell-chart-4',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart-4', type: 'chart' }],
-        },
-      ],
-    },
+export const BITCOIN: TerminalLayout = board(
+  [
+    52,
+    [58, 'chart'],
+    [
+      42,
+      onPair('liquidation-map', BTC_LIQUIDATIONS),
+      'positions',
+      'futures-positions',
+    ],
   ],
-}
-
-/** Triple Charts — one large chart left, two stacked right. */
-export const PRESET_TRIPLE_CHARTS: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-chart-main',
-      widthPercent: 60,
-      cells: [
-        {
-          id: 'cell-chart-1',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart-1', type: 'chart' }],
-        },
-      ],
-    },
-    {
-      id: 'col-charts-side',
-      widthPercent: 40,
-      cells: [
-        {
-          id: 'cell-chart-2',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart-2', type: 'chart' }],
-        },
-        {
-          id: 'cell-chart-3',
-          heightPercent: 50,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart-3', type: 'chart' }],
-        },
-      ],
-    },
+  [
+    24,
+    [55, 'crypto-updown'],
+    [45, onPair('expected-move', BTC_PERP), onPair('funding-belt', BTC_PERP)],
   ],
-}
+  [24, [50, 'symbol-news'], [50, 'trade-entry']],
+)
 
-/* ─── Screen-size presets ─── */
-
-/** Laptop (≤1440px) — 1-2 columns, vertical priority */
-export const LAPTOP_FOCUSED: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-main',
-      widthPercent: 100,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 75,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-bottom',
-          heightPercent: 20,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-          ],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
+export const BITCOIN_WIDE: TerminalLayout = board(
+  [35, [74, 'chart'], [26, 'positions', 'futures-positions']],
+  [
+    25,
+    [13, onPair('funding-belt', BTC_PERP)],
+    [87, onPair('liquidation-map', BTC_LIQUIDATIONS)],
   ],
-}
-
-export const LAPTOP_SPLIT: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 72,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 67,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-positions',
-          heightPercent: 28,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-          ],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-    {
-      id: 'col-right',
-      widthPercent: 28,
-      cells: [
-        {
-          id: 'cell-trade',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
-  ],
-}
-
-/** Ultrawide (2560–3840px) — 3-4 columns, most panels visible */
-export const ULTRAWIDE_FULL_DASHBOARD: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-orderbook',
-      widthPercent: 15,
-      cells: [
-        {
-          id: 'cell-orderbook',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-      ],
-    },
-    {
-      id: 'col-chart',
-      widthPercent: 51,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 72,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 28,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-    {
-      id: 'col-data',
-      widthPercent: 20,
-      cells: [
-        {
-          id: 'cell-positions',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'col-right',
-      widthPercent: 14,
-      cells: [
-        {
-          id: 'cell-trade',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
-  ],
-}
-
-export const ULTRAWIDE_WIDE_TRADING: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 18,
-      cells: [
-        {
-          id: 'cell-orderbook',
-          heightPercent: 60,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-depth',
-          heightPercent: 40,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-depth', type: 'depth' }],
-        },
-      ],
-    },
-    {
-      id: 'col-center',
-      widthPercent: 68,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 65,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-positions',
-          heightPercent: 30,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-          ],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-    {
-      id: 'col-right',
-      widthPercent: 14,
-      cells: [
-        {
-          id: 'cell-trade',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
-  ],
-}
-
-/** 4K (3840px+) — all panels, generous sizing */
-export const FOURK_COMMAND_CENTER: TerminalLayout = {
-  version: 1,
-  columns: [
-    {
-      id: 'col-left',
-      widthPercent: 15,
-      cells: [
-        {
-          id: 'cell-orderbook',
-          heightPercent: 60,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
-        },
-        {
-          id: 'cell-pair-info',
-          heightPercent: 40,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-pair-info', type: 'pair-info' }],
-        },
-      ],
-    },
-    {
-      id: 'col-chart',
-      widthPercent: 53,
-      cells: [
-        {
-          id: 'cell-chart',
-          heightPercent: 95,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-chart', type: 'chart' }],
-        },
-        {
-          id: 'cell-risk',
-          heightPercent: 5,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-risk', type: 'risk' }],
-        },
-      ],
-    },
-    {
-      id: 'col-data',
-      widthPercent: 20,
-      cells: [
-        {
-          id: 'cell-positions',
-          heightPercent: 55,
-          activeTabIndex: 0,
-          panes: [
-            { id: 'pane-positions', type: 'positions' },
-            { id: 'pane-data-log', type: 'data-log' },
-          ],
-        },
-        {
-          id: 'cell-news',
-          heightPercent: 45,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-symbol-news', type: 'symbol-news' }],
-        },
-      ],
-    },
-    {
-      id: 'col-right',
-      widthPercent: 12,
-      cells: [
-        {
-          id: 'cell-trade',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
-        },
-      ],
-    },
-  ],
-}
+  [15, [55, 'crypto-updown'], [45, onPair('expected-move', BTC_PERP)]],
+  [13, [100, 'symbol-news']],
+  [12, [20, 'venue-ladder'], [35, 'orderbook'], [45, 'trade-entry']],
+)
 
 /** Create an NxM grid layout where every cell has a single empty placeholder pane. */
 export function createGridLayout(cols: number, rows: number): TerminalLayout {

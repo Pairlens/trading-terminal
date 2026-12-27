@@ -217,7 +217,7 @@ describe('discoveryWorkspaceFor', () => {
         withoutPredictions,
         'discovery',
         'prediction',
-        ws.defaultPreset,
+        { layout: ws.defaultPreset, wide: ws.widePreset },
       ),
     )
     const defaults = entries.filter(([, p]) => p.label === 'Default')
@@ -230,9 +230,12 @@ describe('discoveryWorkspaceFor', () => {
     expect(ids).not.toContain('template:prediction-discovery')
     expect(ids).not.toContain('template:dex-discovery')
     expect(ids).not.toContain('template:equities-discovery')
-    // The bare full-width scanner is universal and stays offered everywhere.
+    // What you own and what moved are universal and stay offered everywhere.
     for (const cls of INSTRUMENT_CLASSES) {
-      expect(Object.keys(menuFor(cls)), cls).toContain('template:markets-board')
+      expect(Object.keys(menuFor(cls)), cls).toContain('template:all-markets')
+      expect(Object.keys(menuFor(cls)), cls).toContain(
+        'template:portfolio-command',
+      )
     }
   })
 })

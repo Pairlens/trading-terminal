@@ -22,6 +22,8 @@ type ActivePairState = { pairKey: string; market: string }
 
 type PaneContextValue = {
   paneId: string
+  /** What this one panel was told to show, whatever its board is about. */
+  overrides: Record<string, unknown> | undefined
   resolvedPair: ActivePairState | null
   pairSource: 'override' | 'variable' | 'global' | null
   /** Internal variable name (e.g. '$var1') — use boundVariableLabel for display. */
@@ -68,10 +70,13 @@ function findPaneInstance(
 
 export function PaneContextProvider({
   paneId,
+  overrides,
   children,
 }: {
   paneId: string
   paneType: string
+  /** A panel in somebody's hand is not on the board yet, but it is asked for. */
+  overrides?: Record<string, unknown>
   children: ReactNode
 }) {
   const { layout, dispatch } = useLayout()
@@ -80,6 +85,7 @@ export function PaneContextProvider({
   const varCtx = useOptionalWorkspaceVariables()
 
   const pane = findPaneInstance(layout, paneId)
+  const paneOverrides = pane ? pane.overrides : overrides
 
   // Read override from layout state
   const override = pane?.overrides?.['active-pair'] as
@@ -214,6 +220,7 @@ export function PaneContextProvider({
   const value = useMemo<PaneContextValue>(
     () => ({
       paneId,
+      overrides: paneOverrides,
       resolvedPair,
       pairSource,
       boundVariableName: boundVarName,
@@ -231,6 +238,7 @@ export function PaneContextProvider({
     }),
     [
       paneId,
+      paneOverrides,
       resolvedPair,
       pairSource,
       boundVarName,

@@ -6,14 +6,17 @@
  * It answers with one JSON document (draft.ts), made of the blocks that fit
  * what was asked: a chart with a box for a chart question, who pays whom for
  * the companies around one. It is shown only those, each with an example,
- * because a model that sees fifteen of them uses fifteen of them.
+ * because a model that sees thirty of them uses thirty of them.
  */
-import { partsOf, questionsFor, readsPricesOnly } from './ask'
+import { kindOf, partsOf, questionsFor, readsPricesOnly } from './ask'
 import { tokensText } from './gather'
-import type { AskQuestion, ResearchAsk } from './ask'
+import { stockBehind } from './kinds'
+import { IN_AN_ANSWER, SHAPES, drawable } from './shapes'
+import { baseOf } from './subject'
+import type { AskKind, AskQuestion, ResearchAsk } from './ask'
 import type { Evidence } from './evidence'
 import type { Findings } from './look-further'
-import type { BlockKind, ReportBody } from './report'
+import type { BlockKind, ResearchReport } from './report'
 import type { Library } from './web'
 import { noteBlock } from '@/lib/ai/trader-notes'
 
@@ -31,6 +34,26 @@ const WHAT: Record<AskQuestion, string> = {
   why: 'Say why the price is where it is, and whether that is over: the strongest reasons for and against, each with a date.',
   compare:
     'Hold it up against the others side by side: size, what it earns or is worth, how it moved, where each is stronger.',
+  worth:
+    'Say whether it is expensive: its price against what it earns, against its own past and against its closest rivals, and how much growth that price counts on.',
+  inside:
+    'Say what somebody owns with one share of this fund: what it holds and how much of each, what it costs a year, how it moved against what it follows, and what is special about it, such as borrowed money in it.',
+  flows:
+    'Say who is buying it and who is selling: money into and out of its funds, what the biggest holders did, who is selling and why, each with its week.',
+  history:
+    'Say whether it has been here before: the last times it stood like this, how far it went from there and how long that took, and what is different now.',
+  ahead:
+    'Say what is coming up for it: every date somebody announced that can move it, what hangs on it, and how it went the last times.',
+  risks:
+    'Say what could go wrong with it: its weak spots, the worst first, what went wrong before, and what would show that it is happening.',
+  crowd:
+    'Say which way people lean on it with borrowed money: what it costs to hold each side, how much is open, at which prices people get pushed out, and how such times ended before.',
+  uses: 'Say what it is for and who uses it: what it does that people need, how much it is used in figures, and whether that grows or shrinks.',
+  supply:
+    'Say how much of it is still to come: how much there is, how much there will be, who gets the rest and on which dates, and how much is taken away again.',
+  backing:
+    'Say what is behind each one: what is kept for it, part by part, who checks that and how often, who can get it back and on what terms, and who runs it.',
+  peg: 'Say whether it always keeps its value: every time it slipped, how far, for how long and why, and how much of it can be sold today before it slips.',
   earns:
     'Say how it earns money: what the network or the project makes, who pays that, who gets it, and since when.',
   holders:
@@ -52,6 +75,12 @@ const WHAT: Record<AskQuestion, string> = {
   traded: 'Say which of them people trade most now, against the month before.',
   common:
     'Say what they have in common, how closely they move together, and which one goes its own way.',
+  reports:
+    'Say who of them reports next and what is expected of each: the date, the forecast, how the price moved after the last ones, and what would surprise.',
+  explain:
+    'Explain it from the start, for somebody who trades and is new to this: what it is, how it works, who earns from it, and which prices move when it does.',
+  companies:
+    'Say which listed companies earn from it: how much of what each one sells depends on it, how they moved, and which one depends on it most.',
   coins:
     'List the coins that are about this, and say which few of them somebody could sell again: a pool worth something, people who trade it, more than a day old. Name the copies of a known coin.',
   nfts: 'List the NFT collections that are about this, what the cheapest piece costs and how many change hands.',
@@ -131,45 +160,44 @@ const PARTS: Record<string, string> = {
   trades: 'the trades in a day',
   fakes: 'copies of a known coin',
   sales: 'how many sell',
+  multiples: 'its price against what it earns and sells',
+  itsPast: 'its price against its own past',
+  growing: 'whether it grows',
+  holds: 'what it holds',
+  fees: 'what it costs a year',
+  inOut: 'the money that went in and out, week by week',
+  bigHolders: 'what the biggest holders did',
+  borrowed: 'the bets with borrowed money',
+  howFar: 'how far it went',
+  howLong: 'how long it took',
+  different: 'what is different now',
+  upgrades: 'the changes to how it works',
+  rulings: 'what courts and authorities decide',
+  wrong: 'its weak spots',
+  funding: 'what it costs to hold a position',
+  openBets: 'how much is open',
+  forced: 'where people get pushed out',
+  turns: 'how it ended the last times',
+  whatFor: 'what it is for',
+  whoUses: 'who uses it, and how much',
+  howMuch: 'how much of it there is',
+  toCome: 'how much is still to come',
+  burned: 'how much is taken away again',
+  reserves: 'what is kept for it',
+  checkedBy: 'who checks it, and how often',
+  getBack: 'who can get their money back, and how',
+  issuer: 'who runs it',
+  slips: 'every time it slipped',
+  whyThen: 'why it did',
+  whatItIs: 'what it is and how it works',
+  whoEarns: 'who earns from it',
+  moves: 'which prices move with it',
+  howExposed: 'how much each one depends on it',
 }
 
-// ── What it may use ──────────────────────────────────────────────────
+// ── How each block is written ────────────────────────────────────────
 
-const SHAPES: Record<AskQuestion, ReadonlyArray<BlockKind>> = {
-  understand: ['bars', 'split', 'line', 'claims', 'facts'],
-  around: ['flow', 'moves', 'claims'],
-  expect: ['bars', 'claims', 'line', 'facts'],
-  chart: ['chart', 'claims'],
-  why: ['chart', 'claims', 'timeline'],
-  compare: ['table', 'moves', 'claims'],
-  earns: ['split', 'bars', 'claims', 'facts'],
-  holders: ['facts', 'split', 'claims'],
-  talk: ['timeline', 'claims', 'facts'],
-  story: ['story', 'timeline', 'facts'],
-  traits: ['table', 'claims', 'facts'],
-  owners: ['facts', 'split', 'claims'],
-  odds: ['odds', 'claims'],
-  settles: ['timeline', 'facts', 'text'],
-  changes: ['timeline', 'claims'],
-  recovered: ['rank', 'claims'],
-  traded: ['rank', 'claims'],
-  common: ['rank', 'claims'],
-  coins: ['finds', 'claims'],
-  nfts: ['table', 'claims'],
-  own: [
-    'claims',
-    'text',
-    'facts',
-    'bars',
-    'split',
-    'table',
-    'timeline',
-    'chart',
-    'line',
-  ],
-}
-
-const HOW: Record<BlockKind, ReadonlyArray<string>> = {
+export const HOW: Record<BlockKind, ReadonlyArray<string>> = {
   chart: [
     '{"kind":"chart","top":72.2,"bottom":63.45,"labels":{"above":"It goes on","inside":"No answer yet","below":"It is over"},"above":"What it means when a candle closes above the box","below":"What it means when one closes below it","onDay":"What to look at when the time is up","join":"lows"}',
     'A box the price is in now: top and bottom are the two prices that would settle it, taken from the turning points, averages, highs or lows the terminal measured. The labels are three or four words. `join` draws a line through the last "lows" or "highs" when they say something together; leave it out otherwise. The terminal draws the candles.',
@@ -179,12 +207,12 @@ const HOW: Record<BlockKind, ReadonlyArray<string>> = {
     'Three to twelve values of one thing in order of time. A forecast is marked as expected.',
   ],
   split: [
-    '{"kind":"split","title":"Who buys it","note":"The last quarter","unit":"Billions of dollars","parts":[{"name":"The biggest clouds","note":"Their data centers","value":60.1}],"sources":["https://…"]}',
+    '{"kind":"split","title":"Who buys it","note":"The last quarter","unit":"Billions of dollars","parts":[{"name":"The biggest clouds","note":"Their data centers","value":60.1},{"name":"Everybody else","value":55.7}],"sources":["https://…"]}',
     'The parts of one whole, the biggest first.',
   ],
   line: [
     '{"kind":"line","title":"What the market made of it","events":[{"day":"2026-11-12","title":"The chief leaves","text":"Announced after the close"}]}',
-    'A year of its price, which the terminal draws. You name up to four days on it and what happened.',
+    'Its price over a year, or over all the weeks the terminal has, which the terminal draws. You name up to four days on it and what happened.',
   ],
   claims: [
     '{"kind":"claims","sides":[{"title":"What is strong","claims":[{"title":"It sells more every quarter","text":"For the next one it expects 130 billion dollars.","figure":{"kind":"bars","values":[{"label":"Jul","value":96.2},{"label":"Oct","value":115.8}]},"sources":[{"from":"https://…","quote":"A sentence of that page, word for word"}]}]}]}',
@@ -203,11 +231,11 @@ const HOW: Record<BlockKind, ReadonlyArray<string>> = {
     'The whole group in one picture. The terminal draws it from its own figures.',
   ],
   story: [
-    '{"kind":"story","title":"What the cheapest one cost","unit":"ETH","points":[{"day":"2021-07-22","price":0.03,"label":"Sold out in 20 minutes","note":"0.03 ETH"}],"sources":["https://…"]}',
+    '{"kind":"story","title":"What the cheapest one cost","unit":"ETH","points":[{"day":"2021-07-22","price":0.03,"label":"Sold out in 20 minutes","note":"0.03 ETH"},{"day":"2022-04-29","price":2.5,"label":"The first high"},{"day":"2023-01-05","price":7.1,"label":"New owners"}],"sources":["https://…"]}',
     'What it cost over the years, three to ten prices you really found, each with its day.',
   ],
   timeline: [
-    '{"kind":"timeline","title":"How it went","rows":[{"when":"April 2022","title":"Luca Netz buys it for 750 ETH","text":"He turns the pictures into a company.","value":"0.5 ETH","note":"the cheapest","sources":["https://…"]}]}',
+    '{"kind":"timeline","title":"How it went","rows":[{"when":"April 2022","title":"Luca Netz buys it for 750 ETH","text":"He turns the pictures into a company.","value":"0.5 ETH","note":"the cheapest","sources":["https://…"]},{"when":"May 2023","title":"The toys are in 2,000 shops","text":"The first thing it sells that is not a picture."}]}',
     'Up to ten things that happened or will, in order. `value` and `note` are for a figure of that day, and can be left out.',
   ],
   finds: [
@@ -215,16 +243,72 @@ const HOW: Record<BlockKind, ReadonlyArray<string>> = {
     'The terminal draws all the coins it found. You pick up to three that are worth a card of their own, by the id in the list, and say in one or two sentences what each one is.',
   ],
   facts: [
-    '{"kind":"facts","facts":[{"label":"People who own one","value":"4,990","text":"One in five holds more than one."}]}',
-    'Two to six figures that stand by themselves.',
+    '{"kind":"facts","facts":[{"label":"People who own one","value":"4,990","text":"One in five holds more than one.","sources":["https://…"]}]}',
+    'Two to six figures that stand by themselves, each with its source.',
   ],
   text: [
     '{"kind":"text","title":"Why NEAR did not","text":"Two to five sentences.","sources":["https://…"]}',
     'For what has no figure.',
   ],
   table: [
-    '{"kind":"table","title":"Side by side","columns":["Sales in a year","Against its profit"],"rows":[{"name":"AMD","cells":["42B","31×"]}],"sources":["https://…"]}',
+    '{"kind":"table","title":"Side by side","columns":["Sales in a year","Against its profit"],"rows":[{"name":"AMD","cells":["42B","31×"]},{"name":"NVIDIA","cells":["187B","38×"]}],"sources":["https://…"]}',
     'One row each, two to four columns, short cells.',
+  ],
+  versus: [
+    '{"kind":"versus","title":"The same half year, side by side","since":"2026-06-30","symbols":["AMD","AVGO"],"notes":[{"title":"They parted in September","text":"The day the big order went to the other one."}]}',
+    'It and up to four others in one chart, all starting at zero on that day. The terminal draws the lines. Take a day when something began. Only symbols that trade in the US, or coins.',
+  ],
+  months: [
+    '{"kind":"months","title":"Autumn was good to it, most years"}',
+    'What it made in each month of the last years, as a calendar in colour. The terminal works it out. You only say what stands out.',
+  ],
+  falls: [
+    '{"kind":"falls","title":"It has fallen this far twice before"}',
+    'How far it stood under its last high over the years, with its five deepest falls and how long each took to come back. The terminal works it out.',
+  ],
+  matrix: [
+    '{"kind":"matrix","title":"Which ones move as one","symbols":["AMD","AVGO","TSM"]}',
+    'How closely the days of each go together with the days of each other one, in a square. The terminal works it out. Three to eight of them; for a group, leave the symbols out.',
+  ],
+  after: [
+    '{"kind":"after","title":"What came after the last reports","days":[{"day":"2026-08-26","text":"Sales beat what was expected"},{"day":"2026-05-27","text":"It warned about China"}]}',
+    'Two to ten days on which the same kind of thing happened: its reports, a decision of the Fed, an upgrade. The terminal draws what the price did after each one, over two days, a week and a month. Only days you found on a page or in the material.',
+  ],
+  swings: [
+    '{"kind":"swings","title":"Three percent is a normal day"}',
+    'How far it moves in a day and how often, over the last year. The terminal counts them.',
+  ],
+  profile: [
+    '{"kind":"profile","title":"Most of it was bought between 62 and 68"}',
+    'At which prices it changed hands over the last year. The terminal works it out from the volume.',
+  ],
+  series: [
+    '{"kind":"series","as":"lines","title":"It sells more, and keeps less of it","unit":"Billions of dollars","labels":["Q1 25","Q2 25","Q3 25"],"expected":0,"series":[{"name":"Sales","values":[44.1,46.7,57]},{"name":"Profit","values":[18.8,26.4,31.9]}],"sources":["https://…"]}',
+    'Two to five things over the same three to sixteen quarters, months or years, all in one unit. "lines" compares them; "stack" puts parts of one whole on top of each other. One value per label, null where there is none. `expected` says how many of the last ones are a forecast.',
+  ],
+  bridge: [
+    '{"kind":"bridge","title":"What is left of a dollar it sells","unit":"Billions of dollars","start":{"label":"Sales","value":57},"steps":[{"label":"Making it","value":-15.2},{"label":"Research","value":-4.7}],"end":{"label":"Profit","value":31.9},"sources":["https://…"]}',
+    'From one figure to another in one to eight steps, each with its sign. The terminal adds them up and names what is left over.',
+  ],
+  dots: [
+    '{"kind":"dots","title":"It grows faster than it costs","across":"Growth of sales in a year, percent","up":"Price against profit","points":[{"name":"NVIDIA","symbol":"NVDA","x":62,"y":38},{"name":"AMD","symbol":"AMD","x":36,"y":51},{"name":"Broadcom","symbol":"AVGO","x":28,"y":61}],"sources":["https://…"]}',
+    'Two figures of each, one across and one up, for three to sixteen of them. For when the two belong together, such as growth and price.',
+  ],
+  ranges: [
+    '{"kind":"ranges","title":"What the next numbers should be","rows":[{"name":"Sales","unit":"billion dollars","low":61.5,"middle":65,"high":68.2,"before":57,"own":65}],"sources":["https://…"]}',
+    'What is expected: the lowest and the highest forecast, `middle` for the average of them, `before` for what it was the last time and `own` for what the company itself said. One row per figure, each with its own unit. Never a price.',
+  ],
+  tiles: [
+    '{"kind":"tiles","title":"What one share of it holds","unit":"%","parts":[{"name":"NVIDIA","symbol":"NVDA","value":8.1},{"name":"Apple","symbol":"AAPL","value":6.9},{"name":"Microsoft","symbol":"MSFT","value":5.6},{"name":"Cash","value":0.2}],"sources":["https://…"]}',
+    'A whole of four to 24 parts, each as large as its share: what a fund holds, how big the companies of a group are. The terminal colours them by the last month where it has a price.',
+  ],
+  quotes: [
+    '{"kind":"quotes","title":"What they said themselves","said":[{"who":"Jensen Huang","role":"runs NVIDIA","day":"2026-11-19","quote":"A sentence of that page, word for word","from":"https://…"}]}',
+    'Up to six sentences people said or wrote, exactly as the page has them and in its language. One that is not on its page is thrown away.',
+  ],
+  cases: [
+    '{"kind":"cases","title":"Three ways it can go","cases":[{"title":"It goes on","text":"One or two sentences on what that would look like.","needs":["The Fed cuts in January"],"sign":"What somebody would see first"},{"title":"It stops here","text":"The same for the other way.","needs":["Prices rise faster again"],"sign":"What would show that one"}]}',
+    'Two or three ways it can go, the likeliest first, each with what has to be true for it. No price to aim at and no odds.',
   ],
   odds: [
     '{"kind":"odds","title":"What it costs, and what it is worth","worth":[{"name":"The outcome, spelled as the terminal has it","cents":62}]}',
@@ -232,19 +316,12 @@ const HOW: Record<BlockKind, ReadonlyArray<string>> = {
   ],
 }
 
-function blocksFor(
-  { question }: ResearchAsk,
-  { charts = [], outcomes, others }: Evidence,
-): Array<BlockKind> {
-  const days = charts.some(({ frame }) => frame === '1d')
-  return SHAPES[question].filter(
-    (kind) =>
-      (kind !== 'chart' || charts.length > 0) &&
-      (kind !== 'line' || days) &&
-      (kind !== 'odds' || outcomes?.length) &&
-      (kind !== 'rank' || others?.length),
-  )
-}
+/** Each block an answer may have in it, with its example. */
+export const answerBlocks = (
+  ask: ResearchAsk,
+  evidence: Evidence,
+): Array<string> =>
+  drawable(IN_AN_ANSWER, ask, evidence).flatMap((kind) => ['', ...HOW[kind]])
 
 // ── The instructions ─────────────────────────────────────────────────
 
@@ -269,7 +346,10 @@ export type WriterOptions = {
   language?: string
   howITrade?: string
   /** The report before this one, when it is another look. */
-  previous?: Pick<ReportBody, 'headline' | 'summary' | 'blocks' | 'checks'>
+  previous?: Pick<
+    ResearchReport,
+    'headline' | 'summary' | 'blocks' | 'checks' | 'asked'
+  >
 }
 
 export function buildWriterInstructions(
@@ -277,7 +357,7 @@ export function buildWriterInstructions(
   evidence: Evidence,
   { language, howITrade = '', previous }: WriterOptions = {},
 ): string {
-  const kinds = blocksFor(ask, evidence)
+  const kinds = drawable(SHAPES[ask.question], ask, evidence)
   const questions = questionsFor(ask.about)
   return [
     'You write research for people who trade. They want what is true today, in plain words, with figures, dates and where it comes from.',
@@ -294,7 +374,7 @@ export function buildWriterInstructions(
     '- "dates": what is coming, as {"day":"2027-01-27","text":"…"}. Only days somebody announced.',
     '- "missing": what was looked for and not found, one sentence each. Every report has some.',
     '- "careful": one thing that could cost the reader money by mistake, such as a copy of a coin. Leave it out when there is none.',
-    `- "next": two to four things to look at after this, as {"about":"same","question":"${questions[0]}"} for one of ${questions.map((question) => `"${question}"`).join(', ')} about the same thing, {"about":"TSM","question":"understand"} for something named in the report, or {"about":"same","question":"own","words":"A whole question of its own?"}.`,
+    `- "next": two to four things to look at after this, as {"about":"same","question":"${questions[0]}"} for one of ${questions.map((question) => `"${question}"`).join(', ')} about the same thing, {"about":"TSM","question":"understand"} for a company named in the report, {"about":"ETH","question":"why"} for anything else named in it that has a price, or {"about":"same","question":"own","words":"A whole question of its own?"}.`,
     ...(previous
       ? [
           '- "compared": how each point of the report before this one fared, as {"state":"still","claim":"It sells more every quarter","text":"What is new about it"}. The state is "still", "gone" for what is no longer true, or "new".',
@@ -324,11 +404,44 @@ export function buildWriterInstructions(
 
 // ── The material ─────────────────────────────────────────────────────
 
+/** What it is, where a model could take it for something else. */
+const IS: Partial<Record<AskKind, string>> = {
+  company: 'the stock of a company',
+  fund: 'a fund that trades like a stock, and no company: it sells nothing and has no customers',
+  money:
+    'a coin that is money of its own. No company runs it, and it earns nothing',
+  network: 'the coin of a network that others build on',
+  project: 'the coin of a project that charges for a service',
+  stable:
+    'a stablecoin, meant to be worth the same every day. Nobody holds it for its price to rise',
+  metal: 'a coin that somebody keeps metal for',
+  meme: 'a memecoin. It earns nothing and is worth what people pay for it',
+  macro: 'a currency or a commodity. No company is behind it',
+  token:
+    'a token on a chain, known by its address. Others may have the same name',
+  memecoin:
+    'a memecoin on a chain, known by its address. Others may have the same name',
+  nft: 'an NFT collection',
+}
+
 function subjectLine({ about }: ResearchAsk, { name }: Evidence): string {
   if (about.kind === 'topic') return `The subject: ${about.words}`
   if (about.kind === 'group')
     return `The subject: ${about.name}, which is ${about.members.map((member) => member.name).join(', ')}.`
-  return `The subject: ${name} (${about.ref.id} on ${about.ref.market}).`
+  const { ref } = about
+  const is = [
+    IS[kindOf(about)],
+    ...(ref.cls === 'spot' || ref.cls === 'perp'
+      ? [stockBehind(baseOf(ref), ref.cls)].map(
+          (stock) =>
+            stock &&
+            `traded here as ${ref.cls === 'perp' ? 'a bet on its price' : 'a coin that stands for it'}: ${stock} is the real one`,
+        )
+      : []),
+  ]
+    .filter(Boolean)
+    .join(', ')
+  return `The subject: ${name} (${about.ref.id} on ${about.ref.market})${is ? `, ${is}` : ''}.`
 }
 
 /** What goes in, in words the writer and the researcher both understand. */
@@ -356,6 +469,7 @@ function previousLines({
   summary,
   blocks,
   checks,
+  asked = [],
 }: NonNullable<WriterOptions['previous']>): Array<string> {
   const claims = blocks.flatMap((block) =>
     block.kind === 'claims'
@@ -369,6 +483,12 @@ function previousLines({
     ...claims.map((claim) => `- ${claim}`),
     ...(checks.length > 0
       ? ['It said to check:', ...checks.map((check) => `- ${check}`)]
+      : []),
+    ...(asked.length > 0
+      ? [
+          'What they wanted to know after they had read it. Answer it this time:',
+          ...asked.map(({ question }) => `- ${question}`),
+        ]
       : []),
   ]
 }

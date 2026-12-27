@@ -286,10 +286,10 @@ export function AssistantPage() {
 /** From one chart to a wall of them. */
 const DESKS = [
   'template:chart-focus',
+  'template:three-timeframes',
   'template:scalpers-cockpit',
-  'template:swing-overview',
-  'template:trading',
-  'template:command-center',
+  'template:bitcoin',
+  'template:classic-terminal',
 ].flatMap(
   (id) => BUILTIN_WORKSPACE_TEMPLATES.find((one) => one.id === id) ?? [],
 )

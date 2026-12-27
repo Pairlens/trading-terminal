@@ -12,8 +12,8 @@ import { useTranslation } from 'react-i18next'
 
 import { StarterEmptyState } from '../starter-empty-state'
 import { AssistantAsk } from '../assistant/assistant-ask'
-import { ScriptPicture } from '../builders/script-picture'
 import { StepKinds } from '../builders/step-kinds'
+import { AlertCardPicture } from './alert-card-picture'
 import {
   NOTIFICATION_TEMPLATES,
   TEMPLATE_MARKET,
@@ -38,14 +38,7 @@ export function NotificationsEmptyState({
     title: t(`notifications.simple.card.${kind}.title`),
     description: t(`notifications.simple.card.${kind}.description`),
     chips: [],
-    picture: (
-      <ScriptPicture
-        kind={kind === 'price-level' ? 'level' : 'move'}
-        hue="var(--section-notifications)"
-        width={660}
-        height={92}
-      />
-    ),
+    picture: <AlertCardPicture kind={kind} />,
   }))
 
   const flows = NOTIFICATION_TEMPLATES.map((template) => ({

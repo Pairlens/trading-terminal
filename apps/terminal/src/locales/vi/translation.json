@@ -2414,13 +2414,87 @@
     "percentOf": "{{current}}% trên {{max}}%"
   },
   "webPane": {
-    "placeholder": "Nhập một URL...",
-    "go": "Đi",
-    "refresh": "Làm mới",
-    "emptyTitle": "Nhập URL ở trên để nhúng một trang web",
+    "address": "Địa chỉ hoặc từ khóa",
+    "addressHint": "Tìm kiếm hoặc nhập địa chỉ",
     "forward": "Tiến",
-    "failedToLoad": "Tải không thành công",
-    "viewPaused": "Đã tạm dừng chế độ xem web",
+    "reload": "Tải lại",
+    "more": "Thêm",
+    "newPage": "Trang mới",
+    "openNew": "Mở trang khác",
+    "sentence": "<site/> <quiet>về</quiet> <subject/>",
+    "followTheChart": "Theo biểu đồ",
+    "followsTheChart": "Đang theo biểu đồ",
+    "stayOn": "Giữ ở {{name}}",
+    "staysOn": "Đang giữ ở {{name}}",
+    "lookFor": "Tìm theo",
+    "contract": "Hợp đồng",
+    "nextTo": "Bạn muốn mở gì bên cạnh {{name}}?",
+    "nextToAlone": "Bạn muốn mở gì bên cạnh biểu đồ?",
+    "otherPlace": "Nơi khác để đọc về {{name}}",
+    "otherPlaceAlone": "Đi đến nơi khác",
+    "saved": "Đã lưu",
+    "before": "Bạn từng xem",
+    "hints": {
+      "x": "Bài đăng mới nhất",
+      "reddit": "Mọi người hỏi và trả lời",
+      "youtube": "Video tuần này",
+      "googleNews": "Tin chính hôm nay",
+      "tradingview": "Biểu đồ của người khác",
+      "stocktwits": "Trader đang nói gì",
+      "dexscreener": "Pool, khối lượng và holder",
+      "pumpFun": "Đồng coin và bình luận",
+      "coingecko": "Nguồn cung, thị trường, liên kết"
+    },
+    "finds": {
+      "x": "Bài đăng mới nhất",
+      "reddit": "Bài đăng và trả lời",
+      "youtube": "Video",
+      "googleNews": "Tin tức"
+    },
+    "goTo": "Đi đến <b>{{address}}</b>",
+    "onSite": "<b>{{words}}</b> trên {{site}}",
+    "onTheWeb": "<b>{{words}}</b> trên web",
+    "ask": "Hỏi về trang này",
+    "askFor": "Hãy đọc trang tôi đang mở trong bảng Web ({{address}}). Trang đó nói gì quan trọng với mã đang có trên biểu đồ của tôi?",
+    "save": "Lưu trang này",
+    "unsave": "Bỏ khỏi mục đã lưu",
+    "ownWindow": "Mở trong cửa sổ riêng",
+    "inBrowser": "Mở trong trình duyệt của bạn",
+    "size": "Cỡ",
+    "fits": "Vừa khung",
+    "smaller": "Nhỏ hơn",
+    "bigger": "Lớn hơn",
+    "darkPages": "Trang nền tối",
+    "forget": "Xóa dữ liệu các trang đã lưu",
+    "forgetSure": "Nhấn lần nữa để xóa hết",
+    "forgetNote": "Bạn sẽ bị đăng xuất khỏi mọi trang. Sàn giao dịch, khóa và bảng của bạn được giữ ở nơi khác.",
+    "forgotten": "Các trang không còn nhớ bạn nữa",
+    "notForgotten": "Chưa xóa được. Hãy đóng Pairlens, mở lại rồi thử lần nữa.",
+    "fake": {
+      "title": "Đây không phải {{brand}}",
+      "body": "Địa chỉ chỉ trông giống. Những trang như thế này hỏi mật khẩu hoặc khóa của bạn. Pairlens chưa mở trang này.",
+      "real": "Đi đến {{address}}",
+      "anyway": "Vẫn mở"
+    },
+    "failed": "Trang này không mở được",
+    "failedBody": "Kiểm tra địa chỉ và kết nối của bạn.",
+    "onThisPage": "Trên trang này",
+    "onTheChartNow": "Đang trên biểu đồ",
+    "putOnTheChart": "Đưa {{name}} lên biểu đồ",
+    "moreCoins": "Thêm {{count}}",
+    "mark": "Hiện trên biểu đồ thời điểm viết từng bài",
+    "written": "Viết {{time}}",
+    "toCorner": "Xem tiếp ở góc màn hình",
+    "corner": "Video ở góc",
+    "backToBoard": "Quay lại bảng",
+    "stopVideo": "Dừng video",
+    "inCorner": "Đang phát ở góc",
+    "inWindow": "Trang này có cửa sổ riêng",
+    "bringBack": "Đưa về đây",
+    "staysOnTop": "Luôn ở trên cùng",
+    "goesUnder": "Có thể nằm dưới",
+    "fileSaved": "{{name}} đã có trong thư mục tải xuống",
+    "fileNotSaved": "Không tải được {{name}}",
     "desktopOnlyTitle": "Bảng Web cần ứng dụng máy tính",
     "desktopOnlyDescription": "Hầu hết trang web không chịu mở bên trong một tab trình duyệt. Ứng dụng máy tính cho trang này một cửa sổ thật, ngay trong bố cục của bạn."
   },
@@ -2484,7 +2558,7 @@
     "social": "Mạng xã hội",
     "risk": "Rủi ro",
     "symbolNews": "Tin tức mã",
-    "web": "Panel web",
+    "web": "Web",
     "liquidityHeatmap": "Bản đồ nhiệt thanh khoản",
     "recentTickers": "Mã gần đây",
     "empty": "Trống",
@@ -2558,7 +2632,15 @@
     "memeLegendary": "Huyền thoại",
     "memeTokenStats": "Thống kê token",
     "memeFlow": "Dòng mua/bán",
-    "memeSafety": "An toàn token"
+    "memeSafety": "An toàn token",
+    "timeframes": "Khung thời gian",
+    "bigTrades": "Giao dịch lớn",
+    "seasonality": "Tính mùa vụ",
+    "correlation": "Đi cùng nhau",
+    "priceAlerts": "Cảnh báo giá",
+    "notes": "Ghi chú",
+    "positionSize": "Khối lượng vị thế",
+    "expectedMove": "Biến động dự kiến"
   },
   "paneDescriptions": {
     "markets": "Duyệt tất cả các cặp giao dịch khả dụng trên các sàn",
@@ -2580,7 +2662,7 @@
     "social": "Tâm lý mạng xã hội và hoạt động cộng đồng cho một cặp",
     "risk": "Chỉ số rủi ro danh mục và cấu hình giới hạn bảo vệ",
     "symbolNews": "Tin tức và phân tích tâm lý cho cặp giao dịch đang hoạt động",
-    "web": "Nhúng bất kỳ trang web nào làm panel trong không gian làm việc của bạn",
+    "web": "X, Reddit, YouTube hoặc bất kỳ trang web nào, về mã đang có trên biểu đồ",
     "liquidityHeatmap": "Bản đồ nhiệt thanh khoản sổ lệnh thể hiện độ sâu theo mức giá theo thời gian",
     "recentTickers": "Các cặp xem gần đây với giá trực tiếp để chuyển đổi nhanh",
     "events": "Duyệt sự kiện thị trường dự đoán và mở biểu đồ của một kết quả",
@@ -2653,7 +2735,15 @@
     "memeLegendary": "Memecoin vốn hóa lớn trên mọi chuỗi, xếp theo vốn hóa.",
     "memeTokenStats": "Vốn hóa, FDV, thanh khoản, holder và tiến độ đường cong bonding của token đang xem.",
     "memeFlow": "Mua so với bán trên bốn khung thời gian, kèm mức biến động và khối lượng đằng sau mỗi khung.",
-    "memeSafety": "Quyền mint và quyền đóng băng, mức tập trung của holder, và lịch sử của người deploy."
+    "memeSafety": "Quyền mint và quyền đóng băng, mức tập trung của holder, và lịch sử của người deploy.",
+    "timeframes": "Đang lên hay xuống? Xu hướng và RSI trên sáu khung thời gian cùng lúc, từ 5 phút đến một tuần",
+    "bigTrades": "Chỉ những giao dịch lớn đối với cặp này, từ các sàn sôi động nhất cùng lúc, và chúng ở phía nào",
+    "seasonality": "Tháng này, thứ này hay giờ này thường ra sao, đếm qua từng năm",
+    "correlation": "Các coin bạn giữ hoặc theo dõi là nhiều kèo khác nhau hay chỉ là một, theo 30 ngày qua",
+    "priceAlerts": "Các cảnh báo của cặp này, mỗi cái cách giá bao xa. Gõ một con số để thêm",
+    "notes": "Viết điều bạn nghĩ về một cặp rồi xem sau đó giá đã làm gì",
+    "positionSize": "Cho biết bạn có thể mất bao nhiêu, kéo mức cắt lỗ và xem nên mua bao nhiêu",
+    "expectedMove": "Giá có thể đi xa đến đâu tính tới một ngày, theo số tiền người ta trả cho quyền chọn trên Deribit"
   },
   "venueLadder": {
     "emptyTitle": "Không có sàn nào để so sánh",
@@ -2838,6 +2928,10 @@
     "aiResearch": "AI & Nghiên cứu"
   },
   "addPaneDialog": {
+    "websitesNextTo": "Trang web bên cạnh {{name}}",
+    "websites": "Một trang web",
+    "anyAddress": "Địa chỉ bất kỳ khác",
+    "searchWithWebsites": "Tìm bảng hoặc trang web",
     "sampleData": "Dữ liệu mẫu, không phải bảng trực tiếp.",
     "alreadyOnBoard": "Đã có trong không gian làm việc này.",
     "desktopOnlyDetail": "Chỉ hoạt động trong ứng dụng desktop.",
@@ -2856,7 +2950,7 @@
   "layout": {
     "workspaces": "Không gian làm việc",
     "panes": "Panel",
-    "presets": "Mẫu dựng sẵn",
+    "presets": "Bảng có sẵn",
     "browseStore": "Duyệt Workspace Store",
     "workspaceStore": "Workspace Store",
     "browseStoreSubtitle": "Bố cục dựng sẵn",
@@ -2872,8 +2966,6 @@
     "gridRight": "Phải",
     "gridAbove": "Trên",
     "gridBelow": "Dưới",
-    "resetConfirmTitle": "Đặt lại mặc định",
-    "resetConfirmDescription": "Thao tác này sẽ thay thế bố cục hiện tại của bạn bằng mẫu mặc định. Mọi sắp xếp tùy chỉnh sẽ bị mất.",
     "emptyPlaceholder": "Thêm một panel",
     "searchPairs": "Tìm cặp giao dịch...",
     "searchPanes": "Tìm panel",
@@ -3448,6 +3540,10 @@
       "local-inference": {
         "title": "Mô hình cục bộ hoặc tùy chỉnh",
         "description": "Một mô hình chạy trên chính máy của bạn (Ollama, LM Studio) hoặc bất kỳ máy chủ nào tương thích OpenAI. Không có gì rời khỏi thiết bị trừ khi địa chỉ bạn đặt trỏ đi nơi khác."
+      },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "Quyền chọn trên BTC, ETH, SOL, XRP, HYPE, TRX và AVAX nói gì về những ngày tới: giá dự kiến đi bao xa và người ta trả bao nhiêu để được bảo vệ. Cung cấp dữ liệu cho bảng Biến động dự kiến, đọc số liệu công khai và không cần khóa."
       }
     },
     "families": {
@@ -4356,258 +4452,224 @@
     "mineSub": "Không gian làm việc bạn đã chia sẻ",
     "noResultsTitle": "Không có gì khớp",
     "templates": {
-      "ai-research-desk": {
-        "name": "Bàn Nghiên Cứu AI",
-        "tagline": "Biểu đồ nằm giữa tin tức mã và bảng tin toàn cầu.",
-        "description": "Ghép một biểu đồ với luồng tin tức theo mã và luồng tin toàn cầu, cho giao dịch theo sự kiện xúc tác, nơi câu chuyện đằng sau quan trọng không kém dữ liệu giá. Trợ lý AI luôn nằm ở dock, nên vẫn trong tầm tay ở đây mà không chiếm cột nào."
-      },
-      "chart-analysis": {
-        "name": "Phân Tích Biểu Đồ",
-        "tagline": "Biểu đồ và dữ liệu bên trái, thực thi bên phải.",
-        "description": "Một cách chia hướng nghiên cứu: biểu đồ, dữ liệu và rủi ro bên trái; sổ lệnh và phiếu đặt lệnh bên phải.",
-        "menuLabel": "Phân Tích"
-      },
-      "chart-focus": {
-        "name": "Tập Trung Biểu Đồ",
-        "tagline": "Một biểu đồ lớn duy nhất với dữ liệu dạng tab bên dưới.",
-        "description": "Một bố cục một cột cho biểu đồ không gian tối đa, với vị thế, nhật ký dữ liệu và phiếu đặt lệnh được gói gọn trong dải tab bên dưới.",
-        "menuLabel": "Tập Trung Biểu Đồ"
-      },
       "classic-terminal": {
         "name": "Thực Thi Spot",
-        "tagline": "Giá mua và bán tốt nhất trên mọi sàn bạn đã kết nối.",
-        "description": "Bố cục spot mặc định: biểu đồ với dòng giao dịch và vị thế bên dưới, và một dải dẫn đầu bằng bảng xếp hạng đa sàn phía trên sổ lệnh và phiếu đặt lệnh.",
-        "menuLabel": "Mặc định"
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, sổ lệnh và phiếu lệnh, sàn rẻ nhất ở trên cùng.",
+        "description": "Bố cục spot mặc định: biểu đồ với dòng giao dịch và vị thế bên dưới, và một dải dẫn đầu bằng bảng xếp hạng đa sàn phía trên sổ lệnh và phiếu đặt lệnh."
       },
-      "command-center": {
-        "name": "Trung Tâm Chỉ Huy 4K",
-        "tagline": "Trung tâm chỉ huy đầy đủ cho màn hình 4K.",
-        "description": "Mọi thứ trên màn hình cho một màn hình 4K: sổ lệnh và thông tin cặp, biểu đồ với thanh rủi ro, vị thế phía trên tin tức về cặp, và một cột phiếu đặt lệnh."
+      "scalpers-cockpit": {
+        "name": "Scalping",
+        "tagline": "Sổ lệnh từ trên xuống dưới, giao dịch ngay dưới phiếu lệnh.",
+        "description": "Dành cho các lệnh chỉ kéo dài vài phút. Sổ lệnh chiếm trọn một cột nên bạn thấy được nhiều hơn hẳn, còn các giao dịch chạy ngay dưới phiếu lệnh, đúng chỗ bạn đang nhìn khi mua."
+      },
+      "swing-overview": {
+        "name": "Swing trading",
+        "tagline": "Mọi thứ bạn cần để giữ lệnh một tuần.",
+        "description": "Biểu đồ, các con số phía sau đồng coin, từng khung thời gian đang chỉ hướng nào và những gì đang được viết về nó. Phía trên phiếu lệnh là nên mua bao nhiêu để nếu sai, bạn chỉ mất đúng mức mình đã chọn. Cố ý không có sổ lệnh: với lệnh giữ nhiều ngày, nó phần lớn chỉ là nhiễu."
+      },
+      "order-flow": {
+        "name": "Dòng lệnh",
+        "tagline": "Các lệnh lớn đang chờ ở đâu, và ai đang khớp chúng.",
+        "description": "Bản đồ nhiệt thanh khoản dưới biểu đồ cho thấy các lệnh lớn đã nằm chờ ở đâu. Bên cạnh, độ sâu và sổ lệnh cho thấy những gì đang có, còn các giao dịch lớn trên tối đa tám sàn cho thấy ai đang lấy đi."
       },
       "cross-venue-desk": {
-        "name": "Bàn Đa Sàn",
-        "tagline": "Một cặp, mọi sàn, giá tốt nhất ở trên cùng.",
-        "description": "Được xây dựng quanh bảng Giá đa sàn: cặp đang xem được niêm yết trên mọi sàn có giao dịch nó, sắp xếp theo giá để mức khớp tốt nhất nằm ở hàng đầu tiên. Bên cạnh là biểu đồ và dòng giao dịch, cùng sổ lệnh và phiếu đặt lệnh sẵn sàng tận dụng chênh lệch."
+        "name": "Giá tốt nhất",
+        "tagline": "Một đồng coin trên mọi sàn, rẻ nhất trước.",
+        "description": "Cùng một cặp trên mọi sàn có niêm yết, trực tiếp và xếp theo giá. Nhấp vào một dòng, biểu đồ, sổ lệnh và phiếu lệnh sẽ chuyển sang sàn đó."
       },
-      "day-trader-pro": {
-        "name": "Day Trader Pro",
-        "tagline": "Quét, xem biểu đồ và giao dịch trong phiên.",
-        "description": "Một bàn làm việc ba cột cân bằng: bộ quét thị trường bên trái, biểu đồ lớn ở giữa, và sổ lệnh cùng phiếu đặt lệnh và vị thế mở bên phải. Công cụ hằng ngày cho giao dịch crypto năng động."
+      "news-trading": {
+        "name": "Giao dịch theo tin",
+        "tagline": "Tiêu đề trước, biểu đồ ngay bên cạnh.",
+        "description": "Những gì vừa được đăng về đồng coin này, bên trên các số liệu kinh tế còn công bố trong hôm nay. Biểu đồ nằm cạnh cả hai, sổ lệnh và phiếu lệnh luôn sẵn sàng khi có tin."
       },
-      "dex-degen": {
-        "name": "DEX Degen",
-        "tagline": "Biểu đồ on-chain, swap và giao dịch trực tiếp.",
-        "description": "Được tạo ra để săn lùng on-chain: một biểu đồ với phiếu swap, mọi giao dịch trong pool ngay khi được xác nhận, và các cặp bạn vừa xem. Định tuyến swap qua một bộ kết nối DEX như Jupiter."
+      "chart-and-x": {
+        "name": "Biểu đồ và X",
+        "tagline": "X bên cạnh biểu đồ, về đúng thứ bạn đang giao dịch.",
+        "description": "X mở theo cặp bạn đang xem và đổi cùng với nó, nên bạn đọc được mọi người nói gì trong khi nhìn giá đang làm gì. Sổ lệnh và phiếu lệnh nằm bên phải. Trang web nào khác cũng dùng được."
       },
-      "dex-terminal": {
-        "name": "Terminal DEX",
-        "tagline": "Giao dịch on-chain mà không cần sổ lệnh giả.",
-        "description": "Bố cục on-chain mặc định: biểu đồ nằm trên thống kê pool, dải giao dịch on-chain bên cạnh, và một phiếu swap nằm trên tuyến định tuyến của bộ tổng hợp để mức trượt giá có nguyên nhân được nêu rõ. Không có cột sổ lệnh: độ sâu suy ra từ pool mang tính tổng hợp nhân tạo, nên không được hiển thị.",
-        "menuLabel": "Mặc định"
+      "three-timeframes": {
+        "name": "Ba khung thời gian",
+        "tagline": "Ngày, bốn giờ, và biểu đồ của riêng bạn.",
+        "description": "Cùng một thị trường ba lần. Khung ngày và bốn giờ nằm bên trái, biểu đồ lớn là của bạn, với khung thời gian và nét vẽ của bạn. Đổi cặp thì cả ba cùng đổi theo."
       },
       "dual-charts": {
-        "name": "Biểu Đồ Đôi",
-        "tagline": "Hai biểu đồ cạnh nhau.",
-        "description": "Hai khung biểu đồ độc lập cạnh nhau. Mỗi khung giữ riêng thị trường, khung thời gian và loại biểu đồ của mình. Đặt một cặp khác cho mỗi khung bằng bộ chọn cặp của nó.",
-        "menuLabel": "Biểu Đồ Đôi"
+        "name": "Hai biểu đồ",
+        "tagline": "Hai thị trường, cạnh nhau.",
+        "description": "Hai biểu đồ không liên quan gì đến nhau: mỗi cái giữ thị trường, khung thời gian và nét vẽ riêng. Nhấp vào cặp trên biểu đồ để đổi."
       },
-      "equities-desk": {
-        "name": "Bàn Cổ Phiếu",
-        "tagline": "Giao dịch cổ phiếu với bộ quét, biểu đồ và vị thế.",
-        "description": "Một bố cục giao dịch cổ phiếu: bộ quét thị trường, một biểu đồ, vị thế mở, và bảng tin. Kết nối plugin broker Alpaca để truyền trực tiếp cổ phiếu Mỹ và định tuyến lệnh."
+      "quad-charts": {
+        "name": "Bốn biểu đồ",
+        "tagline": "Bốn thị trường cùng lúc.",
+        "description": "Bốn biểu đồ xếp thành lưới, mỗi cái có thị trường, khung thời gian và nét vẽ riêng. Tiện để để mắt tới những cặp bạn theo dõi trong khi làm việc ở chỗ khác."
       },
-      "equities-terminal": {
-        "name": "Terminal Cổ Phiếu",
-        "tagline": "Đồng hồ phiên phía trên biểu đồ, Level 1 phía trên phiếu đặt lệnh.",
-        "description": "Bố cục cổ phiếu mặc định: đồng hồ phiên dẫn đầu, sau đó là biểu đồ với giao dịch và vị thế bên dưới, và một dải mang báo giá Level 1 phía trên phiếu đặt lệnh và luồng tin theo mã. Ngoài giờ giao dịch chính thức, đồng hồ sẽ báo rõ điều đó, và phiếu đặt lệnh chuyển sang chỉ nhận lệnh giới hạn.",
-        "menuLabel": "Mặc định"
+      "chart-focus": {
+        "name": "Chỉ biểu đồ",
+        "tagline": "Một biểu đồ, cả cửa sổ.",
+        "description": "Để vẽ, để suy nghĩ, hoặc để chia sẻ màn hình. Không có gì khác ngoài biểu đồ."
+      },
+      "bitcoin": {
+        "name": "Bitcoin từ mọi phía",
+        "tagline": "Đồng coin, hợp đồng perp, thanh lý và các kèo cược.",
+        "description": "Một thị trường, đọc theo năm cách. Biểu đồ spot, chi phí giữ hợp đồng perp, nơi những người dùng đòn bẩy bị buộc phải thoát, mọi người đang cược gì cho vài phút tới, và quyền chọn dự kiến giá sẽ đi xa đến đâu. Kèm tin tức và phiếu lệnh bên cạnh."
       },
       "home-pulse": {
         "name": "Khám Phá Spot",
+        "menuLabel": "Mặc định",
         "tagline": "Mở ra với những gì đã biến động, và vì sao.",
-        "description": "Bảng trang chủ spot: bên trái là nhịp đập thị trường, Fear & Greed và các lĩnh vực, ở giữa là các mã biến động mạnh, bên phải là danh sách theo dõi của bạn phía trên tin tức. Mọi thứ trên đó hoạt động mà không cần tài khoản.",
-        "menuLabel": "Mặc định"
+        "description": "Bảng trang chủ spot: bên trái là nhịp đập thị trường, Fear & Greed và các lĩnh vực, ở giữa là các mã biến động mạnh, bên phải là danh sách theo dõi của bạn phía trên tin tức. Mọi thứ trên đó hoạt động mà không cần tài khoản."
       },
-      "laptop-focus": {
-        "name": "Tập Trung Laptop",
-        "tagline": "Bố cục một cột theo chiều dọc được tinh chỉnh cho laptop.",
-        "description": "Một bố cục dọc, gọn gàng vừa với màn hình laptop: biểu đồ ở trên, dải tab dữ liệu, và một thanh rủi ro mảnh."
+      "all-markets": {
+        "name": "Mọi thị trường",
+        "tagline": "Hôm nay có gì biến động, bất kể là gì.",
+        "description": "Một trang cho mọi thứ terminal đọc được: các coin biến động, các perp trả nhiều nhất, các tỷ lệ cược vừa đổi, các memecoin sắp tốt nghiệp, và tin tức phía sau."
       },
-      "laptop-split": {
-        "name": "Chia Đôi Laptop",
-        "tagline": "Biểu đồ và dữ liệu bên trái, phiếu đặt lệnh bên phải, vừa cỡ laptop.",
-        "description": "Một cách chia hai cột vừa cỡ laptop: biểu đồ, vị thế và rủi ro bên trái, phiếu đặt lệnh bên phải."
-      },
-      "market-discovery": {
-        "name": "Khám Phá Thị Trường",
-        "tagline": "Tìm ra thứ đang biến động trước khi bạn vào lệnh.",
-        "description": "Một bảng khám phá thuần túy: bộ quét thị trường, các mã biến động mạnh nhất, bản đồ nhiệt theo lĩnh vực, danh sách theo dõi của bạn, và đồng hồ đo Sợ hãi & Tham lam. Không biểu đồ, không phiếu đặt lệnh, chỉ để săn tìm cơ hội tiếp theo."
+      "portfolio-command": {
+        "name": "Tiền của tôi",
+        "tagline": "Những gì bạn có, trước những gì bạn có thể mua.",
+        "description": "Mọi thứ bạn đang giữ trên các tài khoản đã kết nối, cộng lại. Bên cạnh là vị thế đang mở, giới hạn trong ngày của bạn và tất cả thật ra là bao nhiêu kèo khác nhau."
       },
       "markets-board": {
-        "name": "Bảng Thị Trường",
-        "tagline": "Chỉ bộ quét thị trường, toàn màn hình.",
-        "description": "Bộ quét thị trường rộng hết cỡ, cách đơn giản nhất để duyệt và sắp xếp mọi cặp có thể giao dịch.",
-        "menuLabel": "Thị trường"
+        "name": "Bộ quét",
+        "tagline": "Mọi thị trường hiện có, sẵn sàng để lọc.",
+        "description": "Danh sách đầy đủ các thị trường từ mọi sàn bạn dùng, có tìm kiếm, bộ lọc và sắp xếp. Danh sách theo dõi và các cặp vừa mở nằm ngay bên cạnh."
       },
-      "markets-overview": {
-        "name": "Tổng Quan Thị Trường",
-        "tagline": "Bộ quét bên cạnh các mã biến động mạnh và danh sách theo dõi của bạn.",
-        "description": "Bộ quét thị trường cùng với các mã biến động mạnh nhất và danh sách theo dõi của bạn, một trang chủ cân bằng để tìm và theo dõi cơ hội.",
-        "menuLabel": "Tổng quan"
+      "sector-analysis": {
+        "name": "Bản đồ thị trường",
+        "tagline": "Cả thị trường trong một bức hình.",
+        "description": "Mỗi đồng coin là một ô: to khi giá trị lớn, và mang màu của ngày hôm nay. Các lĩnh vực nằm bên dưới, còn bên phải là những đồng tăng và giảm mạnh nhất."
       },
       "news-board": {
-        "name": "Bảng Tin Tức",
-        "tagline": "Thị trường bên cạnh các mã biến động mạnh và luồng tin tức.",
-        "description": "Bộ quét thị trường bên cạnh các mã biến động mạnh nhất và luồng tin tức trực tiếp, một căn cứ cho giao dịch theo sự kiện xúc tác.",
-        "menuLabel": "Tin tức"
+        "name": "Tin tức",
+        "tagline": "Chuyện gì đã xảy ra, và sắp xảy ra.",
+        "description": "Tin tức như một trang để đọc, có lịch kinh tế bên cạnh để không sự kiện nào làm bạn bất ngờ, và danh sách theo dõi để xem nó tác động ra sao."
       },
       "perps-terminal": {
         "name": "Terminal Perps",
-        "tagline": "Bàn futures: vị thế kèm giá mark và giá thanh lý.",
-        "description": "Bố cục mặc định cho hợp đồng tương lai vĩnh cửu: một biểu đồ lớn với các tab giao dịch, hợp đồng đang mở (giá vào, giá mark, giá thanh lý) và dữ liệu thị trường bên dưới, bên phải là sổ lệnh nằm trên phiếu đặt lệnh có tính đòn bẩy.",
-        "menuLabel": "Mặc định"
-      },
-      "portfolio-command": {
-        "name": "Chỉ Huy Danh Mục",
-        "tagline": "Số dư, vị thế và rủi ro trong nháy mắt.",
-        "description": "Một buồng lái lấy tài khoản làm trung tâm: phân bổ danh mục của bạn, vị thế mở, giới hạn rủi ro trực tiếp, và một danh sách theo dõi để để mắt tới phần còn lại của sổ lệnh. Dành cho việc quản lý những gì bạn đã nắm giữ."
-      },
-      "prediction-terminal": {
-        "name": "Terminal Dự Đoán",
-        "tagline": "Câu hỏi trước, tỷ lệ cược sau.",
-        "description": "Bố cục thị trường dự đoán mặc định: phần đầu trang sự kiện phía trên một biểu đồ xác suất, với các tiêu đề tin tức đã tác động đến nó bên dưới, sổ lệnh và một phiếu đặt lệnh nêu rõ mức thắng tối đa và mức lỗ tối đa trước khi bạn đặt cược, và các kết quả lân cận bên phải.",
-        "menuLabel": "Mặc định"
-      },
-      "prediction-discovery": {
-        "name": "Khám phá thị trường dự đoán",
-        "tagline": "Duyệt các thị trường sự kiện đang mở, không phải danh mục cặp giao dịch.",
-        "description": "Một bảng trang chủ được xây dựng cho hợp đồng sự kiện: danh mục phía trên những gì sắp tất toán, bảng sự kiện ở giữa, và các khung crypto lên hoặc xuống phía trên những biến động tỷ lệ lớn nhất. Cài một sàn dự đoán như Kalshi hoặc Polymarket để lấp đầy nó.",
-        "menuLabel": "Mặc định"
-      },
-      "quad-charts": {
-        "name": "Bốn Biểu Đồ",
-        "tagline": "Lưới biểu đồ 2×2.",
-        "description": "Bốn biểu đồ độc lập trong một lưới 2×2, một buồng lái đa biểu đồ đầy đủ để theo dõi nhiều thị trường cùng lúc.",
-        "menuLabel": "Bốn Biểu Đồ"
-      },
-      "quant-signals": {
-        "name": "Tín Hiệu Quant",
-        "tagline": "Nhật ký dữ liệu, bản đồ nhiệt và rủi ro cho giao dịch theo tín hiệu.",
-        "description": "Một bàn làm việc ưu tiên dữ liệu: một biểu đồ kết hợp với nhật ký dữ liệu thô, bản đồ nhiệt thanh khoản, trạng thái rủi ro trực tiếp, và bộ quét thị trường. Dành cho trader đọc dữ liệu giá dưới dạng con số, không phải nến."
-      },
-      "scalpers-cockpit": {
-        "name": "Buồng Lái Scalper",
-        "tagline": "Biểu đồ, sổ lệnh và vào lệnh một chạm. Không gì khác.",
-        "description": "Buồng lái hai cột tối giản cho thực thi nhanh: một biểu đồ bên cạnh sổ lệnh trực tiếp, độ sâu thị trường và một phiếu đặt lệnh. Được tạo ra cho tốc độ trên một màn hình duy nhất."
-      },
-      "sector-analysis": {
-        "name": "Phân Tích Lĩnh Vực",
-        "tagline": "Bộ quét, bản đồ nhiệt, mã biến động và danh sách theo dõi.",
-        "description": "Một bảng khám phá với bản đồ nhiệt theo lĩnh vực ở giữa: bộ quét bên trái, bản đồ nhiệt ở giữa, và các mã biến động mạnh nằm trên danh sách theo dõi của bạn bên phải.",
-        "menuLabel": "Phân tích"
-      },
-      "swing-overview": {
-        "name": "Tổng Quan Swing",
-        "tagline": "Bối cảnh xu hướng với danh sách theo dõi và các mã biến động mạnh.",
-        "description": "Một bố cục điềm tĩnh hơn cho vị thế nhiều ngày: một biểu đồ đầy đủ cùng danh sách theo dõi của bạn, các mã biến động mạnh nhất và thông tin cơ bản của cặp. Đủ bối cảnh để định cỡ một swing mà không có sự ồn ào của bàn thực thi."
-      },
-      "trading": {
-        "name": "Giao Dịch",
-        "tagline": "Sổ lệnh và phiếu đặt lệnh bên cạnh một biểu đồ cao hết khung.",
-        "description": "Một bàn thực thi hai cột: sổ lệnh nằm trên phiếu đặt lệnh bên trái, còn biểu đồ với vị thế và rủi ro chiếm toàn bộ phần chiều rộng còn lại.",
-        "menuLabel": "Giao Dịch"
-      },
-      "triple-charts": {
-        "name": "Ba Biểu Đồ",
-        "tagline": "Một biểu đồ lớn với hai biểu đồ xếp chồng bên cạnh.",
-        "description": "Một biểu đồ chính lớn với hai biểu đồ nhỏ hơn xếp chồng bên phải, mỗi biểu đồ độc lập, để theo dõi một cặp dẫn đầu so với hai cặp khác.",
-        "menuLabel": "Ba Biểu Đồ"
-      },
-      "ultrawide-dashboard": {
-        "name": "Bảng Điều Khiển Ultrawide",
-        "tagline": "Mọi panel trải rộng trên một màn hình ultrawide.",
-        "description": "Một bảng điều khiển bốn cột cho màn hình ultrawide: sổ lệnh, biểu đồ với rủi ro, vị thế và nhật ký dữ liệu, và một cột phiếu đặt lệnh."
-      },
-      "ultrawide-trading": {
-        "name": "Giao Dịch Ultrawide",
-        "tagline": "Sổ lệnh, độ sâu, biểu đồ và thực thi trải suốt chiều rộng.",
-        "description": "Một bố cục thực thi ultrawide: sổ lệnh và độ sâu thị trường bên trái, biểu đồ với vị thế ở giữa, và phiếu đặt lệnh bên phải."
-      },
-      "ultrawide-trading-floor": {
-        "name": "Sàn Giao Dịch Ultrawide",
-        "tagline": "Mọi thứ, ở khắp mọi nơi, cho màn hình lớn.",
-        "description": "Một trung tâm chỉ huy bốn cột lấp đầy màn hình ultrawide hoặc màn hình phụ: bộ quét, biểu đồ, sổ lệnh và độ sâu, và một phiếu đặt lệnh nằm trên các vị thế đang mở của bạn. Bố cục tối đa nhất."
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, sổ lệnh và phiếu lệnh có đòn bẩy.",
+        "description": "Bố cục mặc định cho hợp đồng tương lai vĩnh cửu: một biểu đồ lớn với các tab giao dịch, hợp đồng đang mở (giá vào, giá mark, giá thanh lý) và dữ liệu thị trường bên dưới, bên phải là sổ lệnh nằm trên phiếu đặt lệnh có tính đòn bẩy."
       },
       "perps-discovery": {
         "name": "Khám phá Perps",
-        "tagline": "Quét theo chi phí carry, không phải theo giá.",
-        "description": "Bảng trang chủ futures: ma trận funding chiếm phía rộng, bên cạnh là funding cực trị, hợp đồng mở và theo dõi basis. Nó xếp hạng các perp theo chi phí nắm giữ chúng, câu hỏi mà một bộ quét theo giá không bao giờ trả lời được.",
-        "menuLabel": "Mặc định"
+        "menuLabel": "Mặc định",
+        "tagline": "Giữ mỗi perp tốn bao nhiêu.",
+        "description": "Bảng trang chủ futures: ma trận funding chiếm phía rộng, bên cạnh là funding cực trị, hợp đồng mở và theo dõi basis. Nó xếp hạng các perp theo chi phí nắm giữ chúng, câu hỏi mà một bộ quét theo giá không bao giờ trả lời được."
+      },
+      "perps-scalping": {
+        "name": "Scalping perp",
+        "menuLabel": "Scalping",
+        "tagline": "Sổ lệnh và giao dịch, từ trên xuống dưới.",
+        "description": "Dành cho các lệnh chỉ kéo dài vài phút. Sổ lệnh có cột riêng, phiếu lệnh nằm trên các giao dịch, và đồng hồ đếm ngược đến lần trả funding tiếp theo chạy phía trên biểu đồ."
+      },
+      "perps-carry": {
+        "name": "Funding",
+        "tagline": "Giữ lệnh được trả bao nhiêu, ở đây và nơi khác.",
+        "description": "Cho một perp bạn định giữ. Lần trả tiếp theo, mức hiện tại và số tiền vị thế của bạn trả hoặc nhận nằm trên biểu đồ. Bên cạnh là các hợp đồng trả nhiều nhất và ít nhất, và mỗi perp đang cách giá spot bao xa."
+      },
+      "perps-risk": {
+        "name": "Thanh lý",
+        "tagline": "Nơi người khác bị buộc thoát, và giới hạn của bạn.",
+        "description": "Bản đồ thanh lý thay chỗ biểu đồ: các cây nến, với mọi lần buộc thoát trong những ngày qua vẽ lên trên. Ký quỹ và giới hạn của bạn nằm bên cạnh, và bạn có thể đổi giới hạn ngay tại đó."
+      },
+      "dex-terminal": {
+        "name": "Terminal DEX",
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, pool và swap. Không có sổ lệnh bịa ra.",
+        "description": "Bố cục on-chain mặc định: biểu đồ nằm trên thống kê pool, dải giao dịch on-chain bên cạnh, và một phiếu swap nằm trên tuyến định tuyến của bộ tổng hợp để mức trượt giá có nguyên nhân được nêu rõ. Không có cột sổ lệnh: độ sâu suy ra từ pool mang tính tổng hợp nhân tạo, nên không được hiển thị."
       },
       "dex-discovery": {
         "name": "Khám phá DEX",
+        "menuLabel": "Mặc định",
         "tagline": "Chọn chuỗi trước, rồi đến pool.",
-        "description": "Bảng trang chủ on-chain: một dải chuỗi kèm gas và thanh khoản, các pool xếp hạng theo khối lượng so với thanh khoản phía trên biểu đồ dòng chảy, và pool đang chọn ở bên phải, cách biểu đồ của nó và một lệnh swap chỉ một cú nhấp. Các chuỗi bạn không có bộ kết nối sẽ không bao giờ xuất hiện.",
-        "menuLabel": "Mặc định"
-      },
-      "equities-discovery": {
-        "name": "Khám phá Cổ phiếu",
-        "tagline": "Ngày giao dịch, theo đúng lịch vận hành nó.",
-        "description": "Bảng trang chủ cổ phiếu: phiên giao dịch hiện đang ở đâu, ai báo cáo và khi nào, và các số liệu vĩ mô sắp công bố, với các mã biến động mạnh và luồng tin bên cạnh. Đồng hồ lấy theo lịch của sàn môi giới, nên ngày lễ và ngày làm nửa buổi đều chính xác.",
-        "menuLabel": "Mặc định"
-      },
-      "spot-research": {
-        "name": "Nghiên Cứu Spot",
-        "tagline": "Một lý do trước một phiếu lệnh.",
-        "description": "Dành cho vị thế giữ lâu hơn một phiên: biểu đồ nằm trên hồ sơ cặp, luồng tin tức riêng của cặp bên cạnh, và một phiếu đặt lệnh cỡ báo giá nằm trên các mã cùng lĩnh vực. Không có sổ lệnh, nên không luồng độ sâu nào được mở.",
-        "menuLabel": "Nghiên cứu"
-      },
-      "perps-carry": {
-        "name": "Carry Perps",
-        "tagline": "Lần thu funding tiếp theo tốn của bạn bao nhiêu.",
-        "description": "Dành cho một perp bạn định giữ: dải funding phía trên biểu đồ với bộ đếm ngược, tỷ lệ hiện tại và dự đoán cùng những gì khối lượng của bạn phải trả hay được nhận, hợp đồng đang mở bên dưới, và sổ lệnh nằm trên một phiếu đặt lệnh có tính đến đòn bẩy.",
-        "menuLabel": "Carry"
-      },
-      "perps-risk": {
-        "name": "Rủi Ro Perps",
-        "tagline": "Nơi vị thế kết thúc, và các giới hạn ngăn nó lại.",
-        "description": "Cùng một cặp được đọc như mức độ phơi nhiễm: biểu đồ nằm trên bản đồ thanh lý, sức khỏe ký quỹ phía trên các giới hạn bảo vệ của bạn, và phiếu đặt lệnh bên phải. Các giới hạn có thể chỉnh sửa ngay tại chỗ, nên một mức trần khối lượng được điều chỉnh ngay nơi giao dịch diễn ra thay vì trong Cài đặt.",
-        "menuLabel": "Rủi ro"
+        "description": "Chọn một chain và xem các pool của nó như một tấm bản đồ: to khi giao dịch nhiều, mang màu của ngày hôm nay. Nhấp vào một pool, các con số và dòng tiền chảy qua nó hiện ngay bên cạnh, chỉ cách biểu đồ và lệnh swap một cú nhấp."
       },
       "dex-liquidity": {
         "name": "Thanh Khoản DEX",
+        "menuLabel": "Thanh khoản",
         "tagline": "Khoảng giá của bạn, phí của bạn, tổn thất tạm thời của bạn.",
-        "description": "Phía LP của một pool: biểu đồ có khoảng giá của bạn trên đó, phí đã tích lũy và mức APR mà chúng ngụ ý, thời gian nằm trong khoảng, và tổn thất tạm thời đo so với việc chỉ nắm giữ đơn thuần. Trình chỉnh khoảng giá nằm ngay bên cạnh, nên một vị thế được cân bằng lại mà không cần rời khỏi biểu đồ.",
-        "menuLabel": "Thanh khoản"
+        "description": "Phía LP của một pool: biểu đồ có khoảng giá của bạn trên đó, phí đã tích lũy và mức APR mà chúng ngụ ý, thời gian nằm trong khoảng, và tổn thất tạm thời đo so với việc chỉ nắm giữ đơn thuần. Trình chỉnh khoảng giá nằm ngay bên cạnh, nên một vị thế được cân bằng lại mà không cần rời khỏi biểu đồ."
       },
       "dex-cross-chain": {
         "name": "DEX Đa Chuỗi",
+        "menuLabel": "Đa chuỗi",
         "tagline": "Cùng một token, mọi chuỗi, đã gồm cả gas.",
-        "description": "Một bảng để di chuyển giữa các chuỗi: bảng xếp hạng chuỗi định giá token ở mọi nơi với phí gas đã gộp vào tổng, tuyến cầu nối nêu rõ phí và mất bao lâu, và các giao dịch chuyển tiền vẫn đang xác nhận nằm bên cạnh cùng giai đoạn hiện tại của chúng.",
-        "menuLabel": "Đa chuỗi"
+        "description": "Một bảng để di chuyển giữa các chuỗi: bảng xếp hạng chuỗi định giá token ở mọi nơi với phí gas đã gộp vào tổng, tuyến cầu nối nêu rõ phí và mất bao lâu, và các giao dịch chuyển tiền vẫn đang xác nhận nằm bên cạnh cùng giai đoạn hiện tại của chúng."
+      },
+      "memecoin-discovery": {
+        "name": "Khám phá memecoin",
+        "menuLabel": "Mặc định",
+        "tagline": "Mới, sắp tốt nghiệp, đã tốt nghiệp, và các đồng lớn.",
+        "description": "Bảng launchpad: mint trong một giờ qua, đang leo đường cong bonding kèm tiến độ tới ngưỡng tốt nghiệp, đã chuyển sang pool thật, và những đồng vốn hóa lớn sống qua chu kỳ của chính mình. Mỗi dòng mang vốn hóa, thanh khoản và mua so với bán, bấm vào một dòng là mở biểu đồ và phiếu swap của nó."
+      },
+      "memecoin-terminal": {
+        "name": "Terminal memecoin",
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, ai đang mua, và ai còn có thể mint.",
+        "description": "Biểu đồ nằm trên các giao dịch của đồng coin này. Bên cạnh là các con số, kiểm tra an toàn nói gì về người tạo ra nó, và pool mà nó giao dịch. Phiếu lệnh ở bên phải, vị thế của bạn ở dưới. Không có sổ lệnh, vì những đồng này không có."
+      },
+      "memecoin-sniper": {
+        "name": "Sniper memecoin",
+        "menuLabel": "Sniper",
+        "tagline": "Coin mới bên trái, phiếu lệnh bên phải.",
+        "description": "Dựng để đánh các đợt ra mắt: mint mới và bậc thang tốt nghiệp luôn ở trên màn hình trong khi biểu đồ, dải dòng tiền và phiếu swap lấp phần còn lại. Bảng an toàn nằm dưới phiếu lệnh, vì quyền mint là thứ đáng xem cuối cùng trước khi đặt lệnh."
+      },
+      "memecoin-social": {
+        "name": "Memecoin và X",
+        "tagline": "Mọi người nói gì, bên cạnh giá đang làm gì.",
+        "description": "X mở theo đồng coin bạn đang xem và đổi cùng với nó, ngay cạnh biểu đồ. Phiếu lệnh và kiểm tra an toàn luôn trong tầm tay, nên bạn đọc, kiểm tra và mua mà không cần rời cửa sổ."
+      },
+      "equities-terminal": {
+        "name": "Terminal Cổ Phiếu",
+        "menuLabel": "Mặc định",
+        "tagline": "Biểu đồ, phiên giao dịch và phiếu lệnh.",
+        "description": "Bố cục cổ phiếu mặc định: đồng hồ phiên dẫn đầu, sau đó là biểu đồ với giao dịch và vị thế bên dưới, và một dải mang báo giá Level 1 phía trên phiếu đặt lệnh và luồng tin theo mã. Ngoài giờ giao dịch chính thức, đồng hồ sẽ báo rõ điều đó, và phiếu đặt lệnh chuyển sang chỉ nhận lệnh giới hạn."
+      },
+      "equities-news": {
+        "name": "Tin tức và báo cáo lợi nhuận",
+        "tagline": "Ai công bố kết quả, và giá phản ứng ra sao.",
+        "description": "Để giao dịch theo lịch. Bên trái là tin về cổ phiếu này và ai sắp công bố kết quả, ở giữa là biểu đồ bên trên số liệu kinh tế trong ngày, bên phải là phiếu lệnh."
+      },
+      "equities-discovery": {
+        "name": "Khám phá Cổ phiếu",
+        "menuLabel": "Mặc định",
+        "tagline": "Ai công bố kết quả, sắp có gì, và cái gì đã biến động.",
+        "description": "Bảng trang chủ cổ phiếu: phiên giao dịch hiện đang ở đâu, ai báo cáo và khi nào, và các số liệu vĩ mô sắp công bố, với các mã biến động mạnh và luồng tin bên cạnh. Đồng hồ lấy theo lịch của sàn môi giới, nên ngày lễ và ngày làm nửa buổi đều chính xác."
       },
       "equities-company": {
         "name": "Cổ Phiếu Công Ty",
+        "menuLabel": "Công ty",
         "tagline": "Doanh nghiệp đằng sau mã cổ phiếu.",
-        "description": "Dành cho việc nắm giữ một cổ phiếu thay vì giao dịch nó: biểu đồ nằm trên định giá, tăng trưởng, biên lợi nhuận, chất xúc tác tiếp theo và biên độ dự báo của nhà phân tích, với luồng tin theo mã bên cạnh và vị thế của bạn nằm trên phiếu đặt lệnh.",
-        "menuLabel": "Công ty"
+        "description": "Dành cho việc nắm giữ một cổ phiếu thay vì giao dịch nó: biểu đồ nằm trên định giá, tăng trưởng, biên lợi nhuận, chất xúc tác tiếp theo và biên độ dự báo của nhà phân tích, với luồng tin theo mã bên cạnh và vị thế của bạn nằm trên phiếu đặt lệnh."
       },
-      "prediction-race": {
-        "name": "Đua Dự Đoán",
-        "tagline": "Mọi kết quả được định giá, và overround được nêu rõ.",
-        "description": "Dành cho một sự kiện có nhiều lựa chọn thay vì chỉ hai phía: phần đầu trang với số lượng kết quả và overround, một biểu đồ cổ phần xếp chồng, và một bảng xếp hạng định giá mọi kết quả và cho đặt cược ngay từ hàng. Giỏ cược cộng lại đúng bằng overround, nên việc gom hết các lựa chọn rõ ràng không phải tiền miễn phí.",
-        "menuLabel": "Đua"
+      "prediction-terminal": {
+        "name": "Terminal Dự Đoán",
+        "menuLabel": "Mặc định",
+        "tagline": "Câu hỏi, luật chơi, rồi đến tỷ lệ cược.",
+        "description": "Sự kiện ở trên cùng, tỷ lệ của mọi câu trả lời trên một biểu đồ, và bên dưới là các tiêu đề đã làm chúng thay đổi. Phiếu lệnh cho biết mức thắng và thua tối đa trước khi bạn mua, còn các quy tắc quyết định kết quả nằm ngay bên cạnh."
+      },
+      "prediction-discovery": {
+        "name": "Khám phá thị trường dự đoán",
+        "menuLabel": "Mặc định",
+        "tagline": "Mọi câu hỏi đang mở, theo chủ đề.",
+        "description": "Một bảng trang chủ được xây dựng cho hợp đồng sự kiện: danh mục phía trên những gì sắp tất toán, bảng sự kiện ở giữa, và các khung crypto lên hoặc xuống phía trên những biến động tỷ lệ lớn nhất. Cài một sàn dự đoán như Kalshi hoặc Polymarket để lấp đầy nó."
       },
       "prediction-crypto-updown": {
         "name": "Crypto Lên/Xuống",
-        "tagline": "Mọi cửa sổ đang mở, đối chiếu với giá giao ngay trực tiếp.",
-        "description": "Các hợp đồng crypto lặp lại của cả hai sàn trong một bảng: Kalshi mở cửa sổ mười lăm phút trên năm tài sản, Polymarket mở theo giờ và theo ngày trên bốn tài sản. Mỗi dòng có giá tham chiếu thanh toán, giá giao ngay trực tiếp, khoảng cách giữa chúng và kết quả mà một khuếch tán không trôi theo biến động thực tế gần đây rút ra từ thời gian còn lại, để tỷ lệ cược có thứ để so sánh.",
-        "menuLabel": "Crypto Lên/Xuống"
+        "menuLabel": "Crypto Lên/Xuống",
+        "tagline": "Lên hay xuống, ngay cạnh giá trực tiếp.",
+        "description": "Bitcoin có cao hơn vào cuối mười lăm phút tới, giờ tới hay cuối ngày không? Tỷ lệ cược nằm cạnh giá trực tiếp, nên bạn thấy còn cách bao xa, với biểu đồ lớn và các giao dịch bên cạnh. Cần Kalshi hoặc Polymarket."
+      },
+      "prediction-race": {
+        "name": "Đua Dự Đoán",
+        "menuLabel": "Đua",
+        "tagline": "Mọi người trong cuộc đua, trên một biểu đồ.",
+        "description": "Cho những sự kiện có nhiều người có thể thắng. Một biểu đồ vẽ tất cả, nên bạn thấy ai đang bám sát ai, và danh sách bên cạnh có giá của từng người. Chọn vài cái và mua cùng lúc."
       },
       "nft-terminal": {
         "name": "NFT Desk",
         "menuLabel": "Mặc định",
-        "tagline": "Một bộ sưu tập như một sổ lệnh, không phải phòng trưng bày.",
+        "tagline": "Giá sàn là biểu đồ, các niêm yết là sổ lệnh.",
         "description": "Biểu đồ giá sàn với bảng giá hai chiều bên cạnh, trong đó niêm yết và chào mua bộ sưu tập là độ sâu thật. Lưới vật phẩm, dòng khớp lệnh và giá sàn theo thuộc tính dùng chung các tab dưới biểu đồ."
       },
       "nft-collector": {
@@ -4619,32 +4681,14 @@
       "nft-discovery": {
         "name": "NFT Discovery",
         "menuLabel": "Mặc định",
-        "tagline": "Thứ gì đang biến động trên các thị trường NFT.",
-        "description": "Bộ sưu tập xếp theo khối lượng với biến động giá sàn bên cạnh, bộ lọc chuỗi, tổng quan toàn thị trường, các đợt mint mới và dòng giao dịch cá voi."
+        "tagline": "Những gì đã biến động trong các bộ sưu tập NFT.",
+        "description": "Các bộ sưu tập với 90 ngày giá sàn, theo từng chain. Bên cạnh là các giá sàn đã biến động, tiền đã đi đâu, các mint mới và những lần bán lớn nhất."
       },
       "nft-flow": {
         "name": "NFT Flow",
         "menuLabel": "Flow",
-        "tagline": "Dòng khớp lệnh, rộng hết cỡ.",
+        "tagline": "Những lần bán lớn nhất, ngay khi diễn ra.",
         "description": "Giao dịch cá voi trên mọi bộ sưu tập được lập chỉ mục, kèm biến động giá sàn và bảng xếp hạng bên cạnh."
-      },
-      "memecoin-discovery": {
-        "name": "Khám phá memecoin",
-        "tagline": "Bốn cột, mỗi cột một giai đoạn của đường cong.",
-        "description": "Bảng launchpad: mint trong một giờ qua, đang leo đường cong bonding kèm tiến độ tới ngưỡng tốt nghiệp, đã chuyển sang pool thật, và những đồng vốn hóa lớn sống qua chu kỳ của chính mình. Mỗi dòng mang vốn hóa, thanh khoản và mua so với bán, bấm vào một dòng là mở biểu đồ và phiếu swap của nó.",
-        "menuLabel": "Mặc định"
-      },
-      "memecoin-terminal": {
-        "name": "Terminal memecoin",
-        "tagline": "Vốn hóa, dòng tiền, và ai còn quyền mint.",
-        "description": "Bố cục memecoin mặc định: biểu đồ nằm trên dải dòng tiền đặt mua cạnh bán trên bốn khung thời gian, nguồn cung và số holder ở giữa, phần kiểm tra người deploy bên dưới, và phiếu swap bên phải. Không có sổ lệnh: đường cong bonding vốn không có sổ lệnh.",
-        "menuLabel": "Mặc định"
-      },
-      "memecoin-sniper": {
-        "name": "Sniper memecoin",
-        "tagline": "Đường cong bên trái, phiếu lệnh bên phải.",
-        "description": "Dựng để đánh các đợt ra mắt: mint mới và bậc thang tốt nghiệp luôn ở trên màn hình trong khi biểu đồ, dải dòng tiền và phiếu swap lấp phần còn lại. Bảng an toàn nằm dưới phiếu lệnh, vì quyền mint là thứ đáng xem cuối cùng trước khi đặt lệnh.",
-        "menuLabel": "Sniper"
       }
     },
     "traderTypes": {
@@ -4796,7 +4840,8 @@
     "ownCopyTitle": "Bản sao của bạn là riêng",
     "ownCopyBody": "Thay đổi trên bảng của bạn chỉ nằm trên bảng của bạn.",
     "browseTemplates": "Xem cửa hàng không gian làm việc",
-    "anyScreen": "Mọi màn hình"
+    "anyScreen": "Mọi màn hình",
+    "needsDesktop": "Cần ứng dụng máy tính"
   },
   "notifications": {
     "newFlow": "Luồng mới",
@@ -6225,6 +6270,10 @@
       "launchpad": {
         "label": "Token launchpad",
         "description": "Token mới và còn bao lâu nữa thì tốt nghiệp"
+      },
+      "options": {
+        "label": "Quyền chọn",
+        "description": "Quyền chọn cho rằng một coin sẽ đi bao xa"
       }
     },
     "domains": {
@@ -8197,7 +8246,9 @@
     "paneMoved": "Đã chuyển {{pane}}",
     "panesMoved": "Đã chuyển {{pane}} cùng các tab",
     "paneOnItsOwn": "{{pane}} giờ là một panel riêng",
-    "paneAdded": "Đã thêm {{pane}}"
+    "paneAdded": "Đã thêm {{pane}}",
+    "boardOpened": "Đã mở {{board}}",
+    "boardChanged": "Đã đổi bảng"
   },
   "aiSwitch": {
     "title": "Ai trả lời",
@@ -8484,11 +8535,22 @@
       "understand": "Giúp tôi hiểu {{name}}",
       "around": "Ai cung cấp cho {{name}}, và ai trả tiền?",
       "expect": "Mọi người chờ đợi gì ở kỳ báo cáo tới của {{name}}?",
+      "worth": "{{name}} có đắt không?",
+      "inside": "Trong {{name}} có gì, và tốn bao nhiêu?",
       "chart": "Đọc biểu đồ {{name}}",
       "why": "Vì sao {{name}} biến động?",
       "compare": "So sánh {{name}} với {{others}}",
       "compareAny": "So sánh {{name}} với những thứ tương tự",
+      "flows": "Ai đang mua {{name}}, và ai đang bán?",
+      "history": "{{name}} đã từng ở đây chưa?",
+      "ahead": "Điều gì sắp đến với {{name}}?",
+      "risks": "Điều gì có thể hỏng với {{name}}?",
+      "crowd": "Số đông đang nghiêng về phía nào với {{name}}?",
+      "uses": "{{name}} để làm gì, và ai dùng nó?",
       "earns": "{{name}} kiếm tiền bằng cách nào?",
+      "supply": "Còn bao nhiêu {{name}} sẽ ra thêm?",
+      "backing": "Đằng sau mỗi {{name}} là gì?",
+      "peg": "{{name}} có luôn giữ được giá trị không?",
       "holders": "Ai đang nắm giữ {{name}}?",
       "talk": "Còn ai nói về {{name}} không?",
       "story": "Câu chuyện đằng sau {{name}} là gì?",
@@ -8500,6 +8562,9 @@
       "recovered": "{{name}}: cái nào đã hồi phục sau cú giảm vừa rồi?",
       "traded": "{{name}}: cái nào được giao dịch nhiều nhất?",
       "common": "{{name}}: chúng có điểm gì chung?",
+      "reports": "{{name}}: ai báo cáo tiếp theo, và chờ đợi điều gì?",
+      "explain": "Giải thích {{name}} cho tôi",
+      "companies": "Những công ty nào kiếm tiền từ {{name}}?",
       "coins": "Memecoin nào nói về {{name}}?",
       "nfts": "NFT nào nói về {{name}}?",
       "own": "Kể cho tôi về {{name}}"
@@ -8508,10 +8573,21 @@
       "understand": "Giúp tôi hiểu rõ",
       "around": "Ai cung cấp, và ai trả tiền?",
       "expect": "Mọi người chờ đợi gì ở kỳ báo cáo tới?",
+      "worth": "Có đắt không?",
+      "inside": "Bên trong có gì, và tốn bao nhiêu?",
       "chart": "Đọc biểu đồ",
       "why": "Vì sao nó biến động?",
       "compare": "So sánh với những thứ khác",
+      "flows": "Ai đang mua, và ai đang bán?",
+      "history": "Nó đã từng ở đây chưa?",
+      "ahead": "Điều gì sắp đến?",
+      "risks": "Điều gì có thể hỏng?",
+      "crowd": "Số đông đang nghiêng về phía nào?",
+      "uses": "Nó để làm gì, và ai dùng nó?",
       "earns": "Nó kiếm tiền bằng cách nào?",
+      "supply": "Còn bao nhiêu sẽ ra thêm?",
+      "backing": "Đằng sau mỗi đồng là gì?",
+      "peg": "Nó có luôn giữ được giá trị không?",
       "holders": "Ai đang nắm giữ?",
       "talk": "Còn ai nói về nó không?",
       "story": "Kể câu chuyện của nó",
@@ -8523,6 +8599,9 @@
       "recovered": "Cái nào đã hồi phục sau cú giảm vừa rồi?",
       "traded": "Cái nào được giao dịch nhiều nhất?",
       "common": "Chúng có điểm gì chung?",
+      "reports": "Ai báo cáo tiếp theo, và chờ đợi điều gì?",
+      "explain": "Giải thích cho tôi",
+      "companies": "Những công ty nào kiếm tiền từ đó?",
       "coins": "Memecoin nào nói về nó?",
       "nfts": "NFT nào nói về nó?",
       "own": "Điều bạn đã gõ"
@@ -8531,10 +8610,21 @@
       "understand": "Bán gì, kiếm được gì, giá bao nhiêu, điều gì có thể hỏng",
       "around": "Các công ty xung quanh, và chúng đi cùng nó ra sao",
       "expect": "Điều gì đã nằm trong giá, và điều gì sẽ gây bất ngờ",
+      "worth": "Giá so với lợi nhuận, quá khứ và đối thủ",
+      "inside": "Nó nắm giữ gì, phí bao nhiêu, và đã biến động thế nào",
       "chart": "Xu hướng, đường trung bình, khối lượng, và điểm gãy",
-      "why": "Tin tức, quỹ, ai mua và ai bán",
+      "why": "Tin tức, ngày tháng, ai mua và ai bán",
       "compare": "Bạn chọn so với cái nào",
+      "flows": "Quỹ, người nắm giữ lớn, và tiền vào ra",
+      "history": "Những lần trước cũng như vậy, và điều gì đến sau đó",
+      "ahead": "Nâng cấp, phán quyết và những ngày có thể làm nó biến động",
+      "risks": "Những điểm yếu, và điều gì từng hỏng",
+      "crowd": "Chi phí để giữ, lệnh cược đang mở, và ai bị đẩy ra",
+      "uses": "Nó làm gì, và có thêm người dùng không",
       "earns": "Tạo ra gì, ai trả, và ai nhận",
+      "supply": "Có bao nhiêu, ai nhận phần còn lại, và khi nào",
+      "backing": "Cái gì được giữ để bảo đảm, ai kiểm tra, và lấy lại thế nào",
+      "peg": "Khi nào nó trượt, trượt bao xa, và vì sao",
       "holders": "Những người lớn nhất, người tạo ra, và lượng có thể bị bán",
       "talk": "Tin tức và bài đăng vài tuần qua",
       "story": "Ai làm ra, chuyện gì đã xảy ra, và giá bao nhiêu",
@@ -8546,6 +8636,9 @@
       "recovered": "Từng cái tính từ đáy, trong một hình",
       "traded": "Bây giờ, và trước đây",
       "common": "Và cái nào đi đường riêng",
+      "reports": "Ngày tháng, dự báo, và những lần trước",
+      "explain": "Nó là gì, ai kiếm tiền từ nó, và nó làm gì biến động",
+      "companies": "Nó quan trọng thế nào với từng công ty, và họ biến động ra sao",
       "coins": "Và cái nào bạn có thể bán lại",
       "nfts": "Cái rẻ nhất giá bao nhiêu, và bao nhiêu cái bán được",
       "own": "Nó tự tìm ra cần đọc gì"
@@ -8554,10 +8647,21 @@
       "understand": "Bạn nhận được công ty trên một trang",
       "around": "Bạn nhận được dòng tiền, từ người trả đến người nhận",
       "expect": "Bạn nhận được điều đã có trong giá, và điều chưa có",
+      "worth": "Bạn nhận được giá đặt cạnh lợi nhuận",
+      "inside": "Bạn nhận được những gì bạn sở hữu với một chứng chỉ",
       "chart": "Bạn nhận được biểu đồ, có vẽ sẵn điều quan trọng",
       "why": "Bạn nhận được các lý do, mạnh nhất đứng đầu",
       "compare": "Bạn nhận được tất cả đặt cạnh nhau",
+      "flows": "Bạn nhận được nơi tiền đi đến, từng tuần một",
+      "history": "Bạn nhận được những lần trước, đặt cạnh nhau",
+      "ahead": "Bạn nhận được các ngày, và điều phụ thuộc vào từng ngày",
+      "risks": "Bạn nhận được các điểm yếu, tệ nhất đứng đầu",
+      "crowd": "Bạn nhận được ai đang cược gì, và chỗ nào sẽ đau",
+      "uses": "Bạn nhận được nó làm gì, và được dùng nhiều đến đâu",
       "earns": "Bạn nhận được nguồn gốc của tiền",
+      "supply": "Bạn nhận được mọi ngày có thêm đồng mới, và cho ai",
+      "backing": "Bạn nhận được những gì được giữ để bảo đảm, từng phần một",
+      "peg": "Bạn nhận được mọi lần nó trượt",
       "holders": "Bạn nhận được ai có thể bán, và bán bao nhiêu",
       "talk": "Bạn nhận được mức độ bàn tán, và từ khi nào",
       "story": "Bạn nhận được những gì đã xảy ra, từ ngày đầu đến nay",
@@ -8569,6 +8673,9 @@
       "recovered": "Bạn nhận được cả nhóm trong một hình",
       "traded": "Bạn nhận được nơi dòng tiền đang đến",
       "common": "Bạn nhận được cái nào đi cùng cái nào",
+      "reports": "Bạn nhận được lịch, kèm điều được chờ đợi",
+      "explain": "Bạn nhận được lời giải thích đơn giản, kèm những gì nó làm biến động",
+      "companies": "Bạn nhận được các công ty, đặt cạnh nhau",
       "coins": "Bạn nhận được tất cả, và số ít cái bạn có thể bán",
       "nfts": "Bạn nhận được các bộ sưu tập đặt cạnh nhau",
       "own": "Bạn nhận được câu trả lời, và điều phản bác nó"
@@ -8644,7 +8751,40 @@
       "pool": "Tiền trong pool",
       "trades": "Số giao dịch mỗi ngày",
       "fakes": "Hàng giả",
-      "sales": "Bao nhiêu cái bán được"
+      "sales": "Bao nhiêu cái bán được",
+      "multiples": "Giá so với lợi nhuận",
+      "itsPast": "Quá khứ của chính nó",
+      "growing": "Có tăng trưởng không",
+      "holds": "Nó nắm giữ gì",
+      "fees": "Chi phí mỗi năm",
+      "inOut": "Tiền vào và ra",
+      "bigHolders": "Những người nắm giữ lớn nhất",
+      "borrowed": "Cược bằng tiền vay",
+      "howFar": "Đã đi xa đến đâu",
+      "howLong": "Kéo dài bao lâu",
+      "different": "Bây giờ có gì khác",
+      "upgrades": "Nâng cấp",
+      "rulings": "Tòa án và cơ quan quản lý",
+      "wrong": "Những điểm yếu",
+      "funding": "Chi phí để giữ",
+      "openBets": "Lệnh cược đang mở",
+      "forced": "Ai bị đẩy ra",
+      "turns": "Trước đây kết thúc thế nào",
+      "whatFor": "Nó để làm gì",
+      "whoUses": "Ai dùng nó",
+      "howMuch": "Có bao nhiêu",
+      "toCome": "Còn bao nhiêu sẽ ra thêm",
+      "burned": "Cái gì bị rút bớt",
+      "reserves": "Cái gì được giữ để bảo đảm",
+      "checkedBy": "Ai kiểm tra",
+      "getBack": "Lấy lại thế nào",
+      "issuer": "Ai vận hành",
+      "slips": "Mọi lần nó trượt",
+      "whyThen": "Vì sao lại thế",
+      "whatItIs": "Nó là gì",
+      "whoEarns": "Ai kiếm tiền từ nó",
+      "moves": "Nó làm gì biến động",
+      "howExposed": "Quan trọng thế nào với từng công ty"
     },
     "field": {
       "title": "Bạn muốn biết điều gì?",
@@ -8660,7 +8800,12 @@
       "wholeNote": "Nó tự tìm ra cần đọc gì",
       "kind": {
         "company": "Một công ty",
+        "fund": "Một quỹ",
         "coin": "Một đồng coin",
+        "stable": "Một stablecoin",
+        "meme": "Một memecoin",
+        "metal": "Một đồng coin được bảo đảm bằng vàng hoặc bạc",
+        "macro": "Một loại tiền tệ hoặc hàng hóa",
         "token": "Một token trên {{chain}}",
         "nft": "Một bộ sưu tập NFT",
         "event": "Một dự đoán"
@@ -8774,6 +8919,7 @@
       "out": "Hết hạn",
       "working": "Đang làm",
       "back": "Tất cả báo cáo",
+      "new": "Nghiên cứu mới",
       "none": "Chưa có gì ở đây.",
       "good": "Còn đúng đến {{day}}",
       "outSince": "Hết hạn từ {{day}}",
@@ -8868,7 +9014,6 @@
       "at": "Tại {{price}}",
       "pages_one": "Đã đọc {{count}} trang",
       "pages_other": "Đã đọc {{count}} trang",
-      "copy": "Sao chép dạng văn bản",
       "copied": "Báo cáo đã ở trong bộ nhớ tạm.",
       "delete": "Xóa",
       "deleted": "Báo cáo đã bị xóa.",
@@ -8912,7 +9057,6 @@
       "still": "Vẫn đúng",
       "gone_claim": "Không còn đúng",
       "new_claim": "Mới",
-      "question": "Về báo cáo “{{title}}” của tôi: {{question}}",
       "legal": "Báo cáo này chỉ nhằm mục đích cung cấp thông tin và không phải là lời khuyên tài chính.",
       "notCopied": "Trình duyệt không cho Pairlens sao chép."
     },
@@ -8943,7 +9087,40 @@
       "openChart": "Mở biểu đồ",
       "price": "Giá",
       "says": "Giá trị theo bằng chứng",
-      "outcome": "Kết quả"
+      "outcome": "Kết quả",
+      "span": "{{low}} đến {{high}}",
+      "walk": "Dùng phím mũi tên để đọc từng giá trị.",
+      "all": "Tổng cộng",
+      "ahead": "Từ {{from}} trở đi là dự báo.",
+      "year": "Cả năm",
+      "rose": "Tăng",
+      "under": "Dưới mức đóng cửa cao nhất",
+      "from": "Từ",
+      "lowest": "Thấp nhất",
+      "again": "Cao trở lại như cũ",
+      "notYet": "Chưa",
+      "theDay": "Ngày đó",
+      "twoDays": "Hai ngày sau",
+      "week": "Một tuần sau",
+      "month": "Một tháng sau",
+      "mean": "Trung bình",
+      "usual": "Chín trên mười ngày kết thúc giữa hai mức này.",
+      "lastDay": "Ngày gần nhất",
+      "mostTraded": "Bảy phần mười đã đổi chủ giữa hai mức giá này.",
+      "busiest": "Không mức giá nào được giao dịch nhiều hơn.",
+      "matrixNote": "Ở mức 1, chúng đi như một. Ở mức 0, chúng không liên quan gì đến nhau. Dưới 0, cái này thường giảm khi cái kia tăng.",
+      "share": "Trong tổng thể",
+      "month30": "Trong 30 ngày",
+      "tilesNote": "Kích thước là phần của nó trong tổng thể. Xanh và đỏ cho biết nó đã đi thế nào trong 30 ngày qua.",
+      "rest": "Phần còn lại",
+      "band": "Từ dự báo thấp nhất đến cao nhất",
+      "middle": "Dự báo trung bình",
+      "ownWord": "Điều chính công ty nói",
+      "lastTime": "Lần trước",
+      "needs": "Cần có gì",
+      "sign": "Điều bạn sẽ thấy trước tiên",
+      "close": "Đóng cửa ở",
+      "candle": "Trong nến đó"
     },
     "news": {
       "doneTitle": "Báo cáo của bạn đã xong",
@@ -8953,7 +9130,8 @@
       "changed": "Xem điều gì đã đổi",
       "see": "Xem thử",
       "outAbove": "Hết hạn: {{name}} đóng cửa trên {{limit}}",
-      "outBelow": "Hết hạn: {{name}} đóng cửa dưới {{limit}}"
+      "outBelow": "Hết hạn: {{name}} đóng cửa dưới {{limit}}",
+      "answeredTitle": "Câu hỏi của bạn đã có câu trả lời"
     },
     "card": {
       "read": "Đọc báo cáo",
@@ -8969,6 +9147,253 @@
       "invite": "Báo cáo về một công ty, đồng coin hoặc chủ đề",
       "reports_one": "{{count}} báo cáo",
       "reports_other": "{{count}} báo cáo"
+    },
+    "follow": {
+      "this": "Hỏi về phần này",
+      "whole": "Hỏi về cả báo cáo",
+      "chart": "Biểu đồ",
+      "facts": "Các con số",
+      "working": "Đang tìm hiểu",
+      "drawing": "Đang vẽ thứ gì đó để bạn xem",
+      "report": "Biến thành báo cáo",
+      "copy": "Sao chép câu trả lời",
+      "copied": "Câu trả lời đã ở trong bộ nhớ tạm.",
+      "remove": "Bỏ câu hỏi này",
+      "stop": "Dừng"
+    },
+    "save": {
+      "save": "Lưu",
+      "pdf": "PDF",
+      "pdfNote": "Chọn “Lưu dưới dạng PDF” trong cửa sổ in vừa mở",
+      "word": "Word",
+      "wordNote": "Để viết tiếp. Có thể chỉnh sửa biểu đồ",
+      "excel": "Excel",
+      "excelNote": "Mọi con số, mỗi phần một trang tính",
+      "text": "Sao chép dạng văn bản",
+      "textNote": "Để dán vào tin nhắn",
+      "numbers": "Xem số liệu",
+      "drawing": "Xem biểu đồ",
+      "failed": "Không lưu được.",
+      "front": "Báo cáo",
+      "sheets": "Số liệu theo từng trang tính",
+      "asked": "Những câu đã hỏi về báo cáo",
+      "day": "Ngày",
+      "when": "Khi nào",
+      "name": "Tên",
+      "symbol": "Mã",
+      "label": "Mục",
+      "value": "Giá trị",
+      "unit": "Đơn vị",
+      "note": "Ghi chú",
+      "what": "Chuyện đã xảy ra",
+      "events": "Chuyện đã xảy ra",
+      "way": "Chiều",
+      "network": "Mạng",
+      "address": "Địa chỉ",
+      "open": "Mở cửa",
+      "high": "Cao nhất",
+      "low": "Thấp nhất",
+      "close": "Đóng cửa",
+      "top": "Cạnh trên của vùng",
+      "bottom": "Cạnh dưới của vùng",
+      "prices": "Giá",
+      "atLeast": "Ít nhất",
+      "lessThan": "Dưới",
+      "days": "Số ngày",
+      "daysAfter": "Số ngày sau đó",
+      "after": "Diễn biến sau đó",
+      "deepest": "Những đợt giảm sâu nhất",
+      "wholeYear": "Cả năm",
+      "lowest": "Dự báo thấp nhất",
+      "highest": "Dự báo cao nhất",
+      "who": "Ai",
+      "role": "Chức vụ",
+      "said": "Điều đã nói",
+      "page": "Trang",
+      "csv": "CSV"
+    }
+  },
+  "marketRead": {
+    "on": "{{coin}} trên {{venue}}",
+    "now": "bây giờ",
+    "otherKind": {
+      "title": "Không dành cho loại thị trường này",
+      "body": "Bảng này đọc coin, token, hợp đồng tương lai và cổ phiếu. Mở một trong số đó và bảng sẽ có dữ liệu."
+    },
+    "timeframes": {
+      "noneTitle": "Chưa có nến cho {{coin}}",
+      "noneBody": "Sàn không gửi lịch sử. Mã mới niêm yết cần vài ngày.",
+      "noSide": "Chưa rõ hướng",
+      "pointUp_one": "{{count}} trên {{total}} chỉ lên",
+      "pointUp_other": "{{count}} trên {{total}} chỉ lên",
+      "pointDown_one": "{{count}} trên {{total}} chỉ xuống",
+      "pointDown_other": "{{count}} trên {{total}} chỉ xuống",
+      "candles": "Nến gần nhất",
+      "trend": "Xu hướng",
+      "up": "Lên",
+      "down": "Xuống",
+      "mixed": "Lẫn lộn",
+      "foot": "Lên nghĩa là giá nằm trên trung bình 20 và 50 nến, và đường nhanh hơn ở trên cùng.",
+      "press": "Bấm một dòng để đưa lên biểu đồ.",
+      "putOnChart": "Đưa {{timeframe}} lên biểu đồ",
+      "tooYoung": "Chưa đủ lịch sử",
+      "noAnswer": "Không có phản hồi, sẽ hỏi lại sau một phút"
+    },
+    "bigTrades": {
+      "noneTitle": "Ở đây không có giao dịch để đọc",
+      "noneBody": "Sàn này không gửi từng giao dịch một. Hãy chọn cặp này ở sàn khác.",
+      "nextSize": "Mức khác",
+      "quiet": "Yên ắng",
+      "quietMany": "Chưa có gì trên <size/> ở {{venues}} sàn. Chúng hiện ở đây ngay khi xảy ra.",
+      "quietOne": "Chưa có gì trên <size/>. Giao dịch hiện ở đây ngay khi xảy ra.",
+      "moreBought": "mua nhiều hơn bán, trong các giao dịch trên <size/>",
+      "moreSold": "bán nhiều hơn mua, trong các giao dịch trên <size/>",
+      "bought": "đã mua {{amount}}",
+      "sold": "đã bán {{amount}}",
+      "countHours_one": "{{count}} trong {{hours}} giờ",
+      "countHours_other": "{{count}} trong {{hours}} giờ",
+      "countMinutes_one": "{{count}} trong {{minutes}} phút",
+      "countMinutes_other": "{{count}} trong {{minutes}} phút",
+      "buy": "Mua",
+      "sell": "Bán",
+      "plot": "Giá, với một vòng tròn cho mỗi giao dịch lớn"
+    },
+    "seasonality": {
+      "by": "So sánh theo",
+      "months": "Tháng",
+      "weekdays": "Thứ",
+      "hours": "Giờ",
+      "monthsFoot": "Quá khứ không phải là lời hứa.",
+      "lent": "{{venue}} không có lịch sử xa đến vậy, nên các tháng này lấy từ {{lender}}.",
+      "since": "từ {{year}}",
+      "monthSay": "lần {{name}} kết thúc cao hơn. Mức thường gặp là <move/>.",
+      "soFar": "Lần này đang ở <move/>.",
+      "weekdaySay": "lần {{name}} đóng cửa cao hơn. Mức thường gặp là <move/>.",
+      "weekdaysFoot": "{{coin}} trên {{venue}}, nơi một ngày bắt đầu lúc {{time}} giờ của bạn.",
+      "lastWeeks_one": "{{count}} tuần qua",
+      "lastWeeks_other": "{{count}} tuần qua",
+      "hoursFoot_one": "{{coin}} trên {{venue}}, {{count}} ngày qua.",
+      "hoursFoot_other": "{{coin}} trên {{venue}}, {{count}} ngày qua.",
+      "never": "Chưa có",
+      "neverSay": "Chưa trải qua trọn {{name}} nào.",
+      "yourTime": "giờ của bạn",
+      "hourNow": "là quãng {{coin}} thường đi trong giờ này, từ đỉnh đến đáy.",
+      "hourSay": "là quãng {{coin}} thường đi từ {{from}} đến {{to}}, từ đỉnh đến đáy.",
+      "of": "{{up}} trên {{of}}",
+      "cellNone": "{{name}} {{year}}: không có lịch sử",
+      "youngTitle": "{{coin}} còn quá mới",
+      "youngBody": "Chưa đủ lịch sử để gọi là thói quen. Hãy thử xem theo thứ hoặc theo giờ."
+    },
+    "correlation": {
+      "of": "Những coin nào",
+      "holdings": "Coin bạn giữ",
+      "metric": "30 ngày qua",
+      "metricList": "{{name}}, 30 ngày",
+      "noneTitle": "Cần hai coin để so sánh",
+      "noneBody": "Kết nối tài khoản, hoặc thêm coin vào danh sách theo dõi, để biết chúng có phải là những kèo khác nhau không.",
+      "bets_one": "Khoảng {{bets}} kèo",
+      "bets_other": "Khoảng {{bets}} kèo",
+      "addUp_one": "là tất cả những gì coin này cộng lại.",
+      "addUp_other": "là tất cả những gì {{count}} coin này cộng lại.",
+      "fallTogether": "Khi một coin giảm, các coin còn lại thường giảm theo.",
+      "someApart": "Vài coin đi đường riêng.",
+      "apart": "Phần lớn đi đường riêng.",
+      "leaveOut": "Bỏ {{coin}} ra",
+      "countAgain": "Tính lại {{coin}}",
+      "cell": "{{a}} và {{b}}: {{value}} trên 100",
+      "cellUnknown": "{{a}} và {{b}}: quá ít ngày chung",
+      "plot": "{{a}} và {{b}} trong tháng qua",
+      "sameWay": "Chúng đi cùng hướng <b>{{days}} trên {{of}}</b> ngày.",
+      "foot": "100 là luôn đi cùng nhau, 0 là không liên quan. Bấm một coin ở trên cùng để bỏ ra."
+    },
+    "expectedMove": {
+      "say": "là mức quyền chọn định giá đến {{day}}: từ <b>{{low}}</b> đến <b>{{high}}</b>",
+      "until": "Đến khi nào",
+      "from": "từ {{source}}",
+      "plot": "Giá, và khoảng mà quyền chọn dự kiến đến {{day}}",
+      "puts": "Số put trên mỗi call",
+      "cover": "nhiều người trả tiền để được bảo vệ hơn",
+      "rise": "nhiều người đặt cược giá lên hơn",
+      "even": "gần như ngang nhau",
+      "pain": "Người mua lỗ nhiều nhất tại",
+      "painNote": "còn gọi là max pain",
+      "fear": "Chỉ số sợ hãi (DVOL)",
+      "fearNote_one": "giữa mức thấp nhất và cao nhất trong {{count}} ngày",
+      "fearNote_other": "giữa mức thấp nhất và cao nhất trong {{count}} ngày",
+      "foot": "Hai trên ba lần giá sẽ nằm trong dải bên trong. Nó cho biết đi bao xa, không bao giờ cho biết hướng nào.",
+      "noneTitle": "Không có quyền chọn cho {{coin}}",
+      "noneBody": "Chỉ vài coin có thị trường quyền chọn đủ lớn để đọc. Đây là ba trong số đó:",
+      "see": "Xem {{coin}}",
+      "back": "Quay lại {{coin}}",
+      "offTitle": "Deribit Options đang tắt",
+      "offBody": "Bảng này đọc số liệu của nó. Hãy bật lại plugin trong mục Plugin.",
+      "failedTitle": "Deribit không phản hồi",
+      "failedBody": "Số liệu đến từ đó. Bảng hỏi lại năm phút một lần."
+    },
+    "positionSize": {
+      "noneTitle": "Chưa có giá cho {{coin}}",
+      "noneBody": "Không có giá thì không tính được gì.",
+      "side": "Mua hay bán",
+      "ask": "Nếu tôi sai, tôi mất <risk/> trong số <have/> của mình",
+      "risk": "Chấp nhận rủi ro bao nhiêu phần",
+      "capital": "Bạn có bao nhiêu, tính bằng {{quote}}",
+      "target": "Mục tiêu",
+      "stop": "Cắt lỗ",
+      "buyAt": "Mua tại",
+      "sellAt": "Bán tại",
+      "toBuy": "là số bạn có thể mua: {{units}} {{coin}}",
+      "toSell": "là số bạn có thể bán: {{units}} {{coin}}",
+      "ifStop": "Nếu chạm mức cắt lỗ",
+      "ifTarget": "Nếu chạm mục tiêu",
+      "ratio": "Lãi trên mỗi 1 có thể mất",
+      "overLimitTitle": "Vượt giới hạn của bạn",
+      "overLimit": "Đó là {{share}}% số bạn có. Bạn đã đặt tối đa {{limit}}% cho một vị thế.",
+      "overAllTitle": "Nhiều hơn số bạn có",
+      "overAll": "Việc này cần {{share}}% số tiền của bạn. Đặt mức cắt lỗ xa hơn, hoặc mua ít hơn và chịu rủi ro ít hơn.",
+      "putInTicket": "Đưa vào phiếu lệnh",
+      "inTicket": "Đã có trong phiếu lệnh",
+      "otherTicket": "Phiếu lệnh của bạn đang ở cặp khác",
+      "foot": "Phiếu lệnh nhận khối lượng, không nhận mức cắt lỗ: bạn tự đặt mức đó. Chưa tính phí.",
+      "buysAtOnce": "Giá đã thấp hơn mức đó, nên lệnh ở đó sẽ mua ngay.",
+      "sellsAtOnce": "Giá đã cao hơn mức đó, nên lệnh ở đó sẽ bán ngay.",
+      "past": "Giá đã vượt qua một đường của bạn, nên kế hoạch này kết thúc.",
+      "again": "Làm lại",
+      "nothingToLose": "Gõ số bạn có để xem nên mua bao nhiêu."
+    },
+    "alerts": {
+      "waiting_one": "{{count}} đang chờ",
+      "waiting_other": "{{count}} đang chờ",
+      "noneTitle": "Ở đây không có giá {{coin}}",
+      "noneBody": "Cảnh báo cần một mức giá để theo dõi. Hãy chọn cặp này ở sàn khác.",
+      "tellMe": "Báo tôi khi {{coin}} chạm",
+      "set": "Đặt cảnh báo",
+      "dayHigh": "Cao nhất 24h",
+      "dayLow": "Thấp nhất 24h",
+      "percentUp": "Lên {{percent}}%",
+      "percentDown": "Xuống {{percent}}%",
+      "above": "cao hơn {{percent}}%",
+      "below": "thấp hơn {{percent}}%",
+      "rangAt": "đã báo lúc {{time}}",
+      "off": "đã tắt",
+      "remove": "Xóa cảnh báo ở {{price}}",
+      "foot": "Cảnh báo hoạt động khi Pairlens đang mở."
+    },
+    "notes": {
+      "count_one": "{{count}} về {{coin}}",
+      "count_other": "{{count}} về {{coin}}",
+      "label": "Ghi chú về {{coin}}",
+      "placeholder": "Bạn thấy gì ở {{coin}}?",
+      "keep": "Giữ lại",
+      "keepAt": "Giữ lại ở <b>{{price}}</b>",
+      "plot_one": "{{count}} ngày qua, mỗi ghi chú một chấm",
+      "plot_other": "{{count}} ngày qua, mỗi ghi chú một chấm",
+      "when": "{{when}} ở <b>{{price}}</b>",
+      "since": "{{move}} từ đó đến nay",
+      "remove": "Xóa ghi chú này",
+      "removed": "Đã xóa ghi chú",
+      "none": "Mỗi ghi chú giữ lại giá lúc đó, để sau này bạn xem mình có đúng không. Ghi chú ở lại trên thiết bị này.",
+      "foot": "Ghi chú ở lại trên thiết bị này.",
+      "noRoom": "Thiết bị này không còn chỗ để giữ ghi chú"
     }
   }
 }

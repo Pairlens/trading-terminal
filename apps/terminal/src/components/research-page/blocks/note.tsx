@@ -27,3 +27,22 @@ export function NoteAt({
     </span>
   )
 }
+
+/** What there is to say about a drawing, under it. */
+export function Notes({
+  notes,
+}: {
+  notes: ReadonlyArray<{ title: string; text: string }>
+}) {
+  if (notes.length === 0) return null
+  return (
+    <ul className="rs-notes">
+      {notes.map(({ title, text }) => (
+        <li key={title}>
+          <b>{title}</b>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}

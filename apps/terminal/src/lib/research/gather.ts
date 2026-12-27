@@ -13,6 +13,7 @@ import {
   factText,
   gatherEvidence,
   readBars,
+  readWith,
   within,
 } from './evidence'
 import { deepestFall, followsAs, movedSince, tradedADay } from './group-facts'
@@ -41,15 +42,30 @@ export async function gatherFor(
   const { about } = ask
   if (about.kind === 'topic')
     return { evidence: await topicEvidence(deps, about.words, ask), tools }
-  if (about.kind === 'group')
+  if (about.kind === 'group') {
+    const [evidence, calendar] = await Promise.all([
+      groupEvidence(deps, about.name, about.members),
+      ask.question === 'reports'
+        ? reportDays(tools, about.members, signal)
+        : null,
+    ])
     return {
-      evidence: await groupEvidence(deps, about.name, about.members),
+      evidence: calendar
+        ? {
+            ...evidence,
+            facts: [calendar.fact, ...evidence.facts],
+            numbersAt: calendar.first,
+          }
+        : evidence,
       tools,
     }
+  }
   const [own, others] = await Promise.all([
     gatherEvidence(deps, tools, about.ref, {
       pricesOnly: RECIPES[ask.question].chartOnly,
       fourHours: partsOf(ask).includes('fourHours'),
+      weeks: ask.question === 'history' || ask.question === 'peg',
+      years: ask.question === 'history' || ask.question === 'risks',
       signal,
     }),
     ask.others?.length
@@ -148,6 +164,34 @@ async function groupEvidence(
       text,
     })
   return { name, facts, news: [], others, leader: led }
+}
+
+/** When each company of a group reports. The first one ends the answer. */
+async function reportDays(
+  tools: ToolSet,
+  members: ReadonlyArray<AskInstrument>,
+  signal?: AbortSignal,
+): Promise<{ fact: Fact; first: number | null } | null> {
+  const answer = (await readWith(
+    tools,
+    {
+      tool: 'get_earnings_calendar',
+      input: {
+        days: 92,
+        symbols: members.slice(0, 25).map(({ ref }) => ref.id),
+      },
+    },
+    signal,
+  )) as { entries?: Array<{ reportDate: string }> } | null
+  const text = factText(answer?.entries, 6_000)
+  if (!answer?.entries || !text) return null
+  const days = answer.entries
+    .map(({ reportDate }) => Date.parse(`${reportDate}T00:00:00Z`))
+    .filter(Number.isFinite)
+  return {
+    fact: { title: 'When each of them reports next', text },
+    first: days.length > 0 ? Math.min(...days) : null,
+  }
 }
 
 // ── By a word ────────────────────────────────────────────────────────

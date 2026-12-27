@@ -11,6 +11,7 @@ import type { ResearchEntry } from '@/stores/research-store'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 import { useResearchStore } from '@/stores/research-store'
 import { AskScreen } from '@/components/research-page/ask-screen'
+import { PaperHost } from '@/components/research-page/paper-host'
 import { ReportScreen } from '@/components/research-page/report-screen'
 import { useResearchShell } from '@/components/research-page/shell'
 import { StartScreen } from '@/components/research-page/start-screen'
@@ -24,14 +25,16 @@ export const useReport = (id: string | null): ResearchEntry | undefined =>
 /** Whoever has it in front of them has seen it. */
 export function useSeen(entry: ResearchEntry | undefined): void {
   const change = useResearchStore((state) => state.change)
-  const { id, status, readAt, out, outSeen } = entry ?? {}
+  const { id, status, readAt, out, outSeen, answered } = entry ?? {}
   const ended = status === 'done' || status === 'failed'
-  const unread = (ended && !readAt) || (out !== undefined && !outSeen)
+  const unread =
+    (ended && !readAt) || (out !== undefined && !outSeen) || Boolean(answered)
   useEffect(() => {
     if (id && unread)
       change(id, (now) => ({
         readAt: now.readAt ?? Date.now(),
         ...(now.out ? { outSeen: true } : {}),
+        ...(now.answered ? { answered: undefined } : {}),
       }))
   }, [id, unread, change])
 }
@@ -74,6 +77,7 @@ export function ResearchScreens({ reportId }: { reportId: string | null }) {
       ) : (
         <StartScreen onOpen={open} />
       )}
+      <PaperHost />
     </div>
   )
 }

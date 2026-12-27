@@ -21,15 +21,18 @@ import type {
   PriceScaleMode,
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
+import { PageMark } from '@/components/web-panel/page-mark'
 import {
   formatChartPrice,
   formatPredictionChartPrice,
 } from '@/lib/format-price'
+import { isStandalone } from '@/lib/platform'
 import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
 import { useChartQuickMeasure } from '@/hooks/use-chart-quick-measure'
 import { usePairDisplayLabel } from '@/hooks/use-prediction-pair'
 
 const noop = () => undefined
+const NO_BARS: ChartSeriesInput['bars'] = []
 
 type TerminalChartProps = {
   chartRef: RefObject<FastFinancialChartRef | null>
@@ -44,6 +47,7 @@ type TerminalChartProps = {
   activeTool: DrawingToolType | null
   drawingStyleDefaults?: DrawingStyleDefaults
   pairKey: string
+  market: string
   /**
    * The series is a probability, so the axis reads in cents. Passed in rather
    * than derived here: the pane above already holds the venue and the pair,
@@ -83,6 +87,7 @@ export const TerminalChart = memo(function TerminalChart({
   activeTool,
   drawingStyleDefaults,
   pairKey,
+  market,
   predictionPrices = false,
   onContextMenu,
   setupId,
@@ -237,6 +242,16 @@ export const TerminalChart = memo(function TerminalChart({
           />
         )}
       />
+      {/* When the post open in a Web panel was written. */}
+      {isStandalone && (
+        <PageMark
+          chartRef={chartRef}
+          events={events}
+          bars={series[0]?.bars ?? NO_BARS}
+          pairKey={pairKey}
+          market={market}
+        />
+      )}
     </div>
   )
 })

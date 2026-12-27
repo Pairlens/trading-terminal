@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next'
 
 import type { AskInstrument } from '@/lib/research/ask'
 import type { MovesBlock, RankBlock } from '@/lib/research/report'
-import { dayText } from '@/lib/format-time'
+import { dateText } from '@/lib/format-time'
 import { formatMove, moveClass } from '@/lib/format-move'
 import { formatCompactUsd } from '@/lib/format-price'
 import { Column, vars } from '@/components/research-page/kit'
+import { Notes } from '@/components/research-page/blocks/note'
 import { SymbolMark } from '@/components/research-page/thing'
 
 type Members = ReadonlyArray<AskInstrument>
@@ -35,7 +36,7 @@ export function MovesView({
     <Column
       title={title}
       aside={t('researchPage.block.since', {
-        day: dayText(since, i18n.language),
+        day: dateText(since, i18n.language),
       })}
     >
       <ul className="rs-moves">
@@ -70,16 +71,7 @@ export function MovesView({
           </li>
         ))}
       </ul>
-      {notes.length > 0 ? (
-        <ul className="rs-notes">
-          {notes.map(({ title: point, text }) => (
-            <li key={point}>
-              <b>{point}</b>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <Notes notes={notes} />
     </Column>
   )
 }
@@ -150,7 +142,8 @@ export function RankView({
               <i
                 style={vars({
                   '--size': share / most,
-                  '--tone': i === 0 ? 'var(--field-iris)' : 'var(--foreground)',
+                  '--tone':
+                    i === 0 ? 'var(--section-research)' : 'var(--foreground)',
                 })}
               />
             </span>

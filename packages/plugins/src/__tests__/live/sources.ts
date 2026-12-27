@@ -26,6 +26,7 @@ import {
 import {
   coingeckoNftManifest,
   createCoingeckoNftPlugin,
+  createDeribitOptionsProviderPlugin,
   createDexpaprikaDataProviderPlugin,
   createDexscreenerDataProviderPlugin,
   createGeckoterminalDataProviderPlugin,
@@ -33,6 +34,7 @@ import {
   createLifiBridgeConnectorPlugin,
   createMemecoinDataProviderPlugin,
   createOkxMarketConnectorPlugin,
+  deribitOptionsProviderManifest,
   dexpaprikaDataProviderManifest,
   dexscreenerDataProviderManifest,
   geckoterminalDataProviderManifest,
@@ -42,6 +44,7 @@ import {
   okxMarketConnectorManifest,
 } from '../../index'
 import type { Candle, CandleUpdate } from '@pairlens/market-engine/types'
+import type { OptionsSummary } from '@pairlens/shared/instrument-types'
 import type { Timeframe } from '@pairlens/shared/types'
 import type {
   CapabilityId,
@@ -316,6 +319,30 @@ type LaunchpadColumn = {
   }>
 }
 
+/** How far options say a coin may go, held against what the coin costs. */
+function options(coin: string): LiveSource {
+  return {
+    pluginId: deribitOptionsProviderManifest.id,
+    name: `deribit: options say how far ${coin} may move`,
+    check: async () => {
+      const { expiries } = await execute<OptionsSummary>(
+        createDeribitOptionsProviderPlugin,
+        deribitOptionsProviderManifest,
+        'market-data:options',
+        'okx',
+        { coin },
+      )
+      const next = expiries.at(0)
+      if (!next) throw new Error(`came back without a day for ${coin}`)
+      await near(coin, next.underlying)
+      if (expiries.some((day) => !(day.expectedMovePct > 0))) {
+        throw new Error(`has a day on which ${coin} is not expected to move`)
+      }
+      return `${coin} may move ${next.expectedMovePct.toFixed(1)}% by ${new Date(next.expiry).toISOString().slice(0, 10)}`
+    },
+  }
+}
+
 function launchpad(action: string): LiveSource {
   return {
     pluginId: memecoinDataProviderManifest.id,
@@ -417,6 +444,9 @@ export const LIVE_SOURCES: Array<LiveSource> = [
       return `100 USDC arrives as ${quote.amountOut} through ${quote.tool}`
     },
   },
+  // Bitcoin has a book of its own, and SOL is in the one the others share.
+  options('BTC'),
+  options('SOL'),
   launchpad('new'),
   launchpad('graduating'),
   launchpad('graduated'),

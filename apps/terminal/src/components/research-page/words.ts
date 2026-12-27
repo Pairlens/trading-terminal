@@ -55,6 +55,12 @@ export function askTitle(
   return t(`researchPage.title.${question}`, { name })
 }
 
+/** A topic in the reader's own words is the whole question: once is enough. */
+export const isAllItSays = ({ about, question, words }: ResearchAsk): boolean =>
+  about.kind === 'topic' &&
+  question === 'own' &&
+  (words ?? about.words) === about.words
+
 /** A part by its id, or what the user added in their own words. */
 export function partName(
   t: TFunction,
@@ -73,8 +79,14 @@ export function partName(
 const trimmed = (price: string): string =>
   price.replace(/(\.\d\d\d*?)0+$/, '$1')
 
+/** From here on nobody trades by the cent, and the cents take the room. */
+const LARGE = 10_000
+
 /** A price in dollars, as it is said in a sentence. */
-export const dollars = (price: number): string => trimmed(formatPrice(price))
+export const dollars = (price: number): string =>
+  price >= LARGE
+    ? formatPrice(Math.round(price)).replace(/\.0+$/, '')
+    : trimmed(formatPrice(price))
 
 /** A price beside an axis, where the zeros go too: $90. */
 export const tickText = (price: string): string =>
@@ -228,7 +240,10 @@ export function aiText(
 }
 
 /** What went wrong, by what can be done about it. */
-export function failureText(t: TFunction, { failure, ai }: ResearchEntry) {
+export function failureText(
+  t: TFunction,
+  { failure, ai }: Pick<ResearchEntry, 'failure' | 'ai'>,
+) {
   const name = { ai: ai?.providerName ?? '' }
   switch (failure?.kind) {
     case 'quota':

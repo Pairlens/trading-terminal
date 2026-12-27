@@ -28,8 +28,8 @@ function Drawing({ children }: { children: ReactNode }) {
 }
 
 const BOX = {
-  fill: 'color-mix(in srgb, var(--field-iris) 22%, transparent)',
-  stroke: 'var(--field-iris)',
+  fill: 'color-mix(in srgb, var(--section-research) 22%, transparent)',
+  stroke: 'var(--section-research)',
   strokeWidth: 2,
   strokeDasharray: '5 5',
 }
@@ -103,7 +103,7 @@ export function AroundSketch({
             <g key={i} fill="none" vectorEffect="non-scaling-stroke">
               <path
                 d={`M0 ${y} C26 ${y} 24 73 50 73`}
-                stroke="var(--field-iris)"
+                stroke="var(--section-research)"
                 strokeWidth={[4, 3, 3, 2, 2][i]}
                 vectorEffect="non-scaling-stroke"
               />
@@ -177,7 +177,13 @@ export function ChartSketch({
         ? [1, 2, 3].map((i) => {
             const [x, y] = points[i * every]
             return (
-              <circle key={i} cx={x} cy={y} r={6.5} fill="var(--field-iris)" />
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                r={6.5}
+                fill="var(--section-research)"
+              />
             )
           })
         : null}
@@ -210,7 +216,7 @@ export function StorySketch() {
           cx={x}
           cy={y}
           r={i === 2 ? 11 : 6}
-          fill={i === 2 ? 'var(--field-iris)' : 'var(--foreground)'}
+          fill={i === 2 ? 'var(--section-research)' : 'var(--foreground)'}
         />
       ))}
     </Drawing>
@@ -237,7 +243,8 @@ export function RankSketch({
               className="block h-full rounded-[3px]"
               style={{
                 width: `${share * 100}%`,
-                background: i === 0 ? 'var(--field-iris)' : 'var(--foreground)',
+                background:
+                  i === 0 ? 'var(--section-research)' : 'var(--foreground)',
               }}
             />
           </span>
@@ -297,7 +304,7 @@ export function ReasonsSketch() {
             width={42}
             height={36}
             rx={8}
-            fill={i === 0 ? 'var(--field-iris)' : 'var(--raised)'}
+            fill={i === 0 ? 'var(--section-research)' : 'var(--raised)'}
           />
           <rect
             x={58}
@@ -324,7 +331,7 @@ export function ReasonsSketch() {
 /** One amount, and whose each part is. */
 export function ShareSketch() {
   const parts = [
-    [0, 128, 'var(--field-iris)'],
+    [0, 128, 'var(--section-research)'],
     [132, 66, 'var(--foreground)'],
     [202, 34, 'var(--lip)'],
     [240, 20, 'var(--raised)'],
@@ -393,7 +400,7 @@ export function DatesSketch() {
             cx={12}
             cy={y}
             r={i === 0 ? 10 : 7}
-            fill={i === 0 ? 'var(--field-iris)' : 'var(--foreground)'}
+            fill={i === 0 ? 'var(--section-research)' : 'var(--foreground)'}
           />
           <rect
             x={42}
@@ -416,6 +423,47 @@ export function DatesSketch() {
     </Drawing>
   )
 }
+
+/** The bets on one side and on the other, price by price. */
+export function CrowdSketch() {
+  const rows = [
+    [28, 96],
+    [44, 72],
+    [62, 40],
+    [92, 26],
+    [70, 14],
+  ]
+  return (
+    <Drawing>
+      {rows.map(([left, right], i) => (
+        <g key={i}>
+          <rect
+            x={W / 2 - 3 - left}
+            y={i * 31}
+            width={left}
+            height={22}
+            rx={5}
+            fill="var(--foreground)"
+          />
+          <rect
+            x={W / 2 + 3}
+            y={i * 31}
+            width={right}
+            height={22}
+            rx={5}
+            fill={i === 0 ? 'var(--section-research)' : 'var(--raised)'}
+          />
+        </g>
+      ))}
+    </Drawing>
+  )
+}
+
+/** A dollar that was not one for some days, until its own closes are there. */
+const SLIPPED = [
+  1, 1, 0.999, 1, 1.001, 1, 1, 0.98, 0.93, 0.96, 0.99, 1, 1, 1, 1.001, 1, 1, 1,
+  0.997, 1, 1, 1, 1, 1,
+]
 
 const markOf = (one: AskInstrument, size: number) => (
   <InstrumentMark
@@ -442,14 +490,19 @@ export function AnswerSketch({
     case 'understand':
     case 'expect':
     case 'talk':
+    case 'flows':
       return <BarsSketch />
     case 'around':
       return <AroundSketch centre={<AboutMark about={about} size={54} />} />
     case 'chart':
       return <ChartSketch closes={closes} />
     case 'why':
+    case 'history':
       return <ChartSketch closes={closes} events />
+    case 'peg':
+      return <ChartSketch closes={closes ?? SLIPPED} events />
     case 'compare':
+    case 'worth':
       return (
         <SidesSketch
           marks={[
@@ -461,11 +514,18 @@ export function AnswerSketch({
     case 'earns':
     case 'holders':
     case 'owners':
+    case 'inside':
+    case 'supply':
+    case 'backing':
       return <ShareSketch />
+    case 'crowd':
+      return <CrowdSketch />
     case 'story':
       return <StorySketch />
     case 'settles':
     case 'changes':
+    case 'ahead':
+    case 'reports':
       return <DatesSketch />
     case 'odds':
     case 'traits':
@@ -473,11 +533,15 @@ export function AnswerSketch({
     case 'traded':
     case 'common':
     case 'nfts':
+    case 'companies':
       return (
         <RankSketch marks={members.slice(0, 5).map((one) => markOf(one, 20))} />
       )
     case 'coins':
       return <FindsSketch />
+    case 'uses':
+    case 'risks':
+    case 'explain':
     case 'own':
       return <ReasonsSketch />
   }

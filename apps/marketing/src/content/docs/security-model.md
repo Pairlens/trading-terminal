@@ -4,8 +4,8 @@ description: Seven security guarantees, each with the mechanism that enforces it
 group: institutions
 order: 2
 eyebrow: For institutions
-updated: 26 DEC 2026
-readTime: 7 min read
+updated: 27 DEC 2026
+readTime: 8 min read
 ---
 
 Pairlens is designed so the sensitive parts of a trading setup, keys and order
@@ -110,6 +110,21 @@ path from pull request to pane.
 
 The Python indicator runtime carries the same guard with a fixed allowlist
 instead of a manifest-derived one. See [Python execution](#python-execution).
+
+## Websites in the Web panel
+
+**Guarantee.** A website opened in the [Web panel](/docs/web-panel) cannot call
+the application, read its storage, or reach a credential.
+
+**Enforcement.** Each page is a separate system webview with its own storage
+profile. The desktop shell grants native commands to its own pages only: no
+capability names a remote address, so every command a website sends is refused.
+Reading goes one way. The shell runs scripts fixed at build time in the page and
+gets text back, and the terminal treats that text as untrusted input.
+
+Addresses that imitate an exchange or a wallet are stopped before they load.
+macOS 13 and older offers no separate profile, so there websites and the terminal
+share one. They remain separate origins, and the native commands stay refused.
 
 ## Package integrity
 

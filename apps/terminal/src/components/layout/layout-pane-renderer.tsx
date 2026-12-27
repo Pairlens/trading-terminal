@@ -59,9 +59,11 @@ function MissingPaneUI({ type }: { type: string }) {
 export function LayoutPaneRenderer({
   type,
   paneId,
+  overrides,
 }: {
   type: string
   paneId: string
+  overrides?: Record<string, unknown>
 }) {
   const registry = usePaneRegistry()
   const Component = registry.getComponent(type)
@@ -79,7 +81,7 @@ export function LayoutPaneRenderer({
   )
 
   return (
-    <PaneContextProvider paneId={paneId} paneType={type}>
+    <PaneContextProvider paneId={paneId} paneType={type} overrides={overrides}>
       <PluginHostProvider paneType={type}>{content}</PluginHostProvider>
     </PaneContextProvider>
   )

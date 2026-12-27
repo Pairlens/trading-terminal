@@ -10,7 +10,7 @@ import {
   useRef,
 } from 'react'
 
-import { Undo2 } from 'lucide-react'
+import { LayoutTemplate, Undo2 } from 'lucide-react'
 
 import {
   canAddPane,
@@ -27,11 +27,13 @@ import { LayoutAssistantSurface } from './layout-assistant-surface'
 import type { ReactNode, RefObject } from 'react'
 import type { DropTarget } from './moves'
 import type { LayoutAction, PaneInstance, TerminalLayout } from './types'
+import { WebPanesOfBoard } from '@/components/web-panel/web-panes-of-board'
 import { MOVE_COLOR, MOVE_ICON } from '@/components/layout/board/move-picture'
 import { track } from '@/lib/analytics-events'
 import i18n from '@/lib/i18n'
 import { localizedText } from '@/lib/plugin-text'
 import { MESSAGE_UNDO_MS, say } from '@/lib/messages'
+import { webTabName } from '@/lib/web-panel/tab-name'
 import {
   reportLayoutSnapshot,
   reportVisiblePanes,
@@ -67,6 +69,15 @@ export const MOVED_MESSAGE = 'pane-moved'
 type LayoutContextValue = {
   layout: TerminalLayout
   dispatch: (action: LayoutAction) => void
+  /**
+   * Put another board in the place of this one, and say so with a way back:
+   * whoever arranged the one on screen may only be looking. `id` and `name`
+   * are the ready-made board's, when it is one.
+   */
+  applyBoard: (
+    board: TerminalLayout,
+    preset?: { id: string; name: string },
+  ) => void
   /** Put panels in a place, and say so with a way back. */
   movePanes: (move: PanelMove) => void
   /**
@@ -75,7 +86,12 @@ type LayoutContextValue = {
    */
   addPane: (
     type: string,
-    options?: { at?: { x: number; y: number }; dragged?: boolean },
+    options?: {
+      at?: { x: number; y: number }
+      dragged?: boolean
+      /** What it starts with, like the website of a Web panel. */
+      overrides?: Record<string, unknown>
+    },
   ) => void
   /** Filled in by the board while there is one. */
   board: RefObject<BoardDoor | null>
@@ -102,7 +118,11 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   const registryRef = useRef(registry)
   registryRef.current = registry
 
-  const nameOf = useCallback((type: string) => {
+  const nameOf = useCallback((pane: PaneInstance) => {
+    const { type } = pane
+    // "YouTube closed" says which of three web panels it was.
+    const website = webTabName(pane)
+    if (website) return website
     const definition = registryRef.current.getDefinition(type)
     return definition
       ? i18n.t(definition.labelKey, {
@@ -115,13 +135,13 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   // the assistant.
   const sayPaneClosed = useCallback(
     (paneId: string, before: TerminalLayout) => {
-      const type = findPane(before, paneId)?.pane.type
-      if (!type) return
+      const pane = findPane(before, paneId)?.pane
+      if (!pane) return
       say(
         {
           icon: Undo2,
           color: 'var(--field-cyan)',
-          title: i18n.t('messages.paneClosed', { pane: nameOf(type) }),
+          title: i18n.t('messages.paneClosed', { pane: nameOf(pane) }),
           ms: MESSAGE_UNDO_MS,
           actions: [
             {
@@ -219,7 +239,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
         {
           icon: MOVE_ICON[kind],
           color: MOVE_COLOR[kind],
-          title: i18n.t(words, { pane: nameOf(pane.type) }),
+          title: i18n.t(words, { pane: nameOf(pane) }),
           ms: MESSAGE_UNDO_MS,
           actions: [
             {
@@ -236,13 +256,61 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     [nameOf],
   )
 
+  const applyBoard = useCallback<LayoutContextValue['applyBoard']>(
+    (next, preset) => {
+      const before = layoutRef.current
+      if (preset) {
+        track('preset_applied', {
+          preset: preset.id,
+          workspace: workspaceKind,
+        })
+      }
+      const after = structuredClone(next)
+      if (sameBoard(before, normalizeLayout(after))) return
+      rawDispatch({ type: 'APPLY_PRESET', layout: after })
+      say(
+        {
+          icon: LayoutTemplate,
+          color: 'var(--field-cyan)',
+          title: preset
+            ? i18n.t('messages.boardOpened', { board: preset.name })
+            : i18n.t('messages.boardChanged'),
+          ms: MESSAGE_UNDO_MS,
+          actions: [
+            {
+              label: i18n.t('messages.undo'),
+              drains: true,
+              onPress: () => {
+                if (preset) {
+                  track('preset_undone', {
+                    preset: preset.id,
+                    workspace: workspaceKind,
+                  })
+                }
+                rawDispatch({ type: 'APPLY_PRESET', layout: before })
+              },
+            },
+          ],
+        },
+        MOVED_MESSAGE,
+      )
+    },
+    [workspaceKind],
+  )
+
   const board = useRef<BoardDoor | null>(null)
   const addPane = useCallback<LayoutContextValue['addPane']>(
-    (type, { at, dragged = false } = {}) => {
+    (type, { at, dragged = false, overrides } = {}) => {
       const defs = registryRef.current.getDefinitions()
       const now = layoutRef.current
       if (!canAddPane(type, defs, workspaceRef.current, now)) return
-      const pane = createPaneInstance(type, defs, workspaceRef.current, now)
+      const pane = createPaneInstance(
+        type,
+        defs,
+        workspaceRef.current,
+        now,
+        overrides,
+      )
       board.current?.take(pane, at ?? null, !dragged)
     },
     [],
@@ -262,8 +330,8 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   }, [requestedPaneType, registry, addPane])
 
   const contextValue = useMemo(
-    () => ({ layout, dispatch, movePanes, addPane, board }),
-    [layout, dispatch, movePanes, addPane],
+    () => ({ layout, dispatch, applyBoard, movePanes, addPane, board }),
+    [layout, dispatch, applyBoard, movePanes, addPane],
   )
 
   return (
@@ -271,6 +339,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
       {/* Publishes add_pane / remove_pane to the assistant. Inside the
           provider so the actions withdraw when the board unmounts. */}
       <LayoutAssistantSurface />
+      <WebPanesOfBoard />
       {children}
     </LayoutContext>
   )

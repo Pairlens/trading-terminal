@@ -7,12 +7,14 @@ import { useTranslation } from 'react-i18next'
 import type { AskAbout } from '@/lib/research/ask'
 import type { LineBlock, StoryBlock } from '@/lib/research/report'
 import type { ResearchSource } from '@/lib/research/web'
-import { dayText } from '@/lib/format-time'
+import { dateText } from '@/lib/format-time'
 import { formatTokenPrice } from '@/lib/format-price'
 import { Cites, Column, useWidth } from '@/components/research-page/kit'
 import { dollars, priceText, tickText } from '@/components/research-page/words'
 import { NoteAt } from '@/components/research-page/blocks/note'
+import { Reading, Through } from '@/components/research-page/blocks/reading'
 import {
+  daysBetween,
   decadesBetween,
   pathOf,
   placeNotes,
@@ -22,37 +24,6 @@ import {
 
 const RIGHT = 58
 const BOTTOM = 26
-
-/** Where a month or a year begins, as many as there is room for. */
-function daysBetween(
-  from: number,
-  to: number,
-  count: number,
-  language: string,
-): Array<{ at: number; label: string }> {
-  const start = new Date(from)
-  const months =
-    (new Date(to).getFullYear() - start.getFullYear()) * 12 +
-    new Date(to).getMonth() -
-    start.getMonth()
-  const every =
-    [1, 2, 3, 6, 12, 24, 60].find((step) => months / step <= count) ?? 120
-  const ticks: Array<{ at: number; label: string }> = []
-  const first = every >= 12 ? 12 - start.getMonth() : 1
-  const format = new Intl.DateTimeFormat(
-    language,
-    every >= 12 ? { year: 'numeric' } : { month: 'short' },
-  )
-  for (let month = first; month <= months; month += every) {
-    const at = new Date(
-      start.getFullYear(),
-      start.getMonth() + month,
-      1,
-    ).getTime()
-    ticks.push({ at, label: format.format(at) })
-  }
-  return ticks
-}
 
 export function LineView({
   block: { title, closes, events },
@@ -84,7 +55,7 @@ export function LineView({
       42 + ((high - value) / (high - low || 1)) * (height - BOTTOM - 84)
     const line = closes.map(([at, close]) => ({ x: x(at), y: y(close) }))
     const dots = events.map((event) => {
-      const words = `${dayText(event.at, language)}, ${price(event.price)}`
+      const words = `${dateText(event.at, language)}, ${price(event.price)}`
       return {
         ...event,
         words,
@@ -125,7 +96,7 @@ export function LineView({
               cx={dot.x}
               cy={dot.y}
               r={5}
-              fill="var(--field-iris)"
+              fill="var(--section-research)"
               stroke="var(--card)"
               strokeWidth={2}
             />
@@ -173,6 +144,24 @@ export function LineView({
             <NoteAt key={dot.at} at={at} title={dot.title} text={dot.words} />
           ) : null
         })}
+        <Reading
+          title={title}
+          width={width}
+          places={line.map((point) => ({ x: point.x }))}
+          read={(i) => ({
+            title: dateText(closes[i][0], language),
+            rows: [{ value: price(closes[i][1]) }],
+          })}
+        >
+          {(i) => (
+            <Through
+              x={line[i].x}
+              width={width}
+              height={height - BOTTOM}
+              dots={[{ y: line[i].y, colour: 'var(--foreground)' }]}
+            />
+          )}
+        </Reading>
       </>
     )
   }
@@ -189,7 +178,7 @@ export function LineView({
             <li key={at}>
               <b>{name}</b>
               <p>
-                <time>{dayText(at, language)}. </time>
+                <time>{dateText(at, language)}. </time>
                 {text}
               </p>
             </li>

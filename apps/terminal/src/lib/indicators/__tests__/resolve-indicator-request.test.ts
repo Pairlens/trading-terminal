@@ -114,7 +114,7 @@ describe('unknownIndicator', () => {
 
   it('says only that it does not exist when nothing is close', () => {
     expect(unknownIndicator('Zzyzx')).toBe(
-      'There is no indicator called "Zzyzx", so nothing was added.',
+      'There is no indicator called "Zzyzx".',
     )
   })
 })

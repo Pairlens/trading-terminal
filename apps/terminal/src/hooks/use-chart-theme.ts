@@ -17,7 +17,7 @@ import { useThemePluginContext } from '@/hooks/use-theme-plugin'
  */
 let probe: CanvasRenderingContext2D | null | undefined
 
-function resolveCssColor(token: string): string | null {
+export function resolveCssColor(token: string): string | null {
   if (typeof document === 'undefined') return null
 
   const raw = getComputedStyle(document.documentElement)

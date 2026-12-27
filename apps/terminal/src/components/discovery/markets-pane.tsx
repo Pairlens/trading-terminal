@@ -10,7 +10,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { ArrowRight, Clock, LayoutGrid, List, Search, Star } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
@@ -64,7 +64,7 @@ import {
   instrumentToPairEntry,
   pinSelectedEntry,
 } from '@/components/pair-picker/pair-picker-data'
-import { useDiscoverySection } from '@/lib/discovery-section-context'
+import { useBoardClass } from '@/lib/discovery-section-context'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { useOnchainPairs } from '@/hooks/use-onchain-pairs'
 import { useTopCoinsSnapshot } from '@/hooks/use-top-coins-snapshot'
@@ -147,9 +147,7 @@ export function MarketsPane() {
   // own page is the same: beside an Apple chart the list opens on stocks, not
   // on Bitcoin. A custom workspace has no class of its own and keeps the one
   // global chip.
-  const routeClass = useParams({ strict: false }).cls
-  const discoverySection = useDiscoverySection()
-  const section = discoverySection ?? normalizeInstrumentClass(routeClass)
+  const section = useBoardClass()
   const [assetClassFilter, setAssetClassFilter] =
     usePersistedState<AssetClassFilter>(
       section ? `pair-picker.assetClass.${section}` : 'pair-picker.assetClass',

@@ -85,7 +85,7 @@ export function buildChartTools(deps: CopilotToolDeps) {
         // Thrown, so the line in the chat says it failed and the model reads
         // why and picks a real name on its next step.
         const unknown = unknownIndicator(type)
-        if (unknown) throw new Error(unknown)
+        if (unknown) throw new Error(`${unknown} Nothing was added.`)
         return `Added ${type}${period ? ` (${period})` : ''} to the chart.`
       },
     }),

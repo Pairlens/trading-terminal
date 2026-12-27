@@ -75,6 +75,17 @@ export const pairlensCexFuturesManifest: PluginManifest = {
         minHeight: 100,
       },
       {
+        id: 'expected-move',
+        label: 'Expected move',
+        labelKey: 'panes.expectedMove',
+        descriptionKey: 'paneDescriptions.expectedMove',
+        icon: 'TrendingUpDown',
+        preview: 'lines',
+        category: 'charting',
+        minHeight: 160,
+        requires: ['workspace:active-pair'],
+      },
+      {
         id: 'open-interest',
         label: 'Open Interest',
         labelKey: 'panes.openInterest',

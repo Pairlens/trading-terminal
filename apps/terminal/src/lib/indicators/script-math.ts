@@ -8,13 +8,32 @@
  * versions (`lib/python/pairlens_sdk.py`), and nothing here ever reaches a
  * chart or an order.
  */
-type Line = Array<number | null>
+export type Line = Array<number | null>
 
-export function ema(values: Array<number>, length: number): Array<number> {
+/** Starts on the plain average of its first `length` values, like the SDK's. */
+export function ema(values: Line, length: number): Line {
   const k = 2 / (length + 1)
-  let last = values[0]
-  return values.map((value) => (last = value * k + last * (1 - k)))
+  const start = values.findIndex((value) => value !== null)
+  let sum = 0
+  let last = 0
+  return values.map((value, i) => {
+    if (value === null) return null
+    const seen = i - start + 1
+    if (seen <= length) {
+      sum += value
+      last = sum / length
+      return seen === length ? last : null
+    }
+    return (last = value * k + last * (1 - k))
+  })
 }
+
+/** One line minus another, where both have an answer. */
+export const minus = (a: Line, b: Line): Line =>
+  a.map((value, i) => {
+    const other = b[i]
+    return value === null || other === null ? null : value - other
+  })
 
 export function sma(values: Array<number>, length: number): Line {
   let sum = 0
@@ -114,9 +133,41 @@ export function supertrend(
   return { line, up }
 }
 
-/** The highest close of the `length` candles before each one. */
-export function highestBefore(values: Array<number>, length: number): Line {
-  return values.map((_, i) =>
-    i < length ? null : Math.max(...values.slice(i - length, i)),
+/** The highest of the `length` values before each one. */
+export const highestBefore = (values: Array<number>, length: number): Line =>
+  before(values, length, Math.max)
+
+/** The lowest of the `length` values before each one. */
+export const lowestBefore = (values: Array<number>, length: number): Line =>
+  before(values, length, Math.min)
+
+const before = (
+  values: Array<number>,
+  length: number,
+  pick: (...values: Array<number>) => number,
+): Line =>
+  values.map((_, i) =>
+    i < length ? null : pick(...values.slice(i - length, i)),
+  )
+
+/** The candles on which `line` got over `level`: 1 there, 0 everywhere else. */
+export function crossesOver(line: Line, level: Line | number): Array<number> {
+  const at = (i: number) => (typeof level === 'number' ? level : level[i])
+  return line.map((value, i) => {
+    const last = i > 0 ? line[i - 1] : null
+    const mark = at(i)
+    const lastMark = i > 0 ? at(i - 1) : null
+    if (value === null || last === null || mark === null || lastMark === null)
+      return 0
+    return value > mark && last <= lastMark ? 1 : 0
+  })
+}
+
+/** The candles on which `line` got under `level`. */
+export function crossesUnder(line: Line, level: Line | number): Array<number> {
+  const down = (values: Line): Line => values.map((v) => (v === null ? v : -v))
+  return crossesOver(
+    down(line),
+    typeof level === 'number' ? -level : down(level),
   )
 }

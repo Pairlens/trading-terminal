@@ -4,7 +4,7 @@ description: Ask your AI to analyze a chart, write Python or draft an order. Lea
 group: traders
 order: 4
 eyebrow: For traders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 14 min read
 ---
 
@@ -171,7 +171,8 @@ coming back to you in between.
 
 **Markets.** Candles, prices, order books, signals, multi-timeframe reads and
 pair comparisons, for any instrument on any connected exchange, not just the one
-on screen. It can search for instruments it does not know.
+on screen. It reads any indicator the same way, your own Python ones too, whether
+or not it is on your chart. It can search for instruments it does not know.
 
 **Charts.** Add and configure indicators, draw lines, trendlines, rectangles and
 Fibonacci levels, mark entry, stop and target, change chart type and scale, add a
@@ -390,6 +391,10 @@ It sees market data your terminal already has, the panels you have open, whateve
 your prompt includes, your two notes, and [what you let it
 remember](#what-it-remembers). Chat history is local by default and synced only if
 you turn that on.
+
+In the desktop app it can also read the website open in a [Web
+panel](/docs/web-panel), when you ask about it. **Ask about this page** in the
+panel's menu writes the question for you.
 
 **It never receives your API keys or private keys.** Those live in your OS
 keychain or encrypted vault and are read only by the connector signing a request.

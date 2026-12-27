@@ -65,6 +65,15 @@ export function shortMoment(ts: number, language: string): string {
   }).format(ts)
 }
 
+/** "06:00", on the reader's own clock. */
+export function clockTime(ts: number, language: string): string {
+  return new Intl.DateTimeFormat(language, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(ts)
+}
+
 /** "Dec 24". Days are counted in UTC, as the exchanges and the guards do. */
 export function shortDay(ts: number, language: string): string {
   return new Intl.DateTimeFormat(language, {
@@ -79,3 +88,20 @@ export const dayText = (at: number, language: string): string =>
   new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' }).format(
     at,
   )
+
+/** Past this, a day and a month alone would be read as the one next to now. */
+const NEAR_MS = 300 * 86_400_000
+
+/** "24 December", and "24 December 2023" when it is that long ago. */
+export const dateText = (
+  at: number,
+  language: string,
+  now = Date.now(),
+): string =>
+  Math.abs(at - now) < NEAR_MS
+    ? dayText(at, language)
+    : new Intl.DateTimeFormat(language, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(at)

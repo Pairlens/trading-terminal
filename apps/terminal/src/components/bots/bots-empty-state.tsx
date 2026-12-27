@@ -35,6 +35,7 @@ export function BotsEmptyState({
           <ScriptPicture
             kind={SCRIPT_PICTURES[template.id]}
             hue="var(--section-bots)"
+            className="aspect-[2.3] max-h-[34vh] min-h-[170px]"
           />
         ),
       })),

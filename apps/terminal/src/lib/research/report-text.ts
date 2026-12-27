@@ -7,7 +7,7 @@
  * the drawings are data already. So this writes down what each block shows,
  * and keeps to a length that leaves room for the conversation.
  */
-import type { Cited, ReportBlock, ResearchReport } from './report'
+import type { Cited, FollowUp, ReportBlock, ResearchReport } from './report'
 
 const MOST_CHARACTERS = 14_000
 
@@ -23,8 +23,11 @@ const from = (cited: ReadonlyArray<Cited>): string => {
 const figure = (value: number) =>
   Intl.NumberFormat('en', { maximumSignificantDigits: 6 }).format(value)
 
+const signed = (percent: number) =>
+  `${percent > 0 ? '+' : ''}${percent.toFixed(1)}%`
+
 /** One block, in lines. */
-function linesOf(block: ReportBlock): Array<string> {
+export function linesOf(block: ReportBlock): Array<string> {
   switch (block.kind) {
     case 'chart':
       return [
@@ -123,7 +126,8 @@ function linesOf(block: ReportBlock): Array<string> {
       ]
     case 'facts':
       return block.facts.map(
-        ({ label, value, text }) => `- ${label}: ${value}. ${text}`,
+        ({ label, value, text, cited = [] }) =>
+          `- ${label}: ${value}. ${text}${from(cited)}`,
       )
     case 'text':
       return [`## ${block.title}${from(block.cited)}`, block.text]
@@ -141,10 +145,159 @@ function linesOf(block: ReportBlock): Array<string> {
             `- ${name}: ${figure(price * 100)}%${worth === undefined ? '' : `, worth ${figure(worth * 100)}% by the evidence`}`,
         ),
       ]
+    case 'versus':
+      return [
+        `## ${block.title}, since ${day(block.since)}`,
+        block.rows
+          .map(({ name, points }) => `${name} ${signed(points.at(-1)![1])}`)
+          .join(', '),
+        ...block.notes.map(({ title, text }) => `- ${title}. ${text}`),
+      ]
+    case 'months':
+      return [
+        `## ${block.title}, in percent, January to December`,
+        ...block.years.map(
+          ({ year, months, all }) =>
+            `- ${year}: ${months.map((month) => month ?? '-').join(' ')}, all of it ${signed(all)}`,
+        ),
+      ]
+    case 'falls':
+      return [
+        `## ${block.title}`,
+        `Now ${signed(block.under.at(-1)![1])} from the highest close.`,
+        ...block.falls.map(
+          ({ from, low, percent, back }) =>
+            `- ${signed(percent)} from ${day(from)} to ${day(low)}, ${back === null ? 'not as high again yet' : `as high again on ${day(back)}`}`,
+        ),
+      ]
+    case 'matrix':
+      return [
+        `## ${block.title}, over ${block.days} days (1 is step by step)`,
+        ...block.rows.map(
+          ({ symbol }, i) =>
+            `- ${symbol}: ${block.rows
+              .flatMap((other, j) =>
+                i === j ? [] : [`${other.symbol} ${block.values[i][j] ?? '-'}`],
+              )
+              .join(', ')}`,
+        ),
+      ]
+    case 'after':
+      return [
+        `## ${block.title}, against the close before each day`,
+        ...block.rows.map(
+          ({ at, text, path }) =>
+            `- ${day(at)}: ${text}. ${block.steps
+              .map(({ bars, is }) => {
+                const then = path.at(block.start + bars)
+                return `${is === 'days' ? 'two days' : `a ${is}`} later ${then === undefined ? 'not known yet' : signed(then)}`
+              })
+              .join(', ')}`,
+        ),
+      ]
+    case 'swings':
+      return [
+        `## ${block.title}`,
+        `Nine of ten days ended between ${signed(block.usual[0])} and ${signed(block.usual[1])}, over ${block.days} days. The last one: ${signed(block.last)}.`,
+      ]
+    case 'profile': {
+      const busiest = block.shelves.reduce((a, b) =>
+        b.share > a.share ? b : a,
+      )
+      return [
+        `## ${block.title}`,
+        `Seven tenths of what was traded changed hands between ${figure(block.most[0])} and ${figure(block.most[1])}, the most of it between ${figure(busiest.low)} and ${figure(busiest.high)}.`,
+      ]
+    }
+    case 'series':
+      return [
+        `## ${block.title}${from(block.cited)}`,
+        [block.unit, ...block.labels].join(' | '),
+        ...block.rows.map(({ name, values }) =>
+          [
+            name,
+            ...values.map((value, i) =>
+              value === null
+                ? '-'
+                : `${figure(value)}${i >= block.labels.length - block.expected ? ' (expected)' : ''}`,
+            ),
+          ].join(' | '),
+        ),
+      ]
+    case 'bridge':
+      return [
+        `## ${block.title}${from(block.cited)}`,
+        `${block.start.label}: ${figure(block.start.value)}. ${block.unit}`,
+        ...block.steps.map(
+          ({ label, value, rest }) =>
+            `- ${rest ? 'The rest' : label}: ${value > 0 ? '+' : ''}${figure(value)}`,
+        ),
+        `${block.end.label}: ${figure(block.end.value)}`,
+      ]
+    case 'dots':
+      return [
+        `## ${block.title}${from(block.cited)}`,
+        ['', block.across, block.up].join(' | '),
+        ...block.points.map(({ name, x, y }) =>
+          [name, figure(x), figure(y)].join(' | '),
+        ),
+      ]
+    case 'ranges':
+      return [
+        `## ${block.title}${from(block.cited)}`,
+        ...block.rows.map(
+          ({ name, unit, low, middle, high, before, own }) =>
+            `- ${name} (${unit}): expected from ${figure(low)} to ${figure(high)}${middle === undefined ? '' : `, on average ${figure(middle)}`}${own === undefined ? '' : `, by the company ${figure(own)}`}${before === undefined ? '' : `, the last time ${figure(before)}`}`,
+        ),
+      ]
+    case 'tiles':
+      return [
+        `## ${block.title}${from(block.cited)}`,
+        ...block.parts.map(
+          ({ name, value, percent }) =>
+            `- ${name}: ${figure(value)} ${block.unit}${percent === undefined ? '' : `, ${signed(percent)} in 30 days`}`,
+        ),
+      ]
+    case 'quotes':
+      return [
+        `## ${block.title}`,
+        ...block.said.map(
+          ({ who, role, at, quote, from: page }) =>
+            `- "${quote}" ${[who, role, at && day(at)].filter(Boolean).join(', ')} (${page})`,
+        ),
+      ]
+    case 'cases':
+      return [
+        `## ${block.title}`,
+        ...block.cases.flatMap(({ title, text, needs, sign }) => [
+          `- ${title}. ${text}`,
+          ...(needs.length > 0 ? [`  What it needs: ${needs.join('; ')}`] : []),
+          ...(sign ? [`  What would show it first: ${sign}`] : []),
+        ]),
+      ]
   }
 }
 
-export function reportText(report: ResearchReport): string {
+/** An answer to a question about a report, as it was written. */
+export function answerText({ pieces }: Pick<FollowUp, 'pieces'>): string {
+  return pieces
+    .flatMap((piece) =>
+      piece.kind === 'words' ? [piece.text] : linesOf(piece),
+    )
+    .filter(Boolean)
+    .join('\n\n')
+}
+
+/** Cut to a length, for whoever has to read other things as well. */
+const upTo = (text: string, most: number) =>
+  text.length > most
+    ? `${text.slice(0, most)}\n(The rest is on the report's own page.)`
+    : text
+
+export function reportText(
+  report: ResearchReport,
+  { most = MOST_CHARACTERS }: { most?: number } = {},
+): string {
   const list = (title: string, lines: ReadonlyArray<string>) =>
     lines.length > 0 ? [title, ...lines.map((line) => `- ${line}`)] : []
   const text = [
@@ -162,7 +315,14 @@ export function reportText(report: ResearchReport): string {
   ]
     .filter(Boolean)
     .join('\n')
-  return text.length > MOST_CHARACTERS
-    ? `${text.slice(0, MOST_CHARACTERS)}\n(The rest is on the report's own page.)`
-    : text
+  const asked = (report.asked ?? [])
+    .filter(({ status }) => status === 'done')
+    .map(
+      (one) => `## Asked about it later: ${one.question}\n${answerText(one)}`,
+    )
+    .join('\n')
+  // Each with room of its own: a long report must not push out the answers.
+  return [upTo(text, most), asked && upTo(asked, most / 2)]
+    .filter(Boolean)
+    .join('\n')
 }

@@ -26,8 +26,8 @@ import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { useMarketData } from '@/lib/market-data-provider'
 import { track } from '@/lib/analytics-events'
 import {
-  RECIPES,
   askKey,
+  partsFor,
   partsOf,
   questionsFor,
   readsPricesOnly,
@@ -38,7 +38,11 @@ import { existingFor, useResearchStore } from '@/stores/research-store'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 import { AiPanel, AiWord } from '@/components/research-page/ai-word'
 import { AskField } from '@/components/research-page/ask-field'
-import { fromInstrument, onlyOnce } from '@/components/research-page/find'
+import {
+  fromInstrument,
+  onlyOnce,
+  onlyPricedIn,
+} from '@/components/research-page/find'
 import { AnswerSketch } from '@/components/research-page/sketches'
 import { InstrumentMark } from '@/components/research-page/thing'
 import { WhereWord, readSites } from '@/components/research-page/where-word'
@@ -95,7 +99,7 @@ function useCloses({ about, question }: ResearchAsk) {
   const marketData = useMarketData()
   const wanted =
     about.kind === 'one' &&
-    (question === 'chart' || question === 'why') &&
+    ['chart', 'why', 'history', 'peg'].includes(question) &&
     about.ref.cls !== 'prediction'
       ? about.ref
       : null
@@ -127,7 +131,7 @@ function Parts({ ask }: { ask: ResearchAsk }) {
   const change = useResearchQuestionStore((state) => state.change)
   const [typing, setTyping] = useState<string | null>(null)
   const chosen = partsOf(ask)
-  const known = RECIPES[ask.question].parts.map(({ id }) => id)
+  const known = partsFor(ask).map(({ id }) => id)
   const own = (ask.parts ?? []).filter((id) => !known.includes(id))
 
   const toggle = (id: string) =>
@@ -205,10 +209,12 @@ function Others({ ask }: { ask: ResearchAsk }) {
   const found = useMemo(
     () =>
       onlyOnce(
-        (data ?? []).map((inst) => fromInstrument(inst, venueFor)),
+        (data ?? [])
+          .filter((inst) => !onlyPricedIn(inst, query))
+          .map((inst) => fromInstrument(inst, venueFor)),
         12,
       ),
-    [data, venueFor],
+    [data, query, venueFor],
   )
   const keyOf = ({ ref }: AskInstrument) => `${ref.cls}:${ref.market}:${ref.id}`
 
