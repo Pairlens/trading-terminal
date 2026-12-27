@@ -6,7 +6,7 @@ group: traders
 parent: python-scripts
 order: 1
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 27 DEC 2026
 readTime: 9 min read
 ---
 
@@ -283,7 +283,8 @@ Once a script runs successfully, it is a first-class indicator:
 - It recomputes when a candle closes. The forming bar refreshes at most once
   per second, and everything else is cached.
 - Indicators you add to a chart persist with that pair's chart state, params
-  included. Locally by default, synced across devices when you are signed in.
+  included. The script itself stays on the device you wrote it on. To use it on
+  another one, [export it as a plugin](#share-it-as-a-plugin) and import it there.
 
 ## Share it as a plugin
 

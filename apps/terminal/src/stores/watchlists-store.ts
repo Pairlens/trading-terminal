@@ -2,15 +2,23 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { create } from 'zustand'
 
-import { DEFAULT_WATCHLIST_ID } from '@pairlens/persistence'
+import {
+  DEFAULT_WATCHLIST_ID,
+  persistenceStorageKey,
+} from '@pairlens/persistence'
 import {
   formatInstrumentRef,
   parseInstrumentRef,
 } from '@pairlens/shared/market-ref'
-import type { PersistenceAdapter, WatchlistsState } from '@pairlens/persistence'
+import type {
+  PersistenceAdapter,
+  Watchlist,
+  WatchlistsState,
+} from '@pairlens/persistence'
 import type { InstrumentRef } from '@pairlens/shared/market-ref'
 import { legacySymbolToInstrumentRef } from '@/lib/market-ref/legacy'
 import { track } from '@/lib/analytics-events'
+import { emitWrite } from '@/lib/sync/sync-channel'
 import {
   TOP_CRYPTO_WATCHLIST_ID,
   createStarterLists,
@@ -40,14 +48,19 @@ function generateId(): string {
  * starters are ordinary lists — deleting one persists and it stays gone.
  */
 function createDefaultState(): WatchlistsState {
-  return {
-    activeListId: TOP_CRYPTO_WATCHLIST_ID,
-    lists: [
-      { id: DEFAULT_WATCHLIST_ID, name: 'Favorites', symbols: [] },
-      ...createStarterLists(),
-    ],
-  }
+  return { activeListId: TOP_CRYPTO_WATCHLIST_ID, lists: firstWatchlists() }
 }
+
+/** What every device has before somebody touches its lists. */
+export function firstWatchlists(): Array<Watchlist> {
+  return [
+    { id: DEFAULT_WATCHLIST_ID, name: 'Favorites', symbols: [] },
+    ...createStarterLists(),
+  ]
+}
+
+/** Under which a change is announced to the sync with the account. */
+export const WATCHLISTS_KEY = 'watchlists'
 
 /**
  * What a stored entry names. Entries are serialized `InstrumentRef`s
@@ -141,11 +154,19 @@ type WatchlistsStore = {
   createList: (name: string) => string
   deleteList: (listId: string) => void
   renameList: (listId: string, name: string) => void
+  /** The lists of the account, merged with these. False without room. */
+  takeFromAccount: (lists: Array<Watchlist>) => boolean
   openAddDialog: (target: WatchlistTarget) => void
   closeDialog: () => void
 }
 
+/** Something in the lists changed, which the other devices should have too. */
 function persist(store: WatchlistsStore) {
+  save(store)
+  emitWrite(WATCHLISTS_KEY, store.state.lists)
+}
+
+function save(store: WatchlistsStore) {
   if (store._persistence && store._userId) {
     store._selfUpdate = true
     void store._persistence
@@ -221,6 +242,8 @@ export const useWatchlistsStore = create<WatchlistsStore>((set, get) => ({
       _userId: userId,
       _unsub: unsub,
     })
+    // Now they can be compared with the lists of the account.
+    emitWrite(WATCHLISTS_KEY, state.lists)
   },
 
   dispose() {
@@ -297,7 +320,7 @@ export const useWatchlistsStore = create<WatchlistsStore>((set, get) => ({
   setActiveList(listId) {
     const store = get()
     set({ state: { ...store.state, activeListId: listId } })
-    persist(get())
+    save(get())
   },
 
   createList(name) {
@@ -329,8 +352,37 @@ export const useWatchlistsStore = create<WatchlistsStore>((set, get) => ({
     set({
       state: nextState,
       allSymbolsSet: buildAllSymbolsSet(nextState),
+      watchedRefs: buildWatchedRefs(nextState),
     })
     persist(get())
+  },
+
+  takeFromAccount(lists) {
+    const { state, _userId } = get()
+    if (lists.length === 0 || !_userId) return false
+    const next: WatchlistsState = {
+      activeListId: lists.some(({ id }) => id === state.activeListId)
+        ? state.activeListId
+        : lists[0].id,
+      lists,
+    }
+    try {
+      // The adapter keeps going without room, on what it has in memory. After
+      // a restart these would be missing, and count as deleted here.
+      localStorage.setItem(
+        persistenceStorageKey(`watchlists:${_userId}`),
+        JSON.stringify(next),
+      )
+    } catch {
+      return false
+    }
+    set({
+      state: next,
+      allSymbolsSet: buildAllSymbolsSet(next),
+      watchedRefs: buildWatchedRefs(next),
+    })
+    save(get())
+    return true
   },
 
   renameList(listId, name) {

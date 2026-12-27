@@ -124,8 +124,11 @@ different token with the same ticker.
 A prediction saves the **event**, not one answer. You are watching the question,
 and the row prices it with whichever answer is currently leading.
 
-Watchlists sync across devices when you are signed in with cloud sync on. See
-[settings](/docs/settings#cloud-sync).
+Watchlists sync across devices when you are signed in with
+[cloud sync](/docs/settings#cloud-sync) on. A list you delete is gone everywhere.
+If the same list changed on two devices before they could compare, you get the
+rows of both, so nothing you starred is dropped. Which list is open stays with
+each device.
 
 The [assistant](/docs/ai-copilot) can read and edit your watchlist, so "add
 everything that broke out today" is a request it can actually act on.

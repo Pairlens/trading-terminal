@@ -501,7 +501,7 @@
       "description": "Wybierz, co ma zastać na drugim urządzeniu. Wszystko wyłączone zostaje na tym urządzeniu.",
       "deviceOnly": "Te przełączniki dotyczą tylko tego urządzenia i same nigdy się nie synchronizują.",
       "nothingDeleted": "Wyłączenie czegoś niczego nie usuwa. Zostaje na tym urządzeniu, a kopia w Twoim koncie pozostaje nietknięta: po prostu przestaje się aktualizować i traci aktualność.",
-      "resumeNote": "Po ponownym włączeniu obie strony są scalane, a wygrywa nowsza zmiana. To, co usunąłeś przy wyłączonej synchronizacji, może wrócić, jeśli konto wciąż to ma.",
+      "resumeNote": "Po ponownym włączeniu obie strony są scalane, a wygrywa nowsza zmiana. To, co usunąłeś przy wyłączonej synchronizacji, znika też z konta. Wrócić mogą tylko rozmowy z asystentem.",
       "cloudOnlyWarning": "To jest przechowywane wyłącznie na Twoim koncie, więc wyłączenie oznacza, że nie zapisze się nigdzie.",
       "signedOutTitle": "Nie zalogowano",
       "signedOut": "Nic się nie synchronizuje. Wszystko, co robisz, zostaje na tym urządzeniu.",
@@ -514,7 +514,7 @@
       "domains": {
         "preferences": {
           "title": "Ustawienia i preferencje",
-          "description": "Język, motyw, skróty klawiszowe, kraj, ustawienia rejestru wtyczek i para, którą miałeś otwartą."
+          "description": "Język, motyw, waluta wyświetlania, skróty klawiszowe, listy obserwowanych, ustawienia rejestru wtyczek i para, którą miałeś otwartą."
         },
         "charts": {
           "title": "Ustawienia wykresu",

@@ -499,7 +499,7 @@
       "description": "Elige qué debería encontrar otro dispositivo. Lo que desactives se queda en este equipo.",
       "deviceOnly": "Estos interruptores solo afectan a este dispositivo y nunca se sincronizan.",
       "nothingDeleted": "Desactivar algo nunca borra nada. Se queda en este dispositivo y la copia que ya está en tu cuenta se mantiene intacta: simplemente deja de actualizarse y se queda desfasada.",
-      "resumeNote": "Al volver a activarlo, ambos lados se combinan y gana el cambio más reciente. Algo que borraste mientras estaba desactivado puede reaparecer si tu cuenta todavía lo tiene.",
+      "resumeNote": "Al volver a activarlo, ambos lados se combinan y gana el cambio más reciente. Lo que borraste mientras estaba desactivado se borra también de tu cuenta. Solo las conversaciones con el asistente pueden reaparecer.",
       "cloudOnlyWarning": "Esto solo se guarda en tu cuenta, así que desactivarlo significa que no se registra en ninguna parte.",
       "signedOutTitle": "Sin iniciar sesión",
       "signedOut": "No se sincroniza nada. Todo lo que hagas se queda en este dispositivo.",
@@ -512,7 +512,7 @@
       "domains": {
         "preferences": {
           "title": "Ajustes y preferencias",
-          "description": "Idioma, tema, atajos de teclado, país, ajustes del registro de plugins y el par que tenías abierto."
+          "description": "Idioma, tema, moneda de visualización, atajos de teclado, listas de seguimiento, ajustes del registro de plugins y el par que tenías abierto."
         },
         "charts": {
           "title": "Configuración del gráfico",

@@ -20,10 +20,6 @@ type PerChart = Record<string, Array<unknown>>
 
 const storageKeyOf = (kind: Kind): string => `pairlens:terminal.${kind}`
 
-export function isChartMarksKey(key: string): boolean {
-  return KINDS.some((kind) => key === `terminal.${kind}`)
-}
-
 function asPerChart(value: unknown): PerChart {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     return {}
@@ -150,6 +146,8 @@ function bothDrawings(
 
 export const chartMarksCopy: AccountCopy = {
   name: 'charts',
+  domain: 'charts',
+  owns: (key) => KINDS.some((kind) => key === `terminal.${kind}`),
   readHere: () =>
     asItems({
       drawings: readKind('drawings'),

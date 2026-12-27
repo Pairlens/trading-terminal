@@ -499,7 +499,7 @@
       "description": "Chọn thứ mà một thiết bị khác nên nhận được. Mọi thứ bị tắt sẽ ở lại thiết bị này.",
       "deviceOnly": "Các công tắc này chỉ áp dụng cho thiết bị này và bản thân chúng không bao giờ được đồng bộ.",
       "nothingDeleted": "Tắt một mục không bao giờ xoá gì cả. Nó vẫn ở lại thiết bị này, và bản sao đã có trong tài khoản của bạn được giữ nguyên: chỉ là ngừng cập nhật và trở nên cũ.",
-      "resumeNote": "Bật lại thì hai bên sẽ hợp nhất, thay đổi mới nhất thắng. Thứ bạn đã xoá trong lúc tắt có thể quay lại nếu tài khoản vẫn còn giữ.",
+      "resumeNote": "Bật lại thì hai bên sẽ hợp nhất, thay đổi mới nhất thắng. Thứ bạn đã xoá trong lúc tắt cũng bị xoá khỏi tài khoản. Chỉ các cuộc trò chuyện với trợ lý mới có thể quay lại.",
       "cloudOnlyWarning": "Mục này chỉ được lưu trong tài khoản, nên tắt đi nghĩa là nó không được ghi lại ở đâu cả.",
       "signedOutTitle": "Chưa đăng nhập",
       "signedOut": "Không có gì được đồng bộ. Mọi thứ bạn làm đều ở lại thiết bị này.",
@@ -512,7 +512,7 @@
       "domains": {
         "preferences": {
           "title": "Cài đặt và tuỳ chọn",
-          "description": "Ngôn ngữ, giao diện, phím tắt, quốc gia, cài đặt registry plugin và cặp bạn đang mở."
+          "description": "Ngôn ngữ, giao diện, tiền tệ hiển thị, phím tắt, danh sách theo dõi, cài đặt registry plugin và cặp bạn đang mở."
         },
         "charts": {
           "title": "Thiết lập biểu đồ",

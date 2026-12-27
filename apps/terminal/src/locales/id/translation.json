@@ -499,7 +499,7 @@
       "description": "Pilih apa yang harus ditemukan perangkat kedua. Apa pun yang dimatikan tetap di perangkat ini.",
       "deviceOnly": "Sakelar ini hanya berlaku untuk perangkat ini dan tidak pernah ikut disinkronkan.",
       "nothingDeleted": "Mematikan sesuatu tidak pernah menghapus apa pun. Datanya tetap di perangkat ini, dan salinan yang sudah ada di akunmu dibiarkan utuh: hanya berhenti diperbarui dan menjadi usang.",
-      "resumeNote": "Nyalakan lagi dan kedua sisi digabung, perubahan terbaru yang menang. Sesuatu yang kamu hapus saat mati bisa muncul lagi kalau akunmu masih menyimpannya.",
+      "resumeNote": "Nyalakan lagi dan kedua sisi digabung, perubahan terbaru yang menang. Yang kamu hapus saat mati juga dihapus dari akunmu. Hanya percakapan dengan asisten yang bisa muncul lagi.",
       "cloudOnlyWarning": "Yang ini hanya disimpan di akunmu, jadi mematikannya berarti tidak tercatat di mana pun.",
       "signedOutTitle": "Belum masuk",
       "signedOut": "Tidak ada yang disinkronkan. Semua yang kamu lakukan tetap di perangkat ini.",
@@ -512,7 +512,7 @@
       "domains": {
         "preferences": {
           "title": "Pengaturan dan preferensi",
-          "description": "Bahasa, tema, pintasan keyboard, negara, pengaturan registry plugin, dan pasangan yang terakhir kamu buka."
+          "description": "Bahasa, tema, mata uang tampilan, pintasan keyboard, daftar pantauan, pengaturan registry plugin, dan pasangan yang terakhir kamu buka."
         },
         "charts": {
           "title": "Penyiapan grafik",

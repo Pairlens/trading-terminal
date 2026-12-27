@@ -7,10 +7,13 @@
  * how a freshly signed-in one used to empty the account.
  *
  * There is no upload and no download, only `settle`, whatever the reason for
- * it was. What each document holds is in `boards.ts` and `chart-marks.ts`.
+ * it was. What each document holds is in `boards.ts`, `chart-marks.ts`,
+ * `automation.ts` and `watchlists.ts`.
  */
 import { bringTogether } from './two-sides'
+import type { SyncDomainId } from './sync-domains'
 import type { Items, Seen, Verdict } from './two-sides'
+import { printOf } from '@/lib/value-print'
 
 export type AccountFetch = (
   path: string,
@@ -26,6 +29,12 @@ export type AccountDocument = {
    * something damaged. It goes back the way it came.
    */
   foreign: Record<string, unknown>
+  /**
+   * What was deleted, by name, and when. Only where 0.12 and older write too:
+   * they send the whole set as they know it, so what is missing there without
+   * being in here was left out, not deleted.
+   */
+  deleted?: Record<string, number>
 }
 
 export type Conflict = {
@@ -41,18 +50,31 @@ export type Conflict = {
 
 export type AccountCopy = {
   name: string
-  /** `seen` tells a default nobody touched from one somebody went back to. */
-  readHere: (seen: Seen) => Items
+  /** The switch in Settings it goes by. */
+  domain: SyncDomainId
+  /** Whether a write under this key changes something in the document. */
+  owns: (key: string) => boolean
+  /**
+   * What this device has, all of it: what is missing was deleted. `seen` tells
+   * a default nobody touched from one somebody went back to. Null when it
+   * cannot be said yet.
+   */
+  readHere: (seen: Seen, userId: string) => Items | null
   /** Writes and shows the changes. False when the device had no room. */
-  writeHere: (changes: Items) => boolean
+  writeHere: (changes: Items, userId: string) => boolean
   /** Null when the account has none yet. Throws when it cannot be read. */
   load: (fetch: AccountFetch) => Promise<AccountDocument | null>
   /**
    * What 0.12 and older left in the account, which wrote and never read. Asked
    * for once, by a device that meets an account without the document.
    */
-  loadOld: (fetch: AccountFetch) => Promise<AccountDocument>
-  save: (fetch: AccountFetch, document: AccountDocument) => Promise<void>
+  loadOld?: (fetch: AccountFetch) => Promise<AccountDocument>
+  /** `before` is what was loaded. */
+  save: (
+    fetch: AccountFetch,
+    document: AccountDocument,
+    before: AccountDocument,
+  ) => Promise<void>
   decide: (
     name: string,
     here: unknown,
@@ -73,6 +95,14 @@ export type SettleContext = {
 
 const SEEN_PREFIX = 'pairlens:sync-seen:'
 const CHANGED_PREFIX = 'pairlens:sync-ts:'
+
+const printAny = (_name: string, value: unknown): string => printOf(value)
+
+export const nothing = (): AccountDocument => ({
+  items: {},
+  at: {},
+  foreign: {},
+})
 
 type SavedSeen = { user: string; seen: Seen }
 
@@ -106,6 +136,30 @@ function changedHereAt(name: string): number {
   return Number(localStorage.getItem(`${CHANGED_PREFIX}${name}`)) || 0
 }
 
+/**
+ * What both sides had the last time, where the account says what was deleted.
+ * What it only misses counts as new here, and goes back.
+ */
+function withDeleted(
+  { items, deleted }: AccountDocument,
+  known: Seen | null,
+  here: Items,
+  print: (name: string, value: unknown) => string,
+): Seen {
+  if (!deleted) return known ?? {}
+  // The first time, nothing here can be told from what was made here since.
+  const seen =
+    known ??
+    Object.fromEntries(
+      Object.keys(deleted)
+        .filter((name) => name in here)
+        .map((name) => [name, print(name, here[name])]),
+    )
+  return Object.fromEntries(
+    Object.entries(seen).filter(([name]) => name in items || name in deleted),
+  )
+}
+
 /** One window at a time: they all read and write the same storage. */
 async function alone<T>(name: string, run: () => Promise<T>): Promise<T> {
   const locks = (globalThis.navigator as Partial<Navigator> | undefined)?.locks
@@ -127,9 +181,8 @@ export function settle(
     const known = readSeen(copy.name, context.userId)
     const document =
       stored ??
-      (known === null
-        ? await copy.loadOld(context.fetch)
-        : { items: {}, at: {}, foreign: {} })
+      (known === null ? await copy.loadOld?.(context.fetch) : null) ??
+      nothing()
     if (!context.allowed()) return {}
 
     // From here to the write there is no waiting, so nothing can change here
@@ -137,8 +190,9 @@ export function settle(
 
     // An account without the document has not deleted anything. It is a new
     // one, or its data is gone.
-    const seen = stored === null ? {} : (known ?? {})
-    const here = copy.readHere(seen)
+    const seenBefore = stored === null ? {} : (known ?? {})
+    const here = copy.readHere(seenBefore, context.userId)
+    if (here === null) return {}
     for (const name of Object.keys(document.foreign)) delete here[name]
     const moment =
       known !== null
@@ -150,7 +204,10 @@ export function settle(
     const result = bringTogether({
       here,
       there: document.items,
-      seen,
+      seen:
+        stored === null
+          ? {}
+          : withDeleted(stored, known, here, copy.print ?? printAny),
       print: copy.print,
       decide: (name, mine, theirs) =>
         copy.decide(name, mine, theirs, {
@@ -162,7 +219,8 @@ export function settle(
 
     if (Object.keys(result.forHere).length > 0) {
       // Without this, what did not fit would look deleted the next time.
-      if (!copy.writeHere(result.forHere)) throw new Error('no room here')
+      if (!copy.writeHere(result.forHere, context.userId))
+        throw new Error('no room here')
     }
     writeSeen(copy.name, context.userId, result.seenHere)
 
@@ -177,7 +235,8 @@ export function settle(
           ? (document.at[name] ?? 0)
           : Math.min(changedHereAt(name) || now, now)
     }
-    await copy.save(context.fetch, { items, at, foreign: document.foreign })
+    const { foreign } = document
+    await copy.save(context.fetch, { items, at, foreign }, document)
     writeSeen(copy.name, context.userId, result.seenBoth)
     return result.lost
   })

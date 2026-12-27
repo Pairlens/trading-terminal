@@ -499,7 +499,7 @@
       "description": "Escolha o que um segundo dispositivo deve encontrar. Tudo o que desligar fica neste dispositivo.",
       "deviceOnly": "Estes interruptores valem só para este dispositivo e nunca são sincronizados.",
       "nothingDeleted": "Desligar algo nunca apaga nada. Fica neste dispositivo e a cópia que já está na sua conta permanece intacta: apenas deixa de ser atualizada e fica desatualizada.",
-      "resumeNote": "Volte a ligar e os dois lados são combinados, ganhando a alteração mais recente. Algo que apagou enquanto estava desligado pode voltar se a sua conta ainda o tiver.",
+      "resumeNote": "Volte a ligar e os dois lados são combinados, ganhando a alteração mais recente. O que apagou enquanto estava desligado é apagado também da sua conta. Só as conversas com o assistente podem voltar.",
       "cloudOnlyWarning": "Isto só é guardado na sua conta, por isso desligá-lo significa que não fica registado em lado nenhum.",
       "signedOutTitle": "Sessão não iniciada",
       "signedOut": "Nada está a sincronizar. Tudo o que fizer fica neste dispositivo.",
@@ -512,7 +512,7 @@
       "domains": {
         "preferences": {
           "title": "Definições e preferências",
-          "description": "Idioma, tema, atalhos de teclado, país, definições do registo de plugins e o par que tinha aberto."
+          "description": "Idioma, tema, moeda de exibição, atalhos de teclado, watchlists, definições do registo de plugins e o par que tinha aberto."
         },
         "charts": {
           "title": "Configuração do gráfico",
