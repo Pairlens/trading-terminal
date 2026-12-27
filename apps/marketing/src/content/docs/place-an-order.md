@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 2
 eyebrow: For traders
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 9 min read
 ---
 
@@ -44,7 +44,9 @@ you are providing liquidity rather than taking it.
 Before the mechanics, one sentence: decide your size from your stop, not from
 your confidence. The arithmetic is in [risk guardrails](/docs/risk-guardrails),
 and the terminal will enforce whatever caps you set there before this ticket
-sends anything.
+sends anything. The **Position size** panel does the arithmetic: drag your stop,
+read the amount, and press **Put it in the ticket**. The stop itself does not
+travel with it, so place that one too.
 
 ## The ticket
 

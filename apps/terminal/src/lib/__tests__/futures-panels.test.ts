@@ -47,6 +47,7 @@ const PANEL_IDS = [
   'futures-positions',
   'funding-matrix',
   'basis-monitor',
+  'expected-move',
   'open-interest',
   'funding-extremes',
   'funding-belt',
@@ -118,6 +119,7 @@ describe('pairlens-cex-futures', () => {
     // scanners are cross-venue too. Only the per-pair and per-account panes
     // declare a requirement.
     const REQUIRES: Record<string, Array<string>> = {
+      'expected-move': ['workspace:active-pair'],
       'funding-belt': ['workspace:active-pair'],
       'liquidation-map': ['workspace:active-pair'],
       'margin-health': ['workspace:active-wallet'],
