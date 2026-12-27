@@ -50,7 +50,7 @@ describe('the looks on the rack', () => {
 
   test('between them they show every brush, backdrop and kind of letters', () => {
     const worn = (key: 'brush' | 'backdrop' | 'letters') =>
-      [...new Set(COSTUMES.map((wears) => wears[key]))].sort()
+      [...new Set<string>(COSTUMES.map((wears) => wears[key]))].sort()
     expect(worn('brush')).toEqual(Object.keys(BRUSHES).sort())
     expect(worn('backdrop')).toEqual(Object.keys(BACKDROPS).sort())
     expect(worn('letters')).toEqual(Object.keys(LETTERS).sort())

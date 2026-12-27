@@ -61,7 +61,7 @@ describe('topCoinsToHeatmap', () => {
     const heat = topCoinsToHeatmap(top)
     expect(heat.items).toHaveLength(1)
     expect(heat.items[0].symbol).toBe('BTC')
-    expect(heat.items[0].marketCap).toBe(CG_ROW.market_cap)
+    expect(heat.items[0].marketCap).toBe(CG_ROW.market_cap!)
     expect(heat.updatedAt).toBe(top.updatedAt)
   })
 })

@@ -59,7 +59,7 @@ import {
 } from '@/components/pair-picker/pair-avatar'
 import { predictionQuestionOf } from '@/components/pair-picker/pair-picker-data'
 import { PluginMark } from '@/components/plugins/plugin-mark'
-import { getWorkspaceIcon } from '@/components/workspace/workspace-icons'
+import { getWorkspaceIcon } from '@/lib/layout/workspace-icons'
 import { entryToInstrumentRef } from '@/lib/market-ref/entry'
 import { getPaneIcon } from '@/lib/layout/pane-icons'
 

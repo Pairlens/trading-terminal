@@ -46,6 +46,14 @@ describe('poolPairKey', () => {
     dexName: 'aerodrome',
     baseSymbol: 'TOKEN',
     quoteSymbol: 'USDC',
+    listed: {
+      priceUsd: null,
+      change24hPct: null,
+      volume24hUsd: null,
+      reserveUsd: null,
+      trades24h: null,
+      fdvUsd: null,
+    },
   }
 
   it('prefers the base ADDRESS the row displayed', () => {

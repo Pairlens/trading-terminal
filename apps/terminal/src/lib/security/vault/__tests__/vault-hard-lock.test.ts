@@ -51,7 +51,7 @@ describe('hardLock', () => {
     expect(isTerminalLocked()).toBe(true)
     // The overlay reads `security.lock.reason.${reason}`, and 'hard' is the
     // only reason whose copy may promise that automations stopped.
-    expect(getLockState().reason).toBe('hard')
+    expect(getLockState()).toMatchObject({ mode: 'locked', reason: 'hard' })
   })
 
   test('still seals when the screen lock is switched off', async () => {

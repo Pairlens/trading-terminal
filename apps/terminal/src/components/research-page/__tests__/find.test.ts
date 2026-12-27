@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import type { WatchlistsState } from '@pairlens/persistence'
 import { installBrowserGlobals } from '@/lib/security/vault/__tests__/test-globals'
 import { coin, company } from '@/lib/research/__tests__/fixtures'
 

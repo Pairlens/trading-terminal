@@ -29,10 +29,7 @@ import {
 } from '@/lib/layout/variable-utils'
 import { loadLayout } from '@/lib/layout/persistence'
 import { useCustomWorkspacesStore } from '@/stores/custom-workspaces-store'
-import {
-  WORKSPACE_ICONS,
-  getWorkspaceIcon,
-} from '@/components/workspace/workspace-icons'
+import { WORKSPACE_ICONS, getWorkspaceIcon } from '@/lib/layout/workspace-icons'
 import { VariableEditor } from '@/components/workspace/variable-editor'
 
 type EditWorkspaceDialogProps = {

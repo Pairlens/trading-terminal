@@ -41,8 +41,7 @@ import {
   CopilotPlaceOrderCard,
 } from './copilot-order-card'
 import { AnswerUsageDetails, useUsageFigure } from './answer-usage'
-import { asToolPart } from './tool-part'
-import type { NormalizedToolPart } from './tool-part'
+import type { NormalizedToolPart } from '@/lib/assistant-core/tool-part'
 import type {
   CopilotCancelRequest,
   CopilotOrderRequest,
@@ -53,6 +52,7 @@ import type { UIMessage } from 'ai'
 import type { WorkItem } from '@/components/assistant-dock/work'
 import type { AnswerUsage } from '@/lib/ai/answer-usage'
 import type { ToolLabelMap } from '@/lib/copilot/tool-labels'
+import { asToolPart } from '@/lib/assistant-core/tool-part'
 import { AssistantCodeBlock } from '@/components/assistant-dock/assistant-code-block'
 import {
   AssistantSources,

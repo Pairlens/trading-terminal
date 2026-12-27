@@ -4,11 +4,10 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
 import type { SectionTourId } from './section-tours'
 import { isFirstRunSettled, useFirstRunSettled } from '@/lib/first-run'
-
-/** Per-section "seen" map: `{ notifications: true, charts: true }`. */
-export const SECTION_TOURS_SEEN_KEY = 'pairlens:section-tours-seen'
-/** Global opt-out flag for all section tours. */
-export const SECTION_TOURS_DISABLED_KEY = 'pairlens:section-tours-disabled'
+import {
+  SECTION_TOURS_DISABLED_KEY,
+  SECTION_TOURS_SEEN_KEY,
+} from '@/lib/onboarding-state'
 
 function readSeen(): Record<string, boolean> {
   try {

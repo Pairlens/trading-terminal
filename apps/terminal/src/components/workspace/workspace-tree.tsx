@@ -48,10 +48,7 @@ import type {
   CustomWorkspaceDefinition,
   WorkspaceFolder,
 } from '@/lib/layout/types'
-import {
-  WORKSPACE_ICONS,
-  getWorkspaceIcon,
-} from '@/components/workspace/workspace-icons'
+import { WORKSPACE_ICONS, getWorkspaceIcon } from '@/lib/layout/workspace-icons'
 import { openTerminalWindow } from '@/lib/platform'
 
 const TREE_STATE_KEY = 'pairlens:workspace-tree-state'

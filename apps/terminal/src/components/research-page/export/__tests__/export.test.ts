@@ -50,7 +50,7 @@ const from: Exported = {
     headline: 'It earns more',
     blocks,
     sources: [
-      { url: PAGE, title: 'A filing', quote: QUOTE },
+      { url: PAGE, title: 'A filing' },
       { url: OTHER, title: 'A story' },
     ],
     asked: [

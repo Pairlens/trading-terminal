@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it } from 'bun:test'
 import { executeWorkflow } from '../executor'
 import { clearRegistry, registerStepTypes } from '../step-registry'
 import { getCoreStepTypes } from '../core-steps'
-import type { OrderExecutor, OrderSide } from '../types'
+import type { OrderResult, OrderSide } from '../types'
 
 beforeEach(() => {
   clearRegistry()
@@ -61,8 +61,9 @@ async function run(
   const prices = [...(ticket.prices ?? [200])]
   const sent: Array<Sent> = []
   const take =
-    (type: string): OrderExecutor['placeConditionalOrder'] =>
-    async (o: Record<string, unknown>) => {
+    (type: string) =>
+    async (order: object): Promise<OrderResult> => {
+      const o = order as Record<string, unknown>
       const at = o['triggerPrice'] ?? o['price']
       sent.push({
         type: String(o['triggerType'] ?? type),
@@ -104,8 +105,8 @@ async function run(
       mode: 'live',
     },
     {
-      placeMarketOrder: take('market') as OrderExecutor['placeMarketOrder'],
-      placeLimitOrder: take('limit') as OrderExecutor['placeLimitOrder'],
+      placeMarketOrder: take('market'),
+      placeLimitOrder: take('limit'),
       placeConditionalOrder: take('conditional'),
       getCurrentPrice: async () =>
         prices.length > 1 ? prices.shift()! : prices[0],

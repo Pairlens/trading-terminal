@@ -16,6 +16,7 @@ const page = (id: string): SearchResult => ({
   type: 'page',
   id,
   name: id,
+  description: '',
   icon: 'Home',
   path: `/${id}`,
 })

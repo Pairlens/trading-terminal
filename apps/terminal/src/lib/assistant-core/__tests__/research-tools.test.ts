@@ -26,7 +26,7 @@ const { bringsOutsideText } = await import('@/lib/copilot/outside-text')
 let close = () => {}
 
 function tools(ai: AiChoice | null = by(scripted({ text: report }))) {
-  const deps = { ...world(), ai }
+  const deps = { ...world(), ai: ai ?? undefined }
   close = openDesk({ deps: () => deps, onEnded: () => {} })
   const { deep_research, read_research } = buildResearchTools(deps)
   const call = (tool: { execute?: unknown }, input: object) =>

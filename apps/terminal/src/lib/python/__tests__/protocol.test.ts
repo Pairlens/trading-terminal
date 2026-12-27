@@ -21,8 +21,8 @@ describe('candleTransferables', () => {
     const candles = makeCandles(8)
     const buffers = candleTransferables(candles)
     expect(buffers).toHaveLength(6)
-    expect(buffers).toContain(candles.close.buffer)
-    expect(buffers).toContain(candles.volume.buffer)
+    expect(buffers).toContain(candles.close.buffer as ArrayBuffer)
+    expect(buffers).toContain(candles.volume.buffer as ArrayBuffer)
   })
 
   it('deduplicates views sharing one buffer', () => {

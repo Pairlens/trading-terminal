@@ -13,7 +13,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'bun:test'
  */
 
 import { activeThemePluginId, releaseThemeIfActive } from '../theme-handoff'
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 
 const ACTIVE_KEY = `${STORAGE_PREFIX}theme.activePluginId`
 const CSS_CACHE_KEY = 'pairlens:theme.cachedCss'

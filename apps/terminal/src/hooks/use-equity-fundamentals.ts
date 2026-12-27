@@ -19,20 +19,13 @@ import { useQuery } from '@tanstack/react-query'
 import type {
   CompanyOverviewResponse,
   EarningsCalendarResponse,
-  EquityFundamentalsUnavailableReason,
   InsiderTransactionsResponse,
   IpoCalendarResponse,
 } from '@pairlens/shared/instrument-types'
 
-import { EquityFundamentalsUnavailableError, api } from '@/lib/api'
-
-/** Why a pane has nothing, when the reason is the provider and not the data. */
-export type FundamentalsUnavailable = EquityFundamentalsUnavailableReason | null
-
-export function reasonOf(error: unknown): FundamentalsUnavailable {
-  if (error instanceof EquityFundamentalsUnavailableError) return error.reason
-  return error ? 'upstream_error' : null
-}
+import type { FundamentalsUnavailable } from '@/lib/equities/unavailable'
+import { api } from '@/lib/api'
+import { reasonOf } from '@/lib/equities/unavailable'
 
 /** One transient failure is worth a second try; a stated refusal is not. */
 export function retryUnlessRefused(

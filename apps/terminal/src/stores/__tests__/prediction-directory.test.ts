@@ -80,6 +80,7 @@ describe('instrumentToPairEntry — prediction arm', () => {
       assetClass: 'crypto-spot',
       categories: [],
       rank: 1,
+      featured: false,
     })
     expect(isPredictionEntry(entry)).toBe(false)
     expect(entry.predictionMarketId).toBeUndefined()
@@ -200,9 +201,9 @@ describe('registerPredictionEvent', () => {
       outcome: 'Yes',
       name: 'Will Gavin Newsom win the nomination? - Yes',
     })
-    expect(isPredictionEventEntry(lookupPredictionEvent('903193'))).toBe(true)
+    expect(isPredictionEventEntry(lookupPredictionEvent('903193')!)).toBe(true)
     expect(
-      isPredictionEventEntry(lookupPredictionOutcome('POLY-NEWSOM-YES')),
+      isPredictionEventEntry(lookupPredictionOutcome('POLY-NEWSOM-YES')!),
     ).toBe(false)
   })
 

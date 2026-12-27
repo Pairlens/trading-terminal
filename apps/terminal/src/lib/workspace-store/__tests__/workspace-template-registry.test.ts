@@ -24,7 +24,7 @@ import type {
 import type { WorkspaceTemplate } from '../types'
 import { BOOTSTRAP_PLUGINS } from '@/lib/plugins/bootstrap-bundle'
 import { FIRST_PARTY_PLUGIN_IDS } from '@/lib/layout/pane-registry'
-import { WORKSPACE_ICONS } from '@/components/workspace/workspace-icons'
+import { WORKSPACE_ICONS } from '@/lib/layout/workspace-icons'
 
 // In-memory localStorage shim — the analyzer reads the plugin ledger (trust).
 class MemoryStorage {
@@ -224,7 +224,7 @@ describe('WorkspaceTemplateRegistry', () => {
 
     expect(registry.getTemplates()).toEqual([])
     registry.register(
-      pluginFor('pairlens-predictions').manifest.contributes!.workspaces,
+      pluginFor('pairlens-predictions').manifest.contributes!.workspaces!,
       { pluginId: 'pairlens-predictions', author: 'Pairlens', trusted: true },
     )
     expect(registry.getTemplates().map((t) => t.id)).toEqual([
@@ -245,7 +245,7 @@ describe('WorkspaceTemplateRegistry', () => {
   it('drops the prediction layouts from both route menus on deactivation', () => {
     const registry = new WorkspaceTemplateRegistry()
     registry.register(
-      pluginFor('pairlens-predictions').manifest.contributes!.workspaces,
+      pluginFor('pairlens-predictions').manifest.contributes!.workspaces!,
       { pluginId: 'pairlens-predictions', author: 'Pairlens', trusted: true },
     )
 
@@ -381,7 +381,7 @@ describe('contributedToTemplate sanitization', () => {
   it('cannot shadow the built-in board in the store list or the menus', () => {
     const registry = new WorkspaceTemplateRegistry()
     registry.register(
-      pluginFor('pairlens-predictions').manifest.contributes!.workspaces,
+      pluginFor('pairlens-predictions').manifest.contributes!.workspaces!,
       { pluginId: 'pairlens-predictions', author: 'Pairlens', trusted: true },
     )
     // A third-party plugin claiming the built-in ids, verbatim.

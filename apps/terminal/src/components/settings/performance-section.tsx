@@ -15,12 +15,10 @@ import {
   THREE_UP,
 } from './settings-kit'
 import type { CSSProperties } from 'react'
-import type { PerformanceMode } from '@/hooks/use-performance-mode'
+import type { PerformanceMode } from '@/lib/settings/performance-modes'
 import { useIdleGuardEnabled } from '@/components/idle-guard'
-import {
-  PERFORMANCE_MODES,
-  usePerformanceMode,
-} from '@/hooks/use-performance-mode'
+import { usePerformanceMode } from '@/hooks/use-performance-mode'
+import { PERFORMANCE_MODES } from '@/lib/settings/performance-modes'
 import './settings.css'
 
 /**

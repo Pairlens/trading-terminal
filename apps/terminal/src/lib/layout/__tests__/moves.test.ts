@@ -221,7 +221,6 @@ describe('taking a move back', () => {
   test('a panel that was closed since is not brought back', () => {
     const closed = reduce(moved, {
       type: 'REMOVE_PANE',
-      cellId: 'new-cell',
       paneId: 'book',
     })
     expect(findPane(reduce(closed, undo), 'book')).toBeNull()

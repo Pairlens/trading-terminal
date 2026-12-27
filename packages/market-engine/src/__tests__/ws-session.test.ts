@@ -375,7 +375,7 @@ describe('ReconnectingWsSession — liveness watchdog', () => {
   })
 
   it('keeps a socket that is still delivering data', async () => {
-    let deliver: (() => void) | null = null
+    let deliver = null as (() => void) | null
     const { session, sockets } = makeSession({
       livenessTimeoutMs: 30,
       connect: async (_url, events) => {
@@ -548,7 +548,7 @@ describe('ReconnectingWsSession — release cancels pending work', () => {
 describe('ReconnectingWsSession — authenticate gate', () => {
   it('no subscribe frame goes out until authenticate resolves', async () => {
     const log: Array<string> = []
-    let releaseAuth: (() => void) | null = null
+    let releaseAuth = null as (() => void) | null
     const { session } = makeSession({
       authenticate: () =>
         new Promise<void>((resolve) => {
@@ -643,7 +643,7 @@ describe('ReconnectingWsSession — authenticate gate', () => {
 
   it('does not subscribe when the socket was retired mid-login', async () => {
     const log: Array<string> = []
-    let releaseAuth: (() => void) | null = null
+    let releaseAuth = null as (() => void) | null
     const { session } = makeSession({
       authenticate: () =>
         new Promise<void>((resolve) => {
@@ -670,7 +670,7 @@ describe('ReconnectingWsSession — authenticate gate', () => {
   it('discards a socket whose close fired before connect() resolved', async () => {
     const log: Array<string> = []
     const created: Array<FakeSocket> = []
-    let openFirstConnect: (() => void) | null = null
+    let openFirstConnect = null as (() => void) | null
 
     const { session } = makeSession({
       connect: async (_url, events) => {
@@ -704,7 +704,7 @@ describe('ReconnectingWsSession — authenticate gate', () => {
 
   it('does not resubscribe on a socket that closed mid-login', async () => {
     const log: Array<string> = []
-    let releaseAuth: (() => void) | null = null
+    let releaseAuth = null as (() => void) | null
     const { session, sockets } = makeSession({
       authenticate: () =>
         new Promise<void>((resolve) => {
@@ -773,7 +773,7 @@ describe('ReconnectingWsSession — authenticate gate', () => {
   // venue means orders and balances silently stop for good.
   it('reconnects after a drop that lands during the login round-trip', async () => {
     const log: Array<string> = []
-    let releaseAuth: (() => void) | null = null
+    let releaseAuth = null as (() => void) | null
     const { session, sockets } = makeSession({
       authenticate: () =>
         new Promise<void>((resolve) => {
@@ -799,7 +799,7 @@ describe('ReconnectingWsSession — authenticate gate', () => {
 
   it('reconnects after a watchdog restart during the login round-trip', async () => {
     const log: Array<string> = []
-    let releaseAuth: (() => void) | null = null
+    let releaseAuth = null as (() => void) | null
     const { session, sockets } = makeSession({
       authenticate: () =>
         new Promise<void>((resolve) => {

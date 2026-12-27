@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { currentTool, isEmptyWork, thoughtPieces, toolSubject } from '../work'
 import type { WorkItem } from '../work'
-import type { NormalizedToolPart } from '@/components/copilot/tool-part'
+import type { NormalizedToolPart } from '@/lib/assistant-core/tool-part'
 import type { UIMessage } from 'ai'
 import {
   endsInWork,

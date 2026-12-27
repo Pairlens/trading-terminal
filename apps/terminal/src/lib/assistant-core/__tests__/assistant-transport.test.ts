@@ -10,8 +10,7 @@ import {
 } from '../assistant-transport'
 import { endsOnQuestion } from '../memory-tools'
 import { AssistantSurfaceRegistry } from '../surface-registry'
-import type { LanguageModelV4CallOptions } from '@ai-sdk/provider'
-import type { UIMessage, UIMessageChunk } from 'ai'
+import type { LanguageModel, UIMessage, UIMessageChunk } from 'ai'
 import type { AssistantDeps } from '../tool-deps'
 import {
   IDEA_LIFE_MS,
@@ -105,19 +104,23 @@ const call = (toolName: string, input: unknown, id = toolName): Script => [
   { type: 'finish', usage: USAGE, finishReason: { unified: 'tool-calls' } },
 ]
 
+type Request = Parameters<
+  Extract<LanguageModel, { specificationVersion: 'v4' }>['doStream']
+>[0]
+
 function pretend(
   scripts: Array<Script>,
   abilities = {},
   { remembers = false } = {},
 ) {
-  const sent: Array<LanguageModelV4CallOptions> = []
+  const sent: Array<Request> = []
   const model = {
     specificationVersion: 'v4',
     provider: 'pretend',
     modelId: 'pretend-1',
     supportedUrls: {},
     doGenerate: () => Promise.reject(new Error('streams only')),
-    doStream: (options: LanguageModelV4CallOptions) => {
+    doStream: (options: Request) => {
       sent.push(structuredClone({ ...options, abortSignal: undefined }))
       const parts = scripts.shift() ?? say('…')
       return Promise.resolve({

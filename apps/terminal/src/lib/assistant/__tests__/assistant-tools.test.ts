@@ -23,16 +23,16 @@ import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 const callOpts = {
   toolCallId: 't1',
   messages: [],
-} as unknown as ToolExecutionOptions
+} as unknown as ToolExecutionOptions<never>
 
 function indicatorMeta(id: string): CustomIndicatorMeta {
   return {
     id,
     title: 'Test Indicator',
     pane: 'overlay',
-    inputs: [{ type: 'int', key: 'length', default: 14 }],
-    series: [{ key: 'value', type: 'line' }],
-  } as CustomIndicatorMeta
+    inputs: [{ kind: 'int', key: 'length', default: 14 }],
+    series: [{ key: 'value', style: 'line' }],
+  }
 }
 
 function strategyMeta(id: string): CustomIndicatorMeta {

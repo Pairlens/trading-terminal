@@ -11,7 +11,7 @@ import {
 } from '../automation-tools'
 import { AUTOMATION_TOOL_LABELS } from '../automation-tool-labels'
 import { layoutGraph, onExternalGraphWrite } from '../graph-apply'
-import type { AutomationToolDeps } from '../automation-tools'
+import type { AutomationToolDeps, AutomationToolSet } from '../automation-tools'
 import type { ToolExecutionOptions } from 'ai'
 import { useAssistantStore } from '@/stores/assistant-store'
 import { useNotificationStore } from '@/stores/notification-store'
@@ -20,7 +20,7 @@ import { useWorkflowStore } from '@/stores/workflow-store'
 const callOpts = {
   toolCallId: 't1',
   messages: [],
-} as unknown as ToolExecutionOptions
+} as unknown as ToolExecutionOptions<never>
 
 function makeDeps(
   overrides: Partial<AutomationToolDeps> = {},
@@ -36,6 +36,18 @@ function makeDeps(
     ...overrides,
   }
 }
+
+const workflowTools = () =>
+  buildAutomationTools(makeDeps()) as Extract<
+    AutomationToolSet,
+    { create_workflow: unknown }
+  >
+
+const alertTools = () =>
+  buildAutomationTools(makeDeps({ surface: 'notifications' })) as Extract<
+    AutomationToolSet,
+    { create_simple_alert: unknown }
+  >
 
 // The registries are filled by the plugin system at runtime; a bun test has
 // no plugins, and an empty registry would make every graph "unknown step type".
@@ -98,7 +110,7 @@ describe('layoutGraph', () => {
 
 describe('get_step_reference', () => {
   test('reports the real config keys, not just the display labels', async () => {
-    const tools = buildAutomationTools(makeDeps())
+    const tools = workflowTools()
     const result = (await tools.get_step_reference.execute({}, callOpts)) as {
       steps: Array<{
         type: string
@@ -123,7 +135,7 @@ describe('get_step_reference', () => {
   })
 
   test('a graph built from the reference validates as-is', async () => {
-    const tools = buildAutomationTools(makeDeps())
+    const tools = workflowTools()
     const reference = (await tools.get_step_reference.execute(
       {},
       callOpts,
@@ -131,7 +143,7 @@ describe('get_step_reference', () => {
     const defaultsFor = (type: string) =>
       reference.steps.find((step) => step.type === type)!.defaults
 
-    const result = (await tools.create_workflow.execute!(
+    const result = (await tools.create_workflow.execute(
       {
         name: 'From the reference',
         steps: [
@@ -186,8 +198,8 @@ describe('get_step_reference', () => {
   })
 
   test('a failing step comes back with the config it expected', async () => {
-    const tools = buildAutomationTools(makeDeps())
-    const result = (await tools.create_workflow.execute!(
+    const tools = workflowTools()
+    const result = (await tools.create_workflow.execute(
       {
         name: 'Wrong keys',
         steps: [
@@ -214,8 +226,8 @@ describe('get_step_reference', () => {
 
 describe('create_workflow', () => {
   test('writes the graph as uncommitted changes, never as a saved workflow', async () => {
-    const tools = buildAutomationTools(makeDeps())
-    const result = (await tools.create_workflow.execute!(
+    const tools = workflowTools()
+    const result = (await tools.create_workflow.execute(
       {
         name: 'Bracket',
         steps: [
@@ -260,8 +272,8 @@ describe('create_workflow', () => {
   })
 
   test('reports validation instead of pretending a broken graph is fine', async () => {
-    const tools = buildAutomationTools(makeDeps())
-    const result = (await tools.create_workflow.execute!(
+    const tools = workflowTools()
+    const result = (await tools.create_workflow.execute(
       {
         name: 'No trigger',
         steps: [{ id: 'lonely', type: 'wait', data: { duration: 1 } }],
@@ -283,8 +295,8 @@ describe('external write notification', () => {
       notified += 1
       stepsBefore = useWorkflowStore.getState().draft?.currentSteps.length ?? 0
     })
-    const tools = buildAutomationTools(makeDeps())
-    await tools.create_workflow.execute!(
+    const tools = workflowTools()
+    await tools.create_workflow.execute(
       {
         name: 'Notify',
         steps: [
@@ -300,7 +312,7 @@ describe('external write notification', () => {
     expect(stepsBefore).toBe(1)
 
     // Unsubscribed listeners stop hearing about it.
-    await tools.create_workflow.execute!(
+    await tools.create_workflow.execute(
       { name: 'Quiet', steps: [{ id: 'trigger', type: 'trigger' }], edges: [] },
       callOpts,
     )
@@ -310,8 +322,8 @@ describe('external write notification', () => {
 
 describe('update_workflow', () => {
   test('drops steps the new graph leaves out', async () => {
-    const tools = buildAutomationTools(makeDeps())
-    const created = (await tools.create_workflow.execute!(
+    const tools = workflowTools()
+    const created = (await tools.create_workflow.execute(
       {
         name: 'Two exits',
         steps: [
@@ -345,7 +357,7 @@ describe('update_workflow', () => {
       callOpts,
     )) as { workflowId: string }
 
-    await tools.update_workflow.execute!(
+    await tools.update_workflow.execute(
       {
         workflowId: created.workflowId,
         steps: [
@@ -379,11 +391,9 @@ describe('update_workflow', () => {
 })
 
 describe('simple alerts', () => {
-  const deps = () => makeDeps({ surface: 'notifications' })
-
   test('creates an armed alert bound to the pair', async () => {
-    const tools = buildAutomationTools(deps())
-    const result = (await tools.create_simple_alert.execute!(
+    const tools = alertTools()
+    const result = (await tools.create_simple_alert.execute(
       {
         market: 'okx',
         pair: 'btc-usdt',
@@ -403,8 +413,8 @@ describe('simple alerts', () => {
   })
 
   test('rejects venues the terminal does not have', async () => {
-    const tools = buildAutomationTools(deps())
-    const result = (await tools.create_simple_alert.execute!(
+    const tools = alertTools()
+    const result = (await tools.create_simple_alert.execute(
       {
         market: 'nope',
         pair: 'BTC-USDT',
@@ -423,8 +433,8 @@ describe('simple alerts', () => {
 
   test('refuses to edit a custom flow as if it were a simple alert', async () => {
     const ruleId = useNotificationStore.getState().createRule('Custom')
-    const tools = buildAutomationTools(deps())
-    const result = (await tools.update_simple_alert.execute!(
+    const tools = alertTools()
+    const result = (await tools.update_simple_alert.execute(
       {
         ruleId,
         alert: { kind: 'price-level', direction: 'below', price: 1 },
@@ -436,11 +446,9 @@ describe('simple alerts', () => {
 })
 
 describe('alert flows', () => {
-  const deps = () => makeDeps({ surface: 'notifications' })
-
   test('lands uncommitted, and binds separately', async () => {
-    const tools = buildAutomationTools(deps())
-    const created = (await tools.create_alert_flow.execute!(
+    const tools = alertTools()
+    const created = (await tools.create_alert_flow.execute(
       {
         name: 'Fill watcher',
         steps: [
@@ -462,13 +470,13 @@ describe('alert flows', () => {
     ])
     expect(created.validation.valid).toBe(true)
 
-    const bound = (await tools.bind_alert.execute!(
+    const bound = (await tools.bind_alert.execute(
       { ruleId: created.ruleId, market: 'okx', pair: 'eth-usdt' },
       callOpts,
     )) as { watching?: { pair: string } }
     expect(bound.watching?.pair).toBe('ETH-USDT')
 
-    const twice = (await tools.bind_alert.execute!(
+    const twice = (await tools.bind_alert.execute(
       { ruleId: created.ruleId, market: 'okx', pair: 'ETH-USDT' },
       callOpts,
     )) as { error?: string }
@@ -478,7 +486,7 @@ describe('alert flows', () => {
 
 describe('shared tools', () => {
   test('every surface can hand over to the others', async () => {
-    const routes: Array<{ to: string }> = []
+    const routes: Array<{ to: string; scriptId?: string }> = []
     const tools = buildAutomationTools(
       makeDeps({ surface: 'notifications', navigate: (r) => routes.push(r) }),
     )
@@ -496,7 +504,7 @@ describe('shared tools', () => {
   })
 
   test('ask_user has no execute — only the user can answer it', () => {
-    const tools = buildAutomationTools(makeDeps())
+    const tools = workflowTools()
     expect(tools.ask_user.execute).toBeUndefined()
   })
 })

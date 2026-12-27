@@ -22,8 +22,9 @@ import { useQuery } from '@tanstack/react-query'
 
 import type { EconomicCalendarResponse } from '@pairlens/shared/instrument-types'
 
-import type { FundamentalsUnavailable } from '@/hooks/use-equity-fundamentals'
-import { reasonOf, retryUnlessRefused } from '@/hooks/use-equity-fundamentals'
+import type { FundamentalsUnavailable } from '@/lib/equities/unavailable'
+import { retryUnlessRefused } from '@/hooks/use-equity-fundamentals'
+import { reasonOf } from '@/lib/equities/unavailable'
 import { api } from '@/lib/api'
 
 const STALE = 30 * 60_000

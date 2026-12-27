@@ -15,6 +15,7 @@ const loss = (more?: Partial<MeteredTrade>): MeteredTrade => ({
   mode: 'live',
   credentialId: 'c1',
   scope: 'c1',
+  at: 1,
   ...more,
 })
 

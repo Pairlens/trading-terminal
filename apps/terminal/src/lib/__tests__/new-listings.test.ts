@@ -6,7 +6,7 @@ import type {
   NewListingEntry,
   PoolListingEntry,
 } from '@pairlens/shared/instrument-types'
-import type { NewPoolRow } from '@/hooks/use-pool-stats'
+import type { NewPoolRow } from '@/lib/dex/new-pools'
 import {
   MIN_NEW_POOL_LIQUIDITY_USD,
   dexListingRow,

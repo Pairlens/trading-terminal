@@ -16,11 +16,9 @@ import {
 import { KIND_FILL, PAPER_FILL } from './account-look'
 import type { Account, AccountKind } from '@/lib/accounts/account-values'
 import type { AccountsView } from '@/hooks/use-accounts'
-import type { DisplayCurrency } from '@/hooks/use-display-currency'
-import {
-  DISPLAY_CURRENCIES,
-  useDisplayCurrency,
-} from '@/hooks/use-display-currency'
+import type { DisplayCurrency } from '@/lib/settings/display-currencies'
+import { useDisplayCurrency } from '@/hooks/use-display-currency'
+import { DISPLAY_CURRENCIES } from '@/lib/settings/display-currencies'
 import { money, moneyParts } from '@/lib/accounts/account-money'
 
 const KINDS: Array<AccountKind> = ['exchange', 'wallet', 'broker']

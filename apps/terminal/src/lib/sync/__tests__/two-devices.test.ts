@@ -36,7 +36,7 @@ beforeEach(() => {
 
 async function sync(
   on: Device,
-  { user = 'user-1', syncedBefore = false, allowed = () => true } = {},
+  { user = 'user-1', syncedBefore = false, allowed = (): boolean => true } = {},
 ): Promise<Items> {
   turnOn(on)
   const context = { userId: user, fetch: server.fetch, allowed, syncedBefore }

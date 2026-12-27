@@ -20,7 +20,7 @@ import type { BundledTheme } from '@/lib/theme/bundled-themes'
 import { applyTheme } from '@/lib/theme/apply-theme'
 import { loadBundledThemes } from '@/lib/theme/bundled-themes'
 import { themeToKeep } from '@/lib/theme/house-theme'
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 import { emitWrite } from '@/lib/sync/sync-channel'
 
 /** The same persisted key `useThemePlugin` uses (via usePersistedState). */

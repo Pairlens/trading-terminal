@@ -17,7 +17,7 @@
  * key hears it and re-renders.
  */
 
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 import { applyTheme } from '@/lib/theme/apply-theme'
 import { emitWrite } from '@/lib/sync/sync-channel'
 import { track } from '@/lib/analytics-events'

@@ -13,7 +13,7 @@ import { Spinner } from '@pairlens/ui/components/ui/spinner'
 
 import { DidLine } from './did-line'
 import { isSettled, toolSubject } from './work'
-import type { NormalizedToolPart } from '@/components/copilot/tool-part'
+import type { NormalizedToolPart } from '@/lib/assistant-core/tool-part'
 import type { ToolLabelMap, ToolPhase } from '@/lib/copilot/tool-labels'
 import { formatToolLabel } from '@/lib/copilot/tool-labels'
 

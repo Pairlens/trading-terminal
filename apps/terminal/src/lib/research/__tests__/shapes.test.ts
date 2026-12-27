@@ -22,7 +22,7 @@ const of = (
   found: Evidence = evidence,
 ) => drawable(IN_AN_ANSWER, askOf({ about, question }), found)
 
-const topic: ResearchAsk['about'] = { kind: 'topic', topic: 'fusion' }
+const topic: ResearchAsk['about'] = { kind: 'topic', words: 'fusion' }
 
 describe('which drawings are on offer', () => {
   test('every question has some, and none of them twice', () => {

@@ -11,10 +11,7 @@ import {
   PopoverTrigger,
 } from '@pairlens/ui/components/ui/popover'
 
-import {
-  WORKSPACE_ICONS,
-  getWorkspaceIcon,
-} from '@/components/workspace/workspace-icons'
+import { WORKSPACE_ICONS, getWorkspaceIcon } from '@/lib/layout/workspace-icons'
 
 /** The square icon button + grid popover used beside a workspace name field. */
 export function WorkspaceIconPicker({

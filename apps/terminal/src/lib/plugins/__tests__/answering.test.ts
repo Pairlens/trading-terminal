@@ -18,6 +18,7 @@ async function start(manager: PluginManager, id: string, capability: string) {
   await manager.installPlugin(manifest(id, capability), (m) => ({
     manifest: m,
     status: 'installed',
+    config: {},
     execute: () => Promise.resolve(null),
   }))
   await manager.activatePlugin(id, {})

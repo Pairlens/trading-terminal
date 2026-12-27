@@ -47,7 +47,7 @@
  * touch belongs out here — that is the rule in CLAUDE.md, and the settings
  * card is the second shell.
  */
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 import { onHydrate, onWrite } from '@/lib/sync/sync-channel'
 
 /**

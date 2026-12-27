@@ -47,16 +47,16 @@ import type {
   PoolStats,
 } from '@pairlens/shared/instrument-types'
 
-import type { NewPoolRow } from '@/hooks/use-pool-stats'
+import type { NewPoolRow } from '@/lib/dex/new-pools'
 import type { VenuePlugin } from '@/lib/venues/venue-plugins'
 import type { ToolLabelMap } from '@/lib/copilot/tool-labels'
 import type { AssistantDeps } from './tool-deps'
 import { api } from '@/lib/api'
 import { hasAppServer } from '@/lib/auth-client'
-import { reasonOf } from '@/hooks/use-equity-fundamentals'
-import { fetchBridgeQuote } from '@/hooks/use-bridge'
+import { reasonOf } from '@/lib/equities/unavailable'
+import { fetchBridgeQuote } from '@/lib/dex/bridge-quote'
 import { isBridgeRefusal } from '@/lib/dex/bridge-types'
-import { NEW_POOL_MARKETS } from '@/hooks/use-pool-stats'
+import { NEW_POOL_MARKETS } from '@/lib/dex/new-pools'
 import { mergeNewListings } from '@/lib/new-listings'
 import {
   aggregateByPrice,

@@ -30,7 +30,7 @@ import type {
   EarningsCalendarEntry,
 } from '@pairlens/shared/instrument-types'
 
-import type { FundamentalsUnavailable } from '@/hooks/use-equity-fundamentals'
+import type { FundamentalsUnavailable } from '@/lib/equities/unavailable'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { Caption, Figure } from '@/components/panes/figures'
 import { PaneEmpty } from '@/components/panes/pane-primitives'

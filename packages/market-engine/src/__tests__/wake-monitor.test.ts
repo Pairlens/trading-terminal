@@ -64,7 +64,7 @@ describe('WakeMonitor', () => {
   it('reports network restoration from the online source', async () => {
     const clock = fakeClock()
     const seen: Array<WakeEvent> = []
-    let fireOnline: (() => void) | null = null
+    let fireOnline = null as (() => void) | null
 
     const monitor = new WakeMonitor({
       tickMs: 5,

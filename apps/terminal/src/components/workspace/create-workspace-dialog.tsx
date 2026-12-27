@@ -29,7 +29,7 @@ import type { FormEvent, ReactNode } from 'react'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { TerminalLayout } from '@/lib/layout/types'
 import type { WorkspaceTemplate } from '@/lib/workspace-store/types'
-import { DEFAULT_WORKSPACE_ICON } from '@/components/workspace/workspace-icons'
+import { DEFAULT_WORKSPACE_ICON } from '@/lib/layout/workspace-icons'
 import {
   DeskDrawing,
   NamedDeskDrawing,

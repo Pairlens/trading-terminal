@@ -37,7 +37,7 @@ import { cn } from '@pairlens/ui'
 import type { TFunction } from 'i18next'
 import type { EconomicCalendarEntry } from '@pairlens/shared/instrument-types'
 
-import type { FundamentalsUnavailable } from '@/hooks/use-equity-fundamentals'
+import type { FundamentalsUnavailable } from '@/lib/equities/unavailable'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { CalendarDay } from '@/components/equities/calendar-day'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'

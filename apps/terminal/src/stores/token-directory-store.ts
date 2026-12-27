@@ -32,7 +32,7 @@ import { create } from 'zustand'
 
 import { normalizeInstrumentId } from '@pairlens/shared/market-ref'
 
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 
 export type TokenDirectoryEntry = {
   /** Chain slug, which is also the Pairlens market id for that DEX venue. */

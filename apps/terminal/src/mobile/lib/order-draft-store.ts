@@ -25,7 +25,7 @@
  */
 import { create } from 'zustand'
 
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 
 export type OrderSide = 'buy' | 'sell'
 

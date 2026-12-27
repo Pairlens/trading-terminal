@@ -28,7 +28,7 @@ beforeAll(() => {
     hostname: '127.0.0.1',
     fetch: () => new Response('ok', { status: 200 }),
   })
-  allowedPort = server.port
+  allowedPort = server.port!
 })
 
 afterAll(() => {
@@ -333,7 +333,7 @@ describe('sandbox worker (runtime integration)', () => {
       }
       expect(r.threw).toBe(true)
       // Either the proto fetch is the guarded one (denies) or there is none.
-      expect(['PluginNetworkDeniedError', 'Error']).toContain(r.name)
+      expect(['PluginNetworkDeniedError', 'Error']).toContain(r.name!)
     } finally {
       h.terminate()
     }

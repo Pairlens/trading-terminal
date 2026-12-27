@@ -44,7 +44,7 @@ function lister(
 async function onSolana(...plugins: Array<PluginInstance>) {
   const manager = new PluginManager({ market: 'jupiter' })
   for (const plugin of plugins) {
-    await manager.installPlugin(plugin.manifest, () => plugin, 'builtin')
+    await manager.installPlugin(plugin.manifest, () => plugin)
     await manager.activatePlugin(plugin.manifest.id, {})
   }
   const ask = async (params: Record<string, unknown>) =>

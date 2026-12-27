@@ -26,6 +26,7 @@ describe('which connectors are handed a key', () => {
       manifest,
       status: 'installed',
       config: {},
+      execute: async () => null,
     }))
     const served = () =>
       connectorsForCredential(manager.getInstalledPlugins(), 'kraken')

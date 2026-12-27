@@ -12,7 +12,7 @@ import {
 
 import { useDisplayCurrency } from './use-display-currency'
 import type { Account, AccountSource } from '@/lib/accounts/account-values'
-import type { DisplayCurrency } from './use-display-currency'
+import type { DisplayCurrency } from '@/lib/settings/display-currencies'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import {
   priceSources,

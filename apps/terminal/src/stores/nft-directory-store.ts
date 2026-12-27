@@ -24,7 +24,7 @@ import { create } from 'zustand'
 import { normalizeInstrumentId } from '@pairlens/shared/market-ref'
 import type { NftChain, NftCollectionSummary } from '@pairlens/shared/nft-types'
 
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 
 export type NftDirectoryEntry = {
   chain: NftChain

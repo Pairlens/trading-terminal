@@ -128,7 +128,7 @@ function swallowClick() {
     event.preventDefault()
     event.stopPropagation()
   }
-  addEventListener('click', swallow, { capture: true, once: true })
+  window.addEventListener('click', swallow, { capture: true, once: true })
   setTimeout(() => removeEventListener('click', swallow, { capture: true }))
 }
 
@@ -359,7 +359,7 @@ export function useMovingTiles({
 
     const { signal } = listening
     letGo.current = () => end(false)
-    addEventListener(
+    window.addEventListener(
       'pointermove',
       (moved) => {
         if (moved.pointerId !== pointerId) return
@@ -370,9 +370,9 @@ export function useMovingTiles({
       },
       { signal },
     )
-    addEventListener('pointerup', () => end(true), { signal })
-    addEventListener('pointercancel', () => end(false), { signal })
-    addEventListener(
+    window.addEventListener('pointerup', () => end(true), { signal })
+    window.addEventListener('pointercancel', () => end(false), { signal })
+    window.addEventListener(
       'keydown',
       ({ key }) => {
         if (key === 'Escape') end(false)

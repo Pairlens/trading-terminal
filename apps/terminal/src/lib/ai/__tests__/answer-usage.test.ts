@@ -10,12 +10,12 @@ import {
 } from '../answer-usage'
 import type { AiChoice } from '../ai-choice'
 import type { AnswerUsage } from '../answer-usage'
-import type { LanguageModelUsage, UIMessage } from 'ai'
+import type { LanguageModelUsage } from 'ai'
 
 const choice = (costOf?: AiChoice['provider']['costOf']): AiChoice => ({
   provider: { manifest: {}, costOf } as unknown as AiChoice['provider'],
   model: { id: 'm' } as AiChoice['model'],
-  effort: undefined,
+  effort: null,
 })
 
 const took = (input: number, output: number, cached = 0): LanguageModelUsage =>

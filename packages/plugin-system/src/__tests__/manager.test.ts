@@ -779,7 +779,7 @@ describe('PluginManager', () => {
       const factory = () => makeInstance(manifest)
       await manager.installPlugin(manifest, factory)
 
-      const onActivated = mock(() => {})
+      const onActivated = mock((_plugin: PluginInstance) => {})
       manager.addLifecycleListener({ onActivated })
 
       await manager.activatePlugin('lc-test', {})
@@ -796,7 +796,7 @@ describe('PluginManager', () => {
       await manager.installPlugin(manifest, factory)
       await manager.activatePlugin('lc-deact', {})
 
-      const onDeactivated = mock(() => {})
+      const onDeactivated = mock((_pluginId: string) => {})
       manager.addLifecycleListener({ onDeactivated })
 
       await manager.deactivatePlugin('lc-deact')
@@ -810,7 +810,7 @@ describe('PluginManager', () => {
       const factory = () => makeInstance(manifest)
       await manager.installPlugin(manifest, factory)
 
-      const onUninstalled = mock(() => {})
+      const onUninstalled = mock((_pluginId: string) => {})
       manager.addLifecycleListener({ onUninstalled })
 
       await manager.uninstallPlugin('lc-uninst')
@@ -824,7 +824,7 @@ describe('PluginManager', () => {
       const factory = () => makeInstance(manifest)
       await manager.installPlugin(manifest, factory)
 
-      const onActivated = mock(() => {})
+      const onActivated = mock((_plugin: PluginInstance) => {})
       const listener = { onActivated }
       manager.addLifecycleListener(listener)
       manager.removeLifecycleListener(listener)
@@ -857,7 +857,7 @@ describe('PluginManager', () => {
       await manager.installPlugin(manifest, factory)
       await manager.activatePlugin('lc-active-uninst', {})
 
-      const onUninstalled = mock(() => {})
+      const onUninstalled = mock((_pluginId: string) => {})
       manager.addLifecycleListener({ onUninstalled })
 
       await manager.uninstallPlugin('lc-active-uninst')

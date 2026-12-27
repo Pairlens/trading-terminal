@@ -7,7 +7,6 @@
 // would have taken it back off.
 import { afterEach, describe, expect, it } from 'bun:test'
 
-import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
 import type { IndicatorInstanceInput } from '@pairlens/fast-financial-charts/types'
 import type { ChartServiceHandle } from '@/lib/assistant-core/chart-service'
 import type { CopilotChartSnapshot } from '@/lib/copilot/tool-deps'
@@ -26,10 +25,10 @@ const registerScript = () => {
       meta: {
         id: 'script_1',
         title: 'Memecoin Pulse',
-        pane: 'sub',
+        pane: 'separate',
         inputs: [{ key: 'length', kind: 'int', label: 'Length', default: 14 }],
-        series: [{ key: 'pulse', label: 'Pulse', kind: 'line' }],
-      } as CustomIndicatorMeta,
+        series: [{ key: 'pulse', title: 'Pulse', style: 'line' }],
+      },
       language: 'python',
       source: 'x = 1',
     },
