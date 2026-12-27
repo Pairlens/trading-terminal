@@ -4,7 +4,7 @@ description: The same web address on a phone opens a chart-first trading termina
 group: get-started
 order: 5
 eyebrow: Get started
-updated: 26 DEC 2026
+updated: 27 DEC 2026
 readTime: 12 min read
 ---
 
@@ -207,11 +207,11 @@ button is one bar cut in two: your stake, against the profit if you are right.
 
 [Research](/docs/research-reports) opens from the Assistant tab, behind the telescope at
 the top. Everything the page on a computer does is there: ask, choose what goes in, see
-which AI does it, watch it work and read the report. Draw a report's box on your chart
+which AI does it, watch it work, read the report and ask about it. Draw a report's box on your chart
 and you land on the chart with it.
 
-You can leave while it works. A message over the tabs says when a report is ready, or
-when one has gone out of date. A phone pauses a page in the background, so the reading
+You can leave while it works. A message over the tabs says when a report or an answer is
+ready, or when a report has gone out of date. A phone pauses a page in the background, so the reading
 waits while you are in another app and goes on when you come back.
 
 Reports are kept on the phone. They do not travel to your computer yet.
