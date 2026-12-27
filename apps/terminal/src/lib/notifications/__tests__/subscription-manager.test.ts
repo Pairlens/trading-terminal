@@ -180,7 +180,6 @@ function start(rules: Array<NotificationRuleDSL>): Harness {
   )
 
   const fakeManager = {
-    setContext: () => {},
     subscribe: (
       capability: string,
       params: Record<string, unknown>,

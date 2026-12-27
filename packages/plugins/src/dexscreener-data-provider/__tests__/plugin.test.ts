@@ -131,9 +131,7 @@ describe('execute — stats', () => {
     }
   })
 
-  it('prefers the market param over the manager s shared context', async () => {
-    // The manager's context carries the terminal's own current venue, which for
-    // a pool pane on a second chain is a different chain entirely.
+  it('goes by the chain the question names before the one it is about', async () => {
     const plugin = createDexscreenerDataProviderPlugin(manifest)
     const stub = stubFetch({ pair: ORCA_SOL_USDC })
     try {

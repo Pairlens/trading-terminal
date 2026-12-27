@@ -233,10 +233,8 @@ export function useInstrumentSearch(query: string) {
   /**
    * Who to ask: every venue that owns its own long tail — DEX chains for
    * tokens and memecoins, prediction venues for the day's outcomes — and the
-   * server's deep search. Each connector is invoked directly with its own
-   * market context: the manager's shared context must not be mutated from
-   * concurrent calls, and the resolver's single-winner routing is exactly what
-   * a fan-out is not.
+   * server's deep search. Each connector is invoked directly, because the
+   * resolver's single-winner routing is exactly what a fan-out is not.
    */
   const asked = useMemo(() => {
     const plugins = pluginManager.getActivePlugins()

@@ -83,7 +83,6 @@ export type Place = (order: TerminalOrder) => Promise<OrderResult>
 export function placeWith(manager: PluginManager): Place {
   return createGuardedOrder(
     {
-      setContext: (context) => manager.setContext(context),
       execute: async (capability, params, scope) => {
         const result = (await manager.execute(
           capability,

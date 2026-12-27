@@ -55,25 +55,26 @@ export type PluginContext = {
    * Optional, and absent means "do not filter". Every existing caller passes
    * nothing and resolves exactly as it did before; only a caller that knows
    * its class narrows the field.
-   *
-   * It comes with the call (`CallScope`) and is never part of what
-   * `setContext` remembers.
    */
   assetClass?: string
 }
 
-/** What `setContext` remembers from one call to the next. */
-export type SharedPluginContext = Omit<PluginContext, 'assetClass'>
-
 /**
- * What is true for one call only, so it travels with that call.
+ * What a call is about. It travels with the call, and nothing of it is there
+ * for the next one.
  *
- * The class used to be remembered with the rest. A chart of an on-chain token
- * left 'dex' behind, and every call after it that did not name a class was
- * filtered by it: the balances and orders of an exchange account had "no
- * plugin", and so did cancelling an order there.
+ * The manager used to remember the market, the pair and the kind of asset
+ * from whoever asked last. A chart of an on-chain token left 'dex' behind, and
+ * from then on reading the balances of an exchange account, or cancelling an
+ * order there, had "no plugin".
  */
-export type CallScope = Pick<PluginContext, 'assetClass'>
+export type CallScope = Partial<Omit<PluginContext, 'market'>> & {
+  /**
+   * The exchange or chain. Null when the question is about none of them ("the
+   * top coins"): then only a plugin that serves any market answers.
+   */
+  market: string | null
+}
 
 export type CapabilityQuery = {
   capability: CapabilityId

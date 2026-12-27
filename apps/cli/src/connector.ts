@@ -148,18 +148,8 @@ const CONNECTORS = [
   },
 ]
 
-export async function createConnector(
-  market: string,
-  country: string,
-  mode: 'paper' | 'live' = 'paper',
-): Promise<PluginManager> {
-  const manager = new PluginManager({
-    market,
-    pair: '',
-    timeframe: '1h',
-    mode,
-    country,
-  })
+export async function createConnector(country: string): Promise<PluginManager> {
+  const manager = new PluginManager({ country: () => country })
 
   // Install and activate all connectors
   for (const { manifest, factory } of CONNECTORS) {

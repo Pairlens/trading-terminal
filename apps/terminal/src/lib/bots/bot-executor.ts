@@ -119,13 +119,10 @@ export type BotExecuteResult =
 /**
  * Global serialization chain for LIVE orders.
  *
- * `pluginManager.setContext()` is mutable global state, set immediately before
- * `execute()` inside the order path. Two bots on different venues placing
- * orders concurrently would interleave those two statements and one of them
- * would be routed to the other's connector — a real order, on the wrong
- * exchange. Making live submissions strictly sequential across the whole
- * process is the only thing that closes that window, and it costs nothing:
- * orders happen on bar closes, not per tick.
+ * The risk limits count an order once it is through. Two bots sending at the
+ * same moment would both be measured against the count before either of them,
+ * and the second could go out past the limit on trades. One at a time costs
+ * nothing: orders happen on bar closes, not per tick.
  *
  * Paper deliberately does NOT queue here. It touches no shared state, and
  * making it wait behind a slow venue round-trip would let a simulation drift

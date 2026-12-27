@@ -106,9 +106,13 @@ export function useLaunchpadColumn(
     queryKey: ['launchpad', stage],
     enabled: pluginsReady,
     queryFn: async (): Promise<LaunchpadListing | null> => {
-      const result = await pluginManager.execute('market-data:launchpad', {
-        action: stage,
-      })
+      const result = await pluginManager.execute(
+        'market-data:launchpad',
+        {
+          action: stage,
+        },
+        { market: null },
+      )
       const listing = (result as LaunchpadListing | null) ?? null
       // Every read is one more point on the line of each coin.
       if (listing) noteCoins(listing.tokens, Date.now())
@@ -175,8 +179,7 @@ export function useLaunchpadColumn(
  *
  * The market is what routes the read, which is why it is passed rather than
  * inferred: the provider serves Solana from Jupiter and every other chain from
- * DexScreener, and the manager's own context carries the terminal's current
- * venue, which for a second board on another chain is the wrong one.
+ * DexScreener.
  */
 export function useLaunchpadToken(
   address: string | null,
@@ -193,11 +196,15 @@ export function useLaunchpadToken(
     queryKey: ['launchpad-token', market ?? '', address],
     enabled: pluginsReady && !!address,
     queryFn: async (): Promise<LaunchpadToken | null> => {
-      const result = await pluginManager.execute('market-data:launchpad', {
-        action: 'token',
-        address,
-        ...(market ? { market } : {}),
-      })
+      const result = await pluginManager.execute(
+        'market-data:launchpad',
+        {
+          action: 'token',
+          address,
+          ...(market ? { market } : {}),
+        },
+        { market: market ?? null },
+      )
       return (result as LaunchpadToken | null) ?? null
     },
     // Slower than a column: these figures back a panel a trader reads before

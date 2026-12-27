@@ -70,8 +70,7 @@ import { startVaultBootstrap } from '@/lib/security/vault/vault-bootstrap'
 import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 import { resolveTargets } from '@/lib/indicators/backtest'
 import { fetchHistoryDepth } from '@/lib/indicators/fetch-depth'
-import { assetClassFor } from '@/lib/pairs'
-import { getCountrySetting } from '@/lib/region-settings'
+import { aboutPair } from '@/lib/pairs'
 import {
   isKeepAwakeEnabled,
   refreshSleepBlocked,
@@ -520,21 +519,12 @@ export class BotRuntime {
       disposed: false,
     }
 
-    // Scope resolution to this bot's venue before subscribing. The resolver
-    // reads the manager's ambient context, so without this the subscription
-    // lands on whatever market the last UI stream happened to set.
-    manager.setContext({
-      market: bot.market,
-      pair: bot.pair,
-      country: getCountrySetting(),
-    })
-
     try {
       session.unsub = manager.subscribe(
         'market-data:candles',
         { pair: bot.pair, timeframe: bot.timeframe },
         (data) => this.handleUpdate(bot.id, data),
-        { assetClass: assetClassFor(bot.pair) },
+        aboutPair(bot.market, bot.pair, bot.timeframe),
       )
     } catch (err) {
       // Connectors throw synchronously when they statically know the venue is

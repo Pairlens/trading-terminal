@@ -126,10 +126,9 @@ export function createGeckoterminalDataProviderPlugin(
     }
 
     if (capability === 'market-data:pool-stats') {
-      // `params.market` FIRST, and this is not a nicety: the manager's context
-      // carries the terminal's own current venue, which for a pool pane on a
-      // second chain is the wrong network entirely — and networkForMarket
-      // silently defaults to Solana rather than failing.
+      // `params.market` first: a caller may ask about another chain than the
+      // one the call is about, and networkForMarket silently defaults to
+      // Solana rather than failing.
       const market = String(p['market'] ?? context.market ?? '')
       const network = networkForMarket(market)
       const action = String(p['action'] ?? 'stats') as PoolStatsAction

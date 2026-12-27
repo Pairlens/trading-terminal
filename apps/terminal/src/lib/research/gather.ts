@@ -223,10 +223,14 @@ export async function searchTokens(
   word: string,
 ): Promise<Array<FoundToken>> {
   const found = (await within(
-    deps.pluginManager.execute('market-data:launchpad', {
-      action: 'search',
-      query: word,
-    }),
+    deps.pluginManager.execute(
+      'market-data:launchpad',
+      {
+        action: 'search',
+        query: word,
+      },
+      { market: null },
+    ),
   )) as Array<LaunchpadToken> | null
   return (found ?? []).map(foundToken)
 }
@@ -265,12 +269,16 @@ async function searchCollections(
   const lists = await Promise.all(
     NFT_CHAINS.map((market) =>
       within(
-        pluginManager.execute('market-data:nft', {
-          action: 'collections',
-          market,
-          sort: 'volume24h',
-          limit: 50,
-        }) as Promise<NftCollectionsResult | null>,
+        pluginManager.execute(
+          'market-data:nft',
+          {
+            action: 'collections',
+            market,
+            sort: 'volume24h',
+            limit: 50,
+          },
+          { market },
+        ) as Promise<NftCollectionsResult | null>,
       ),
     ),
   )

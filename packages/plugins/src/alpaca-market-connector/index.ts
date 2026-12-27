@@ -96,10 +96,8 @@ export const alpacaMarketConnectorManifest: PluginManifest = {
       priority: 1,
       streaming: false,
     },
-    // NOTE: no market-data:discovery here. The resolver routes discovery by
-    // the ACTIVE market, so a venue-scoped discovery would hijack the global
-    // Markets pane whenever Alpaca is the charted market. Stocks live in the
-    // shared pairlens-core catalog instead (assetClass 'stocks').
+    // NOTE: no market-data:discovery here. Stocks live in the shared
+    // pairlens-core catalog (assetClass 'stocks').
     {
       // Bulk quotes for the watchlist and discovery rows. markets: ['*']
       // matches the CEX connectors: the snapshot serves the whole app whatever

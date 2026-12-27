@@ -301,7 +301,10 @@ export async function answerFollowUp(
       ai.provider,
       instructions(ask, evidence, null),
       [{ role: 'user', content: material(options, evidence, library) }],
-      { context: deps.pluginManager.getContext(), abortSignal: signal },
+      {
+        context: deps.pluginManager.contextFor({ market: null }),
+        abortSignal: signal,
+      },
     )
   }
   if (!text.trim()) throw new Error('The AI provider returned an empty answer')

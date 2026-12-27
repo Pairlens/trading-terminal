@@ -3,19 +3,14 @@
 /**
  * Every NFT read, in one place.
  *
- * All of them go through `pluginManager.execute('market-data:nft', …)` with an
- * `action` rather than a fan-out, because — unlike a venue ladder, where each
- * venue is a separate answer — there is exactly one answer to "what is this
- * collection's floor". The resolver picks the highest-priority provider that
- * serves the chain, and a provider that cannot answer an action THROWS, which
- * is what makes the manager walk to the next one. A provider returning null
- * would end the walk with "there is nothing here", which is a different and
- * much worse claim (see the same reasoning in `use-pool-stats.ts`).
- *
- * `market` is passed explicitly on every call. The manager's shared context
- * carries the terminal's current venue, and an NFT board looking at a Base
- * collection while the chart sits on an Ethereum one would otherwise resolve
- * against the wrong chain.
+ * All of them go through `askNfts` with an `action` rather than a fan-out,
+ * because — unlike a venue ladder, where each venue is a separate answer —
+ * there is exactly one answer to "what is this collection's floor". The
+ * resolver picks the highest-priority provider that serves the chain, and a
+ * provider that cannot answer an action THROWS, which is what makes the manager
+ * walk to the next one. A provider returning null would end the walk with
+ * "there is nothing here", which is a different and much worse claim (see the
+ * same reasoning in `use-pool-stats.ts`).
  *
  * ## Cadences
  *
@@ -29,6 +24,7 @@ import { useQueries, useQuery } from '@tanstack/react-query'
 
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 
+import type { PluginManager } from '@pairlens/plugin-system'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type {
   NftBook,
@@ -68,6 +64,19 @@ const SLOW_REFRESH_MS = 10 * 60_000
 const SERIES_REFRESH_MS = 30 * 60_000
 
 const THROTTLE_RETRIES = 2
+
+/** One question about the NFTs of a chain, or of none for the whole market. */
+function askNfts<T>(
+  pluginManager: PluginManager,
+  chain: NftChain | null | undefined,
+  params: { action: string } & Record<string, unknown>,
+): Promise<T | null> {
+  return pluginManager.execute(
+    'market-data:nft',
+    { ...params, ...(chain && { market: chain }) },
+    { market: chain ?? null },
+  ) as Promise<T | null>
+}
 
 /** Retry a provider throttle, and only a provider throttle. */
 function retryOnThrottle(failureCount: number, error: unknown): boolean {
@@ -167,14 +176,8 @@ export function useNftProviders(): Array<PluginInstance> {
 /**
  * The chains an installed provider can actually answer for.
  *
- * Read off `metadata.chains`, NOT off the capability's `markets`. The NFT
- * capability declares a wildcard there on purpose: the plugin manager resolves
- * on the terminal's current venue rather than on the chain a call names in its
- * params, so a chain-scoped declaration made the whole Discovery board resolve
- * to nothing whenever the chart happened to be sitting on a CEX pair. The
- * chains a provider covers are still a real fact, so they are declared
- * separately instead of being inferred from a routing field that no longer
- * carries them.
+ * Read off `metadata.chains`, NOT off the capability's `markets`, which is a
+ * wildcard: some questions, like the market's overview, name no chain at all.
  */
 export function useNftChains(): Array<NftChain> {
   const providers = useNftProviders()
@@ -235,13 +238,12 @@ export function useNftCollections({
 
   const query = useQuery({
     queryKey: ['nft-collections', chain, sort, limit],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftCollectionsResult>(pluginManager, chain, {
         action: 'collections',
-        market: chain,
         sort,
         limit,
-      })) as NftCollectionsResult | null,
+      }),
     enabled: active,
     staleTime: RANKINGS_REFRESH_MS,
     refetchInterval: RANKINGS_REFRESH_MS,
@@ -269,12 +271,11 @@ export function useNftCollection(
 
   const query = useQuery({
     queryKey: ['nft-collection', chain, contract],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftCollectionSummary>(pluginManager, chain, {
         action: 'collection',
-        market: chain,
         contract,
-      })) as NftCollectionSummary | null,
+      }),
     enabled: active,
     staleTime: COLLECTION_REFRESH_MS,
     refetchInterval: COLLECTION_REFRESH_MS,
@@ -319,12 +320,11 @@ export function useNftBook(
 
   const query = useQuery({
     queryKey: ['nft-book', chain, contract],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftBook>(pluginManager, chain, {
         action: 'book',
-        market: chain,
         contract,
-      })) as NftBook | null,
+      }),
     enabled: active,
     staleTime: BOOK_REFRESH_MS,
     refetchInterval: BOOK_REFRESH_MS,
@@ -353,13 +353,12 @@ export function useNftListings(
 
   const query = useQuery({
     queryKey: ['nft-listings', chain, contract, limit],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftListingsResult>(pluginManager, chain, {
         action: 'listings',
-        market: chain,
         contract,
         limit,
-      })) as NftListingsResult | null,
+      }),
     enabled: active,
     staleTime: BOOK_REFRESH_MS,
     refetchInterval: BOOK_REFRESH_MS,
@@ -388,13 +387,12 @@ export function useNftOffers(
 
   const query = useQuery({
     queryKey: ['nft-offers', chain, contract, limit],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftOffersResult>(pluginManager, chain, {
         action: 'offers',
-        market: chain,
         contract,
         limit,
-      })) as NftOffersResult | null,
+      }),
     enabled: active,
     staleTime: BOOK_REFRESH_MS,
     refetchInterval: BOOK_REFRESH_MS,
@@ -428,14 +426,13 @@ export function useNftSales(
 
   const query = useQuery({
     queryKey: ['nft-sales', chain, contract ?? null, limit, minPriceUsd ?? 0],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftSalesResult>(pluginManager, chain, {
         action: 'sales',
-        market: chain,
         ...(contract ? { contract } : {}),
         ...(minPriceUsd ? { minPriceUsd } : {}),
         limit,
-      })) as NftSalesResult | null,
+      }),
     enabled: active,
     staleTime: refresh,
     refetchInterval: refresh,
@@ -465,14 +462,13 @@ export function useNftItems(
 
   const query = useQuery({
     queryKey: ['nft-items', chain, contract, limit, only],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftItemsResult>(pluginManager, chain, {
         action: 'items',
-        market: chain,
         contract,
         limit,
         ...only,
-      })) as NftItemsResult | null,
+      }),
     enabled: active,
     staleTime: SLOW_REFRESH_MS,
     refetchInterval: SLOW_REFRESH_MS,
@@ -501,13 +497,12 @@ export function useNftItem(
 
   const query = useQuery({
     queryKey: ['nft-item', chain, contract, tokenId],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftItem>(pluginManager, chain, {
         action: 'item',
-        market: chain,
         contract,
         tokenId,
-      })) as NftItem | null,
+      }),
     enabled: active,
     staleTime: COLLECTION_REFRESH_MS,
     refetchInterval: COLLECTION_REFRESH_MS,
@@ -535,12 +530,11 @@ export function useNftTraits(
 
   const query = useQuery({
     queryKey: ['nft-traits', chain, contract],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<Array<NftTraitFloor>>(pluginManager, chain, {
         action: 'traits',
-        market: chain,
         contract,
-      })) as Array<NftTraitFloor> | null,
+      }),
     enabled: active,
     staleTime: SLOW_REFRESH_MS,
     refetchInterval: SLOW_REFRESH_MS,
@@ -568,16 +562,15 @@ function seriesQuery(
 ) {
   return {
     queryKey: ['nft-series', target?.chain, target?.contract, days],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftPriceSeries>(pluginManager, target?.chain, {
         action: 'series',
-        market: target?.chain,
         contract: target?.contract,
         // The row already says what it settles in, and telling the provider
         // saves it one read per collection.
         priceCurrency: target?.priceCurrency,
         days,
-      })) as NftPriceSeries | null,
+      }),
     enabled: enabled && target !== null,
     staleTime: SERIES_REFRESH_MS,
     refetchInterval: SERIES_REFRESH_MS,
@@ -651,10 +644,10 @@ export function useNftOverview(enabled = true): {
 
   const query = useQuery({
     queryKey: ['nft-overview'],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftMarketOverview>(pluginManager, null, {
         action: 'overview',
-      })) as NftMarketOverview | null,
+      }),
     enabled: active,
     staleTime: RANKINGS_REFRESH_MS,
     refetchInterval: RANKINGS_REFRESH_MS,
@@ -687,13 +680,12 @@ export function useNftHoldings(
 
   const query = useQuery({
     queryKey: ['nft-holdings', chain, owner, contract ?? null],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:nft', {
+    queryFn: () =>
+      askNfts<NftHoldingsResult>(pluginManager, chain, {
         action: 'holdings',
-        market: chain,
         owner,
         ...(contract ? { contract } : {}),
-      })) as NftHoldingsResult | null,
+      }),
     enabled: active,
     staleTime: COLLECTION_REFRESH_MS,
     refetchInterval: COLLECTION_REFRESH_MS,

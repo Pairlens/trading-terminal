@@ -44,7 +44,7 @@ describe('the trading gate covers every write path', () => {
     )
     expect(guarded).toContain('assertTradingReady(')
     expect(guarded.indexOf('assertTradingReady(')).toBeLessThan(
-      guarded.indexOf("execute('trading:orders'"),
+      guarded.search(/execute\(\s*'trading:orders'/),
     )
     const attended = bodyOf(read('lib/market-data-provider.tsx'), 'placeOrder')
     expect(attended).toContain("ensureTradingReady('order'")

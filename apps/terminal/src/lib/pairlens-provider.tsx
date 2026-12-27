@@ -114,6 +114,7 @@ import { workspaceTemplateRegistry } from '@/lib/workspace-store/workspace-templ
 import { USER_INDICATORS_PLUGIN_ID } from '@/lib/indicators/user-indicators-plugin'
 import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 import { notificationRuntime } from '@/lib/notifications/notification-runtime'
+import { getCountrySetting } from '@/lib/region-settings'
 import { onWindowLeader } from '@/lib/window-leader'
 import { startOrderEventAdapter } from '@/lib/notifications/adapters'
 import { notificationSubscriptionManager } from '@/lib/notifications/subscription-manager'
@@ -896,10 +897,7 @@ export function PairlensProvider({
 
   const getManager = useCallback(() => {
     if (!managerRef.current) {
-      managerRef.current = new PluginManager({
-        timeframe: '15m',
-        mode: 'paper',
-      })
+      managerRef.current = new PluginManager({ country: getCountrySetting })
       restoreAnswerOrders(managerRef.current)
     }
     return managerRef.current
@@ -1011,7 +1009,7 @@ export function PairlensProvider({
             .execute({
               capability: 'workflow:step-types',
               params: {},
-              context: manager.getContext(),
+              context: manager.contextFor({ market: null }),
             })
             .then((result) => {
               const definitions = result as Array<WorkflowStepTypeDefinition>
@@ -1068,7 +1066,7 @@ export function PairlensProvider({
             .execute({
               capability: 'chart:indicator',
               params: {},
-              context: manager.getContext(),
+              context: manager.contextFor({ market: null }),
             })
             .then((result) => {
               const descriptors = result as Array<CustomIndicatorDescriptor>
@@ -1094,7 +1092,7 @@ export function PairlensProvider({
             .execute({
               capability: 'notification:channel',
               params: {},
-              context: manager.getContext(),
+              context: manager.contextFor({ market: null }),
             })
             .then((result) => {
               const definitions =
@@ -1181,7 +1179,7 @@ export function PairlensProvider({
         .execute({
           capability: 'chart:indicator',
           params: {},
-          context: manager.getContext(),
+          context: manager.contextFor({ market: null }),
         })
         .then((result) => {
           customIndicatorRegistry.setProviderIndicators(

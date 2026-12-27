@@ -15,7 +15,7 @@ import { feedEventTs, latencyMonitor } from '@pairlens/market-engine/latency'
 import { marketServesClass } from '@pairlens/shared/market-ref'
 import { TIMEFRAMES, isTimeframe } from '@pairlens/shared/timeframe'
 import { usePairlens } from './pairlens-provider'
-import { getCountrySetting, useCountrySetting } from './region-settings'
+import { useCountrySetting } from './region-settings'
 import { ensureTradingReady, isTradingReady } from './trading-readiness'
 import { streamHealth } from './stream-health'
 import { setIndicatorHistorySource } from './indicators/request-data'
@@ -53,7 +53,7 @@ import {
   upsertBalance,
   venueBalanceCredentialKey,
 } from '@/stores/balances-store'
-import { assetClassFor } from '@/lib/pairs'
+import { aboutPair, assetClassFor } from '@/lib/pairs'
 import {
   addPriceUsd,
   cachedLastPrice,
@@ -523,7 +523,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
         const answer = (await plugin?.execute({
           capability: 'market-data:ticker-snapshot',
           params: {},
-          context: { ...pluginManager.getContext(), market },
+          context: pluginManager.contextFor({ market }),
         })) as BulkTickersResponse | undefined
         for (const { symbol, price } of answer?.tickers ?? []) {
           addPriceUsd(prices, symbol, price)
@@ -800,11 +800,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
 
           const unsubs: Array<() => void> = []
 
-          pluginManager.setContext({
-            market: venueMarket,
-            mode: cred.mode,
-            country: getCountrySetting(),
-          })
+          const about = { market: venueMarket, mode: cred.mode }
 
           // Start private WS for real-time order updates
           try {
@@ -844,6 +840,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                   })
                 }
               },
+              about,
             )
             unsubs.push(unsub)
           } catch {
@@ -852,10 +849,11 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
 
           // REST backfill — fetch open orders + history
           pluginManager
-            .execute('trading:orders', {
-              action: 'list',
-              credentialId: cred.id,
-            })
+            .execute(
+              'trading:orders',
+              { action: 'list', credentialId: cred.id },
+              about,
+            )
             .then((result) => {
               const r = result as {
                 open?: Array<NormalizedOrderUpdate>
@@ -915,6 +913,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                   })
                 }
               },
+              about,
             )
             unsubs.push(unsub)
           } catch {
@@ -965,13 +964,13 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   // included in the scan.
   const refreshWalletBalances = useCallback(
     (market: string, walletId: string, pair?: string) => {
-      pluginManager.setContext({ market, country: getCountrySetting() })
       void loadBalances({
         read: () =>
-          pluginManager.execute('trading:balances', {
-            walletId,
-            ...(pair ? { pair } : {}),
-          }),
+          pluginManager.execute(
+            'trading:balances',
+            { walletId, ...(pair ? { pair } : {}) },
+            { market },
+          ),
         scope: dexBalanceCredentialKey(walletId, market),
         market,
       })
@@ -1083,15 +1082,12 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
             refreshWalletBalances(marketId, wallet.id)
             // Backfill resting limit orders (Jupiter Trigger / KyberSwap LO)
             // into the orders pane — mirrors the credential REST backfill.
-            pluginManager.setContext({
-              market: marketId,
-              country: getCountrySetting(),
-            })
             pluginManager
-              .execute('trading:orders', {
-                action: 'list',
-                walletId: wallet.id,
-              })
+              .execute(
+                'trading:orders',
+                { action: 'list', walletId: wallet.id },
+                { market: marketId },
+              )
               .then((result) => {
                 const r = result as {
                   open?: Array<NormalizedOrderUpdate>
@@ -1309,20 +1305,13 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       return multiplex(
         `candles:${market}:${pair}:${timeframe}`,
         'candles',
-        (dispatch) => {
-          pluginManager.setContext({
-            market,
-            pair,
-            timeframe,
-            country: getCountrySetting(),
-          })
-          return pluginManager.subscribe(
+        (dispatch) =>
+          pluginManager.subscribe(
             'market-data:candles',
             { pair, timeframe },
             dispatch,
-            { assetClass: assetClassFor(pair) },
-          )
-        },
+            aboutPair(market, pair, timeframe),
+          ),
         isCandleSnapshot,
         cb,
         undefined,
@@ -1345,19 +1334,13 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
         return multiplex(
           `ticker:${market}:${pair}`,
           'ticker',
-          (dispatch) => {
-            pluginManager.setContext({
-              market,
-              pair,
-              country: getCountrySetting(),
-            })
-            return pluginManager.subscribe(
+          (dispatch) =>
+            pluginManager.subscribe(
               'market-data:ticker',
               { pair },
               dispatch,
-              { assetClass: assetClassFor(pair) },
-            )
-          },
+              aboutPair(market, pair),
+            ),
           // Cache the latest tick so late joiners get a price immediately.
           () => true,
           cb,
@@ -1383,11 +1366,6 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           `orderbook:${market}:${pair}`,
           'orderbook',
           (dispatch) => {
-            pluginManager.setContext({
-              market,
-              pair,
-              country: getCountrySetting(),
-            })
             let confirmed = false
             return pluginManager.subscribe(
               'market-data:orderbook',
@@ -1401,7 +1379,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 }
                 dispatch(book)
               },
-              { assetClass: assetClassFor(pair) },
+              aboutPair(market, pair),
             )
           },
           (d) => (d as { type?: string })?.type === 'snapshot',
@@ -1433,19 +1411,13 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
         return multiplex(
           `trades:${market}:${pair}`,
           'trades',
-          (dispatch) => {
-            pluginManager.setContext({
-              market,
-              pair,
-              country: getCountrySetting(),
-            })
-            return pluginManager.subscribe(
+          (dispatch) =>
+            pluginManager.subscribe(
               'market-data:trades',
               { pair },
               dispatch,
-              { assetClass: assetClassFor(pair) },
-            )
-          },
+              aboutPair(market, pair),
+            ),
           // No snapshot frame on this capability — a tape is inherently
           // incremental, so there is nothing to replay to a late joiner.
           () => false,
@@ -1563,12 +1535,6 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       // `request.security`, both of which name a timeframe the user never
       // saw on a venue picker.
       const timeframe = clampForMarket(market, requestedTimeframe)
-      pluginManager.setContext({
-        market,
-        pair,
-        timeframe,
-        country: getCountrySetting(),
-      })
       const result = await pluginManager.execute(
         'market-data:history',
         {
@@ -1577,7 +1543,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           limit,
           ...(endTs !== undefined ? { endTs } : {}),
         },
-        { assetClass: assetClassFor(pair) },
+        aboutPair(market, pair, timeframe),
       )
       return result as Array<Candle>
     },
@@ -1632,9 +1598,6 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
         (options?.allowWildcardProvider ? eligible[0] : undefined)
       if (!plugin) return null
 
-      // A locally-built context rather than setContext(): this runs alongside
-      // other panes' streams, and mutating the shared context to ask one
-      // question would hand the next caller the wrong market.
       return plugin.execute({
         capability: 'market-data:history',
         params: {
@@ -1644,13 +1607,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           ...(options?.poolAddress ? { poolAddress: options.poolAddress } : {}),
           ...(options?.endTs !== undefined ? { endTs: options.endTs } : {}),
         },
-        context: {
-          ...pluginManager.getContext(),
-          market,
-          pair,
-          timeframe,
-          country: getCountrySetting(),
-        },
+        context: pluginManager.contextFor(aboutPair(market, pair, timeframe)),
       }) as Promise<Array<Candle>>
     },
     [pluginManager, clampForMarket],
@@ -1733,13 +1690,13 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
      * spot balances held under the same key.
      */
     (market: string, credentialId: string, scope?: string): Promise<void> => {
-      pluginManager.setContext({ market, country: getCountrySetting() })
       return loadBalances({
         read: () =>
-          pluginManager.execute('trading:balances', {
-            action: 'fetch',
-            credentialId,
-          }),
+          pluginManager.execute(
+            'trading:balances',
+            { action: 'fetch', credentialId },
+            { market },
+          ),
         scope: scope ?? credentialId,
         market,
         // A scope of its own means the futures side of a spot key.

@@ -5,13 +5,11 @@
  * active perpetual-futures venue.
  *
  * Each connector is invoked DIRECTLY rather than through
- * `pluginManager.execute`, for the reasons the prediction and instrument-search
- * fan-outs give: the manager's market context is shared mutable state that
- * concurrent calls fight over, and its resolver picks ONE winner per capability
- * — which is exactly what a matrix of venues is not. A venue's refusal is also
- * a fact the pane has to show ("KuCoin Futures needs the desktop app"), and a
- * resolver that fell through to another venue would hide it behind a column of
- * someone else's numbers.
+ * `pluginManager.execute`, as in the prediction and instrument-search fan-outs:
+ * its resolver picks ONE winner per capability, which is exactly what a matrix
+ * of venues is not. A venue's refusal is also a fact the pane has to show
+ * ("KuCoin Futures needs the desktop app"), and a resolver that fell through to
+ * another venue would hide it behind a column of someone else's numbers.
  *
  * No credentials anywhere. Funding is public data, so the scanners work on a
  * fresh install with nothing connected — which is what makes them worth putting

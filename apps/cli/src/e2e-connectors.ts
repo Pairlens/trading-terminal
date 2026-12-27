@@ -60,8 +60,8 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
 }
 
 async function checkMarket(market: string): Promise<Array<CheckResult>> {
-  const manager = await createConnector(market, COUNTRY)
-  manager.setContext({ market, pair: PAIR, timeframe: TIMEFRAME })
+  const manager = await createConnector(COUNTRY)
+  const about = { market, pair: PAIR, timeframe: TIMEFRAME }
 
   type CapabilityId = Parameters<typeof manager.subscribe>[0]
 
@@ -73,13 +73,18 @@ async function checkMarket(market: string): Promise<Array<CheckResult>> {
     return new Promise<T>((resolve, reject) => {
       let unsub: (() => void) | undefined
       try {
-        unsub = manager.subscribe(capability, { pair: PAIR }, (data) => {
-          const v = pick(data)
-          if (v !== null) {
-            unsub?.()
-            resolve(v)
-          }
-        })
+        unsub = manager.subscribe(
+          capability,
+          { pair: PAIR },
+          (data) => {
+            const v = pick(data)
+            if (v !== null) {
+              unsub?.()
+              resolve(v)
+            }
+          },
+          about,
+        )
       } catch (err) {
         reject(err instanceof Error ? err : new Error(String(err)))
       }
@@ -162,11 +167,11 @@ async function checkMarket(market: string): Promise<Array<CheckResult>> {
   // ── REST history backfill ──
   await time('history(rest)', async () => {
     const candles = (await withTimeout(
-      manager.execute('market-data:history', {
-        pair: PAIR,
-        timeframe: TIMEFRAME,
-        limit: 100,
-      }),
+      manager.execute(
+        'market-data:history',
+        { pair: PAIR, timeframe: TIMEFRAME, limit: 100 },
+        about,
+      ),
       TIMEOUT,
       'history',
     )) as Array<Candle>

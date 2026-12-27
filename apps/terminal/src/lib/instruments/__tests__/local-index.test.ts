@@ -125,9 +125,9 @@ const manager = {
       }),
     },
   ],
-  getContext: () => ({
+  contextFor: ({ market }: { market: string | null }) => ({
     pair: '',
-    market: 'jupiter',
+    market: market ?? '',
     timeframe: '1h',
     mode: 'paper' as const,
     country: '',

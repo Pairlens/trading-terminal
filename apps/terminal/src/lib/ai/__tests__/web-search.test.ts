@@ -25,7 +25,7 @@ function manager(connected: PluginInstance | null) {
   return {
     getPluginForCapability: (capability: string) =>
       capability === 'ai:web-search' ? connected : null,
-    getContext: () => CONTEXT,
+    contextFor: () => CONTEXT,
   } as unknown as PluginManager
 }
 

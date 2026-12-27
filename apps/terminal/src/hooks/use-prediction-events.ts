@@ -5,12 +5,10 @@
  * active prediction venue.
  *
  * Each connector is invoked DIRECTLY rather than through
- * `pluginManager.execute`. Two reasons, both the ones the instrument search
- * fan-out gives: the manager's market context is shared mutable state that
- * concurrent calls would fight over, and its resolver picks a single winner
- * per capability — which is exactly what a fan-out is not. A venue's failure
- * is also a fact the pane has to show ("Kalshi needs the desktop app"), and a
- * resolver that silently fell through to another venue would hide it.
+ * `pluginManager.execute`, whose resolver picks a single winner per capability
+ * — which is exactly what a fan-out is not. A venue's failure is also a fact
+ * the pane has to show ("Kalshi needs the desktop app"), and a resolver that
+ * silently fell through to another venue would hide it.
  */
 import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'

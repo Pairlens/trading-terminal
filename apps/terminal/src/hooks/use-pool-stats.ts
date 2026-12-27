@@ -4,13 +4,10 @@
  * The pool reads behind every on-chain pane: state, swaps, a chain's ranked
  * pools, its newly created ones, and chain-level activity.
  *
- * All five go through `pluginManager.execute('market-data:pool-stats', …)`
- * rather than a fan-out, because unlike a venue ladder there is exactly one
- * answer here: GeckoTerminal serves it, DexPaprika is the priority-6 fallback
- * the manager walks to when the first one throws, and that IS the behaviour we
- * want. The `market` param is passed explicitly on every call — the manager's
- * own context carries the terminal's current venue, which on a second chain
- * would silently resolve pools on Solana.
+ * All five go through `askPools` rather than a fan-out, because unlike a venue
+ * ladder there is exactly one answer here: GeckoTerminal serves it, DexPaprika
+ * is the priority-6 fallback the manager walks to when the first one throws,
+ * and that IS the behaviour we want.
  *
  * Cadences are set by GeckoTerminal's free tier (~30 requests a minute, shared
  * with the candle and ticker pollers a charted pair already runs). Pool state
@@ -30,6 +27,7 @@ import {
 } from '@pairlens/market-engine/errors'
 import { providerThrottledUntil } from '@pairlens/market-engine/provider-throttle'
 
+import type { PluginManager } from '@pairlens/plugin-system'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type {
   ChainPoolStats,
@@ -56,6 +54,19 @@ import {
   registerDisplayToken,
   useDisplayToken,
 } from '@/stores/token-directory-store'
+
+/** One question about the pools of a chain. */
+function askPools<T>(
+  pluginManager: PluginManager,
+  market: string | null | undefined,
+  params: { action: string } & Record<string, unknown>,
+): Promise<T | null> {
+  return pluginManager.execute(
+    'market-data:pool-stats',
+    { ...params, market },
+    { market: market ?? null },
+  ) as Promise<T | null>
+}
 
 /** Pool state moves with the price; a minute is well inside the budget. */
 const STATS_REFRESH_MS = 60_000
@@ -143,13 +154,12 @@ export function usePoolStats(
 
   const query = useQuery({
     queryKey: ['pool-stats', market, pairKey, poolAddress ?? null],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:pool-stats', {
+    queryFn: () =>
+      askPools<PoolStats>(pluginManager, market, {
         action: 'stats',
-        market,
         pair: pairKey,
         ...(poolAddress ? { poolAddress } : {}),
-      })) as PoolStats | null,
+      }),
     enabled: active,
     staleTime: STATS_REFRESH_MS,
     refetchInterval: STATS_REFRESH_MS,
@@ -318,14 +328,13 @@ export function usePoolTrades(
       minVolumeUsd,
       poolAddress ?? null,
     ],
-    queryFn: async () =>
-      (await pluginManager.execute('market-data:pool-stats', {
+    queryFn: () =>
+      askPools<Array<PoolTrade>>(pluginManager, market, {
         action: 'trades',
-        market,
         pair: pairKey,
         minVolumeUsd,
         ...(poolAddress ? { poolAddress } : {}),
-      })) as Array<PoolTrade> | null,
+      }),
     enabled: active,
     staleTime: TRADES_REFRESH_MS,
     refetchInterval: TRADES_REFRESH_MS,
@@ -480,13 +489,12 @@ export function usePoolListing(
   const [mountedAt] = useState(() => Date.now())
 
   const request = useCallback(
-    async (pages: number) =>
-      (await pluginManager.execute('market-data:pool-stats', {
+    (pages: number) =>
+      askPools<PoolListingResponse>(pluginManager, market, {
         action: 'pools',
-        market,
         ...(sort ? { sort } : {}),
         ...(pages > 1 ? { depth: pages } : {}),
-      })) as PoolListingResponse | null,
+      }),
     [pluginManager, market, sort],
   )
 
@@ -601,12 +609,11 @@ export function usePoolListings(
   const results = useQueries({
     queries: markets.map((market) => ({
       queryKey: ['pool-listing', market, 'volume', 1],
-      queryFn: async () =>
-        (await pluginManager.execute('market-data:pool-stats', {
+      queryFn: () =>
+        askPools<PoolListingResponse>(pluginManager, market, {
           action: 'pools',
-          market,
           sort: 'volume',
-        })) as PoolListingResponse | null,
+        }),
       enabled: active,
       staleTime: LISTING_REFRESH_MS,
       refetchInterval: LISTING_REFRESH_MS,
@@ -686,13 +693,11 @@ export function useNewPools(
     queryFn: async () => {
       const settled = await Promise.allSettled(
         markets.map(async (market) => {
-          const response = (await pluginManager.execute(
-            'market-data:pool-stats',
-            // `market` explicitly, as everywhere in this file: the manager's
-            // own context carries the terminal's current venue, which for a
-            // discovery tab is whatever pair happens to be charted.
-            { action: 'new-pools', market },
-          )) as PoolListingResponse | null
+          const response = await askPools<PoolListingResponse>(
+            pluginManager,
+            market,
+            { action: 'new-pools' },
+          )
           return (response?.pools ?? []).map((pool): NewPoolRow => ({
             market,
             pool,
@@ -798,16 +803,19 @@ export function useChainStats(
     queries: markets.map((market) => ({
       queryKey: ['chain-stats', market],
       queryFn: async () => {
-        const rows = (await pluginManager.execute('market-data:pool-stats', {
-          action: 'networks',
+        const rows = await askPools<Array<ChainPoolStats>>(
+          pluginManager,
           market,
-          markets: [market],
-          displayNames: { [market]: displayNames[market] ?? market },
-          // Not part of the query key: priority is about who is waiting, not
-          // about what comes back, and keying on it would split one chain's
-          // row into two queries the moment the selection moved.
-          priority: market === leadMarket ? 'normal' : 'low',
-        })) as Array<ChainPoolStats> | null
+          {
+            action: 'networks',
+            markets: [market],
+            displayNames: { [market]: displayNames[market] ?? market },
+            // Not part of the query key: priority is about who is waiting, not
+            // about what comes back, and keying on it would split one chain's
+            // row into two queries the moment the selection moved.
+            priority: market === leadMarket ? 'normal' : 'low',
+          },
+        )
         return rows ?? []
       },
       enabled: active,

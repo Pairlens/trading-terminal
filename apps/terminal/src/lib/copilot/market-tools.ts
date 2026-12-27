@@ -559,18 +559,19 @@ export function buildMarketTools(deps: CopilotToolDeps) {
           ''
         ).toLowerCase()
         try {
-          deps.pluginManager.setContext({ market: market || undefined })
           let page: unknown
           try {
             page = await deps.pluginManager.execute(
               'market-data:discovery:search',
               { query: args.query },
+              { market },
             )
           } catch {
-            page = await deps.pluginManager.execute('market-data:discovery', {
-              q: args.query,
-              limit: 25,
-            })
+            page = await deps.pluginManager.execute(
+              'market-data:discovery',
+              { q: args.query, limit: 25 },
+              { market },
+            )
           }
           const items =
             (page as { items?: Array<Record<string, unknown>> })?.items ?? []

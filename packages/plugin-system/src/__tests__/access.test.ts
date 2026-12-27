@@ -66,7 +66,7 @@ describe('getCapabilityAccess', () => {
   let manager: PluginManager
 
   beforeEach(() => {
-    manager = new PluginManager({ market: 'okx' })
+    manager = new PluginManager()
   })
 
   it('returns unavailable when no plugin exists', () => {

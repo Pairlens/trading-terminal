@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query'
 import type { OptionsSummary } from '@pairlens/shared/instrument-types'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { answererKey } from '@/lib/plugins/answering'
-import { getCountrySetting } from '@/lib/region-settings'
 
 const FIVE_MINUTES = 5 * 60_000
 
@@ -26,7 +25,7 @@ export function useOptionsSummary(coin: string): OptionsRead {
     provider!.execute({
       capability: 'market-data:options',
       params,
-      context: { ...pluginManager.getContext(), country: getCountrySetting() },
+      context: pluginManager.contextFor({ market: null }),
     })
 
   const { data: coins } = useQuery({

@@ -19,6 +19,7 @@ import type { ReactNode } from 'react'
 import type { CapabilityId } from '@pairlens/plugin-system'
 
 import { toast } from '@/lib/messages'
+import { pluginQuestion } from '@/lib/plugins/plugin-question'
 
 type PluginHostProviderProps = {
   paneType: string
@@ -73,9 +74,13 @@ export function PluginHostProvider({
   const executeCapability = useCallback(
     (capability: CapabilityId, params: Record<string, unknown>) => {
       if (isPluginTradingWrite(capability, params)) assertTradingReady()
-      return pluginManager.execute(capability, params)
+      return pluginManager.execute(
+        capability,
+        params,
+        pluginQuestion(params, pair),
+      )
     },
-    [pluginManager],
+    [pluginManager, pair],
   )
 
   // Subscribe to a streaming capability
@@ -84,8 +89,14 @@ export function PluginHostProvider({
       capability: CapabilityId,
       params: Record<string, unknown>,
       callback: (data: unknown) => void,
-    ) => pluginManager.subscribe(capability, params, callback),
-    [pluginManager],
+    ) =>
+      pluginManager.subscribe(
+        capability,
+        params,
+        callback,
+        pluginQuestion(params, pair),
+      ),
+    [pluginManager, pair],
   )
 
   // Navigation
@@ -165,10 +176,11 @@ export function PluginHostProvider({
       const target = pluginManager
         .getInstalledPlugins()
         .find((p) => p.manifest.id === targetPluginId)
-      const own = target?.manifest.capabilities[0]?.id
+      const own = target?.manifest.capabilities[0]
       if (target && !own) return null
       const access = pluginManager.getCapabilityAccess(
-        own ?? 'market-data:discovery',
+        own?.id ?? 'market-data:discovery',
+        own?.markets.find((market) => market !== '*'),
       )
       return access.currentAccessLevel ?? null
     },
