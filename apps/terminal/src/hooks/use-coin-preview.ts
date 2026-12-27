@@ -54,11 +54,15 @@ export function coinChartQuery(
   return queryOptions({
     queryKey: ['launchpad-chart', chain, address],
     queryFn: async (): Promise<LaunchpadChart | null> => {
-      const result = await pluginManager.execute('market-data:launchpad', {
-        action: 'chart',
-        address,
-        createdAt,
-      })
+      const result = await pluginManager.execute(
+        'market-data:launchpad',
+        {
+          action: 'chart',
+          address,
+          createdAt,
+        },
+        { market: null },
+      )
       return (result as LaunchpadChart | null) ?? null
     },
     staleTime: CHART_REFRESH_MS / 2,
@@ -112,10 +116,14 @@ export function useLegendHolders(
     queryKey: ['launchpad-holders', addresses.join(',')],
     enabled,
     queryFn: async (): Promise<Record<string, LaunchpadHolders>> => {
-      const result = await pluginManager.execute('market-data:launchpad', {
-        action: 'audits',
-        addresses,
-      })
+      const result = await pluginManager.execute(
+        'market-data:launchpad',
+        {
+          action: 'audits',
+          addresses,
+        },
+        { market: null },
+      )
       return (result as Record<string, LaunchpadHolders> | null) ?? {}
     },
     staleTime: HOLDERS_STALE_MS,

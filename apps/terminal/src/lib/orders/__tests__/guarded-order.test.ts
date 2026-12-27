@@ -26,7 +26,6 @@ let sent: Array<Record<string, unknown>> = []
 let lossesCounted = Promise.resolve()
 const place = createGuardedOrder(
   {
-    setContext: () => {},
     execute: async (_, params) => {
       sent.push(params)
       return { success: true, orderId: '1' }

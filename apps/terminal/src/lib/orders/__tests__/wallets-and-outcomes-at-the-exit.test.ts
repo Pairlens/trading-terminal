@@ -335,10 +335,11 @@ describe('prediction markets', () => {
   test('polymarket', async () => {
     const market = 'polymarket'
     // Somebody opens the event, which is what teaches the app its outcomes.
-    app.setContext({ market, pair: '' })
-    const found = (await app.execute('market-data:discovery:search', {
-      query: 'btc',
-    })) as { items: Array<{ symbol: string; outcome: string }> }
+    const found = (await app.execute(
+      'market-data:discovery:search',
+      { query: 'btc' },
+      { market },
+    )) as { items: Array<{ symbol: string; outcome: string }> }
     const pairOf = (outcome: string) =>
       found.items.find((item) => item.outcome === outcome)!.symbol
 

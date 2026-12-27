@@ -24,6 +24,7 @@ export function useSymbolLogo(
       const result = (await pluginManager.execute(
         'market-data:symbol-logo',
         params,
+        { market: null },
       )) as { url: string | null }
       // Without the server's own name in it: the same profile may talk to
       // another App Server the next time, and a build without one knows

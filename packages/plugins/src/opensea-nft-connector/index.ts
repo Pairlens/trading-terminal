@@ -105,13 +105,7 @@ function readNumber(value: unknown): number | undefined {
   return undefined
 }
 
-/**
- * The chain an action is for.
- *
- * `params.market` first, and this is not a nicety: the manager's shared context
- * carries the terminal's own current venue, which for an NFT board open on Base
- * while the chart sits on an Ethereum collection is the wrong chain entirely.
- */
+/** The chain an action is for: the one it names, or the one the call is about. */
 function chainOf(params: PluginExecuteParams): NftChain | undefined {
   const raw =
     readString(params.params['market']) ?? readString(params.context.market)

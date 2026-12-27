@@ -14,21 +14,17 @@ export async function signals(args: {
   country: string
   lookback: number
 }): Promise<void> {
-  const manager = await createConnector(args.market, args.country)
-  manager.setContext({
-    market: args.market,
-    pair: args.pair,
-    timeframe: args.timeframe,
-  })
+  const manager = await createConnector(args.country)
+  const { market, pair, timeframe } = args
 
-  const candles = (await manager.execute('market-data:history', {
-    pair: args.pair,
-    timeframe: args.timeframe,
-    limit: 300,
-  })) as Array<Candle>
+  const candles = (await manager.execute(
+    'market-data:history',
+    { pair, timeframe, limit: 300 },
+    { market, pair, timeframe },
+  )) as Array<Candle>
 
   console.log(
-    `Loaded ${candles.length} candles for ${args.pair} (${args.timeframe}) on ${args.market.toUpperCase()}`,
+    `Loaded ${candles.length} candles for ${pair} (${timeframe}) on ${market.toUpperCase()}`,
   )
 
   // Current signal

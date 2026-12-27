@@ -66,9 +66,7 @@ export function createDexscreenerDataProviderPlugin(
     const { capability, params: p, context } = params
     if (capability !== 'market-data:pool-stats') return null
 
-    // `params.market` FIRST, as in the sibling providers: the manager's context
-    // carries the terminal's own current venue, which for a pool pane on a
-    // second chain is a different chain entirely.
+    // `params.market` first, as in the sibling providers.
     const market = String(p['market'] ?? context.market ?? '')
     const action = String(p['action'] ?? 'stats') as PoolStatsAction
 

@@ -450,11 +450,15 @@ async function identify(
 
   if (cls === 'dex' || cls === 'memecoin') {
     const coin = (await within(
-      deps.pluginManager.execute('market-data:launchpad', {
-        action: 'token',
-        address: baseOf(subject),
-        market,
-      }),
+      deps.pluginManager.execute(
+        'market-data:launchpad',
+        {
+          action: 'token',
+          address: baseOf(subject),
+          market,
+        },
+        { market },
+      ),
     )) as LaunchpadToken | null
     if (!coin?.symbol) return none
     const { iconUrl: _icon, decimals: _decimals, history, ...rest } = coin

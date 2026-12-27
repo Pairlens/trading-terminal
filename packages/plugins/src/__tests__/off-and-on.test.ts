@@ -65,11 +65,11 @@ describe('an exchange switched off and on', () => {
         mode: 'live',
         country: 'AR',
       }
-      const manager = new PluginManager({ market, country: 'AR' })
+      const manager = new PluginManager({ country: () => 'AR' })
       await manager.installPlugin(manifest, factory)
       const read = () =>
         manager
-          .execute('trading:balances', { credentialId: 'account' })
+          .execute('trading:balances', { credentialId: 'account' }, { market })
           .then(() => 'answered', String)
 
       await manager.activatePlugin(manifest.id, config)

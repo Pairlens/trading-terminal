@@ -4,7 +4,10 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from 'next-themes'
 
-import { parseInstrumentRef } from '@pairlens/shared/market-ref'
+import {
+  parseInstrumentRef,
+  parseMarketRefPath,
+} from '@pairlens/shared/market-ref'
 import { rankItems } from './fuzzy'
 import { buildMarketResults } from './market-results'
 import { useSourceNames } from './search-sources'
@@ -39,6 +42,7 @@ import { useThemePluginContext } from '@/hooks/use-theme-plugin'
 import { HOUSE_THEME_COLORS } from '@/lib/theme/house-theme'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { usePairlens } from '@/lib/pairlens-provider'
+import { aboutPair } from '@/lib/pairs'
 import { toggleFullscreen } from '@/lib/fullscreen'
 import { hostedAiEnabled } from '@/lib/hosted-ai'
 import { getLockConfig } from '@/lib/security/lock-config'
@@ -898,8 +902,15 @@ export function useOmniSearchResults(
           icon: cmd.icon ?? 'Terminal',
           shortcut: cmd.shortcut,
           keywords: [plugin.manifest.name, cmd.id],
-          execute: () =>
-            plugin.executeCommand?.(cmd.id, pluginManager.getContext()),
+          execute: () => {
+            const here = parseMarketRefPath(window.location.pathname)
+            plugin.executeCommand?.(
+              cmd.id,
+              pluginManager.contextFor(
+                here ? aboutPair(here.market, here.id) : { market: null },
+              ),
+            )
+          },
         })
       }
     }

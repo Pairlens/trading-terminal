@@ -87,9 +87,8 @@ export const coingeckoNftManifest: PluginManifest = {
     {
       id: 'market-data:nft',
       singleton: false,
-      // Wildcard for the same reason OpenSea's is: the manager resolves on
-      // the terminal's current venue, and the chain this provider is being
-      // asked about travels in `params.market`.
+      // Wildcard for the same reason OpenSea's is: some questions name no
+      // chain at all.
       markets: ['*'],
       // One behind OpenSea. This is the provider of last resort, not a peer.
       priority: 6,

@@ -41,8 +41,8 @@ function lister(
   } as unknown as PluginInstance
 }
 
-async function onSolana(...plugins: Array<PluginInstance>) {
-  const manager = new PluginManager({ market: 'jupiter' })
+async function asking(...plugins: Array<PluginInstance>) {
+  const manager = new PluginManager()
   for (const plugin of plugins) {
     await manager.installPlugin(plugin.manifest, () => plugin)
     await manager.activatePlugin(plugin.manifest.id, {})
@@ -53,8 +53,8 @@ async function onSolana(...plugins: Array<PluginInstance>) {
 }
 
 describe('askCatalog', () => {
-  test('a Solana token on the chart does not make the catalog Solana', async () => {
-    const ask = await onSolana(
+  test('a question about every market is not for the connector of one chain', async () => {
+    const ask = await asking(
       lister('jupiter', ['jupiter'], 1),
       lister('catalog', ['*'], 99),
     )
@@ -63,7 +63,7 @@ describe('askCatalog', () => {
   })
 
   test('a question that names the chain is the chain connector to answer', async () => {
-    const ask = await onSolana(
+    const ask = await asking(
       lister('jupiter', ['jupiter'], 1),
       lister('catalog', ['*'], 99),
     )
@@ -72,7 +72,7 @@ describe('askCatalog', () => {
   })
 
   test('the next one answers when the first is down', async () => {
-    const ask = await onSolana(
+    const ask = await asking(
       lister('cloud', ['*'], 5, true),
       lister('catalog', ['*'], 99),
     )
@@ -80,7 +80,7 @@ describe('askCatalog', () => {
   })
 
   test('says why the first one failed when all of them did', async () => {
-    const ask = await onSolana(
+    const ask = await asking(
       lister('cloud', ['*'], 5, true),
       lister('catalog', ['*'], 99, true),
     )

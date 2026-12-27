@@ -95,7 +95,7 @@ export function useBulkTickers(): BulkTickers {
         const answer = (await plugin.execute({
           capability: 'market-data:ticker-snapshot',
           params: {},
-          context: pluginManager.getContext(),
+          context: pluginManager.contextFor({ market: null }),
         })) as BulkTickersResponse
         if (!Array.isArray(answer?.tickers)) throw new Error('No quotes')
         return answer

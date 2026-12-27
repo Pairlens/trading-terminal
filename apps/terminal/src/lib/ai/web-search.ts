@@ -14,7 +14,7 @@ import type { WebSearchRequest } from '@pairlens/shared/plugin-types'
 import type { AiProviderSource } from './preferred-provider'
 
 type WebSearchSource = Pick<AiProviderSource, 'getPluginForCapability'> &
-  Pick<PluginManager, 'getContext'>
+  Pick<PluginManager, 'contextFor'>
 
 export type WebSearch = {
   provider: PluginInstance
@@ -42,7 +42,7 @@ export function resolveWebSearch(
         connected.execute({
           capability: 'ai:web-search',
           params: request,
-          context: manager.getContext(),
+          context: manager.contextFor({ market: null }),
         }),
       readPages:
         connected.readPages &&

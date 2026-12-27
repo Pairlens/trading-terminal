@@ -3,18 +3,16 @@
 /**
  * A question to the instrument catalog, asked of the catalog.
  *
- * `PluginManager.execute` routes by the market the terminal is on, which is
- * right for a price and wrong for a list of everything there is: an on-chain
- * connector serves `market-data:discovery` for its own chain, so with a Solana
- * token on the chart it answered this question with its two hundred tokens.
- * The phone's Featured list came back empty, sectors had no members, and a
- * session started on that chart had them for its whole search index.
- *
- * So the market comes from the question. A caller that names one still gets
- * the connector that names it back; nobody else does.
+ * The market comes from the question and from nowhere else. An on-chain
+ * connector serves `market-data:discovery` for its own chain, so when this was
+ * asked about the market on the chart, a Solana token there answered with its
+ * two hundred tokens. The phone's Featured list came back empty, sectors had no
+ * members, and a session started on that chart had them for its whole search
+ * index.
  */
 import type { InstrumentPage } from '@pairlens/shared/instrument-types'
 import type {
+  CallScope,
   PluginContext,
   PluginInstance,
 } from '@pairlens/plugin-system/types'
@@ -25,7 +23,7 @@ export type CatalogManager = {
     capability: 'market-data:discovery',
     market: string,
   ) => Array<Pick<PluginInstance, 'execute'>>
-  getContext: () => PluginContext
+  contextFor: (scope: CallScope) => PluginContext
 }
 
 export async function askCatalog(
@@ -41,7 +39,7 @@ export async function askCatalog(
       return (await plugin.execute({
         capability: 'market-data:discovery',
         params,
-        context: { ...manager.getContext(), market },
+        context: manager.contextFor({ market }),
       })) as InstrumentPage
     } catch (err) {
       if (index === 0) refusal = err

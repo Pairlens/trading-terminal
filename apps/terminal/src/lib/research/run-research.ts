@@ -45,7 +45,7 @@ import type {
   InferenceStreamEvent,
   WebSearchResult,
 } from '@pairlens/shared/plugin-types'
-import type { PluginInstance } from '@pairlens/plugin-system'
+import type { PluginContext, PluginInstance } from '@pairlens/plugin-system'
 import type { LanguageModel, ModelMessage } from 'ai'
 import type { AskInstrument, ResearchAsk } from './ask'
 import type { ReportDraft } from './draft'
@@ -247,7 +247,7 @@ export async function runResearch({
     const written = model
       ? await write(model, ai.effort, instructions, messages, abortSignal)
       : await writeThroughPlugin(ai.provider, instructions, messages, {
-          context: deps.pluginManager.getContext(),
+          context: deps.pluginManager.contextFor({ market: null }),
           abortSignal,
         })
     if (!written.trim())
@@ -520,7 +520,7 @@ export function writeThroughPlugin(
     context,
     abortSignal,
   }: {
-    context: ReturnType<AssistantDeps['pluginManager']['getContext']>
+    context: PluginContext
     abortSignal?: AbortSignal
   },
 ): Promise<string> {

@@ -4,6 +4,7 @@ import {
   isTokenAddress,
   normalizeInstrumentId,
 } from '@pairlens/shared/market-ref'
+import type { CallScope } from '@pairlens/plugin-system'
 
 /**
  * Normalize a user/route-supplied pair key to the canonical BASE-QUOTE form
@@ -156,4 +157,13 @@ export function assetClassFor(pair: string): string | undefined {
   if (isNftPairKey(pair)) return 'nft'
   if (isDexPairKey(pair)) return 'dex'
   return undefined
+}
+
+/** What a question about one pair says about itself, for the plugin manager. */
+export function aboutPair(
+  market: string,
+  pair: string,
+  timeframe?: string,
+): CallScope {
+  return { market, pair, timeframe, assetClass: assetClassFor(pair) }
 }

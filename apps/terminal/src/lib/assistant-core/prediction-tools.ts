@@ -14,11 +14,10 @@
 // is what "is there a market on X" means anywhere else.
 //
 // Venues are addressed DIRECTLY rather than through `pluginManager.execute`,
-// for the reasons the events browser states: the manager's market context
-// is shared mutable state that concurrent calls fight over, its resolver
-// picks one winner per capability where a fan-out wants all of them, and a
-// venue's own refusal ("Kalshi needs the desktop app") is a fact the user
-// has to be told rather than one to hide behind a fallback.
+// for the reasons the events browser states: its resolver picks one winner
+// per capability where a fan-out wants all of them, and a venue's own refusal
+// ("Kalshi needs the desktop app") is a fact the user has to be told rather
+// than one to hide behind a fallback.
 //
 // Nothing throws. A throw ends the turn, so every failure leaves as data.
 

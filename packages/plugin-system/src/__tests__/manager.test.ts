@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test'
 import { PluginManager } from '../manager.ts'
 import type {
+  CallScope,
   CapabilityId,
   PluginExecuteParams,
   PluginInstance,
@@ -12,6 +13,8 @@ import type {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+const OKX: CallScope = { market: 'okx' }
 
 function makeManifest(
   id: string,
@@ -61,43 +64,40 @@ describe('PluginManager', () => {
   let manager: PluginManager
 
   beforeEach(() => {
-    manager = new PluginManager({
-      market: 'okx',
-      pair: 'BTC-USDT',
-      timeframe: '1h',
-      mode: 'paper',
-    })
+    manager = new PluginManager()
   })
 
   // -------------------------------------------------------------------------
-  // Context management
+  // What a call is about
   // -------------------------------------------------------------------------
 
-  describe('context management', () => {
-    it('returns a copy of the initial context', () => {
-      const ctx = manager.getContext()
-      expect(ctx.market).toBe('okx')
-      expect(ctx.pair).toBe('BTC-USDT')
-      expect(ctx.mode).toBe('paper')
+  describe('what a call is about', () => {
+    it('fills in what the call did not say', () => {
+      expect(manager.contextFor({ market: 'okx', pair: 'BTC-USDT' })).toEqual({
+        market: 'okx',
+        pair: 'BTC-USDT',
+        timeframe: '1h',
+        mode: 'paper',
+        country: '',
+        assetClass: undefined,
+      })
+      expect(manager.contextFor({ market: null }).market).toBe('')
     })
 
-    it('merges partial context updates', () => {
-      manager.setContext({ pair: 'ETH-USDT' })
-      const ctx = manager.getContext()
-      expect(ctx.pair).toBe('ETH-USDT')
-      expect(ctx.market).toBe('okx') // unchanged
-    })
-
-    it('getContext returns a snapshot, not a live reference', () => {
-      const ctx1 = manager.getContext()
-      manager.setContext({ pair: 'ETH-USDT' })
-      expect(ctx1.pair).toBe('BTC-USDT') // original snapshot unchanged
+    // An empty country is read as "nothing is restricted here", so it has to
+    // be the one of this moment and not of when the manager was made.
+    it('asks for the country with every call', () => {
+      let country = ''
+      const asking = new PluginManager({ country: () => country })
+      expect(asking.contextFor(OKX).country).toBe('')
+      country = 'US'
+      expect(asking.contextFor(OKX).country).toBe('US')
     })
 
     // An on-chain chart asked for 'dex', the class stayed, and from then on
     // reading an exchange account or cancelling an order there had no plugin.
-    it('forgets the class of a call when the call is over', async () => {
-      const seen: Array<string | undefined> = []
+    it('is forgotten when the call is over', async () => {
+      const seen: Array<unknown> = []
       const add = async (id: string, assetClass: string, markets: string) => {
         await manager.installPlugin(
           {
@@ -106,8 +106,8 @@ describe('PluginManager', () => {
           },
           (m) =>
             makeInstance(m, {
-              execute: async ({ context }) => {
-                seen.push(context.assetClass)
+              execute: async ({ context: { pair, assetClass: cls } }) => {
+                seen.push([pair, cls])
                 return m.id
               },
               subscribe: (_, tell) => {
@@ -120,22 +120,42 @@ describe('PluginManager', () => {
       }
       await add('exchange', 'crypto-spot', 'okx')
       await add('chain', 'dex', 'jupiter')
-      const ask = (scope?: { assetClass?: string }) =>
-        manager.execute('trading:orders', {}, scope)
-      const listen = (scope?: { assetClass?: string }) => {
+      const listen = (scope: CallScope) => {
         const heard = mock()
         manager.subscribe('trading:orders', {}, heard, scope)()
         return heard.mock.calls
       }
 
-      manager.setContext({ market: 'jupiter' })
-      expect(await ask({ assetClass: 'dex' })).toBe('chain')
-      expect(listen({ assetClass: 'dex' })).toEqual([['chain']])
+      const token = { market: 'jupiter', pair: 'BONK-USDC', assetClass: 'dex' }
+      expect(await manager.execute('trading:orders', {}, token)).toBe('chain')
+      expect(listen(token)).toEqual([['chain']])
 
-      manager.setContext({ market: 'okx' })
-      expect(await ask()).toBe('exchange')
-      expect(listen()).toEqual([['exchange']])
-      expect(seen).toEqual(['dex', undefined])
+      expect(await manager.execute('trading:orders', {}, OKX)).toBe('exchange')
+      expect(listen(OKX)).toEqual([['exchange']])
+      expect(seen).toEqual([
+        ['BONK-USDC', 'dex'],
+        ['', undefined],
+      ])
+    })
+
+    it('goes to whoever serves its market', async () => {
+      for (const market of ['okx', 'binance']) {
+        await manager.installPlugin(
+          makeManifest(market, 'market-data:discovery', [market]),
+          (m) => makeInstance(m),
+        )
+        await manager.activatePlugin(market, {})
+      }
+      const ask = (market: string | null) =>
+        manager.execute('market-data:discovery', {}, { market })
+
+      expect(await ask('okx')).toEqual({ source: 'okx' })
+      expect(await ask('binance')).toEqual({ source: 'binance' })
+      // About none of them: nobody who names a market answers.
+      await expect(ask(null)).rejects.toThrow('No active plugin')
+      expect(manager.getPluginsForCapability('market-data:discovery')).toEqual(
+        [],
+      )
     })
   })
 
@@ -239,7 +259,7 @@ describe('PluginManager', () => {
       await manager.deactivatePlugin('plugin-a')
       await manager.activatePlugin('plugin-a', { key: 'new' })
 
-      expect(await manager.execute('market-data:discovery', {})).toBe(
+      expect(await manager.execute('market-data:discovery', {}, OKX)).toBe(
         'answered',
       )
       expect(built.map((plugin) => plugin.config)).toEqual([
@@ -343,13 +363,13 @@ describe('PluginManager', () => {
       await manager.installPlugin(manifest, (m) => makeInstance(m))
       await manager.activatePlugin('plugin-a', {})
 
-      const result = await manager.execute('market-data:discovery', {})
+      const result = await manager.execute('market-data:discovery', {}, OKX)
       expect(result).toEqual({ source: 'plugin-a' })
     })
 
     it('throws when no active plugin exists for the capability', async () => {
       await expect(
-        manager.execute('market-data:discovery', {}),
+        manager.execute('market-data:discovery', {}, OKX),
       ).rejects.toThrow(
         "No active plugin found for capability 'market-data:discovery'",
       )
@@ -381,7 +401,7 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-a', {})
       await manager.activatePlugin('plugin-b', {})
 
-      const result = await manager.execute('market-data:discovery', {})
+      const result = await manager.execute('market-data:discovery', {}, OKX)
       expect(result).toEqual({ source: 'plugin-b' })
     })
 
@@ -402,7 +422,7 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-b', {})
 
       await expect(
-        manager.execute('market-data:discovery', {}),
+        manager.execute('market-data:discovery', {}, OKX),
       ).rejects.toThrow('All candidates for capability')
     })
 
@@ -437,7 +457,7 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-a', {})
       await manager.activatePlugin('plugin-b', {})
 
-      const err = await manager.execute('market-data:discovery', {}).then(
+      const err = await manager.execute('market-data:discovery', {}, OKX).then(
         () => null,
         (e: unknown) => e,
       )
@@ -469,7 +489,7 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-b', {})
 
       await expect(
-        manager.execute('market-data:discovery', {}),
+        manager.execute('market-data:discovery', {}, OKX),
       ).rejects.toThrow('the reason worth reading')
     })
 
@@ -491,7 +511,7 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-a', {})
       await manager.activatePlugin('plugin-b', {})
 
-      await expect(manager.execute('trading:orders', {})).rejects.toThrow(
+      await expect(manager.execute('trading:orders', {}, OKX)).rejects.toThrow(
         'order placement timed out',
       )
       expect(fallbackExecute).not.toHaveBeenCalled()
@@ -502,7 +522,7 @@ describe('PluginManager', () => {
       await manager.installPlugin(mA, (m) => makeInstance(m))
       await manager.activatePlugin('plugin-a', {})
 
-      const result = await manager.execute('trading:orders', {})
+      const result = await manager.execute('trading:orders', {}, OKX)
       expect(result).toEqual({ source: 'plugin-a' })
     })
 
@@ -526,9 +546,9 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-a', {})
       await manager.activatePlugin('plugin-b', {})
 
-      await expect(manager.execute('notification:channel', {})).rejects.toThrow(
-        'notification send failed',
-      )
+      await expect(
+        manager.execute('notification:channel', {}, OKX),
+      ).rejects.toThrow('notification send failed')
       expect(fallbackExecute).not.toHaveBeenCalled()
     })
 
@@ -547,65 +567,8 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-a', {})
       await manager.activatePlugin('plugin-b', {})
 
-      const result = await manager.execute('market-data:history', {})
+      const result = await manager.execute('market-data:history', {}, OKX)
       expect(result).toEqual({ source: 'plugin-b' })
-    })
-
-    it('passes the current context to the execute call', async () => {
-      let capturedContext: unknown = null
-      const manifest = makeManifest('plugin-a')
-      await manager.installPlugin(manifest, (m) =>
-        makeInstance(m, {
-          execute: async (p) => {
-            capturedContext = p.context
-            return {}
-          },
-        }),
-      )
-      await manager.activatePlugin('plugin-a', {})
-
-      manager.setContext({ pair: 'ETH-USDT' })
-      await manager.execute('market-data:discovery', {})
-
-      expect((capturedContext as { pair: string }).pair).toBe('ETH-USDT')
-    })
-  })
-
-  // -------------------------------------------------------------------------
-  // Context-driven re-resolution
-  // -------------------------------------------------------------------------
-
-  describe('context-driven re-resolution', () => {
-    it('re-resolves to a different plugin when market context changes', async () => {
-      // plugin-okx only handles okx, plugin-binance only handles binance
-      const mOkx = makeManifest(
-        'plugin-okx',
-        'market-data:discovery',
-        ['okx'],
-        10,
-      )
-      const mBinance = makeManifest(
-        'plugin-binance',
-        'market-data:discovery',
-        ['binance'],
-        10,
-      )
-
-      await manager.installPlugin(mOkx, (m) => makeInstance(m))
-      await manager.installPlugin(mBinance, (m) => makeInstance(m))
-      await manager.activatePlugin('plugin-okx', {})
-      await manager.activatePlugin('plugin-binance', {})
-
-      // manager was initialized with market: 'okx'
-      const resultOkx = await manager.execute('market-data:discovery', {})
-      expect((resultOkx as { source: string }).source).toBe('plugin-okx')
-
-      // Switch market context
-      manager.setContext({ market: 'binance' })
-      const resultBinance = await manager.execute('market-data:discovery', {})
-      expect((resultBinance as { source: string }).source).toBe(
-        'plugin-binance',
-      )
     })
   })
 
@@ -628,9 +591,14 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-a', {})
 
       const received: Array<unknown> = []
-      const unsub = manager.subscribe('market-data:discovery', {}, (data) => {
-        received.push(data)
-      })
+      const unsub = manager.subscribe(
+        'market-data:discovery',
+        {},
+        (data) => {
+          received.push(data)
+        },
+        OKX,
+      )
 
       expect(received).toEqual([{ tick: 1 }])
 
@@ -658,8 +626,11 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-b', {})
 
       const received: Array<unknown> = []
-      manager.subscribe('market-data:discovery', {}, (data) =>
-        received.push(data),
+      manager.subscribe(
+        'market-data:discovery',
+        {},
+        (data) => received.push(data),
+        OKX,
       )
 
       expect(received).toEqual([{ source: 'plugin-b' }])
@@ -673,13 +644,13 @@ describe('PluginManager', () => {
       await manager.activatePlugin('plugin-a', {})
 
       expect(() =>
-        manager.subscribe('market-data:discovery', {}, () => undefined),
+        manager.subscribe('market-data:discovery', {}, () => undefined, OKX),
       ).toThrow('No active plugin with streaming support')
     })
 
     it('throws when no active plugin is found for the capability', () => {
       expect(() =>
-        manager.subscribe('market-data:discovery', {}, () => undefined),
+        manager.subscribe('market-data:discovery', {}, () => undefined, OKX),
       ).toThrow("No active plugin found for capability 'market-data:discovery'")
     })
   })
@@ -720,7 +691,7 @@ describe('PluginManager', () => {
 
       manager.pinPlugin('market-data:discovery', 'okx', 'p-low')
 
-      const result = await manager.execute('market-data:discovery', {})
+      const result = await manager.execute('market-data:discovery', {}, OKX)
       expect((result as { source: string }).source).toBe('p-low')
     })
 
@@ -736,7 +707,7 @@ describe('PluginManager', () => {
       manager.pinPlugin('market-data:discovery', 'okx', 'p-low')
       manager.unpinPlugin('market-data:discovery', 'okx')
 
-      const result = await manager.execute('market-data:discovery', {})
+      const result = await manager.execute('market-data:discovery', {}, OKX)
       expect((result as { source: string }).source).toBe('p-high')
     })
 
@@ -757,14 +728,14 @@ describe('PluginManager', () => {
       await manager.uninstallPlugin('p-low')
 
       // The pin no longer resolves while the plugin is gone…
-      const whileGone = await manager.execute('market-data:discovery', {})
+      const whileGone = await manager.execute('market-data:discovery', {}, OKX)
       expect((whileGone as { source: string }).source).toBe('p-high')
       // …but it survives, so reinstalling restores the user's choice.
       expect(manager.isPinned('market-data:discovery', 'okx')).toBe('p-low')
 
       await manager.installPlugin(mLow, (m) => makeInstance(m))
       await manager.activatePlugin('p-low', {})
-      const result = await manager.execute('market-data:discovery', {})
+      const result = await manager.execute('market-data:discovery', {}, OKX)
       expect((result as { source: string }).source).toBe('p-low')
     })
   })

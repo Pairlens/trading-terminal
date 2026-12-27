@@ -82,7 +82,7 @@ describe('the price of an exchange that does not answer', () => {
   for (const [market, pair] of NOT_CHAINS) {
     it(`${market} fails with its own error, and no pool is asked`, async () => {
       const seen = watchFetch()
-      const manager = new PluginManager({ market, pair })
+      const manager = new PluginManager()
       await manager.installPlugin(exchange(market), (manifest) => ({
         manifest,
         status: 'installed',
@@ -96,11 +96,11 @@ describe('the price of an exchange that does not answer', () => {
       }
 
       await expect(
-        manager.execute('market-data:history', {
-          pair,
-          timeframe: '1h',
-          limit: 10,
-        }),
+        manager.execute(
+          'market-data:history',
+          { pair, timeframe: '1h', limit: 10 },
+          { market, pair },
+        ),
       ).rejects.toThrow('451 from the exchange')
       expect(seen.urls).toEqual([])
     })
@@ -114,10 +114,10 @@ describe('the price of an exchange that does not answer', () => {
       it(`${manifest.id} opens no ${capability} stream for it`, () => {
         const seen = watchFetch()
         const plugin = factory(manifest)
-        const context = new PluginManager({
+        const context = new PluginManager().contextFor({
           market: 'okx',
           pair: 'BTC-USDT',
-        }).getContext()
+        })
         expect(() =>
           plugin.subscribe?.(
             { capability, params: { pair: 'BTC-USDT' }, context },
@@ -131,10 +131,10 @@ describe('the price of an exchange that does not answer', () => {
     it(`${manifest.id} still answers for a chain`, async () => {
       const seen = watchFetch()
       const plugin = factory(manifest)
-      const context = new PluginManager({
+      const context = new PluginManager().contextFor({
         market: 'base',
         pair: 'WETH-USDC',
-      }).getContext()
+      })
       await plugin.execute({
         capability: 'market-data:history',
         params: { pair: 'WETH-USDC', timeframe: '1h', limit: 10 },

@@ -156,7 +156,7 @@ export function world({
               ...search,
             } as unknown as PluginInstance)
           : null,
-      getContext: () => ({}),
+      contextFor: () => ({}),
       execute: async () => null,
     } as never,
   }

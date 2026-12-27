@@ -12,8 +12,7 @@ import type { PluginManager } from '@pairlens/plugin-system'
 import type { NotificationEventPayload } from '@pairlens/notification-engine/types'
 import type { Candle } from '@pairlens/shared/types'
 import { runHeadlessIndicatorAlerts } from '@/lib/indicators/headless-indicator-alerts'
-import { assetClassFor } from '@/lib/pairs'
-import { getCountrySetting } from '@/lib/region-settings'
+import { aboutPair } from '@/lib/pairs'
 import { useNotificationStore } from '@/stores/notification-store'
 
 type ActiveSub = {
@@ -207,22 +206,12 @@ export class NotificationSubscriptionManager {
     for (const [key, spec] of needed) {
       if (this.activeSubs.has(key)) continue
 
-      // Scope resolution to the binding's market before subscribing — the
-      // resolver reads the manager context, and without this the capability
-      // resolves against whatever market the last UI stream happened to set
-      // (or none at boot), landing the subscription on the wrong connector.
-      this.pluginManager.setContext({
-        market: spec.market,
-        pair: String(spec.params.pair ?? ''),
-        country: getCountrySetting(),
-      })
-
       try {
         const unsub = this.pluginManager.subscribe(
           spec.capability as Parameters<PluginManager['subscribe']>[0],
           spec.params,
           (data) => this.handleData(key, data),
-          { assetClass: assetClassFor(String(spec.params.pair ?? '')) },
+          aboutPair(spec.market, String(spec.params.pair ?? '')),
         )
         this.activeSubs.set(key, { unsub })
       } catch (err) {

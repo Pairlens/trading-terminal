@@ -131,7 +131,7 @@ import {
   orderNotionalUsd,
 } from '@/lib/risk/position-size'
 import { usePaneWallet } from '@/lib/layout/pane-context'
-import { getCountrySetting, isRegionExplicitlySet } from '@/lib/region-settings'
+import { isRegionExplicitlySet } from '@/lib/region-settings'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useEquitySessionPhase } from '@/hooks/use-equity-session'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
@@ -1191,24 +1191,22 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
               }
             : {
                 heldCoins: async () => {
-                  pluginManager.setContext({
-                    market,
-                    country: getCountrySetting(),
-                  })
                   if (!usesWallet) {
                     return coinsHeld(
-                      await pluginManager.execute('trading:balances', {
-                        action: 'fetch',
-                        credentialId: account.id,
-                      }),
+                      await pluginManager.execute(
+                        'trading:balances',
+                        { action: 'fetch', credentialId: account.id },
+                        { market },
+                      ),
                       baseAsset,
                     )
                   }
                   return tokensHeld(
-                    await pluginManager.execute('trading:balances', {
-                      walletId: account.id,
-                      pair: pairKey,
-                    }),
+                    await pluginManager.execute(
+                      'trading:balances',
+                      { walletId: account.id, pair: pairKey },
+                      { market },
+                    ),
                     baseAsset,
                     baseLabel,
                   )

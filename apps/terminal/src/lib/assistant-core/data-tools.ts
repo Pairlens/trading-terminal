@@ -507,10 +507,8 @@ export function buildDataTools(deps: AssistantDeps): ToolSet {
             markets.map(async (market) => {
               const response = (await deps.pluginManager.execute(
                 'market-data:pool-stats',
-                // `market` explicitly on every call: the manager context
-                // carries whatever pair is charted, which on a second chain
-                // would resolve pools somewhere else entirely.
                 { action: 'new-pools', market },
+                { market },
               )) as PoolListingResponse | null
               return (response?.pools ?? []).map((pool): NewPoolRow => ({
                 market,
@@ -1016,11 +1014,15 @@ export function buildDataTools(deps: AssistantDeps): ToolSet {
 
         let stats: PoolStats | null
         try {
-          stats = (await deps.pluginManager.execute('market-data:pool-stats', {
-            action: 'stats',
-            market: chain,
-            pair: pairKey,
-          })) as PoolStats | null
+          stats = (await deps.pluginManager.execute(
+            'market-data:pool-stats',
+            {
+              action: 'stats',
+              market: chain,
+              pair: pairKey,
+            },
+            { market: chain },
+          )) as PoolStats | null
         } catch (error) {
           return { market: chain, pair: pairKey, error: messageOf(error) }
         }

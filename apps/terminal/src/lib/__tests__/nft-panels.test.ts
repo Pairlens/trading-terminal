@@ -238,10 +238,8 @@ describe('NFT capability routing against the real bundle', () => {
   })
 
   it('declares the NFT data capability on a wildcard market', () => {
-    // Chain-scoped here and the whole Discovery board resolves to nothing
-    // whenever the chart happens to be sitting on a CEX pair, because the
-    // manager resolves on the terminal's current venue rather than on the
-    // chain the call names. The chains are declared in metadata instead.
+    // The market's overview names no chain, and only a wildcard answers a
+    // question about no market. The chains are declared in metadata instead.
     for (const id of ['opensea-nft-connector', 'coingecko-nft-provider']) {
       const manifest = bundled(id)!
       const nft = manifest.capabilities.find((c) => c.id === 'market-data:nft')

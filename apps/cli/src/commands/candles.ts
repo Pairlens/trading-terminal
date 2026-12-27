@@ -11,18 +11,14 @@ export async function candles(args: {
   country: string
   format: 'json' | 'csv'
 }): Promise<void> {
-  const manager = await createConnector(args.market, args.country)
-  manager.setContext({
-    market: args.market,
-    pair: args.pair,
-    timeframe: args.timeframe,
-  })
+  const manager = await createConnector(args.country)
+  const { market, pair, timeframe, limit } = args
 
-  const result = (await manager.execute('market-data:history', {
-    pair: args.pair,
-    timeframe: args.timeframe,
-    limit: args.limit,
-  })) as Array<Candle>
+  const result = (await manager.execute(
+    'market-data:history',
+    { pair, timeframe, limit },
+    { market, pair, timeframe },
+  )) as Array<Candle>
 
   if (args.format === 'csv') {
     console.log('ts,open,high,low,close,volume')

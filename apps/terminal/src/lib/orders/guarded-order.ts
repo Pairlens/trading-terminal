@@ -8,6 +8,7 @@
  * same guards and read the request a connector makes of it.
  */
 import type { OrderResult } from '@pairlens/market-engine/types'
+import type { CallScope } from '@pairlens/plugin-system'
 
 import type { TerminalOrder } from './terminal-order'
 import type { TradeEventProps, TradeFailReason } from '@/lib/analytics-events'
@@ -16,8 +17,7 @@ import { track } from '@/lib/analytics-events'
 import { cachedLastPrice, collectPricesUsd } from '@/lib/cached-prices'
 import { contractSizeFor } from '@/lib/futures/contract-size'
 import i18n from '@/lib/i18n'
-import { assetClassFor } from '@/lib/pairs'
-import { getCountrySetting } from '@/lib/region-settings'
+import { aboutPair } from '@/lib/pairs'
 import {
   evaluatePositionSize,
   orderNotionalUsd,
@@ -43,11 +43,10 @@ import { useRiskConfigStore } from '@/stores/risk-config-store'
 
 /** What the path needs of the plugin manager. */
 type OrderRouter = {
-  setContext: (context: { market: string; country?: string }) => void
   execute: (
     capability: 'trading:orders',
     params: Record<string, unknown>,
-    scope: { assetClass?: string },
+    scope: CallScope,
   ) => Promise<unknown>
 }
 
@@ -134,10 +133,6 @@ export function createGuardedOrder(
       }
       assertPositionSize(order, streams())
 
-      router.setContext({
-        market: order.market,
-        country: getCountrySetting(),
-      })
       // `analyticsSource` is client-side telemetry routing and `contractSize`
       // is the risk guard's own hint — neither is an order parameter, so
       // neither is forwarded to connector plugins.
@@ -153,7 +148,7 @@ export function createGuardedOrder(
             order.clientOrderId ?? crypto.randomUUID().replace(/-/g, ''),
           action: 'place',
         },
-        { assetClass: assetClassFor(order.pair) },
+        { ...aboutPair(order.market, order.pair), mode: order.mode },
       )) as OrderResult
 
       // ── Post-order: increment trade count and evaluate breaches ──
@@ -178,10 +173,11 @@ export async function cancelAtVenue(
   router: OrderRouter,
   { market, orderId, pair }: { market: string; orderId: string; pair: string },
 ): Promise<OrderResult> {
-  router.setContext({ market, country: getCountrySetting() })
-  return (await router.execute('trading:orders', cancelParams(orderId, pair), {
-    assetClass: assetClassFor(pair),
-  })) as OrderResult
+  return (await router.execute(
+    'trading:orders',
+    cancelParams(orderId, pair),
+    aboutPair(market, pair),
+  )) as OrderResult
 }
 
 /**

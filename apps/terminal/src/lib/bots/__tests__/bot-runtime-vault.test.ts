@@ -105,7 +105,6 @@ const definition = (over: Partial<BotDefinition> = {}): BotDefinition => ({
 let feed: ((data: unknown) => void) | null = null
 
 const manager = {
-  setContext: () => {},
   subscribe: (
     _capability: string,
     _params: Record<string, unknown>,

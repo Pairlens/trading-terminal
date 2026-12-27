@@ -10,7 +10,6 @@ import type {
   PluginInstance,
   PluginLifecycleListener,
   PluginManifest,
-  SharedPluginContext,
   UserPluginOrder,
   UserPluginPin,
 } from './types.ts'
@@ -57,25 +56,21 @@ function isActionableProviderError(err: unknown): boolean {
   )
 }
 
-const DEFAULT_CONTEXT: SharedPluginContext = {
-  pair: '',
-  market: '',
-  timeframe: '1h',
-  mode: 'paper',
-  country: '',
-}
-
 export class PluginManager {
   private resolver: PluginResolver
-  private context: SharedPluginContext
+  private country: () => string
   private accessProvider: AccessProvider | null = null
   private lifecycleListeners = new Set<PluginLifecycleListener>()
   /** How to build each installed plugin again, by plugin id. */
   private factories = new Map<string, PluginFactory>()
 
-  constructor(initialContext?: Partial<SharedPluginContext>) {
+  /**
+   * `country` is asked for with every call, because an exchange reads a
+   * missing one as "nothing is restricted here".
+   */
+  constructor({ country = () => '' }: { country?: () => string } = {}) {
     this.resolver = new PluginResolver()
-    this.context = { ...DEFAULT_CONTEXT, ...initialContext }
+    this.country = country
   }
 
   // Lifecycle listeners
@@ -88,18 +83,16 @@ export class PluginManager {
     this.lifecycleListeners.delete(listener)
   }
 
-  // Context management
-
-  /**
-   * Remembered until somebody changes it, by whoever calls next too. Anything
-   * that is only true for one call goes into that call's `scope` instead.
-   */
-  setContext(context: Partial<SharedPluginContext>): void {
-    this.context = { ...this.context, ...context }
-  }
-
-  getContext(): PluginContext {
-    return { ...this.context }
+  /** What a plugin is told about a call. What the call did not say is empty. */
+  contextFor(scope: CallScope): PluginContext {
+    return {
+      market: scope.market ?? '',
+      pair: scope.pair ?? '',
+      timeframe: scope.timeframe ?? '1h',
+      mode: scope.mode ?? 'paper',
+      country: scope.country ?? this.country(),
+      assetClass: scope.assetClass,
+    }
   }
 
   // Plugin lifecycle
@@ -198,25 +191,25 @@ export class PluginManager {
   async execute(
     capability: CapabilityId,
     params: Record<string, unknown>,
-    scope: CallScope = {},
+    scope: CallScope,
   ): Promise<unknown> {
     const query = {
       capability,
-      market: this.context.market || undefined,
+      market: scope.market || undefined,
       assetClass: scope.assetClass,
     }
     const resolved = this.resolver.resolve(query)
 
     if (resolved === null) {
       throw new Error(
-        `No active plugin found for capability '${capability}' on market '${this.context.market}'.`,
+        `No active plugin found for capability '${capability}' on market '${scope.market ?? ''}'.`,
       )
     }
 
     const executeParams = {
       capability,
       params,
-      context: { ...this.getContext(), ...scope },
+      context: this.contextFor(scope),
     }
 
     // Side-effecting capabilities (orders, transfers) must NEVER be re-routed
@@ -281,25 +274,25 @@ export class PluginManager {
     capability: CapabilityId,
     params: Record<string, unknown>,
     callback: (data: unknown) => void,
-    scope: CallScope = {},
+    scope: CallScope,
   ): () => void {
     const query = {
       capability,
-      market: this.context.market || undefined,
+      market: scope.market || undefined,
       assetClass: scope.assetClass,
     }
     const resolved = this.resolver.resolve(query)
 
     if (resolved === null) {
       throw new Error(
-        `No active plugin found for capability '${capability}' on market '${this.context.market}'.`,
+        `No active plugin found for capability '${capability}' on market '${scope.market ?? ''}'.`,
       )
     }
 
     const executeParams = {
       capability,
       params,
-      context: { ...this.getContext(), ...scope },
+      context: this.contextFor(scope),
     }
 
     // Try the primary plugin; if it has no subscribe method walk to fallbacks
@@ -330,11 +323,7 @@ export class PluginManager {
     capability: CapabilityId,
     market?: string,
   ): PluginInstance | null {
-    const query = {
-      capability,
-      market: market ?? (this.context.market || undefined),
-    }
-    const resolved = this.resolver.resolve(query)
+    const resolved = this.resolver.resolve({ capability, market })
     return resolved?.plugin ?? null
   }
 
@@ -347,10 +336,7 @@ export class PluginManager {
     capability: CapabilityId,
     market?: string,
   ): Array<PluginInstance> {
-    return this.resolver.resolveAll({
-      capability,
-      market: market ?? (this.context.market || undefined),
-    })
+    return this.resolver.resolveAll({ capability, market })
   }
 
   // User pins
@@ -402,11 +388,7 @@ export class PluginManager {
     capability: CapabilityId,
     market?: string,
   ): CapabilityAccessResult {
-    const query = {
-      capability,
-      market: market ?? (this.context.market || undefined),
-    }
-    const resolved = this.resolver.resolve(query)
+    const resolved = this.resolver.resolve({ capability, market })
 
     if (resolved === null) {
       return { status: 'unavailable', pluginId: null }

@@ -137,7 +137,6 @@ let feed: ((data: unknown) => void) | null = null
 let unsubscribed = 0
 
 const manager = {
-  setContext: () => {},
   subscribe: (
     _capability: string,
     _params: Record<string, unknown>,

@@ -91,13 +91,9 @@ export const openSeaNftManifest: PluginManifest = {
     {
       id: 'market-data:nft',
       singleton: false,
-      // A WILDCARD, unlike every other capability here, and the difference is
-      // load-bearing. The plugin manager resolves on the TERMINAL's current
-      // venue, not on the chain a call names in its params, so a Discovery
-      // board read while the chart sits on OKX resolves against 'okx' and
-      // finds nothing. The DEX data providers are wildcards for exactly this
-      // reason. The chain travels in `params.market` and this connector reads
-      // it there; `metadata.chains` is what a chain picker enumerates.
+      // A WILDCARD, unlike every other capability here: the market's overview
+      // names no chain, and only a wildcard answers a question about no
+      // market. `metadata.chains` is what a chain picker enumerates.
       markets: ['*'],
       priority: 5,
       streaming: false,

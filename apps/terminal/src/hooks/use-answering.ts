@@ -22,9 +22,8 @@ export type Answering = {
 /**
  * Who serves a capability right now, and a key for what they answer.
  *
- * `market` is the market the question is about. Leave it out for the market
- * the terminal is on, and pass an empty string for a question about no market
- * in particular, which only the plugins that serve any of them answer.
+ * `market` is the market the question is about. Left out, it is about none in
+ * particular, and only the plugins that serve any of them answer.
  */
 export function useAnswering(
   capability: CapabilityId,

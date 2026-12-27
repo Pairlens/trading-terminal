@@ -62,7 +62,7 @@ const POOLS = 'market-data:pool-stats'
 const POOLS_PIN = { capability: POOLS, market: '*' } as const
 
 async function managerWith(...ids: Array<string>): Promise<PluginManager> {
-  const manager = new PluginManager({ timeframe: '15m', mode: 'paper' })
+  const manager = new PluginManager()
   for (const [i, id] of ids.entries()) {
     const manifest = {
       id,

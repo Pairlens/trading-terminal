@@ -107,12 +107,16 @@ export function buildNftTools(deps: AssistantDeps): ToolSet {
       }),
       execute: async ({ chain, sort, limit }) => {
         try {
-          const result = (await pluginManager.execute('market-data:nft', {
-            action: 'collections',
-            market: chain,
-            sort,
-            limit,
-          })) as NftCollectionsResult | null
+          const result = (await pluginManager.execute(
+            'market-data:nft',
+            {
+              action: 'collections',
+              market: chain,
+              sort,
+              limit,
+            },
+            { market: chain },
+          )) as NftCollectionsResult | null
           const collections = result?.collections ?? []
           if (!collections.length) {
             return {
@@ -134,11 +138,15 @@ export function buildNftTools(deps: AssistantDeps): ToolSet {
       inputSchema: z.object({ chain: CHAIN, contract: CONTRACT }),
       execute: async ({ chain, contract }) => {
         try {
-          const collection = (await pluginManager.execute('market-data:nft', {
-            action: 'collection',
-            market: chain,
-            contract,
-          })) as NftCollectionSummary | null
+          const collection = (await pluginManager.execute(
+            'market-data:nft',
+            {
+              action: 'collection',
+              market: chain,
+              contract,
+            },
+            { market: chain },
+          )) as NftCollectionSummary | null
           if (!collection) {
             return {
               error: `No indexed collection at ${contract} on ${chain}.`,
@@ -167,11 +175,15 @@ export function buildNftTools(deps: AssistantDeps): ToolSet {
       }),
       execute: async ({ chain, contract, depth }) => {
         try {
-          const book = (await pluginManager.execute('market-data:nft', {
-            action: 'book',
-            market: chain,
-            contract,
-          })) as NftBook | null
+          const book = (await pluginManager.execute(
+            'market-data:nft',
+            {
+              action: 'book',
+              market: chain,
+              contract,
+            },
+            { market: chain },
+          )) as NftBook | null
           if (!book) {
             return { error: `No book available for ${contract} on ${chain}.` }
           }

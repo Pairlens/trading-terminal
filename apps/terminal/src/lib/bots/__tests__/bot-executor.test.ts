@@ -283,10 +283,9 @@ describe('executeBotOrder refusals', () => {
 })
 
 describe('live order serialization', () => {
-  // pluginManager.setContext() is global state set immediately before
-  // execute(). Two bots submitting at once would interleave those statements
-  // and route one order to the other's venue, so live submissions must never
-  // overlap — whatever else is in flight.
+  // The risk limits count an order once it is through, so the second of two
+  // bots submitting at once would be measured against a count without the
+  // first.
   it('never overlaps two live submissions, and preserves their order', async () => {
     let inFlight = 0
     let maxInFlight = 0

@@ -10,8 +10,10 @@ export async function orderbook(args: {
   levels: number
   watch: boolean
 }): Promise<void> {
-  const manager = await createConnector(args.market, args.country)
-  manager.setContext({ market: args.market, pair: args.pair })
+  const manager = await createConnector(args.country)
+  const { market, pair } = args
+  const listen = (tell: (data: unknown) => void) =>
+    manager.subscribe('market-data:orderbook', { pair }, tell, { market, pair })
 
   const printBook = (update: OrderbookUpdate) => {
     const bids = update.bids.slice(0, args.levels)
@@ -20,7 +22,7 @@ export async function orderbook(args: {
     if (args.watch) {
       // Clear screen for live view
       process.stdout.write('\x1b[2J\x1b[H')
-      console.log(`${args.pair} Order Book (${args.market.toUpperCase()})`)
+      console.log(`${pair} Order Book (${market.toUpperCase()})`)
       console.log('─'.repeat(50))
     }
 
@@ -44,23 +46,19 @@ export async function orderbook(args: {
 
   if (!args.watch) {
     await new Promise<void>((resolve) => {
-      manager.subscribe(
-        'market-data:orderbook',
-        { pair: args.pair },
-        (data) => {
-          const update = data as OrderbookUpdate
-          if (update?.bids?.length) {
-            printBook(update)
-            resolve()
-          }
-        },
-      )
+      listen((data) => {
+        const update = data as OrderbookUpdate
+        if (update?.bids?.length) {
+          printBook(update)
+          resolve()
+        }
+      })
     })
     process.exit(0)
   }
 
   // Watch mode
-  manager.subscribe('market-data:orderbook', { pair: args.pair }, (data) => {
+  listen((data) => {
     const update = data as OrderbookUpdate
     if (update?.bids?.length) {
       printBook(update)
