@@ -171,6 +171,12 @@ All of them hold the questions you asked about the report too, with their answer
 that were read are numbered where they are cited and listed at the end with their links.
 A Word, Excel or CSV file does not say who made it: no name, no account.
 
+A page that gets lost still says where it is from. Under each one stand the Pairlens
+logo, the title of the report, its day, and the number of the page. In a PDF, that takes
+Chrome, Edge or the Windows app. Safari, Firefox, the apps for Mac and Linux and every
+browser on an iPhone cannot write in the margin of a page, so there it stands once, at
+the end of the report.
+
 **The figures of one drawing.** On a computer, point at a drawing and press **See the
 numbers**. The table takes its place, and **CSV** and **Excel** save it.
 

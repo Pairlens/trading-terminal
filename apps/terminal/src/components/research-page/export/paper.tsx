@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { paperOf } from './document'
+import { LOGO_ADDRESS, footStyle, footText, marginsTakeWords } from './foot'
 import type { CSSProperties, ReactNode } from 'react'
 
 import type { PaperPart } from './document'
@@ -214,6 +215,9 @@ export default function Paper({
     [entry, report, t, language, venue],
   )
 
+  const foot = footText(entry, report, language)
+  const plain = !marginsTakeWords()
+
   const sheet = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const before = document.title
@@ -245,12 +249,26 @@ export default function Paper({
   }, [name, clear, t])
 
   return createPortal(
-    <div ref={sheet} className="rs light rs-paper" aria-hidden inert>
+    <div
+      ref={sheet}
+      className="rs light rs-paper"
+      data-plain={plain || undefined}
+      aria-hidden
+      inert
+    >
       <PaperContext.Provider value={numberOf}>
         {parts.map((part, i) => (
           <Part key={i} part={part} entry={entry} report={report} />
         ))}
       </PaperContext.Provider>
+      {plain ? (
+        <footer>
+          <img src={LOGO_ADDRESS} alt="Pairlens" />
+          {foot}
+        </footer>
+      ) : (
+        <style>{footStyle(foot)}</style>
+      )}
     </div>,
     document.body,
   )

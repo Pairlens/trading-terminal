@@ -6,6 +6,7 @@
  * claim has the number of its page, and what the pages said word for word
  * stands with them at the end.
  */
+import { footText, logoOf, wholeDay } from './foot'
 import { markdownParts } from './markdown'
 import { cutTo, tablesOf } from './tables'
 import type { TFunction } from 'i18next'
@@ -48,10 +49,6 @@ export type Exported = {
   venue?: string
   at: Date
 }
-
-/** A day that is still clear next year. */
-export const wholeDay = (at: number, language: string): string =>
-  new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(at)
 
 // ── What stands above it ─────────────────────────────────────────────
 
@@ -802,7 +799,7 @@ export function documentOf(from: Exported): Doc {
           )
         : parts
     }),
-    foot: `Pairlens  ·  ${wholeDay(entry.finishedAt ?? entry.askedAt, language)}`,
+    foot: { logo: logoOf(8.6), text: footText(entry, report, language) },
   }
 }
 

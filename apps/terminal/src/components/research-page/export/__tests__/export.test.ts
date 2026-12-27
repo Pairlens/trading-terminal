@@ -8,6 +8,8 @@ import de from '../../../../locales/de/translation.json'
 import en from '../../../../locales/en/translation.json'
 import { fileNameOf } from '../../use-save'
 import { documentOf, paperOf } from '../document'
+import { footStyle, footText } from '../foot'
+import { LOGO_DRAWING, LOGO_PICTURE, LOGO_SHAPE } from '../logo'
 import { reportAsExcel, reportAsWord } from '../make'
 import { markdownParts } from '../markdown'
 import { asFigures, tablesOf } from '../tables'
@@ -230,6 +232,46 @@ describe('the workbook', () => {
   })
 })
 
+describe('the foot of a page', () => {
+  const under = (headline: string, language = 'en') =>
+    footText(from.entry, { ...from.report, headline }, language)
+
+  test('says which report, and of which day', () => {
+    expect(under('It earns\n more')).toBe('It earns more  ·  December 26, 2026')
+    // The logo, this and the number of the page are one line.
+    expect([...under('A long one '.repeat(20))].length).toBeLessThan(100)
+    expect([...under('比特币'.repeat(40), 'zh')].length).toBeLessThan(45)
+  })
+
+  test('a headline cannot leave its place in the style sheet', () => {
+    const style = footStyle(
+      '"; } } body { display: none } /* \\ </style>\u2028',
+    )
+    const said = style.replace(/url\("[^"]*"\)/, '').split('\n')[1]
+    expect(said.match(/"/g)!.length).toBe(2)
+    const inside = said.slice(said.indexOf('"') + 1, said.lastIndexOf('"'))
+    expect(inside).not.toMatch(/[;{}<>*\u2028]|\\(?![\da-f]+ )/)
+  })
+
+  test('wears the logo as it is drawn today', async () => {
+    // Drawn anew by scripts/generate-brand-icons.ts.
+    const master = await Bun.file(
+      `${import.meta.dir}/../../../../../../../packages/design-system/logo/logo-on-paper.svg`,
+    ).text()
+    const shapes = (svg: string) =>
+      [...svg.matchAll(/ (?:d|points|fill|stroke)="([^"]*)"/g)].map(
+        ([, shape]) => shape,
+      )
+    expect(shapes(LOGO_DRAWING)).toEqual(shapes(master))
+    const png = Buffer.from(LOGO_PICTURE, 'base64')
+    expect(png.subarray(1, 4).toString()).toBe('PNG')
+    expect(png.readUInt32BE(16) / png.readUInt32BE(20)).toBeCloseTo(
+      LOGO_SHAPE,
+      2,
+    )
+  })
+})
+
 describe('the files', () => {
   const partsIn = (bytes: Uint8Array) =>
     Object.entries(unzipSync(bytes))
@@ -247,6 +289,20 @@ describe('the files', () => {
     // A formula would be one that a stranger wrote.
     expect(said).not.toMatch(/<f>=?HYPERLINK/)
   })
+
+  test.each([
+    ['Word', reportAsWord, 'word'],
+    ['Excel', reportAsExcel, 'xl'],
+  ])(
+    '%s has the logo, and says on every page what it is',
+    (_, make, folder) => {
+      const { bytes } = make(from)
+      expect(Object.keys(unzipSync(bytes))).toContain(
+        `${folder}/media/logo.png`,
+      )
+      expect(partsIn(bytes)).toContain('It earns more  ·  December 26, 2026')
+    },
+  )
 
   test('are called after the question, on every system', () => {
     const name = (over: Parameters<typeof askOf>[0], part?: string) =>

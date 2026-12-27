@@ -34,6 +34,7 @@ export const NS = {
   chart: `${OFFICE}/drawingml/2006/chart`,
   inline: `${OFFICE}/drawingml/2006/wordprocessingDrawing`,
   sheet: `${OFFICE}/drawingml/2006/spreadsheetDrawing`,
+  picture: `${OFFICE}/drawingml/2006/picture`,
   rel: `${OFFICE}/officeDocument/2006/relationships`,
   package: `${OFFICE}/package/2006`,
 } as const
@@ -69,9 +70,31 @@ export type RelType =
   | 'numbering'
   | 'settings'
   | 'footer'
+  | 'image'
   | 'hyperlink'
   | 'package'
   | 'core'
+
+/** A PNG, as large as it stands in the document, in points. */
+export type Picture = {
+  png: Uint8Array
+  wide: number
+  high: number
+  /** For whoever cannot see it. */
+  says: string
+}
+
+const EMU_PER_POINT = 12_700
+
+/** Its size as a drawing counts it. */
+export const emuOf = ({ wide, high }: Picture) => ({
+  cx: Math.round(wide * EMU_PER_POINT),
+  cy: Math.round(high * EMU_PER_POINT),
+})
+
+/** What Word and Excel say alike about a picture: which file, and how large. */
+export const pictureXml = (picture: Picture, rel: string, of: 'pic' | 'xdr') =>
+  `<${of}:blipFill><a:blip xmlns:r="${NS.rel}" r:embed="${rel}"/><a:stretch><a:fillRect/></a:stretch></${of}:blipFill><${of}:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emuOf(picture).cx}" cy="${emuOf(picture).cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></${of}:spPr>`
 
 export type Rel = { id: string; type: RelType; to: string; outside?: boolean }
 
@@ -128,7 +151,7 @@ export class Package {
 
   zip(): Uint8Array {
     this.files['[Content_Types].xml'] = strToU8(
-      `${HEAD}<Types xmlns="${NS.package}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="xlsx" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>${this.types.join('')}</Types>`,
+      `${HEAD}<Types xmlns="${NS.package}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="xlsx" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>${this.types.join('')}</Types>`,
     )
     return zipSync(this.files)
   }
