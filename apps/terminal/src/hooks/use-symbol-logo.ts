@@ -3,16 +3,21 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { usePairlens } from '@/lib/pairlens-provider'
-import { resolveUrl } from '@/lib/api'
+import { appServerUrl, resolveUrl } from '@/lib/api'
+import { hasAppServer } from '@/lib/auth-client'
+import { keepLogo, keptLogo, logoHoldsMs } from '@/lib/symbol-logos'
 
 export function useSymbolLogo(
   symbol: string,
   assetClass?: string,
 ): string | null {
   const { pluginManager, pluginsReady } = usePairlens()
+  const name = symbol.toLowerCase()
+  const cls = assetClass ?? 'crypto'
+  const keptAs = `${cls}:${name}`
 
   const { data } = useQuery({
-    queryKey: ['symbol-logo', symbol.toLowerCase(), assetClass ?? 'crypto'],
+    queryKey: ['symbol-logo', name, cls],
     queryFn: async () => {
       const params: Record<string, unknown> = { symbol }
       if (assetClass) params['assetClass'] = assetClass
@@ -20,10 +25,20 @@ export function useSymbolLogo(
         'market-data:symbol-logo',
         params,
       )) as { url: string | null }
-      return result?.url ? (resolveUrl(result.url) ?? null) : null
+      // Without the server's own name in it: the same profile may talk to
+      // another App Server the next time, and a build without one knows
+      // nothing about logos, which is no answer to remember.
+      const url = result?.url?.startsWith(`${appServerUrl}/`)
+        ? result.url.slice(appServerUrl.length)
+        : result?.url || null
+      if (hasAppServer) keepLogo(keptAs, url)
+      return url
     },
+    select: (url) => resolveUrl(url) ?? null,
+    initialData: () => keptLogo(keptAs)?.url,
+    initialDataUpdatedAt: () => keptLogo(keptAs)?.at,
     enabled: pluginsReady && symbol.length > 0,
-    staleTime: 60 * 60_000, // 1 hour
+    staleTime: (query) => logoHoldsMs(query.state.data),
     gcTime: 24 * 60 * 60_000, // 24 hours
     retry: false,
   })

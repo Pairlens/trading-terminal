@@ -1,9 +1,14 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
-import { createElement } from 'react'
+import { Suspense, createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { isChunkLoadError, lazyChunkParts } from '@/lib/lazy-chunk'
+import {
+  isChunkLoadError,
+  lazyChunk,
+  lazyChunkParts,
+  preloadChunk,
+} from '@/lib/lazy-chunk'
 
 describe('isChunkLoadError', () => {
   test('recognises every engine wording for a chunk that went missing', () => {
@@ -90,5 +95,49 @@ describe('lazyChunkParts', () => {
     part.warm()
     await new Promise((done) => setTimeout(done, 0))
     expect(renderToString(createElement(Only))).toBe('<i>only</i>')
+  })
+})
+
+describe('a chunk brought ahead of time', () => {
+  const Hello = () => createElement('p', null, 'hello')
+
+  test('is drawn at once, without the skeleton', async () => {
+    let imports = 0
+    const Pane = lazyChunk(() => {
+      imports++
+      return Promise.resolve({ default: Hello })
+    })
+    await preloadChunk(Pane)
+    await preloadChunk(Pane)
+
+    const markup = renderToString(
+      createElement(
+        Suspense,
+        { fallback: createElement('i', null, 'loading') },
+        createElement(Pane),
+      ),
+    )
+    expect(markup).toContain('hello')
+    expect(markup).not.toContain('loading')
+    expect(imports).toBe(1)
+  })
+
+  test('one that does not come is asked for again when it is needed', async () => {
+    let online = false
+    const Pane = lazyChunk(() =>
+      online
+        ? Promise.resolve({ default: Hello })
+        : Promise.reject(
+            new Error('Failed to fetch dynamically imported module: /a.js'),
+          ),
+    )
+    await preloadChunk(Pane)
+    online = true
+    await preloadChunk(Pane)
+    expect(renderToString(createElement(Pane))).toContain('hello')
+  })
+
+  test('leaves a component of somebody else alone', async () => {
+    await preloadChunk(Hello)
   })
 })

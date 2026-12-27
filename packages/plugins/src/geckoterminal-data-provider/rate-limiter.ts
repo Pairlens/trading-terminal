@@ -115,6 +115,12 @@ export const RATE_LIMIT_MAX_WAIT_MS = 15_000
  * reading as broken: the chain rail's per-chain aggregates, the depth pages
  * behind the first page of a listing, the new-pools feed.
  *
+ * A `low` request never spends the burst allowance either. The first requests
+ * of a cold board used to be the map's page and one chain of the rail, in the
+ * same tick; that took both places in the burst, and the pool the map picked a
+ * moment later stood behind a full gap although nothing on screen needed the
+ * chain that went first. The allowance is for what somebody is looking at.
+ *
  * Starvation is bounded rather than prevented, and deliberately so: the board
  * issues a fixed handful of requests per cycle, and every waiter still carries
  * `maxWaitMs`, so a low-priority request that genuinely cannot be admitted is
@@ -196,7 +202,9 @@ function refusal(retryAfterMs: number): ProviderThrottledError {
  * It re-picks the head after every wait, which is what makes priority mean
  * anything. A high-priority read arriving while the pump is spacing out the
  * tail of a burst is admitted next, not after the six low-priority sweeps that
- * were queued before it.
+ * were queued before it. And it cuts a wait short when a caller arrives that
+ * outranks everybody in the queue: the gap being waited out was measured for
+ * somebody else, and the newcomer may still have a place in the burst.
  *
  * The pump starts on a microtask, never synchronously inside `acquire`. A burst
  * of callers in one tick must all be queued before any of them is admitted, or
@@ -238,6 +246,8 @@ export function createRequestLimiter(options: LimiterOptions): RequestLimiter {
   const queue: Array<Waiter> = []
   let seq = 0
   let pumping = false
+  /** Whose wait the pump is sitting out, and how to end it early. */
+  let waitingFor: { rank: number; cutShort: () => void } | null = null
 
   /** Index of the waiter to serve next: best rank, then earliest arrival. */
   const headIndex = (): number => {
@@ -256,7 +266,7 @@ export function createRequestLimiter(options: LimiterOptions): RequestLimiter {
    * Prunes the window as a side effect, which is why it is called once per pump
    * iteration rather than memoized.
    */
-  const gapUntilAdmission = (t: number): number => {
+  const gapUntilAdmission = (t: number, rank: number): number => {
     while (issued.length > 0 && t - issued[0] >= windowMs) issued.shift()
 
     // A cool-off is waited out like any other wait, and refused only when
@@ -286,8 +296,10 @@ export function createRequestLimiter(options: LimiterOptions): RequestLimiter {
 
     // Spacing applies only once the burst allowance inside this window is
     // spent, so a cold board still paints as fast as the provider allows and
-    // only the tail of the same burst waits.
-    if (issued.length >= burst && minSpacingMs > 0) {
+    // only the tail of the same burst waits. A sweep has no part in the
+    // allowance: see the note on `RequestPriority`.
+    const paced = issued.length >= burst || rank === PRIORITY_RANK.low
+    if (paced && minSpacingMs > 0) {
       const gap = minSpacingMs - (t - lastIssued)
       if (gap > 0) return gap
     }
@@ -307,7 +319,7 @@ export function createRequestLimiter(options: LimiterOptions): RequestLimiter {
         const t = now()
         if (head.headSince === 0) head.headSince = t
 
-        const gap = gapUntilAdmission(t)
+        const gap = gapUntilAdmission(t, head.rank)
         if (gap > 0) {
           if (t + gap > head.headSince + maxWaitMs) {
             // Refuse the head and re-pick rather than refusing the queue:
@@ -317,7 +329,11 @@ export function createRequestLimiter(options: LimiterOptions): RequestLimiter {
             head.reject(refusal(gap))
             continue
           }
-          await delay(gap)
+          const outranked = new Promise<void>((resolve) => {
+            waitingFor = { rank: head.rank, cutShort: resolve }
+          })
+          await Promise.race([delay(gap), outranked])
+          waitingFor = null
           continue
         }
 
@@ -341,9 +357,10 @@ export function createRequestLimiter(options: LimiterOptions): RequestLimiter {
   return {
     acquire(priority: RequestPriority = 'normal') {
       seq += 1
+      const rank = PRIORITY_RANK[priority]
       const promise = new Promise<void>((resolve, reject) => {
         queue.push({
-          rank: PRIORITY_RANK[priority],
+          rank,
           seq,
           headSince: 0,
           resolve,
@@ -353,6 +370,7 @@ export function createRequestLimiter(options: LimiterOptions): RequestLimiter {
       // A microtask, so a burst queued in one tick is ordered by priority
       // before any of it is served. See the note on the pump.
       void Promise.resolve().then(pump)
+      if (waitingFor && rank < waitingFor.rank) waitingFor.cutShort()
       return promise
     },
     cooldown(ms) {

@@ -6,10 +6,7 @@ import { venueAccess } from '@pairlens/plugins/venue-access'
 import type { TradesUpdate } from '@pairlens/market-engine/types'
 import type { BigTrade } from '@/lib/market-read/big-trades'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
-import {
-  EMPTY_SNAPSHOTS,
-  useBulkTickerSnapshots,
-} from '@/hooks/use-bulk-ticker-quotes'
+import { useBulkTickers } from '@/hooks/use-bulk-ticker-quotes'
 import { usePoolStats, usePoolTrades } from '@/hooks/use-pool-stats'
 import { readContractSize } from '@/lib/futures/contract-size'
 import { useMarketData } from '@/lib/market-data-provider'
@@ -58,9 +55,9 @@ export function useExchangeBigTrades(
     streamVersion,
   } = useMarketData()
   const { markets } = useAvailableMarkets()
-  const snapshots = useBulkTickerSnapshots()
+  const { snapshots, settled } = useBulkTickers()
   const pair = useMemo(() => normalizePairKey(pairKey), [pairKey])
-  const known = pluginsReady && snapshots !== EMPTY_SNAPSHOTS
+  const known = pluginsReady && settled
 
   const sources = useMemo(() => {
     if (!known) return []

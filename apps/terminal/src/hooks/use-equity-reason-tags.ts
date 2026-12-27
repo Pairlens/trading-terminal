@@ -24,7 +24,10 @@ import { useTranslation } from 'react-i18next'
 
 import { stockSector } from '@pairlens/plugins/catalog'
 
-import { useEarningsCalendar } from '@/hooks/use-equity-fundamentals'
+import {
+  DEFAULT_EARNINGS_DAYS,
+  useEarningsCalendar,
+} from '@/hooks/use-equity-fundamentals'
 
 /** What today's calendar says about a name, strongest first. */
 type ReportingToday = 'bmo' | 'amc' | 'scheduled'
@@ -38,7 +41,7 @@ export function useEquityReasonTags(): (symbol: string) => string | null {
   const { t } = useTranslation()
   // Today only. A week of calendar would let a row claim it reports tonight
   // three days early, which is exactly the kind of near-miss a trader acts on.
-  const { data } = useEarningsCalendar({ days: 1 })
+  const { data } = useEarningsCalendar({ days: DEFAULT_EARNINGS_DAYS })
 
   const reporting = useMemo(() => {
     const map = new Map<string, ReportingToday>()

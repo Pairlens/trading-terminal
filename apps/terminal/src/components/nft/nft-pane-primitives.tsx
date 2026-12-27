@@ -33,6 +33,7 @@ import {
   PaneNotice,
   paneNoticeButton,
 } from '@/components/panes/pane-notice'
+import { NearImage } from '@/components/panes/near-image'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { hasOwnMarket } from '@/lib/nft/own-market'
 import { Shimmer } from '@/components/panes/pane-skeletons'
@@ -263,13 +264,12 @@ export function NftThumbnail({
   }
 
   return (
-    <img
+    <NearImage
       alt=""
       className={cn(
         'size-7 shrink-0 rounded-pick bg-raised object-cover',
         className,
       )}
-      loading="lazy"
       onError={() => setFailedUrl(imageUrl)}
       src={imageUrl}
     />

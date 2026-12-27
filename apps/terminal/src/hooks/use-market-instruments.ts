@@ -5,6 +5,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 
 import type { Instrument } from '@pairlens/shared/instrument-types'
 
+import { useAnswering } from '@/hooks/use-answering'
 import { askCatalog } from '@/lib/instruments/ask-catalog'
 import {
   ensureLocalInstrumentIndex,
@@ -81,18 +82,27 @@ function useLocalPerps(
   )
 }
 
+/**
+ * Whether anything here serves the instrument catalog, and which plugin it is.
+ *
+ * The same question `askCatalog` puts, so the two never disagree about who is
+ * asked. Reading this fetches nothing: a screen that only wants to know if
+ * there IS a catalog should not pay for its first page.
+ */
+export function useCatalog(market?: string): {
+  key: string
+  hasDiscovery: boolean
+} {
+  const { key } = useAnswering('market-data:discovery', market ?? '')
+  return { key, hasDiscovery: key !== '' }
+}
+
 export function useMarketInstruments(
   options: UseMarketInstrumentsOptions = {},
 ) {
-  const { pluginManager, pluginStateVersion, pluginsReady } = usePairlens()
+  const { pluginManager, pluginsReady } = usePairlens()
   const { market, category, assetClass, q, symbols } = options
-
-  const hasDiscovery = useMemo(
-    () =>
-      pluginManager.getPluginForCapability('market-data:discovery') !== null,
-    // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
-    [pluginManager, pluginStateVersion],
-  )
+  const { key: catalog, hasDiscovery } = useCatalog(market)
 
   const isPerps = assetClass === 'crypto-perp'
   const perps = useLocalPerps({ q, symbols }, isPerps)
@@ -105,7 +115,7 @@ export function useMarketInstruments(
       assetClass,
       q,
       symbols,
-      pluginStateVersion,
+      catalog,
     ],
     queryFn: async ({ pageParam }) => {
       const params: Record<string, unknown> = {

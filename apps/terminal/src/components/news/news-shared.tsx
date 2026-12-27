@@ -21,6 +21,7 @@ import {
   newsFeedStalled,
   shouldAutofillNewsFeed,
 } from '@/components/news/news-feed-state'
+import { NearImage } from '@/components/panes/near-image'
 import { formatRelativeTime } from '@/lib/format-time'
 import i18n from '@/lib/i18n'
 
@@ -396,11 +397,11 @@ export function ArticleBanner({
     )
   }
 
+  const Picture = eager ? 'img' : NearImage
   return (
-    <img
+    <Picture
       src={src}
       className={imgClassName}
-      loading={eager ? undefined : 'lazy'}
       alt=""
       onError={() => setFailed(true)}
     />
@@ -587,10 +588,9 @@ export function ArticleRow({
           : 'h-[62px] w-[68px] rounded-[9px]',
       )}
     >
-      <img
+      <NearImage
         src={picture}
         alt=""
-        loading="lazy"
         onError={() => setBroken(true)}
         className="size-full object-cover transition-[scale] duration-350 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/story:scale-[1.09] motion-reduce:transition-none"
       />

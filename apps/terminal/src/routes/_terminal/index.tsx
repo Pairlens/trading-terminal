@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 
@@ -9,9 +9,10 @@ import { PAGE_FRAME } from '@/components/chrome/page-chrome'
 import { MessageAction, PageMessage } from '@/components/chrome/page-message'
 import { DiscoveryAssistantSurface } from '@/components/discovery/discovery-assistant-surface'
 import { DiscoveryTopBar } from '@/components/discovery/discovery-top-bar'
+import { DiscoveryWarmer } from '@/components/discovery/discovery-warmer'
 import { EquitiesConnectDialog } from '@/components/equities/equities-connect-dialog'
 import { LayoutShell } from '@/components/layout/layout-shell'
-import { useMarketInstruments } from '@/hooks/use-market-instruments'
+import { useCatalog } from '@/hooks/use-market-instruments'
 import { useDiscoverySections } from '@/hooks/use-discovery-sections'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { LayoutProvider } from '@/lib/layout/context'
@@ -19,6 +20,7 @@ import { WorkspaceProvider, useWorkspace } from '@/lib/layout/workspace-context'
 import { useApplyPreset } from '@/lib/layout/use-apply-preset'
 import { useRoutePresets } from '@/lib/layout/use-route-presets'
 import { track } from '@/lib/analytics-events'
+import { usePairlens } from '@/lib/pairlens-provider'
 import {
   DEFAULT_DISCOVERY_SECTION,
   isDiscoverySectionId,
@@ -73,7 +75,7 @@ function PresetFromSearch() {
   const presets = useRoutePresets(useWorkspace())
   // A board can hold panels of several plugins: with only some of them up it
   // would open with holes.
-  const { pluginsReady } = useMarketInstruments()
+  const { pluginsReady } = usePairlens()
   const applied = useRef(false)
 
   const preset = requested ? presets[requested] : undefined
@@ -159,9 +161,11 @@ function DiscoveryBoard() {
   )
 
   const workspace = discoveryWorkspaceFor(active)
+  const [reached, setReached] = useState<DiscoverySectionId | null>(null)
 
   return (
     <DiscoverySectionProvider section={active}>
+      <DiscoveryWarmer sections={sections} active={active} reached={reached} />
       <WorkspaceProvider config={workspace}>
         <LayoutProvider key={active}>
           <DiscoveryAssistantSurface
@@ -179,6 +183,7 @@ function DiscoveryBoard() {
               activeSection={active}
               onSelectSection={selectSection}
               onReorderSections={reorder}
+              onReachSection={setReached}
             />
             <LayoutShell />
           </main>
@@ -189,7 +194,8 @@ function DiscoveryBoard() {
 }
 
 function DiscoveryPage() {
-  const { hasDiscovery, pluginsReady } = useMarketInstruments()
+  const { pluginsReady } = usePairlens()
+  const { hasDiscovery } = useCatalog()
 
   if (!hasDiscovery && pluginsReady) {
     return <NoDiscoveryState />

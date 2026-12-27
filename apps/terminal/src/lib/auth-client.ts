@@ -53,7 +53,8 @@ export const APP_SERVER_CREDENTIALS: RequestCredentials = 'same-origin'
 
 const AUTH_TOKEN_KEY = 'pairlens:auth-token'
 
-const getStoredAuthToken = (): string => {
+/** The bearer token this browser holds, or an empty string. */
+export const getStoredAuthToken = (): string => {
   if (typeof window === 'undefined') return ''
   return window.localStorage.getItem(AUTH_TOKEN_KEY) ?? ''
 }

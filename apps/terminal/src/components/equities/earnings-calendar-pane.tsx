@@ -62,6 +62,7 @@ import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import {
+  DEFAULT_EARNINGS_DAYS,
   useEarningsCalendar,
   useIpoCalendar,
 } from '@/hooks/use-equity-fundamentals'
@@ -147,7 +148,11 @@ function EarningsView({ scope }: { scope: ScopeId }) {
 
   const isWatchlist = scope === 'watchlist'
   const { data, isLoading, unavailable } = useEarningsCalendar({
-    days: isWatchlist ? WATCHLIST_DAYS : scope === 'today' ? 1 : 7,
+    days: isWatchlist
+      ? WATCHLIST_DAYS
+      : scope === 'today'
+        ? DEFAULT_EARNINGS_DAYS
+        : 7,
     symbols: isWatchlist ? watched : undefined,
     // Asking the whole market for a filter of nothing would return the whole
     // market, which is the opposite of what this scope means.

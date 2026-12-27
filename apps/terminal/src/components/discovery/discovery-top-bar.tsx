@@ -18,6 +18,7 @@ type DiscoveryTopBarProps = {
   activeSection: DiscoverySectionId
   onSelectSection: (id: DiscoverySectionId) => void
   onReorderSections: (fromId: string, toId: string) => void
+  onReachSection: (id: DiscoverySectionId | null) => void
 }
 
 export function DiscoveryTopBar({
@@ -25,6 +26,7 @@ export function DiscoveryTopBar({
   activeSection,
   onSelectSection,
   onReorderSections,
+  onReachSection,
 }: DiscoveryTopBarProps) {
   const { t } = useTranslation()
   const [workspacesOpen, setWorkspacesOpen] = useState(false)
@@ -49,6 +51,7 @@ export function DiscoveryTopBar({
           active={activeSection}
           onSelect={onSelectSection}
           onReorder={onReorderSections}
+          onReach={onReachSection}
         />
       </div>
     </PageHeader>

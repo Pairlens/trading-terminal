@@ -44,14 +44,13 @@ import { Caption, Figure } from '@/components/panes/figures'
 import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PairLogo } from '@/components/pair-picker/pair-avatar'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
+import { POOL_CHART_WINDOW, useSelectedPoolState } from '@/hooks/use-dex-board'
 import {
   DISCOVERY_POOL_LISTING,
   usePoolListing,
-  usePoolStats,
   usePoolTrades,
 } from '@/hooks/use-pool-stats'
 import { useRoom } from '@/hooks/use-room'
-import { usePriceImpactTiers } from '@/hooks/use-price-impact-tiers'
 import { useDexDiscoveryStore } from '@/lib/dex/discovery-store'
 import { dexChain, explorerAddressUrl } from '@/lib/dex/chain-catalog'
 import {
@@ -68,7 +67,6 @@ import {
 import { clockTime } from '@/lib/dex/clock'
 import { formatPoolAge } from '@/lib/dex/pool-age'
 import { providerLabel } from '@/lib/dex/pool-stats-merge'
-import { poolPairKey } from '@/lib/dex/pool-pair'
 import { poolDetailView } from '@/lib/dex/pool-view'
 import { formatMoneyPrecise } from '@/lib/equities/company-format'
 import { chartLinkProps } from '@/lib/market-ref/link'
@@ -80,10 +78,6 @@ import {
 } from '@/lib/format-price'
 import { formatMove } from '@/lib/format-move'
 
-/** The one size this pane quotes. The three-size grid lives on the pool desk. */
-const IMPACT_SIZES = [10_000] as const
-/** A day in quarter hours: this chart is wide enough to show them. */
-const DAY_IN_QUARTERS = { timeframe: '15m', limit: 96 }
 const PRESSURE_WINDOW_MS = 60 * 60_000
 
 /**
@@ -108,9 +102,9 @@ const MIN_SWAP_USD = 1
 
 export function PoolDetailPane() {
   const { t } = useTranslation()
-  const pool = useDexDiscoveryStore((s) => s.selectedPool)
   const chain = useDexDiscoveryStore((s) => s.chain)
-  const pairKey = pool ? poolPairKey(pool) : undefined
+  const { pool, pairKey, state, impact } = useSelectedPoolState()
+  const { stats, isLoading, error, throttled, retrying, filledBy } = state
 
   // The map's own listing, read at the identical key so this costs no request:
   // it is what decides whether "no pool selected" means "pick one" or "the map
@@ -118,12 +112,6 @@ export function PoolDetailPane() {
   // still loading, or that the provider refused, is the board telling the
   // reader to do something it has made impossible.
   const listing = usePoolListing(chain, !pool, DISCOVERY_POOL_LISTING)
-
-  // Pinned to the selected pool's own address, not re-resolved from the pair:
-  // the map row already identified it, and the resolver would spend a request
-  // to maybe pick a different pool for the same two tokens.
-  const { stats, isLoading, error, throttled, retrying, filledBy } =
-    usePoolStats(pool?.market, pairKey, true, pool?.address)
 
   // Identical arguments to the flow pane's call, which is the whole point: the
   // two panes share one react-query entry and this one costs no request.
@@ -135,14 +123,6 @@ export function PoolDetailPane() {
     enabled: Boolean(pool),
     poolAddress: pool?.address,
   })
-
-  const [impact] = usePriceImpactTiers(
-    pool?.market,
-    pairKey,
-    stats,
-    Boolean(pool),
-    IMPACT_SIZES,
-  )
 
   const pressure = useMemo(() => {
     const now = Date.now()
@@ -308,7 +288,7 @@ export function PoolDetailPane() {
           allowWildcardProvider
           area
           className="mt-4 h-[84px] w-full"
-          historyWindow={DAY_IN_QUARTERS}
+          historyWindow={POOL_CHART_WINDOW}
           market={pool.market}
           pair={pairKey}
           poolAddress={pool.address}

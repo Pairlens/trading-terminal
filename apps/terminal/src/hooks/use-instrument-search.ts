@@ -44,6 +44,7 @@ import type {
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 
 import { usePairlens } from '@/lib/pairlens-provider'
+import { answererKey } from '@/lib/plugins/answering'
 import {
   ensureLocalInstrumentIndex,
   searchLocalInstruments,
@@ -276,7 +277,7 @@ export function useInstrumentSearch(query: string) {
       // a pair collapse to one cache entry.
       const text = prediction ? predictionQuery : deferredQuery
       return {
-        queryKey: ['instrument-search', id, text, pluginStateVersion],
+        queryKey: ['instrument-search', id, text, answererKey(plugin)],
         queryFn: async (): Promise<Array<Instrument>> => {
           const page = (await withTimeout(
             plugin.execute({

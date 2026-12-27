@@ -207,6 +207,9 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   // per-contract times where they differ.
   fundingIntervalHours: 8,
   ratePrices: okxRatePrices,
+  // `rubik/stat/contracts/open-interest-history`, measured 2026-12: a 200 with
+  // no CORS header, unlike every other public address of theirs.
+  openInterestHistoryWithoutCors: true,
   applyUrls: (exchange, country, ctx) => {
     // The account's home entity outranks the user's country for authed calls;
     // the public instance never carries an entity. Same resolution as spot.

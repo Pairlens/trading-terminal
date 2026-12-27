@@ -22,7 +22,6 @@ import { cn } from '@pairlens/ui/lib/utils'
 import {
   NullGlyph,
   VenuesSilent,
-  answeringVenues,
   perpVenueName,
   signedPercent,
   useFundingScanner,
@@ -30,24 +29,23 @@ import {
   useOpenContract,
 } from './funding-scanner'
 import {
+  interestRowsFor,
+  interestTargetOf,
+  leadingCells,
+} from './interest-targets'
+import {
   OI_ROW,
   OpenInterestSkeleton,
   SkeletonStatus,
   useGhostBases,
 } from './funding-skeletons'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
+import { Shimmer } from '@/components/panes/pane-skeletons'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { fundingHistoryKey } from '@/hooks/use-funding-rates'
 import { useFittingRows } from '@/hooks/use-room'
 import { formatCompactUsd } from '@/lib/format-price'
-import { primaryCell } from '@/lib/futures/funding-rows'
 
-/**
- * Assets asked about. Every extra one is a REST call per venue, twice, so a
- * panel asks for what it has room to show, in steps: a drag that adds a pixel
- * is not a reason to ask again.
- */
-const ROW_STEPS = [14, 10, 6]
 const ROW_PX = 28
 
 export function OpenInterestPane() {
@@ -56,40 +54,24 @@ export function OpenInterestPane() {
     useFundingScanner()
   const openContract = useOpenContract()
   const [roomRef, fitting] = useFittingRows(ROW_PX)
-  const rowLimit = ROW_STEPS.find((step) => step <= fitting) ?? 6
+  const rowLimit = interestRowsFor(fitting)
   const ghostBases = useGhostBases(topCoins, rowLimit)
 
-  // One venue per asset: the OI question is asked of whichever venue is already
-  // quoting the contract on this board, so the call count stays at one per row
-  // instead of one per row per venue.
-  const targets = useMemo(() => {
-    const order = answeringVenues(results).map((r) => r.market)
-    const out: Array<{
-      base: string
-      market: string
-      venueLabel: string
-      pair: string
-      mark?: number
-    }> = []
-    for (const row of rows) {
-      const cell = primaryCell(row, order)
-      if (!cell) continue
-      out.push({
-        base: row.base,
-        market: cell.market,
+  const targets = useMemo(
+    () =>
+      [...leadingCells(rows, results, rowLimit)].map(([base, cell]) => ({
+        base,
         venueLabel: perpVenueName(cell.venueLabel),
-        pair: cell.pair,
-        ...(cell.markPrice !== undefined ? { mark: cell.markPrice } : {}),
-      })
-      if (out.length >= rowLimit) break
-    }
-    return out
-  }, [rows, results, rowLimit])
+        ...interestTargetOf(cell),
+      })),
+    [rows, results, rowLimit],
+  )
 
   const {
     readings,
     silent,
     isPending: interestPending,
+    isChangePending,
   } = useInterestReadings(venues, targets, true)
 
   const oiRows = useMemo(
@@ -132,7 +114,8 @@ export function OpenInterestPane() {
   const mixed = markets.size > 1
   // OKX keeps its series behind an address a browser may not read, so with it
   // alone there is no change to show, and a column of dashes says less than none.
-  const changes = loading || oiRows.some((row) => row.change24h !== null)
+  const changes =
+    loading || isChangePending || oiRows.some((row) => row.change24h !== null)
 
   return (
     <div className="flex h-full min-h-0 flex-col" ref={roomRef}>
@@ -194,7 +177,11 @@ export function OpenInterestPane() {
                 )}
               >
                 {row.change24h === null ? (
-                  <NullGlyph />
+                  isChangePending ? (
+                    <Shimmer className="ml-auto h-3 w-10" />
+                  ) : (
+                    <NullGlyph />
+                  )
                 ) : (
                   signedPercent(row.change24h)
                 )}

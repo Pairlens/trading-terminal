@@ -25,7 +25,7 @@
  * point of the table: the violet you select here is the violet you land on
  * over there, so the association is learned once rather than per screen.
  */
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   DndContext,
@@ -74,19 +74,32 @@ type DiscoverySectionTabsProps = {
   active: DiscoverySectionId
   onSelect: (id: DiscoverySectionId) => void
   onReorder: (fromId: string, toId: string) => void
+  /** Somebody is about to open one: the pointer rests on it, or the focus. */
+  onReach?: (id: DiscoverySectionId | null) => void
 }
+
+/** A pointer on its way to somewhere else crosses a tab faster than this. */
+const REACH_MS = 80
 
 export function DiscoverySectionTabs({
   sections,
   active,
   onSelect,
   onReorder,
+  onReach,
 }: DiscoverySectionTabsProps) {
   const { t } = useTranslation()
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   )
   const justDragged = useRef(false)
+  const reaching = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(reaching.current), [])
+
+  const reach = (id: DiscoverySectionId | null, wait = 0) => {
+    clearTimeout(reaching.current)
+    reaching.current = setTimeout(() => onReach?.(id), wait)
+  }
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
@@ -130,6 +143,9 @@ export function DiscoverySectionTabs({
                 }
                 onSelect(section.id)
               }}
+              onReach={(near) =>
+                reach(near ? section.id : null, near ? REACH_MS : 0)
+              }
               onMove={(direction) => {
                 const target = sections[index + direction]
                 if (target) onReorder(section.id, target.id)
@@ -148,6 +164,7 @@ function SortableSectionTab({
   section,
   active,
   onSelect,
+  onReach,
   onMove,
   canMoveLeft,
   canMoveRight,
@@ -155,6 +172,7 @@ function SortableSectionTab({
   section: DiscoverySection
   active: boolean
   onSelect: () => void
+  onReach: (near: boolean) => void
   onMove: (direction: -1 | 1) => void
   canMoveLeft: boolean
   canMoveRight: boolean
@@ -208,6 +226,10 @@ function SortableSectionTab({
             opacity: isDragging ? 0.3 : 1,
           }}
           onClick={onSelect}
+          onPointerEnter={() => onReach(true)}
+          onPointerLeave={() => onReach(false)}
+          onFocus={() => onReach(true)}
+          onBlur={() => onReach(false)}
           // Keyboard reordering, since a drag is not available without a
           // pointer and the context menu is the only other way to move a tab.
           onKeyDown={(event) => {
