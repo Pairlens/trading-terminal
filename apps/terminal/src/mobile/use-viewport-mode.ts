@@ -9,7 +9,7 @@
  * paint one full desktop frame before the swap.
  *
  * So the source of truth is `html[data-viewport]`, stamped by a classic inline
- * script in `__root.tsx` before any module script runs (same shape and
+ * script (`lib/viewport-mode-script.ts`) before any module script runs (same shape and
  * placement as LOCK_SHIELD_SCRIPT, which proves the pattern safe here).
  * `useSyncExternalStore` reads that attribute, so the very first React render
  * is already correct, and the same `matchMedia` drives live resizes in both
@@ -23,12 +23,24 @@ import { useSyncExternalStore } from 'react'
 
 export type ViewportMode = 'mobile' | 'desktop'
 
-/** Matches MOBILE_BREAKPOINT (768) in @pairlens/ui. */
-const MOBILE_QUERY = '(max-width: 767px)'
+/** The same as in @pairlens/ui, and in the inline script. */
+const MOBILE_BREAKPOINT = 768
+const MOBILE_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
 
 function query(): MediaQueryList | null {
   if (typeof window === 'undefined' || !window.matchMedia) return null
   return window.matchMedia(MOBILE_QUERY)
+}
+
+/**
+ * A window nobody can see yet is 0 pixels wide (the desktop app behind its
+ * splash, on Linux), which matches every query for a phone. The screen answers
+ * until the window has a width, as in the inline script.
+ */
+function isPhoneWide(): boolean {
+  if (typeof window === 'undefined') return false
+  if (window.innerWidth === 0) return window.screen.width < MOBILE_BREAKPOINT
+  return query()?.matches ?? false
 }
 
 /** While a page is laid out for paper, its width is the paper's. */
@@ -40,8 +52,7 @@ function onPaper(): boolean {
 /** Write the attribute the CSS backstop and `getSnapshot` both read. */
 function stamp(): ViewportMode {
   if (onPaper()) return getSnapshot()
-  const mq = query()
-  const mode: ViewportMode = mq?.matches ? 'mobile' : 'desktop'
+  const mode: ViewportMode = isPhoneWide() ? 'mobile' : 'desktop'
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.viewport = mode
   }
@@ -53,7 +64,7 @@ function getSnapshot(): ViewportMode {
     const stamped = document.documentElement.dataset.viewport
     if (stamped === 'mobile' || stamped === 'desktop') return stamped
   }
-  return query()?.matches ? 'mobile' : 'desktop'
+  return isPhoneWide() ? 'mobile' : 'desktop'
 }
 
 /** `__root` is `ssr: false`, so this is moot — it exists to satisfy the API. */

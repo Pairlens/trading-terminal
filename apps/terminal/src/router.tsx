@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useTranslation } from 'react-i18next'
-import './lib/i18n'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
+import { languageReady } from './lib/i18n'
 
 // Import the generated route tree
 import { routeTree } from './routeTree.gen'
@@ -24,7 +24,10 @@ function NotFound() {
 }
 
 // Create a new router instance
-export const getRouter = () => {
+export const getRouter = async () => {
+  // The first render needs its words.
+  await languageReady
+
   const queryClient = createQueryClient()
 
   const router = createRouter({

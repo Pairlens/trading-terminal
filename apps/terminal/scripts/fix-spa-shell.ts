@@ -59,6 +59,7 @@ import { startLinks } from './ask-ahead'
 import { START_FILES } from './client-chunks'
 import { firstGround } from './first-ground'
 import { launchLinks } from './launch-images'
+import { refuseTopLevelAwait } from './no-top-level-await'
 import { drawOutline } from './outline'
 import type { StartFiles } from './client-chunks'
 
@@ -71,6 +72,8 @@ const PRELOAD_LINK = /<link rel="modulepreload"[^>]*>/g
 const STYLESHEET_LINK = /<link rel="stylesheet" href="([^"]+)"[^>]*>/g
 
 const IMPORT_MAP = /<script type="importmap">[^<]*<\/script>/
+
+refuseTopLevelAwait(new URL('assets/', CLIENT_DIR))
 
 const html = readFileSync(SHELL, 'utf8')
 

@@ -31,6 +31,7 @@ import { useOptimisticSession } from '@/lib/session'
 import { BOOT_ID, BOOT_SCRIPT, endBoot } from '@/lib/boot-screen'
 import { initChunkRecovery } from '@/lib/lazy-chunk'
 import { attachNavHistory } from '@/lib/nav-history'
+import { VIEWPORT_MODE_SCRIPT } from '@/lib/viewport-mode-script'
 import { RouteError } from '@/components/route-error'
 import { TerminalLock } from '@/components/security/terminal-lock'
 import { QuitConfirm } from '@/components/quit-confirm'
@@ -103,35 +104,6 @@ const LOCK_SHIELD_SCRIPT = `(function(){
       var e = document.getElementById('pairlens-lock-shield');
       if (e) e.remove();
     }, 8000);
-  } catch (e) {}
-})()`
-
-/**
- * Pre-hydration viewport stamp.
- *
- * The mobile shell branch cannot wait for an effect: `useIsMobile()` returns
- * false on its first render, so branching the whole application on it would
- * paint one full desktop frame on every phone load. A classic inline script
- * (same shape and placement as LOCK_SHIELD_SCRIPT above) stamps
- * `html[data-viewport]` before any module script runs, which is what
- * `mobile/use-viewport-mode.ts` reads through `useSyncExternalStore` — correct
- * on the FIRST render — and what the CSS backstop in `mobile/mobile.css`
- * keys off. The listener keeps it honest across live resizes.
- *
- * Breakpoint matches MOBILE_BREAKPOINT (768) in @pairlens/ui. A sheet of paper
- * is wider than that: while the browser lays one out the stamp stays as it was,
- * or a report saved as PDF from a phone would print the desktop instead.
- */
-const VIEWPORT_MODE_SCRIPT = `(function(){
-  try {
-    var mq = window.matchMedia('(max-width: 767px)');
-    var set = function () {
-      if (window.matchMedia('print').matches) return;
-      document.documentElement.dataset.viewport = mq.matches ? 'mobile' : 'desktop';
-    };
-    set();
-    mq.addEventListener('change', set);
-    window.addEventListener('resize', set);
   } catch (e) {}
 })()`
 
