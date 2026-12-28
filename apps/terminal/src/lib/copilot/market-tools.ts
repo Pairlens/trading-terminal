@@ -8,12 +8,12 @@ import {
 } from '@pairlens/strategy-engine'
 import {
   isCurrentTarget,
-  resolveTarget,
   summarizeCandles,
   timeframeSchema,
   toNewestFirst,
   toOldestFirst,
 } from './tool-deps'
+import { readTarget } from './read-target'
 import type { CopilotCandle, CopilotToolDeps } from './tool-deps'
 import type { Candle } from '@pairlens/shared/types'
 import { LOOK_BACK } from '@/lib/indicators/indicator-now'
@@ -61,20 +61,29 @@ function computeSignal(candles: Array<CopilotCandle>) {
   return { regime, signal: signal ?? recent ?? null }
 }
 
-/** Derive a lightweight ticker from candles when the live ticker isn't loaded. */
+const DAY_MS = 86_400_000
+
+/**
+ * A ticker out of candles, where nobody has the live one: the last day, the
+ * way an exchange counts it, or as much of a day as the candles hold.
+ */
 function tickerFromCandles(candles: Array<CopilotCandle>) {
   const newest = toNewestFirst(candles)
   if (newest.length === 0) return null
-  const last = newest[0].close
-  const prev = newest.length > 1 ? newest[1].close : last
+  const { ts: now, close: last } = newest[0]
+  const before = newest.findIndex(({ ts }) => ts <= now - DAY_MS)
+  const day = before > 0 ? newest.slice(0, before) : newest
+  const first = day[day.length - 1]
+  const then = before > 0 ? newest[before].close : first.open
   return {
     last,
-    change: last - prev,
-    changePct: prev ? ((last - prev) / prev) * 100 : 0,
-    high: Math.max(...newest.map((c) => c.high)),
-    low: Math.min(...newest.map((c) => c.low)),
-    volume: newest.reduce((s, c) => s + c.volume, 0),
-    note: 'Derived from candles — 24h stats require the live ticker for the on-screen pair.',
+    change: last - then,
+    changePct: then ? ((last - then) / then) * 100 : 0,
+    high: Math.max(...day.map((c) => c.high)),
+    low: Math.min(...day.map((c) => c.low)),
+    volume: day.reduce((s, c) => s + c.volume, 0),
+    since: new Date(first.ts).toISOString(),
+    note: 'Read just now, from candles. Change, high, low and volume are since `since`.',
   }
 }
 
@@ -183,7 +192,7 @@ export function buildMarketTools(deps: CopilotToolDeps) {
         timeframe: timeframeSchema.optional(),
       }),
       execute: async (args) => {
-        const target = resolveTarget(deps, args)
+        const target = readTarget(deps, args)
         try {
           const candles = await loadCandles(deps, target, 300)
           const current = isCurrentTarget(deps, target)
@@ -232,7 +241,7 @@ export function buildMarketTools(deps: CopilotToolDeps) {
           .optional(),
       }),
       execute: async ({ indicators = [], ...args }) => {
-        const target = resolveTarget(deps, args)
+        const target = readTarget(deps, args)
         // An average over 200 candles needs more than 200 to settle.
         const wanted = Math.max(
           args.limit ?? 300,
@@ -267,20 +276,23 @@ export function buildMarketTools(deps: CopilotToolDeps) {
 
     get_ticker: tool({
       description:
-        'Get the current price and stats for a pair. Live 24h stats for the on-screen pair; derived last/high/low/volume for others.',
+        'Get the current price of any pair, with its change, high, low and volume over the last 24 hours.',
       inputSchema: z.object({
         market: z.string().optional(),
         pair: z.string().optional(),
       }),
       execute: async (args) => {
-        const target = resolveTarget(deps, { ...args, timeframe: undefined })
+        const target = readTarget(deps, { ...args, timeframe: undefined })
         if (isCurrentTarget(deps, { ...target })) {
           const ctx = deps.getCtx()
           if (ctx?.ticker) return { target, ticker: ctx.ticker }
         }
         try {
-          const candles = await loadCandles(deps, target, 60)
-          return { target, ticker: tickerFromCandles(candles) }
+          // By the hour, whatever the chart is on: a day of it, and for a share
+          // the session before the last one.
+          const hourly = { ...target, timeframe: '1h' }
+          const candles = await loadCandles(deps, hourly, 60)
+          return { target: hourly, ticker: tickerFromCandles(candles) }
         } catch (err) {
           return {
             target,
@@ -299,7 +311,7 @@ export function buildMarketTools(deps: CopilotToolDeps) {
         timeframe: timeframeSchema.optional(),
       }),
       execute: async (args) => {
-        const target = resolveTarget(deps, args)
+        const target = readTarget(deps, args)
         try {
           const candles = await loadCandles(deps, target, 300)
           const { regime, signal } = computeSignal(candles)
@@ -322,7 +334,7 @@ export function buildMarketTools(deps: CopilotToolDeps) {
         depth: z.number().int().min(1).max(50).optional().default(15),
       }),
       execute: async (args) => {
-        const target = resolveTarget(deps, { ...args, timeframe: undefined })
+        const target = readTarget(deps, { ...args, timeframe: undefined })
         const snap = await fetchOrderbookSnapshot(
           deps,
           target.market,
@@ -371,7 +383,7 @@ export function buildMarketTools(deps: CopilotToolDeps) {
         limit: z.number().int().min(5).max(200).optional().default(50),
       }),
       execute: async (args) => {
-        const target = resolveTarget(deps, { ...args, timeframe: undefined })
+        const target = readTarget(deps, { ...args, timeframe: undefined })
         const trades = await fetchTradesSnapshot(
           deps,
           target.market,
@@ -429,7 +441,7 @@ export function buildMarketTools(deps: CopilotToolDeps) {
           .describe('Defaults to 15m, 1h, 4h, 1d'),
       }),
       execute: async (args) => {
-        const base = resolveTarget(deps, args)
+        const base = readTarget(deps, args)
         const tfs = args.timeframes ?? ['15m', '1h', '4h', '1d']
         const results = await Promise.all(
           tfs.map(async (tf) => {
@@ -462,7 +474,7 @@ export function buildMarketTools(deps: CopilotToolDeps) {
 
     compare_pairs: tool({
       description:
-        'Compare multiple pairs on one timeframe — percentage change over a lookback window and trend — to rank relative strength.',
+        'Compare multiple pairs on one timeframe by percentage change over a lookback window and trend, to rank relative strength. They can be of different kinds and on different exchanges, e.g. ["AAPL","BTC-USDT"]: leave market out and each is read where it trades.',
       inputSchema: z.object({
         market: z.string().optional(),
         pairs: z
@@ -483,43 +495,52 @@ export function buildMarketTools(deps: CopilotToolDeps) {
           .describe('Number of candles to measure change over'),
       }),
       execute: async (args) => {
-        const base = resolveTarget(deps, { market: args.market })
-        const tf = args.timeframe ?? base.timeframe
-        const lookback = args.lookback ?? 24
-        const rows = await Promise.all(
-          args.pairs.map(async (rawPair) => {
+        const { market, lookback = 24 } = args
+        const timeframe =
+          args.timeframe ?? readTarget(deps, { market }).timeframe
+        const read = await Promise.all(
+          args.pairs.map(async (pair) => {
+            const target = readTarget(deps, { market, pair, timeframe })
+            const who = { pair: target.pair, market: target.market }
             try {
-              const target = resolveTarget(deps, {
-                market: args.market,
-                pair: rawPair,
-                timeframe: tf,
-              })
               const candles = await loadCandles(deps, target, lookback + 5)
-              const newest = toNewestFirst(candles)
-              if (newest.length < 2)
-                return { pair: target.pair, error: 'insufficient data' }
-              const last = newest[0].close
-              const past = newest[Math.min(lookback, newest.length - 1)].close
-              const summary = summarizeCandles(candles)
-              return {
-                pair: target.pair,
-                lastPrice: last,
-                changePct: past ? ((last - past) / past) * 100 : 0,
-                trend: summary.shortTermTrend,
-                atr14Pct: summary.volatility?.atr14Pct ?? null,
-              }
+              return { who, newest: toNewestFirst(candles) }
             } catch (err) {
-              return {
-                pair: rawPair,
-                error: err instanceof Error ? err.message : String(err),
-              }
+              const error = err instanceof Error ? err.message : String(err)
+              return { who, newest: [], error }
             }
           }),
         )
-        const pctOf = (r: { changePct?: number }): number =>
-          typeof r.changePct === 'number' ? r.changePct : -Infinity
-        const ranked = [...rows].sort((a, b) => pctOf(b) - pctOf(a))
-        return { market: base.market, timeframe: tf, lookback, ranked }
+        // A share has no candles for the night, so 24 of its hours are four
+        // days and 24 of a coin's are one. All of them start where the last
+        // one does that has them all.
+        const start = Math.max(
+          ...read.flatMap(({ newest }) =>
+            newest.length > lookback ? [newest[lookback].ts] : [],
+          ),
+        )
+        const rows = read.map(({ who, newest, error }) => {
+          if (newest.length < 2)
+            return { ...who, error: error ?? 'insufficient data' }
+          const [{ close: last }] = newest
+          const past =
+            newest.find(({ ts }) => ts <= start) ?? newest[newest.length - 1]
+          const summary = summarizeCandles(newest)
+          return {
+            ...who,
+            lastPrice: last,
+            changePct: past.close
+              ? ((last - past.close) / past.close) * 100
+              : 0,
+            since: new Date(past.ts).toISOString(),
+            trend: summary.shortTermTrend,
+            atr14Pct: summary.volatility?.atr14Pct ?? null,
+          }
+        })
+        const pctOf = (row: (typeof rows)[number]): number =>
+          'changePct' in row ? row.changePct : -Infinity
+        const ranked = rows.sort((a, b) => pctOf(b) - pctOf(a))
+        return { timeframe, lookback, ranked }
       },
     }),
 

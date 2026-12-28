@@ -7,15 +7,19 @@
  * A report is drawn while it is being written and once more when it is whole,
  * so each chart is read once and kept for as long as the report takes.
  */
+import { goesBy } from './around'
 import { YEAR, readVenueBars, readYears } from './evidence'
+import { nameOf, placeNamed } from './named-place'
+import { coinName } from './names'
 import { FROM_YEARS } from './shapes'
 import { baseOf } from './subject'
 import type { AskInstrument, ResearchAsk } from './ask'
 import type { DraftBlock } from './draft'
 import type { Evidence } from './evidence'
-import type { Around } from './figures'
+import type { Around } from './around'
 import type { AssistantDeps } from '@/lib/assistant-core/tool-deps'
 import type { CopilotCandle } from '@/lib/copilot/tool-deps'
+import { surelyA } from '@/lib/market-ref/where-it-trades'
 
 const MOST_AROUND = 14
 
@@ -45,6 +49,33 @@ function neighbour(
   return null
 }
 
+/**
+ * Where to read something that a drawing names, the likeliest first.
+ *
+ * It is one of the same kind, unless its letters can only be another one: BTC
+ * under a report about a company is bitcoin, and not the fund that a broker
+ * lists under it. An answer can name anything that trades here.
+ */
+function placesOf(
+  deps: AssistantDeps,
+  ask: ResearchAsk,
+  symbol: string,
+  anything: boolean,
+): Array<AskInstrument['ref']> {
+  const { about } = ask
+  const own = neighbour(ask, symbol)
+  const elsewhere = () => {
+    const near = about.kind === 'one' ? about.ref.market : undefined
+    const place = placeNamed(deps, symbol, near)
+    return place ? [place] : []
+  }
+  if (own?.cls === 'stocks') return coinName(symbol) ? elsewhere() : [own]
+  if (!anything) return own ? [own] : []
+  return own && surelyA(symbol.toUpperCase()) !== 'stocks'
+    ? [own, ...elsewhere().filter(({ cls }) => cls !== 'stocks')]
+    : elsewhere()
+}
+
 /** What was read without anybody naming it. */
 function readAlready(
   { about }: ResearchAsk,
@@ -66,16 +97,27 @@ function readAlready(
   return known
 }
 
+/** The letters on a drawing. A token on a chain has them in its name. */
+function tickerOf(ref: AskInstrument['ref'], name: string): string {
+  if (ref.cls === 'spot' || ref.cls === 'perp' || ref.cls === 'stocks')
+    return baseOf(ref)
+  return /\(([^()]+)\)$/.exec(name)?.[1] ?? name
+}
+
 /** Everything the blocks name, the ones that say what it is to them first. */
 function namedIn(
   blocks: ReadonlyArray<DraftBlock>,
   known: ReadonlyArray<Around>,
 ) {
   const named = new Map<string, { name: string; side?: Around['side'] }>()
-  const add = (symbol: string, name: string, side?: Around['side']) => {
-    const bare = symbol.trim().toUpperCase()
-    const taken = known.some((one) => one.symbol.toUpperCase() === bare)
-    if (bare && !taken && !named.has(bare)) named.set(bare, { name, side })
+  const add = (written: string, name: string, side?: Around['side']) => {
+    const symbol = written.trim()
+    const taken =
+      known.some((one) => goesBy(one, symbol)) ||
+      [...named.keys()].some(
+        (one) => one.toUpperCase() === symbol.toUpperCase(),
+      )
+    if (symbol && !taken) named.set(symbol, { name, side })
   }
   for (const block of blocks)
     if (block.kind === 'flow') {
@@ -108,15 +150,35 @@ export function blockReads(
   deps: AssistantDeps,
   ask: ResearchAsk,
   evidence: Evidence,
+  /** Whatever trades here can be named, and not only what is like it. */
+  { anything = false }: { anything?: boolean } = {},
 ): BlockReads {
   const { about } = ask
   const known = readAlready(ask, evidence)
-  const bars = new Map<string, Promise<Array<CopilotCandle>>>()
+  const found = new Map<
+    string,
+    Promise<Omit<Around, 'side' | 'named'> | null>
+  >()
   let years: Promise<Array<CopilotCandle>> | null = null
 
-  const barsOf = (symbol: string, { market, id }: AskInstrument['ref']) => {
-    const read = bars.get(symbol) ?? readVenueBars(deps, market, id, '1d', YEAR)
-    bars.set(symbol, read)
+  const find = async (written: string) => {
+    for (const ref of placesOf(deps, ask, written, anything)) {
+      const candles = await readVenueBars(deps, ref.market, ref.id, '1d', YEAR)
+      if (candles.length < 2) continue
+      const name = anything ? await nameOf(deps, ref) : written.toUpperCase()
+      return {
+        instrument: { ref, name },
+        symbol: tickerOf(ref, name),
+        written,
+        candles,
+      }
+    }
+    return null
+  }
+  const lookUp = (written: string) => {
+    const key = written.toUpperCase()
+    const read = found.get(key) ?? find(written)
+    found.set(key, read)
     return read
   }
 
@@ -128,20 +190,20 @@ export function blockReads(
     if (longer) years ??= readYears(deps, about.ref)
     const [read, long] = await Promise.all([
       Promise.all(
-        namedIn(blocks, known).map(async ([symbol, { name, side }]) => {
-          const ref = neighbour(ask, symbol)
-          const candles = ref ? await barsOf(symbol, ref) : []
-          return ref && candles.length > 1
-            ? [
-                {
-                  instrument: { ref, name },
-                  symbol,
-                  candles,
-                  side,
-                  named: !side,
-                },
-              ]
-            : []
+        namedIn(blocks, known).map(async ([written, { name, side }]) => {
+          const one = await lookUp(written)
+          if (!one) return []
+          const { instrument } = one
+          return [
+            {
+              ...one,
+              // A block that knows its name says it better than a list does.
+              instrument:
+                name === written ? instrument : { ...instrument, name },
+              side,
+              named: !side,
+            },
+          ]
         }),
       ),
       longer ? years : null,

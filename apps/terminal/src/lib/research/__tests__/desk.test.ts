@@ -25,7 +25,7 @@ const storage = installBrowserGlobals()
 
 const { useResearchStore, researchEntry } =
   await import('@/stores/research-store')
-const { useResearchLive } = await import('../live')
+const { useAnswersLive, useResearchLive } = await import('../live')
 const desk = await import('../desk')
 
 const chart = askOf({ about: { kind: 'one', ...coin('BTC') } })
@@ -264,6 +264,31 @@ describe('a question about a report', () => {
     // It is there after a restart.
     useResearchStore.setState({ reports: {} })
     expect(asked()).toHaveLength(1)
+  })
+
+  test('says what it reads in the terminal while it does', async () => {
+    open(
+      by(
+        scripted(
+          { calls: [{ name: 'get_candles', input: { pair: 'ETH-USDT' } }] },
+          answer,
+        ),
+      ),
+    )
+    const looking: Array<unknown> = []
+    const stop = useAnswersLive.subscribe(({ live }) => {
+      const now = Object.values(live).at(0)
+      if (now && now.looking !== looking.at(-1)) looking.push(now.looking)
+    })
+    desk.askFollowUp('r-1', 'What is ether at?')
+    await settledAnswer()
+    stop()
+    // And nothing once it has it.
+    expect(looking).toEqual([
+      null,
+      { tool: 'get_candles', of: 'ETH-USDT' },
+      null,
+    ])
   })
 
   test('is told about to whoever left', async () => {

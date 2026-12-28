@@ -10,7 +10,12 @@ import type { ResearchSource } from '@/lib/research/web'
 import { dateText } from '@/lib/format-time'
 import { formatTokenPrice } from '@/lib/format-price'
 import { Cites, Column, useWidth } from '@/components/research-page/kit'
-import { dollars, priceText, tickText } from '@/components/research-page/words'
+import {
+  besideTitle,
+  dollars,
+  priceText,
+  tickText,
+} from '@/components/research-page/words'
 import { NoteAt } from '@/components/research-page/blocks/note'
 import { Reading, Through } from '@/components/research-page/blocks/reading'
 import {
@@ -26,7 +31,7 @@ const RIGHT = 58
 const BOTTOM = 26
 
 export function LineView({
-  block: { title, closes, events },
+  block: { of, title, closes, events },
   about,
 }: {
   block: LineBlock
@@ -168,7 +173,7 @@ export function LineView({
 
   const told = events.filter(({ text }) => text)
   return (
-    <Column title={title}>
+    <Column title={title} aside={besideTitle(of)}>
       <div ref={plot} className="rs-plot" style={{ height }}>
         {draw()}
       </div>

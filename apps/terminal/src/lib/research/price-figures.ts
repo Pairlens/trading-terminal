@@ -8,10 +8,11 @@
  * and what came after a day are all counted here, from the closes of the
  * venue itself.
  */
+import { goesBy } from './around'
 import { followsAs, movedSince } from './group-facts'
 import type { CopilotCandle } from '@/lib/copilot/tool-deps'
 import type { DraftOf } from './draft'
-import type { Around } from './figures'
+import type { Around } from './around'
 import type {
   AfterBlock,
   FallsBlock,
@@ -60,11 +61,10 @@ function chosen(
   symbols: ReadonlyArray<string>,
   most: number,
 ): Array<Around> {
-  const wanted = symbols.map((symbol) => symbol.trim().toUpperCase())
   const own = around.filter(({ side }) => side === 'own')
   const others = around.filter(({ side }) => side !== 'own')
-  const named = wanted.flatMap(
-    (symbol) => others.find((one) => one.symbol.toUpperCase() === symbol) ?? [],
+  const named = symbols.flatMap(
+    (symbol) => others.find((one) => goesBy(one, symbol)) ?? [],
   )
   return [...new Set([...own, ...(named.length > 0 ? named : others)])].slice(
     0,
@@ -423,9 +423,7 @@ export function monthOf(
   symbol: string,
   now: number,
 ): number | undefined {
-  const known = around.find(
-    (one) => one.symbol.toUpperCase() === symbol.trim().toUpperCase(),
-  )
+  const known = around.find((one) => goesBy(one, symbol))
   const moved = known && movedSince(known.candles, now - 30 * DAY)
   return typeof moved === 'number' ? percent(moved) : undefined
 }

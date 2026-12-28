@@ -55,6 +55,10 @@ const COINS = Object.entries({
   XMR: 'Monero',
 })
 
+/** What people call it, for the ones everybody knows. */
+export const coinName = (symbol: string): string | null =>
+  COINS.find(([known]) => known === symbol.toUpperCase())?.[1] ?? null
+
 /** Symbols that are also written in capitals for another reason. */
 const ALSO_WORDS = new Set(
   words(`

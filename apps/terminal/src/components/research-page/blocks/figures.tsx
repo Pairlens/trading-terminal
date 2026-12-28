@@ -13,6 +13,7 @@ import type {
 import type { ResearchSource } from '@/lib/research/web'
 import { formatPredictionPrice } from '@/lib/format-price'
 import { Cites, Column, vars } from '@/components/research-page/kit'
+import { besideTitle } from '@/components/research-page/words'
 import { Say } from '@/components/research-page/names/say'
 import { shortNumber } from '@/components/research-page/blocks/plot'
 
@@ -174,10 +175,10 @@ export function TableView({
 }
 
 /** Every outcome with its price, and a mark where the evidence puts it. */
-export function OddsView({ block: { title, rows } }: { block: OddsBlock }) {
+export function OddsView({ block: { of, title, rows } }: { block: OddsBlock }) {
   const { t } = useTranslation()
   return (
-    <Column title={title}>
+    <Column title={title} aside={besideTitle(of)}>
       <ul className="rs-odds">
         <li data-head="" aria-hidden>
           <span>{t('researchPage.block.outcome')}</span>

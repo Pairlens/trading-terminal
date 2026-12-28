@@ -10,6 +10,7 @@
 // and the assistant dock (mounted above the routed content, reaching the
 // chart through the ServiceRegistry) run one table rather than two.
 
+import { isCorsConstrained } from '@pairlens/market-engine/platform'
 import { putScreenshot } from './screenshot-store'
 import type { useNavigate } from '@tanstack/react-router'
 import type {
@@ -427,6 +428,7 @@ export function toMarketDataHandle(
       assetClasses: m.assetClasses,
       supportedTimeframes: m.supportedTimeframes,
       capabilities: md.getCapabilities(m.marketId),
+      desktopOnly: Boolean(m.requiresDesktop) && isCorsConstrained(),
     })),
     getTimeframes: md.getTimeframes,
     getCapabilities: md.getCapabilities,

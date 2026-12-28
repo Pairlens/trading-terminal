@@ -10,7 +10,7 @@
 import type { TFunction } from 'i18next'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 import type { AskAbout, AskPart, ResearchAsk } from '@/lib/research/ask'
-import type { GoodUntil, ReportAi } from '@/lib/research/report'
+import type { GoodUntil, ReportAi, Whose } from '@/lib/research/report'
 import type { ResearchEntry } from '@/stores/research-store'
 import { effortWord } from '@/components/ai/effort-words'
 import { dayText } from '@/lib/format-time'
@@ -26,6 +26,21 @@ const DAY_MS = 86_400_000
 
 export const aboutName = (about: AskAbout): string =>
   about.kind === 'topic' ? about.words : about.name
+
+/** `Bitcoin, BTC-USDT, Kraken`: whose prices a drawing of an answer shows. */
+export function whoseText({ ref: { cls, id }, name, on }: Whose): string {
+  // The id of a token or an event is an address, which tells nobody anything.
+  const listed = cls === 'spot' || cls === 'perp' || cls === 'stocks'
+  return [
+    ...new Set([name === id && !listed ? '' : name, listed ? id : '', on]),
+  ]
+    .filter(Boolean)
+    .join(', ')
+}
+
+/** What stands small next to a title, after whose drawing it is. */
+export const besideTitle = (of: Whose | undefined, rest?: string) =>
+  [of && whoseText(of), rest].filter(Boolean).join(', ') || undefined
 
 /** `NVDA, AMD and TSM`, the way the language lists things. */
 export function listOf(names: ReadonlyArray<string>, language: string): string {

@@ -140,12 +140,18 @@ const flowSide = listOf(
   7,
 )
 
+/** What trades: NVDA, BTC-USDT, or jupiter:address-USDC with its exchange. */
+const traded = text(160)
+/** Whose prices it shows. Only an answer may show another one's. */
+const of = traded.optional().catch(undefined)
+
 /** Two things worth saying under a drawing of the terminal's own. */
 const notes = listOf(z.object({ title: text(70), text: maybeText(220) }), 2)
 
 export const BLOCKS = {
   chart: z.object({
     kind: z.literal('chart'),
+    of,
     top: number,
     bottom: number,
     labels: z.object({
@@ -183,6 +189,7 @@ export const BLOCKS = {
   }),
   line: z.object({
     kind: z.literal('line'),
+    of,
     title: text(70),
     events: listOf(z.object({ day, title: text(40), text: maybeText(80) }), 4),
   }),
@@ -196,6 +203,7 @@ export const BLOCKS = {
   }),
   flow: z.object({
     kind: z.literal('flow'),
+    of,
     title: text(70),
     note: maybeText(300),
     centre: maybeText(60),
@@ -207,7 +215,7 @@ export const BLOCKS = {
     kind: z.literal('moves'),
     title: text(70),
     since: day.optional().catch(undefined),
-    symbols: listOf(text(16), 14),
+    symbols: listOf(traded, 14),
     notes,
   }),
   rank: z.object({ kind: z.literal('rank'), title: text(70) }),
@@ -279,6 +287,7 @@ export const BLOCKS = {
   }),
   odds: z.object({
     kind: z.literal('odds'),
+    of,
     title: text(70),
     worth: listOf(z.object({ name: text(90), cents: number }), 12),
   }),
@@ -286,23 +295,24 @@ export const BLOCKS = {
     kind: z.literal('versus'),
     title: text(70),
     since: day.optional().catch(undefined),
-    symbols: listOf(text(16), 6),
+    symbols: listOf(traded, 6),
     notes,
   }),
-  months: z.object({ kind: z.literal('months'), title: text(70) }),
-  falls: z.object({ kind: z.literal('falls'), title: text(70) }),
+  months: z.object({ kind: z.literal('months'), of, title: text(70) }),
+  falls: z.object({ kind: z.literal('falls'), of, title: text(70) }),
   matrix: z.object({
     kind: z.literal('matrix'),
     title: text(70),
-    symbols: listOf(text(16), 8),
+    symbols: listOf(traded, 8),
   }),
   after: z.object({
     kind: z.literal('after'),
+    of,
     title: text(70),
     days: listOf(z.object({ day, text: maybeText(70) }), 10, 2),
   }),
-  swings: z.object({ kind: z.literal('swings'), title: text(70) }),
-  profile: z.object({ kind: z.literal('profile'), title: text(70) }),
+  swings: z.object({ kind: z.literal('swings'), of, title: text(70) }),
+  profile: z.object({ kind: z.literal('profile'), of, title: text(70) }),
   series: z.object({
     kind: z.literal('series'),
     as: z.enum(['lines', 'stack']).catch('lines'),

@@ -8,11 +8,13 @@
 import { describe, expect, test } from 'bun:test'
 
 import { answerFollowUp, partsOfAnswer } from '../follow-up'
+import { QUESTION_READS } from '../question-reads'
 import { reportText } from '../report-text'
-import { askOf, coin, reportOf } from './fixtures'
-import { by, scripted, world } from './pretend'
+import { askOf, coin, company, reportOf } from './fixtures'
+import { VENUES, by, candles, scripted, world } from './pretend'
 import type { Reply } from './pretend'
 import type { AnswerOptions } from '../follow-up'
+import type { LookEvent } from '../look-further'
 import type { FollowUp } from '../report'
 import type { MockLanguageModelV3 } from 'ai/test'
 import type { PluginInstance } from '@pairlens/plugin-system'
@@ -55,6 +57,8 @@ const run = (model: MockLanguageModelV3, over: Partial<AnswerOptions> = {}) =>
     ai: by(model),
     ...over,
   })
+const toolsOf = (model: MockLanguageModelV3) =>
+  (model.doStreamCalls[0].tools ?? []).map(({ name }) => name)
 const promptOf = (model: MockLanguageModelV3, call = 0) =>
   JSON.stringify(model.doStreamCalls[call].prompt)
 
@@ -133,11 +137,64 @@ describe('answerFollowUp', () => {
   test('it can read, and nothing else', async () => {
     const model = scripted({ text: 'Nobody.' })
     await run(model)
-    const tools = (model.doStreamCalls[0].tools ?? []).map(({ name }) => name)
-    expect(tools).toContain('web_search')
+    const tools = toolsOf(model)
+    // Whatever else it is given has to be filed in question-reads.ts.
+    expect([...tools].sort()).toEqual([...QUESTION_READS, 'web_search'].sort())
     expect(tools.join(' ')).not.toMatch(
-      /order|bot|workflow|alert|account|balance|position|portfolio|remember/i,
+      /order(?!book)|bot|workflow|alert|account|balance|position|portfolio|remember|journal/i,
     )
+  })
+
+  test('the price of bitcoin under a report about Apple is read here', async () => {
+    const read: Array<string> = []
+    const model = scripted(
+      {
+        calls: [
+          { name: 'get_candles', input: { pair: 'BTC-USDT', timeframe: '1d' } },
+          { name: 'get_candles', input: { timeframe: '1d' } },
+        ],
+      },
+      { text: 'Bitcoin is at 88,000 dollars on OKX.' },
+    )
+    const events: Array<LookEvent> = []
+    await run(model, {
+      deps: world({
+        search,
+        venues: VENUES,
+        // The chart that is open has nothing to do with the report.
+        focus: { market: 'kraken', pair: 'DOGE-USDT' },
+        barsOf: (market, pair) => {
+          read.push(`${market}:${pair}`)
+          return candles
+        },
+      }),
+      ask: askOf({
+        about: { kind: 'one', ...company('AAPL') },
+        question: 'understand',
+      }),
+      question: 'And what is bitcoin at?',
+      onEvent: (event) => events.push(event),
+    })
+    expect(toolsOf(model)).toEqual(expect.arrayContaining([...QUESTION_READS]))
+    expect(read).toContain('okx:BTC-USDT')
+    expect(read).toContain('alpaca:AAPL')
+    expect(read.join(' ')).not.toMatch(/alpaca:BTC|DOGE/)
+    // They are told what it looks at, and nobody went to the web for it.
+    expect(events).toContainEqual(
+      expect.objectContaining({ kind: 'read', tool: 'get_candles' }),
+    )
+    expect(events.some(({ kind }) => kind === 'search')).toBe(false)
+    const told = JSON.stringify(model.doStreamCalls[1].prompt)
+    expect(told).toContain('okx')
+  })
+
+  test('it is told to look here before it goes to the web', async () => {
+    const model = scripted({ text: 'Nobody.' })
+    await run(model, { deps: world({ search, venues: VENUES }) })
+    const told = promptOf(model)
+    expect(told).toContain('Look in the terminal first')
+    expect(told).toMatch(/coins on okx, kraken/)
+    expect(told).toContain('shares on alpaca')
   })
 
   test('no search where only the terminal may be read', async () => {
@@ -148,9 +205,8 @@ describe('answerFollowUp', () => {
         where: 'terminal',
       }),
     })
-    expect(
-      (model.doStreamCalls[0].tools ?? []).map(({ name }) => name),
-    ).not.toContain('web_search')
+    expect(toolsOf(model)).not.toContain('web_search')
+    expect(promptOf(model)).toContain('There is no web search this time')
   })
 
   test('it knows the part it is about, and what was asked before', async () => {

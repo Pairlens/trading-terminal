@@ -28,7 +28,7 @@ import { INK, QUIET, heatOf } from '@/lib/office/table'
 import { keepKnownLinks } from '@/lib/research/known-links'
 import { formatCompactUsd } from '@/lib/format-price'
 import { hostOf } from '@/components/research-page/kit'
-import { blockName } from '@/components/research-page/report-block'
+import { aboutOf, blockName } from '@/components/research-page/report-block'
 import {
   aboutName,
   aiText,
@@ -199,7 +199,7 @@ function blockParts(
   { t, language, entry }: Exported,
   pages: Pages,
 ): Array<DocPart> {
-  const { about } = entry.ask
+  const about = aboutOf(block, entry.ask)
   const tables = tablesOf(block, { t, language })
   const chart = chartOf(tables)
   const day = (at: number) => wholeDay(at, language)
@@ -227,7 +227,9 @@ function blockParts(
               t('researchPage.block.below', { price: price(block.bottom) }),
               block.below,
             ],
-            ...(entry.good ? [[day(entry.good.day), block.onDay]] : []),
+            ...(entry.good && !block.of
+              ? [[day(entry.good.day), block.onDay]]
+              : []),
           ] as Array<[string, string]>
         )
           .filter(([, text]) => text)

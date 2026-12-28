@@ -41,7 +41,7 @@ import { baseOf, priceUnit } from './subject'
 import type { AskInstrument, ResearchAsk } from './ask'
 import type { DraftBlock, DraftOf, ReportDraft } from './draft'
 import type { Chart, Evidence } from './evidence'
-import type { Around } from './figures'
+import type { Around } from './around'
 import type {
   ChartBlock,
   Cited,

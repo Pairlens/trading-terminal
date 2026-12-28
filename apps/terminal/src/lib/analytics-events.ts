@@ -306,11 +306,15 @@ export interface AnalyticsEvents {
    * from one of its blocks. `question` is what the report itself answers.
    * Never the words. */
   research_follow_up_asked: { question: string; of: 'report' | 'block' }
-  /** Its answer ended, and how many drawings it has. */
+  /** Its answer ended: how many drawings it has, and how often it looked in the
+   * terminal and on the web. Tells whether the web is left for what only the
+   * web knows. */
   research_follow_up_answered: {
     outcome: 'success' | 'error'
     question: string
     drawings: number
+    terminal_reads: number
+    web_searches: number
     duration_ms: number
   }
   /** There was a report already and it still holds. Did they read that one, or

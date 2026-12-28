@@ -16,11 +16,12 @@ const evidence: Evidence = {
   news: [],
   charts: [{ pair: 'X-USDT', frame: '1d', candles: wave(120, 50, 70) }],
 }
+const every = [...new Set(Object.values(SHAPES).flat())]
 const of = (
   about: ResearchAsk['about'],
   question: AskQuestion = 'own',
   found: Evidence = evidence,
-) => drawable(IN_AN_ANSWER, askOf({ about, question }), found)
+) => drawable(every, askOf({ about, question }), found)
 
 const topic: ResearchAsk['about'] = { kind: 'topic', words: 'fusion' }
 

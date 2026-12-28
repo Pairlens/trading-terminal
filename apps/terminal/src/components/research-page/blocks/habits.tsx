@@ -15,7 +15,12 @@ import type {
 import { dateText } from '@/lib/format-time'
 import { formatMove, moveClass } from '@/lib/format-move'
 import { Column, useWidth, vars } from '@/components/research-page/kit'
-import { dollars, priceText, tickText } from '@/components/research-page/words'
+import {
+  besideTitle,
+  dollars,
+  priceText,
+  tickText,
+} from '@/components/research-page/words'
 import {
   Months,
   Rules,
@@ -65,7 +70,7 @@ function Cell({ percent, most }: { percent: number | null; most: number }) {
 }
 
 export function MonthsView({
-  block: { title, years },
+  block: { of, title, years },
 }: {
   block: MonthsBlock
 }) {
@@ -88,7 +93,7 @@ export function MonthsView({
     }
   })
   return (
-    <Column title={title}>
+    <Column title={title} aside={besideTitle(of)}>
       <div className="rs-heats">
         <table>
           <thead>
@@ -154,7 +159,7 @@ export function spanText(ms: number, language: string): string {
 }
 
 export function FallsView({
-  block: { title, under, falls },
+  block: { of, title, under, falls },
 }: {
   block: FallsBlock
 }) {
@@ -249,7 +254,10 @@ export function FallsView({
   }
 
   return (
-    <Column title={title} aside={t('researchPage.block.under')}>
+    <Column
+      title={title}
+      aside={besideTitle(of, t('researchPage.block.under'))}
+    >
       <div ref={plot} className="rs-plot" style={{ height }}>
         {draw()}
       </div>
@@ -306,7 +314,7 @@ const STEP = {
 } as const
 
 export function AfterView({
-  block: { title, rows, start, steps },
+  block: { of, title, rows, start, steps },
 }: {
   block: AfterBlock
 }) {
@@ -434,7 +442,7 @@ export function AfterView({
   const thenOf = (path: ReadonlyArray<number>, bars: number) =>
     path.at(start + bars)
   return (
-    <Column title={title}>
+    <Column title={title} aside={besideTitle(of)}>
       <div ref={plot} className="rs-plot" style={{ height }}>
         {draw()}
       </div>
@@ -501,7 +509,7 @@ export function AfterView({
 // ── How far in a day ─────────────────────────────────────────────────
 
 export function SwingsView({
-  block: { title, width: step, bars, days, usual, last },
+  block: { of, title, width: step, bars, days, usual, last },
 }: {
   block: SwingsBlock
 }) {
@@ -601,7 +609,7 @@ export function SwingsView({
   }
 
   return (
-    <Column title={title} aside={inDays(days, language)}>
+    <Column title={title} aside={besideTitle(of, inDays(days, language))}>
       <div ref={plot} className="rs-plot" style={{ height }}>
         {draw()}
       </div>
@@ -635,7 +643,7 @@ export function SwingsView({
 // ── At which prices ──────────────────────────────────────────────────
 
 export function ProfileView({
-  block: { title, closes, shelves, most },
+  block: { of, title, closes, shelves, most },
   about,
 }: {
   block: ProfileBlock
@@ -776,7 +784,7 @@ export function ProfileView({
   }
 
   return (
-    <Column title={title}>
+    <Column title={title} aside={besideTitle(of)}>
       <div ref={plot} className="rs-plot" style={{ height }}>
         {draw()}
       </div>

@@ -6,7 +6,7 @@ import { readDraft } from '../draft'
 import { Library } from '../web'
 import { HOW } from '../write-prompt'
 import { DAY, TODAY, askOf, company, daily, wave } from './fixtures'
-import type { Around } from '../figures'
+import type { Around } from '../around'
 import type { BlockKind, ReportBlock } from '../report'
 
 export const PAGE = 'https://sec.example/filing'

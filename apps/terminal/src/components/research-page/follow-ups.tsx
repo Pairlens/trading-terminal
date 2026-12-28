@@ -36,6 +36,7 @@ import { hostOf } from '@/components/research-page/kit'
 import { WithNumbers } from '@/components/research-page/numbers'
 import { Block, blockName } from '@/components/research-page/report-block'
 import { useResearchShell } from '@/components/research-page/shell'
+import { readText } from '@/components/research-page/work/words'
 import { connectAi } from '@/components/research-page/use-start'
 import { aiText, failureText, whenText } from '@/components/research-page/words'
 
@@ -109,18 +110,20 @@ function Writing({
   report: ResearchReport
 }) {
   const { t } = useTranslation()
-  const { text = '', searching, reading } = live ?? {}
+  const { text = '', searching, reading, looking } = live ?? {}
   const parts = partsOfAnswer(text)
   const last = parts.at(-1)
   const doing = reading
     ? t('researchPage.work.page', { title: hostOf(reading) })
     : searching
       ? t('researchPage.work.searching', { words: searching })
-      : last?.kind === 'drawing'
-        ? t('researchPage.follow.drawing')
-        : last
-          ? null
-          : t('researchPage.follow.working')
+      : looking
+        ? readText(t, looking)
+        : last?.kind === 'drawing'
+          ? t('researchPage.follow.drawing')
+          : last
+            ? null
+            : t('researchPage.follow.working')
   return (
     <>
       {parts.map((part, i) =>

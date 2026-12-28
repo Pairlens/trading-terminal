@@ -244,7 +244,7 @@ function cryptoReads(subject: ResearchSubject): Array<Read> {
     {
       title: 'What it is, and its supply',
       tool: 'get_asset_overview',
-      input: { symbol: base },
+      input: { symbol: base, assetClass: 'crypto' },
       keep: overviewOf,
     },
     {
@@ -312,7 +312,7 @@ const stockReads = (symbol: string): Array<Read> => [
   {
     title: 'What it is',
     tool: 'get_asset_overview',
-    input: { symbol },
+    input: { symbol, assetClass: 'stocks' },
     keep: overviewOf,
   },
   {
@@ -393,7 +393,7 @@ export const writtenAs = (subject: ResearchSubject): string | null =>
   stockOf(subject) ?? knownName(subject)
 
 /** The rest are named by an address or an id, so somebody has to be asked. */
-async function identify(
+export async function identify(
   deps: AssistantDeps,
   subject: ResearchSubject,
   ask: (read: Read) => Promise<unknown>,
@@ -688,7 +688,8 @@ type Article = {
   sentiment?: string
 }
 
-function newsPages(answer: unknown): Array<WebSearchResult> {
+/** The articles in an answer of `get_news`, as pages. */
+export function newsPages(answer: unknown): Array<WebSearchResult> {
   const articles = (answer as { articles?: Array<Article> } | null)?.articles
   return (articles ?? []).flatMap(
     ({ title, url, source, timePublished, summary, sentiment }) =>

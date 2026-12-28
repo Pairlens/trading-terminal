@@ -197,7 +197,7 @@ const PARTS: Record<string, string> = {
 
 // ── How each block is written ────────────────────────────────────────
 
-export const HOW: Record<BlockKind, ReadonlyArray<string>> = {
+export const HOW: Record<BlockKind, readonly [string, string]> = {
   chart: [
     '{"kind":"chart","top":72.2,"bottom":63.45,"labels":{"above":"It goes on","inside":"No answer yet","below":"It is over"},"above":"What it means when a candle closes above the box","below":"What it means when one closes below it","onDay":"What to look at when the time is up","join":"lows"}',
     'A box the price is in now: top and bottom are the two prices that would settle it, taken from the turning points, averages, highs or lows the terminal measured. The labels are three or four words. `join` draws a line through the last "lows" or "highs" when they say something together; leave it out otherwise. The terminal draws the candles.',
@@ -316,12 +316,50 @@ export const HOW: Record<BlockKind, ReadonlyArray<string>> = {
   ],
 }
 
+/** Whose prices or whose money the example of an answer shows. */
+const OF: Partial<Record<BlockKind, string>> = {
+  chart: 'BTC-USDT',
+  line: 'NVDA',
+  months: 'BTC-USDT',
+  falls: 'BTC-USDT',
+  after: 'NVDA',
+  swings: 'BTC-USDT',
+  profile: 'BTC-USDT',
+  flow: 'NVDA',
+  odds: 'kalshi:the id of the event',
+}
+
+/** What a report compares is what it is about, with others. An answer names all. */
+const NAMED_IN_FULL: Partial<Record<BlockKind, readonly [string, string]>> = {
+  versus: [
+    '{"kind":"versus","title":"The same half year, side by side","since":"2026-06-30","symbols":["AAPL","BTC-USDT"],"notes":[{"title":"They parted in September","text":"The day the big order went to the other one."}]}',
+    'Two to five in one chart, all starting at zero on that day, and of any kind. The terminal draws the lines. Take a day when something began.',
+  ],
+  moves: [
+    '{"kind":"moves","title":"What each of them did","since":"2026-09-30","symbols":["MSFT","TSM","BTC-USDT"],"notes":[{"title":"The two that supply it fell","text":"Less sold means less ordered from them."}]}',
+    'How far each of up to 14 moved since that day. The terminal works it out. Take a day when something began.',
+  ],
+  matrix: [
+    '{"kind":"matrix","title":"Which ones move as one","symbols":["AAPL","BTC-USDT","ETH-USDT"]}',
+    'How closely the days of each go together with the days of each other one, in a square. The terminal works it out. Three to eight of them.',
+  ],
+}
+
+/** The example of a block in an answer, and what there is to say about it. */
+export function inAnAnswer(kind: BlockKind): readonly [string, string] {
+  const [example, words] = NAMED_IN_FULL[kind] ?? HOW[kind]
+  const of = OF[kind]
+  return [
+    of ? example.replace(',', `,"of":${JSON.stringify(of)},`) : example,
+    words,
+  ]
+}
+
 /** Each block an answer may have in it, with its example. */
-export const answerBlocks = (
-  ask: ResearchAsk,
-  evidence: Evidence,
-): Array<string> =>
-  drawable(IN_AN_ANSWER, ask, evidence).flatMap((kind) => ['', ...HOW[kind]])
+export const answerBlocks = (): Array<string> => [
+  'The terminal draws any chart itself, of anything that has a price here, whatever the report is about. "of" says whose it is, written as for the reads: BTC-USDT, BTC-USDT-USDT or AAPL. Never leave it out. "symbols" holds everything that is in the drawing, also what the report is about. A token on a chain, an event and a collection have their exchange in front: jupiter:address-USDC.',
+  ...IN_AN_ANSWER.flatMap((kind) => ['', ...inAnAnswer(kind)]),
+]
 
 // ── The instructions ─────────────────────────────────────────────────
 
