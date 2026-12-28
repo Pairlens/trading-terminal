@@ -8,6 +8,7 @@ import { getRepoStars } from '@/lib/github'
 import { pageAt } from '@/lib/pages'
 import { NAV, SITE } from '@/lib/site'
 import type { Field } from '@pairlens/design-system/classes'
+import type { NavLink } from '@/lib/site'
 
 interface Props {
   /** Whether the button is there from the start. Home has it next to its first
@@ -17,15 +18,21 @@ interface Props {
 
 const { launch = true } = Astro.props
 const here = pageAt(Astro.url.pathname)
-const links = NAV.map(({ label, href }) => {
-  const page = pageAt(href)
+/** Only a page with a colour is a page of the site. A link to a part of one is
+ * never the page the reader is on, and neither is one article of the docs. */
+const known = <TLink extends NavLink>(link: TLink) => {
+  const page = pageAt(link.href)
   return {
-    label,
-    href,
+    ...link,
     current: page !== undefined && page === here,
     hue: page?.on === 'page' ? undefined : (page?.on as Field | undefined),
   }
-})
+}
+const links = NAV.map((link) =>
+  'pages' in link
+    ? { ...link, pages: link.pages.map(known) }
+    : known(link),
+)
 const stars = await getRepoStars()
 ---
 

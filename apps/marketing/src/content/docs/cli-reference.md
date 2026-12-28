@@ -13,7 +13,7 @@ The Pairlens CLI talks to exchanges from your shell. It uses the same connector
 plugins and strategy engine as the terminal, so what you see on the command line
 matches what you would see on the chart. It is made for scripts and AI agents as
 much as for people: answers are JSON, and a wrong flag is refused instead of
-skipped.
+skipped. [See it run](/headless), recorded in a real shell.
 
 If your agent should see the terminal on your screen and ask you before it trades,
 connect it to the [desktop app](/docs/use-pairlens-from-your-agent) instead.

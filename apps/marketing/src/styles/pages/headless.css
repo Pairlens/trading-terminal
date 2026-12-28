@@ -1,0 +1,330 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* /headless. The promises are the ones of /ai (ai.css), which this page loads
+   first. */
+@layer page {
+  /* ── The first screen: a shell without a window ── */
+  .headless-top {
+    padding: 26px var(--space-gutter) 40px;
+  }
+  .headless-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px 48px;
+    margin: clamp(22px, 2.9vw, 42px) 0 30px;
+  }
+  .headless-foot > p {
+    flex: 0 1 640px;
+    margin: 0;
+  }
+  .headless-doors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .headless-shell {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 56px;
+    margin-top: 44px;
+  }
+  .headless-shell > pre {
+    /* What the longer one of them comes to, so nothing below it moves. */
+    min-height: 540px;
+    margin: 0;
+    font: 500 clamp(16px, 1.32vw, 19px) / 1.6 var(--font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 14;
+  }
+  .headless-shell b {
+    font-weight: 600;
+    color: var(--white);
+  }
+  .headless-prompt {
+    color: var(--field-gold);
+  }
+  .headless-output {
+    margin: 0.3em 0 0.7em;
+    color: var(--ground-quiet);
+  }
+  .headless-red {
+    color: var(--down-text);
+  }
+  .headless-green {
+    color: var(--field-green);
+  }
+  .headless-cursor {
+    display: inline-block;
+    width: 0.62em;
+    height: 1.15em;
+    margin-left: 2px;
+    background: var(--field-gold);
+    vertical-align: -0.22em;
+  }
+  .headless-shell > button {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+  .headless-source {
+    margin: 22px 0 0;
+    color: var(--ground-quiet);
+    font: 500 16px / 1.45 var(--font-text);
+  }
+  /* Before the script it is empty, and it stays full where nothing will play. */
+  .headless-fresh pre {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .headless-fresh pre {
+      visibility: visible;
+    }
+  }
+
+  /* ── Every command ── */
+  .headless-commands {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 28px 40px;
+    margin-top: 40px;
+  }
+  .headless-names {
+    --row: 86px;
+    position: relative;
+    align-self: start;
+    display: grid;
+    grid-auto-rows: var(--row);
+  }
+  /* The solid block travels to the one that was pressed. */
+  .headless-names::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--row);
+    border-radius: var(--radius-tile);
+    background: var(--ink);
+    transform: translateY(calc(var(--at) * var(--row)));
+    transition: transform var(--time-switch) var(--ease-settle);
+  }
+  .headless-names > button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 20px 2px;
+    border: 0;
+    border-radius: var(--radius-tile);
+    background: none;
+    color: inherit;
+    font: 500 17px / 1.25 var(--font-text);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--time-move);
+  }
+  .headless-names b {
+    font: 600 27px / 1 var(--font-mono);
+    letter-spacing: -0.04em;
+  }
+  .headless-names > [aria-pressed='true'] {
+    color: var(--white);
+  }
+  @media (hover: hover) {
+    .headless-names > [aria-pressed='false']:hover {
+      background: var(--field-well);
+    }
+  }
+  .headless-what {
+    display: none;
+  }
+  .headless-typed {
+    display: block;
+    /* Clear of the copy button. */
+    margin: 0 84px 0.7em 0;
+  }
+  .headless-commands .pds-code,
+  .headless-limits .pds-code {
+    min-width: 0;
+  }
+  .headless-commands .pds-code pre,
+  .headless-limits .pds-code pre {
+    font-size: 17px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .headless-with-key {
+    margin: 52px 0 18px;
+    font: 700 clamp(26px, 2.6vw, 36px) / 1.05 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .headless-account {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 36px;
+    margin: 0;
+  }
+  .headless-account > div {
+    padding: 14px 0 20px;
+    border-top: var(--rule) solid currentColor;
+  }
+  .headless-account dt {
+    font: 600 24px / 1.1 var(--font-mono);
+    letter-spacing: -0.04em;
+  }
+  .headless-account dd {
+    margin: 7px 0 0;
+    font: 500 18px / 1.35 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* ── What an order needs ── */
+  .headless-money {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 34px 56px;
+    margin-top: 40px;
+  }
+  .headless-limits {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  .headless-limits .pds-code pre {
+    /* The longest answer, so choosing another one moves nothing below it. */
+    min-height: 396px;
+  }
+
+  /* ── How to get it ── */
+  .headless-get {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 34px 56px;
+    margin-top: 40px;
+  }
+  .headless-get .pds-code pre {
+    font-size: clamp(14px, 1.15vw, 17px);
+    line-height: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .headless-get > div > p {
+    max-width: 560px;
+    margin: 18px 0 0;
+    font: 500 18px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+  .headless-get > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .headless-get li {
+    padding-bottom: 24px;
+  }
+  .headless-get h3 {
+    margin: 0;
+    font: 700 clamp(26px, 2.5vw, 36px) / 1 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .headless-get li > p {
+    margin: 8px 0 10px;
+    font: 500 18px / 1.42 var(--font-text);
+  }
+  .headless-get li > code {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 11px 15px 12px;
+    border-radius: var(--radius-control);
+    background: var(--code-ground);
+    color: var(--code-text);
+    font: 500 15px / 1.5 var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 860px) {
+    .headless-shell,
+    .headless-commands,
+    .headless-money,
+    .headless-get {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .headless-account {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .headless-limits .pds-code pre {
+      min-height: 0;
+    }
+    /* A press and what it changes have to fit on one screen. */
+    .headless-commands {
+      gap: 16px;
+    }
+    .headless-names {
+      --row: 52px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .headless-names::before,
+    .headless-names span {
+      display: none;
+    }
+    .headless-names > button {
+      align-items: center;
+      padding: 0 4px 2px;
+      border-radius: var(--radius-control);
+    }
+    .headless-names > [aria-pressed='true'] {
+      background: var(--ink);
+    }
+    .headless-names b {
+      font-size: 18px;
+    }
+    .headless-what {
+      display: block;
+      min-height: 2.8em;
+      margin: 0;
+      font: 500 18px / 1.4 var(--font-text);
+      text-wrap: pretty;
+    }
+    .headless-commands .pds-code pre {
+      min-height: 420px;
+    }
+  }
+  @media (max-width: 600px) {
+    .headless-top {
+      padding-top: 18px;
+    }
+    .headless-shell {
+      margin-top: 30px;
+    }
+    .headless-shell > pre {
+      font-size: 14px;
+    }
+    .headless-shell > pre:first-of-type {
+      min-height: 400px;
+    }
+    .headless-shell > pre:last-of-type {
+      min-height: 560px;
+    }
+    .headless-account {
+      gap: 0 18px;
+    }
+    .headless-account dt {
+      font-size: 21px;
+    }
+    .headless-commands .pds-code pre,
+    .headless-limits .pds-code pre,
+    .headless-get .pds-code pre {
+      padding: 18px 16px;
+      font-size: 15px;
+    }
+  }
+}

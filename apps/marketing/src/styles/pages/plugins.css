@@ -15,7 +15,7 @@
     overflow: clip;
   }
   /* On a tablet the open menu is taller than this screen. */
-  .plug-top:has(.pds-menu[open]) {
+  .plug-top:has(.pds-menu[open], .pds-drop[data-open]) {
     overflow: visible;
   }
   .plug-hero {

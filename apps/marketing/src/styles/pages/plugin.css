@@ -9,7 +9,7 @@
     position: relative;
     overflow: clip;
   }
-  .plugin-top:has(.pds-menu[open]) {
+  .plugin-top:has(.pds-menu[open], .pds-drop[data-open]) {
     overflow: visible;
   }
   .plugin-hero {

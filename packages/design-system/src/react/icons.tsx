@@ -67,6 +67,8 @@ export const PickIcon = mark(
   2,
   <path d="M1.5 6l4-4 4 4M1.5 10l4 4 4-4" />,
 )
+/** Next to a name that opens something under it. */
+export const DownIcon = mark(12, 8, 8, 2.2, <path d="M1.5 1.5L6 6l4.5-4.5" />)
 export const CloseIcon = mark(
   18,
   18,

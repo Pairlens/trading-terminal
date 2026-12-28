@@ -36,9 +36,9 @@ const DROP = 'cubic-bezier(0.2, 1.3, 0.4, 1)'
 const POUR = 'cubic-bezier(0.3, 0.6, 0.2, 1)'
 
 export type Spot = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>
-/** The names of the pages on a phone are in a menu, and it is closed again when
- * the reader comes back. */
-type Opener = Spot | 'menu' | undefined
+/** A page that was in the menu of a phone or in a panel of the top bar. Both are
+ * closed again when the reader comes back, so this finds the button of it. */
+type Opener = Spot | string | undefined
 
 /** The corners of a link, and of the shape while it is on its way. The one
  * next to the link stays small, like the corner of a speech bubble that points
@@ -90,6 +90,13 @@ export function shapes(
 
 const inMenu = (link: Element) => link.closest('.pds-menu-sheet') !== null
 
+/** The button that a link is behind, as a selector. */
+function buttonOf(link: Element): string | undefined {
+  if (inMenu(link)) return '.pds-menu > summary'
+  const panel = link.closest('.pds-drop')
+  return panel ? `[aria-controls='${panel.id}']` : undefined
+}
+
 /** Where a link is on the screen. A page name in the phone's menu is as wide as
  * the menu, and only its words count. */
 function spotOf(link: Element): Spot {
@@ -104,10 +111,8 @@ function spotOf(link: Element): Spot {
 
 /** Where the shape goes to, or comes from when there is no link. */
 function placeOf(opener: Opener, elsewhere: number): Spot {
-  if (opener === 'menu') {
-    const button = document.querySelector('.pds-menu > summary')
-    opener = button?.getClientRects()[0]
-  }
+  if (typeof opener === 'string')
+    opener = document.querySelector(opener)?.getClientRects()[0]
   return opener ?? middle(elsewhere)
 }
 
@@ -141,6 +146,11 @@ function secondBar(): HTMLElement | undefined {
   copy?.querySelector('.pds-header-pill')?.remove()
   copy?.querySelector('[data-star]')?.removeAttribute('data-star')
   copy?.querySelector('details')?.removeAttribute('open')
+  copy?.removeAttribute('data-dropped')
+  copy?.querySelector('.pds-drop[data-open]')?.removeAttribute('data-open')
+  copy
+    ?.querySelector("[aria-expanded='true']")
+    ?.setAttribute('aria-expanded', 'false')
   return copy
 }
 
@@ -161,7 +171,8 @@ function cover(page: Page, bar?: HTMLElement): HTMLElement {
   return sheet
 }
 
-/** The pressed page is the current one from the moment it is pressed. */
+/** The pressed page is the current one from the moment it is pressed, and so is
+ * the name of the panel it is in. */
 function point(bar: HTMLElement, path: string) {
   const to = pageAt(path)
   for (const link of bar.querySelectorAll<HTMLAnchorElement>(
@@ -174,6 +185,11 @@ function point(bar: HTMLElement, path: string) {
     if (here) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
+  for (const panel of bar.querySelectorAll('.pds-drop'))
+    panel.previousElementSibling?.toggleAttribute(
+      'data-current',
+      panel.querySelector('.pds-drop-pages [aria-current]') !== null,
+    )
 }
 
 /** The first words of a page land on its colour: the question falls onto its
@@ -286,13 +302,13 @@ function begin(event: TransitionBeforePreparationEvent) {
     event.navigationType === 'traverse'
       ? openerAt(back ? placeNow() + 1 : placeNow())
       : undefined
-  const opener = sourceElement && inMenu(sourceElement) ? 'menu' : spot
+  const opener = (sourceElement && buttonOf(sourceElement)) ?? spot
   const launch = launchSpot()
   const bar = secondBar()
   const top = barTop()
   const sheet = cover(back ? old : next, bar)
   const plugin = travellerTo(back ? from.pathname : to.pathname)
-  const pressed = spot ?? (known === 'menu' ? undefined : known)
+  const pressed = spot ?? (typeof known === 'string' ? undefined : known)
   const logo = plugin
     ? liftLogo(plugin, back ? 'close' : 'open', back ? undefined : pressed)
     : undefined
@@ -363,11 +379,14 @@ function finish() {
     land()
   } else {
     // It ends as the block of colour a link has under the pointer.
-    sheet
-      .querySelector('.pds-header-links [aria-current]')
-      ?.removeAttribute('aria-current')
+    for (const mark of ['aria-current', 'data-current'])
+      for (const name of sheet.querySelectorAll(`.pds-header-name[${mark}]`))
+        name.removeAttribute(mark)
     // The card of a plugin may have moved since it was pressed.
-    const card = logo?.land(opener === 'menu' ? undefined : opener, CLOSE)
+    const card = logo?.land(
+      typeof opener === 'string' ? undefined : opener,
+      CLOSE,
+    )
     sheet.animate(
       { clipPath: shapes(placeOf(card ?? opener, -44), screen()).reverse() },
       { duration: CLOSE, easing: POUR, fill: 'both' },

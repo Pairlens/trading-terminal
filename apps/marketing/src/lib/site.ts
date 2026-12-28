@@ -21,16 +21,90 @@ export const SITE = {
   contactEmail: 'hello@pairlens.finance',
 } as const
 
-/** The links of the top bar, on every page. */
-export const NAV = [
-  { label: 'Your AI', href: '/ai' },
-  { label: 'Built-in browser', href: '/browser' },
-  { label: 'Plugins', href: '/plugins' },
-  { label: 'Charts', href: '/charts' },
-  { label: 'Licensing', href: '/licensing' },
+export interface NavLink {
+  label: string
+  href: string
+}
+
+/** A page in a panel of the top bar. Its picture is in `HeaderPictures.tsx`, and
+ * its colour comes from `lib/pages.ts`. */
+export interface NavPage extends NavLink {
+  text: string
+  /** Of the twelve columns of the panel. */
+  span: number
+}
+
+export interface NavGroup {
+  label: string
+  pages: ReadonlyArray<NavPage>
+  more: ReadonlyArray<NavLink>
+}
+
+/** The top bar, on every page: what the terminal does, what is there for people
+ * who build something with it, and two pages that need no panel. */
+export const NAV: ReadonlyArray<NavLink | NavGroup> = [
+  {
+    label: 'Features',
+    pages: [
+      {
+        label: 'Your AI',
+        href: '/ai',
+        text: 'The assistant inside Pairlens, on the AI you choose.',
+        span: 5,
+      },
+      {
+        label: 'Built-in browser',
+        href: '/browser',
+        text: 'X, YouTube and the news, next to your chart.',
+        span: 4,
+      },
+      {
+        label: 'Plugins',
+        href: '/plugins',
+        text: 'Exchanges, AIs and themes.',
+        span: 3,
+      },
+    ],
+    more: [
+      { label: 'Everything it does', href: '/#features' },
+      { label: 'On your phone', href: '/#phone' },
+      { label: 'Download', href: '/install' },
+      { label: "What's new", href: `${SITE.repo}/releases` },
+    ],
+  },
+  {
+    label: 'Developers',
+    pages: [
+      {
+        label: 'MCP',
+        href: '/mcp',
+        text: 'Claude Code, Codex or your own agent works in the window on your screen.',
+        span: 5,
+      },
+      {
+        label: 'Headless',
+        href: '/headless',
+        text: 'Pairlens without a window, for scripts and servers.',
+        span: 4,
+      },
+      {
+        label: 'Charts',
+        href: '/charts',
+        text: 'Our charts, free in your app.',
+        span: 3,
+      },
+    ],
+    more: [
+      { label: 'Make a plugin', href: '/plugins#make' },
+      { label: 'Every command', href: '/docs/cli-reference' },
+      { label: 'How it is built', href: '/docs/architecture' },
+      { label: 'Source code', href: SITE.repo },
+    ],
+  },
   // Straight to the quickstart: /docs only redirects there.
   { label: 'Docs', href: '/docs/quickstart' },
-] as const
+  { label: 'Licensing', href: '/licensing' },
+]
 
 /** What has no place in the top bar, in one row above the legal text. */
 export const FOOTER_LINKS = [
@@ -67,7 +141,7 @@ export const FOOTER_LEGAL_LINKS = [
 export const LEGAL_DISCLAIMER = {
   heading: 'Risk disclosure & terms',
   body: [
-    'Pairlens is source-available software, not a broker, exchange, custodian, or financial adviser. Nothing in or provided through the terminal is financial, investment, legal, or tax advice, or a solicitation or recommendation to buy or sell any asset. The terminal never takes custody of your funds, keys, or credentials and places no trades on your behalf; it connects directly from your own device to the third-party venues and services you choose.',
+    'Pairlens is source-available software, not a broker, exchange, custodian, or financial adviser. Nothing in or provided through the terminal is financial, investment, legal, or tax advice, or a solicitation or recommendation to buy or sell any asset. The terminal never takes custody of your funds, keys, or credentials; it connects directly from your own device to the third-party venues and services you choose. It places orders only as you instruct or allow it to, which includes any bot, workflow, or AI agent you permit to trade, and you are responsible for every order they place.',
     'Trading and investing carry risk. The value of your investments may rise or fall, and losses of some or all of the capital you invest may occur; digital assets in particular are highly volatile and may be illiquid. Past performance is no guarantee of future results.',
     'The terminal is provided free of charge, under a source-available license, on an "as is" and "as available" basis, without warranties or guarantees of any kind, whether express or implied. It is in active development and may contain errors; always confirm independently, on the exchange you are using, that each order has been executed as intended. To the fullest extent permitted by applicable law, the authors and contributors accept no liability for any loss or damage arising from your use of the terminal.',
     'You are solely responsible for your use of the terminal, for meeting your own tax obligations, and for complying with all laws and regulations that apply to you. The terminal is not directed at, and may not be used by, any person in any jurisdiction where such use would be contrary to law or regulation.',

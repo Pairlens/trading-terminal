@@ -109,9 +109,33 @@ function Site() {
         <ds.SiteHeader
           logo={<ds.Logo open />}
           links={[
-            { label: 'Features', href: '#features' },
-            { label: 'Your AI', href: '#ai' },
-            { label: 'Plugins', href: '#plugins' },
+            {
+              label: 'Features',
+              pages: [
+                {
+                  label: 'Your AI',
+                  href: '#ai',
+                  hue: 'iris',
+                  text: 'Ask for what you want to see.',
+                  span: 5,
+                },
+                {
+                  label: 'Plugins',
+                  href: '#plugins',
+                  hue: 'magenta',
+                  text: 'Add what you need.',
+                  span: 4,
+                },
+                {
+                  label: 'Headless',
+                  href: '#headless',
+                  text: 'Without a window.',
+                  span: 3,
+                },
+              ],
+              more: [{ label: 'Everything it does', href: '#features' }],
+            },
+            { label: 'Charts', href: '#charts', hue: 'green' },
             { label: 'Docs', href: '#docs', current: true },
           ]}
           github={{ href: '#github', stars: 31 }}

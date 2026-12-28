@@ -20,10 +20,11 @@ important respect: how close to an order they get, and who confirms it.
 | [Chart MCP tools](/docs/chart-mcp)               | In an app you write | No. Chart control only                               |
 | [Bots](/docs/bots)                               | Your machine        | Yes, once you arm them                               |
 
-Two of them are open to an agent you already use, such as Claude Code or Codex.
-The MCP server is for working together: the agent sees the terminal on your
-screen and asks you before an order, until you say it need not. The CLI is for work
-without you: a script, a server, a job at night.
+Two of them are open to an agent you already use, such as Claude Code or Codex:
+[MCP](/mcp), and the CLI, which the site calls [Headless](/headless). The MCP
+server is for working together: the agent sees the terminal on your screen and
+asks you before an order, until you say it need not. The CLI is for work without
+you: a script, a server, a job at night.
 
 The assistant and the bots live in the terminal, and the chart tools are for
 developers.
@@ -77,7 +78,7 @@ Full list in the [assistant tool reference](/docs/copilot-tools).
 
 ## The MCP server
 
-Part of the desktop app, in versions newer than 0.13.0. It hands the assistant's
+Part of the desktop app since version 0.14.0. It hands the assistant's
 own tools to an agent of yours, on the window you have open. The guide for setting
 it up is [Use Pairlens from your own agent](/docs/use-pairlens-from-your-agent).
 What a builder wants to know:

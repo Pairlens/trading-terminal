@@ -58,18 +58,18 @@
     padding: 0;
     list-style: none;
   }
-  .pds-header-links {
+  .pds-header-name {
     position: relative;
-  }
-  .pds-header-links a {
-    position: relative;
-    z-index: 1;
+    z-index: 3;
     display: flex;
     align-items: center;
     gap: 5px;
     height: 44px;
+    margin: 0;
     padding: 0 14px;
+    border: 0;
     border-radius: var(--radius-control);
+    background: none;
     color: inherit;
     font: 500 16px / 1 var(--font-text);
     white-space: nowrap;
@@ -78,9 +78,23 @@
       color var(--time-press),
       transform var(--time-press);
   }
-  .pds-header-links a[aria-current='page'] {
+  .pds-header-name:is([aria-current='page'], [data-current]) {
     background: var(--ground-main);
     color: var(--ground-main-text);
+  }
+  button.pds-header-name {
+    gap: 8px;
+    cursor: pointer;
+  }
+  button.pds-header-name svg {
+    transition: rotate var(--time-switch) var(--ease-knob);
+  }
+  .pds-header-name[aria-expanded='true'] {
+    background: none;
+    color: var(--ink);
+  }
+  .pds-header-name[aria-expanded='true'] svg {
+    rotate: -180deg;
   }
   /* The pill under the pointer, in the colour of the page the link opens. It
      travels from link to link: see `links` in behaviors.ts. */
@@ -89,6 +103,7 @@
     top: 0;
     left: 0;
     height: 44px;
+    z-index: 2;
     border-radius: var(--radius-control);
     background: var(--hue, var(--cream));
     opacity: 0;
@@ -97,6 +112,8 @@
     transition:
       translate var(--time-switch) var(--ease-settle),
       width var(--time-switch) var(--ease-settle),
+      height var(--time-move) var(--ease-settle),
+      border-radius var(--time-move),
       background-color var(--time-move),
       transform var(--time-press),
       opacity var(--time-press),
@@ -109,28 +126,144 @@
   .pds-header-pill[data-still] {
     transition: none;
   }
+  /* Over an open panel it is the tab the panel hangs on. */
+  .pds-header-pill[data-tab] {
+    height: 54px;
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+  }
   @media (hover: hover) {
-    .pds-header-links a:not([aria-current]):hover {
+    .pds-header-name:not([aria-current], [data-current]):hover {
       color: var(--ink);
     }
     /* Before the script is there. */
-    .pds-header-links:not([data-pill]) a:not([aria-current]):hover {
+    .pds-header-links:not([data-pill])
+      .pds-header-name:not([aria-current], [data-current]):hover {
       background: var(--hue, var(--cream));
     }
   }
   /* It goes down like every other button. */
-  .pds-header-links a:not([aria-current]):active,
-  .pds-header-links:has(a:not([aria-current]):active) .pds-header-pill {
+  a.pds-header-name:not([aria-current]):active,
+  .pds-header-links:has(a.pds-header-name:not([aria-current]):active)
+    .pds-header-pill {
     transform: translateY(var(--press));
   }
   /* In the colour it stands on, a pill would not be there. */
-  .pds-iris .pds-header-links .pds-iris,
-  .pds-gold .pds-header-links .pds-gold,
-  .pds-green .pds-header-links .pds-green,
-  .pds-cyan .pds-header-links .pds-cyan,
-  .pds-orange .pds-header-links .pds-orange,
-  .pds-magenta .pds-header-links .pds-magenta {
+  .pds-iris .pds-header-name.pds-iris,
+  .pds-gold .pds-header-name.pds-gold,
+  .pds-green .pds-header-name.pds-green,
+  .pds-cyan .pds-header-name.pds-cyan,
+  .pds-orange .pds-header-name.pds-orange,
+  .pds-magenta .pds-header-name.pds-magenta {
     --hue: var(--cream);
+  }
+
+  /* A panel with pages: each one is a tile in its own colour with something real
+     from it, on the cream the pill is made of. It hangs from the name that opened
+     it, and every panel has the same place and size, so going from one to the
+     next only changes what is on it. See `links` in behaviors.ts. */
+  .pds-drop {
+    position: absolute;
+    z-index: 1;
+    top: 66px;
+    left: var(--space-gutter);
+    display: none;
+    width: min(1120px, 100% - 2 * var(--space-gutter));
+    max-height: calc(100dvh - 82px);
+    padding: 10px;
+    border-radius: 28px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  .pds-drop[data-open] {
+    display: block;
+  }
+  /* Its ground is the one of the panel that takes over. */
+  .pds-drop[data-leaving] {
+    z-index: 2;
+    background: none;
+    pointer-events: none;
+  }
+  .pds-drop[data-closing] {
+    pointer-events: none;
+  }
+  /* Before the script is there. */
+  .pds-header-links:not([data-pill]) li:is(:hover, :focus-within) > .pds-drop {
+    display: block;
+  }
+  .pds-header-links .pds-drop > ul {
+    gap: 10px;
+  }
+  .pds-drop-pages > li {
+    flex: var(--span, 4) 1 0;
+    display: flex;
+    min-width: 0;
+  }
+  .pds-drop .pds-tile {
+    flex: 1;
+    --size-tile: 0;
+    /* The same in every panel, whatever its words and pictures need. */
+    height: 392px;
+    --type-tile: 700 36px / 1 var(--font-display);
+    --type-tile-text: 500 17px / 1.35 var(--font-text);
+    border-radius: 18px;
+  }
+  .pds-tile-ink {
+    --hue: var(--ink);
+    --hue-text: var(--white);
+  }
+  .pds-drop .pds-tile-text {
+    max-width: none;
+    text-wrap: pretty;
+  }
+  .pds-drop .pds-tile-picture {
+    min-height: 0;
+    transition: translate var(--time-switch) var(--ease-settle);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .pds-drop .pds-tile:hover .pds-tile-picture {
+      translate: -6px -6px;
+    }
+  }
+  .pds-header-links .pds-drop-more {
+    gap: 0;
+    padding: 6px 8px 0;
+  }
+  .pds-drop-more a {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-control);
+    color: inherit;
+    font: 600 16px / 1 var(--font-text);
+    text-decoration: none;
+    transition: background-color var(--time-press);
+  }
+  @media (hover: hover) {
+    .pds-drop-more a:hover {
+      background: var(--field-well);
+    }
+  }
+  /* The page steps back while a panel is open. */
+  .pds-header-bar::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 0;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--time-switch),
+      height 0s var(--time-switch);
+  }
+  /* The bar may be on its way up with the page. */
+  .pds-header[data-dropped] .pds-header-bar::before {
+    height: 200dvh;
+    opacity: 0.5;
+    transition: opacity var(--time-switch);
   }
   .pds-stars {
     display: inline-flex;
@@ -152,14 +285,14 @@
     border-radius: var(--radius-control);
     pointer-events: none;
   }
-  .pds-header-links .pds-night {
+  .pds-header-name.pds-night {
     --hue: var(--night);
   }
   .pds-night:is([data-star='night'], [data-star='lit']) {
     color: var(--white);
   }
   @media (hover: hover) {
-    .pds-header-links .pds-night:not([aria-current]):hover {
+    .pds-header-name.pds-night:not([aria-current]):hover {
       color: var(--white);
     }
   }
@@ -184,7 +317,7 @@
     gap: 8px;
     margin-left: auto;
   }
-  /* Below 1100px the links become a button that opens the page names. */
+  /* Below 960px the names become a button that opens the page names. */
   .pds-menu {
     display: none;
   }
@@ -222,6 +355,14 @@
     background: var(--field-iris);
     color: var(--ink);
   }
+  .pds-menu-group > span {
+    display: block;
+    padding: 6px 0 2px;
+    font: 600 17px / 1.2 var(--font-text);
+  }
+  .pds-menu-group {
+    margin-bottom: 8px;
+  }
   .pds-menu-sheet ul {
     margin: 0;
     padding: 0;
@@ -231,7 +372,8 @@
     display: block;
     padding: 6px 0;
     color: inherit;
-    font: 700 clamp(52px, 15vw, 110px) / 1 var(--font-display);
+    /* Nine names and two headings on the screen of a small phone. */
+    font: 700 clamp(34px, min(12.8vw, 6.6dvh), 110px) / 1 var(--font-display);
     letter-spacing: -0.06em;
     text-decoration: none;
   }
@@ -264,12 +406,12 @@
     .pds-menu[open] .pds-menu-sheet {
       animation: pds-menu-pour var(--time-pour) var(--ease-pour) both;
     }
-    .pds-menu[open] .pds-menu-sheet li {
+    .pds-menu[open] .pds-menu-sheet :is([style*='--place']) {
       animation: pds-menu-fall var(--time-open) var(--ease-drop) both;
       animation-delay: calc(80ms + 45ms * var(--place, 0));
     }
   }
-  @media (max-width: 1100px) {
+  @media (max-width: 960px) {
     .pds-header-links {
       display: none;
     }
