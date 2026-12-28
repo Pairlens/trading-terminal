@@ -4,7 +4,7 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 14 min read
 ---
 
@@ -290,8 +290,8 @@ removes the lock, and somebody who can edit that storage can get past the screen
 What they reach is a terminal with no keys in it, because in that configuration
 there were none to protect.
 
-The command-line tool takes API keys as arguments and never reads the vault at
-all.
+The [command line tool](/docs/cli-reference) reads its API keys from the
+environment and never touches the vault.
 
 For the guarantees behind all of this, and how each one is enforced, see the
 [security model](/docs/security-model).

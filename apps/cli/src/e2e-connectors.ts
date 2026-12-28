@@ -60,7 +60,7 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
 }
 
 async function checkMarket(market: string): Promise<Array<CheckResult>> {
-  const manager = await createConnector(COUNTRY)
+  const manager = await createConnector(market, COUNTRY)
   const about = { market, pair: PAIR, timeframe: TIMEFRAME }
 
   type CapabilityId = Parameters<typeof manager.subscribe>[0]

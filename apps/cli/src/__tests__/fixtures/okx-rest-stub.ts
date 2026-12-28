@@ -43,15 +43,16 @@ const NEWEST_TS = 1_785_920_400_000
  * holds ATR flat however far the price climbs. A monotonic ramp reading as
  * `chop` is the detector working, not the fixture being wrong.
  */
-function candleRows(count: number): Array<Array<string>> {
+function candleRows(count: number, olderThan = Infinity): Array<Array<string>> {
   const rows: Array<Array<string>> = []
+  const newest = Math.min(NEWEST_TS, olderThan - DAY_MS)
   for (let i = 0; i < count; i++) {
     // OKX returns newest first; index 0 is the newest bar.
     const stepsFromOldest = count - 1 - i
     const open = 100 + stepsFromOldest * 0.5
     const close = open + 0.4
     rows.push([
-      String(NEWEST_TS - i * DAY_MS),
+      String(newest - i * DAY_MS),
       open.toFixed(2),
       (close + 0.3).toFixed(2),
       (open - 0.3).toFixed(2),
@@ -91,8 +92,13 @@ globalThis.fetch = ((input: RequestInfo | URL, _init?: RequestInit) => {
     url.includes('/api/v5/market/candles') ||
     url.includes('history-candles')
   ) {
-    const limit = Number(new URL(url).searchParams.get('limit') ?? '100')
-    return Promise.resolve(jsonResponse({ code: '0', data: candleRows(limit) }))
+    const asked = new URL(url).searchParams
+    // The cap of the real one, which it applies without a word.
+    const limit = Math.min(300, Number(asked.get('limit') ?? '100'))
+    const after = Number(asked.get('after') ?? Infinity)
+    return Promise.resolve(
+      jsonResponse({ code: '0', data: candleRows(limit, after) }),
+    )
   }
 
   // Not a URL this fixture knows. Loud on purpose — see the module note.

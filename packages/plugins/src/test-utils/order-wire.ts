@@ -137,8 +137,10 @@ export function tapVenue<TVenue extends AnyVenue>(
 
   /** What stands in for the network on one exchange instance. */
   const wireOverrides = (exchange: any) => ({
-    loadMarkets: async () => {
-      if (exchange.markets === undefined) {
+    // Asked to reload, it does: a price read before the order leaves a
+    // stand-in table behind, and that one knows no precisions.
+    loadMarkets: async (reload = false) => {
+      if (reload || exchange.markets === undefined) {
         const market = exchange.safeMarketStructure(wireMarket(venue, futures))
         // The trimmed row, because that is all an order ever gets to see.
         exchange.setMarkets([
@@ -148,6 +150,11 @@ export function tapVenue<TVenue extends AnyVenue>(
       return exchange.markets
     },
     fetchTicker: async () => ({ last: WIRE_PRICE }),
+    // Dollars against dollars, or against the euro, cost about one of them.
+    fetchOHLCV: async (symbol: string) => {
+      const price = symbol.startsWith('BTC/') ? WIRE_PRICE : 1
+      return [[Date.now(), price, price, price, price, 1]]
+    },
     authenticate: async () => 'token',
     fetch: async (
       url: string,
