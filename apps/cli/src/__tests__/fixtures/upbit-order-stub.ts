@@ -5,11 +5,11 @@
  * the way `okx-rest-stub.ts` is.
  *
  * Upbit because it has no demo account: a paper order that is not stopped
- * goes to the real one. It also needs one public request before an order, so
- * the fixture stays small.
+ * goes to the real one. It also needs little before an order, so the fixture
+ * stays small: the list of markets, and a last price of 50,000 for the limit.
  *
  * Every order request is written to stderr as `[order-sent] <body>` and
- * answered as accepted. Sockets are off, and an unknown URL throws.
+ * answered as accepted, or not answered with `UPBIT_STUB_ANSWER=nothing`. Sockets are off, and an unknown URL throws.
  */
 import { installOfflineSocketGuard } from '../../../../../packages/plugins/src/test-utils/offline'
 
@@ -30,8 +30,25 @@ globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   if (method === 'GET' && url.endsWith('/v1/market/all')) {
     return json([{ market: 'USDT-BTC', english_name: 'Bitcoin' }])
   }
+  if (method === 'GET' && url.includes('/v1/candles/minutes/1?')) {
+    return json([
+      {
+        market: 'USDT-BTC',
+        candle_date_time_utc: '2026-12-28T00:00:00',
+        opening_price: 50_000,
+        high_price: 50_000,
+        low_price: 50_000,
+        trade_price: 50_000,
+        timestamp: 1_798_416_000_000,
+        candle_acc_trade_volume: 1,
+      },
+    ])
+  }
   if (method === 'POST' && url.endsWith('/v1/orders')) {
     console.error(`[order-sent] ${String(init?.body)}`)
+    if (process.env['UPBIT_STUB_ANSWER'] === 'nothing') {
+      return Promise.reject(new Error('fetch failed'))
+    }
     return json(
       {
         uuid: 'order-1',

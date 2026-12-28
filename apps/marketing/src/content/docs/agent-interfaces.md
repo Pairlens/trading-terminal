@@ -1,23 +1,27 @@
 ---
 title: Agent interfaces
 searchTitle: 'AI agents: chart MCP tools, CLI and bots'
-description: 'Every way an AI agent can drive Pairlens: the in-app assistant, the chart MCP tools, the headless CLI, and deployed Python bots. What each can do, and where the trading boundary sits.'
+description: 'Every way an AI agent can work with Pairlens: the CLI for an agent of your own, the in-app assistant, the chart tools for developers, and Python bots. What each can do, and where the trading boundary sits.'
 group: builders
 order: 2
 eyebrow: For builders
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 6 min read
 ---
 
 There are four ways an agent can operate Pairlens, and they differ in one
 important respect: how close to an order they get, and who confirms it.
 
-| Surface                              | Runs where          | Can place orders             |
-| ------------------------------------ | ------------------- | ---------------------------- |
-| [The assistant](/docs/copilot-tools) | Inside the terminal | As proposals you confirm     |
-| [Chart MCP tools](/docs/chart-mcp)   | Any MCP client      | No. Chart control only       |
-| [CLI](/docs/cli-reference)           | Your shell or CI    | Yes, headless and unattended |
-| [Bots](/docs/bots)                   | Your machine        | Yes, once you arm them       |
+| Surface                              | Runs where          | Can place orders                                     |
+| ------------------------------------ | ------------------- | ---------------------------------------------------- |
+| [The assistant](/docs/copilot-tools) | Inside the terminal | As proposals you confirm                             |
+| [Chart MCP tools](/docs/chart-mcp)   | In an app you write | No. Chart control only                               |
+| [CLI](/docs/cli-reference)           | Your shell or CI    | Paper at once. Live once you allow it, up to a limit |
+| [Bots](/docs/bots)                   | Your machine        | Yes, once you arm them                               |
+
+Only the CLI is open to an agent you already use, such as Claude Code or Codex.
+The assistant and the bots live in the terminal, and the chart tools are for
+developers.
 
 ## The assistant
 
@@ -67,10 +71,15 @@ Full list in the [assistant tool reference](/docs/copilot-tools).
 
 ## Chart MCP tools
 
-`@pairlens/fast-financial-charts` ships a genuine MCP tool surface: 53
-deterministic tools plus a machine-readable schema and an executor, so a model
-can add indicators, draw, navigate, read data back, and take screenshots without
-you writing a per-action bridge.
+`@pairlens/fast-financial-charts` ships 53 deterministic tools in the format of
+MCP, with a machine-readable schema and an executor, so a model can add
+indicators, draw, navigate, read data back, and take screenshots without you
+writing a per-action bridge.
+
+**They are tools and not a server.** You hand them to the agent in your own app,
+or write the MCP server around them. There is nothing to connect Claude or
+ChatGPT to out of the box, and they do not reach the chart in your Pairlens
+window.
 
 **This is chart control, not trading.** There is no order tool in it, because the
 charting library has no venue connection and no credentials. It is the right
@@ -82,40 +91,41 @@ it does not need Pairlens at all.
 
 ## The CLI
 
-The CLI is the honest answer to "can an agent trade Pairlens headlessly". It
-uses the same connector plugins and the same strategy engine as the terminal, it
-emits JSON, and it exits with a status code, which is everything a subprocess
-needs.
+The CLI is how an agent of your own reaches a market through Pairlens. Any agent
+that can run a command can use it: 22 exchanges, JSON answers, JSON errors with a
+reason, and an exit code. It uses the same connector plugins and the same
+strategy engine as the terminal.
 
 ```bash
-bun apps/cli/src/index.ts candles --pair BTC-USDT --timeframe 1h --limit 100
+pairlens candles --pair BTC-USDT --timeframe 4h --limit 500
+pairlens signals --pair SOL-USDT --timeframe 4h
+pairlens order --pair BTC-USDT --side buy --size 0.001
 ```
 
-```bash
-bun apps/cli/src/index.ts signals --pair SOL-USDT --timeframe 4h
-```
+[How to get it](/docs/cli-reference#get-it) takes four commands. Then tell your
+agent that `pairlens` exists and that `pairlens help` explains it.
 
-```bash
-bun apps/cli/src/index.ts order --pair BTC-USDT --side buy --size 0.001 --mode paper
-```
+Prices need no account, except on Alpaca. Balances and orders need an API key,
+which the CLI reads from the environment.
 
-Reads (`candles`, `ticker`, `orderbook`, `signals`, `markets`) need no
-credentials at all. `order` takes them as flags or environment variables, and
-defaults to `--mode paper`.
+Four things to be clear about before you point an agent at it.
 
-Three things to be clear about before you point an agent at it.
+**Live orders are off.** `pairlens setup` asks you, at a keyboard, whether live
+orders may leave this machine, the most for one order, and the most for a day.
+Until you say yes, an agent can trade on paper and nothing else.
 
-**It never reads the vault or the keychain.** Credentials are arguments. That is
-deliberate: a headless tool that could unseal your vault would undo the point of
-having one. It also means the secrets are in your process environment, so treat
-that environment accordingly.
+**Within the limits, nobody asks you again.** The press-and-hold of the terminal
+and its [risk guardrails](/docs/risk-guardrails) are features of the terminal.
+They do not reach the CLI, so its own two limits are what holds.
 
-**There is no confirmation step.** `--mode live` with real keys places a real
-order immediately. The terminal's press-and-hold, its risk guardrails, and its
-lock-before-order prompt are all terminal features. None of them exist here.
+**The limits stop mistakes, not a program with free run of your computer.** An
+agent that may run any command can also edit a file. Give it an API key without
+withdrawal rights, on a subaccount with only the money you are ready to lose.
 
-**Start on paper.** `--mode paper` routes to the venue's own demo environment
-where one exists. See [paper trading](/docs/paper-trading).
+**It never reads the vault or the keychain.** Keys come from the environment. A
+headless tool that could unseal your vault would undo the point of having one. It
+also means the secrets are in the agent's environment, so treat that environment
+accordingly.
 
 ## Bots
 
@@ -129,23 +139,25 @@ not, which is why the assistant's trading tools stop at a confirm card.
 
 ## Is there an MCP server for trading?
 
-Not today. MCP in Pairlens covers the chart engine. If you want an agent placing
-orders, the supported paths are the CLI (headless, unattended, no confirmation)
-or the assistant (in-app, confirmed).
+Not today. If you want an agent placing orders, the supported paths are the CLI
+(your own agent, within the limits you set) or the assistant (in the terminal,
+every order confirmed).
 
 If you want to build one, everything you need is already public: the
 [MarketAdapter API](/docs/marketadapter-api) is the venue interface, the
 [Plugin SDK](/docs/plugin-sdk) is how you ship it, and the CLI is a working
-example of driving connectors outside the terminal in about 200 lines.
+example of driving connectors outside the terminal.
 
 ## Where the boundary is, in one paragraph
 
 Pairlens will let an agent read anything and draw anything. It will let an agent
-propose an order. What it will not do is let a model's output become an
-execution without either a human confirming it or you explicitly arming an
-unattended path with your own hands. Risk limits are enforced in the order path
-itself, below every one of these surfaces, so the guarantee holds no matter
-which one is driving. See [risk guardrails](/docs/risk-guardrails).
+propose an order. What it will not do is let a model's output become a live
+execution without either a human confirming it or you explicitly allowing an
+unattended path with your own hands. In the terminal, your
+[risk guardrails](/docs/risk-guardrails) are enforced in the order path itself, so
+they hold for the assistant and for bots too. The CLI runs outside the terminal
+and does not know them. It has two limits of its own, for one order and for a
+day.
 
 ## Point an agent at these docs
 
@@ -160,6 +172,6 @@ CLI reference without the page around it. Two more files cover the whole site:
 ## Where to next
 
 - [Assistant tool reference](/docs/copilot-tools) for all 117 tools
-- [CLI reference](/docs/cli-reference) for every flag
+- [CLI reference](/docs/cli-reference) for every command and its limits
 - [The MCP tool surface](/docs/chart-mcp) for chart control
 - [Plugin SDK](/docs/plugin-sdk) to add a surface of your own

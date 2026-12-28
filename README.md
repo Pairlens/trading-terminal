@@ -69,7 +69,7 @@ Prefer fully offline? `PAIRLENS_STANDALONE=1 bun run dev` turns off every cloud 
 | [Fast Financial Charts](https://github.com/Pairlens/fast-financial-charts) | WebGL2 charting engine built from scratch for financial data. Free, MIT, standalone repo |
 | [Plugin SDK](packages/plugin-sdk/README.md)                                | Build connectors, themes, and AI providers; scaffold with `bun run create:plugin`        |
 | [Plugin Registry](apps/registry/README.md)                                 | Self-hostable plugin distribution. Run a private registry for your company               |
-| [CLI](apps/cli/README.md)                                                  | Headless market access from your shell: candles, tickers, signals, paper orders          |
+| [CLI](apps/cli/README.md)                                                  | Markets and accounts from your shell, for scripts and AI agents: prices, signals, orders |
 | [Desktop app](apps/desktop/)                                               | Tauri 2 shell with OS-keychain credential storage and strict network sandboxing          |
 | [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)                  | Dev setup, pre-PR checklist, and how to report vulnerabilities                           |
 

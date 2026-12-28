@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 3
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 5 min read
 ---
 
@@ -115,6 +115,9 @@ purchases ends. The losses already counted stay until the reset.
 
 Every device keeps its own limits and its own count. What you lose on the phone
 does not lock the laptop.
+
+They are limits of the terminal. The [command line tool](/docs/cli-reference) does
+not know them and has two of its own, in dollars.
 
 ## Order confirmation
 

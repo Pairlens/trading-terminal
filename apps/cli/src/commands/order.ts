@@ -1,80 +1,136 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { createConnector } from '../connector'
-import { checkOrderSetup, readCliSetup } from '../cli-config'
+import { signIn } from '../account'
+import { liveLimits, orderCountry, readCliSetup } from '../cli-config'
+import { factsOf } from '../connector'
+import { reserve } from '../live-tally'
+import { orderWorthUsd } from '../order-worth'
+import { CliError, messageOf } from '../output'
 import type { OrderResult } from '@pairlens/market-engine/types'
+import type { Mode } from '../account'
+import type { GivenKeys } from '../keys'
 
-export async function order(args: {
+export type OrderAsk = {
   market: string
   pair: string
   side: 'buy' | 'sell'
   type: 'market' | 'limit'
   size: string
   price?: string
-  mode: 'paper' | 'live'
+  /** Futures only: it can close a position and never open one. */
+  reduceOnly?: boolean
+  mode: Mode
   /** Optional; must match the declared country when given. */
   country?: string
-  apiKey: string
-  apiSecret: string
-  passphrase: string
-}): Promise<void> {
+  keys?: GivenKeys
+}
+
+export type OrderAnswer = {
+  status: 'accepted'
+  market: string
+  mode: Mode
+  orderId: string | null
+  /** What it counted as against the limits. Live orders only. */
+  worthUsd?: number
+}
+
+const dollars = (usd: number) => `$${usd.toFixed(2)}`
+
+/** No answer is not a no: the order may be at the exchange. */
+const NO_ANSWER = /timed? ?out|timeout|network|fetch failed|socket|ECONN/i
+
+export async function order(ask: OrderAsk): Promise<OrderAnswer> {
+  const { market, pair, side, type, size, price, mode } = ask
+
   // Same rule as the terminal: no order, paper or live, before `setup`.
-  const check = checkOrderSetup(readCliSetup(), args.country)
-  if (!check.ok) {
-    console.error(
-      JSON.stringify({ status: 'setup-required', error: check.error }, null, 2),
-    )
-    process.exit(1)
+  const setup = readCliSetup()
+  const country = orderCountry(setup, ask.country)
+  const limits = mode === 'live' ? liveLimits(setup) : null
+
+  const { kind } = factsOf(market)
+  if (ask.reduceOnly && kind !== 'futures') {
+    throw new CliError('usage', '--reduce-only is for futures.')
   }
 
-  const pluginId = `${args.market}-market-connector`
-  const manager = await createConnector(check.country)
-
-  // Sign in. The mode goes with the keys, because that is the one a connector
-  // trades with: left out, eight venues without a demo account assume live.
-  await manager.activatePlugin(pluginId, {
-    apiKey: args.apiKey,
-    apiSecret: args.apiSecret,
-    passphrase: args.passphrase,
-    mode: args.mode,
+  const { manager, scope } = await signIn({
+    market,
+    pair,
+    mode,
+    country,
+    keys: ask.keys ?? {},
   })
 
-  const assetClass = manager
-    .getActivePlugins()
-    .find((plugin) => plugin.manifest.id === pluginId)?.manifest.metadata?.[
-    'assetClass'
-  ]
-  const { market, pair, mode } = args
-  const result = (await manager.execute(
-    'trading:orders',
-    {
-      action: 'place',
-      market,
-      mode,
-      pair,
-      side: args.side,
-      type: args.type,
-      size: args.size,
-      // Coins or shares, and contracts where the exchange counts those.
-      tgtCcy:
-        assetClass === 'crypto-perp' || assetClass === 'prediction'
-          ? 'contracts'
-          : 'base_ccy',
-      ...(args.price ? { price: args.price } : {}),
-    },
-    { market, pair, mode },
-  )) as OrderResult
-
-  if (result.success) {
-    console.log(
-      JSON.stringify({ status: 'accepted', orderId: result.orderId }, null, 2),
+  // Closing a futures position is never held back by its size.
+  let takeBack = () => {}
+  let worthUsd: number | undefined
+  if (limits !== null && !ask.reduceOnly) {
+    worthUsd = await orderWorthUsd(
+      manager,
+      { market, kind },
+      { pair, side, type, size, price },
     )
-  } else {
-    console.error(
-      JSON.stringify({ status: 'rejected', error: result.error }, null, 2),
-    )
-    process.exit(1)
+    const details = { worthUsd, ...limits }
+    if (worthUsd > limits.maxOrderUsd) {
+      throw new CliError(
+        'over-limit',
+        `This order is worth about ${dollars(worthUsd)}, and the limit on this machine is ${dollars(limits.maxOrderUsd)} for one live order. Nothing was sent.`,
+        details,
+      )
+    }
+    const kept = reserve(worthUsd, limits.maxDayUsd)
+    if (!kept.fits) {
+      throw new CliError(
+        'over-limit',
+        `This order is worth about ${dollars(worthUsd)}. Live orders of the last 24 hours come to ${dollars(kept.spentUsd)}, and the limit on this machine is ${dollars(limits.maxDayUsd)}. Nothing was sent.`,
+        { ...details, spentUsd: kept.spentUsd },
+      )
+    }
+    takeBack = kept.takeBack
   }
 
-  process.exit(0)
+  let result: OrderResult
+  try {
+    result = (await manager.execute(
+      'trading:orders',
+      {
+        action: 'place',
+        market,
+        mode,
+        pair,
+        side,
+        type,
+        size,
+        // Coins or shares, and contracts where the exchange counts those.
+        tgtCcy:
+          kind === 'futures' || kind === 'predictions'
+            ? 'contracts'
+            : 'base_ccy',
+        ...(price ? { price } : {}),
+        ...(ask.reduceOnly ? { reduceOnly: true } : {}),
+      },
+      scope,
+    )) as OrderResult
+  } catch (error) {
+    result = { success: false, error: messageOf(error) }
+  }
+
+  if (!result.success) {
+    const reason = result.error ?? 'The exchange gave no reason.'
+    if (NO_ANSWER.test(reason)) {
+      throw new CliError(
+        'unknown',
+        `${reason} The order may have arrived: look at \`orders\` before you send it again.`,
+      )
+    }
+    takeBack()
+    throw new CliError('rejected', reason)
+  }
+
+  return {
+    status: 'accepted',
+    market,
+    mode,
+    orderId: result.orderId ?? null,
+    ...(worthUsd === undefined ? {} : { worthUsd }),
+  }
 }
