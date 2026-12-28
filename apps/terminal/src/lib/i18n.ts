@@ -89,30 +89,9 @@ export async function loadCatalog(language: string): Promise<boolean> {
   }
 }
 
-const initial = getStoredLanguage()
-
-await i18n.use(initReactI18next).init({
-  // Deliberately empty: `loadCatalog` below fills in the one language this
-  // visitor reads. There is no `en` preload alongside it, because
-  // `i18n-catalog.test.ts` fails the build if any locale is missing a key
-  // that English has, so the `fallbackLng` chain has nothing to do.
-  resources: {},
-  lng: initial,
-  fallbackLng: 'en',
-  supportedLngs: [...SUPPORTED],
-  interpolation: { escapeValue: false },
-})
-
-// Awaited at module scope: `router.tsx` imports this file, so the router (and
-// therefore the first render) cannot exist before the catalog does. That is
-// what buys the split for free instead of a frame of untranslated keys.
-if (!(await loadCatalog(initial)) && initial !== 'en') {
-  await loadCatalog('en')
-  await i18n.changeLanguage('en')
-}
-
 /**
- * Stamp `<html lang>` with the language we actually resolved.
+ * Load the one language this visitor reads, and stamp `<html lang>` with the
+ * one we actually resolved.
  *
  * `__root.tsx` renders `lang={i18n.language}`, but the shell is prerendered
  * (`ssr: false`) with English and React does not repair an attribute mismatch
@@ -121,14 +100,42 @@ if (!(await loadCatalog(initial)) && initial !== 'en') {
  * `<html lang="en">` until they opened settings and switched by hand, which
  * mispronounces every string for a screen reader, misfires the browser's
  * translate prompt, and picks the wrong font and line-breaking rules for CJK.
- *
- * At module scope on purpose: `router.tsx` imports this file, so the attribute
- * is right before the first translated character is painted. `applyLanguage`
- * in `hooks/use-language.ts` does the same on every runtime switch, so boot
- * and the switcher agree.
+ * `applyLanguage` in `hooks/use-language.ts` does the same on every runtime
+ * switch, so boot and the switcher agree.
  */
-if (typeof document !== 'undefined') {
-  document.documentElement.lang = i18n.language
+async function start(initial: string): Promise<void> {
+  await i18n.use(initReactI18next).init({
+    // Deliberately empty: `loadCatalog` below fills in the one language this
+    // visitor reads. There is no `en` preload alongside it, because
+    // `i18n-catalog.test.ts` fails the build if any locale is missing a key
+    // that English has, so the `fallbackLng` chain has nothing to do.
+    resources: {},
+    lng: initial,
+    fallbackLng: 'en',
+    supportedLngs: [...SUPPORTED],
+    interpolation: { escapeValue: false },
+  })
+  if (!(await loadCatalog(initial)) && initial !== 'en') {
+    await loadCatalog('en')
+    await i18n.changeLanguage('en')
+  }
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = i18n.language
+  }
 }
+
+/**
+ * Done once the visitor's language is here. `getRouter` waits for it, so the
+ * first render cannot come before the words do.
+ *
+ * A promise to wait for, and never an `await` out here at the top of the file.
+ * Everything imports this file, and in Safari's engine (iPhones, the desktop
+ * app on a Mac and on Linux) one `await` at the top of a module breaks the
+ * files that are loaded after it: when two of them are asked for at the same
+ * moment and share a third, the second is handed over before the third has
+ * run, with everything in it `undefined`. On a phone that was "This screen hit
+ * an error" instead of Discover. `no-top-level-await.test.ts` keeps it out.
+ */
+export const languageReady = start(getStoredLanguage())
 
 export default i18n
