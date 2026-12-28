@@ -24,6 +24,7 @@ A ground decides everything that stands on it. Put `Ground` around the section, 
 - Never put white text on a field. It reads between 1.9:1 and 2.6:1.
 - Never fade ink on a field to make it quieter. Make it smaller or lighter in weight.
 - Use `cream` once on a page. It is the rest between two loud sections.
+- A tile never has the colour of the section it stands on, or it is not there. On cyan the cyan tile is `cream` (`tileHue`).
 - On the site a field means nothing. Pick one that differs from its neighbours. Two exceptions: an asset class keeps its colour everywhere, and the launch block that closes a page is always green.
 - Fields, ink, cream and the asset-class colours belong to the brand. No theme sets them.
 

@@ -14,9 +14,9 @@ import {
   Tile,
   TileCorner,
 } from '@pairlens/design-system'
-import { cx, hue } from '@pairlens/design-system/classes'
+import { cx, tileHue } from '@pairlens/design-system/classes'
 import { useEffect, useRef, useState } from 'react'
-import type { Field } from '@pairlens/design-system/classes'
+import type { TileHue } from '@pairlens/design-system/classes'
 import { Clip } from '@/components/Clip'
 import { ASSISTANTS } from '@/lib/assistants'
 import { grow, shrink } from '@/lib/grow'
@@ -28,17 +28,18 @@ interface Feature {
   id: string
   /** In the words of the buttons: "Pick up Python". */
   short: string
-  hue: Field
+  hue: TileHue
   title: string
   text: string
   clip?: { name: string; label: string; className?: string }
 }
 
+/** The wall stands on cyan, so no tile is cyan. */
 const FEATURES: ReadonlyArray<Feature> = [
   {
     id: 'workspaces',
     short: 'Workspaces',
-    hue: 'cyan',
+    hue: 'gold',
     title: 'Save your layout',
     text: 'Switch between workspaces for stocks, crypto and other markets.',
     clip: {
@@ -64,7 +65,7 @@ const FEATURES: ReadonlyArray<Feature> = [
   {
     id: 'python',
     short: 'Python',
-    hue: 'gold',
+    hue: 'cream',
     title: 'Write your own indicators',
     text: 'Run Python on live charts with NumPy, pandas and 82 indicator functions.',
     clip: {
@@ -160,7 +161,7 @@ function Theatre({
       aria-label={feature.title}
       // A click on the clip keeps the focus in here, for Escape.
       tabIndex={-1}
-      className={cx('home-theatre', hue(feature.hue))}
+      className={cx('home-theatre', tileHue(feature.hue))}
       onKeyDown={(event) => {
         if (event.key === 'Escape') void close()
       }}

@@ -43,6 +43,15 @@ export function hue(name: Hue): string {
   return `pds-${name}`
 }
 
+/** What a tile can be: a field, an asset class, or `cream` for the one that
+ * would have the colour of the section it stands on. */
+export type TileHue = Hue | 'cream'
+
+/** The colour of a tile, and of anything that grows out of one. */
+export function tileHue(name: TileHue): string {
+  return name === 'cream' ? 'pds-tile-cream' : hue(name)
+}
+
 const FLAT_GROUNDS: Partial<Record<GroundName, string>> = {
   page: 'pds-ground',
   panel: 'pds-panel',

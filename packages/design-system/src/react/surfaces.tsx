@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { startBehavior } from '../behaviors.ts'
-import { cx, hue as hueClass } from '../classes.ts'
+import { cx, hue as hueClass, tileHue } from '../classes.ts'
 import { vars } from './style.ts'
 import type { ComponentProps, ReactNode } from 'react'
 
-import type { Hue } from '../classes.ts'
+import type { Hue, TileHue } from '../classes.ts'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { HeadingLevel } from './text.tsx'
 
@@ -19,7 +19,8 @@ export interface TileProps {
   /** Three to six words. It is sized by the tile, so it stays big in a narrow
    * one. */
   title: ReactNode
-  hue?: Hue
+  /** Never the colour of the section: on cyan, the cyan one is `cream`. */
+  hue?: TileHue
   /** One line, two rows at most. */
   text?: ReactNode
   /** Columns out of twelve. */
@@ -58,7 +59,7 @@ export function Tile({
   const Title = pressed ? 'span' : Heading
   const Text = pressed ? 'span' : 'p'
   const shared = {
-    className: cx('pds-tile', hueClass(hue), className),
+    className: cx('pds-tile', tileHue(hue), className),
     style: span ? vars({ '--span': span }) : undefined,
   }
   const content = (
