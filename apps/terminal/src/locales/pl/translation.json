@@ -2974,6 +2974,8 @@
         "oneVenue": "Wszystko na jednej giełdzie",
         "oneVenueBody": "{{share}} obrotu jest na {{venue}}",
         "andOneVenue": "I wszystko na jednej giełdzie",
+        "deserted": "Nikt tu nim nie handluje",
+        "desertedBody": "{{venue}} ma go w ofercie, obrót z doby to {{value}}",
         "market": {
           "up": "Rynek krypto w górę o {{percent}}",
           "down": "Rynek krypto w dół o {{percent}}",

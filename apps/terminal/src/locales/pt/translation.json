@@ -2910,6 +2910,8 @@
         "oneVenue": "Uma corretora carrega tudo",
         "oneVenueBody": "{{share}} é negociado na {{venue}}",
         "andOneVenue": "E uma corretora carrega tudo",
+        "deserted": "Ninguém negocia aqui",
+        "desertedBody": "A {{venue}} lista, com {{value}} negociados em um dia",
         "market": {
           "up": "O mercado cripto sobe {{percent}}",
           "down": "O mercado cripto cai {{percent}}",

@@ -2910,6 +2910,8 @@
         "oneVenue": "한 거래소에 몰려 있음",
         "oneVenueBody": "거래의 {{share}}가 {{venue}}에서 발생",
         "andOneVenue": "게다가 한 거래소에 몰려 있음",
+        "deserted": "여기서는 아무도 거래하지 않음",
+        "desertedBody": "{{venue}}에 상장, 하루 거래액 {{value}}",
         "market": {
           "up": "암호화폐 시장 {{percent}} 상승",
           "down": "암호화폐 시장 {{percent}} 하락",

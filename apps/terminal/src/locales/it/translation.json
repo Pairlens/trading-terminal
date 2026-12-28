@@ -2910,6 +2910,8 @@
         "oneVenue": "Lo regge un solo exchange",
         "oneVenueBody": "Il {{share}} si scambia su {{venue}}",
         "andOneVenue": "E lo regge un solo exchange",
+        "deserted": "Qui non lo scambia nessuno",
+        "desertedBody": "{{venue}} lo quota, con {{value}} scambiati in un giorno",
         "market": {
           "up": "Il mercato crypto sale del {{percent}}",
           "down": "Il mercato crypto scende del {{percent}}",

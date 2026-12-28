@@ -2910,6 +2910,8 @@
         "oneVenue": "Chỉ một sàn gánh",
         "oneVenueBody": "{{share}} giao dịch nằm trên {{venue}}",
         "andOneVenue": "Và chỉ một sàn gánh",
+        "deserted": "Ở đây không ai giao dịch",
+        "desertedBody": "{{venue}} có niêm yết, cả ngày chỉ giao dịch {{value}}",
         "market": {
           "up": "Thị trường crypto tăng {{percent}}",
           "down": "Thị trường crypto giảm {{percent}}",

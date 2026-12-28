@@ -2910,6 +2910,8 @@
         "oneVenue": "พึ่งตลาดเดียว",
         "oneVenueBody": "{{share}} ซื้อขายกันบน {{venue}}",
         "andOneVenue": "และพึ่งตลาดเดียว",
+        "deserted": "ที่นี่ไม่มีใครซื้อขาย",
+        "desertedBody": "{{venue}} มีให้ซื้อขาย แต่ทั้งวันซื้อขายเพียง {{value}}",
         "market": {
           "up": "ตลาดคริปโตขึ้น {{percent}}",
           "down": "ตลาดคริปโตลง {{percent}}",

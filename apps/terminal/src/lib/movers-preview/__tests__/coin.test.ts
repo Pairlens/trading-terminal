@@ -139,6 +139,20 @@ describe('judgeCoin', () => {
     ).toEqual([])
   })
 
+  test('a listing without trades is not where it trades', () => {
+    const { tone, warnings } = judgeCoin({
+      ...calm,
+      venues: [venue('htx', 1, 0)],
+    })
+    expect(tone).toBe('one')
+    expect(warnings).toEqual([{ kind: 'deserted', market: 'htx', volume: 0 }])
+    // An exchange that does not say is not one without trades.
+    expect(
+      judgeCoin({ ...calm, venues: [{ ...venue('gate', 1, 0), volume: null }] })
+        .warnings,
+    ).toEqual([])
+  })
+
   test('no exchange is no answer', () => {
     expect(judgeCoin({ ...calm, venues: [] }).tone).toBe('unknown')
   })
