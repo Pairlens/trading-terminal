@@ -23,6 +23,7 @@ import { FullScreenOverlay } from '../primitives/full-screen-overlay'
 import { OutcomeBars } from '../primitives/outcome-bars'
 import { BigButton } from '../primitives/phone-kit'
 import { PRESS } from '../primitives/press'
+import { useFillingIn } from '../lib/use-filling-in'
 import { useOpenPredictionOutcome } from '../lib/use-open-prediction-outcome'
 import { eventEndMs, eventWhen } from '../lib/prediction-preview'
 import { PredictionRules } from '../panels/prediction-rules'
@@ -43,6 +44,8 @@ import { byProbability, isRaceEvent, runnersOf } from '@/lib/predictions/race'
 
 /** For the markets nobody has scrolled to: an exact score has five hundred. */
 const MARKET_H = { '--far': '126px' } as CSSProperties
+/** What a tall phone shows under the question when the screen opens. */
+const FIRST = 6
 
 const priceOf = (outcome: PredictionOutcomeSummary | undefined) =>
   outcome?.price ?? outcome?.ask ?? null
@@ -79,6 +82,7 @@ export default memo(function PredictionEventScreen({
         : event.markets,
     [event, runners],
   )
+  const shown = useFillingIn(markets.length, FIRST)
   const facts = [
     eventWhen(t, eventEndMs(event)),
     event.volume !== undefined && event.volume > 0
@@ -125,7 +129,7 @@ export default memo(function PredictionEventScreen({
         ) : null}
 
         <div className="mt-2">
-          {markets.map((market) => (
+          {markets.slice(0, shown).map((market) => (
             <MarketBlock
               eventTitle={event.title}
               key={market.id}
