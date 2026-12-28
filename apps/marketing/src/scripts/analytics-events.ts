@@ -37,6 +37,7 @@ export type PageArea =
   | 'install'
   | 'charts'
   | 'ai'
+  | 'agents'
   | 'plugins'
   | 'affiliates'
   | 'licensing'
@@ -151,6 +152,19 @@ export interface MarketingAnalyticsEvents {
     how: 'chip' | 'back' | 'forward' | 'reload' | 'slider' | 'mark'
   }
 
+  // ── /agents, connecting an AI agent of your own ────────────────────
+  /** One of the things an agent builds was opened, by our own name for it. */
+  agent_example_opened: { example: string }
+  /** The example order was held to the end, or turned down. Says whether people
+   * try the part the page is about. */
+  agent_order_answered: { answer: 'placed' | 'declined' }
+  /** One of the five switches was moved by hand, never by the page. */
+  agent_switch_tried: { switch: string; on: boolean }
+  /** The setup for another agent was opened: which ones people come with. */
+  agent_client_picked: { client: string }
+  /** Another example of the command line. */
+  agent_command_viewed: { command: string }
+
   // ── /charts, the developer-facing product page ────────────────────
   /** Somebody played with the charts on the page. `control` is what they used
    * (tool, type, indicator, market, look, speed), `value` the choice (for speed,
@@ -217,6 +231,7 @@ export function pageArea(pathname: string): PageArea {
   // `/intelligence` is the old address of the same page; it redirects.
   if (pathname === '/ai' || pathname.startsWith('/ai/')) return 'ai'
   if (pathname.startsWith('/intelligence')) return 'ai'
+  if (pathname.startsWith('/agents')) return 'agents'
   if (pathname.startsWith('/plugins')) return 'plugins'
   if (pathname.startsWith('/affiliates')) return 'affiliates'
   if (pathname.startsWith('/licensing')) return 'licensing'

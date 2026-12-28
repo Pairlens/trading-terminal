@@ -16,6 +16,7 @@ const PAGES: Record<string, Page> = {
   '/': { name: 'Pairlens', on: 'page' },
   '/browser': { name: 'Built-in browser', on: 'orange' },
   '/ai': { name: 'Your AI', on: 'iris' },
+  '/agents': { name: 'AI agents', on: 'cyan' },
   '/plugins': { name: 'Plugins', on: 'magenta' },
   '/charts': { name: 'Charts', on: 'green' },
   '/licensing': { name: 'Licensing', on: 'gold' },

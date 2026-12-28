@@ -76,7 +76,7 @@ Full list in the [assistant tool reference](/docs/copilot-tools).
 
 ## The MCP server
 
-Part of the desktop app, in versions newer than 0.13.0. It hands the assistant's
+Part of the desktop app since version 0.14.0. It hands the assistant's
 own tools to an agent of yours, on the window you have open. The guide for setting
 it up is [Use Pairlens from your own agent](/docs/use-pairlens-from-your-agent).
 What a builder wants to know:

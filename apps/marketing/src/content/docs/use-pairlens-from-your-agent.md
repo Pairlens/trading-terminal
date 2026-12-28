@@ -16,11 +16,11 @@ screen. Ask it to compare funding across exchanges, mark the levels on your
 chart, or prepare the order you just talked about.
 
 The agent keeps its own AI, its own sign-in and its own bill. Pairlens hands it
-the tools.
+the tools. [See one at work](/agents), filmed in the app.
 
-You need the desktop app, in a version newer than 0.13.0, and an agent that runs
-on the same computer. There is nothing to install next to it: the MCP server is
-part of the app.
+You need the desktop app, version 0.14.0 or newer, and an agent that runs on the
+same computer. There is nothing to install next to it: the MCP server is part of
+the app.
 
 ## Connect one
 

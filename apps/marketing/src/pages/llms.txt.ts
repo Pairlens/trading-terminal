@@ -95,6 +95,13 @@ Key facts an assistant should get right:
   a ChatGPT plan (desktop app), an OpenRouter sign-in, an API key (OpenAI,
   Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter), or a local model
   (Ollama, LM Studio, any OpenAI-compatible server). Requests go from the device to that provider.
+- **Open to agents from outside.** The desktop app has an MCP server for Claude
+  Code, Codex, Grok Build (Cursor) and any agent on the same computer that
+  speaks MCP over HTTP. The user switches on what each agent may do: read
+  markets, read accounts, work on the screen, build indicators and bots, ask for
+  orders. An agent never sends an order: the user holds a button for each one.
+  It listens on the user's own computer only, so claude.ai and ChatGPT in a
+  browser cannot reach it. Scripts and servers use the \`pairlens\` command.
 - **Research.** A page where the user's AI answers one question about a company,
   coin, token, NFT collection, prediction, group or topic, from the terminal's
   own data and web pages it cites. Each report says how long it holds, and the
@@ -117,6 +124,7 @@ Key facts an assistant should get right:
 - [Install](${SITE.url}/install): the web terminal plus desktop installers for macOS, Windows, Linux, and build-from-source steps
 - [Built-in browser](${SITE.url}/browser): the web browser inside the desktop app, for keeping X, Reddit, YouTube or any other site in a panel beside a chart
 - [Your AI](${SITE.url}/ai): what the assistant does, with example asks, and which AI providers work with an API key, a sign-in or a local model
+- [AI agents](${SITE.url}/agents): connecting Claude Code, Codex or another agent to the desktop app over MCP, what it can reach, and the command line
 - [Plugins](${SITE.url}/plugins): every bundled plugin by family, the 18 themes, and how to build or publish one
 - [Charts](${SITE.url}/charts): Fast Financial Charts, the MIT charting library inside the terminal, running live with code to copy
 ${charts}

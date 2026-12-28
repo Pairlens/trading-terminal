@@ -113,6 +113,7 @@ function pagesIn(
 /** The pages of the top bar and the footer that have a title of their own. */
 const MAIN = [
   'affiliates',
+  'agents',
   'ai',
   'browser',
   'charts',

@@ -1,0 +1,183 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// The MCP server in the desktop app, for people who already have an AI agent.
+// The order is the argument: an agent at work in the real app, what else it
+// makes, who holds the button, what it can reach, how to connect it, and the
+// command line for whoever wants no window at all.
+import '@/styles/pages/ai.css'
+import '@/styles/pages/agents.css'
+import { Answer, Button, Faq, Ground, Title } from '@pairlens/design-system'
+import { fieldAt, hue, type } from '@pairlens/design-system/classes'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import Builds from '@/components/agents/Builds'
+import CommandLine from '@/components/agents/CommandLine'
+import Connect from '@/components/agents/Connect'
+import HoldForAgent from '@/components/agents/HoldForAgent'
+import Reach from '@/components/agents/Reach'
+import Session from '@/components/agents/Session'
+import {
+  ALSO_ASKED,
+  FAQ,
+  HELD,
+  NEVER,
+  STEPS,
+} from '@/components/agents/content'
+import { ORDER } from '@/components/agents/sessions'
+import { faqJsonLd } from '@/lib/seo'
+
+const title = 'Connect Claude Code or Codex to a trading terminal'
+const description =
+  'Pairlens has an MCP server in its free desktop app. Your AI agent reads live markets, draws on your chart and brings you orders to approve.'
+---
+
+<SiteLayout
+  title={title}
+  description={description}
+  image="/og/agents.png"
+  jsonLd={faqJsonLd(FAQ)}
+  themeColor="#53cae1"
+>
+  <main>
+    <Ground on="cyan" className="agents-hero" aria-labelledby="agents">
+      <SiteHeader />
+      <div class="agents-top">
+        <Answer id="agents" as="h1" question="Can Claude Code see my charts?">
+          It draws on them.
+        </Answer>
+        <div class="agents-foot">
+          <p class={type.lead}>
+            Connect the AI agent you already use to the Pairlens window on your
+            screen. It reads live markets, marks up your chart and brings you
+            orders to approve.
+          </p>
+          <div class="agents-doors">
+            <Button href="/install">Download for desktop</Button>
+            <Button variant="second" href="#connect">Connect yours</Button>
+          </div>
+        </div>
+        <Session client:load session={ORDER} />
+        <p class="agents-source">
+          Filmed in the desktop app on 28 December 2026, on a paper account. The
+          conversation is redrawn beside it, and the waiting is cut out.
+        </p>
+      </div>
+    </Ground>
+
+    <Ground on="page" band aria-labelledby="builds">
+      <Answer id="builds" question="What else can it do?">
+        It builds, too.
+      </Answer>
+      <Builds client:visible />
+      <ul class="ai-also" aria-label="More things to ask an agent">
+        {
+          ALSO_ASKED.map((ask, index) => (
+            <li class={index === 6 ? 'ai-also-cream' : hue(fieldAt(index))}>
+              {ask}
+            </li>
+          ))
+        }
+      </ul>
+    </Ground>
+
+    <Ground on="gold" band aria-labelledby="orders">
+      <Answer id="orders" question="Will it trade without me?">
+        You hold the button.
+      </Answer>
+      <div class="agents-orders">
+        <HoldForAgent client:visible />
+        <dl class="ai-ruled">
+          {
+            HELD.map(({ promise, proof }) => (
+              <div>
+                <dt>{promise}</dt>
+                <dd>{proof}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </Ground>
+
+    <Ground on="magenta" band aria-labelledby="reach">
+      <Answer id="reach" question="What can it get to?">
+        You switch it on.
+      </Answer>
+      <Reach client:visible />
+      <h3 class="agents-never-head">Whatever you switch on, it can never</h3>
+      <ul class="agents-never">
+        {NEVER.map((thing) => <li>{thing}</li>)}
+      </ul>
+    </Ground>
+
+    <Ground on="cream" band id="connect" aria-labelledby="connect-it">
+      <Answer id="connect-it" question="How do I connect mine?">
+        Copy, paste, ask.
+      </Answer>
+      <ol class="agents-steps">
+        {
+          STEPS.map((step) => (
+            <li>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="agents-connect">
+        <img
+          src="/screens/agents-settings.webp"
+          alt="Settings, Agents in Pairlens for desktop. Claude Code is connected and was here just now. Under it: Connect an agent, with Claude Code, Codex, Grok Build and Another agent."
+          width="1754"
+          height="1114"
+          loading="lazy"
+          decoding="async"
+        />
+        <Connect client:visible />
+      </div>
+      <p class="agents-token">
+        Pairlens fills in the token when you connect an agent, and gives each one
+        its own. <a class={type.link} href="/docs/use-pairlens-from-your-agent"
+          >Read the setup guide</a
+        >
+      </p>
+    </Ground>
+
+    <Ground on="orange" band aria-labelledby="script">
+      <Answer id="script" question="Can I put it in a script?">
+        One command.
+      </Answer>
+      <div class="agents-script">
+        <div class="agents-script-words">
+          <p class={type.lead}>
+            The <code>pairlens</code> command reads prices, order books and signals
+            from 22 exchanges and answers in JSON. No window needed, so it runs on
+            a server too.
+          </p>
+          <p>
+            Orders are off until a person runs <code>pairlens setup</code>. Live
+            ones then have a limit per order and per day, in dollars.
+          </p>
+          <p>
+            It runs from our public repository, with Bun. <a
+              class={type.link}
+              href="/docs/cli-reference">See every command</a
+            >
+          </p>
+        </div>
+        <CommandLine client:visible />
+      </div>
+    </Ground>
+
+    <Ground on="page" band className="site-faq" aria-labelledby="answers">
+      <Title id="answers" className="site-answers">Straight answers.</Title>
+      <Faq items={FAQ} />
+    </Ground>
+
+    <LaunchBlock first="desktop" />
+  </main>
+  <SiteFooter />
+</SiteLayout>

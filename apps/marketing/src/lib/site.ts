@@ -24,6 +24,7 @@ export const SITE = {
 /** The links of the top bar, on every page. */
 export const NAV = [
   { label: 'Your AI', href: '/ai' },
+  { label: 'AI agents', href: '/agents' },
   { label: 'Built-in browser', href: '/browser' },
   { label: 'Plugins', href: '/plugins' },
   { label: 'Charts', href: '/charts' },

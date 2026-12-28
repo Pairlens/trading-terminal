@@ -184,7 +184,7 @@
     gap: 8px;
     margin-left: auto;
   }
-  /* Below 1100px the links become a button that opens the page names. */
+  /* Below 1160px the links become a button that opens the page names. */
   .pds-menu {
     display: none;
   }
@@ -231,7 +231,7 @@
     display: block;
     padding: 6px 0;
     color: inherit;
-    font: 700 clamp(52px, 15vw, 110px) / 1 var(--font-display);
+    font: 700 clamp(41px, 12.8vw, 110px) / 1 var(--font-display);
     letter-spacing: -0.06em;
     text-decoration: none;
   }
@@ -269,7 +269,19 @@
       animation-delay: calc(80ms + 45ms * var(--place, 0));
     }
   }
-  @media (max-width: 1100px) {
+  /* Seven links and the stars, side by side down to where the menu begins. */
+  @media (max-width: 1240px) {
+    .pds-header-bar {
+      gap: 12px;
+    }
+    .pds-header-links a {
+      padding: 0 9px;
+    }
+  }
+  @media (max-width: 1160px) {
+    .pds-header-bar {
+      gap: 18px;
+    }
     .pds-header-links {
       display: none;
     }

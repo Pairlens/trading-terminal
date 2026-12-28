@@ -47,7 +47,7 @@ export interface SiteHeaderProps {
  * somebody scrolls up. A pill follows the pointer from link to link, in the
  * colour of the page each one opens, and night falls on the GitHub link. That
  * bar is fixed: a section with a stacking context of its own needs a `z-index`
- * above the rest of the page. Below 1100px the links become a menu with the page
+ * above the rest of the page. Below 1160px the links become a menu with the page
  * names on iris, which pours out of its button and back into it. */
 export function SiteHeader({
   logo,
