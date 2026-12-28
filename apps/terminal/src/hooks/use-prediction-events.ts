@@ -109,21 +109,19 @@ export type PredictionEventsOptions = {
   venues: Array<PredictionVenue>
   query: string
   category: string | null
-  limit?: number
 }
 
 export function usePredictionEvents({
   venues,
   query,
   category,
-  limit = EVENTS_LIMIT,
 }: PredictionEventsOptions) {
   const queryClient = useQueryClient()
   const markets = venues
     .map((v) => v.market)
     .sort()
     .join(',')
-  const queryKey = ['prediction-events', markets, query, category, limit]
+  const queryKey = ['prediction-events', markets, query, category]
   // The browse only. Kalshi answers a search with one request per event it
   // found, which is fine once and not fine every minute.
   const polls = query === ''
@@ -140,7 +138,7 @@ export function usePredictionEvents({
               params: {
                 ...(query ? { query } : {}),
                 ...(category ? { category } : {}),
-                limit,
+                limit: EVENTS_LIMIT,
               },
               context: {
                 pair: '',

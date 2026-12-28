@@ -21,7 +21,7 @@ import { openFrom } from '../lib/open-from'
 import { eventEndMs, eventWhen } from '../lib/prediction-preview'
 import { OutcomeBars } from '../primitives/outcome-bars'
 import { PRESS } from '../primitives/press'
-import type { MouseEvent } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import type { PredictionEventRow } from '../lib/prediction-preview'
 import type { OpenPredictionOutcome } from '../lib/use-open-prediction-outcome'
 import { EventThumbnail } from '@/components/predictions/event-pieces'
@@ -29,6 +29,9 @@ import { formatCompactUsd } from '@/lib/format-price'
 import { byProbability, runnerPrice, runnersOf } from '@/lib/predictions/race'
 
 const SHOWN = 3
+/** What is in a card without its bars, and what each bar adds. */
+const HEAD_H = 86
+const BAR_H = 47
 
 export const PredictionEventCard = memo(function PredictionEventCard({
   row,
@@ -67,7 +70,12 @@ export const PredictionEventCard = memo(function PredictionEventCard({
   }
 
   return (
-    <article className="rounded-[20px] bg-card p-3.5 pb-4">
+    <article
+      className="pl-far rounded-[20px] bg-card p-3.5 pb-4"
+      style={
+        { '--far': `${HEAD_H + leading.length * BAR_H}px` } as CSSProperties
+      }
+    >
       <button
         className="pl-press-row mb-3 flex w-full items-center gap-3 text-left"
         onClick={open}

@@ -27,6 +27,7 @@ import { useOpenPredictionOutcome } from '../lib/use-open-prediction-outcome'
 import { eventEndMs, eventWhen } from '../lib/prediction-preview'
 import { PredictionRules } from '../panels/prediction-rules'
 import { useMobileActions } from '../mobile-focus-context'
+import type { CSSProperties } from 'react'
 import type { MobileOverlay } from '../mobile-focus-context'
 import type {
   PredictionMarketSummary,
@@ -39,6 +40,9 @@ import { predictionCategoryLabel } from '@/lib/predictions/category-display'
 import { binarySideOf, shortLabelOf } from '@/lib/predictions/event-labels'
 import { formatProbability } from '@/lib/predictions/odds-lines'
 import { byProbability, isRaceEvent, runnersOf } from '@/lib/predictions/race'
+
+/** For the markets nobody has scrolled to: an exact score has five hundred. */
+const MARKET_H = { '--far': '126px' } as CSSProperties
 
 const priceOf = (outcome: PredictionOutcomeSummary | undefined) =>
   outcome?.price ?? outcome?.ask ?? null
@@ -164,7 +168,7 @@ function MarketBlock({
       : null
 
   return (
-    <section className="py-3">
+    <section className="pl-far py-3" style={MARKET_H}>
       {name || chance !== null ? (
         <div className="mb-2 flex items-end justify-between gap-3">
           <h4 className="min-w-0 pb-0.5 font-display text-[19px] leading-[1.08] font-semibold tracking-[-0.035em] text-pretty">
