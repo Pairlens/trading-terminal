@@ -95,7 +95,7 @@ export function isCountrySet(): boolean {
   return Boolean(getCountrySetting())
 }
 
-/** Short display label for the connection indicator. */
+/** The code as people write it: "ES". */
 export function getCountryLabel(code: string): string | null {
   if (!code) return null
   return code.toUpperCase()
@@ -106,7 +106,6 @@ export const getRegionSetting = (_market: string) => ''
 export const setRegionSetting = (_market: string, _region: string) => {}
 export const markRegionExplicitlySet = () => {}
 export const isRegionExplicitlySet = () => isCountrySet()
-export const getActiveRegionHint = () => getCountrySetting() || null
 export const getRegionLabel = getCountryLabel
 export const setAllRegions = (region: string) => {
   const map: Record<string, string> = { us: 'US', eu: 'DE', global: '' }

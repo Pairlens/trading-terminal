@@ -1,67 +1,69 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect, useMemo } from 'react'
+/**
+ * Whether the prices on this board can be believed, said as quietly as that
+ * can be said: a signal beside the exchange it belongs to, in the grey of the
+ * other small print, with the round trip next to it.
+ *
+ * It speaks up only when something is wrong. Then the number gives way to a
+ * word in the warning colour, which grows away from the exchange button, so
+ * nothing else in the row moves. Everything there is to know is in the card
+ * behind it. It is never green: on a board green is money.
+ */
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
 import { cn } from '@pairlens/ui/lib/utils'
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@pairlens/ui/components/ui/tooltip'
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@pairlens/ui/components/ui/popover'
+
+import { MarketIcon, useVenueFace } from './market-picker'
+import type { ReactNode } from 'react'
+import type { ConnectionState, RoundTrip } from '@/lib/connection-state'
+import type { InstrumentDesk } from '@/lib/instrument-desk-context'
 
 import { track } from '@/lib/analytics-events'
+import {
+  SIGNAL_BARS,
+  connectionState,
+  isSlow,
+  isTrouble,
+  litBars,
+  roundTripParts,
+  shownRoundTrip,
+} from '@/lib/connection-state'
+import { countryName } from '@/lib/countries'
+import { formatSecondsAgo } from '@/lib/format-time'
 import { useMarketData } from '@/lib/market-data-provider'
-import { useStreamHealth } from '@/hooks/use-stream-health'
+import { useCountrySetting } from '@/lib/region-settings'
 import { streamHealth } from '@/lib/stream-health'
-import { getActiveRegionHint, getRegionLabel } from '@/lib/region-settings'
-import { useActivePair } from '@/lib/active-pair-context'
+import { useStreamHealth } from '@/hooks/use-stream-health'
+import { useVenueLatency } from '@/hooks/use-venue-latency'
 import { usePairUnavailable } from '@/stores/pair-availability-store'
+import './connection-indicator.css'
 
-const CONN_DOT: Record<string, string> = {
-  connected: 'bg-up',
-  connecting: 'bg-caution',
-  // Amber, and the same amber as the retry below it: both mean the tape you
-  // are reading is behind the market. Which of the two it is, is the label's
-  // job — a third colour here would ask people to learn a scale before they
-  // can read a warning.
-  delayed: 'bg-caution',
-  stalled: 'bg-caution',
-  // Grey, not amber: nothing is wrong with the connection, there is simply
-  // nothing for it to carry.
-  nodata: 'bg-muted-foreground',
-  disconnected: 'bg-muted-foreground',
-}
-
-const CONN_LABEL_KEYS: Record<string, string> = {
-  connected: 'connection.live',
+/** Static keys: the i18n audit cannot follow a template literal. */
+const LABEL_KEY: Record<ConnectionState, string> = {
+  live: 'connection.live',
   connecting: 'connection.connecting',
   delayed: 'connection.delayed',
   stalled: 'connection.stalled',
   nodata: 'connection.noData',
-  disconnected: 'connection.offline',
+  offline: 'connection.offline',
 }
 
-/** Static keys — the i18n audit cannot follow a template literal. */
-const CONN_TOOLTIP_KEYS: Record<string, string> = {
-  connected: 'connection.tooltipLive',
+const DETAIL_KEY: Record<ConnectionState, string> = {
+  live: 'connection.tooltipLive',
   connecting: 'connection.tooltipConnecting',
   delayed: 'connection.tooltipDelayed',
   stalled: 'connection.tooltipStalled',
   nodata: 'connection.tooltipNoData',
-  disconnected: 'connection.tooltipOffline',
-}
-
-/**
- * Coarse on purpose. This answers "roughly how far behind am I", and a value
- * that resolves to the millisecond would have to re-render the header every
- * second to stay true. Sub-second reads as `0s`, which is the honest answer
- * for a feed that is keeping up.
- */
-function formatAge(ms: number): string {
-  const seconds = Math.floor(ms / 1000)
-  if (seconds < 60) return `${seconds}s`
-  const minutes = Math.floor(seconds / 60)
-  return `${minutes}m ${seconds % 60}s`
+  offline: 'connection.tooltipOffline',
 }
 
 /**
@@ -72,141 +74,272 @@ function formatAge(ms: number): string {
 const DELAY_REPORT_COOLDOWN_MS = 60_000
 const lastDelayReportAt = new Map<string, number>()
 
-export function ConnectionIndicator() {
-  const { t } = useTranslation()
-  const { status: marketDataStatus } = useMarketData()
-  const health = useStreamHealth()
-  const { activePair } = useActivePair()
-  const pairUnavailable = usePairUnavailable(
-    activePair?.market ?? '',
-    activePair?.pairKey ?? '',
-  )
+/**
+ * In a narrow chart the price needs the room, until the controls get a row of
+ * their own (below 520px). A word of trouble always stays.
+ */
+const ROOM_FOR_TEXT = '@min-[520px]/price:@max-[600px]/price:hidden'
 
-  // marketDataStatus only says a plugin serves market data — it stays
-  // `connected` while every socket behind it is silent. Trust delivery over
-  // capability so a suspended-then-resumed app can't show "Live" over frozen
-  // prices; the reconnect it reports is already under way in the session layer.
-  //
-  // Delivery has three answers, not two, and the middle one is the whole point
-  // of this ladder: on a weak mobile link the sockets stay open and frames
-  // keep trickling in late, so a store that only knows "something arrived in
-  // the last 30 seconds" reports Live over a tape running seconds behind. It
-  // used to go amber only once the connection dropped outright, which is the
-  // last moment the warning is worth anything. `degraded` is that warning,
-  // arriving while the socket is still up.
-  //
-  // A pair the venue doesn't carry gets its own state rather than 'stalled':
-  // the transport is fine and nothing is being retried, so "Reconnecting" would
-  // promise a recovery that isn't coming — but a green "Live" over panes that
-  // all say "not available" is exactly the contradiction this indicator exists
-  // to avoid.
-  const connectionStatus =
-    marketDataStatus !== 'connected'
-      ? marketDataStatus
-      : health === 'stale'
-        ? 'stalled'
-        : health === 'degraded'
-          ? 'delayed'
-          : pairUnavailable
-            ? 'nodata'
-            : marketDataStatus
+/**
+ * Changing pair leaves a moment in which nothing has arrived. Saying so then
+ * would only be a flicker, so silence has to last before it is mentioned. On a
+ * fresh board it is mentioned at once: nothing was live before it.
+ */
+const WAITING_AFTER_MS = 1_000
 
-  const dot = useMemo(
-    () => CONN_DOT[connectionStatus] ?? CONN_DOT.disconnected,
-    [connectionStatus],
-  )
-  const label = useMemo(
-    () => t(CONN_LABEL_KEYS[connectionStatus] ?? 'connection.offline'),
-    [connectionStatus, t],
-  )
-  const regionHint = useMemo(() => {
-    if (connectionStatus !== 'connected') return null
-    const r = getActiveRegionHint()
-    return r ? getRegionLabel(r) : null
-  }, [connectionStatus])
-  const pinging =
-    connectionStatus === 'connected' || connectionStatus === 'connecting'
-
-  // Whether the thresholds behind the amber state are calibrated is not
-  // knowable from here: they were derived from what a healthy feed looks like,
-  // and both ways of being wrong are silent. See `market_data_delayed`.
-  const venue = activePair?.market ?? ''
+function useWaitingForPrices(idle: boolean): boolean {
+  const [waiting, setWaiting] = useState(idle)
   useEffect(() => {
-    if (connectionStatus !== 'delayed' || !venue) return
-    const now = Date.now()
-    if (now - (lastDelayReportAt.get(venue) ?? 0) < DELAY_REPORT_COOLDOWN_MS) {
+    if (!idle) {
+      setWaiting(false)
       return
     }
-    lastDelayReportAt.set(venue, now)
-    track('market_data_delayed', { venue })
-  }, [connectionStatus, venue])
+    const timer = setTimeout(
+      // A board that asked for no prices is not waiting for any.
+      () => setWaiting(streamHealth.hasStreams()),
+      WAITING_AFTER_MS,
+    )
+    return () => clearTimeout(timer)
+  }, [idle])
+  return idle && waiting
+}
+
+export function ConnectionIndicator({
+  desk,
+  className,
+}: {
+  desk: InstrumentDesk
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const { market, streamPairKey } = desk
+  const { status, pluginsReady } = useMarketData()
+  const health = useStreamHealth()
+  const waiting = useWaitingForPrices(health === 'idle')
+  const unavailable = usePairUnavailable(market, streamPairKey)
+  const latency = useVenueLatency(market)
+
+  const state = connectionState({
+    status,
+    pluginsReady,
+    health,
+    waiting,
+    unavailable,
+  })
+  const trip = useMemo(() => shownRoundTrip(latency), [latency])
+
+  // Whether the thresholds behind the warning are calibrated is not knowable
+  // from here: they were derived from what a healthy feed looks like, and both
+  // ways of being wrong are silent. See `market_data_delayed`.
+  useEffect(() => {
+    if (state !== 'delayed' || !market) return
+    const now = Date.now()
+    if (now - (lastDelayReportAt.get(market) ?? 0) < DELAY_REPORT_COOLDOWN_MS) {
+      return
+    }
+    lastDelayReportAt.set(market, now)
+    track('market_data_delayed', { venue: market })
+  }, [state, market])
+
+  const label = t(LABEL_KEY[state])
+  const number =
+    state === 'live' && trip ? roundTripParts(trip.ms, trip.estimated) : null
+  const warns = isTrouble(state) || (state === 'live' && isSlow(trip))
 
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={<div className="flex cursor-default items-center gap-1.5" />}
+    <Popover>
+      <PopoverTrigger
+        openOnHover
+        delay={150}
+        aria-label={
+          number
+            ? `${label}, ${t('connection.latencyAria', { value: `${number.figure} ${number.unit}` })}`
+            : label
+        }
+        className={cn(
+          'inline-flex h-8 min-w-0 shrink-0 items-center gap-[7px] rounded-chip border-0 bg-transparent px-2 text-xs font-medium whitespace-nowrap outline-hidden transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-card',
+          // On a row of its own it starts on the edge of what is above it.
+          '@max-[520px]/price:-ml-2',
+          warns ? 'text-caution' : 'text-muted-foreground',
+          className,
+        )}
       >
-        <span className="relative flex size-[5px]">
-          {pinging && (
-            <span
-              className={cn(
-                'absolute inline-flex h-full w-full animate-ping rounded-full opacity-40',
-                dot,
-              )}
-            />
-          )}
-          <span
-            className={cn('relative inline-flex size-[5px] rounded-full', dot)}
+        {trip && state === 'live' ? (
+          <Figure
+            ms={trip.ms}
+            estimated={trip.estimated}
+            className={ROOM_FOR_TEXT}
           />
-        </span>
-        <span className="text-[11px] font-medium text-muted-foreground">
-          {label}
-          {regionHint && (
-            // In a narrow chart the price needs the room; the tooltip has it.
-            <span className="ml-1 opacity-70 @max-[600px]/price:hidden">
-              · {regionHint}
-            </span>
-          )}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="bottom">
-        <ConnectionTooltipBody
-          status={connectionStatus}
-          regionHint={regionHint}
-        />
-      </TooltipContent>
-    </Tooltip>
+        ) : (
+          <span
+            className={cn(
+              'max-w-40 truncate',
+              state === 'live' && ROOM_FOR_TEXT,
+            )}
+          >
+            {label}
+          </span>
+        )}
+        <Signal state={state} trip={trip} />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[272px] gap-0 p-3.5 text-[13px]">
+        <ConnectionCard desk={desk} state={state} label={label} trip={trip} />
+      </PopoverContent>
+    </Popover>
   )
 }
 
-/**
- * Split out so the age below is read when the tooltip OPENS rather than on
- * every render of the header. Nothing subscribes to it, and nothing should:
- * the number exists to be looked at once, deliberately.
- */
-function ConnectionTooltipBody({
-  status,
-  regionHint,
+/** A space as wide as a digit would tear the unit off its number. */
+function Figure({
+  ms,
+  estimated,
+  className,
 }: {
-  status: string
-  regionHint: string | null
+  ms: number
+  estimated?: boolean
+  className?: string
 }) {
-  const { t } = useTranslation()
-  const lastDeliveryAt = streamHealth.getLastDeliveryAt()
+  const { figure, unit } = roundTripParts(ms, estimated)
+  return (
+    <span className={cn('text-xs', className)}>
+      <span className="font-mono tabular-nums">{figure}</span>
+      <span className="ml-[3px]">{unit}</span>
+    </span>
+  )
+}
+
+/** The bars: 3px wide, 1px apart, on whole pixels so none of them blurs. */
+function Signal({
+  state,
+  trip,
+}: {
+  state: ConnectionState
+  trip: RoundTrip | null
+}) {
+  const lit = litBars(state, trip)
+  const looking = state === 'connecting' || state === 'stalled'
+  return (
+    <svg
+      aria-hidden
+      width={15}
+      height={12}
+      viewBox="0 0 15 12"
+      fill="currentColor"
+      className="signal shrink-0 -translate-y-px"
+      data-looking={looking || undefined}
+    >
+      {Array.from({ length: SIGNAL_BARS }, (_, i) => (
+        <rect
+          key={i}
+          className="signal-bar"
+          data-lit={i < lit || undefined}
+          style={{ '--bar': i } as React.CSSProperties}
+          x={i * 4}
+          y={9 - i * 3}
+          width={3}
+          height={3 + i * 3}
+          rx={1}
+        />
+      ))}
+    </svg>
+  )
+}
+
+function ConnectionCard({
+  desk,
+  state,
+  label,
+  trip,
+}: {
+  desk: InstrumentDesk
+  state: ConnectionState
+  label: string
+  trip: RoundTrip | null
+}) {
+  const { t, i18n } = useTranslation()
+  const venue = useVenueFace(desk.market, desk.marketOptions, desk.assetClass)
+  const country = useCountrySetting()
 
   return (
     <>
-      <div className="font-medium">
-        {t(CONN_TOOLTIP_KEYS[status] ?? 'connection.tooltipOffline')}
-        {regionHint && <span className="ml-1 opacity-80">· {regionHint}</span>}
+      <div className="flex items-center gap-2">
+        <MarketIcon option={venue} />
+        <PopoverTitle className="min-w-0 flex-1 truncate font-display text-[15px] font-semibold tracking-[-0.02em]">
+          {venue.label}
+        </PopoverTitle>
+        <span
+          className={cn(
+            'font-medium',
+            isTrouble(state) ? 'text-caution' : 'text-muted-foreground',
+          )}
+        >
+          {label}
+        </span>
       </div>
-      {lastDeliveryAt > 0 && (
-        <div className="opacity-80">
-          {t('connection.lastUpdate', {
-            age: formatAge(Date.now() - lastDeliveryAt),
-          })}
-        </div>
+      <PopoverDescription className="mt-1.5 leading-[1.4]">
+        {t(DETAIL_KEY[state])}
+      </PopoverDescription>
+      <dl className="mt-3 flex flex-col gap-1.5">
+        <LastUpdate />
+        {trip && (
+          <Fact label={t('connection.roundTrip')} caution={isSlow(trip)}>
+            <Figure ms={trip.ms} estimated={trip.estimated} />
+          </Fact>
+        )}
+        {trip && !trip.estimated && (
+          <Fact label={t('connection.fastest')}>
+            <Figure ms={trip.fastestMs} />
+          </Fact>
+        )}
+        {/* It decides which of an exchange's addresses answers. */}
+        {country && (
+          <Fact label={t('connection.country')}>
+            {countryName(country, i18n.language)}
+          </Fact>
+        )}
+      </dl>
+      {trip?.estimated && (
+        <p className="mt-2.5 text-xs leading-[1.4] text-muted-foreground">
+          {t('connection.latencyEstimateDetail')}
+        </p>
       )}
     </>
+  )
+}
+
+/** Counts while the card is open, and only then. Nothing else needs it. */
+function LastUpdate() {
+  const { t, i18n } = useTranslation()
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1_000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const at = streamHealth.getLastDeliveryAt()
+  if (at === 0) return null
+  return (
+    <Fact label={t('connection.lastUpdate')}>
+      {formatSecondsAgo(now - at, i18n.language)}
+    </Fact>
+  )
+}
+
+function Fact({
+  label,
+  caution = false,
+  children,
+}: {
+  label: string
+  caution?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={cn('text-right font-medium', caution && 'text-caution')}>
+        {children}
+      </dd>
+    </div>
   )
 }

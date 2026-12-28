@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui'
 
 import { InstrumentControls } from './instrument-controls'
-import { LatencyIndicator } from './latency-indicator'
+import { LatencyProbe } from './latency-probe'
 import {
   CollectionAvatar,
   PairAvatar,
@@ -93,15 +93,7 @@ export const PriceHeader = memo(function PriceHeader({
         <span className={cn('flex-1', desk && '@max-[520px]/price:hidden')} />
         {desk && (
           <>
-            <span className="hidden @min-[1180px]/price:block">
-              <LatencyIndicator
-                market={market}
-                pairKey={pairKey}
-                venueLabel={
-                  desk.marketOptions.find((m) => m.value === market)?.label
-                }
-              />
-            </span>
+            <LatencyProbe market={market} pairKey={pairKey} />
             <InstrumentControls desk={desk} onCard />
           </>
         )}

@@ -72,7 +72,7 @@ export const ASSET_CLASS_LABELS: Record<AssetClass, string> = {
 }
 
 /** Venue mark, falling back to nothing when the connector ships no icon. */
-function MarketIcon({
+export function MarketIcon({
   option,
   className,
 }: {
@@ -86,6 +86,24 @@ function MarketIcon({
       alt=""
       className={cn('size-[18px] rounded-full', className)}
     />
+  )
+}
+
+/** The name and the mark the venue goes by, wherever it is named. */
+export function useVenueFace(
+  market: string,
+  marketOptions: Array<MarketOption>,
+  assetClass?: InstrumentClass,
+): Pick<MarketOption, 'label' | 'iconUrl'> {
+  const { t } = useTranslation()
+  // A collection's venue is its chain, and two of those are chains no swap
+  // venue in the list is named after.
+  if (assetClass === 'nft' && isNftChain(market)) {
+    return { label: t(nftChainLabelKey(market)), iconUrl: nftChainIcon(market) }
+  }
+  return (
+    marketOptions.find((o) => o.value === market) ??
+    marketOptions[0] ?? { label: market.toUpperCase() }
   )
 }
 
@@ -125,8 +143,7 @@ export function MarketPicker({
   'aria-label': ariaLabel,
 }: MarketPickerProps) {
   const { t } = useTranslation()
-  const activeMarket = marketOptions.find((o) => o.value === market) ??
-    marketOptions[0] ?? { value: market, label: market.toUpperCase() }
+  const venue = useVenueFace(market, marketOptions, assetClass)
 
   const compatible = useMemo(
     () =>
@@ -152,12 +169,6 @@ export function MarketPicker({
   // another chain is another asset. There is no venue to switch to, so the
   // chip says which one this is and stops there.
   if (assetClass && isVenueBoundClass(assetClass)) {
-    // A collection's venue is its chain, and two of those are chains no swap
-    // venue in the list is named after.
-    const venue =
-      assetClass === 'nft' && isNftChain(market)
-        ? { label: t(nftChainLabelKey(market)), iconUrl: nftChainIcon(market) }
-        : activeMarket
     return (
       <Tooltip>
         <TooltipTrigger
@@ -198,11 +209,11 @@ export function MarketPicker({
             />
           }
         >
-          <MarketIcon option={activeMarket} />
-          {activeMarket.label}
+          <MarketIcon option={venue} />
+          {venue.label}
           <ChevronDown className="size-[13px] text-muted-foreground" />
         </TooltipTrigger>
-        <TooltipContent>{activeMarket.label}</TooltipContent>
+        <TooltipContent>{venue.label}</TooltipContent>
       </Tooltip>
       <MarketDropdownContent
         market={market}

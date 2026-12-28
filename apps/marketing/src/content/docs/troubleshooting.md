@@ -4,7 +4,7 @@ description: 'Fixes for the problems people actually hit: a venue that will not 
 group: reference
 order: 2
 eyebrow: Reference
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 9 min read
 ---
 
@@ -34,14 +34,15 @@ rather than presenting a dead chart, and on the futures and predictions
 discovery boards the venue's own row says so instead of going blank.
 [Install the desktop app](/docs/desktop-app) or use one of the other fourteen.
 
-**Read the dot above the price.** Hover it and it says whether data is arriving from
-the venue, and how long ago the last update came in.
+**Read the signal next to the venue.** Rest on the bars and a card says whether
+data is arriving, how long ago the last update came in, how long a round trip to
+the exchange takes, and which country you have set.
 
 ## Market data looks frozen
 
-The dot above the price is the source of truth, and it carries two warnings rather
-than one. Hover it for the reason and for how long it has been since anything
-arrived.
+The signal next to the venue is the source of truth, and it carries two warnings
+rather than one, both in amber. Rest on it for the reason and for how long it has
+been since anything arrived.
 
 **Delayed** means the socket is still open but the feed has fallen behind the
 rhythm it had been keeping. Every stream is judged against its own cadence, so
@@ -55,7 +56,7 @@ already rebuilding it. The usual trigger is a laptop waking from sleep, which
 the terminal detects and recovers from on its own. Give it a few seconds. If it
 stays reconnecting, the venue is likely having an incident.
 
-If the dot is green but nothing moves, check
+If the signal is grey but nothing moves, check
 [Data rate](/docs/settings#performance): Energy saver caps the book and ticker at
 one update per second, which on a quiet pair genuinely looks static.
 
@@ -73,7 +74,7 @@ snaps back to the latest bars. Nothing to click, and no need to change
 timeframe and change back.
 
 If it is still a single bar a minute later, the venue is refusing the request
-rather than delaying it. Check the connection dot, then the country setting
+rather than delaying it. Check the signal next to the venue, then the country setting
 under [Settings](/docs/settings): a venue serving a region you are not in
 answers market data with a refusal, not with candles.
 

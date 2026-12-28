@@ -6,7 +6,7 @@ group: traders
 parent: market-data
 order: 1
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 28 DEC 2026
 readTime: 9 min read
 ---
 
@@ -188,7 +188,7 @@ The panel follows your workspace's active pair unless you pin it. When it is
 quoting a different exchange from the chart, a footer names that venue, so a
 layout with four books does not require you to remember which is which.
 
-Stream health is not shown per panel. The connection dot next to the price above
+Stream health is not shown per panel. The signal next to the venue above
 the chart owns that, because it is the one place that can tell "streaming" apart
 from "stalled". See
 [troubleshooting](/docs/troubleshooting#market-data-looks-frozen).

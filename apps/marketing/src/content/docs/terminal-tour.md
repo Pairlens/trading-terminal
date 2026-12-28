@@ -4,7 +4,7 @@ description: A guided walk around the screen. What the left rail does, what a wo
 group: get-started
 order: 3
 eyebrow: Get started
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 8 min read
 ---
 
@@ -124,13 +124,20 @@ The top of the chart is the loudest thing on the board, on purpose: what you are
 trading, what it costs, and how its day is going. Beside it sit the venue, the
 account you trade from, a star for your watchlist and a bell for alerts.
 
-A dot shows stream health on a scale rather than a
-switch: **Live** while data is arriving, **Delayed** once a feed falls behind
-the rhythm it had been keeping with its socket still open, **Reconnecting**
-once it goes quiet altogether. Hover it for the reason and for how long it has
-been since anything arrived. Delayed is the one worth knowing about, because a
-weak connection does not fail cleanly. It keeps trickling frames in late, and a
-green dot over a tape running seconds behind is the reading that costs you.
+Next to the venue, four small bars and a time say how well you are connected to
+it. The time is a round trip: how long a message takes to reach the exchange and
+come back. More bars mean a shorter trip, and a `~` marks an estimate, for
+exchanges that answer no ping. Where there is nothing to measure it says
+**Live**.
+
+The signal stays grey while all is well. When it is not, the number becomes a
+word in amber: **Delayed** once a feed falls behind the rhythm it had been
+keeping with its socket still open, **Reconnecting** once it goes quiet
+altogether. A round trip over 400 ms turns amber too. Rest on it for the reason
+and for how long ago the last update came in. Delayed is the one worth knowing
+about, because a weak connection does not fail cleanly. It keeps trickling
+frames in late, and a price that is seconds behind is the reading that costs
+you.
 
 The venue button lists only the venues that can serve what you are
 looking at. Spot exchanges under a spot pair, perpetual venues under a perp,

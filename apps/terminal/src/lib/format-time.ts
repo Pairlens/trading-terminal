@@ -14,6 +14,15 @@ export function formatRelativeTime(when: string | number): string {
   return i18n.t('time.daysAgo', { n: days })
 }
 
+/** "now", "8 seconds ago", "2 minutes ago": for something that is counting. */
+export function formatSecondsAgo(ms: number, language: string): string {
+  const words = new Intl.RelativeTimeFormat(language, { numeric: 'auto' })
+  const seconds = Math.max(0, Math.floor(ms / 1000))
+  return seconds < 60
+    ? words.format(-seconds, 'second')
+    : words.format(-Math.floor(seconds / 60), 'minute')
+}
+
 /**
  * The mirror, forwards: how long until a deadline ("in 5m", "in 3h", "in 2d").
  *

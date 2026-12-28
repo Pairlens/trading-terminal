@@ -29,7 +29,12 @@ export function InstrumentControls({
 
   return (
     <div className="flex shrink-0 items-center gap-1">
-      <ConnectionIndicator />
+      <ConnectionIndicator
+        desk={desk}
+        className={
+          onCard ? 'hover:bg-well data-[popup-open]:bg-well' : undefined
+        }
+      />
       {/* The picker is scoped to what is being charted: a venue that cannot
           serve this class is not a choice, it is a dark terminal one click
           away. The perpetual of a spot pair is the exception, and it gets its
