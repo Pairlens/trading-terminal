@@ -27,6 +27,7 @@
 //   * apps/marketing/public/favicon.ico                the root-probe fallback
 //   * apps/marketing/src/assets/{icon,tab-icon}.png     imported, so their URLs are hashed
 //   * apps/marketing/public/og.png                     the picture for shared links
+//   * apps/marketing/public/logos/pairlens-core.webp   Pairlens Core among the plugins
 //   * apps/terminal/src/components/research-page/export/logo.ts  for the foot of a
 //     saved report: the drawing for paper, and a picture of it for Word and Excel
 //   * apps/desktop/src-tauri/icons/AppIcon.png         the icon at 1024, full bleed
@@ -277,6 +278,17 @@ async function main() {
     'og.png',
     await sharp(join(logoDir, 'share.svg')).png({ palette: true }).toBuffer(),
     '1200x630',
+  )
+
+  // The plugin that is the terminal itself wears the icon of the app. The page
+  // cuts the corners.
+  write(
+    join(marketingPublic, 'logos'),
+    'pairlens-core.webp',
+    await sharp(await squareIcon(192))
+      .webp({ quality: 90 })
+      .toBuffer(),
+    '192x192',
   )
 
   // 7. iOS. Full bleed and OPAQUE: iOS masks the icon itself, and App Store

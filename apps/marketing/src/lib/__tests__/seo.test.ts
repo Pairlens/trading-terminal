@@ -1,12 +1,20 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // What a search engine, a shared link and an agent get to read.
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 import { isoDate, longDate, updatedIn } from '../doc-dates'
 import { ADDRESSES } from '../pages'
 import { shortDescription } from '../seo'
+import { sharePicture } from '../share-picture'
 
 const site = join(import.meta.dir, '../../..')
 const read = (path: string) => readFileSync(join(site, path), 'utf8')
@@ -76,4 +84,24 @@ describe('the picture of a shared link', () => {
       )
       expect(existsSync(join(site, `public/og${address}.png`))).toBe(true)
     })
+
+  test('has a new address when it changes', () => {
+    expect(read('src/layouts/SiteLayout.astro')).toContain(
+      'new URL(sharePicture(image), Astro.site)',
+    )
+    const folder = mkdtempSync(join(tmpdir(), 'share-picture-'))
+    const addressOf = (drawing: string) => {
+      writeFileSync(join(folder, 'og.png'), drawing)
+      return sharePicture('/og.png', folder)
+    }
+    expect(addressOf('the old logo')).not.toBe(addressOf('the new logo'))
+    expect(addressOf('the new logo')).toBe(addressOf('the new logo'))
+  })
+
+  // It is written there by hand, because the two are built apart.
+  test('is the one the web terminal names', () => {
+    expect(read('../terminal/src/routes/__root.tsx')).toContain(
+      `'https://pairlens.finance${sharePicture('/og.png', join(site, 'public'))}'`,
+    )
+  })
 })
