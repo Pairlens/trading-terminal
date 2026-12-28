@@ -13,14 +13,7 @@
  * phone that may) and hands a handful of booleans to a memoized inner, so a
  * tick reaches this function and not the tree.
  */
-import {
-  Suspense,
-  memo,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { Suspense, memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { isVenueBoundClass } from '@pairlens/shared/market-ref'
