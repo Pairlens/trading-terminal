@@ -2910,6 +2910,8 @@
         "oneVenue": "Ditopang satu bursa",
         "oneVenueBody": "{{share}} transaksinya ada di {{venue}}",
         "andOneVenue": "Dan ditopang satu bursa",
+        "deserted": "Tidak ada yang memperdagangkannya di sini",
+        "desertedBody": "{{venue}} mencantumkannya, dengan transaksi {{value}} dalam sehari",
         "market": {
           "up": "Pasar kripto naik {{percent}}",
           "down": "Pasar kripto turun {{percent}}",

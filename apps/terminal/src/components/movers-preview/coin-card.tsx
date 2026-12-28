@@ -98,6 +98,11 @@ export function CoinCard({
           share: shareText(warning.share),
           venue: nameOf(warning.market),
         })
+      case 'deserted':
+        return t('movers.preview.coin.desertedBody', {
+          value: formatCompactUsd(warning.volume),
+          venue: nameOf(warning.market),
+        })
     }
   }
   const marketSays =

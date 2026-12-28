@@ -2910,6 +2910,8 @@
         "oneVenue": "全靠一家交易所",
         "oneVenueBody": "{{share}} 的成交在 {{venue}}",
         "andOneVenue": "而且全靠一家交易所",
+        "deserted": "這裡沒有人交易",
+        "desertedBody": "{{venue}} 已上架，一天成交 {{value}}",
         "market": {
           "up": "加密市場上漲 {{percent}}",
           "down": "加密市場下跌 {{percent}}",

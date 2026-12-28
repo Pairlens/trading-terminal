@@ -2910,6 +2910,8 @@
         "oneVenue": "Eine Börse trägt es",
         "oneVenueBody": "{{share}} davon werden auf {{venue}} gehandelt",
         "andOneVenue": "Und eine Börse trägt es",
+        "deserted": "Hier handelt ihn niemand",
+        "desertedBody": "{{venue}} listet ihn, mit {{value}} Handel an einem Tag",
         "market": {
           "up": "Der Kryptomarkt liegt {{percent}} im Plus",
           "down": "Der Kryptomarkt liegt {{percent}} im Minus",

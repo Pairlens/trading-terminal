@@ -2910,6 +2910,8 @@
         "oneVenue": "1つの取引所に集中",
         "oneVenueBody": "取引の{{share}}が{{venue}}",
         "andOneVenue": "しかも1つの取引所に集中",
+        "deserted": "ここでは誰も取引していない",
+        "desertedBody": "{{venue}}に上場、1日の取引は{{value}}",
         "market": {
           "up": "暗号資産市場は{{percent}}上昇",
           "down": "暗号資産市場は{{percent}}下落",

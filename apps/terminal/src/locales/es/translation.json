@@ -2910,6 +2910,8 @@
         "oneVenue": "Todo pasa en un exchange",
         "oneVenueBody": "El {{share}} se negocia en {{venue}}",
         "andOneVenue": "Y casi todo pasa en un exchange",
+        "deserted": "Aquí no lo negocia nadie",
+        "desertedBody": "{{venue}} lo lista, con {{value}} negociados en un día",
         "market": {
           "up": "El mercado cripto sube un {{percent}}",
           "down": "El mercado cripto baja un {{percent}}",

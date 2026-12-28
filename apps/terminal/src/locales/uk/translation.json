@@ -2974,6 +2974,8 @@
         "oneVenue": "Усе тримається на одній біржі",
         "oneVenueBody": "{{share}} торгів іде на {{venue}}",
         "andOneVenue": "І все тримається на одній біржі",
+        "deserted": "Тут ним ніхто не торгує",
+        "desertedBody": "Є на {{venue}}, обіг за добу {{value}}",
         "market": {
           "up": "Крипторинок зріс на {{percent}}",
           "down": "Крипторинок упав на {{percent}}",

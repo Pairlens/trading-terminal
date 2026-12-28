@@ -2910,6 +2910,8 @@
         "oneVenue": "One exchange carries it",
         "oneVenueBody": "{{share}} of it trades on {{venue}}",
         "andOneVenue": "And one exchange carries it",
+        "deserted": "Nobody trades it here",
+        "desertedBody": "{{venue}} lists it, with {{value}} traded in a day",
         "market": {
           "up": "The crypto market is up {{percent}}",
           "down": "The crypto market is down {{percent}}",

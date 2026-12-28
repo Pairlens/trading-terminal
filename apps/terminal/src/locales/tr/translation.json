@@ -2910,6 +2910,8 @@
         "oneVenue": "Tek bir borsa taşıyor",
         "oneVenueBody": "İşlemin {{share}} kadarı {{venue}} üzerinde",
         "andOneVenue": "Ve tek bir borsa taşıyor",
+        "deserted": "Burada kimse işlem yapmıyor",
+        "desertedBody": "{{venue}} listeliyor, günlük işlem {{value}}",
         "market": {
           "up": "Kripto piyasası {{percent}} yukarıda",
           "down": "Kripto piyasası {{percent}} aşağıda",
