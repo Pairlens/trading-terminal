@@ -5,7 +5,7 @@ description: Optional, and only for when the indicator you want does not exist. 
 group: traders
 order: 5
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 28 DEC 2026
 readTime: 6 min read
 ---
 
@@ -57,9 +57,15 @@ Nine to start from, six indicators and three strategies:
 
 ## The editor
 
-**Live preview.** Pick a market, pair, and timeframe, hit **Run**, and the
-script renders on a real chart with real candles. Adjust the data window and
-history depth to test how your script behaves on 200 bars against 2,000.
+**Live preview.** Every script opens on real candles of the market, pair, and
+timeframe you pick. A template draws itself on them right away. Your own code
+waits for **Run**, the big button on the chart, or <kbd>⌘↵</kbd> from anywhere
+on the page. Change the history depth to test how your script behaves on 200
+bars against 2,000.
+
+**Your changes.** Dragging a number redraws the chart as you go. When you edit
+anything else, the chart still shows the last run, and **Run your changes**
+appears on it until you do.
 
 **Parameters.** Your declared inputs render as controls right there, so you can
 sweep a length from 9 to 21 and watch the plot move without editing code.

@@ -71,3 +71,45 @@
     transform: rotate(-7deg);
   }
 }
+
+/*
+ * A script goes over the candles it was given, one after the other. Only its
+ * place moves: the page is busy starting Python.
+ */
+.script-reading {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: script-reading 1.9s cubic-bezier(0.5, 0, 0.4, 1) infinite;
+}
+
+.script-reading::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--primary);
+}
+
+@keyframes script-reading {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+
+  12%,
+  86% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .script-reading {
+    display: none;
+  }
+}

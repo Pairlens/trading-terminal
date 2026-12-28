@@ -61,6 +61,15 @@ export type AiProviderErrorKind =
 /** Coarse trading mode — never mixes with amounts. */
 export type TradeMode = 'paper' | 'live'
 
+/**
+ * Where a run of a script was asked for: the big button on the chart before the
+ * first one, the one on it after an edit, the top bar, the keys, or the
+ * assistant. `self` is a picture that drew itself: a template, a script that
+ * ran before, another pair.
+ */
+export type RunFrom =
+  'chart' | 'edited' | 'bar' | 'keys' | 'deploy' | 'assistant' | 'self'
+
 /** How the user reached the assistant. Names our own affordances only. */
 export type AssistantOpenSource = 'orb' | 'shortcut' | 'palette'
 
@@ -564,8 +573,11 @@ export interface AnalyticsEvents {
   indicator_added: { indicator_type: string; source: 'builtin' | 'custom' }
   /** An indicator was taken off a chart — kept-vs-discarded signal. */
   indicator_removed: { indicator_type: string; source: 'builtin' | 'custom' }
-  /** Python workbench script run finished (script content never captured). */
-  python_indicator_run: { outcome: 'success' | 'error' }
+  /**
+   * Python workbench script run finished (script content never captured).
+   * `from` says whether people find Run, and which of its places they find.
+   */
+  python_indicator_run: { outcome: 'success' | 'error'; from: RunFrom }
   python_indicator_saved: Record<string, never>
   /**
    * A number of a script was dragged to another value, in the code or on its

@@ -8,6 +8,7 @@ import {
   knobChange,
   metaWithKnobs,
   numbersBack,
+  onlyNumbersMoved,
   readKnobs,
   stepKnob,
   writeNumber,
@@ -198,5 +199,49 @@ def compute(ctx):
 
   test('the same text when nothing moved', () => {
     expect(numbersBack(saved, saved)).toBe(saved)
+  })
+})
+
+describe('onlyNumbersMoved', () => {
+  const strategies = EXAMPLE_SCRIPTS.filter(({ kind }) => kind === 'strategy')
+
+  test('says so for every number that can be dragged in a template', () => {
+    for (const { source } of EXAMPLE_SCRIPTS) {
+      for (const { id, value } of readKnobs(source).knobs.values()) {
+        if (typeof value !== 'number') continue
+        const moved = set(source, id, value + 1)
+        expect(moved).not.toBe(source)
+        expect(onlyNumbersMoved(moved ?? '', source)).toBe(true)
+      }
+    }
+  })
+
+  test('knows a setting that was dragged in for the first time', () => {
+    let added = 0
+    for (const { source } of strategies) {
+      for (const id of ['strategy:max_bars', 'strategy:trailing_stop']) {
+        if (readKnobs(source).knobs.has(id)) continue
+        const moved = set(source, id, 3)
+        if (moved === null) continue
+        added += 1
+        expect(onlyNumbersMoved(moved, source)).toBe(true)
+      }
+    }
+    expect(added).toBeGreaterThan(0)
+  })
+
+  test('says no when anything else was written', () => {
+    const [{ source }] = EXAMPLE_SCRIPTS
+    expect(onlyNumbersMoved(source, source)).toBe(true)
+    expect(onlyNumbersMoved(`x = 1\n${source}`, source)).toBe(false)
+    expect(onlyNumbersMoved(source.replace('compute', 'work'), source)).toBe(
+      false,
+    )
+    expect(
+      onlyNumbersMoved(
+        "meta = indicator('A', inputs=[input.int('a', 5), input.int('b', 6)])",
+        "meta = indicator('A', inputs=[input.int('a', 5)])",
+      ),
+    ).toBe(false)
   })
 })
