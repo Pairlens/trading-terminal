@@ -6,7 +6,7 @@ group: traders
 parent: python-scripts
 order: 1
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 9 min read
 ---
 
@@ -21,13 +21,18 @@ alike. Your code and your candles never touch a server.
 ## Quickstart
 
 1. Open **Indicators & Strategies** in the left nav.
-2. Press the plus on the **RSI** template.
-3. Hit **Run**. The first run boots the Python runtime, which takes a few
-   seconds, then the indicator renders on a live preview chart.
+2. Press the plus on the **RSI** template. It runs by itself: Python starts,
+   which takes a few seconds the first time, and the indicator is drawn on real
+   candles.
+3. Change something in the code, then press **Run your changes** on the chart or
+   <kbd>⌘↵</kbd> (<kbd>Ctrl</kbd> + <kbd>Enter</kbd>).
 4. That is it. The indicator now appears in every chart's indicator picker
    under **Custom**.
 
-The RSI template in full:
+A script you start from scratch or import waits for you. Its candles are there
+already, with one big **Run it on BTC-USDT** in the middle.
+
+An RSI written out by hand:
 
 ```python
 import numpy as np
@@ -75,8 +80,8 @@ def compute(ctx):
 ```
 
 You would not normally write that by hand. `pairlens.ta` ships an `rsi()`, along
-with 81 other functions. The template spells it out because seeing
-the loop once makes everything else make sense.
+with 81 other functions, and the template uses it. The loop is here because
+seeing it once makes everything else make sense.
 
 ## Anatomy of a script
 

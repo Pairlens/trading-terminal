@@ -107,7 +107,9 @@ export function indicatorTemplates(
  * whose name is already taken selects the existing script instead of stacking
  * up "Simple Moving Average" copies.
  */
-export function applyIndicatorTemplate(template: IndicatorTemplate): string {
+export function applyTemplate(
+  template: Pick<IndicatorTemplate, 'example'>,
+): string {
   const store = useIndicatorScriptsStore.getState()
   const existing = store.scripts.find(
     (script) => script.name === template.example.name,
