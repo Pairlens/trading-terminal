@@ -6855,7 +6855,11 @@
     "volumeLabel": "Volume",
     "liquidityLabel": "Liquidity",
     "marketsLabel": "Markets",
-    "noMarketsBody": "This event has no open markets right now."
+    "noMarketsBody": "This event has no open markets right now.",
+    "silent": {
+      "title": "No answer from {{names}}",
+      "body": "Some events are missing for now. We ask again every minute."
+    }
   },
   "predictionPositions": {
     "noAccountsTitle": "No prediction account connected",

@@ -6850,7 +6850,11 @@
     "volumeLabel": "Hacim",
     "liquidityLabel": "Likidite",
     "marketsLabel": "Piyasalar",
-    "noMarketsBody": "Bu etkinliğin şu anda açık piyasası yok."
+    "noMarketsBody": "Bu etkinliğin şu anda açık piyasası yok.",
+    "silent": {
+      "title": "Yanıt yok: {{names}}",
+      "body": "Şimdilik bazı olaylar eksik. Her dakika yeniden soruyoruz."
+    }
   },
   "predictionPositions": {
     "noAccountsTitle": "Bağlı tahmin hesabı yok",

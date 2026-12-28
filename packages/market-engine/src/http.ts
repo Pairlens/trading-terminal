@@ -25,6 +25,13 @@
  * empty value is how the plugin is told to send none, and it only listens with
  * its `unsafe-headers` feature on (the desktop app's Cargo.toml).
  *
+ * It asks for gzip and unpacks it here, which a browser does by itself and the
+ * Rust client does not. Polymarket refuses a page of more than 50 events without
+ * it (406), and the body crosses to the webview in pieces of a few kilobytes,
+ * each a call of its own: 100 of its events are 12.6 MB in 3,000 pieces, and 1.1
+ * MB packed. The plugin's own `gzip` feature unpacks on the Rust side, so all of
+ * it would still have to cross.
+ *
  * Connector REST modules consume it as a drop-in, keeping call sites unchanged:
  *   import { restFetch as fetch } from '@pairlens/market-engine/http'
  */
@@ -55,6 +62,39 @@ function isAbsoluteHttpUrl(input: string | URL | Request): boolean {
   return /^https?:\/\//i.test(url)
 }
 
+/** Reads only: an answer an AI writes as it goes is a POST, and stays as it is. */
+function mayAskForGzip(
+  input: string | URL | Request,
+  init: RequestInit | undefined,
+  headers: Headers,
+): boolean {
+  const method =
+    init?.method ?? (input instanceof Request ? input.method : 'GET')
+  return (
+    method.toUpperCase() === 'GET' &&
+    !headers.has('Accept-Encoding') &&
+    // Safari has it since 16.4, so the webview of an older Mac may not.
+    typeof DecompressionStream === 'function'
+  )
+}
+
+/** The same answer with its body unpacked, as a browser would hand it over. */
+function unpacked(response: Response): Response {
+  const encoding = response.headers.get('Content-Encoding')
+  if (!response.body || encoding?.trim().toLowerCase() !== 'gzip') {
+    return response
+  }
+  const headers = new Headers(response.headers)
+  headers.delete('Content-Encoding')
+  headers.delete('Content-Length')
+  const plain = new Response(
+    response.body.pipeThrough(new DecompressionStream('gzip')),
+    { status: response.status, statusText: response.statusText, headers },
+  )
+  Object.defineProperty(plain, 'url', { value: response.url })
+  return plain
+}
+
 /**
  * `fetch` that goes through the Tauri HTTP plugin on desktop for absolute
  * URLs, and through the platform `fetch` everywhere else. Falls back to the
@@ -72,5 +112,9 @@ export const restFetch: FetchLike = async (input, init) => {
     init?.headers ?? (input instanceof Request ? input.headers : undefined),
   )
   if (!headers.has('Origin')) headers.set('Origin', '')
-  return viaRust(input, { ...init, headers })
+  if (!mayAskForGzip(input, init, headers)) {
+    return viaRust(input, { ...init, headers })
+  }
+  headers.set('Accept-Encoding', 'gzip')
+  return unpacked(await viaRust(input, { ...init, headers }))
 }

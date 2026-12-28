@@ -293,7 +293,7 @@ describe('event projection', () => {
           ...kalshiPredictionVenue,
           browseEvents: async () => {
             browsed++
-            return []
+            return [eventWith({})]
           },
         },
         resolver: resolver(),
@@ -302,6 +302,20 @@ describe('event projection', () => {
     )
 
     expect(browsed).toBe(1)
+  })
+
+  it('takes an empty front page for no answer, and an empty search for one', async () => {
+    const ctx = {
+      venue: { ...polymarketPredictionVenue, browseEvents: async () => [] },
+      resolver: resolver(),
+    }
+    const exchange = fakeExchange({ fetchEvents: async () => [] })
+
+    await expect(fetchPredictionEvents(exchange, ctx, {})).rejects.toThrow(
+      'polymarket GET what is busy: answered with no events',
+    )
+    const search = await fetchPredictionEvents(exchange, ctx, { query: 'zzz' })
+    expect(search.events).toEqual([])
   })
 
   it('carries open interest off the venue payload onto the market', async () => {

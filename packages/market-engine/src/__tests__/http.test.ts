@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, mock } from 'bun:test'
 
 const viaRust: Array<string> = []
 let sent: Headers | null = null
+let answer: () => Response = () => new Response('{}')
 
 // Installed before ../http resolves its dynamic import, so restFetch picks this
 // up as the Rust-side transport.
@@ -12,7 +13,7 @@ beforeAll(() => {
     fetch: (input: string | URL | Request, init?: RequestInit) => {
       viaRust.push(String(input))
       sent = new Headers(init?.headers)
-      return Promise.resolve(new Response('{}'))
+      return Promise.resolve(answer())
     },
   }))
 })
@@ -32,6 +33,7 @@ afterEach(() => {
   else delete g.window
   g.fetch = originalFetch
   viaRust.length = 0
+  answer = () => new Response('{}')
 })
 
 function stubPlatformFetch() {
@@ -108,6 +110,42 @@ describe('restFetch', () => {
     )
     expect(sent?.get('Origin')).toBe('')
     expect(sent?.get('Accept')).toBe('application/json')
+  })
+
+  // Polymarket answers 406 to a page of more than 50 events otherwise, and the
+  // Rust client neither asks for gzip nor unpacks it.
+  it('asks for gzip in the desktop app and hands over the plain answer', async () => {
+    g.window = { __TAURI_INTERNALS__: {} }
+    stubPlatformFetch()
+    const body = JSON.stringify([{ title: 'Will it?' }])
+    answer = () => {
+      const packed = new Response(Bun.gzipSync(body), {
+        status: 203,
+        headers: { 'Content-Encoding': 'gzip', 'X-Left': '9' },
+      })
+      Object.defineProperty(packed, 'url', { value: 'https://a.test/events' })
+      return packed
+    }
+    const res = await restFetch('https://a.test/events')
+    expect(sent?.get('Accept-Encoding')).toBe('gzip')
+    expect(await res.text()).toBe(body)
+    expect(res.status).toBe(203)
+    expect(res.url).toBe('https://a.test/events')
+    expect(res.headers.get('X-Left')).toBe('9')
+    expect(res.headers.has('Content-Encoding')).toBe(false)
+  })
+
+  it('takes a plain answer as it is', async () => {
+    g.window = { __TAURI_INTERNALS__: {} }
+    stubPlatformFetch()
+    expect(await (await restFetch('https://a.test/time')).text()).toBe('{}')
+  })
+
+  it('does not ask for gzip where an answer is written as it goes', async () => {
+    g.window = { __TAURI_INTERNALS__: {} }
+    stubPlatformFetch()
+    await restFetch('https://a.test/responses', { method: 'POST', body: '{}' })
+    expect(sent?.has('Accept-Encoding')).toBe(false)
   })
 
   it('has the plugin feature that honours the empty Origin', async () => {

@@ -29,6 +29,7 @@ import {
   usePredictionEvents,
   usePredictionVenues,
 } from '@/hooks/use-prediction-events'
+import { useSilentVenueMessage } from '@/hooks/use-silent-venue-message'
 import {
   BOARD_SORTS,
   flattenBoardEvents,
@@ -73,6 +74,7 @@ export function EventBoardPane() {
     query: deferredQuery.trim(),
     category: null,
   })
+  useSilentVenueMessage(deferredQuery.trim() ? undefined : data)
 
   const rows = useMemo(() => {
     const flat = flattenBoardEvents(data, { category, query })
@@ -85,6 +87,8 @@ export function EventBoardPane() {
 
   const desktopOnly = (data ?? []).filter((venue) => venue.desktopOnly)
   const failed = (data ?? []).filter((v) => v.error && !v.desktopOnly)
+  // Nobody answered, which is not the same as nobody having anything.
+  const unread = failed.length > 0 && liveCount === 0
 
   // A venue is named on its cards only where the board mixes several.
   const mixed = (data ?? []).filter((v) => v.events.length > 0).length > 1
@@ -167,9 +171,21 @@ export function EventBoardPane() {
           </>
         ) : rows.length === 0 ? (
           <PaneEmpty
-            body={query ? t('events.noMatchesBody') : t('events.emptyBody')}
+            body={
+              query
+                ? t('events.noMatchesBody')
+                : unread
+                  ? t('events.tryLater')
+                  : t('events.emptyBody')
+            }
             icon={Vote}
-            title={query ? t('events.noMatchesTitle') : t('events.emptyTitle')}
+            title={
+              query
+                ? t('events.noMatchesTitle')
+                : unread
+                  ? t('events.failed')
+                  : t('events.emptyTitle')
+            }
           />
         ) : (
           <div

@@ -6850,7 +6850,11 @@
     "volumeLabel": "成交量",
     "liquidityLabel": "流动性",
     "marketsLabel": "市场",
-    "noMarketsBody": "该事件目前没有开放的市场。"
+    "noMarketsBody": "该事件目前没有开放的市场。",
+    "silent": {
+      "title": "{{names}} 没有响应",
+      "body": "目前缺少部分事件。我们每分钟会重新请求一次。"
+    }
   },
   "predictionPositions": {
     "noAccountsTitle": "尚未连接预测账户",

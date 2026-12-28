@@ -6850,7 +6850,11 @@
     "volumeLabel": "거래량",
     "liquidityLabel": "유동성",
     "marketsLabel": "마켓",
-    "noMarketsBody": "이 이벤트에는 현재 열린 마켓이 없습니다."
+    "noMarketsBody": "이 이벤트에는 현재 열린 마켓이 없습니다.",
+    "silent": {
+      "title": "{{names}}에서 응답이 없습니다",
+      "body": "지금은 일부 이벤트가 보이지 않습니다. 1분마다 다시 요청합니다."
+    }
   },
   "predictionPositions": {
     "noAccountsTitle": "연결된 예측 계정이 없습니다",

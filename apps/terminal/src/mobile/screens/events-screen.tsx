@@ -40,6 +40,7 @@ import {
   usePredictionEvents,
   usePredictionVenues,
 } from '@/hooks/use-prediction-events'
+import { useSilentVenueMessage } from '@/hooks/use-silent-venue-message'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 import {
   predictionCategoryIcon,
@@ -81,6 +82,7 @@ export default memo(function EventsScreen({
     query: wanted,
     category: null,
   })
+  useSilentVenueMessage(wanted ? undefined : data)
 
   const onBoard = useMemo(
     () =>

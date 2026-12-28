@@ -6850,7 +6850,11 @@
     "volumeLabel": "Khối lượng",
     "liquidityLabel": "Thanh khoản",
     "marketsLabel": "Thị trường",
-    "noMarketsBody": "Sự kiện này hiện chưa có thị trường nào đang mở."
+    "noMarketsBody": "Sự kiện này hiện chưa có thị trường nào đang mở.",
+    "silent": {
+      "title": "Không có phản hồi từ {{names}}",
+      "body": "Hiện còn thiếu một số sự kiện. Chúng tôi hỏi lại mỗi phút."
+    }
   },
   "predictionPositions": {
     "noAccountsTitle": "Chưa kết nối tài khoản dự đoán",

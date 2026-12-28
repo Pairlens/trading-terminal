@@ -13,7 +13,10 @@
 import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
+import {
+  isGeoRestrictedError,
+  isPlatformRestrictedError,
+} from '@pairlens/market-engine/errors'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type {
   PredictionEventSummary,
@@ -58,6 +61,11 @@ export type PredictionVenueResult = {
   error: string | null
   /** The venue cannot answer from a browser build at all. */
   desktopOnly: boolean
+  /**
+   * It should have answered and did not. Neither a venue that is closed to this
+   * country nor one that needs the desktop app: both of those did answer.
+   */
+  silent?: boolean
   /** When the venue answered, in ms. Absent on a refusal. */
   fetchedAt?: number
 }
@@ -167,6 +175,8 @@ export function usePredictionEvents({
                   ? err.message
                   : String(err),
               desktopOnly: isPlatformRestrictedError(err),
+              silent:
+                !isPlatformRestrictedError(err) && !isGeoRestrictedError(err),
             }
           }
         }),
