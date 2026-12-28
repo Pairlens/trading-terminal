@@ -116,6 +116,7 @@ type CoinGeckoNft = {
   number_of_unique_addresses?: number
   total_supply?: number
   one_day_sales?: number
+  one_day_sales_24h_percentage_change?: number
   explorers?: Array<{ name?: string; link?: string }>
 }
 
@@ -207,6 +208,7 @@ export function toSummary(
     totalSupply: raw.total_supply,
     ownerCount: raw.number_of_unique_addresses,
     sales24h: raw.one_day_sales,
+    salesChange24h: toFraction(raw.one_day_sales_24h_percentage_change),
     description: raw.description,
     externalUrl: raw.explorers?.[0]?.link,
   }

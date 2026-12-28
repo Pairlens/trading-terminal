@@ -17,7 +17,9 @@ import {
   parseFundingRequest,
   parseIntervalHours,
 } from '../funding'
+import { okxFuturesCcxtVenue } from '../venues/okx-futures'
 import type {
+  BulkTickersResponse,
   FundingHistoryResponse,
   FundingSnapshotResponse,
   OpenInterestResponse,
@@ -288,6 +290,42 @@ describe('funding rates', () => {
     ).rejects.toThrow(/contract list/i)
   })
 
+  it('asks for one contract alone, and not even that after a sweep', async () => {
+    const asked: Array<string> = []
+    const row = (symbol: string) => ({ symbol, fundingRate: 0.0001 })
+    const exchange = fakeExchange(
+      { fetchFundingRate: true, fetchFundingRates: true },
+      {
+        fetchFundingRate: async (symbol: string) => {
+          asked.push(symbol)
+          return row(symbol)
+        },
+        fetchFundingRates: async () => {
+          asked.push('all')
+          return {
+            'BTC/USDT:USDT': row('BTC/USDT:USDT'),
+            'ETH/USDT:USDT': row('ETH/USDT:USDT'),
+          }
+        },
+      },
+      { 'BTC/USDT:USDT': PERP, 'ETH/USDT:USDT': { swap: true } },
+    )
+    const provider = new CcxtFundingProvider(VENUE)
+    const one = async (pair: string) => {
+      const { entries } = (await provider.handle(exchange, {
+        action: 'funding-rates',
+        pairs: [pair],
+      })) as FundingSnapshotResponse
+      return entries.map((entry) => entry.pair)
+    }
+
+    expect(await one('BTC-USDT-USDT')).toEqual(['BTC-USDT-USDT'])
+    expect(asked).toEqual(['BTC/USDT:USDT'])
+    await provider.handle(exchange, { action: 'funding-rates' })
+    expect(await one('ETH-USDT-USDT')).toEqual(['ETH-USDT-USDT'])
+    expect(asked).toEqual(['BTC/USDT:USDT', 'all'])
+  })
+
   it('resolves a base hint through the venue own markets table', async () => {
     // The caller must never build a pair key for a venue that names its own
     // contracts: KuCoin says XBTUSDTM for BTC, and a guessed symbol fails as a
@@ -470,6 +508,7 @@ describe('open interest', () => {
     })) as OpenInterestResponse
     const byPair = new Map(oi.entries.map((e) => [e.pair, e]))
     expect(byPair.get('BTC-USDT-USDT')!.change24h).toBeCloseTo(0.25, 10)
+    expect(byPair.get('BTC-USDT-USDT')!.hourly).toHaveLength(2)
     expect(byPair.get('ETH-USDT-USDT')!.change24h).toBeUndefined()
   })
 
@@ -614,25 +653,125 @@ describe('three panes asking for open interest at once', () => {
   })
 })
 
+describe('open interest at an address of OKX that has no history', () => {
+  it('is read from the global one, oldest first', async () => {
+    const asked: Array<string> = []
+    const exchange = fakeExchange(
+      { fetchOpenInterests: true, fetchOpenInterestHistory: true },
+      {
+        fetchOpenInterests: async () => [
+          { symbol: 'BTC/USDT:USDT', openInterestAmount: 150 },
+        ],
+        fetchOpenInterestHistory: async () => [],
+        market: () => ({ id: 'BTC-USDT-SWAP' }),
+        fetch: async (url: string) => {
+          asked.push(url)
+          return {
+            code: '0',
+            data: [
+              ['2', '150'],
+              ['1', '100'],
+            ],
+          }
+        },
+      },
+      {},
+    )
+    const { entries } = (await new CcxtFundingProvider(
+      okxFuturesCcxtVenue,
+    ).handle(exchange, {
+      action: 'open-interest',
+      pairs: ['BTC-USDT-USDT'],
+      history: true,
+    })) as OpenInterestResponse
+    expect(entries[0]).toMatchObject({ change24h: 0.5, hourly: [100, 150] })
+    expect(asked).toHaveLength(1)
+    expect(new URL(asked[0]).searchParams.get('instId')).toBe('BTC-USDT-SWAP')
+  })
+})
+
 describe('changeOverSeries', () => {
   it('is null unless both ends can be divided', () => {
     expect(changeOverSeries([])).toBeNull()
-    expect(changeOverSeries([{ openInterestAmount: 5 }])).toBeNull()
-    expect(
-      changeOverSeries([
-        { openInterestAmount: 0 },
-        { openInterestAmount: 100 },
-      ]),
-    ).toBeNull()
+    expect(changeOverSeries([5])).toBeNull()
+    expect(changeOverSeries([0, 100])).toBeNull()
   })
 
   it('measures the ends of the window, not the extremes inside it', () => {
-    const change = changeOverSeries([
-      { openInterestAmount: 100 },
-      { openInterestAmount: 400 },
-      { openInterestAmount: 50 },
-    ])
-    expect(change).toBeCloseTo(-0.5, 10)
+    expect(changeOverSeries([100, 400, 50])).toBeCloseTo(-0.5, 10)
+  })
+})
+
+describe('the price of every contract', () => {
+  const rows = {
+    'BTC/USDT:USDT': { last: 60_000, percentage: 1.5, quoteVolume: 9e8 },
+    'NEW/USDT:USDT': { last: 0, percentage: 0 },
+    'BTC/USDT:USDT-261225': { last: 61_000, percentage: 2 },
+    'OLD/USDT:USDT': { last: 3, percentage: 9 },
+  }
+  const markets = {
+    'BTC/USDT:USDT': { ...PERP, limits: { leverage: { min: 1, max: 125 } } },
+    'NEW/USDT:USDT': PERP,
+    'BTC/USDT:USDT-261225': { swap: false, future: true },
+    'OLD/USDT:USDT': { ...PERP, active: false },
+  }
+
+  it('is one call for whoever asks, and only for perps that trade', async () => {
+    let calls = 0
+    const exchange = fakeExchange(
+      {},
+      {
+        fetchTickers: async () => {
+          calls++
+          return rows
+        },
+      },
+      markets,
+    )
+    const provider = new CcxtFundingProvider(VENUE)
+    const [first] = (await Promise.all([
+      provider.handle(exchange, parseFundingRequest({ action: 'quotes' })),
+      provider.handle(exchange, { action: 'quotes' }),
+    ])) as Array<BulkTickersResponse>
+    expect(calls).toBe(1)
+    expect(first).toMatchObject({
+      market: 'binance-futures',
+      tickers: [
+        {
+          symbol: 'BTC-USDT-USDT',
+          price: 60_000,
+          change24h: 1.5,
+          volume24h: 9e8,
+          maxLeverage: 125,
+        },
+      ],
+    })
+  })
+
+  it('never prices a count of contracts', async () => {
+    const answer = async (venue: CcxtFuturesVenueConfig) => {
+      const exchange = fakeExchange(
+        {},
+        {
+          fetchTickers: async () => ({
+            'BTC/USDT:USDT': {
+              last: 60_000,
+              percentage: 1,
+              baseVolume: 7_000_000,
+              info: { vol24h: '7000000', volCcy24h: '70000' },
+            },
+          }),
+        },
+        markets,
+      )
+      const { tickers } = (await new CcxtFundingProvider(venue).handle(
+        exchange,
+        { action: 'quotes' },
+      )) as BulkTickersResponse
+      return tickers[0].volume24h
+    }
+    expect(await answer(VENUE)).toBeUndefined()
+    expect(await answer(okxFuturesCcxtVenue)).toBe(70_000 * 60_000)
   })
 })
 

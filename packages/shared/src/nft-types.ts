@@ -86,6 +86,10 @@ export type NftCollectionSummary = {
   listedCount?: number
   /** Completed sales in the trailing 24h. */
   sales24h?: number
+  /** Against the 24h before, as a fraction. CoinGecko compares with that day. */
+  salesChange24h?: number
+  /** Completed sales in the trailing week, where OpenSea counts them. */
+  sales7d?: number
   /**
    * Creator fee as a FRACTION of sale price: 0.025 is a 2.5% royalty.
    *

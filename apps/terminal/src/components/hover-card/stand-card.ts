@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Puts the preview next to its row: reads the page, does the arithmetic of
- * `preview-place.ts` and writes the styles.
+ * Puts a card next to its row: reads the page, does the arithmetic of
+ * `lib/hover-card/place.ts` and writes the styles.
  *
  * Outside React because it has to happen between the card being drawn and the
  * frame it is first seen in, and because what moves is one element that is
  * told where to go, not a tree that is drawn again.
  */
-import type { Rect, Side } from '@/lib/memecoins/preview-place'
+import type { Rect, Side } from '@/lib/hover-card/place'
 import {
   CARD_RADIUS,
   CARD_WIDTH,
@@ -16,7 +16,7 @@ import {
   standAt,
   standBeside,
   visiblePart,
-} from '@/lib/memecoins/preview-place'
+} from '@/lib/hover-card/place'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 
 export type CardParts = {
@@ -29,11 +29,11 @@ export type CardParts = {
   below: HTMLElement
 }
 
-export type Stood = { row: HTMLElement; coin: string; top: number }
+export type Stood = { row: HTMLElement; id: string; top: number }
 
 /** What a row or a block says about itself, for whoever looks it up. */
-export const rowOf = (list: HTMLElement, coin: string): HTMLElement | null =>
-  list.querySelector(`[data-coin="${CSS.escape(coin)}"]`)
+export const rowOf = (list: HTMLElement, id: string): HTMLElement | null =>
+  list.querySelector(`[data-peek="${CSS.escape(id)}"]`)
 
 const EASE = 'cubic-bezier(0.2, 0.9, 0.2, 1)'
 const WINDOW_EDGE = 8
@@ -55,14 +55,14 @@ function put(element: HTMLElement, { x, y, w, h }: Partial<Rect>): void {
 export function standCard(
   parts: CardParts,
   list: HTMLElement,
-  coin: string,
+  id: string,
   before: Stood | null,
 ): Stood | null {
   const { card } = parts
-  const element = rowOf(list, coin)
+  const element = rowOf(list, id)
   const row = element && visiblePart(rectOf(element), rectOf(list))
   if (!element || !row) return null
-  const fresh = before?.coin !== coin
+  const fresh = before?.id !== id
 
   const columns = [...document.querySelectorAll('.board-card')]
   const rects = columns.map(rectOf)
@@ -97,12 +97,12 @@ export function standCard(
     }
     mark('alone')
     if (!before) rise(card)
-    return { row: element, coin, top }
+    return { row: element, id, top }
   }
 
   const { side, x, w, over } = beside
   // A block has a colour of its own, so nothing grows out of it.
-  const joined = !('coinBlock' in element.dataset)
+  const joined = !('peekBlock' in element.dataset)
   put(card, { x, w })
   const h = card.offsetHeight
   const bounds =
@@ -155,7 +155,7 @@ export function standCard(
   } else if (fresh && Math.abs(before.top - top) > 1) {
     move(card, before.top - top)
   }
-  return { row: element, coin, top }
+  return { row: element, id, top }
 }
 
 export function unmark(row: HTMLElement): void {

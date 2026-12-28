@@ -37,7 +37,7 @@ import {
 } from '@/components/memecoins/memecoin-pane-primitives'
 import { CoinTrendLine } from '@/components/memecoins/coin-trend-line'
 import { countPreview } from '@/components/memecoins/coin-preview/preview-events'
-import { VerdictIcon } from '@/components/memecoins/coin-preview/verdict-icon'
+import { VerdictIcon } from '@/components/hover-card/verdict-icon'
 import { verdictWords } from '@/components/memecoins/coin-preview/verdict-words'
 import { useLegendHolders } from '@/hooks/use-coin-preview'
 import { useCoinTrend, useTrendBars } from '@/hooks/use-coin-trend'
@@ -245,7 +245,7 @@ const TokenRow = memo(function TokenRow({
   const trend = useCoinTrend(token)
   const flow = activeFlow(token, stage)
   return (
-    <div className="pl-coin-row" data-coin={coinKey(token)}>
+    <div className="pl-coin-row" data-peek={coinKey(token)}>
       <SwingRow
         bar={
           trend && stage !== 'new' ? (

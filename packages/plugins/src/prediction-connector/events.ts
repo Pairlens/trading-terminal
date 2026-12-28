@@ -29,6 +29,7 @@ import {
   marketCreatedMs,
   marketQuote,
   marketRules,
+  marketStartsMs,
   outcomeChange24h,
   outcomeChangeSign,
 } from './derived'
@@ -475,6 +476,9 @@ function toMarketSummary(
     // ccxt sets `created: undefined` on a prediction market on both venues, so
     // this reads the venue payload — see `marketCreatedMs`.
     ...optNum('createdMs', marketCreatedMs(info)),
+    ...optNum('startsMs', marketStartsMs(info)),
+    // Polymarket's, in dollars. Kalshi's own 24h figure counts contracts.
+    ...optNum('volume24h', info['volume24hr']),
     ...(status !== undefined ? { status } : {}),
   }
 }

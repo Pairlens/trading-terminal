@@ -106,10 +106,10 @@ function onScreen(list: HTMLElement): Array<string> {
   const box = list.getBoundingClientRect()
   if (box.height === 0) return []
   const coins: Array<string> = []
-  for (const row of list.querySelectorAll<HTMLElement>('[data-coin]')) {
+  for (const row of list.querySelectorAll<HTMLElement>('[data-peek]')) {
     const { bottom, top } = row.getBoundingClientRect()
     if (top >= box.bottom) break
-    if (bottom > box.top && row.dataset.coin) coins.push(row.dataset.coin)
+    if (bottom > box.top && row.dataset.peek) coins.push(row.dataset.peek)
   }
   return coins
 }

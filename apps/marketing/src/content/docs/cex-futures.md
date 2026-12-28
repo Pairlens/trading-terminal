@@ -6,8 +6,8 @@ group: traders
 parent: trading
 order: 8
 eyebrow: For traders
-updated: 27 DEC 2026
-readTime: 14 min read
+updated: 28 DEC 2026
+readTime: 15 min read
 ---
 
 ## Read this part first
@@ -196,6 +196,25 @@ On a pair page, the **Funding** board adds a **Funding belt** above the chart: t
 countdown to the next payment, the current and predicted rate, what the last 8
 hours, 24 hours and 7 days paid or cost, and what holding is costing you. With a
 position open it prices your actual position.
+
+### What is behind a move
+
+Add **Movers** to a Perps board and it lists the perps of your futures exchange that
+moved most, with what each contract traded in a day. Rest the pointer on a row and a
+card sets the price beside open interest, which leaves four possibilities:
+
+| Price | Open interest | What happened                |
+| ----- | ------------- | ---------------------------- |
+| Up    | Down          | **Shorts are closing**       |
+| Up    | Up            | **New money is buying**      |
+| Down  | Down          | **Longs are closing**        |
+| Down  | Up            | **New shorts are coming in** |
+
+Then what it costs to stay: who pays whom, the time to the next payment, and what a
+$1,000 position held for a day would pay or earn at the current rate. From 1% a day
+that comes first, in gold. Last, what was liquidated in 24 hours on each side, for
+contracts where somebody reports it. In the browser OKX does not share its open
+interest history, so there the card says it can not tell yet; the desktop app can.
 
 ## The ticket
 

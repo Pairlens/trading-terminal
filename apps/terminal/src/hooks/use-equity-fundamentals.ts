@@ -40,7 +40,10 @@ export function retryUnlessRefused(
 const STALE = 30 * 60_000
 const GC = 2 * 60 * 60_000
 
-export function useCompanyOverview(symbol: string): {
+export function useCompanyOverview(
+  symbol: string,
+  enabled = true,
+): {
   data: CompanyOverviewResponse | undefined
   isLoading: boolean
   unavailable: FundamentalsUnavailable
@@ -49,7 +52,7 @@ export function useCompanyOverview(symbol: string): {
   const { data, isLoading, error } = useQuery({
     queryKey: ['company-overview', ticker],
     queryFn: () => api.getCompanyOverview(ticker),
-    enabled: ticker.length > 0,
+    enabled: enabled && ticker.length > 0,
     staleTime: STALE,
     gcTime: GC,
     retry: retryUnlessRefused,

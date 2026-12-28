@@ -67,7 +67,7 @@ export const CoinSheet = memo(function CoinSheet({
         <div className="grid">
           {tallest && <Room token={tallest} />}
           <div className="flex flex-col [grid-area:1/1]">
-            <div className="coin-read flex flex-1 flex-col">
+            <div className="peek coin-read flex flex-1 flex-col">
               <CoinHead named={false} now={now} token={token} />
               <CoinRead
                 chart={chart}
@@ -112,7 +112,7 @@ const Room = memo(function Room({ token }: { token: LaunchpadToken }) {
   const lookAlikes = useLookAlikes(token)
   return (
     <div aria-hidden className="invisible [grid-area:1/1]" inert>
-      <div className="coin-read">
+      <div className="peek coin-read">
         <CoinHead named={false} now={0} token={token} />
         <CoinRead
           chart={NO_CHART}

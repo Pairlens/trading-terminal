@@ -212,9 +212,26 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   // per-contract times where they differ.
   fundingIntervalHours: 8,
   ratePrices: okxRatePrices,
+  // `vol24h` is a number of contracts, `volCcy24h` the same in coins.
+  tradedValue: ({ info }, price) => {
+    const coins = Number((info as { volCcy24h?: string } | null)?.volCcy24h)
+    return coins >= 0 ? coins * price : null
+  },
   // `rubik/stat/contracts/open-interest-history`, measured 2026-12: a 200 with
   // no CORS header, unlike every other public address of theirs.
   openInterestHistoryWithoutCors: true,
+  // The European and the American address answer it with an empty list
+  // (measured 2026-12-28). These are the same contracts, so the global one
+  // may say how many were open.
+  openInterestHistoryFallback: async (exchange, symbol) => {
+    const id = String(exchange.market(symbol)['id'])
+    const answer = (await exchange.fetch?.(
+      `https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history?instId=${encodeURIComponent(id)}&period=1H&limit=25`,
+    )) as { data?: Array<Array<string>> } | undefined
+    return (answer?.data ?? [])
+      .map(([, contracts]) => ({ openInterestAmount: Number(contracts) }))
+      .reverse()
+  },
   applyUrls: (exchange, country, ctx) => {
     // The account's home entity outranks the user's country for authed calls;
     // the public instance never carries an entity. Same resolution as spot.

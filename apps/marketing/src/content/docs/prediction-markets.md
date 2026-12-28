@@ -191,6 +191,13 @@ where it was and where it is now: `64 → 78%`. That is a move of fourteen
 **points**. Calling it "+21.9%" is arithmetically true and useless, because
 probabilities are compared by subtraction.
 
+Rest the pointer on a row and a card shows the last day as a line from 0 to 100, and
+when the change came. **It jumped around 19:00** means one hour did it, which is
+usually news or a goal. **It climbed all day** means no single hour did. Under it are
+the leading answers with their prices, what $100 pays back if you are right, when it
+ends, and how far apart buyers and sellers are. Three cents or more gets a warning,
+because you pay that gap on the way in and again on the way out.
+
 **Resolving soon** sorts by the clock alone, which is the one thing a
 volume-ranked board cannot tell you. 60% a month out and 60% an hour out are
 completely different bets, and the second one is nearly decided.

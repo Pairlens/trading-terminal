@@ -3,7 +3,7 @@
 /**
  * A coin in one look: what it did, who is trading it, and what is wrong with
  * it. The card on a board and the sheet on a phone are both this, at the two
- * type sizes of `--coin-type`; every size in here is measured in `em` of it.
+ * type sizes of `--peek-type`; every size in here is measured in `em` of it.
  *
  * It reads from top to bottom in the order a trader decides in, and the one
  * loud thing on it is the verdict: solid gold when there are two warnings or
@@ -13,7 +13,6 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui/lib/utils'
-import { VerdictIcon } from './verdict-icon'
 import {
   chainNameOf,
   formatShare,
@@ -26,12 +25,14 @@ import type { LaunchpadToken } from '@pairlens/shared/instrument-types'
 import type { CoinChartState } from '@/hooks/use-coin-preview'
 import type { CoinMove, LookAlikes } from '@/lib/memecoins/coin-facts'
 import type { CoinVerdict, HolderBar } from '@/lib/memecoins/verdict'
+import { VerdictIcon } from '@/components/hover-card/verdict-icon'
 import {
   TokenMark,
   formatCount,
   formatWorth,
 } from '@/components/memecoins/memecoin-pane-primitives'
 import { formatPrice } from '@/lib/format-price'
+import { formatLife } from '@/lib/format-time'
 import {
   ageMsOf,
   movesOf,
@@ -63,17 +64,6 @@ function length(ms: number): string {
   return ms < 3_600_000
     ? `${Math.round(ms / 60_000)}m`
     : `${Math.round(ms / 3_600_000)}h`
-}
-
-/** "2h 14m": on a coin of two hours the minutes are still the news. */
-export function formatLife(ms: number): string {
-  const seconds = Math.floor(ms / 1000)
-  if (seconds < 60) return `${seconds}s`
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `${minutes}m`
-  const hours = Math.floor(minutes / 60)
-  if (hours >= 24) return `${Math.floor(hours / 24)}d`
-  return minutes % 60 ? `${hours}h ${minutes % 60}m` : `${hours}h`
 }
 
 /** Where it comes from and how old it is, or the chain it lives on. */
@@ -225,7 +215,7 @@ function Chart({
   return (
     <div className="coin-chart flex items-center justify-center">
       {chart.state === 'waiting' && token.stage !== 'legendary' ? (
-        <i aria-hidden className="coin-waiting h-0.5 w-full rounded-[1px]" />
+        <i aria-hidden className="peek-waiting h-0.5 w-full rounded-[1px]" />
       ) : (
         <span className="flex size-full items-center justify-center rounded-[10px] bg-well text-quiet">
           {t('memecoins.preview.noChart')}
@@ -278,7 +268,7 @@ function Moves({
   }
   return (
     // One line. The note at its end is the first thing to go.
-    <p className="coin-moves flex flex-wrap items-baseline gap-x-3 overflow-hidden whitespace-nowrap text-quiet">
+    <p className="peek-moves flex flex-wrap items-baseline gap-x-3 overflow-hidden whitespace-nowrap text-quiet">
       {moves.map((move) => (
         <span key={move.id}>
           {nameOf(move)}
@@ -303,7 +293,7 @@ function formatPercent(percent: number): string {
 
 function toneOf({ percent }: CoinMove): string {
   const shown = rounded(percent)
-  return shown > 0 ? 'coin-up' : shown < 0 ? 'coin-down' : ''
+  return shown > 0 ? 'peek-up' : shown < 0 ? 'peek-down' : ''
 }
 
 // ── Who is trading it ────────────────────────────────────────────────
@@ -336,7 +326,7 @@ function Trades({ token }: { token: LaunchpadToken }) {
               className="relative mx-[5px] mt-3.5 mb-1 block h-1 rounded-[2px] bg-raised"
             >
               <i
-                className="coin-slide absolute -top-1 -ml-1.5 size-3 rounded-full bg-foreground"
+                className="peek-slide absolute -top-1 -ml-1.5 size-3 rounded-full bg-foreground"
                 style={{
                   left: `${percentOf((token.priceUsd - low) / (high - low))}%`,
                 }}
@@ -366,11 +356,11 @@ function Trades({ token }: { token: LaunchpadToken }) {
         <>
           <span aria-hidden className="mt-[9px] flex h-2 gap-0.5">
             <i
-              className="coin-slide rounded-[3px] bg-up"
+              className="peek-slide rounded-[3px] bg-up"
               style={{ flex: Math.max(0.03, bought / total) }}
             />
             <i
-              className="coin-slide rounded-[3px] bg-down"
+              className="peek-slide rounded-[3px] bg-down"
               style={{ flex: Math.max(0.03, sold / total) }}
             />
           </span>
@@ -458,7 +448,7 @@ function Verdict({
 
   return (
     <section
-      className="coin-verdict mt-2 flex flex-col"
+      className="peek-verdict mt-2 flex flex-col"
       data-tone={checking ? 'unknown' : verdict.tone}
     >
       <h4 className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 rounded-t-[12px] px-3 py-[7px]">
@@ -467,7 +457,7 @@ function Verdict({
           tone={checking ? 'unknown' : verdict.tone}
         />
         <span className="min-w-0">
-          <b className="coin-verdict-title block font-display text-[1.24em] leading-[1.12] font-semibold tracking-[-0.03em] text-balance">
+          <b className="peek-verdict-title block font-display text-[1.24em] leading-[1.12] font-semibold tracking-[-0.03em] text-balance">
             {words.title}
           </b>
           <span className="mt-0.5 block text-[0.96em] leading-tight font-normal">
@@ -522,14 +512,14 @@ function Bars({ bars }: { bars: Array<HolderBar> }) {
             aria-hidden
             className={cn(
               'relative my-1.5 block h-10 overflow-hidden rounded-[7px]',
-              share === null ? 'coin-unknown' : 'bg-raised',
+              share === null ? 'peek-unknown' : 'bg-raised',
             )}
           >
             {share !== null && (
               <>
                 <i
                   className={cn(
-                    'coin-slide absolute inset-x-0 bottom-0',
+                    'peek-slide absolute inset-x-0 bottom-0',
                     over ? 'bg-field-gold' : 'coin-share',
                   )}
                   style={{

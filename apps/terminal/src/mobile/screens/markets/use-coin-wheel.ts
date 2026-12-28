@@ -37,7 +37,7 @@ const BACK_MS = 300
 const EASE = 'cubic-bezier(.2,.95,.25,1)'
 
 const rowsOf = (list: HTMLElement) =>
-  Array.from(list.querySelectorAll<HTMLElement>('[data-coin]'))
+  Array.from(list.querySelectorAll<HTMLElement>('[data-peek]'))
 
 /**
  * The router puts every list back where it stood when the address last moved,
@@ -51,7 +51,7 @@ function forget(list: HTMLElement): void {
 }
 
 const rowAt = (target: EventTarget | null) =>
-  target instanceof Element ? target.closest<HTMLElement>('[data-coin]') : null
+  target instanceof Element ? target.closest<HTMLElement>('[data-peek]') : null
 
 export type CoinWheel = {
   /** The coin on the sheet. It stays until the sheet is out of sight. */
@@ -111,7 +111,7 @@ export function useCoinWheel({
 
     if (opened !== null) {
       const rows = rowsOf(element)
-      const row = rows.find((one) => one.dataset.coin === opened)
+      const row = rows.find((one) => one.dataset.peek === opened)
       if (!row || !sheet.current) {
         // It left the list while the finger was on it.
         latest.current.onClose()
@@ -193,7 +193,7 @@ export function useCoinWheel({
         scroll: element.scrollTop,
         top: row.getBoundingClientRect().top,
       }
-      latest.current.onOpen(row.dataset.coin!)
+      latest.current.onOpen(row.dataset.peek!)
     }
 
     const onDown = (event: PointerEvent) => {
@@ -252,7 +252,7 @@ export function useCoinWheel({
       at.current = index
       light(rows)
       haptic('selection')
-      setCoin(rows[index].dataset.coin!)
+      setCoin(rows[index].dataset.peek!)
     }
     const noDrag = (event: Event) => event.preventDefault()
 

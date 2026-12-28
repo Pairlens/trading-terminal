@@ -86,8 +86,8 @@ function King({
   return (
     <article
       className="king group/row relative flex h-[clamp(196px,77cqw,260px)] flex-col rounded-[16px] bg-field-magenta p-4 text-ink"
-      data-coin={coinKey(token)}
-      data-coin-block=""
+      data-peek={coinKey(token)}
+      data-peek-block=""
     >
       <TokenLink
         className="self-start pr-28 text-[clamp(24px,11cqw,38px)] leading-none tracking-[-0.05em]"
@@ -162,8 +162,8 @@ function RunnerUp({ token, turnover }: BlockProps) {
   return (
     <article
       className="group/row relative min-w-0 rounded-board bg-(--curve-nearly) p-3"
-      data-coin={coinKey(token)}
-      data-coin-block=""
+      data-peek={coinKey(token)}
+      data-peek-block=""
     >
       <div className="flex items-center gap-[9px]">
         <TokenPicture
