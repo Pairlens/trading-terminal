@@ -114,11 +114,11 @@ export interface MarketingAnalyticsEvents {
    * `source` says whether people type or only press what is there. */
   demo_request_sent: { request: string; source: 'chip' | 'box' }
   /** Two tiles on Home changed places. `how` tells dragging from the two
-   * buttons, and `board` the coloured wall from the panes under the prompt,
+   * handles, and `board` the coloured wall from the panes under the prompt,
    * where nothing but a handle says that they move. `browser` is the chart and
    * the page at the top of /browser. */
   tiles_swapped: {
-    how: 'drag' | 'handles' | 'button'
+    how: 'drag' | 'handles'
     board: 'wall' | 'desk' | 'browser'
   }
   /** A clip was opened over the whole wall. `clip` is our own tile id. */

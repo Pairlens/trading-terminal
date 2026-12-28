@@ -450,7 +450,7 @@ export const FAMILIES = {
       {
         id: 'pairlens-core',
         name: 'Pairlens Core',
-        logo: '/logos/core.webp',
+        logo: '/logos/pairlens-core.webp',
         note: 'Charts, order books, trade entry, watchlists. 25 panels.',
       },
       {

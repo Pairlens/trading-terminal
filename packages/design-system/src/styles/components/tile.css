@@ -35,6 +35,10 @@
     text-decoration: none;
     overflow: hidden;
   }
+  .pds-tile-cream {
+    --hue: var(--cream);
+    --hue-text: var(--ink);
+  }
   :is(button, a).pds-tile {
     cursor: pointer;
     transition: transform var(--time-press);
