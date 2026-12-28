@@ -23,7 +23,7 @@
 // window and already has an Assistant tab, which mounts the same
 // conversation and reaches the same rail through its own control.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus, RotateCcw } from 'lucide-react'
 
@@ -79,6 +79,12 @@ export function AssistantDock() {
   // carries the transform this is computing.
   const { frameRef, origin } = useAssistantWindowOrigin(placement, isOpen)
   const pickRow = useQuestionFlight(drag.windowRef, listing)
+
+  // A question from a page is not to come up behind the list.
+  const asked = useAssistantStore((state) => state.seed !== null)
+  useEffect(() => {
+    if (asked) setListing(false)
+  }, [asked])
 
   const startNew = () => {
     setListing(false)
@@ -203,10 +209,7 @@ export function AssistantDock() {
                     pickRow(id ?? null)
                     setListing(false)
                   }}
-                  onAsk={(text) => {
-                    startNew()
-                    askAssistant(text, { typed: true })
-                  }}
+                  onAsk={(text) => askAssistant(text, { typed: true })}
                 />
               ) : null
             }
