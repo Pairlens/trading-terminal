@@ -3,7 +3,7 @@ on:
   push:
     branches: [claude/project-thread-nlg0fq]
     paths: ['ios-start-check/**', '.github/workflows/ios-start-check.yml']
-concurrency: { group: ios-start, cancel-in-progress: true }
+concurrency: { group: 'ios-start-${{ github.sha }}', cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   build:
