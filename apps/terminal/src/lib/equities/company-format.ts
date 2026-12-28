@@ -16,6 +16,8 @@
  */
 import type { CompanyAnalystRatings } from '@pairlens/shared/instrument-types'
 
+import { daysBetween, newYorkDay } from '@/lib/equities/new-york-day'
+
 /**
  * Abbreviations, so a market cap fits a cell. Pinned to `en-US` like
  * `formatCompactUsd`, for the same reason: these are abbreviations, and a
@@ -178,19 +180,14 @@ export function summarizeAnalystRatings(
 }
 
 /**
- * Whole days from today to an ISO calendar date. Negative once it is past.
+ * Whole days from today to a report date. Negative once it is past.
  *
- * Compared as UTC calendar dates, which is what the report date is: a date with
- * no time. Subtracting instants instead would make a report "in 0 days" flip to
- * "1" at some hour of the afternoon depending on the reader's timezone.
+ * Counted between dates, from the day New York is in: a report date is a date
+ * with no time. Subtracting instants instead would make a report "in 0 days"
+ * flip to "1" at some hour of the afternoon depending on the reader's timezone.
  */
 export function daysUntilDate(isoDate: string, nowMs = Date.now()): number {
-  const target = Date.parse(`${isoDate}T00:00:00Z`)
-  if (!Number.isFinite(target)) return Number.NaN
-  const today = Date.parse(
-    `${new Date(nowMs).toISOString().slice(0, 10)}T00:00:00Z`,
-  )
-  return Math.round((target - today) / 86_400_000)
+  return daysBetween(newYorkDay(nowMs), isoDate)
 }
 
 /** The board's own way of stacking two related figures: '42.1 · 31.6'. */

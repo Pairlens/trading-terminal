@@ -68,17 +68,18 @@ import {
 } from '@/hooks/use-equity-fundamentals'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
+import { useNewYorkDay } from '@/hooks/use-new-york-day'
 import { useRoom } from '@/hooks/use-room'
 import { useWatchedEquities } from '@/hooks/use-watched-equities'
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { entryToMarketRef } from '@/lib/market-ref/entry'
 import {
   capSlots,
-  earningsDayKind,
   groupEarningsByDate,
   groupEarningsBySlot,
   groupIposByDate,
 } from '@/lib/equities/earnings-schedule'
+import { calendarDayKind } from '@/lib/equities/new-york-day'
 import { formatMoneyPrecise } from '@/lib/equities/company-format'
 import { formatIpoPriceRange } from '@/lib/equities/ipo-range'
 import {
@@ -534,7 +535,7 @@ function IpoRow({ entry }: { entry: IpoCalendarEntry }) {
 /** 'Today' or 'Tomorrow', or nothing for a day that is only a date. */
 function useDayName(date: string): string | null {
   const { t } = useTranslation()
-  const kind = earningsDayKind(date)
+  const kind = calendarDayKind(date, useNewYorkDay())
   if (kind === 'today') return t('earningsCalendar.today')
   return kind === 'tomorrow' ? t('earningsCalendar.tomorrow') : null
 }

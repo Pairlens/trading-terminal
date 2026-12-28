@@ -148,6 +148,13 @@ describe('daysUntilDate', () => {
     expect(daysUntilDate('2026-08-18', lateEvening)).toBe(1)
   })
 
+  it('counts from the day New York is in, not from the UTC one', () => {
+    // 22:30 in New York on the 17th, already the 18th in UTC.
+    const night = Date.parse('2026-08-18T02:30:00Z')
+    expect(daysUntilDate('2026-08-17', night)).toBe(0)
+    expect(daysUntilDate('2026-08-18', night)).toBe(1)
+  })
+
   it('a date it cannot read is not a day count', () => {
     expect(Number.isNaN(daysUntilDate('not-a-date', noon))).toBe(true)
   })

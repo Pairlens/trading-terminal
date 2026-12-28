@@ -4,7 +4,6 @@ import { describe, expect, it } from 'bun:test'
 
 import {
   capSlots,
-  earningsDayKind,
   groupEarningsByDate,
   groupEarningsBySlot,
 } from '../earnings-schedule'
@@ -97,23 +96,6 @@ describe('groupEarningsBySlot', () => {
 
   it('an empty day has no slots', () => {
     expect(groupEarningsBySlot([])).toEqual([])
-  })
-})
-
-describe('earningsDayKind', () => {
-  const noon = Date.parse('2026-08-17T12:00:00Z')
-
-  it('names today and tomorrow, and only those', () => {
-    expect(earningsDayKind('2026-08-17', noon)).toBe('today')
-    expect(earningsDayKind('2026-08-18', noon)).toBe('tomorrow')
-    expect(earningsDayKind('2026-08-19', noon)).toBe('later')
-    expect(earningsDayKind('2026-08-16', noon)).toBe('past')
-  })
-
-  it('crosses a month end without inventing a day', () => {
-    const monthEnd = Date.parse('2026-08-31T09:00:00Z')
-    expect(earningsDayKind('2026-09-01', monthEnd)).toBe('tomorrow')
-    expect(earningsDayKind('2026-08-31', monthEnd)).toBe('today')
   })
 })
 
