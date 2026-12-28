@@ -816,6 +816,12 @@ export interface AnalyticsEvents {
   /** Movers pane tab switch — answers whether the New listings tab (and the
    * long-tail tabs) are found at all. The tab id names our surface. */
   movers_tab_selected: { tab: string }
+  /** A trader opened the closer look at a row of a movers list. Once per kind
+   * and visit, like the memecoin one: it says which of the six cards anybody
+   * finds. The kind names our card, never what was on it. */
+  mover_preview_opened: {
+    kind: 'coin' | 'stock' | 'perp' | 'odds' | 'nft' | 'listing'
+  }
   /** The prediction board's category rail, used. A rail nobody clicks is a
    * dead column on the busiest board in the product. Carries our own category
    * vocabulary, never an event title or a venue's raw tag; null clears back

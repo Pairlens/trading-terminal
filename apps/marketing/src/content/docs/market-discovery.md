@@ -6,8 +6,8 @@ group: traders
 parent: market-data
 order: 5
 eyebrow: For traders
-updated: 27 DEC 2026
-readTime: 9 min read
+updated: 28 DEC 2026
+readTime: 12 min read
 ---
 
 Twenty-three exchanges, tens of thousands of crypto pairs, an endless tail of
@@ -133,6 +133,60 @@ each device.
 The [assistant](/docs/ai-copilot) can read and edit your watchlist, so "add
 everything that broke out today" is a request it can actually act on.
 
+## Look into a mover
+
+A list of movers tells you that something moved. It does not tell you why, or
+whether you could trade it. Rest the pointer on a row of **Movers**, **Odds
+movers** or **Floor movers** for a quarter of a second and a card opens beside the
+list, with the day's chart, one verdict, and the figures that verdict stands on.
+
+Move down the list and the card stays put while the row inside it changes. The
+arrow keys walk the list, <kbd>Enter</kbd> or a click opens the row, <kbd>W</kbd>
+puts it on your watchlist and <kbd>Esc</kbd> closes the card. The foot of the card
+says where a click takes you.
+
+Each kind of asset gets the question that matters for it:
+
+| Row             | What the card works out                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Coin**        | Is it a real move, and where can you trade it                                                                                 |
+| **Stock**       | Is it the company or the whole market, and when does it report                                                                |
+| **Perpetual**   | Who is behind the move, and what it costs to stay in. See [perpetual futures](/docs/cex-futures#what-is-behind-a-move)        |
+| **Prediction**  | When the odds changed, and what you win if you are right. See [prediction markets](/docs/prediction-markets#finding-an-event) |
+| **NFT**         | How many sales are behind the floor. See [NFT collections](/docs/nft-trading#finding-a-collection)                            |
+| **New listing** | Whether anybody trades it yet, and whether you could get out again                                                            |
+
+The verdict is gold when something deserves a second look and grey when nothing
+does. It never says that something is safe, and it is not advice.
+
+### A coin
+
+The card asks your exchanges for the coin and compares their answers, because the
+number in a ranking is an average and can hide a disagreement. It names the first of
+these that is true:
+
+- **Exchanges disagree.** The dearest and the cheapest are 5% or more apart, counting
+  only exchanges where the coin trades at least $20,000 a day.
+- **Little trading behind it.** Less than half of what is normal for a coin of its size.
+- **One exchange carries it.** One of them does three quarters of the trading.
+- **With its sector**, **With the market** or **On its own**, when none of those apply.
+
+Below that is every exchange that lists it, with its own volume, price and day. The
+exchange you have selected comes first. When it does not list the coin the card says
+so, and a click opens one that does.
+
+### A stock
+
+The day is set against the S&P 500, so you can see at a glance whether the company
+moved or the whole market did. A report due in the next two days comes before
+everything else, because it can undo any reading of today. Then the last twelve months
+as a range with today's price and the analysts' target on it, the next report, and
+what the price is compared with a year's profit.
+
+Prices come from your broker. The company's figures come from the App Server and
+appear a moment after you settle on a row; when they are not available the card does
+without them.
+
 ## What just started trading
 
 The **Movers** panel carries a **New listings** tab, and it merges two sources
@@ -147,6 +201,13 @@ never reads as brand new.
 time, so that half is exact. A pool needs more than $1,000 of real liquidity to
 appear at all. Without that floor the tab is dozens of minutes-old deployments
 per chain per hour and the two rows you actually wanted are buried.
+
+Rest on a new listing and its card tells you what a new name hides. For an exchange
+listing: whether other exchanges had it already, how its price has gone since the
+start, and, when the coin is a share sold as a token, how far it is from the share
+itself. For a pool: what selling $1,000 would lose, how much money is in it, and
+whether anybody has managed to sell at all. Twenty buys and not one sale can mean
+that nobody can.
 
 ## The Markets panel
 

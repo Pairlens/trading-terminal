@@ -19,7 +19,7 @@
  * is half of the question, and it should not cost a press to see it. Where the
  * pane is too short for everything, both sides give way.
  */
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Gem } from 'lucide-react'
 
@@ -35,6 +35,8 @@ import {
 import type { NftCollectionSummary } from '@pairlens/shared/nft-types'
 
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
+import { MoverHover } from '@/components/movers-preview/mover-hover'
+import { NftCard } from '@/components/movers-preview/nft-card'
 import { PANE_ROW_BUTTON } from '@/components/panes/pane-primitives'
 import { SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { useNftFloorMoves } from '@/hooks/use-nft-floor'
@@ -59,7 +61,15 @@ export function NftMoversPane() {
   const { rows, isLoading } = useNftFloorMoves(busiest)
   const moved = useMemo(() => floorMovers(rows), [rows])
   const count = moved.gainers.length + moved.losers.length
-  const [listRef, fits] = useFittingRows(ROW_HEIGHT)
+  const [fitting, fits] = useFittingRows(ROW_HEIGHT)
+  const list = useRef<HTMLDivElement>(null)
+  const listRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      list.current = element
+      fitting(element)
+    },
+    [fitting],
+  )
   const [all, setAll] = useState(false)
   const shown = all ? moved : bothSides(moved, fits)
   const phase = nftPanePhase(
@@ -87,6 +97,12 @@ export function NftMoversPane() {
         />
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto" ref={listRef}>
+          <MoverHover kind="nft" list={list}>
+            {(key) => {
+              const row = rows.find((one) => nftRowKey(one) === key)
+              return row && <NftCard row={row} />
+            }}
+          </MoverHover>
           {shown.gainers.map((row) => (
             <MoverRow key={nftRowKey(row)} row={row} />
           ))}
@@ -116,6 +132,8 @@ function MoverRow({ row }: { row: NftCollectionSummary }) {
   return (
     <button
       className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-chip px-1 text-left text-[13px] font-medium outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      data-peek={nftRowKey(row)}
+      data-peek-link
       onClick={() =>
         select({ chain: row.chain, contract: row.contract, summary: row })
       }

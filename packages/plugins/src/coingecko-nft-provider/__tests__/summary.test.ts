@@ -29,6 +29,7 @@ const RAW = {
   number_of_unique_addresses: 4_812,
   total_supply: 8_888,
   one_day_sales: 31,
+  one_day_sales_24h_percentage_change: -12.5,
   explorers: [{ name: 'Etherscan', link: 'https://etherscan.io/token/0xbd35' }],
 }
 
@@ -37,6 +38,7 @@ describe('toSummary', () => {
     const s = toSummary('ethereum', '0xbd35', RAW)
     expect(s.floorChange24h).toBeCloseTo(-0.032, 6)
     expect(s.volumeChange24h).toBeCloseTo(0.15, 6)
+    expect(s.salesChange24h).toBeCloseTo(-0.125, 6)
   })
 
   test('keeps native prices native and carries the ticker with them', () => {

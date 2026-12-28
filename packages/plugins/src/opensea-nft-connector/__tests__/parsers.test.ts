@@ -211,6 +211,7 @@ describe('collection stats', () => {
     expect(row.marketCapUsd).toBeCloseTo(8.148996 * 9998 * 2000, 3)
     expect(row.volume24h).toBe(175.2)
     expect(row.sales24h).toBe(21)
+    expect(row.sales7d).toBe(50)
     expect(row.volume7d).toBe(426.53)
     expect(row.ownerCount).toBe(5593)
   })

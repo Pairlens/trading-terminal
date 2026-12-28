@@ -415,7 +415,10 @@ export function applyCollectionStats(
       }
       if (sales !== undefined) next.sales24h = sales
     }
-    if (name === 'seven_day' && volume !== undefined) next.volume7d = volume
+    if (name === 'seven_day') {
+      if (volume !== undefined) next.volume7d = volume
+      if (sales !== undefined) next.sales7d = sales
+    }
   }
 
   if (next.floorPrice !== undefined && next.totalSupply !== undefined) {

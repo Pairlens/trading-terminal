@@ -11,19 +11,21 @@
  * trend line says whether the move was one candle or a day of grinding.
  *
  * The pane is section-aware. On the equities board it ranks the broker's bulk
- * snapshot instead of the crypto one, and drops the tabs that snapshot cannot
- * serve rather than showing tabs that would always be empty. Everywhere else —
- * the spot board, a custom workspace, a pair route — it ranks crypto.
+ * snapshot instead of the crypto one, on the perps board every contract of the
+ * futures exchange in use, and both drop the tabs their snapshot cannot serve
+ * rather than showing tabs that would always be empty. Everywhere else (the
+ * spot board, a custom workspace, a pair route) it ranks crypto.
  *
- * It opens nothing for the ranked tabs: rows come from snapshots other panes
- * already fetch, and the trend lines are viewport-gated, so scrolling the table
- * is the only thing that ever costs a request. Two things read beyond that. The
- * listings tab has no snapshot and fetches its own two sources, only while it is
- * the tab on screen; and the equity rows read today's earnings calendar for
- * their reason tags, which is the same one-day window the earnings pane asks for
- * in its default scope, so on the board the two share one request.
+ * The ranked tabs live on snapshots other panes already fetch, and the trend
+ * lines are viewport-gated, so scrolling the table is the only thing that costs
+ * a request. Three things read beyond that. The listings tab has no snapshot
+ * and fetches its own two sources, only while it is the tab on screen. The
+ * equity rows read today's earnings calendar for their reason tags, which is
+ * the same one-day window the earnings pane asks for in its default scope, so
+ * on the board the two share one request. And the card that opens on a row asks
+ * for what is on it once somebody rests there (`components/movers-preview/`).
  */
-import { memo, useMemo } from 'react'
+import { memo, useMemo, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Sparkles, TrendingUp, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -45,6 +47,8 @@ import type {
   BulkTickerEntry,
   InstrumentCategory,
 } from '@pairlens/shared/instrument-types'
+import type { ReactNode, RefObject } from 'react'
+
 import type { MoverRow, MoverTab, MoverWindow } from '@/lib/spot-movers'
 import type { NewListingsFeed } from '@/hooks/use-new-listings'
 import type { NewListingRow } from '@/lib/new-listings'
@@ -56,10 +60,17 @@ import {
   rankMovers,
 } from '@/lib/spot-movers'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
-import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
+import {
+  useBulkTickerSnapshots,
+  useBulkTickers,
+} from '@/hooks/use-bulk-ticker-quotes'
 import { useBoardClass } from '@/lib/discovery-section-context'
 import { useEquityReasonTags } from '@/hooks/use-equity-reason-tags'
 import { useEquitySessionPhase } from '@/hooks/use-equity-session'
+import {
+  useFuturesFundingVenues,
+  usePerpQuotes,
+} from '@/hooks/use-funding-rates'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
@@ -72,6 +83,11 @@ import {
 } from '@/hooks/use-top-coins-snapshot'
 import { useWatchedEquities } from '@/hooks/use-watched-equities'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
+import { CoinCard } from '@/components/movers-preview/coin-card'
+import { ListingCard } from '@/components/movers-preview/listing-card'
+import { MoverHover } from '@/components/movers-preview/mover-hover'
+import { PerpCard } from '@/components/movers-preview/perp-card'
+import { StockCard } from '@/components/movers-preview/stock-card'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { NoticePile } from '@/components/panes/pane-notice'
@@ -87,6 +103,8 @@ import { formatMove, moveClass, moveTone } from '@/lib/format-move'
 import { formatRelativeTime } from '@/lib/format-time'
 import { dexChain } from '@/lib/dex/chain-catalog'
 import { poolChartTarget } from '@/lib/dex/pool-link'
+import { opensOn, venuesAt, venuesOf } from '@/lib/movers-preview/coin'
+import { busiestContracts } from '@/lib/movers-preview/perp'
 import { useNewListings } from '@/hooks/use-new-listings'
 import { track } from '@/lib/analytics-events'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
@@ -142,8 +160,18 @@ const ROW =
 const LISTINGS_GRID =
   'grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-x-2.5 @min-[24rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem] @min-[33rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem_5.25rem] @min-[37rem]/pane:grid-cols-[3.25rem_minmax(0,1fr)_5.5rem_5.25rem_5.5rem]'
 
+/** What a row opens, and what its trend line is drawn from. */
+type Opens = { market: string; pair: string }
+
 export function MoversPane() {
-  return useBoardClass() === 'stocks' ? <EquityMovers /> : <CryptoMovers />
+  const board = useBoardClass()
+  const futures = useFuturesFundingVenues()
+  if (board === 'stocks') return <EquityMovers />
+  return board === 'perp' && futures.length > 0 ? (
+    <PerpMovers />
+  ) : (
+    <CryptoMovers />
+  )
 }
 
 // ── Crypto ──────────────────────────────────────────────────────────
@@ -153,7 +181,8 @@ function CryptoMovers() {
   const coins = useTopCoinsSnapshot()
   const state = useTopCoinsSnapshotState()
   const membership = useSectorMembership()
-  const market = usePreferredMarketResolver()('crypto')
+  const chosen = usePreferredMarketResolver()('crypto')
+  const { snapshots } = useBulkTickers()
 
   const [view, setTab] = usePaneView()
   // The tab every list shared before each kept its own. Nothing writes it now.
@@ -189,6 +218,22 @@ function CryptoMovers() {
     return rankMovers(scoped, tab, window, ROW_LIMIT)
   }, [coins, membership, sector, tab, window])
 
+  // The list comes from an aggregator and names coins the exchange in use has
+  // never heard of. Those open on the busiest exchange that has them, instead
+  // of on a chart that never fills.
+  const listed = useMemo(
+    () => venuesOf(snapshots, new Set(rows.map(({ symbol }) => symbol))),
+    [rows, snapshots],
+  )
+  const answered = snapshots.some(({ market }) => market === chosen)
+  const venuesFor = (symbol: string, price: number) =>
+    venuesAt(listed, symbol, price)
+  const opensOf = ({ symbol, price }: { symbol: string; price: number }) =>
+    (answered && opensOn(venuesFor(symbol, price), chosen)) || {
+      market: chosen,
+      pair: `${symbol}-USDT`,
+    }
+
   return (
     <MoversTable
       tabs={CRYPTO_TABS}
@@ -202,9 +247,21 @@ function CryptoMovers() {
       // sources, so a refused top-coins snapshot must not take the tab strip
       // down with it.
       snapshotUnavailable={state === 'unavailable'}
-      market={market}
+      opensOf={opensOf}
       assetClass="crypto"
-      quote="USDT"
+      card={(symbol) => {
+        const coin = coins.get(symbol)
+        return (
+          coin && (
+            <CoinCard
+              chosen={chosen}
+              coin={coin}
+              opens={opensOf(coin)}
+              venues={venuesFor(symbol, coin.price)}
+            />
+          )
+        )
+      }}
       // Translated here rather than in the row: the equity board's tags are
       // sentences from a calendar, not catalog categories, so the shared row
       // takes a finished label and renders it.
@@ -345,15 +402,85 @@ function EquityMovers() {
         window="24h"
         rows={rows}
         loading={entries.length === 0}
-        market={venue.value}
+        opensOf={({ symbol }) => ({ market: venue.value, pair: symbol })}
         assetClass="stocks"
+        card={(symbol) => {
+          const row = rows.find((one) => one.symbol === symbol)
+          return (
+            row && (
+              <StockCard entries={entries} market={venue.value} row={row} />
+            )
+          )
+        }}
         categoryOf={reasonOf}
       />
     </>
   )
 }
 
+// ── Perps ───────────────────────────────────────────────────────────
+
+/** What one request for all contracts can rank, like the stocks. */
+const PERP_TABS: ReadonlyArray<MoverTab> = ['gainers', 'losers', 'volume']
+
+function PerpMovers() {
+  const { t } = useTranslation()
+  const { entries, isError, isPending, venue } = usePerpQuotes()
+
+  const [view, setTab] = usePaneView()
+  const [lastTab] = usePersistedState<MoverTab>('movers.tab', 'gainers')
+  const tab = PERP_TABS.find((id) => id === view || id === lastTab) ?? 'gainers'
+
+  const contracts = useMemo(() => busiestContracts(entries), [entries])
+  const rows = useMemo(
+    () =>
+      rankEquityMovers(
+        [...contracts].map(([base, entry]) => ({ ...entry, symbol: base })),
+        tab,
+        ROW_LIMIT,
+      ),
+    [contracts, tab],
+  )
+
+  return (
+    <>
+      {venue && <PaneHeaderMetric>{venue.label}</PaneHeaderMetric>}
+      <MoversTable
+        tabs={PERP_TABS}
+        tab={tab}
+        onTabChange={setTab}
+        window="24h"
+        rows={rows}
+        loading={isPending}
+        snapshotUnavailable={isError && entries.length === 0}
+        unavailableText={t('movers.perpEmptyBody')}
+        opensOf={({ symbol }) => ({
+          market: venue?.market ?? '',
+          pair: contracts.get(symbol)?.symbol ?? symbol,
+        })}
+        assetClass="perp"
+        card={(base) => {
+          const entry = contracts.get(base)
+          return (
+            entry &&
+            venue && <PerpCard base={base} entry={entry} venue={venue} />
+          )
+        }}
+      />
+    </>
+  )
+}
+
 // ── Shared table ────────────────────────────────────────────────────
+
+const KIND = { crypto: 'coin', stocks: 'stock', perp: 'perp' } as const
+
+/** What the volume column counts. */
+const VOLUME_SAYS = {
+  crypto: 'movers.turnoverTooltip',
+  stocks: 'movers.tradedValueTooltip',
+  perp: 'movers.contractsTooltip',
+} as const
 
 function MoversTable({
   tabs,
@@ -364,9 +491,10 @@ function MoversTable({
   rows,
   loading,
   snapshotUnavailable = false,
-  market,
+  unavailableText,
+  opensOf,
   assetClass,
-  quote,
+  card,
   categoryOf,
   sectorLabel = null,
   onClearSector,
@@ -381,12 +509,14 @@ function MoversTable({
   loading: boolean
   /** The ranking source refused. Only the ranked tabs are affected. */
   snapshotUnavailable?: boolean
-  market: string
-  assetClass: string
-  /** Quote leg for crypto rows; equities are bare tickers. */
-  quote?: string
+  /** Who refused, where it is not the market snapshot. */
+  unavailableText?: string
+  opensOf: (row: MoverRow) => Opens
+  assetClass: 'crypto' | 'stocks' | 'perp'
+  /** The closer look at a row. */
+  card: (symbol: string) => ReactNode
   /** A finished label for the row's second slot, already translated. */
-  categoryOf: (symbol: string) => string | null
+  categoryOf?: (symbol: string) => string | null
   /** The sector these rows are narrowed to, translated. Null means all. */
   sectorLabel?: string | null
   onClearSector?: () => void
@@ -403,6 +533,12 @@ function MoversTable({
   // than that the table says more.
   const [room, wide] = useRoom({ width: 460 })
   const diverging = stacked && !wide
+  const list = useRef<HTMLDivElement>(null)
+  const targets = rows.map(opensOf)
+  // Said once above the list while it is true of every row in it.
+  const inTether =
+    assetClass === 'crypto' &&
+    targets.every(({ pair }) => pair.endsWith('-USDT'))
 
   return (
     // One panel, always the active tab: the table below is what every tab
@@ -489,8 +625,8 @@ function MoversTable({
           className={cn('pt-0.5', stacked ? EQUITY_GRID : MOVERS_GRID)}
         >
           <span className="truncate">
-            {quote
-              ? t('movers.columns.pairIn', { quote })
+            {inTether
+              ? t('movers.columns.pairIn', { quote: 'USDT' })
               : t('movers.columns.pair')}
           </span>
           <span className="truncate">
@@ -508,32 +644,34 @@ function MoversTable({
                 <span className="hidden truncate text-right @min-[37rem]/pane:inline" />
               }
             >
-              {stacked
-                ? t('movers.columns.volume')
-                : t('movers.columns.volumeUsual')}
+              {assetClass === 'crypto'
+                ? t('movers.columns.volumeUsual')
+                : t('movers.columns.volume')}
             </TooltipTrigger>
             <TooltipContent className="max-w-64">
-              {t(
-                stacked
-                  ? 'movers.tradedValueTooltip'
-                  : 'movers.turnoverTooltip',
-              )}
+              {t(VOLUME_SAYS[assetClass])}
             </TooltipContent>
           </Tooltip>
         </PaneColumnHeader>
       )}
 
       <TabsContent
+        ref={list}
         value={tab}
         className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2"
       >
+        {!listings && (
+          <MoverHover kind={KIND[assetClass]} list={list}>
+            {card}
+          </MoverHover>
+        )}
         {listings ? (
-          <NewListingsTab />
+          <NewListingsTab list={list} />
         ) : snapshotUnavailable ? (
           <PaneEmpty
             icon={TrendingUp}
             title={t('movers.emptyTitle')}
-            body={t('movers.emptyBody')}
+            body={unavailableText ?? t('movers.emptyBody')}
           />
         ) : loading ? (
           <MoversSkeleton />
@@ -544,13 +682,13 @@ function MoversTable({
               : t(`movers.empty.${tab}`)}
           </p>
         ) : diverging ? (
-          rows.map((row) => (
+          rows.map((row, index) => (
             <DivergingRow
               key={row.symbol}
               row={row}
               barFraction={changeBarFraction(row, rows)}
-              market={market}
-              tag={categoryOf(row.symbol)}
+              market={targets[index].market}
+              tag={categoryOf?.(row.symbol) ?? null}
             />
           ))
         ) : (
@@ -560,10 +698,10 @@ function MoversTable({
               row={row}
               first={index === 0}
               barFraction={changeBarFraction(row, rows)}
-              market={market}
+              market={targets[index].market}
+              pair={targets[index].pair}
               assetClass={assetClass}
-              quote={quote}
-              category={categoryOf(row.symbol)}
+              category={categoryOf?.(row.symbol) ?? null}
               stacked={stacked}
             />
           ))
@@ -597,8 +735,8 @@ const MoverTableRow = memo(function MoverTableRow({
   first,
   barFraction,
   market,
+  pair,
   assetClass,
-  quote,
   category,
   stacked = false,
 }: {
@@ -607,23 +745,22 @@ const MoverTableRow = memo(function MoverTableRow({
   first: boolean
   barFraction: number
   market: string
+  /** The venue's own key, which is not the ticker on the row. */
+  pair: string
   assetClass: string
-  quote?: string
   category: string | null
   /** The label is a sentence, so the row gives it the wide first column. */
   stacked?: boolean
 }) {
   const tick = usePriceTick(row.price)
   const up = row.changePct >= 0
-
-  // The routing symbol, not the display one: a crypto row is charted against
-  // its quote leg, a stock is its bare ticker.
-  const symbol = quote ? `${row.symbol}-${quote}` : row.symbol
-  const target = entryToMarketRef({ symbol, assetClass, quote }, market)
+  const target = entryToMarketRef({ symbol: pair, assetClass }, market)
 
   return (
     <Link
       {...chartLinkProps(target)}
+      data-peek={row.symbol}
+      data-peek-link
       className={cn(ROW, stacked ? EQUITY_GRID : MOVERS_GRID)}
     >
       <span className="min-w-0">
@@ -668,7 +805,7 @@ const MoverTableRow = memo(function MoverTableRow({
 
       <MiniPriceChart
         market={market}
-        pair={symbol}
+        pair={pair}
         className="hidden w-full @min-[33rem]/pane:block"
         tone={moveTone(row.changePct)}
       />
@@ -685,7 +822,7 @@ const MoverTableRow = memo(function MoverTableRow({
 
       <span className="hidden justify-end font-mono text-[12.5px] leading-none whitespace-nowrap tabular-nums @min-[37rem]/pane:flex">
         {row.volume24h === null ? DASH : formatCompactUsd(row.volume24h)}
-        {!stacked && (
+        {assetClass === 'crypto' && (
           <span
             className={cn(
               'w-[52px] text-right text-muted-foreground',
@@ -732,6 +869,8 @@ const DivergingRow = memo(function DivergingRow({
   return (
     <Link
       {...chartLinkProps(target)}
+      data-peek={row.symbol}
+      data-peek-link
       className="relative -mx-2 block h-[65px] rounded-chip outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <span
@@ -829,8 +968,9 @@ const DivergingRow = memo(function DivergingRow({
  * says so in one line; a throttled provider drops the pools. Only both refusing
  * is empty.
  */
-function NewListingsTab() {
+function NewListingsTab({ list }: { list: RefObject<HTMLElement | null> }) {
   const { t } = useTranslation()
+  const chosen = usePreferredMarketResolver()('crypto')
   const feed = useNewListings()
   const coins = useTopCoinsSnapshot()
   const { markets } = useAvailableMarkets()
@@ -861,6 +1001,20 @@ function NewListingsTab() {
 
   return (
     <>
+      <MoverHover kind="listing" list={list}>
+        {(key) => {
+          const row = feed.rows.find((one) => one.key === key)
+          return (
+            row && (
+              <ListingCard
+                chosen={chosen}
+                coin={coins.get(row.base?.toUpperCase() ?? '')}
+                row={row}
+              />
+            )
+          )
+        }}
+      </MoverHover>
       {feed.rows.map((row) => (
         <NewListingTableRow
           key={row.key}
@@ -999,10 +1153,12 @@ const NewListingTableRow = memo(function NewListingTableRow({
   const className = cn(ROW, LISTINGS_GRID, !target && 'hover:bg-transparent')
 
   return target ? (
-    <Link {...target} className={className}>
+    <Link {...target} className={className} data-peek={row.key} data-peek-link>
       {cells}
     </Link>
   ) : (
-    <div className={className}>{cells}</div>
+    <div className={className} data-peek={row.key}>
+      {cells}
+    </div>
   )
 })

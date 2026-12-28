@@ -35,6 +35,11 @@
  *   a venue quirk and it lives in `venues/kraken-futures.ts` behind
  *   `openInterestFallback`, not in a branch here.
  *
+ * - **Prices** (`quotes`). What every contract costs, how it moved and what was
+ *   traded, in one call. It is asked for here and not as a
+ *   `market-data:ticker-snapshot`, because whoever reads those takes each row
+ *   for a spot pair.
+ *
  * Everything is cached per venue for a short TTL. Funding moves at most once a
  * minute and open interest is a five-minute number, while four panes on one
  * board ask the same question at the same moment; the cache is what keeps that
@@ -45,6 +50,8 @@ import { isCorsConstrained } from '@pairlens/market-engine/platform'
 import { SharedReads } from '../lib/shared-reads'
 import { fromFuturesSymbol, toFuturesSymbol } from './futures-symbols'
 import type {
+  BulkTickerEntry,
+  BulkTickersResponse,
   FundingHistoryPoint,
   FundingHistoryResponse,
   FundingRateEntry,
@@ -62,6 +69,8 @@ import type {
 const RATES_TTL_MS = 45_000
 /** Open interest is a five-minute number on every venue in the fleet. */
 const OI_TTL_MS = 120_000
+/** A list of movers is read, not watched. */
+const QUOTES_TTL_MS = 25_000
 /** A settled series only gains a point once per interval. */
 const HISTORY_TTL_MS = 300_000
 
@@ -132,8 +141,14 @@ export type FundingHistoryRequest = {
   limit?: number
 }
 
+/** What every contract of the venue costs. */
+export type PerpQuotesRequest = { action: 'quotes' }
+
 export type FundingRequest =
-  FundingRatesRequest | OpenInterestRequest | FundingHistoryRequest
+  | FundingRatesRequest
+  | OpenInterestRequest
+  | FundingHistoryRequest
+  | PerpQuotesRequest
 
 /** Parse an execute payload into a request, or explain what it is missing. */
 export function parseFundingRequest(
@@ -175,6 +190,7 @@ export function parseFundingRequest(
         : {}),
     }
   }
+  if (action === 'quotes') return { action: 'quotes' }
   throw new Error(`Unsupported funding action '${action}'`)
 }
 
@@ -195,7 +211,8 @@ export class CcxtFundingProvider {
   private readonly interestOfVenue: SharedReads<Array<Record<string, unknown>>>
   /** One contract per call, for those that do not. */
   private readonly interestOf: SharedReads<Record<string, unknown>>
-  private readonly interestChangeOf: SharedReads<number | null>
+  private readonly interestDayOf: SharedReads<Array<number>>
+  private readonly quotes: SharedReads<Array<BulkTickerEntry>>
   private readonly history = new Map<
     string,
     { at: number; value: FundingHistoryResponse }
@@ -210,15 +227,25 @@ export class CcxtFundingProvider {
   ) {
     this.interestOfVenue = new SharedReads(OI_TTL_MS, now)
     this.interestOf = new SharedReads(OI_TTL_MS, now)
-    this.interestChangeOf = new SharedReads(OI_TTL_MS, now)
+    this.interestDayOf = new SharedReads(OI_TTL_MS, now)
+    this.quotes = new SharedReads(QUOTES_TTL_MS, now)
   }
 
   async handle(
     exchange: CcxtFuturesExchangeLike,
     request: FundingRequest,
   ): Promise<
-    FundingSnapshotResponse | OpenInterestResponse | FundingHistoryResponse
+    | FundingSnapshotResponse
+    | OpenInterestResponse
+    | FundingHistoryResponse
+    | BulkTickersResponse
   > {
+    if (request.action === 'quotes') {
+      const tickers = await this.quotes.read('*', () =>
+        this.readQuotes(exchange),
+      )
+      return { market: this.venue.marketId, tickers, ts: this.now() }
+    }
     if (request.action === 'funding-rates') {
       return this.fundingRates(exchange, request)
     }
@@ -226,6 +253,34 @@ export class CcxtFundingProvider {
       return this.fetchOpenInterest(exchange, request)
     }
     return this.fundingHistory(exchange, request)
+  }
+
+  // ── Prices ─────────────────────────────────────────────────────────────
+
+  private async readQuotes(
+    exchange: CcxtFuturesExchangeLike,
+  ): Promise<Array<BulkTickerEntry>> {
+    const tickers: Array<BulkTickerEntry> = []
+    for (const [symbol, row] of Object.entries(await exchange.fetchTickers())) {
+      const market = marketOf(exchange, symbol)
+      if (market?.['swap'] !== true || market['active'] === false) continue
+      const price = num(row['last']) ?? num(row['close'])
+      const change = num(row['percentage'])
+      if (price === null || price <= 0 || change === null) continue
+      tickers.push({
+        symbol: fromFuturesSymbol(symbol),
+        price,
+        change24h: change,
+        // A contract is not a coin everywhere, so what a venue counts in
+        // contracts is never priced here.
+        ...optNum(
+          'volume24h',
+          row['quoteVolume'] ?? this.venue.tradedValue?.(row, price),
+        ),
+        ...optNum('maxLeverage', mostLeverage(market)),
+      })
+    }
+    return tickers
   }
 
   // ── Rates ──────────────────────────────────────────────────────────────
@@ -244,6 +299,8 @@ export class CcxtFundingProvider {
       : `*${request.bases ? `:${request.bases.join(',')}` : ''}`
     const hit = this.rates.get(key)
     if (hit && this.now() - hit.at < RATES_TTL_MS) return hit.value
+    const swept = request.pairs && this.fromSweep(request.pairs)
+    if (swept) return swept
 
     const [rows, prices] = await Promise.all([
       this.readRates(exchange, symbols, request.bases),
@@ -265,11 +322,32 @@ export class CcxtFundingProvider {
     return value
   }
 
+  /** These contracts out of a fresh answer about the whole venue. */
+  private fromSweep(
+    pairs: ReadonlyArray<string>,
+  ): FundingSnapshotResponse | null {
+    for (const [key, { at, value }] of this.rates) {
+      if (!key.startsWith('*') || this.now() - at >= RATES_TTL_MS) continue
+      const entries = value.entries.filter(({ pair }) => pairs.includes(pair))
+      if (entries.length === pairs.length) return { ...value, entries }
+    }
+    return null
+  }
+
   private async readRates(
     exchange: CcxtFuturesExchangeLike,
     symbols: Array<string> | undefined,
     bases: Array<string> | undefined,
   ): Promise<Array<Record<string, unknown>>> {
+    // One contract is one small answer. The sweep behind the plural would send
+    // hundreds of them, and OKX counts it against the same allowance.
+    if (
+      symbols?.length === 1 &&
+      exchange.has['fetchFundingRate'] === true &&
+      exchange.fetchFundingRate
+    ) {
+      return asRows([await exchange.fetchFundingRate(symbols[0])])
+    }
     if (exchange.has['fetchFundingRates'] && exchange.fetchFundingRates) {
       // Symbols are passed through where the caller named them: on a venue
       // that answers everything anyway the filter is free, and on one that
@@ -499,10 +577,19 @@ export class CcxtFundingProvider {
     const since = this.now() - 25 * 3_600_000
     await mapWithConcurrency(entries, REQUEST_CONCURRENCY, async (entry) => {
       const symbol = toFuturesSymbol(entry.pair)
-      const change = await this.interestChangeOf.read(symbol, async () =>
-        changeOverSeries(asRows(await fetchHistory(symbol, '1h', since, 25))),
-      )
-      if (change !== null) entry.change24h = change
+      const hourly = await this.interestDayOf.read(symbol, async () => {
+        const rows = asRows(await fetchHistory(symbol, '1h', since, 25))
+        const elsewhere = this.venue.openInterestHistoryFallback
+        return interestSeries(
+          rows.length === 0 && elsewhere
+            ? await elsewhere(exchange, symbol)
+            : rows,
+        )
+      })
+      const change = changeOverSeries(hourly)
+      if (change === null) return
+      entry.change24h = change
+      entry.hourly = hourly
     })
   }
 
@@ -659,20 +746,25 @@ function toOpenInterestEntry(
  * oldest sample is zero, has no change to report — and dividing by it would
  * publish `Infinity` as a percentage.
  */
-export function changeOverSeries(
+export function changeOverSeries(values: Array<number>): number | null {
+  if (values.length < 2) return null
+  const first = values[0]
+  const last = values[values.length - 1]
+  if (!(first > 0)) return null
+  return (last - first) / first
+}
+
+/** The readable samples of a venue's series, as it orders them. */
+export function interestSeries(
   rows: Array<Record<string, unknown>>,
-): number | null {
+): Array<number> {
   const values: Array<number> = []
   for (const row of rows) {
     const amount =
       num(row['openInterestAmount']) ?? num(row['openInterestValue'])
     if (amount !== null) values.push(amount)
   }
-  if (values.length < 2) return null
-  const first = values[0]
-  const last = values[values.length - 1]
-  if (!(first > 0)) return null
-  return (last - first) / first
+  return values
 }
 
 /**
@@ -802,6 +894,13 @@ function marketOf(
   return market && typeof market === 'object'
     ? (market as Record<string, unknown>)
     : null
+}
+
+/** What the venue lends on one contract. Its small ones get far less. */
+function mostLeverage(market: Record<string, unknown>): unknown {
+  const limits = market['limits'] as
+    { leverage?: { max?: unknown } } | undefined
+  return limits?.leverage?.max
 }
 
 function hasMarkets(exchange: CcxtFuturesExchangeLike): boolean {

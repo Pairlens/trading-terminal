@@ -184,7 +184,26 @@ export function parseCcxtBulkTickerRow(
       : open !== null && open > 0
         ? ((price - open) / open) * 100
         : 0
-  return { symbol: pair, price, change24h }
+  const volume24h = tradedValue(raw, price)
+  return {
+    symbol: pair,
+    price,
+    change24h,
+    ...(volume24h !== null ? { volume24h } : {}),
+  }
+}
+
+/**
+ * What changed hands in the window, in the quote currency. Bitfinex counts it
+ * in coins, so there it is worked out from the price they went at.
+ */
+function tradedValue(raw: CcxtTickerLike, price: number): number | null {
+  const quoted = num(raw['quoteVolume'])
+  if (quoted !== null) return quoted >= 0 ? quoted : null
+  const coins = num(raw['baseVolume'])
+  return coins !== null && coins >= 0
+    ? coins * (num(raw['vwap']) ?? price)
+    : null
 }
 
 // ── Orderbook ────────────────────────────────────────────────────────────

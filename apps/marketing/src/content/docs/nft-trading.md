@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 28 DEC 2026
 readTime: 11 min read
 ---
 
@@ -192,7 +192,10 @@ because NFT data is chain-scoped at the source.
 
 Under it, three tabs:
 
-- **Floor movers**, the floors that moved most in a day.
+- **Floor movers**, the floors that moved most in a day. One seller can move a floor
+  on their own, so rest on a row to see how many sales are behind it, whether that is
+  more than the day before, the best offer beside the floor and the average sale, and
+  how many wallets hold the collection. The best offer needs an OpenSea key.
 - **New**, the newest collections and what they have traded.
 - **Big sales**, the market-wide tape above a size you set. That size is the
   whole point of the panel: an unfiltered NFT tape is thousands of
