@@ -5,7 +5,7 @@ description: Build layouts that suit how you trade, bind panels to variables so 
 group: traders
 order: 8
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 29 DEC 2026
 readTime: 16 min read
 ---
 
@@ -377,6 +377,18 @@ follows. Every card draws the real arrangement in the colour of what it trades,
 and the plus on it copies the desk into your workspaces. Your copy is separate:
 changing it never touches the original. A desk with a panel that needs the
 desktop app says so on its card when you browse from a tab.
+
+Rest the mouse on a card and it grows into the desk itself: the real panels,
+small, with live prices in them. Point at one and it says what it does. The page
+you get by opening the card shows the same desk larger. Both use an example,
+such as BTC-USDT for spot, Apple for stocks or the busiest question for
+predictions. It is there to be looked at: nothing in it can be pressed, no order
+can leave it, and it changes none of your settings.
+
+A panel that has nothing to show yet stays a drawing. That is a panel that waits
+for an account, a key or the desktop app. Without a broker connected, the Apple
+chart comes from the perpetual contract on the stock, which every visitor can
+read.
 
 Open a card to see who it is for, which screen it fits, and what it needs before
 you take it:

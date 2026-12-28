@@ -125,7 +125,7 @@ function useIsRail(ref: React.RefObject<HTMLElement | null>): boolean {
     const element = ref.current
     if (!element) return
     const measure = () => {
-      const width = element.getBoundingClientRect().width
+      const width = element.offsetWidth
       // A pane mid-animation can measure 0; that is not a rail, it is a pane
       // that has not been laid out yet.
       if (width > 0) setIsRail(width < RAIL_MAX_WIDTH)

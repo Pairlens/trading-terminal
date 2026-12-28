@@ -377,6 +377,25 @@ const DRAW: Record<PaneShape, (area: Area, noise: Noise) => Array<DrawnMark>> =
     rows: drawRows,
   }
 
+/** One pane by itself, in a box of its own size. */
+export function drawPane(
+  type: string,
+  { width, height, scale: s = 1 }: DeskDrawingOptions,
+  seed = '',
+): Array<DrawnMark> {
+  const pad = 8 * s
+  const area: Area = {
+    x: pad,
+    y: pad,
+    w: width - 2 * pad,
+    h: height - 2 * pad,
+    s,
+  }
+  if (area.w < 10 * s || area.h < 7 * s) return []
+  const key = `${seed}/${type}`
+  return DRAW[paneShape(type)](area, (i) => (hash(`${key}/${i}`) % 1000) / 1000)
+}
+
 const share = (value: number | undefined) =>
   value !== undefined && Number.isFinite(value) && value > 0 ? value : 1
 

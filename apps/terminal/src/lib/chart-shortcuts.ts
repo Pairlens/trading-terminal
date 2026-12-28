@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 
+import { useInPicture } from '@/lib/layout/board-picture'
 import { isTerminalLocked } from '@/lib/security/lock-store'
 
 /**
@@ -84,8 +85,10 @@ export function useChartPaneShortcuts(
   useEffect(() => {
     handlerRef.current = handler
   })
+  const inPicture = useInPicture()
 
   useEffect(() => {
+    if (inPicture) return
     const entry: PaneEntry = {
       container: containerRef,
       handler: (e) => handlerRef.current(e),
@@ -110,5 +113,5 @@ export function useChartPaneShortcuts(
         window.removeEventListener('focusin', onWindowTouch)
       }
     }
-  }, [containerRef])
+  }, [containerRef, inPicture])
 }

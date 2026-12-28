@@ -185,6 +185,7 @@ function saveCompareSymbolsForPair(
     const map: Record<string, Array<CompareSymbol>> = stored
       ? JSON.parse(stored)
       : {}
+    if (printOf(map[pairKey] ?? []) === printOf(symbols)) return
     if (symbols.length > 0) {
       map[pairKey] = symbols
     } else {

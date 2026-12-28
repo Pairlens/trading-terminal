@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { useInPicture } from '@/lib/layout/board-picture'
 import { STORAGE_PREFIX } from '@/lib/storage-prefix'
 import { emitWrite, onHydrate, onWrite } from '@/lib/sync/sync-channel'
 
@@ -10,6 +11,9 @@ export function usePersistedState<T>(
   defaultValue: T,
 ): [T, (value: T | ((prev: T) => T)) => void] {
   const storageKey = `${STORAGE_PREFIX}${key}`
+  // A panel in a picture of a board reads what somebody chose and chooses
+  // nothing itself.
+  const inPicture = useInPicture()
 
   const readStoredValue = useCallback((): T | null => {
     if (typeof window === 'undefined') {
@@ -79,6 +83,7 @@ export function usePersistedState<T>(
       stateRef.current = next
 
       setStateRaw(next)
+      if (inPicture) return
 
       // Persisting to localStorage is a pure browser API (no React update) so it
       // can stay synchronous. But emitWrite() synchronously calls setState on
@@ -91,7 +96,7 @@ export function usePersistedState<T>(
       }
       queueMicrotask(() => emitWrite(key, next))
     },
-    [storageKey, key],
+    [storageKey, key, inPicture],
   )
 
   return [state, setState]
