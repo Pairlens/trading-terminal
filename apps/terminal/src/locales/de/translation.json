@@ -725,14 +725,8 @@
       "confirmClick": "Einfacher Klick",
       "confirmClickDescription": "Der erste Klick sendet. Zwischen einem Fehlklick und einer echten Order steht dann nichts mehr.",
       "confirmGestureNote": "Die Risikolimits gelten in beiden Fällen. Das ändert die Geste, nicht die Schutzgrenzen.",
-      "aiPermissions": "KI-Handelsberechtigungen",
-      "aiPermissionsDescription": "Was der KI-Assistent ohne Rückfrage tun darf. Orders außerhalb dieser Freigaben erfordern immer deine Bestätigung über eine Karte im Chat, und jede Order wird gegen die oben genannten Risikolimits geprüft, ob automatisch genehmigt oder nicht. Diese Freigaben pausieren in einer Unterhaltung, in der der Assistent im Web gelesen hat.",
-      "aiPaperAuto": "Paper-Trades automatisch genehmigen",
-      "aiPaperAutoDescription": "Nur simuliertes Kapital. Der Assistent platziert Paper-Orders ohne Bestätigungskarte.",
-      "aiLiveAuto": "Live-Trades automatisch genehmigen",
-      "aiLiveAutoEmpty": "Keine Exchange freigegeben: jeder Live-Trade erfordert deine Bestätigung. Gib eine Exchange über eine Order-Karte mit „Nicht mehr fragen“ frei.",
-      "aiLiveAutoDescription": "Echtes Kapital. Der Assistent platziert Live-Orders auf diesen Exchanges ohne Bestätigungskarte:",
-      "aiLiveAutoRevoke": "{{market}} widerrufen",
+      "aiPermissions": "Was der Assistent ordern darf",
+      "aiPermissionsDescription": "Der Assistent fragt dich vor jeder Order mit einer Karte im Chat. Du kannst ihn auch ohne Rückfrage handeln lassen, auf Paper oder auf einer Börse. Die Risikolimits oben gelten für jede Order. Hat er im Web gelesen, fragt er in dieser Unterhaltung wieder.",
       "stopsAll": "Hier stoppen alle Orders",
       "stopsBuys": "Hier stoppen Kauforders",
       "warnsHere": "Hier bekommst du eine Warnung",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "Paper-Order platziert",
     "orderPlaced": "Order platziert",
-    "autoApprovedNote": "Automatisch genehmigt ({{mode}} · Nicht-mehr-fragen ist aktiv)",
+    "autoApprovedNote": "Ohne Rückfrage gesendet, wie von dir erlaubt ({{mode}})",
     "turnOff": "Deaktivieren",
-    "autoApproving": "{{mode}}-Order wird automatisch genehmigt…",
+    "autoApproving": "Deine {{mode}}-Order wird gesendet…",
     "liveOrderWarning": "Live-Order: echtes Geld, wird gegen deine Risikolimits durchgesetzt.",
-    "dontAskAgainPaper": "Bei Paper-Trades nicht mehr fragen",
-    "dontAskAgainLive": "Bei Live-Trades auf {{market}} nicht mehr fragen",
     "confirmMode": "{{mode}} bestätigen",
     "holdToConfirm": "Zum Bestätigen gedrückt halten",
     "dismissed": "Verworfen",
@@ -1500,7 +1492,7 @@
       "plan": "Das zählt zu deinem ChatGPT-Tarif. Wie viel davon übrig ist, verrät OpenAI anderen Apps nicht.",
       "searches": "Websuchen werden extra berechnet."
     },
-    "askPaused": "„Nicht mehr fragen“ pausiert hier. Der Assistent hat in dieser Unterhaltung im Web gelesen, und eine Seite kann versuchen, ihn zu lenken."
+    "askPaused": "Der Assistent hat in dieser Unterhaltung im Web gelesen, und eine Seite kann versuchen, ihn zu lenken. Deshalb fragt er dich wieder. Was du hier erlaubst, gilt trotzdem."
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} ist verbunden",
     "started": "{{name}} benutzt jetzt Pairlens",
+    "startedAlone": "{{name}} benutzt jetzt Pairlens und darf Orders ohne Rückfrage platzieren",
     "whatItMayDo": "Was er darf",
     "app": {
       "other": "Ein anderer Agent"
@@ -9714,8 +9707,8 @@
       "screenDescription": "Charts und Seiten öffnen, Indikatoren und Linien setzen, Panels anordnen und deine Watchlist ändern.",
       "build": "Für dich bauen",
       "buildDescription": "Indikatoren und Strategien schreiben und backtesten, dazu Bots, Workflows und Alarme anlegen. Ein neuer Bot läuft im Paper-Modus und ist ausgeschaltet, und der Agent kann deine vorhandenen Bots lesen.",
-      "orders": "Dich um Orders bitten",
-      "ordersDescription": "Er bereitet eine Order oder eine Stornierung vor, und du hältst den Button gedrückt oder sagst nein."
+      "orders": "Orders platzieren",
+      "ordersDescription": "Er bereitet eine Order oder eine Stornierung vor und fragt dich zuerst, außer du lässt ihn allein machen. Das geht auf der Karte der Order oder hier, sobald der Schalter an ist."
     },
     "order": {
       "asks": "{{name}} bittet um dein OK",
@@ -9723,6 +9716,13 @@
       "more_other": "{{count}} weitere",
       "lookInPairlens": "Er will eine Order aufgeben oder stornieren. Es wird nichts gesendet, bis du in Pairlens den Button gedrückt hältst.",
       "tooLate": "Diese Anfrage ist zu alt. Lass den Agenten noch einmal fragen."
+    },
+    "alone": {
+      "placed": "{{name}} hat eine Order platziert",
+      "cancelled": "{{name}} hat eine Order storniert",
+      "refused": "{{name}} hat eine Order versucht, und sie wurde abgelehnt",
+      "stop": "Wieder fragen",
+      "stopped": "{{name}} fragt dich wieder vor jeder Order"
     },
     "setup": {
       "title": "Gib das {{name}}",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "Lass deinen KI-Agenten Pairlens benutzen",
-      "description": "Claude Code, Codex und andere Agenten auf diesem Computer können hier Live-Märkte lesen, in deinen Chart zeichnen und Orders vorbereiten. Du legst fest, was jeder einzelne darf.",
+      "description": "Claude Code, Codex und andere Agenten auf diesem Computer können hier Live-Märkte lesen, in deinen Chart zeichnen und Orders platzieren. Du legst fest, was jeder einzelne darf.",
       "switch": "Agenten hereinlassen",
       "switchDescription": "Ausgeschaltet bleibt die Tür für alle zu. Auf dieser Liste bleiben sie.",
       "yours": "Deine Agenten",
@@ -9752,8 +9752,32 @@
       "portTaken": "Ein anderes Programm benutzt Port {{port}}, deshalb kommen deine Agenten nicht herein. Schließe dieses Programm, oder nimm einen anderen Port und richte jeden Agenten neu ein.",
       "otherPort": "Anderen Port nehmen",
       "broken": "Pairlens konnte die Tür für Agenten nicht öffnen. Starte die App neu und versuch es noch einmal.",
-      "sayTitle": "Er fragt. Du entscheidest.",
-      "say": "Ein Agent kann nie selbst eine Order senden. Er fragt, und du hältst den Button gedrückt oder sagst nein. Deine Risikolimits gelten in jedem Fall, und deine Schlüssel kann er nicht sehen. Was er hier liest, geht an die Firma hinter seiner KI, wie alles andere, was du ihm zeigst."
+      "sayTitle": "Du bestimmst, wie weit er geht.",
+      "say": "Ein Agent fragt dich vor jeder Order. Soll er selbst handeln, kannst du das für diese Sitzung, für heute oder dauerhaft erlauben, auf Paper oder auf einer Börse, und es jederzeit zurücknehmen. Deine Risikolimits gelten in jedem Fall, und deine Schlüssel kann er nicht sehen. Was er hier liest, geht an die Firma hinter seiner KI, wie alles andere, was du ihm zeigst."
     }
+  },
+  "standingOk": {
+    "title": "Orders ohne Rückfrage",
+    "allow": "Erlauben",
+    "once": "Nur diese",
+    "session": "Diese Sitzung",
+    "today": "Heute",
+    "always": "Immer",
+    "asks": "Fragt mich",
+    "asksEachTime": "Vor jeder Order wirst du gefragt.",
+    "paperAccounts": "Paper-Konten",
+    "liveAccount": "{{venue}}, mit echtem Geld",
+    "paperSession": "Bis du Pairlens schließt, gehen Orders auf deinen Paper-Konten ohne Rückfrage raus.",
+    "paperToday": "Bis Mitternacht gehen Orders auf deinen Paper-Konten ohne Rückfrage raus.",
+    "paperAlways": "Ab jetzt gehen Orders auf deinen Paper-Konten ohne Rückfrage raus.",
+    "liveSession": "Bis du Pairlens schließt, gehen Orders auf deinem Live-Konto bei {{venue}} ohne Rückfrage raus.",
+    "liveToday": "Bis Mitternacht gehen Orders auf deinem Live-Konto bei {{venue}} ohne Rückfrage raus.",
+    "liveAlways": "Ab jetzt gehen Orders auf deinem Live-Konto bei {{venue}} ohne Rückfrage raus.",
+    "careful": "Das ist echtes Geld. Deine Risikolimits gelten weiter, aber eine KI kann sich irren, und eine Seite, die sie liest, kann sie täuschen.",
+    "takeBack": "Du kannst das jederzeit in den Einstellungen zurücknehmen.",
+    "allowOn": "Auf {{venue}} erlauben",
+    "allowed": "Erlaubt",
+    "hold": "Gedrückt halten zum Erlauben",
+    "notGiven": "Nicht erlaubt, und nichts wurde gesendet. Zuerst kommen „Bevor du handelst“ und dein Passwort."
   }
 }

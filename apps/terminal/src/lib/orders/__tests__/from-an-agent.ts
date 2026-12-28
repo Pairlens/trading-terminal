@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * An order an AI from outside asks for, from its call to the answer it reads.
- * The person in the middle always says yes, by the button on the card.
+ * The person in the middle always says yes: by the button on the card, or for
+ * good and beforehand.
  */
 import { account, openAWindow } from './from-the-app'
 import type { Mode, Place } from './from-the-app'
@@ -16,6 +17,7 @@ const { AssistantSurfaceRegistry } =
 const { callAgentTool } = await import('@/lib/agents/tools')
 const { sendAgentOrder } = await import('@/lib/agents/orders')
 const { assistantOrderActions } = await import('@/lib/copilot/order-actions')
+const { okFor } = await import('@/lib/orders/standing-ok')
 const { useAgentOrdersStore } = await import('@/stores/agent-orders-store')
 const { useCredentialsStore } = await import('@/stores/credentials-store')
 
@@ -25,6 +27,7 @@ const AGENT: ConnectedAgent = {
   app: 'claude-code',
   hash: '0'.repeat(64),
   may: ['look', 'orders'],
+  alone: [],
   since: 0,
 }
 
@@ -33,6 +36,7 @@ export async function agentBuys(
   placeOrder: Place,
   order: AssistantOrder,
   mode: Mode,
+  allowed = false,
 ): Promise<string | undefined> {
   const { credentials } = useCredentialsStore.getState()
   useCredentialsStore.setState({
@@ -40,7 +44,22 @@ export async function agentBuys(
       (each) => ({ ...account(each), market: order.market }) as never,
     ),
   })
-  const marketData = () => ({ availableMarkets: [], placeOrder }) as never
+  const marketData = () =>
+    ({
+      availableMarkets: [],
+      ...(allowed ? { placeUnattendedOrder: placeOrder } : { placeOrder }),
+    }) as never
+  const alone = allowed
+    ? [
+        {
+          ...okFor(mode, order.market),
+          lasts: 'always' as const,
+          until: null,
+          run: null,
+          evenAfterWeb: true,
+        },
+      ]
+    : []
   const host = {
     deps: {
       getMarketData: marketData,
@@ -50,15 +69,16 @@ export async function agentBuys(
       registry: new AssistantSurfaceRegistry(),
     },
     perform: () => {},
+    trade: assistantOrderActions(marketData, 'agent', true),
   } as unknown as AgentHost
 
   try {
     let answered = false
     // One for each agent and minute, or the 121st exchange is too many.
     const call = callAgentTool(
-      { ...AGENT, id: crypto.randomUUID() },
+      { ...AGENT, id: crypto.randomUUID(), alone },
       'place_order',
-      order,
+      allowed ? { ...order, account: mode } : order,
       host,
     ).finally(() => (answered = true))
     const { placeOrder: send } = assistantOrderActions(marketData, 'agent')

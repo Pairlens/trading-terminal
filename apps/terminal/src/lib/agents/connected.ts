@@ -9,6 +9,8 @@
  */
 import { FIRST_PERMITS, readPermits } from './permits'
 import type { Permit } from './permits'
+import type { OkFor, StandingOk } from '@/lib/orders/standing-ok'
+import { readOks, withOk, withoutOk } from '@/lib/orders/standing-ok'
 import { createSyncedSetting } from '@/lib/settings/synced-setting'
 
 export const AGENT_APPS = [
@@ -26,6 +28,8 @@ export type ConnectedAgent = {
   /** SHA-256 of its token. The token itself was shown once and is gone. */
   hash: string
   may: Array<Permit>
+  /** Which orders it places without a tap, for as long as somebody said. */
+  alone: Array<StandingOk>
   since: number
 }
 
@@ -47,7 +51,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 function readAgent(value: unknown): ConnectedAgent | null {
   if (!isRecord(value)) return null
-  const { id, name, app, hash, may, since } = value
+  const { id, name, app, hash, may, alone, since } = value
   if (typeof id !== 'string' || typeof hash !== 'string') return null
   if (!/^[0-9a-f]{64}$/.test(hash)) return null
   return {
@@ -56,6 +60,7 @@ function readAgent(value: unknown): ConnectedAgent | null {
     app: AGENT_APPS.find((known) => known === app) ?? 'other',
     hash,
     may: readPermits(may),
+    alone: readOks(alone),
     since: typeof since === 'number' ? since : 0,
   }
 }
@@ -102,6 +107,7 @@ export function connectAgent(
     ...agent,
     id: crypto.randomUUID(),
     may: readPermits(may),
+    alone: [],
     since: Date.now(),
   }
   change((now) => ({
@@ -113,16 +119,31 @@ export function connectAgent(
   return connected
 }
 
-export const changeAgent = (
+const edit = (
   id: string,
-  edit: Partial<Pick<ConnectedAgent, 'name' | 'hash' | 'may'>>,
+  how: (agent: ConnectedAgent) => Partial<ConnectedAgent>,
 ): void =>
   change((now) => ({
     ...now,
     agents: now.agents.map((agent) =>
-      agent.id === id ? { ...agent, ...edit } : agent,
+      agent.id === id ? { ...agent, ...how(agent) } : agent,
     ),
   }))
+
+export const changeAgent = (
+  id: string,
+  to: Partial<Pick<ConnectedAgent, 'name' | 'hash' | 'may'>>,
+): void => edit(id, () => to)
+
+export const letTradeAlone = (id: string, ok: StandingOk): void =>
+  edit(id, ({ alone }) => ({ alone: withOk(alone, ok) }))
+
+export const askAgain = (id: string, about: OkFor): void =>
+  edit(id, ({ alone }) => ({ alone: withoutOk(alone, about) }))
+
+/** Everything it was allowed, at once. */
+export const askAgainAlways = (id: string): void =>
+  edit(id, () => ({ alone: [] }))
 
 export function disconnectAgent(id: string): void {
   change((now) => ({

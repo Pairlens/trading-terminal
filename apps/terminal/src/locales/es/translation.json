@@ -725,14 +725,8 @@
       "confirmClick": "Un solo clic",
       "confirmClickDescription": "El primer clic envía. Nada se interpone entre un clic accidental y una orden real.",
       "confirmGestureNote": "Los límites de riesgo se aplican igual. Esto cambia el gesto, no las protecciones.",
-      "aiPermissions": "Permisos de trading de la IA",
-      "aiPermissionsDescription": "Lo que el asistente de IA puede hacer sin preguntar. Las órdenes fuera de estos permisos siempre requieren tu confirmación en una tarjeta del chat, y toda orden, auto-aprobada o no, se valida contra los límites de riesgo de arriba. Estos permisos quedan en pausa en una conversación en la que el asistente haya leído la web.",
-      "aiPaperAuto": "Auto-aprobar órdenes paper",
-      "aiPaperAutoDescription": "Solo fondos simulados. El asistente coloca órdenes paper sin tarjeta de confirmación.",
-      "aiLiveAuto": "Auto-aprobar órdenes reales",
-      "aiLiveAutoEmpty": "Ningún exchange autorizado: toda orden real requiere tu confirmación. Autoriza un exchange desde una tarjeta de orden con «No volver a preguntar».",
-      "aiLiveAutoDescription": "Fondos reales. El asistente coloca órdenes reales en estos exchanges sin tarjeta de confirmación:",
-      "aiLiveAutoRevoke": "Revocar {{market}}",
+      "aiPermissions": "Qué puede ordenar el asistente",
+      "aiPermissionsDescription": "El asistente te pregunta con una tarjeta en el chat antes de cada orden. Puedes dejar que siga sin preguntar, en paper o en un exchange. Los límites de riesgo de arriba cuentan para todas las órdenes. Si ha leído la web, vuelve a preguntar en esa conversación.",
       "stopsAll": "Aquí se detienen todas las órdenes",
       "stopsBuys": "Aquí se detienen las compras",
       "warnsHere": "Aquí recibes un aviso",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "Orden paper colocada",
     "orderPlaced": "Orden colocada",
-    "autoApprovedNote": "Auto-aprobado ({{mode}} · no volver a preguntar está activo)",
+    "autoApprovedNote": "Enviada sin preguntar, como permitiste ({{mode}})",
     "turnOff": "Desactivar",
-    "autoApproving": "Aprobando automáticamente la orden {{mode}}…",
+    "autoApproving": "Enviando tu orden {{mode}}…",
     "liveOrderWarning": "Orden en real: dinero real, se aplica contra tus límites de riesgo.",
-    "dontAskAgainPaper": "No volver a preguntar en operaciones paper",
-    "dontAskAgainLive": "No volver a preguntar en operaciones en real en {{market}}",
     "confirmMode": "Confirmar {{mode}}",
     "holdToConfirm": "Mantén pulsado para confirmar",
     "dismissed": "Descartada",
@@ -1500,7 +1492,7 @@
       "plan": "Cuenta para tu plan de ChatGPT. OpenAI no informa a otras apps de cuánto queda del plan.",
       "searches": "Las búsquedas web se cobran aparte."
     },
-    "askPaused": "«No volver a preguntar» está en pausa aquí. El asistente ha leído la web en esta conversación, y una página puede intentar manipularlo."
+    "askPaused": "El asistente ha leído la web en esta conversación, y una página puede intentar manipularlo, así que vuelve a preguntarte. Lo que permitas aquí cuenta igualmente."
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} está conectado",
     "started": "{{name}} está usando Pairlens",
+    "startedAlone": "{{name}} está usando Pairlens y puede enviar órdenes sin preguntarte",
     "whatItMayDo": "Qué puede hacer",
     "app": {
       "other": "Otro agente"
@@ -9714,8 +9707,8 @@
       "screenDescription": "Abrir gráficos y páginas, añadir indicadores y líneas, ordenar paneles y cambiar tu lista de seguimiento.",
       "build": "Crear cosas para ti",
       "buildDescription": "Escribir indicadores y estrategias y hacerles el backtest, y crear bots, flujos de trabajo y alertas. Un bot nuevo está en paper y apagado, y el agente puede leer los bots que ya tienes.",
-      "orders": "Pedirte órdenes",
-      "ordersDescription": "Prepara una orden o una cancelación, y tú mantienes pulsado el botón o dices que no."
+      "orders": "Enviar órdenes",
+      "ordersDescription": "Prepara una orden o una cancelación y te pregunta antes, salvo que le dejes hacerlo por su cuenta. Puedes permitirlo en la tarjeta de la orden, o aquí una vez activado."
     },
     "order": {
       "asks": "{{name}} te pide permiso",
@@ -9723,6 +9716,13 @@
       "more_other": "{{count}} más",
       "lookInPairlens": "Quiere enviar o cancelar una orden. No se envía nada hasta que mantengas pulsado el botón en Pairlens.",
       "tooLate": "Esto se pidió hace demasiado tiempo. Deja que el agente lo pida otra vez."
+    },
+    "alone": {
+      "placed": "{{name}} ha enviado una orden",
+      "cancelled": "{{name}} ha cancelado una orden",
+      "refused": "{{name}} ha intentado una orden y la han rechazado",
+      "stop": "Volver a preguntarme",
+      "stopped": "{{name}} vuelve a preguntarte antes de cada orden"
     },
     "setup": {
       "title": "Dale esto a {{name}}",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "Deja que tu agente de IA use Pairlens",
-      "description": "Claude Code, Codex y otros agentes de este ordenador pueden leer mercados en vivo, dibujar en tu gráfico y preparar órdenes aquí. Tú eliges qué puede hacer cada uno.",
+      "description": "Claude Code, Codex y otros agentes de este ordenador pueden leer mercados en vivo, dibujar en tu gráfico y enviar órdenes aquí. Tú eliges qué puede hacer cada uno.",
       "switch": "Dejar entrar a los agentes",
       "switchDescription": "Apagado, la puerta se cierra para todos. Siguen en esta lista.",
       "yours": "Tus agentes",
@@ -9752,8 +9752,32 @@
       "portTaken": "Otro programa está usando el puerto {{port}}, así que tus agentes no pueden entrar. Cierra ese programa, o usa otro puerto y configura cada agente otra vez.",
       "otherPort": "Usar otro puerto",
       "broken": "Pairlens no ha podido abrir la puerta a los agentes. Reinicia la aplicación e inténtalo de nuevo.",
-      "sayTitle": "Él pide. Tú decides.",
-      "say": "Un agente nunca puede enviar una orden por su cuenta. La pide, y tú mantienes pulsado el botón o dices que no. Tus límites de riesgo se aplican igual, y no puede ver tus claves. Lo que lee aquí llega a la empresa que hay detrás de su IA, como todo lo demás que le enseñas."
+      "sayTitle": "Tú decides hasta dónde llega.",
+      "say": "Un agente te pregunta antes de cada orden. Si quieres que opere por su cuenta, puedes permitirlo para esta sesión, para hoy o para siempre, en paper o en un exchange, y retirarlo cuando quieras. Tus límites de riesgo se aplican igual, y no puede ver tus claves. Lo que lee aquí llega a la empresa que hay detrás de su IA, como todo lo demás que le enseñas."
     }
+  },
+  "standingOk": {
+    "title": "Órdenes sin preguntarte",
+    "allow": "Permitir",
+    "once": "Solo esta",
+    "session": "Esta sesión",
+    "today": "Hoy",
+    "always": "Siempre",
+    "asks": "Me pregunta",
+    "asksEachTime": "Te pregunta antes de cada orden.",
+    "paperAccounts": "Cuentas paper",
+    "liveAccount": "{{venue}}, con dinero real",
+    "paperSession": "Hasta que cierres Pairlens, sus órdenes en tus cuentas paper salen sin preguntarte.",
+    "paperToday": "Hasta medianoche, sus órdenes en tus cuentas paper salen sin preguntarte.",
+    "paperAlways": "Desde ahora, sus órdenes en tus cuentas paper salen sin preguntarte.",
+    "liveSession": "Hasta que cierres Pairlens, sus órdenes en tu cuenta real de {{venue}} salen sin preguntarte.",
+    "liveToday": "Hasta medianoche, sus órdenes en tu cuenta real de {{venue}} salen sin preguntarte.",
+    "liveAlways": "Desde ahora, sus órdenes en tu cuenta real de {{venue}} salen sin preguntarte.",
+    "careful": "Es dinero real. Tus límites de riesgo siguen contando, pero una IA puede equivocarse, y una página que lea puede engañarla.",
+    "takeBack": "Puedes retirarlo en Ajustes cuando quieras.",
+    "allowOn": "Permitir en {{venue}}",
+    "allowed": "Permitido",
+    "hold": "Mantén pulsado para permitirlo",
+    "notGiven": "No está permitido y no se ha enviado nada. Primero van «Antes de operar» y tu contraseña."
   }
 }

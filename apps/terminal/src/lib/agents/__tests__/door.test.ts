@@ -244,7 +244,12 @@ test('a list somebody wrote by hand lets nobody in by accident', () => {
       port: 'x',
       agents: [
         { id: 'a', hash: 'short' },
-        { id: 'b', hash: '0'.repeat(64), may: ['orders', 'everything'] },
+        {
+          id: 'b',
+          hash: '0'.repeat(64),
+          may: ['orders', 'everything'],
+          alone: [{ mode: 'live', lasts: 'always' }, 'everything'],
+        },
         null,
       ],
     }),
@@ -259,6 +264,7 @@ test('a list somebody wrote by hand lets nobody in by accident', () => {
         app: 'other',
         hash: '0'.repeat(64),
         may: ['look', 'orders'],
+        alone: [],
         since: 0,
       },
     ],

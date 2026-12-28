@@ -21,6 +21,7 @@
 
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { AgentApp } from '@/lib/agents/connected'
+import type { Lasts } from '@/lib/orders/standing-ok'
 import type { LockReason } from '@/lib/security/lock-config'
 import type {
   SignInCheckFailure,
@@ -65,7 +66,8 @@ export type AssistantOpenSource = 'orb' | 'shortcut' | 'palette'
 
 /** Where an order originated: manual panel, copilot proposal, workflow, the
  * prediction basket (one submission fans out to one order per leg), a launchpad
- * column's quick buy, or an outside agent whose card the user confirmed. */
+ * column's quick buy, or an outside agent, asked about on a card or allowed to
+ * go ahead. */
 export type TradeSource =
   'trade_panel' | 'copilot' | 'workflow' | 'basket' | 'memecoin_board' | 'agent'
 
@@ -121,6 +123,8 @@ export interface AnalyticsEvents {
     auto_approved: boolean
     /** Consent covered it, but the conversation had read the web, so it waited. */
     grant_paused: boolean
+    /** What they allowed from here on. Says which of the four people pick. */
+    allowed: 'once' | Lasts
   }
 
   // ── Agents from outside (lib/agents) ──────────────────────────────
@@ -137,6 +141,17 @@ export interface AnalyticsEvents {
     kind: 'place' | 'cancel'
     outcome: 'done' | 'refused' | 'dismissed' | 'expired' | 'withdrawn'
     mode: TradeMode | null
+    /** It went without a tap, because that was allowed for so long. Null when
+     * somebody was asked. */
+    allowed: Lasts | null
+  }
+  /** Somebody let an agent place orders without asking, on the card of one or
+   * in Settings. Says whether anybody wants that, and for how long. */
+  agent_trades_alone: {
+    app: AgentApp
+    mode: TradeMode
+    lasts: Lasts
+    from: 'card' | 'settings'
   }
 
   // ── Market exploration ────────────────────────────────────────────

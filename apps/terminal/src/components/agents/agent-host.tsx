@@ -13,9 +13,11 @@ import { AgentOrders } from './agent-orders'
 import { attendDoor } from '@/lib/agents/door'
 import { useAssistantDeps } from '@/lib/assistant-core/assistant-provider'
 import { executeClientTool } from '@/lib/assistant-core/client-tools'
+import { assistantOrderActions } from '@/lib/copilot/order-actions'
 import { useMarketData } from '@/lib/market-data-provider'
 import { useMarketRefWithPreferred } from '@/lib/market-ref/use-market-ref'
 import { toast } from '@/lib/messages'
+import { stillGiven } from '@/lib/orders/standing-ok'
 import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 
 /** An agent that starts with the app asks before the exchanges are there. */
@@ -43,6 +45,11 @@ export function AgentHost() {
             resolveMarketRef: latest.current.resolveMarketRef,
             toolCallId,
           }),
+        trade: assistantOrderActions(
+          () => latest.current.marketData,
+          'agent',
+          true,
+        ),
         ready: async () => {
           const until = Date.now() + READY_MS
           while (!latest.current.marketData?.pluginsReady) {
@@ -51,12 +58,15 @@ export function AgentHost() {
           }
           return true
         },
-        onStart: ({ id, name }, first) => {
+        onStart: ({ id, name, may, alone }, first) => {
           const { t: words } = latest.current
+          const trades = may.includes('orders') && stillGiven(alone).length > 0
           toast(
             first
               ? words('agents.connected', { name })
-              : words('agents.started', { name }),
+              : trades
+                ? words('agents.startedAlone', { name })
+                : words('agents.started', { name }),
             {
               id: `agent-${id}`,
               action: {

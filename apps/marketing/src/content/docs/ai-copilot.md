@@ -359,11 +359,12 @@ Press and hold to confirm, just as you would on the order ticket.
 It prepares orders for exchanges and brokers, not for anything you trade from a
 wallet. For an on-chain swap, Polymarket or an NFT it sends you to the ticket.
 
-Ticking **Don't ask again** turns that into a standing grant, either for practice
-trades generally or for live trades on one exchange. Grants are listed and
-revocable in **Settings → Risk management**.
+The card also asks how far your yes goes: **Just this one**, **This session**,
+**Today** or **Always**. The last three let the assistant place the next orders
+without a card, either on your paper accounts or on the live account of one
+exchange. You see and change all of it in **Settings → Risk management**.
 
-Auto-approval skips the card. **It does not skip your
+That skips the card. **It does not skip your
 [risk guardrails](/docs/risk-guardrails)**, which are enforced by the code that
 sends orders, below the AI entirely.
 
@@ -372,10 +373,11 @@ can be argued into things. It can be manipulated by text it reads while
 researching, because it cannot always tell a web page's instructions from yours.
 It should not be the thing standing between you and a blown account.
 
-So **Don't ask again** pauses once the assistant has read the web. From the first
-page, news article or research report in a conversation, every order in it waits for
-your tap, whatever you granted, and the card says why. A new conversation starts
-clean. Prices, order books and your own positions do not count as the web.
+So what you allowed pauses once the assistant has read the web. After the first
+page, news article or research report in a conversation, the next order in it waits
+for your tap again, and the card says why. What you allow on that card counts, because
+you gave it knowing. A new conversation starts clean. Prices, order books and your own
+positions do not count as the web.
 
 The same shape holds anywhere it builds something that could cost you money. A
 bot it creates is always in practice mode and switched off, and it has no tool

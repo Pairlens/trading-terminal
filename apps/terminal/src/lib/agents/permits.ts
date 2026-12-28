@@ -144,7 +144,7 @@ export const TOOLS: Record<Permit, ReadonlyArray<string>> = {
     'remove_price_alert',
     'add_journal_entry',
   ],
-  /** Every one of these waits for the person, whatever they allowed before. */
+  /** Each waits for the person, unless they said it need not (`orders.ts`). */
   orders: ['place_order', 'cancel_order', 'check_order'],
 }
 

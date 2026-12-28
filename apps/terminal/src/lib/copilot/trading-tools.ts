@@ -17,11 +17,11 @@ import type { CopilotToolDeps } from './tool-deps'
 // cancelOrder when the user explicitly confirms. Paper is the default; live
 // requires an explicit choice on the card. The AI proposes; the human commits.
 //
-// "Don't ask again": the user can grant standing consent (trade-consent-store)
-// per scope — paper globally, live per market. When consent covers a fresh
-// proposal, the card auto-executes it and says so. Consent never bypasses the
-// risk guardrails; it only skips the confirm click. It is paused for the rest of
-// a conversation that has read the web (outside-text.ts).
+// The user can allow orders without the tap (trade-consent-store): on paper, or
+// live on one exchange, for this session, for today or for good. When that
+// covers a fresh proposal, the card auto-executes it and says so. It never
+// bypasses the risk guardrails; it only skips the confirm click. It is paused
+// for the rest of a conversation that has read the web (outside-text.ts).
 // ---------------------------------------------------------------------------
 
 export const TRADING_TOOL_NAMES = ['place_order', 'cancel_order'] as const
@@ -85,20 +85,24 @@ export function buildTradingTools(deps: CopilotToolDeps) {
             error: 'A limit order requires a price.',
           }
         }
-        // Standing consent covering this proposal? The card auto-executes
-        // fresh consented proposals; stale/replayed ones still require a click.
-        const consent = useTradeConsentStore.getState()
-        const paperAuto = consent.isAutoApproved('paper', target.market)
-        const liveAuto = consent.isAutoApproved('live', target.market)
-        const granted = paperAuto || liveAuto
+        // Allowed beforehand? The card auto-executes fresh proposals; stale
+        // or replayed ones still require a click.
         const readOutside = deps.readOutside?.() ?? true
+        const { covers } = useTradeConsentStore.getState()
+        const allowed = [
+          covers('paper', target.market),
+          covers('live', target.market),
+        ]
+        const [paperAuto, liveAuto] = allowed.map(
+          (ok) => ok !== undefined && (!readOutside || ok.evenAfterWeb),
+        )
         return {
           status: 'awaiting_confirmation',
           proposalId: crypto.randomUUID(),
           proposedAt: Date.now(),
           autoApproval: {
-            paper: paperAuto && !readOutside,
-            live: liveAuto && !readOutside,
+            paper: paperAuto,
+            live: liveAuto,
           },
           readOutside,
           order: {
@@ -111,9 +115,9 @@ export function buildTradingTools(deps: CopilotToolDeps) {
             reason: args.reason ?? null,
           },
           message:
-            granted && !readOutside
+            paperAuto || liveAuto
               ? `Order prepared. The user has standing auto-approval (paper: ${paperAuto}, live on ${target.market}: ${liveAuto}) — the card executes automatically when the user's default trading mode is covered and an account of that mode is connected; otherwise it waits for their confirmation. Verify the outcome with get_open_orders before claiming the order was placed.`
-              : `Order prepared. It will NOT be placed until the user confirms it (paper or live) on the confirmation card. Tell the user to review and confirm.${granted ? ` ${AUTO_APPROVAL_PAUSED}` : ''}`,
+              : `Order prepared. It will NOT be placed until the user confirms it (paper or live) on the confirmation card. Tell the user to review and confirm.${allowed.some(Boolean) ? ` ${AUTO_APPROVAL_PAUSED}` : ''}`,
         }
       },
     }),

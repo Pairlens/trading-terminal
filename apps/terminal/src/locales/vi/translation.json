@@ -725,14 +725,8 @@
       "confirmClick": "Nhấp một lần",
       "confirmClickDescription": "Nhấp đầu tiên là gửi lệnh. Không còn gì ngăn giữa một cú nhấp nhầm và một lệnh thật.",
       "confirmGestureNote": "Giới hạn rủi ro vẫn áp dụng như nhau. Chỉ thay đổi thao tác, không thay đổi lớp bảo vệ.",
-      "aiPermissions": "Quyền giao dịch của AI",
-      "aiPermissionsDescription": "Những gì trợ lý AI có thể làm mà không cần hỏi. Lệnh nằm ngoài các quyền này luôn cần bạn xác nhận trên thẻ trong khung chat, và mọi lệnh, dù tự động duyệt hay không, đều được kiểm soát theo các giới hạn rủi ro ở trên. Trong cuộc trò chuyện mà trợ lý đã đọc web, các quyền này tạm dừng.",
-      "aiPaperAuto": "Tự động duyệt lệnh giả lập",
-      "aiPaperAutoDescription": "Chỉ dùng quỹ giả lập. Trợ lý đặt lệnh giả lập mà không cần thẻ xác nhận.",
-      "aiLiveAuto": "Tự động duyệt lệnh thật",
-      "aiLiveAutoEmpty": "Chưa cấp quyền cho sàn giao dịch nào: mọi lệnh thật đều cần bạn xác nhận. Cấp quyền cho một sàn giao dịch từ thẻ lệnh bằng “Không hỏi lại”.",
-      "aiLiveAutoDescription": "Quỹ thật. Trợ lý đặt lệnh thật trên các sàn giao dịch này mà không cần thẻ xác nhận:",
-      "aiLiveAutoRevoke": "Thu hồi {{market}}",
+      "aiPermissions": "Trợ lý được đặt lệnh nào",
+      "aiPermissionsDescription": "Trợ lý hỏi bạn bằng một thẻ trong khung chat trước mỗi lệnh. Bạn có thể để nó làm mà không hỏi, trên tài khoản giả lập hoặc trên một sàn. Giới hạn rủi ro ở trên áp dụng cho mọi lệnh. Khi đã đọc web, nó lại hỏi trong cuộc trò chuyện đó.",
       "stopsAll": "Mọi lệnh dừng tại đây",
       "stopsBuys": "Lệnh mua dừng tại đây",
       "warnsHere": "Bạn nhận cảnh báo tại đây",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "Đã đặt lệnh giả lập",
     "orderPlaced": "Đã đặt lệnh",
-    "autoApprovedNote": "Đã tự động duyệt ({{mode}} · đang bật không hỏi lại)",
+    "autoApprovedNote": "Đã gửi mà không hỏi, như bạn cho phép ({{mode}})",
     "turnOff": "Tắt",
-    "autoApproving": "Đang tự động duyệt lệnh {{mode}}…",
+    "autoApproving": "Đang gửi lệnh {{mode}} của bạn…",
     "liveOrderWarning": "Lệnh thật: tiền thật, được áp dụng theo giới hạn rủi ro của bạn.",
-    "dontAskAgainPaper": "Không hỏi lại cho giao dịch giả lập",
-    "dontAskAgainLive": "Không hỏi lại cho giao dịch thật trên {{market}}",
     "confirmMode": "Xác nhận {{mode}}",
     "holdToConfirm": "Nhấn giữ để xác nhận",
     "dismissed": "Đã bỏ qua",
@@ -1500,7 +1492,7 @@
       "plan": "Tính vào gói ChatGPT của bạn. OpenAI không cho ứng dụng khác biết gói còn lại bao nhiêu.",
       "searches": "Tìm kiếm web được tính phí riêng."
     },
-    "askPaused": "“Không hỏi lại” đang tạm dừng ở đây. Trợ lý đã đọc web trong cuộc trò chuyện này, và một trang web có thể tìm cách điều khiển nó."
+    "askPaused": "Trợ lý đã đọc web trong cuộc trò chuyện này, và một trang web có thể tìm cách điều khiển nó, nên nó lại hỏi bạn. Điều bạn cho phép ở đây vẫn có hiệu lực."
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} đã kết nối",
     "started": "{{name}} đang dùng Pairlens",
+    "startedAlone": "{{name}} đang dùng Pairlens và có thể đặt lệnh mà không hỏi",
     "whatItMayDo": "Nó được làm gì",
     "app": {
       "other": "Tác nhân khác"
@@ -9714,8 +9707,8 @@
       "screenDescription": "Mở biểu đồ và trang, thêm chỉ báo và đường vẽ, sắp xếp bảng điều khiển và thay đổi danh sách theo dõi.",
       "build": "Tạo giúp bạn",
       "buildDescription": "Viết và backtest chỉ báo, chiến lược, đồng thời tạo bot, quy trình và cảnh báo. Bot mới ở chế độ giả lập và đang tắt, và tác nhân có thể đọc các bot bạn đang có.",
-      "orders": "Xin bạn duyệt lệnh",
-      "ordersDescription": "Nó chuẩn bị một lệnh hoặc một yêu cầu hủy, còn bạn giữ nút hoặc từ chối."
+      "orders": "Đặt lệnh",
+      "ordersDescription": "Nó chuẩn bị một lệnh hoặc một yêu cầu hủy và hỏi bạn trước, trừ khi bạn để nó tự làm. Bạn có thể cho phép điều đó trên thẻ của lệnh, hoặc ở đây khi đã bật."
     },
     "order": {
       "asks": "{{name}} xin bạn đồng ý",
@@ -9723,6 +9716,13 @@
       "more_other": "thêm {{count}}",
       "lookInPairlens": "Nó muốn đặt hoặc hủy một lệnh. Không có gì được gửi cho đến khi bạn giữ nút trong Pairlens.",
       "tooLate": "Yêu cầu này đã quá lâu. Hãy để tác nhân hỏi lại."
+    },
+    "alone": {
+      "placed": "{{name}} đã đặt một lệnh",
+      "cancelled": "{{name}} đã hủy một lệnh",
+      "refused": "{{name}} đã thử đặt một lệnh và bị từ chối",
+      "stop": "Hỏi lại tôi",
+      "stopped": "{{name}} lại hỏi bạn trước mỗi lệnh"
     },
     "setup": {
       "title": "Đưa cái này cho {{name}}",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "Để tác nhân AI của bạn dùng Pairlens",
-      "description": "Claude Code, Codex và các tác nhân khác trên máy này có thể đọc thị trường trực tiếp, vẽ lên biểu đồ của bạn và chuẩn bị lệnh tại đây. Bạn chọn từng tác nhân được làm gì.",
+      "description": "Claude Code, Codex và các tác nhân khác trên máy này có thể đọc thị trường trực tiếp, vẽ lên biểu đồ của bạn và đặt lệnh tại đây. Bạn chọn từng tác nhân được làm gì.",
       "switch": "Cho tác nhân vào",
       "switchDescription": "Khi tắt, cửa đóng với tất cả. Chúng vẫn ở trong danh sách này.",
       "yours": "Tác nhân của bạn",
@@ -9752,8 +9752,32 @@
       "portTaken": "Một chương trình khác đang dùng cổng {{port}}, nên tác nhân của bạn không vào được. Hãy đóng chương trình đó, hoặc dùng cổng khác rồi thiết lập lại từng tác nhân.",
       "otherPort": "Dùng cổng khác",
       "broken": "Pairlens không mở được cửa cho tác nhân. Hãy khởi động lại ứng dụng rồi thử lại.",
-      "sayTitle": "Nó hỏi. Bạn quyết định.",
-      "say": "Tác nhân không bao giờ tự gửi lệnh được. Nó hỏi, còn bạn giữ nút hoặc từ chối. Giới hạn rủi ro của bạn luôn được áp dụng, và nó không thấy được khóa của bạn. Những gì nó đọc ở đây sẽ đến công ty đứng sau AI của nó, như mọi thứ khác bạn cho nó xem."
+      "sayTitle": "Bạn quyết định nó được đi xa đến đâu.",
+      "say": "Tác nhân hỏi bạn trước mỗi lệnh. Nếu muốn nó tự giao dịch, bạn có thể cho phép trong phiên này, trong hôm nay hoặc mãi mãi, trên tài khoản giả lập hoặc trên một sàn, và rút lại bất cứ lúc nào. Giới hạn rủi ro của bạn luôn được áp dụng, và nó không thấy được khóa của bạn. Những gì nó đọc ở đây sẽ đến công ty đứng sau AI của nó, như mọi thứ khác bạn cho nó xem."
     }
+  },
+  "standingOk": {
+    "title": "Lệnh không cần hỏi bạn",
+    "allow": "Cho phép",
+    "once": "Chỉ lệnh này",
+    "session": "Phiên này",
+    "today": "Hôm nay",
+    "always": "Luôn luôn",
+    "asks": "Hỏi tôi",
+    "asksEachTime": "Bạn được hỏi trước mỗi lệnh.",
+    "paperAccounts": "Tài khoản giả lập",
+    "liveAccount": "{{venue}}, bằng tiền thật",
+    "paperSession": "Cho đến khi bạn đóng Pairlens, lệnh của nó trên tài khoản giả lập được gửi mà không hỏi bạn.",
+    "paperToday": "Đến nửa đêm, lệnh của nó trên tài khoản giả lập được gửi mà không hỏi bạn.",
+    "paperAlways": "Từ bây giờ, lệnh của nó trên tài khoản giả lập được gửi mà không hỏi bạn.",
+    "liveSession": "Cho đến khi bạn đóng Pairlens, lệnh của nó trên tài khoản {{venue}} thật được gửi mà không hỏi bạn.",
+    "liveToday": "Đến nửa đêm, lệnh của nó trên tài khoản {{venue}} thật được gửi mà không hỏi bạn.",
+    "liveAlways": "Từ bây giờ, lệnh của nó trên tài khoản {{venue}} thật được gửi mà không hỏi bạn.",
+    "careful": "Đó là tiền thật. Giới hạn rủi ro của bạn vẫn áp dụng, nhưng AI có thể sai, và một trang web nó đọc có thể đánh lừa nó.",
+    "takeBack": "Bạn có thể rút lại bất cứ lúc nào trong Cài đặt.",
+    "allowOn": "Cho phép trên {{venue}}",
+    "allowed": "Đã cho phép",
+    "hold": "Giữ để cho phép",
+    "notGiven": "Chưa được cho phép và chưa gửi gì cả. Trước hết là “Trước khi giao dịch” và mật khẩu của bạn."
   }
 }

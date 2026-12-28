@@ -76,8 +76,9 @@ so every device keeps its own.
 Only in the desktop app. The AI agents on this computer that may use the terminal,
 such as Claude Code and Codex. Connect one here, choose what it may do, look up when
 it was last here, or remove it. **Let agents in** keeps all of them out without
-forgetting any. An agent can never send an order by itself. The list stays on this
-computer and does not sync. See
+forgetting any. An agent asks you before every order. Under **What it may do** you can
+let it go ahead on paper or on one exchange, for this session, today or always, and take
+that back. The list stays on this computer and does not sync. See
 [Use Pairlens from your own agent](/docs/use-pairlens-from-your-agent).
 
 ## Cloud Sync
@@ -231,13 +232,13 @@ vault instead.
 
 **When to lock.** Five independent triggers:
 
-| Trigger                      | What it does                                                                                                                                                                              |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **When the app starts**      | Prompts on a cold start. A reload or a second window is not a cold start                                                                                                                  |
-| **After inactivity**         | 1, 5, 15, 30, or 60 minutes with no mouse or keyboard                                                                                                                                     |
-| **On a schedule**            | Every 1, 4, 8, 12, or 24 hours, however busy the session is                                                                                                                               |
-| **After the computer wakes** | Prompts when the machine comes back from sleep                                                                                                                                            |
-| **Before placing an order**  | Confirms orders you place by hand or through the assistant, auto-approved proposals included. Bots are never asked. A grace window of 0, 1, 5, or 15 minutes decides how often you retype |
+| Trigger                      | What it does                                                                                                                                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **When the app starts**      | Prompts on a cold start. A reload or a second window is not a cold start                                                                                                                                                                                            |
+| **After inactivity**         | 1, 5, 15, 30, or 60 minutes with no mouse or keyboard                                                                                                                                                                                                               |
+| **On a schedule**            | Every 1, 4, 8, 12, or 24 hours, however busy the session is                                                                                                                                                                                                         |
+| **After the computer wakes** | Prompts when the machine comes back from sleep                                                                                                                                                                                                                      |
+| **Before placing an order**  | Confirms orders you place by hand or through the assistant, the ones it need not ask about included. Bots are never asked, and an agent you let trade is asked about once, when you allow it. A grace window of 0, 1, 5, or 15 minutes decides how often you retype |
 
 **Lock now** closes settings and locks immediately. It ships without a keyboard
 shortcut on purpose, because the obvious chords belong to the workspace menu,

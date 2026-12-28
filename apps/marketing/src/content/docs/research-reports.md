@@ -288,8 +288,8 @@ answers from it, says which day it is from, and uses nothing.
 
 Research reads and never trades. The part that reads web pages has no order tool, no
 account and none of your notes in reach, because a page can be written to steer an AI.
-Once a report is in a conversation, every order there waits for your tap, even if you
-chose "Don't ask again" before. See [risk guardrails](/docs/risk-guardrails).
+Once a report is in a conversation, the next order there waits for your tap, even if
+you let the assistant trade without asking before. See [risk guardrails](/docs/risk-guardrails).
 
 Your note on [how you trade](/docs/ai-copilot#tell-it-how-you-trade) reaches only the part
 that writes. It picks what to look at, never the answer.

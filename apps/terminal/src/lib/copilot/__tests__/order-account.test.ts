@@ -4,7 +4,7 @@
  * The card says paper or live; the account decides what really happens. These
  * pin that the two are the same thing.
  */
-import { describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import {
   accountForOrder,
   startingOrderMode,
@@ -13,6 +13,12 @@ import {
 } from '../order-account'
 import { buildTradingTools } from '../trading-tools'
 import type { CopilotToolDeps } from '../tool-deps'
+import { LEGAL_ACK_KEY, LEGAL_VERSION } from '@/lib/onboarding-state'
+import { okFor } from '@/lib/orders/standing-ok'
+import { COUNTRY_KEY } from '@/lib/region-settings'
+import { installBrowserGlobals } from '@/lib/security/vault/__tests__/test-globals'
+
+installBrowserGlobals()
 
 type Account = { id: string; market: string; mode: 'paper' | 'live' }
 
@@ -52,25 +58,43 @@ describe('the mode a card starts on', () => {
   })
 })
 
-describe('"Don’t ask again for paper trades"', () => {
-  const run = (accounts: Array<Account>, consent = {}) =>
+describe('an order the assistant need not ask about', () => {
+  const allowed = (mode: 'paper' | 'live', evenAfterWeb = false) => ({
+    ...okFor(mode, 'okx'),
+    lasts: 'always' as const,
+    until: null,
+    run: null,
+    evenAfterWeb,
+  })
+  const run = (
+    accounts: Array<Account>,
+    more: Partial<Parameters<typeof unattendedOrderMode>[0]> = {},
+  ) =>
     unattendedOrderMode({
       defaultMode: 'paper',
-      paperConsent: true,
-      liveConsent: false,
+      oks: [allowed('paper')],
       readOutside: false,
       accounts,
       market: 'okx',
-      ...consent,
+      ...more,
     })
+
+  beforeEach(() => {
+    localStorage.setItem(COUNTRY_KEY, 'ES')
+    localStorage.setItem(
+      LEGAL_ACK_KEY,
+      JSON.stringify({ version: LEGAL_VERSION, at: '2026-12-28T00:00:00Z' }),
+    )
+  })
+  afterEach(() => localStorage.removeItem(LEGAL_ACK_KEY))
 
   test('waits on the card when the only account is live', () => {
     expect(run([live])).toBeNull()
     expect(run([live, elsewhere])).toBeNull()
   })
 
-  test('waits even when live trades were granted too', () => {
-    expect(run([live], { liveConsent: true })).toBeNull()
+  test('waits even when live trades were allowed too', () => {
+    expect(run([live], { oks: [allowed('paper'), allowed('live')] })).toBeNull()
   })
 
   test('runs on paper when there is a paper account for the venue', () => {
@@ -79,19 +103,24 @@ describe('"Don’t ask again for paper trades"', () => {
   })
 
   test('waits once the conversation has read the web, live or paper', () => {
-    expect(run([paper], { readOutside: true })).toBeNull()
-    expect(
-      run([live], {
-        defaultMode: 'live',
-        liveConsent: true,
-        readOutside: true,
-      }),
-    ).toBeNull()
+    const readOutside = true
+    expect(run([paper], { readOutside })).toBeNull()
+    const onLive = { defaultMode: 'live', readOutside } as const
+    expect(run([live], { ...onLive, oks: [allowed('live')] })).toBeNull()
+    // Said on a card that told them it had.
+    expect(run([live], { ...onLive, oks: [allowed('live', true)] })).toBe(
+      'live',
+    )
   })
 
-  test('waits with no account, and without the grant', () => {
+  test('waits with no account, and when nothing was allowed', () => {
     expect(run([])).toBeNull()
-    expect(run([paper], { paperConsent: false })).toBeNull()
+    expect(run([paper], { oks: [] })).toBeNull()
+  })
+
+  test('waits for somebody who has not finished "Before you trade"', () => {
+    localStorage.removeItem(LEGAL_ACK_KEY)
+    expect(run([paper])).toBeNull()
   })
 })
 

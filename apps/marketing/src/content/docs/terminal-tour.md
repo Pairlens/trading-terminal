@@ -153,8 +153,8 @@ terminal. Its first line says what it is looking at.
 
 Ask it what a panel is telling you, to add an indicator, to research an asset,
 or to draft an order. It reads what is on your screen, so "why is this moving?"
-is a complete question. It can propose a trade but never place one: those arrive
-as a card you approve or reject.
+is a complete question. A trade arrives as a card you approve or reject, and on that
+card you can also let it go ahead without asking.
 
 Prefer it in the corner? **Settings → Assistant** moves the bubble to the bottom
 right. The chat window drags anywhere by its header and stays where you drop

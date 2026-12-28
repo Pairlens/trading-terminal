@@ -484,6 +484,19 @@ fn unique_path(dir: &Path, file_name: &str) -> PathBuf {
     path
 }
 
+/// Which run of the app this is, the same for every window: what somebody
+/// allowed "for this session" ends with it (`apps/terminal/src/lib/app-run.ts`).
+#[tauri::command]
+fn app_run() -> String {
+    static RUN: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        let started = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |since| since.as_nanos());
+        format!("{}-{started}", std::process::id())
+    });
+    RUN.clone()
+}
+
 /// Write exported bytes into the user's Downloads folder, returning the
 /// absolute path so the UI can show it (and offer "Show in folder").
 #[tauri::command]
@@ -639,6 +652,7 @@ pub fn run() {
             delete_plugin,
             open_plugins_dir,
             save_to_downloads,
+            app_run,
             reveal_in_file_manager,
             csp::network_grants_get,
             csp::network_grant_set,

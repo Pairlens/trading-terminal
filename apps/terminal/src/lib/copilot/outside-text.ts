@@ -6,7 +6,8 @@
  * A page can be written to steer the model that reads it, and a model cannot
  * always tell a page's instructions from the user's. The prompt tells it to,
  * which is not a guarantee. So from the first read on, every order in that
- * conversation waits for a tap, "don't ask again" or not.
+ * conversation waits for a tap, allowed without one or not. Only somebody who is
+ * told so on the card can say that it goes on (`evenAfterWeb`).
  *
  * It counts articles, pages and reports. The names of tokens and collections
  * are written by strangers too, but are a few words long and in nearly every
@@ -25,9 +26,9 @@ export const OUTSIDE_TEXT_TOOLS = [
   READ_WEB_PAGE,
 ]
 
-/** For the model, wherever it asks about "don't ask again". */
+/** For the model, wherever it asks what it may do without a tap. */
 export const AUTO_APPROVAL_PAUSED =
-  'Their don’t-ask-again permission is paused for the rest of this conversation, because it has read text from the web.'
+  'Their permission to place orders without asking is paused for the rest of this conversation, because it has read text from the web.'
 
 /**
  * A read that failed brought nothing in, and neither did a report that has

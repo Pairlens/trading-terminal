@@ -96,8 +96,8 @@ your machine. Optional, and nothing else depends on it. See
 [Python scripts](/docs/python-scripts).
 
 **An AI assistant.** One assistant across the whole terminal that can read your
-charts, explain what a panel is showing, and propose trades you approve or reject. It can never place an order on its
-own and it can never move your risk limits. See
+charts, explain what a panel is showing, and prepare trades you approve or reject. It places one without asking only
+where you allowed it, and it can never move your risk limits. See
 [the AI assistant](/docs/ai-copilot).
 
 **Research.** Ask about a company, a coin, an NFT collection or a whole sector and get

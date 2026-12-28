@@ -7,6 +7,7 @@ import { getBalances, ownedBalances } from '../../stores/balances-store'
 import { getOrderEvents } from '../../stores/order-events-store'
 import { useRiskConfigStore } from '../../stores/risk-config-store'
 import { useTradeConsentStore } from '../../stores/trade-consent-store'
+import { okInWords, stillGiven } from '../orders/standing-ok'
 import { AUTO_APPROVAL_PAUSED } from './outside-text'
 import type { CopilotToolDeps } from './tool-deps'
 
@@ -103,14 +104,14 @@ export function buildPortfolioTools(deps: CopilotToolDeps) {
 
     get_account_settings: tool({
       description:
-        'Get the user’s trading preferences: paper vs live trading mode, AI persona, and the standing trade auto-approval permissions (paper globally, live per market).',
+        'Get the user’s trading preferences: paper vs live trading mode, AI persona, and which orders they allowed without confirming each one: on paper, or live on one exchange, and until when.',
       inputSchema: z.object({}),
       execute: async () => {
-        const consent = useTradeConsentStore.getState()
+        const oks = stillGiven(useTradeConsentStore.getState().oks)
         const autoApproval = {
-          paper: consent.paper,
-          liveMarkets: consent.liveMarkets,
-          ...((deps.readOutside?.() ?? true)
+          allowed: oks.map(okInWords),
+          ...((deps.readOutside?.() ?? true) &&
+          oks.some((ok) => !ok.evenAfterWeb)
             ? { paused: AUTO_APPROVAL_PAUSED }
             : {}),
         }

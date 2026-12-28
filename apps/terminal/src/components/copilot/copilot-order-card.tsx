@@ -4,7 +4,6 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Check, Zap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@pairlens/ui/components/ui/button'
-import { Checkbox } from '@pairlens/ui/components/ui/checkbox'
 import { cn } from '@pairlens/ui/lib/utils'
 import type { ReactNode } from 'react'
 import type {
@@ -13,7 +12,10 @@ import type {
   AssistantOrderActions,
   OrderOutcome,
 } from '@/lib/copilot/order-actions'
+import type { Allows } from '@/components/copilot/order-lasts'
+import type { Lasts, OrderMode } from '@/lib/orders/standing-ok'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { OrderLasts } from '@/components/copilot/order-lasts'
 import { OrderButton } from '@/components/terminal/order-button/order-button'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import {
@@ -30,6 +32,7 @@ import {
 } from '@/lib/copilot/order-account'
 import { useContractSize } from '@/lib/futures/contract-size'
 import { refusalReason } from '@/lib/messages/refusal-reason'
+import { giveOk, okFor } from '@/lib/orders/standing-ok'
 import { isPerpPairKey, splitPairAssets } from '@/lib/pairs'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 import { useCredentialsStore } from '@/stores/credentials-store'
@@ -50,12 +53,12 @@ import {
 // every account for the venue is live. The choice picks the ACCOUNT the order
 // goes to (lib/copilot/order-account), because an account is paper or live.
 //
-// "Don't ask again": the confirm step can be skipped by standing consent
-// (trade-consent-store) — paper globally, live per market. Auto-execution is
+// The tap can be given beforehand: for this session, for today or for good, on
+// paper or live on one exchange (lib/orders/standing-ok). Auto-execution is
 // restricted to FRESH proposals (proposalId + proposedAt from the tool call,
 // within PROPOSAL_FRESHNESS_MS) that were never executed before, so re-rendered
-// chat history can never replay an order. Consent is revocable on the card, and
-// paused once the conversation has read the web (lib/copilot/outside-text).
+// chat history can never replay an order. It can be taken back on the card, and
+// is paused once the conversation has read the web (lib/copilot/outside-text).
 // ---------------------------------------------------------------------------
 
 export type CopilotOrderActions = AssistantOrderActions & {
@@ -100,39 +103,45 @@ export function CopilotPlaceOrderCard({
   /** The conversation had read the web by then. Not said counts as yes. */
   readOutside?: boolean
   /**
-   * Asked by an agent from outside (`lib/agents`). It is held, always: nothing
-   * the user allowed the assistant covers it, and nothing on this card can. An
-   * order that was refused is over, because the agent has heard so by then.
+   * Asked by an agent from outside (`lib/agents`). It is held, always, and
+   * nothing the user allowed the assistant covers it: what is allowed here is
+   * kept with this agent. An order that was refused is over, because the agent
+   * has heard so by then.
    */
-  agent?: { onDismiss: () => void }
+  agent?: {
+    /** The account it said the order is for. */
+    account?: OrderMode
+    /** False when they did not finish what allowing it takes. */
+    onAllow: (mode: OrderMode, lasts: Lasts) => Promise<boolean>
+    onDismiss: () => void
+  }
 }) {
   const { t, i18n } = useTranslation()
   const actions = useCopilotOrderActions()
   const accounts = useCredentialsStore((s) => s.credentials)
   // Read once. Accounts that load later must not turn a card from paper to live
   // under someone's finger; a mode with no account is refused with the reason.
-  const [mode, setMode] = useState<'paper' | 'live'>(() =>
-    actions?.tradingMode === 'live'
-      ? 'live'
-      : startingOrderMode(accounts, order.market),
+  const [mode, setMode] = useState<OrderMode>(
+    () =>
+      agent?.account ??
+      (actions?.tradingMode === 'live'
+        ? 'live'
+        : startingOrderMode(accounts, order.market)),
   )
   const [state, setState] = useState<'idle' | 'placing' | 'done'>('idle')
   const [outcome, setOutcome] = useState<OrderOutcome | null>(null)
-  const [dontAskAgain, setDontAskAgain] = useState(false)
+  const [allows, setAllows] = useState<Allows>('once')
   const [autoApproved, setAutoApproved] = useState(false)
 
-  const paperConsent = useTradeConsentStore((s) => s.paper)
-  const liveConsent = useTradeConsentStore((s) =>
-    s.liveMarkets.includes(order.market.toLowerCase()),
-  )
-  // A grant given before this card, that it may not use. Read once, so that
-  // granting one here does not change what the card says while it is sent.
-  const [paused] = useState(() => ({
-    paper: readOutside === true && paperConsent,
-    live: readOutside === true && liveConsent,
-  }))
-  const setPaperAutoApprove = useTradeConsentStore((s) => s.setPaperAutoApprove)
-  const setLiveAutoApprove = useTradeConsentStore((s) => s.setLiveAutoApprove)
+  const { allow, covers, takeBack } = useTradeConsentStore.getState()
+  // Allowed before this card, and not for a conversation that read the web.
+  // Read once, so that allowing it here does not change what the card says
+  // while it is sent.
+  const [paused] = useState(() => {
+    const isPaused = (it: OrderMode) =>
+      readOutside === true && covers(it, order.market)?.evenAfterWeb === false
+    return { paper: isPaused('paper'), live: isPaused('live') }
+  })
 
   const isBuy = order.side === 'buy'
   const { markets } = useAvailableMarkets()
@@ -156,27 +165,41 @@ export function CopilotPlaceOrderCard({
       ? Number((order.size / contractSize).toPrecision(12))
       : null
 
+  /** The next orders too. The password is asked for each of the assistant's. */
+  const allowMore = async (forMode: OrderMode, lasts: Lasts) => {
+    if (agent) return agent.onAllow(forMode, lasts)
+    const ok = await giveOk(okFor(forMode, order.market), lasts, {
+      password: false,
+      evenAfterWeb: readOutside === true,
+    })
+    if (ok) allow(ok)
+    return ok !== null
+  }
+
   /** Resolves true only when the order was taken. */
   const confirm = async (
-    execMode: 'paper' | 'live',
-    opts?: { grantConsent?: boolean; auto?: boolean },
+    execMode: OrderMode,
+    opts?: { allows?: Allows; auto?: boolean },
   ): Promise<boolean> => {
     if (!actions || state !== 'idle') return false
     setOutcome(null)
     setState('placing')
+    const lasts = opts?.allows ?? 'once'
+    if (lasts !== 'once' && !(await allowMore(execMode, lasts))) {
+      setOutcome({ success: false, error: t('standingOk.notGiven') })
+      setState('idle')
+      return false
+    }
     if (!agent) {
       track('trade_proposal_decided', {
         decision: 'accepted',
         mode: execMode,
         auto_approved: opts?.auto ?? false,
         grant_paused: paused[execMode],
+        allowed: lasts,
       })
     }
     if (proposalId) markProposalExecuted(proposalId)
-    if (opts?.grantConsent) {
-      if (execMode === 'paper') setPaperAutoApprove(true)
-      else setLiveAutoApprove(order.market, true)
-    }
     const result = await actions
       .placeOrder(order, execMode)
       .catch((err: unknown) => ({
@@ -204,8 +227,7 @@ export function CopilotPlaceOrderCard({
     if (wasProposalExecuted(proposalId)) return
     const runMode = unattendedOrderMode({
       defaultMode: actions.tradingMode,
-      paperConsent,
-      liveConsent,
+      oks: useTradeConsentStore.getState().oks,
       readOutside: readOutside !== false,
       accounts,
       market: order.market,
@@ -239,7 +261,12 @@ export function CopilotPlaceOrderCard({
                 type="button"
                 aria-pressed={mode === m}
                 disabled={state === 'placing'}
-                onClick={() => setMode(m)}
+                onClick={() => {
+                  setMode(m)
+                  // What was picked for the other account is not meant for
+                  // this one.
+                  setAllows('once')
+                }}
                 className={cn(
                   PICK,
                   'h-[26px] max-md:h-11 max-md:flex-1 max-md:rounded-[11px] max-md:text-[15px]',
@@ -336,11 +363,7 @@ export function CopilotPlaceOrderCard({
               <button
                 type="button"
                 className="shrink-0 cursor-pointer font-semibold text-foreground underline underline-offset-3"
-                onClick={() =>
-                  isLive
-                    ? setLiveAutoApprove(order.market, false)
-                    : setPaperAutoApprove(false)
-                }
+                onClick={() => takeBack(okFor(mode, order.market))}
               >
                 {t('copilot.turnOff')}
               </button>
@@ -359,21 +382,18 @@ export function CopilotPlaceOrderCard({
               {t('copilot.liveOrderWarning')}
             </p>
           )}
-          {agent ? null : paused[mode] ? (
+          {!agent && paused[mode] ? (
             <p className="mb-3 text-[13px] leading-snug text-pretty text-muted-foreground">
               {t('copilot.askPaused')}
             </p>
-          ) : (
-            <label className="mb-3 flex w-fit cursor-pointer items-center gap-2 text-[13px] text-muted-foreground">
-              <Checkbox
-                checked={dontAskAgain}
-                onCheckedChange={(v) => setDontAskAgain(v === true)}
-              />
-              {isLive
-                ? t('copilot.dontAskAgainLive', { market: venue })
-                : t('copilot.dontAskAgainPaper')}
-            </label>
-          )}
+          ) : null}
+          <OrderLasts
+            value={allows}
+            onChange={setAllows}
+            mode={mode}
+            venue={venue}
+            disabled={state === 'placing'}
+          />
           <div className="grid grid-cols-[auto_1fr] items-start gap-2">
             <Button
               variant="secondary"
@@ -389,6 +409,7 @@ export function CopilotPlaceOrderCard({
                   mode,
                   auto_approved: false,
                   grant_paused: paused[mode],
+                  allowed: 'once',
                 })
                 setOutcome({ success: false, error: t('copilot.dismissed') })
                 setState('done')
@@ -419,7 +440,7 @@ export function CopilotPlaceOrderCard({
                   ? t('terminal.trade.realMoneyOn', { venue })
                   : t('terminal.trade.noRealMoney'),
               })}
-              onConfirm={() => confirm(mode, { grantConsent: dontAskAgain })}
+              onConfirm={() => confirm(mode, { allows })}
               onDone={() => setState('done')}
             />
           </div>

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { standingOk } from '../orders/standing-ok'
 import { credentialsForMarket } from '../venues/credential-alias'
+import type { OrderMode, StandingOk } from '../orders/standing-ok'
 
 /**
  * Which account an assistant order goes to, and in which mode its card starts.
@@ -11,7 +13,6 @@ import { credentialsForMarket } from '../venues/credential-alias'
  * confirmed as paper to a live account.
  */
 
-type OrderMode = 'paper' | 'live'
 type Account = { market: string; mode: OrderMode }
 
 /**
@@ -58,22 +59,20 @@ export function startingOrderMode(
 /**
  * The mode an order may run in without asking, or null to wait for the person.
  *
- * "Don't ask again" is given for one mode, so it only covers an account of that
- * mode. Paper consent with a live account waits on the card like any other, and
- * so does every order once text from the web is in the conversation.
+ * What they allowed is for one mode, so it only covers an account of that mode:
+ * allowed on paper, with a live account, it waits on the card like any other.
+ * So does every order once text from the web is in the conversation, unless it
+ * was allowed by somebody who knew.
  */
 export function unattendedOrderMode(input: {
   defaultMode: OrderMode
-  paperConsent: boolean
-  liveConsent: boolean
+  oks: ReadonlyArray<StandingOk>
   readOutside: boolean
   accounts: Array<Account>
   market: string
 }): OrderMode | null {
-  const { defaultMode, accounts, market } = input
-  if (input.readOutside) return null
-  const consent =
-    defaultMode === 'paper' ? input.paperConsent : input.liveConsent
-  if (!consent) return null
+  const { defaultMode, oks, accounts, market } = input
+  const ok = standingOk(oks, defaultMode, market)
+  if (!ok || (input.readOutside && !ok.evenAfterWeb)) return null
   return accountForOrder(accounts, market, defaultMode) ? defaultMode : null
 }

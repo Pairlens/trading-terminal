@@ -214,6 +214,12 @@ const agent =
   ({ market, pair }: TappedConnector, mode: Mode) =>
     agentBuys(place, { ...asked, market, pair }, mode)
 
+/** The same one, when it was told that it need not ask. */
+const agentAlone =
+  (asked: Omit<Parameters<typeof agentBuys>[1], 'market' | 'pair'>) =>
+  ({ market, pair }: TappedConnector, mode: Mode) =>
+    agentBuys(place, { ...asked, market, pair }, mode, true)
+
 const bot: Ask['send'] = ({ market, pair }, mode) =>
   botBuys(place, { market, pair, price: WIRE_PRICE }, 0.01, account(mode).id)
 
@@ -290,6 +296,11 @@ const SPOT_ASKS: Array<Ask> = [
     says: [buy],
   },
   {
+    what: 'an outside agent that need not ask buys 0.01 BTC',
+    send: agentAlone({ side: 'buy', type: 'market', size: 0.01 }),
+    says: [buy],
+  },
+  {
     what: 'an outside agent offers 0.01 BTC at 61000',
     send: agent({ side: 'sell', type: 'limit', size: 0.01, price: 61000 }),
     says: [{ ...sell, type: 'limit', price: 61000 }],
@@ -348,6 +359,11 @@ const PERP_ASKS: Array<Ask> = [
   {
     what: 'an outside agent buys 0.01 BTC',
     send: agent({ side: 'buy', type: 'market', size: 0.01 }),
+    says: [buy],
+  },
+  {
+    what: 'an outside agent that need not ask buys 0.01 BTC',
+    send: agentAlone({ side: 'buy', type: 'market', size: 0.01 }),
     says: [buy],
   },
   { what: PERP_BOT, send: bot, says: [] },

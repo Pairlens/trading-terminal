@@ -213,7 +213,7 @@ export const FAQ: ReadonlyArray<FaqItem & { answer: string }> = [
   {
     question: 'Does it trade without asking?',
     answer:
-      "Only if you grant standing approval. Choose Don't ask again for practice orders or for live trades on one exchange. Revoke approval in Settings → Risk management. After the assistant reads the web, it asks before every order in that conversation.",
+      'Only if you let it. An order comes as a card, and there you pick: just this one, this session, today or always, for practice orders or for live trades on one exchange. Change it in Settings → Risk management. After the assistant reads the web, it asks again in that conversation.',
   },
   {
     question: 'Does Pairlens collect my prompts?',

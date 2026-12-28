@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { Lock, ShieldCheck, X } from 'lucide-react'
+import { Lock, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useIsMobile } from '@pairlens/ui'
-import { Switch } from '@pairlens/ui/components/ui/switch'
 
+import { OrdersAlone } from './orders-alone'
 import { RiskLimit } from './risk-limit'
 import {
   Choice,
@@ -15,7 +15,6 @@ import {
   SettingsButton,
   SettingsNote,
   SettingsPage,
-  SettingsRow,
   SettingsRows,
   SettingsTitle,
   TWO_UP,
@@ -25,9 +24,9 @@ import { OrderButton } from '@/components/terminal/order-button/order-button'
 import { usePortfolioValue } from '@/hooks/use-portfolio-value'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { track } from '@/lib/analytics-events'
+import { giveOk } from '@/lib/orders/standing-ok'
 import { windowLeft } from '@/lib/risk/window-left'
 import { TRADE_CONFIRM_MODES, tradeHoldMs } from '@/lib/settings/trade-confirm'
-import { CREDENTIAL_SCHEMAS } from '@/stores/credentials-store'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
 import { useTradeConsentStore } from '@/stores/trade-consent-store'
 
@@ -223,16 +222,10 @@ function OrderConfirmation() {
   )
 }
 
-/**
- * The assistant's standing "don't ask again" grants, revocable here outside
- * the chat that created them.
- */
+/** What the assistant may order without a tap, given here or on a card. */
 function AiTradePermissions() {
   const { t } = useTranslation()
-  const paper = useTradeConsentStore((s) => s.paper)
-  const liveMarkets = useTradeConsentStore((s) => s.liveMarkets)
-  const setPaperAutoApprove = useTradeConsentStore((s) => s.setPaperAutoApprove)
-  const setLiveAutoApprove = useTradeConsentStore((s) => s.setLiveAutoApprove)
+  const { oks, allow, takeBack } = useTradeConsentStore()
 
   return (
     <SettingsBlock
@@ -240,45 +233,18 @@ function AiTradePermissions() {
       description={t('settings.risk.aiPermissionsDescription')}
     >
       <SettingsRows>
-        <SettingsRow
-          title={t('settings.risk.aiPaperAuto')}
-          description={t('settings.risk.aiPaperAutoDescription')}
-          labelFor="ai-paper-auto"
-        >
-          <Switch
-            id="ai-paper-auto"
-            checked={paper}
-            onCheckedChange={setPaperAutoApprove}
-          />
-        </SettingsRow>
-        <SettingsRow
-          title={t('settings.risk.aiLiveAuto')}
-          description={
-            liveMarkets.length === 0
-              ? t('settings.risk.aiLiveAutoEmpty')
-              : t('settings.risk.aiLiveAutoDescription')
-          }
-          below={
-            liveMarkets.length > 0 ? (
-              <ul className="mt-2.5 flex flex-wrap gap-1.5">
-                {liveMarkets.map((market) => (
-                  <li key={market}>
-                    <button
-                      type="button"
-                      aria-label={t('settings.risk.aiLiveAutoRevoke', {
-                        market: CREDENTIAL_SCHEMAS[market]?.label ?? market,
-                      })}
-                      onClick={() => setLiveAutoApprove(market, false)}
-                      className="flex h-9 cursor-pointer items-center gap-2 rounded-chip bg-card pr-2.5 pl-3 text-sm font-semibold transition-colors outline-hidden hover:bg-key focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {CREDENTIAL_SCHEMAS[market]?.label ?? market}
-                      <X aria-hidden className="size-4 text-muted-foreground" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null
-          }
+        <OrdersAlone
+          oks={oks}
+          onTakeBack={takeBack}
+          onAllow={async (what, lasts) => {
+            // The password is asked for with each of its orders.
+            const ok = await giveOk(what, lasts, {
+              password: false,
+              evenAfterWeb: false,
+            })
+            if (ok) allow(ok)
+            return ok !== null
+          }}
         />
       </SettingsRows>
     </SettingsBlock>

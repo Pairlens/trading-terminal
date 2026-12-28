@@ -725,14 +725,8 @@
       "confirmClick": "Single click",
       "confirmClickDescription": "The first click submits. Nothing stands between a misclick and a real order.",
       "confirmGestureNote": "Risk limits are enforced either way. This changes the gesture, not the guardrails.",
-      "aiPermissions": "AI trade permissions",
-      "aiPermissionsDescription": "What the AI assistant may do without asking. Orders outside these grants always require your confirmation on a card in the chat, and every order, auto-approved or not, is enforced against the risk limits above. These grants pause in a conversation where the assistant has read the web.",
-      "aiPaperAuto": "Auto-approve paper trades",
-      "aiPaperAutoDescription": "Simulated funds only. The assistant places paper orders without a confirmation card.",
-      "aiLiveAuto": "Auto-approve live trades",
-      "aiLiveAutoEmpty": "No exchanges granted: every live trade requires your confirmation. Grant an exchange from an order card with “Don’t ask again”.",
-      "aiLiveAutoDescription": "Real funds. The assistant places live orders on these exchanges without a confirmation card:",
-      "aiLiveAutoRevoke": "Revoke {{market}}",
+      "aiPermissions": "What the assistant may order",
+      "aiPermissionsDescription": "The assistant asks you with a card in the chat before each order. You can let it go ahead without asking, on paper or on one exchange. The risk limits above count for every order. When it has read the web, it asks again in that conversation.",
       "stopsAll": "All orders stop here",
       "stopsBuys": "Buy orders stop here",
       "warnsHere": "You get a warning here",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "Paper order placed",
     "orderPlaced": "Order placed",
-    "autoApprovedNote": "Auto-approved ({{mode}} · don’t-ask-again is on)",
+    "autoApprovedNote": "Went out without asking, as you allowed ({{mode}})",
     "turnOff": "Turn off",
-    "autoApproving": "Auto-approving {{mode}} order…",
+    "autoApproving": "Sending your {{mode}} order…",
     "liveOrderWarning": "Live order: real funds, enforced against your risk limits.",
-    "dontAskAgainPaper": "Don’t ask again for paper trades",
-    "dontAskAgainLive": "Don’t ask again for live trades on {{market}}",
     "confirmMode": "Confirm {{mode}}",
     "holdToConfirm": "Press & hold to confirm",
     "dismissed": "Dismissed",
@@ -1500,7 +1492,7 @@
       "plan": "It counts against your ChatGPT plan. OpenAI does not tell other apps how much of the plan is left.",
       "searches": "Web searches are billed on top."
     },
-    "askPaused": "“Don’t ask again” is paused here. The assistant read the web in this conversation, and a page can try to steer it."
+    "askPaused": "The assistant read the web in this conversation, and a page can try to steer it, so it asks you again. What you allow here counts anyway."
   },
   "chart": {
     "quickMeasure": {
@@ -9706,6 +9698,7 @@
   "agents": {
     "connected": "{{name}} is connected",
     "started": "{{name}} is using Pairlens",
+    "startedAlone": "{{name}} is using Pairlens, and may place orders without asking",
     "whatItMayDo": "What it may do",
     "app": {
       "other": "Another agent"
@@ -9719,8 +9712,8 @@
       "screenDescription": "Open charts and pages, add indicators and lines, arrange panels and change your watchlist.",
       "build": "Build for you",
       "buildDescription": "Write and backtest indicators and strategies, and make bots, workflows and alerts. A new bot is on paper and switched off, and it can read the bots you have.",
-      "orders": "Ask you for orders",
-      "ordersDescription": "It prepares an order or a cancellation, and you hold the button or say no."
+      "orders": "Place orders",
+      "ordersDescription": "It prepares an order or a cancellation and asks you first, unless you let it go ahead by itself. You can do that on its card, or here once it is switched on."
     },
     "order": {
       "asks": "{{name}} asks for your OK",
@@ -9728,6 +9721,13 @@
       "more_other": "{{count}} more",
       "lookInPairlens": "It wants to place or cancel an order. Nothing is sent until you hold the button in Pairlens.",
       "tooLate": "This was asked too long ago. Let the agent ask again."
+    },
+    "alone": {
+      "placed": "{{name}} placed an order",
+      "cancelled": "{{name}} cancelled an order",
+      "refused": "{{name}} tried an order, and it was refused",
+      "stop": "Ask me again",
+      "stopped": "{{name}} asks you before every order again"
     },
     "setup": {
       "title": "Give this to {{name}}",
@@ -9740,7 +9740,7 @@
     },
     "settings": {
       "title": "Let your AI agent use Pairlens",
-      "description": "Claude Code, Codex and other agents on this computer can read live markets, draw on your chart and prepare orders here. You choose what each one may do.",
+      "description": "Claude Code, Codex and other agents on this computer can read live markets, draw on your chart and place orders here. You choose what each one may do.",
       "switch": "Let agents in",
       "switchDescription": "Off closes the door for all of them. They stay on this list.",
       "yours": "Your agents",
@@ -9757,8 +9757,32 @@
       "portTaken": "Another program is using port {{port}}, so your agents cannot get in. Close that program, or take another port and set up each agent again.",
       "otherPort": "Take another port",
       "broken": "Pairlens could not open the door for agents. Restart the app and try again.",
-      "sayTitle": "It asks. You decide.",
-      "say": "An agent can never send an order by itself. It asks, and you hold the button or say no. Your risk limits apply either way, and it cannot see your keys. What it reads here goes to the company behind its AI, like everything else you show it."
+      "sayTitle": "You decide how far it goes.",
+      "say": "An agent asks you before every order. If you want it to trade by itself, you can allow that for this session, for today or for good, on paper or on one exchange, and take it back at any time. Your risk limits apply either way, and it cannot see your keys. What it reads here goes to the company behind its AI, like everything else you show it."
     }
+  },
+  "standingOk": {
+    "title": "Orders without asking you",
+    "allow": "Allow",
+    "once": "Just this one",
+    "session": "This session",
+    "today": "Today",
+    "always": "Always",
+    "asks": "Asks me",
+    "asksEachTime": "It asks you before each order.",
+    "paperAccounts": "Paper accounts",
+    "liveAccount": "{{venue}}, with real money",
+    "paperSession": "Until you close Pairlens, its orders on your paper accounts go out without asking you.",
+    "paperToday": "Until midnight, its orders on your paper accounts go out without asking you.",
+    "paperAlways": "From now on, its orders on your paper accounts go out without asking you.",
+    "liveSession": "Until you close Pairlens, its orders on your live {{venue}} account go out without asking you.",
+    "liveToday": "Until midnight, its orders on your live {{venue}} account go out without asking you.",
+    "liveAlways": "From now on, its orders on your live {{venue}} account go out without asking you.",
+    "careful": "That is real money. Your risk limits still count, but an AI can be wrong, and a page it reads can trick it.",
+    "takeBack": "You can take this back in Settings at any time.",
+    "allowOn": "Allow on {{venue}}",
+    "allowed": "Allowed",
+    "hold": "Hold to allow it",
+    "notGiven": "Not allowed, and nothing was sent. “Before you trade” and your password come first."
   }
 }

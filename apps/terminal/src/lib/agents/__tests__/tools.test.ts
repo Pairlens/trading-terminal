@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import { z } from 'zod'
 
+import { connectAgent, letTradeAlone } from '../connected'
 import { NOT_OFFERED, PERMITS, permitOf, toolsFor } from '../permits'
 import { agentInstructions, callAgentTool, listAgentTools } from '../tools'
 import type { AgentHost } from '../tools'
@@ -10,28 +11,57 @@ import type { ConnectedAgent } from '../connected'
 import type { Permit } from '../permits'
 import type { AssistantDeps } from '@/lib/assistant-core/tool-deps'
 import type { AssistantAction } from '@/lib/assistant-core/types'
+import type { OrderMode, StandingOk } from '@/lib/orders/standing-ok'
 import type { ExchangeCredential } from '@/stores/credentials-store'
+import type { OrderEvent } from '@/stores/order-events-store'
 import { putScreenshot } from '@/lib/assistant-core/screenshot-store'
 import { AssistantSurfaceRegistry } from '@/lib/assistant-core/surface-registry'
 import { buildAssistantToolSet } from '@/lib/assistant-core/tools'
 import { agentOrder, sendAgentOrder } from '@/lib/agents/orders'
+import { LEGAL_ACK_KEY, LEGAL_VERSION } from '@/lib/onboarding-state'
+import { okFor } from '@/lib/orders/standing-ok'
+import { COUNTRY_KEY } from '@/lib/region-settings'
 import { setLockEnabled } from '@/lib/security/lock-config'
 import { lockNow, unlockNow } from '@/lib/security/lock-store'
+import { installBrowserGlobals } from '@/lib/security/vault/__tests__/test-globals'
 import { useAgentOrdersStore } from '@/stores/agent-orders-store'
 import { useCredentialsStore } from '@/stores/credentials-store'
+import { upsertOrderEvent } from '@/stores/order-events-store'
 import { useTradeConsentStore } from '@/stores/trade-consent-store'
+
+installBrowserGlobals()
 
 const EVERYTHING = [...PERMITS]
 
+const beforeYouTrade = () => {
+  localStorage.setItem(COUNTRY_KEY, 'ES')
+  localStorage.setItem(
+    LEGAL_ACK_KEY,
+    JSON.stringify({ version: LEGAL_VERSION, at: '2026-12-28T00:00:00Z' }),
+  )
+}
+
 let made = 0
-const agent = (may: ReadonlyArray<Permit>): ConnectedAgent => ({
+const agent = (
+  may: ReadonlyArray<Permit>,
+  alone: Array<StandingOk> = [],
+): ConnectedAgent => ({
   // One each, because calls are counted per agent.
   id: `agent-${++made}`,
   name: 'Claude Code',
   app: 'claude-code',
   hash: '0'.repeat(64),
   may: PERMITS.filter((permit) => permit === 'look' || may.includes(permit)),
+  alone,
   since: 0,
+})
+
+const allowed = (mode: OrderMode, market = 'okx'): StandingOk => ({
+  ...okFor(mode, market),
+  lasts: 'always',
+  until: null,
+  run: null,
+  evenAfterWeb: true,
 })
 
 type Chart = {
@@ -57,8 +87,19 @@ function terminal(chart: Chart | null = null) {
     navigate: () => {},
     registry,
   } as unknown as AssistantDeps
+  const sent: Array<unknown> = []
   const host: AgentHost = {
     deps,
+    trade: {
+      placeOrder: (order, mode) => {
+        sent.push([mode, order.market, order.side, order.size])
+        return Promise.resolve({ success: true, orderId: '88' })
+      },
+      cancelOrder: ({ orderId }) => {
+        sent.push(['cancel', orderId])
+        return Promise.resolve({ success: true })
+      },
+    },
     perform: (tool, input, toolCallId) => {
       performed.push([tool, input])
       if (tool === 'take_screenshot') {
@@ -68,7 +109,7 @@ function terminal(chart: Chart | null = null) {
   }
   const publish = (actions: Array<AssistantAction>) =>
     registry.register({ id: 'board', getActions: () => actions })
-  return { host, performed, publish, registry }
+  return { host, performed, publish, registry, sent }
 }
 
 const action = (
@@ -156,8 +197,21 @@ describe('who gets which tool', () => {
   })
 
   test('the instructions fit in what Claude Code keeps', () => {
-    expect(agentInstructions(EVERYTHING).length).toBeLessThan(2048)
-    expect(agentInstructions(['look'])).toContain('cannot place orders')
+    beforeYouTrade()
+    const busy = agent(EVERYTHING, [
+      allowed('paper'),
+      ...['okx', 'kraken', 'binance-futures', 'coinbase'].map((market) =>
+        allowed('live', market),
+      ),
+    ])
+    const words = agentInstructions(busy)
+    expect(words).toContain('live on binance-futures (until the user takes')
+    expect(words.length).toBeLessThan(2048)
+    expect(agentInstructions(agent(['look']))).toContain('cannot place orders')
+    // It keeps what it was allowed, for when it may place orders again.
+    expect(agentInstructions(agent(['look'], [allowed('live')]))).toContain(
+      'cannot place orders',
+    )
   })
 })
 
@@ -339,6 +393,7 @@ describe('an order', () => {
   }
 
   beforeEach(() => {
+    beforeYouTrade()
     useAgentOrdersStore.setState({ orders: [] })
     useCredentialsStore.setState({ credentials: [account] })
   })
@@ -384,16 +439,17 @@ describe('an order', () => {
     })
   })
 
-  test('waits even when nobody has to be asked in the assistant, and goes when the agent hangs up', async () => {
-    useTradeConsentStore.setState({ paper: true, liveMarkets: ['okx'] })
+  test('waits when only the assistant need not ask, and goes when the agent hangs up', async () => {
+    useTradeConsentStore.setState({ oks: [allowed('paper'), allowed('live')] })
     try {
       const control = new AbortController()
       const who = agent(['orders'])
+      const { host, sent } = terminal()
       const answer = callAgentTool(
         who,
         'place_order',
-        buy,
-        terminal().host,
+        { ...buy, account: 'paper' },
+        host,
         control.signal,
       )
       const { id } = await waiting()
@@ -401,8 +457,9 @@ describe('an order', () => {
       control.abort()
       await answer
       expect(agentOrder(who.id, id)?.state).toBe('withdrawn')
+      expect(sent).toEqual([])
     } finally {
-      useTradeConsentStore.setState({ paper: false, liveMarkets: [] })
+      useTradeConsentStore.setState({ oks: [] })
     }
   })
 
@@ -428,5 +485,142 @@ describe('an order', () => {
     )
     expect(answer.isError).toBe(true)
     expect(useAgentOrdersStore.getState().orders).toEqual([])
+  })
+
+  describe('from an agent that need not ask', () => {
+    const real = { ...account, id: 'real', mode: 'live' } as ExchangeCredential
+    /** Until there is a card, then nobody answers it. */
+    const askedAbout = async (
+      who: ConnectedAgent,
+      input: Record<string, unknown>,
+      tool = 'place_order',
+    ) => {
+      const { host, sent } = terminal()
+      const control = new AbortController()
+      const answer = callAgentTool(who, tool, input, host, control.signal)
+      const card = await waiting()
+      expect(sent).toEqual([])
+      expect(card.shown).toBe(true)
+      control.abort()
+      const said = (await answer)?.content[0]
+      return said?.type === 'text' ? said.text : ''
+    }
+
+    beforeEach(() =>
+      useCredentialsStore.setState({ credentials: [account, real] }),
+    )
+
+    test('leaves at once, on the account it names', async () => {
+      const { host, sent } = terminal()
+      const who = agent(['orders'], [allowed('live')])
+      const answer = await call(who, host, 'place_order', {
+        ...buy,
+        account: 'live',
+      })
+      expect(sent).toEqual([['live', 'okx', 'buy', 0.01]])
+      expect(answer.read()).toMatchObject({
+        status: 'placed',
+        mode: 'live',
+        orderId: '88',
+      })
+      expect(answer.words).toContain('without a tap')
+      const [order] = useAgentOrdersStore.getState().orders
+      expect(order).toMatchObject({ allowed: 'always', shown: false })
+    })
+
+    test('waits for everything else', async () => {
+      const live = [allowed('live')]
+      await askedAbout(agent(['orders'], live), { ...buy, account: 'paper' })
+      await askedAbout(agent(['orders'], [allowed('paper')]), {
+        ...buy,
+        account: 'live',
+      })
+      await askedAbout(agent(['orders'], [allowed('live', 'kraken')]), {
+        ...buy,
+        account: 'live',
+      })
+      await askedAbout(
+        agent(['orders'], [{ ...allowed('live'), lasts: 'today', until: 1 }]),
+        { ...buy, account: 'live' },
+      )
+    })
+
+    test('waits when it does not say which account, and hears why', async () => {
+      const words = await askedAbout(agent(['orders'], [allowed('live')]), buy)
+      expect(words).toContain('did not say which account')
+    })
+
+    test('hears what they allowed on the card it waited for', async () => {
+      const { host, sent } = terminal()
+      const { name, app, hash } = agent([])
+      const who = connectAgent({ name, app, hash }, EVERYTHING)
+      const answer = callAgentTool(who, 'place_order', buy, host)
+      const card = await waiting()
+      letTradeAlone(who.id, allowed('live'))
+      await sendAgentOrder(card.id, 'live', () =>
+        host.trade.placeOrder(buy as never, 'live'),
+      )
+      const said = (await answer)?.content[0]
+      expect(sent).toHaveLength(1)
+      expect(said?.type === 'text' ? JSON.parse(said.text) : {}).toMatchObject({
+        status: 'placed',
+        ordersWithoutAsking: [{ accounts: 'live on okx' }],
+      })
+    })
+
+    test('waits for somebody who has not finished "Before you trade"', async () => {
+      localStorage.removeItem(LEGAL_ACK_KEY)
+      const who = agent(['orders'], [allowed('live')])
+      expect(agentInstructions(who)).not.toContain('Without asking you may')
+      const words = await askedAbout(who, { ...buy, account: 'live' })
+      expect(words).toContain('Before you trade')
+    })
+
+    test('is not asked for on an account that is not there', async () => {
+      useCredentialsStore.setState({ credentials: [account] })
+      const { host, sent } = terminal()
+      const who = agent(['orders'], [allowed('live')])
+      const answer = await call(who, host, 'place_order', {
+        ...buy,
+        account: 'live',
+      })
+      expect(answer.isError).toBe(true)
+      expect(answer.words).toContain('no live account')
+      expect(sent).toEqual([])
+    })
+
+    test('is taken back like it was placed', async () => {
+      const resting = { orderId: '5', market: 'okx', pair: 'BTC-USDT' }
+      upsertOrderEvent({ ...resting, mode: 'live' } as OrderEvent)
+      const { host, sent } = terminal()
+      const who = agent(['orders'], [allowed('live')])
+      const answer = await call(who, host, 'cancel_order', resting)
+      expect(sent).toEqual([['cancel', '5']])
+      expect(answer.read().status).toBe('cancelled')
+
+      // Nobody here knows this one, or it is on paper.
+      await askedAbout(who, { ...resting, orderId: '6' }, 'cancel_order')
+      upsertOrderEvent({
+        ...resting,
+        orderId: '7',
+        mode: 'paper',
+      } as OrderEvent)
+      await askedAbout(who, { ...resting, orderId: '7' }, 'cancel_order')
+    })
+
+    test('reads what it may do, and not what the assistant may', async () => {
+      useTradeConsentStore.setState({ oks: [allowed('live', 'kraken')] })
+      const { host } = terminal()
+      const may: Array<Permit> = ['accounts', 'orders']
+      const read = async (who: ConnectedAgent) =>
+        (await call(who, host, 'get_account_settings')).read()
+      const settings = await read(agent(may, [allowed('live')]))
+      expect(settings.ordersWithoutAsking).toEqual([
+        { accounts: 'live on okx', until: 'the user takes it back' },
+      ])
+      expect(settings).not.toHaveProperty('autoApproval')
+      expect((await read(agent(may))).ordersWithoutAsking).toEqual([])
+      useTradeConsentStore.setState({ oks: [] })
+    })
   })
 })

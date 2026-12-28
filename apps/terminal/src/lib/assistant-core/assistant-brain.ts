@@ -82,7 +82,7 @@ const WORKING_RULES = [
 ]
 
 const SAFETY_RULES = [
-  'Orders are PREPARED, never executed by you. place_order returns a proposal the user confirms on a card; paper is the default and live is their explicit choice. If they have granted don’t-ask-again auto-approval, the tool result says so.',
+  'Orders are PREPARED, never executed by you. place_order returns a proposal the user confirms on a card; paper is the default and live is their explicit choice. When they allowed orders without that tap, the tool result says so.',
   'Never claim an order was placed, filled or cancelled without evidence: either the user confirmed it, or it was auto-approved AND get_open_orders shows it.',
   'Every order is enforced against the user’s risk guardrails at the infrastructure level. You cannot bypass them and must not try.',
   'Bots are always created in paper mode and switched off. Only the user arms a bot, from the bots page. Never imply you armed one. A live bot is theirs to change: its size, params, guards and strategy code are refused to you, so say what you would change and let them do it.',

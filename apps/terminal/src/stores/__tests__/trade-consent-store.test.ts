@@ -6,6 +6,10 @@ import {
   useTradeConsentStore,
   wasProposalExecuted,
 } from '../trade-consent-store'
+import { LEGAL_ACK_KEY, LEGAL_VERSION } from '@/lib/onboarding-state'
+import { okFor } from '@/lib/orders/standing-ok'
+import { COUNTRY_KEY } from '@/lib/region-settings'
+import { emitWrite } from '@/lib/sync/sync-channel'
 
 // Minimal localStorage backing. The store reads it defensively at import time
 // (falls back to defaults when absent), so installing after imports is safe.
@@ -27,55 +31,66 @@ if (typeof globalThis.localStorage === 'undefined') {
   }
 }
 
+const KEY = 'pairlens:copilot:trade-consent'
+const always = {
+  lasts: 'always',
+  until: null,
+  run: null,
+  evenAfterWeb: false,
+} as const
+const onOkx = { ...okFor('live', 'OKX'), ...always }
+const onPaper = { ...okFor('paper', ''), ...always }
+const store = () => useTradeConsentStore.getState()
+const written = () => JSON.parse(localStorage.getItem(KEY) ?? 'null')
+
 beforeEach(() => {
   localStorage.clear()
-  useTradeConsentStore.setState({ paper: false, liveMarkets: [] })
+  localStorage.setItem(COUNTRY_KEY, 'ES')
+  localStorage.setItem(
+    LEGAL_ACK_KEY,
+    JSON.stringify({ version: LEGAL_VERSION, at: '2026-12-28T00:00:00.000Z' }),
+  )
+  useTradeConsentStore.setState({ oks: [] })
 })
 
-describe('trade consent scopes', () => {
-  it('defaults to no standing consent', () => {
-    const s = useTradeConsentStore.getState()
-    expect(s.isAutoApproved('paper', 'okx')).toBe(false)
-    expect(s.isAutoApproved('live', 'okx')).toBe(false)
+describe('what the assistant may order without a tap', () => {
+  it('is nothing to begin with', () => {
+    expect(store().covers('paper', 'okx')).toBeUndefined()
+    expect(store().covers('live', 'okx')).toBeUndefined()
   })
 
-  it('paper consent is global, live consent is per market', () => {
-    useTradeConsentStore.getState().setPaperAutoApprove(true)
-    let s = useTradeConsentStore.getState()
-    expect(s.isAutoApproved('paper', 'okx')).toBe(true)
-    expect(s.isAutoApproved('paper', 'binance')).toBe(true)
-    expect(s.isAutoApproved('live', 'okx')).toBe(false)
+  it('is kept, and taken back', () => {
+    store().allow(onPaper)
+    store().allow(onOkx)
+    expect(store().covers('paper', 'binance')).toBeDefined()
+    expect(store().covers('live', 'okx')).toBeDefined()
+    expect(store().covers('live', 'binance')).toBeUndefined()
+    expect(written()).toEqual({ oks: [onPaper, onOkx] })
 
-    useTradeConsentStore.getState().setLiveAutoApprove('OKX', true)
-    s = useTradeConsentStore.getState()
-    expect(s.isAutoApproved('live', 'okx')).toBe(true)
-    expect(s.isAutoApproved('live', 'OKX')).toBe(true)
-    expect(s.isAutoApproved('live', 'binance')).toBe(false)
+    store().takeBack(okFor('live', 'okx'))
+    expect(store().covers('live', 'okx')).toBeUndefined()
+    expect(written()).toEqual({ oks: [onPaper] })
   })
 
-  it('consent is revocable and persisted', () => {
-    const s = useTradeConsentStore.getState()
-    s.setPaperAutoApprove(true)
-    s.setLiveAutoApprove('okx', true)
-    expect(
-      JSON.parse(localStorage.getItem('pairlens:copilot:trade-consent') ?? ''),
-    ).toEqual({ paper: true, liveMarkets: ['okx'] })
-
-    useTradeConsentStore.getState().setLiveAutoApprove('okx', false)
-    useTradeConsentStore.getState().setPaperAutoApprove(false)
-    const after = useTradeConsentStore.getState()
-    expect(after.isAutoApproved('paper', 'okx')).toBe(false)
-    expect(after.isAutoApproved('live', 'okx')).toBe(false)
-    expect(
-      JSON.parse(localStorage.getItem('pairlens:copilot:trade-consent') ?? ''),
-    ).toEqual({ paper: false, liveMarkets: [] })
+  it('starts from what another window wrote', () => {
+    localStorage.setItem(KEY, JSON.stringify({ oks: [onOkx] }))
+    store().allow(onPaper)
+    expect(written()).toEqual({ oks: [onOkx, onPaper] })
   })
 
-  it('deduplicates repeated live grants', () => {
-    const s = useTradeConsentStore.getState()
-    s.setLiveAutoApprove('okx', true)
-    useTradeConsentStore.getState().setLiveAutoApprove('okx', true)
-    expect(useTradeConsentStore.getState().liveMarkets).toEqual(['okx'])
+  it('follows another window at once', () => {
+    store().allow(onOkx)
+    emitWrite('copilot:trade-consent', { oks: [] })
+    expect(store().covers('live', 'okx')).toBeUndefined()
+  })
+
+  it('keeps what was allowed up to 0.13, which was always', () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ paper: true, liveMarkets: ['okx', 7] }),
+    )
+    store().takeBack(okFor('live', 'kraken'))
+    expect(store().oks).toEqual([onPaper, onOkx])
   })
 })
 

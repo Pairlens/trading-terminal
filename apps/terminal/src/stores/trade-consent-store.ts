@@ -2,98 +2,87 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { create } from 'zustand'
 
+import type { OkFor, OrderMode, StandingOk } from '@/lib/orders/standing-ok'
+import {
+  okFor,
+  readOks,
+  standingOk,
+  withOk,
+  withoutOk,
+} from '@/lib/orders/standing-ok'
+import { createSyncedSetting } from '@/lib/settings/synced-setting'
+import { STORAGE_PREFIX } from '@/lib/storage-prefix'
+
 // ---------------------------------------------------------------------------
-// Trade auto-approval consent — the copilot's "don't ask again" permissions.
+// What the assistant may order without a tap.
 //
-// Every copilot order proposal renders a confirmation card. This store holds
-// the user's standing consent to skip that confirmation, Claude-style:
-//   • paper trades: one global opt-in (simulated funds)
-//   • live trades:  per-market opt-in (real funds — deliberately narrower)
-//
-// Consent only short-circuits the card's confirm CLICK. The order still goes
-// through the risk-guarded MarketDataProvider.placeOrder — guardrails are
-// enforced regardless of consent, and consent is revocable from the card.
+// Every order it proposes renders a confirmation card. This store holds what
+// the user allowed it to send without one (`lib/orders/standing-ok.ts`), and
+// for how long. It only stands in for the tap on the card: the order still
+// goes through the risk-guarded MarketDataProvider.placeOrder. Taken back on
+// the card or in Settings, in every window at once.
 //
 // The executed-proposal ledger guards against replay: chat history is
 // persisted and re-rendered, so an auto-approving card must never re-execute
 // a proposal it (or a previous session) already executed.
 // ---------------------------------------------------------------------------
 
-const CONSENT_KEY = 'pairlens:copilot:trade-consent'
-const EXECUTED_KEY = 'pairlens:copilot:executed-proposals'
+const EXECUTED_KEY = `${STORAGE_PREFIX}copilot:executed-proposals`
 const EXECUTED_CAP = 200
 
 /** How long a proposal stays auto-executable after the tool created it. */
 export const PROPOSAL_FRESHNESS_MS = 3 * 60_000
 
-export type TradeAutoApproval = {
-  paper: boolean
-  /** Market ids (lowercase) the user auto-approves LIVE orders on. */
-  liveMarkets: Array<string>
+const stored = createSyncedSetting<unknown>('copilot:trade-consent', null)
+
+/** Up to 0.13 there was only "always": `{ paper, liveMarkets }`. */
+function readBefore(value: Record<string, unknown>): Array<StandingOk> {
+  const always = {
+    lasts: 'always',
+    until: null,
+    run: null,
+    evenAfterWeb: false,
+  } as const
+  const markets = Array.isArray(value.liveMarkets) ? value.liveMarkets : []
+  return [
+    ...(value.paper === true ? [{ ...okFor('paper', ''), ...always }] : []),
+    ...markets
+      .filter((market): market is string => typeof market === 'string')
+      .map((market) => ({ ...okFor('live', market), ...always })),
+  ]
 }
 
-type PersistedConsent = TradeAutoApproval
+function read(value: unknown): Array<StandingOk> {
+  if (typeof value !== 'object' || value === null) return []
+  return 'oks' in value
+    ? readOks(value.oks)
+    : readBefore(value as Record<string, unknown>)
+}
 
-function loadConsent(): PersistedConsent {
-  try {
-    const raw = localStorage.getItem(CONSENT_KEY)
-    if (!raw) return { paper: false, liveMarkets: [] }
-    const parsed = JSON.parse(raw) as Partial<PersistedConsent>
-    return {
-      paper: parsed.paper === true,
-      liveMarkets: Array.isArray(parsed.liveMarkets)
-        ? parsed.liveMarkets.filter((m): m is string => typeof m === 'string')
-        : [],
-    }
-  } catch {
-    return { paper: false, liveMarkets: [] }
+type TradeConsentStore = {
+  oks: Array<StandingOk>
+  allow: (ok: StandingOk) => void
+  takeBack: (what: OkFor) => void
+  /** What lets this order go without a tap, or nothing. */
+  covers: (mode: OrderMode, market: string) => StandingOk | undefined
+}
+
+export const useTradeConsentStore = create<TradeConsentStore>((set, get) => {
+  /** Reads first: another window may have changed it since. */
+  const change = (edit: (now: Array<StandingOk>) => Array<StandingOk>) => {
+    const oks = edit(read(stored.get()))
+    set({ oks })
+    stored.set({ oks })
   }
-}
-
-function saveConsent(consent: PersistedConsent): void {
-  try {
-    localStorage.setItem(CONSENT_KEY, JSON.stringify(consent))
-  } catch {
-    // Persistence is best-effort
+  return {
+    oks: read(stored.get()),
+    allow: (ok) => change((now) => withOk(now, ok)),
+    takeBack: (what) => change((now) => withoutOk(now, what)),
+    covers: (mode, market) => standingOk(get().oks, mode, market),
   }
-}
+})
 
-type TradeConsentStore = TradeAutoApproval & {
-  setPaperAutoApprove: (enabled: boolean) => void
-  setLiveAutoApprove: (market: string, enabled: boolean) => void
-  /** Does standing consent cover this order? */
-  isAutoApproved: (mode: 'paper' | 'live', market: string) => boolean
-}
-
-export const useTradeConsentStore = create<TradeConsentStore>((set, get) => ({
-  ...loadConsent(),
-
-  setPaperAutoApprove(enabled) {
-    set({ paper: enabled })
-    const s = get()
-    saveConsent({ paper: s.paper, liveMarkets: s.liveMarkets })
-  },
-
-  setLiveAutoApprove(market, enabled) {
-    const id = market.toLowerCase()
-    const current = get().liveMarkets
-    const next = enabled
-      ? current.includes(id)
-        ? current
-        : [...current, id]
-      : current.filter((m) => m !== id)
-    set({ liveMarkets: next })
-    const s = get()
-    saveConsent({ paper: s.paper, liveMarkets: s.liveMarkets })
-  },
-
-  isAutoApproved(mode, market) {
-    const s = get()
-    return mode === 'paper'
-      ? s.paper
-      : s.liveMarkets.includes(market.toLowerCase())
-  },
-}))
+stored.subscribe((value) => useTradeConsentStore.setState({ oks: read(value) }))
 
 // ---------------------------------------------------------------------------
 // Executed-proposal replay guard (module-level, localStorage-backed ring)
