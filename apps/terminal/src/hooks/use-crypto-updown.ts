@@ -46,6 +46,7 @@ import {
   pickUpDownSpotVenue,
   spotVenueFor,
 } from '@/lib/predictions/updown-spot-venue'
+import { eventsIn } from '@/lib/predictions/venue-events'
 import { getCountrySetting } from '@/lib/region-settings'
 import { useMarketData } from '@/lib/market-data-provider'
 import { usePairlens } from '@/lib/pairlens-provider'
@@ -94,7 +95,7 @@ export function useCryptoUpDownWindows(venues: Array<PredictionVenue>) {
             return {
               market,
               label,
-              events: Array.isArray(response?.events) ? response.events : [],
+              events: eventsIn(response),
               error: null,
               desktopOnly: false,
             }

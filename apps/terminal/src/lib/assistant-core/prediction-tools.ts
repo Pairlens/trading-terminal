@@ -36,6 +36,7 @@ import type {
 import type { VenuePlugin } from '@/lib/venues/venue-plugins'
 import type { AssistantDeps } from './tool-deps'
 import { predictionPluginsFor } from '@/lib/venues/venue-plugins'
+import { eventsIn } from '@/lib/predictions/venue-events'
 import { getCountrySetting } from '@/lib/region-settings'
 import {
   TOOL_RUNNERS,
@@ -124,7 +125,7 @@ async function askVenue(
     return {
       venue: venue.market,
       label: venue.label,
-      events: Array.isArray(response?.events) ? response.events : [],
+      events: eventsIn(response),
       error: null,
       desktopOnly: false,
     }

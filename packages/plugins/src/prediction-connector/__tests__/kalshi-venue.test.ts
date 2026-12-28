@@ -641,6 +641,22 @@ describe('kalshi cold-open merge', () => {
     ])
   })
 
+  it('takes an event once, however many categories list it', () => {
+    // SpaceX launches stood on the board three times on 2026-12-27, and the
+    // board kept the copies on screen whatever category was picked after that.
+    const spacex = entry('Science', 1, 80_000)
+    const pages = [
+      [spacex, entry('Companies', 1, 100)],
+      [spacex, entry('Financials', 1, 300)],
+      [spacex],
+    ]
+    expect(interleavePages(pages, 10).map((e) => e['event_ticker'])).toEqual([
+      'Science-1',
+      'Financials-1',
+      'Companies-1',
+    ])
+  })
+
   it('honours the limit and tolerates empty pages', () => {
     const pages = [[], [entry('World', 1, 5)], []]
     expect(interleavePages(pages, 10)).toHaveLength(1)
@@ -668,9 +684,14 @@ describe('kalshi cold-open browse', () => {
     return { exchange, calls }
   }
 
+  const ownEvent = (params: Record<string, unknown>) => ({
+    ...SEARCH_ENTRY,
+    event_ticker: `KX-${String(params['category'])}`,
+  })
+
   it('asks every category for its own busiest events', async () => {
-    const { exchange, calls } = searchExchange(() => ({
-      current_page: [SEARCH_ENTRY],
+    const { exchange, calls } = searchExchange((params) => ({
+      current_page: [ownEvent(params)],
     }))
 
     const events = await browseKalshiEvents(exchange, 40)
@@ -681,6 +702,9 @@ describe('kalshi cold-open browse', () => {
     )
     // 40 events over sixteen categories is three each, floored at two.
     expect(calls[0]?.['page_size']).toBe(3)
+    // Without it a category nobody fills any more answers with its archive:
+    // Health was COVID questions from 2021.
+    expect(calls.every((c) => c['status'] === 'open')).toBe(true)
     expect(events).toHaveLength(KALSHI_BROWSE_CATEGORIES.length)
   })
 
@@ -693,7 +717,7 @@ describe('kalshi cold-open browse', () => {
   it('keeps the board when one category refuses', async () => {
     const { exchange } = searchExchange((params) => {
       if (params['category'] === 'Sports') throw new Error('502')
-      return { current_page: [SEARCH_ENTRY] }
+      return { current_page: [ownEvent(params)] }
     })
 
     const events = await browseKalshiEvents(exchange, 40)
