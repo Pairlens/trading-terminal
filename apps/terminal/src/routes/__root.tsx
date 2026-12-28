@@ -224,7 +224,9 @@ const BOOT_LIMIT_MS = 12_000
 
 /** The web terminal, as a search engine and a shared link know it. */
 const HOSTED_AT = 'https://terminal.pairlens.finance/'
-const SHARE_PICTURE = 'https://pairlens.finance/og.png'
+/** The ending changes with the picture (apps/marketing/src/lib/share-picture.ts
+ * says why, seo.test.ts next to it says when). */
+const SHARE_PICTURE = 'https://pairlens.finance/og.png?v=20e83989'
 const ABOUT =
   'Live charts, order books and your own AI for crypto, US stocks, futures, predictions, memecoins and NFTs. Free, in your browser, with no account needed.'
 
