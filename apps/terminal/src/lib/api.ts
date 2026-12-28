@@ -732,7 +732,7 @@ export const api = {
   /** Who reports inside a window. Defaults to the next week, whole market. */
   getEarningsCalendar: (params?: {
     days?: number
-    /** ISO 'YYYY-MM-DD'; defaults to today on the server. */
+    /** ISO 'YYYY-MM-DD'; defaults to today in New York. */
     start?: string
     symbols?: Array<string>
   }) => {

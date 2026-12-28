@@ -24,6 +24,7 @@ import type {
 } from '@pairlens/shared/instrument-types'
 
 import type { FundamentalsUnavailable } from '@/lib/equities/unavailable'
+import { useNewYorkDay } from '@/hooks/use-new-york-day'
 import { api } from '@/lib/api'
 import { reasonOf } from '@/lib/equities/unavailable'
 
@@ -64,6 +65,13 @@ export function useCompanyOverview(
 /** Today: what the earnings calendar opens on. */
 export const DEFAULT_EARNINGS_DAYS = 1
 
+/**
+ * Who reports, from today in New York on.
+ *
+ * The day is part of the question and of its key. An answer kept from yesterday,
+ * here or on the way, can then never stand in for today, and a board left open
+ * asks again when the day turns.
+ */
 export function useEarningsCalendar(options?: {
   days?: number
   symbols?: Array<string>
@@ -74,6 +82,7 @@ export function useEarningsCalendar(options?: {
   unavailable: FundamentalsUnavailable
 } {
   const days = options?.days
+  const start = useNewYorkDay()
   // Sorted, so two callers asking for the same set share one cache entry
   // whatever order their rows happened to be in.
   const symbols = options?.symbols?.length
@@ -81,8 +90,8 @@ export function useEarningsCalendar(options?: {
     : undefined
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['earnings-calendar', days ?? 'default', symbols ?? 'all'],
-    queryFn: () => api.getEarningsCalendar({ days, symbols }),
+    queryKey: ['earnings-calendar', start, days ?? 'default', symbols ?? 'all'],
+    queryFn: () => api.getEarningsCalendar({ days, start, symbols }),
     enabled: options?.enabled ?? true,
     staleTime: STALE,
     gcTime: GC,

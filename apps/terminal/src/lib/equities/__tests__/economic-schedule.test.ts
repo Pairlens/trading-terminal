@@ -3,7 +3,6 @@
 import { describe, expect, it } from 'bun:test'
 
 import {
-  economicDayKind,
   filterByImportance,
   formatCalendarDay,
   formatReleaseClock,
@@ -40,19 +39,6 @@ describe('groupEconomicByDate', () => {
 
   it('is empty for no entries rather than a group of nothing', () => {
     expect(groupEconomicByDate([])).toEqual([])
-  })
-})
-
-describe('economicDayKind', () => {
-  it('measures against the window the server cut, not the browser clock', () => {
-    expect(economicDayKind('2026-08-17', '2026-08-17')).toBe('today')
-    expect(economicDayKind('2026-08-18', '2026-08-17')).toBe('tomorrow')
-    expect(economicDayKind('2026-08-19', '2026-08-17')).toBe('later')
-  })
-
-  it('crosses a month and a year without arithmetic drift', () => {
-    expect(economicDayKind('2026-09-01', '2026-08-31')).toBe('tomorrow')
-    expect(economicDayKind('2027-01-01', '2026-12-31')).toBe('tomorrow')
   })
 })
 

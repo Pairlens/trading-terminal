@@ -9,11 +9,9 @@
  * release time an hour out across a DST boundary, and a "next up" marker stuck
  * on something that already printed.
  *
- * "Today" is the server's `start`, not the reader's clock. Every entry is dated
- * in US Eastern because that is the calendar the agencies publish against, and
- * the server already cut the window at Eastern midnight. A pane that recomputed
- * today from the browser would disagree with its own first row for the hours
- * when the two calendars differ, which is most of the evening in Asia.
+ * Every entry is dated in US Eastern because that is the calendar the agencies
+ * publish against, so "Today" is New York's too (`new-york-day.ts`, shared with
+ * the earnings calendar), never the reader's.
  *
  * Times render in Eastern for the same reason. '08:30 ET' is how CPI is quoted
  * everywhere, so the row says that and the reader's own clock rides along in
@@ -21,10 +19,11 @@
  */
 import type { EconomicCalendarEntry } from '@pairlens/shared/instrument-types'
 
+import { NEW_YORK } from '@/lib/equities/new-york-day'
 import { formatExchangeTime } from '@/lib/equities/session-labels'
 
 /** The zone every US federal release is scheduled in. */
-export const ECONOMIC_ZONE = 'America/New_York'
+export const ECONOMIC_ZONE = NEW_YORK
 
 export type EconomicDayGroup = {
   /** ISO 'YYYY-MM-DD', Eastern. */
@@ -51,29 +50,6 @@ export function groupEconomicByDate(
   return [...groups.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([date, group]) => ({ date, entries: group }))
-}
-
-export type EconomicDayKind = 'today' | 'tomorrow' | 'later'
-
-/**
- * Which day a group is, measured against the window the server cut.
- *
- * Returns a kind rather than a label: the words are translated, and the only
- * thing worth testing is the boundary.
- */
-export function economicDayKind(
-  isoDate: string,
-  windowStart: string,
-): EconomicDayKind {
-  if (isoDate === windowStart) return 'today'
-  if (isoDate === nextIsoDay(windowStart)) return 'tomorrow'
-  return 'later'
-}
-
-function nextIsoDay(isoDate: string): string {
-  const at = Date.parse(`${isoDate}T00:00:00Z`)
-  if (!Number.isFinite(at)) return isoDate
-  return new Date(at + 86_400_000).toISOString().slice(0, 10)
 }
 
 /**

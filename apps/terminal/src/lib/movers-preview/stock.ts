@@ -3,6 +3,8 @@
 /** A stock on the Movers list: is it the company, or is it everything? */
 import type { Candle } from '@pairlens/shared/types'
 
+import { NEW_YORK, newYorkDay } from '@/lib/equities/new-york-day'
+
 /** Reports this close can make any other reading of the day worthless. */
 const SOON_DAYS = 2
 const MOVED = 0.1
@@ -56,14 +58,8 @@ export function judgeStock({
   return Math.abs(change) > Math.abs(marketChange) ? 'more' : 'less'
 }
 
-const newYorkDay = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/New_York',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
 const newYorkClock = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'America/New_York',
+  timeZone: NEW_YORK,
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
@@ -71,7 +67,7 @@ const newYorkClock = new Intl.DateTimeFormat('en-GB', {
 
 /** That day is the one New York is in. */
 const isToday = (day: Candle, now: number): boolean =>
-  newYorkDay.format(day.ts) === newYorkDay.format(now)
+  newYorkDay(day.ts) === newYorkDay(now)
 
 /** "Thursday", when the last day anybody traded is not today. */
 export const earlierDay = (
@@ -82,7 +78,7 @@ export const earlierDay = (
   isToday(day, now)
     ? null
     : new Intl.DateTimeFormat(language, {
-        timeZone: 'America/New_York',
+        timeZone: NEW_YORK,
         weekday: 'long',
       }).format(day.ts)
 
@@ -94,9 +90,9 @@ export function lastSession(candles: ReadonlyArray<Candle>): Array<number> {
   })
   const last = inside.at(-1)
   if (!last) return []
-  const day = newYorkDay.format(last.ts)
+  const day = newYorkDay(last.ts)
   return inside
-    .filter(({ ts }) => newYorkDay.format(ts) === day)
+    .filter(({ ts }) => newYorkDay(ts) === day)
     .map(({ close }) => close)
 }
 

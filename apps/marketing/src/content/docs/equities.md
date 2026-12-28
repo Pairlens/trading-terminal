@@ -250,6 +250,9 @@ Three scopes: **Today**, **This week**, and **My watchlist**, which looks a
 quarter ahead and shows the next report for each stock you follow. If you own
 individual stocks, check this one weekly.
 
+**Today is New York's today**, here and in the economic calendar below. In Madrid
+that means the day usually turns at 6 in the morning, not at midnight.
+
 A row only lands in a slot section when a source actually states the slot. Where
 no calendar states it, Pairlens reads the company's own filing history instead: a
 company that has released after the close for eight straight quarters will do it

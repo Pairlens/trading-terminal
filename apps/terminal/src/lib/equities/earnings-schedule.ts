@@ -132,25 +132,3 @@ export function capSlots(
   }
   return { slots: kept, left }
 }
-
-/**
- * Which day a group is, relative to now, so the header can name it.
- *
- * Returns a kind rather than a string: the label has to be translated, and a
- * pure function that reached for i18n would be untestable for the one thing
- * worth testing, which is the boundary between today and tomorrow.
- */
-export type EarningsDayKind = 'today' | 'tomorrow' | 'past' | 'later'
-
-export function earningsDayKind(
-  isoDate: string,
-  nowMs = Date.now(),
-): EarningsDayKind {
-  const today = new Date(nowMs).toISOString().slice(0, 10)
-  if (isoDate === today) return 'today'
-  if (isoDate < today) return 'past'
-  const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000)
-    .toISOString()
-    .slice(0, 10)
-  return isoDate === tomorrow ? 'tomorrow' : 'later'
-}

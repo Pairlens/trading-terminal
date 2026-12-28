@@ -46,10 +46,11 @@ import {
   DEFAULT_ECONOMIC_DAYS,
   useEconomicCalendar,
 } from '@/hooks/use-economic-calendar'
+import { useNewYorkDay } from '@/hooks/use-new-york-day'
+import { calendarDayKind } from '@/lib/equities/new-york-day'
 import { splitCountdown } from '@/lib/equities/session'
 import {
   ECONOMIC_ZONE,
-  economicDayKind,
   filterByImportance,
   formatReleaseClock,
   groupEconomicByDate,
@@ -78,6 +79,7 @@ export function EconomicCalendarPane() {
   const [scope, setScope] = useState<ScopeId>('fortnight')
   const [highOnly, setHighOnly] = useState(false)
   const nowMs = useMinuteClock()
+  const today = useNewYorkDay()
 
   const { data, isLoading, unavailable } = useEconomicCalendar({
     days: SCOPE_DAYS[scope],
@@ -154,7 +156,7 @@ export function EconomicCalendarPane() {
         ) : (
           <>
             {groups.map((group) => {
-              const kind = economicDayKind(group.date, data?.start ?? '')
+              const kind = calendarDayKind(group.date, today)
               return (
                 <CalendarDay
                   date={group.date}
