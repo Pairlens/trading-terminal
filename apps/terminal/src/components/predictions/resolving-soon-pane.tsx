@@ -27,6 +27,7 @@ import {
   usePredictionEvents,
   usePredictionVenues,
 } from '@/hooks/use-prediction-events'
+import { useSilentVenueMessage } from '@/hooks/use-silent-venue-message'
 import { collectResolvingSoon } from '@/lib/predictions/board'
 import { useDiscoveryCategory } from '@/lib/predictions/discovery-filter-store'
 import { usePredictionSelect } from '@/lib/predictions/navigate'
@@ -50,6 +51,7 @@ export function ResolvingSoonPane() {
     query: '',
     category: null,
   })
+  useSilentVenueMessage(data)
 
   const rows = useMemo(
     () => collectResolvingSoon(data, { category, limit: MAX_ROWS }),

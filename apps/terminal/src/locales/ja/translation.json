@@ -6850,7 +6850,11 @@
     "volumeLabel": "出来高",
     "liquidityLabel": "流動性",
     "marketsLabel": "マーケット",
-    "noMarketsBody": "このイベントには現在オープンなマーケットがありません。"
+    "noMarketsBody": "このイベントには現在オープンなマーケットがありません。",
+    "silent": {
+      "title": "{{names}} から応答がありません",
+      "body": "現在、一部のイベントが表示されていません。1分ごとに再取得します。"
+    }
   },
   "predictionPositions": {
     "noAccountsTitle": "予測アカウントが接続されていません",

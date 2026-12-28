@@ -7004,7 +7004,11 @@
     "volumeLabel": "Wolumen",
     "liquidityLabel": "Płynność",
     "marketsLabel": "Rynki",
-    "noMarketsBody": "To wydarzenie nie ma teraz otwartych rynków."
+    "noMarketsBody": "To wydarzenie nie ma teraz otwartych rynków.",
+    "silent": {
+      "title": "Brak odpowiedzi od {{names}}",
+      "body": "Na razie brakuje części wydarzeń. Pytamy ponownie co minutę."
+    }
   },
   "predictionPositions": {
     "noAccountsTitle": "Brak podłączonego konta prognoz",

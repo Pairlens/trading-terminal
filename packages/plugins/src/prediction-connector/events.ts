@@ -114,6 +114,13 @@ export async function fetchPredictionEvents(
     ctx.venue.browseEvents
   ) {
     raw = await ctx.venue.browseEvents(exchange, limit)
+    // What is busy on a whole exchange is never nothing, so an empty list here
+    // is an answer that was not understood.
+    if (raw.length === 0) {
+      throw new Error(
+        `${ctx.venue.marketId} GET what is busy: answered with no events`,
+      )
+    }
   } else {
     if (typeof exchange.fetchEvents !== 'function') {
       throw new Error(

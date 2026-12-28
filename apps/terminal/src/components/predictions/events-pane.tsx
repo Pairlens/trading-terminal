@@ -48,6 +48,7 @@ import {
   usePredictionEvents,
   usePredictionVenues,
 } from '@/hooks/use-prediction-events'
+import { useSilentVenueMessage } from '@/hooks/use-silent-venue-message'
 import { EVENT_LIST_SORTS, sortEventSummaries } from '@/lib/predictions/board'
 import { predictionCategoryLabel } from '@/lib/predictions/category-display'
 import { usePredictionSelect } from '@/lib/predictions/navigate'
@@ -108,6 +109,7 @@ export function EventsPane() {
     query: query.trim(),
     category,
   })
+  useSilentVenueMessage(query.trim() ? undefined : data)
 
   // Categories come off the unfiltered result so the chip row does not shrink
   // as the user narrows by venue.

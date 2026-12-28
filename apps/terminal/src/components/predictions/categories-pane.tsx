@@ -35,6 +35,7 @@ import {
   usePredictionEvents,
   usePredictionVenues,
 } from '@/hooks/use-prediction-events'
+import { useSilentVenueMessage } from '@/hooks/use-silent-venue-message'
 import { track } from '@/lib/analytics-events'
 import {
   TRENDING_ICON,
@@ -55,6 +56,7 @@ export function CategoriesPane() {
     query: '',
     category: null,
   })
+  useSilentVenueMessage(data)
 
   const { counts, total } = useMemo(() => {
     const map = new Map<string, number>()
