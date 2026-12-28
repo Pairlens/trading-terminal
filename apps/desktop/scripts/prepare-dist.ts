@@ -7,12 +7,17 @@
  * static file server expects `index.html` at the frontendDist root. This is
  * a bun script (not `cp`) so it also runs on Windows CI runners.
  *
+ * The policy a browser gets with the page is left out. The desktop shell sends
+ * one of its own, which grows with the hosts a user allows a plugin
+ * (`src-tauri/src/csp.rs`), and with two of them only what both allow works.
+ *
  * Used as part of Tauri's `beforeBuildCommand`, with cwd = apps/desktop.
  */
 
-import { copyFileSync, existsSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { withoutScriptPolicy } from '../../terminal/scripts/script-policy'
 
 const DESKTOP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CLIENT_DIST = resolve(DESKTOP_ROOT, '..', 'terminal', 'dist', 'client')
@@ -25,5 +30,8 @@ if (!existsSync(shell)) {
   process.exit(1)
 }
 
-copyFileSync(shell, resolve(CLIENT_DIST, 'index.html'))
+writeFileSync(
+  resolve(CLIENT_DIST, 'index.html'),
+  withoutScriptPolicy(readFileSync(shell, 'utf8')),
+)
 console.log('[desktop] Terminal bundle ready: _shell.html → index.html')

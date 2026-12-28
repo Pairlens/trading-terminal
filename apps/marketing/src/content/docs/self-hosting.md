@@ -5,8 +5,8 @@ description: For teams evaluating Pairlens. No credential custody to review, not
 group: institutions
 order: 1
 eyebrow: For institutions
-updated: 20 DEC 2026
-readTime: 7 min read
+updated: 28 DEC 2026
+readTime: 8 min read
 ---
 
 If you are evaluating Pairlens for a desk, a fund, or any team with a compliance
@@ -141,6 +141,22 @@ the build is in the public repository.
 Production desktop builds must set `VITE_APP_SERVER_URL` in the environment of
 `tauri build`. A bare production build defaults to standalone, which is either
 exactly what you want or a surprise, depending on your deployment.
+
+## Serving the browser build
+
+`bun run build:terminal` leaves a static site in `apps/terminal/dist/client`. Serve
+`_shell.html` for every address that is not a file.
+
+**Send the page as it was built.** It carries a policy that names each of its
+scripts by a hash, so a proxy that adds a script of its own (an analytics tag, a
+toolbar) finds that script refused, and one that rewrites the page can stop the
+terminal from starting.
+
+**Add one header yourself.** `Content-Security-Policy: frame-ancestors 'none'`
+keeps other sites from showing your terminal inside their page. A page cannot set
+that for itself. `apps/terminal/vercel.json` has the full set we send. What the
+policy guards against is in the
+[security model](/docs/security-model#scripts-in-the-browser).
 
 ## Shared strategies without a shared server
 

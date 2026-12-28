@@ -71,6 +71,10 @@ const lifecycle = createAnalyticsLifecycle<PostHog>({
         capture_pageview: 'history_change',
         capture_pageleave: true,
         capture_exceptions: true,
+        // A switch over at PostHog could make the SDK fetch more of its code
+        // from there. None of that runs in the page that holds the keys
+        // (`scripts/script-policy.ts`), so it need not try.
+        disable_external_dependency_loading: true,
         // A trading terminal renders balances, orders, and API-key forms.
         autocapture: false,
         disable_session_recording: true,

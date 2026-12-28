@@ -49,6 +49,9 @@
 // before there is a page at all, see `launch-images.ts`. The ground of the page
 // is dark from its first line for the same reason, see `first-ground.ts`.
 //
+// THE POLICY COMES LAST. It names the scripts of the page by their text, so
+// nothing may touch one behind it, see `script-policy.ts`.
+//
 // Runs after `vite build` (see the `build:internal` script), because the shell
 // is written by the prerender pass at the very end of the build, after every
 // Vite plugin hook has already fired.
@@ -61,6 +64,7 @@ import { firstGround } from './first-ground'
 import { launchLinks } from './launch-images'
 import { refuseTopLevelAwait } from './no-top-level-await'
 import { drawOutline } from './outline'
+import { withScriptPolicy } from './script-policy'
 import type { StartFiles } from './client-chunks'
 
 const CLIENT_DIR = new URL('../dist/client/', import.meta.url)
@@ -147,7 +151,7 @@ const fixed = html
     return open + outline + close
   })
 
-writeFileSync(SHELL, fixed)
+writeFileSync(SHELL, withScriptPolicy(fixed))
 console.log(
   `[shell] replaced ${preloads} baked modulepreload links by ${files.everyone.length} for everyone and ${files.phone.length} for a phone, linked ${styleChunks.length} additional style chunks, drew the outline (${Math.round(outline.length / 1024)} KB)`,
 )

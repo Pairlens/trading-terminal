@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 3
 eyebrow: For builders
-updated: 16 DEC 2026
+updated: 28 DEC 2026
 readTime: 3 min read
 ---
 
@@ -30,6 +30,14 @@ app builds a Content-Security-Policy from these declarations and the user
 consents before any egress is permitted. Declare the minimum. A connector that
 lists its exchange's API host is expected; one that lists a wildcard will be
 treated with suspicion, and rightly.
+
+## Bundle everything you run
+
+Ship your code and its libraries in the package. Neither the desktop app nor the
+terminal in a browser runs a script from another address. A panel that adds a
+`<script src>` to the page, runs text through `eval` or shows another site in an
+`<iframe>` is refused by the page's own policy. Requests to the hosts you declared
+are fine: the rule is about code, not data.
 
 ## Publish
 
