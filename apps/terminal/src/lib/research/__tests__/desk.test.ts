@@ -291,6 +291,31 @@ describe('a question about a report', () => {
     ])
   })
 
+  test('keeps what it said on the page while it looks something up', async () => {
+    const said: Array<[string, boolean]> = []
+    const quiet = useAnswersLive.subscribe(({ live }) => {
+      for (const { text, writing } of Object.values(live))
+        said.push([text, writing])
+    })
+    const input = { pair: 'BTC-USDT', market: 'okx', timeframe: '1d' }
+    open(
+      by(
+        scripted(
+          { text: 'I will look.', calls: [{ name: 'get_candles', input }] },
+          answer,
+        ),
+      ),
+    )
+    desk.askFollowUp('r-1', 'Who sold?')
+    await settledAnswer()
+    quiet()
+    // With no words in between, everything below it would jump up and down.
+    const words = said.map(([text]) => text)
+    expect([...new Set(words)]).toEqual(['', 'I will look.', 'One fund did.'])
+    expect(words.lastIndexOf('')).toBeLessThan(words.indexOf('I will look.'))
+    expect(said).toContainEqual(['I will look.', false])
+  })
+
   test('is told about to whoever left', async () => {
     open(by(scripted(answer)))
     desk.askFollowUp('r-1', 'Who sold?')
@@ -316,6 +341,16 @@ describe('a question about a report', () => {
     desk.askFollowUp('r-1', 'Who sold?')
     expect(asked()?.[0].status).toBe('waiting')
     open(by(scripted(answer)))
+    desk.answerWaiting()
+    expect((await settledAnswer())?.[0].status).toBe('done')
+  })
+
+  test('waits for the desk right after a start, whoever is connected', async () => {
+    expect(desk.deskIsOpen()).toBe(false)
+    desk.askFollowUp('r-1', 'Who sold?')
+    expect(asked()?.[0].status).toBe('waiting')
+    open(by(scripted(answer)))
+    expect(desk.deskIsOpen()).toBe(true)
     desk.answerWaiting()
     expect((await settledAnswer())?.[0].status).toBe('done')
   })

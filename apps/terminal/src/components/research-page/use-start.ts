@@ -5,9 +5,15 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { ResearchAsk } from '@/lib/research/ask'
+import type { FollowUp } from '@/lib/research/report'
 import type { ResearchEntry } from '@/stores/research-store'
 import { track } from '@/lib/analytics-events'
-import { goOnWith, lookAgain, startResearch } from '@/lib/research/desk'
+import {
+  deskIsOpen,
+  goOnWith,
+  lookAgain,
+  startResearch,
+} from '@/lib/research/desk'
 import { useAiSetupStore } from '@/stores/ai-setup-store'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 
@@ -21,9 +27,14 @@ export function addSearch(): void {
   useAiSetupStore.getState().open({ target: 'search', surface: 'research' })
 }
 
-/** A report without an AI waits, and the dialog that ends the wait opens. */
-function connectIfWaiting({ status }: ResearchEntry): void {
-  if (status === 'waiting') connectAi()
+/**
+ * What has no AI waits, and the dialog that ends the wait opens. Not for what
+ * was asked while the terminal still starts: that goes on by itself.
+ */
+export function connectIfWaiting({
+  status,
+}: Pick<ResearchEntry | FollowUp, 'status'>): void {
+  if (status === 'waiting' && deskIsOpen()) connectAi()
 }
 
 export function useStart(onOpen: (id: string) => void) {

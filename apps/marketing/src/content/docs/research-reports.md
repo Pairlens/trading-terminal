@@ -89,8 +89,8 @@ round stand under **What it has so far**, each with where it is from.
 
 **Then it writes in front of you.** The headline comes first, and every part of the
 report takes its place when it is ready. You can read the first one while it writes the
-third. Press **Read along** and the page stays with the part that is being written,
-until you scroll.
+third. Press **Read along** and the page stays with the part that is being written.
+Scroll up and it stays where you put it. Back at the end, it goes along again.
 
 A part only stands there after it was checked like the finished report: a figure needs
 its source, a quote has to be on its page. The two highest efforts read the whole
@@ -202,6 +202,10 @@ connected Alpaca account, as their charts do.
 **It can draw what you ask about.** An answer holds up to three drawings: a chart of
 Bitcoin, its best and worst months, or Bitcoin and Ethereum side by side since June. One
 of something else than the report says what it shows and on which exchange.
+
+The page goes along with the answer until your question is at the top, so you can read
+from there. Scroll whenever you like: the page stays where you put it, however much is
+still being written.
 
 On a computer you can ask about one part: point at it and press **Ask about this**. The
 next question can build on the last answer. Leave the page and it goes on, and the telescope says when the

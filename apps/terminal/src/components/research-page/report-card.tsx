@@ -26,7 +26,10 @@ import { useLive } from '@/components/research-page/report-row'
 import { minutesLeft, workText } from '@/components/research-page/work/words'
 import { useReport } from '@/components/research-page/research-screens'
 import { ResearchShellContext } from '@/components/research-page/shell'
-import { connectAi } from '@/components/research-page/use-start'
+import {
+  connectAi,
+  connectIfWaiting,
+} from '@/components/research-page/use-start'
 import {
   aiText,
   askTitle,
@@ -95,8 +98,9 @@ export function ReportCard({ id: first, there }: ResearchCardData) {
   }
   const again = () => {
     const next = lookAgain(id, { origin: 'chat', language })
-    if (next) setId(next.id)
-    if (next?.status === 'waiting') connectAi()
+    if (!next) return
+    setId(next.id)
+    connectIfWaiting(next)
   }
 
   let title: string

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { Children, cloneElement, isValidElement } from 'react'
+import {
+  Children,
+  cloneElement,
+  createContext,
+  isValidElement,
+  useContext,
+  useMemo,
+} from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Link } from '@tanstack/react-router'
@@ -11,6 +18,7 @@ import { cn } from '@pairlens/ui'
 import { Say } from '../research-page/names/say'
 import { ResearchInlineCitation } from './research-inline-citation'
 import type { ReactNode } from 'react'
+import type { Components } from 'react-markdown'
 import { useMarketRefOrNull } from '@/lib/market-ref/use-market-ref'
 import { legacySymbolToInstrumentRef } from '@/lib/market-ref/legacy'
 import { chartLinkProps } from '@/lib/market-ref/link'
@@ -151,157 +159,176 @@ function normalizeCitations(md: string): string {
   return md.replace(/【([^】\]]+)\]\(([^)]+)\)】/g, '[$1]($2)')
 }
 
+/** What the elements of one text have in common. */
+type TextAround = {
+  sources: ReadonlyMap<string, SourceInfo & { index: number }>
+  roomy: boolean
+}
+
+const PLUGINS = [remarkGfm]
+const Around = createContext<TextAround>({ sources: new Map(), roomy: false })
+
+function Paragraph({ children }: { children?: ReactNode }) {
+  const { roomy } = useContext(Around)
+  return (
+    <div
+      className={cn(
+        'text-[13px] leading-relaxed text-foreground/80 [&:not(:last-child)]:mb-3',
+        roomy && 'text-[16px] leading-[1.55] text-foreground',
+      )}
+    >
+      {colorize(children)}
+    </div>
+  )
+}
+
+function Item({ children }: { children?: ReactNode }) {
+  const { roomy } = useContext(Around)
+  return (
+    <li className={cn('leading-relaxed', roomy && 'text-[16px] leading-[1.5]')}>
+      {colorize(children)}
+    </li>
+  )
+}
+
+function Anchor({ children, href }: { children?: ReactNode; href?: string }) {
+  const { sources } = useContext(Around)
+  // Known source → inline numbered citation with hover preview
+  const source = href ? sources.get(href) : undefined
+  if (source)
+    return (
+      <ResearchInlineCitation
+        url={source.url}
+        title={source.title}
+        index={source.index}
+      />
+    )
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-semibold decoration-from-font underline underline-offset-2"
+    >
+      {children}
+    </a>
+  )
+}
+
+/**
+ * One set for every text and every render. A function made while rendering is
+ * a new component to React, so each word that arrived took the whole answer
+ * off the page and put it back: the page lost its place, and a wheel or a
+ * finger that was on it lost what it was moving.
+ */
+const ELEMENTS: Components = {
+  p: Paragraph,
+  h1: ({ children }) => (
+    <h1 className="mt-4 mb-1.5 font-display text-[19px] leading-tight font-semibold tracking-[-0.03em] first:mt-0">
+      {children}
+    </h1>
+  ),
+  h2: ({ children }) => {
+    const id = slugify(getTextContent(children))
+    return (
+      <h2
+        id={id}
+        className="mt-4 mb-1.5 scroll-mt-4 font-display text-[19px] leading-tight font-semibold tracking-[-0.03em] first:mt-0"
+      >
+        {children}
+      </h2>
+    )
+  },
+  h3: ({ children }) => {
+    const id = slugify(getTextContent(children))
+    return (
+      <h3
+        id={id}
+        className="mt-3 mb-1 scroll-mt-4 text-[14.5px] leading-snug font-semibold first:mt-0"
+      >
+        {children}
+      </h3>
+    )
+  },
+  h4: ({ children }) => (
+    <h4 className="mt-3 mb-1 text-[13px] font-semibold first:mt-0">
+      {children}
+    </h4>
+  ),
+  ul: ({ children }) => (
+    <ul className="mb-3 list-disc space-y-1.5 pl-5 marker:text-muted-foreground">
+      {children}
+    </ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="mb-3 list-decimal space-y-1 pl-5">{children}</ol>
+  ),
+  li: Item,
+  strong: ({ children }) => (
+    <strong className="font-semibold text-foreground">{children}</strong>
+  ),
+  em: ({ children }) => (
+    <em className="text-muted-foreground italic">{children}</em>
+  ),
+  code: ({ children, className }) => {
+    const isBlock = className?.includes('language-')
+    if (isBlock) {
+      return <code className="block text-xs">{children}</code>
+    }
+    return (
+      <code className="rounded-[5px] bg-well px-1 py-0.5 font-mono text-xs">
+        {children}
+      </code>
+    )
+  },
+  pre: ({ children }) => (
+    <pre className="my-3 overflow-x-auto rounded-chip bg-well p-3">
+      {children}
+    </pre>
+  ),
+  table: ({ children }) => (
+    <div className="my-3 overflow-x-auto rounded-chip bg-well px-3 py-1.5">
+      <table className="w-full border-collapse text-xs">{children}</table>
+    </div>
+  ),
+  th: ({ children }) => (
+    <th className="py-1.5 pr-3 text-left text-[12px] font-medium text-muted-foreground last:pr-0">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className="py-1.5 pr-3 tabular-nums last:pr-0">{colorize(children)}</td>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="my-2.5 border-l-2 border-current pl-3 text-muted-foreground">
+      {colorize(children)}
+    </blockquote>
+  ),
+  hr: () => <hr className="my-4 border-(--pane-rule)" />,
+  a: Anchor,
+  // Nothing is loaded from the web without a press, as in the chat.
+  img: ({ alt }) => <>{alt}</>,
+}
+
 export function ResearchMarkdown({
   text,
   sources,
   roomy = false,
 }: ResearchMarkdownProps) {
-  // Build a URL → source metadata lookup + index for inline citations
-  const sourceMap = new Map<string, SourceInfo & { index: number }>()
-  for (let i = 0; i < sources.length; i++) {
-    const s = sources[i]
-    if (!sourceMap.has(s.url)) {
-      sourceMap.set(s.url, { ...s, index: i + 1 })
-    }
-  }
-
-  const normalizedText = normalizeCitations(text)
+  const around = useMemo<TextAround>(() => {
+    const known = new Map<string, SourceInfo & { index: number }>()
+    sources.forEach((source, i) => {
+      if (!known.has(source.url))
+        known.set(source.url, { ...source, index: i + 1 })
+    })
+    return { sources: known, roomy }
+  }, [sources, roomy])
 
   return (
-    <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
-      components={{
-        p: ({ children }) => (
-          <div
-            className={cn(
-              'text-[13px] leading-relaxed text-foreground/80 [&:not(:last-child)]:mb-3',
-              roomy && 'text-[16px] leading-[1.55] text-foreground',
-            )}
-          >
-            {colorize(children)}
-          </div>
-        ),
-        h1: ({ children }) => (
-          <h1 className="mt-4 mb-1.5 font-display text-[19px] leading-tight font-semibold tracking-[-0.03em] first:mt-0">
-            {children}
-          </h1>
-        ),
-        h2: ({ children }) => {
-          const id = slugify(getTextContent(children))
-          return (
-            <h2
-              id={id}
-              className="mt-4 mb-1.5 scroll-mt-4 font-display text-[19px] leading-tight font-semibold tracking-[-0.03em] first:mt-0"
-            >
-              {children}
-            </h2>
-          )
-        },
-        h3: ({ children }) => {
-          const id = slugify(getTextContent(children))
-          return (
-            <h3
-              id={id}
-              className="mt-3 mb-1 scroll-mt-4 text-[14.5px] leading-snug font-semibold first:mt-0"
-            >
-              {children}
-            </h3>
-          )
-        },
-        h4: ({ children }) => (
-          <h4 className="mt-3 mb-1 text-[13px] font-semibold first:mt-0">
-            {children}
-          </h4>
-        ),
-        ul: ({ children }) => (
-          <ul className="mb-3 list-disc space-y-1.5 pl-5 marker:text-muted-foreground">
-            {children}
-          </ul>
-        ),
-        ol: ({ children }) => (
-          <ol className="mb-3 list-decimal space-y-1 pl-5">{children}</ol>
-        ),
-        li: ({ children }) => (
-          <li
-            className={cn(
-              'leading-relaxed',
-              roomy && 'text-[16px] leading-[1.5]',
-            )}
-          >
-            {colorize(children)}
-          </li>
-        ),
-        strong: ({ children }) => (
-          <strong className="font-semibold text-foreground">{children}</strong>
-        ),
-        em: ({ children }) => (
-          <em className="text-muted-foreground italic">{children}</em>
-        ),
-        code: ({ children, className }) => {
-          const isBlock = className?.includes('language-')
-          if (isBlock) {
-            return <code className="block text-xs">{children}</code>
-          }
-          return (
-            <code className="rounded-[5px] bg-well px-1 py-0.5 font-mono text-xs">
-              {children}
-            </code>
-          )
-        },
-        pre: ({ children }) => (
-          <pre className="my-3 overflow-x-auto rounded-chip bg-well p-3">
-            {children}
-          </pre>
-        ),
-        table: ({ children }) => (
-          <div className="my-3 overflow-x-auto rounded-chip bg-well px-3 py-1.5">
-            <table className="w-full border-collapse text-xs">{children}</table>
-          </div>
-        ),
-        th: ({ children }) => (
-          <th className="py-1.5 pr-3 text-left text-[12px] font-medium text-muted-foreground last:pr-0">
-            {children}
-          </th>
-        ),
-        td: ({ children }) => (
-          <td className="py-1.5 pr-3 tabular-nums last:pr-0">
-            {colorize(children)}
-          </td>
-        ),
-        blockquote: ({ children }) => (
-          <blockquote className="my-2.5 border-l-2 border-current pl-3 text-muted-foreground">
-            {colorize(children)}
-          </blockquote>
-        ),
-        hr: () => <hr className="my-4 border-(--pane-rule)" />,
-        a: ({ children, href }) => {
-          // Known source → inline numbered citation with hover preview
-          const source = href ? sourceMap.get(href) : undefined
-          if (source) {
-            return (
-              <ResearchInlineCitation
-                url={source.url}
-                title={source.title}
-                index={source.index}
-              />
-            )
-          }
-          return (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold decoration-from-font underline underline-offset-2"
-            >
-              {children}
-            </a>
-          )
-        },
-        // Nothing is loaded from the web without a press, as in the chat.
-        img: ({ alt }) => <>{alt}</>,
-      }}
-    >
-      {normalizedText}
-    </ReactMarkdown>
+    <Around value={around}>
+      <ReactMarkdown remarkPlugins={PLUGINS} components={ELEMENTS}>
+        {normalizeCitations(text)}
+      </ReactMarkdown>
+    </Around>
   )
 }
