@@ -86,6 +86,7 @@ export type ChartActionsValue = Pick<
   | 'setMarket'
   | 'setTimeframe'
   | 'setChartType'
+  | 'previewChartType'
   | 'setCrosshairMode'
   | 'setPriceScaleMode'
   | 'setDrawingToolMode'
@@ -296,6 +297,7 @@ export function ChartTerminalProvider({
       setMarket: state.setMarket,
       setTimeframe: state.setTimeframe,
       setChartType: state.setChartType,
+      previewChartType: state.previewChartType,
       setCrosshairMode: state.setCrosshairMode,
       setPriceScaleMode: state.setPriceScaleMode,
       setDrawingToolMode: state.setDrawingToolMode,
@@ -333,6 +335,7 @@ export function ChartTerminalProvider({
       state.setMarket,
       state.setTimeframe,
       state.setChartType,
+      state.previewChartType,
       state.setCrosshairMode,
       state.setPriceScaleMode,
       state.setDrawingToolMode,

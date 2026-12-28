@@ -405,8 +405,12 @@ export function useChartTerminalState(
       classScopedChartKey('terminal.chartType', assetClass, scope),
       defaultChartTypeForAssetClass(assetClass),
     )
+  // The chosen type, ahead of the render that shows it.
+  const latestChartTypeRef = useRef(chartType)
+  latestChartTypeRef.current = chartType
   const setChartType = useCallback(
     (type: ChartType) => {
+      latestChartTypeRef.current = type
       track('chart_type_changed', { chart_type: type, asset_class: assetClass })
       setPersistedChartType(type)
     },
@@ -1471,6 +1475,21 @@ export function useChartTerminalState(
     return result
   }, [])
 
+  /**
+   * Draw the price as something else to look at it, `null` for what is chosen.
+   * Like an indicator being tried on it is only ever in the engine, so it is
+   * never saved, never synced and never counted.
+   */
+  const previewChartType = useCallback(
+    (type: ChartType | null) => {
+      runCommand({
+        type: 'setChartType',
+        payload: { chartType: type ?? latestChartTypeRef.current },
+      })
+    },
+    [runCommand],
+  )
+
   const applyTool = useCallback(
     (tool: DrawingToolType | null, meta?: Record<string, unknown>) => {
       // Every source of a tool selection lands here — the rail, a keyboard
@@ -1713,6 +1732,7 @@ export function useChartTerminalState(
     supportedTimeframes,
     chartType,
     setChartType,
+    previewChartType,
     crosshairMode,
     setCrosshairMode,
     priceScaleMode,

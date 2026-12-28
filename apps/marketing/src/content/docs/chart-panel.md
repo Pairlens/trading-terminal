@@ -5,7 +5,7 @@ description: 'How to read a candle, what a timeframe really changes, and everyth
 group: traders
 order: 1
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 29 DEC 2026
 readTime: 10 min read
 ---
 
@@ -93,6 +93,11 @@ Sixteen, all drawn on the GPU so they stay smooth with a year of history loaded.
 **Bar family.** Histogram, Column.
 
 **Alternative.** Renko, Line Break, Kagi, Point and Figure.
+
+**Look before you pick.** Rest the pointer on a type and your own chart is drawn
+that way behind the menu, at the same zoom. Move on to compare, click to keep
+one, or press Esc to go back to the one you had. The arrow keys do the same, and
+Enter keeps it.
 
 Start with candles. **Heikin-Ashi** is worth knowing about too: it averages
 neighbouring candles to smooth out the chop, which makes a trend easier to see
