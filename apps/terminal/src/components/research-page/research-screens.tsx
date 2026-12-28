@@ -15,7 +15,7 @@ import { PaperHost } from '@/components/research-page/paper-host'
 import { ReportScreen } from '@/components/research-page/report-screen'
 import { useResearchShell } from '@/components/research-page/shell'
 import { StartScreen } from '@/components/research-page/start-screen'
-import { WorkScreen } from '@/components/research-page/work-screen'
+import { WaitScreen } from '@/components/research-page/wait-screen'
 
 export const useReport = (id: string | null): ResearchEntry | undefined =>
   useResearchStore(({ items }) =>
@@ -46,13 +46,10 @@ export function ResearchScreens({ reportId }: { reportId: string | null }) {
   const entry = useReport(reportId)
   useSeen(entry)
 
-  // Each one starts at its top.
+  // Each one starts at its top. A report that is done does not: somebody may
+  // have read along to the end.
   const scroller = useRef<HTMLDivElement>(null)
-  const place = reportId
-    ? `${reportId}${entry?.status === 'done' ? '' : '…'}`
-    : ask
-      ? 'ask'
-      : 'start'
+  const place = reportId ?? (ask ? 'ask' : 'start')
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 })
   }, [place])
@@ -62,15 +59,10 @@ export function ResearchScreens({ reportId }: { reportId: string | null }) {
       {reportId !== null ? (
         !entry ? (
           <p className="rs-foot px-3 py-8">{t('researchPage.report.gone')}</p>
-        ) : entry.status === 'done' ? (
-          <ReportScreen key={entry.id} entry={entry} />
+        ) : entry.status === 'done' || entry.status === 'working' ? (
+          <ReportScreen key={entry.id} entry={entry} phone={phone} />
         ) : (
-          <WorkScreen
-            key={entry.id}
-            entry={entry}
-            phone={phone}
-            onOpen={open}
-          />
+          <WaitScreen key={entry.id} entry={entry} onOpen={open} />
         )
       ) : ask ? (
         <AskScreen ask={ask} sheet={sheet} onOpen={open} />

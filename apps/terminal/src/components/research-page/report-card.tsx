@@ -22,11 +22,8 @@ import { useAssistantStore } from '@/stores/assistant-store'
 import { useResearchStore } from '@/stores/research-store'
 import { Pieces, useNow } from '@/components/research-page/kit'
 import { ChartPlot } from '@/components/research-page/blocks/chart'
-import {
-  minutesLeft,
-  useLive,
-  workText,
-} from '@/components/research-page/report-row'
+import { useLive } from '@/components/research-page/report-row'
+import { minutesLeft, workText } from '@/components/research-page/work/words'
 import { useReport } from '@/components/research-page/research-screens'
 import { ResearchShellContext } from '@/components/research-page/shell'
 import { connectAi } from '@/components/research-page/use-start'

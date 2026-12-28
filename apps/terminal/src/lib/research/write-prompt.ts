@@ -496,7 +496,7 @@ function previousLines({
 export function buildWriterPrompt(
   ask: ResearchAsk,
   evidence: Evidence,
-  { notes, facts: later }: Findings,
+  { noted, notes, facts: later }: Findings,
   library: Library,
   {
     previous,
@@ -527,7 +527,16 @@ export function buildWriterPrompt(
           tokensText(tokens) || '(none)',
         ]
       : []),
-    ...(notes ? ['', "## The researcher's notes", notes] : []),
+    ...(noted.length > 0 || notes
+      ? [
+          '',
+          "## The researcher's notes",
+          ...noted.map(
+            ({ text, from }) => `- ${text}${from ? ` (${from})` : ''}`,
+          ),
+          ...(notes ? [notes] : []),
+        ]
+      : []),
     '',
     '## Pages, the only ones that may be named as a source',
     library.text() ||

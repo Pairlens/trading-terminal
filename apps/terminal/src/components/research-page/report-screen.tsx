@@ -3,28 +3,33 @@
 /**
  * A report: the answer first, then how long it holds, then the blocks it is
  * made of. What is out of date says so above everything else.
+ *
+ * It is this screen from the moment it was asked for. While it is at work the
+ * desk is where the blocks will be, and each block lands in the place it has
+ * when it is done, so nobody loses their line when it is.
  */
-import {
-  ArrowRight,
-  Clock3,
-  FileText,
-  Globe,
-  MessageCircleQuestion,
-} from 'lucide-react'
-import { Fragment, useEffect, useState } from 'react'
+import { ArrowRight, MessageCircleQuestion } from 'lucide-react'
+import { Fragment, memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ReactNode } from 'react'
 
+import type { Unfinished } from '@/lib/research/draft'
+import type { ResearchLive } from '@/lib/research/live'
 import type { ReportBlock, ResearchReport } from '@/lib/research/report'
 import type { ResearchEntry } from '@/stores/research-store'
+import { hasBlocks } from '@/lib/research/live'
 import { useAiChoice } from '@/components/ai/use-ai-choice'
 import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
 import { ResearchMarkdown } from '@/components/research/research-markdown'
 import { RESEARCH_AI, setOnScreen, settleFollowUps } from '@/lib/research/desk'
-import { researchEntry, useResearchStore } from '@/stores/research-store'
+import { useResearchStore } from '@/stores/research-store'
 import { AiPanel, AiWord } from '@/components/research-page/ai-word'
-import { AskBar, FollowUps } from '@/components/research-page/follow-ups'
+import {
+  AskBar,
+  FollowUps,
+  useKeepInView,
+} from '@/components/research-page/follow-ups'
 import { GoodCard } from '@/components/research-page/good-card'
+import { Hero } from '@/components/research-page/hero'
 import { Column } from '@/components/research-page/kit'
 import {
   ActAsides,
@@ -36,20 +41,14 @@ import {
   blockName,
   rowsOf,
 } from '@/components/research-page/report-block'
+import { useLive } from '@/components/research-page/report-row'
 import { useResearchShell } from '@/components/research-page/shell'
-import { AboutMark, MembersMark } from '@/components/research-page/thing'
 import { useStart } from '@/components/research-page/use-start'
-import { useVenue } from '@/components/research-page/use-venue'
-import {
-  aboutName,
-  aiText,
-  askTitle,
-  isAllItSays,
-  outReason,
-  outSince,
-  priceText,
-  writtenText,
-} from '@/components/research-page/words'
+import { useFollowsWriting } from '@/components/research-page/work/follow-writing'
+import { Ghost } from '@/components/research-page/work/ghost'
+import { WorkSides } from '@/components/research-page/work/work-sides'
+import { Folding, Workbench } from '@/components/research-page/work/workbench'
+import { outReason, outSince } from '@/components/research-page/words'
 
 // ── Above it ─────────────────────────────────────────────────────────
 
@@ -105,111 +104,6 @@ function OutBand({ entry }: { entry: ResearchEntry }) {
   )
 }
 
-function Meta({
-  entry,
-  report,
-}: {
-  entry: ResearchEntry
-  report: ResearchReport
-}) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
-  const { ask, ai, price } = entry
-  const { about } = ask
-  const pages = report.sources.length
-  const venue = useVenue(ask)
-  const written = writtenText(t, entry.finishedAt ?? entry.askedAt, language)
-  return (
-    <div className="rs-meta">
-      {isAllItSays(ask) ? null : (
-        <span>
-          {about.kind === 'group' ? (
-            <MembersMark members={about.members} size={18} most={4} />
-          ) : (
-            <AboutMark about={about} size={18} />
-          )}
-          {venue ? `${aboutName(about)}, ${venue}` : aboutName(about)}
-        </span>
-      )}
-      <span>
-        <Clock3 size={15} strokeWidth={1.9} aria-hidden />
-        {written}
-        {price && about.kind === 'one'
-          ? `. ${t('researchPage.report.at', { price: priceText(about.ref, price.value) })}`
-          : null}
-      </span>
-      {pages > 0 ? (
-        <span>
-          <FileText size={15} strokeWidth={1.9} aria-hidden />
-          {t('researchPage.report.pages', { count: pages })}
-        </span>
-      ) : (
-        <span>
-          <Globe size={15} strokeWidth={1.9} aria-hidden />
-          <span className="first-letter:uppercase">
-            {t('researchPage.where.terminal')}
-          </span>
-        </span>
-      )}
-      {ai ? <span>{aiText(t, ai, language)}</span> : null}
-    </div>
-  )
-}
-
-/** The answer, or the new answer over the one it had before. */
-function Hero({
-  entry,
-  report,
-}: {
-  entry: ResearchEntry
-  report: ResearchReport
-}) {
-  const { t, i18n } = useTranslation()
-  const { language } = i18n
-  const { ask, previous } = entry
-  const { headline, summary } = report
-  const before = previous ? researchEntry(previous) : undefined
-  const title = askTitle(t, ask, language)
-  if (!before?.headline)
-    return (
-      <header className="rs-hero">
-        <span className="rs-bubble">{title}</span>
-        <h1>{headline}</h1>
-        <p>{summary}</p>
-        <Meta entry={entry} report={report} />
-      </header>
-    )
-  const at = before.finishedAt ?? before.askedAt
-  const reason = outReason(t, before)
-  return (
-    <>
-      <header className="rs-field rs-again">
-        <span className="rs-bubble">{title}</span>
-        <h1>{headline}</h1>
-        <p>{summary}</p>
-        <div className="rs-then">
-          <div>
-            <small>{writtenText(t, at, language)}</small>
-            <p>{before.headline}</p>
-          </div>
-          <div>
-            <small>{t('researchPage.report.why')}</small>
-            <p>
-              {reason ||
-                t(
-                  entry.origin === 'again'
-                    ? 'researchPage.report.whySelf'
-                    : 'researchPage.report.whyAsked',
-                )}
-            </p>
-          </div>
-        </div>
-      </header>
-      <Meta entry={entry} report={report} />
-    </>
-  )
-}
-
 /** What the one before it said, point by point. */
 function Compared({ report: { compared } }: { report: ResearchReport }) {
   const { t } = useTranslation()
@@ -238,20 +132,27 @@ function Compared({ report: { compared } }: { report: ResearchReport }) {
 
 /**
  * A block where it stands. It can be asked about, and its figures can be read
- * in its place.
+ * in its place. It is drawn once, however much is written behind it.
  */
-function Askable({
+const Askable = memo(function Askable({
   block,
+  at,
   entry,
+  sources,
+  members,
+  busy,
   chosen,
   onAsk,
-  children,
 }: {
   block: ReportBlock
+  at: number
   entry: ResearchEntry
+  sources: ResearchReport['sources']
+  members: ResearchReport['members']
+  /** It is still being written. */
+  busy: boolean
   chosen: boolean
-  onAsk: () => void
-  children: ReactNode
+  onAsk: (at: number) => void
 }) {
   const { t } = useTranslation()
   const name = blockName(t, block)
@@ -259,117 +160,192 @@ function Askable({
     <WithNumbers
       block={block}
       entry={entry}
+      busy={busy}
       chosen={chosen}
       tools={
         <button
           type="button"
           className="rs-tool"
           aria-label={`${t('researchPage.follow.this')}: ${name}`}
-          onClick={onAsk}
+          onClick={() => onAsk(at)}
         >
           <MessageCircleQuestion size={16} strokeWidth={2.2} aria-hidden />
           {t('researchPage.follow.this')}
         </button>
       }
     >
-      {children}
+      <Block block={block} entry={entry} sources={sources} members={members} />
     </WithNumbers>
+  )
+})
+
+/** What it is on right now, at the end of what is there. */
+function Doing({ live }: { live: ResearchLive }) {
+  const { t } = useTranslation()
+  if (live.draft?.writing) return null
+  return (
+    <p className="rs-doing" role="status">
+      <i aria-hidden />
+      <span>
+        {t(
+          live.draft?.checking
+            ? 'researchPage.work.checking'
+            : 'researchPage.work.writing',
+        )}
+      </span>
+    </p>
   )
 }
 
-export function ReportScreen({ entry }: { entry: ResearchEntry }) {
+/** The place of a block: one that is there, or the one it is on. */
+type Placed =
+  | { kind: ReportBlock['kind']; at: number; block: ReportBlock }
+  | { kind: ReportBlock['kind']; at: number; writing: Unfinished }
+
+/** From the first search to the finished report, everything in its place. */
+export function ReportScreen({
+  entry,
+  phone,
+}: {
+  entry: ResearchEntry
+  phone: boolean
+}) {
   const { t } = useTranslation()
   const { id } = entry
+  const working = entry.status === 'working'
+  const live = useLive(id)
   const open = useResearchStore((state) => state.open)
   // Read once it is needed, and again when an answer is written into it.
-  const report = useResearchStore(
+  const stored = useResearchStore(
     (state) => state.reports[id] as ResearchReport | undefined,
   )
   const [missing, setMissing] = useState(false)
   useEffect(() => {
+    if (working) return
     setMissing(open(id) === null)
     void settleFollowUps(id)
     setOnScreen(id)
     return () => setOnScreen(null)
-  }, [id, open])
+  }, [id, open, working])
+  /** Its lines broke while they watched, and stay where they broke. */
+  const [watched] = useState(working)
   /** The block they are asking about, by its place. */
   const [about, setAbout] = useState<number | null>(null)
   // What was just asked, or answered while they were somewhere else.
   const [arrived, setArrived] = useState(entry.answered?.id ?? null)
 
-  if (!report)
+  const report = working ? live?.draft?.report : stored
+  const writing = working ? live?.draft?.writing : null
+  const end = useRef<HTMLDivElement>(null)
+  const follows = useFollowsWriting(id)
+  useKeepInView(end, working && follows, live?.draft)
+  if (!report && !working)
     return missing ? (
       <p className="rs-foot px-3 py-8">{t('researchPage.report.gone')}</p>
     ) : null
 
-  const { blocks, sources, members, plain } = report
-  const [first, ...rest] = rowsOf(blocks)
-  const draw = (row: Array<ReportBlock>) => {
-    const places = row.map((block) => blocks.indexOf(block))
-    return (
-      <Fragment key={places[0]}>
-        <div className={row.length > 1 ? 'rs-two' : 'rs-block'}>
-          {row.map((block, i) => (
+  const { blocks = [], sources = [], members = [], plain } = report ?? {}
+  const [first, ...rest] = rowsOf<Placed>([
+    ...blocks.map((block, at) => ({ kind: block.kind, at, block })),
+    ...(writing ? [{ kind: writing.kind, at: blocks.length, writing }] : []),
+  ])
+  const draw = (row: Array<Placed>) => (
+    <Fragment key={row[0].at}>
+      <div className={row.length > 1 ? 'rs-two' : 'rs-block'}>
+        {row.map((one) =>
+          'block' in one ? (
             <Askable
-              key={places[i]}
-              block={block}
+              key={one.at}
+              block={one.block}
+              at={one.at}
               entry={entry}
-              chosen={about === places[i]}
-              onAsk={() => setAbout(places[i])}
-            >
-              <Block
-                block={block}
-                entry={entry}
-                sources={sources}
-                members={members}
-              />
-            </Askable>
-          ))}
-        </div>
-        {places.map((at) => (
-          <FollowUps
-            key={at}
-            entry={entry}
-            report={report}
-            at={at}
-            arrived={arrived}
-          />
-        ))}
-      </Fragment>
-    )
-  }
+              sources={sources}
+              members={members}
+              busy={working}
+              chosen={about === one.at}
+              onAsk={setAbout}
+            />
+          ) : (
+            <Ghost key="writing" of={one.writing} />
+          ),
+        )}
+      </div>
+      {report && !working
+        ? row.map(({ at }) => (
+            <FollowUps
+              key={at}
+              entry={entry}
+              report={report}
+              at={at}
+              arrived={arrived}
+            />
+          ))
+        : null}
+    </Fragment>
+  )
   return (
     <div className="rs-page">
       <OutBand entry={entry} />
-      <article className="rs-report" data-wide="">
+      <article
+        className="rs-report"
+        data-wide=""
+        data-live={working || undefined}
+        data-watched={watched ? (phone ? 'phone' : '') : undefined}
+      >
         <div className="rs-main">
-          <Hero entry={entry} report={report} />
+          <Hero entry={entry} report={report} live={live} />
+          {live?.startedAt && working ? (
+            <Folding open={!hasBlocks(live.draft)}>
+              <Workbench live={live} ask={entry.ask} />
+            </Folding>
+          ) : null}
           {first ? draw(first) : null}
-          <Compared report={report} />
+          {report && !working ? <Compared report={report} /> : null}
           {rest.map(draw)}
           {plain ? (
             <section className="rs-col rs-plain">
               <ResearchMarkdown text={plain} sources={sources} />
             </section>
           ) : null}
-          <FollowUps entry={entry} report={report} arrived={arrived} />
-          <AskBar
-            entry={entry}
-            report={report}
-            about={about}
-            onAbout={setAbout}
-            onAsked={setArrived}
-          />
-          <p className="rs-foot rs-legal">{t('researchPage.report.legal')}</p>
+          {working && hasBlocks(live?.draft) && live ? (
+            <div ref={end}>
+              <Doing live={live} />
+            </div>
+          ) : null}
+          {report && !working ? (
+            <>
+              <FollowUps entry={entry} report={report} arrived={arrived} />
+              <AskBar
+                entry={entry}
+                report={report}
+                about={about}
+                onAbout={setAbout}
+                onAsked={setArrived}
+              />
+              <p className="rs-foot rs-legal">
+                {t('researchPage.report.legal')}
+              </p>
+            </>
+          ) : null}
         </div>
-        <aside className="rs-sides">
-          <div className="rs-side">
-            <GoodCard entry={entry} />
-            <ActAsides entry={entry} report={report} />
-          </div>
-          <div className="rs-side">
-            <BasisAsides entry={entry} report={report} />
-          </div>
+        <aside
+          key={working ? 'work' : 'done'}
+          className="rs-sides"
+          data-arrives={(watched && !working) || undefined}
+        >
+          {report && !working ? (
+            <>
+              <div className="rs-side">
+                <GoodCard entry={entry} />
+                <ActAsides entry={entry} report={report} />
+              </div>
+              <div className="rs-side">
+                <BasisAsides entry={entry} report={report} />
+              </div>
+            </>
+          ) : (
+            <WorkSides entry={entry} live={live} phone={phone} />
+          )}
         </aside>
       </article>
     </div>

@@ -46,6 +46,10 @@ function shorten(text: string, characters: number): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), characters / 2)).replace(/[\s,;:.]+$/, '')}…`
 }
 
+/** What a model wrote as one line of ours. */
+export const asLine = (written: string, characters: number) =>
+  shorten(plain(written), characters)
+
 const text = (characters: number) =>
   z.preprocess(
     (value) => (typeof value === 'number' ? String(value) : value),
@@ -429,9 +433,13 @@ const block = z
 
 // ── The document ─────────────────────────────────────────────────────
 
+const HEADLINE = 90
+const SUMMARY = 700
+const MOST_BLOCKS = 10
+
 const document = z.object({
-  headline: text(90),
-  summary: maybeText(700),
+  headline: text(HEADLINE),
+  summary: maybeText(SUMMARY),
   good: z
     .object({
       until: day.optional().catch(undefined),
@@ -440,7 +448,7 @@ const document = z.object({
       below: maybeNumber,
     })
     .catch({ until: undefined, why: '', above: undefined, below: undefined }),
-  blocks: listOf(block, 10),
+  blocks: listOf(block, MOST_BLOCKS),
   checks: listOf(text(180), 4),
   dates: listOf(z.object({ day, text: text(180) }), 6),
   missing: listOf(text(240), 5),
@@ -484,6 +492,88 @@ export async function readDraft(answer: string): Promise<ReportDraft | null> {
   return read.success && (read.data.blocks.length > 0 || read.data.summary)
     ? read.data
     : null
+}
+
+// ── While it is being written ────────────────────────────────────────
+
+export type BlockKindName = keyof typeof BLOCKS
+
+/** A sentence of a block, or what stands over some of them. */
+export type DraftLine = { text: string; title: boolean }
+
+/** The block it is on. */
+export type Unfinished = {
+  kind: BlockKindName
+  title: string
+  /** Its sentences as far as they got, of a block that is made of them. */
+  lines: Array<DraftLine>
+}
+
+export type DraftSoFar = {
+  headline: string
+  summary: string
+  /** The ones that are whole. What makes no sense is not among them. */
+  blocks: Array<DraftBlock>
+  writing: Unfinished | null
+}
+
+/**
+ * The kinds that keep every sentence they have. In the others a figure needs
+ * its page first, and nobody should see one that is thrown out a moment later.
+ */
+const SENTENCES: ReadonlySet<string> = new Set<BlockKindName>([
+  'text',
+  'claims',
+  'timeline',
+  'cases',
+])
+/** Not for reading: what a block is, and where it is from. */
+const NO_WORDS = new Set(['kind', 'sources', 'figure', 'day'])
+
+function linesIn(value: unknown, title = false): Array<DraftLine> {
+  if (typeof value === 'string') {
+    const text = plain(value).replace(/\*+$/, '')
+    return text ? [{ text, title }] : []
+  }
+  if (Array.isArray(value)) return value.flatMap((one) => linesIn(one))
+  if (typeof value !== 'object' || value === null) return []
+  return Object.entries(value).flatMap(([key, inside]) =>
+    NO_WORDS.has(key) ? [] : linesIn(inside, key === 'title'),
+  )
+}
+
+function unfinished(value: unknown): Unfinished | null {
+  if (typeof value !== 'object' || value === null) return null
+  const { kind, title, ...rest } = value as Record<string, unknown>
+  // `t` is on its way to being a table, or a text.
+  if (typeof kind !== 'string' || !Object.hasOwn(BLOCKS, kind)) return null
+  return {
+    kind: kind as BlockKindName,
+    title: typeof title === 'string' ? plain(title) : '',
+    lines: SENTENCES.has(kind) ? linesIn(rest) : [],
+  }
+}
+
+/** What there is of a document that is still being written. */
+export async function readSoFar(answer: string): Promise<DraftSoFar | null> {
+  const { value, state } = await parsePartialJson(jsonIn(answer))
+  if (typeof value !== 'object' || value === null) return null
+  const { headline, summary, blocks } = value as Record<string, unknown>
+  const listed = Array.isArray(blocks) ? blocks.slice(0, MOST_BLOCKS) : []
+  // Whatever comes behind the list closes its last one.
+  const open =
+    state !== 'successful-parse' && Object.keys(value).at(-1) === 'blocks'
+  const words = (one: unknown, characters: number) =>
+    typeof one === 'string' ? asLine(one, characters) : ''
+  return {
+    headline: words(headline, HEADLINE),
+    summary: words(summary, SUMMARY),
+    blocks: (open ? listed.slice(0, -1) : listed).flatMap((one) => {
+      const read = block.safeParse(one)
+      return read.success ? [read.data] : []
+    }),
+    writing: open ? unfinished(listed.at(-1)) : null,
+  }
 }
 
 /** One block by itself, for an answer that has one between its words. */

@@ -548,6 +548,8 @@ export type GatherOptions = {
   weeks?: boolean
   /** And day by day, for what looks back further than a chart does. */
   years?: boolean
+  /** The chart it is read by first, before the rest is there. */
+  onChart?: (candles: Array<CopilotCandle>) => void
   signal?: AbortSignal
 }
 
@@ -584,6 +586,7 @@ export async function gatherEvidence(
     fourHours = false,
     weeks = false,
     years = false,
+    onChart,
     signal,
   }: GatherOptions = {},
 ): Promise<Evidence> {
@@ -611,11 +614,11 @@ export async function gatherEvidence(
   let numbersAt: number | null = null
   const [charts, standard, long, answers, articles] = await Promise.all([
     Promise.all(
-      frames.map(async ([frame, count]) => ({
-        pair: chartId ?? id,
-        frame,
-        candles: await bars(chartId, frame, count),
-      })),
+      frames.map(async ([frame, count], i) => {
+        const candles = await bars(chartId, frame, count)
+        if (i === 0 && candles.length > 1) onChart?.(candles)
+        return { pair: chartId ?? id, frame, candles }
+      }),
     ),
     benchmark ? bars(benchmark, '1d', 200) : [],
     years ? readYears(deps, subject) : [],

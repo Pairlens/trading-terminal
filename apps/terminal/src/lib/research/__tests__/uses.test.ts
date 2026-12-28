@@ -154,13 +154,23 @@ describe('while it works', () => {
       minutes: 4,
       step: 'reading',
       figures: [],
+      lines: [],
       pages: [],
-      searching: null,
+      errands: [],
+      notes: [],
+      thought: null,
+      draft: null,
     }
-    const hours = 3_600_000 * 5
+    const minute = 60_000
+    const hours = 60 * minute * 5
+    const writing = { ...live, step: 'writing' as const }
     expect(progressOf({ ...live, startedAt: null }, hours)).toBe(0)
-    expect(progressOf(live, hours)).toBe(0.25)
-    expect(progressOf({ ...live, step: 'writing' }, 1)).toBe(0.6)
-    expect(progressOf({ ...live, step: 'writing' }, hours)).toBe(0.97)
+    expect(progressOf(live, hours)).toBeCloseTo(0.25)
+    expect(progressOf(writing, 1)).toBe(0.6)
+    expect(progressOf(writing, hours)).toBeCloseTo(0.97)
+    // It goes on for as long as it takes, only slower.
+    const late = [3, 4, 5, 6].map((at) => progressOf(writing, at * minute))
+    expect(late).toEqual([...late].sort((a, b) => a - b))
+    expect(new Set(late).size).toBe(late.length)
   })
 })

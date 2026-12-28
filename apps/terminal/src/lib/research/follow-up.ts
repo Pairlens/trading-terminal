@@ -16,6 +16,7 @@
  */
 import { isStepCount, streamText } from 'ai'
 
+import { blockReads } from './block-reads'
 import { buildBlock, membersOf } from './build-report'
 import { depthOf } from './depth'
 import { readBlock } from './draft'
@@ -23,7 +24,7 @@ import { gatherFor } from './gather'
 import { keepKnownLinks } from './known-links'
 import { readsFor, webTools } from './look-further'
 import { answerText, linesOf, reportText } from './report-text'
-import { readForBlocks, writeThroughPlugin } from './run-research'
+import { writeThroughPlugin } from './run-research'
 import { pageAllowed, withSites } from './searches'
 import { Library, parseWebSearchResponse } from './web'
 import { answerBlocks } from './write-prompt'
@@ -401,12 +402,7 @@ async function finish(
       members: [],
     }
 
-  const drawn = await readForBlocks(
-    deps,
-    ask,
-    { blocks: drafts },
-    await readEvidence(),
-  )
+  const drawn = await blockReads(deps, ask, await readEvidence())(drafts)
   const context = { ask, library, now: Date.now(), ...drawn }
   return {
     pieces: parts.flatMap((part): Array<AnswerPiece> => {

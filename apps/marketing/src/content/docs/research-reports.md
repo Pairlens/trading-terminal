@@ -6,8 +6,8 @@ group: traders
 parent: ai-copilot
 order: 1
 eyebrow: For traders
-updated: 27 DEC 2026
-readTime: 15 min read
+updated: 28 DEC 2026
+readTime: 16 min read
 ---
 
 Research answers one question properly. You name something, pick what you want to
@@ -76,9 +76,28 @@ of. A chart question reads prices only and takes a minute or so.
 
 ## While it works
 
-You see the pages as it opens them and the figures as they come in. Go on trading: it
-keeps working while Pairlens is open, and the telescope in the rail says when it is
-done. Two reports can be written at the same time.
+You can watch it work, and nothing waits for the end.
+
+**First it reads.** One line says what it is doing: which words it is looking for, which
+page it is reading, what it is thinking about. The pages it finds lie on the table in
+front of you, one after the other. Rest the mouse on one to hold it, press it to open
+it. About a coin or a stock you see its last year, with the highest and the lowest
+close marked on it.
+
+**What it finds out is told at once.** The two or three things that matter from each
+round stand under **What it has so far**, each with where it is from.
+
+**Then it writes in front of you.** The headline comes first, and every part of the
+report takes its place when it is ready. You can read the first one while it writes the
+third. Press **Read along** and the page stays with the part that is being written,
+until you scroll.
+
+A part only stands there after it was checked like the finished report: a figure needs
+its source, a quote has to be on its page. The two highest efforts read the whole
+report once more at the end, so there a part can still change.
+
+Go on trading: it keeps working while Pairlens is open, and the telescope in the rail
+says when it is done. Two reports can be written at the same time.
 
 - **Also find out** adds a question while it is still reading.
 - **Stop here** ends the reading, and it writes with what it has.

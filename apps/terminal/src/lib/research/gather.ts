@@ -23,6 +23,7 @@ import type { LaunchpadToken } from '@pairlens/shared/instrument-types'
 import type { ToolSet } from 'ai'
 import type { AskInstrument, ResearchAsk } from './ask'
 import type { Evidence, Fact } from './evidence'
+import type { SeenBars } from './live-line'
 import type { FoundToken } from './report'
 import type { AssistantDeps } from '@/lib/assistant-core/tool-deps'
 
@@ -36,7 +37,10 @@ const DAY = 86_400_000
 export async function gatherFor(
   deps: AssistantDeps,
   ask: ResearchAsk,
-  signal?: AbortSignal,
+  {
+    signal,
+    onBars,
+  }: { signal?: AbortSignal; onBars?: (bars: SeenBars) => void } = {},
 ): Promise<{ evidence: Evidence; tools: ToolSet }> {
   const tools = buildReadingTools(deps)
   const { about } = ask
@@ -44,7 +48,7 @@ export async function gatherFor(
     return { evidence: await topicEvidence(deps, about.words, ask), tools }
   if (about.kind === 'group') {
     const [evidence, calendar] = await Promise.all([
-      groupEvidence(deps, about.name, about.members),
+      groupEvidence(deps, about.name, about.members, onBars),
       ask.question === 'reports'
         ? reportDays(tools, about.members, signal)
         : null,
@@ -66,10 +70,11 @@ export async function gatherFor(
       fourHours: partsOf(ask).includes('fourHours'),
       weeks: ask.question === 'history' || ask.question === 'peg',
       years: ask.question === 'history' || ask.question === 'risks',
+      onChart: (candles) => onBars?.({ name: about.name, own: true, candles }),
       signal,
     }),
     ask.others?.length
-      ? groupEvidence(deps, about.name, ask.others)
+      ? groupEvidence(deps, about.name, ask.others, onBars)
       : undefined,
   ])
   return {
@@ -107,22 +112,24 @@ async function groupEvidence(
   deps: AssistantDeps,
   name: string,
   members: ReadonlyArray<AskInstrument>,
+  onBars?: (bars: SeenBars) => void,
 ): Promise<Evidence> {
   const read = members
     .slice(0, MOST_MEMBERS)
     // What has bars of its own. A collection's floor does not.
     .filter(({ ref }) => ref.cls !== 'nft' && ref.cls !== 'prediction')
   const others = (
-    await inTurns(read, async (instrument) => ({
-      instrument,
-      candles: await readBars(
+    await inTurns(read, async (instrument) => {
+      const candles = await readBars(
         deps,
         instrument.ref.market,
         instrument.ref.id,
         '1d',
         YEAR,
-      ),
-    }))
+      )
+      if (candles.length > 1) onBars?.({ name: instrument.name, candles })
+      return { instrument, candles }
+    })
   ).filter(({ candles }) => candles.length > 1)
 
   const [first] = others

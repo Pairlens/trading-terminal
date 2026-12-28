@@ -25,7 +25,7 @@ import {
   useSeen,
 } from '@/components/research-page/research-screens'
 import { ResearchShellContext } from '@/components/research-page/shell'
-import { WorkFoot } from '@/components/research-page/work-screen'
+import { WorkFoot } from '@/components/research-page/work/work-sides'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 
 type ResearchOverlay = Extract<MobileOverlay, { kind: 'research' }>

@@ -168,12 +168,15 @@ function Numbers({
 export function WithNumbers({
   block,
   entry,
+  busy = false,
   chosen,
   tools,
   children,
 }: {
   block: ReportBlock
   entry: ResearchEntry
+  /** It is still being written, so there is nothing to do with it yet. */
+  busy?: boolean
   /** The next question is about this one. */
   chosen?: boolean
   tools?: ReactNode
@@ -183,8 +186,8 @@ export function WithNumbers({
   const { language } = i18n
   const [open, setOpen] = useState(false)
   const tables = useMemo(
-    () => numbersOf(block, t, language),
-    [block, t, language],
+    () => (busy ? [] : numbersOf(block, t, language)),
+    [busy, block, t, language],
   )
   return (
     <div className="rs-askable" data-chosen={chosen || undefined}>
@@ -198,21 +201,23 @@ export function WithNumbers({
       ) : (
         <>
           {children}
-          <div className="rs-tools">
-            {tables.length > 0 ? (
-              <button
-                type="button"
-                className="rs-tool"
-                data-quiet=""
-                aria-label={`${t('researchPage.save.numbers')}: ${blockName(t, block)}`}
-                onClick={() => setOpen(true)}
-              >
-                <Table2 size={16} strokeWidth={2.2} aria-hidden />
-                {t('researchPage.save.numbers')}
-              </button>
-            ) : null}
-            {tools}
-          </div>
+          {busy ? null : (
+            <div className="rs-tools">
+              {tables.length > 0 ? (
+                <button
+                  type="button"
+                  className="rs-tool"
+                  data-quiet=""
+                  aria-label={`${t('researchPage.save.numbers')}: ${blockName(t, block)}`}
+                  onClick={() => setOpen(true)}
+                >
+                  <Table2 size={16} strokeWidth={2.2} aria-hidden />
+                  {t('researchPage.save.numbers')}
+                </button>
+              ) : null}
+              {tools}
+            </div>
+          )}
         </>
       )}
     </div>
