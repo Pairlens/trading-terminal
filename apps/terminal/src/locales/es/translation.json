@@ -400,6 +400,7 @@
     "nav": {
       "profile": "Perfil",
       "ai": "Asistente",
+      "agents": "Agentes",
       "plugins": "Plugins",
       "cloudSync": "Sincronización en la nube",
       "notifications": "Notificaciones",
@@ -2910,6 +2911,8 @@
         "oneVenue": "Todo pasa en un exchange",
         "oneVenueBody": "El {{share}} se negocia en {{venue}}",
         "andOneVenue": "Y casi todo pasa en un exchange",
+        "deserted": "Aquí no lo negocia nadie",
+        "desertedBody": "{{venue}} lo lista, con {{value}} negociados en un día",
         "market": {
           "up": "El mercado cripto sube un {{percent}}",
           "down": "El mercado cripto baja un {{percent}}",
@@ -9685,6 +9688,64 @@
       "none": "Cada nota guarda el precio de su momento, para que luego veas si tenías razón. Las notas se quedan en este dispositivo.",
       "foot": "Las notas se quedan en este dispositivo.",
       "noRoom": "No queda espacio en este dispositivo para guardarla"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} está conectado",
+    "started": "{{name}} está usando Pairlens",
+    "whatItMayDo": "Qué puede hacer",
+    "app": {
+      "other": "Otro agente"
+    },
+    "may": {
+      "look": "Leer los mercados y tu pantalla",
+      "lookDescription": "Precios, gráficos, libros de órdenes y noticias, y lo que tienes abierto. Este permiso está siempre activo.",
+      "accounts": "Leer tus cuentas",
+      "accountsDescription": "Saldos, posiciones, órdenes abiertas, tus límites de riesgo y tu diario de operaciones.",
+      "screen": "Trabajar en tu pantalla",
+      "screenDescription": "Abrir gráficos y páginas, añadir indicadores y líneas, ordenar paneles y cambiar tu lista de seguimiento.",
+      "build": "Crear cosas para ti",
+      "buildDescription": "Escribir indicadores y estrategias y hacerles el backtest, y crear bots, flujos de trabajo y alertas. Un bot nuevo está en paper y apagado, y el agente puede leer los bots que ya tienes.",
+      "orders": "Pedirte órdenes",
+      "ordersDescription": "Prepara una orden o una cancelación, y tú mantienes pulsado el botón o dices que no."
+    },
+    "order": {
+      "asks": "{{name}} te pide permiso",
+      "more_one": "{{count}} más",
+      "more_other": "{{count}} más",
+      "lookInPairlens": "Quiere enviar o cancelar una orden. No se envía nada hasta que mantengas pulsado el botón en Pairlens.",
+      "tooLate": "Esto se pidió hace demasiado tiempo. Deja que el agente lo pida otra vez."
+    },
+    "setup": {
+      "title": "Dale esto a {{name}}",
+      "terminal": "Pega esto en una terminal y pulsa Intro. La próxima sesión que abras ya tendrá Pairlens.",
+      "file": "Añade esto a <code>{{file}}</code> y vuelve a abrir {{name}}.",
+      "other": "Esta es la dirección y la cabecera que tu agente tiene que enviar. La mayoría de los agentes las leen en este formato.",
+      "copy": "Copiar",
+      "waiting": "Esperando su primera llamada",
+      "once": "El token se muestra solo esta vez, y tu agente lo guarda en su configuración como texto sin cifrar. Quien lo tenga puede usar Pairlens en este ordenador como si fuera este agente, así que no lo incluyas en nada que compartas."
+    },
+    "settings": {
+      "title": "Deja que tu agente de IA use Pairlens",
+      "description": "Claude Code, Codex y otros agentes de este ordenador pueden leer mercados en vivo, dibujar en tu gráfico y preparar órdenes aquí. Tú eliges qué puede hacer cada uno.",
+      "switch": "Dejar entrar a los agentes",
+      "switchDescription": "Apagado, la puerta se cierra para todos. Siguen en esta lista.",
+      "yours": "Tus agentes",
+      "neverUsed": "Todavía no ha pasado por aquí",
+      "lastUsed": "Última visita {{when}}",
+      "connect": "Conectar un agente",
+      "connectDescription": "Tiene que estar en este ordenador, y Pairlens tiene que estar abierto.",
+      "connectName": "Conectar {{name}}",
+      "name": "¿Cómo lo llamas?",
+      "setUpAgain": "Configurarlo otra vez",
+      "remove": "Quitar",
+      "removed": "{{name}} ya no puede usar Pairlens",
+      "undo": "Deshacer",
+      "portTaken": "Otro programa está usando el puerto {{port}}, así que tus agentes no pueden entrar. Cierra ese programa, o usa otro puerto y configura cada agente otra vez.",
+      "otherPort": "Usar otro puerto",
+      "broken": "Pairlens no ha podido abrir la puerta a los agentes. Reinicia la aplicación e inténtalo de nuevo.",
+      "sayTitle": "Él pide. Tú decides.",
+      "say": "Un agente nunca puede enviar una orden por su cuenta. La pide, y tú mantienes pulsado el botón o dices que no. Tus límites de riesgo se aplican igual, y no puede ver tus claves. Lo que lee aquí llega a la empresa que hay detrás de su IA, como todo lo demás que le enseñas."
     }
   }
 }

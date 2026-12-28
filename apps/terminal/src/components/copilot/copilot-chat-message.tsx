@@ -43,9 +43,9 @@ import {
 import { AnswerUsageDetails, useUsageFigure } from './answer-usage'
 import type { NormalizedToolPart } from '@/lib/assistant-core/tool-part'
 import type {
-  CopilotCancelRequest,
-  CopilotOrderRequest,
-} from './copilot-order-card'
+  AssistantCancel,
+  AssistantOrder,
+} from '@/lib/copilot/order-actions'
 import type { Components } from 'react-markdown'
 import type { ReactNode } from 'react'
 import type { UIMessage } from 'ai'
@@ -287,7 +287,7 @@ export function toMessageBlocks(
         key: `order-${index}`,
         node: (
           <CopilotPlaceOrderCard
-            order={output.order as CopilotOrderRequest}
+            order={output.order as AssistantOrder}
             proposalId={
               typeof output.proposalId === 'string'
                 ? output.proposalId
@@ -314,9 +314,7 @@ export function toMessageBlocks(
         kind: 'node',
         key: `cancel-${index}`,
         node: (
-          <CopilotCancelOrderCard
-            cancel={output.cancel as CopilotCancelRequest}
-          />
+          <CopilotCancelOrderCard cancel={output.cancel as AssistantCancel} />
         ),
       })
       return

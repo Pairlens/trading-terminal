@@ -19,6 +19,7 @@
 //   venue ids, theme ids, workflow step types) — they describe the product,
 //   not the person.
 
+import type { AgentApp } from '@/lib/agents/connected'
 import type { LockReason } from '@/lib/security/lock-config'
 import type {
   SignInCheckFailure,
@@ -62,10 +63,10 @@ export type TradeMode = 'paper' | 'live'
 export type AssistantOpenSource = 'orb' | 'shortcut' | 'palette'
 
 /** Where an order originated: manual panel, copilot proposal, workflow, the
- * prediction basket (one submission fans out to one order per leg), or a
- * launchpad column's quick buy. */
+ * prediction basket (one submission fans out to one order per leg), a launchpad
+ * column's quick buy, or an outside agent whose card the user confirmed. */
 export type TradeSource =
-  'trade_panel' | 'copilot' | 'workflow' | 'basket' | 'memecoin_board'
+  'trade_panel' | 'copilot' | 'workflow' | 'basket' | 'memecoin_board' | 'agent'
 
 /** Which lane a DEX swap was sent through. Names our own control, never an
  * amount: the tip and the fee cap stay out. */
@@ -119,6 +120,22 @@ export interface AnalyticsEvents {
     auto_approved: boolean
     /** Consent covered it, but the conversation had read the web, so it waited. */
     grant_paused: boolean
+  }
+
+  // ── Agents from outside (lib/agents) ──────────────────────────────
+  /** An AI agent was connected. `may` lists our own switches, comma separated:
+   * which of them people turn on decides what the server offers next. */
+  agent_connected: { app: AgentApp; may: string }
+  agent_disconnected: { app: AgentApp }
+  /** Its first call, or the first after ten quiet minutes. Says whether a
+   * connected agent is used at all. Never which tool, nor its input. */
+  agent_started: { app: AgentApp; first: boolean }
+  /** How an order it asked for ended. `mode` is null when nobody chose one. */
+  agent_order_decided: {
+    app: AgentApp
+    kind: 'place' | 'cancel'
+    outcome: 'done' | 'refused' | 'dismissed' | 'expired' | 'withdrawn'
+    mode: TradeMode | null
   }
 
   // ── Market exploration ────────────────────────────────────────────

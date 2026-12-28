@@ -6,7 +6,7 @@ group: builders
 parent: charts
 order: 1
 eyebrow: For builders
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 4 min read
 ---
 
@@ -17,6 +17,9 @@ data back, and take screenshots without you writing a per-action bridge.
 This is the same surface the Pairlens assistant uses, which is why "draw the
 levels you would trade this off" produces drawings that persist on the user's
 chart rather than a description of drawings.
+
+These tools are for an app of your own. To let Claude Code or Codex work on the
+chart in your Pairlens window, [connect it to the desktop app](/docs/use-pairlens-from-your-agent).
 
 ## Wiring it up
 

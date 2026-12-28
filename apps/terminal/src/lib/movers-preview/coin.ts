@@ -102,6 +102,8 @@ const LITTLE = 0.5
 /** Above this it is not little, however large the coin is. */
 const LITTLE_AT_MOST = 20_000_000
 const CARRIES = 0.75
+/** A day below this is a listing and not a market. */
+const DESERTED = 1_000
 /** What a sector has to do before it explains anything. */
 const SECTOR_MOVED = 2
 const LIKE_THE_MARKET = 1.5
@@ -110,6 +112,7 @@ export type CoinWarning =
   | { kind: 'disagree'; low: CoinVenue; high: CoinVenue }
   | { kind: 'little'; times: number }
   | { kind: 'oneVenue'; market: string; share: number }
+  | { kind: 'deserted'; market: string; volume: number }
 
 export type CoinVerdict = {
   tone: VerdictTone
@@ -146,6 +149,17 @@ export function judgeCoin({
         ? 'market'
         : 'nobody'
   if (venues.length === 0) return { tone: 'unknown', warnings: [], like }
+
+  // Traded elsewhere, on exchanges this build cannot ask. The price and the
+  // chart of a listing nobody uses say nothing about the move.
+  if (venues.every((venue) => (venue.volume ?? DESERTED) < DESERTED)) {
+    const { market, volume: here } = venues[0]
+    return {
+      tone: 'one',
+      warnings: [{ kind: 'deserted', market, volume: here ?? 0 }],
+      like,
+    }
+  }
 
   const warnings: Array<CoinWarning> = []
   const priced = venues

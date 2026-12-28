@@ -81,10 +81,13 @@ export function isTier1(key: string): boolean {
 // plugin-secrets is where a browser with no vault keeps AI provider keys
 // (lib/plugins/plugin-secrets.ts). It is written straight to localStorage and
 // never rides this bus; it is listed so a refactor cannot change that quietly.
+// agents says which AI agents may come in on this computer (lib/agents).
 const BLOCKLIST = new Set([
   'theme.cachedCss',
   'custom-publisher-keys',
   'desktop.closeBehavior',
+  'agents',
+  'agents.used',
   'cloud-sync',
   'plugin-secrets',
   // The OpenRouter sign-in's short-lived PKCE record (lib/ai/openrouter-oauth).

@@ -59,6 +59,7 @@ openAWindow()
 const { exchangeOrder, perpOrder } = await import('../terminal-order')
 const { assistantOrder } = await import('@/lib/copilot/assistant-order')
 const { warmContractSizes } = await import('@/lib/futures/contract-size')
+const { agentBuys } = await import('./from-an-agent')
 
 const connectors = await tapConnectors()
 const SPOT = connectors.filter((connector) => !connector.futures)
@@ -207,6 +208,12 @@ const assistant =
     return order ? refusal(await place(order)) : 'no contract size'
   }
 
+/** An AI from outside, once somebody held the button on its card. */
+const agent =
+  (asked: Omit<Parameters<typeof agentBuys>[1], 'market' | 'pair'>) =>
+  ({ market, pair }: TappedConnector, mode: Mode) =>
+    agentBuys(place, { ...asked, market, pair }, mode)
+
 const bot: Ask['send'] = ({ market, pair }, mode) =>
   botBuys(place, { market, pair, price: WIRE_PRICE }, 0.01, account(mode).id)
 
@@ -277,6 +284,16 @@ const SPOT_ASKS: Array<Ask> = [
     send: assistant({ side: 'sell', type: 'limit', price: 61000 }),
     says: [{ ...sell, type: 'limit', price: 61000 }],
   },
+  {
+    what: 'an outside agent buys 0.01 BTC',
+    send: agent({ side: 'buy', type: 'market', size: 0.01 }),
+    says: [buy],
+  },
+  {
+    what: 'an outside agent offers 0.01 BTC at 61000',
+    send: agent({ side: 'sell', type: 'limit', size: 0.01, price: 61000 }),
+    says: [{ ...sell, type: 'limit', price: 61000 }],
+  },
   { what: 'a bot buys 0.01 BTC', send: bot, says: [buy] },
   {
     what: 'a plan buys for 600 and rests both exits',
@@ -326,6 +343,11 @@ const PERP_ASKS: Array<Ask> = [
   {
     what: 'the assistant buys 0.01 BTC',
     send: assistant({ side: 'buy', type: 'market' }),
+    says: [buy],
+  },
+  {
+    what: 'an outside agent buys 0.01 BTC',
+    send: agent({ side: 'buy', type: 'market', size: 0.01 }),
     says: [buy],
   },
   { what: PERP_BOT, send: bot, says: [] },

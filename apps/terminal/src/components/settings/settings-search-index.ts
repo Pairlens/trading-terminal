@@ -156,6 +156,23 @@ export const SETTINGS_SEARCH_INDEX: ReadonlyArray<SettingsSearchEntry> = [
     descriptionKey: 'settings.cloudSync.description',
     keywords: ['sync', 'workspaces', 'watchlists', 'devices'],
   },
+  // Agents
+  {
+    section: 'agents',
+    titleKey: 'agents.settings.title',
+    descriptionKey: 'agents.settings.description',
+    keywords: [
+      'agent',
+      'mcp',
+      'claude code',
+      'codex',
+      'cursor',
+      'grok build',
+      'external ai',
+      'connect',
+      'token',
+    ],
+  },
   // Risk
   {
     section: 'risk',

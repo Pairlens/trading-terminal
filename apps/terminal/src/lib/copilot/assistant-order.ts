@@ -7,6 +7,7 @@
  * too, and contracts on a prediction market. What the venue counts is worked
  * out here, for the account the card's mode picked.
  */
+import type { TradeSource } from '@/lib/analytics-events'
 import type { OrderAccount, TerminalOrder } from '@/lib/orders/terminal-order'
 import { contractsForBase } from '@/lib/futures/contract-size'
 import {
@@ -33,9 +34,10 @@ export async function assistantOrder(
   proposal: Proposal,
   account: OrderAccount,
   markets: Array<{ marketId: string; assetClasses: Array<string> }>,
+  source: TradeSource = 'copilot',
 ): Promise<TerminalOrder | null> {
   const { market, pair, side, type, size, price } = proposal
-  const placed = { market, pair, side, account, source: 'copilot' as const }
+  const placed = { market, pair, side, account, source }
   const classes = markets.find((info) => info.marketId === market)?.assetClasses
   if (classes?.includes('prediction')) {
     return outcomeOrder({

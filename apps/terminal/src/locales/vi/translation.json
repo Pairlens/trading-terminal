@@ -400,6 +400,7 @@
     "nav": {
       "profile": "Hồ sơ",
       "ai": "Trợ lý",
+      "agents": "Tác nhân",
       "plugins": "Plugin",
       "cloudSync": "Đồng bộ đám mây",
       "notifications": "Thông báo",
@@ -2910,6 +2911,8 @@
         "oneVenue": "Chỉ một sàn gánh",
         "oneVenueBody": "{{share}} giao dịch nằm trên {{venue}}",
         "andOneVenue": "Và chỉ một sàn gánh",
+        "deserted": "Ở đây không ai giao dịch",
+        "desertedBody": "{{venue}} có niêm yết, cả ngày chỉ giao dịch {{value}}",
         "market": {
           "up": "Thị trường crypto tăng {{percent}}",
           "down": "Thị trường crypto giảm {{percent}}",
@@ -9685,6 +9688,64 @@
       "none": "Mỗi ghi chú giữ lại giá lúc đó, để sau này bạn xem mình có đúng không. Ghi chú ở lại trên thiết bị này.",
       "foot": "Ghi chú ở lại trên thiết bị này.",
       "noRoom": "Thiết bị này không còn chỗ để giữ ghi chú"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} đã kết nối",
+    "started": "{{name}} đang dùng Pairlens",
+    "whatItMayDo": "Nó được làm gì",
+    "app": {
+      "other": "Tác nhân khác"
+    },
+    "may": {
+      "look": "Đọc thị trường và màn hình của bạn",
+      "lookDescription": "Giá, biểu đồ, sổ lệnh, tin tức và những gì bạn đang mở. Quyền này luôn bật.",
+      "accounts": "Đọc tài khoản của bạn",
+      "accountsDescription": "Số dư, vị thế, lệnh đang mở, giới hạn rủi ro và nhật ký giao dịch của bạn.",
+      "screen": "Làm việc trên màn hình của bạn",
+      "screenDescription": "Mở biểu đồ và trang, thêm chỉ báo và đường vẽ, sắp xếp bảng điều khiển và thay đổi danh sách theo dõi.",
+      "build": "Tạo giúp bạn",
+      "buildDescription": "Viết và backtest chỉ báo, chiến lược, đồng thời tạo bot, quy trình và cảnh báo. Bot mới ở chế độ giả lập và đang tắt, và tác nhân có thể đọc các bot bạn đang có.",
+      "orders": "Xin bạn duyệt lệnh",
+      "ordersDescription": "Nó chuẩn bị một lệnh hoặc một yêu cầu hủy, còn bạn giữ nút hoặc từ chối."
+    },
+    "order": {
+      "asks": "{{name}} xin bạn đồng ý",
+      "more_one": "thêm {{count}}",
+      "more_other": "thêm {{count}}",
+      "lookInPairlens": "Nó muốn đặt hoặc hủy một lệnh. Không có gì được gửi cho đến khi bạn giữ nút trong Pairlens.",
+      "tooLate": "Yêu cầu này đã quá lâu. Hãy để tác nhân hỏi lại."
+    },
+    "setup": {
+      "title": "Đưa cái này cho {{name}}",
+      "terminal": "Dán vào một cửa sổ terminal rồi nhấn Enter. Phiên tiếp theo bạn mở sẽ có Pairlens.",
+      "file": "Thêm vào <code>{{file}}</code>, rồi khởi động lại {{name}}.",
+      "other": "Đây là địa chỉ và header mà tác nhân của bạn phải gửi. Hầu hết tác nhân đọc chúng theo dạng này.",
+      "copy": "Sao chép",
+      "waiting": "Đang chờ lần gọi đầu tiên",
+      "once": "Token chỉ hiện một lần này, và tác nhân của bạn lưu nó dưới dạng văn bản thường trong cài đặt của mình. Ai có token đều dùng được Pairlens trên máy này với tư cách tác nhân đó, nên đừng để nó trong bất cứ thứ gì bạn chia sẻ."
+    },
+    "settings": {
+      "title": "Để tác nhân AI của bạn dùng Pairlens",
+      "description": "Claude Code, Codex và các tác nhân khác trên máy này có thể đọc thị trường trực tiếp, vẽ lên biểu đồ của bạn và chuẩn bị lệnh tại đây. Bạn chọn từng tác nhân được làm gì.",
+      "switch": "Cho tác nhân vào",
+      "switchDescription": "Khi tắt, cửa đóng với tất cả. Chúng vẫn ở trong danh sách này.",
+      "yours": "Tác nhân của bạn",
+      "neverUsed": "Chưa từng vào đây",
+      "lastUsed": "Lần cuối vào đây {{when}}",
+      "connect": "Kết nối tác nhân",
+      "connectDescription": "Nó phải chạy trên máy này, và Pairlens phải đang mở.",
+      "connectName": "Kết nối {{name}}",
+      "name": "Bạn gọi nó là gì?",
+      "setUpAgain": "Thiết lập lại",
+      "remove": "Gỡ",
+      "removed": "{{name}} không còn dùng được Pairlens",
+      "undo": "Hoàn tác",
+      "portTaken": "Một chương trình khác đang dùng cổng {{port}}, nên tác nhân của bạn không vào được. Hãy đóng chương trình đó, hoặc dùng cổng khác rồi thiết lập lại từng tác nhân.",
+      "otherPort": "Dùng cổng khác",
+      "broken": "Pairlens không mở được cửa cho tác nhân. Hãy khởi động lại ứng dụng rồi thử lại.",
+      "sayTitle": "Nó hỏi. Bạn quyết định.",
+      "say": "Tác nhân không bao giờ tự gửi lệnh được. Nó hỏi, còn bạn giữ nút hoặc từ chối. Giới hạn rủi ro của bạn luôn được áp dụng, và nó không thấy được khóa của bạn. Những gì nó đọc ở đây sẽ đến công ty đứng sau AI của nó, như mọi thứ khác bạn cho nó xem."
     }
   }
 }

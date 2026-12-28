@@ -5,8 +5,8 @@ description: The free desktop app for macOS, Windows and Linux. Why it is the sa
 group: get-started
 order: 4
 eyebrow: Get started
-updated: 27 DEC 2026
-readTime: 3 min read
+updated: 28 DEC 2026
+readTime: 4 min read
 ---
 
 The desktop app is the same terminal you get in a browser, in a native window.
@@ -40,6 +40,11 @@ browser terminal, this is why.
 on your board. It follows the coin you are trading, and a video keeps playing in
 the corner while you work. Most sites refuse to load inside a page in a browser
 tab, so this one is desktop only. See [the Web panel](/docs/web-panel).
+
+**Your own AI agent at the terminal.** Connect Claude Code, Codex or another agent
+that speaks MCP. It reads the markets, draws on the chart in front of you, and asks
+you before any order. See
+[Use Pairlens from your own agent](/docs/use-pairlens-from-your-agent).
 
 **Bots that keep running.** A browser tab throttles or suspends background work
 when you switch away. The desktop app keeps a running bot alive and can stop the

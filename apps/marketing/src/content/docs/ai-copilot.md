@@ -5,7 +5,7 @@ description: Ask your AI to analyze a chart, write Python or draft an order. Lea
 group: traders
 order: 4
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 14 min read
 ---
 
@@ -433,4 +433,6 @@ Claude or Grok plan can and cannot do.
 - [Assistant tool reference](/docs/copilot-tools) for all 117 tools
 - [Research](/docs/research-reports) for reports with sources that say how long they hold
 - [AI providers](/docs/ai-providers) for keys, plans and local models
+- [Use Pairlens from your own agent](/docs/use-pairlens-from-your-agent) to connect
+  Claude Code or Codex to the terminal
 - [Risk guardrails](/docs/risk-guardrails) for the limits the AI cannot move

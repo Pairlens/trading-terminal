@@ -42,6 +42,13 @@ import {
 
 import { MobileTerminalRoot, useViewportMode } from '@/mobile'
 
+// Only the desktop app has a door for agents, so a browser never fetches it.
+const AgentHost = lazyChunk(() =>
+  import('@/components/agents/agent-host').then((m) => ({
+    default: m.AgentHost,
+  })),
+)
+
 // The phone's own shell comes with `@/mobile`; this is the other one. Each
 // device loads the one it draws.
 const DesktopShell = desktopPage(() =>
@@ -128,6 +135,11 @@ function TerminalLayout() {
                 <AssistantProvider>
                   <LaterResearchHost />
                   <WebPanelHost />
+                  {isStandalone && (
+                    <Suspense>
+                      <AgentHost />
+                    </Suspense>
+                  )}
                   {/* The phone gets its own shell, branched here so that every
                     global provider above stays mounted across a resize in
                     both directions — plugins, sockets, watchlists and theme

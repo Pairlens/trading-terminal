@@ -400,6 +400,7 @@
     "nav": {
       "profile": "個人資料",
       "ai": "助理",
+      "agents": "代理程式",
       "plugins": "外掛",
       "cloudSync": "雲端同步",
       "notifications": "通知",
@@ -2910,6 +2911,8 @@
         "oneVenue": "全靠一家交易所",
         "oneVenueBody": "{{share}} 的成交在 {{venue}}",
         "andOneVenue": "而且全靠一家交易所",
+        "deserted": "這裡沒有人交易",
+        "desertedBody": "{{venue}} 已上架，一天成交 {{value}}",
         "market": {
           "up": "加密市場上漲 {{percent}}",
           "down": "加密市場下跌 {{percent}}",
@@ -9685,6 +9688,64 @@
       "none": "每則筆記都會記住當時的價格，方便以後看看你是否說對了。筆記只留在這台裝置上。",
       "foot": "筆記只留在這台裝置上。",
       "noRoom": "這台裝置沒有空間儲存它了"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} 已連接",
+    "started": "{{name}} 正在使用 Pairlens",
+    "whatItMayDo": "它可以做什麼",
+    "app": {
+      "other": "其他代理程式"
+    },
+    "may": {
+      "look": "讀取市場和你的畫面",
+      "lookDescription": "價格、圖表、委託簿與新聞，以及你正開著的內容。這一項永遠開啟。",
+      "accounts": "讀取你的帳戶",
+      "accountsDescription": "餘額、部位、未成交委託、你的風險限額與交易日誌。",
+      "screen": "在你的畫面上操作",
+      "screenDescription": "開啟圖表與頁面，加入指標與線條，排列面板，修改你的自選清單。",
+      "build": "替你建立",
+      "buildDescription": "撰寫指標與策略並做回測，建立機器人、工作流程與提醒。新機器人處於模擬狀態且未啟動，代理程式也能讀取你已有的機器人。",
+      "orders": "請你核准委託",
+      "ordersDescription": "它準備好委託或取消，由你長按按鈕或拒絕。"
+    },
+    "order": {
+      "asks": "{{name}} 請求你的同意",
+      "more_one": "還有 {{count}} 筆",
+      "more_other": "還有 {{count}} 筆",
+      "lookInPairlens": "它想下單或取消委託。在你於 Pairlens 長按按鈕之前，不會送出任何內容。",
+      "tooLate": "這個請求已經過太久。讓代理程式重新請求吧。"
+    },
+    "setup": {
+      "title": "把這個交給 {{name}}",
+      "terminal": "貼到終端機並按 Enter。你下次啟動的工作階段就會有 Pairlens。",
+      "file": "把它加到 <code>{{file}}</code>，然後重新啟動 {{name}}。",
+      "other": "這是你的代理程式需要送出的位址與標頭。大多數代理程式都以這種格式讀取。",
+      "copy": "複製",
+      "waiting": "正在等待它的第一次呼叫",
+      "once": "權杖只顯示這一次，你的代理程式會以純文字保存在它自己的設定裡。拿到權杖的人可以在這台電腦上以這個代理程式的身分使用 Pairlens，所以不要把它留在你分享的任何內容中。"
+    },
+    "settings": {
+      "title": "讓你的 AI 代理程式使用 Pairlens",
+      "description": "這台電腦上的 Claude Code、Codex 與其他代理程式可以在這裡讀取即時行情、在你的圖表上畫線並準備委託。每個代理程式能做什麼，由你選擇。",
+      "switch": "允許代理程式進入",
+      "switchDescription": "關閉後，所有代理程式都進不來，但仍保留在這份清單中。",
+      "yours": "你的代理程式",
+      "neverUsed": "還沒有來過",
+      "lastUsed": "上次來訪：{{when}}",
+      "connect": "連接代理程式",
+      "connectDescription": "它必須在這台電腦上執行，而且 Pairlens 必須開著。",
+      "connectName": "連接 {{name}}",
+      "name": "你怎麼稱呼它？",
+      "setUpAgain": "重新設定",
+      "remove": "移除",
+      "removed": "{{name}} 不能再使用 Pairlens",
+      "undo": "復原",
+      "portTaken": "另一個程式正在使用連接埠 {{port}}，所以你的代理程式進不來。請關閉那個程式，或換一個連接埠並重新設定每個代理程式。",
+      "otherPort": "換一個連接埠",
+      "broken": "Pairlens 無法為代理程式打開入口。請重新啟動應用程式後再試。",
+      "sayTitle": "它來問，你來決定。",
+      "say": "代理程式永遠不能自己送出委託。它提出請求，由你長按按鈕或拒絕。無論哪種情況，你的風險限額都有效，它也看不到你的金鑰。它在這裡讀到的內容會傳到它背後的 AI 公司，和你給它看的其他內容一樣。"
     }
   }
 }

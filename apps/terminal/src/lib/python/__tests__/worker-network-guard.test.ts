@@ -78,6 +78,24 @@ describe('the worker installs a guard before Pyodide', () => {
     ).toBe(true)
   })
 
+  /** What a Blob worker says there on macOS and Linux, read from the real app. */
+  test('the desktop app may load its own files, and nothing else may be local', () => {
+    const own = workerOriginHost({ hostname: '', origin: 'tauri://localhost' })
+    const wasm = 'tauri://localhost/_pyodide/pyodide.asm.wasm'
+    expect(isUrlAllowed(wasm, [own])).toBe(true)
+    expect(isUrlAllowed('tauri://elsewhere/x', [own])).toBe(false)
+    expect(isUrlAllowed('http://localhost:47630/mcp', [own])).toBe(false)
+    // A plugin that asks for the host `localhost` does not get the app with it.
+    expect(isUrlAllowed(wasm, ['localhost'])).toBe(false)
+
+    const windows = { hostname: '', origin: 'http://tauri.localhost' }
+    expect(
+      isUrlAllowed('http://tauri.localhost/_pyodide/pyodide.asm.wasm', [
+        workerOriginHost(windows),
+      ]),
+    ).toBe(true)
+  })
+
   test('a real worker URL and an opaque origin both resolve sanely', () => {
     expect(
       workerOriginHost({

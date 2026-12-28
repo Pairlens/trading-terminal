@@ -29,7 +29,15 @@ export type MutableAllowlist = { hosts: ReadonlyArray<string> }
 
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'ws:', 'wss:'])
 
-/** Pure allowlist check — exact hostname or single leading `*.` wildcard. */
+/** What the packaged app serves its own files with on macOS and Linux. On
+ * Windows it is `http://tauri.localhost`. */
+const APP_PROTOCOL = 'tauri:'
+
+/**
+ * Pure allowlist check — exact hostname or single leading `*.` wildcard. The
+ * app's own files are the exception: they need the whole origin in the list,
+ * which `workerOriginHost` puts there and no manifest can.
+ */
 export function isUrlAllowed(
   rawUrl: string,
   hosts: ReadonlyArray<string>,
@@ -40,6 +48,9 @@ export function isUrlAllowed(
     url = new URL(rawUrl, base)
   } catch {
     return false
+  }
+  if (url.protocol === APP_PROTOCOL) {
+    return hosts.includes(`${APP_PROTOCOL}//${url.hostname}`)
   }
   if (!ALLOWED_PROTOCOLS.has(url.protocol)) return false
   const hostname = url.hostname.toLowerCase()
@@ -67,16 +78,21 @@ export function isUrlAllowed(
  * served from a real URL with a real hostname, and reading `location.hostname`
  * directly works right up until the production build, where it silently
  * allowlists nothing.
+ *
+ * In the desktop app on macOS and Linux that origin is `tauri://localhost`, and
+ * the whole of it goes in the list. Up to 0.13.0 it did not get through, so no
+ * Python ran there at all.
  */
 export function workerOriginHost(location: {
   hostname: string
   origin: string
 }): string {
-  if (location.hostname) return location.hostname
   try {
-    // Opaque origins serialize to "null", which is not a parseable URL.
-    return new URL(location.origin).hostname
+    const { protocol, hostname } = new URL(location.origin)
+    if (protocol === APP_PROTOCOL) return `${protocol}//${hostname}`
+    return location.hostname || hostname
   } catch {
+    // Opaque origins serialize to "null", which is not a parseable URL.
     return ''
   }
 }

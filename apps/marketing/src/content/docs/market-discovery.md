@@ -165,6 +165,9 @@ The card asks your exchanges for the coin and compares their answers, because th
 number in a ranking is an average and can hide a disagreement. It names the first of
 these that is true:
 
+- **Nobody trades it here.** The exchanges you can reach list it, with less than $1,000
+  traded in a day. The trading is somewhere else, often on an exchange that only the
+  desktop app can ask.
 - **Exchanges disagree.** The dearest and the cheapest are 5% or more apart, counting
   only exchanges where the coin trades at least $20,000 a day.
 - **Little trading behind it.** Less than half of what is normal for a coin of its size.

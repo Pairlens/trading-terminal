@@ -400,6 +400,7 @@
     "nav": {
       "profile": "个人资料",
       "ai": "助手",
+      "agents": "智能体",
       "plugins": "插件",
       "cloudSync": "云同步",
       "notifications": "通知",
@@ -2910,6 +2911,8 @@
         "oneVenue": "全靠一家交易所",
         "oneVenueBody": "{{share}} 的成交在 {{venue}}",
         "andOneVenue": "而且全靠一家交易所",
+        "deserted": "这里没有人交易",
+        "desertedBody": "{{venue}} 已上线，一天成交 {{value}}",
         "market": {
           "up": "加密市场上涨 {{percent}}",
           "down": "加密市场下跌 {{percent}}",
@@ -9685,6 +9688,64 @@
       "none": "每条笔记都会记住当时的价格，方便以后看看你是否说对了。笔记只留在这台设备上。",
       "foot": "笔记只留在这台设备上。",
       "noRoom": "这台设备没有空间保存它了"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} 已连接",
+    "started": "{{name}} 正在使用 Pairlens",
+    "whatItMayDo": "它可以做什么",
+    "app": {
+      "other": "其他智能体"
+    },
+    "may": {
+      "look": "读取市场和你的屏幕",
+      "lookDescription": "价格、图表、订单簿和新闻，以及你正打开的内容。这一项始终开启。",
+      "accounts": "读取你的账户",
+      "accountsDescription": "余额、持仓、未成交订单、你的风险限额和交易日志。",
+      "screen": "在你的屏幕上操作",
+      "screenDescription": "打开图表和页面，添加指标和线条，排列面板，修改你的自选列表。",
+      "build": "替你创建",
+      "buildDescription": "编写指标和策略并做回测，创建机器人、工作流和提醒。新机器人处于模拟状态且未启动，智能体也能读取你已有的机器人。",
+      "orders": "请你批准订单",
+      "ordersDescription": "它准备好订单或撤单，由你长按按钮或拒绝。"
+    },
+    "order": {
+      "asks": "{{name}} 请求你的同意",
+      "more_one": "还有 {{count}} 个",
+      "more_other": "还有 {{count}} 个",
+      "lookInPairlens": "它想下单或撤单。在你于 Pairlens 中长按按钮之前，不会发送任何内容。",
+      "tooLate": "这个请求已经过去太久。让智能体重新请求吧。"
+    },
+    "setup": {
+      "title": "把这个交给 {{name}}",
+      "terminal": "粘贴到终端并按回车。你下次启动的会话里就有 Pairlens 了。",
+      "file": "把它加到 <code>{{file}}</code>，然后重新启动 {{name}}。",
+      "other": "这是你的智能体需要发送的地址和请求头。大多数智能体都按这种格式读取。",
+      "copy": "复制",
+      "waiting": "正在等待它的第一次调用",
+      "once": "令牌只显示这一次，你的智能体会以明文形式保存在它自己的设置里。拿到令牌的人可以在这台电脑上以这个智能体的身份使用 Pairlens，所以不要把它留在你分享的任何内容中。"
+    },
+    "settings": {
+      "title": "让你的 AI 智能体使用 Pairlens",
+      "description": "这台电脑上的 Claude Code、Codex 和其他智能体可以在这里读取实时行情、在你的图表上画线并准备订单。每个智能体能做什么，由你选择。",
+      "switch": "允许智能体进入",
+      "switchDescription": "关闭后，所有智能体都进不来，但仍保留在这个列表中。",
+      "yours": "你的智能体",
+      "neverUsed": "还没有来过",
+      "lastUsed": "上次来访：{{when}}",
+      "connect": "连接智能体",
+      "connectDescription": "它必须运行在这台电脑上，并且 Pairlens 必须处于打开状态。",
+      "connectName": "连接 {{name}}",
+      "name": "你怎么称呼它？",
+      "setUpAgain": "重新设置",
+      "remove": "移除",
+      "removed": "{{name}} 不能再使用 Pairlens",
+      "undo": "撤销",
+      "portTaken": "另一个程序正在使用端口 {{port}}，所以你的智能体进不来。请关闭那个程序，或者换一个端口并重新设置每个智能体。",
+      "otherPort": "换一个端口",
+      "broken": "Pairlens 无法为智能体打开入口。请重启应用后再试。",
+      "sayTitle": "它来问，你来定。",
+      "say": "智能体永远不能自己发送订单。它提出请求，由你长按按钮或拒绝。无论哪种情况，你的风险限额都有效，它也看不到你的密钥。它在这里读到的内容会传到它背后的 AI 公司，和你给它看的其他内容一样。"
     }
   }
 }
