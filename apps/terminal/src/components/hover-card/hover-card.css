@@ -1,0 +1,139 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* A closer look at a row of a list: `row-hover.tsx`, and the sheet a phone has
+   for a memecoin. */
+
+.peek {
+  --peek-type: 12.5px;
+  --peek-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-size: var(--peek-type);
+  line-height: 1.2;
+  /* It stands on --float, a step lighter than the grounds that the quiet and
+     the money colours are measured on. Leaned towards the text they pass 4.5:1
+     there too, in every theme. */
+  --quiet: color-mix(in oklab, var(--foreground) 72%, var(--float));
+  --peek-up: color-mix(in oklab, var(--up-text) 90%, var(--foreground));
+  --peek-down: color-mix(in oklab, var(--down-text) 90%, var(--foreground));
+}
+.peek-up {
+  color: var(--peek-up);
+}
+.peek-down {
+  color: var(--peek-down);
+}
+
+.peek-waiting {
+  background: var(--key);
+  animation: peek-waiting 1s ease-in-out infinite alternate;
+}
+@keyframes peek-waiting {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.peek-moves {
+  height: 1.4em;
+  margin-top: 9px;
+  font-size: 0.96em;
+  line-height: 1.4;
+}
+
+/* Lengths slide to the next row's, and numbers never do. */
+.peek-slide {
+  transition:
+    flex 0.18s var(--peek-ease),
+    width 0.18s var(--peek-ease),
+    height 0.18s var(--peek-ease),
+    left 0.18s var(--peek-ease);
+}
+/* Nobody said. Hatched wherever that is the answer. */
+.peek-unknown {
+  /* look-ok: hatched, two flat colours */
+  background: repeating-linear-gradient(
+    135deg,
+    var(--raised) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+/* ── The verdict ──────────────────────────────────────────────────── */
+
+.peek-verdict > h4 {
+  min-height: 3.5em;
+  background: var(--key);
+}
+.peek-verdict[data-tone='bad'] > h4 {
+  background: var(--field-gold);
+  color: var(--ink);
+}
+.peek-verdict[data-tone='one'] > h4 :is(svg, .peek-verdict-title) {
+  color: color-mix(in oklab, var(--asset-spot-text) 70%, var(--foreground));
+}
+.peek-verdict[data-tone='unknown'] > h4 {
+  /* look-ok: hatched, two flat colours */
+  background: repeating-linear-gradient(
+    135deg,
+    var(--key) 0 5px,
+    color-mix(in oklab, var(--key) 62%, var(--float)) 5px 10px
+  );
+}
+
+/* ── Beside its row ───────────────────────────────────────────────── */
+
+/* The row and the card are one surface while it is open. */
+[data-peek][data-look]:not([data-peek-block]) {
+  --quiet: color-mix(in oklab, var(--foreground) 72%, var(--float));
+  --row-chip: var(--key);
+  background: var(--float);
+}
+[data-peek][data-look='right'] {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+[data-peek][data-look='left'] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+/* What it stands on steps back, so the two lists never read as one. */
+.peek-veil {
+  opacity: 0.78;
+  animation: peek-veil 0.16s;
+}
+@keyframes peek-veil {
+  from {
+    opacity: 0;
+  }
+}
+.peek-corner {
+  /* look-ok: the corner, cut out of one colour */
+  background: radial-gradient(
+    circle at var(--at),
+    transparent 9.5px,
+    var(--float) 10px
+  );
+}
+.peek-corner[data-side='right'] {
+  --at: left var(--end);
+}
+.peek-corner[data-side='left'] {
+  --at: right var(--end);
+}
+.peek-corner[data-end='top'] {
+  --end: top;
+}
+.peek-corner[data-end='bottom'] {
+  --end: bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek-veil,
+  .peek-waiting {
+    animation: none;
+  }
+  .peek-slide {
+    transition: none;
+  }
+}

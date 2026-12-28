@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Where the coin preview stands on a board.
+ * Where a row's card stands on a board.
  *
  * Over the next column, exactly: the row it belongs to stays in sight, the
  * list it is in stays in sight, and what it covers is the list you are not

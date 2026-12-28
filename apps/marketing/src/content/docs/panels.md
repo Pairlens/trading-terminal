@@ -6,7 +6,7 @@ group: traders
 parent: workspaces
 order: 1
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 17 min read
 ---
 
@@ -190,41 +190,41 @@ holding) are called out in their own footnotes rather than estimated. See
 
 ## Discovery
 
-| Panel                 | What it shows                                                                                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Markets**           | Every pair your connectors reach. See [discovery](/docs/market-discovery)                                                                                    |
-| **Watchlist**         | Tracked pairs, starting with Top Crypto and Top Equities                                                                                                     |
-| **Recent tickers**    | Recently viewed pairs with live prices, for quick switching                                                                                                  |
-| **Top coins**         | Coins ranked by volume, market cap, and price change                                                                                                         |
-| **Heatmap**           | Market performance across sectors at a glance                                                                                                                |
-| **Fear & Greed**      | The market sentiment gauge                                                                                                                                   |
-| **Market pulse**      | The whole market on one card: total cap, volume, BTC dominance, how many pairs are up against down, and Fear & Greed. A strip shows the same as one line     |
-| **Movers**            | The day's gainers and losers with the volume behind each, plus a New listings tab for what just started trading                                              |
-| **Moves together**    | Whether the coins you own or watch are several bets or the same one, from their last 30 days                                                                 |
-| **Sector tape**       | Every sector as a chip with its move and a breadth bar, so rotation reads in one glance; clicking one narrows the movers table and the markets scanner to it |
-| **Sector peers**      | How the rest of this pair's sector traded today, with the pair itself pinned on top                                                                          |
-| **Web**               | X, Reddit, YouTube or any website, following what is on your chart (desktop app only). See [the Web panel](/docs/web-panel)                                  |
-| **Funding matrix**    | Funding for every perp on every venue you connected, annualised, in a grid you can sort by any column                                                        |
-| **Basis monitor**     | Perp against spot in basis points, measured against the venue's own index                                                                                    |
-| **Open interest**     | Open interest per contract with its 24h change, each row naming the venue that measured it                                                                   |
-| **Funding extremes**  | The dearest and cheapest carry, each rate ranked against that contract's own 30-day range                                                                    |
-| **Chains**            | Every chain the terminal knows, with gas, liquidity and a day's volume beside it                                                                             |
-| **Pool map**          | A treemap of the chain's top pools, sized by volume and tinted by the day's move, with a ranked list behind it                                               |
-| **Liquidity flow**    | Net taker flow through the pool in five-minute buckets, with the biggest single swaps beside it                                                              |
-| **Pool detail**       | The selected pool at a glance: both tokens, the day and the hour, liquidity, reserves, impact, age, pressure and its latest swaps, one click from its chart  |
-| **New mints**         | Launchpad tokens minted in the last few hours, newest first, with holders and early flow                                                                     |
-| **Graduating**        | Tokens climbing a bonding curve, ranked by how close they are to migrating to a real pool                                                                    |
-| **Graduated**         | Tokens that completed the curve and now trade on an AMM pool, most recent first                                                                              |
-| **Legendary**         | Large-cap memecoins across every chain, ranked by market cap. See [memecoins](/docs/memecoins)                                                               |
-| **Session**           | Where the trading day is right now, from the broker's own calendar, holidays and half days included                                                          |
-| **Earnings calendar** | Who reports today, split before the bell and after the close, with the consensus EPS and an IPO tab                                                          |
-| **Economic calendar** | Forward US macro releases by the clock, compiled from the agencies' own publication schedules                                                                |
-| **Events**            | Prediction-market events by category. See [prediction markets](/docs/prediction-markets)                                                                     |
-| **Categories**        | Every event category with a live contract count, so the board narrows in one click                                                                           |
-| **Event board**       | Live events in two card shapes: binary questions with the probability large, races with every runner priced                                                  |
-| **Odds movers**       | The events whose probability moved most today, named by their event, with the move stated in points                                                          |
-| **Resolving soon**    | Contracts closest to settlement, sorted by the clock rather than by volume                                                                                   |
-| **Crypto up/down**    | One short-dated window watched live against the price it settles on, or the whole slate as a scanner. Toggle top right                                       |
+| Panel                 | What it shows                                                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Markets**           | Every pair your connectors reach. See [discovery](/docs/market-discovery)                                                                                                            |
+| **Watchlist**         | Tracked pairs, starting with Top Crypto and Top Equities                                                                                                                             |
+| **Recent tickers**    | Recently viewed pairs with live prices, for quick switching                                                                                                                          |
+| **Top coins**         | Coins ranked by volume, market cap, and price change                                                                                                                                 |
+| **Heatmap**           | Market performance across sectors at a glance                                                                                                                                        |
+| **Fear & Greed**      | The market sentiment gauge                                                                                                                                                           |
+| **Market pulse**      | The whole market on one card: total cap, volume, BTC dominance, how many pairs are up against down, and Fear & Greed. A strip shows the same as one line                             |
+| **Movers**            | The day's gainers and losers with the volume behind each, perps on a Perps board, plus a New listings tab. Rest on a row to [look into it](/docs/market-discovery#look-into-a-mover) |
+| **Moves together**    | Whether the coins you own or watch are several bets or the same one, from their last 30 days                                                                                         |
+| **Sector tape**       | Every sector as a chip with its move and a breadth bar, so rotation reads in one glance; clicking one narrows the movers table and the markets scanner to it                         |
+| **Sector peers**      | How the rest of this pair's sector traded today, with the pair itself pinned on top                                                                                                  |
+| **Web**               | X, Reddit, YouTube or any website, following what is on your chart (desktop app only). See [the Web panel](/docs/web-panel)                                                          |
+| **Funding matrix**    | Funding for every perp on every venue you connected, annualised, in a grid you can sort by any column                                                                                |
+| **Basis monitor**     | Perp against spot in basis points, measured against the venue's own index                                                                                                            |
+| **Open interest**     | Open interest per contract with its 24h change, each row naming the venue that measured it                                                                                           |
+| **Funding extremes**  | The dearest and cheapest carry, each rate ranked against that contract's own 30-day range                                                                                            |
+| **Chains**            | Every chain the terminal knows, with gas, liquidity and a day's volume beside it                                                                                                     |
+| **Pool map**          | A treemap of the chain's top pools, sized by volume and tinted by the day's move, with a ranked list behind it                                                                       |
+| **Liquidity flow**    | Net taker flow through the pool in five-minute buckets, with the biggest single swaps beside it                                                                                      |
+| **Pool detail**       | The selected pool at a glance: both tokens, the day and the hour, liquidity, reserves, impact, age, pressure and its latest swaps, one click from its chart                          |
+| **New mints**         | Launchpad tokens minted in the last few hours, newest first, with holders and early flow                                                                                             |
+| **Graduating**        | Tokens climbing a bonding curve, ranked by how close they are to migrating to a real pool                                                                                            |
+| **Graduated**         | Tokens that completed the curve and now trade on an AMM pool, most recent first                                                                                                      |
+| **Legendary**         | Large-cap memecoins across every chain, ranked by market cap. See [memecoins](/docs/memecoins)                                                                                       |
+| **Session**           | Where the trading day is right now, from the broker's own calendar, holidays and half days included                                                                                  |
+| **Earnings calendar** | Who reports today, split before the bell and after the close, with the consensus EPS and an IPO tab                                                                                  |
+| **Economic calendar** | Forward US macro releases by the clock, compiled from the agencies' own publication schedules                                                                                        |
+| **Events**            | Prediction-market events by category. See [prediction markets](/docs/prediction-markets)                                                                                             |
+| **Categories**        | Every event category with a live contract count, so the board narrows in one click                                                                                                   |
+| **Event board**       | Live events in two card shapes: binary questions with the probability large, races with every runner priced                                                                          |
+| **Odds movers**       | The events whose probability moved most today, named by their event, with the move stated in points                                                                                  |
+| **Resolving soon**    | Contracts closest to settlement, sorted by the clock rather than by volume                                                                                                           |
+| **Crypto up/down**    | One short-dated window watched live against the price it settles on, or the whole slate as a scanner. Toggle top right                                                               |
 
 Everything from Funding matrix down arrives with an asset-class family, so a
 terminal with Pairlens DEX uninstalled has no Chains panel to add. These are
@@ -273,6 +273,11 @@ kept locally so a revisit paints before the network answers. See
 Every row of the four memecoin lists opens into a preview when you rest on it: the
 coin's picture, its market cap, the chart, the money going in and out, who holds the coin, and what is wrong with it.
 See [look inside a coin](/docs/memecoins#look-inside-a-coin).
+
+Movers, Odds movers and Floor movers do the same, with a card made for what the row
+is: where a coin trades, whether a stock moved with the market, who is behind a move
+of a perp, what a prediction pays back, how many sales stand behind a floor. See
+[look into a mover](/docs/market-discovery#look-into-a-mover).
 
 ## News and sentiment
 

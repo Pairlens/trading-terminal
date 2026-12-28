@@ -125,6 +125,8 @@ export type CcxtFuturesExchangeLike = CcxtExchangeLike & {
     limit?: number,
     params?: Record<string, unknown>,
   ) => Promise<unknown>
+  /** One address of the venue, over the transport this app has. */
+  fetch?: (url: string) => Promise<unknown>
 }
 
 /** Per-venue wiring for `createCcxtFuturesConnectorPlugin`. */
@@ -191,6 +193,19 @@ export type CcxtFuturesVenueConfig = CcxtVenueConfig & {
    * A browser would wait for the answer and then not be allowed to read it.
    */
   openInterestHistoryWithoutCors?: boolean
+  /**
+   * The last 25 hours of one contract, from elsewhere, for when
+   * `fetchOpenInterestHistory` answers with an empty list. Oldest first.
+   */
+  openInterestHistoryFallback?: (
+    exchange: CcxtFuturesExchangeLike,
+    symbol: string,
+  ) => Promise<Array<Record<string, unknown>>>
+  /**
+   * What a row of `fetchTickers` traded in 24 hours, in the quote currency, for
+   * a venue whose rows leave `quoteVolume` out.
+   */
+  tradedValue?: (row: Record<string, unknown>, price: number) => number | null
   /**
    * Mark and index prices, keyed by ccxt symbol, for venues whose funding rows
    * carry neither.

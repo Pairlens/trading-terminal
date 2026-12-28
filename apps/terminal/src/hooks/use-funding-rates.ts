@@ -27,6 +27,8 @@ import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
 import { isVenueRestBlocked } from '@pairlens/market-engine/platform'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type {
+  BulkTickerEntry,
+  BulkTickersResponse,
   FundingHistoryResponse,
   FundingRateEntry,
   FundingSnapshotResponse,
@@ -34,6 +36,7 @@ import type {
   OpenInterestResponse,
 } from '@pairlens/shared/instrument-types'
 
+import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { getCountrySetting } from '@/lib/region-settings'
 import { futuresPluginsFor } from '@/lib/venues/venue-plugins'
@@ -269,6 +272,60 @@ export function useFundingRates(
     },
   })
 }
+
+/**
+ * What every contract of an exchange costs and how it moved, in one request:
+ * of the futures exchange in use, or of the next one where that does not
+ * answer. Which ones do depends on where somebody lives, and a list of nothing
+ * helps nobody. One exchange and not all of them: funding, open interest and
+ * who is trapped differ on each.
+ */
+export function usePerpQuotes(enabled = true): {
+  venue: FuturesVenue | null
+  entries: Array<BulkTickerEntry>
+  isPending: boolean
+  /** None of them answered, or this build can reach none. */
+  isError: boolean
+} {
+  const venues = useFuturesFundingVenues()
+  const chosen = usePreferredMarketResolver()('perp')
+  const reachable = venues
+    .filter((venue) => !venueUnreachable(venue))
+    .sort((a, b) => Number(b.market === chosen) - Number(a.market === chosen))
+  const { data, isError, isPending } = useQuery({
+    queryKey: ['futures-quotes', ...reachable.map(({ market }) => market)],
+    queryFn: async () => {
+      let refusal: unknown
+      for (const venue of reachable) {
+        try {
+          const { tickers } = (await callVenue({
+            venue,
+            params: { action: 'quotes' },
+          })) as BulkTickersResponse
+          if (tickers.length > 0) return { market: venue.market, tickers }
+        } catch (error) {
+          refusal = error
+        }
+      }
+      throw refusal ?? new Error('No quotes')
+    },
+    enabled: enabled && reachable.length > 0,
+    // As often as the prices of the other movers.
+    staleTime: 55_000,
+    refetchInterval: 60_000,
+    gcTime: 10 * 60_000,
+    // The next minute asks again anyway.
+    retry: false,
+  })
+  return {
+    venue: reachable.find(({ market }) => market === data?.market) ?? null,
+    entries: data?.tickers ?? NO_QUOTES,
+    isPending: reachable.length > 0 && isPending,
+    isError: reachable.length === 0 || isError,
+  }
+}
+
+const NO_QUOTES: Array<BulkTickerEntry> = []
 
 /**
  * Open interest for a NAMED set of contracts.

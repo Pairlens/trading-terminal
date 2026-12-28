@@ -60,7 +60,7 @@ import {
   useEarningsCalendar,
 } from '@/hooks/use-equity-fundamentals'
 import { useEquitySession } from '@/hooks/use-equity-session'
-import { useFundingHistories } from '@/hooks/use-funding-rates'
+import { useFundingHistories, usePerpQuotes } from '@/hooks/use-funding-rates'
 import { useLaunchpadColumn } from '@/hooks/use-launchpad'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { useNftCollections, useNftOverview } from '@/hooks/use-nft-market'
@@ -243,6 +243,14 @@ const readCoins: PanelRead = function useCoins() {
   return state === 'loading' || !settled
 }
 
+/** Perps on their own board, coins on every other. */
+const readMovers: PanelRead = function useMovers(soon) {
+  const perps = useBoardClass() === 'perp'
+  const quotes = usePerpQuotes(perps)
+  const coins = readCoins(soon)
+  return perps ? quotes.isPending : coins
+}
+
 const readMood: PanelRead = function useMood() {
   return useFearGreed().isLoading
 }
@@ -279,7 +287,7 @@ export const PANEL_READS: Readonly<Partial<Record<string, PanelRead>>> = {
   'meme-graduated': readColumn('graduated'),
   'meme-legendary': readColumn('legendary'),
   'nft-collections': readCollections,
-  movers: readCoins,
+  movers: readMovers,
   'market-pulse': readCoins,
   'sector-tape': readCoins,
   'fear-greed': readMood,

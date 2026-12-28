@@ -250,6 +250,10 @@ export type PredictionMarketSummary = {
    * markets, because a ladder gains strikes long after the question opened.
    */
   createdMs?: number
+  /** When what it is about begins, in ms: the kick-off of a game. */
+  startsMs?: number
+  /** Money traded in the last 24 hours, where the venue counts it in money. */
+  volume24h?: number
   status?: 'open' | 'closed' | 'resolved'
 }
 
@@ -551,6 +555,8 @@ export type BulkTickerEntry = {
    * only base volume converts before filling this, or leaves it out.
    */
   volume24h?: number
+  /** Perpetuals only: the most leverage the venue gives on this contract. */
+  maxLeverage?: number
 }
 
 /** Payload of the `market-data:ticker-snapshot` capability — every spot
@@ -959,6 +965,11 @@ export type OpenInterestEntry = {
   value?: number
   /** Trailing 24h change as a fraction; absent when no series was served. */
   change24h?: number
+  /**
+   * The hours that change was read from, oldest first, in whatever the venue
+   * counts in. For drawing how it went, never for printing.
+   */
+  hourly?: Array<number>
   ts?: number
 }
 

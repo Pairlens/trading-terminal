@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { CARD_WIDTH, standAt, standBeside, visiblePart } from '../preview-place'
-import type { Rect } from '../preview-place'
+import { CARD_WIDTH, standAt, standBeside, visiblePart } from '../place'
+import type { Rect } from '../place'
 
 const column = (x: number, w: number): Rect => ({ x, y: 60, w, h: 800 })
 

@@ -160,6 +160,20 @@ export function marketCreatedMs(
   )
 }
 
+/**
+ * When the game a market is about begins. Polymarket only, which writes it
+ * without the T and with half an offset: '2026-12-27 20:00:00+00'.
+ */
+export function marketStartsMs(
+  info: Record<string, unknown>,
+): number | undefined {
+  return isoMs(
+    str(info['gameStartTime'])
+      .replace(' ', 'T')
+      .replace(/([+-]\d\d)$/, '$1:00'),
+  )
+}
+
 /** Longest secondary clause worth appending; beyond it the header truncates. */
 const MAX_RULES_CHARS = 4000
 

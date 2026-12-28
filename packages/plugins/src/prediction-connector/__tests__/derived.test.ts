@@ -17,6 +17,7 @@ import {
   marketChange24h,
   marketCreatedMs,
   marketRules,
+  marketStartsMs,
   outcomeChange24h,
   outcomeChangeSign,
 } from '../derived'
@@ -61,6 +62,17 @@ describe('marketChange24h', () => {
         previous_price_dollars: '0.1',
       }),
     ).toBe(0.01)
+  })
+})
+
+describe('marketStartsMs', () => {
+  it('reads the kick-off the way Polymarket writes it', () => {
+    // Field and format measured against gamma /events on 2026-12-27.
+    expect(marketStartsMs({ gameStartTime: '2026-12-27 20:00:00+00' })).toBe(
+      Date.parse('2026-12-27T20:00:00Z'),
+    )
+    expect(marketStartsMs({ gameStartTime: null })).toBeUndefined()
+    expect(marketStartsMs({})).toBeUndefined()
   })
 })
 

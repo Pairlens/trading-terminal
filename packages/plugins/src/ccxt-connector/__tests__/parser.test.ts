@@ -177,6 +177,16 @@ describe('parseCcxtBulkTickerRow', () => {
     ).toEqual({ symbol: 'BTC-USDT', price: 105, change24h: 5 })
   })
 
+  it('carries what was traded in money, never in coins', () => {
+    const volumeOf = (raw: Record<string, unknown>) =>
+      parseCcxtBulkTickerRow('ETH/USDT', { last: 2000, ...raw })?.volume24h
+    expect(volumeOf({ baseVolume: 3, quoteVolume: 5900 })).toBe(5900)
+    expect(volumeOf({ baseVolume: 3, vwap: 1900 })).toBe(5700)
+    expect(volumeOf({ baseVolume: 3 })).toBe(6000)
+    expect(volumeOf({ baseVolume: 0, quoteVolume: 0 })).toBe(0)
+    expect(volumeOf({})).toBeUndefined()
+  })
+
   it('drops unpriced rows — the snapshot doubles as listing detection', () => {
     expect(parseCcxtBulkTickerRow('FOO/USDT', { last: 0 })).toBeNull()
     expect(parseCcxtBulkTickerRow('FOO/USDT', {})).toBeNull()

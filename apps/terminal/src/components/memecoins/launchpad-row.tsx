@@ -35,7 +35,7 @@ import type {
 
 import type { useQuickBuy } from '@/hooks/use-quick-buy'
 import { CoinTrendLine } from '@/components/memecoins/coin-trend-line'
-import { VerdictIcon } from '@/components/memecoins/coin-preview/verdict-icon'
+import { VerdictIcon } from '@/components/hover-card/verdict-icon'
 import { verdictWords } from '@/components/memecoins/coin-preview/verdict-words'
 import {
   ChangeCell,
@@ -139,14 +139,14 @@ export const LaunchpadRow = memo(function LaunchpadRow({
   return (
     <li
       className={cn(
-        'coin-row group/row relative isolate mb-[3px] grid items-center gap-x-2.5 rounded-[13px] transition-colors hover:bg-(--row-hover,var(--well))',
+        'group/row relative isolate mb-[3px] grid items-center gap-x-2.5 rounded-[13px] transition-colors hover:bg-(--row-hover,var(--well))',
         arriving && 'coin-row-in',
         stage === 'graduating' && 'px-1.5',
         stacked
           ? 'grid-cols-[44px_minmax(0,1fr)_38px] py-1.5'
           : 'h-[57px] grid-cols-[44px_minmax(0,1fr)_auto_38px]',
       )}
-      data-coin={coinKey(token)}
+      data-peek={coinKey(token)}
     >
       {progress !== null && (
         <span
@@ -483,7 +483,7 @@ export function TokenLink({
       onClick={() =>
         track('memecoin_row_opened', { stage, chain: token.chain })
       }
-      data-coin-link=""
+      data-peek-link=""
     >
       {children}
     </Link>

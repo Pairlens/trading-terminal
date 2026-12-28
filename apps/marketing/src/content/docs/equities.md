@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 9
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 28 DEC 2026
 readTime: 12 min read
 ---
 
@@ -110,7 +110,10 @@ price would be a number from a different instrument.
 **Movers** ranks the broker's own data, with a Volume tab priced in dollars
 traded rather than shares (a million shares of a $2 stock is not the same event
 as a million shares of a $400 one). Rows carry a reason line where there is one:
-"Reports tonight" off the earnings calendar, or the name's sector.
+"Reports tonight" off the earnings calendar, or the name's sector. Rest on a row and
+a card says whether the company moved or the whole market did, with its last twelve
+months and its next report. See
+[look into a mover](/docs/market-discovery#look-into-a-mover).
 
 **News**, scoped to the listed names, with Earnings and Macro filters.
 

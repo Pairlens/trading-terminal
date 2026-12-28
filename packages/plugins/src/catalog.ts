@@ -368,6 +368,12 @@ export function stockSector(symbol: string): StockSector | null {
   return STOCK_ASSETS.find((s) => s.symbol === upper)?.sector ?? null
 }
 
+/** What people call the company or the fund, for a ticker of the catalog. */
+export function stockName(symbol: string): string | null {
+  const upper = symbol.toUpperCase()
+  return STOCK_ASSETS.find((s) => s.symbol === upper)?.name ?? null
+}
+
 // ── Query engine (shared by pairlens-core + basic-symbols) ─────────
 
 export function toInstruments(market: string): Array<Instrument> {
