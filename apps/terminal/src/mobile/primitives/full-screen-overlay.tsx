@@ -16,7 +16,7 @@ import { ChevronLeft, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import { WHOLE_SCREEN, holeFor, openedFrom } from '../lib/open-from'
+import { GROW_MS, WHOLE_SCREEN, holeFor, openedFrom } from '../lib/open-from'
 import { IconButton } from './phone-kit'
 import { PRESS } from './press'
 import type { ReactNode, RefObject } from 'react'
@@ -27,8 +27,7 @@ import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
  * `[data-pl-overlay='exit']` transition in mobile.css.
  */
 const EXIT_MS = 150
-/** Out of the block that was pressed, and back into it. */
-const GROW_MS = 420
+/** Back into the block that was pressed. */
 const SHRINK_MS = 280
 
 /**

@@ -8,6 +8,9 @@
  * other: a screen opened any other way just rises.
  */
 
+/** How long a screen takes to grow. A long list waits for it with the rows
+ *  nobody sees yet (`use-filling-in.ts`). */
+export const GROW_MS = 420
 /** A chunk that is still on its way does not lose the place. */
 const KEPT_FOR = 1500
 
