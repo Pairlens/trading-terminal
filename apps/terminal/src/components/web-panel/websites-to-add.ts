@@ -54,7 +54,7 @@ export function useWebsitesToAdd(
         : [],
     [web, subject, t],
   )
-  if (!web || (!isStandalone && !localStorage.__sites)) return null
+  if (!web || !isStandalone) return null
 
   const url = typedAddress(asked)
   const name = subject ? subjectLabel(subject) : ''

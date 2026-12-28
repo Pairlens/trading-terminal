@@ -1,7 +1,0 @@
-<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box;margin:0;scrollbar-width:thin;scrollbar-color:#888 transparent}body{background:#222;color:#fff;font:13px sans-serif}
-.pop{display:block;max-height:400px;width:auto;position:absolute;left:20px;top:20px}.a{display:flex;max-height:inherit;align-items:flex-start;gap:8px}.b{display:flex;max-height:inherit;width:336px;flex-direction:column;background:#333;padding:16px 0 8px}
-.l{min-height:0;flex:1 1 0%;overflow-y:auto;padding:0 8px 4px}.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.t{height:74px;background:#111;border-radius:10px;min-width:0}.r{height:46px;background:#444;width:100%;display:flex}
-.f{height:40px;margin:14px 8px 0;background:#111;flex-shrink:0}</style><div id=root></div><script>
-window.mount=(extra)=>{root.innerHTML=`<div class=pop><div class=a><div class=b><h2>Add panel</h2><div class=f></div><div class=l id=l style="${extra||''}"><div><p>A website</p><div class=g>${'<button class=t></button>'.repeat(9)}</div><div style="margin-top:4px"><button class=r></button></div></div>${'<button class=r></button>'.repeat(20)}</div><div style="height:36px">foot</div></div></div></div>`}
-window.read=()=>{const l=document.getElementById('l'),R=e=>{const r=e.getBoundingClientRect();return [r.left,r.right]};return {client:l.clientWidth,offset:l.offsetWidth,tile3:R(l.querySelectorAll('.t')[2]),row:R(l.querySelector('.r')),list:R(l)}}
-</script>

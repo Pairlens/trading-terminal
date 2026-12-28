@@ -352,7 +352,10 @@ export function AddPanel({ onTake, onDrag, children }: AddPanelProps) {
           id="add-panel-list"
           role="listbox"
           aria-label={t('layout.addPane')}
-          className="mt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-1"
+          // Room for the scrollbar from the first frame. Safari's engine lays the
+          // list out without one, adds it, and leaves the rows as wide as they
+          // were, cut off at the right until something else moves.
+          className="mt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-1 [scrollbar-gutter:stable] not-supports-[scrollbar-gutter:stable]:overflow-y-scroll"
         >
           {found.length === 0 && (
             <div className="px-2.5 py-6">
