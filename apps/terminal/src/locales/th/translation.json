@@ -3017,7 +3017,7 @@
           "shorts": "ฝั่ง Short จ่ายให้ฝั่ง Long",
           "nobody": "ไม่มีใครจ่ายมาก"
         },
-        "every_one": "ทุก {{count}} ชั่วโมง",
+        "every_one": "ทุกชั่วโมง",
         "every_other": "ทุก {{count}} ชั่วโมง",
         "heldLong": "Long $1,000 ถือหนึ่งวัน",
         "heldShort": "Short $1,000 ถือหนึ่งวัน",

@@ -3017,7 +3017,7 @@
           "shorts": "空头支付多头",
           "nobody": "双方都付得很少"
         },
-        "every_one": "每 {{count}} 小时",
+        "every_one": "每小时",
         "every_other": "每 {{count}} 小时",
         "heldLong": "$1,000 多单持有一天",
         "heldShort": "$1,000 空单持有一天",

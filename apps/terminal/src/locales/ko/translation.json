@@ -3017,7 +3017,7 @@
           "shorts": "숏이 롱에게 지급",
           "nobody": "지급액이 거의 없음"
         },
-        "every_one": "{{count}}시간마다",
+        "every_one": "1시간마다",
         "every_other": "{{count}}시간마다",
         "heldLong": "$1,000 롱을 하루 보유",
         "heldShort": "$1,000 숏을 하루 보유",

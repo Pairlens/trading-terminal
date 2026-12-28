@@ -3017,7 +3017,7 @@
           "shorts": "ショートがロングに支払い",
           "nobody": "支払いはごくわずか"
         },
-        "every_one": "{{count}}時間ごと",
+        "every_one": "1時間ごと",
         "every_other": "{{count}}時間ごと",
         "heldLong": "$1,000のロングを1日",
         "heldShort": "$1,000のショートを1日",

@@ -16,7 +16,9 @@ import {
 import { formatCompactUsd, formatPrice } from '@/lib/format-price'
 
 const GRID =
-  'grid h-[21px] grid-cols-[18px_72px_minmax(0,1fr)_auto_52px] items-center gap-2 @max-[250px]:grid-cols-[18px_minmax(0,1fr)_auto_46px]'
+  'grid grid-cols-[18px_72px_minmax(0,1fr)_auto_52px] gap-x-2 gap-y-[3px] @max-[250px]:grid-cols-[18px_minmax(0,1fr)_auto_46px]'
+/** The columns are the list's, or a longer price would shorten its own bar. */
+const ROW = 'col-span-full grid h-[21px] grid-cols-subgrid items-center'
 /** A bar needs room to say something. In a narrow column the figures do. */
 const BAR = '@max-[250px]:hidden'
 const FIGURE =
@@ -39,42 +41,46 @@ export function VenueRows({
   const nameOf = useVenueName()
   const most = Math.max(...venues.map((venue) => venue.volume ?? 0))
   return (
-    <ul className="@container grid grid-cols-1 gap-[3px]">
-      {absent && (
-        <li className="grid h-[21px] grid-cols-[18px_72px_minmax(0,1fr)] items-center gap-2 text-quiet">
-          <VenueMark className="opacity-45 grayscale" market={chosen} />
-          <span className="truncate">{nameOf(chosen)}</span>
-          <span className="truncate text-right">{absent}</span>
-        </li>
-      )}
-      {venues.map(({ change, market, price, volume }) => (
-        <li className={GRID} key={market}>
-          <VenueMark market={market} />
-          <span
-            className={cn('truncate', market === chosen && 'font-semibold')}
-          >
-            {nameOf(market)}
-          </span>
-          {between ? (
-            <PriceTrack {...between} price={price} />
-          ) : (
-            <i
-              aria-hidden
-              className={cn('peek-slide h-1.5 rounded-[3px] bg-key', BAR)}
-              style={{ width: `${reach(volume, most)}%` }}
-            />
-          )}
-          <b className={FIGURE}>
-            {between
-              ? formatPrice(price)
-              : volume === null
-                ? '--'
-                : formatCompactUsd(volume)}
-          </b>
-          <b className={cn(FIGURE, moveTone(change))}>{moveText(change)}</b>
-        </li>
-      ))}
-    </ul>
+    <div className="@container">
+      <ul className={GRID}>
+        {absent && (
+          <li className={cn(ROW, 'text-quiet')}>
+            <VenueMark className="opacity-45 grayscale" market={chosen} />
+            <span className="truncate">{nameOf(chosen)}</span>
+            <span className="col-start-3 -col-end-1 truncate text-right">
+              {absent}
+            </span>
+          </li>
+        )}
+        {venues.map(({ change, market, price, volume }) => (
+          <li className={ROW} key={market}>
+            <VenueMark market={market} />
+            <span
+              className={cn('truncate', market === chosen && 'font-semibold')}
+            >
+              {nameOf(market)}
+            </span>
+            {between ? (
+              <PriceTrack {...between} price={price} />
+            ) : (
+              <i
+                aria-hidden
+                className={cn('peek-slide h-1.5 rounded-[3px] bg-key', BAR)}
+                style={{ width: `${reach(volume, most)}%` }}
+              />
+            )}
+            <b className={FIGURE}>
+              {between
+                ? formatPrice(price)
+                : volume === null
+                  ? '--'
+                  : formatCompactUsd(volume)}
+            </b>
+            <b className={cn(FIGURE, moveTone(change))}>{moveText(change)}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
