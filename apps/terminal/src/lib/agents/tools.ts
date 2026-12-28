@@ -79,7 +79,7 @@ const DESCRIPTIONS: Record<string, string> = {
   take_screenshot:
     'Take a picture of the chart on the screen, with its drawings and indicators, and look at it.',
   place_order:
-    'Ask the user to approve an order on one of their exchange or broker accounts. This tool sends nothing: a card appears in Pairlens, the user chooses the paper or the live account and holds a button, or says no. The call waits up to 40 seconds for that. If they need longer it answers with a requestId for check_order. The risk limits the user set apply to every order. Venues traded from a wallet (on-chain swaps, Polymarket, NFTs) are not supported: point the user to the trade ticket. When you may read accounts, call get_portfolio and get_risk_limits before you choose a size.',
+    'Ask the user to approve an order on one of their exchange or broker accounts. This tool sends nothing: a card appears in Pairlens, the user chooses the paper or the live account and holds a button, or says no. The call waits up to 40 seconds for that. If they need longer it answers with a requestId for check_order. The risk limits the user set apply to every order. Venues traded from a wallet (on-chain swaps, Polymarket, NFTs) are not supported: point the user to the trade ticket. It takes no stop loss and no take profit: when they want one, say that they add it themselves. When you may read accounts, call get_portfolio and get_risk_limits before you choose a size.',
   cancel_order:
     'Ask the user to approve cancelling an open order. It waits for them the way place_order does. get_open_orders has the order ids.',
 }
@@ -215,6 +215,8 @@ export async function callAgentTool(
   }
   const own = OWN[name]
   if (own) {
+    const strange = await notTaken(own.inputSchema, sent)
+    if (strange) return trouble(strange)
     const read = own.inputSchema.safeParse(sent)
     if (!read.success) return trouble(whatIsWrong(read.error))
     return said(await own.run(agent, read.data as never, host))
@@ -223,6 +225,8 @@ export async function callAgentTool(
   const { deps } = host
   const tool = runnable(buildAssistantToolSet(deps), name)
   if (!tool?.execute) return null
+  const strange = await notTaken(tool.inputSchema, sent)
+  if (strange) return trouble(strange)
   const read = await asSchema(tool.inputSchema).validate?.(sent)
   if (read && !read.success) return trouble(whatIsWrong(read.error))
   const input = (read?.value ?? sent) as Record<string, unknown>
@@ -259,6 +263,24 @@ export async function callAgentTool(
     return shot
   }
   return said(name === 'get_screen' ? screenFor(agent, output, deps) : output)
+}
+
+/**
+ * What was sent that the tool does not know. It would be left out without a
+ * word, and an agent that sent a stop loss would tell its user there is one.
+ */
+async function notTaken(
+  schema: Parameters<typeof asSchema>[0],
+  sent: unknown,
+): Promise<string | null> {
+  const takes = Object.keys(
+    (await asSchema(schema).jsonSchema).properties ?? {},
+  )
+  const strange = Object.entries(sent ?? {})
+    .filter(([key, value]) => value != null && !takes.includes(key))
+    .map(([key]) => key)
+  if (strange.length === 0) return null
+  return `Nothing was done: this tool does not take ${strange.join(', ')}. It takes ${takes.join(', ') || 'nothing'}.`
 }
 
 // ── Orders ───────────────────────────────────────────────────────────

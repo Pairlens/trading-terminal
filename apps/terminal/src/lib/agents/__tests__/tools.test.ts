@@ -354,6 +354,21 @@ describe('an order', () => {
     throw new Error('Nobody was asked.')
   }
 
+  test('with a stop loss it cannot take is not asked for without it', async () => {
+    const answer = await call(
+      agent(['orders']),
+      terminal().host,
+      'place_order',
+      {
+        ...buy,
+        stopLoss: 55,
+      },
+    )
+    expect(answer.isError).toBe(true)
+    expect(answer.words).toContain('does not take stopLoss')
+    expect(useAgentOrdersStore.getState().orders).toEqual([])
+  })
+
   test('waits for the person, and the answer is theirs', async () => {
     const answer = call(agent(['orders']), terminal().host, 'place_order', buy)
     const asked = await waiting()
