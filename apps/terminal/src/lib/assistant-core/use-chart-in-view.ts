@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useEffect, useId } from 'react'
+import { useInPicture } from '@/lib/layout/board-picture'
 import { useLookingAtStore } from '@/stores/looking-at-store'
 
 /** Called by whatever draws a chart: this is what is in front of the user. */
@@ -12,8 +13,9 @@ export function useChartInView(
   const owner = useId()
   const show = useLookingAtStore((state) => state.show)
   const hide = useLookingAtStore((state) => state.hide)
+  const inPicture = useInPicture()
   useEffect(() => {
-    if (pair) show(owner, { market, pair, timeframe })
-  }, [show, owner, market, pair, timeframe])
+    if (pair && !inPicture) show(owner, { market, pair, timeframe })
+  }, [show, owner, market, pair, timeframe, inPicture])
   useEffect(() => () => hide(owner), [hide, owner])
 }

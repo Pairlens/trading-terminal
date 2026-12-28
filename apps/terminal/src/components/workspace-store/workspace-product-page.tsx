@@ -24,9 +24,10 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 
-import { DeskDrawing, NamedDeskDrawing } from './desk-drawing'
+import { DeskDrawing } from './desk-drawing'
 import { DeskFact } from './desk-fact'
 import { DeskMaker } from './desk-maker'
+import { DeskOnShow } from './desk-on-show'
 import { PluginRequirements } from './plugin-requirements'
 import type { AddDesk } from './use-add-desk'
 import type { TemplateDependencyReport } from '@/lib/workspace-store/dependency-analysis'
@@ -170,12 +171,7 @@ export function WorkspaceProductPage({
   return (
     <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)_404px] gap-2.5 pr-2.5 pb-2.5 duration-300 animate-in fade-in-0 slide-in-from-bottom-3 motion-reduce:animate-none max-lg:grid-cols-1 max-lg:overflow-y-auto">
       <section className="flex min-h-0 flex-col gap-[18px] rounded-board bg-card p-3.5">
-        <NamedDeskDrawing
-          layout={template.layout}
-          classes={facets.assetClasses}
-          seed={template.id}
-          className="min-h-[260px] flex-1"
-        />
+        <DeskOnShow key={template.id} template={template} />
         {similar.length > 0 ? (
           <div className="shrink-0 px-1 pb-1">
             <h2 className="mb-2.5 text-[13px] font-semibold">

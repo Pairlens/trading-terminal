@@ -95,6 +95,7 @@ import {
   useNftReadOnly,
 } from '@/hooks/use-nft-market'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
+import { useInPicture } from '@/lib/layout/board-picture'
 import { useMarketData } from '@/lib/market-data-provider'
 import {
   formatNftPrice,
@@ -199,6 +200,8 @@ export function NftTicket({
   const { placeOrder } = useMarketData()
   const { wallet, sealed, loaded } = useNftBoardWallet(chain)
   const readOnly = useNftReadOnly(chain)
+  // Nothing can be pressed there, so the form is shown without a wallet too.
+  const inPicture = useInPicture()
 
   const [confirmMode] = useTradeConfirmMode()
   const owned = Boolean(
@@ -299,7 +302,7 @@ export function NftTicket({
 
   // The manifest gates this pane on a wallet, but a sealed vault and a fresh
   // profile both reach it anyway, and they need different sentences.
-  if (sealed || (loaded && !wallet)) {
+  if (!inPicture && (sealed || (loaded && !wallet))) {
     const venueLabel = t(nftChainLabelKey(chain))
     return (
       <div className={token ? 'h-[300px] shrink-0' : 'h-full min-h-0'}>

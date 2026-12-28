@@ -13,13 +13,21 @@
  * browser slides it.
  */
 import { Check, Loader2, Plus } from 'lucide-react'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 
 import { DESK_CARD_SIZE, DeskDrawing } from './desk-drawing'
+import { LiveDesk } from './live-desk'
 import type { WorkspaceTemplate } from '@/lib/workspace-store/types'
 import { deskHue } from '@/lib/workspace-store/desk-hue'
 import { drawDesk } from '@/lib/workspace-store/desk-drawing'
@@ -34,7 +42,8 @@ import { usePaneNames } from '@/hooks/use-pane-names'
 
 /** How long to rest on a card before it grows. */
 export const PEEK_REST_MS = 240
-const PEEK_WIDTH = 660
+/** Room for its real panels, where the window has it. */
+const PEEK_WIDTH = { least: 660, most: 1280, ofWall: 0.52 }
 const MOVE_MS = 280
 
 type DeskPeekProps = {
@@ -70,7 +79,11 @@ export function DeskPeek({
   const names = usePaneNames()
   const box = useRef<HTMLDivElement>(null)
   const [grown, setGrown] = useState(false)
-  const [at, setAt] = useState<number | null>(null)
+  /** The panels under the pointer. */
+  const [pointed, setPointed] = useState<ReadonlyArray<string> | null>(null)
+  /** Its real panels, once it stands still: they would stutter on the way. */
+  const [live, setLive] = useState(false)
+  const [covered, setCovered] = useState(false)
 
   // The same call the drawing makes, so the names land on its panels.
   const panes = useMemo(
@@ -89,15 +102,29 @@ export function DeskPeek({
         width: `${w}px`,
         height: `${h}px`,
       })
-    const width = Math.min(PEEK_WIDTH, home.offsetWidth)
-    // Measured at its full size, not on the way there.
-    el.style.transition = 'none'
-    el.style.width = `${width}px`
-    el.style.height = 'auto'
-    const height = el.offsetHeight
-
     const view = scroller.getBoundingClientRect()
     const origin = home.getBoundingClientRect()
+    const { least, most, ofWall } = PEEK_WIDTH
+    // Measured at its full size, not on the way there.
+    const heightAt = (wide: number) => {
+      el.style.width = `${wide}px`
+      return el.offsetHeight
+    }
+    el.style.transition = 'none'
+    el.style.height = 'auto'
+    let width = Math.min(
+      home.offsetWidth,
+      most,
+      Math.max(least, Math.round(home.offsetWidth * ofWall)),
+    )
+    let height = heightAt(width)
+    // As wide as it may be while all of it can still be seen.
+    const over = height - (view.height - 24)
+    if (over > 0 && width > least) {
+      const ratio = DESK_CARD_SIZE.width / DESK_CARD_SIZE.height
+      width = Math.max(least, Math.floor(width - over * ratio))
+      height = heightAt(width)
+    }
     const low = view.top - origin.top + 12
     const high = view.bottom - origin.top - height - 12
     const x = Math.max(
@@ -122,6 +149,15 @@ export function DeskPeek({
     setGrown(true)
   }, [card, scroller])
 
+  useEffect(() => {
+    if (!grown || leaving) return
+    const timer = setTimeout(
+      () => setLive(true),
+      prefersReducedMotion() ? 0 : MOVE_MS,
+    )
+    return () => clearTimeout(timer)
+  }, [grown, leaving])
+
   useLayoutEffect(() => {
     const el = box.current
     if (!leaving || !el) return
@@ -140,8 +176,9 @@ export function DeskPeek({
     return () => clearTimeout(timer)
   }, [leaving, card, onGone])
 
+  const stands = useCallback(() => setCovered(true), [])
+
   const hue = deskHue(template.facets.assetClasses)
-  const pointed = at === null ? null : (panes[at]?.types ?? [])
   const count = panes.reduce((sum, pane) => sum + pane.types.length, 0)
   const facts: Array<[string, string]> = [
     [
@@ -178,12 +215,13 @@ export function DeskPeek({
           layout={template.layout}
           classes={template.facets.assetClasses}
           seed={template.id}
+          className={cn(covered && !leaving && 'invisible')}
         />
         {panes.map((pane, i) => (
           <div
             key={i}
-            onPointerEnter={() => setAt(i)}
-            onPointerLeave={() => setAt(null)}
+            onPointerEnter={() => setPointed(pane.types)}
+            onPointerLeave={() => setPointed(null)}
             style={{
               left: `${(pane.x / DESK_CARD_SIZE.width) * 100}%`,
               top: `${(pane.y / DESK_CARD_SIZE.height) * 100}%`,
@@ -193,6 +231,7 @@ export function DeskPeek({
             className={cn(
               'absolute overflow-hidden rounded-xl opacity-0 transition-opacity duration-150',
               grown && 'opacity-100 delay-100',
+              covered && 'invisible',
             )}
           >
             <span
@@ -215,7 +254,7 @@ export function DeskPeek({
             <span
               className={cn(
                 'absolute inset-0 rounded-xl opacity-0 transition-opacity duration-100',
-                at === i && 'opacity-10',
+                pointed === pane.types && 'opacity-10',
               )}
               style={{
                 background: pane.loud ? hue.ink : 'var(--foreground)',
@@ -223,6 +262,13 @@ export function DeskPeek({
             />
           </div>
         ))}
+        {live && !leaving ? (
+          <LiveDesk
+            template={template}
+            onPoint={setPointed}
+            onStands={stands}
+          />
+        ) : null}
       </div>
       <div className="px-[18px] pt-[15px] pb-[18px]">
         <h3 className="truncate font-display text-[27px] leading-[1.05] font-semibold tracking-[-0.045em]">

@@ -164,6 +164,7 @@ export function PaneEmpty({
     return (
       <div
         className="flex h-full flex-wrap content-center items-center justify-center gap-x-6 gap-y-2.5 px-3"
+        data-pane-empty=""
         ref={ref}
       >
         <div className="max-w-md min-w-0">
@@ -184,6 +185,7 @@ export function PaneEmpty({
   return (
     <div
       className="flex h-full flex-col items-center justify-center px-6 text-center"
+      data-pane-empty=""
       ref={ref}
     >
       <span

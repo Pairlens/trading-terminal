@@ -130,6 +130,7 @@ import {
   lowerToLimit,
   orderNotionalUsd,
 } from '@/lib/risk/position-size'
+import { useInPicture } from '@/lib/layout/board-picture'
 import { usePaneWallet } from '@/lib/layout/pane-context'
 import { isRegionExplicitlySet } from '@/lib/region-settings'
 import { usePersistedState } from '@/hooks/use-persisted-state'
@@ -514,7 +515,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   // A sealed vault is excluded on purpose — the store is empty because it could
   // not be read, not because there is nothing in it, and "connect an account"
   // would send a user who already has keys off to enter them a second time.
+  // In a picture of a board there is no account to connect and nothing to press,
+  // so the form is shown as it is once there is one.
+  const inPicture = useInPicture()
   const needsConnect =
+    !inPicture &&
     marketInfo != null &&
     !(usesWallet ? walletsSealed : credentialsSealed) &&
     (usesWallet ? walletsLoaded : loaded) &&
@@ -954,8 +959,13 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   // check are still this ticket's.
   const draft = useTicketDraftStore((s) => s.draft)
   const draftKey = ticketKey(market, pairKey)
-  useEffect(() => useTicketDraftStore.getState().arrive(draftKey), [draftKey])
   useEffect(() => {
+    // A draft is for a ticket that can be used.
+    if (inPicture) return
+    return useTicketDraftStore.getState().arrive(draftKey)
+  }, [draftKey, inPicture])
+  useEffect(() => {
+    if (inPicture) return
     // Contracts can only be counted once their size is known.
     if (!draft || isPrediction || (isPerp && !contractSizeKnown)) return
     const taken = useTicketDraftStore.getState().take(draftKey)
