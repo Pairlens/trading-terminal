@@ -1,0 +1,38 @@
+/* Copyright (c) 2026 Juan Ignacio Molina Estrada
+   SPDX-License-Identifier: FSL-1.1-Apache-2.0 */
+
+/* Four bars in the colour of the text beside them. Only their opacity ever
+   changes: they stand next to a live price. */
+.signal-bar {
+  opacity: 0.28;
+  transition: opacity 0.2s;
+}
+.signal-bar[data-lit] {
+  opacity: 1;
+}
+
+/* Looking for the exchange: the bars light up one after the other. It is the
+   only time they move, and after half a minute they hold still. The word
+   beside them has said it by then. */
+.signal[data-looking] .signal-bar {
+  animation: signal-looking 1.4s ease-in-out calc(var(--bar) * 0.14s) 20;
+}
+@keyframes signal-looking {
+  0%,
+  60%,
+  100% {
+    opacity: 0.28;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal[data-looking] .signal-bar {
+    animation: none;
+  }
+  .signal-bar {
+    transition: none;
+  }
+}

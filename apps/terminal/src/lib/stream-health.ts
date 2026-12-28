@@ -186,6 +186,11 @@ class StreamHealthStore {
     return this.resolve()
   }
 
+  /** Whether anybody has asked for prices at all. */
+  hasStreams(): boolean {
+    return this.streams.size > 0
+  }
+
   /**
    * Epoch ms of the newest delivery across every tracked stream, or 0 when
    * nothing has ever delivered.
