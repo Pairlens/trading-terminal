@@ -27,7 +27,6 @@ import { useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { MobileFocusProvider } from './mobile-focus-context'
-import type { MobileTab } from './mobile-focus-context'
 import { MobilePredictionDesk } from './mobile-prediction-desk'
 import { MobileSurface } from './mobile-surface'
 import { StageGhost } from './stage/stage-ghost'
@@ -42,6 +41,7 @@ import {
   seedFocus,
 } from './lib/prediction-focus'
 import { getInitialViewportMode } from './use-viewport-mode'
+import type { MobileTab } from './mobile-focus-context'
 import type { MobileFocusState } from './lib/prediction-focus'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import { MessageAction, MessageCard } from '@/components/chrome/page-message'
