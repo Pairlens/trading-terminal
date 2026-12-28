@@ -1,12 +1,12 @@
 ---
 title: Security model
 searchTitle: 'Security model: keys stay on your device'
-description: Eight security guarantees, each with the mechanism that enforces it and where to verify it in the source. Written for a security review rather than for a brochure.
+description: Nine security guarantees, each with the mechanism that enforces it and where to verify it in the source. Written for a security review rather than for a brochure.
 group: institutions
 order: 2
 eyebrow: For institutions
 updated: 28 DEC 2026
-readTime: 9 min read
+readTime: 10 min read
 ---
 
 Pairlens is designed so the sensitive parts of a trading setup, keys and order
@@ -17,6 +17,7 @@ the source rather than a marketing claim to take on faith.
 | Guarantee                                       | Where to check                              |
 | ----------------------------------------------- | ------------------------------------------- |
 | Credentials never reach a Pairlens server       | [Credentials](#credentials)                 |
+| No script that arrives as text runs in the page | [Scripts](#scripts-in-the-browser)          |
 | No order routes through Pairlens infrastructure | [Order flow](#order-flow)                   |
 | Third-party code cannot read keys or trade      | [Plugin isolation](#plugin-isolation)       |
 | An AI agent from outside trades only by your OK | [Agents from outside](#agents-from-outside) |
@@ -48,7 +49,35 @@ otherwise. There is no server-side credential store to audit, rotate, or
 breach.
 
 **Residual risk.** The browser vault resists reading secrets off disk, but not
-same-origin XSS. Desktop remains the strongest home for live-trading secrets.
+code that runs inside the terminal's own page. The
+[script policy](#scripts-in-the-browser) is there to keep such code out. It is a
+second layer, not a proof. Desktop remains the strongest home for live-trading
+secrets.
+
+## Scripts in the browser
+
+**Guarantee.** In a browser, the page that holds your vault runs the code of its
+own build and the plugins you installed, and no script that arrives as text.
+
+**Enforcement.** Every build writes a Content-Security-Policy into the page. It
+allows the files of that build, names each script written into the page by its
+SHA-256 hash, and allows the `blob:` addresses that verified plugin packages are
+loaded from. The one outside address on the list is Cloudflare's, for the check on
+a sign-in code. Suppose a display name or a news headline contained a script and a
+bug in the terminal drew it as markup: the browser would still refuse to run it.
+An automated test on every change tries the usual ways of getting a script in, in
+Chromium and in WebKit, and expects all of them to fail. See
+`apps/terminal/scripts/script-policy.ts`.
+
+No other site can show the hosted terminal inside its own page either: it is sent
+with `frame-ancestors 'none'`. If you host the build yourself, the script policy
+comes with it, but that header has to come from your server. See
+[self-hosting](/docs/self-hosting#serving-the-browser-build).
+
+**Residual risk.** The policy decides what may run, not where the terminal may
+connect. A plugin with full trust runs in the page and can do what the page can.
+On desktop the list of hosts is enforced as well, see
+[Network egress](#network-egress).
 
 ## Order flow
 
@@ -179,6 +208,9 @@ different one.
 For an air-gapped or tightly-controlled deployment, this is the layer to
 inspect: the effective `connect-src` is the complete list of destinations the
 application can reach.
+
+In a browser there is no such list for the whole application. Sandboxed plugins
+and Python scripts keep their own allowlists there, which their workers enforce.
 
 ## Data residency
 
