@@ -6,7 +6,7 @@ group: traders
 parent: automation
 order: 2
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 8 min read
 ---
 
@@ -26,7 +26,9 @@ canvas, are there for everything else, one click away and never in your way.
 The assistant takes your own words, from **Build with AI** above the alert list
 or from its bubble on any page. "Tell me when BTC crosses 100,000 on OKX" creates
 the alert, picks how often it may ring, and arms it on that pair, and you can see
-the result in the list before you reply. It knows which of the two shapes it is
+the result in the list before you reply. **Build with AI** starts a new
+conversation, so whatever you were talking about before is still there under
+**History**. It knows which of the two shapes it is
 building: a level or a percent move stays a simple alert, and only a request that
 one sentence cannot express (a condition, an order filling, a webhook) becomes a
 flow on the canvas.

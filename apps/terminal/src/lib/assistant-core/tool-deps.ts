@@ -55,8 +55,6 @@ export type AssistantDeps = {
   readOutside?: () => boolean
   /** Started without anything about the user: tools leave it out as well. */
   fromNothing?: boolean
-  /** Arms a follow-up turn. Owned by the dock, which survives navigation. */
-  scheduleCheck?: (minutes: number, instruction: string) => void
 }
 
 // ── Adapters onto the existing tool modules ──────────────────────────
