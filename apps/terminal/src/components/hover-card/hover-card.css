@@ -84,7 +84,7 @@
 /* ── Beside its row ───────────────────────────────────────────────── */
 
 /* The row and the card are one surface while it is open. */
-[data-peek][data-look]:not([data-peek-block]) {
+[data-peek][data-look]:not([data-peek-block], [data-peek-word]) {
   --quiet: color-mix(in oklab, var(--foreground) 72%, var(--float));
   --row-chip: var(--key);
   background: var(--float);

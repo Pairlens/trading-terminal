@@ -215,7 +215,9 @@ button is one bar cut in two: your stake, against the profit if you are right.
 
 [Research](/docs/research-reports) opens from the Assistant tab, behind the telescope at
 the top. Everything the page on a computer does is there: ask, choose what goes in, see
-which AI does it, watch it work, read the report and ask about it. Draw a report's box on your chart
+which AI does it, watch it work, read the report and ask about it. Tap a company or a coin
+it names and a [closer look](/docs/research-reports#look-up-a-name-without-leaving) comes up
+from the bottom, with its chart one tap further. Draw a report's box on your chart
 and you land on the chart with it.
 
 You can leave while it works. A message over the tabs says when a report or an answer is

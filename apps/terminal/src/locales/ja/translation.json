@@ -2984,7 +2984,12 @@
         "loss": "赤字です",
         "pricedAt": "株価",
         "yearlyProfit": "年間利益の{{times}}倍",
-        "expected": "アナリスト予想"
+        "expected": "アナリスト予想",
+        "business": "事業の様子",
+        "growth": "売上の伸び",
+        "kept": "利益として残る分",
+        "analysts": "アナリスト",
+        "sayBuy": "{{count}}人中{{buy}}人が買い推奨"
       },
       "perp": {
         "flow": {
@@ -9505,6 +9510,9 @@
       "said": "発言",
       "page": "ページ",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "価格とチャートはブローカーから届きます。接続するとここに表示されます。"
     }
   },
   "marketRead": {

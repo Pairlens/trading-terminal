@@ -20,6 +20,7 @@ import {
   rankBlock,
 } from './figures'
 import { knownAddress } from './known-links'
+import { namedThings } from './names'
 import {
   bridgeBlock,
   dotsBlock,
@@ -354,6 +355,7 @@ export function buildReport(
     report: {
       headline: draft.headline,
       summary: draft.summary,
+      named: namedThings(draft.named),
       blocks,
       checks: draft.checks,
       dates: draft.dates

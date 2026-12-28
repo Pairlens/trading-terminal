@@ -35,6 +35,8 @@ import {
   ActAsides,
   BasisAsides,
 } from '@/components/research-page/report-asides'
+import { Say } from '@/components/research-page/names/say'
+import { WithNames } from '@/components/research-page/names/with-names'
 import { WithNumbers } from '@/components/research-page/numbers'
 import {
   Block,
@@ -119,8 +121,12 @@ function Compared({ report: { compared } }: { report: ResearchReport }) {
         {compared.map(({ state, claim, text }) => (
           <li key={claim} data-state={state}>
             <div className="min-w-0">
-              <b>{claim}</b>
-              <p>{text}</p>
+              <b>
+                <Say size={null}>{claim}</Say>
+              </b>
+              <p>
+                <Say>{text}</Say>
+              </p>
             </div>
             <em>{t(`researchPage.report.${words[state]}`)}</em>
           </li>
@@ -284,7 +290,11 @@ export function ReportScreen({
     </Fragment>
   )
   return (
-    <div className="rs-page">
+    <WithNames
+      about={entry.ask.about}
+      finished={!working}
+      report={report ?? undefined}
+    >
       <OutBand entry={entry} />
       <article
         className="rs-report"
@@ -348,6 +358,6 @@ export function ReportScreen({
           )}
         </aside>
       </article>
-    </div>
+    </WithNames>
   )
 }

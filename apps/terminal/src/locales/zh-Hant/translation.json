@@ -2984,7 +2984,12 @@
         "loss": "處於虧損",
         "pricedAt": "估值",
         "yearlyProfit": "年獲利的 {{times}} 倍",
-        "expected": "分析師預期"
+        "expected": "分析師預期",
+        "business": "經營狀況",
+        "growth": "銷售成長",
+        "kept": "留作獲利",
+        "analysts": "分析師",
+        "sayBuy": "{{count}} 位中有 {{buy}} 位建議買進"
       },
       "perp": {
         "flow": {
@@ -9505,6 +9510,9 @@
       "said": "說了什麼",
       "page": "頁面",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "價格和圖表來自券商。連接一家即可在此查看。"
     }
   },
   "marketRead": {

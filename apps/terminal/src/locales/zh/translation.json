@@ -2984,7 +2984,12 @@
         "loss": "处于亏损",
         "pricedAt": "估值",
         "yearlyProfit": "年利润的 {{times}} 倍",
-        "expected": "分析师预期"
+        "expected": "分析师预期",
+        "business": "经营状况",
+        "growth": "销售增长",
+        "kept": "留作利润",
+        "analysts": "分析师",
+        "sayBuy": "{{count}} 位中有 {{buy}} 位建议买入"
       },
       "perp": {
         "flow": {
@@ -9505,6 +9510,9 @@
       "said": "说了什么",
       "page": "页面",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "价格和图表来自券商。连接一家即可在此查看。"
     }
   },
   "marketRead": {

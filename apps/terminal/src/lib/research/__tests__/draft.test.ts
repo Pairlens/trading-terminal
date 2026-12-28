@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { readDraft } from '../draft'
+import { readDraft, readSoFar } from '../draft'
 
 const draft = (fields: object) =>
   JSON.stringify({ headline: 'Almost', summary: 'Soon.', ...fields })
@@ -98,5 +98,33 @@ describe('what a model sends back', () => {
     const read = await readDraft(draft({ headline: 'word '.repeat(60) }))
     expect(read!.headline.length).toBeLessThanOrEqual(91)
     expect(read!.headline).toEndWith('word…')
+  })
+})
+
+describe('the list of what it names', () => {
+  const CCL = { symbol: 'CCL', name: 'Carnival', is: 'stock' }
+  const DAL = { symbol: 'DAL', name: 'Delta', is: 'stock' }
+  const blocks = [{ kind: 'text', title: 'Why', text: 'Because.' }]
+
+  test('keeps the ones that make sense', async () => {
+    const read = await readDraft(
+      draft({ named: [CCL, 'DAL', { name: 'Gold' }, DAL], blocks }),
+    )
+    expect(read?.named).toEqual([CCL, DAL])
+  })
+
+  test('is no reason to refuse a report', async () => {
+    expect((await readDraft(draft({ blocks })))?.named).toEqual([])
+    expect((await readDraft(draft({ named: 'CCL', blocks })))?.named).toEqual(
+      [],
+    )
+  })
+
+  test('waits for a name to be whole while it is written', async () => {
+    const whole = draft({ named: [CCL, DAL], blocks })
+    const until = async (text: string) =>
+      (await readSoFar(whole.slice(0, whole.indexOf(text))))?.named
+    expect(await until('lta')).toEqual([CCL])
+    expect(await until('kind')).toEqual([CCL, DAL])
   })
 })

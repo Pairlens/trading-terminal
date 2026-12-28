@@ -2984,7 +2984,12 @@
         "loss": "Macht Verlust",
         "pricedAt": "Bewertet mit",
         "yearlyProfit": "{{times}} Jahresgewinnen",
-        "expected": "Analysten erwarten"
+        "expected": "Analysten erwarten",
+        "business": "Das Geschäft",
+        "growth": "Umsatzwachstum",
+        "kept": "Bleibt als Gewinn",
+        "analysts": "Analysten",
+        "sayBuy": "{{buy}} von {{count}} raten zum Kauf"
       },
       "perp": {
         "flow": {
@@ -9505,6 +9510,9 @@
       "said": "Was gesagt wurde",
       "page": "Seite",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "Kurs und Chart kommen von einem Broker. Verbinde einen, um sie hier zu sehen."
     }
   },
   "marketRead": {

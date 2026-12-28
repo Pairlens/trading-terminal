@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { stockName, stockSector } from '@pairlens/plugins/catalog'
 import type {
   BulkTickerEntry,
-  CompanyFundamentals,
   EarningsCalendarEntry,
   NewsArticle,
 } from '@pairlens/shared/instrument-types'
@@ -15,7 +14,6 @@ import type {
 import type { MoverRow } from '@/lib/spot-movers'
 import {
   CompareBars,
-  Ends,
   Facts,
   Foot,
   Head,
@@ -26,6 +24,15 @@ import {
   sizeText,
   wayOf,
 } from '@/components/movers-preview/kit'
+import {
+  Business,
+  CompanyWaiting,
+} from '@/components/movers-preview/company-business'
+import {
+  YearRange,
+  profitOf,
+  reportOf,
+} from '@/components/movers-preview/company-year'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { useCompanyOverview } from '@/hooks/use-equity-fundamentals'
 import {
@@ -40,7 +47,7 @@ import {
   formatMoneyPrecise,
 } from '@/lib/equities/company-format'
 import { formatCompactUsd } from '@/lib/format-price'
-import { formatRelativeTime, shortDay } from '@/lib/format-time'
+import { formatRelativeTime } from '@/lib/format-time'
 import {
   average,
   earlierDay,
@@ -60,11 +67,14 @@ export function StockCard({
   entries,
   market,
   row,
+  who = false,
 }: {
   /** Every price the broker sent, to hold this one against. */
   entries: ReadonlyArray<BulkTickerEntry>
   market: string
   row: MoverRow
+  /** Somebody asks what it does, not why it moved today. */
+  who?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const { symbol } = row
@@ -83,6 +93,7 @@ export function StockCard({
   const now = Date.now()
   const fund = isFund(symbol, row.name ?? facts?.name ?? '')
   const follows = followsOf(symbol)
+  const waiting = who && !company && (isLoading || !unavailable)
   const report = company?.nextEarnings ?? null
   const reportsIn = report ? daysUntilDate(report.reportDate) : null
   const verdict = judgeStock({
@@ -181,48 +192,57 @@ export function StockCard({
         ]}
         note={last && earlierDay(last, now, i18n.language)}
       />
-      <Verdict
-        detail={detail}
-        title={title}
-        tone={
-          verdict === 'reports' && !hasReported(report, reportsIn)
-            ? 'bad'
-            : verdict === 'alone'
-              ? 'unknown'
-              : 'none'
-        }
-      >
-        <CompareBars
-          rows={[
-            { label: symbol, value: row.changePct },
-            ...(sector && around.sector !== null
-              ? [{ label: kind!, value: around.sector }]
-              : []),
-            ...(around.market !== null && follows !== 'sp500'
-              ? [{ label: 'S&P 500', value: around.market }]
-              : []),
-          ]}
-        />
-        <Facts
-          facts={[
-            row.volume24h !== null && {
-              label: t('movers.preview.stock.traded'),
-              value:
-                last && past?.times && isOver(last, now)
-                  ? t('movers.preview.stock.usual', {
-                      times: past.times.toFixed(1),
-                      value: formatCompactUsd(row.volume24h),
-                    })
-                  : formatCompactUsd(row.volume24h),
-            },
-          ]}
-        />
-      </Verdict>
+      {who && !fund ? (
+        facts ? (
+          <Business facts={facts} />
+        ) : (
+          waiting && <CompanyWaiting />
+        )
+      ) : who && verdict === 'alone' ? null : (
+        <Verdict
+          detail={detail}
+          title={title}
+          tone={
+            verdict === 'reports' && !hasReported(report, reportsIn)
+              ? 'bad'
+              : verdict === 'alone'
+                ? 'unknown'
+                : 'none'
+          }
+        >
+          <CompareBars
+            rows={[
+              { label: symbol, value: row.changePct },
+              ...(sector && around.sector !== null
+                ? [{ label: kind!, value: around.sector }]
+                : []),
+              ...(around.market !== null && follows !== 'sp500'
+                ? [{ label: 'S&P 500', value: around.market }]
+                : []),
+            ]}
+          />
+          <Facts
+            facts={[
+              row.volume24h !== null && {
+                label: t('movers.preview.stock.traded'),
+                value:
+                  last && past?.times && isOver(last, now)
+                    ? t('movers.preview.stock.usual', {
+                        times: past.times.toFixed(1),
+                        value: formatCompactUsd(row.volume24h),
+                      })
+                    : formatCompactUsd(row.volume24h),
+              },
+            ]}
+          />
+        </Verdict>
+      )}
       {fund ? (
         <Well title={t('movers.preview.stock.year')}>
           <p className="text-quiet">{t('movers.preview.stock.fundFacts')}</p>
         </Well>
       ) : (
+        !waiting &&
         (isLoading || facts || report || story) && (
           <Well
             note={
@@ -239,24 +259,8 @@ export function StockCard({
             <Facts
               facts={[
                 company && {
-                  label: t('movers.preview.stock.nextReport'),
+                  ...reportOf(t, report, i18n.language),
                   look: verdict === 'reports',
-                  value:
-                    report && reportsIn !== null
-                      ? reportsIn > 1
-                        ? t('movers.preview.stock.reportOn', {
-                            count: reportsIn,
-                            date: shortDay(
-                              Date.parse(report.reportDate),
-                              i18n.language,
-                            ),
-                          })
-                        : t(
-                            reportsIn === 1
-                              ? 'movers.preview.stock.tomorrow'
-                              : 'movers.preview.stock.today',
-                          )
-                      : t('movers.preview.stock.noDate'),
                 },
                 facts && profitOf(t, facts),
               ]}
@@ -299,24 +303,6 @@ function reportTitle(
   )
 }
 
-function profitOf(t: Translate, { epsTtm, peRatio }: CompanyFundamentals) {
-  if (epsTtm !== null && epsTtm < 0) {
-    return {
-      label: t('movers.preview.stock.profit'),
-      look: true,
-      value: t('movers.preview.stock.loss'),
-    }
-  }
-  return peRatio !== null && peRatio > 0
-    ? {
-        label: t('movers.preview.stock.pricedAt'),
-        value: t('movers.preview.stock.yearlyProfit', {
-          times: Math.round(peRatio),
-        }),
-      }
-    : null
-}
-
 /** What its sector and the whole market did, from the same list of prices. */
 function useAround(
   symbol: string,
@@ -338,57 +324,6 @@ function useAround(
         : null,
     }
   }, [entries, symbol])
-}
-
-/** Where it stands between its lowest and its highest, and where analysts see it. */
-function YearRange({
-  facts: {
-    analystTargetPrice: target,
-    currency,
-    week52High: high,
-    week52Low: low,
-  },
-  price,
-}: {
-  facts: CompanyFundamentals
-  price: number
-}) {
-  const { t } = useTranslation()
-  if (!low || !high || high <= low) return null
-  const at = (value: number) =>
-    Math.min(100, Math.max(0, ((value - low) / (high - low)) * 100))
-  const expected = target && at(target)
-  return (
-    <div className={target ? 'relative pt-[19px]' : 'relative pt-1'}>
-      {expected !== null && (
-        <span
-          className="absolute top-0 -ml-px h-[29px] border-l-2 border-quiet"
-          style={{ left: `${expected}%` }}
-        >
-          <span
-            className="absolute -top-0.5 left-0 bg-well px-[5px] text-[0.92em] leading-[15px] whitespace-nowrap text-quiet"
-            // It never leaves the block it stands in.
-            style={{ transform: `translateX(-${Math.max(12, expected)}%)` }}
-          >
-            {t('movers.preview.stock.expected')}{' '}
-            <b className="font-semibold text-foreground">
-              {formatMoneyPrecise(target, currency ?? 'USD')}
-            </b>
-          </span>
-        </span>
-      )}
-      <i aria-hidden className="relative block h-1.5 rounded-[3px] bg-key">
-        <i
-          className="peek-slide absolute -top-1 -ml-[7px] size-3.5 rounded-full bg-foreground ring-3 ring-well"
-          style={{ left: `${Math.min(98, Math.max(2, at(price)))}%` }}
-        />
-      </i>
-      <Ends
-        left={formatMoneyPrecise(low, currency ?? 'USD')}
-        right={formatMoneyPrecise(high, currency ?? 'USD')}
-      />
-    </div>
-  )
 }
 
 function Headline({ story }: { story: NewsArticle }) {

@@ -2984,7 +2984,12 @@
         "loss": "적자 상태",
         "pricedAt": "주가 수준",
         "yearlyProfit": "연간 이익의 {{times}}배",
-        "expected": "애널리스트 예상"
+        "expected": "애널리스트 예상",
+        "business": "사업 현황",
+        "growth": "매출 성장",
+        "kept": "이익으로 남는 몫",
+        "analysts": "애널리스트",
+        "sayBuy": "{{count}}명 중 {{buy}}명이 매수 의견"
       },
       "perp": {
         "flow": {
@@ -9505,6 +9510,9 @@
       "said": "한 말",
       "page": "페이지",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "가격과 차트는 브로커에서 옵니다. 브로커를 연결하면 여기에 표시됩니다."
     }
   },
   "marketRead": {

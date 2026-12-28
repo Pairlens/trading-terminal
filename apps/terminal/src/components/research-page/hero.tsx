@@ -153,6 +153,7 @@ export function Hero({
           text={summary}
           live={working}
           caret={Boolean(summary) && !begun}
+          size={20}
         />
       </p>
     </>

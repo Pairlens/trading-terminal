@@ -11,6 +11,7 @@ import type {
 } from '@/lib/research/report'
 import type { ResearchSource } from '@/lib/research/web'
 import { Cites, Column } from '@/components/research-page/kit'
+import { Say } from '@/components/research-page/names/say'
 import { shortNumber } from '@/components/research-page/blocks/plot'
 
 type Sources = ReadonlyArray<ResearchSource>
@@ -141,8 +142,12 @@ export function ClaimsView({
                   </div>
                 ) : null}
                 <div className="min-w-0">
-                  <b>{claim}</b>
-                  <p>{text}</p>
+                  <b>
+                    <Say size={null}>{claim}</Say>
+                  </b>
+                  <p>
+                    <Say>{text}</Say>
+                  </p>
                   <Cites cited={cited} sources={sources} />
                 </div>
               </li>
@@ -168,8 +173,12 @@ export function TimelineView({
           <li key={`${when}${chapter}`}>
             <time>{when}</time>
             <div className="min-w-0">
-              <b>{chapter}</b>
-              <p>{text}</p>
+              <b>
+                <Say size={null}>{chapter}</Say>
+              </b>
+              <p>
+                <Say>{text}</Say>
+              </p>
               <Cites cited={cited} sources={sources} />
             </div>
             <span>
@@ -192,7 +201,9 @@ export function TextView({
 }) {
   return (
     <Column title={title}>
-      <p className="rs-prose">{text}</p>
+      <p className="rs-prose">
+        <Say>{text}</Say>
+      </p>
       <Cites cited={cited} sources={sources} />
     </Column>
   )

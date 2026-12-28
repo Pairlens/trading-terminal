@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /** What stands next to a report: what to do with it, and what it is based on. */
 import { ArrowRight, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatInstrumentRef } from '@pairlens/shared/market-ref'
 
@@ -15,11 +15,14 @@ import { useChartService } from '@/hooks/use-chart-service'
 import { useLayoutBoard } from '@/components/research-page/use-board'
 import { toast } from '@/lib/messages'
 import { chartable } from '@/lib/research/board'
+import { thingsSaid } from '@/lib/research/names'
 import { drawingsOf, putOnChart } from '@/lib/research/on-chart'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 import { useResearchStore } from '@/stores/research-store'
 import { useWatchlistsStore } from '@/stores/watchlists-store'
 import { Column, Letter, PageLink } from '@/components/research-page/kit'
+import { NameChip, Say } from '@/components/research-page/names/say'
+import { useNames } from '@/components/research-page/names/use-names'
 import { useResearchShell } from '@/components/research-page/shell'
 import { InstrumentMark } from '@/components/research-page/thing'
 import { aboutName, askTitle, whenText } from '@/components/research-page/words'
@@ -70,40 +73,44 @@ function Draw({ entry, chart }: { entry: ResearchEntry; chart?: ChartBlock }) {
   )
 }
 
+const keyOf = ({ ref: { cls, market, id } }: AskInstrument) =>
+  `${cls}:${market}:${id}`
+
+/** What it was made with first, then what its sentences name on top of that. */
+function useEverythingNamed(report: ResearchReport): Array<AskInstrument> {
+  const names = useNames()
+  return useMemo(() => {
+    const all = new Map(report.members.map((one) => [keyOf(one), one]))
+    if (names)
+      for (const { key } of thingsSaid(report, names.read)) {
+        const one = names.known.get(key)
+        if (one && !all.has(keyOf(one))) all.set(keyOf(one), one)
+      }
+    return [...all.values()]
+  }, [report, names])
+}
+
 /** Everything it names that trades here. */
-function Members({
-  entry,
-  members,
-}: {
-  entry: ResearchEntry
-  members: ReadonlyArray<AskInstrument>
-}) {
+function Members({ entry, report }: Props) {
   const { t } = useTranslation()
-  const { phone, openChart } = useResearchShell()
+  const { phone } = useResearchShell()
+  const all = useEverythingNamed(report)
   const openBoard = useLayoutBoard()
   const followed = useWatchlistsStore((state) => state.watchedRefs)
   const { about } = entry.ask
-  if (members.length < 2) return null
-  const board = chartable(members)
+  if (all.length < 2) return null
+  const board = chartable(all)
   return (
     <Column
       title={
         about.kind === 'group'
           ? t('researchPage.report.group')
-          : t('researchPage.report.work', { count: members.length })
+          : t('researchPage.report.work', { count: all.length })
       }
     >
       <div className="rs-parts mt-3">
-        {members.map((member) => (
-          <button
-            key={`${member.ref.cls}:${member.ref.market}:${member.ref.id}`}
-            type="button"
-            className="rs-part"
-            onClick={() => openChart(member.ref)}
-          >
-            <InstrumentMark of={member} size={20} />
-            {member.name}
-          </button>
+        {all.map((member) => (
+          <NameChip key={keyOf(member)} one={member} />
         ))}
       </div>
       <div className="mt-3.5 grid gap-2">
@@ -123,11 +130,10 @@ function Members({
           className="rs-button"
           onClick={() => {
             const { state, addToWatchlist } = useWatchlistsStore.getState()
-            for (const { ref } of members)
-              addToWatchlist(ref, [state.activeListId])
+            for (const { ref } of all) addToWatchlist(ref, [state.activeListId])
             toast.success(t('researchPage.report.watched'))
           }}
-          disabled={members.every(({ ref }) => isFollowed(followed, ref))}
+          disabled={all.every(({ ref }) => isFollowed(followed, ref))}
         >
           {t('researchPage.report.watch')}
         </button>
@@ -325,7 +331,9 @@ function Lines({ title, lines }: { title: string; lines: Array<string> }) {
     <Column title={title}>
       <ul className="rs-list">
         {lines.map((line) => (
-          <li key={line}>{line}</li>
+          <li key={line}>
+            <Say>{line}</Say>
+          </li>
         ))}
       </ul>
     </Column>
@@ -337,16 +345,18 @@ type Props = { entry: ResearchEntry; report: ResearchReport }
 /** What to do with it. */
 export function ActAsides({ entry, report }: Props) {
   const { t, i18n } = useTranslation()
-  const { blocks, members, dates, checks, careful } = report
+  const { blocks, dates, checks, careful } = report
   const chart = blocks.find((block) => block.kind === 'chart')
   const finds = blocks.find((block) => block.kind === 'finds')
   return (
     <>
       <Draw entry={entry} chart={chart} />
-      <Members entry={entry} members={members} />
+      <Members entry={entry} report={report} />
       {careful ? (
         <Column title={t('researchPage.report.careful')}>
-          <p className="mt-2 text-[14px] leading-[1.5]">{careful}</p>
+          <p className="mt-2 text-[14px] leading-[1.5]">
+            <Say>{careful}</Say>
+          </p>
         </Column>
       ) : null}
       {finds && finds.words.length > 0 ? (
@@ -371,7 +381,9 @@ export function ActAsides({ entry, report }: Props) {
             {dates.map(({ at, text }) => (
               <li key={`${at}${text}`}>
                 <span>{dateText(at, i18n.language)}</span>
-                <span>{text}</span>
+                <span>
+                  <Say>{text}</Say>
+                </span>
               </li>
             ))}
           </ul>

@@ -13,6 +13,7 @@ import type {
 import type { ResearchSource } from '@/lib/research/web'
 import { formatPredictionPrice } from '@/lib/format-price'
 import { Cites, Column, vars } from '@/components/research-page/kit'
+import { Say } from '@/components/research-page/names/say'
 import { shortNumber } from '@/components/research-page/blocks/plot'
 
 type Sources = ReadonlyArray<ResearchSource>
@@ -117,8 +118,14 @@ export function FactsView({
       {facts.map(({ label, value, text, cited = [] }) => (
         <li key={label} className="rs-col">
           <small>{label}</small>
-          <b>{value}</b>
-          {text ? <p>{text}</p> : null}
+          <b>
+            <Say size={null}>{value}</Say>
+          </b>
+          {text ? (
+            <p>
+              <Say>{text}</Say>
+            </p>
+          ) : null}
           <Cites cited={cited} sources={sources} />
         </li>
       ))}
@@ -150,7 +157,9 @@ export function TableView({
           <tbody>
             {rows.map(({ name, cells }) => (
               <tr key={name}>
-                <th scope="row">{name}</th>
+                <th scope="row">
+                  <Say>{name}</Say>
+                </th>
                 {columns.map((column, i) => (
                   <td key={`${i}${column}`}>{cells[i] ?? ''}</td>
                 ))}

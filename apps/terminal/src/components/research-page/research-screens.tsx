@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import type { ResearchEntry } from '@/stores/research-store'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 import { useResearchStore } from '@/stores/research-store'
+import { startOf } from '@/components/research-page/names/come-back'
 import { AskScreen } from '@/components/research-page/ask-screen'
 import { PaperHost } from '@/components/research-page/paper-host'
 import { ReportScreen } from '@/components/research-page/report-screen'
@@ -46,16 +47,17 @@ export function ResearchScreens({ reportId }: { reportId: string | null }) {
   const entry = useReport(reportId)
   useSeen(entry)
 
-  // Each one starts at its top. A report that is done does not: somebody may
-  // have read along to the end.
+  // Each one starts at its top, unless they come back to it from a chart. A
+  // report that is done does not: somebody may have read along to the end.
   const scroller = useRef<HTMLDivElement>(null)
   const place = reportId ?? (ask ? 'ask' : 'start')
   useEffect(() => {
-    scroller.current?.scrollTo({ top: 0 })
+    const element = scroller.current
+    element?.scrollTo({ top: startOf(element) })
   }, [place])
 
   return (
-    <div ref={scroller} className="rs">
+    <div ref={scroller} className="rs" data-place={place}>
       {reportId !== null ? (
         !entry ? (
           <p className="rs-foot px-3 py-8">{t('researchPage.report.gone')}</p>

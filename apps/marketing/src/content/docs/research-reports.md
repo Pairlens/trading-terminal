@@ -7,7 +7,7 @@ parent: ai-copilot
 order: 1
 eyebrow: For traders
 updated: 28 DEC 2026
-readTime: 16 min read
+readTime: 17 min read
 ---
 
 Research answers one question properly. You name something, pick what you want to
@@ -131,6 +131,29 @@ to your watchlist. [Save the report](#save-a-report-or-its-figures) as a file.
 
 **All research** and **New research** stand at the top, next to the name of the page, for
 the way back and for the next question.
+
+## Look up a name without leaving
+
+A company, a fund or a coin that a report names is more than a word. It carries its
+picture and its symbol, in a sentence, in a table and in a drawing.
+
+**Rest the mouse on it** and a card opens next to it:
+
+- **A company.** How large it is, how its sales grow, how much of them it keeps, what
+  analysts say, its year from the lowest price to the highest, and the day of its next
+  report. With a [broker connected](/docs/equities) also its price and its last session.
+- **A coin.** Its price and last days, whether it moves with the market or on its own, and
+  which exchanges it trades on.
+
+Press <kbd>W</kbd> while the card is open to put it on your watchlist.
+
+**Press the name** and its chart opens. Go back, and the report is where you left it. On a
+phone a tap opens the card from the bottom, with **Open the chart** under it. With a
+keyboard, <kbd>Tab</kbd> goes from name to name.
+
+It works in the reports you already have, too. There, a company counts when its symbol
+stands behind its name, as in "Carnival (CCL)". What the terminal cannot be sure of stays
+a word, and so does a company that is not listed in the US.
 
 ## What it can draw
 

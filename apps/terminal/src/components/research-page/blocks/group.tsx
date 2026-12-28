@@ -10,6 +10,7 @@ import { formatMove, moveClass } from '@/lib/format-move'
 import { formatCompactUsd } from '@/lib/format-price'
 import { Column, vars } from '@/components/research-page/kit'
 import { Notes } from '@/components/research-page/blocks/note'
+import { RowName } from '@/components/research-page/names/say'
 import { SymbolMark } from '@/components/research-page/thing'
 
 type Members = ReadonlyArray<AskInstrument>
@@ -51,7 +52,9 @@ export function MovesView({
               members={members}
               size={26}
             />
-            <b title={name}>{name}</b>
+            <b title={name}>
+              <RowName symbol={symbol}>{name}</RowName>
+            </b>
             <span
               className="rs-bar"
               data-zero=""
@@ -132,7 +135,9 @@ export function RankView({
               members={members}
               size={30}
             />
-            <b title={name}>{symbol}</b>
+            <b title={name}>
+              <RowName symbol={symbol}>{symbol}</RowName>
+            </b>
             <span
               className="rs-bar"
               data-track=""

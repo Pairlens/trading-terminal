@@ -9,6 +9,7 @@ import type { CSSProperties } from 'react'
 import type { AskAbout, AskInstrument } from '@/lib/research/ask'
 import { PairLogo, logoPlate } from '@/components/pair-picker/pair-avatar'
 import { baseOf } from '@/lib/research/subject'
+import { useNames } from '@/components/research-page/names/use-names'
 
 const BOX = 'size-(--s) text-[length:calc(var(--s)*0.3)]'
 const sized = (size: number) => ({ '--s': `${size}px` }) as CSSProperties
@@ -77,7 +78,10 @@ export function SymbolMark({
   members?: ReadonlyArray<AskInstrument>
   size: number
 }) {
-  const known = memberBySymbol(members, symbol)
+  const names = useNames()
+  const known =
+    memberBySymbol(members, symbol) ??
+    names?.known.get(symbol?.toUpperCase() ?? '')
   if (known) return <InstrumentMark of={known} size={size} />
   return (
     <span className="inline-flex shrink-0" style={sized(size)}>

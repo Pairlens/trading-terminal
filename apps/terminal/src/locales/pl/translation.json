@@ -3050,7 +3050,12 @@
         "loss": "Przynosi stratę",
         "pricedAt": "Wycena",
         "yearlyProfit": "{{times}} razy roczny zysk",
-        "expected": "Analitycy oczekują"
+        "expected": "Analitycy oczekują",
+        "business": "Biznes",
+        "growth": "Wzrost sprzedaży",
+        "kept": "Zostaje jako zysk",
+        "analysts": "Analitycy",
+        "sayBuy": "{{buy}} z {{count}} radzi kupować"
       },
       "perp": {
         "flow": {
@@ -9811,6 +9816,9 @@
       "said": "Co powiedziano",
       "page": "Strona",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "Cena i wykres pochodzą od brokera. Połącz go, aby zobaczyć je tutaj."
     }
   },
   "marketRead": {
