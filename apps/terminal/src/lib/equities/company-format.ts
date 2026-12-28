@@ -14,7 +14,10 @@
  * prints the first as '0.0%', which reads as "pays nothing" for a company that
  * pays. Precision follows magnitude instead.
  */
-import type { CompanyAnalystRatings } from '@pairlens/shared/instrument-types'
+import type {
+  CompanyAnalystRatings,
+  CompanyFundamentals,
+} from '@pairlens/shared/instrument-types'
 
 import { daysBetween, newYorkDay } from '@/lib/equities/new-york-day'
 
@@ -71,6 +74,26 @@ export function formatCompactMoney(
     return `${compactDecimal.format(value)} ${code}`
   }
   return compactDecimal.format(value)
+}
+
+/**
+ * What a company takes in and earns, in the money it reports in.
+ *
+ * Its market cap is in dollars and these may not be: TSMC trades in New York
+ * and keeps its books in Taiwan dollars. '$4.94T' of sales would be more than
+ * any company on earth has, 'NT$4.94T' is what they are.
+ */
+export function formatReportedSize(
+  company: Pick<
+    CompanyFundamentals,
+    'currency' | 'ebitda' | 'reported' | 'revenueTtm'
+  >,
+): { ebitda: string | null; revenue: string | null } {
+  const { currency, ebitda, revenueTtm } = company.reported ?? company
+  return {
+    ebitda: formatCompactMoney(ebitda, currency),
+    revenue: formatCompactMoney(revenueTtm, currency),
+  }
 }
 
 /** A share or contract count: '24.4B', '312.5M'. */

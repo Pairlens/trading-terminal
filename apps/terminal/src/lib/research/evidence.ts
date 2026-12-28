@@ -297,9 +297,10 @@ const stockReads = (symbol: string): Array<Read> => [
     title: 'The company: size, margins, growth, valuation, next report',
     tool: 'get_company_fundamentals',
     input: { symbol },
-    keep: ({ fundamentals, nextEarnings }) => ({
+    keep: ({ fundamentals, nextEarnings, note }) => ({
       fundamentals,
       nextEarnings,
+      note,
     }),
   },
   {

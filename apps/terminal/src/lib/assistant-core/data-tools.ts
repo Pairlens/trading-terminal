@@ -340,7 +340,7 @@ export function buildDataTools(deps: AssistantDeps): ToolSet {
             fundamentals: response.fundamentals,
             nextEarnings: response.nextEarnings,
             fetchedAt: response.fetchedAt,
-            note: 'sharesOutstanding is the share count, not free float. No provider here publishes float or short interest.',
+            note: 'sharesOutstanding is the share count, not free float. No provider here publishes float or short interest. A company that reports in other money than its share trades in has its revenue and EBITDA under `reported`, in reported.currency: name that currency, and never set them against marketCap without converting.',
           }
         } catch (error) {
           return fundamentalsUnavailable(error)

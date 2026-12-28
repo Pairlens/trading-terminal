@@ -284,6 +284,22 @@ describe('get_company_fundamentals', () => {
     expect(unconfigured.unavailable).toBe('not_configured')
   })
 
+  test('hands over foreign sales with the money they are in', async () => {
+    const reported = {
+      currency: 'TWD',
+      revenueTtm: 4_944_817_553_000,
+      ebitda: 3_600_238_510_000,
+    }
+    handlers.company = () => ({
+      fundamentals: { symbol: 'TSM', currency: 'USD', reported },
+      nextEarnings: null,
+      fetchedAt: '2026-12-28T00:00:00.000Z',
+    })
+    const result = await run('get_company_fundamentals', { symbol: 'TSM' })
+    expect(result.fundamentals).toMatchObject({ reported })
+    expect(result.note).toContain('reported.currency')
+  })
+
   test('refuses an empty ticker as returned data', async () => {
     const result = await run('get_company_fundamentals', { symbol: '   ' })
     expect(typeof result.error).toBe('string')

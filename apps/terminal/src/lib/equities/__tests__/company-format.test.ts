@@ -9,6 +9,7 @@ import {
   formatMoneyPrecise,
   formatPercentFraction,
   formatRatio,
+  formatReportedSize,
   formatSectorLabel,
   formatSignedPercentFraction,
   joinValues,
@@ -32,6 +33,40 @@ describe('formatCompactMoney', () => {
   it('absent stays absent', () => {
     expect(formatCompactMoney(null, 'USD')).toBeNull()
     expect(formatCompactMoney(Number.NaN, 'USD')).toBeNull()
+  })
+})
+
+describe('formatReportedSize', () => {
+  it('names the money a foreign company reports in, never dollars', () => {
+    // TSMC on 28 December 2026: it trades in dollars and reports in Taiwan's.
+    expect(
+      formatReportedSize({
+        currency: 'USD',
+        ebitda: null,
+        revenueTtm: null,
+        reported: {
+          currency: 'TWD',
+          ebitda: 3_600_238_510_000,
+          revenueTtm: 4_944_817_553_000,
+        },
+      }),
+    ).toEqual({ ebitda: 'NT$3.6T', revenue: 'NT$4.94T' })
+  })
+
+  it('reads a company that reports in dollars as before', () => {
+    expect(
+      formatReportedSize({
+        currency: 'USD',
+        ebitda: 171_486_003_000,
+        revenueTtm: 478_834_000_000,
+      }),
+    ).toEqual({ ebitda: '$171B', revenue: '$479B' })
+  })
+
+  it('leaves out what nobody could name the money of', () => {
+    expect(
+      formatReportedSize({ currency: 'USD', ebitda: null, revenueTtm: null }),
+    ).toEqual({ ebitda: null, revenue: null })
   })
 })
 

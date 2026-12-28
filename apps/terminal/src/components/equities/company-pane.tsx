@@ -50,6 +50,7 @@ import {
   formatMoneyPrecise,
   formatPercentFraction,
   formatRatio,
+  formatReportedSize,
   formatSectorLabel,
   formatSignedPercentFraction,
   joinValues,
@@ -234,6 +235,7 @@ function FundamentalsGrid({
   const { t } = useTranslation()
   const currency = f.currency
   const consensus = summarizeAnalystRatings(f.analystRatings)
+  const size = formatReportedSize(f)
 
   const valuation: Array<StatSpec> = [
     {
@@ -253,11 +255,11 @@ function FundamentalsGrid({
     },
     {
       label: t('company.revenueTtm'),
-      value: formatCompactMoney(f.revenueTtm, currency),
+      value: size.revenue,
     },
     {
       label: t('company.ebitda'),
-      value: formatCompactMoney(f.ebitda, currency),
+      value: size.ebitda,
     },
   ]
 
