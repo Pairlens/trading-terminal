@@ -396,7 +396,7 @@ function LoadingRows() {
     <div>
       {Array.from({ length: 6 }).map((_, i) => (
         <div
-          className="grid grid-cols-[42px_minmax(0,1fr)] gap-x-3 py-2.5"
+          className="grid grid-cols-[60px_minmax(0,1fr)] gap-x-2 py-2.5"
           key={i}
         >
           <span

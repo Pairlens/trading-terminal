@@ -21,7 +21,8 @@ export function CalendarDay({
   /** ISO 'YYYY-MM-DD'. A date, never an instant. */
   date: string
   locale: string
-  /** 'Today' or 'Tomorrow', when it is one of them. */
+  /** 'Today' or 'Tomorrow', when it is one of them. The column is as wide as
+   * the longest one, which is `Aujourd’hui`. */
   name?: string | null
   children: React.ReactNode
   className?: string
@@ -30,7 +31,7 @@ export function CalendarDay({
   return (
     <section
       className={cn(
-        'grid grid-cols-[42px_minmax(0,1fr)] gap-x-3 border-t border-(--pane-rule) py-2.5 first:border-t-0 first:pt-1',
+        'grid grid-cols-[60px_minmax(0,1fr)] gap-x-2 border-t border-(--pane-rule) py-2.5 first:border-t-0 first:pt-1',
         className,
       )}
     >
