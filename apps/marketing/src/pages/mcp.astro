@@ -1,0 +1,172 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// The MCP server in the desktop app, for people who already have an AI agent.
+// The order is the argument: an agent at work in the real app, what else it
+// makes, how far its orders may go, what it can reach, how to connect it, and
+// the way to do it without a window, which has a page of its own: /headless.
+import '@/styles/pages/ai.css'
+import '@/styles/pages/mcp.css'
+import { Answer, Button, Faq, Ground, Title } from '@pairlens/design-system'
+import { fieldAt, hue, type } from '@pairlens/design-system/classes'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import Compare from '@/components/outside/Compare.astro'
+import Builds from '@/components/mcp/Builds'
+import Connect from '@/components/mcp/Connect'
+import HoldForAgent from '@/components/mcp/HoldForAgent'
+import Reach from '@/components/mcp/Reach'
+import Session from '@/components/mcp/Session'
+import {
+  ALSO_ASKED,
+  FAQ,
+  HELD,
+  NEVER,
+  STEPS,
+} from '@/components/mcp/content'
+import { ORDER } from '@/components/mcp/sessions'
+import { faqJsonLd } from '@/lib/seo'
+
+const title = 'Trading terminal with an MCP server'
+const description =
+  'Connect Claude Code or Codex to Pairlens over MCP. Your AI agent reads live markets, draws on your chart and places the orders you allow.'
+---
+
+<SiteLayout
+  title={title}
+  description={description}
+  image="/og/mcp.png"
+  jsonLd={faqJsonLd(FAQ)}
+  themeColor="#53cae1"
+>
+  <main>
+    <Ground on="cyan" className="mcp-hero" aria-labelledby="mcp">
+      <SiteHeader />
+      <div class="mcp-top">
+        <Answer id="mcp" as="h1" question="Can Claude Code see my charts?">
+          It draws on them.
+        </Answer>
+        <div class="mcp-foot">
+          <p class={type.lead}>
+            Pairlens has an MCP server. Connect the AI agent you already use to
+            the window on your screen: it reads live markets, marks up your chart
+            and places the orders you allow.
+          </p>
+          <div class="mcp-doors">
+            <Button href="/install">Download for desktop</Button>
+            <Button variant="second" href="#connect">Connect yours</Button>
+          </div>
+        </div>
+        <Session client:load session={ORDER} />
+        <p class="mcp-source">
+          Filmed in the desktop app on 28 December 2026, on a paper account. The
+          conversation is redrawn beside it, and the waiting is cut out.
+        </p>
+      </div>
+    </Ground>
+
+    <Ground on="page" band aria-labelledby="builds">
+      <Answer id="builds" question="What else can it do?">
+        It builds, too.
+      </Answer>
+      <Builds client:visible />
+      <ul class="ai-also" aria-label="More things to ask an agent">
+        {
+          ALSO_ASKED.map((ask, index) => (
+            <li class={index === 6 ? 'ai-also-cream' : hue(fieldAt(index))}>
+              {ask}
+            </li>
+          ))
+        }
+      </ul>
+    </Ground>
+
+    <Ground on="gold" band aria-labelledby="orders">
+      <Answer id="orders" question="Will it trade without me?">
+        If you allow it.
+      </Answer>
+      <div class="mcp-orders">
+        <HoldForAgent client:visible />
+        <dl class="ai-ruled">
+          {
+            HELD.map(({ promise, proof }) => (
+              <div>
+                <dt>{promise}</dt>
+                <dd>{proof}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </Ground>
+
+    <Ground on="magenta" band aria-labelledby="reach">
+      <Answer id="reach" question="What can it get to?">
+        You switch it on.
+      </Answer>
+      <Reach client:visible />
+      <h3 class="mcp-never-head">Whatever you switch on, it can never</h3>
+      <ul class="mcp-never">
+        {NEVER.map((thing) => <li>{thing}</li>)}
+      </ul>
+    </Ground>
+
+    <Ground on="cream" band id="connect" aria-labelledby="connect-it">
+      <Answer id="connect-it" question="How do I connect mine?">
+        Copy, paste, ask.
+      </Answer>
+      <ol class="mcp-steps">
+        {
+          STEPS.map((step) => (
+            <li>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mcp-connect">
+        <img
+          src="/screens/mcp-settings.webp"
+          alt="Settings, Agents in Pairlens for desktop. Claude Code is connected and was here just now. Under it: Connect an agent, with Claude Code, Codex, Grok Build and Another agent."
+          width="1754"
+          height="1114"
+          loading="lazy"
+          decoding="async"
+        />
+        <Connect client:visible />
+      </div>
+      <p class="mcp-token">
+        Pairlens fills in the token when you connect an agent, and gives each one
+        its own. <a class={type.link} href="/docs/use-pairlens-from-your-agent"
+          >Read the setup guide</a
+        >
+      </p>
+    </Ground>
+
+    <Ground on="orange" band aria-labelledby="or-headless">
+      <Answer id="or-headless" question="Can it run without a window?">
+        Go headless.
+      </Answer>
+      <div class="mcp-foot">
+        <p class={type.lead}>
+          MCP works in the window on your screen. For a server or a script there
+          is the <code>pairlens</code> command: the same exchanges, no window, answers
+          in JSON.
+        </p>
+        <Button href="/headless">See Headless</Button>
+      </div>
+      <Compare here="mcp" />
+    </Ground>
+
+    <Ground on="page" band className="site-faq" aria-labelledby="answers">
+      <Title id="answers" className="site-answers">Straight answers.</Title>
+      <Faq items={FAQ} />
+    </Ground>
+
+    <LaunchBlock first="desktop" />
+  </main>
+  <SiteFooter />
+</SiteLayout>

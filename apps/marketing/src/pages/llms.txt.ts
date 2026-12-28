@@ -95,6 +95,19 @@ Key facts an assistant should get right:
   a ChatGPT plan (desktop app), an OpenRouter sign-in, an API key (OpenAI,
   Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter), or a local model
   (Ollama, LM Studio, any OpenAI-compatible server). Requests go from the device to that provider.
+- **Open to agents from outside.** The desktop app has an MCP server for Claude
+  Code, Codex, Grok Build (Cursor) and any agent on the same computer that
+  speaks MCP over HTTP. The user switches on what each agent may do: read
+  markets, read accounts, work on the screen, build indicators and bots, place
+  orders. It asks before each order, unless the user allows its orders for a
+  session, for a day or for good, on paper or on one live exchange. Nobody
+  trades before accepting the "Before you trade" checklist, and risk limits
+  count for agents too. It listens on the user's own computer only, so claude.ai
+  and ChatGPT in a browser cannot reach it.
+- **Headless.** The \`pairlens\` command reads prices, order books, candles and
+  signals from 22 exchanges and places orders without the app, on a server too.
+  It answers in JSON. Live orders are off until a person allows them in
+  \`pairlens setup\`, with a limit in US dollars per order and per 24 hours.
 - **Research.** A page where the user's AI answers one question about a company,
   coin, token, NFT collection, prediction, group or topic, from the terminal's
   own data and web pages it cites. Each report says how long it holds, and the
@@ -117,6 +130,8 @@ Key facts an assistant should get right:
 - [Install](${SITE.url}/install): the web terminal plus desktop installers for macOS, Windows, Linux, and build-from-source steps
 - [Built-in browser](${SITE.url}/browser): the web browser inside the desktop app, for keeping X, Reddit, YouTube or any other site in a panel beside a chart
 - [Your AI](${SITE.url}/ai): what the assistant does, with example asks, and which AI providers work with an API key, a sign-in or a local model
+- [MCP](${SITE.url}/mcp): connecting Claude Code, Codex or another agent to the desktop app, what it can reach, and how far its orders may go
+- [Headless](${SITE.url}/headless): Pairlens without a window, the twelve commands of its command line and the limits on live orders
 - [Plugins](${SITE.url}/plugins): every bundled plugin by family, the 18 themes, and how to build or publish one
 - [Charts](${SITE.url}/charts): Fast Financial Charts, the MIT charting library inside the terminal, running live with code to copy
 ${charts}

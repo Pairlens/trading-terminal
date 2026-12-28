@@ -67,7 +67,8 @@ const TITLE_CARD = `
  * can be. Runs in the page. */
 function onlyTheTitle() {
   const title = document.querySelector('h1')!
-  const ground = title.closest('.pds-field')!
+  // The dark ground of the page itself has no colour of its own to go by.
+  const ground = title.closest('.pds-field') ?? title.closest('section')!
   ground.classList.add('card-ground')
   for (let at: Element = title; at !== document.body; at = at.parentElement!)
     for (const other of at.parentElement!.children)
@@ -113,6 +114,8 @@ function pagesIn(
 /** The pages of the top bar and the footer that have a title of their own. */
 const MAIN = [
   'affiliates',
+  'mcp',
+  'headless',
   'ai',
   'browser',
   'charts',

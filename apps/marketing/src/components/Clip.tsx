@@ -11,6 +11,8 @@ export function Clip({
   label,
   playing,
   className,
+  onTime,
+  onRefused,
 }: {
   /** `trading-wide`: a .webm, an .mp4 for Safari, and a .webp to start from. */
   name: string
@@ -18,20 +20,53 @@ export function Clip({
   label: string
   playing: boolean
   className?: string
+  /** The second it is at, on every frame while it plays. */
+  onTime?: (seconds: number) => void
+  /** It does not play here: a phone that saves power, or no film arrived. */
+  onRefused?: () => void
 }) {
   const video = useRef<HTMLVideoElement>(null)
   const visible = useOnScreen(video)
+  const tell = useRef({ onTime, onRefused })
+  tell.current = { onTime, onRefused }
 
   useEffect(() => {
     const element = video.current
     if (!element) return
     if (!playing || !visible) {
       element.pause()
-      if (!visible && element.currentTime > 0) element.currentTime = 0
+      if (!visible && element.currentTime > 0) {
+        element.currentTime = 0
+        tell.current.onTime?.(0)
+      }
       return
     }
     // Refused on a phone that saves power: the picture stays.
-    element.play().catch(() => {})
+    element.play().catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === 'NotAllowedError')
+        tell.current.onRefused?.()
+    })
+    // Each source that fails says so on itself, and only after the last one
+    // does the film know that there is none.
+    let wait: ReturnType<typeof setTimeout>
+    const failed = () => {
+      wait = setTimeout(() => {
+        if (element.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)
+          tell.current.onRefused?.()
+      }, 100)
+    }
+    element.addEventListener('error', failed, true)
+    let frame = 0
+    const step = () => {
+      tell.current.onTime?.(element.currentTime)
+      frame = requestAnimationFrame(step)
+    }
+    if (tell.current.onTime) step()
+    return () => {
+      element.removeEventListener('error', failed, true)
+      clearTimeout(wait)
+      cancelAnimationFrame(frame)
+    }
   }, [playing, visible])
 
   return (

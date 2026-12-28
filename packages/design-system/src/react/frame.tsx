@@ -3,7 +3,7 @@
 
 import { startBehavior } from '../behaviors.ts'
 import { button, cx, hue } from '../classes.ts'
-import { StarIcon } from './icons.tsx'
+import { DownIcon, StarIcon } from './icons.tsx'
 import type { Field } from '../classes.ts'
 import type { CSSProperties, ReactNode } from 'react'
 
@@ -21,19 +21,38 @@ const startStar = (element: HTMLElement | null) =>
 /** The names of the menu fall in one after the other, in this order. */
 const placed = (place: number) => ({ '--place': place }) as CSSProperties
 
+export interface HeaderLink {
+  label: string
+  href: string
+  current?: boolean
+  /** The colour the page behind it opens in. Under the pointer the link takes
+   * it. Leave it out for a page on the dark ground, or on another site: those
+   * turn cream. */
+  hue?: Field
+}
+
+/** A page in a panel: its name on its own colour, what is there in one line,
+ * and something real from it. */
+export interface HeaderPage extends HeaderLink {
+  text: string
+  picture?: ReactNode
+  /** How many of the twelve columns it takes. */
+  span?: number
+}
+
+/** A name that opens a panel instead of a page. */
+export interface HeaderGroup {
+  label: string
+  pages: ReadonlyArray<HeaderPage>
+  /** One row of plain links under the pages. */
+  more?: ReadonlyArray<HeaderLink>
+}
+
 export interface SiteHeaderProps {
   /** `<Logo open />`. */
   logo: ReactNode
   homeHref?: string
-  links: ReadonlyArray<{
-    label: string
-    href: string
-    current?: boolean
-    /** The colour the page behind it opens in. Under the pointer the link takes
-     * it. Leave it out for a page on the dark ground, or on another site: those
-     * turn cream. */
-    hue?: Field
-  }>
+  links: ReadonlyArray<HeaderLink | HeaderGroup>
   /** The star count is read when the site is built. Leave it out when GitHub
    * does not answer: never invent one. */
   github?: { href: string; stars?: number }
@@ -44,11 +63,12 @@ export interface SiteHeaderProps {
 
 /** The top bar. It has no background: put it inside the `Ground` of the first
  * section, and it takes its colour. Further down the page it comes back when
- * somebody scrolls up. A pill follows the pointer from link to link, in the
- * colour of the page each one opens, and night falls on the GitHub link. That
- * bar is fixed: a section with a stacking context of its own needs a `z-index`
- * above the rest of the page. Below 1100px the links become a menu with the page
- * names on iris, which pours out of its button and back into it. */
+ * somebody scrolls up. A pill follows the pointer from name to name, in the
+ * colour of the page each one opens, and night falls on the GitHub link. Over a
+ * name with a panel the pill opens into it. That bar is fixed: a section with a
+ * stacking context of its own needs a `z-index` above the rest of the page.
+ * Below 960px the names become a menu on iris with every page in it, which
+ * pours out of its button and back into it. */
 export function SiteHeader({
   logo,
   homeHref = '/',
@@ -57,40 +77,6 @@ export function SiteHeader({
   children,
   className,
 }: SiteHeaderProps) {
-  const items = (
-    <ul>
-      {links.map(({ label, href, current, hue: tint }, place) => (
-        <li key={href} style={placed(place)}>
-          <a
-            className={tint && hue(tint)}
-            href={href}
-            aria-current={current ? 'page' : undefined}
-          >
-            {label}
-          </a>
-        </li>
-      ))}
-      {github && (
-        <li style={placed(links.length)}>
-          <a
-            ref={startStar}
-            data-pds="star"
-            className={github.stars === undefined ? undefined : 'pds-night'}
-            href={github.href}
-          >
-            GitHub
-            {github.stars !== undefined && (
-              <span className="pds-stars">
-                <StarIcon />
-                {github.stars.toLocaleString('en')}
-                <span className="pds-hidden"> stars</span>
-              </span>
-            )}
-          </a>
-        </li>
-      )}
-    </ul>
-  )
   return (
     <header
       ref={startBar}
@@ -111,7 +97,22 @@ export function SiteHeader({
           className="pds-header-links"
           aria-label="Primary"
         >
-          {items}
+          <ul>
+            {links.map((link) => (
+              <li key={link.label}>
+                {'pages' in link ? (
+                  <Group {...link} />
+                ) : (
+                  <Name {...link} className="pds-header-name" />
+                )}
+              </li>
+            ))}
+            {github && (
+              <li>
+                <GitHub {...github} className="pds-header-name" />
+              </li>
+            )}
+          </ul>
         </nav>
         <div className="pds-header-end">
           {children}
@@ -121,12 +122,149 @@ export function SiteHeader({
               <span className="pds-menu-open">Close</span>
             </summary>
             <nav className="pds-menu-sheet" aria-label="Pages">
-              {items}
+              <Menu links={links} github={github} />
             </nav>
           </details>
         </div>
       </div>
     </header>
+  )
+}
+
+function Name({
+  label,
+  href,
+  current,
+  hue: tint,
+  className,
+}: HeaderLink & { className?: string }) {
+  return (
+    <a
+      className={cx(className, tint && hue(tint)) || undefined}
+      href={href}
+      aria-current={current ? 'page' : undefined}
+    >
+      {label}
+    </a>
+  )
+}
+
+function GitHub({
+  href,
+  stars,
+  className,
+}: {
+  href: string
+  stars?: number
+  className?: string
+}) {
+  return (
+    <a
+      ref={startStar}
+      data-pds="star"
+      className={cx(className, stars !== undefined && 'pds-night') || undefined}
+      href={href}
+    >
+      GitHub
+      {stars !== undefined && (
+        <span className="pds-stars">
+          <StarIcon />
+          {stars.toLocaleString('en')}
+          <span className="pds-hidden"> stars</span>
+        </span>
+      )}
+    </a>
+  )
+}
+
+/** A name of the bar and the panel it opens. The panel comes right after its
+ * name, so that is where the keyboard goes next. */
+function Group({ label, pages, more }: HeaderGroup) {
+  const id = `pds-drop-${label.toLowerCase().replace(/\W+/g, '-')}`
+  const here = [...pages, ...(more ?? [])].some(({ current }) => current)
+  return (
+    <>
+      <button
+        type="button"
+        className="pds-header-name"
+        aria-expanded="false"
+        aria-controls={id}
+        data-current={here ? '' : undefined}
+      >
+        {label}
+        <DownIcon />
+      </button>
+      <div id={id} className="pds-drop pds-cream">
+        <ul className="pds-drop-pages">
+          {pages.map(({ span, picture, text, ...page }) => (
+            <li key={page.href} style={{ '--span': span } as CSSProperties}>
+              <a
+                className={cx(
+                  'pds-tile',
+                  page.hue ? hue(page.hue) : 'pds-tile-ink',
+                )}
+                href={page.href}
+                aria-current={page.current ? 'page' : undefined}
+              >
+                <span className="pds-tile-title">{page.label}</span>
+                <span className="pds-tile-text">{text}</span>
+                {picture != null && (
+                  <span className="pds-tile-picture" aria-hidden="true">
+                    {picture}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+        {more && (
+          <ul className="pds-drop-more">
+            {more.map((link) => (
+              <li key={link.href}>
+                <Name {...link} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  )
+}
+
+/** Every page by its name, for a screen without room for panels. */
+function Menu({ links, github }: Pick<SiteHeaderProps, 'links' | 'github'>) {
+  let place = 0
+  return (
+    <ul>
+      {links.map((link) =>
+        'pages' in link ? (
+          <li key={link.label} className="pds-menu-group">
+            <span style={placed(place)}>{link.label}</span>
+            <ul>
+              {link.pages.map(({ label, href, current, hue: tint }) => (
+                <li key={href} style={placed(place++)}>
+                  <Name
+                    label={label}
+                    href={href}
+                    current={current}
+                    hue={tint}
+                  />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ) : (
+          <li key={link.label} style={placed(place++)}>
+            <Name {...link} />
+          </li>
+        ),
+      )}
+      {github && (
+        <li style={placed(place)}>
+          <GitHub {...github} />
+        </li>
+      )}
+    </ul>
   )
 }
 

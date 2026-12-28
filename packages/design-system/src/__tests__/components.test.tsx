@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /** What a component writes when nothing runs in the browser, which is how Astro
  * ships all of them and what a screen reader meets first. */
-import { expect, test } from 'bun:test'
+import { describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import * as ds from '../index.ts'
@@ -120,7 +120,60 @@ test('without a star count the header shows none', () => {
   expect(header(1234)).toContain('pds-night')
   expect(header()).not.toContain('pds-night')
   expect(header()).toContain('aria-current="page"')
-  expect(header()).toContain('<a class="pds-cyan" href="/docs"')
+  expect(header()).toContain('<a class="pds-header-name pds-cyan" href="/docs"')
+})
+
+describe('a name of the top bar that opens a panel', () => {
+  const out = html(
+    <ds.SiteHeader
+      logo={null}
+      links={[
+        {
+          label: 'What it does',
+          pages: [
+            { label: 'Your AI', href: '/ai', hue: 'iris', text: 'Ask it.' },
+            {
+              label: 'Shell',
+              href: '/shell',
+              text: 'No window.',
+              current: true,
+              picture: <img alt="" src="/shell.webp" />,
+            },
+          ],
+          more: [{ label: 'Download', href: '/install' }],
+        },
+        { label: 'Docs', href: '/docs' },
+      ]}
+    />,
+  )
+  const [bar, sheet] = out.split('pds-menu-sheet')
+
+  test('it is a button that says what it opens, and that it is shut', () => {
+    expect(bar).toContain(
+      'aria-expanded="false" aria-controls="pds-drop-what-it-does"',
+    )
+    expect(bar).toContain('<div id="pds-drop-what-it-does"')
+  })
+
+  test('it stands out while one of its pages is open', () => {
+    expect(bar).toContain('data-current=""')
+    expect(bar).toMatch(/href="\/shell" aria-current="page"/)
+  })
+
+  test('a page without a colour is on ink, and its picture stays silent', () => {
+    expect(bar).toContain('class="pds-tile pds-iris" href="/ai"')
+    expect(bar).toContain('class="pds-tile pds-tile-ink" href="/shell"')
+    expect(bar).toContain('class="pds-tile-picture" aria-hidden="true"')
+  })
+
+  test('on a phone every page is in the menu, under the same name', () => {
+    expect(sheet).toContain('>What it does</span>')
+    for (const href of ['/ai', '/shell', '/docs'])
+      expect(sheet).toContain(`href="${href}"`)
+    // The pictures and the plain links are only in the panel.
+    expect(sheet).not.toContain('<img')
+    expect(sheet).not.toContain('/install')
+  })
 })
 
 test('the legal text comes out word for word', () => {

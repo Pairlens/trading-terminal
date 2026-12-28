@@ -89,6 +89,11 @@
     letter-spacing: -0.06em;
   }
 
+  /* A flag of a command in one piece: components/Typed.tsx. */
+  .site-flag {
+    white-space: nowrap;
+  }
+
   /* ── From one of many back to all of them ── */
   .site-back {
     display: inline-flex;
@@ -149,6 +154,37 @@
   }
   .site-more + * .pds-legal {
     padding-top: 26px;
+  }
+
+  /* ── In the panels of the top bar (components/HeaderPictures.tsx) ── */
+  .pds-drop .pds-tile-picture:has(> .menu-plugins) {
+    margin: 18px var(--space-tile-inset) 0;
+    border-radius: 0;
+    background: none;
+  }
+  /* The last row is cut off: there are more. */
+  .menu-plugins {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .menu-plugins img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 24%;
+    background: var(--white);
+    object-fit: cover;
+  }
+  .pds-drop .pds-tile-picture:has(> .menu-shell) {
+    background: rgb(255 255 255 / 0.09);
+  }
+  .menu-shell {
+    display: block;
+    padding: 16px 18px;
+    color: var(--white);
+    font: 500 14px / 1.5 var(--font-mono);
+    white-space: pre;
   }
 
   /* ── The cookie choice ── */

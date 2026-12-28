@@ -1,0 +1,159 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Pairlens without a window: the `pairlens` command. The first screen is the
+// argument, a shell with nothing around it. Then every command, what an order
+// needs, how to get it, and the other way in, which has a page of its own: /mcp.
+import '@/styles/pages/ai.css'
+import '@/styles/pages/headless.css'
+import {
+  Answer,
+  Button,
+  CodeBlock,
+  Faq,
+  Ground,
+  Title,
+} from '@pairlens/design-system'
+import { type } from '@pairlens/design-system/classes'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import Compare from '@/components/outside/Compare.astro'
+import Commands from '@/components/headless/Commands'
+import Limits from '@/components/headless/Limits'
+import Shell from '@/components/headless/Shell'
+import { Typed } from '@/components/Typed'
+import {
+  ACCOUNT,
+  FAQ,
+  GUARDED,
+  INSTALL,
+  PLACES,
+} from '@/components/headless/content'
+import { faqJsonLd } from '@/lib/seo'
+
+const title = 'Headless trading from the command line'
+const description =
+  'Run Pairlens without a window. One command reads prices, order books and signals from 22 exchanges and places orders, as JSON, within limits you set.'
+---
+
+<SiteLayout
+  title={title}
+  description={description}
+  image="/og/headless.png"
+  jsonLd={faqJsonLd(FAQ)}
+>
+  <main>
+    <Ground on="page" className="headless-hero" aria-labelledby="headless">
+      <SiteHeader />
+      <div class="headless-top">
+        <Answer id="headless" as="h1" question="Does Pairlens need a window?">
+          Just a prompt.
+        </Answer>
+        <div class="headless-foot">
+          <p class={type.lead}>
+            Pairlens, headless. Prices, order books, signals and orders on 22
+            exchanges, from any shell. It answers in JSON, so a script or an AI
+            agent can take it from there.
+          </p>
+          <div class="headless-doors">
+            <Button href="#get">Get it</Button>
+            <Button variant="second" href="/docs/cli-reference"
+              >Every command</Button
+            >
+          </div>
+        </div>
+        <Shell client:load />
+        <p class="headless-source">
+          Recorded on 28 December 2026. The waiting is cut out.
+        </p>
+      </div>
+    </Ground>
+
+    <Ground on="orange" band aria-labelledby="ask-it">
+      <Answer id="ask-it" question="What can it do?">
+        Twelve commands.
+      </Answer>
+      <Commands client:visible />
+      <h3 class="headless-with-key">And with the key of your exchange</h3>
+      <dl class="headless-account">
+        {
+          ACCOUNT.map(({ name, does }) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{does}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </Ground>
+
+    <Ground on="gold" band aria-labelledby="money">
+      <Answer id="money" question="Can a script spend my money?">
+        Up to your limit.
+      </Answer>
+      <div class="headless-money">
+        <Limits client:visible />
+        <dl class="ai-ruled">
+          {
+            GUARDED.map(({ promise, proof }) => (
+              <div>
+                <dt>{promise}</dt>
+                <dd>{proof}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </Ground>
+
+    <Ground on="cream" band id="get" aria-labelledby="get-it">
+      <Answer id="get-it" question="How do I get it?">Four lines.</Answer>
+      <div class="headless-get">
+        <div>
+          <CodeBlock copyText={INSTALL}>{INSTALL}</CodeBlock>
+          <p>
+            It needs <a class={type.link} href="https://bun.sh">Bun</a> 1.5 or newer,
+            and runs from our public repository. The last line shows every command.
+          </p>
+        </div>
+        <ul>
+          {
+            PLACES.map(({ title: place, text, command }) => (
+              <li>
+                <h3>{place}</h3>
+                <p>{text}</p>
+                <code>
+                  <Typed text={command} />
+                </code>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Ground>
+
+    <Ground on="cyan" band aria-labelledby="or-mcp">
+      <Answer id="or-mcp" question="Can my agent see my charts too?">
+        That is MCP.
+      </Answer>
+      <div class="headless-foot">
+        <p class={type.lead}>
+          Headless has no screen to look at. Connect your agent to the desktop
+          app instead, and it draws on the chart in front of you.
+        </p>
+        <Button href="/mcp">See MCP</Button>
+      </div>
+      <Compare here="headless" />
+    </Ground>
+
+    <Ground on="page" band className="site-faq" aria-labelledby="answers">
+      <Title id="answers" className="site-answers">Straight answers.</Title>
+      <Faq items={FAQ} />
+    </Ground>
+
+    <LaunchBlock />
+  </main>
+  <SiteFooter />
+</SiteLayout>

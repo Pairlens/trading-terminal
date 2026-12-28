@@ -340,11 +340,12 @@ export const bar: Behavior = (element) => {
     const height = element.offsetHeight
 
     const menu = element.querySelector('details[open]:not([data-closing])')
-    if (menu) {
+    const sheet = menu?.querySelector('nav') ?? element.querySelector(DROPPED)
+    if (sheet) {
       // Opened at the top, it leaves with the page, and then it is closed.
-      const sheet = menu.querySelector('nav')?.getBoundingClientRect()
-      if (now.place !== 'flow' || !sheet || sheet.bottom > 0) return
-      menu.removeAttribute('open')
+      const { bottom } = sheet.getBoundingClientRect()
+      if (now.place !== 'flow' || bottom > 0) return
+      menu?.removeAttribute('open')
     }
     if (jump) jumping()
     if (!jump || y <= height) move(moveBar(now, y, height))
@@ -375,9 +376,95 @@ export const bar: Behavior = (element) => {
   }
 }
 
-/** The links of the top bar. One pill follows the pointer from link to link and
+/** A panel of the top bar that is open and not on its way out. */
+const DROPPED = '.pds-drop[data-open]:not([data-closing])'
+
+/** The pointer has to stay this long on a name before its panel opens. */
+const REACH_MS = 70
+/** On the way into an open panel it may cross other names. */
+const CROSS_MS = 140
+/** And it may leave everything for a moment. */
+const LEAVE_MS = 260
+/** A press right after the panel opened under the pointer meant to open it. */
+const MEANT_MS = 500
+/** With the bar over the page, the panel goes when the reader scrolls on. */
+const ONWARD_PANEL = 60
+
+const POUR = 'cubic-bezier(0.3, 0.6, 0.2, 1)'
+const DROP = 'cubic-bezier(0.2, 1.3, 0.4, 1)'
+const SETTLE = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+
+/** What is in a panel, one thing after the other. */
+const partsOf = (panel: HTMLElement) =>
+  Array.from(panel.querySelectorAll<HTMLElement>(':scope > ul > li'))
+
+/** A panel opens out of its name, and what is in it falls into place. */
+function dropDown(name: HTMLElement, panel: HTMLElement): Array<Animation> {
+  if (reducedMotion()) return []
+  const box = panel.getBoundingClientRect()
+  const tab = name.getBoundingClientRect()
+  const corner = getComputedStyle(panel).borderRadius
+  const shut = `inset(0 ${box.right - tab.right}px 100% ${tab.left - box.left}px round 0px)`
+  return [
+    panel.animate(
+      [{ clipPath: shut }, { clipPath: `inset(0 round ${corner})` }],
+      {
+        duration: 420,
+        easing: POUR,
+        fill: 'both',
+      },
+    ),
+    ...partsOf(panel).map((part, place) =>
+      part.animate(
+        [
+          { opacity: 0, transform: 'translateY(-48px) rotate(-3deg)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        {
+          duration: 460,
+          delay: 40 + 35 * place,
+          easing: DROP,
+          fill: 'both',
+        },
+      ),
+    ),
+  ]
+}
+
+/** From one panel to the next the ground stays, and what is on it goes by like a
+ * train: the old tiles leave on one side while the new ones come in on the
+ * other. `way` is 1 when the new name is further to the right. */
+function goBy(old: HTMLElement, panel: HTMLElement, way: number) {
+  if (reducedMotion()) return { leaving: [], coming: [] }
+  const across = `${-way * panel.clientWidth}px`
+  const move = (from: HTMLElement, wait: number, frames: Array<Keyframe>) =>
+    Array.from(from.querySelectorAll(':scope > ul'), ({ children }) =>
+      Array.from(children, (part, place) =>
+        part.animate(frames, {
+          duration: 440,
+          // Never faster than the one in front, or they would run into it.
+          delay: wait + 16 * (way > 0 ? place : children.length - 1 - place),
+          easing: SETTLE,
+          fill: 'both',
+        }),
+      ),
+    ).flat()
+  return {
+    leaving: move(old, 0, [{ translate: '0' }, { translate: across }]),
+    coming: move(panel, 64, [
+      { translate: `${way * panel.clientWidth}px` },
+      { translate: '0' },
+    ]),
+  }
+}
+
+/** The names of the top bar. One pill follows the pointer from name to name and
  * takes the colour of the page each one opens, its `--hue`. The page the reader
- * is on has a pill of its own, so there it steps aside. */
+ * is on has a pill of its own, so there it steps aside.
+ *
+ * Under a name with a panel the pill opens into the panel: when a pointer rests
+ * on it, on a press, and with the arrow down. Escape, a press elsewhere, going
+ * on with the keyboard or the pointer, and scrolling on send it back. */
 export const links: Behavior = (element) => {
   const pill = document.createElement('span')
   pill.className = 'pds-header-pill'
@@ -385,21 +472,36 @@ export const links: Behavior = (element) => {
   element.append(pill)
   element.setAttribute('data-pill', '')
 
+  const header = element.closest<HTMLElement>('.pds-header')
+  const names = Array.from(
+    element.querySelectorAll<HTMLElement>('.pds-header-name'),
+  )
+  const panelOf = (name: HTMLElement | undefined) =>
+    name?.parentElement?.querySelector<HTMLElement>('.pds-drop') ?? undefined
+
+  /** The name whose panel is open. */
+  let open: HTMLElement | undefined
+  let openedAt = 0
+  let scrolledAt = 0
+  /** What is moving in each panel, so it can be turned around. */
+  const moving = new Map<HTMLElement, Array<Animation>>()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const soon = (what: () => void, ms: number) => {
+    clearTimeout(timer)
+    timer = setTimeout(what, ms)
+  }
+
   const leave = () => pill.removeAttribute('data-on')
-  const follow = ({ target, pointerType }: PointerEvent) => {
-    if (pointerType === 'touch') return
-    const link = (target as Element).closest('a')
-    // The gap between two links belongs to the one that was left.
-    if (!link) return
-    if (link.hasAttribute('aria-current')) return leave()
+  const cover = (name: HTMLElement) => {
+    if (name.hasAttribute('aria-current')) return leave()
     // It appears where the pointer is, and only from there on it travels.
     const arrives = !pill.hasAttribute('data-on')
     pill.toggleAttribute('data-still', arrives)
-    pill.style.width = `${link.offsetWidth}px`
-    pill.style.translate = `${link.offsetLeft}px ${link.offsetTop}px`
+    pill.style.width = `${name.offsetWidth}px`
+    pill.style.translate = `${name.offsetLeft}px ${name.offsetTop}px`
     pill.style.setProperty(
       '--hue',
-      getComputedStyle(link).getPropertyValue('--hue'),
+      getComputedStyle(name).getPropertyValue('--hue'),
     )
     if (arrives) {
       void pill.offsetWidth
@@ -407,11 +509,196 @@ export const links: Behavior = (element) => {
     }
     pill.setAttribute('data-on', '')
   }
-  element.addEventListener('pointerover', follow)
-  element.addEventListener('pointerleave', leave)
+
+  /** Waits for what moves in a panel, unless something else begins there. */
+  const through = async (panel: HTMLElement, moves: Array<Animation>) => {
+    moving.set(panel, moves)
+    await Promise.allSettled(moves.map(({ finished }) => finished))
+    return moving.get(panel) === moves
+  }
+  const still = (panel: HTMLElement) => {
+    for (const move of moving.get(panel) ?? []) move.cancel()
+    moving.delete(panel)
+  }
+  const hide = (panel: HTMLElement) => {
+    for (const mark of ['data-open', 'data-closing', 'data-leaving'])
+      panel.removeAttribute(mark)
+    still(panel)
+  }
+
+  const show = (name: HTMLElement) => {
+    clearTimeout(timer)
+    const panel = panelOf(name)
+    if (!panel || open === name) return
+    const before = open
+    open = name
+    openedAt = performance.now()
+    scrolledAt = scrollY
+    name.setAttribute('aria-expanded', 'true')
+    header?.setAttribute('data-dropped', '')
+    pill.setAttribute('data-tab', '')
+    cover(name)
+
+    const old = panelOf(before)
+    if (before && old) {
+      const way = names.indexOf(name) > names.indexOf(before) ? 1 : -1
+      before.setAttribute('aria-expanded', 'false')
+      hide(panel)
+      panel.setAttribute('data-open', '')
+      still(old)
+      old.setAttribute('data-leaving', '')
+      const { leaving, coming } = goBy(old, panel, way)
+      void through(old, leaving).then((last) => last && hide(old))
+      void through(panel, coming)
+      return
+    }
+    // On its way out: it turns around.
+    const back = panel.hasAttribute('data-closing')
+    panel.removeAttribute('data-closing')
+    panel.setAttribute('data-open', '')
+    if (!back) return void through(panel, dropDown(name, panel))
+    const moves = moving.get(panel) ?? []
+    for (const move of moves) {
+      move.updatePlaybackRate(1)
+      move.play()
+    }
+    void through(panel, [...moves])
+  }
+
+  const close = async () => {
+    clearTimeout(timer)
+    const name = open
+    const panel = panelOf(name)
+    if (!name || !panel) return
+    open = undefined
+    name.setAttribute('aria-expanded', 'false')
+    header?.removeAttribute('data-dropped')
+    pill.removeAttribute('data-tab')
+    // Halfway open it turns around. A panel that took over from another one has
+    // not opened out of its name yet, so that is what it goes back through.
+    let moves = moving.get(panel) ?? []
+    if (!moves.some(({ playState }) => playState === 'running')) {
+      still(panel)
+      moves = dropDown(name, panel)
+      for (const move of moves) move.finish()
+    }
+    panel.setAttribute('data-closing', '')
+    for (const move of moves) {
+      move.updatePlaybackRate(GOING_BACK)
+      move.play()
+    }
+    if (await through(panel, [...moves])) hide(panel)
+  }
+
+  const nameAt = (target: EventTarget | null) =>
+    (target as Element | null)?.closest<HTMLElement>('.pds-header-name') ??
+    undefined
+
+  const over = ({ target, pointerType }: PointerEvent) => {
+    if (pointerType === 'touch') return
+    const name = nameAt(target)
+    // In a panel, or in the gap between two names, which belongs to the one
+    // that was left.
+    if (!name || name === open) {
+      if (open) clearTimeout(timer)
+      return
+    }
+    const go = () => {
+      if (panelOf(name)) return show(name)
+      void close()
+      cover(name)
+    }
+    if (open) return soon(go, CROSS_MS)
+    cover(name)
+    if (panelOf(name)) soon(go, REACH_MS)
+    else clearTimeout(timer)
+  }
+  const out = ({ pointerType }: PointerEvent) => {
+    if (pointerType === 'touch') return
+    clearTimeout(timer)
+    if (!open) return leave()
+    // Somebody is in there with the keyboard.
+    if (element.querySelector('.pds-drop :focus-visible')) return
+    soon(() => {
+      void close()
+      leave()
+    }, LEAVE_MS)
+  }
+  const press = ({ target }: Event) => {
+    const name = nameAt(target)
+    if (!name || !panelOf(name)) return
+    if (open !== name) return show(name)
+    if (performance.now() - openedAt < MEANT_MS) return
+    void close()
+    if (!name.matches(':hover')) leave()
+  }
+  const key = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && open) {
+      const name = open
+      const inside = element.contains(document.activeElement)
+      void close()
+      leave()
+      if (inside) name.focus()
+    }
+    const name = nameAt(event.target)
+    if (event.key !== 'ArrowDown' || !name || !panelOf(name)) return
+    event.preventDefault()
+    show(name)
+    panelOf(name)?.querySelector('a')?.focus()
+  }
+  const elsewhere = ({ target }: Event) => {
+    if (!open || element.contains(target as Node)) return
+    void close()
+    leave()
+  }
+  // A press on another name focuses it too, and that one changes the panel.
+  const goOn = ({ target }: Event) => {
+    const there = target as Element
+    if (!open || open.parentElement?.contains(there)) return
+    if (!there.matches(':focus-visible')) return
+    void close()
+    leave()
+  }
+  const scrolled = () => {
+    if (!open) return
+    const gone = (panelOf(open)?.getBoundingClientRect().bottom ?? 0) <= 0
+    const fixed = header?.dataset.bar !== undefined
+    if (!gone && !(fixed && Math.abs(scrollY - scrolledAt) > ONWARD_PANEL))
+      return
+    void close()
+    leave()
+  }
+  // The pictures come when a hand is near, not with every page.
+  const fetchPictures = () => {
+    for (const image of element.querySelectorAll('img')) image.loading = 'eager'
+  }
+
+  element.addEventListener('pointerover', over)
+  element.addEventListener('pointerleave', out)
+  element.addEventListener('click', press)
+  element.addEventListener('pointerenter', fetchPictures, { once: true })
+  element.addEventListener('focusin', fetchPictures, { once: true })
+  document.addEventListener('keydown', key)
+  document.addEventListener('pointerdown', elsewhere)
+  document.addEventListener('focusin', goOn)
+  addEventListener('scroll', scrolled, { passive: true })
   return () => {
-    element.removeEventListener('pointerover', follow)
-    element.removeEventListener('pointerleave', leave)
+    clearTimeout(timer)
+    element.removeEventListener('pointerover', over)
+    element.removeEventListener('pointerleave', out)
+    element.removeEventListener('click', press)
+    element.removeEventListener('pointerenter', fetchPictures)
+    element.removeEventListener('focusin', fetchPictures)
+    document.removeEventListener('keydown', key)
+    document.removeEventListener('pointerdown', elsewhere)
+    document.removeEventListener('focusin', goOn)
+    removeEventListener('scroll', scrolled)
+    for (const name of names) {
+      const panel = panelOf(name)
+      if (panel) hide(panel)
+      if (panel) name.setAttribute('aria-expanded', 'false')
+    }
+    header?.removeAttribute('data-dropped')
     element.removeAttribute('data-pill')
     pill.remove()
   }

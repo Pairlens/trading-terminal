@@ -1,0 +1,151 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// MCP next to Headless, on both of their pages: the two ways to use Pairlens
+// from outside, and which one is for whom.
+import { type } from '@pairlens/design-system/classes'
+
+interface Props {
+  /** The page this stands on. The other column gets the way there. */
+  here: 'mcp' | 'headless'
+}
+const { here } = Astro.props
+
+const ROWS = [
+  {
+    about: 'Best for',
+    mcp: 'You and your agent, at the same screen',
+    headless: 'Servers, cron jobs and scripts',
+  },
+  {
+    about: 'Needs',
+    mcp: 'The desktop app, open',
+    headless: 'Bun, on any machine',
+  },
+  {
+    about: 'Sees',
+    mcp: 'Live markets, your charts and your boards',
+    headless: 'Live markets, on 22 exchanges',
+  },
+  {
+    about: 'Makes',
+    mcp: 'Drawings, indicators, boards, bots, orders',
+    headless: 'JSON, CSV and orders',
+  },
+  {
+    about: 'Orders',
+    mcp: 'Ask you first, or go ahead as far as you allow',
+    headless: 'Off until you allow them, up to your limits in dollars',
+  },
+  {
+    about: 'Keys',
+    mcp: 'The ones in Pairlens. The agent never sees them',
+    headless: 'Its own, in the environment',
+  },
+]
+const other = here === 'mcp' ? 'headless' : 'mcp'
+const NAMES = { mcp: 'MCP', headless: 'Headless' }
+---
+
+<div class="outside">
+  <table>
+    <thead>
+      <tr>
+        <td></td>
+        {
+          ([here, other] as const).map((it) => (
+            <th scope="col">
+              {it === here ? (
+                NAMES[it]
+              ) : (
+                <a class={type.link} href={`/${it}`}>
+                  {NAMES[it]}
+                </a>
+              )}
+              {it === here && <span>This page</span>}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        ROWS.map((row) => (
+          <tr>
+            <th scope="row">{row.about}</th>
+            <td data-name={NAMES[here]}>{row[here]}</td>
+            <td data-name={NAMES[other]}>{row[other]}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style is:global>
+  @layer page {
+    .outside table {
+      width: 100%;
+      margin-top: 40px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .outside :is(th, td) {
+      padding: 16px 28px 18px 0;
+      vertical-align: top;
+      font: 500 19px / 1.35 var(--font-text);
+      text-wrap: pretty;
+    }
+    .outside thead th {
+      width: 41%;
+      padding-top: 0;
+      font: 700 clamp(30px, 3.2vw, 46px) / 1 var(--font-display);
+      letter-spacing: -0.055em;
+    }
+    .outside thead span {
+      display: inline-block;
+      margin-left: 14px;
+      padding: 7px 11px 8px;
+      border-radius: 9px;
+      background: var(--field-well);
+      font: 600 15px / 1 var(--font-text);
+      letter-spacing: 0;
+      vertical-align: 0.4em;
+    }
+    .outside tbody tr {
+      border-top: var(--rule) solid currentColor;
+    }
+    .outside tbody th {
+      font-weight: 700;
+    }
+    @media (max-width: 860px) {
+      .outside :is(table, tbody, tr, th, td) {
+        display: block;
+      }
+      .outside table {
+        margin-top: 30px;
+      }
+      .outside thead {
+        display: none;
+      }
+      .outside tbody tr {
+        padding: 14px 0 16px;
+      }
+      .outside tbody th {
+        padding: 0 0 6px;
+        font: 700 28px / 1.1 var(--font-display);
+        letter-spacing: -0.05em;
+      }
+      .outside tbody td {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr);
+        padding: 4px 0;
+        font-size: 18px;
+      }
+      .outside tbody td::before {
+        content: attr(data-name);
+        font-weight: 700;
+      }
+    }
+  }
+</style>
