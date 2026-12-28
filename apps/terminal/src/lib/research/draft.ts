@@ -564,6 +564,12 @@ function unfinished(value: unknown): Unfinished | null {
   }
 }
 
+/** What a drawing in an answer is going to be, as soon as it says so. */
+export function kindOfDrawing(json: string): BlockKindName | null {
+  const kind = /"kind"\s*:\s*"(\w+)"/.exec(json)?.[1]
+  return kind && Object.hasOwn(BLOCKS, kind) ? (kind as BlockKindName) : null
+}
+
 /** What there is of a document that is still being written. */
 export async function readSoFar(answer: string): Promise<DraftSoFar | null> {
   const { value, state } = await parsePartialJson(jsonIn(answer))

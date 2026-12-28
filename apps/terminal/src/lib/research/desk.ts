@@ -470,7 +470,9 @@ async function reply(
       question: one.question,
       at: one.at,
       ai,
-      onText: (text) => tell(answer, { text }),
+      // What it said stays there until it says something else.
+      onText: (text) =>
+        tell(answer, text ? { text, writing: true } : { writing: false }),
       onEvent: (event) => {
         if (event.kind === 'search')
           tell(answer, { searching: event.words, reading: null })
@@ -529,6 +531,9 @@ export function openDesk(terminal: Host): () => void {
     if (host === terminal) host = null
   }
 }
+
+/** False right after a start: a question waits then, whoever is connected. */
+export const deskIsOpen = (): boolean => host !== null
 
 /** What any window of the terminal is working on. */
 async function heldLocks(): Promise<Set<string | undefined>> {

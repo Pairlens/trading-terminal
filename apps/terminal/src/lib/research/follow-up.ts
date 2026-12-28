@@ -221,7 +221,7 @@ export type AnswerOptions = {
   /** The block it is about, by its place. */
   at?: number
   ai: AiChoice
-  /** The answer as far as it got. Empty again when it looks something up. */
+  /** The answer as far as it got. Empty when it has looked something up. */
   onText?: (text: string) => void
   onEvent?: (event: LookEvent) => void
   signal?: AbortSignal

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { readDraft, readSoFar } from '../draft'
+import { kindOfDrawing, readDraft, readSoFar } from '../draft'
 
 const draft = (fields: object) =>
   JSON.stringify({ headline: 'Almost', summary: 'Soon.', ...fields })
@@ -126,5 +126,18 @@ describe('the list of what it names', () => {
       (await readSoFar(whole.slice(0, whole.indexOf(text))))?.named
     expect(await until('lta')).toEqual([CCL])
     expect(await until('kind')).toEqual([CCL, DAL])
+  })
+})
+
+describe('a drawing in an answer that is still being written', () => {
+  test('says what it will be as soon as its kind is there', () => {
+    expect(kindOfDrawing('{"ki')).toBeNull()
+    expect(kindOfDrawing('{"kind": "fac')).toBeNull()
+    expect(kindOfDrawing('{"kind": "facts", "facts": [')).toBe('facts')
+  })
+
+  test('is nothing when we have no such drawing', () => {
+    expect(kindOfDrawing('{"kind": "poem"')).toBeNull()
+    expect(kindOfDrawing('{"kind": "constructor"')).toBeNull()
   })
 })

@@ -8,11 +8,16 @@
  * from then on: it can have blocks of its own, and it is there next week.
  */
 import { ArrowUp, Copy, FileText, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RefObject } from 'react'
 
-import type { FollowUp, ResearchReport } from '@/lib/research/report'
+import type { AnswerPart } from '@/lib/research/follow-up'
+import type {
+  AnswerPiece,
+  FollowUp,
+  ResearchReport,
+} from '@/lib/research/report'
 import type { AnswerLive } from '@/lib/research/live'
 import type { ResearchEntry } from '@/stores/research-store'
 import { useAiChoice } from '@/components/ai/use-ai-choice'
@@ -25,93 +30,64 @@ import {
   askFollowUpAgain,
   dropFollowUp,
 } from '@/lib/research/desk'
+import { kindOfDrawing } from '@/lib/research/draft'
 import { partsOfAnswer } from '@/lib/research/follow-up'
 import { keepKnownLinks } from '@/lib/research/known-links'
 import { useAnswersLive } from '@/lib/research/live'
-import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 import { answerText } from '@/lib/research/report-text'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 import { AiPanel, AiWord } from '@/components/research-page/ai-word'
+import { useFollowsEnd } from '@/components/research-page/follow-end'
 import { hostOf } from '@/components/research-page/kit'
 import { WithNumbers } from '@/components/research-page/numbers'
 import { Block, blockName } from '@/components/research-page/report-block'
 import { useResearchShell } from '@/components/research-page/shell'
-import { connectAi } from '@/components/research-page/use-start'
+import {
+  connectAi,
+  connectIfWaiting,
+} from '@/components/research-page/use-start'
+import { Ghost } from '@/components/research-page/work/ghost'
 import { aiText, failureText, whenText } from '@/components/research-page/words'
 
 // ── The answer ───────────────────────────────────────────────────────
 
-/** Room above the question, and for the field below the answer. */
-const ABOVE = 18
-const BELOW = 92
-const SCROLL_KEYS = /^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/
-
 /**
- * Keeps the end of an answer in view while it is written, until its question
- * is at the top: from there on somebody is reading, and it stays where it is.
- * Whoever scrolls takes over.
+ * What is written never becomes shorter while it is: it starts again after
+ * it looked something up, and whatever stands below it would jump each time.
  */
-export function useKeepInView(
+function useNeverShorter(
   ref: RefObject<HTMLElement | null>,
-  /** Another number than before starts over. */
-  follow: boolean | number,
-  grows: unknown,
+  writing: boolean,
 ): void {
-  const taken = useRef(false)
   useEffect(() => {
-    const scroller = ref.current?.closest('.rs')
-    if (!follow || !scroller) return
-    taken.current = false
-    const by = new AbortController()
-    const { signal } = by
-    const take = () => {
-      taken.current = true
+    const element = ref.current
+    if (!element || !writing) return
+    let before = element.clientWidth
+    const release = () => {
+      element.style.minHeight = ''
     }
-    scroller.addEventListener('wheel', take, { passive: true, signal })
-    scroller.addEventListener('touchmove', take, { passive: true, signal })
-    // Only its scroll bar answers for the page itself.
-    const press = (event: Event) =>
-      event.target === scroller ? take() : undefined
-    scroller.addEventListener('pointerdown', press, { signal })
-    const key = (event: KeyboardEvent) =>
-      SCROLL_KEYS.test(event.key) ? take() : undefined
-    window.addEventListener('keydown', key, { signal })
-    return () => by.abort()
-  }, [ref, follow])
-  useEffect(() => {
-    if (!follow || taken.current) return
-    // After the screen itself has gone to its top.
-    const frame = requestAnimationFrame(() => {
-      const element = ref.current
-      const scroller = element?.closest('.rs')
-      if (!element || !scroller) return
-      const box = element.getBoundingClientRect()
-      const room = scroller.getBoundingClientRect()
-      const over = box.top - room.top - ABOVE
-      const under = box.bottom - (room.bottom - BELOW)
-      const by = over < 0 ? over : Math.min(over, Math.max(0, under))
-      if (Math.abs(by) > 1)
-        scroller.scrollBy({
-          top: by,
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        })
+    const sizes = new ResizeObserver(() => {
+      const wide = element.clientWidth
+      // To the fraction: rounded up, it would be a new height by itself.
+      const { height } = element.getBoundingClientRect()
+      if (wide === before) element.style.minHeight = `${height}px`
+      // Other lines than before, in a wider or a narrower window.
+      else requestAnimationFrame(release)
+      before = wide
     })
-    return () => cancelAnimationFrame(frame)
-  }, [ref, follow, grows])
+    sizes.observe(element)
+    return () => {
+      sizes.disconnect()
+      release()
+    }
+  }, [ref, writing])
 }
 
-/** The answer while it is written: what it does, or the words so far. */
-function Writing({
-  live,
-  report,
-}: {
-  live: AnswerLive | undefined
-  report: ResearchReport
-}) {
+/** What it is on right now, when that is not to be seen in the words. */
+function Doing({ live }: { live: AnswerLive | undefined }) {
   const { t } = useTranslation()
-  const { text = '', searching, reading } = live ?? {}
-  const parts = partsOfAnswer(text)
-  const last = parts.at(-1)
+  const { text = '', writing, searching, reading } = live ?? {}
+  const last = writing ? partsOfAnswer(text).at(-1) : undefined
   const doing = reading
     ? t('researchPage.work.page', { title: hostOf(reading) })
     : searching
@@ -121,27 +97,83 @@ function Writing({
         : last
           ? null
           : t('researchPage.follow.working')
+  return doing ? (
+    <p className="rs-doing" role="status">
+      <i aria-hidden />
+      <span>{doing}</span>
+    </p>
+  ) : null
+}
+
+/**
+ * The words and the drawings of an answer, as far as it got or done. They are
+ * the same elements from the first word on, so that nothing is taken off the
+ * page when the last one is there.
+ */
+function Said({
+  one,
+  live,
+  entry,
+  report,
+}: {
+  one: FollowUp
+  live: AnswerLive | undefined
+  entry: ResearchEntry
+  report: ResearchReport
+}) {
+  const { status, pieces } = one
+  const working = status === 'working'
+  const text = live?.text ?? ''
+  const box = useRef<HTMLDivElement>(null)
+  useNeverShorter(box, working)
+  const sources = useMemo(
+    () => [...report.sources, ...one.sources],
+    [report.sources, one.sources],
+  )
+  const members = useMemo(
+    () => [...report.members, ...one.members],
+    [report.members, one.members],
+  )
+  const parts: Array<AnswerPiece | AnswerPart> = useMemo(
+    () => (working ? partsOfAnswer(text) : pieces),
+    [working, text, pieces],
+  )
+  if (!working && parts.length === 0) return null
+  // A drawing that did not hold is left out. The words keep their place.
+  let words = 0
   return (
-    <>
-      {parts.map((part, i) =>
-        part.kind === 'words' ? (
-          <div key={i} className="rs-col rs-answer">
-            <ResearchMarkdown
-              // A new page becomes a link once the answer has been checked.
-              text={keepKnownLinks(part.text, report.sources)}
-              sources={report.sources}
-              roomy
+    <div ref={box} className="rs-reply">
+      {parts.map((part, i) => {
+        if (part.kind === 'words')
+          return (
+            <div key={`words ${words++}`} className="rs-col rs-answer">
+              <ResearchMarkdown
+                // A new page becomes a link once the answer has been checked.
+                text={working ? keepKnownLinks(part.text, sources) : part.text}
+                sources={sources}
+                roomy
+              />
+            </div>
+          )
+        if (part.kind === 'drawing') {
+          const kind = kindOfDrawing(part.json)
+          return kind ? (
+            <Ghost key={`${i} drawn`} of={{ kind, title: '', lines: [] }} />
+          ) : null
+        }
+        return (
+          <WithNumbers key={i} block={part} entry={entry}>
+            <Block
+              block={part}
+              entry={entry}
+              sources={sources}
+              members={members}
             />
-          </div>
-        ) : null,
-      )}
-      {doing ? (
-        <p className="rs-doing" role="status">
-          <i aria-hidden />
-          <span>{doing}</span>
-        </p>
-      ) : null}
-    </>
+          </WithNumbers>
+        )
+      })}
+      {working ? <Doing live={live} /> : null}
+    </div>
   )
 }
 
@@ -159,15 +191,13 @@ function Answer({
   const { t, i18n } = useTranslation()
   const { language } = i18n
   const { open } = useResearchShell()
-  const { id, question, status, pieces, ai, askedAt, failure } = one
+  const { id, question, status, ai, askedAt, failure } = one
   const live = useAnswersLive(
     (state) => state.live[id] as AnswerLive | undefined,
   )
   const working = status === 'working'
   const element = useRef<HTMLElement>(null)
-  useKeepInView(element, arrived, `${live?.text.length ?? 0}${status}`)
-  const sources = [...report.sources, ...one.sources]
-  const members = [...report.members, ...one.members]
+  useFollowsEnd(element, arrived, working)
 
   const copy = async () => {
     try {
@@ -209,23 +239,7 @@ function Answer({
       aria-label={question}
     >
       <span className="rs-bubble">{question}</span>
-      {working ? <Writing live={live} report={report} /> : null}
-      {pieces.map((piece, i) =>
-        piece.kind === 'words' ? (
-          <div key={i} className="rs-col rs-answer">
-            <ResearchMarkdown text={piece.text} sources={sources} roomy />
-          </div>
-        ) : (
-          <WithNumbers key={i} block={piece} entry={entry}>
-            <Block
-              block={piece}
-              entry={entry}
-              sources={sources}
-              members={members}
-            />
-          </WithNumbers>
-        ),
-      )}
+      <Said one={one} live={live} entry={entry} report={report} />
       {status === 'done' ? (
         <footer>
           <small>
@@ -357,7 +371,7 @@ export function AskBar({
         // The keyboard would cover the answer.
         if (phone) field.current?.blur()
         // The question is kept until there is somebody to answer it.
-        if (one.status === 'waiting') connectAi()
+        connectIfWaiting(one)
       }}
     >
       {block ? (
