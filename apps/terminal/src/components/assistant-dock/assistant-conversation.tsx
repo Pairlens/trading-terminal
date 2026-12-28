@@ -56,11 +56,7 @@ import type { AiSwitcher } from '@/components/ai/use-ai-switcher'
 import type { AnsweredBy } from '@/lib/ai/answered-by'
 import type { AssistantRunStatus } from '@/lib/assistant-core/run-status'
 import type { AssistantPersona } from '@/lib/assistant-core/assistant-brain'
-import type {
-  CopilotCancelRequest,
-  CopilotOrderActions,
-  CopilotOrderRequest,
-} from '@/components/copilot/copilot-order-card'
+import type { CopilotOrderActions } from '@/components/copilot/copilot-order-card'
 import i18n from '@/lib/i18n'
 import { track } from '@/lib/analytics-events'
 import { useCapabilityAccess } from '@/hooks/use-capability-access'
@@ -85,14 +81,9 @@ import { useAiName } from '@/components/ai/use-ai-name'
 import { openChatGptUsage } from '@/components/ai/use-chatgpt'
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom'
 import { useMarketData } from '@/lib/market-data-provider'
-import { assistantOrder } from '@/lib/copilot/assistant-order'
+import { assistantOrderActions } from '@/lib/copilot/order-actions'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { useMarketRefWithPreferred } from '@/lib/market-ref/use-market-ref'
-import { useCredentialsStore } from '@/stores/credentials-store'
-import {
-  isVaultEnrolled,
-  isVaultUnlocked,
-} from '@/lib/security/vault/vault-session'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { fitTitle } from '@/lib/fit-title'
 import { AuthRequiredPrompt } from '@/components/capability-gate'
@@ -133,7 +124,6 @@ import {
 } from '@/lib/assistant-core/use-looking-at'
 import { executeClientTool } from '@/lib/assistant-core/client-tools'
 import { ASSISTANT_ALL_TOOL_LABELS } from '@/lib/assistant-core/tool-labels'
-import { accountForOrder, tradesFromWallet } from '@/lib/copilot/order-account'
 import { humanizeToolName } from '@/lib/copilot/tool-labels'
 import {
   REMEMBER,
@@ -761,81 +751,7 @@ function AssistantConversationInner({
   const orderActions = useMemo<CopilotOrderActions>(
     () => ({
       tradingMode: 'paper',
-      placeOrder: async (req: CopilotOrderRequest, mode) => {
-        const md = marketDataRef.current
-        if (!md)
-          return { success: false, error: i18n.t('copilot.tradingUnavailable') }
-        // Sealed vault is checked BEFORE the credential lookup: the store
-        // is empty because it could not read, not because nothing is
-        // stored, and "add API keys" would be exactly the wrong advice.
-        if (isVaultEnrolled() && !isVaultUnlocked()) {
-          return {
-            success: false,
-            error: i18n.t('security.vault.orderBlocked'),
-          }
-        }
-        const venue =
-          md.availableMarkets.find((info) => info.marketId === req.market)
-            ?.displayName ?? req.market
-        // `place_order` already refuses these. Cards from an older chat still
-        // reach here.
-        if (tradesFromWallet(md.availableMarkets, req.market)) {
-          return {
-            success: false,
-            error: i18n.t('copilot.walletUseTicket', { market: venue }),
-          }
-        }
-        const cred = accountForOrder(
-          useCredentialsStore.getState().credentials,
-          req.market,
-          mode,
-        )
-        if (!cred) {
-          return {
-            success: false,
-            error: i18n.t(
-              mode === 'live'
-                ? 'copilot.noCredentialsForMarket'
-                : 'copilot.noPaperAccount',
-              { market: venue },
-            ),
-          }
-        }
-        const order = await assistantOrder(req, cred, md.availableMarkets)
-        if (!order) {
-          return {
-            success: false,
-            error: i18n.t('copilot.contractSizeUnknown', { pair: req.pair }),
-          }
-        }
-        try {
-          const result = await md.placeOrder(order)
-          return {
-            success: result.success,
-            orderId: result.orderId,
-            error: result.error,
-          }
-        } catch (err) {
-          return {
-            success: false,
-            error: err instanceof Error ? err.message : String(err),
-          }
-        }
-      },
-      cancelOrder: async (req: CopilotCancelRequest) => {
-        const md = marketDataRef.current
-        if (!md)
-          return { success: false, error: i18n.t('copilot.tradingUnavailable') }
-        try {
-          const result = await md.cancelOrder(req.market, req.orderId, req.pair)
-          return { success: result.success, error: result.error }
-        } catch (err) {
-          return {
-            success: false,
-            error: err instanceof Error ? err.message : String(err),
-          }
-        }
-      },
+      ...assistantOrderActions(() => marketDataRef.current, 'copilot'),
     }),
     [],
   )

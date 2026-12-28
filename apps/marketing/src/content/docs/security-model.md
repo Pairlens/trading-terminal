@@ -1,12 +1,12 @@
 ---
 title: Security model
 searchTitle: 'Security model: keys stay on your device'
-description: Seven security guarantees, each with the mechanism that enforces it and where to verify it in the source. Written for a security review rather than for a brochure.
+description: Eight security guarantees, each with the mechanism that enforces it and where to verify it in the source. Written for a security review rather than for a brochure.
 group: institutions
 order: 2
 eyebrow: For institutions
-updated: 27 DEC 2026
-readTime: 8 min read
+updated: 28 DEC 2026
+readTime: 9 min read
 ---
 
 Pairlens is designed so the sensitive parts of a trading setup, keys and order
@@ -14,15 +14,16 @@ flow, never leave the operator's machine. This page states each guarantee and
 how it is enforced, so a security review has something concrete to check against
 the source rather than a marketing claim to take on faith.
 
-| Guarantee                                       | Where to check                          |
-| ----------------------------------------------- | --------------------------------------- |
-| Credentials never reach a Pairlens server       | [Credentials](#credentials)             |
-| No order routes through Pairlens infrastructure | [Order flow](#order-flow)               |
-| Third-party code cannot read keys or trade      | [Plugin isolation](#plugin-isolation)   |
-| Only signed packages load                       | [Package integrity](#package-integrity) |
-| The app can only reach hosts you consented to   | [Network egress](#network-egress)       |
-| User scripts cannot reach the network           | [Python execution](#python-execution)   |
-| Nothing needs to leave your perimeter           | [Data residency](#data-residency)       |
+| Guarantee                                       | Where to check                              |
+| ----------------------------------------------- | ------------------------------------------- |
+| Credentials never reach a Pairlens server       | [Credentials](#credentials)                 |
+| No order routes through Pairlens infrastructure | [Order flow](#order-flow)                   |
+| Third-party code cannot read keys or trade      | [Plugin isolation](#plugin-isolation)       |
+| An AI agent from outside can only ask to trade  | [Agents from outside](#agents-from-outside) |
+| Only signed packages load                       | [Package integrity](#package-integrity)     |
+| The app can only reach hosts you consented to   | [Network egress](#network-egress)           |
+| User scripts cannot reach the network           | [Python execution](#python-execution)       |
+| Nothing needs to leave your perimeter           | [Data residency](#data-residency)           |
 
 Everything below is in the public repository except the optional App Server,
 which by design holds no credentials and touches no exchange.
@@ -126,6 +127,30 @@ gets text back, and the terminal treats that text as untrusted input.
 Addresses that imitate an exchange or a wallet are stopped before they load.
 macOS 13 and older offers no separate profile, so there websites and the terminal
 share one. They remain separate origins, and the native commands stay refused.
+
+## Agents from outside
+
+**Guarantee.** An AI agent connected to the desktop app
+([how it works](/docs/use-pairlens-from-your-agent)) cannot place an order without a
+person holding a button, cannot read a credential, and cannot use a tool its
+switches do not allow. Nobody without a token gets an answer.
+
+**Enforcement.** The listener starts with the first connected agent and binds
+`127.0.0.1` only. It accepts one path and one method. A request that carries an
+`Origin`, or a `Host` other than this computer, is refused before its token is
+looked at, which shuts out web pages and DNS rebinding. Tokens are 256 random bits.
+The app stores their SHA-256 and compares in constant time, and it logs nothing a
+request carries.
+
+The tools an agent may use are an allowlist in the code, and a tool that is new to
+the assistant is not offered until it is filed there. An order leaves through the
+same guarded path as every other, after a gesture on a card. No setting skips it,
+and what you allowed the assistant to do by itself does not count for an agent.
+
+**Limits.** The agent stores its token in its own settings as plain text, so a
+program that can read your files can use the terminal as that agent. It gets what
+the switches allow, and no order without you. What an agent reads leaves your
+computer for the company that runs its model.
 
 ## Package integrity
 

@@ -68,7 +68,10 @@ const LazyNotificationsSection = lazyChunk(() =>
     default: m.NotificationsSection,
   })),
 )
-// Desktop only exists in the Tauri build.
+// Agents and Desktop only exist in the Tauri build.
+const LazyAgentsSection = lazyChunk(() =>
+  import('./agents-section').then((m) => ({ default: m.AgentsSection })),
+)
 const LazyDesktopSection = lazyChunk(() =>
   import('./desktop-section').then((m) => ({
     default: m.DesktopSection,
@@ -124,6 +127,8 @@ export function SettingsSectionBody({ section }: { section: SettingsNavId }) {
         <LazyIntelligenceSection />
       ) : section === 'ai' ? (
         <LazyAiSection />
+      ) : section === 'agents' ? (
+        <LazyAgentsSection />
       ) : (
         <SettingsTitle
           title={t(settingsSectionNameKey(section))}

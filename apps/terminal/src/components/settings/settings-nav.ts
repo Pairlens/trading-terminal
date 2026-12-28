@@ -16,6 +16,7 @@
 import {
   AppWindow,
   BellRing,
+  Bot,
   CircleUser,
   Cloud,
   Coins,
@@ -59,6 +60,8 @@ export const SETTINGS_NAV_GROUPS = [
     // Intelligence is the hosted plan's billing page and only exists in a
     // deployment that sells one (see HOSTED_AI_ONLY_SECTIONS).
     { id: 'ai', nameKey: 'settings.nav.ai', icon: Orbit },
+    // The other way round: somebody else's AI, using this terminal.
+    { id: 'agents', nameKey: 'settings.nav.agents', icon: Bot },
     { id: 'billing', nameKey: 'settings.nav.billing', icon: Sparkles },
     { id: 'cloud-sync', nameKey: 'settings.nav.cloudSync', icon: Cloud },
   ],
@@ -97,7 +100,7 @@ export const SETTINGS_NAV = [
 export type SettingsNavId = (typeof SETTINGS_NAV)[number]['id']
 
 /** Sections that only exist in the Tauri build. */
-const DESKTOP_ONLY_SECTIONS = new Set<string>(['desktop'])
+const DESKTOP_ONLY_SECTIONS = new Set<string>(['desktop', 'agents'])
 
 /** Sections that only mean anything when there is an account to sync with. */
 const APP_SERVER_ONLY_SECTIONS = new Set<string>(['cloud-sync'])

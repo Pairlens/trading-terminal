@@ -152,6 +152,11 @@ your tap is the one step it cannot take for you.
 Auto-approval skips the confirmation card. It does not skip the guardrails.
 Every order the assistant places is checked exactly like one you typed.
 
+**None of this covers an agent from outside.** Claude Code, Codex or another agent
+you [connected yourself](/docs/use-pairlens-from-your-agent) can only ask. Each of
+its orders waits until you hold the button, on paper too, and then meets the same
+limits.
+
 ## Bots have their own guards too
 
 A [bot](/docs/bots) carries limits of its own, set when you create it: a daily

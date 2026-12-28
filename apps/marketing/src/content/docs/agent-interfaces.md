@@ -1,25 +1,30 @@
 ---
 title: Agent interfaces
-searchTitle: 'AI agents: chart MCP tools, CLI and bots'
-description: 'Every way an AI agent can work with Pairlens: the CLI for an agent of your own, the in-app assistant, the chart tools for developers, and Python bots. What each can do, and where the trading boundary sits.'
+searchTitle: 'AI agents: MCP server, CLI and bots'
+description: 'Every way an AI agent can work with Pairlens: the MCP server and the CLI for an agent of your own, the in-app assistant, the chart tools for developers, and Python bots. What each can do, and where the trading boundary sits.'
 group: builders
 order: 2
 eyebrow: For builders
 updated: 28 DEC 2026
-readTime: 6 min read
+readTime: 8 min read
 ---
 
-There are four ways an agent can operate Pairlens, and they differ in one
+There are five ways an agent can operate Pairlens, and they differ in one
 important respect: how close to an order they get, and who confirms it.
 
-| Surface                              | Runs where          | Can place orders                                     |
-| ------------------------------------ | ------------------- | ---------------------------------------------------- |
-| [The assistant](/docs/copilot-tools) | Inside the terminal | As proposals you confirm                             |
-| [Chart MCP tools](/docs/chart-mcp)   | In an app you write | No. Chart control only                               |
-| [CLI](/docs/cli-reference)           | Your shell or CI    | Paper at once. Live once you allow it, up to a limit |
-| [Bots](/docs/bots)                   | Your machine        | Yes, once you arm them                               |
+| Surface                                          | Runs where          | Can place orders                                     |
+| ------------------------------------------------ | ------------------- | ---------------------------------------------------- |
+| [The assistant](/docs/copilot-tools)             | Inside the terminal | As proposals you confirm                             |
+| [MCP server](/docs/use-pairlens-from-your-agent) | In the desktop app  | As proposals you confirm, once you allow it to ask   |
+| [CLI](/docs/cli-reference)                       | Your shell or CI    | Paper at once. Live once you allow it, up to a limit |
+| [Chart MCP tools](/docs/chart-mcp)               | In an app you write | No. Chart control only                               |
+| [Bots](/docs/bots)                               | Your machine        | Yes, once you arm them                               |
 
-Only the CLI is open to an agent you already use, such as Claude Code or Codex.
+Two of them are open to an agent you already use, such as Claude Code or Codex.
+The MCP server is for working together: the agent sees the terminal on your
+screen and asks you for every order. The CLI is for work without you: a script, a
+server, a job at night.
+
 The assistant and the bots live in the terminal, and the chart tools are for
 developers.
 
@@ -69,6 +74,33 @@ run, which is how a decision that is yours stays yours.
 
 Full list in the [assistant tool reference](/docs/copilot-tools).
 
+## The MCP server
+
+Part of the desktop app, in versions newer than 0.13.0. It hands the assistant's
+own tools to an agent of yours, on the window you have open. The guide for setting
+it up is [Use Pairlens from your own agent](/docs/use-pairlens-from-your-agent).
+What a builder wants to know:
+
+- **Transport.** Streamable HTTP at `http://127.0.0.1:47630/mcp`, or the next free
+  port when that one was taken on the day you connected your first agent. The
+  address then stays the same. Answers are plain JSON, there are no sessions and
+  no event stream.
+- **Protocol.** Version `2026-07-28`, and for older clients `2025-11-25`,
+  `2025-06-18` and `2025-03-26`. Tools only: no resources and no prompts.
+- **Who gets in.** A bearer token per agent, of which the app keeps the SHA-256.
+  A request with an `Origin` header is refused, because that is a web page.
+- **How many tools.** Up to 110, by the switches of that agent: 37 to read the
+  market and the screen, 5 to read accounts, 34 to work on the screen, 31 to
+  build, and 3 for orders. An agent never sees the ones it may not use.
+- **What the screen offers** comes through one tool. `get_screen` lists the actions
+  that exist right now, such as adding a panel, and `use_screen_action` runs one.
+- **Orders.** `place_order` and `cancel_order` put a card in front of the user and
+  wait up to 40 seconds. If the user needs longer, the answer holds a `requestId`,
+  and `check_order` reads what they decided. After five minutes the card is gone.
+- **Budget.** 120 calls in a minute for each agent.
+
+Several windows can be open, and a call goes to the one used last.
+
 ## Chart MCP tools
 
 `@pairlens/fast-financial-charts` ships 53 deterministic tools in the format of
@@ -77,9 +109,8 @@ indicators, draw, navigate, read data back, and take screenshots without you
 writing a per-action bridge.
 
 **They are tools and not a server.** You hand them to the agent in your own app,
-or write the MCP server around them. There is nothing to connect Claude or
-ChatGPT to out of the box, and they do not reach the chart in your Pairlens
-window.
+or write the MCP server around them. They do not reach the chart in your Pairlens
+window. The [MCP server](#the-mcp-server) of the desktop app does.
 
 **This is chart control, not trading.** There is no order tool in it, because the
 charting library has no venue connection and no credentials. It is the right
@@ -91,8 +122,8 @@ it does not need Pairlens at all.
 
 ## The CLI
 
-The CLI is how an agent of your own reaches a market through Pairlens. Any agent
-that can run a command can use it: 22 exchanges, JSON answers, JSON errors with a
+The CLI is how an agent of your own reaches a market without the terminal open.
+Any agent that can run a command can use it: 22 exchanges, JSON answers, JSON errors with a
 reason, and an exit code. It uses the same connector plugins and the same
 strategy engine as the terminal.
 
@@ -135,18 +166,8 @@ what executes is deterministic, inspectable logic that you backtested. The AI
 can help you write one. It is not what runs it.
 
 Bots are the right shape for unattended trading. An LLM in the order path is
-not, which is why the assistant's trading tools stop at a confirm card.
-
-## Is there an MCP server for trading?
-
-Not today. If you want an agent placing orders, the supported paths are the CLI
-(your own agent, within the limits you set) or the assistant (in the terminal,
-every order confirmed).
-
-If you want to build one, everything you need is already public: the
-[MarketAdapter API](/docs/marketadapter-api) is the venue interface, the
-[Plugin SDK](/docs/plugin-sdk) is how you ship it, and the CLI is a working
-example of driving connectors outside the terminal.
+not, which is why the trading tools of the assistant and of the MCP server stop
+at a confirm card.
 
 ## Where the boundary is, in one paragraph
 
@@ -155,7 +176,8 @@ propose an order. What it will not do is let a model's output become a live
 execution without either a human confirming it or you explicitly allowing an
 unattended path with your own hands. In the terminal, your
 [risk guardrails](/docs/risk-guardrails) are enforced in the order path itself, so
-they hold for the assistant and for bots too. The CLI runs outside the terminal
+they hold for the assistant, for an agent from outside and for bots too. The CLI
+runs outside the terminal
 and does not know them. It has two limits of its own, for one order and for a
 day.
 
@@ -171,6 +193,8 @@ CLI reference without the page around it. Two more files cover the whole site:
 
 ## Where to next
 
+- [Use Pairlens from your own agent](/docs/use-pairlens-from-your-agent) to
+  connect Claude Code or Codex
 - [Assistant tool reference](/docs/copilot-tools) for all 117 tools
 - [CLI reference](/docs/cli-reference) for every command and its limits
 - [The MCP tool surface](/docs/chart-mcp) for chart control

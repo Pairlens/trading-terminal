@@ -35,6 +35,12 @@ export type OrderButtonProps = {
   disabled?: boolean
   /** The phone's version: slide a handle across instead of holding. */
   slide?: boolean
+  /**
+   * A click is not enough, whatever the setting says: somebody else's program
+   * chose this moment, and a click that was on its way to the chart must not
+   * become an order.
+   */
+  alwaysHold?: boolean
   /** Said once the venue has taken the order: "Sent to OKX". */
   sentLabel: string
   /** Said while a slow venue makes up its mind. */
@@ -74,6 +80,7 @@ export function OrderButton({
   holdMs,
   disabled = false,
   slide = false,
+  alwaysHold = false,
   sentLabel,
   waitLabel,
   hint,
@@ -84,7 +91,11 @@ export function OrderButton({
   const { t } = useTranslation()
   const [confirmMode] = useTradeConfirmMode()
   const gesture =
-    confirmMode === 'click' ? 'click' : slide ? 'slide' : ('hold' as const)
+    confirmMode === 'click' && !alwaysHold
+      ? 'click'
+      : slide
+        ? 'slide'
+        : ('hold' as const)
   const [held, setHeld] = useState(false)
   const [tipping, setTipping] = useState(false)
   const [sending, setSending] = useState(false)

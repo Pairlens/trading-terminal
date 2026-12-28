@@ -15,6 +15,9 @@ matches what you would see on the chart. It is made for scripts and AI agents as
 much as for people: answers are JSON, and a wrong flag is refused instead of
 skipped.
 
+If your agent should see the terminal on your screen and ask you before it trades,
+connect it to the [desktop app](/docs/use-pairlens-from-your-agent) instead.
+
 ## Get it
 
 The CLI runs from the repository, with [Bun](https://bun.sh) 1.5 or newer.

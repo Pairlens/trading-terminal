@@ -400,6 +400,7 @@
     "nav": {
       "profile": "Profil",
       "ai": "Asistan",
+      "agents": "Ajanlar",
       "plugins": "Eklentiler",
       "cloudSync": "Bulut eşitleme",
       "notifications": "Bildirimler",
@@ -9413,6 +9414,64 @@
       "none": "Her not o anın fiyatını saklar, böylece haklı olup olmadığını sonra görürsün. Notlar bu cihazda kalır.",
       "foot": "Notlar bu cihazda kalır.",
       "noRoom": "Saklamak için bu cihazda yer kalmadı"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} bağlandı",
+    "started": "{{name}} Pairlens’i kullanıyor",
+    "whatItMayDo": "Neler yapabilir",
+    "app": {
+      "other": "Başka bir ajan"
+    },
+    "may": {
+      "look": "Piyasaları ve ekranını okumak",
+      "lookDescription": "Fiyatlar, grafikler, emir defterleri ve haberler, bir de senin açık tuttukların. Bu izin hep açıktır.",
+      "accounts": "Hesaplarını okumak",
+      "accountsDescription": "Bakiyeler, pozisyonlar, açık emirler, risk sınırların ve işlem günlüğün.",
+      "screen": "Ekranında çalışmak",
+      "screenDescription": "Grafik ve sayfa açmak, gösterge ve çizgi eklemek, panelleri düzenlemek ve izleme listeni değiştirmek.",
+      "build": "Senin için bir şeyler kurmak",
+      "buildDescription": "Gösterge ve strateji yazıp geriye dönük test etmek, bot, iş akışı ve uyarı oluşturmak. Yeni bir bot kağıt üzerindedir ve kapalıdır. Ajan, var olan botlarını da okuyabilir.",
+      "orders": "Senden emir onayı istemek",
+      "ordersDescription": "Bir emir ya da iptal hazırlar, sen de düğmeyi basılı tutar ya da hayır dersin."
+    },
+    "order": {
+      "asks": "{{name}} onayını istiyor",
+      "more_one": "{{count}} tane daha",
+      "more_other": "{{count}} tane daha",
+      "lookInPairlens": "Bir emir vermek ya da iptal etmek istiyor. Pairlens’te düğmeyi basılı tutmadan hiçbir şey gönderilmez.",
+      "tooLate": "Bu istek çok eskidi. Ajan yeniden sorsun."
+    },
+    "setup": {
+      "title": "Bunu {{name}} için kullan",
+      "terminal": "Bunu bir terminale yapıştır ve Enter’a bas. Başlatacağın bir sonraki oturumda Pairlens hazır olur.",
+      "file": "Bunu <code>{{file}}</code> dosyasına ekle, sonra {{name}} uygulamasını yeniden başlat.",
+      "other": "Ajanının göndermesi gereken adres ve başlık bunlar. Çoğu ajan bunları bu biçimde okur.",
+      "copy": "Kopyala",
+      "waiting": "İlk çağrısı bekleniyor",
+      "once": "Anahtar yalnızca bu kez gösterilir ve ajanın onu kendi ayarlarında düz metin olarak saklar. Onu ele geçiren kişi bu bilgisayarda Pairlens’i bu ajan gibi kullanabilir, o yüzden paylaştığın hiçbir şeyin içinde bırakma."
+    },
+    "settings": {
+      "title": "Yapay zekâ ajanın Pairlens’i kullansın",
+      "description": "Claude Code, Codex ve bu bilgisayardaki diğer ajanlar burada canlı piyasaları okuyabilir, grafiğine çizim yapabilir ve emir hazırlayabilir. Her birinin ne yapabileceğini sen seçersin.",
+      "switch": "Ajanları içeri al",
+      "switchDescription": "Kapalıyken kapı hepsine kapanır. Bu listede kalırlar.",
+      "yours": "Ajanların",
+      "neverUsed": "Henüz buraya gelmedi",
+      "lastUsed": "Son gelişi {{when}}",
+      "connect": "Ajan bağla",
+      "connectDescription": "Bu bilgisayarda çalışmalı ve Pairlens açık olmalı.",
+      "connectName": "{{name}} bağla",
+      "name": "Ona ne diyorsun?",
+      "setUpAgain": "Yeniden kur",
+      "remove": "Kaldır",
+      "removed": "{{name}} artık Pairlens’i kullanamaz",
+      "undo": "Geri al",
+      "portTaken": "Başka bir program {{port}} numaralı portu kullanıyor, bu yüzden ajanların giremiyor. O programı kapat ya da başka bir port seçip her ajanı yeniden kur.",
+      "otherPort": "Başka port seç",
+      "broken": "Pairlens ajanlar için kapıyı açamadı. Uygulamayı yeniden başlatıp tekrar dene.",
+      "sayTitle": "O sorar. Sen karar verirsin.",
+      "say": "Bir ajan asla kendi başına emir gönderemez. Sorar, sen de düğmeyi basılı tutar ya da hayır dersin. Risk sınırların her durumda geçerlidir ve ajan anahtarlarını göremez. Burada okudukları, ona gösterdiğin her şey gibi, yapay zekâsının arkasındaki şirkete gider."
     }
   }
 }

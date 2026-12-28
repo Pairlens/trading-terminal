@@ -400,6 +400,7 @@
     "nav": {
       "profile": "Profile",
       "ai": "Assistant",
+      "agents": "Agents",
       "plugins": "Plugins",
       "cloudSync": "Cloud sync",
       "notifications": "Notifications",
@@ -9418,6 +9419,64 @@
       "none": "Each note keeps the price of its moment, so later you can see if you were right. Notes stay on this device.",
       "foot": "Notes stay on this device.",
       "noRoom": "There is no room left on this device to keep it"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} is connected",
+    "started": "{{name}} is using Pairlens",
+    "whatItMayDo": "What it may do",
+    "app": {
+      "other": "Another agent"
+    },
+    "may": {
+      "look": "Read the markets and your screen",
+      "lookDescription": "Prices, charts, order books and news, and what you have open. This one is always on.",
+      "accounts": "Read your accounts",
+      "accountsDescription": "Balances, positions, open orders, your risk limits and your trade journal.",
+      "screen": "Work on your screen",
+      "screenDescription": "Open charts and pages, add indicators and lines, arrange panels and change your watchlist.",
+      "build": "Build for you",
+      "buildDescription": "Write and backtest indicators and strategies, and make bots, workflows and alerts. A new bot is on paper and switched off, and it can read the bots you have.",
+      "orders": "Ask you for orders",
+      "ordersDescription": "It prepares an order or a cancellation, and you hold the button or say no."
+    },
+    "order": {
+      "asks": "{{name}} asks for your OK",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more",
+      "lookInPairlens": "It wants to place or cancel an order. Nothing is sent until you hold the button in Pairlens.",
+      "tooLate": "This was asked too long ago. Let the agent ask again."
+    },
+    "setup": {
+      "title": "Give this to {{name}}",
+      "terminal": "Paste this into a terminal and press Enter. The next session you start has Pairlens in it.",
+      "file": "Add this to <code>{{file}}</code>, then start {{name}} again.",
+      "other": "This is the address and the header your agent has to send. Most agents read them in this form.",
+      "copy": "Copy",
+      "waiting": "Waiting for its first call",
+      "once": "The token is shown this once, and your agent keeps it in its own settings as plain text. Whoever has it can use Pairlens on this computer as this agent, so leave it out of anything you share."
+    },
+    "settings": {
+      "title": "Let your AI agent use Pairlens",
+      "description": "Claude Code, Codex and other agents on this computer can read live markets, draw on your chart and prepare orders here. You choose what each one may do.",
+      "switch": "Let agents in",
+      "switchDescription": "Off closes the door for all of them. They stay on this list.",
+      "yours": "Your agents",
+      "neverUsed": "Has not been here yet",
+      "lastUsed": "Last here {{when}}",
+      "connect": "Connect an agent",
+      "connectDescription": "It has to run on this computer, and Pairlens has to be open.",
+      "connectName": "Connect {{name}}",
+      "name": "What do you call it?",
+      "setUpAgain": "Set it up again",
+      "remove": "Remove",
+      "removed": "{{name}} can no longer use Pairlens",
+      "undo": "Undo",
+      "portTaken": "Another program is using port {{port}}, so your agents cannot get in. Close that program, or take another port and set up each agent again.",
+      "otherPort": "Take another port",
+      "broken": "Pairlens could not open the door for agents. Restart the app and try again.",
+      "sayTitle": "It asks. You decide.",
+      "say": "An agent can never send an order by itself. It asks, and you hold the button or say no. Your risk limits apply either way, and it cannot see your keys. What it reads here goes to the company behind its AI, like everything else you show it."
     }
   }
 }

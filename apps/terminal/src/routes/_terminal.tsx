@@ -24,6 +24,7 @@ import { MarketDataProvider } from '@/lib/market-data-provider'
 import { GeoRestrictionDialog } from '@/components/geo-restriction-dialog'
 import { GrowthPromptHost } from '@/components/growth/growth-dialog'
 import { AiSetupDialogHost } from '@/components/ai/ai-connect-dialog'
+import { lazyChunk } from '@/lib/lazy-chunk'
 import { closeSplashScreen, isHosted, isStandalone } from '@/lib/platform'
 import { DesktopMenuBridge } from '@/components/desktop-menu-bridge'
 import { OmniSearchProvider } from '@/components/omni-search/omni-search-provider'
@@ -41,6 +42,13 @@ import {
 } from '@/components/feedback/shell-dialogs'
 
 import { MobileTerminalRoot, useViewportMode } from '@/mobile'
+
+// Only the desktop app has a door for agents, so a browser never fetches it.
+const AgentHost = lazyChunk(() =>
+  import('@/components/agents/agent-host').then((m) => ({
+    default: m.AgentHost,
+  })),
+)
 
 // No onboarding redirect: anyone can open the terminal and explore it. What
 // used to be mandatory moved to the two things that guard money (a declared
@@ -113,6 +121,11 @@ function TerminalLayout() {
                 <AssistantProvider>
                   <ResearchHost />
                   <WebPanelHost />
+                  {isStandalone && (
+                    <Suspense>
+                      <AgentHost />
+                    </Suspense>
+                  )}
                   {/* The phone gets its own shell, branched here so that every
                     global provider above stays mounted across a resize in
                     both directions — plugins, sockets, watchlists and theme

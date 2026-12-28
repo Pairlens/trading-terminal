@@ -400,6 +400,7 @@
     "nav": {
       "profile": "Profil",
       "ai": "Assistent",
+      "agents": "Agenten",
       "plugins": "Plugins",
       "cloudSync": "Cloud-Sync",
       "notifications": "Benachrichtigungen",
@@ -9413,6 +9414,64 @@
       "none": "Jede Notiz merkt sich den Kurs ihres Moments, damit du später siehst, ob du recht hattest. Notizen bleiben auf diesem Gerät.",
       "foot": "Notizen bleiben auf diesem Gerät.",
       "noRoom": "Auf diesem Gerät ist kein Platz mehr dafür"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} ist verbunden",
+    "started": "{{name}} benutzt jetzt Pairlens",
+    "whatItMayDo": "Was er darf",
+    "app": {
+      "other": "Ein anderer Agent"
+    },
+    "may": {
+      "look": "Märkte und deinen Bildschirm lesen",
+      "lookDescription": "Kurse, Charts, Orderbücher und Nachrichten und was du gerade offen hast. Das ist immer an.",
+      "accounts": "Deine Konten lesen",
+      "accountsDescription": "Guthaben, Positionen, offene Orders, deine Risikolimits und dein Trade-Journal.",
+      "screen": "Auf deinem Bildschirm arbeiten",
+      "screenDescription": "Charts und Seiten öffnen, Indikatoren und Linien setzen, Panels anordnen und deine Watchlist ändern.",
+      "build": "Für dich bauen",
+      "buildDescription": "Indikatoren und Strategien schreiben und backtesten, dazu Bots, Workflows und Alarme anlegen. Ein neuer Bot läuft im Paper-Modus und ist ausgeschaltet, und der Agent kann deine vorhandenen Bots lesen.",
+      "orders": "Dich um Orders bitten",
+      "ordersDescription": "Er bereitet eine Order oder eine Stornierung vor, und du hältst den Button gedrückt oder sagst nein."
+    },
+    "order": {
+      "asks": "{{name}} bittet um dein OK",
+      "more_one": "{{count}} weitere",
+      "more_other": "{{count}} weitere",
+      "lookInPairlens": "Er will eine Order aufgeben oder stornieren. Es wird nichts gesendet, bis du in Pairlens den Button gedrückt hältst.",
+      "tooLate": "Diese Anfrage ist zu alt. Lass den Agenten noch einmal fragen."
+    },
+    "setup": {
+      "title": "Gib das {{name}}",
+      "terminal": "Füge das in ein Terminal ein und drück Enter. Die nächste Sitzung, die du startest, kennt Pairlens.",
+      "file": "Füge das in <code>{{file}}</code> ein und starte {{name}} neu.",
+      "other": "Das sind die Adresse und der Header, die dein Agent senden muss. Die meisten Agenten lesen sie in dieser Form.",
+      "copy": "Kopieren",
+      "waiting": "Warte auf seinen ersten Aufruf",
+      "once": "Das Token siehst du nur dieses eine Mal, und dein Agent speichert es unverschlüsselt in seinen Einstellungen. Wer es hat, kann Pairlens auf diesem Computer als dieser Agent benutzen. Lass es also aus allem heraus, was du teilst."
+    },
+    "settings": {
+      "title": "Lass deinen KI-Agenten Pairlens benutzen",
+      "description": "Claude Code, Codex und andere Agenten auf diesem Computer können hier Live-Märkte lesen, in deinen Chart zeichnen und Orders vorbereiten. Du legst fest, was jeder einzelne darf.",
+      "switch": "Agenten hereinlassen",
+      "switchDescription": "Ausgeschaltet bleibt die Tür für alle zu. Auf dieser Liste bleiben sie.",
+      "yours": "Deine Agenten",
+      "neverUsed": "War noch nicht hier",
+      "lastUsed": "Zuletzt hier {{when}}",
+      "connect": "Agenten verbinden",
+      "connectDescription": "Er muss auf diesem Computer laufen, und Pairlens muss offen sein.",
+      "connectName": "{{name}} verbinden",
+      "name": "Wie nennst du ihn?",
+      "setUpAgain": "Neu einrichten",
+      "remove": "Entfernen",
+      "removed": "{{name}} kann Pairlens nicht mehr benutzen",
+      "undo": "Rückgängig",
+      "portTaken": "Ein anderes Programm benutzt Port {{port}}, deshalb kommen deine Agenten nicht herein. Schließe dieses Programm, oder nimm einen anderen Port und richte jeden Agenten neu ein.",
+      "otherPort": "Anderen Port nehmen",
+      "broken": "Pairlens konnte die Tür für Agenten nicht öffnen. Starte die App neu und versuch es noch einmal.",
+      "sayTitle": "Er fragt. Du entscheidest.",
+      "say": "Ein Agent kann nie selbst eine Order senden. Er fragt, und du hältst den Button gedrückt oder sagst nein. Deine Risikolimits gelten in jedem Fall, und deine Schlüssel kann er nicht sehen. Was er hier liest, geht an die Firma hinter seiner KI, wie alles andere, was du ihm zeigst."
     }
   }
 }
