@@ -725,14 +725,8 @@
       "confirmClick": "单击",
       "confirmClickDescription": "第一次点击即下单。误点与真实订单之间不再有缓冲。",
       "confirmGestureNote": "两种方式都受风险限额约束,改变的只是操作方式,不是防护。",
-      "aiPermissions": "AI 交易权限",
-      "aiPermissionsDescription": "AI 助手无需询问即可执行的操作。超出这些授权范围的订单始终需要你在聊天窗口的卡片上确认，且无论是否自动批准，每一笔订单都会依照上面的风险限额进行检查。在助手读取过网页的对话中，这些授权会暂停。",
-      "aiPaperAuto": "自动批准模拟交易",
-      "aiPaperAutoDescription": "仅限模拟资金。助手下达模拟订单时无需确认卡片。",
-      "aiLiveAuto": "自动批准实盘交易",
-      "aiLiveAutoEmpty": "未授权任何交易所：每笔实盘交易都需要你确认。可在订单卡片上通过“不再询问”授权某个交易所。",
-      "aiLiveAutoDescription": "真实资金。助手在以下交易所下达实盘订单时无需确认卡片:",
-      "aiLiveAutoRevoke": "撤销 {{market}}",
+      "aiPermissions": "助手可以下哪些订单",
+      "aiPermissionsDescription": "助手会在每笔订单前用聊天中的卡片问你。你可以让它在模拟账户或某一家交易所上不经询问直接进行。上面的风险限额对每笔订单都有效。如果它读取过网页，在那次对话中会重新询问。",
       "stopsAll": "所有订单到此停止",
       "stopsBuys": "买入到此停止",
       "warnsHere": "到这里你会收到警告",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "模拟订单已提交",
     "orderPlaced": "订单已提交",
-    "autoApprovedNote": "已自动批准({{mode}} · 已开启不再询问)",
+    "autoApprovedNote": "按你的许可直接发出，未经询问（{{mode}}）",
     "turnOff": "关闭",
-    "autoApproving": "正在自动批准 {{mode}} 订单……",
+    "autoApproving": "正在发送你的{{mode}}订单……",
     "liveOrderWarning": "实盘订单：真实资金,将按你的风险限额强制执行。",
-    "dontAskAgainPaper": "模拟交易不再询问",
-    "dontAskAgainLive": "{{market}} 上的实盘交易不再询问",
     "confirmMode": "确认{{mode}}",
     "holdToConfirm": "长按确认",
     "dismissed": "已忽略",
@@ -1500,7 +1492,7 @@
       "plan": "计入你的 ChatGPT 套餐。套餐还剩多少，OpenAI 不会告诉其他应用。",
       "searches": "网页搜索另外计费。"
     },
-    "askPaused": "“不再询问”在这里已暂停。助手在这次对话中读取了网页，而网页内容可能会试图左右它。"
+    "askPaused": "助手在这次对话中读取了网页，而网页内容可能会试图左右它，所以它会重新问你。你在这里允许的内容仍然有效。"
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} 已连接",
     "started": "{{name}} 正在使用 Pairlens",
+    "startedAlone": "{{name}} 正在使用 Pairlens，并且可以不经询问下单",
     "whatItMayDo": "它可以做什么",
     "app": {
       "other": "其他智能体"
@@ -9714,8 +9707,8 @@
       "screenDescription": "打开图表和页面，添加指标和线条，排列面板，修改你的自选列表。",
       "build": "替你创建",
       "buildDescription": "编写指标和策略并做回测，创建机器人、工作流和提醒。新机器人处于模拟状态且未启动，智能体也能读取你已有的机器人。",
-      "orders": "请你批准订单",
-      "ordersDescription": "它准备好订单或撤单，由你长按按钮或拒绝。"
+      "orders": "下单",
+      "ordersDescription": "它准备好订单或撤单后会先问你，除非你让它自行处理。你可以在订单卡片上允许，也可以在开启后在这里允许。"
     },
     "order": {
       "asks": "{{name}} 请求你的同意",
@@ -9723,6 +9716,13 @@
       "more_other": "还有 {{count}} 个",
       "lookInPairlens": "它想下单或撤单。在你于 Pairlens 中长按按钮之前，不会发送任何内容。",
       "tooLate": "这个请求已经过去太久。让智能体重新请求吧。"
+    },
+    "alone": {
+      "placed": "{{name}} 下了一笔订单",
+      "cancelled": "{{name}} 撤销了一笔订单",
+      "refused": "{{name}} 尝试下单，但被拒绝",
+      "stop": "重新询问我",
+      "stopped": "{{name}} 会重新在每笔订单前询问你"
     },
     "setup": {
       "title": "把这个交给 {{name}}",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "让你的 AI 智能体使用 Pairlens",
-      "description": "这台电脑上的 Claude Code、Codex 和其他智能体可以在这里读取实时行情、在你的图表上画线并准备订单。每个智能体能做什么，由你选择。",
+      "description": "这台电脑上的 Claude Code、Codex 和其他智能体可以在这里读取实时行情、在你的图表上画线并下单。每个智能体能做什么，由你选择。",
       "switch": "允许智能体进入",
       "switchDescription": "关闭后，所有智能体都进不来，但仍保留在这个列表中。",
       "yours": "你的智能体",
@@ -9752,8 +9752,32 @@
       "portTaken": "另一个程序正在使用端口 {{port}}，所以你的智能体进不来。请关闭那个程序，或者换一个端口并重新设置每个智能体。",
       "otherPort": "换一个端口",
       "broken": "Pairlens 无法为智能体打开入口。请重启应用后再试。",
-      "sayTitle": "它来问，你来定。",
-      "say": "智能体永远不能自己发送订单。它提出请求，由你长按按钮或拒绝。无论哪种情况，你的风险限额都有效，它也看不到你的密钥。它在这里读到的内容会传到它背后的 AI 公司，和你给它看的其他内容一样。"
+      "sayTitle": "它能走多远，由你决定。",
+      "say": "智能体在每笔订单前都会问你。如果想让它自己交易，你可以允许它在本次会话、今天或长期这样做，限于模拟账户或某一家交易所，并可随时收回。无论哪种情况，你的风险限额都有效，它也看不到你的密钥。它在这里读到的内容会传到它背后的 AI 公司，和你给它看的其他内容一样。"
     }
+  },
+  "standingOk": {
+    "title": "无需询问你的订单",
+    "allow": "允许",
+    "once": "仅此一笔",
+    "session": "本次会话",
+    "today": "今天",
+    "always": "始终",
+    "asks": "先问我",
+    "asksEachTime": "每笔订单前都会先问你。",
+    "paperAccounts": "模拟账户",
+    "liveAccount": "{{venue}}，真实资金",
+    "paperSession": "在你关闭 Pairlens 之前，它在你模拟账户上的订单会直接发出，不再询问。",
+    "paperToday": "到午夜为止，它在你模拟账户上的订单会直接发出，不再询问。",
+    "paperAlways": "从现在起，它在你模拟账户上的订单会直接发出，不再询问。",
+    "liveSession": "在你关闭 Pairlens 之前，它在你 {{venue}} 实盘账户上的订单会直接发出，不再询问。",
+    "liveToday": "到午夜为止，它在你 {{venue}} 实盘账户上的订单会直接发出，不再询问。",
+    "liveAlways": "从现在起，它在你 {{venue}} 实盘账户上的订单会直接发出，不再询问。",
+    "careful": "这是真实资金。你的风险限额仍然有效，但 AI 可能出错，它读到的网页也可能误导它。",
+    "takeBack": "你可以随时在设置中收回。",
+    "allowOn": "在 {{venue}} 上允许",
+    "allowed": "已允许",
+    "hold": "长按以允许",
+    "notGiven": "尚未允许，也没有发送任何内容。请先完成“交易之前”并输入你的密码。"
   }
 }

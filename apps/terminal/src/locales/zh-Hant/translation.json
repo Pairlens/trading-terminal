@@ -725,14 +725,8 @@
       "confirmClick": "單擊",
       "confirmClickDescription": "第一次點擊即送出。誤點與真實訂單之間不再有緩衝。",
       "confirmGestureNote": "兩種方式都受風險限額約束，改變的只是操作方式，不是防護。",
-      "aiPermissions": "AI 交易權限",
-      "aiPermissionsDescription": "AI 助理在未經詢問下可執行的動作。超出這些授權範圍的訂單一律需要你在聊天中的卡片上確認，且無論是否自動核准，每筆訂單都會依上述風險限額執行檢核。在助理讀取過網頁的對話中，這些授權會暫停。",
-      "aiPaperAuto": "自動核准模擬交易",
-      "aiPaperAutoDescription": "僅限模擬資金。助理下達模擬訂單時不需要確認卡片。",
-      "aiLiveAuto": "自動核准實盤交易",
-      "aiLiveAutoEmpty": "尚未授權任何交易所：每筆實盤交易都需要你的確認。可在訂單卡片上選擇「不再詢問」以授權交易所。",
-      "aiLiveAutoDescription": "真實資金。助理可在以下交易所下達實盤訂單，且不需要確認卡片：",
-      "aiLiveAutoRevoke": "撤銷 {{market}} 的授權",
+      "aiPermissions": "助理可以下哪些委託",
+      "aiPermissionsDescription": "助理會在每筆委託前用聊天中的卡片問你。你可以讓它在模擬帳戶或某一家交易所上不經詢問直接進行。上面的風險限額對每筆委託都有效。如果它讀取過網頁，在那次對話中會重新詢問。",
       "stopsAll": "所有委託到此停止",
       "stopsBuys": "買入到此停止",
       "warnsHere": "到這裡你會收到警告",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "模擬委託已送出",
     "orderPlaced": "委託已送出",
-    "autoApprovedNote": "已自動核准({{mode}} · 不再詢問已開啟)",
+    "autoApprovedNote": "依你的許可直接送出，未經詢問（{{mode}}）",
     "turnOff": "關閉",
-    "autoApproving": "正在自動核准 {{mode}} 委託……",
+    "autoApproving": "正在送出你的{{mode}}委託……",
     "liveOrderWarning": "實盤委託：真實資金,將依你的風險限額強制執行。",
-    "dontAskAgainPaper": "模擬交易不再詢問",
-    "dontAskAgainLive": "{{market}} 上的實盤交易不再詢問",
     "confirmMode": "確認{{mode}}",
     "holdToConfirm": "長按確認",
     "dismissed": "已忽略",
@@ -1500,7 +1492,7 @@
       "plan": "計入你的 ChatGPT 方案。方案還剩多少，OpenAI 不會告訴其他應用程式。",
       "searches": "網頁搜尋另外計費。"
     },
-    "askPaused": "「不再詢問」在這裡已暫停。助理在這次對話中讀取了網頁，而網頁內容可能會試圖左右它。"
+    "askPaused": "助理在這次對話中讀取了網頁，而網頁內容可能會試圖左右它，所以它會重新問你。你在這裡允許的內容仍然有效。"
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} 已連接",
     "started": "{{name}} 正在使用 Pairlens",
+    "startedAlone": "{{name}} 正在使用 Pairlens，並且可以不經詢問下單",
     "whatItMayDo": "它可以做什麼",
     "app": {
       "other": "其他代理程式"
@@ -9714,8 +9707,8 @@
       "screenDescription": "開啟圖表與頁面，加入指標與線條，排列面板，修改你的自選清單。",
       "build": "替你建立",
       "buildDescription": "撰寫指標與策略並做回測，建立機器人、工作流程與提醒。新機器人處於模擬狀態且未啟動，代理程式也能讀取你已有的機器人。",
-      "orders": "請你核准委託",
-      "ordersDescription": "它準備好委託或取消，由你長按按鈕或拒絕。"
+      "orders": "下單",
+      "ordersDescription": "它準備好委託或取消後會先問你，除非你讓它自行處理。你可以在委託卡片上允許，也可以在開啟後於此處允許。"
     },
     "order": {
       "asks": "{{name}} 請求你的同意",
@@ -9723,6 +9716,13 @@
       "more_other": "還有 {{count}} 筆",
       "lookInPairlens": "它想下單或取消委託。在你於 Pairlens 長按按鈕之前，不會送出任何內容。",
       "tooLate": "這個請求已經過太久。讓代理程式重新請求吧。"
+    },
+    "alone": {
+      "placed": "{{name}} 送出了一筆委託",
+      "cancelled": "{{name}} 取消了一筆委託",
+      "refused": "{{name}} 嘗試下單，但遭到拒絕",
+      "stop": "重新詢問我",
+      "stopped": "{{name}} 會重新在每筆委託前詢問你"
     },
     "setup": {
       "title": "把這個交給 {{name}}",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "讓你的 AI 代理程式使用 Pairlens",
-      "description": "這台電腦上的 Claude Code、Codex 與其他代理程式可以在這裡讀取即時行情、在你的圖表上畫線並準備委託。每個代理程式能做什麼，由你選擇。",
+      "description": "這台電腦上的 Claude Code、Codex 與其他代理程式可以在這裡讀取即時行情、在你的圖表上畫線並下單。每個代理程式能做什麼，由你選擇。",
       "switch": "允許代理程式進入",
       "switchDescription": "關閉後，所有代理程式都進不來，但仍保留在這份清單中。",
       "yours": "你的代理程式",
@@ -9752,8 +9752,32 @@
       "portTaken": "另一個程式正在使用連接埠 {{port}}，所以你的代理程式進不來。請關閉那個程式，或換一個連接埠並重新設定每個代理程式。",
       "otherPort": "換一個連接埠",
       "broken": "Pairlens 無法為代理程式打開入口。請重新啟動應用程式後再試。",
-      "sayTitle": "它來問，你來決定。",
-      "say": "代理程式永遠不能自己送出委託。它提出請求，由你長按按鈕或拒絕。無論哪種情況，你的風險限額都有效，它也看不到你的金鑰。它在這裡讀到的內容會傳到它背後的 AI 公司，和你給它看的其他內容一樣。"
+      "sayTitle": "它能走多遠，由你決定。",
+      "say": "代理程式在每筆委託前都會問你。如果想讓它自己交易，你可以允許它在本次工作階段、今天或長期這樣做，限於模擬帳戶或某一家交易所，並可隨時收回。無論哪種情況，你的風險限額都有效，它也看不到你的金鑰。它在這裡讀到的內容會傳到它背後的 AI 公司，和你給它看的其他內容一樣。"
     }
+  },
+  "standingOk": {
+    "title": "不需詢問你的委託",
+    "allow": "允許",
+    "once": "僅此一筆",
+    "session": "本次工作階段",
+    "today": "今天",
+    "always": "一律",
+    "asks": "先問我",
+    "asksEachTime": "每筆委託前都會先問你。",
+    "paperAccounts": "模擬帳戶",
+    "liveAccount": "{{venue}}，真實資金",
+    "paperSession": "在你關閉 Pairlens 之前，它在你模擬帳戶上的委託會直接送出，不再詢問。",
+    "paperToday": "到午夜為止，它在你模擬帳戶上的委託會直接送出，不再詢問。",
+    "paperAlways": "從現在起，它在你模擬帳戶上的委託會直接送出，不再詢問。",
+    "liveSession": "在你關閉 Pairlens 之前，它在你 {{venue}} 實盤帳戶上的委託會直接送出，不再詢問。",
+    "liveToday": "到午夜為止，它在你 {{venue}} 實盤帳戶上的委託會直接送出，不再詢問。",
+    "liveAlways": "從現在起，它在你 {{venue}} 實盤帳戶上的委託會直接送出，不再詢問。",
+    "careful": "這是真實資金。你的風險限額仍然有效，但 AI 可能出錯，它讀到的網頁也可能誤導它。",
+    "takeBack": "你可以隨時在設定中收回。",
+    "allowOn": "在 {{venue}} 上允許",
+    "allowed": "已允許",
+    "hold": "長按以允許",
+    "notGiven": "尚未允許，也沒有送出任何內容。請先完成「交易之前」並輸入你的密碼。"
   }
 }

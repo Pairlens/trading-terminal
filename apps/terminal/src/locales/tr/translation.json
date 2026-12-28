@@ -725,14 +725,8 @@
       "confirmClick": "Tek tıklama",
       "confirmClickDescription": "İlk tıklama emri gönderir. Yanlış bir tıklama ile gerçek bir emir arasında hiçbir şey kalmaz.",
       "confirmGestureNote": "Risk sınırları her iki durumda da geçerli. Değişen hareket, koruma değil.",
-      "aiPermissions": "Yapay zeka işlem izinleri",
-      "aiPermissionsDescription": "Yapay zekâ asistanının sormadan yapabilecekleri. Bu izinlerin dışındaki emirler her zaman sohbetteki bir kartla onayını gerektirir ve otomatik onaylı olsun ya da olmasın her emir yukarıdaki risk sınırlarına göre uygulanır. Asistanın web’den bir şey okuduğu bir sohbette bu izinler duraklatılır.",
-      "aiPaperAuto": "Kağıt üzerinde işlemleri otomatik onayla",
-      "aiPaperAutoDescription": "Yalnızca simüle edilmiş fonlar. Asistan, onay kartı olmadan kağıt üzerinde emirler verir.",
-      "aiLiveAuto": "Gerçek işlemleri otomatik onayla",
-      "aiLiveAutoEmpty": "İzin verilen borsa yok: her gerçek işlem onayını gerektirir. Bir emir kartından “Bir daha sorma” ile bir borsaya izin ver.",
-      "aiLiveAutoDescription": "Gerçek fonlar. Asistan, onay kartı olmadan bu borsalarda gerçek emirler verir:",
-      "aiLiveAutoRevoke": "{{market}} iznini iptal et",
+      "aiPermissions": "Asistan hangi emirleri verebilir",
+      "aiPermissionsDescription": "Asistan her emirden önce sohbetteki bir kartla sana sorar. Kağıt hesapta ya da tek bir borsada sormadan ilerlemesine izin verebilirsin. Yukarıdaki risk sınırları her emir için geçerlidir. Web’den bir şey okuduysa o sohbette yine sorar.",
       "stopsAll": "Tüm emirler burada durur",
       "stopsBuys": "Alış emirleri burada durur",
       "warnsHere": "Burada uyarı alırsın",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "Kağıt emir verildi",
     "orderPlaced": "Emir verildi",
-    "autoApprovedNote": "Otomatik onaylandı ({{mode}} · bir daha sorma açık)",
+    "autoApprovedNote": "İzin verdiğin gibi sormadan gönderildi ({{mode}})",
     "turnOff": "Kapat",
-    "autoApproving": "{{mode}} emri otomatik onaylanıyor…",
+    "autoApproving": "{{mode}} emrin gönderiliyor…",
     "liveOrderWarning": "Gerçek emir: gerçek fonlar, risk sınırlarınıza göre uygulanır.",
-    "dontAskAgainPaper": "Kağıt işlemler için bir daha sorma",
-    "dontAskAgainLive": "{{market}} üzerindeki gerçek işlemler için bir daha sorma",
     "confirmMode": "{{mode}} onayla",
     "holdToConfirm": "Onaylamak için basılı tutun",
     "dismissed": "Reddedildi",
@@ -1500,7 +1492,7 @@
       "plan": "ChatGPT planından düşer. OpenAI, planda ne kadar kaldığını başka uygulamalara bildirmiyor.",
       "searches": "Web aramaları ayrıca ücretlendirilir."
     },
-    "askPaused": "“Bir daha sorma” burada duraklatıldı. Asistan bu sohbette web’den bir şeyler okudu ve bir sayfa onu yönlendirmeye çalışabilir."
+    "askPaused": "Asistan bu sohbette web’den bir şeyler okudu ve bir sayfa onu yönlendirmeye çalışabilir, bu yüzden sana yine soruyor. Burada izin verdiğin yine de geçerlidir."
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} bağlandı",
     "started": "{{name}} Pairlens’i kullanıyor",
+    "startedAlone": "{{name}} Pairlens’i kullanıyor ve sormadan emir verebilir",
     "whatItMayDo": "Neler yapabilir",
     "app": {
       "other": "Başka bir ajan"
@@ -9714,8 +9707,8 @@
       "screenDescription": "Grafik ve sayfa açmak, gösterge ve çizgi eklemek, panelleri düzenlemek ve izleme listeni değiştirmek.",
       "build": "Senin için bir şeyler kurmak",
       "buildDescription": "Gösterge ve strateji yazıp geriye dönük test etmek, bot, iş akışı ve uyarı oluşturmak. Yeni bir bot kağıt üzerindedir ve kapalıdır. Ajan, var olan botlarını da okuyabilir.",
-      "orders": "Senden emir onayı istemek",
-      "ordersDescription": "Bir emir ya da iptal hazırlar, sen de düğmeyi basılı tutar ya da hayır dersin."
+      "orders": "Emir vermek",
+      "ordersDescription": "Bir emir ya da iptal hazırlar ve kendi başına yapmasına izin vermediğin sürece önce sana sorar. Bunu emrin kartında ya da açtıktan sonra burada yapabilirsin."
     },
     "order": {
       "asks": "{{name}} onayını istiyor",
@@ -9723,6 +9716,13 @@
       "more_other": "{{count}} tane daha",
       "lookInPairlens": "Bir emir vermek ya da iptal etmek istiyor. Pairlens’te düğmeyi basılı tutmadan hiçbir şey gönderilmez.",
       "tooLate": "Bu istek çok eskidi. Ajan yeniden sorsun."
+    },
+    "alone": {
+      "placed": "{{name}} bir emir verdi",
+      "cancelled": "{{name}} bir emri iptal etti",
+      "refused": "{{name}} bir emir denedi ve emir reddedildi",
+      "stop": "Yine bana sor",
+      "stopped": "{{name}} yine her emirden önce sana soruyor"
     },
     "setup": {
       "title": "Bunu {{name}} için kullan",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "Yapay zekâ ajanın Pairlens’i kullansın",
-      "description": "Claude Code, Codex ve bu bilgisayardaki diğer ajanlar burada canlı piyasaları okuyabilir, grafiğine çizim yapabilir ve emir hazırlayabilir. Her birinin ne yapabileceğini sen seçersin.",
+      "description": "Claude Code, Codex ve bu bilgisayardaki diğer ajanlar burada canlı piyasaları okuyabilir, grafiğine çizim yapabilir ve emir verebilir. Her birinin ne yapabileceğini sen seçersin.",
       "switch": "Ajanları içeri al",
       "switchDescription": "Kapalıyken kapı hepsine kapanır. Bu listede kalırlar.",
       "yours": "Ajanların",
@@ -9752,8 +9752,32 @@
       "portTaken": "Başka bir program {{port}} numaralı portu kullanıyor, bu yüzden ajanların giremiyor. O programı kapat ya da başka bir port seçip her ajanı yeniden kur.",
       "otherPort": "Başka port seç",
       "broken": "Pairlens ajanlar için kapıyı açamadı. Uygulamayı yeniden başlatıp tekrar dene.",
-      "sayTitle": "O sorar. Sen karar verirsin.",
-      "say": "Bir ajan asla kendi başına emir gönderemez. Sorar, sen de düğmeyi basılı tutar ya da hayır dersin. Risk sınırların her durumda geçerlidir ve ajan anahtarlarını göremez. Burada okudukları, ona gösterdiğin her şey gibi, yapay zekâsının arkasındaki şirkete gider."
+      "sayTitle": "Ne kadar ileri gideceğine sen karar verirsin.",
+      "say": "Bir ajan her emirden önce sana sorar. Kendi başına işlem yapmasını istersen buna bu oturum için, bugün için ya da kalıcı olarak, kağıt hesapta ya da tek bir borsada izin verebilir ve istediğin zaman geri alabilirsin. Risk sınırların her durumda geçerlidir ve ajan anahtarlarını göremez. Burada okudukları, ona gösterdiğin her şey gibi, yapay zekâsının arkasındaki şirkete gider."
     }
+  },
+  "standingOk": {
+    "title": "Sana sormadan emirler",
+    "allow": "İzin ver",
+    "once": "Yalnızca bu",
+    "session": "Bu oturum",
+    "today": "Bugün",
+    "always": "Her zaman",
+    "asks": "Bana sorar",
+    "asksEachTime": "Her emirden önce sana sorar.",
+    "paperAccounts": "Kağıt hesaplar",
+    "liveAccount": "{{venue}}, gerçek parayla",
+    "paperSession": "Pairlens’i kapatana kadar, kağıt hesaplarındaki emirleri sana sormadan gönderilir.",
+    "paperToday": "Gece yarısına kadar, kağıt hesaplarındaki emirleri sana sormadan gönderilir.",
+    "paperAlways": "Bundan sonra, kağıt hesaplarındaki emirleri sana sormadan gönderilir.",
+    "liveSession": "Pairlens’i kapatana kadar, gerçek {{venue}} hesabındaki emirleri sana sormadan gönderilir.",
+    "liveToday": "Gece yarısına kadar, gerçek {{venue}} hesabındaki emirleri sana sormadan gönderilir.",
+    "liveAlways": "Bundan sonra, gerçek {{venue}} hesabındaki emirleri sana sormadan gönderilir.",
+    "careful": "Bu gerçek para. Risk sınırların yine geçerli, ama bir yapay zekâ yanılabilir ve okuduğu bir sayfa onu kandırabilir.",
+    "takeBack": "Bunu istediğin zaman Ayarlar’dan geri alabilirsin.",
+    "allowOn": "{{venue}} için izin ver",
+    "allowed": "İzin verildi",
+    "hold": "İzin vermek için basılı tut",
+    "notGiven": "İzin verilmedi ve hiçbir şey gönderilmedi. Önce “İşlem yapmadan önce” ve parolan gelir."
   }
 }

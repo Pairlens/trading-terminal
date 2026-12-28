@@ -79,10 +79,9 @@ when the confirmation card says paper, so you need one on that exchange. Without
 it, a paper order is refused and nothing is sent. The card starts on paper,
 unless every account you have there is live.
 
-**Settings → Risk management** lets you auto-approve practice trades so the
-assistant can act without interrupting you. That only ever covers a paper
-account. Live auto-approval is a separate grant, per exchange, and you can only
-give it from a live order card.
+**Settings → Risk management** lets the assistant place practice trades without
+asking, for this session, for today or always. That only ever covers paper
+accounts. Live trades are a separate permission, per exchange.
 
 ## Which to use
 

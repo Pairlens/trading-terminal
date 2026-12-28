@@ -442,8 +442,8 @@ above or below fair.
 
 It can find an event across both venues by text or category, so "is there a
 market on the next Fed cut?" is answered rather than delegated. And it prepares
-Kalshi orders as proposals on a confirm card. It never places one. Polymarket is
-traded from a wallet, so there you use the ticket.
+Kalshi orders on a confirm card, which goes out when you hold the button. Polymarket
+is traded from a wallet, so there you use the ticket.
 
 ## Guardrails still apply
 

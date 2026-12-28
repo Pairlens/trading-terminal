@@ -725,14 +725,8 @@
       "confirmClick": "Sekali klik",
       "confirmClickDescription": "Klik pertama langsung mengirim. Tidak ada jeda antara salah klik dan order sungguhan.",
       "confirmGestureNote": "Batas risiko tetap berlaku. Yang berubah caranya, bukan pengamannya.",
-      "aiPermissions": "Izin trading AI",
-      "aiPermissionsDescription": "Apa yang boleh dilakukan asisten AI tanpa bertanya. Order di luar izin ini selalu memerlukan konfirmasi Anda pada kartu di chat, dan setiap order, disetujui otomatis atau tidak, tetap diberlakukan sesuai batas risiko di atas. Dalam percakapan di mana asisten sudah membaca web, izin ini dijeda.",
-      "aiPaperAuto": "Setujui otomatis trade paper",
-      "aiPaperAutoDescription": "Hanya dana simulasi. Asisten menempatkan order paper tanpa kartu konfirmasi.",
-      "aiLiveAuto": "Setujui otomatis trade live",
-      "aiLiveAutoEmpty": "Tidak ada exchange yang diberi izin: setiap trade live memerlukan konfirmasi Anda. Berikan izin exchange dari kartu order dengan “Jangan tanya lagi”.",
-      "aiLiveAutoDescription": "Dana nyata. Asisten menempatkan order live di exchange berikut tanpa kartu konfirmasi:",
-      "aiLiveAutoRevoke": "Cabut {{market}}",
+      "aiPermissions": "Order apa yang boleh dikirim asisten",
+      "aiPermissionsDescription": "Asisten bertanya lewat kartu di chat sebelum setiap order. Anda bisa membiarkannya jalan tanpa bertanya, di paper atau di satu exchange. Batas risiko di atas berlaku untuk setiap order. Setelah membaca web, ia bertanya lagi dalam percakapan itu.",
       "stopsAll": "Semua order berhenti di sini",
       "stopsBuys": "Pembelian berhenti di sini",
       "warnsHere": "Anda mendapat peringatan di sini",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "Order paper terpasang",
     "orderPlaced": "Order terpasang",
-    "autoApprovedNote": "Disetujui otomatis ({{mode}} · jangan tanya lagi aktif)",
+    "autoApprovedNote": "Dikirim tanpa bertanya, seperti yang Anda izinkan ({{mode}})",
     "turnOff": "Matikan",
-    "autoApproving": "Menyetujui order {{mode}} secara otomatis…",
+    "autoApproving": "Mengirim order {{mode}} Anda…",
     "liveOrderWarning": "Order live: dana sungguhan, ditegakkan sesuai batas risiko Anda.",
-    "dontAskAgainPaper": "Jangan tanya lagi untuk trading paper",
-    "dontAskAgainLive": "Jangan tanya lagi untuk trading live di {{market}}",
     "confirmMode": "Konfirmasi {{mode}}",
     "holdToConfirm": "Tekan & tahan untuk konfirmasi",
     "dismissed": "Ditutup",
@@ -1500,7 +1492,7 @@
       "plan": "Ini dihitung dari paket ChatGPT Anda. OpenAI tidak memberi tahu aplikasi lain berapa sisa paketnya.",
       "searches": "Pencarian web ditagih terpisah."
     },
-    "askPaused": "“Jangan tanya lagi” dijeda di sini. Asisten sudah membaca web dalam percakapan ini, dan sebuah halaman bisa mencoba mengarahkannya."
+    "askPaused": "Asisten sudah membaca web dalam percakapan ini, dan sebuah halaman bisa mencoba mengarahkannya, jadi ia bertanya lagi. Yang Anda izinkan di sini tetap berlaku."
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} terhubung",
     "started": "{{name}} sedang memakai Pairlens",
+    "startedAlone": "{{name}} sedang memakai Pairlens dan boleh mengirim order tanpa bertanya",
     "whatItMayDo": "Yang boleh dilakukannya",
     "app": {
       "other": "Agen lain"
@@ -9714,8 +9707,8 @@
       "screenDescription": "Membuka chart dan halaman, menambah indikator dan garis, menata panel, dan mengubah watchlist Anda.",
       "build": "Membuat sesuatu untuk Anda",
       "buildDescription": "Menulis indikator dan strategi lalu mem-backtest-nya, serta membuat bot, alur kerja, dan peringatan. Bot baru ada di mode paper dan dimatikan, dan agen bisa membaca bot yang sudah Anda punya.",
-      "orders": "Mengajukan order kepada Anda",
-      "ordersDescription": "Agen menyiapkan order atau pembatalan, lalu Anda menahan tombolnya atau menolak."
+      "orders": "Mengirim order",
+      "ordersDescription": "Agen menyiapkan order atau pembatalan dan bertanya dulu, kecuali Anda membiarkannya jalan sendiri. Anda bisa mengizinkannya di kartu order, atau di sini setelah diaktifkan."
     },
     "order": {
       "asks": "{{name}} meminta persetujuan Anda",
@@ -9723,6 +9716,13 @@
       "more_other": "{{count}} lagi",
       "lookInPairlens": "Agen ingin memasang atau membatalkan order. Tidak ada yang dikirim sampai Anda menahan tombolnya di Pairlens.",
       "tooLate": "Permintaan ini sudah terlalu lama. Biarkan agen meminta lagi."
+    },
+    "alone": {
+      "placed": "{{name}} mengirim sebuah order",
+      "cancelled": "{{name}} membatalkan sebuah order",
+      "refused": "{{name}} mencoba sebuah order, dan order itu ditolak",
+      "stop": "Tanya saya lagi",
+      "stopped": "{{name}} kembali bertanya sebelum setiap order"
     },
     "setup": {
       "title": "Berikan ini ke {{name}}",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "Biarkan agen AI Anda memakai Pairlens",
-      "description": "Claude Code, Codex, dan agen lain di komputer ini bisa membaca market langsung, menggambar di chart Anda, dan menyiapkan order di sini. Anda memilih apa yang boleh dilakukan masing-masing.",
+      "description": "Claude Code, Codex, dan agen lain di komputer ini bisa membaca market langsung, menggambar di chart Anda, dan mengirim order di sini. Anda memilih apa yang boleh dilakukan masing-masing.",
       "switch": "Izinkan agen masuk",
       "switchDescription": "Jika dimatikan, pintu tertutup untuk semuanya. Mereka tetap ada di daftar ini.",
       "yours": "Agen Anda",
@@ -9752,8 +9752,32 @@
       "portTaken": "Program lain sedang memakai port {{port}}, jadi agen Anda tidak bisa masuk. Tutup program itu, atau pakai port lain dan atur ulang setiap agen.",
       "otherPort": "Pakai port lain",
       "broken": "Pairlens tidak bisa membuka pintu untuk agen. Mulai ulang aplikasi dan coba lagi.",
-      "sayTitle": "Agen meminta. Anda memutuskan.",
-      "say": "Agen tidak pernah bisa mengirim order sendiri. Ia meminta, lalu Anda menahan tombolnya atau menolak. Batas risiko Anda tetap berlaku, dan ia tidak bisa melihat kunci Anda. Apa yang dibacanya di sini sampai ke perusahaan di balik AI-nya, seperti semua hal lain yang Anda perlihatkan kepadanya."
+      "sayTitle": "Anda memutuskan sejauh mana ia boleh.",
+      "say": "Agen bertanya kepada Anda sebelum setiap order. Jika Anda ingin ia trading sendiri, Anda bisa mengizinkannya untuk sesi ini, untuk hari ini, atau seterusnya, di paper atau di satu exchange, dan mencabutnya kapan saja. Batas risiko Anda tetap berlaku, dan ia tidak bisa melihat kunci Anda. Apa yang dibacanya di sini sampai ke perusahaan di balik AI-nya, seperti semua hal lain yang Anda perlihatkan kepadanya."
     }
+  },
+  "standingOk": {
+    "title": "Order tanpa bertanya kepada Anda",
+    "allow": "Izinkan",
+    "once": "Hanya ini",
+    "session": "Sesi ini",
+    "today": "Hari ini",
+    "always": "Selalu",
+    "asks": "Tanya saya",
+    "asksEachTime": "Anda ditanya sebelum setiap order.",
+    "paperAccounts": "Akun paper",
+    "liveAccount": "{{venue}}, dengan uang sungguhan",
+    "paperSession": "Sampai Anda menutup Pairlens, order-nya di akun paper Anda dikirim tanpa bertanya.",
+    "paperToday": "Sampai tengah malam, order-nya di akun paper Anda dikirim tanpa bertanya.",
+    "paperAlways": "Mulai sekarang, order-nya di akun paper Anda dikirim tanpa bertanya.",
+    "liveSession": "Sampai Anda menutup Pairlens, order-nya di akun live {{venue}} Anda dikirim tanpa bertanya.",
+    "liveToday": "Sampai tengah malam, order-nya di akun live {{venue}} Anda dikirim tanpa bertanya.",
+    "liveAlways": "Mulai sekarang, order-nya di akun live {{venue}} Anda dikirim tanpa bertanya.",
+    "careful": "Itu uang sungguhan. Batas risiko Anda tetap berlaku, tetapi AI bisa salah, dan halaman yang dibacanya bisa menipunya.",
+    "takeBack": "Anda bisa mencabutnya kapan saja di Pengaturan.",
+    "allowOn": "Izinkan di {{venue}}",
+    "allowed": "Diizinkan",
+    "hold": "Tahan untuk mengizinkan",
+    "notGiven": "Tidak diizinkan, dan tidak ada yang dikirim. “Sebelum Anda trading” dan kata sandi Anda lebih dulu."
   }
 }

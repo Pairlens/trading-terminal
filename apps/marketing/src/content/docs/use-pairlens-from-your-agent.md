@@ -1,19 +1,19 @@
 ---
 title: Use Pairlens from your own agent
 searchTitle: Connect Claude Code or Codex (MCP server)
-description: 'Connect Claude Code, Codex or another AI agent to the terminal on your screen. It reads live markets, draws on your chart and asks you for orders. How to set it up, what it may do, and what it never can.'
+description: 'Connect Claude Code, Codex or another AI agent to the terminal on your screen. It reads live markets, draws on your chart and places orders, with your OK each time or without asking when you allow it.'
 group: traders
 parent: ai-copilot
 order: 4
 eyebrow: For traders
 updated: 28 DEC 2026
-readTime: 5 min read
+readTime: 6 min read
 ---
 
 You may already have an AI agent open all day: Claude Code, Codex, or another
 one that speaks MCP. Connect it, and it can use the Pairlens window on your
 screen. Ask it to compare funding across exchanges, mark the levels on your
-chart, or prepare the order you just talked about.
+chart, or place the order you just talked about.
 
 The agent keeps its own AI, its own sign-in and its own bill. Pairlens hands it
 the tools.
@@ -52,7 +52,7 @@ call follows them.
 | **Read your accounts**               | Balances, positions, open orders, your risk limits and your trade journal                    | No          |
 | **Work on your screen**              | Open charts and pages, add indicators and drawings, arrange panels, change your watchlist    | Yes         |
 | **Build for you**                    | Indicators, strategies and backtests, bots, workflows and alerts                             | No          |
-| **Ask you for orders**               | Prepare an order or a cancellation, which waits for you                                      | No          |
+| **Place orders**                     | Place or cancel an order, with your OK each time unless you say otherwise                    | No          |
 
 They are the tools of the [assistant in the terminal](/docs/copilot-tools), minus
 the few that only make sense there, such as its web search.
@@ -60,14 +60,12 @@ the few that only make sense there, such as its web search.
 Bots an agent builds are on paper and switched off, and workflows are drafts you
 apply yourself. Simple price alerts are the exception: they are on at once.
 
-## Orders wait for you
+## Orders ask you first
 
-An agent cannot send an order. When it wants to place or cancel one, a card
-appears at the top of the Pairlens window with the name of the agent, the order
-and the account it would use. You hold the button, or you say no.
+When an agent wants to place or cancel an order, a card appears at the top of the
+Pairlens window with the name of the agent, the order and the account it would
+use. You hold the button, or you say no.
 
-- **There is no way to skip it.** "Don't ask again" is for the assistant in the
-  terminal and never covers an agent from outside.
 - **You choose the account** on the card, paper or live.
 - **Your [risk limits](/docs/risk-guardrails) apply** exactly as they do to an
   order you type.
@@ -79,6 +77,41 @@ The agent hears what you decided, and the reason when an exchange refuses.
 
 Orders on an exchange or a broker work this way. Swaps, Polymarket and NFTs are
 signed with a wallet, so an agent sends you to the ticket for those.
+
+## Let it trade without asking
+
+It is your account, so how much you hand over is up to you. The card has four
+choices, and the first one is where it always starts:
+
+| Choice            | What it covers                                  |
+| ----------------- | ----------------------------------------------- |
+| **Just this one** | This order and nothing else                     |
+| **This session**  | Every order until you close Pairlens            |
+| **Today**         | Every order until midnight on your computer     |
+| **Always**        | Every order from now on, until you take it back |
+
+What you allow is narrow on purpose. It holds for that one agent, and either for
+your paper accounts or for the live account on one exchange. Say yes to paper and
+the next live order still asks. Say yes to OKX and an order on Kraken still asks.
+
+You can set the same thing ahead of time, or take it back, under **Settings,
+Agents, What it may do**. For a live account you hold a button there, as you would
+for a live order.
+
+- **"Before you trade" comes first.** The country and the points you acknowledge
+  before your first order count for agents too. Until you have been through them,
+  nothing can be allowed and nothing is sent.
+- **The agent has to say paper or live** with each order. When it leaves that open,
+  the card comes up and you choose.
+- **Your risk limits still count**, and so does the lock: a locked terminal answers
+  no agent.
+- **Every order is announced.** A message says which agent placed what, with an
+  **Ask me again** button that takes back everything you allowed it.
+- **Cancelling** goes the same way as placing.
+
+One thing to weigh before you pick **Always** on a live account: an agent reads
+pages and files Pairlens knows nothing about, and text can be written to steer an
+AI. Set your [risk limits](/docs/risk-guardrails) first.
 
 ## What it never gets
 
@@ -125,5 +158,6 @@ you used last.
 
 The [command line tool](/docs/cli-reference) is the other way in. An agent runs it
 like any other command, on a server too, with keys and limits of its own. It does
-not see your screen, and within its limits it does not ask you again.
+not see your screen, and within its limits it does not ask you again. It asks for
+the same acknowledgments before the first order, on paper too.
 [Agent interfaces](/docs/agent-interfaces) compares them.

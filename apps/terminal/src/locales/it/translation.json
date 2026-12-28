@@ -725,14 +725,8 @@
       "confirmClick": "Clic singolo",
       "confirmClickDescription": "Il primo clic invia. Tra un clic sbagliato e un ordine reale non resta più nulla.",
       "confirmGestureNote": "I limiti di rischio valgono in entrambi i casi. Cambia il gesto, non le protezioni.",
-      "aiPermissions": "Permessi di trading dell’AI",
-      "aiPermissionsDescription": "Cosa può fare l’assistente IA senza chiedere. Gli ordini al di fuori di queste autorizzazioni richiedono sempre la tua conferma su una card nella chat, e ogni ordine, approvato automaticamente o meno, viene verificato rispetto ai limiti di rischio sopra indicati. Queste autorizzazioni sono in pausa in una conversazione in cui l’assistente ha letto il web.",
-      "aiPaperAuto": "Approva automaticamente gli ordini paper",
-      "aiPaperAutoDescription": "Solo fondi simulati. L’assistente effettua ordini paper senza una card di conferma.",
-      "aiLiveAuto": "Approva automaticamente gli ordini live",
-      "aiLiveAutoEmpty": "Nessun exchange autorizzato: ogni operazione live richiede la tua conferma. Autorizza un exchange da una card ordine con “Non chiedere più”.",
-      "aiLiveAutoDescription": "Fondi reali. L’assistente effettua ordini live su questi exchange senza una card di conferma:",
-      "aiLiveAutoRevoke": "Revoca {{market}}",
+      "aiPermissions": "Cosa può ordinare l’assistente",
+      "aiPermissionsDescription": "L’assistente ti chiede con una card nella chat prima di ogni ordine. Puoi lasciarlo procedere senza chiedere, in paper o su un exchange. I limiti di rischio qui sopra valgono per ogni ordine. Se ha letto il web, in quella conversazione chiede di nuovo.",
       "stopsAll": "Qui si fermano tutti gli ordini",
       "stopsBuys": "Qui si fermano gli acquisti",
       "warnsHere": "Qui ricevi un avviso",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "Ordine paper inviato",
     "orderPlaced": "Ordine inviato",
-    "autoApprovedNote": "Approvato automaticamente ({{mode}} · non chiedere più è attivo)",
+    "autoApprovedNote": "Partito senza chiedere, come hai consentito ({{mode}})",
     "turnOff": "Disattiva",
-    "autoApproving": "Approvazione automatica dell’ordine {{mode}}…",
+    "autoApproving": "Invio del tuo ordine {{mode}}…",
     "liveOrderWarning": "Ordine live: fondi reali, applicato secondo i tuoi limiti di rischio.",
-    "dontAskAgainPaper": "Non chiedere più per gli ordini paper",
-    "dontAskAgainLive": "Non chiedere più per gli ordini live su {{market}}",
     "confirmMode": "Conferma {{mode}}",
     "holdToConfirm": "Tieni premuto per confermare",
     "dismissed": "Ignorato",
@@ -1500,7 +1492,7 @@
       "plan": "Conta sul tuo piano ChatGPT. OpenAI non comunica alle altre app quanto ne resta.",
       "searches": "Le ricerche web si pagano a parte."
     },
-    "askPaused": "“Non chiedere più” qui è in pausa. L’assistente ha letto il web in questa conversazione, e una pagina può provare a manovrarlo."
+    "askPaused": "L’assistente ha letto il web in questa conversazione, e una pagina può provare a manovrarlo, quindi ti chiede di nuovo. Quello che consenti qui vale comunque."
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} è collegato",
     "started": "{{name}} sta usando Pairlens",
+    "startedAlone": "{{name}} sta usando Pairlens e può inviare ordini senza chiederti",
     "whatItMayDo": "Cosa può fare",
     "app": {
       "other": "Un altro agente"
@@ -9714,8 +9707,8 @@
       "screenDescription": "Aprire grafici e pagine, aggiungere indicatori e linee, sistemare i pannelli e cambiare la tua watchlist.",
       "build": "Costruire per te",
       "buildDescription": "Scrivere indicatori e strategie e farne il backtest, e creare bot, workflow e avvisi. Un bot nuovo è in paper e spento, e l’agente può leggere i bot che hai già.",
-      "orders": "Chiederti ordini",
-      "ordersDescription": "Prepara un ordine o un annullamento, e tu tieni premuto il pulsante o dici di no."
+      "orders": "Inviare ordini",
+      "ordersDescription": "Prepara un ordine o un annullamento e prima ti chiede, a meno che tu non lo lasci fare da solo. Puoi farlo sulla card dell’ordine, o qui una volta attivato."
     },
     "order": {
       "asks": "{{name}} chiede il tuo OK",
@@ -9723,6 +9716,13 @@
       "more_other": "{{count}} in più",
       "lookInPairlens": "Vuole inviare o annullare un ordine. Non parte nulla finché non tieni premuto il pulsante in Pairlens.",
       "tooLate": "Questa richiesta è troppo vecchia. Lascia che l’agente chieda di nuovo."
+    },
+    "alone": {
+      "placed": "{{name}} ha inviato un ordine",
+      "cancelled": "{{name}} ha annullato un ordine",
+      "refused": "{{name}} ha provato un ordine ed è stato rifiutato",
+      "stop": "Chiedimi di nuovo",
+      "stopped": "{{name}} ti chiede di nuovo prima di ogni ordine"
     },
     "setup": {
       "title": "Dai questo a {{name}}",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "Lascia che il tuo agente IA usi Pairlens",
-      "description": "Claude Code, Codex e altri agenti su questo computer possono leggere i mercati in tempo reale, disegnare sul tuo grafico e preparare ordini qui. Scegli tu cosa può fare ciascuno.",
+      "description": "Claude Code, Codex e altri agenti su questo computer possono leggere i mercati in tempo reale, disegnare sul tuo grafico e inviare ordini qui. Scegli tu cosa può fare ciascuno.",
       "switch": "Fai entrare gli agenti",
       "switchDescription": "Da spento, la porta è chiusa per tutti. Restano in questo elenco.",
       "yours": "I tuoi agenti",
@@ -9752,8 +9752,32 @@
       "portTaken": "Un altro programma sta usando la porta {{port}}, quindi i tuoi agenti non possono entrare. Chiudi quel programma, oppure usa un’altra porta e configura di nuovo ogni agente.",
       "otherPort": "Usa un’altra porta",
       "broken": "Pairlens non è riuscito ad aprire la porta agli agenti. Riavvia l’app e riprova.",
-      "sayTitle": "Lui chiede. Decidi tu.",
-      "say": "Un agente non può mai inviare un ordine da solo. Chiede, e tu tieni premuto il pulsante o dici di no. I tuoi limiti di rischio valgono comunque, e non può vedere le tue chiavi. Quello che legge qui arriva all’azienda dietro la sua IA, come tutto il resto che gli mostri."
+      "sayTitle": "Decidi tu fin dove arriva.",
+      "say": "Un agente ti chiede prima di ogni ordine. Se vuoi che operi da solo, puoi consentirlo per questa sessione, per oggi o per sempre, in paper o su un exchange, e cambiare idea in qualsiasi momento. I tuoi limiti di rischio valgono comunque, e non può vedere le tue chiavi. Quello che legge qui arriva all’azienda dietro la sua IA, come tutto il resto che gli mostri."
     }
+  },
+  "standingOk": {
+    "title": "Ordini senza chiederti",
+    "allow": "Consenti",
+    "once": "Solo questo",
+    "session": "Questa sessione",
+    "today": "Oggi",
+    "always": "Sempre",
+    "asks": "Mi chiede",
+    "asksEachTime": "Ti chiede prima di ogni ordine.",
+    "paperAccounts": "Conti paper",
+    "liveAccount": "{{venue}}, con soldi veri",
+    "paperSession": "Finché non chiudi Pairlens, i suoi ordini sui tuoi conti paper partono senza chiederti.",
+    "paperToday": "Fino a mezzanotte, i suoi ordini sui tuoi conti paper partono senza chiederti.",
+    "paperAlways": "Da adesso, i suoi ordini sui tuoi conti paper partono senza chiederti.",
+    "liveSession": "Finché non chiudi Pairlens, i suoi ordini sul tuo conto live {{venue}} partono senza chiederti.",
+    "liveToday": "Fino a mezzanotte, i suoi ordini sul tuo conto live {{venue}} partono senza chiederti.",
+    "liveAlways": "Da adesso, i suoi ordini sul tuo conto live {{venue}} partono senza chiederti.",
+    "careful": "Sono soldi veri. I tuoi limiti di rischio valgono ancora, ma un’IA può sbagliare, e una pagina che legge può ingannarla.",
+    "takeBack": "Puoi cambiare idea in qualsiasi momento nelle Impostazioni.",
+    "allowOn": "Consenti su {{venue}}",
+    "allowed": "Consentito",
+    "hold": "Tieni premuto per consentirlo",
+    "notGiven": "Non è consentito e non è stato inviato nulla. Prima vengono “Prima di fare trading” e la tua password."
   }
 }

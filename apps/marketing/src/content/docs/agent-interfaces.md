@@ -14,16 +14,16 @@ important respect: how close to an order they get, and who confirms it.
 
 | Surface                                          | Runs where          | Can place orders                                     |
 | ------------------------------------------------ | ------------------- | ---------------------------------------------------- |
-| [The assistant](/docs/copilot-tools)             | Inside the terminal | As proposals you confirm                             |
-| [MCP server](/docs/use-pairlens-from-your-agent) | In the desktop app  | As proposals you confirm, once you allow it to ask   |
+| [The assistant](/docs/copilot-tools)             | Inside the terminal | You confirm each one, or allow them for a while      |
+| [MCP server](/docs/use-pairlens-from-your-agent) | In the desktop app  | You confirm each one, or allow them for a while      |
 | [CLI](/docs/cli-reference)                       | Your shell or CI    | Paper at once. Live once you allow it, up to a limit |
 | [Chart MCP tools](/docs/chart-mcp)               | In an app you write | No. Chart control only                               |
 | [Bots](/docs/bots)                               | Your machine        | Yes, once you arm them                               |
 
 Two of them are open to an agent you already use, such as Claude Code or Codex.
 The MCP server is for working together: the agent sees the terminal on your
-screen and asks you for every order. The CLI is for work without you: a script, a
-server, a job at night.
+screen and asks you before an order, until you say it need not. The CLI is for work
+without you: a script, a server, a job at night.
 
 The assistant and the bots live in the terminal, and the chart tools are for
 developers.
@@ -54,7 +54,8 @@ publish **actions** that only it can perform: the workspace board publishes
 Its abilities grow with what is on screen.
 
 Trading tools are **proposals**. `place_order` and `cancel_order` do not execute;
-they render a confirm card that you approve, and the approved order then goes
+they render a confirm card that you approve, or that sends itself where you allowed
+that for this session, for today or for good. Either way the order goes
 through the same guarded order path as one you typed by hand, risk limits
 included. An AI cannot raise its own limit, and it cannot route around the
 ticket.
@@ -97,6 +98,11 @@ What a builder wants to know:
 - **Orders.** `place_order` and `cancel_order` put a card in front of the user and
   wait up to 40 seconds. If the user needs longer, the answer holds a `requestId`,
   and `check_order` reads what they decided. After five minutes the card is gone.
+- **Orders without the card.** A person can allow them, per agent, for paper or for
+  one exchange, and for a session, a day or for good. `get_account_settings` lists
+  what is allowed under `ordersWithoutAsking`. Such an order has to carry
+  `account: "paper"` or `account: "live"`. Without it the card comes up. No tool
+  gives this permission or makes it longer.
 - **Budget.** 120 calls in a minute for each agent.
 
 Several windows can be open, and a call goes to the one used last.

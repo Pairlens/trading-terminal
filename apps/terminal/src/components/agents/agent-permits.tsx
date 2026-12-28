@@ -8,6 +8,7 @@ import type { TFunction } from 'i18next'
 import type { Permit } from '@/lib/agents/permits'
 import { SettingsRow, SettingsRows } from '@/components/settings/settings-kit'
 import { ALWAYS, PERMITS } from '@/lib/agents/permits'
+import { requestTradingSetup } from '@/lib/trading-readiness'
 
 /** Whole literals, so the audit of the translations can see them. */
 function wordsFor(permit: Permit, t: TFunction): [string, string] {
@@ -34,6 +35,13 @@ export function AgentPermits({
 }) {
   const { t } = useTranslation()
   const id = useId()
+  const set = async (permit: Permit, on: boolean) => {
+    // "Before you trade" comes first here as well. The order path asks again.
+    if (permit === 'orders' && on && !(await requestTradingSetup('order'))) {
+      return
+    }
+    onChange(PERMITS.filter((it) => (it === permit ? on : may.includes(it))))
+  }
   return (
     <SettingsRows>
       {PERMITS.map((permit) => {
@@ -50,13 +58,7 @@ export function AgentPermits({
               aria-label={title}
               checked={may.includes(permit)}
               disabled={permit === ALWAYS}
-              onCheckedChange={(on) =>
-                onChange(
-                  PERMITS.filter((it) =>
-                    it === permit ? on : may.includes(it),
-                  ),
-                )
-              }
+              onCheckedChange={(on) => void set(permit, on)}
             />
           </SettingsRow>
         )

@@ -725,14 +725,8 @@
       "confirmClick": "Simple clic",
       "confirmClickDescription": "Le premier clic envoie l’ordre. Plus rien ne sépare un clic malheureux d’un ordre réel.",
       "confirmGestureNote": "Les limites de risque s’appliquent dans les deux cas. Cela change le geste, pas les garde-fous.",
-      "aiPermissions": "Autorisations de trading IA",
-      "aiPermissionsDescription": "Ce que l’assistant IA peut faire sans demander. Les ordres hors de ces autorisations nécessitent toujours votre confirmation sur une carte dans le chat, et chaque ordre, auto-approuvé ou non, est soumis aux limites de risque ci-dessus. Ces autorisations sont en pause dans une conversation où l’assistant a lu le web.",
-      "aiPaperAuto": "Auto-approuver les trades simulés",
-      "aiPaperAutoDescription": "Fonds simulés uniquement. L’assistant passe les ordres simulés sans carte de confirmation.",
-      "aiLiveAuto": "Auto-approuver les trades en direct",
-      "aiLiveAutoEmpty": "Aucun exchange autorisé : chaque trade en direct nécessite votre confirmation. Autorisez un exchange depuis une carte d’ordre avec « Ne plus demander ».",
-      "aiLiveAutoDescription": "Fonds réels. L’assistant passe des ordres en direct sur ces exchanges sans carte de confirmation :",
-      "aiLiveAutoRevoke": "Révoquer {{market}}",
+      "aiPermissions": "Ce que l’assistant peut passer comme ordres",
+      "aiPermissionsDescription": "L’assistant vous demande avant chaque ordre avec une carte dans le chat. Vous pouvez le laisser continuer sans demander, en paper ou sur une plateforme. Les limites de risque ci-dessus comptent pour chaque ordre. S’il a lu le web, il redemande dans cette conversation.",
       "stopsAll": "Tous les ordres s’arrêtent ici",
       "stopsBuys": "Les achats s’arrêtent ici",
       "warnsHere": "Vous recevez un avertissement ici",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "Ordre simulé passé",
     "orderPlaced": "Ordre passé",
-    "autoApprovedNote": "Approuvé automatiquement ({{mode}} · ne plus demander est activé)",
+    "autoApprovedNote": "Parti sans vous demander, comme vous l’avez autorisé ({{mode}})",
     "turnOff": "Désactiver",
-    "autoApproving": "Approbation automatique de l’ordre {{mode}}…",
+    "autoApproving": "Envoi de votre ordre {{mode}}…",
     "liveOrderWarning": "Ordre réel : fonds réels, appliqué selon vos limites de risque.",
-    "dontAskAgainPaper": "Ne plus demander pour les ordres simulés",
-    "dontAskAgainLive": "Ne plus demander pour les ordres réels sur {{market}}",
     "confirmMode": "Confirmer {{mode}}",
     "holdToConfirm": "Maintenez pour confirmer",
     "dismissed": "Ignoré",
@@ -1500,7 +1492,7 @@
       "plan": "C’est décompté de votre forfait ChatGPT. OpenAI n’indique pas aux autres applications ce qu’il en reste.",
       "searches": "Les recherches web sont facturées en plus."
     },
-    "askPaused": "« Ne plus demander » est en pause ici. L’assistant a lu le web dans cette conversation, et une page peut essayer de l’influencer."
+    "askPaused": "L’assistant a lu le web dans cette conversation, et une page peut essayer de l’influencer : il vous demande donc à nouveau. Ce que vous autorisez ici compte quand même."
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} est connecté",
     "started": "{{name}} utilise Pairlens",
+    "startedAlone": "{{name}} utilise Pairlens et peut passer des ordres sans vous demander",
     "whatItMayDo": "Ce qu’il peut faire",
     "app": {
       "other": "Un autre agent"
@@ -9714,8 +9707,8 @@
       "screenDescription": "Ouvrir des graphiques et des pages, ajouter des indicateurs et des lignes, disposer les panneaux et modifier votre liste de suivi.",
       "build": "Construire pour vous",
       "buildDescription": "Écrire et backtester des indicateurs et des stratégies, et créer des bots, des workflows et des alertes. Un nouveau bot est en simulation et éteint, et l’agent peut lire les bots que vous avez déjà.",
-      "orders": "Vous proposer des ordres",
-      "ordersDescription": "Il prépare un ordre ou une annulation, et vous maintenez le bouton ou vous refusez."
+      "orders": "Passer des ordres",
+      "ordersDescription": "Il prépare un ordre ou une annulation et vous demande d’abord, sauf si vous le laissez agir seul. Vous pouvez le faire sur la carte de l’ordre, ou ici une fois l’option activée."
     },
     "order": {
       "asks": "{{name}} demande votre accord",
@@ -9723,6 +9716,13 @@
       "more_other": "{{count}} de plus",
       "lookInPairlens": "Il veut passer ou annuler un ordre. Rien n’est envoyé tant que vous ne maintenez pas le bouton dans Pairlens.",
       "tooLate": "Cette demande est trop ancienne. Laissez l’agent la refaire."
+    },
+    "alone": {
+      "placed": "{{name}} a passé un ordre",
+      "cancelled": "{{name}} a annulé un ordre",
+      "refused": "{{name}} a tenté un ordre, et il a été refusé",
+      "stop": "Me redemander",
+      "stopped": "{{name}} vous demande à nouveau avant chaque ordre"
     },
     "setup": {
       "title": "Donnez ceci à {{name}}",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "Laissez votre agent IA utiliser Pairlens",
-      "description": "Claude Code, Codex et d’autres agents sur cet ordinateur peuvent lire les marchés en direct, dessiner sur votre graphique et préparer des ordres ici. Vous choisissez ce que chacun peut faire.",
+      "description": "Claude Code, Codex et d’autres agents sur cet ordinateur peuvent lire les marchés en direct, dessiner sur votre graphique et passer des ordres ici. Vous choisissez ce que chacun peut faire.",
       "switch": "Laisser entrer les agents",
       "switchDescription": "Désactivé, la porte est fermée pour tous. Ils restent dans cette liste.",
       "yours": "Vos agents",
@@ -9752,8 +9752,32 @@
       "portTaken": "Un autre programme utilise le port {{port}}, vos agents ne peuvent donc pas entrer. Fermez ce programme, ou prenez un autre port et configurez à nouveau chaque agent.",
       "otherPort": "Prendre un autre port",
       "broken": "Pairlens n’a pas pu ouvrir la porte aux agents. Redémarrez l’application et réessayez.",
-      "sayTitle": "Il demande. Vous décidez.",
-      "say": "Un agent ne peut jamais envoyer un ordre tout seul. Il demande, et vous maintenez le bouton ou vous refusez. Vos limites de risque s’appliquent dans tous les cas, et il ne peut pas voir vos clés. Ce qu’il lit ici part chez l’entreprise derrière son IA, comme tout ce que vous lui montrez."
+      "sayTitle": "Vous décidez jusqu’où il va.",
+      "say": "Un agent vous demande avant chaque ordre. Si vous voulez qu’il trade seul, vous pouvez l’autoriser pour cette session, pour aujourd’hui ou pour de bon, en paper ou sur une plateforme, et revenir dessus à tout moment. Vos limites de risque s’appliquent dans tous les cas, et il ne peut pas voir vos clés. Ce qu’il lit ici part chez l’entreprise derrière son IA, comme tout ce que vous lui montrez."
     }
+  },
+  "standingOk": {
+    "title": "Ordres sans vous demander",
+    "allow": "Autoriser",
+    "once": "Cet ordre",
+    "session": "Cette session",
+    "today": "Aujourd’hui",
+    "always": "Toujours",
+    "asks": "Me demander",
+    "asksEachTime": "Votre accord est demandé avant chaque ordre.",
+    "paperAccounts": "Comptes paper",
+    "liveAccount": "{{venue}}, avec de l’argent réel",
+    "paperSession": "Jusqu’à la fermeture de Pairlens, ses ordres sur vos comptes paper partent sans vous demander.",
+    "paperToday": "Jusqu’à minuit, ses ordres sur vos comptes paper partent sans vous demander.",
+    "paperAlways": "Désormais, ses ordres sur vos comptes paper partent sans vous demander.",
+    "liveSession": "Jusqu’à la fermeture de Pairlens, ses ordres sur votre compte réel {{venue}} partent sans vous demander.",
+    "liveToday": "Jusqu’à minuit, ses ordres sur votre compte réel {{venue}} partent sans vous demander.",
+    "liveAlways": "Désormais, ses ordres sur votre compte réel {{venue}} partent sans vous demander.",
+    "careful": "C’est de l’argent réel. Vos limites de risque comptent toujours, mais une IA peut se tromper, et une page qu’elle lit peut la piéger.",
+    "takeBack": "Vous pouvez revenir dessus à tout moment dans les Paramètres.",
+    "allowOn": "Autoriser sur {{venue}}",
+    "allowed": "Autorisé",
+    "hold": "Maintenez pour autoriser",
+    "notGiven": "Rien n’a été autorisé ni envoyé. « Avant de trader » et votre mot de passe passent d’abord."
   }
 }

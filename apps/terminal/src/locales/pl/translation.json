@@ -731,14 +731,8 @@
       "confirmClick": "Pojedyncze kliknięcie",
       "confirmClickDescription": "Pierwsze kliknięcie składa zlecenie. Między pomyłką a prawdziwym zleceniem nie ma już nic.",
       "confirmGestureNote": "Limity ryzyka działają tak samo. Zmienia się gest, nie zabezpieczenia.",
-      "aiPermissions": "Uprawnienia handlowe AI",
-      "aiPermissionsDescription": "Co asystent AI może zrobić bez pytania. Zlecenia poza tymi uprawnieniami zawsze wymagają Twojego potwierdzenia na karcie w czacie, a każde zlecenie, automatycznie zatwierdzone lub nie, jest egzekwowane wobec powyższych limitów ryzyka. Te uprawnienia są wstrzymane w rozmowie, w której asystent czytał strony z sieci.",
-      "aiPaperAuto": "Automatycznie zatwierdzaj zlecenia demo",
-      "aiPaperAutoDescription": "Tylko symulowane środki. Asystent składa zlecenia demo bez karty potwierdzenia.",
-      "aiLiveAuto": "Automatycznie zatwierdzaj zlecenia live",
-      "aiLiveAutoEmpty": "Nie przyznano dostępu żadnej giełdzie: każde zlecenie live wymaga Twojego potwierdzenia. Przyznaj dostęp giełdzie z karty zlecenia opcją „Nie pytaj ponownie”.",
-      "aiLiveAutoDescription": "Prawdziwe środki. Asystent składa zlecenia live na tych giełdach bez karty potwierdzenia:",
-      "aiLiveAutoRevoke": "Odbierz dostęp {{market}}",
+      "aiPermissions": "Co może zlecać asystent",
+      "aiPermissionsDescription": "Asystent pyta przed każdym zleceniem kartą w czacie. Możesz pozwolić mu działać bez pytania, na koncie demo albo na jednej giełdzie. Limity ryzyka powyżej obowiązują przy każdym zleceniu. Gdy czytał strony z sieci, w tej rozmowie znowu pyta.",
       "stopsAll": "Tu zatrzymują się wszystkie zlecenia",
       "stopsBuys": "Tu zatrzymują się zakupy",
       "warnsHere": "Tu dostajesz ostrzeżenie",
@@ -1475,12 +1469,10 @@
     },
     "orderPlacedPaper": "Złożono zlecenie demo",
     "orderPlaced": "Złożono zlecenie",
-    "autoApprovedNote": "Zatwierdzone automatycznie ({{mode}} · nie pytaj ponownie jest włączone)",
+    "autoApprovedNote": "Wysłane bez pytania, zgodnie z twoim pozwoleniem ({{mode}})",
     "turnOff": "Wyłącz",
-    "autoApproving": "Automatyczne zatwierdzanie zlecenia {{mode}}…",
+    "autoApproving": "Wysyłanie zlecenia {{mode}}…",
     "liveOrderWarning": "Zlecenie na żywo: prawdziwe środki, egzekwowane zgodnie z Twoimi limitami ryzyka.",
-    "dontAskAgainPaper": "Nie pytaj ponownie o transakcje demo",
-    "dontAskAgainLive": "Nie pytaj ponownie o transakcje na żywo na {{market}}",
     "confirmMode": "Potwierdź {{mode}}",
     "holdToConfirm": "Przytrzymaj, aby potwierdzić",
     "dismissed": "Odrzucone",
@@ -1514,7 +1506,7 @@
       "plan": "Wlicza się do twojego planu ChatGPT. OpenAI nie podaje innym aplikacjom, ile z niego zostało.",
       "searches": "Wyszukiwanie w sieci jest płatne osobno."
     },
-    "askPaused": "„Nie pytaj ponownie” jest tu wstrzymane. Asystent czytał w tej rozmowie strony z sieci, a strona może próbować nim pokierować."
+    "askPaused": "Asystent czytał w tej rozmowie strony z sieci, a strona może próbować nim pokierować, więc znowu pyta. To, na co tu pozwolisz, i tak obowiązuje."
   },
   "chart": {
     "quickMeasure": {
@@ -10031,6 +10023,7 @@
   "agents": {
     "connected": "{{name}}: połączono",
     "started": "{{name}} korzysta z Pairlens",
+    "startedAlone": "{{name}} korzysta z Pairlens i może składać zlecenia bez pytania",
     "whatItMayDo": "Co może robić",
     "app": {
       "other": "Inny agent"
@@ -10044,8 +10037,8 @@
       "screenDescription": "Otwierać wykresy i strony, dodawać wskaźniki i linie, układać panele i zmieniać listę obserwowanych.",
       "build": "Tworzyć dla ciebie",
       "buildDescription": "Pisać wskaźniki i strategie i robić im backtest, a także tworzyć boty, przepływy i alerty. Nowy bot jest na demo i wyłączony, a agent może czytać boty, które już masz.",
-      "orders": "Prosić cię o zlecenia",
-      "ordersDescription": "Przygotowuje zlecenie albo anulowanie, a ty przytrzymujesz przycisk albo odmawiasz."
+      "orders": "Składać zlecenia",
+      "ordersDescription": "Przygotowuje zlecenie albo anulowanie i najpierw pyta, chyba że pozwolisz mu działać samodzielnie. Możesz to zrobić na karcie zlecenia albo tutaj, gdy to włączysz."
     },
     "order": {
       "asks": "{{name}} prosi o twoją zgodę",
@@ -10055,6 +10048,13 @@
       "more_other": "jeszcze {{count}}",
       "lookInPairlens": "Chce złożyć albo anulować zlecenie. Nic nie zostanie wysłane, dopóki nie przytrzymasz przycisku w Pairlens.",
       "tooLate": "Ta prośba jest już za stara. Niech agent zapyta jeszcze raz."
+    },
+    "alone": {
+      "placed": "{{name}}: zlecenie złożone",
+      "cancelled": "{{name}}: zlecenie anulowane",
+      "refused": "{{name}}: próba zlecenia, które zostało odrzucone",
+      "stop": "Pytaj mnie znowu",
+      "stopped": "{{name}} znowu pyta przed każdym zleceniem"
     },
     "setup": {
       "title": "Przekaż to do {{name}}",
@@ -10067,7 +10067,7 @@
     },
     "settings": {
       "title": "Pozwól swojemu agentowi AI używać Pairlens",
-      "description": "Claude Code, Codex i inni agenci na tym komputerze mogą tu czytać rynki na żywo, rysować na twoim wykresie i przygotowywać zlecenia. Ty wybierasz, co może każdy z nich.",
+      "description": "Claude Code, Codex i inni agenci na tym komputerze mogą tu czytać rynki na żywo, rysować na twoim wykresie i składać zlecenia. Ty wybierasz, co może każdy z nich.",
       "switch": "Wpuszczaj agentów",
       "switchDescription": "Po wyłączeniu drzwi są zamknięte dla wszystkich. Zostają na tej liście.",
       "yours": "Twoi agenci",
@@ -10084,8 +10084,32 @@
       "portTaken": "Inny program używa portu {{port}}, więc twoi agenci nie mogą wejść. Zamknij ten program albo użyj innego portu i skonfiguruj ponownie każdego agenta.",
       "otherPort": "Użyj innego portu",
       "broken": "Pairlens nie mógł otworzyć drzwi dla agentów. Uruchom aplikację ponownie i spróbuj jeszcze raz.",
-      "sayTitle": "Agent pyta. Ty decydujesz.",
-      "say": "Agent nigdy nie może sam wysłać zlecenia. Pyta, a ty przytrzymujesz przycisk albo odmawiasz. Twoje limity ryzyka obowiązują tak czy inaczej, a twoich kluczy nie widzi. To, co tu przeczyta, trafia do firmy stojącej za jego AI, jak wszystko inne, co mu pokazujesz."
+      "sayTitle": "Ty decydujesz, jak daleko sięga.",
+      "say": "Agent pyta cię przed każdym zleceniem. Jeśli ma handlować sam, możesz mu na to pozwolić na tę sesję, na dziś albo na stałe, na koncie demo albo na jednej giełdzie, i cofnąć to w każdej chwili. Twoje limity ryzyka obowiązują tak czy inaczej, a twoich kluczy nie widzi. To, co tu przeczyta, trafia do firmy stojącej za jego AI, jak wszystko inne, co mu pokazujesz."
     }
+  },
+  "standingOk": {
+    "title": "Zlecenia bez pytania",
+    "allow": "Pozwól",
+    "once": "Tylko to",
+    "session": "Ta sesja",
+    "today": "Dziś",
+    "always": "Zawsze",
+    "asks": "Pyta mnie",
+    "asksEachTime": "Przed każdym zleceniem zobaczysz pytanie.",
+    "paperAccounts": "Konta demo",
+    "liveAccount": "{{venue}}, prawdziwe pieniądze",
+    "paperSession": "Dopóki nie zamkniesz Pairlens, zlecenia na twoich kontach demo wychodzą bez pytania.",
+    "paperToday": "Do północy zlecenia na twoich kontach demo wychodzą bez pytania.",
+    "paperAlways": "Od teraz zlecenia na twoich kontach demo wychodzą bez pytania.",
+    "liveSession": "Dopóki nie zamkniesz Pairlens, zlecenia na twoim prawdziwym koncie {{venue}} wychodzą bez pytania.",
+    "liveToday": "Do północy zlecenia na twoim prawdziwym koncie {{venue}} wychodzą bez pytania.",
+    "liveAlways": "Od teraz zlecenia na twoim prawdziwym koncie {{venue}} wychodzą bez pytania.",
+    "careful": "To prawdziwe pieniądze. Twoje limity ryzyka nadal obowiązują, ale AI może się mylić, a strona, którą czyta, może ją oszukać.",
+    "takeBack": "Możesz to cofnąć w każdej chwili w Ustawieniach.",
+    "allowOn": "Pozwól na {{venue}}",
+    "allowed": "Pozwolono",
+    "hold": "Przytrzymaj, aby pozwolić",
+    "notGiven": "Nie pozwolono i nic nie zostało wysłane. Najpierw „Zanim zaczniesz handlować” i twoje hasło."
   }
 }

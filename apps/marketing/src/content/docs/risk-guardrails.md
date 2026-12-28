@@ -133,29 +133,33 @@ the caps above are enforced identically either way.
 
 ## What the AI is allowed to do
 
-The same page controls what the assistant may do without asking.
+Out of the box, every order the assistant prepares waits on a card for you. The same
+page says where it need not ask. There is one row for your paper accounts and one
+for each exchange with a live account, and each has four settings:
 
-**Auto-approve paper trades.** Simulated funds only. The assistant places
-practice orders on your paper accounts without waiting for you. If an exchange
-only has a live account, the order waits on its card instead.
+| Setting          | What happens                                         |
+| ---------------- | ---------------------------------------------------- |
+| **Asks me**      | Every order waits for you                            |
+| **This session** | Orders go out by themselves until you close Pairlens |
+| **Today**        | Until midnight on your computer                      |
+| **Always**       | Until you change it back                             |
 
-**Auto-approve live trades.** Off by default, and granted one exchange at a
-time. The only way to grant it is to tick **Don't ask again** on a live order
-card, so the first live auto-approval is always a deliberate act by you. Every
-exchange you have granted is listed here with a revoke button.
+The same choice is on the order card, so you can also give it the moment an order
+comes up. A live account always takes a press and hold, and none of it can be
+switched on before you have been through **Before you trade**.
 
-**Both pause after reading the web.** Once the assistant has read a web page, a
-news article or a research report in a conversation, every order in that
-conversation waits on its card. Text on a page can be written to steer an AI, and
-your tap is the one step it cannot take for you.
+**It pauses after reading the web.** Once the assistant has read a web page, a
+news article or a research report in a conversation, the next order there waits on
+its card again. Text on a page can be written to steer an AI. The card says why it
+is asking, and what you allow on that card counts from then on.
 
-Auto-approval skips the confirmation card. It does not skip the guardrails.
+Letting it go ahead skips the confirmation card. It does not skip the guardrails.
 Every order the assistant places is checked exactly like one you typed.
 
-**None of this covers an agent from outside.** Claude Code, Codex or another agent
-you [connected yourself](/docs/use-pairlens-from-your-agent) can only ask. Each of
-its orders waits until you hold the button, on paper too, and then meets the same
-limits.
+**An agent from outside has a list of its own.** What you allow the assistant covers
+nobody else. Claude Code, Codex or another agent you
+[connected yourself](/docs/use-pairlens-from-your-agent) gets the same four choices
+under **Settings, Agents**, one agent at a time, and its orders meet the same limits.
 
 ## Bots have their own guards too
 

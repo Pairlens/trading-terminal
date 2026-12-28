@@ -53,9 +53,14 @@ const refused = (error: string): OrderOutcome => ({ success: false, error })
 const saidBy = (err: unknown): OrderOutcome =>
   refused(err instanceof Error ? err.message : String(err))
 
+/**
+ * `unattended` skips the password before a trade, for orders whose person gave
+ * it when they allowed them (`giveOk`). It skips nothing else.
+ */
 export function assistantOrderActions(
   marketData: () => MarketData,
   source: TradeSource,
+  unattended = false,
 ): AssistantOrderActions {
   return {
     placeOrder: async (request, mode) => {
@@ -102,7 +107,9 @@ export function assistantOrderActions(
         )
       }
       try {
-        const { success, orderId, error } = await md.placeOrder(order)
+        const { success, orderId, error } = await (
+          unattended ? md.placeUnattendedOrder : md.placeOrder
+        )(order)
         return { success, orderId, error }
       } catch (err) {
         return saidBy(err)

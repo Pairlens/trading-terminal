@@ -24,6 +24,10 @@ import {
   storedMemory,
   useAssistantMemoryStore,
 } from '@/stores/assistant-memory-store'
+import { LEGAL_ACK_KEY, LEGAL_VERSION } from '@/lib/onboarding-state'
+import { okFor } from '@/lib/orders/standing-ok'
+import { COUNTRY_KEY } from '@/lib/region-settings'
+import { installBrowserGlobals } from '@/lib/security/vault/__tests__/test-globals'
 import { useTradeConsentStore } from '@/stores/trade-consent-store'
 
 async function collect(
@@ -39,6 +43,8 @@ async function collect(
   for await (const chunk of stream) out.push(chunk)
   return out
 }
+
+installBrowserGlobals()
 
 describe('withoutProviderParts', () => {
   test('drops the custom parts a provider forwards, keeps the rest in order', async () => {
@@ -326,7 +332,7 @@ describe('what an answer used', () => {
   })
 })
 
-describe("orders after reading the web, with don't ask again on", () => {
+describe('orders after reading the web, for an assistant that need not ask', () => {
   type Proposal = {
     readOutside: boolean
     autoApproval: { paper: boolean; live: boolean }
@@ -348,8 +354,26 @@ describe("orders after reading the web, with don't ask again on", () => {
     )
   const page = { results: [{ title: 'BTC', url: 'https://x.test', text: '' }] }
 
-  beforeEach(() => useTradeConsentStore.setState({ paper: true }))
-  afterEach(() => useTradeConsentStore.setState({ paper: false }))
+  beforeEach(() => {
+    localStorage.setItem(COUNTRY_KEY, 'ES')
+    localStorage.setItem(
+      LEGAL_ACK_KEY,
+      JSON.stringify({ version: LEGAL_VERSION, at: '2026-12-28T00:00:00Z' }),
+    )
+    const ok = {
+      ...okFor('paper', 'okx'),
+      lasts: 'always' as const,
+      until: null,
+      run: null,
+      evenAfterWeb: false,
+    }
+    useTradeConsentStore.setState({ oks: [ok] })
+  })
+  afterEach(() => {
+    localStorage.removeItem(COUNTRY_KEY)
+    localStorage.removeItem(LEGAL_ACK_KEY)
+    useTradeConsentStore.setState({ oks: [] })
+  })
 
   test('one that came before runs by itself, one that came after waits', async () => {
     const chat = pretend(

@@ -3,10 +3,12 @@
 /**
  * An order an outside agent wants to place, and the person who decides.
  *
- * The agent never places one. It asks, a card says which agent wants what, and
- * the order leaves when the person holds the button. "Don't ask again" was
- * given to the assistant in here and covers nobody else, so there is no switch
- * that lets an agent trade by itself.
+ * The agent asks, a card says which agent wants what, and the order leaves when
+ * the person holds the button. On that card, or in Settings, they can also say
+ * that this agent need not ask: for this session, for today or for good, on
+ * paper or on one exchange (`lib/orders/standing-ok.ts`). Only a person can say
+ * so. No tool gives an agent that, and what the assistant in here was allowed
+ * covers nobody else.
  *
  * A person takes longer than a program likes to wait. So the call stays open
  * for a while, and an agent whose question is still on the screen by then gets
@@ -19,16 +21,19 @@ import type {
   AgentOrderReport,
 } from '@/stores/agent-orders-store'
 import type { OrderOutcome } from '@/lib/copilot/order-actions'
+import type { Lasts, OrderMode } from '@/lib/orders/standing-ok'
 import { track } from '@/lib/analytics-events'
 import i18n from '@/lib/i18n'
 import { refusalReason } from '@/lib/messages/refusal-reason'
+import { standingOk } from '@/lib/orders/standing-ok'
 import { isOpen, useAgentOrdersStore } from '@/stores/agent-orders-store'
+import { getOrderEvents } from '@/stores/order-events-store'
 
 /** Codex gives a tool sixty seconds, and it is the strictest we know. */
 const WAIT_MS = 40_000
 /** A price asked for this long ago is a price nobody looked at. */
 const ASK_LASTS_MS = 5 * 60_000
-/** Cards an agent may have on the screen. */
+/** Orders an agent may have open: cards on the screen, or on their way out. */
 const MOST_OPEN = 3
 
 const CHANNEL = 'pairlens:agent-orders'
@@ -61,8 +66,9 @@ const find = (id: string): AgentOrder | undefined =>
   useAgentOrdersStore.getState().orders.find((order) => order.id === id)
 
 function reportOf(order: AgentOrder): AgentOrderReport {
-  const { id, agentId, kind, state, until, mode, orderId, reason } = order
-  return { id, agentId, kind, state, until, mode, orderId, reason }
+  const { id, agentId, kind, state, until, mode, allowed, orderId, reason } =
+    order
+  return { id, agentId, kind, state, until, mode, allowed, orderId, reason }
 }
 
 function update(id: string, patch: Partial<AgentOrder>): void {
@@ -82,21 +88,49 @@ function end(
   update(id, {
     ...said,
     state,
-    // A receipt is read, and closed by the card. The others have none.
-    shown: state === 'done' || state === 'refused',
+    // A receipt is read, and closed by the card. The others have none, and one
+    // that nobody was asked about is told as a message.
+    shown: !order.allowed && (state === 'done' || state === 'refused'),
   })
   track('agent_order_decided', {
     app: order.app,
     kind: order.kind,
     outcome: state,
     mode: order.mode ?? null,
+    allowed: order.allowed ?? null,
   })
 }
 
-/** Null when the agent has too many on the screen already. */
-export function askForOrder(
-  agent: Pick<ConnectedAgent, 'id' | 'name' | 'app'>,
+/**
+ * What lets this agent do it without a tap, or nothing. An order has to say
+ * which account it is for: with one allowed and one not, a guess would be the
+ * terminal's. Taking an order back counts like the order did.
+ */
+export function allowedAlone(
+  { alone }: Pick<ConnectedAgent, 'alone'>,
   ask: AgentOrderAsk,
+): { mode: OrderMode; lasts: Lasts } | null {
+  const mode =
+    ask.kind === 'place'
+      ? ask.account
+      : getOrderEvents().find(({ orderId }) => orderId === ask.cancel.orderId)
+          ?.mode
+  if (!mode) return null
+  const { market } = ask.kind === 'place' ? ask.order : ask.cancel
+  const ok = standingOk(alone, mode, market)
+  return ok ? { mode, lasts: ok.lasts } : null
+}
+
+type Asking = Pick<ConnectedAgent, 'id' | 'name' | 'app'>
+
+/**
+ * A question for the person, or with `allowed` one they have answered already.
+ * Null when the agent has too many open.
+ */
+export function askForOrder(
+  agent: Asking,
+  ask: AgentOrderAsk,
+  allowed?: Lasts,
 ): AgentOrderReport | null {
   const { orders, add } = useAgentOrdersStore.getState()
   const open = orders.filter(
@@ -112,7 +146,8 @@ export function askForOrder(
     ask,
     state: 'waiting',
     until: Date.now() + ASK_LASTS_MS,
-    shown: true,
+    allowed,
+    shown: !allowed,
   }
   add(order)
   channel?.postMessage(reportOf(order))
@@ -122,10 +157,10 @@ export function askForOrder(
   return reportOf(order)
 }
 
-/** The person held the button. `send` is what the card would have done. */
+/** The person held the button, or need not. `send` is what a card would do. */
 export async function sendAgentOrder(
   id: string,
-  mode: 'paper' | 'live' | undefined,
+  mode: OrderMode | undefined,
   send: () => Promise<OrderOutcome>,
 ): Promise<OrderOutcome> {
   if (find(id)?.state !== 'waiting') {
@@ -194,8 +229,11 @@ export function decided(
 
 /** What an agent reads about its order. */
 export function orderWords(report: AgentOrderReport): Record<string, unknown> {
-  const { id, kind, state, mode, orderId, reason, until } = report
+  const { id, kind, state, mode, allowed, orderId, reason, until } = report
   const placing = kind === 'place'
+  const who = allowed
+    ? 'It went without a tap, as the user allowed.'
+    : 'The user approved it.'
   switch (state) {
     case 'waiting':
       return {
@@ -208,8 +246,7 @@ export function orderWords(report: AgentOrderReport): Record<string, unknown> {
       return {
         status: 'sending',
         requestId: id,
-        message:
-          'The user approved it and it is on its way to the exchange. Call check_order in a few seconds.',
+        message: `${who} It is on its way to the exchange. Call check_order in a few seconds.`,
       }
     case 'done':
       return placing
@@ -217,23 +254,16 @@ export function orderWords(report: AgentOrderReport): Record<string, unknown> {
             status: 'placed',
             mode,
             orderId: orderId ?? null,
-            message:
-              mode === 'paper'
-                ? 'The user approved it on a paper account. No real money moved. The exchange took the order; read get_open_orders to see whether it filled.'
-                : 'The user approved it and the exchange took the order. Read get_open_orders to see whether it filled.',
+            message: `${who} The exchange took the order${mode === 'paper' ? ', on a paper account: no real money moved' : ''}. Read get_open_orders to see whether it filled.`,
           }
-        : {
-            status: 'cancelled',
-            message: 'The user approved it and the order is cancelled.',
-          }
+        : { status: 'cancelled', message: `${who} The order is cancelled.` }
     case 'refused':
       return {
         status: 'refused',
         mode,
         reason: reason ? refusalReason(reason) : 'No reason was given.',
         // An exchange that did not answer in time may have taken it.
-        message:
-          'The user approved it, and the exchange or one of their own limits refused it. When the reason is a timeout or the connection, it may have arrived all the same: read get_open_orders first. Tell the user the reason before you ask again.',
+        message: `${who} The exchange or one of their own limits refused it. When the reason is a timeout or the connection, it may have arrived all the same: read get_open_orders first. Tell the user the reason before you try again.`,
       }
     case 'dismissed':
       return {

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * What an outside agent asked the user to approve: an order, or taking one
- * back. Memory only. A question that outlived the window it was asked in would
+ * What an outside agent wants to do: an order, or taking one back. Most wait
+ * for the user, and some go because the user allowed it. Memory only. A question that outlived the window it was asked in would
  * come back as an order nobody is waiting for.
  */
 import { create } from 'zustand'
@@ -12,9 +12,15 @@ import type {
   AssistantCancel,
   AssistantOrder,
 } from '@/lib/copilot/order-actions'
+import type { Lasts, OrderMode } from '@/lib/orders/standing-ok'
 
 export type AgentOrderAsk =
-  | { kind: 'place'; order: AssistantOrder }
+  | {
+      kind: 'place'
+      order: AssistantOrder
+      /** The account it said the order is for. */
+      account?: OrderMode
+    }
   | { kind: 'cancel'; cancel: AssistantCancel }
 
 /** `waiting` and `sending` are open. The rest is how it ended. */
@@ -34,7 +40,9 @@ export type AgentOrderReport = {
   kind: 'place' | 'cancel'
   state: AgentOrderState
   until: number
-  mode?: 'paper' | 'live'
+  mode?: OrderMode
+  /** It went without a tap, because the user had allowed that for so long. */
+  allowed?: Lasts
   orderId?: string
   reason?: string
 }

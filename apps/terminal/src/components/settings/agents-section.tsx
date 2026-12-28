@@ -17,6 +17,7 @@ import {
   SettingsTitle,
   TWO_UP,
 } from './settings-kit'
+import { OrdersAlone } from './orders-alone'
 import type { AgentApp, ConnectedAgent } from '@/lib/agents/connected'
 import type { AgentKey } from '@/lib/agents/door'
 import type { Permit } from '@/lib/agents/permits'
@@ -27,6 +28,7 @@ import { useAgentUse, useConnectedAgents } from '@/hooks/use-connected-agents'
 import { APP_NAMES } from '@/lib/agents/apps'
 import {
   AGENT_APPS,
+  askAgain,
   changeAgent,
   disconnectAgent,
   restoreAgent,
@@ -39,6 +41,7 @@ import {
   useDoorStore,
 } from '@/lib/agents/door'
 import { FIRST_PERMITS } from '@/lib/agents/permits'
+import { letAgentTrade } from '@/lib/agents/trade-alone'
 import { track } from '@/lib/analytics-events'
 import { formatRelativeTime } from '@/lib/format-time'
 import { MESSAGE_UNDO_MS, toast } from '@/lib/messages'
@@ -262,6 +265,22 @@ function AgentRow({ agent }: { agent: ConnectedAgent }) {
             may={agent.may}
             onChange={(may) => changeAgent(agent.id, { may })}
           />
+          {agent.may.includes('orders') ? (
+            <>
+              <h4 className="mt-5 text-[15px] font-semibold">
+                {t('standingOk.title')}
+              </h4>
+              <SettingsRows className="mt-1">
+                <OrdersAlone
+                  oks={agent.alone}
+                  onAllow={(what, lasts) =>
+                    letAgentTrade(agent, what, lasts, 'settings')
+                  }
+                  onTakeBack={(what) => askAgain(agent.id, what)}
+                />
+              </SettingsRows>
+            </>
+          ) : null}
           {made ? (
             <AgentKeyBlock made={made} again onDone={() => setMade(null)} />
           ) : (

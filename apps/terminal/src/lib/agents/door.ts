@@ -167,7 +167,7 @@ async function answer(
   seen(agent, host)
   return answerAgent(call, {
     version: await getAppVersion(),
-    instructions: () => agentInstructions(agent.may),
+    instructions: () => agentInstructions(agent),
     list: () => listAgentTools(agent, host),
     call: async (name, input) => {
       if (!(await host.ready())) {

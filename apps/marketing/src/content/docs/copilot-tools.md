@@ -229,7 +229,7 @@ turn, and a capped list always states the total it was cut from.
 | `get_portfolio`        | Holdings across connected exchanges and wallets                               |
 | `get_open_orders`      | Open orders and recent order history, paper and live                          |
 | `get_risk_limits`      | Your guardrails and current usage: caps, today's P&L, trade count, lock state |
-| `get_account_settings` | Trading mode, AI persona, and standing auto-approval permissions              |
+| `get_account_settings` | Trading mode, AI persona, and which orders it may place without asking        |
 
 These require connected credentials. The credentials themselves never enter the
 model's context: the tool runs locally, signs the venue request, and returns the

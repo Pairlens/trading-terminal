@@ -725,14 +725,8 @@
       "confirmClick": "Clique único",
       "confirmClickDescription": "O primeiro clique envia. Nada fica entre um clique errado e uma ordem real.",
       "confirmGestureNote": "Os limites de risco valem nos dois casos. Muda o gesto, não as proteções.",
-      "aiPermissions": "Permissões de negociação da IA",
-      "aiPermissionsDescription": "O que o assistente de IA pode fazer sem pedir confirmação. Ordens fora dessas concessões sempre exigem sua confirmação em um cartão no chat, e toda ordem, auto-aprovada ou não, é verificada contra os limites de risco acima. Essas concessões ficam em pausa numa conversa em que o assistente leu a web.",
-      "aiPaperAuto": "Auto-aprovar negociações simuladas",
-      "aiPaperAutoDescription": "Apenas fundos simulados. O assistente envia ordens simuladas sem um cartão de confirmação.",
-      "aiLiveAuto": "Auto-aprovar negociações reais",
-      "aiLiveAutoEmpty": "Nenhuma exchange concedida: toda negociação real exige sua confirmação. Conceda uma exchange a partir de um cartão de ordem com “Não perguntar novamente”.",
-      "aiLiveAutoDescription": "Fundos reais. O assistente envia ordens reais nestas exchanges sem um cartão de confirmação:",
-      "aiLiveAutoRevoke": "Revogar {{market}}",
+      "aiPermissions": "O que o assistente pode enviar",
+      "aiPermissionsDescription": "O assistente pergunta com um cartão no chat antes de cada ordem. Você pode deixá-lo seguir sem perguntar, em conta simulada ou em uma corretora. Os limites de risco acima valem para todas as ordens. Se ele leu a web, volta a perguntar naquela conversa.",
       "stopsAll": "Todas as ordens param aqui",
       "stopsBuys": "As compras param aqui",
       "warnsHere": "Aqui você recebe um aviso",
@@ -1461,12 +1455,10 @@
     },
     "orderPlacedPaper": "Ordem simulada enviada",
     "orderPlaced": "Ordem enviada",
-    "autoApprovedNote": "Aprovado automaticamente ({{mode}} · não perguntar de novo está ativo)",
+    "autoApprovedNote": "Enviada sem perguntar, como você permitiu ({{mode}})",
     "turnOff": "Desativar",
-    "autoApproving": "Aprovando automaticamente a ordem {{mode}}…",
+    "autoApproving": "Enviando sua ordem {{mode}}…",
     "liveOrderWarning": "Ordem real: dinheiro real, aplicado conforme seus limites de risco.",
-    "dontAskAgainPaper": "Não perguntar de novo para operações simuladas",
-    "dontAskAgainLive": "Não perguntar de novo para operações reais em {{market}}",
     "confirmMode": "Confirmar {{mode}}",
     "holdToConfirm": "Pressione e segure para confirmar",
     "dismissed": "Dispensada",
@@ -1500,7 +1492,7 @@
       "plan": "Conta para o seu plano ChatGPT. A OpenAI não diz às outras apps quanto resta do plano.",
       "searches": "As pesquisas na web são cobradas à parte."
     },
-    "askPaused": "“Não perguntar de novo” está em pausa aqui. O assistente leu a web nesta conversa, e uma página pode tentar manipulá-lo."
+    "askPaused": "O assistente leu a web nesta conversa, e uma página pode tentar manipulá-lo, então ele volta a perguntar. O que você permitir aqui vale mesmo assim."
   },
   "chart": {
     "quickMeasure": {
@@ -9701,6 +9693,7 @@
   "agents": {
     "connected": "{{name}} está conectado",
     "started": "{{name}} está usando o Pairlens",
+    "startedAlone": "{{name}} está usando o Pairlens e pode enviar ordens sem perguntar",
     "whatItMayDo": "O que ele pode fazer",
     "app": {
       "other": "Outro agente"
@@ -9714,8 +9707,8 @@
       "screenDescription": "Abrir gráficos e páginas, adicionar indicadores e linhas, organizar painéis e mudar a sua watchlist.",
       "build": "Criar para você",
       "buildDescription": "Escrever indicadores e estratégias e fazer o backtest, e criar bots, fluxos de trabalho e alertas. Um bot novo fica no simulado e desligado, e o agente pode ler os bots que você já tem.",
-      "orders": "Pedir ordens a você",
-      "ordersDescription": "Ele prepara uma ordem ou um cancelamento, e você segura o botão ou diz não."
+      "orders": "Enviar ordens",
+      "ordersDescription": "Ele prepara uma ordem ou um cancelamento e pergunta antes, a menos que você o deixe agir sozinho. Você pode permitir isso no cartão da ordem, ou aqui depois de ativar."
     },
     "order": {
       "asks": "{{name}} pede o seu OK",
@@ -9723,6 +9716,13 @@
       "more_other": "mais {{count}}",
       "lookInPairlens": "Ele quer enviar ou cancelar uma ordem. Nada é enviado até você segurar o botão no Pairlens.",
       "tooLate": "Esse pedido é antigo demais. Deixe o agente pedir de novo."
+    },
+    "alone": {
+      "placed": "{{name}} enviou uma ordem",
+      "cancelled": "{{name}} cancelou uma ordem",
+      "refused": "{{name}} tentou uma ordem, e ela foi recusada",
+      "stop": "Voltar a perguntar",
+      "stopped": "{{name}} volta a perguntar antes de cada ordem"
     },
     "setup": {
       "title": "Passe isto para {{name}}",
@@ -9735,7 +9735,7 @@
     },
     "settings": {
       "title": "Deixe o seu agente de IA usar o Pairlens",
-      "description": "Claude Code, Codex e outros agentes neste computador podem ler mercados ao vivo, desenhar no seu gráfico e preparar ordens aqui. Você escolhe o que cada um pode fazer.",
+      "description": "Claude Code, Codex e outros agentes neste computador podem ler mercados ao vivo, desenhar no seu gráfico e enviar ordens aqui. Você escolhe o que cada um pode fazer.",
       "switch": "Deixar os agentes entrarem",
       "switchDescription": "Desligado, a porta fica fechada para todos. Eles continuam nesta lista.",
       "yours": "Seus agentes",
@@ -9752,8 +9752,32 @@
       "portTaken": "Outro programa está usando a porta {{port}}, então os seus agentes não conseguem entrar. Feche esse programa, ou use outra porta e configure cada agente de novo.",
       "otherPort": "Usar outra porta",
       "broken": "O Pairlens não conseguiu abrir a porta para os agentes. Reinicie o aplicativo e tente de novo.",
-      "sayTitle": "Ele pede. Você decide.",
-      "say": "Um agente nunca pode enviar uma ordem sozinho. Ele pede, e você segura o botão ou diz não. Seus limites de risco valem de qualquer jeito, e ele não pode ver suas chaves. O que ele lê aqui vai para a empresa por trás da IA dele, como tudo o que você mostra a ele."
+      "sayTitle": "Você decide até onde ele vai.",
+      "say": "Um agente pergunta antes de cada ordem. Se quiser que ele opere sozinho, você pode permitir isso nesta sessão, hoje ou para sempre, em conta simulada ou em uma corretora, e voltar atrás quando quiser. Seus limites de risco valem de qualquer jeito, e ele não pode ver suas chaves. O que ele lê aqui vai para a empresa por trás da IA dele, como tudo o que você mostra a ele."
     }
+  },
+  "standingOk": {
+    "title": "Ordens sem perguntar a você",
+    "allow": "Permitir",
+    "once": "Só esta",
+    "session": "Esta sessão",
+    "today": "Hoje",
+    "always": "Sempre",
+    "asks": "Me pergunta",
+    "asksEachTime": "Você é consultado antes de cada ordem.",
+    "paperAccounts": "Contas simuladas",
+    "liveAccount": "{{venue}}, com dinheiro real",
+    "paperSession": "Até você fechar o Pairlens, as ordens dele nas suas contas simuladas saem sem perguntar.",
+    "paperToday": "Até a meia-noite, as ordens dele nas suas contas simuladas saem sem perguntar.",
+    "paperAlways": "A partir de agora, as ordens dele nas suas contas simuladas saem sem perguntar.",
+    "liveSession": "Até você fechar o Pairlens, as ordens dele na sua conta real da {{venue}} saem sem perguntar.",
+    "liveToday": "Até a meia-noite, as ordens dele na sua conta real da {{venue}} saem sem perguntar.",
+    "liveAlways": "A partir de agora, as ordens dele na sua conta real da {{venue}} saem sem perguntar.",
+    "careful": "É dinheiro real. Seus limites de risco continuam valendo, mas uma IA pode errar, e uma página que ela lê pode enganá-la.",
+    "takeBack": "Você pode voltar atrás em Configurações quando quiser.",
+    "allowOn": "Permitir na {{venue}}",
+    "allowed": "Permitido",
+    "hold": "Segure para permitir",
+    "notGiven": "Não foi permitido, e nada foi enviado. Primeiro vêm “Antes de negociar” e a sua senha."
   }
 }
