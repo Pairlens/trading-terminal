@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { describe, expect, it } from 'bun:test'
+import { afterAll, describe, expect, it } from 'bun:test'
 import {
   defaultFuturesMarketsStorage,
   futuresMarketsCacheKey,
@@ -30,6 +30,12 @@ const worth = (
     { pair: 'BTC-USDT', side: 'buy', type: 'market', size: '2', ...order },
   )
 
+const storage = defaultFuturesMarketsStorage()
+const table = futuresMarketsCacheKey('kucoinfutures')
+
+// The tables are kept for the whole process, so the next file would read ours.
+afterAll(() => storage.set(table, { savedAt: 0, markets: [] }))
+
 describe('orderWorthUsd', () => {
   it('takes a buy limit at its price and the rest at the market', async () => {
     const prices = { 'BTC-USDT': 100 }
@@ -52,8 +58,7 @@ describe('orderWorthUsd', () => {
   })
 
   it('counts a futures contract as the coins in it', async () => {
-    const table = futuresMarketsCacheKey('kucoinfutures')
-    await defaultFuturesMarketsStorage().set(table, {
+    await storage.set(table, {
       savedAt: Date.now(),
       markets: [
         {
