@@ -27,6 +27,7 @@ import { useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { MobileFocusProvider } from './mobile-focus-context'
+import type { MobileTab } from './mobile-focus-context'
 import { MobilePredictionDesk } from './mobile-prediction-desk'
 import { MobileSurface } from './mobile-surface'
 import { StageGhost } from './stage/stage-ghost'
@@ -93,7 +94,7 @@ export function MobileTerminalRoot() {
   })
   // Which tab it opens on, from the same address and at the same moment. It
   // was an effect once: every start showed the chart, and then left it.
-  const [opensOn] = useState(() =>
+  const [opensOn] = useState<MobileTab>(() =>
     location.pathname === '/' ? 'discover' : 'chart',
   )
   const focusedInstrument = focus.instrument

@@ -41,48 +41,77 @@ final class Start: XCTestCase {
     sleep(2)
   }
 
+  /// Until the page has come: before that the menu has no Share.
+  func pageIsHere(_ limit: TimeInterval = 45) {
+    let end = Date().addingTimeInterval(limit)
+    let loading = safari.buttons.matching(NSPredicate(format: "identifier == 'StopButton'")).firstMatch
+    sleep(4)
+    while loading.exists && Date() < end { sleep(1) }
+    sleep(3)
+  }
+  func openShare(_ name: String) {
+    for go in 1...3 {
+      if find(safari, ["Share", "ShareButton"], wait: 1) == nil {
+        press(safari, ["MoreMenuButton", "More", "Page Menu", "PageFormatMenuButton"], "menu \(go)")
+        look(name + "-menu", safari)
+      }
+      if let e = find(safari, ["Share", "ShareButton"], wait: 8) {
+        note("press share: \(e.label)")
+        if e.isHittable { e.tap() } else { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        sleep(3); return
+      }
+      safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap(); sleep(3)
+    }
+    look("missing-share", safari)
+  }
+
   func testStart() throws {
     continueAfterFailure = true
     let urls = try String(contentsOf: out.appendingPathComponent("urls.txt"), encoding: .utf8).split(separator: "\n").map(String.init)
-    for (i, line) in urls.enumerated() {
+    XCUIDevice.shared.system.open(URL(string: "http://localhost:4180/warm")!)
+    _ = safari.wait(for: .runningForeground, timeout: 40)
+    find(safari, ["Continue", "Not Now"], wait: 5)?.tap()
+    pageIsHere()
+    look("warm", safari)
+    press(safari, ["MoreMenuButton", "More", "Page Menu"], "menu once")
+    safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap(); sleep(2)
+    for line in urls {
       let part = line.split(separator: " ").map(String.init)
-      let (name, url) = (part[0], part[1])
+      let (name, url) = (part[0], part[2])
       XCUIDevice.shared.system.open(URL(string: url)!)
       _ = safari.wait(for: .runningForeground, timeout: 20)
-      if i == 0 { _ = find(safari, ["Continue", "Not Now"], wait: 3)?.tap() }
-      sleep(12)
-      look(name + "-safari", safari)
-      if find(safari, ["Share", "ShareButton"], wait: 1) == nil { press(safari, ["More", "MoreMenuButton", "Page Menu", "PageFormatMenuButton", "Menu"], "menu"); look(name + "-menu", safari) }
-      press(safari, ["Share", "ShareButton"], "share")
-      sleep(2)
-      look(name + "-share", safari)
-      if find(safari, ["Add to Home Screen"], wait: 3) == nil {
-        press(safari, ["View More", "More", "Show More"], "view more"); look(name + "-share2", safari)
-        if find(safari, ["Add to Home Screen"], wait: 1) == nil { safari.swipeUp(); sleep(1); look(name + "-share3", safari) }
+      pageIsHere()
+      look(name + "-safari")
+      openShare(name)
+      look(name + "-share")
+      if find(safari, ["Add to Home Screen"], wait: 4) == nil {
+        press(safari, ["View More", "More", "Show More"], "view more")
+        if find(safari, ["Add to Home Screen"], wait: 2) == nil { safari.swipeUp(); sleep(1) }
+        look(name + "-share2", safari)
       }
       press(safari, ["Add to Home Screen"], "add to home")
-      sleep(3)
-      look(name + "-add", safari)
+      sleep(5)
       let field = safari.textFields.firstMatch
       if field.exists { field.tap(); if let old = field.value as? String { field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }; field.typeText(name) }
+      look(name + "-add")
       press(safari, ["Add"], "add")
-      sleep(4)
-      look(name + "-home", board)
+      sleep(5)
+      look(name + "-home")
     }
     XCUIDevice.shared.press(.home); sleep(2)
     for line in urls {
-      let name = String(line.split(separator: " ")[0])
-      for round in 1...4 {
+      let part = line.split(separator: " ").map(String.init)
+      let name = part[0]
+      for round in 1...(Int(part[1]) ?? 1) {
         XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(1)
         let icon = board.icons[name]
         for _ in 0..<4 where !(icon.exists && icon.isHittable) { board.swipeLeft(); sleep(1) }
         guard icon.exists else { look(name + "-no-icon", board); break }
-        note("open \(name) \(round)")
+        if round == 1 { look(name + "-icon") }
         icon.tap()
         note("opened \(name) \(round)")
         sleep(9)
         look("\(name)-open-\(round)", round == 1 ? web : nil)
-        note("state \(web.state.rawValue)")
         XCUIDevice.shared.press(.home); sleep(1)
         web.terminate(); sleep(2)
       }

@@ -12,12 +12,15 @@
 // describes one route and is wrong for all the others. The two kinds are wrong
 // in opposite directions, so they get opposite treatment.
 //
-// PRELOADS ARE DROPPED. Measured on this app: 163 preloads baked from `/`,
+// PRELOADS ARE REPLACED. Measured on this app: 163 preloads baked from `/`,
 // which made `/onboarding` fetch 180 chunks / 7.2 MB instead of 51 chunks /
 // 6.1 MB. The terminal layout, the plugin provider and the assistant dock all
-// came down before a first-run visitor had picked a language. Cost of dropping
-// them is one extra round trip to discover the route chunk after `main` runs;
-// `main` itself is a script tag and needs no preload.
+// came down before a first-run visitor had picked a language. What goes in
+// instead is what every address needs, and a few lines that ask for the
+// phone's shell only on a phone, see `ask-ahead.ts`. They stand at the top of
+// the head, so the stylesheets do not hold them up, and behind the import map:
+// a browser that has begun to load modules takes no import map any more, and
+// without it no plugin loads.
 //
 // STYLESHEETS ARE COMPLETED TO THE UNION. Dropping them instead breaks
 // hydration: React treats a `<link rel="stylesheet">` in `<head>` as a
@@ -42,16 +45,22 @@
 // `src/lib/boot-screen.ts`. It is rendered here and not in the app, so that no
 // browser ever downloads the code that draws it.
 //
+// THE PICTURES FOR AN IPHONE'S HOME SCREEN ARE NAMED. They are what it shows
+// before there is a page at all, see `launch-images.ts`. The ground of the page
+// is dark from its first line for the same reason, see `first-ground.ts`.
+//
 // Runs after `vite build` (see the `build:internal` script), because the shell
 // is written by the prerender pass at the very end of the build, after every
 // Vite plugin hook has already fired.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 
 import { BOOT_ID } from '../src/lib/boot-screen'
-import { BootOutlines } from '../src/mobile/boot/boot-outline'
-import english from '../src/locales/en/translation.json'
+import { startLinks } from './ask-ahead'
+import { START_FILES } from './client-chunks'
+import { firstGround } from './first-ground'
+import { launchLinks } from './launch-images'
+import { drawOutline } from './outline'
+import type { StartFiles } from './client-chunks'
 
 const CLIENT_DIR = new URL('../dist/client/', import.meta.url)
 const SHELL = new URL('_shell.html', CLIENT_DIR)
@@ -60,6 +69,8 @@ const PRELOAD_LINK = /<link rel="modulepreload"[^>]*>/g
 // React now hoists the app and route stylesheets with the same precedence.
 // Keep the original links and their order, and add only missing chunks.
 const STYLESHEET_LINK = /<link rel="stylesheet" href="([^"]+)"[^>]*>/g
+
+const IMPORT_MAP = /<script type="importmap">[^<]*<\/script>/
 
 const html = readFileSync(SHELL, 'utf8')
 
@@ -103,31 +114,37 @@ const union = styleChunks
   )
   .join('')
 
-const word = (key: string): string => {
-  const found = key
-    .split('.')
-    .reduce<unknown>(
-      (at, part) => (at as Record<string, unknown> | undefined)?.[part],
-      english,
-    )
-  if (typeof found !== 'string') throw new Error(`[shell] no word at ${key}`)
-  return found
-}
-const outline = renderToStaticMarkup(createElement(BootOutlines, { t: word }))
+const outline = drawOutline()
 const outlinePlace = new RegExp(`(<div[^>]* id="${BOOT_ID}"[^>]*>)(</div>)`)
 if (!outlinePlace.test(html)) {
   throw new Error('[shell] no place for the outline in the prerendered shell')
 }
 
+const importMap = html.match(IMPORT_MAP)?.[0]
+if (!importMap)
+  throw new Error('[shell] no import map in the prerendered shell')
+const files = JSON.parse(readFileSync(START_FILES, 'utf8')) as StartFiles
+
+const firstSheet = sheets[0][0]
 const lastSheet = sheets[sheets.length - 1][0]
 const fixed = html
   .replace(PRELOAD_LINK, '')
   .replace(lastSheet, () => lastSheet + union)
+  .replace(importMap, '')
+  .replace(
+    firstSheet,
+    () =>
+      firstGround() +
+      importMap +
+      startLinks(files) +
+      launchLinks() +
+      firstSheet,
+  )
   .replace(outlinePlace, (_, open: string, close: string) => {
     return open + outline + close
   })
 
 writeFileSync(SHELL, fixed)
 console.log(
-  `[shell] dropped ${preloads} baked modulepreload links, linked ${styleChunks.length} additional style chunks, drew the outline (${Math.round(outline.length / 1024)} KB)`,
+  `[shell] replaced ${preloads} baked modulepreload links by ${files.everyone.length} for everyone and ${files.phone.length} for a phone, linked ${styleChunks.length} additional style chunks, drew the outline (${Math.round(outline.length / 1024)} KB)`,
 )

@@ -1,4 +1,4 @@
-Probe http://localhost:4180/probe
-Bare http://localhost:4180/bare
-New http://localhost:4180/
-Prod https://terminal.pairlens.finance/
+New 6 http://localhost:4180/
+Prod 4 https://terminal.pairlens.finance/
+Probe 2 http://localhost:4180/probe
+Bare 1 http://localhost:4180/bare

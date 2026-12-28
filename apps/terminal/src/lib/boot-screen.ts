@@ -98,8 +98,11 @@ function drawBoot(id: string, wordsKey: string, languageKey: string): void {
     const asApp =
       (navigator as { standalone?: boolean }).standalone === true ||
       matchMedia('(display-mode: standalone)').matches
-    // On a first visit in a browser it is there.
-    if (!asApp && (!known || known.banner)) {
+    // On a first visit it is there wherever there is a Home Screen.
+    const banner = known
+      ? known.banner
+      : /iPhone|iPod|iPad|Android/.test(navigator.userAgent)
+    if (!asApp && banner) {
       for (const screen of boot.children) screen.setAttribute('data-banner', '')
     }
 

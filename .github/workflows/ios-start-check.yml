@@ -39,7 +39,6 @@ jobs:
         include:
           - { name: ios27, machine: xcode-27, os: 'iOS 27' }
           - { name: ios26, machine: macos-26, os: 'iOS 26' }
-          - { name: ios26-intel, machine: macos-26-intel, os: 'iOS 26' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6

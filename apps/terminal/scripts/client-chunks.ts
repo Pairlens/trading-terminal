@@ -14,26 +14,55 @@
 //
 // - Nobody downloads more than before. Each group holds only modules that are
 //   needed together: the entry's (every page loads those), the terminal's that
-//   no page outside the terminal uses, the phone's own.
+//   no page outside the terminal uses, the phone's own. A group for a page
+//   that others share modules with is a trap: whoever needs one small module
+//   of it fetches all of it. The desktop's shell did that to the onboarding.
 // - No file may need one that needs it. Two files that import each other run in
 //   an order nobody wrote, and the page dies on a value that is not there yet.
 //   Merging by size (`entriesAwareMergeThreshold`) did exactly that. Each group
 //   here only ever needs the ones above it, because it takes in everything its
-//   modules import unless a group above has it. `noChunkCycles` fails the build
-//   when that stops being true.
+//   modules import unless a group above has it. The plugin below fails the
+//   build when that stops being true.
 //
 // The libraries stand apart from our own code, because they change with an
 // update and not with every deploy: their file keeps its name, and stays in
 // the browser's cache.
-import { join } from 'node:path'
+//
+// Which of them the first screen needs is written down as well, for
+// `fix-spa-shell.ts`: the page can then ask for all of them at once, instead of
+// finding out one round at a time.
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 
 type ModuleInfo = {
   importedIds: ReadonlyArray<string>
 }
+type Bundle = Record<
+  string,
+  {
+    type: string
+    fileName: string
+    isEntry?: boolean
+    imports?: Array<string>
+    moduleIds?: Array<string>
+  }
+>
+/** The files a start asks for ahead, by who needs them. */
+export type StartFiles = {
+  everyone: Array<string>
+  phone: Array<string>
+  /** The words of the terminal, one file per language. */
+  languages: Record<string, string>
+}
 type Context = { getModuleInfo: (id: string) => ModuleInfo | null }
 
 const SRC = join(import.meta.dirname, '..', 'src')
+export const START_FILES = join(
+  import.meta.dirname,
+  '..',
+  'dist/start-files.json',
+)
 /** A route's own code, which the router splits off from its address. */
 const page = (route: string) =>
   join(SRC, 'routes', `${route}.tsx?tsr-split=component`)
@@ -112,6 +141,8 @@ export function clientChunks() {
           `Files of the client build import each other, so nobody can say which runs first: ${cycle.join(' → ')}`,
         )
       }
+      mkdirSync(dirname(START_FILES), { recursive: true })
+      writeFileSync(START_FILES, JSON.stringify(startFiles(bundle), null, 1))
     },
   }
 
@@ -155,10 +186,47 @@ function standsOn(inside: RegExp) {
 
 const isPhone = (id: string) => /\/src\/mobile\//.test(id)
 
+const CATALOG = /\/src\/locales\/([^/]+)\/translation\.json$/
+
+/** What the first screen cannot be drawn without, in the order it is run. */
+function startFiles(bundle: Bundle): StartFiles {
+  const files = Object.values(bundle).filter((file) => file.type === 'chunk')
+  const holding = (id: string) => {
+    const file = files.find((it) => it.moduleIds?.includes(id))
+    if (!file) throw new Error(`[chunks] no file has ${id}`)
+    return file.fileName
+  }
+  const withFiles = (from: Array<string>, seen: Set<string>) => {
+    const found: Array<string> = []
+    const visit = (name: string) => {
+      if (seen.has(name)) return
+      seen.add(name)
+      for (const next of bundle[name]?.imports ?? []) visit(next)
+      found.push(name)
+    }
+    from.forEach(visit)
+    return found
+  }
+  const seen = new Set<string>()
+  const languages: Record<string, string> = {}
+  for (const file of files) {
+    const language = file.moduleIds
+      ?.map((id) => CATALOG.exec(id)?.[1])
+      .find(Boolean)
+    if (language) languages[language] = file.fileName
+  }
+  return {
+    everyone: withFiles(
+      files.filter((file) => file.isEntry).map((file) => file.fileName),
+      seen,
+    ),
+    phone: withFiles([...TERMINAL, ...PHONE].map(holding), seen),
+    languages,
+  }
+}
+
 /** The files of the first circle of imports there is, if there is one. */
-function findCycle(
-  bundle: Record<string, { type: string; imports?: Array<string> }>,
-): Array<string> | null {
+function findCycle(bundle: Bundle): Array<string> | null {
   const done = new Set<string>()
   const path: Array<string> = []
   const visit = (file: string): Array<string> | null => {
