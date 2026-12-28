@@ -13,7 +13,7 @@ import {
   withdrawAgentOrder,
 } from '../orders'
 import type { AgentOrderReport } from '@/stores/agent-orders-store'
-import { useAgentOrdersStore } from '@/stores/agent-orders-store'
+import { nextUp, useAgentOrdersStore } from '@/stores/agent-orders-store'
 
 const claude = {
   id: 'claude',
@@ -120,6 +120,18 @@ describe('an order that waits', () => {
     ask(codex)
     dismissAgentOrder(third.id)
     ask()
+  })
+
+  test('comes before one that was refused and is still there to read', async () => {
+    const { id: refused } = ask()
+    await sendAgentOrder(refused, 'paper', async () => ({
+      success: false,
+      error: 'Not enough USDT',
+    }))
+    const front = () => nextUp(useAgentOrdersStore.getState().orders)?.id
+    expect(front()).toBe(refused)
+    const { id } = ask()
+    expect(front()).toBe(id)
   })
 
   test('is no business of another agent', () => {

@@ -34,7 +34,11 @@ import {
   getSystemNotificationPermission,
   sendOsNotification,
 } from '@/lib/notifications/platform-notify'
-import { isOpen, useAgentOrdersStore } from '@/stores/agent-orders-store'
+import {
+  isOpen,
+  nextUp,
+  useAgentOrdersStore,
+} from '@/stores/agent-orders-store'
 
 /** Long enough to read that it was placed. */
 const RECEIPT_MS = 6_000
@@ -45,7 +49,7 @@ export function AgentOrders({ marketData }: { marketData: () => MarketData }) {
   const { t } = useTranslation()
   const orders = useAgentOrdersStore((state) => state.orders)
   const shown = orders.filter((order) => order.shown)
-  const first = shown.at(0)
+  const first = nextUp(shown)
   const newest = shown.filter((order) => order.state === 'waiting').at(-1)
   const newestId = newest?.id
 

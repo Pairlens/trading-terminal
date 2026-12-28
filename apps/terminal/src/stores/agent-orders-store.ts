@@ -60,6 +60,13 @@ const KEEP = 50
 export const isOpen = (state: AgentOrderState): boolean =>
   state === 'waiting' || state === 'sending'
 
+/** One that was refused stays to be read, but not in front of one that waits. */
+export function nextUp(shown: Array<AgentOrder>): AgentOrder | undefined {
+  return (
+    shown.find(({ state }) => isOpen(state) || state === 'done') ?? shown.at(0)
+  )
+}
+
 export const useAgentOrdersStore = create<AgentOrdersStore>((set) => ({
   orders: [],
   add: (order) =>
