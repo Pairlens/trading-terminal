@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window};
 
+mod agent_door;
 mod awake;
 mod biometric;
 mod credentials;
@@ -611,7 +612,11 @@ pub fn run() {
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 window_behavior::handle_close_requested(window, api)
             }
-            tauri::WindowEvent::Destroyed => window_behavior::handle_destroyed(window),
+            tauri::WindowEvent::Destroyed => {
+                agent_door::window_gone(window.label());
+                window_behavior::handle_destroyed(window)
+            }
+            tauri::WindowEvent::Focused(true) => agent_door::window_focused(window.label()),
             _ => {}
         })
         // Holds the idle-sleep assertion while trading bots are armed.
@@ -648,6 +653,11 @@ pub fn run() {
             oauth_loopback::oauth_loopback_start,
             oauth_loopback::oauth_loopback_wait,
             oauth_loopback::oauth_loopback_cancel,
+            agent_door::agent_door_open,
+            agent_door::agent_door_close,
+            agent_door::agent_door_attend,
+            agent_door::agent_door_answer,
+            agent_door::agent_door_token,
             security_check::security_check,
             web_panel::web_abilities,
             web_panel::web_open,

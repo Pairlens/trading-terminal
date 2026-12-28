@@ -71,6 +71,15 @@ and what it remembers ride **Assistant**. The
 placement and wherever you dragged the window do not: they describe this screen,
 so every device keeps its own.
 
+## Agents
+
+Only in the desktop app. The AI agents on this computer that may use the terminal,
+such as Claude Code and Codex. Connect one here, choose what it may do, look up when
+it was last here, or remove it. **Let agents in** keeps all of them out without
+forgetting any. An agent can never send an order by itself. The list stays on this
+computer and does not sync. See
+[Use Pairlens from your own agent](/docs/use-pairlens-from-your-agent).
+
 ## Cloud Sync
 
 What this device is willing to put in your account. The section only exists

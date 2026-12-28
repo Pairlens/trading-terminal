@@ -29,6 +29,9 @@ on:
       - apps/desktop/scripts/windows-check/**
       - apps/terminal/public/turnstile*
       - apps/terminal/src/lib/sign-in-check/**
+      # What builds the terminal: a path with \ in it breaks only here.
+      - apps/terminal/scripts/*.ts
+      - apps/terminal/vite.config.ts
       - .github/actions/windows-check-app/**
       - .github/workflows/windows-desktop-check.yml
 

@@ -400,6 +400,7 @@
     "nav": {
       "profile": "Profil",
       "ai": "Asisten",
+      "agents": "Agen",
       "plugins": "Plugin",
       "cloudSync": "Sinkronisasi cloud",
       "notifications": "Notifikasi",
@@ -9647,6 +9648,64 @@
       "none": "Tiap catatan menyimpan harga saat itu, jadi nanti Anda bisa melihat apakah Anda benar. Catatan tetap di perangkat ini.",
       "foot": "Catatan tetap di perangkat ini.",
       "noRoom": "Tidak ada ruang lagi di perangkat ini untuk menyimpannya"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} terhubung",
+    "started": "{{name}} sedang memakai Pairlens",
+    "whatItMayDo": "Yang boleh dilakukannya",
+    "app": {
+      "other": "Agen lain"
+    },
+    "may": {
+      "look": "Membaca market dan layar Anda",
+      "lookDescription": "Harga, chart, order book, dan berita, serta apa yang sedang Anda buka. Izin ini selalu aktif.",
+      "accounts": "Membaca akun Anda",
+      "accountsDescription": "Saldo, posisi, order terbuka, batas risiko, dan jurnal transaksi Anda.",
+      "screen": "Bekerja di layar Anda",
+      "screenDescription": "Membuka chart dan halaman, menambah indikator dan garis, menata panel, dan mengubah watchlist Anda.",
+      "build": "Membuat sesuatu untuk Anda",
+      "buildDescription": "Menulis indikator dan strategi lalu mem-backtest-nya, serta membuat bot, alur kerja, dan peringatan. Bot baru ada di mode paper dan dimatikan, dan agen bisa membaca bot yang sudah Anda punya.",
+      "orders": "Mengajukan order kepada Anda",
+      "ordersDescription": "Agen menyiapkan order atau pembatalan, lalu Anda menahan tombolnya atau menolak."
+    },
+    "order": {
+      "asks": "{{name}} meminta persetujuan Anda",
+      "more_one": "{{count}} lagi",
+      "more_other": "{{count}} lagi",
+      "lookInPairlens": "Agen ingin memasang atau membatalkan order. Tidak ada yang dikirim sampai Anda menahan tombolnya di Pairlens.",
+      "tooLate": "Permintaan ini sudah terlalu lama. Biarkan agen meminta lagi."
+    },
+    "setup": {
+      "title": "Berikan ini ke {{name}}",
+      "terminal": "Tempel ini di terminal lalu tekan Enter. Sesi berikutnya yang Anda mulai sudah punya Pairlens.",
+      "file": "Tambahkan ini ke <code>{{file}}</code>, lalu jalankan ulang {{name}}.",
+      "other": "Ini alamat dan header yang harus dikirim agen Anda. Kebanyakan agen membacanya dalam bentuk ini.",
+      "copy": "Salin",
+      "waiting": "Menunggu panggilan pertamanya",
+      "once": "Token hanya ditampilkan sekali ini, dan agen Anda menyimpannya sebagai teks biasa di pengaturannya sendiri. Siapa pun yang memilikinya bisa memakai Pairlens di komputer ini sebagai agen ini, jadi jangan sertakan di apa pun yang Anda bagikan."
+    },
+    "settings": {
+      "title": "Biarkan agen AI Anda memakai Pairlens",
+      "description": "Claude Code, Codex, dan agen lain di komputer ini bisa membaca market langsung, menggambar di chart Anda, dan menyiapkan order di sini. Anda memilih apa yang boleh dilakukan masing-masing.",
+      "switch": "Izinkan agen masuk",
+      "switchDescription": "Jika dimatikan, pintu tertutup untuk semuanya. Mereka tetap ada di daftar ini.",
+      "yours": "Agen Anda",
+      "neverUsed": "Belum pernah ke sini",
+      "lastUsed": "Terakhir di sini {{when}}",
+      "connect": "Hubungkan agen",
+      "connectDescription": "Agen harus berjalan di komputer ini, dan Pairlens harus terbuka.",
+      "connectName": "Hubungkan {{name}}",
+      "name": "Apa namanya?",
+      "setUpAgain": "Atur ulang",
+      "remove": "Hapus",
+      "removed": "{{name}} tidak bisa lagi memakai Pairlens",
+      "undo": "Urungkan",
+      "portTaken": "Program lain sedang memakai port {{port}}, jadi agen Anda tidak bisa masuk. Tutup program itu, atau pakai port lain dan atur ulang setiap agen.",
+      "otherPort": "Pakai port lain",
+      "broken": "Pairlens tidak bisa membuka pintu untuk agen. Mulai ulang aplikasi dan coba lagi.",
+      "sayTitle": "Agen meminta. Anda memutuskan.",
+      "say": "Agen tidak pernah bisa mengirim order sendiri. Ia meminta, lalu Anda menahan tombolnya atau menolak. Batas risiko Anda tetap berlaku, dan ia tidak bisa melihat kunci Anda. Apa yang dibacanya di sini sampai ke perusahaan di balik AI-nya, seperti semua hal lain yang Anda perlihatkan kepadanya."
     }
   }
 }

@@ -400,6 +400,7 @@
     "nav": {
       "profile": "Profil",
       "ai": "Assistant",
+      "agents": "Agents",
       "plugins": "Plugins",
       "cloudSync": "Synchronisation cloud",
       "notifications": "Notifications",
@@ -9647,6 +9648,64 @@
       "none": "Chaque note garde le prix de son moment, pour voir plus tard si vous aviez raison. Les notes restent sur cet appareil.",
       "foot": "Les notes restent sur cet appareil.",
       "noRoom": "Il n’y a plus de place sur cet appareil pour la garder"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} est connecté",
+    "started": "{{name}} utilise Pairlens",
+    "whatItMayDo": "Ce qu’il peut faire",
+    "app": {
+      "other": "Un autre agent"
+    },
+    "may": {
+      "look": "Lire les marchés et votre écran",
+      "lookDescription": "Cours, graphiques, carnets d’ordres et actualités, et ce que vous avez ouvert. Toujours activé.",
+      "accounts": "Lire vos comptes",
+      "accountsDescription": "Soldes, positions, ordres ouverts, vos limites de risque et votre journal de trading.",
+      "screen": "Travailler sur votre écran",
+      "screenDescription": "Ouvrir des graphiques et des pages, ajouter des indicateurs et des lignes, disposer les panneaux et modifier votre liste de suivi.",
+      "build": "Construire pour vous",
+      "buildDescription": "Écrire et backtester des indicateurs et des stratégies, et créer des bots, des workflows et des alertes. Un nouveau bot est en simulation et éteint, et l’agent peut lire les bots que vous avez déjà.",
+      "orders": "Vous proposer des ordres",
+      "ordersDescription": "Il prépare un ordre ou une annulation, et vous maintenez le bouton ou vous refusez."
+    },
+    "order": {
+      "asks": "{{name}} demande votre accord",
+      "more_one": "{{count}} de plus",
+      "more_other": "{{count}} de plus",
+      "lookInPairlens": "Il veut passer ou annuler un ordre. Rien n’est envoyé tant que vous ne maintenez pas le bouton dans Pairlens.",
+      "tooLate": "Cette demande est trop ancienne. Laissez l’agent la refaire."
+    },
+    "setup": {
+      "title": "Donnez ceci à {{name}}",
+      "terminal": "Collez ceci dans un terminal et appuyez sur Entrée. La prochaine session que vous lancerez aura accès à Pairlens.",
+      "file": "Ajoutez ceci à <code>{{file}}</code>, puis relancez {{name}}.",
+      "other": "Voici l’adresse et l’en-tête que votre agent doit envoyer. La plupart des agents les lisent sous cette forme.",
+      "copy": "Copier",
+      "waiting": "En attente de son premier appel",
+      "once": "Le token n’est affiché que cette fois, et votre agent le garde en clair dans ses réglages. Quiconque le possède peut utiliser Pairlens sur cet ordinateur à la place de cet agent : ne le laissez dans rien de ce que vous partagez."
+    },
+    "settings": {
+      "title": "Laissez votre agent IA utiliser Pairlens",
+      "description": "Claude Code, Codex et d’autres agents sur cet ordinateur peuvent lire les marchés en direct, dessiner sur votre graphique et préparer des ordres ici. Vous choisissez ce que chacun peut faire.",
+      "switch": "Laisser entrer les agents",
+      "switchDescription": "Désactivé, la porte est fermée pour tous. Ils restent dans cette liste.",
+      "yours": "Vos agents",
+      "neverUsed": "N’est pas encore venu",
+      "lastUsed": "Dernière visite {{when}}",
+      "connect": "Connecter un agent",
+      "connectDescription": "Il doit tourner sur cet ordinateur, et Pairlens doit être ouvert.",
+      "connectName": "Connecter {{name}}",
+      "name": "Comment l’appelez-vous ?",
+      "setUpAgain": "Le configurer à nouveau",
+      "remove": "Retirer",
+      "removed": "{{name}} ne peut plus utiliser Pairlens",
+      "undo": "Annuler",
+      "portTaken": "Un autre programme utilise le port {{port}}, vos agents ne peuvent donc pas entrer. Fermez ce programme, ou prenez un autre port et configurez à nouveau chaque agent.",
+      "otherPort": "Prendre un autre port",
+      "broken": "Pairlens n’a pas pu ouvrir la porte aux agents. Redémarrez l’application et réessayez.",
+      "sayTitle": "Il demande. Vous décidez.",
+      "say": "Un agent ne peut jamais envoyer un ordre tout seul. Il demande, et vous maintenez le bouton ou vous refusez. Vos limites de risque s’appliquent dans tous les cas, et il ne peut pas voir vos clés. Ce qu’il lit ici part chez l’entreprise derrière son IA, comme tout ce que vous lui montrez."
     }
   }
 }

@@ -97,7 +97,7 @@ export function tellAccountNews(
     // It is true until it is over, and then the same notice says so.
     toast.warning(i18n.t('common.accountUnheard', { venue }), {
       id,
-      description: i18n.t('common.accountUnheardBody'),
+      description: i18n.t('common.accountUnheardBody', { venue }),
       duration: Infinity,
     })
   } else if (accounts.size > 0) return

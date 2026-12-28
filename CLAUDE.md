@@ -616,6 +616,17 @@ A script exports `meta = indicator(title=..., pane='overlay'|'sub', inputs=[...]
 - **Plugin secrets are not plugin config.** A manifest field of `type: 'secret'` (an AI key) never enters the plugin ledger and never syncs. `lib/plugins/plugin-secrets.ts` stores it in the OS keychain on desktop, in the vault in a browser, or, in a browser profile with no vault yet, in plain localStorage (`pairlens:plugin-secrets`) with the dialog saying so and offering the vault. Legacy keys found in the ledger or in synced plugin state are moved out on boot. A new plugin setting that holds a credential must be `type: 'secret'`.
 - **Unchanged:** the agentic loop is client-side, and AI provider plugins expose `getLanguageModel()`. The App Server's OpenAI-compatible proxy (`/api/ai/v1/chat/completions`) is only reached by a build with hosted AI switched on.
 
+### Agents from Outside (the MCP server)
+
+Claude Code, Codex and whatever else speaks MCP on the same computer can use the desktop app. Off until somebody connects an agent under Settings, Agents.
+
+- **Three parts.** `apps/desktop/src-tauri/src/agent_door.rs` listens on 127.0.0.1, checks `Host`, `Origin` and the token, and passes the message on. It knows nothing about MCP. `lib/agents/` in the terminal answers it: `mcp.ts` the protocol (2026-07-28 and the older ones with `initialize`), `tools.ts` the tools, `door.ts` the wire between the two, `connected.ts` who may come in. `components/agents/agent-host.tsx` starts it, in one window at a time, desktop only.
+- **They are the assistant's own tools**, from `buildAssistantToolSet`, filed by what somebody has to allow in `permits.ts`: look, accounts, screen, build, orders. A new tool of the assistant fails `tools.test.ts` until it is filed there or listed in `NOT_OFFERED` with the reason. An action a screen publishes reaches them through `use_screen_action`, and only when it is on `SCREEN_ACTIONS` there.
+- **An agent never sends an order.** `place_order` and `cancel_order` put a card on the screen (`agent-orders.tsx`), and only a hold sends it, through the same guarded path as everything else, with `source: 'agent'`. "Don't ask again" was given to the assistant and covers nobody else, and there is no switch for it. The call waits 40 seconds (Codex gives a tool 60), then hands over a number for `check_order`.
+- **Never offered:** keys and secrets, changing a risk limit, arming a bot, committing a workflow, and anything that costs the user's AI money.
+- **The token is shown once.** Pairlens keeps its SHA-256 on the device (`pairlens:agents`, never synced). The agent keeps the token in its own settings as plain text, and the page says so.
+- **Try a change with a real client**, in the built app: `claude mcp add` with the line the page gives, then `claude mcp get pairlens`. The dev server in a browser has no door.
+
 ### Drawing live prices
 
 A board holds dozens of streams, so what one price costs is paid sixty times a second. On a computer without a graphics card Discovery drew 36 frames a second in 0.12 and 60 since. These rules made the difference:

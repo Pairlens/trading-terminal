@@ -7,6 +7,12 @@ import { Button } from '@pairlens/ui/components/ui/button'
 import { Checkbox } from '@pairlens/ui/components/ui/checkbox'
 import { cn } from '@pairlens/ui/lib/utils'
 import type { ReactNode } from 'react'
+import type {
+  AssistantCancel,
+  AssistantOrder,
+  AssistantOrderActions,
+  OrderOutcome,
+} from '@/lib/copilot/order-actions'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { OrderButton } from '@/components/terminal/order-button/order-button'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -52,35 +58,7 @@ import {
 // paused once the conversation has read the web (lib/copilot/outside-text).
 // ---------------------------------------------------------------------------
 
-export type CopilotOrderRequest = {
-  market: string
-  pair: string
-  side: 'buy' | 'sell'
-  type: 'market' | 'limit'
-  /** Base asset amount, on a perp too. Contracts on a prediction venue. */
-  size: number
-  price?: number | null
-  reason?: string | null
-}
-
-export type CopilotCancelRequest = {
-  orderId: string
-  market: string
-  pair: string
-}
-
-export type OrderOutcome = {
-  success: boolean
-  orderId?: string
-  error?: string
-}
-
-export type CopilotOrderActions = {
-  placeOrder: (
-    req: CopilotOrderRequest,
-    mode: 'paper' | 'live',
-  ) => Promise<OrderOutcome>
-  cancelOrder: (req: CopilotCancelRequest) => Promise<OrderOutcome>
+export type CopilotOrderActions = AssistantOrderActions & {
   /** The user's configured default trading mode (from settings). */
   tradingMode: 'paper' | 'live'
 }
@@ -113,13 +91,20 @@ export function CopilotPlaceOrderCard({
   proposalId,
   proposedAt,
   readOutside,
+  agent,
 }: {
-  order: CopilotOrderRequest
+  order: AssistantOrder
   /** Set by place_order for fresh proposals; absent on legacy history. */
   proposalId?: string
   proposedAt?: number
   /** The conversation had read the web by then. Not said counts as yes. */
   readOutside?: boolean
+  /**
+   * Asked by an agent from outside (`lib/agents`). It is held, always: nothing
+   * the user allowed the assistant covers it, and nothing on this card can. An
+   * order that was refused is over, because the agent has heard so by then.
+   */
+  agent?: { onDismiss: () => void }
 }) {
   const { t, i18n } = useTranslation()
   const actions = useCopilotOrderActions()
@@ -179,12 +164,14 @@ export function CopilotPlaceOrderCard({
     if (!actions || state !== 'idle') return false
     setOutcome(null)
     setState('placing')
-    track('trade_proposal_decided', {
-      decision: 'accepted',
-      mode: execMode,
-      auto_approved: opts?.auto ?? false,
-      grant_paused: paused[execMode],
-    })
+    if (!agent) {
+      track('trade_proposal_decided', {
+        decision: 'accepted',
+        mode: execMode,
+        auto_approved: opts?.auto ?? false,
+        grant_paused: paused[execMode],
+      })
+    }
     if (proposalId) markProposalExecuted(proposalId)
     if (opts?.grantConsent) {
       if (execMode === 'paper') setPaperAutoApprove(true)
@@ -200,7 +187,9 @@ export function CopilotPlaceOrderCard({
     // Refused by hand goes back to the button, with the reason under it: the
     // order never left, and most refusals are a thing you can fix. One that
     // went by itself is over either way.
-    if (opts?.auto || !result.success) setState(opts?.auto ? 'done' : 'idle')
+    if (opts?.auto || !result.success) {
+      setState(opts?.auto || agent ? 'done' : 'idle')
+    }
     return result.success
   }
 
@@ -209,7 +198,7 @@ export function CopilotPlaceOrderCard({
   // of that mode is there to take it.
   const autoRan = useRef(false)
   useEffect(() => {
-    if (autoRan.current || !actions || state !== 'idle') return
+    if (agent || autoRan.current || !actions || state !== 'idle') return
     if (!proposalId || !proposedAt) return
     if (Date.now() - proposedAt > PROPOSAL_FRESHNESS_MS) return
     if (wasProposalExecuted(proposalId)) return
@@ -370,7 +359,7 @@ export function CopilotPlaceOrderCard({
               {t('copilot.liveOrderWarning')}
             </p>
           )}
-          {paused[mode] ? (
+          {agent ? null : paused[mode] ? (
             <p className="mb-3 text-[13px] leading-snug text-pretty text-muted-foreground">
               {t('copilot.askPaused')}
             </p>
@@ -391,6 +380,10 @@ export function CopilotPlaceOrderCard({
               className="h-[46px] px-4 max-md:h-14 max-md:rounded-2xl max-md:px-[18px] max-md:text-base"
               disabled={state === 'placing'}
               onClick={() => {
+                if (agent) {
+                  agent.onDismiss()
+                  return
+                }
                 track('trade_proposal_decided', {
                   decision: 'rejected',
                   mode,
@@ -409,6 +402,7 @@ export function CopilotPlaceOrderCard({
               label={t('copilot.confirmMode', { mode: modeName })}
               tone={isLive ? order.side : 'paper'}
               holdMs={tradeHoldMs(isLive)}
+              alwaysHold={agent !== undefined}
               disabled={!actions}
               sentLabel={
                 isLive
@@ -417,7 +411,7 @@ export function CopilotPlaceOrderCard({
               }
               hint={t('terminal.trade.gestureAndMoney', {
                 gesture: t(
-                  gesture === 'hold'
+                  gesture === 'hold' || agent
                     ? 'copilot.holdToConfirm'
                     : 'copilot.clickToConfirm',
                 ),
@@ -469,8 +463,11 @@ function Fact({
 
 export function CopilotCancelOrderCard({
   cancel,
+  onDismiss,
 }: {
-  cancel: CopilotCancelRequest
+  cancel: AssistantCancel
+  /** What "keep it" does instead of saying so on the card. */
+  onDismiss?: () => void
 }) {
   const { t } = useTranslation()
   const actions = useCopilotOrderActions()
@@ -519,6 +516,10 @@ export function CopilotCancelOrderCard({
             className="h-[46px] px-4 max-md:h-14 max-md:rounded-2xl max-md:px-[18px] max-md:text-base"
             disabled={state === 'working'}
             onClick={() => {
+              if (onDismiss) {
+                onDismiss()
+                return
+              }
               setOutcome({ success: false, error: t('copilot.dismissed') })
               setState('done')
             }}

@@ -400,6 +400,7 @@
     "nav": {
       "profile": "Profilo",
       "ai": "Assistente",
+      "agents": "Agenti",
       "plugins": "Plugin",
       "cloudSync": "Sincronizzazione cloud",
       "notifications": "Notifiche",
@@ -9647,6 +9648,64 @@
       "none": "Ogni nota tiene il prezzo del suo momento, così dopo vedi se avevi ragione. Le note restano su questo dispositivo.",
       "foot": "Le note restano su questo dispositivo.",
       "noRoom": "Su questo dispositivo non c’è più spazio per tenerla"
+    }
+  },
+  "agents": {
+    "connected": "{{name}} è collegato",
+    "started": "{{name}} sta usando Pairlens",
+    "whatItMayDo": "Cosa può fare",
+    "app": {
+      "other": "Un altro agente"
+    },
+    "may": {
+      "look": "Leggere i mercati e il tuo schermo",
+      "lookDescription": "Prezzi, grafici, order book e notizie, e quello che hai aperto. Questo è sempre attivo.",
+      "accounts": "Leggere i tuoi conti",
+      "accountsDescription": "Saldi, posizioni, ordini aperti, i tuoi limiti di rischio e il tuo diario delle operazioni.",
+      "screen": "Lavorare sul tuo schermo",
+      "screenDescription": "Aprire grafici e pagine, aggiungere indicatori e linee, sistemare i pannelli e cambiare la tua watchlist.",
+      "build": "Costruire per te",
+      "buildDescription": "Scrivere indicatori e strategie e farne il backtest, e creare bot, workflow e avvisi. Un bot nuovo è in paper e spento, e l’agente può leggere i bot che hai già.",
+      "orders": "Chiederti ordini",
+      "ordersDescription": "Prepara un ordine o un annullamento, e tu tieni premuto il pulsante o dici di no."
+    },
+    "order": {
+      "asks": "{{name}} chiede il tuo OK",
+      "more_one": "{{count}} in più",
+      "more_other": "{{count}} in più",
+      "lookInPairlens": "Vuole inviare o annullare un ordine. Non parte nulla finché non tieni premuto il pulsante in Pairlens.",
+      "tooLate": "Questa richiesta è troppo vecchia. Lascia che l’agente chieda di nuovo."
+    },
+    "setup": {
+      "title": "Dai questo a {{name}}",
+      "terminal": "Incollalo in un terminale e premi Invio. La prossima sessione che avvii avrà Pairlens.",
+      "file": "Aggiungilo a <code>{{file}}</code>, poi riavvia {{name}}.",
+      "other": "Questi sono l’indirizzo e l’header che il tuo agente deve inviare. La maggior parte degli agenti li legge in questa forma.",
+      "copy": "Copia",
+      "waiting": "In attesa della sua prima chiamata",
+      "once": "Il token si vede solo questa volta, e il tuo agente lo conserva in chiaro nelle sue impostazioni. Chi ce l’ha può usare Pairlens su questo computer al posto di questo agente, quindi non lasciarlo in nulla che condividi."
+    },
+    "settings": {
+      "title": "Lascia che il tuo agente IA usi Pairlens",
+      "description": "Claude Code, Codex e altri agenti su questo computer possono leggere i mercati in tempo reale, disegnare sul tuo grafico e preparare ordini qui. Scegli tu cosa può fare ciascuno.",
+      "switch": "Fai entrare gli agenti",
+      "switchDescription": "Da spento, la porta è chiusa per tutti. Restano in questo elenco.",
+      "yours": "I tuoi agenti",
+      "neverUsed": "Non è ancora passato di qui",
+      "lastUsed": "Ultima visita {{when}}",
+      "connect": "Collega un agente",
+      "connectDescription": "Deve girare su questo computer, e Pairlens deve essere aperto.",
+      "connectName": "Collega {{name}}",
+      "name": "Come lo chiami?",
+      "setUpAgain": "Configuralo di nuovo",
+      "remove": "Rimuovi",
+      "removed": "{{name}} non può più usare Pairlens",
+      "undo": "Annulla",
+      "portTaken": "Un altro programma sta usando la porta {{port}}, quindi i tuoi agenti non possono entrare. Chiudi quel programma, oppure usa un’altra porta e configura di nuovo ogni agente.",
+      "otherPort": "Usa un’altra porta",
+      "broken": "Pairlens non è riuscito ad aprire la porta agli agenti. Riavvia l’app e riprova.",
+      "sayTitle": "Lui chiede. Decidi tu.",
+      "say": "Un agente non può mai inviare un ordine da solo. Chiede, e tu tieni premuto il pulsante o dici di no. I tuoi limiti di rischio valgono comunque, e non può vedere le tue chiavi. Quello che legge qui arriva all’azienda dietro la sua IA, come tutto il resto che gli mostri."
     }
   }
 }
