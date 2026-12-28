@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import type { Placed } from '@/components/research-page/blocks/plot'
+import { Say } from '@/components/research-page/names/say'
 
 /** A few words next to a point of a drawing. */
 export function NoteAt({
@@ -39,8 +40,12 @@ export function Notes({
     <ul className="rs-notes">
       {notes.map(({ title, text }) => (
         <li key={title}>
-          <b>{title}</b>
-          <p>{text}</p>
+          <b>
+            <Say size={null}>{title}</Say>
+          </b>
+          <p>
+            <Say>{text}</Say>
+          </p>
         </li>
       ))}
     </ul>

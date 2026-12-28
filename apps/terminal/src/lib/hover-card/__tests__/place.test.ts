@@ -2,7 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { CARD_WIDTH, standAt, standBeside, visiblePart } from '../place'
+import {
+  CARD_WIDTH,
+  standAt,
+  standBeside,
+  standByWord,
+  visiblePart,
+} from '../place'
 import type { Rect } from '../place'
 
 const column = (x: number, w: number): Rect => ({ x, y: 60, w, h: 800 })
@@ -108,4 +114,71 @@ test('a row half under the edge of its list counts by the half that shows', () =
   expect(visiblePart(row(480), scroller)).toMatchObject({ y: 480, h: 20 })
   expect(visiblePart(row(498), scroller)).toBeNull()
   expect(visiblePart(row(20), scroller)).toBeNull()
+})
+
+describe('next to a word', () => {
+  const window = { w: 1440, h: 900 }
+  const card = { w: 335, h: 440 }
+  const word = (x: number, y: number) => ({ x, y, w: 90, h: 18 })
+
+  test('under it, starting where the word starts', () => {
+    expect(standByWord([word(600, 200)], card, window)).toEqual({
+      x: 600,
+      y: 228,
+      at: 'under',
+    })
+  })
+
+  test('over it in the lower half', () => {
+    expect(standByWord([word(600, 700)], card, window)).toEqual({
+      x: 600,
+      y: 250,
+      at: 'over',
+    })
+  })
+
+  test('beside it when neither has the room, without covering it', () => {
+    const low = { w: 1440, h: 700 }
+    expect(standByWord([word(600, 340)], card, low)).toMatchObject({
+      x: 700,
+      at: 'right',
+    })
+    const { x, at } = standByWord([word(1200, 340)], card, low)
+    expect(at).toBe('left')
+    expect(x + card.w).toBe(1190)
+  })
+
+  test('a card that is taller than most asks for more room', () => {
+    const tall = { ...card, h: 575 }
+    expect(standByWord([word(600, 530)], card, window).at).toBe('over')
+    const { at, y } = standByWord([word(600, 530)], tall, window)
+    expect(at).toBe('right')
+    expect(y).toBeGreaterThanOrEqual(8)
+    expect(y + tall.h).toBeLessThanOrEqual(892)
+  })
+
+  test('chooses the same side while it is still filling', () => {
+    const empty = { ...card, h: 120 }
+    for (const y of [60, 300, 420, 480, 800])
+      expect(standByWord([word(600, y)], empty, window).at).toBe(
+        standByWord([word(600, y)], card, window).at,
+      )
+  })
+
+  test('a word at the end of a line keeps the card in the window', () => {
+    const { x } = standByWord([word(1340, 100)], card, window)
+    expect(x + card.w).toBe(1432)
+  })
+
+  test('a name over two lines has it under the second, over the first', () => {
+    const lines = [word(1200, 200), word(100, 220)]
+    expect(standByWord(lines, card, window)).toMatchObject({ x: 100, y: 248 })
+    const below = [word(1200, 700), word(100, 720)]
+    expect(standByWord(below, card, window)).toMatchObject({ y: 250 })
+  })
+
+  test('a window with no room at all still shows its beginning', () => {
+    const { y } = standByWord([word(10, 200)], card, { w: 360, h: 420 })
+    expect(y).toBe(8)
+  })
 })

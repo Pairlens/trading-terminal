@@ -10,11 +10,12 @@
  */
 import { buildBlock, membersOf, priceNow } from './build-report'
 import { readSoFar } from './draft'
+import { namedThings } from './names'
 import type { ResearchAsk } from './ask'
 import type { BlockReads } from './block-reads'
 import type { DraftBlock, DraftSoFar, Unfinished } from './draft'
 import type { Evidence } from './evidence'
-import type { ReportBlock, ResearchReport } from './report'
+import type { NamedThing, ReportBlock, ResearchReport } from './report'
 import type { Library } from './web'
 
 export type LiveDraft = {
@@ -57,6 +58,7 @@ export function followDraft({
   const sources = library.sources()
   const price = priceNow(ask, evidence.charts)
   let members = membersOf({ ask, evidence, library, around: [], now: 0 })
+  let named: Array<NamedThing> = []
 
   let text = ''
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -77,6 +79,7 @@ export function followDraft({
       report: {
         headline: said.headline,
         summary: said.summary,
+        named,
         blocks,
         checks: [],
         dates: [],
@@ -116,6 +119,7 @@ export function followDraft({
     const draft = await readSoFar(text)
     if (!draft || over || of !== version) return
     said = draft
+    if (draft.named.length > named.length) named = namedThings(draft.named)
     // One after the other: they stand in the order they were written in.
     for (let i = whole.length; i < draft.blocks.length; i++)
       drawing = drawing
@@ -154,6 +158,7 @@ export function followDraft({
       whole = []
       drawn = 0
       blocks = []
+      named = []
       tell(null)
     },
     end: () => {

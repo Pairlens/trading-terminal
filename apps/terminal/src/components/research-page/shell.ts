@@ -8,11 +8,15 @@
 import { createContext, useContext } from 'react'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 
+import type { AskInstrument } from '@/lib/research/ask'
+
 export type ResearchShell = {
   phone: boolean
   /** What a sheet covers. Null on a computer, where panels hang from words. */
   sheet: HTMLElement | null
   openChart: (ref: MarketRef) => void
+  /** A closer look at something a report names, where no pointer can rest. */
+  lookAt?: (one: AskInstrument) => void
   /** Another report, or the start with nothing. */
   open: (id: string | null) => void
 }

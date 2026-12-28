@@ -2984,7 +2984,12 @@
         "loss": "It makes a loss",
         "pricedAt": "Priced at",
         "yearlyProfit": "{{times}} times its yearly profit",
-        "expected": "Analysts expect"
+        "expected": "Analysts expect",
+        "business": "The business",
+        "growth": "Sales growth",
+        "kept": "Kept as profit",
+        "analysts": "Analysts",
+        "sayBuy": "{{buy}} of {{count}} say buy"
       },
       "perp": {
         "flow": {
@@ -9510,6 +9515,9 @@
       "said": "What they said",
       "page": "Page",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "Its price and its chart come from a broker. Connect one to see them here."
     }
   },
   "marketRead": {

@@ -2984,7 +2984,12 @@
         "loss": "Đang lỗ",
         "pricedAt": "Định giá",
         "yearlyProfit": "{{times}} lần lợi nhuận năm",
-        "expected": "Giới phân tích kỳ vọng"
+        "expected": "Giới phân tích kỳ vọng",
+        "business": "Việc kinh doanh",
+        "growth": "Tăng trưởng doanh số",
+        "kept": "Còn lại thành lợi nhuận",
+        "analysts": "Nhà phân tích",
+        "sayBuy": "{{buy}} trên {{count}} người khuyên mua"
       },
       "perp": {
         "flow": {
@@ -9505,6 +9510,9 @@
       "said": "Điều đã nói",
       "page": "Trang",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "Giá và biểu đồ đến từ một công ty môi giới. Hãy kết nối để xem tại đây."
     }
   },
   "marketRead": {

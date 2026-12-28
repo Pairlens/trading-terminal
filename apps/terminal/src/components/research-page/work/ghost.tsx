@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { Unfinished } from '@/lib/research/draft'
 import { vars } from '@/components/research-page/kit'
+import { MARK } from '@/components/research-page/names/say'
 import { Caret, Typed } from '@/components/research-page/work/typed'
 import { ghostName } from '@/components/research-page/work/words'
 
@@ -98,7 +99,12 @@ export function Ghost({ of }: { of: Unfinished }) {
       {lines.length > 0 ? (
         lines.map(({ text, title }, i) => (
           <p key={i} data-title={title || undefined}>
-            <Typed text={text} live caret={i === lines.length - 1} />
+            <Typed
+              text={text}
+              live
+              caret={i === lines.length - 1}
+              size={title ? null : MARK}
+            />
           </p>
         ))
       ) : (

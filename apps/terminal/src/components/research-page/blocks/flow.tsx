@@ -8,8 +8,9 @@ import type { AskInstrument } from '@/lib/research/ask'
 import type { FlowBlock, FlowSide } from '@/lib/research/report'
 import type { ResearchSource } from '@/lib/research/web'
 import { Cites, Column } from '@/components/research-page/kit'
-import { useResearchShell } from '@/components/research-page/shell'
-import { SymbolMark, memberBySymbol } from '@/components/research-page/thing'
+import { NameLink } from '@/components/research-page/names/say'
+import { useNames } from '@/components/research-page/names/use-names'
+import { SymbolMark } from '@/components/research-page/thing'
 
 type Pipe = { d: string; weight: number; paid: boolean }
 
@@ -70,13 +71,12 @@ export function FlowView({
   sources: ReadonlyArray<ResearchSource>
 }) {
   const { t } = useTranslation()
-  const { openChart } = useResearchShell()
+  const names = useNames()
   const { ref, pipes } = usePipes(block)
   const { title, note, centre, payers, suppliers, cited } = block
 
   const side = (nodes: FlowSide, name: 'payer' | 'supplier') =>
     nodes.map(({ name: who, symbol, note: what }) => {
-      const known = memberBySymbol(members, symbol)
       const inside = (
         <>
           <SymbolMark symbol={symbol} name={who} members={members} size={34} />
@@ -86,16 +86,11 @@ export function FlowView({
           </span>
         </>
       )
-      return known ? (
-        <button
-          key={who}
-          type="button"
-          className="rs-node"
-          data-side={name}
-          onClick={() => openChart(known.ref)}
-        >
+      const key = symbol?.toUpperCase() ?? ''
+      return names?.known.has(key) ? (
+        <NameLink key={who} of={key} className="rs-node" data-side={name}>
           {inside}
-        </button>
+        </NameLink>
       ) : (
         <div key={who} className="rs-node" data-side={name}>
           {inside}

@@ -124,3 +124,46 @@ export function visiblePart(row: Rect, scroller: Rect): Rect | null {
   const h = Math.min(bottom(row), bottom(scroller)) - y
   return h > 8 ? { ...row, y, h } : null
 }
+
+/** What most cards grow to, so that they do not change sides while they fill. */
+const FULL = 500
+
+export type ByWord = Pick<Rect, 'x' | 'y'> & {
+  /** Which side of the word it is on, so that it comes out of there. */
+  at: 'under' | 'over' | Side
+}
+
+/**
+ * Next to a word in a text, which has no column beside it to stand on: under
+ * it, over it when there is no room, and beside it in a window that has
+ * neither. `lines` are the word itself, one for each line it runs over.
+ */
+export function standByWord(
+  lines: ReadonlyArray<Rect>,
+  card: { w: number; h: number },
+  room: { w: number; h: number },
+): ByWord {
+  const edge = GAP - 2
+  const across = (x: number) => clamp(x, edge, room.w - card.w - edge)
+  const down = (y: number) =>
+    clamp(y, edge, Math.max(edge, room.h - card.h - edge))
+  const need = Math.max(FULL, card.h)
+  const [first] = lines
+  const last = lines[lines.length - 1]
+  const under = room.h - edge - bottom(last) - GAP
+  const over = first.y - GAP - edge
+  if (under >= need)
+    return { x: across(last.x), y: bottom(last) + GAP, at: 'under' }
+  if (over >= need)
+    return { x: across(first.x), y: first.y - GAP - card.h, at: 'over' }
+  const middle = down((first.y + bottom(last)) / 2 - card.h * FIRST)
+  const end = Math.max(...lines.map(right))
+  if (end + GAP + card.w + edge <= room.w)
+    return { x: end + GAP, y: middle, at: 'right' }
+  const start = Math.min(...lines.map(({ x }) => x))
+  if (start - GAP - card.w >= edge)
+    return { x: start - GAP - card.w, y: middle, at: 'left' }
+  return under >= over
+    ? { x: across(last.x), y: down(bottom(last) + GAP), at: 'under' }
+    : { x: across(first.x), y: down(first.y - GAP - card.h), at: 'over' }
+}

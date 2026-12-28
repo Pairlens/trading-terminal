@@ -15,6 +15,7 @@ import { FullScreenOverlay } from '../primitives/full-screen-overlay'
 import { IconButton } from '../primitives/phone-kit'
 import { useMobileResearchShell } from '../lib/use-research-shell'
 import { ResearchMoment, momentOf } from './research/moments'
+import { useNameSheet } from './research/name-sheet'
 import { SaveSheet } from './research/save-sheet'
 import type { MobileOverlay } from '../mobile-focus-context'
 import type { ResearchEntry } from '@/stores/research-store'
@@ -95,14 +96,14 @@ export default memo(function ResearchScreen({
 }) {
   const { t } = useTranslation()
   const [sheet, setSheet] = useState<HTMLElement | null>(null)
-  const shell = useMobileResearchShell(sheet, overlay)
+  const names = useNameSheet(useMobileResearchShell(sheet, overlay))
   const entry = useReport(overlay.report ?? null)
   const working = entry?.status === 'working'
   const written = entry?.status === 'done'
   useQuestionScreen(overlay, onClose)
 
   return (
-    <ResearchShellContext.Provider value={shell}>
+    <ResearchShellContext.Provider value={names.shell}>
       <FullScreenOverlay
         actions={entry && !working ? <ReportButtons entry={entry} /> : null}
         onBack={onClose}
@@ -118,6 +119,7 @@ export default memo(function ResearchScreen({
           {entry && working ? <WorkFoot entry={entry} /> : null}
         </div>
         <div ref={setSheet} />
+        {names.sheet}
       </FullScreenOverlay>
     </ResearchShellContext.Provider>
   )

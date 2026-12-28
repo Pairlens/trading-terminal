@@ -14,7 +14,8 @@
  * A row says what it opens with `data-peek`, and what takes the focus in it
  * with `data-peek-link` (the row itself can be both). `data-peek-block` is for
  * a row with a colour of its own: the card stands beside it instead of growing
- * out of it.
+ * out of it. `data-peek-word` is for a name in a text, which is no list: the
+ * card stands under it, and the arrows scroll the page as they always do.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -53,7 +54,7 @@ const linkIn = (row: HTMLElement): HTMLElement | null =>
 export function useRowHover(
   list: RefObject<HTMLElement | null>,
   /** Each time a card opens or goes to another row. */
-  onLook: () => void,
+  onLook?: () => void,
 ): {
   look: Look | null
   /** A pointer or the focus has been on the list. */
@@ -92,7 +93,7 @@ export function useRowHover(
       if (shown?.id === id && shown.keyboard === keyboard) return
       shown = { id, keyboard }
       setLook(shown)
-      latest.current()
+      latest.current?.()
     }
 
     const onPointer = (event: PointerEvent) => {
@@ -153,8 +154,13 @@ export function useRowHover(
         event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
       const id = step && idAt(event.target)
       if (!id || event.altKey || event.ctrlKey || event.metaKey) return
-      const all = [...element.querySelectorAll<HTMLElement>('[data-peek]')]
+      const all = [
+        ...element.querySelectorAll<HTMLElement>(
+          '[data-peek]:not([data-peek-word])',
+        ),
+      ]
       let at = all.findIndex((row) => row.dataset.peek === id)
+      if (at < 0) return
       let link: HTMLElement | null = null
       // What cannot be opened has nothing to put the focus on.
       while (!link && all[(at += step)]) link = linkIn(all[at])

@@ -7,6 +7,7 @@ import type { CasesBlock, QuotesBlock } from '@/lib/research/report'
 import type { ResearchSource } from '@/lib/research/web'
 import { dateText } from '@/lib/format-time'
 import { Cites, Column } from '@/components/research-page/kit'
+import { Say } from '@/components/research-page/names/say'
 
 export function QuotesView({
   block: { title, said },
@@ -47,14 +48,20 @@ export function CasesView({ block: { title, cases } }: { block: CasesBlock }) {
       <ul className="rs-cases">
         {cases.map(({ title: name, text, needs, sign }) => (
           <li key={name}>
-            <b>{name}</b>
-            <p>{text}</p>
+            <b>
+              <Say size={null}>{name}</Say>
+            </b>
+            <p>
+              <Say>{text}</Say>
+            </p>
             {needs.length > 0 ? (
               <div>
                 <small>{t('researchPage.block.needs')}</small>
                 <ul>
                   {needs.map((need) => (
-                    <li key={need}>{need}</li>
+                    <li key={need}>
+                      <Say>{need}</Say>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -62,7 +69,9 @@ export function CasesView({ block: { title, cases } }: { block: CasesBlock }) {
             {sign ? (
               <div data-sign="">
                 <small>{t('researchPage.block.sign')}</small>
-                <p>{sign}</p>
+                <p>
+                  <Say>{sign}</Say>
+                </p>
               </div>
             ) : null}
           </li>

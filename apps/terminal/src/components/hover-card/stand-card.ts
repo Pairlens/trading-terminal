@@ -8,13 +8,14 @@
  * frame it is first seen in, and because what moves is one element that is
  * told where to go, not a tree that is drawn again.
  */
-import type { Rect, Side } from '@/lib/hover-card/place'
+import type { ByWord, Rect, Side } from '@/lib/hover-card/place'
 import {
   CARD_RADIUS,
   CARD_WIDTH,
   GAP,
   standAt,
   standBeside,
+  standByWord,
   visiblePart,
 } from '@/lib/hover-card/place'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
@@ -38,10 +39,14 @@ export const rowOf = (list: HTMLElement, id: string): HTMLElement | null =>
 const EASE = 'cubic-bezier(0.2, 0.9, 0.2, 1)'
 const WINDOW_EDGE = 8
 
-function rectOf(element: Element): Rect {
-  const { left, top, width, height } = element.getBoundingClientRect()
-  return { x: left, y: top, w: width, h: height }
-}
+const toRect = ({ left, top, width, height }: DOMRect): Rect => ({
+  x: left,
+  y: top,
+  w: width,
+  h: height,
+})
+const rectOf = (element: Element): Rect =>
+  toRect(element.getBoundingClientRect())
 
 function put(element: HTMLElement, { x, y, w, h }: Partial<Rect>): void {
   const { style } = element
@@ -63,6 +68,22 @@ export function standCard(
   const row = element && visiblePart(rectOf(element), rectOf(list))
   if (!element || !row) return null
   const fresh = before?.id !== id
+
+  if ('peekWord' in element.dataset) {
+    const w = Math.min(CARD_WIDTH, window.innerWidth - 2 * WINDOW_EDGE)
+    put(card, { w })
+    const { x, y, at } = standByWord(
+      [...element.getClientRects()].map(toRect),
+      { w, h: card.offsetHeight },
+      { w: window.innerWidth, h: window.innerHeight },
+    )
+    put(card, { x, y })
+    standAlone(parts)
+    if (before && before.row !== element) unmark(before.row)
+    element.dataset.look = 'word'
+    if (fresh) comeOut(card, at)
+    return { row: element, id, top: y }
+  }
 
   const columns = [...document.querySelectorAll('.board-card')]
   const rects = columns.map(rectOf)
@@ -91,10 +112,7 @@ export function standCard(
         ? under
         : Math.max(WINDOW_EDGE, row.y - GAP - h)
     put(card, { y: top })
-    card.style.borderRadius = `${CARD_RADIUS}px`
-    for (const part of [parts.veil, parts.bridge, parts.above, parts.below]) {
-      part.hidden = true
-    }
+    standAlone(parts)
     mark('alone')
     if (!before) rise(card)
     return { row: element, id, top }
@@ -158,6 +176,12 @@ export function standCard(
   return { row: element, id, top }
 }
 
+/** Nothing it is joined to, and nothing it covers. */
+function standAlone({ card, veil, bridge, above, below }: CardParts): void {
+  card.style.borderRadius = `${CARD_RADIUS}px`
+  for (const part of [veil, bridge, above, below]) part.hidden = true
+}
+
 export function unmark(row: HTMLElement): void {
   delete row.dataset.look
 }
@@ -200,6 +224,24 @@ function grow(
 function rise(card: HTMLElement): void {
   if (prefersReducedMotion()) return
   card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 })
+}
+
+/** Out of the word it belongs to, whichever side of it that is. */
+function comeOut(card: HTMLElement, at: ByWord['at']): void {
+  if (prefersReducedMotion()) return
+  const from = {
+    under: '0 -8px',
+    over: '0 8px',
+    right: '-8px 0',
+    left: '8px 0',
+  }
+  card.animate(
+    [
+      { opacity: 0, translate: from[at] },
+      { opacity: 1, translate: '0 0' },
+    ],
+    { duration: 160, easing: EASE },
+  )
 }
 
 function move(card: HTMLElement, by: number): void {

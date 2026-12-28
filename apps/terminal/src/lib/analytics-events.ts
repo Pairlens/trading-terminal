@@ -19,6 +19,7 @@
 //   venue ids, theme ids, workflow step types) — they describe the product,
 //   not the person.
 
+import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { AgentApp } from '@/lib/agents/connected'
 import type { LockReason } from '@/lib/security/lock-config'
 import type {
@@ -304,6 +305,10 @@ export interface AnalyticsEvents {
   research_out_of_date: { by: 'day' | 'above' | 'below'; again: boolean }
   /** "Look again by itself" was turned on or off. */
   research_again_set: { on: boolean }
+  /** Something a report names was looked at closer (once per kind and visit) or
+   * opened on its chart. Tells whether names in a text are found at all, and
+   * which kinds need a better card. The kind of market, never which one. */
+  research_name_opened: { as: 'look' | 'chart'; kind: InstrumentClass }
   /**
    * A report was taken out of the terminal: as which file, all of it or the
    * figures of one block, and of which kind that block is. Tells which formats

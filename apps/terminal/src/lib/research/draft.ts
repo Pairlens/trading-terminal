@@ -437,9 +437,18 @@ const HEADLINE = 90
 const SUMMARY = 700
 const MOST_BLOCKS = 10
 
+/** Something it names that people trade. `is` is read in names.ts. */
+const named = z.object({
+  symbol: text(12),
+  name: text(60),
+  is: text(12).catch('stock'),
+})
+const MOST_NAMED = 30
+
 const document = z.object({
   headline: text(HEADLINE),
   summary: maybeText(SUMMARY),
+  named: listOf(named, MOST_NAMED),
   good: z
     .object({
       until: day.optional().catch(undefined),
@@ -512,6 +521,7 @@ export type Unfinished = {
 export type DraftSoFar = {
   headline: string
   summary: string
+  named: ReportDraft['named']
   /** The ones that are whole. What makes no sense is not among them. */
   blocks: Array<DraftBlock>
   writing: Unfinished | null
@@ -558,16 +568,23 @@ function unfinished(value: unknown): Unfinished | null {
 export async function readSoFar(answer: string): Promise<DraftSoFar | null> {
   const { value, state } = await parsePartialJson(jsonIn(answer))
   if (typeof value !== 'object' || value === null) return null
-  const { headline, summary, blocks } = value as Record<string, unknown>
+  const { headline, summary, blocks, ...rest } = value as Record<
+    string,
+    unknown
+  >
   const listed = Array.isArray(blocks) ? blocks.slice(0, MOST_BLOCKS) : []
-  // Whatever comes behind the list closes its last one.
-  const open =
-    state !== 'successful-parse' && Object.keys(value).at(-1) === 'blocks'
+  // Whatever comes behind a list closes its last one.
+  const writing = state === 'successful-parse' ? '' : Object.keys(value).at(-1)
+  const open = writing === 'blocks'
+  const names = Array.isArray(rest.named) ? rest.named : []
   const words = (one: unknown, characters: number) =>
     typeof one === 'string' ? asLine(one, characters) : ''
   return {
     headline: words(headline, HEADLINE),
     summary: words(summary, SUMMARY),
+    named: listOf(named, MOST_NAMED).parse(
+      writing === 'named' ? names.slice(0, -1) : names,
+    ),
     blocks: (open ? listed.slice(0, -1) : listed).flatMap((one) => {
       const read = block.safeParse(one)
       return read.success ? [read.data] : []

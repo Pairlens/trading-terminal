@@ -497,6 +497,14 @@ export type ReportAi = {
   effort: AiEffort | null
 }
 
+/** Something it names that people trade, as the writer called it. */
+export type NamedThing = {
+  /** The ticker it has in the US, or the letters of a coin. */
+  symbol: string
+  name: string
+  is: 'stock' | 'coin'
+}
+
 export type ReportBody = {
   /** The answer, in a few words. */
   headline: string
@@ -518,6 +526,8 @@ export type ReportBody = {
     claim: string
     text: string
   }>
+  /** What can be pressed in it. Not in the reports of 0.13.0 and before. */
+  named?: Array<NamedThing>
   /** Only when the model did not manage the blocks: the report as text. */
   plain?: string
 }

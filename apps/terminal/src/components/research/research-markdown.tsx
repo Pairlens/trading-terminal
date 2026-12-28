@@ -8,6 +8,7 @@ import { TrendingDown, TrendingUp } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 
+import { Say } from '../research-page/names/say'
 import { ResearchInlineCitation } from './research-inline-citation'
 import type { ReactNode } from 'react'
 import { useMarketRefOrNull } from '@/lib/market-ref/use-market-ref'
@@ -76,7 +77,7 @@ function colorizeText(text: string): ReactNode {
   for (const m of text.matchAll(COLORIZE_RE)) {
     hasMatch = true
     const idx = m.index
-    if (idx > last) parts.push(text.slice(last, idx))
+    if (idx > last) parts.push(<Say key={key++}>{text.slice(last, idx)}</Say>)
 
     if (m[1]) {
       // Dollar prices
@@ -114,8 +115,8 @@ function colorizeText(text: string): ReactNode {
     last = idx + m[0].length
   }
 
-  if (!hasMatch) return text
-  if (last < text.length) parts.push(text.slice(last))
+  if (!hasMatch) return <Say>{text}</Say>
+  if (last < text.length) parts.push(<Say key={key++}>{text.slice(last)}</Say>)
   return parts
 }
 
@@ -125,8 +126,8 @@ function colorize(children: ReactNode): ReactNode {
     if (isValidElement(child)) {
       // Never recurse into anchors — a ticker chip is itself a link, and
       // nested interactive elements are invalid HTML.
-      if (child.type === 'a') return child
       const props = child.props as Record<string, unknown>
+      if ('href' in props) return child
       if (props.children != null) {
         return cloneElement(child, {}, colorize(props.children as ReactNode))
       }

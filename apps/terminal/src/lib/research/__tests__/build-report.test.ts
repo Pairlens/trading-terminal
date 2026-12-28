@@ -214,6 +214,24 @@ describe('where to go from here', () => {
   })
 })
 
+test('what it names is written down as what it is', async () => {
+  const { report } = await build({
+    named: [
+      { symbol: 'CCL', name: 'Carnival', is: 'stock' },
+      { symbol: 'GLD', name: 'GLD', is: 'fund' },
+      { symbol: '$sol', name: 'Solana', is: 'coin' },
+      { symbol: 'XAU', name: 'Gold', is: 'commodity' },
+      { symbol: 'AIR.PA', name: 'Airbus', is: 'stock' },
+    ],
+    blocks: [{ kind: 'text', title: 'Why', text: 'Because.' }],
+  })
+  expect(report.named).toEqual([
+    { symbol: 'CCL', name: 'Carnival', is: 'stock' },
+    { symbol: 'GLD', name: 'GLD', is: 'stock' },
+    { symbol: 'SOL', name: 'Solana', is: 'coin' },
+  ])
+})
+
 test('a report as text has everything a question about it needs', async () => {
   const { report } = await build({
     ...claims({ from: PAGE }),

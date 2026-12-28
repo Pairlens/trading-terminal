@@ -2984,7 +2984,12 @@
         "loss": "Tiene pérdidas",
         "pricedAt": "Se paga a",
         "yearlyProfit": "{{times}} veces su beneficio anual",
-        "expected": "Los analistas esperan"
+        "expected": "Los analistas esperan",
+        "business": "El negocio",
+        "growth": "Crecimiento de ventas",
+        "kept": "Le queda de beneficio",
+        "analysts": "Analistas",
+        "sayBuy": "{{buy}} de {{count}} recomiendan comprar"
       },
       "perp": {
         "flow": {
@@ -9505,6 +9510,9 @@
       "said": "Lo que dijo",
       "page": "Página",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "El precio y el gráfico vienen de un bróker. Conecta uno para verlos aquí."
     }
   },
   "marketRead": {

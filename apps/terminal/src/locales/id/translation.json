@@ -2984,7 +2984,12 @@
         "loss": "Merugi",
         "pricedAt": "Dihargai",
         "yearlyProfit": "{{times}} kali laba tahunannya",
-        "expected": "Analis memperkirakan"
+        "expected": "Analis memperkirakan",
+        "business": "Bisnisnya",
+        "growth": "Pertumbuhan penjualan",
+        "kept": "Tersisa sebagai laba",
+        "analysts": "Analis",
+        "sayBuy": "{{buy}} dari {{count}} menyarankan beli"
       },
       "perp": {
         "flow": {
@@ -9505,6 +9510,9 @@
       "said": "Yang dikatakan",
       "page": "Halaman",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "Harga dan chart-nya berasal dari broker. Hubungkan satu untuk melihatnya di sini."
     }
   },
   "marketRead": {

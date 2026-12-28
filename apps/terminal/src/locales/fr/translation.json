@@ -2984,7 +2984,12 @@
         "loss": "En perte",
         "pricedAt": "Valorisé à",
         "yearlyProfit": "{{times}} fois son bénéfice annuel",
-        "expected": "Les analystes visent"
+        "expected": "Les analystes visent",
+        "business": "L’activité",
+        "growth": "Croissance des ventes",
+        "kept": "Reste en bénéfice",
+        "analysts": "Analystes",
+        "sayBuy": "{{buy}} sur {{count}} conseillent l’achat"
       },
       "perp": {
         "flow": {
@@ -9505,6 +9510,9 @@
       "said": "Ce qui a été dit",
       "page": "Page",
       "csv": "CSV"
+    },
+    "names": {
+      "noBroker": "Le cours et le graphique viennent d’un courtier. Connectez-en un pour les voir ici."
     }
   },
   "marketRead": {

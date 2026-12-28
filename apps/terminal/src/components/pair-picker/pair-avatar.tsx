@@ -74,7 +74,7 @@ export function PairAvatar({
   const showLogo = logoUrl && !imgError
 
   return (
-    <div
+    <span
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-full font-semibold',
         SIZE_CLASSES[size],
@@ -94,7 +94,7 @@ export function PairAvatar({
       ) : (
         ticker.slice(0, 3)
       )}
-    </div>
+    </span>
   )
 }
 
@@ -397,7 +397,7 @@ export function PredictionAvatar({
   const showImage = Boolean(imageUrl) && !imgError
 
   return (
-    <div
+    <span
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-md',
         SIZE_CLASSES[size],
@@ -418,6 +418,6 @@ export function PredictionAvatar({
       ) : (
         <Vote />
       )}
-    </div>
+    </span>
   )
 }
