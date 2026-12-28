@@ -17,7 +17,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from 'react'
 
-export type How = 'drag' | 'handles' | 'button'
+export type How = 'drag' | 'handles'
 
 const PLACES = 'abcdef'
 /** `--ease-settle` and `--ease-drop`. A script cannot name a variable here. */
@@ -433,11 +433,6 @@ export function useMovingTiles({
     /** Which tile is in each place. */
     order,
     tile,
-    /** Swaps two places for somebody who only wants to watch. */
-    swap: (a: number, b: number) => {
-      setHeld(null)
-      exchange(a, b, 'button')
-    },
     board: {
       ref: board,
       'data-moving': drag.on ? ('' as const) : undefined,
