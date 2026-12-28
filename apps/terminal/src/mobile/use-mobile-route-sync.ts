@@ -211,9 +211,11 @@ export function useMobileRouteSync(): void {
     const goCanonical = () => navigate({ to: canonicalPath, replace: true })
 
     if (pathname === '/') {
-      // The seed claims no history entry (see `setActiveTab`), so the order
-      // here is free: the replace consumes `/` and back leaves the app, which
-      // is what back from an app's opening screen does.
+      // A start at `/` is on Discover already (`opensOn` in the root); this is
+      // for coming back to it. The seed claims no history entry (see
+      // `setActiveTab`), so the order here is free: the replace consumes `/`
+      // and back leaves the app, which is what back from an app's opening
+      // screen does.
       setActiveTab('discover')
       void goCanonical()
       return

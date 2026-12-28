@@ -16,29 +16,10 @@ import { cn } from '@pairlens/ui'
 import { isTokenAddress } from '@pairlens/shared/market-ref'
 import { InstallStrip, useInstallBanner } from '../install/install-banner'
 import { MobileTabBar } from '../primitives/mobile-tab-bar'
-import type { CSSProperties } from 'react'
+import { GhostPlot } from './ghost-plot'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import { assetClassIcon } from '@/lib/asset-class/icons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
-
-/** Body heights, as shares of the plot, and where each one stands. */
-const CANDLES = [
-  [18, 30],
-  [12, 41],
-  [22, 38],
-  [9, 52],
-  [15, 47],
-  [26, 34],
-  [11, 30],
-  [19, 22],
-  [8, 33],
-  [24, 28],
-  [13, 45],
-  [17, 50],
-  [28, 42],
-  [10, 60],
-  [14, 56],
-] as const
 
 const STAY = () => {}
 
@@ -90,20 +71,7 @@ export const StageGhost = memo(function StageGhost({
       <div className="pl-ghost">
         <div className="pl-ghost-price" />
         <div className="pl-ghost-line" />
-        <div className="pl-ghost-plot">
-          {CANDLES.map(([body, from], i) => (
-            <i
-              key={i}
-              style={
-                {
-                  '--body': `${body}%`,
-                  '--from': `${from}%`,
-                  '--i': i,
-                } as CSSProperties
-              }
-            />
-          ))}
-        </div>
+        <GhostPlot />
       </div>
       <MobileTabBar active="chart" onChange={STAY} />
     </div>

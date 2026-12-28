@@ -8,28 +8,27 @@ import { Messages } from '@/components/messages/messages'
 import { MessageNews } from '@/components/messages/news'
 import { IdleGuard } from '@/components/idle-guard'
 import { ShortcutHintListener } from '@/components/shortcut-hints'
-import { DesktopShell } from '@/components/chrome/desktop-shell'
 import { NavShortcuts } from '@/components/chrome/nav-shortcuts'
 import { BillingStateSync } from '@/components/billing/billing-state-sync'
 import { AssistantProvider } from '@/lib/assistant-core/assistant-provider'
-import { AssistantDock } from '@/components/assistant-dock/assistant-dock'
 import { IdeaWatcher } from '@/components/assistant-memory/idea-watcher'
-import { ResearchHost } from '@/components/research-page/research-host'
 import { WebPanelHost } from '@/components/web-panel/web-panel-host'
 import { MandatoryUpdateHost } from '@/components/updates/mandatory-update-host'
 import { TradingGateHost } from '@/components/trading-gate/trading-gate'
 import { FirstRunCard } from '@/components/first-run/first-run-card'
+import { desktopPage } from '@/lib/desktop-page'
+import { lazyChunk } from '@/lib/lazy-chunk'
 import { PairlensProvider } from '@/lib/pairlens-provider'
 import { MarketDataProvider } from '@/lib/market-data-provider'
 import { GeoRestrictionDialog } from '@/components/geo-restriction-dialog'
 import { GrowthPromptHost } from '@/components/growth/growth-dialog'
 import { AiSetupDialogHost } from '@/components/ai/ai-connect-dialog'
-import { lazyChunk } from '@/lib/lazy-chunk'
 import { closeSplashScreen, isHosted, isStandalone } from '@/lib/platform'
 import { DesktopMenuBridge } from '@/components/desktop-menu-bridge'
 import { OmniSearchProvider } from '@/components/omni-search/omni-search-provider'
 import { WatchlistsProvider } from '@/lib/watchlists-provider'
 import { startVaultBootstrap } from '@/lib/security/vault/vault-bootstrap'
+import { useSettled } from '@/hooks/use-settled'
 import { ThemePluginContext, useThemePlugin } from '@/hooks/use-theme-plugin'
 import {
   PerformanceModeContext,
@@ -50,6 +49,26 @@ const AgentHost = lazyChunk(() =>
   })),
 )
 
+// The phone's own shell comes with `@/mobile`; this is the other one. Each
+// device loads the one it draws.
+const DesktopShell = desktopPage(() =>
+  import('@/components/chrome/desktop-shell').then((m) => ({
+    default: m.DesktopShell,
+  })),
+)
+// Two things that nobody waits for at the start, and that bring the whole
+// assistant with them.
+const AssistantDock = lazyChunk(() =>
+  import('@/components/assistant-dock/assistant-dock').then((m) => ({
+    default: m.AssistantDock,
+  })),
+)
+const ResearchHost = lazyChunk(() =>
+  import('@/components/research-page/research-host').then((m) => ({
+    default: m.ResearchHost,
+  })),
+)
+
 // No onboarding redirect: anyone can open the terminal and explore it. What
 // used to be mandatory moved to the two things that guard money (a declared
 // country and the acknowledgments), asked by the "Before you trade" gate at
@@ -67,11 +86,6 @@ export const Route = createFileRoute('/_terminal')({
  * terminal four times over. `__tests__/shell-renders.test.ts` holds that down.
  */
 function TerminalLayout() {
-  // Close splash screen once the terminal shell renders
-  useEffect(() => {
-    closeSplashScreen()
-  }, [])
-
   // Read the vault record and, if a sibling window already holds the data key,
   // ask for it. A window opened after another one unlocked has no other way to
   // learn the key exists — the announcement it would have followed was
@@ -119,7 +133,7 @@ function TerminalLayout() {
                     reads that union from up here. It is also what lets one
                     conversation survive every navigation. */}
                 <AssistantProvider>
-                  <ResearchHost />
+                  <LaterResearchHost />
                   <WebPanelHost />
                   {isStandalone && (
                     <Suspense>
@@ -132,22 +146,27 @@ function TerminalLayout() {
                     all survive the swap. `useViewportMode` is correct on the
                     FIRST render (see mobile/use-viewport-mode.ts), so no
                     desktop frame is ever painted on a phone. */}
-                  {viewport === 'mobile' ? (
-                    <Suspense
-                      fallback={<div className="h-svh w-full bg-background" />}
-                    >
+                  <Suspense
+                    fallback={<div className="h-svh w-full bg-background" />}
+                  >
+                    {viewport === 'mobile' ? (
                       <MobileTerminalRoot />
-                    </Suspense>
-                  ) : (
-                    <DesktopShell>
-                      <Outlet />
-                    </DesktopShell>
-                  )}
+                    ) : (
+                      <DesktopShell>
+                        <Outlet />
+                      </DesktopShell>
+                    )}
+                    <ShellIsUp />
+                  </Suspense>
                   {/* Outside the content area on both shells. On a phone the
                     dock renders nothing: there is no room for a floating
                     window, and the Co-pilot tab already mounts the same
                     conversation. */}
-                  {viewport !== 'mobile' && <AssistantDock />}
+                  {viewport !== 'mobile' && (
+                    <Suspense fallback={null}>
+                      <AssistantDock />
+                    </Suspense>
+                  )}
                 </AssistantProvider>
               </OmniSearchProvider>
             </WatchlistsProvider>
@@ -156,6 +175,23 @@ function TerminalLayout() {
       </PairlensProvider>
     </PerformanceModeContext.Provider>
   )
+}
+
+/** Behind the first screen and its prices: nobody opened Pairlens for it. */
+function LaterResearchHost() {
+  return useSettled() ? (
+    <Suspense fallback={null}>
+      <ResearchHost />
+    </Suspense>
+  ) : null
+}
+
+/** Beside the shell, so that it waits for the shell's code like the shell. */
+function ShellIsUp() {
+  useEffect(() => {
+    closeSplashScreen()
+  }, [])
+  return null
 }
 
 function ThemePluginBridge({ children }: { children: ReactNode }) {

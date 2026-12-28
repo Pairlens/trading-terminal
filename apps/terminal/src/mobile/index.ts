@@ -14,13 +14,18 @@
  * phone terminal, and `useViewportMode` — the gate — has to stay static so the
  * branch is decided on the first render rather than after a chunk arrives.
  */
-import { lazyChunk } from '@/lib/lazy-chunk'
+import { lazyChunk, quietImport } from '@/lib/lazy-chunk'
 
-export const MobileTerminalRoot = lazyChunk(() =>
-  import('./mobile-terminal-root').then((m) => ({
-    default: m.MobileTerminalRoot,
-  })),
-)
+export const MobileTerminalRoot = lazyChunk(async () => {
+  // The app opens on Discover, so its page is part of the first screen and not
+  // something to wait for once the shell stands. Both files are asked for at
+  // the same moment.
+  const atDiscover = window.location.pathname === '/'
+  if (atDiscover) void quietImport(() => import('./panels/discover-panel'))
+  const root = await import('./mobile-terminal-root')
+  if (atDiscover) await root.bringDiscover()
+  return { default: root.MobileTerminalRoot }
+})
 
 export { useViewportMode } from './use-viewport-mode'
 export type { ViewportMode } from './use-viewport-mode'

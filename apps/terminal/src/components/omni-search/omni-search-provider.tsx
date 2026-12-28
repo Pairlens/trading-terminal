@@ -1,10 +1,28 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { createContext, useContext, useMemo, useState } from 'react'
+import {
+  Suspense,
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 
-import { OmniSearchPalette } from './omni-search-palette'
 import type { ShortcutDefinition } from '@/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts'
+import { useSettled } from '@/hooks/use-settled'
+import { lazyChunk, preloadChunk } from '@/lib/lazy-chunk'
+
+/**
+ * It searches everything, so it brings a bit of everything along. Not part of
+ * the start for that reason: it is fetched once the terminal has settled.
+ */
+const OmniSearchPalette = lazyChunk(() =>
+  import('./omni-search-palette').then((m) => ({
+    default: m.OmniSearchPalette,
+  })),
+)
 
 /** Not whether it is open: every top bar reads this, and would render for it. */
 type OmniSearchContextValue = {
@@ -20,6 +38,16 @@ export function OmniSearchProvider({
   children: React.ReactNode
 }) {
   const [isOpen, setIsOpen] = useState(false)
+  // Ahead of the first ⌘K, so that it opens at once. A phone has no key for it.
+  const settled = useSettled()
+  const [here, setHere] = useState(false)
+  if (isOpen && !here) setHere(true)
+  useEffect(() => {
+    if (!settled || document.documentElement.dataset.viewport === 'mobile') {
+      return
+    }
+    void preloadChunk(OmniSearchPalette).then(() => setHere(true))
+  }, [settled])
 
   const value = useMemo<OmniSearchContextValue>(
     () => ({ open: () => setIsOpen(true), close: () => setIsOpen(false) }),
@@ -43,7 +71,11 @@ export function OmniSearchProvider({
   return (
     <OmniSearchContext.Provider value={value}>
       {children}
-      <OmniSearchPalette open={isOpen} onOpenChange={setIsOpen} />
+      {here ? (
+        <Suspense fallback={null}>
+          <OmniSearchPalette open={isOpen} onOpenChange={setIsOpen} />
+        </Suspense>
+      ) : null}
     </OmniSearchContext.Provider>
   )
 }

@@ -14,9 +14,10 @@
  * is the only venue asked.
  *
  * A venue returns a hundred events and the cards differ in height, which is the
- * shape a virtualizer is worst at. They are all mounted, and the browser is
- * told to leave the ones out of view alone (`.pl-far`): scrolling them cost
- * Safari half its frames.
+ * shape a virtualizer is worst at. They are all mounted, but not at once: the
+ * screen opens on the first few and the rest follow when it stands
+ * (`useFillingIn`). The browser is told to leave the ones out of view alone
+ * (`.pl-far`): scrolling them cost Safari half its frames.
  */
 import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,6 +27,7 @@ import { FullScreenOverlay } from '../primitives/full-screen-overlay'
 import { Picks } from '../primitives/phone-kit'
 import { ScreenNote } from '../primitives/screen-note'
 import { PredictionEventCard } from '../panels/prediction-event-card'
+import { useFillingIn } from '../lib/use-filling-in'
 import { useOpenPredictionOutcome } from '../lib/use-open-prediction-outcome'
 import {
   categoriesOf,
@@ -101,9 +103,9 @@ export default memo(function EventsScreen({
         : onBoard.filter((row) => row.event.category === subject),
     [onBoard, subject],
   )
-  // A hundred cards are drawn in between frames: the screen opens on the first
-  // few, and a refresh does not stop a finger that is scrolling.
-  const drawn = useDeferredValue(rows, rows.slice(0, FIRST))
+  // Drawn in between frames, so a refresh does not stop a finger that scrolls.
+  const drawn = useDeferredValue(rows)
+  const shown = useFillingIn(drawn.length, FIRST)
   const unreachable = desktopOnlyLabels(
     venue === ALL ? data : data?.filter((v) => v.market === venue),
   )
@@ -175,7 +177,7 @@ export default memo(function EventsScreen({
           <ScreenNote body={t('events.tryLater')} title={t('events.failed')} />
         ) : rows.length > 0 ? (
           <>
-            {drawn.map((row) => (
+            {drawn.slice(0, shown).map((row) => (
               <PredictionEventCard
                 key={`${row.market}:${row.event.id}`}
                 onOpenEvent={openEvent}
