@@ -33,6 +33,7 @@
 // finding out one round at a time.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { normalizePath } from 'vite'
 import type { Plugin } from 'vite'
 
 type ModuleInfo = {
@@ -57,21 +58,22 @@ export type StartFiles = {
 }
 type Context = { getModuleInfo: (id: string) => ModuleInfo | null }
 
-const SRC = join(import.meta.dirname, '..', 'src')
+/** Written the way Vite names a module: with `/`, on Windows too. */
+const inSrc = (path: string) =>
+  normalizePath(join(import.meta.dirname, '..', 'src', path))
 export const START_FILES = join(
   import.meta.dirname,
   '..',
   'dist/start-files.json',
 )
 /** A route's own code, which the router splits off from its address. */
-const page = (route: string) =>
-  join(SRC, 'routes', `${route}.tsx?tsr-split=component`)
+const page = (route: string) => inSrc(`routes/${route}.tsx?tsr-split=component`)
 
 const TERMINAL = [page('_terminal')]
 /** The shell, and the page the app opens on. */
 const PHONE = [
-  join(SRC, 'mobile/mobile-terminal-root.tsx'),
-  join(SRC, 'mobile/panels/discover-panel.tsx'),
+  inSrc('mobile/mobile-terminal-root.tsx'),
+  inSrc('mobile/panels/discover-panel.tsx'),
 ]
 /** Pages of their own, next to the terminal and not in it. */
 const OTHER_PAGES = [
