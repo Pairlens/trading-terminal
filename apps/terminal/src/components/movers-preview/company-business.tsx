@@ -12,8 +12,8 @@ import {
 
 /**
  * How its sales go, what is left of them, and what analysts make of it. Not
- * what they come to: the source calls everything dollars, also what TSMC
- * reports in its own currency.
+ * what they come to: that is in the money the company reports in, so TSMC's
+ * cannot be read beside a price in dollars.
  */
 export function Business({ facts }: { facts: CompanyFundamentals }) {
   const { t } = useTranslation()

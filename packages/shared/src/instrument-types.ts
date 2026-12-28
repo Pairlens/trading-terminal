@@ -730,6 +730,14 @@ export type CompanyAnalystRatings = {
   strongSell: number | null
 }
 
+/** What a company says it took in and earned, in the money it reports in. */
+export type ReportedFigures = {
+  /** ISO 4217, and never the `currency` of the company it belongs to. */
+  currency: string
+  revenueTtm: number | null
+  ebitda: number | null
+}
+
 /**
  * One listed company as its fundamentals provider describes it.
  *
@@ -748,7 +756,10 @@ export type CompanyFundamentals = {
   exchange: string | null
   sector: string | null
   industry: string | null
-  /** Reporting currency of every money figure below, ISO 4217. */
+  /**
+   * What the share trades in, ISO 4217, and the money of every figure below
+   * except `reported`.
+   */
   currency: string | null
 
   // Valuation
@@ -758,8 +769,17 @@ export type CompanyFundamentals = {
   forwardPe: number | null
   pegRatio: number | null
   epsTtm: number | null
+  /** Null when it is not in `currency`: see `reported`. */
   ebitda: number | null
+  /** Null when it is not in `currency`: see `reported`. */
   revenueTtm: number | null
+  /**
+   * Set when a company keeps its books in other money than its share trades
+   * in: TSMC trades in New York in US dollars and reports Taiwan dollars. Then
+   * its size is here, in the money it reports, and not above, where a reader
+   * would take it for `currency`.
+   */
+  reported?: ReportedFigures
 
   // Growth, year over year on the most recently reported quarter
   revenueGrowthYoy: number | null

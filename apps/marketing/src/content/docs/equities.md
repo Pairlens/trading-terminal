@@ -205,6 +205,10 @@ days out changes what every other number is worth. Then valuation (market cap,
 P/E, PEG, EPS, revenue), growth against the same quarter last year, margins,
 context (dividend yield, beta, the 52-week range) and analyst ratings.
 
+Revenue and EBITDA are in the currency the company reports in. For most US
+listings that is dollars. TSMC reports in Taiwan dollars, so its revenue reads
+NT$4.94T while its market cap, share price and EPS stay in US dollars.
+
 If you have not met these before, two are worth knowing:
 
 **P/E ratio** is the share price divided by earnings per share. Roughly, how many
