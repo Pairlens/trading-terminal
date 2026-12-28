@@ -33,6 +33,7 @@ import {
   usePredictionEvents,
   usePredictionVenues,
 } from '@/hooks/use-prediction-events'
+import { useSilentVenueMessage } from '@/hooks/use-silent-venue-message'
 import { collectOddsMovers, formatMovePoints } from '@/lib/predictions/movers'
 import { useDiscoveryCategory } from '@/lib/predictions/discovery-filter-store'
 import { usePredictionSelect } from '@/lib/predictions/navigate'
@@ -51,6 +52,7 @@ export function OddsMoversPane() {
     query: '',
     category: null,
   })
+  useSilentVenueMessage(data)
 
   const { rows, venuesWithoutChange } = useMemo(
     () => collectOddsMovers(data, { category, limit: MAX_ROWS }),

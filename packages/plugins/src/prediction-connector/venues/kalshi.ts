@@ -222,6 +222,10 @@ export const kalshiMarketConnectorManifest: PluginManifest =
  * order inside a category is the venue's, and the rounds are ordered by the
  * venue's own `recent_volume`, so the biggest markets still lead.
  *
+ * Only open events are asked for. A category Kalshi has stopped filling answers
+ * with its archive otherwise: on 2026-12-27 Health was COVID questions from 2021
+ * and Transportation was freight rates from 2022, 25 of the board's 100 events.
+ *
  * Cost: one request per category, fired together against ccxt's 200 ms
  * throttle, roughly 600 KB and 4 seconds against 1.2 MB and 26.
  */
@@ -291,6 +295,7 @@ export async function browseKalshiEvents(
         const response = await search.call(exchange, {
           page_size: pageSize,
           category,
+          status: 'open',
         })
         return asList(response['current_page'])
       } catch (err) {
@@ -319,20 +324,29 @@ export async function browseKalshiEvents(
  * puts sixteen chips on the rail, and ordering each round by the venue's own
  * `recent_volume` is what keeps the top of the board honest.
  *
- * Exported for the test that pins both properties.
+ * An event is taken once. Kalshi lists one under several categories (SpaceX
+ * launches are in Companies, Financials and Science and Technology), and a
+ * category whose turn falls on a taken event gives its next one instead.
+ *
+ * Exported for the test that pins these properties.
  */
 export function interleavePages(
   pages: Array<Array<Record<string, unknown>>>,
   limit: number,
 ): Array<Record<string, unknown>> {
   const out: Array<Record<string, unknown>> = []
-  const depth = Math.max(0, ...pages.map((page) => page.length))
-  for (let rank = 0; rank < depth && out.length < limit; rank++) {
+  const taken = new Set<unknown>()
+  const isNew = (entry: Record<string, unknown>) =>
+    !taken.has(entry['event_ticker'])
+  while (out.length < limit) {
     const round: Array<Record<string, unknown>> = []
     for (const page of pages) {
-      const entry = page[rank]
-      if (entry) round.push(entry)
+      const entry = page.find(isNew)
+      if (!entry) continue
+      taken.add(entry['event_ticker'])
+      round.push(entry)
     }
+    if (round.length === 0) break
     round.sort((a, b) => recentVolume(b) - recentVolume(a))
     for (const entry of round) {
       if (out.length >= limit) break

@@ -22,9 +22,10 @@
  *
  * Same react-query entry as the events screen (`usePredictionEvents` keys on
  * the venue set, the query and the category), so opening "All events" from
- * here is a cache read, not a second fan-out.
+ * here is a cache read, not a second fan-out. For the same reason it does not
+ * ask for fewer: Polymarket sends a hundred events whatever the number is.
  */
-import { memo, useCallback } from 'react'
+import { memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useMobileActions } from '../mobile-focus-context'
@@ -49,12 +50,6 @@ import { formatProbability } from '@/lib/predictions/odds-lines'
 /** As many as the featured pairs. */
 const PREVIEW_COUNT = 5
 
-/**
- * Asked for more than is shown: resolved events and rows no venue can price
- * are dropped after the fetch, and a short answer would leave the block short.
- */
-const PREVIEW_FETCH = 12
-
 export const PredictionMarketsSection = memo(
   function PredictionMarketsSection() {
     const { t } = useTranslation()
@@ -65,8 +60,11 @@ export const PredictionMarketsSection = memo(
       venues,
       query: '',
       category: null,
-      limit: PREVIEW_FETCH,
     })
+    const rows = useMemo(
+      () => mergePredictionEvents(data, PREVIEW_COUNT),
+      [data],
+    )
 
     const openEvents = useCallback(
       () => pushOverlay({ kind: 'events' }),
@@ -87,7 +85,6 @@ export const PredictionMarketsSection = memo(
     // cannot short-circuit the query hook above it.
     if (venues.length === 0) return null
 
-    const rows = mergePredictionEvents(data, PREVIEW_COUNT)
     const unreachable = desktopOnlyLabels(data)
 
     // Nothing to say and nothing to explain: no heading either. An empty

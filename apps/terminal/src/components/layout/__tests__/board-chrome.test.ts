@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Two invariants of the workspace board, kept honest by reading the source.
+ * Three invariants of the workspace board, kept honest by reading the source.
  *
  * A pane no longer sits on the app ground. Its column is one `--card` surface,
  * so a pane that pins a header with `bg-background` paints a band of the wrong
@@ -14,6 +14,12 @@
  * table gridline at this density. It lives in one custom property, and the
  * utilities that reference it fail SILENTLY if it goes away: an undefined
  * custom property paints nothing, so the rules just vanish.
+ *
+ * A row that lights up is wider than what is written in it: it reaches into
+ * the column's inset on both sides. The board leaves room for that, and a pane
+ * whose root cuts itself off takes the room away again, which leaves the row
+ * with square corners. That shows only under the pointer, and on the right a
+ * scrollbar can hide it.
  *
  * If you are here because this failed: fix the class (`bg-card`), or, if the
  * element genuinely belongs on the app ground rather than on a board column,
@@ -107,6 +113,40 @@ describe('workspace board chrome', () => {
       }
     }
 
+    expect(offenders).toEqual([])
+  })
+
+  test('a pane with rows that reach into the inset does not cut them off', () => {
+    const css = readFileSync(
+      join(SRC, 'components', 'layout', 'board', 'board.css'),
+      'utf8',
+    )
+    const room = Number(/--pane-bleed: (\d+)px/.exec(css)?.[1])
+    const offenders: Array<string> = []
+    let reaching = 0
+
+    for (const file of files.filter((name) => name.endsWith('-pane.tsx'))) {
+      const rel = relative(SRC, file).split(sep).join('/')
+      const classes = [...readFileSync(file, 'utf8').matchAll(CLASS_ATTR)].map(
+        ([, value]) => value,
+      )
+      // The list that scrolls is as wide as its rows, in steps of 4px.
+      const reach = classes
+        .filter((value) => /\boverflow-(?:y-)?auto\b/.test(value))
+        .map(
+          (value) => Number(/(?:^|\s)-mx-([\d.]+)/.exec(value)?.[1] ?? 0) * 4,
+        )
+      const furthest = Math.max(0, ...reach)
+      if (furthest === 0) continue
+      reaching += 1
+      if (furthest > room) offenders.push(`${rel}: ${furthest}px of ${room}px`)
+      for (const value of classes) {
+        if (/\bh-full\b.*\bflex-col\b.*\boverflow-hidden\b/.test(value))
+          offenders.push(`${rel}: ${value.trim()}`)
+      }
+    }
+
+    expect(reaching).toBeGreaterThan(5)
     expect(offenders).toEqual([])
   })
 

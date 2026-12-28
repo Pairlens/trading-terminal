@@ -61,6 +61,46 @@ export function rememberShortSlugs(exchange: object): void {
   }
 }
 
+type HttpStatusCheck = (
+  code: number,
+  reason: string,
+  url: string,
+  method: string,
+  body: string,
+) => void
+
+/** The page a provider, a proxy or a login wall puts where the data was. */
+const WEB_PAGE = /^\s*<(?:!doctype|html)/i
+
+/**
+ * Says no where ccxt says nothing.
+ *
+ * ccxt has an error for the statuses it knows. Any other refusal, and a web
+ * page sent in place of the data, comes back as if it were the answer, and its
+ * readers of events make an empty list of that. When Polymarket started to
+ * answer 406 to a request that does not take gzip (December 2026), the desktop
+ * app showed none of its events and no error either.
+ */
+export function refuseWhatIsNoAnswer(exchange: object): void {
+  const host = exchange as {
+    id?: string
+    httpExceptions?: Record<string, new (message: string) => Error>
+    handleHttpStatusCode?: HttpStatusCheck
+  }
+  const known = host.handleHttpStatusCode?.bind(exchange)
+  if (!known) return
+  // ccxt's own class for "ask again later", which `isTransportError` reads.
+  const NotAvailable = host.httpExceptions?.['503'] ?? Error
+  host.handleHttpStatusCode = (code, reason, url, method, body) => {
+    known(code, reason, url, method, body)
+    const page = WEB_PAGE.test(body)
+    if (code < 400 && !page) return
+    throw new NotAvailable(
+      `${host.id} ${method} ${url} ${code} ${reason} ${page ? 'answered with a web page' : body}`,
+    )
+  }
+}
+
 export type PredictionExchangeLease = {
   exchange: PredictionExchangeLike
   /** Bumped on every close — stale work compares against `host.generation`. */
@@ -212,6 +252,7 @@ export class PredictionExchangeHost {
     })
 
     rememberShortSlugs(exchange)
+    refuseWhatIsNoAnswer(exchange)
 
     // Must be assigned before the first request: ccxt memoizes the resolved
     // implementation the first time it fetches.

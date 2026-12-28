@@ -18,7 +18,7 @@ import type {
   PredictionOutcomeSummary,
 } from '@pairlens/shared/instrument-types'
 
-import { NearImage } from '@/components/panes/near-image'
+import { SmallPicture } from '@/components/panes/small-picture'
 import { formatPredictionPrice } from '@/lib/format-price'
 import { binarySideOf, shortLabelOf } from '@/lib/predictions/event-labels'
 
@@ -51,9 +51,8 @@ export function EventThumbnail({
     )
   }
   return (
-    <NearImage
-      alt=""
-      className={cn('shrink-0 rounded-chip object-cover', className)}
+    <SmallPicture
+      className={cn('shrink-0 rounded-chip', className)}
       onError={() => setBroken(imageUrl)}
       src={imageUrl}
     />

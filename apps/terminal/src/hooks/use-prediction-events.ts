@@ -13,7 +13,10 @@
 import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
+import {
+  isGeoRestrictedError,
+  isPlatformRestrictedError,
+} from '@pairlens/market-engine/errors'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type {
   PredictionEventSummary,
@@ -21,6 +24,7 @@ import type {
 } from '@pairlens/shared/instrument-types'
 
 import { usePairlens } from '@/lib/pairlens-provider'
+import { eventsIn } from '@/lib/predictions/venue-events'
 import { getCountrySetting } from '@/lib/region-settings'
 import { predictionPluginsFor } from '@/lib/venues/venue-plugins'
 
@@ -57,6 +61,11 @@ export type PredictionVenueResult = {
   error: string | null
   /** The venue cannot answer from a browser build at all. */
   desktopOnly: boolean
+  /**
+   * It should have answered and did not. Neither a venue that is closed to this
+   * country nor one that needs the desktop app: both of those did answer.
+   */
+  silent?: boolean
   /** When the venue answered, in ms. Absent on a refusal. */
   fetchedAt?: number
 }
@@ -108,21 +117,19 @@ export type PredictionEventsOptions = {
   venues: Array<PredictionVenue>
   query: string
   category: string | null
-  limit?: number
 }
 
 export function usePredictionEvents({
   venues,
   query,
   category,
-  limit = EVENTS_LIMIT,
 }: PredictionEventsOptions) {
   const queryClient = useQueryClient()
   const markets = venues
     .map((v) => v.market)
     .sort()
     .join(',')
-  const queryKey = ['prediction-events', markets, query, category, limit]
+  const queryKey = ['prediction-events', markets, query, category]
   // The browse only. Kalshi answers a search with one request per event it
   // found, which is fine once and not fine every minute.
   const polls = query === ''
@@ -139,7 +146,7 @@ export function usePredictionEvents({
               params: {
                 ...(query ? { query } : {}),
                 ...(category ? { category } : {}),
-                limit,
+                limit: EVENTS_LIMIT,
               },
               context: {
                 pair: '',
@@ -152,7 +159,7 @@ export function usePredictionEvents({
             return {
               market,
               label,
-              events: Array.isArray(response?.events) ? response.events : [],
+              events: eventsIn(response),
               error: null,
               desktopOnly: false,
               fetchedAt: Date.now(),
@@ -168,6 +175,8 @@ export function usePredictionEvents({
                   ? err.message
                   : String(err),
               desktopOnly: isPlatformRestrictedError(err),
+              silent:
+                !isPlatformRestrictedError(err) && !isGeoRestrictedError(err),
             }
           }
         }),
@@ -257,7 +266,7 @@ export function usePredictionEventById({
         return {
           market,
           label,
-          events: Array.isArray(response?.events) ? response.events : [],
+          events: eventsIn(response),
           error: null,
           desktopOnly: false,
         }

@@ -13,9 +13,10 @@
  * events. One line says so under the list, and it is the whole answer where it
  * is the only venue asked.
  *
- * Not virtualized, deliberately. A venue returns about thirty events per
- * browse and the cards differ in height, which is the shape a virtualizer is
- * worst at; the desktop pane draws the same rows unwindowed.
+ * A venue returns a hundred events and the cards differ in height, which is the
+ * shape a virtualizer is worst at. They are all mounted, and the browser is
+ * told to leave the ones out of view alone (`.pl-far`): scrolling them cost
+ * Safari half its frames.
  */
 import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,6 +40,7 @@ import {
   usePredictionEvents,
   usePredictionVenues,
 } from '@/hooks/use-prediction-events'
+import { useSilentVenueMessage } from '@/hooks/use-silent-venue-message'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 import {
   predictionCategoryIcon,
@@ -46,6 +48,8 @@ import {
 } from '@/lib/predictions/category-display'
 
 const ALL = 'all'
+/** What a tall phone shows when the screen opens. */
+const FIRST = 6
 
 export default memo(function EventsScreen({
   onClose,
@@ -78,6 +82,7 @@ export default memo(function EventsScreen({
     query: wanted,
     category: null,
   })
+  useSilentVenueMessage(wanted ? undefined : data)
 
   const onBoard = useMemo(
     () =>
@@ -89,14 +94,23 @@ export default memo(function EventsScreen({
   const categories = useMemo(() => categoriesOf(onBoard), [onBoard])
   // A subject that left the board with the last search is no pick any more.
   const subject = categories.includes(category) ? category : ALL
-  const rows =
-    subject === ALL
-      ? onBoard
-      : onBoard.filter((row) => row.event.category === subject)
+  const rows = useMemo(
+    () =>
+      subject === ALL
+        ? onBoard
+        : onBoard.filter((row) => row.event.category === subject),
+    [onBoard, subject],
+  )
+  // A hundred cards are drawn in between frames: the screen opens on the first
+  // few, and a refresh does not stop a finger that is scrolling.
+  const drawn = useDeferredValue(rows, rows.slice(0, FIRST))
   const unreachable = desktopOnlyLabels(
     venue === ALL ? data : data?.filter((v) => v.market === venue),
   )
-  const manyVenues = shouldNameVenues(mergePredictionEvents(data))
+  const manyVenues = useMemo(
+    () => shouldNameVenues(mergePredictionEvents(data)),
+    [data],
+  )
 
   // Hooks first, gate second: the venue list is the compliance check.
   if (venues.length === 0) return null
@@ -143,7 +157,7 @@ export default memo(function EventsScreen({
       ) : null}
 
       <div className="flex flex-col gap-2 px-4 pt-2.5">
-        {isLoading ? (
+        {isLoading || (rows.length > 0 && drawn.length === 0) ? (
           <>
             <span className="sr-only" role="status">
               {t('events.loading')}
@@ -161,7 +175,7 @@ export default memo(function EventsScreen({
           <ScreenNote body={t('events.tryLater')} title={t('events.failed')} />
         ) : rows.length > 0 ? (
           <>
-            {rows.map((row) => (
+            {drawn.map((row) => (
               <PredictionEventCard
                 key={`${row.market}:${row.event.id}`}
                 onOpenEvent={openEvent}

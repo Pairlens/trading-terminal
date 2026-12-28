@@ -160,6 +160,25 @@ describe('mergePredictionEvents', () => {
   })
 })
 
+describe('a refresh', () => {
+  test('keeps the row of an event that did not change, and only that one', () => {
+    const [same, moved] = [event('same', { volume: 2 }), event('moved')]
+    const before = mergePredictionEvents(
+      [venue('polymarket', [same, moved])],
+      0,
+      NOW,
+    )
+    const after = mergePredictionEvents(
+      [venue('polymarket', [same, { ...moved }])],
+      0,
+      NOW,
+    )
+    expect(after[0]).toBe(before[0])
+    expect(after[1]).not.toBe(before[1])
+    expect(after[1]).toEqual(before[1])
+  })
+})
+
 describe('eventEndMs', () => {
   test('falls back to the first market when the event carries no date', () => {
     const summary = event('e', { endMs: undefined })

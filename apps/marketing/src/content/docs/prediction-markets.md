@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 6
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 28 DEC 2026
 readTime: 18 min read
 ---
 
@@ -179,8 +179,9 @@ hold between them. That last part is left out where several answers can come
 true, and answers already decided go to the end.
 
 Prices refresh every minute while the board is open. If a venue does not answer,
-its last prices stay for up to five minutes, and then the board shows the error
-instead. Search results are read once, when you search.
+its last prices stay for up to five minutes. After that a message names the venue
+that is missing, once, and the board shows its error until it answers again.
+Search results are read once, when you search.
 
 Probabilities are shown as percentages and tradeable prices in cents, on
 purpose: the percentage is the reading, the cents are the price.

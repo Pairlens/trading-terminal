@@ -33,7 +33,10 @@ import type { PredictionEventsResponse } from '@pairlens/shared/instrument-types
 
 const LIVE = process.env['PAIRLENS_LIVE_TESTS'] === '1'
 
-async function browseEvents(venue: PredictionVenueConfig): Promise<unknown> {
+async function browseEvents(
+  venue: PredictionVenueConfig,
+  limit = 5,
+): Promise<unknown> {
   const host = new PredictionExchangeHost({ venue })
   try {
     const { exchange } = await host.acquire()
@@ -46,7 +49,7 @@ async function browseEvents(venue: PredictionVenueConfig): Promise<unknown> {
           new OutcomeKeyMap(venue.marketId, memoryStorage()),
         ),
       },
-      { limit: 5 },
+      { limit },
     )
   } finally {
     await host.destroy()
@@ -288,4 +291,20 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
       await plugin.destroy?.()
     }
   }, 60_000)
+
+  for (const venue of [kalshiPredictionVenue, polymarketPredictionVenue]) {
+    it(`${venue.marketId}: a full board lists each event once, and open`, async () => {
+      const { events } = (await browseEvents(
+        venue,
+        100,
+      )) as PredictionEventsResponse
+      const ids = events.map((event) => event.id)
+      expect(ids).toEqual([...new Set(ids)])
+      expect(
+        events
+          .filter((event) => !event.markets.some((m) => m.status === 'open'))
+          .map((event) => event.title),
+      ).toEqual([])
+    }, 60_000)
+  }
 })

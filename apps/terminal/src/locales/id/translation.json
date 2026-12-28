@@ -6850,7 +6850,11 @@
     "volumeLabel": "Volume",
     "liquidityLabel": "Likuiditas",
     "marketsLabel": "Pasar",
-    "noMarketsBody": "Acara ini belum memiliki pasar terbuka saat ini."
+    "noMarketsBody": "Acara ini belum memiliki pasar terbuka saat ini.",
+    "silent": {
+      "title": "Tidak ada jawaban dari {{names}}",
+      "body": "Untuk sementara beberapa acara belum tampil. Kami mencoba lagi setiap menit."
+    }
   },
   "predictionPositions": {
     "noAccountsTitle": "Belum ada akun prediksi yang terhubung",

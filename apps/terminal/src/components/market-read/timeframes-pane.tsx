@@ -105,7 +105,7 @@ function Ladder({ market, pairKey }: OnPair) {
       : null
 
   return (
-    <Body>
+    <Body className="-mx-1.5 px-1.5">
       <PaneHeaderMetric>
         {t('marketRead.on', { coin, venue: venue.label })}
       </PaneHeaderMetric>

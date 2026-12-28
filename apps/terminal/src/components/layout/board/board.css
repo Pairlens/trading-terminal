@@ -50,6 +50,14 @@
   /* A panel is laid out once at its final size and then uncovered, so a chart
      or a table never has to be drawn again on the way. */
   .board-pane {
+    /* A row that lights up is wider than what is written in it: it reaches this
+       far into the column's inset on both sides, corners and all. So the panel
+       is cut that much further out, and what is in it stays where it was. */
+    --pane-bleed: 8px;
+
+    box-sizing: content-box;
+    margin-inline: calc(var(--pane-bleed) * -1);
+    padding-inline: var(--pane-bleed);
     overflow: hidden;
     pointer-events: none;
   }
@@ -67,6 +75,8 @@
   /* ── In your hand ─────────────────────────────────────────────── */
 
   .board-pane[data-air] {
+    --pane-bleed: 0px;
+
     z-index: 30;
     border-radius: 4px;
     background: var(--float);

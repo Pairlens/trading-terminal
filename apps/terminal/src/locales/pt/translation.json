@@ -6850,7 +6850,11 @@
     "volumeLabel": "Volume",
     "liquidityLabel": "Liquidez",
     "marketsLabel": "Mercados",
-    "noMarketsBody": "Este evento não tem mercados abertos neste momento."
+    "noMarketsBody": "Este evento não tem mercados abertos neste momento.",
+    "silent": {
+      "title": "Sem resposta de {{names}}",
+      "body": "Alguns eventos estão faltando por enquanto. Tentamos de novo a cada minuto."
+    }
   },
   "predictionPositions": {
     "noAccountsTitle": "Nenhuma conta de previsão conectada",

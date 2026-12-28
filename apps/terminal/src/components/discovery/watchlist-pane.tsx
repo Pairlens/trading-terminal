@@ -260,7 +260,7 @@ export function WatchlistPane() {
   }, [newListName, createList])
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col">
       {/* The shell's header says "Watchlist"; beside it, WHICH list. */}
       <PaneHeaderSlot>
         <DropdownMenu>

@@ -165,7 +165,7 @@ export const PaneBox = memo(function PaneBox({
         {ownRow && <PaneMenu pane={pane} cell={cell} render={ownRow} />}
         <div
           className={cn(
-            '@container/pane min-h-0 flex-1',
+            '@container/pane -mx-(--pane-bleed) min-h-0 flex-1 px-(--pane-bleed)',
             fit && !air ? 'overflow-y-auto' : 'flex flex-col overflow-hidden',
           )}
           style={ownTitle ? { marginTop: OWN_TITLE_GAP } : undefined}

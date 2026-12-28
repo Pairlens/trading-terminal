@@ -253,6 +253,15 @@
     height: 48px;
   }
 
+  /* ── Long lists ──────────────────────────────────────────────────
+     One of many, out of view: the browser neither lays it out nor paints it.
+     `--far` is about how tall its content is, without the padding, until it
+     has been seen. */
+  .pl-far {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--far);
+  }
+
   /* ── Hit area and press ──────────────────────────────────────────
      A press is written on the node by PRESS, not kept in React: nothing on
      this surface may re-render because a finger landed on it. */
