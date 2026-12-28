@@ -19,7 +19,7 @@ export interface TileProps {
   /** Three to six words. It is sized by the tile, so it stays big in a narrow
    * one. */
   title: ReactNode
-  /** Never the colour of the section: on cyan, the cyan one is `cream`. */
+  /** Never the colour of the section: on gold, the gold one is `cream`. */
   hue?: TileHue
   /** One line, two rows at most. */
   text?: ReactNode

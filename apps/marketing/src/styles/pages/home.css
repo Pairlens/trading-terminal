@@ -501,13 +501,13 @@
   }
   .home-wall-intro {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px 32px;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
     margin: 26px 0 34px;
   }
   .home-wall-intro > p {
-    flex: 0 1 560px;
+    max-width: 700px;
     margin: 0;
     font: 400 20px / 1.45 var(--font-text);
     text-wrap: pretty;

@@ -4,7 +4,6 @@
 // (src/lib/moving-tiles.ts). Four of them hold a clip that opens over the whole
 // wall.
 import {
-  Button,
   CloseIcon,
   ExpandIcon,
   GripIcon,
@@ -18,6 +17,7 @@ import { cx, tileHue } from '@pairlens/design-system/classes'
 import { useEffect, useRef, useState } from 'react'
 import type { TileHue } from '@pairlens/design-system/classes'
 import { Clip } from '@/components/Clip'
+import { PauseToggle } from '@/components/PauseToggle'
 import { ASSISTANTS } from '@/lib/assistants'
 import { grow, shrink } from '@/lib/grow'
 import { useAutoplay } from '@/lib/motion'
@@ -34,12 +34,12 @@ interface Feature {
   clip?: { name: string; label: string; className?: string }
 }
 
-/** The wall stands on cyan, so no tile is cyan. */
+/** The wall stands on gold, so no tile is gold. */
 const FEATURES: ReadonlyArray<Feature> = [
   {
     id: 'workspaces',
     short: 'Workspaces',
-    hue: 'gold',
+    hue: 'cyan',
     title: 'Save your layout',
     text: 'Switch between workspaces for stocks, crypto and other markets.',
     clip: {
@@ -179,20 +179,13 @@ function Theatre({
 }
 
 export default function MoveWall() {
-  const { board, order, tile, swap, gap, status } = useMovingTiles({
+  const { board, order, tile, gap, status } = useMovingTiles({
     names: FEATURES.map(({ short }) => short),
     onMove: (how) => track('tiles_swapped', { how, board: 'wall' }),
   })
   const [playing, setPlaying] = useAutoplay()
   const [open, setOpen] = useState<Feature | null>(null)
   const opener = useRef<HTMLElement | null>(null)
-
-  const swapTwo = () => {
-    const a = Math.floor(Math.random() * order.length)
-    const others = order.length - 1
-    const b = (a + 1 + Math.floor(Math.random() * others)) % order.length
-    swap(a, b)
-  }
 
   const closed = () => {
     setOpen(null)
@@ -211,14 +204,12 @@ export default function MoveWall() {
             Open a clip to see Pairlens in action.
           </span>
         </p>
-        <div className="pds-row">
-          <Button variant="second" onClick={swapTwo}>
-            Swap two for me
-          </Button>
-          <Button variant="second" onClick={() => setPlaying(!playing)}>
-            {playing ? 'Pause the clips' : 'Play the clips'}
-          </Button>
-        </div>
+        <PauseToggle
+          playing={playing}
+          onChange={setPlaying}
+          thing="the clips"
+          size="small"
+        />
       </div>
       <div className="home-wall-holder">
         <div className="home-wall moving" {...board}>
