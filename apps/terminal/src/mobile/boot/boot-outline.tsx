@@ -88,7 +88,8 @@ function Screen({
           <Word className="min-w-0 truncate" name="install" t={t} />
         </div>
       </div>
-      {children}
+      {/* Before the screen: a phone paints what it has read so far, and in the
+          simulator the bar came a moment after everything else. */}
       <div className="pl-tabs">
         {TABS.map((tab) => (
           <Tab icon={tab.icon} id={tab.id} key={tab.id} on={tab.id === lit}>
@@ -98,6 +99,7 @@ function Screen({
           </Tab>
         ))}
       </div>
+      {children}
     </div>
   )
 }

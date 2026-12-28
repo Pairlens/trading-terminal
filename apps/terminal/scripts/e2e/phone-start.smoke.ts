@@ -96,7 +96,12 @@ test('the first screen is there before the code, in the same place', async ({
   await expect(outline).toBeVisible()
   await expect(page.locator('[data-boot-screen="chart"]')).toBeHidden()
   await expect(outline.locator('.pl-boot-title')).toHaveText('Discover')
-  await page.evaluate(() => document.fonts.ready)
+  // Not `document.fonts.ready`: in WebKit that waits for the whole page, and so
+  // for the code that is held back here.
+  await page.waitForFunction(() => {
+    const states = [...document.fonts].map((face) => face.status)
+    return states.includes('loaded') && !states.includes('loading')
+  })
   const before = new Map<string, unknown>()
   for (const { name, boot } of PLACES) before.set(name, await boxOf(page, boot))
 
