@@ -331,6 +331,38 @@ export function numbersBack(source: string, saved: string): string {
   return text
 }
 
+/** The source with every number that can be dragged taken out of it. */
+function withoutNumbers(source: string, { knobs }: ScriptKnobs): string {
+  const spots = [...knobs.values()].sort((a, b) => a.from - b.from)
+  let text = ''
+  let at = 0
+  for (const { id, from, to } of spots) {
+    text += `${source.slice(at, from)}<${id}>`
+    at = to
+  }
+  return text + source.slice(at)
+}
+
+/**
+ * Whether `source` is still the code that `ran`, whatever its numbers are now.
+ * A picture follows its numbers by itself. Anything else needs another run.
+ */
+export function onlyNumbersMoved(source: string, ran: string): boolean {
+  if (source === ran) return true
+  const now = readKnobs(source)
+  // A strategy's setting that was dragged for the first time is a new argument.
+  let before = ran
+  let then = readKnobs(before)
+  for (const { id, value } of now.knobs.values()) {
+    if (then.knobs.has(id) || !id.startsWith('strategy:')) continue
+    const change = knobChange(before, id, value)
+    if (!change) return false
+    before = applyChange(before, change)
+    then = readKnobs(before)
+  }
+  return withoutNumbers(source, now) === withoutNumbers(before, then)
+}
+
 /** `value` moved by whole steps and kept inside the knob's range. */
 export function stepKnob(
   knob: Pick<ScriptKnob, 'kind' | 'min' | 'max' | 'step'>,

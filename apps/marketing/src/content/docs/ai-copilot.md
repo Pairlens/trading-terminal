@@ -137,6 +137,11 @@ Clicking a row opens it exactly as you left it, tool activity and cards included
 **Find a conversation** searches the names and everything that was said, and if
 nothing has those words you can ask them as a new question right there.
 
+What you ask from somewhere else gets a conversation of its own: **Build with AI**
+on a page, one of the examples there, a question typed into the search, or a page
+in the Web panel. The conversation you were in stays as it was, and an answer that
+was still being written there is finished in the background.
+
 Conversations name themselves from your first message, then get a better title in
 the background. The pencil on a row renames it. The bin deletes it at once and
 leaves an **Undo** in its place for a few seconds. Deleting is also the one way to

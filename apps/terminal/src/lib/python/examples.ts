@@ -573,3 +573,23 @@ export const EXAMPLE_SCRIPTS: Array<ExampleScript> = [
     hint: 'Channel break with a trailing stop',
   },
 ]
+
+/**
+ * Whether these files are one of the scripts above, untouched. Those are
+ * finished and they are ours, so the editor runs them without being asked.
+ */
+export function isExampleScript({
+  source,
+  modules = [],
+}: Pick<ExampleScript, 'source' | 'modules'>): boolean {
+  return EXAMPLE_SCRIPTS.some(
+    (example) =>
+      example.source === source &&
+      (example.modules ?? []).length === modules.length &&
+      (example.modules ?? []).every((ours) =>
+        modules.some(
+          (file) => file.path === ours.path && file.source === ours.source,
+        ),
+      ),
+  )
+}

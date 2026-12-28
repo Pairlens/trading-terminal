@@ -48,9 +48,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
  * is a getter, so the object itself is stable for the lifetime of the
  * dock while what it resolves to tracks the live terminal.
  */
-export function useAssistantDeps(options?: {
-  scheduleCheck?: (minutes: number, instruction: string) => void
-}): AssistantDeps {
+export function useAssistantDeps(): AssistantDeps {
   const pluginManager = usePluginManager()
   const marketData = useMarketData()
   const services = useServiceRegistry()
@@ -62,8 +60,6 @@ export function useAssistantDeps(options?: {
   // transport mid-conversation.
   const marketDataRef = useRef(marketData)
   marketDataRef.current = marketData
-  const scheduleCheckRef = useRef(options?.scheduleCheck)
-  scheduleCheckRef.current = options?.scheduleCheck
 
   const getChart = useCallback(
     () => services.get<ChartServiceHandle>(CHART_SERVICE_NAME),
@@ -93,8 +89,6 @@ export function useAssistantDeps(options?: {
         void navigate({ to })
       },
       registry,
-      scheduleCheck: (minutes: number, instruction: string) =>
-        scheduleCheckRef.current?.(minutes, instruction),
     }),
     [pluginManager, getChart, getFocus, services, navigate, registry],
   )

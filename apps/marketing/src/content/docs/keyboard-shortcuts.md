@@ -5,7 +5,7 @@ description: Every shortcut in the terminal, on macOS, Windows and Linux, plus t
 group: reference
 order: 3
 eyebrow: Reference
-updated: 26 DEC 2026
+updated: 28 DEC 2026
 readTime: 3 min read
 ---
 
@@ -99,6 +99,12 @@ Hold <kbd>⌥</kbd> (<kbd>Alt</kbd>) and press:
 | <kbd>⌥C</kbd> | Cross Line      | <kbd>⌥M</kbd> | Measure    |
 | <kbd>⌥L</kbd> | Long Position   | <kbd>⌥D</kbd> | Date Range |
 | <kbd>⌥S</kbd> | Short Position  |               |            |
+
+## Script editor
+
+| Chord         | Action                                              |
+| ------------- | --------------------------------------------------- |
+| <kbd>⌘↵</kbd> | Run the open script, from the code or from the page |
 
 ## Memecoin lists
 

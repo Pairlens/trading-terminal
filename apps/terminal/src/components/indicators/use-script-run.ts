@@ -19,6 +19,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { defaultPreviewParams } from './preview-params'
@@ -28,8 +29,8 @@ import type { PreviewParams } from './preview-params'
 import type {
   ChartBar,
   IndicatorValuePoint,
-  Timeframe,
 } from '@pairlens/fast-financial-charts/types'
+import type { RunFrom } from '@/lib/analytics-events'
 import type { PythonRuntimeStatus } from '@/lib/python/python-runtime'
 import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
 import type {
@@ -37,20 +38,23 @@ import type {
   IndicatorScript,
 } from '@/stores/indicator-scripts-store'
 import type { BacktestResult, BacktestSignals } from '@/lib/indicators/backtest'
+import type { CandleTarget } from '@/lib/indicators/script-candles'
 import type { ScriptKnobs } from '@/lib/indicators/script-knobs'
 import { track } from '@/lib/analytics-events'
 import { runBacktest } from '@/lib/indicators/backtest'
-import { fetchHistoryDepth } from '@/lib/indicators/fetch-depth'
 import {
   resolveRequestSeries,
   toCandleArrays,
 } from '@/lib/indicators/request-data'
+import { NoCandlesError, scriptCandles } from '@/lib/indicators/script-candles'
 import {
   inputKnob,
+  onlyNumbersMoved,
   readKnobs,
   strategyWithKnobs,
 } from '@/lib/indicators/script-knobs'
 import { useMarketData } from '@/lib/market-data-provider'
+import { isExampleScript } from '@/lib/python/examples'
 import {
   PythonScriptError,
   getPythonRuntime,
@@ -62,16 +66,12 @@ import {
 } from '@/stores/indicator-scripts-store'
 
 /** What the script is being run on. */
-export type RunTarget = {
-  market: string
-  pair: string
-  timeframe: Timeframe
-  /** How many candles. */
-  bars: number
-}
+export type RunTarget = CandleTarget
 
 export type RunError = {
   scriptId: string
+  /** The code that failed. */
+  files: ReadonlyArray<IndicatorFile>
   message: string
   traceback?: string
   /** The input values that caused it; none when the run itself failed. */
@@ -83,6 +83,23 @@ const targetKey = (target: RunTarget): string =>
 
 const entryOf = (files: ReadonlyArray<IndicatorFile>): string =>
   files.find((file) => file.path === ENTRY_FILE)?.source ?? ''
+
+/** Whether these files would run as `ran` did, whatever their numbers say. */
+function sameCode(
+  files: ReadonlyArray<IndicatorFile>,
+  ran: ReadonlyArray<IndicatorFile>,
+): boolean {
+  return (
+    files.length === ran.length &&
+    files.every((file) => {
+      const before = ran.find((one) => one.path === file.path)
+      if (!before) return false
+      return file.path === ENTRY_FILE
+        ? onlyNumbersMoved(file.source, before.source)
+        : file.source === before.source
+    })
+  )
+}
 
 /**
  * What compute() is given: the defaults in the code as it stands, a value the
@@ -172,6 +189,7 @@ export function useScriptRun({
 }) {
   const { t } = useTranslation()
   const { fetchHistory } = useMarketData()
+  const queryClient = useQueryClient()
   const cacheMeta = useIndicatorScriptsStore((s) => s.cacheMeta)
   const status = usePythonRuntimeStatus()
 
@@ -197,13 +215,15 @@ export function useScriptRun({
         save?: boolean
         /** Run on a target the state has not caught up with yet. */
         target?: RunTarget
+        /** Where it was asked for. Nobody asked when a picture draws itself. */
+        from?: RunFrom
       } = {},
     ): Promise<boolean> => {
       if (busy.current) return false
       busy.current = true
       setRunning(true)
       setError(null)
-      const on = options.target ?? targetRef.current
+      const { target: on = targetRef.current, from = 'self' } = options
       onStart()
       try {
         if (options.save) onSave(which, next)
@@ -237,20 +257,19 @@ export function useScriptRun({
         if (isSaved) cacheMeta(which.id, { meta, metaError: null })
 
         const [bars, requested] = await Promise.all([
-          // Paged: venues cap a single candles call (OKX at 300), so asking
-          // for real depth means walking backwards a page at a time.
-          fetchHistoryDepth(
-            (limit, endTs) =>
-              fetchHistory(on.market, on.pair, on.timeframe, limit, endTs),
-            on.bars,
-          ),
+          queryClient
+            .fetchQuery(scriptCandles(fetchHistory, on))
+            .catch((cause: unknown) => {
+              if (!(cause instanceof NoCandlesError)) throw cause
+              throw new Error(
+                t('indicatorsPage.noCandles', {
+                  pair: on.pair,
+                  market: on.market,
+                }),
+              )
+            }),
           resolveRequestSeries(meta.requests, on),
         ])
-        if (bars.length === 0) {
-          throw new Error(
-            t('indicatorsPage.noCandles', { pair: on.pair, market: on.market }),
-          )
-        }
 
         const params = runParams(
           meta,
@@ -279,6 +298,7 @@ export function useScriptRun({
           ...before,
           [which.id]: {
             scriptId: which.id,
+            files: next,
             target: on,
             paramsKey: JSON.stringify(params),
             bars,
@@ -289,22 +309,23 @@ export function useScriptRun({
             palettes: result.palettes,
             durationMs: result.durationMs,
             nonce: (before[which.id]?.nonce ?? 0) + 1,
+            round: (before[which.id]?.round ?? 0) + 1,
           },
         }))
         failed.current = null
-        track('python_indicator_run', { outcome: 'success' })
+        track('python_indicator_run', { outcome: 'success', from })
         return true
       } catch (cause) {
         failed.current = `${which.id}|${targetKey(on)}`
-        setError({ scriptId: which.id, ...asError(cause) })
-        track('python_indicator_run', { outcome: 'error' })
+        setError({ scriptId: which.id, files: next, ...asError(cause) })
+        track('python_indicator_run', { outcome: 'error', from })
         return false
       } finally {
         busy.current = false
         setRunning(false)
       }
     },
-    [fetchHistory, t, cacheMeta, onSave, onStart],
+    [fetchHistory, queryClient, t, cacheMeta, onSave, onStart],
   )
 
   const current = script ? (runs[script.id] ?? null) : null
@@ -317,15 +338,27 @@ export function useScriptRun({
   )
   const paramsKey = JSON.stringify(params)
 
-  // A script that has run before shows its picture on its own, and a picture
-  // of another pair is redrawn on this one. One that failed waits for Run.
+  // A script that has run before shows its picture on its own, and so does a
+  // template: it is finished, and its picture is what it was picked for. A
+  // picture of another pair is redrawn on this one. What somebody wrote or
+  // brought along waits for Run, and so does one that failed.
+  const runsItself = useMemo(
+    () => script !== null && (script.meta !== null || isExampleScript(script)),
+    [script],
+  )
   const stale = current && targetKey(current.target) !== targetKey(target)
   useEffect(() => {
     if (!script || running || !ready) return
-    if (current ? !stale : !script.meta) return
+    if (current ? !stale : !runsItself) return
     if (failed.current === `${script.id}|${targetKey(target)}`) return
     void run(script, files)
-  }, [script, files, running, ready, current, stale, target, run])
+  }, [script, files, running, ready, current, stale, runsItself, target, run])
+
+  // What it will be drawn on is there before it is, and before Python is.
+  const { data: candles } = useQuery({
+    ...scriptCandles(fetchHistory, target),
+    enabled: ready && script !== null && !current,
+  })
 
   // The numbers changed: work it out again on the same candles.
   const [round, setRound] = useState(0)
@@ -376,7 +409,12 @@ export function useScriptRun({
           }
         })
       } catch (cause) {
-        setError({ scriptId: current.scriptId, paramsKey, ...asError(cause) })
+        setError({
+          scriptId: current.scriptId,
+          files: current.files,
+          paramsKey,
+          ...asError(cause),
+        })
       } finally {
         computing.current = false
         // The number may have moved on while this one was being worked out.
@@ -415,10 +453,23 @@ export function useScriptRun({
       ? error
       : null
 
+  // Numbers are followed as they move. Any other edit shows after a run.
+  const ran = shownError?.files ?? current?.files
+  const edited = useMemo(
+    () => ran !== undefined && !sameCode(files, ran),
+    [files, ran],
+  )
+
   return {
     run,
     running,
     status,
+    /** Nobody has to press anything for the first picture of this script. */
+    runsItself,
+    /** The candles it will be drawn on, while there is no picture yet. */
+    candles: candles ?? null,
+    /** The code is not the one that ran last. */
+    edited,
     /** The runtime is still starting or fetching packages. */
     runtimeBusy: status === 'booting' || status === 'installing',
     current,

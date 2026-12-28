@@ -126,6 +126,8 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
     set((state) => ({
       isOpen: true,
       seed: seed ?? state.seed,
+      // A question from elsewhere is what they want to see now.
+      knows: seed ? null : state.knows,
       focusSignal: state.focusSignal + 1,
     })),
   close: () => set({ isOpen: false }),
@@ -190,6 +192,10 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
  * Open the assistant from anywhere — an empty state, a menu item, a
  * pane header. Replaces the per-surface `requestAssistant` intents:
  * there is only one assistant now, so there is only one door.
+ *
+ * What comes in through it starts a conversation of its own. Whoever presses
+ * "Build with AI" on a page is not talking to the thread that happens to be
+ * open behind it.
  */
 export function askAssistant(
   prompt: string,

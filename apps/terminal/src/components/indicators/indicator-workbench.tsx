@@ -48,6 +48,7 @@ import { VersionHistoryDialog } from './version-history'
 import type { ReactNode } from 'react'
 import type { Timeframe } from '@pairlens/fast-financial-charts/types'
 import type { RunTarget } from './use-script-run'
+import type { RunFrom } from '@/lib/analytics-events'
 import type { AssistantWorkbenchBridge } from '@/lib/assistant/assistant-tools'
 import type { KnobValue } from '@/lib/indicators/script-knobs'
 import type {
@@ -63,6 +64,7 @@ import {
   HEADER_TAB,
 } from '@/components/chrome/header-chrome'
 import { PAGE_COLUMN_FLUSH, PAGE_GROUND } from '@/components/chrome/page-chrome'
+import { ShortcutHint } from '@/components/shortcut-hints'
 import { usePythonConsole } from '@/hooks/use-python-console'
 import { useSearchSelection } from '@/hooks/use-search-selection'
 import { track } from '@/lib/analytics-events'
@@ -70,6 +72,7 @@ import {
   WORKBENCH_SERVICE_NAME,
   WORKBENCH_SERVICE_OWNER,
 } from '@/lib/assistant-core/workbench-service'
+import { RUN_KEYS, asksToRun } from '@/lib/indicators/run-keys'
 import {
   applyChange,
   knobChange,
@@ -79,6 +82,7 @@ import {
 } from '@/lib/indicators/script-knobs'
 import { useMarketData } from '@/lib/market-data-provider'
 import { ABOUT, toast } from '@/lib/messages'
+import { flyInto } from '@/lib/motion/fly-into'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { getPythonRuntime } from '@/lib/python/python-runtime'
 import { useServiceRegistry } from '@/lib/service-registry-context'
@@ -328,13 +332,36 @@ export function IndicatorWorkbench({
     }
     track('python_indicator_saved')
   }
-  const handleRun = () => {
-    if (selected) void run(selected, files, { save: true })
+  const busy = script.running || script.runtimeBusy
+  /** The Run in the bar, and the one on the chart while there is one. */
+  const barRun = useRef<HTMLButtonElement | null>(null)
+  const chartRun = useRef<HTMLButtonElement | null>(null)
+  const handleRun = (from: RunFrom) => {
+    if (!selected || busy) return
+    // Whichever was pressed, the one on the chart goes up into the bar.
+    void flyInto(chartRun.current, () => barRun.current)
+    void run(selected, files, { save: true, from })
   }
+  const runFromKeys = useRef(() => {})
+  runFromKeys.current = () => handleRun('keys')
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!asksToRun(event)) return
+      event.preventDefault()
+      runFromKeys.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const handleDeploy = async () => {
     if (!selected) return
     // A bot runs what is saved. Code that does not run is nothing to deploy.
-    if (dirty && !(await run(selected, files, { save: true }))) return
+    if (
+      dirty &&
+      !(await run(selected, files, { save: true, from: 'deploy' }))
+    ) {
+      return
+    }
     void navigate({ to: '/bots', search: { create: selected.id } })
   }
   const handleFormat = async () => {
@@ -390,7 +417,9 @@ export function IndicatorWorkbench({
     const runNow = (scriptId: string | null, on?: RunTarget) => {
       const found = findScript(scriptId)
       const next = found ? overlaidFiles(found.id) : null
-      if (found && next) void run(found, next, { save: true, target: on })
+      if (found && next) {
+        void run(found, next, { save: true, target: on, from: 'assistant' })
+      }
     }
     return {
       getSelectedScriptId: () => now.current.selectedId,
@@ -438,16 +467,19 @@ export function IndicatorWorkbench({
   /** Set by the editor once CodeMirror is live; null while it is not. */
   const insertRef = useRef<((text: string) => void) | null>(null)
 
-  const busy = script.running || script.runtimeBusy
   const doing =
-    script.status === 'booting'
+    script.status === 'booting' || script.status === 'idle'
       ? t('indicatorsPage.runtimeBooting')
       : script.status === 'installing'
         ? t('indicatorsPage.runtimeInstalling')
         : t('indicatorsPage.running')
-  // A script that ran before runs on its own, so it is already on its way.
+  // One that runs on its own is already on its way.
   const loading =
-    busy || (selected?.meta && !script.current && !script.error) ? doing : null
+    busy || (script.runsItself && !script.current && !script.error)
+      ? doing
+      : null
+  // The chart holds the big one, and there is one loud Run at a time.
+  const waits = !loading && !script.current && !script.error
 
   const { meta } = script
   const view = meta?.strategy ? (chosen ?? opensOn) : 'code'
@@ -530,20 +562,25 @@ export function IndicatorWorkbench({
                 {t('indicatorsPage.save')}
               </button>
               <button
+                ref={barRun}
                 type="button"
-                disabled={busy}
-                onClick={handleRun}
+                disabled={loading !== null}
+                aria-busy={loading !== null}
+                onClick={() => handleRun('bar')}
                 className={cn(
                   HEADER_CHIP,
-                  'bg-primary font-semibold text-primary-foreground hover:bg-primary hover:brightness-110 disabled:pointer-events-none',
+                  'font-semibold disabled:pointer-events-none',
+                  !waits &&
+                    'bg-primary text-primary-foreground hover:bg-primary hover:brightness-110',
                 )}
               >
-                {busy ? (
+                {loading ? (
                   <Spinner className="size-[15px]" />
                 ) : (
                   <Play className="size-[15px]" strokeWidth={2.5} />
                 )}
-                {busy ? doing : t('indicatorsPage.run')}
+                {t('indicatorsPage.run')}
+                <ShortcutHint keys={RUN_KEYS} />
               </button>
             </div>,
             slot,
@@ -648,7 +685,7 @@ export function IndicatorWorkbench({
                 filePath={activePath}
                 onChange={(value) => writeDraft(activePath, value)}
                 onSave={handleSave}
-                onRun={handleRun}
+                onRun={() => handleRun('keys')}
                 onKnobDragged={() =>
                   track('python_indicator_number_dragged', { from: 'code' })
                 }
@@ -666,11 +703,17 @@ export function IndicatorWorkbench({
               key={selected.id}
               script={selected}
               chips={chips}
+              target={target}
+              candles={script.candles}
               run={script.current}
               result={script.backtest}
               error={script.error}
               loading={loading}
+              edited={script.edited}
+              cold={script.status === 'idle'}
+              runRef={chartRun}
               lines={consoleLines}
+              onRun={handleRun}
               onClearConsole={clearConsole}
               onOpenBacktest={() => showView(selected.id, 'test')}
               {...numbers}

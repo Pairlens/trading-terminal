@@ -318,13 +318,7 @@ function AssistantConversationInner({
   // schedule_check timers. The dock outlives navigation, so unlike the
   // old pane-bound copilot a scheduled follow-up actually survives the
   // user walking to another page.
-  const handleSendRef = useRef<
-    (
-      text: string,
-      origin?: 'message' | 'starter' | 'seed',
-      typed?: boolean,
-    ) => void
-  >(() => {})
+  const sendCheckRef = useRef<(id: string, text: string) => void>(() => {})
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
   useEffect(() => {
     const timers = timersRef.current
@@ -333,20 +327,22 @@ function AssistantConversationInner({
       timers.clear()
     }
   }, [])
-  const scheduleCheck = useCallback((minutes: number, instruction: string) => {
-    if (timersRef.current.size >= MAX_SCHEDULED_CHECKS) return
-    const timer = setTimeout(() => {
-      timersRef.current.delete(timer)
-      handleSendRef.current(
-        `${i18n.t('copilot.scheduledCheckPrefix', { minutes })} ${instruction}`,
-        'message',
-        false,
-      )
-    }, minutes * 60_000)
-    timersRef.current.add(timer)
-  }, [])
+  const scheduleCheck = useCallback(
+    (id: string, minutes: number, instruction: string) => {
+      if (timersRef.current.size >= MAX_SCHEDULED_CHECKS) return
+      const timer = setTimeout(() => {
+        timersRef.current.delete(timer)
+        sendCheckRef.current(
+          id,
+          `${i18n.t('copilot.scheduledCheckPrefix', { minutes })} ${instruction}`,
+        )
+      }, minutes * 60_000)
+      timersRef.current.add(timer)
+    },
+    [],
+  )
 
-  const deps = useAssistantDeps({ scheduleCheck })
+  const deps = useAssistantDeps()
   const depsRef = useRef(deps)
   depsRef.current = deps
 
@@ -379,6 +375,17 @@ function AssistantConversationInner({
     useAssistantStore.getState().setNews(conversationId, null)
   }, [conversationId])
 
+  /** Sends into a thread nobody is looking at. False while it cannot take it. */
+  const sendBehind = (chat: Chat<UIMessage>, outgoing: Outgoing): boolean => {
+    if (!aiConnectedRef.current) return false
+    if (chat.status !== 'ready' && chat.status !== 'error') return false
+    const thread = chat.messages
+    if (hasParkedToolCall(thread) || findPendingQuestion(thread)) return false
+    runStatsRef.current.set(chat.id, { start: Date.now(), tools: 0 })
+    void chat.sendMessage(asMessage(outgoing))
+    return true
+  }
+
   // One Chat per thread, kept across History clicks. `useChat({ chat })`
   // swaps the subscription without calling stop() on the previous one.
   const sessionsRef = useRef<AssistantChatSessions<Chat<UIMessage>> | null>(
@@ -408,13 +415,9 @@ function AssistantConversationInner({
         }
         // Held for want of an AI, not for a run to finish: it leaves when
         // one connects, through the flush effect below.
-        if (!aiConnectedRef.current) return
-        const thread = chat.messages
-        if (hasParkedToolCall(thread) || findPendingQuestion(thread)) return
+        if (!sendBehind(chat, waiting)) return
         queuedByIdRef.current.delete(id)
         setQueuedEpoch((n) => n + 1)
-        runStatsRef.current.set(id, { start: Date.now(), tools: 0 })
-        void chat.sendMessage(asMessage(waiting))
       },
       create: (id) =>
         new Chat({
@@ -447,7 +450,8 @@ function AssistantConversationInner({
                 chart: depsRef.current.getChart(),
                 navigate: host.navigate,
                 resolveMarketRef: host.resolveMarketRef,
-                scheduleCheck: host.scheduleCheck,
+                scheduleCheck: (minutes, instruction) =>
+                  host.scheduleCheck(id, minutes, instruction),
                 toolCallId: toolCall.toolCallId,
               },
             )
@@ -655,8 +659,9 @@ function AssistantConversationInner({
       typed = origin === 'message',
     ) => {
       closeSwitch?.()
-      // Asking is having read what was on the empty page.
-      if (isBlank) sawIdeaNews()
+      // Asking is having read what was on the empty page. Not for a question
+      // from elsewhere: it takes the page before anybody saw it.
+      if (isBlank && origin !== 'seed') sawIdeaNews()
       // No AI connected: keep the question in the thread and show the
       // connect card under it. It is sent by itself once a provider
       // connects. A second message replaces the first rather than queueing
@@ -703,7 +708,21 @@ function AssistantConversationInner({
       isBlank,
     ],
   )
-  handleSendRef.current = handleSend
+
+  // A check that was set for later goes back to the conversation that set it.
+  // By then another one can be on screen, or it was deleted.
+  sendCheckRef.current = (id, text) => {
+    if (id === conversationId) {
+      handleSend(text, 'message', false)
+      return
+    }
+    const { conversations } = useAssistantConversationsStore.getState()
+    if (!conversations.some((row) => row.id === id)) return
+    const check: Outgoing = { text, typed: false }
+    if (sendBehind(sessions.get(id), check)) return
+    // What the user has waiting there is worth more than the check.
+    if (!queuedByIdRef.current.has(id)) queuedByIdRef.current.set(id, check)
+  }
 
   // Flush when the run is genuinely over, not merely idle. A parked
   // approval or question also reads as `ready`, and sending there would
@@ -718,9 +737,12 @@ function AssistantConversationInner({
     send(queued)
   }, [queued, runOver, parked, send, aiConnected, setQueued])
 
-  // A surface asked the assistant something. Consumed once. A seed that
-  // does not send lands in the composer instead, so a "Build with AI"
-  // button can open the chat with the request already typed.
+  // A surface asked the assistant something. Consumed once. It is a question
+  // of its own, so it never lands in a conversation about something else: a
+  // new one is started, the seed stays where it is, and the render that shows
+  // the new one takes it. The one before goes on, as it does when a row of
+  // the list is clicked. A seed that does not send lands in the composer, so
+  // a "Build with AI" button can open the chat with the request already typed.
   const seed = useAssistantStore((state) => state.seed)
   const consumeSeed = useAssistantStore((state) => state.consumeSeed)
   const [composerSeed, setComposerSeed] = useState<{
@@ -729,6 +751,22 @@ function AssistantConversationInner({
   }>({ text: '', signal: 0 })
   useEffect(() => {
     if (!seed) return
+    if (chat.messages.length > 0) {
+      // Pressed twice is asked once.
+      const said = chat.messages.filter(({ role }) => role === 'user')
+      const isRunning = chat.status !== 'ready' && chat.status !== 'error'
+      if (isRunning && said.length === 1 && textOf(said[0]) === seed.prompt) {
+        consumeSeed()
+        return
+      }
+      useAssistantConversationsStore.getState().create()
+      track('assistant_conversation_action', {
+        action: 'created',
+        count: useAssistantConversationsStore.getState().conversations.length,
+        surface,
+      })
+      return
+    }
     const taken = consumeSeed()
     if (!taken || !taken.prompt.trim()) return
     if (taken.send) {
@@ -739,7 +777,7 @@ function AssistantConversationInner({
       text: taken.prompt,
       signal: previous.signal + 1,
     }))
-  }, [seed, consumeSeed, handleSend])
+  }, [seed, consumeSeed, handleSend, chat, surface])
 
   const handleRegenerate = useCallback(() => {
     track('assistant_regenerated', { after_error: Boolean(error) })

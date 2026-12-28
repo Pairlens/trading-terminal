@@ -80,10 +80,10 @@ export function ScriptConsole({
             open ? 'indicatorsPage.consoleHide' : 'indicatorsPage.consoleShow',
           )}
           onClick={() => setOpen(!open)}
-          className="flex h-8 min-w-0 cursor-pointer items-center gap-[9px] rounded-pick px-2 outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-8 shrink-0 cursor-pointer items-center gap-[9px] rounded-pick px-2 outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Terminal className="size-4 shrink-0" />
-          <b className="font-semibold text-foreground">
+          <b className="font-semibold whitespace-nowrap text-foreground">
             {t('indicatorsPage.console')}
           </b>
           {lines.length > 0 ? (

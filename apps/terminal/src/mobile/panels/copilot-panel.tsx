@@ -51,7 +51,7 @@
  * the earlier conversations, a new one. History opens over this panel. Persona
  * stays a desktop control and stays read from the stored preference.
  */
-import { memo, useCallback, useState } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 
@@ -101,6 +101,11 @@ export default memo(function MobileAssistantPanel() {
     (state) => state.conversations.length,
   )
   const research = useMobileResearchShell()
+  // A question from another screen is not to come up behind the list.
+  const asked = useAssistantStore((state) => state.seed !== null)
+  useEffect(() => {
+    if (asked) setHistoryOpen(false)
+  }, [asked])
   const startNew = () => {
     setHistoryOpen(false)
     // An empty thread is a new conversation already.
@@ -158,10 +163,7 @@ export default memo(function MobileAssistantPanel() {
             size="md"
             surface="mobile"
             onClose={() => setHistoryOpen(false)}
-            onAsk={(text) => {
-              startNew()
-              askAssistant(text, { typed: true })
-            }}
+            onAsk={(text) => askAssistant(text, { typed: true })}
           />
         </div>
       ) : null}
