@@ -26,27 +26,6 @@ const percent = (from: number, to: number) => ((to - from) / from) * 100
 const mean = (values: Array<number>) =>
   values.reduce((sum, value) => sum + value, 0) / values.length
 
-/** How far back a change is worth naming, and what to call it. */
-const SPANS: ReadonlyArray<[name: string, ms: number]> = [
-  ['1 hour', DAY / 24],
-  ['1 day', DAY],
-  ['7 days', 7 * DAY],
-  ['30 days', 30 * DAY],
-  ['90 days', 90 * DAY],
-]
-
-function changes(newest: Array<CopilotCandle>, barMs: number) {
-  const [last] = newest
-  const oldest = newest.at(-1)!
-  const out: Record<string, number> = {}
-  for (const [name, ms] of SPANS) {
-    if (ms < barMs || last.ts - ms < oldest.ts) continue
-    const then = newest.find(({ ts }) => ts <= last.ts - ms)
-    if (then && then.close > 0) out[name] = percent(then.close, last.close)
-  }
-  return out
-}
-
 /** Where the price turned round, newest first. The only levels there are. */
 export function turningPoints(candles: Array<CopilotCandle>) {
   const bars = toOldestFirst(candles)
@@ -71,14 +50,18 @@ export function chartFacts(candles: Array<CopilotCandle>, timeframe: string) {
   const newest = toNewestFirst(candles)
   if (newest.length < 2) return null
   const oldest = newest.at(-1)!
-  const barMs = Math.min(
-    ...newest.slice(1).map(({ ts }, index) => newest[index].ts - ts),
-  )
   const top = newest.reduce((best, bar) => (bar.high > best.high ? bar : best))
   const bottom = newest.reduce((best, bar) => (bar.low < best.low ? bar : best))
   const last = newest[0].close
-  const { shortTermTrend, mediumTermTrend, sma20, sma50, sma200, volatility } =
-    summarizeCandles(newest)
+  const {
+    changePercent,
+    shortTermTrend,
+    mediumTermTrend,
+    sma20,
+    sma50,
+    sma200,
+    volatility,
+  } = summarizeCandles(newest)
   // The newest bar is still filling, so it is in neither side.
   const recent = newest.slice(1, 6).map(({ volume }) => volume)
   const usual = newest.slice(6, 56).map(({ volume }) => volume)
@@ -88,7 +71,7 @@ export function chartFacts(candles: Array<CopilotCandle>, timeframe: string) {
     from: at(oldest.ts),
     to: at(newest[0].ts),
     last,
-    changePercent: changes(newest, barMs),
+    changePercent,
     high: { price: top.high, at: at(top.ts) },
     low: { price: bottom.low, at: at(bottom.ts) },
     belowHighPercent: percent(top.high, last),

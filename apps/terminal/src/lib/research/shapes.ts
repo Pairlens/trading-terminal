@@ -80,7 +80,11 @@ export const SHAPES: Record<AskQuestion, ReadonlyArray<BlockKind>> = {
   ],
 }
 
-/** What an answer to a question about a report may draw. */
+/**
+ * What an answer may draw. A question goes anywhere, so nothing depends on
+ * what the report is about. Left out are the words, which an answer has of its
+ * own, and the two that need a whole group or a search behind them.
+ */
 export const IN_AN_ANSWER: ReadonlyArray<BlockKind> = [
   'facts',
   'series',
@@ -100,7 +104,12 @@ export const IN_AN_ANSWER: ReadonlyArray<BlockKind> = [
   'matrix',
   'dots',
   'bridge',
+  'ranges',
+  'flow',
+  'tiles',
+  'story',
   'quotes',
+  'cases',
   'chart',
   'odds',
 ]
@@ -125,6 +134,17 @@ const NEEDS_OTHERS: ReadonlySet<BlockKind> = new Set([
   'versus',
   'moves',
   'matrix',
+])
+
+/** What the terminal draws from what it reads. The rest comes with its figures. */
+export const FROM_PRICES: ReadonlySet<BlockKind> = new Set([
+  ...FROM_DAYS,
+  ...NEEDS_OTHERS,
+  'chart',
+  'odds',
+  // These colour whoever they name by its last month, or say where it trades.
+  'flow',
+  'tiles',
 ])
 
 /** Whether a symbol that the writer names can be looked up next to it. */

@@ -12,13 +12,9 @@ import type { ResearchReport } from '@/lib/research/report'
 import type { MarketRefContext } from '@/lib/market-ref/resolve'
 import type { NameReader, Thing } from '@/lib/research/names'
 import { useLocalIndexVersion } from '@/lib/instruments/use-local-index'
-import {
-  getLocalInstrumentIndex,
-  getSymbolListings,
-} from '@/lib/instruments/local-index'
 import { resolveVenueForClass } from '@/lib/market-ref/resolve'
 import { useMarketRefContext } from '@/lib/market-ref/use-market-ref'
-import { coinKind } from '@/lib/research/kinds'
+import { coinAt } from '@/lib/market-ref/where-it-trades'
 import { nameReader, thingsIn } from '@/lib/research/names'
 
 export type Names = {
@@ -33,31 +29,6 @@ export const NamesContext = createContext<Names | null>(null)
 /** Null where nothing can be pressed: on paper, and outside of a report. */
 export const useNames = (): Names | null => useContext(NamesContext)
 
-/** What a coin is priced in here, the first one that is listed. */
-const PRICED_IN = ['USDT', 'USDC', 'USD', 'EUR']
-
-function coinAt(symbol: string, context: MarketRefContext) {
-  const index = getLocalInstrumentIndex()
-  // Nobody can say who lists it yet. The large ones are everywhere.
-  if (!index)
-    return coinKind(symbol) === 'coin'
-      ? null
-      : { id: `${symbol}-USDT`, market: resolveVenueForClass('spot', context) }
-  const listed = PRICED_IN.flatMap((quote) => {
-    const id = `${symbol}-${quote}`
-    const listings = getSymbolListings(id)
-    return listings
-      ? [{ id, on: [...listings.local, ...listings.snapshot] }]
-      : []
-  })
-  const chosen = listed.find(({ on }) => on.includes(context.preferred))
-  for (const { id, on } of chosen ? [chosen, ...listed] : listed) {
-    const market = resolveVenueForClass('spot', { ...context, listedOn: on })
-    if (market && on.includes(market)) return { id, market }
-  }
-  return null
-}
-
 function opensAt(
   { is, member, name, symbol }: Thing,
   context: MarketRefContext,
@@ -68,8 +39,8 @@ function opensAt(
     return market ? { ref: { cls: 'stocks', market, id: symbol }, name } : null
   }
   const at = coinAt(symbol, context)
-  return at?.market
-    ? { ref: { cls: 'spot', market: at.market, id: at.id }, name }
+  return at
+    ? { ref: { cls: 'spot', market: at.market, id: at.pair }, name }
     : null
 }
 

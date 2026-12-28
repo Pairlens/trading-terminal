@@ -137,7 +137,9 @@ describe('while it writes', () => {
   test('the headline grows, and a block stands there once it is whole', async () => {
     const { events, done } = await watch(
       { text: 'Nothing.' },
-      { text: report, slowly: 30, thinking: '**Weighing the vote**' },
+      // Slower than it looks (every 180 ms), so that it sees every piece on a
+      // busy computer too. All of it in 180 ms was a race.
+      { text: report, slowly: 200, thinking: '**Weighing the vote**' },
     )
     const seen = drafts(events).filter((draft) => draft !== null)
     expect(seen.length).toBeGreaterThan(1)

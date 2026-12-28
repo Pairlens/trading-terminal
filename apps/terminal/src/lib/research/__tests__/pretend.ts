@@ -142,23 +142,45 @@ export const candles = Array.from({ length: 60 }, (_, i): CopilotCandle => {
   }
 })
 
+/** What a terminal with the usual ones connected can read, and from whom. */
+export const VENUES = [
+  { marketId: 'alpaca', displayName: 'Alpaca', assetClasses: ['stocks'] },
+  { marketId: 'okx', displayName: 'OKX', assetClasses: ['crypto-spot'] },
+  { marketId: 'kraken', displayName: 'Kraken', assetClasses: ['crypto-spot'] },
+  {
+    marketId: 'bybit-futures',
+    displayName: 'ByBit Futures',
+    assetClasses: ['crypto-perp'],
+  },
+  { marketId: 'jupiter', displayName: 'Jupiter', assetClasses: ['dex'] },
+  { marketId: 'kalshi', displayName: 'Kalshi', assetClasses: ['prediction'] },
+]
+
 export function world({
   search,
   bars = candles,
+  barsOf = () => bars,
+  venues = [{ marketId: 'okx', assetClasses: ['crypto-spot'] }],
+  focus = { market: 'okx', pair: 'BTC-USDT' },
 }: {
   search?: Partial<PluginInstance>
   bars?: Array<CopilotCandle>
+  /** The same, by exchange and pair. */
+  barsOf?: (market: string, pair: string) => Array<CopilotCandle>
+  venues?: typeof VENUES | Array<Omit<(typeof VENUES)[number], 'displayName'>>
+  focus?: { market?: string; pair?: string }
 } = {}): AssistantDeps {
   const { deps } = stubDeps({})
   return {
     ...deps,
     registry: { getContexts: () => [] } as never,
-    getFocus: () => ({ market: 'okx', pair: 'BTC-USDT' }),
+    getFocus: () => focus,
     getMarketData: () => ({
-      availableMarkets: [{ marketId: 'okx', assetClasses: ['crypto-spot'] }],
+      availableMarkets: venues,
       getTimeframes: () => ['1h', '1d'],
       getCapabilities: () => [],
-      fetchHistory: async () => bars,
+      fetchHistory: async (market: string, pair: string) =>
+        barsOf(market, pair),
       subscribeOrderbook: (
         _market: string,
         _pair: string,

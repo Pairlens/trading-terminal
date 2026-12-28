@@ -9,12 +9,14 @@
  * nearest place where the price really turned, so nobody waits for a number
  * that a model made up.
  */
+import { goesBy } from './around'
 import { turningPoints } from './chart-facts'
 import { deepestFall, followsAs, movedSince, tradedADay } from './group-facts'
 import { tokenId } from './gather'
 import { partsOf } from './ask'
 import type { Timeframe } from '@pairlens/shared/types'
 import type { CopilotCandle } from '@/lib/copilot/tool-deps'
+import type { Around } from './around'
 import type { AskInstrument, ResearchAsk } from './ask'
 import type { DraftOf } from './draft'
 import type { Chart, Evidence } from './evidence'
@@ -198,16 +200,6 @@ export function lineBlock(
 
 // ── What each of them did ────────────────────────────────────────────
 
-/** An instrument the report names, with a chart of its own here. */
-export type Around = {
-  instrument: AskInstrument
-  symbol: string
-  candles: Array<CopilotCandle>
-  side?: 'own' | 'payer' | 'supplier'
-  /** It is here because a block named it, not because it was asked about. */
-  named?: boolean
-}
-
 export function movesBlock(
   { title, since, symbols, notes }: DraftOf<'moves'>,
   around: ReadonlyArray<Around>,
@@ -215,9 +207,8 @@ export function movesBlock(
 ): MovesBlock | null {
   const from = Math.min(since ?? now - 30 * DAY, now - DAY)
   // What another block looked up has no business in this one.
-  const meant = new Set(symbols.map((symbol) => symbol.trim().toUpperCase()))
   const shown = around.filter(
-    ({ named, symbol }) => !named || meant.has(symbol.toUpperCase()),
+    (one) => !one.named || symbols.some((symbol) => goesBy(one, symbol)),
   )
   const rows = shown.flatMap(({ instrument, symbol, candles, side }) => {
     const percent = movedSince(candles, from + DAY - 1)

@@ -453,12 +453,17 @@ async function reply(
   const one = report?.asked?.find((asked) => asked.id === answer)
   if (!host || !entry || !report || !one || signal.aborted) return
   const { tell } = useAnswersLive.getState()
+  /** What it is reading in the terminal, often several things at once. */
+  const reads: Array<{ tool: string; of: string }> = []
+  const looked = { read: 0, search: 0 }
   const began = Date.now()
   const ended = (outcome: 'success' | 'error', pieces = 0) =>
     track('research_follow_up_answered', {
       outcome,
       question: entry.ask.question,
       drawings: pieces,
+      terminal_reads: looked.read,
+      web_searches: looked.search,
       duration_ms: Date.now() - began,
     })
   try {
@@ -474,10 +479,18 @@ async function reply(
       onText: (text) =>
         tell(answer, text ? { text, writing: true } : { writing: false }),
       onEvent: (event) => {
+        if (event.kind === 'read' || event.kind === 'search')
+          looked[event.kind]++
         if (event.kind === 'search')
           tell(answer, { searching: event.words, reading: null })
         else if (event.kind === 'open') tell(answer, { reading: event.url })
-        else tell(answer, { searching: null, reading: null })
+        else if (event.kind === 'read' || event.kind === 'had') {
+          const { tool, of } = event
+          const at = reads.findIndex((r) => r.tool === tool && r.of === of)
+          if (event.kind === 'read') reads.push({ tool, of })
+          else if (at !== -1) reads.splice(at, 1)
+          tell(answer, { looking: reads.at(-1) ?? null })
+        } else tell(answer, { searching: null, reading: null })
       },
       signal,
     })

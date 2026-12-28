@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react'
 import type { TFunction } from 'i18next'
 
-import type { AskInstrument } from '@/lib/research/ask'
+import type { AskAbout, AskInstrument, ResearchAsk } from '@/lib/research/ask'
 import type { ReportBlock } from '@/lib/research/report'
 import type { ResearchSource } from '@/lib/research/web'
 import type { ResearchEntry } from '@/stores/research-store'
@@ -74,6 +74,12 @@ export function rowsOf<T extends Pick<ReportBlock, 'kind'>>(
 
 /** What a block is called, for whoever asks about it. */
 export function blockName(t: TFunction, block: ReportBlock): string {
+  const name = titleOf(t, block)
+  // Its own drawings have no need to say whose they are.
+  return 'of' in block && block.of ? `${name} (${block.of.name})` : name
+}
+
+function titleOf(t: TFunction, block: ReportBlock): string {
   switch (block.kind) {
     case 'chart':
       return t('researchPage.follow.chart')
@@ -85,6 +91,13 @@ export function blockName(t: TFunction, block: ReportBlock): string {
       return block.title
   }
 }
+
+/** Whose prices are in it: what the report is about, unless it says so. */
+export const aboutOf = (
+  block: ReportBlock,
+  { about }: ResearchAsk,
+): AskAbout =>
+  'of' in block && block.of ? { kind: 'one', ...block.of } : about
 
 export function Block({
   block,
@@ -98,15 +111,16 @@ export function Block({
   sources: ReadonlyArray<ResearchSource>
   members: ReadonlyArray<AskInstrument>
 }): ReactNode {
-  const { about } = entry.ask
+  const about = aboutOf(block, entry.ask)
   switch (block.kind) {
     case 'chart':
       return (
         <ChartView
           block={block}
           about={about}
-          good={entry.good}
-          left={Boolean(entry.out && entry.out.by !== 'day')}
+          // How long the report holds is a matter of its own price.
+          good={block.of ? undefined : entry.good}
+          left={!block.of && Boolean(entry.out && entry.out.by !== 'day')}
         />
       )
     case 'bars':

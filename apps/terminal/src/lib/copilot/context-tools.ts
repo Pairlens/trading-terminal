@@ -6,6 +6,8 @@ import { api } from '../api'
 import { NO_WEB_SEARCH_MESSAGE } from '../ai/messages'
 import { resolveWebSearch } from '../ai/web-search'
 import type { CopilotToolDeps } from './tool-deps'
+import { companyName } from '@/lib/research/companies'
+import { coinKind } from '@/lib/research/kinds'
 
 // ---------------------------------------------------------------------------
 // Phase 3 (context) — the untapped App Server data: market overview, news,
@@ -17,7 +19,14 @@ function baseAsset(pair: string): string {
   return (pair.split('-')[0] ?? pair).toUpperCase()
 }
 
-function assetClassFor(market?: string): 'crypto' | 'stocks' {
+/**
+ * BTC and AAPL say themselves what they are, whatever is on screen. CAT is a
+ * coin and Caterpillar, so there the screen decides.
+ */
+function assetClassFor(symbol: string, market?: string): 'crypto' | 'stocks' {
+  const coin = coinKind(symbol) !== 'coin'
+  const company = companyName(symbol) !== null
+  if (coin !== company) return coin ? 'crypto' : 'stocks'
   return market === 'alpaca' ? 'stocks' : 'crypto'
 }
 
@@ -154,14 +163,18 @@ export function buildContextTools(deps: CopilotToolDeps) {
         'Get fundamentals / profile for an asset — description, supply, category, exchange, links. Defaults to the on-screen asset.',
       inputSchema: z.object({
         symbol: z.string().optional().describe('Ticker/base asset, e.g. BTC'),
+        assetClass: z
+          .enum(['crypto', 'stocks'])
+          .optional()
+          .describe('Needed when a coin and a share have the same letters.'),
       }),
-      execute: async ({ symbol }) => {
+      execute: async ({ symbol, assetClass }) => {
         const info = deps.getContextInfo()
         const sym = (symbol ?? baseAsset(info.pair ?? '')).toUpperCase()
         try {
           const res = await api.getTickerOverview(
             sym,
-            assetClassFor(info.market),
+            assetClass ?? assetClassFor(sym, info.market),
           )
           return { symbol: sym, overview: res.overview }
         } catch (err) {

@@ -9,20 +9,22 @@
  *
  * One model does all of it, so that the words are on the screen while they
  * are written: it has the report, looks up what is missing, and answers in
- * text with a drawing between two paragraphs where one says it better. The
- * same rules hold as for the report (look-further.ts). It reads what
- * strangers wrote, so it knows nothing about the user and has nothing to act
- * with, and a link, a quote or a figure stays only where its page was read.
+ * text with a drawing between two paragraphs where one says it better. It
+ * reads everything the terminal has, whatever the report is about, and goes
+ * to the web for the rest (question-reads.ts). The same rules hold as for the
+ * report (look-further.ts). It reads what strangers wrote, so it knows nothing
+ * about the user and has nothing to act with, and a link, a quote or a figure
+ * stays only where its page was read.
  */
 import { isStepCount, streamText } from 'ai'
 
-import { blockReads } from './block-reads'
-import { buildBlock, membersOf } from './build-report'
+import { drawAnswer } from './answer-blocks'
 import { depthOf } from './depth'
 import { readBlock } from './draft'
 import { gatherFor } from './gather'
 import { keepKnownLinks } from './known-links'
-import { readsFor, webTools } from './look-further'
+import { webTools } from './look-further'
+import { lookingLines, questionReads } from './question-reads'
 import { answerText, linesOf, reportText } from './report-text'
 import { writeThroughPlugin } from './run-research'
 import { pageAllowed, withSites } from './searches'
@@ -103,17 +105,17 @@ function depthFor(effort: AiEffort | null): ResearchDepth {
 }
 
 const instructions = (
-  ask: ResearchAsk,
-  evidence: Evidence,
-  steps: number | null,
+  /** How it may look things up. Null when it cannot. */
+  looking: { steps: number; lines: ReadonlyArray<string> } | null,
 ) =>
   [
     'Somebody who trades has a research report in front of them and asks about it. Your answer is shown inside the report, right under their question.',
     '',
     '- Answer in the first sentence. Then the figures, dates and reasons behind it. As long as the question needs: often two or three short paragraphs, more when they ask for detail.',
-    ...(steps
+    ...(looking
       ? [
-          `- Where the report does not hold the answer, look it up before you write: in the terminal, on the web, or in one of the pages below. You have ${steps} turns at most, so ask for several things at once. Then write the whole answer in one go.`,
+          `- Where the report does not hold the answer, look it up before you write. You have ${looking.steps} turns at most, so ask for several things at once. Then write the whole answer in one go.`,
+          ...looking.lines,
         ]
       : []),
     '- They have read the report, so do not tell it again. Where it was wrong or is out of date by now, say so.',
@@ -132,7 +134,7 @@ const instructions = (
     '{"kind":"facts","facts":[…]}',
     '```',
     'Many answers need none, and three are the most. Its texts are plain, without Markdown or links, in the language of the answer. A figure from a page has the address of that page in "sources", copied exactly, and one from the terminal has "terminal" there. Without it the drawing is thrown away. These are the kinds:',
-    ...answerBlocks(ask, evidence),
+    ...answerBlocks(),
   ].join('\n')
 
 const EARLIER_CHARACTERS = 2_500
@@ -257,12 +259,16 @@ export async function answerFollowUp(
   const speak = (withTools: boolean) =>
     answer(model!, {
       effort,
-      instructions: instructions(ask, evidence, withTools ? depth.steps : null),
+      instructions: instructions(
+        withTools
+          ? { steps: depth.steps, lines: lookingLines(deps, search !== null) }
+          : null,
+      ),
       prompt: material(options, evidence, library),
       steps: depth.steps,
       tools: withTools
         ? {
-            ...(early ? readsFor(ask, early.tools, []) : {}),
+            ...questionReads(deps, ask, library, onEvent),
             ...webTools(search, ask, library, depth, onEvent),
           }
         : undefined,
@@ -301,7 +307,7 @@ export async function answerFollowUp(
     await lookUp()
     text = await writeThroughPlugin(
       ai.provider,
-      instructions(ask, evidence, null),
+      instructions(null),
       [{ role: 'user', content: material(options, evidence, library) }],
       {
         context: deps.pluginManager.contextFor({ market: null }),
@@ -403,17 +409,21 @@ async function finish(
       members: [],
     }
 
-  const drawn = await blockReads(deps, ask, await readEvidence())(drafts)
-  const context = { ask, library, now: Date.now(), ...drawn }
+  const { blocks, members } = await drawAnswer(drafts, {
+    deps,
+    ask,
+    library,
+    readEvidence,
+  })
   return {
     pieces: parts.flatMap((part): Array<AnswerPiece> => {
       if (!part) return []
       if (part.kind === 'words') return [wordsOf(part.text, sources)]
-      const block = buildBlock(part, context)
+      const block = blocks[drafts.indexOf(part)]
       return block ? [block] : []
     }),
     sources: fresh,
-    members: membersOf(context),
+    members,
   }
 }
 

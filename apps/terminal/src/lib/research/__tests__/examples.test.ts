@@ -7,7 +7,10 @@
 import { describe, expect, test } from 'bun:test'
 
 import { buildBlock } from '../build-report'
+import { readBlock } from '../draft'
 import { reportText } from '../report-text'
+import { IN_AN_ANSWER } from '../shapes'
+import { inAnAnswer } from '../write-prompt'
 import {
   PAGE,
   QUOTE,
@@ -18,6 +21,12 @@ import {
   shownFor,
 } from './every-block'
 import { reportOf } from './fixtures'
+import type { BlockKind } from '../report'
+
+const OF_ONE = new Set<BlockKind>([
+  ...['chart', 'line', 'months', 'falls', 'after'],
+  ...['swings', 'profile', 'flow', 'odds'],
+] as Array<BlockKind>)
 
 /** Every value of the example that is not in what was read from it. */
 function lost(shown: unknown, kept: unknown, at = ''): Array<string> {
@@ -45,6 +54,19 @@ describe('the examples the writer is shown', () => {
     expect(kept?.kind).toBe(kind)
     const shown = JSON.parse(shownFor(kind))
     expect(lost(shown, kept)).toEqual([])
+  })
+})
+
+describe('the examples an answer is shown', () => {
+  test.each([...IN_AN_ANSWER])('%s is kept as it is written', async (kind) => {
+    const shown = inAnAnswer(kind)[0]
+    const kept = await readBlock(shown)
+    expect(kept?.kind).toBe(kind)
+    expect(lost(JSON.parse(shown), kept)).toEqual([])
+    // What the terminal draws of one thing says of which. A report is told
+    // nothing about that: there it is always the same one.
+    expect(shown.includes('"of":')).toBe(OF_ONE.has(kind))
+    expect(shownFor(kind)).not.toContain('"of":')
   })
 })
 

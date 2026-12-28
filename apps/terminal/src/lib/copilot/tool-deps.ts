@@ -56,12 +56,42 @@ function sma(candles: Array<CopilotCandle>, period: number): number | null {
   return candles.slice(0, period).reduce((s, c) => s + c.close, 0) / period
 }
 
+const DAY = 86_400_000
+
+/** How far back a change is worth naming, and what to call it. */
+const SPANS: ReadonlyArray<[name: string, ms: number]> = [
+  ['1 hour', DAY / 24],
+  ['1 day', DAY],
+  ['7 days', 7 * DAY],
+  ['30 days', 30 * DAY],
+  ['90 days', 90 * DAY],
+  ['1 year', 365 * DAY],
+]
+
+/** How far the price moved over each of them that the candles reach back. */
+function changesOf(newest: Array<CopilotCandle>): Record<string, number> {
+  const [last] = newest
+  const oldest = newest[newest.length - 1]
+  const barMs = Math.min(
+    ...newest.slice(1).map(({ ts }, index) => newest[index].ts - ts),
+  )
+  const out: Record<string, number> = {}
+  for (const [name, ms] of SPANS) {
+    if (ms < barMs || last.ts - ms < oldest.ts) continue
+    const then = newest.find(({ ts }) => ts <= last.ts - ms)
+    if (then && then.close > 0)
+      out[name] = ((last.close - then.close) / then.close) * 100
+  }
+  return out
+}
+
 export function summarizeCandles(input: Array<CopilotCandle>) {
   const candles = input && input.length > 0 ? toNewestFirst(input) : []
   if (candles.length === 0) {
     return {
       count: 0,
       latestPrice: null,
+      changePercent: {} as Record<string, number>,
       high: null,
       low: null,
       shortTermTrend: null,
@@ -130,6 +160,7 @@ export function summarizeCandles(input: Array<CopilotCandle>) {
   return {
     count: candles.length,
     latestPrice,
+    changePercent: changesOf(candles),
     high,
     low,
     shortTermTrend,
@@ -218,6 +249,8 @@ export type MarketInfo = {
   capabilities?: Array<string>
   /** Set on a venue traded from a wallet rather than an exchange account. */
   walletChain?: string
+  /** This browser cannot reach it. Never set in the desktop app. */
+  desktopOnly?: boolean
 }
 
 /**

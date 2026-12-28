@@ -28,11 +28,22 @@ const signed = (percent: number) =>
 
 /** One block, in lines. */
 export function linesOf(block: ReportBlock): Array<string> {
+  const lines = written(block)
+  if (!('of' in block) || !block.of) return lines
+  const { name, ref, on } = block.of
+  return [
+    lines[0],
+    `The prices are of ${name} (${ref.id} on ${on}).`,
+    ...lines.slice(1),
+  ]
+}
+
+function written(block: ReportBlock): Array<string> {
   switch (block.kind) {
     case 'chart':
       return [
         `## The chart, in candles of ${block.frame}`,
-        `The answer holds while the price is between ${figure(block.bottom)} and ${figure(block.top)}.`,
+        `${block.of ? 'It is undecided' : 'The answer holds'} while the price is between ${figure(block.bottom)} and ${figure(block.top)}.`,
         `Above: ${block.above}`,
         `Below: ${block.below}`,
       ]

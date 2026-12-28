@@ -41,11 +41,20 @@ export type Claim = {
   cited: Array<Cited>
 }
 
+/** Whose prices a drawing shows, and the name of the exchange they are from. */
+export type Whose = AskInstrument & { on: string }
+
+/** A question can be about anything, so an answer draws the prices of anyone. */
+type OfAnybody = {
+  /** Not there: it is of what the report is about. Only answers have it. */
+  of?: Whose
+}
+
 /** One bar of a chart kept with the report: [opened at, o, h, l, c, volume]. */
 export type Bar = [number, number, number, number, number, number]
 
 /** The chart, with the box the answer holds in. */
-export type ChartBlock = {
+export type ChartBlock = OfAnybody & {
   kind: 'chart'
   frame: Timeframe
   bars: Array<Bar>
@@ -83,7 +92,7 @@ export type SplitBlock = {
 }
 
 /** A year of closes or several, with what happened written next to it. */
-export type LineBlock = {
+export type LineBlock = OfAnybody & {
   kind: 'line'
   title: string
   closes: Array<[number, number]>
@@ -216,7 +225,7 @@ export type TableBlock = {
 }
 
 /** Every outcome with its price, and what the evidence says it is worth. */
-export type OddsBlock = {
+export type OddsBlock = OfAnybody & {
   kind: 'odds'
   title: string
   rows: Array<{ name: string; price: number; worth?: number }>
@@ -240,7 +249,7 @@ export type VersusBlock = {
 }
 
 /** What each month did, year under year. */
-export type MonthsBlock = {
+export type MonthsBlock = OfAnybody & {
   kind: 'months'
   title: string
   years: Array<{
@@ -255,7 +264,7 @@ export type MonthsBlock = {
 }
 
 /** How far it stood under its last high, and the times it fell the most. */
-export type FallsBlock = {
+export type FallsBlock = OfAnybody & {
   kind: 'falls'
   title: string
   /** Percent under the highest close until then. 0 is a new high. */
@@ -282,7 +291,7 @@ export type MatrixBlock = {
 }
 
 /** What the price did after each of a few days. */
-export type AfterBlock = {
+export type AfterBlock = OfAnybody & {
   kind: 'after'
   title: string
   rows: Array<{
@@ -298,7 +307,7 @@ export type AfterBlock = {
 }
 
 /** How far it moves in a day, and how often. */
-export type SwingsBlock = {
+export type SwingsBlock = OfAnybody & {
   kind: 'swings'
   title: string
   /** How wide one bar is, in percent. */
@@ -311,7 +320,7 @@ export type SwingsBlock = {
 }
 
 /** At which prices it changed hands. */
-export type ProfileBlock = {
+export type ProfileBlock = OfAnybody & {
   kind: 'profile'
   title: string
   closes: Array<[at: number, close: number]>

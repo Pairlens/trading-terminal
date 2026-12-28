@@ -178,6 +178,8 @@ export type AnswerLive = {
   /** What it is looking for, or the page it has open. */
   searching: string | null
   reading: string | null
+  /** What it reads in the terminal. */
+  looking: { tool: string; of: string } | null
 }
 
 type AnswersLive = {
@@ -191,6 +193,7 @@ const SILENT: AnswerLive = {
   writing: false,
   searching: null,
   reading: null,
+  looking: null,
 }
 
 export const useAnswersLive = create<AnswersLive>((set) => ({

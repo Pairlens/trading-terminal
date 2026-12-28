@@ -5,7 +5,7 @@ group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 15 min read
 ---
 
@@ -52,6 +52,10 @@ when you omit arguments, which is what makes "is this overbought" a complete
 question, and none of them are limited to it: any instrument on any connected
 venue is one call away.
 
+A pair without an exchange goes where it trades. Ask about BTC-USDT over an Apple
+chart and a crypto venue answers, not the stock broker. That is for reads only: an
+order that names no exchange stays on yours.
+
 What "the instrument on screen" resolves to is decided by the mounted surface
 that ranks highest, not by the chart. That distinction is the whole reason a
 prediction board works: it has no candle chart, and its desk names the outcome
@@ -61,7 +65,7 @@ the order ticket is pointed at.
 | --------------------- | ------------------------------------------------------------------------------------------- |
 | `get_market_snapshot` | Candle summary (SMA 20/50/200, ATR14, trend), ticker, latest signal and regime, in one call |
 | `get_candles`         | OHLCV for any pair and timeframe, plus any indicator you ask about computed on those bars   |
-| `get_ticker`          | Current price and 24h stats                                                                 |
+| `get_ticker`          | Current price of any pair, with change, high, low and volume of the last 24 hours           |
 | `get_signals`         | The deterministic strategy signal (breakout, EMA pullback, mean reversion) and the regime   |
 | `get_orderbook`       | Top of book with spread and bid/ask imbalance                                               |
 | `get_recent_trades`   | The live tape: recent prints with size, side and time, plus the buy/sell split              |

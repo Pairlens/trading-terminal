@@ -14,6 +14,10 @@ import { dollars, percentText } from '@/components/research-page/words'
 /** The reads that a report makes in the terminal, by what they are about. */
 const READS: Partial<Record<string, string>> = {
   get_candles: 'chart',
+  get_ticker: 'chart',
+  get_market_snapshot: 'chart',
+  get_multi_timeframe: 'chart',
+  get_signals: 'chart',
   compare_pairs: 'compare',
   get_funding_rates: 'funding',
   get_liquidation_clusters: 'liquidations',
@@ -26,18 +30,26 @@ const READS: Partial<Record<string, string>> = {
   get_insider_activity: 'insiders',
   get_earnings_calendar: 'calendar',
   get_economic_calendar: 'calendar',
+  get_ipo_calendar: 'calendar',
   get_nft_collection: 'nft',
   get_nft_book: 'nft',
   list_nft_collections: 'nft',
 }
 
-/** What it went to get. */
-export function errandText(t: TFunction, errand: LiveErrand): string {
-  if (errand.kind === 'search')
-    return t('researchPage.work.searching', { words: errand.words })
-  const what = t(`researchPage.work.read.${READS[errand.tool] ?? 'other'}`)
-  return errand.of ? `${what}: ${errand.of}` : what
+/** What it reads in the terminal. */
+export function readText(
+  t: TFunction,
+  { tool, of }: { tool: string; of: string },
+): string {
+  const what = t(`researchPage.work.read.${READS[tool] ?? 'other'}`)
+  return of ? `${what}: ${of}` : what
 }
+
+/** What it went to get. */
+export const errandText = (t: TFunction, errand: LiveErrand): string =>
+  errand.kind === 'search'
+    ? t('researchPage.work.searching', { words: errand.words })
+    : readText(t, errand)
 
 /** The part of the work it is in. It stays for a while. */
 export function stepText(

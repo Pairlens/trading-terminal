@@ -47,6 +47,7 @@ import {
   connectIfWaiting,
 } from '@/components/research-page/use-start'
 import { Ghost } from '@/components/research-page/work/ghost'
+import { readText } from '@/components/research-page/work/words'
 import { aiText, failureText, whenText } from '@/components/research-page/words'
 
 // ── The answer ───────────────────────────────────────────────────────
@@ -86,17 +87,19 @@ function useNeverShorter(
 /** What it is on right now, when that is not to be seen in the words. */
 function Doing({ live }: { live: AnswerLive | undefined }) {
   const { t } = useTranslation()
-  const { text = '', writing, searching, reading } = live ?? {}
+  const { text = '', writing, searching, reading, looking } = live ?? {}
   const last = writing ? partsOfAnswer(text).at(-1) : undefined
   const doing = reading
     ? t('researchPage.work.page', { title: hostOf(reading) })
     : searching
       ? t('researchPage.work.searching', { words: searching })
-      : last?.kind === 'drawing'
-        ? t('researchPage.follow.drawing')
-        : last
-          ? null
-          : t('researchPage.follow.working')
+      : looking
+        ? readText(t, looking)
+        : last?.kind === 'drawing'
+          ? t('researchPage.follow.drawing')
+          : last
+            ? null
+            : t('researchPage.follow.working')
   return doing ? (
     <p className="rs-doing" role="status">
       <i aria-hidden />

@@ -18,7 +18,11 @@ import type { AskAbout } from '@/lib/research/ask'
 import { useMarketData } from '@/lib/market-data-provider'
 import { dateText, dayText } from '@/lib/format-time'
 import { Column, useWidth, vars } from '@/components/research-page/kit'
-import { priceText, tickText } from '@/components/research-page/words'
+import {
+  priceText,
+  tickText,
+  whoseText,
+} from '@/components/research-page/words'
 import {
   Reading,
   Through,
@@ -459,13 +463,17 @@ export function ChartView({
   left: boolean
 }) {
   const { t, i18n } = useTranslation()
-  const { averages, top, bottom, frame } = block
+  const { averages, top, bottom, frame, of } = block
   const price = (value: number) =>
     about.kind === 'one' ? priceText(about.ref, value) : String(value)
 
   return (
     <Column
-      title={t(left ? 'researchPage.good.left' : 'researchPage.good.holds')}
+      title={
+        of
+          ? whoseText(of)
+          : t(left ? 'researchPage.good.left' : 'researchPage.good.holds')
+      }
       aside={t('researchPage.block.candles', { frame })}
     >
       <ChartPlot block={block} about={about} good={good} />

@@ -16,7 +16,7 @@ import {
   yearsFacts,
 } from '../price-figures'
 import { DAY, TODAY, coin, daily, wave } from './fixtures'
-import type { Around } from '../figures'
+import type { Around } from '../around'
 
 const flat = (length: number, close = 100) =>
   Array.from({ length }, () => close)

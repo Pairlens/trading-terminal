@@ -71,7 +71,11 @@ const READS: Record<InstrumentClass, ReadonlyArray<string>> = {
 }
 
 /** The reads that fit what it is about. */
-function readsOf({ about, question }: ResearchAsk): ReadonlyArray<string> {
+function readsOf(ask: ResearchAsk): ReadonlyArray<string> {
+  return [...EVERYBODY, ...ownReadsOf(ask)]
+}
+
+function ownReadsOf({ about, question }: ResearchAsk): ReadonlyArray<string> {
   if (about.kind === 'one') return READS[about.ref.cls]
   if (about.kind === 'group')
     return [...new Set(about.members.flatMap(({ ref }) => READS[ref.cls]))]
@@ -194,7 +198,11 @@ export async function lookFurther({
       instructions: instructions(depth, language),
       prompt: briefing(ask, evidence, library, added?.()),
       tools: {
-        ...readsFor(ask, tools, facts, onEvent),
+        ...readsFor(readsOf(ask), tools, {
+          textOf: (answer) => factText(withoutBars(answer)),
+          onText: (title, text) => facts.push({ title, text }),
+          onEvent,
+        }),
         ...webTools(search, ask, library, depth, onEvent),
         ...(findTokens ? tokenTool(findTokens, onEvent) : {}),
         ...noteTool(noted, library, onEvent),
@@ -281,16 +289,14 @@ function withoutBars(answer: unknown): unknown {
 
 /** What a read is about, in the words of its own arguments. */
 function subjectOf(input: unknown): string {
-  const { pair, symbol, query, pairs } = (input ?? {}) as Record<
+  const { pair, symbol, query, pairs, bases } = (input ?? {}) as Record<
     string,
     unknown
   >
-  const subject = [
-    pair,
-    symbol,
-    query,
-    Array.isArray(pairs) ? pairs.join(', ') : null,
-  ].find((one) => typeof one === 'string' && one.trim() !== '')
+  const listed = [pairs, bases].find(Array.isArray)
+  const subject = [pair, symbol, query, listed?.join(', ')].find(
+    (one) => typeof one === 'string' && one.trim() !== '',
+  )
   return typeof subject === 'string' ? asLine(subject, 60) : ''
 }
 
@@ -308,15 +314,22 @@ function barsIn(answer: unknown): SeenBars | null {
     : null
 }
 
-/** The same reads, with everything they answer kept for the writer. */
+type ReadOptions = {
+  /** An answer in the few lines that whoever asked gets of it. */
+  textOf: (answer: unknown, tool: string) => string | null
+  /** The same lines, for whoever keeps them. */
+  onText?: (title: string, text: string) => void
+  onEvent?: (event: LookEvent) => void
+}
+
+/** These reads of the terminal, each made short and told to who watches. */
 export function readsFor(
-  ask: ResearchAsk,
+  names: ReadonlyArray<string>,
   tools: ToolSet,
-  facts: Array<Fact>,
-  onEvent?: (event: LookEvent) => void,
+  { textOf, onText, onEvent }: ReadOptions,
 ): ToolSet {
   const kept: ToolSet = {}
-  for (const name of [...EVERYBODY, ...readsOf(ask)]) {
+  for (const name of names) {
     const read = tools[name]
     if (!read?.execute) continue
     kept[name] = {
@@ -327,11 +340,10 @@ export function readsFor(
         const answer = await Promise.resolve(
           read.execute!(input as never, options),
         ).finally(() => onEvent?.({ kind: 'had', tool: name, of }))
-        const text = isRefusal(answer) ? null : factText(withoutBars(answer))
+        const text = isRefusal(answer) ? null : textOf(answer, name)
         const bars = text && name === 'get_candles' ? barsIn(answer) : null
         if (bars) onEvent?.({ kind: 'bars', bars })
-        if (text)
-          facts.push({ title: `${name} ${JSON.stringify(input)}`, text })
+        if (text) onText?.(`${name} ${JSON.stringify(input)}`, text)
         // Shortened for the reader as well: it asks for several at once.
         return text ?? answer
       },

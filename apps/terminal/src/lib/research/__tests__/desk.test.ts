@@ -266,6 +266,31 @@ describe('a question about a report', () => {
     expect(asked()).toHaveLength(1)
   })
 
+  test('says what it reads in the terminal while it does', async () => {
+    open(
+      by(
+        scripted(
+          { calls: [{ name: 'get_candles', input: { pair: 'ETH-USDT' } }] },
+          answer,
+        ),
+      ),
+    )
+    const looking: Array<unknown> = []
+    const stop = useAnswersLive.subscribe(({ live }) => {
+      const now = Object.values(live).at(0)
+      if (now && now.looking !== looking.at(-1)) looking.push(now.looking)
+    })
+    desk.askFollowUp('r-1', 'What is ether at?')
+    await settledAnswer()
+    stop()
+    // And nothing once it has it.
+    expect(looking).toEqual([
+      null,
+      { tool: 'get_candles', of: 'ETH-USDT' },
+      null,
+    ])
+  })
+
   test('keeps what it said on the page while it looks something up', async () => {
     const said: Array<[string, boolean]> = []
     const quiet = useAnswersLive.subscribe(({ live }) => {

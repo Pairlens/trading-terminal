@@ -7,7 +7,7 @@ parent: ai-copilot
 order: 1
 eyebrow: For traders
 updated: 28 DEC 2026
-readTime: 17 min read
+readTime: 18 min read
 ---
 
 Research answers one question properly. You name something, pick what you want to
@@ -188,8 +188,20 @@ phone, drag along it. With a keyboard, move to the chart and use the arrow keys.
 ## Ask about the report
 
 The field at the bottom asks about the report you are reading, and the answer is written
-into it, under your question. It can hold charts and figures like the report does, and the
-same rules apply: a link only to a page that was read, a figure only with its source.
+into it, under your question. The rules of the report apply: a link only to a page that
+was read, a figure only with its source.
+
+**Ask about anything, whatever the report is about.** Under a report on Apple, "what does
+bitcoin cost?" is answered from the terminal, not from the web. The answer has the same
+live data you do: prices and candles, order books, funding, liquidations, odds, NFT
+collections, company figures, calendars and headlines. It asks the exchange the report is
+on, or one that lists what you asked about, and tells you which. The web is for what the
+terminal cannot know, such as who did something and why. Prices of US stocks need a
+connected Alpaca account, as their charts do.
+
+**It can draw what you ask about.** An answer holds up to three drawings: a chart of
+Bitcoin, its best and worst months, or Bitcoin and Ethereum side by side since June. One
+of something else than the report says what it shows and on which exchange.
 
 The page goes along with the answer until your question is at the top, so you can read
 from there. Scroll whenever you like: the page stays where you put it, however much is

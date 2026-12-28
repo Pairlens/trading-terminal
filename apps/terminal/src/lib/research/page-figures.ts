@@ -11,7 +11,7 @@ import { monthOf } from './price-figures'
 import { baseOf } from './subject'
 import type { ResearchAsk } from './ask'
 import type { DraftOf } from './draft'
-import type { Around } from './figures'
+import type { Around } from './around'
 import type {
   BridgeBlock,
   Cited,
