@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshCw } from 'lucide-react'
 
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { MessageAction, MessageCard } from '@/components/chrome/page-message'
+import { endBoot } from '@/lib/boot-screen'
 
 /**
  * The last stop for a render error anywhere in the app.
@@ -21,6 +22,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   const { t } = useTranslation()
   const [showDetails, setShowDetails] = useState(false)
   const message = error instanceof Error ? error.message : String(error)
+  useEffect(endBoot, [])
 
   return (
     <div className="flex min-h-svh items-center justify-center p-6">

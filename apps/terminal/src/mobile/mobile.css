@@ -12,6 +12,7 @@
  */
 
 @import './stage/stage.css';
+@import './boot/boot.css';
 @import './screens/markets/coin-sheet.css';
 
 @layer components {

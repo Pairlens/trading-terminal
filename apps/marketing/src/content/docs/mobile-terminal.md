@@ -5,7 +5,7 @@ description: The same web address on a phone opens a chart-first trading termina
 group: get-started
 order: 5
 eyebrow: Get started
-updated: 27 DEC 2026
+updated: 28 DEC 2026
 readTime: 12 min read
 ---
 
@@ -65,6 +65,13 @@ shortcut**, then **Install**. Some browsers call it **Add to Home screen**.
 
 A page that is open inside another app, such as Instagram, cannot be installed.
 Copy the link and open it in Safari or Chrome.
+
+### What you see while it opens
+
+Tap the icon and the outline of your first screen is there before any code has
+loaded: Discover with its six tiles, each in the place where it stays. The names, the
+prices and the news fill it in. A link to a market opens on the outline of its chart
+instead.
 
 ### What comes along
 

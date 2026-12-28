@@ -13,29 +13,14 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui'
 import { openFrom } from '../lib/open-from'
 import { useMobileActions, useMobileFocus } from '../mobile-focus-context'
+import { useListedClasses } from '../lib/listed-classes'
+import { tileNameSize } from '../lib/title-sizes'
 import { PRESS } from '../primitives/press'
 import type { MouseEvent } from 'react'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
-import { useDiscoverySections } from '@/hooks/use-discovery-sections'
 import { assetClassIcon } from '@/lib/asset-class/icons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
-import { fitTitle } from '@/lib/fit-title'
 import { haptic } from '@/lib/haptics'
-
-export const TILE_ORDER: ReadonlyArray<InstrumentClass> = [
-  'spot',
-  'stocks',
-  'perp',
-  'dex',
-  'prediction',
-  'memecoin',
-]
-
-/** The kinds of market this phone can list, in the order they are shown. */
-export function useListedClasses(): Array<InstrumentClass> {
-  const { sections } = useDiscoverySections()
-  return TILE_ORDER.filter((cls) => sections.some((s) => s.id === cls))
-}
 
 export const ClassTiles = memo(function ClassTiles() {
   const { t } = useTranslation()
@@ -54,20 +39,10 @@ export const ClassTiles = memo(function ClassTiles() {
     [pushOverlay],
   )
 
-  // One size for every tile, the one the longest name needs.
-  const size = useMemo(() => {
-    const width = (Math.min(window.innerWidth, 480) - 40) / 2 - 30
-    return Math.min(
-      ...classes.map((cls) =>
-        fitTitle(t(assetClassVisual(cls).nameKey), {
-          size: 25,
-          width,
-          height: 26,
-          leading: 1,
-        }),
-      ),
-    )
-  }, [classes, t])
+  const size = useMemo(
+    () => tileNameSize(classes.map((cls) => t(assetClassVisual(cls).nameKey))),
+    [classes, t],
+  )
 
   return (
     <nav

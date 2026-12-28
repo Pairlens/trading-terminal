@@ -13,7 +13,7 @@
  * phone that may) and hands a handful of booleans to a memoized inner, so a
  * tick reaches this function and not the tree.
  */
-import { Suspense, memo, useCallback, useRef, useState } from 'react'
+import { Suspense, memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { isVenueBoundClass } from '@pairlens/shared/market-ref'
@@ -36,6 +36,7 @@ import type { MobileTab } from '../mobile-focus-context'
 import type { ChartToolSheetView } from './chart-tool-sheet'
 import type { ChartStrip } from './limit-line-geometry'
 import type { PredictionChartView } from './prediction-view-chip'
+import { afterPaint } from '@/lib/after-paint'
 import { lazyChunk } from '@/lib/lazy-chunk'
 import {
   useChartConfig,
@@ -205,6 +206,15 @@ const Surface = memo(function Surface({
     marketKey: `${marketKey}:${chartTimeframe}`,
   })
 
+  // Pairlens opens on Discover, which lies over the chart, and a chart is a
+  // third of the work of the first screen. So it is built right after that one
+  // is on the glass, or at once for somebody who is looking at it.
+  const [built, setBuilt] = useState(!covered)
+  if (!covered && !built) setBuilt(true)
+  useEffect(() => {
+    if (!built) return afterPaint(() => setBuilt(true))
+  }, [built])
+
   const odds = predictionView === 'odds'
   // Ahead of `noData`: without a key nothing was ever asked for, so "no data"
   // would blame the venue.
@@ -278,14 +288,14 @@ const Surface = memo(function Surface({
             <Suspense fallback={null}>
               <MobileProbabilityChart onEventless={onEventless} />
             </Suspense>
-          ) : (
+          ) : built ? (
             <MobileChart
               focus={focus}
               isPrediction={isPrediction}
               onSetup={onSetup}
               setupId={setupId}
             />
-          )}
+          ) : null}
 
           {/* The odds have no price scale to point at, so no draggable price
               either: the ticket's own field still works. */}
