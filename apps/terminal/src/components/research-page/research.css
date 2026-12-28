@@ -2321,6 +2321,13 @@
 
   /* ── Asked about it ───────────────────────────────────────────── */
 
+  /* A browser that holds the page by one of these goes along with everything
+     that is written above it, whoever reads what there is. */
+  .rs-question,
+  .rs-legal {
+    overflow-anchor: none;
+  }
+
   .rs-askable {
     position: relative;
     display: grid;
@@ -2447,6 +2454,13 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding-top: 14px;
+  }
+  .rs-reply {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 10px;
   }
   .rs-follow-up > .rs-bubble {
     max-width: min(720px, 100%);

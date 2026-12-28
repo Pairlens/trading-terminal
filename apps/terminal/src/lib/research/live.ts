@@ -173,6 +173,8 @@ type LiveStore = {
 /** An answer to a question about a report, as far as it got. */
 export type AnswerLive = {
   text: string
+  /** False while it looks something up. What it said before is still there. */
+  writing: boolean
   /** What it is looking for, or the page it has open. */
   searching: string | null
   reading: string | null
@@ -184,7 +186,12 @@ type AnswersLive = {
   tell: (id: string, step: Partial<AnswerLive> | null) => void
 }
 
-const SILENT: AnswerLive = { text: '', searching: null, reading: null }
+const SILENT: AnswerLive = {
+  text: '',
+  writing: false,
+  searching: null,
+  reading: null,
+}
 
 export const useAnswersLive = create<AnswersLive>((set) => ({
   live: {},

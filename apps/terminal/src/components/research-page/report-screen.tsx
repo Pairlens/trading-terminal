@@ -23,13 +23,11 @@ import { ResearchMarkdown } from '@/components/research/research-markdown'
 import { RESEARCH_AI, setOnScreen, settleFollowUps } from '@/lib/research/desk'
 import { useResearchStore } from '@/stores/research-store'
 import { AiPanel, AiWord } from '@/components/research-page/ai-word'
-import {
-  AskBar,
-  FollowUps,
-  useKeepInView,
-} from '@/components/research-page/follow-ups'
+import { useFollowsEnd } from '@/components/research-page/follow-end'
+import { AskBar, FollowUps } from '@/components/research-page/follow-ups'
 import { GoodCard } from '@/components/research-page/good-card'
 import { Hero } from '@/components/research-page/hero'
+import { keepsPlace } from '@/components/research-page/keep-place'
 import { Column } from '@/components/research-page/kit'
 import {
   ActAsides,
@@ -244,7 +242,7 @@ export function ReportScreen({
   const writing = working ? live?.draft?.writing : null
   const end = useRef<HTMLDivElement>(null)
   const follows = useFollowsWriting(id)
-  useKeepInView(end, working && follows, live?.draft)
+  useFollowsEnd(end, working && follows, true)
   if (!report && !working)
     return missing ? (
       <p className="rs-foot px-3 py-8">{t('researchPage.report.gone')}</p>
@@ -297,6 +295,7 @@ export function ReportScreen({
     >
       <OutBand entry={entry} />
       <article
+        ref={keepsPlace}
         className="rs-report"
         data-wide=""
         data-live={working || undefined}
