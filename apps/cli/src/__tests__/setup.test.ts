@@ -9,18 +9,20 @@ import {
   LEGAL_VERSION,
 } from '@pairlens/shared/legal-acknowledgments'
 import {
-  checkOrderSetup,
   cliReadiness,
   countryNameOf,
+  liveLimits,
+  orderCountry,
   readCliSetup,
   writeCliSetup,
 } from '../cli-config'
-import { runSetup } from '../commands/setup'
+import { runLiveSetup, runSetup, setupStatus } from '../commands/setup'
 
 const HERE = dirname(new URL(import.meta.url).pathname)
 const CLI = resolve(HERE, '..', 'index.ts')
 
-const ALL_YES = LEGAL_ACKNOWLEDGMENTS_EN.map(() => 'y')
+/** Every acknowledgment, and no to live orders. */
+const ALL_YES = [...LEGAL_ACKNOWLEDGMENTS_EN.map(() => 'y'), 'n']
 
 let dir: string
 let path: string
@@ -98,9 +100,44 @@ describe('runSetup', () => {
   })
 
   it('saves nothing when input ends early', async () => {
-    const { io } = scripted(['ES', 'y', 'y'])
-    expect(await runSetup(io, { path })).toBe(1)
-    expect(existsSync(path)).toBe(false)
+    for (const answers of [
+      ['ES', 'y', 'y'],
+      ['ES', ...ALL_YES.slice(0, -1)],
+      ['ES', ...ALL_YES.slice(0, -1), 'y', '50'],
+    ]) {
+      const { io } = scripted(answers)
+      expect(await runSetup(io, { path })).toBe(1)
+      expect(existsSync(path)).toBe(false)
+    }
+  })
+
+  it('leaves live orders off unless somebody says yes', async () => {
+    for (const answer of ['n', '', 'maybe']) {
+      const { io, output } = scripted(['ES', ...ALL_YES.slice(0, -1), answer])
+      expect(await runSetup(io, { path })).toBe(0)
+      expect(readCliSetup(path).live).toBeUndefined()
+      expect(output()).toContain('Live orders are off.')
+    }
+  })
+
+  it('takes both limits, and asks again for an amount it cannot use', async () => {
+    const { io, output } = scripted([
+      'ES',
+      ...ALL_YES.slice(0, -1),
+      'y',
+      'fifty',
+      '0',
+      '$1,500.50',
+      // Less for a day than for one order.
+      '100',
+      '3000',
+    ])
+    expect(await runSetup(io, { path })).toBe(0)
+    expect(readCliSetup(path).live).toEqual({
+      maxOrderUsd: 1500.5,
+      maxDayUsd: 3000,
+    })
+    expect(output()).toContain('An amount of at least $1500.5')
   })
 
   it('takes the country from a flag and refuses a bad one', async () => {
@@ -118,6 +155,32 @@ describe('runSetup', () => {
     expect(await runSetup(io, { path })).toBe(0)
     expect(output()).toContain('[AR]')
     expect(readCliSetup(path).country).toBe('AR')
+  })
+})
+
+describe('runLiveSetup', () => {
+  const ready = {
+    country: 'ES',
+    legal: { version: LEGAL_VERSION, at: '2026-12-15' },
+  }
+
+  it('changes the limits and nothing else', async () => {
+    writeCliSetup(ready, path)
+    expect(await runLiveSetup(scripted(['y', '50', '200']).io, path)).toBe(0)
+    const live = { maxOrderUsd: 50, maxDayUsd: 200 }
+    expect(readCliSetup(path)).toEqual({ ...ready, live })
+    expect(setupStatus(path).live).toEqual({ ...live, spentUsd: 0 })
+
+    expect(await runLiveSetup(scripted(['y', '60']).io, path)).toBe(1)
+    expect(readCliSetup(path).live).toEqual(live)
+
+    expect(await runLiveSetup(scripted(['n']).io, path)).toBe(0)
+    expect(readCliSetup(path)).toEqual(ready)
+  })
+
+  it('needs the rest of setup first', async () => {
+    expect(await runLiveSetup(scripted(['y', '50', '200']).io, path)).toBe(1)
+    expect(existsSync(path)).toBe(false)
   })
 })
 
@@ -153,16 +216,29 @@ describe('readiness and the order check', () => {
   })
 
   it('refuses orders before setup and a --country that differs', () => {
-    expect(checkOrderSetup({}).ok).toBe(false)
+    expect(() => orderCountry({})).toThrow('pairlens setup')
     const ready = {
       country: 'ES',
       legal: { version: LEGAL_VERSION, at: '2026-12-15' },
     }
-    expect(checkOrderSetup(ready)).toEqual({ ok: true, country: 'ES' })
-    expect(checkOrderSetup(ready, 'es')).toEqual({ ok: true, country: 'ES' })
-    const mismatch = checkOrderSetup(ready, 'US')
-    expect(mismatch.ok).toBe(false)
-    if (!mismatch.ok) expect(mismatch.error).toContain('(ES)')
+    expect(orderCountry(ready)).toBe('ES')
+    expect(orderCountry(ready, 'es')).toBe('ES')
+    expect(() => orderCountry(ready, 'US')).toThrow('(ES)')
+  })
+
+  it('reads limits it cannot make sense of as off, not as no limit', () => {
+    for (const live of [
+      true,
+      {},
+      { maxOrderUsd: 50 },
+      { maxOrderUsd: '50', maxDayUsd: 100 },
+      { maxOrderUsd: -1, maxDayUsd: 100 },
+      { maxOrderUsd: 50, maxDayUsd: null },
+    ]) {
+      // @ts-expect-error: edited by hand
+      writeCliSetup({ country: 'ES', live }, path)
+      expect(() => liveLimits(readCliSetup(path))).toThrow('setup --live')
+    }
   })
 })
 
@@ -201,19 +277,48 @@ describe('CLI wiring', () => {
     expect(result.stderr).toContain('pairlens setup')
   })
 
-  it('runs setup from piped answers and reports it with --status', async () => {
+  it('takes no answers from a pipe', async () => {
     const answers = ['ES', ...ALL_YES].join('\n') + '\n'
-    const setup = await run(['setup'], answers)
-    expect(setup.code).toBe(0)
-    expect(JSON.parse(readFileSync(path, 'utf8')).country).toBe('ES')
-
-    const status = await run(['setup', '--status'])
-    expect(status.code).toBe(0)
-    const parsed = JSON.parse(status.stdout)
-    expect(parsed.ready).toBe(true)
-    expect(parsed.country).toBe('ES')
-    expect(parsed.acknowledgments.version).toBe(LEGAL_VERSION)
+    for (const flags of [[], ['--live']]) {
+      const setup = await run(['setup', ...flags], answers)
+      expect(setup.code).toBe(1)
+      expect(JSON.parse(setup.stderr).status).toBe('setup-required')
+      expect(existsSync(path)).toBe(false)
+    }
   })
+
+  // Bun has no pseudo-terminal on Windows.
+  it.skipIf(process.platform === 'win32')(
+    'runs setup from a keyboard and reports it with --status',
+    async () => {
+      const answers = ['ES', ...ALL_YES.slice(0, -1), 'y', '50', '200']
+      let shown = ''
+      const proc = Bun.spawn(['bun', CLI, 'setup'], {
+        env: { ...process.env, PAIRLENS_CLI_CONFIG: path },
+        terminal: {
+          data: (terminal, bytes) => {
+            shown += new TextDecoder().decode(bytes)
+            // One answer for each question, as a person would.
+            if (/(: |\): )$/.test(shown) && answers.length > 0) {
+              shown = ''
+              terminal.write(`${answers.shift()}\n`)
+            }
+          },
+        },
+      })
+      expect(await proc.exited).toBe(0)
+      expect(JSON.parse(readFileSync(path, 'utf8')).country).toBe('ES')
+
+      const status = await run(['setup', '--status'])
+      expect(status.code).toBe(0)
+      expect(JSON.parse(status.stdout)).toMatchObject({
+        ready: true,
+        country: 'ES',
+        acknowledgments: { version: LEGAL_VERSION },
+        live: { maxOrderUsd: 50, maxDayUsd: 200, spentUsd: 0 },
+      })
+    },
+  )
 
   it('refuses an order whose --country differs from the declared one', async () => {
     writeCliSetup(

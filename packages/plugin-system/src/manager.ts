@@ -300,6 +300,7 @@ export class PluginManager {
     // real reason sits in the first error.
     throw new Error(
       `All candidates for capability '${capability}' failed. Primary error: ${String(primaryError)}`,
+      { cause: primaryError },
     )
   }
 

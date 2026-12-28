@@ -38,47 +38,94 @@ const cli = (...args: Array<string>) =>
  */
 const liveOnly = it.skipIf(!process.env.PAIRLENS_LIVE_E2E)
 
+/** What came back when it went wrong: always JSON, never a stack trace. */
+async function refused(...args: Array<string>) {
+  const proc = Bun.spawn(['bun', '--preload', STUB, CLI, ...args], {
+    stdout: 'pipe',
+    stderr: 'pipe',
+  })
+  const [code, stdout, stderr] = await Promise.all([
+    proc.exited,
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+  ])
+  expect(code).toBe(1)
+  expect(stdout).toBe('')
+  return JSON.parse(stderr) as { status: string; error: string }
+}
+
+const COMMANDS = [
+  'markets',
+  'pairs',
+  'ticker',
+  'orderbook',
+  'candles',
+  'signals',
+  'balances',
+  'positions',
+  'orders',
+  'order',
+  'cancel',
+  'setup',
+]
+
 describe('CLI', () => {
-  it('prints help with --help', async () => {
-    const result = await $`bun ${CLI} --help`.text()
-    expect(result).toContain('Pairlens CLI')
-    expect(result).toContain('candles')
-    expect(result).toContain('ticker')
-    expect(result).toContain('orderbook')
-    expect(result).toContain('signals')
-    expect(result).toContain('order')
-    expect(result).toContain('setup')
-    expect(result).toContain('markets')
+  it('prints help every way it is asked for', async () => {
+    for (const ask of [[], ['--help'], ['-h'], ['help']]) {
+      const result = await $`bun ${CLI} ${ask}`.text()
+      expect(result).toContain('Pairlens CLI')
+      for (const name of COMMANDS) expect(result).toContain(`  ${name}`)
+    }
   })
 
-  it('prints help with help command', async () => {
-    const result = await $`bun ${CLI} help`.text()
-    expect(result).toContain('Pairlens CLI')
+  it('prints the flags of one command', async () => {
+    for (const ask of [
+      ['candles', '--help'],
+      ['help', 'candles'],
+    ]) {
+      const result = await $`bun ${CLI} ${ask}`.text()
+      expect(result).toContain('--timeframe')
+      expect(result).toContain('[required]')
+      expect(result).not.toContain('--side')
+    }
   })
 
-  it('lists available markets', async () => {
-    const result = await $`bun ${CLI} markets`.text()
-    expect(result).toContain('okx')
-    expect(result).toContain('binance')
-    expect(result).toContain('bybit')
-  })
-
-  it('exits with error for unknown command', async () => {
-    const proc = Bun.spawn(['bun', CLI, 'nonexistent'], {
-      stdout: 'pipe',
-      stderr: 'pipe',
+  it('lists available markets and what each one needs', async () => {
+    const markets = JSON.parse(await $`bun ${CLI} markets`.text())
+    expect(markets).toHaveLength(22)
+    expect(markets).toContainEqual({
+      market: 'okx-futures',
+      name: 'OKX Futures',
+      kind: 'futures',
+      orders: ['paper', 'live'],
+      // One key opens both, so it is the name of the spot exchange.
+      keys: ['OKX_API_KEY', 'OKX_API_SECRET', 'OKX_PASSPHRASE'],
+      dataNeedsKeys: false,
     })
-    const code = await proc.exited
-    expect(code).toBe(1)
+    for (const facts of markets) expect(Object.values(facts)).toHaveLength(6)
   })
 
-  it('exits with error when --pair is missing for candles', async () => {
-    const proc = Bun.spawn(['bun', CLI, 'candles'], {
-      stdout: 'pipe',
-      stderr: 'pipe',
-    })
-    const code = await proc.exited
-    expect(code).toBe(1)
+  it('refuses what it does not understand, and says what it takes', async () => {
+    const wrong: Array<[Array<string>, string]> = [
+      [['nonexistent'], 'Unknown command'],
+      [['candles'], '--pair'],
+      [['candles', '--pair', 'BTC-USDT', '--limt', '5'], '--limit'],
+      [['candles', '--pair', 'BTC-USDT', '--limit', 'abc'], '--limit must be'],
+      [['candles', '--pair', 'BTC-USDT', '--format', 'xml'], 'json or csv'],
+      [['candles', 'BTC-USDT'], '"BTC-USDT"'],
+      [['candles', '--market', 'okex', '--pair', 'BTC-USDT'], 'kraken'],
+    ]
+    for (const [args, says] of wrong) {
+      const answer = await refused(...args)
+      expect(answer.status).toBe('usage')
+      expect(answer.error).toContain(says)
+    }
+  })
+
+  it('names the variables of an account it cannot find', async () => {
+    const answer = await refused('ticker', '--market', 'alpaca', '--pair', 'F')
+    expect(answer.status).toBe('error')
+    expect(answer.error).toContain('ALPACA_API_KEY and ALPACA_API_SECRET')
   })
 })
 
@@ -129,6 +176,38 @@ describe('candles command', () => {
     expect(lines.length).toBe(3) // header + 2 rows
   })
 
+  it('goes back page by page when there is more than one', async () => {
+    // OKX gives 300 at a time and says nothing about the rest.
+    const candles = JSON.parse(
+      await cli(
+        'candles',
+        '--pair',
+        'BTC-USDT',
+        '--timeframe',
+        '1d',
+        '--limit',
+        '700',
+      ),
+    ) as Array<{ ts: number }>
+    expect(candles).toHaveLength(700)
+    const steps = candles.slice(1).map(({ ts }, i) => ts - candles[i].ts)
+    expect(new Set(steps)).toEqual(new Set([86_400_000]))
+  })
+
+  it('passes on what the connector says, without a stack trace', async () => {
+    const answer = await refused(
+      'candles',
+      '--pair',
+      'BTC-USDT',
+      '--timeframe',
+      '7m',
+    )
+    expect(answer).toEqual({
+      status: 'error',
+      error: 'Unsupported timeframe: 7m',
+    })
+  })
+
   // There was a Binance case here. It is gone rather than stubbed, and both
   // halves of that are deliberate.
   //
@@ -176,8 +255,15 @@ describe('signals command', () => {
     // Exact values, because the input is now known. The live version could
     // only accept any of the three regimes and any candle count, which meant
     // it passed whether or not the strategy engine had computed anything.
-    expect(result).toContain('Loaded 300 candles for BTC-USDT (1d) on OKX')
-    expect(result).toContain('Regime: chop')
+    expect(JSON.parse(result)).toEqual({
+      market: 'okx',
+      pair: 'BTC-USDT',
+      timeframe: '1d',
+      candles: 300,
+      regime: 'chop',
+      signal: null,
+      recentSignal: null,
+    })
   })
 
   liveOnly(
@@ -185,8 +271,7 @@ describe('signals command', () => {
     async () => {
       const result =
         await $`bun ${CLI} signals --market okx --pair BTC-USDT --timeframe 1d`.text()
-      expect(result).toContain('Loaded')
-      expect(result).toMatch(/Regime: (trend|chop|unknown)/)
+      expect(JSON.parse(result)).toMatchObject({ candles: 300 })
     },
     15000,
   )

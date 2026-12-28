@@ -9,21 +9,12 @@
 // tickers, stablecoins = $1). The ratio is currency-invariant, so we compute it
 // in USD regardless of the user's display currency.
 
+import { USD_PEGGED } from '@pairlens/shared/usd-pegged'
+
 import { lookupPredictionOutcome } from '@/stores/prediction-directory-store'
 import { splitPairAssets } from '@/lib/pairs'
 
-export const USD_PEGGED = new Set([
-  'USDT',
-  'USDC',
-  'USD',
-  'DAI',
-  'BUSD',
-  'TUSD',
-  'USDD',
-  'USDP',
-  'FDUSD',
-  'PYUSD',
-])
+export { USD_PEGGED }
 
 /** USD price for a currency: 1 for USD-pegged stablecoins, else from the map. */
 export function priceUsdFor(

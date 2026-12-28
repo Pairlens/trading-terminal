@@ -13,6 +13,10 @@
  * when unset). `PAIRLENS_CLI_CONFIG` points it anywhere else, which is what the
  * tests use. Device-local and never sent anywhere: a consent record, not a
  * credential, so it holds no keys.
+ *
+ * It also holds the CLI's own guard rail: whether live orders may leave this
+ * machine at all, and up to how much. The terminal's risk limits belong to a
+ * running terminal and do not reach here.
  */
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
@@ -23,13 +27,23 @@ import {
   isLegalAcknowledgmentCurrent,
   parseLegalAcknowledgment,
 } from '@pairlens/shared/legal-acknowledgments'
+import { CliError } from './output'
 import type { LegalAcknowledgmentRecord } from '@pairlens/shared/legal-acknowledgments'
 
 export const CLI_CONFIG_ENV = 'PAIRLENS_CLI_CONFIG'
 
+/** What a person allowed for live orders, in US dollars. */
+export type LiveLimits = {
+  maxOrderUsd: number
+  /** Everything sent in the last 24 hours together. */
+  maxDayUsd: number
+}
+
 export type CliSetup = {
   country?: string
   legal?: LegalAcknowledgmentRecord
+  /** Absent means that live orders are off. */
+  live?: LiveLimits
 }
 
 export type CliReadiness = {
@@ -60,7 +74,20 @@ export function readCliSetup(path = cliConfigPath()): CliSetup {
   if (isDeclaredCountry(record['country'])) setup.country = record['country']
   const legal = parseLegalAcknowledgment(record['legal'])
   if (legal) setup.legal = legal
+  const live = parseLiveLimits(record['live'])
+  if (live) setup.live = live
   return setup
+}
+
+/** Anything that is not two proper amounts means off, never "no limit". */
+function parseLiveLimits(value: unknown): LiveLimits | null {
+  if (!value || typeof value !== 'object') return null
+  const { maxOrderUsd, maxDayUsd } = value as Record<string, unknown>
+  const isAmount = (amount: unknown): amount is number =>
+    typeof amount === 'number' && Number.isFinite(amount) && amount > 0
+  return isAmount(maxOrderUsd) && isAmount(maxDayUsd)
+    ? { maxOrderUsd, maxDayUsd }
+    : null
 }
 
 /** Write atomically, readable by the owner only. */
@@ -101,32 +128,49 @@ export function countryNameOf(input: string): string | null {
   }
 }
 
-export type OrderSetupCheck =
-  { ok: true; country: string } | { ok: false; error: string }
-
 /**
- * May this machine place an order, and from which country? The declared
- * country is the one every venue rule reads, so a `--country` that names a
- * different one is refused rather than quietly routing around it.
+ * The country the account commands work from. The declared one is what every
+ * venue rule reads, so a `--country` that names a different one is refused
+ * rather than quietly routing around it.
  */
-export function checkOrderSetup(
-  setup: CliSetup,
-  countryFlag?: string,
-): OrderSetupCheck {
-  const readiness = cliReadiness(setup)
-  if (!readiness.ready || readiness.country == null) {
-    return {
-      ok: false,
-      error:
-        'Run `pairlens setup` first: orders, paper included, need a declared country and the accepted acknowledgments.',
-    }
+export function declaredCountry(setup: CliSetup, countryFlag?: string): string {
+  const { country } = cliReadiness(setup)
+  if (country == null) {
+    throw new CliError(
+      'setup-required',
+      'Run `pairlens setup` first, in a terminal of your own: an account needs a declared country and the accepted acknowledgments.',
+    )
   }
   const flag = countryFlag?.trim().toUpperCase()
-  if (flag && flag !== readiness.country) {
-    return {
-      ok: false,
-      error: `--country ${flag} does not match the country you declared (${readiness.country}). Run \`pairlens setup\` to change it.`,
-    }
+  if (flag && flag !== country) {
+    throw new CliError(
+      'usage',
+      `--country ${flag} does not match the country you declared (${country}). Run \`pairlens setup\` to change it.`,
+    )
   }
-  return { ok: true, country: readiness.country }
+  return country
+}
+
+/** May this machine place an order, and from which country? */
+export function orderCountry(setup: CliSetup, countryFlag?: string): string {
+  if (!cliReadiness(setup).ready) {
+    throw new CliError(
+      'setup-required',
+      'Run `pairlens setup` first, in a terminal of your own: orders, paper included, need a declared country and the accepted acknowledgments.',
+    )
+  }
+  return declaredCountry(setup, countryFlag)
+}
+
+/**
+ * The limits for a live order, or a refusal when a person has not switched
+ * live orders on. There is no flag for it: whoever can pass one could be the
+ * agent it is there to hold back.
+ */
+export function liveLimits(setup: CliSetup): LiveLimits {
+  if (setup.live) return setup.live
+  throw new CliError(
+    'live-off',
+    'Live orders are off on this machine. A person can switch them on, and set a limit, with `pairlens setup --live`.',
+  )
 }

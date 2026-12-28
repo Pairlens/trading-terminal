@@ -45,6 +45,7 @@
     "./localized-text": "./src/localized-text.ts",
     "./legal-acknowledgments": "./src/legal-acknowledgments.ts",
     "./ai-models": "./src/ai-models.ts",
-    "./client-version": "./src/client-version.ts"
+    "./client-version": "./src/client-version.ts",
+    "./usd-pegged": "./src/usd-pegged.ts"
   }
 }
