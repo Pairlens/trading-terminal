@@ -9,7 +9,8 @@
  *    It is the only one that reads what strangers wrote as it comes in, so it
  *    has nothing about the user and nothing to act with.
  * 3. Another request writes it, without any tool (write-prompt.ts). It sends
- *    one JSON document (draft.ts).
+ *    one JSON document (draft.ts), and follow-draft.ts shows the report while
+ *    that comes in.
  * 4. The terminal makes the report of it (build-report.ts): it draws the
  *    charts, checks every address and quote, and leaves out what does not hold.
  *
@@ -20,17 +21,17 @@
 import { streamText } from 'ai'
 
 import { RECIPES, readsPricesOnly } from './ask'
+import { blockReads } from './block-reads'
 import { buildReport, priceNow } from './build-report'
 import { depthOf } from './depth'
 import { readDraft } from './draft'
-import { YEAR, readVenueBars, readYears, writtenAs } from './evidence'
+import { writtenAs } from './evidence'
+import { followDraft } from './follow-draft'
 import { addTokens, gatherFor, searchTokens } from './gather'
 import { settleGoodUntil } from './good-until'
 import { keepKnownLinks } from './known-links'
-import { lookFurther } from './look-further'
-import { firstSearches, pageAllowed } from './searches'
-import { FROM_YEARS } from './shapes'
-import { baseOf } from './subject'
+import { lookFurther, titleOfThought } from './look-further'
+import { firstSearches, pageAllowed, withoutSites } from './searches'
 import { Library, parseWebSearchResponse } from './web'
 import {
   CHECK_IT,
@@ -47,11 +48,11 @@ import type {
 } from '@pairlens/shared/plugin-types'
 import type { PluginContext, PluginInstance } from '@pairlens/plugin-system'
 import type { LanguageModel, ModelMessage } from 'ai'
-import type { AskInstrument, ResearchAsk } from './ask'
+import type { ResearchAsk } from './ask'
 import type { ReportDraft } from './draft'
 import type { Evidence, Fact } from './evidence'
-import type { Around } from './figures'
-import type { Findings, LookEvent } from './look-further'
+import type { DraftFollower, LiveDraft } from './follow-draft'
+import type { Findings, LookEvent, ResearchNote } from './look-further'
 import type { GoodUntil, ReportBody, ResearchReport } from './report'
 import type { WriterOptions } from './write-prompt'
 import type { AiChoice } from '@/lib/ai/ai-choice'
@@ -66,6 +67,8 @@ export type ResearchEvent =
   /** What the terminal had, as soon as it is there. */
   | { kind: 'evidence'; evidence: Evidence }
   | LookEvent
+  /** The report as far as it is written. Null: it starts all over. */
+  | { kind: 'draft'; draft: LiveDraft | null }
 
 /**
  * What is worth keeping when it stops halfway: pages that were searched for
@@ -75,6 +78,7 @@ export type ResearchEvent =
 export type KeptMaterial = {
   pages: Array<WebSearchResult>
   facts: Array<Fact>
+  noted?: Array<ResearchNote>
   notes: string
   tokens?: Evidence['tokens']
   searched?: Array<string>
@@ -108,9 +112,16 @@ export type FinishedResearch = {
   good: GoodUntil
 }
 
+/** What has just cost something, so a reload should not lose it. */
+const KEPT_AT: ReadonlySet<ResearchEvent['kind']> = new Set([
+  'found',
+  'opened',
+  'note',
+])
+
 export class NothingToGoOnError extends Error {}
 
-const NOTHING_FOUND: Findings = { notes: '', facts: [] }
+const NOTHING_FOUND: Findings = { noted: [], notes: '', facts: [] }
 
 export async function runResearch({
   deps,
@@ -129,6 +140,9 @@ export async function runResearch({
   const stopIfAsked = () => {
     if (abortSignal?.aborted) throw new Error('Aborted')
   }
+  const tellFound = (pages: Array<WebSearchResult>) => {
+    if (pages.length > 0) onEvent?.({ kind: 'found', pages })
+  }
   const depth = depthOf(ai.effort, ask)
   const search = readsPricesOnly(ask)
     ? null
@@ -136,7 +150,10 @@ export async function runResearch({
 
   // ── Reading ──
   onEvent?.({ kind: 'step', step: 'reading' })
-  const gathering = gatherFor(deps, ask, abortSignal)
+  const gathering = gatherFor(deps, ask, {
+    signal: abortSignal,
+    onBars: (bars) => onEvent?.({ kind: 'bars', bars }),
+  })
   // A token or an event is only an address until somebody says its name.
   const name =
     ask.about.kind === 'topic'
@@ -145,24 +162,35 @@ export async function runResearch({
         ? ask.about.name
         : (writtenAs(ask.about.ref) ?? (await gathering).evidence.name)
   const library = new Library(pageAllowed(ask, name))
-  if (kept) library.restore(kept.pages)
-  const first = kept ? null : firstSearches(ask, name)
-  const [{ evidence, tools }, found] = await Promise.all([
+  if (kept) {
+    library.restore(kept.pages)
+    onEvent?.({ kind: 'found', pages: kept.pages })
+    kept.noted?.forEach((note) => onEvent?.({ kind: 'note', note }))
+  }
+  const first = kept || !search ? null : firstSearches(ask, name)
+  const lines = first?.search_queries?.map(withoutSites) ?? []
+  lines.forEach((words) => onEvent?.({ kind: 'search', words }))
+  const [{ evidence, tools }] = await Promise.all([
     gathering.then((gathered) => {
       onEvent?.({ kind: 'evidence', evidence: gathered.evidence })
       return gathered
     }),
     first
-      ? search?.run(first, abortSignal).catch((error: unknown) => {
-          console.warn('[research] the first searches failed:', error)
-        })
+      ? search
+          ?.run(first, abortSignal)
+          .catch((error: unknown) => {
+            console.warn('[research] the first searches failed:', error)
+          })
+          .then((answer) => {
+            // Told at once: the terminal may still be reading for a while.
+            tellFound(library.add(parseWebSearchResponse(answer)))
+            lines.forEach((words) => onEvent?.({ kind: 'searched', words }))
+          })
       : undefined,
   ])
-  const fresh = library.add(parseWebSearchResponse(found))
   // The news in the terminal is the terminal's, wherever else it may read.
   if (ask.where === 'terminal') library.restore(evidence.news)
-  else fresh.push(...library.add(evidence.news))
-  if (fresh.length > 0) onEvent?.({ kind: 'found', pages: fresh })
+  else tellFound(library.add(evidence.news))
   if (kept?.tokens) {
     evidence.tokens = addTokens(evidence.tokens ?? [], kept.tokens)
     evidence.searched = kept.searched
@@ -177,12 +205,15 @@ export async function runResearch({
 
   // ── Following it up ──
   let findings: Findings = kept
-    ? { notes: kept.notes, facts: kept.facts }
+    ? { noted: kept.noted ?? [], notes: kept.notes, facts: kept.facts }
     : NOTHING_FOUND
+  /** What this round has said so far, for when it is cut off. */
+  let saying: Array<ResearchNote> = []
   const keep = (looked: boolean) =>
     onKept?.({
       pages: library.all(),
       facts: findings.facts,
+      noted: [...findings.noted, ...saying],
       notes: findings.notes,
       tokens: evidence.tokens,
       searched: evidence.searched,
@@ -204,6 +235,7 @@ export async function runResearch({
         ask,
         evidence,
         library,
+        language,
         tools,
         search,
         findTokens:
@@ -220,11 +252,14 @@ export async function runResearch({
         added,
         onEvent: (event) => {
           onEvent?.(event)
-          if (event.kind === 'found' || event.kind === 'opened') keep(false)
+          if (event.kind === 'note') saying = [...saying, event.note]
+          if (KEPT_AT.has(event.kind)) keep(false)
         },
         signal: either(enough, abortSignal),
       })
+      saying = []
       findings = {
+        noted: [...findings.noted, ...more.noted],
         notes: [findings.notes, more.notes].filter(Boolean).join('\n'),
         facts: [...findings.facts, ...more.facts],
       }
@@ -243,12 +278,17 @@ export async function runResearch({
   // ── Writing ──
   onEvent?.({ kind: 'step', step: 'writing' })
   const asked = withAdded(ask, added())
-  const writer: Writer = async (instructions, messages) => {
+  const writer: Writer = async (instructions, messages, onText) => {
     const written = model
-      ? await write(model, ai.effort, instructions, messages, abortSignal)
+      ? await write(model, ai.effort, instructions, messages, {
+          abortSignal,
+          onText,
+          onThought: (text) => onEvent?.({ kind: 'thought', text }),
+        })
       : await writeThroughPlugin(ai.provider, instructions, messages, {
           context: deps.pluginManager.contextFor({ market: null }),
           abortSignal,
+          onText,
         })
     if (!written.trim())
       throw new Error('The AI provider returned an empty report')
@@ -258,15 +298,29 @@ export async function runResearch({
     previous,
     stopped: enough?.aborted,
   })
-  const draft = await writeDraft(
-    writer,
-    buildWriterInstructions(asked, evidence, { language, howITrade, previous }),
-    prompt,
-    depth.checks,
-  )
+  const reads = blockReads(deps, ask, evidence)
+  const tell = (draft: LiveDraft | null) => onEvent?.({ kind: 'draft', draft })
+  const follower = followDraft({ ask, evidence, library, reads, tell })
+  let draft: ReportDraft | null
+  try {
+    draft = await writeDraft(
+      writer,
+      buildWriterInstructions(asked, evidence, {
+        language,
+        howITrade,
+        previous,
+      }),
+      prompt,
+      depth.checks,
+      follower,
+    )
+  } finally {
+    follower.end()
+  }
   stopIfAsked()
   const now = Date.now()
-  if (!draft)
+  if (!draft) {
+    tell(null)
     return {
       name: evidence.name,
       ...(await plainReport(writer, prompt, ask, evidence, library, {
@@ -274,8 +328,9 @@ export async function runResearch({
         now,
       })),
     }
+  }
 
-  const drawn = await readForBlocks(deps, ask, draft, evidence)
+  const drawn = await reads(draft.blocks)
   stopIfAsked()
   return {
     name: evidence.name,
@@ -306,128 +361,13 @@ function either(
   return both.signal
 }
 
-// ── The instruments the report names ─────────────────────────────────
-
-const MOST_AROUND = 14
-
-/** A symbol of the same kind, on the same venue and against the same money. */
-function neighbour(
-  { about, question }: ResearchAsk,
-  symbol: string,
-): AskInstrument['ref'] | null {
-  const bare = symbol.trim().toUpperCase()
-  if (!/^[A-Z0-9.]{1,12}$/.test(bare)) return null
-  // A subject has no venue. The companies that earn from it have the one that
-  // stocks trade on here. A coin with those letters could be anything.
-  if (about.kind === 'topic')
-    return question === 'companies'
-      ? { cls: 'stocks', market: 'alpaca', id: bare }
-      : null
-  const ref = about.kind === 'one' ? about.ref : about.members[0]?.ref
-  if (!ref) return null
-  if (ref.cls === 'stocks')
-    return { cls: 'stocks', market: ref.market, id: bare }
-  if (ref.cls === 'spot' || ref.cls === 'perp')
-    return {
-      cls: ref.cls,
-      market: ref.market,
-      id: [bare, ...ref.id.split('-').slice(1)].join('-'),
-    }
-  return null
-}
-
-/** What the blocks of a draft still need before they can be drawn. */
-export async function readForBlocks(
-  deps: AssistantDeps,
-  ask: ResearchAsk,
-  draft: Pick<ReportDraft, 'blocks'>,
-  evidence: Evidence,
-): Promise<{ around: Array<Around>; evidence: Evidence }> {
-  const { about } = ask
-  const longer =
-    about.kind === 'one' &&
-    !evidence.years &&
-    draft.blocks.some(({ kind }) => FROM_YEARS.has(kind))
-  const [around, years] = await Promise.all([
-    barsAround(deps, ask, draft, evidence),
-    longer ? readYears(deps, about.ref) : [],
-  ])
-  return {
-    around,
-    evidence: years.length > 0 ? { ...evidence, years } : evidence,
-  }
-}
-
-/**
- * The year of everything the draft names that trades here. The venue itself is
- * asked, never whoever answers for it: another coin with the same letters
- * would put a move in the report that never happened.
- */
-async function barsAround(
-  deps: AssistantDeps,
-  ask: ResearchAsk,
-  { blocks }: Pick<ReportDraft, 'blocks'>,
-  evidence: Evidence,
-): Promise<Array<Around>> {
-  const { about } = ask
-  const known: Array<Around> = (evidence.others ?? []).map(
-    ({ instrument, candles }) => ({
-      instrument,
-      symbol: baseOf(instrument.ref),
-      candles,
-    }),
-  )
-  const own = evidence.charts?.find(({ frame }) => frame === '1d')
-  if (own && about.kind === 'one')
-    known.unshift({
-      instrument: about,
-      symbol: baseOf(about.ref),
-      candles: own.candles,
-      side: 'own',
-    })
-
-  const named = new Map<string, { name: string; side?: Around['side'] }>()
-  const add = (symbol: string, name: string, side?: Around['side']) => {
-    const bare = symbol.trim().toUpperCase()
-    const taken = known.some((one) => one.symbol.toUpperCase() === bare)
-    if (bare && !taken && !named.has(bare)) named.set(bare, { name, side })
-  }
-  for (const block of blocks)
-    if (block.kind === 'flow') {
-      block.payers.forEach(({ symbol, name }) => add(symbol, name, 'payer'))
-      block.suppliers.forEach(({ symbol, name }) =>
-        add(symbol, name, 'supplier'),
-      )
-    }
-  for (const block of blocks)
-    if (
-      block.kind === 'moves' ||
-      block.kind === 'versus' ||
-      block.kind === 'matrix'
-    )
-      block.symbols.forEach((symbol) => add(symbol, symbol))
-    else if (block.kind === 'tiles')
-      block.parts.forEach(({ symbol, name }) => add(symbol, name))
-
-  const read = await Promise.all(
-    [...named].slice(0, MOST_AROUND).map(async ([symbol, { name, side }]) => {
-      const ref = neighbour(ask, symbol)
-      const candles = ref
-        ? await readVenueBars(deps, ref.market, ref.id, '1d', YEAR)
-        : []
-      return ref && candles.length > 1
-        ? [{ instrument: { ref, name }, symbol, candles, side, named: !side }]
-        : []
-    }),
-  )
-  return [...known, ...read.flat()]
-}
-
 // ── Writing ──────────────────────────────────────────────────────────
 
 type Writer = (
   instructions: string,
   messages: Array<ModelMessage & { content: string }>,
+  /** All the text there is, again and again while it comes. */
+  onText?: (text: string) => void,
 ) => Promise<string>
 
 async function writeDraft(
@@ -435,21 +375,37 @@ async function writeDraft(
   instructions: string,
   prompt: string,
   checks: boolean,
+  follower: DraftFollower,
 ): Promise<ReportDraft | null> {
   const asked = { role: 'user' as const, content: prompt }
-  const answer = await writer(instructions, [asked])
-  const again = async (written: string, what: string) => {
-    const content = await writer(instructions, [
-      asked,
-      { role: 'assistant', content: written },
-      { role: 'user', content: what },
-    ])
+  const answer = await writer(instructions, [asked], follower.see)
+  const again = async (
+    written: string,
+    what: string,
+    onText?: (text: string) => void,
+  ) => {
+    const content = await writer(
+      instructions,
+      [
+        asked,
+        { role: 'assistant', content: written },
+        { role: 'user', content: what },
+      ],
+      onText,
+    )
     return readDraft(content)
   }
   const draft = await readDraft(answer)
-  if (!draft) return again(answer, TRY_AGAIN)
-  // Read against the material once more. A worse answer does not replace it.
-  return checks ? ((await again(answer, CHECK_IT)) ?? draft) : draft
+  if (!draft) {
+    follower.forget()
+    return again(answer, TRY_AGAIN, follower.see)
+  }
+  if (!checks) return draft
+  // Read against the material once more. A worse answer does not replace it,
+  // and what is there already stays where it is while that happens.
+  await follower.settle()
+  follower.checking()
+  return (await again(answer, CHECK_IT)) ?? draft
 }
 
 /** For a model that can not hold a form: the same report as text. */
@@ -488,7 +444,15 @@ async function write(
   effort: AiEffort | null,
   instructions: string,
   messages: Array<ModelMessage>,
-  abortSignal?: AbortSignal,
+  {
+    abortSignal,
+    onText,
+    onThought,
+  }: {
+    abortSignal?: AbortSignal
+    onText?: (text: string) => void
+    onThought?: (title: string) => void
+  },
 ): Promise<string> {
   // streamText does not throw a provider's error into the stream: it ends it
   // empty and hands the error to onError. Kept, so that a failed report says
@@ -505,7 +469,18 @@ async function write(
     },
   })
   let report = ''
-  for await (const words of result.textStream) report += words
+  let thinking = ''
+  let title: string | null = null
+  for await (const part of result.stream)
+    if (part.type === 'text-delta') {
+      report += part.text
+      onText?.(report)
+    } else if (part.type === 'reasoning-delta') {
+      thinking += part.text
+      const now = titleOfThought(thinking)
+      if (now && now !== title) onThought?.(now)
+      title = now
+    }
   if (failure)
     throw failure instanceof Error ? failure : new Error(String(failure))
   return report
@@ -519,9 +494,11 @@ export function writeThroughPlugin(
   {
     context,
     abortSignal,
+    onText,
   }: {
     context: PluginContext
     abortSignal?: AbortSignal
+    onText?: (text: string) => void
   },
 ): Promise<string> {
   const messages: Array<InferenceMessage> = [
@@ -546,8 +523,10 @@ export function writeThroughPlugin(
     let report = ''
     const unsubscribe = subscribe(request, (raw) => {
       const event = raw as InferenceStreamEvent
-      if (event.type === 'text-delta') report += event.text
-      else if (event.type === 'finish') resolve(report)
+      if (event.type === 'text-delta') {
+        report += event.text
+        onText?.(report)
+      } else if (event.type === 'finish') resolve(report)
       else if (event.type === 'error') reject(new Error(event.message))
     })
     abortSignal?.addEventListener('abort', () => {

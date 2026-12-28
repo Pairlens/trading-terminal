@@ -55,10 +55,10 @@ const HALVES: ReadonlySet<ReportBlock['kind']> = new Set([
   'text',
 ])
 
-export function rowsOf(
-  blocks: ReadonlyArray<ReportBlock>,
-): Array<Array<ReportBlock>> {
-  const rows: Array<Array<ReportBlock>> = []
+export function rowsOf<T extends Pick<ReportBlock, 'kind'>>(
+  blocks: ReadonlyArray<T>,
+): Array<Array<T>> {
+  const rows: Array<Array<T>> = []
   for (const block of blocks) {
     const before = rows.at(-1)
     if (

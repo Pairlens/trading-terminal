@@ -5,7 +5,6 @@ import { ArrowRight, RefreshCw, X } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
-import type { TFunction } from 'i18next'
 
 import type { ResearchLive } from '@/lib/research/live'
 import type { ResearchEntry } from '@/stores/research-store'
@@ -15,6 +14,7 @@ import { forgetResearch } from '@/lib/research/desk'
 import { progressOf, useResearchLive } from '@/lib/research/live'
 import { Pieces, useNow, vars } from '@/components/research-page/kit'
 import { AboutMark, MembersMark } from '@/components/research-page/thing'
+import { minutesLeft, workText } from '@/components/research-page/work/words'
 import {
   askTitle,
   failureText,
@@ -25,22 +25,6 @@ import {
 
 export const useLive = (id: string): ResearchLive | undefined =>
   useResearchLive((state) => state.live[id] as ResearchLive | undefined)
-
-/** What it is doing, in the words of the last thing it told. */
-export function workText(t: TFunction, live: ResearchLive | undefined): string {
-  if (!live || live.startedAt === null) return t('researchPage.work.line')
-  const reading = live.pages.filter(({ state }) => state === 'reading').at(-1)
-  if (live.step === 'writing') return t('researchPage.work.writing')
-  if (reading) return t('researchPage.work.page', { title: reading.title })
-  if (live.searching)
-    return t('researchPage.work.searching', { words: live.searching })
-  return live.step === 'reading'
-    ? t('researchPage.work.reading')
-    : t('researchPage.work.following')
-}
-
-export const minutesLeft = (live: ResearchLive, now: number): number =>
-  Math.max(1, Math.ceil(live.minutes * (1 - progressOf(live, now))))
 
 /** The price in its box. Asked for once a minute, and only where it is shown. */
 function PriceRuler({ entry }: { entry: ResearchEntry }) {

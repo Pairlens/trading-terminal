@@ -300,6 +300,10 @@ export function withSites(
     : query
 }
 
+/** A search as somebody would say it, without what is only for the engine. */
+export const withoutSites = (query: string): string =>
+  query.replace(/(\s+(OR\s+)?site:\S+)+$/, '')
+
 /** Who speaks for a state, a court or a central bank. */
 const OFFICIAL =
   /(^|\.)(gov|mil|int|gov\.[a-z]{2}|gob\.[a-z]{2}|gouv\.fr|bund\.de|europa\.eu|boj\.or\.jp)$/

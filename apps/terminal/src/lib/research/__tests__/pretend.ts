@@ -10,7 +10,15 @@ import type { AssistantDeps } from '@/lib/assistant-core/tool-deps'
 import type { CopilotCandle } from '@/lib/copilot/tool-deps'
 
 type Call = { name: string; input: Record<string, unknown> }
-export type Reply = { text?: string; calls?: Array<Call>; error?: string }
+export type Reply = {
+  text?: string
+  calls?: Array<Call>
+  error?: string
+  /** What it says while it thinks, before anything else. */
+  thinking?: string
+  /** The text comes in pieces, this many milliseconds apart. */
+  slowly?: number
+}
 
 /** Answers with each of these in turn, and with the last one from then on. */
 export function scripted(...replies: Array<Reply>) {
@@ -20,18 +28,33 @@ export function scripted(...replies: Array<Reply>) {
       const reply = replies[Math.min(turn++, replies.length - 1)]
       if (reply.error) throw new Error(reply.error)
       const calls = reply.calls ?? []
+      const pieces = reply.slowly
+        ? (reply.text?.match(/[^]{1,60}/g) ?? [])
+        : [reply.text ?? '']
       return {
         stream: simulateReadableStream({
+          chunkDelayInMs: reply.slowly ?? null,
           chunks: [
             { type: 'stream-start' as const, warnings: [] },
+            ...(reply.thinking
+              ? [
+                  { type: 'reasoning-start' as const, id: 'r' },
+                  {
+                    type: 'reasoning-delta' as const,
+                    id: 'r',
+                    delta: reply.thinking,
+                  },
+                  { type: 'reasoning-end' as const, id: 'r' },
+                ]
+              : []),
             ...(reply.text
               ? [
                   { type: 'text-start' as const, id: 't' },
-                  {
+                  ...pieces.map((delta) => ({
                     type: 'text-delta' as const,
                     id: 't',
-                    delta: reply.text,
-                  },
+                    delta,
+                  })),
                   { type: 'text-end' as const, id: 't' },
                 ]
               : []),

@@ -138,7 +138,9 @@ describe('runResearch', () => {
       const names = model.doStreamCalls[call].tools!.map(({ name }) => name)
       expect(names).toContain('web_search')
       for (const name of names)
-        expect(name).toMatch(/^(get_|search_|compare_|list_|web_|open_page)/)
+        expect(name).toMatch(
+          /^(get_|search_|compare_|list_|web_|open_page|note$)/,
+        )
     }
     // The one that writes gets the note, and no tools at all.
     expect(promptOf(model, 3)).toContain('Lisbon')

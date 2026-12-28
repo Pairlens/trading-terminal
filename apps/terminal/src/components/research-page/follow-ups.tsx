@@ -28,6 +28,7 @@ import {
 import { partsOfAnswer } from '@/lib/research/follow-up'
 import { keepKnownLinks } from '@/lib/research/known-links'
 import { useAnswersLive } from '@/lib/research/live'
+import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 import { answerText } from '@/lib/research/report-text'
 import { useResearchQuestionStore } from '@/stores/research-question-store'
 import { AiPanel, AiWord } from '@/components/research-page/ai-word'
@@ -43,15 +44,17 @@ import { aiText, failureText, whenText } from '@/components/research-page/words'
 /** Room above the question, and for the field below the answer. */
 const ABOVE = 18
 const BELOW = 92
+const SCROLL_KEYS = /^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/
 
 /**
  * Keeps the end of an answer in view while it is written, until its question
  * is at the top: from there on somebody is reading, and it stays where it is.
  * Whoever scrolls takes over.
  */
-function useKeepInView(
+export function useKeepInView(
   ref: RefObject<HTMLElement | null>,
-  follow: boolean,
+  /** Another number than before starts over. */
+  follow: boolean | number,
   grows: unknown,
 ): void {
   const taken = useRef(false)
@@ -59,15 +62,21 @@ function useKeepInView(
     const scroller = ref.current?.closest('.rs')
     if (!follow || !scroller) return
     taken.current = false
+    const by = new AbortController()
+    const { signal } = by
     const take = () => {
       taken.current = true
     }
-    scroller.addEventListener('wheel', take, { passive: true })
-    scroller.addEventListener('touchmove', take, { passive: true })
-    return () => {
-      scroller.removeEventListener('wheel', take)
-      scroller.removeEventListener('touchmove', take)
-    }
+    scroller.addEventListener('wheel', take, { passive: true, signal })
+    scroller.addEventListener('touchmove', take, { passive: true, signal })
+    // Only its scroll bar answers for the page itself.
+    const press = (event: Event) =>
+      event.target === scroller ? take() : undefined
+    scroller.addEventListener('pointerdown', press, { signal })
+    const key = (event: KeyboardEvent) =>
+      SCROLL_KEYS.test(event.key) ? take() : undefined
+    window.addEventListener('keydown', key, { signal })
+    return () => by.abort()
   }, [ref, follow])
   useEffect(() => {
     if (!follow || taken.current) return
@@ -81,7 +90,11 @@ function useKeepInView(
       const over = box.top - room.top - ABOVE
       const under = box.bottom - (room.bottom - BELOW)
       const by = over < 0 ? over : Math.min(over, Math.max(0, under))
-      if (Math.abs(by) > 1) scroller.scrollBy({ top: by, behavior: 'smooth' })
+      if (Math.abs(by) > 1)
+        scroller.scrollBy({
+          top: by,
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        })
     })
     return () => cancelAnimationFrame(frame)
   }, [ref, follow, grows])
