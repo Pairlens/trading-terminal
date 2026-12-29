@@ -193,6 +193,14 @@ export const TRADOOR: Comparison = {
             them: 'Public on GitHub. Open source, under the AGPL-3.0',
             better: 'even',
           },
+          {
+            // Section 13 of the AGPL, and "Allowed" in Tradoor's llms.txt. Ours
+            // is "Permitted Purpose" in LICENSE.md.
+            about: 'Changing it for your company',
+            us: 'Allowed, and your changes stay yours',
+            them: 'Allowed. Whoever uses it over a network has to be offered your code',
+            better: 'us',
+          },
         ],
       },
     ],
@@ -264,6 +272,11 @@ export const TRADOOR: Comparison = {
       question: 'Is Tradoor open source, and is Pairlens?',
       answer:
         'The code of both is public on GitHub, to read, change and run yourself. Tradoor is open source, under the AGPL-3.0. Pairlens is source-available: you may not make a competing product from it. Two years after it comes out, each version becomes open source, under Apache 2.0.',
+    },
+    {
+      question: 'Can I use them at my company?',
+      answer:
+        'Yes, both. The license of Pairlens names internal use, and you can change the code and keep your changes to yourself. Tradoor can be used as it is, too. If you change it and people use it over a network, the AGPL-3.0 has you offer them your code. For closed commercial use, Tradoor has a Business License.',
     },
     {
       question: 'Does Pairlens have footprint charts?',
