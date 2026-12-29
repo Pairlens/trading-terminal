@@ -41,7 +41,10 @@ export type Rehearsal = {
   contracts?: string
   /** A stop loss and a take profit as one order on coins that are there. */
   brackets?: boolean
-  /** Whether a purchase with its amount in money may bring its exits along. */
+  /**
+   * Whether an order may bring its stop loss and take profit along: a purchase
+   * for money, or the one that opens a position.
+   */
   exitsOnOrder?: boolean
   say?: (line: string) => void
   /** How long the exchange has to tell of something. */
@@ -55,6 +58,8 @@ export const REHEARSAL_ACCOUNT = 'rehearsal'
 
 /** In the currency the coins are priced in. */
 const SPENT = 50
+/** What an account needs of it, for every step at once. */
+const NEEDED = SPENT * 6
 
 type Row = NormalizedOrderUpdate
 type Asked = Omit<OrderParams, 'market' | 'pair' | 'mode'>
@@ -66,6 +71,44 @@ const nearly = (a: number, b: number, share: number) =>
 
 function sure(holds: unknown, otherwise: string): asserts holds {
   if (!holds) throw new Error(otherwise)
+}
+
+type Account = Pick<Rehearsal, 'plugin' | 'market' | 'country'>
+
+const balancesOf = (
+  { plugin, market, country }: Account,
+  pair: string,
+): Promise<Array<NormalizedBalance>> =>
+  plugin.execute({
+    capability: 'trading:balances',
+    params: { credentialId: REHEARSAL_ACCOUNT },
+    context: { pair, market, timeframe: '1m', mode: 'paper', country },
+  }) as Promise<Array<NormalizedBalance>>
+
+const freeIn = (rows: Array<NormalizedBalance>, currency: string): number =>
+  Number(rows.find((row) => row.currency === currency)?.available ?? 0)
+
+/**
+ * The first of these pairs that the account has the money for, because not
+ * every demo account gets the same: in Europe OKX has no USDT to give. With no
+ * pair it is none of them. `has` is all that is in the account.
+ */
+export async function pairFor(
+  account: Account,
+  pairs: ReadonlyArray<string>,
+): Promise<{ pair: string | null; has: string }> {
+  const rows = await balancesOf(account, pairs[0])
+  const held = rows.filter(({ available }) => Number(available) > 0)
+  return {
+    pair:
+      pairs.find((pair) => {
+        const [, quote, settle = quote] = pair.split('-')
+        return freeIn(rows, settle) >= NEEDED
+      }) ?? null,
+    has:
+      held.map((row) => `${row.available} ${row.currency}`).join(', ') ||
+      'nothing',
+  }
 }
 
 export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
@@ -93,10 +136,8 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
     })
   const open = async (): Promise<Array<Row>> =>
     (await orders()).open.filter((order) => order.pair === pair)
-  const freeOf = async (currency: string): Promise<number> => {
-    const rows = await ask<Array<NormalizedBalance>>('trading:balances')
-    return Number(rows.find((row) => row.currency === currency)?.available ?? 0)
-  }
+  const freeOf = async (currency: string): Promise<number> =>
+    freeIn(await balancesOf(options, pair), currency)
   const position = async (): Promise<NormalizedPosition | undefined> => {
     const rows = await ask<Array<NormalizedPosition>>('trading:positions')
     return rows.find((row) => row.pair === pair && row.contracts > 0)
@@ -212,7 +253,10 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
     run: () => Promise<string>,
     { carries = false } = {},
   ): Promise<void> {
-    if (stuck) return void finish(name, false, `left out, because: ${stuck}`)
+    if (stuck) {
+      steps.push({ name, ok: false, info: `left out, because ${stuck}` })
+      return say(`· ${name}: left out`)
+    }
     try {
       finish(name, true, await run())
     } catch (error) {
@@ -223,6 +267,22 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
   function finish(name: string, ok: boolean, info: string) {
     steps.push({ name, ok, info })
     say(`${ok ? '✓' : '✗'} ${name}\n    ${info}`)
+  }
+
+  const exits = options.exitsOnOrder
+    ? () => ({ exits: { stopPrice: at(0.9), targetPrice: at(1.1) } })
+    : () => ({})
+  /** What an order brought along is there, and goes again. */
+  async function exitsWait(): Promise<void> {
+    const rows = await until(async () => {
+      const found = await waiting()
+      return found.length > 0 && found
+    }, 'neither the stop loss nor the take profit is there')
+    sure(
+      rows.every((row) => row.side === 'sell' && row.triggerOrder),
+      'what waits is not a sale behind a price',
+    )
+    await clear()
   }
 
   let price = 0
@@ -252,8 +312,8 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
         sure(price > 0, `no price for ${pair}`)
         const money = await freeOf(settle)
         sure(
-          money >= SPENT * 6,
-          `${money} ${settle} is not enough, it takes ${SPENT * 6}`,
+          money >= NEEDED,
+          `${money} ${settle} is not enough, it takes ${NEEDED}`,
         )
         if (isPerp) {
           sure(
@@ -335,31 +395,24 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
     })
 
     await step(
-      'A purchase for money, with a stop loss and a take profit',
+      options.exitsOnOrder
+        ? 'A purchase for money, with a stop loss and a take profit'
+        : 'A purchase for money',
       async () => {
         const orderId = await place({
           side: 'buy',
           type: 'market',
           size: String(SPENT),
           tgtCcy: 'quote_ccy',
-          ...(options.exitsOnOrder
-            ? { exits: { stopPrice: at(0.9), targetPrice: at(1.1) } }
-            : {}),
+          ...exits(),
         })
         const { fillSize, avgPrice } = await heard(orderId, 'filled')
         const spent = Number(fillSize) * Number(avgPrice)
         sure(nearly(spent, SPENT, 0.05), `it spent ${spent} and not ${SPENT}`)
-        if (!options.exitsOnOrder) return `${fillSize} ${base} at ${avgPrice}`
-        const exits = await until(async () => {
-          const rows = await waiting()
-          return rows.length > 0 && rows
-        }, 'neither the stop loss nor the take profit is there')
-        sure(
-          exits.every((row) => row.side === 'sell' && row.triggerOrder),
-          'what waits is not a sale behind a price',
-        )
-        await clear()
-        return `${fillSize} ${base} at ${avgPrice}, and its exits came and went`
+        const filled = `${fillSize} ${base} at ${avgPrice}`
+        if (!options.exitsOnOrder) return filled
+        await exitsWait()
+        return `${filled}, and its exits came and went`
       },
       { carries: true },
     )
@@ -488,14 +541,16 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
     )
 
     await step(
-      'A long with leverage, a stop loss and a take profit',
+      options.exitsOnOrder
+        ? 'A long with leverage, a stop loss and a take profit'
+        : 'A long with leverage',
       async () => {
         const orderId = await place({
           side: 'buy',
           type: 'market',
           ...inContracts,
           leverage: 3,
-          exits: { stopPrice: at(0.9), targetPrice: at(1.1) },
+          ...exits(),
         })
         await heard(orderId, 'filled')
         const row = await standing('long')
@@ -504,16 +559,10 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
           `it is ${row.contracts} contracts and not ${contracts}`,
         )
         sure(row.leverage === 3, `its leverage is ${row.leverage} and not 3`)
-        const exits = await until(async () => {
-          const rows = await waiting()
-          return rows.length > 0 && rows
-        }, 'neither the stop loss nor the take profit is there')
-        sure(
-          exits.every((exit) => exit.side === 'sell' && exit.triggerOrder),
-          'what waits is not a sale behind a price',
-        )
-        await clear()
-        return `${row.contracts} contracts at ${row.entryPrice}, 3x, and its exits came and went`
+        const opened = `${row.contracts} contracts at ${row.entryPrice}, 3x`
+        if (!options.exitsOnOrder) return opened
+        await exitsWait()
+        return `${opened}, and its exits came and went`
       },
       { carries: true },
     )

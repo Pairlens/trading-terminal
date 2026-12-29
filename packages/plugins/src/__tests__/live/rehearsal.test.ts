@@ -6,7 +6,7 @@
  * something only if it would have noticed.
  */
 import { describe, expect, it } from 'bun:test'
-import { REHEARSAL_ACCOUNT, rehearse } from './rehearsal'
+import { REHEARSAL_ACCOUNT, pairFor, rehearse } from './rehearsal'
 import type {
   NormalizedOrderUpdate,
   OrderParams,
@@ -226,5 +226,20 @@ describe('a rehearsal', () => {
       ok: true,
     })
     expect(after().size).toBe(0)
+  })
+
+  it('takes the first pair the account can pay for', async () => {
+    const { plugin } = pretendExchange('spot')
+    const account = { plugin, market: 'pretend', country: 'ES' }
+    const has = '5000 USDT, 1 BTC'
+    expect(await pairFor(account, ['BTC-EUR', 'BTC-USDT'])).toEqual({
+      pair: 'BTC-USDT',
+      has,
+    })
+    // There is some, and it does not do.
+    expect(await pairFor(account, ['ETH-BTC', 'BTC-EUR'])).toEqual({
+      pair: null,
+      has,
+    })
   })
 })

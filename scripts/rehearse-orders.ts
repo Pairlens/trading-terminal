@@ -11,8 +11,8 @@
  * the exchange's test network: the orders are marked as paper, so an exchange
  * refuses them with any other. What is done is in `rehearsal.ts`.
  *
- * Not every account may trade every pair. `--pair` and `--futures-pair` take
- * others, and `--only spot` leaves the futures out.
+ * It takes the first pair the account has the money for. `--pair` and
+ * `--futures-pair` take another, and `--only spot` leaves the futures out.
  */
 import { parseArgs } from 'node:util'
 import { readKeys } from '../apps/cli/src/keys'
@@ -28,6 +28,7 @@ import {
 } from '../packages/plugins/src/exchange-connector/okx'
 import {
   REHEARSAL_ACCOUNT,
+  pairFor,
   rehearse,
 } from '../packages/plugins/src/__tests__/live/rehearsal'
 import type { Step } from '../packages/plugins/src/__tests__/live/rehearsal'
@@ -37,20 +38,22 @@ const EXCHANGES = {
     {
       market: 'hyperliquid',
       kind: 'perp',
-      pair: 'BTC-USDC-USDC',
+      pairs: ['BTC-USDC-USDC'],
       create: () =>
         createHyperliquidMarketConnectorPlugin(
           hyperliquidMarketConnectorManifest,
         ),
       // One contract is one coin there.
       contracts: '0.001',
+      exitsOnOrder: true,
     },
   ],
   okx: [
     {
       market: 'okx',
       kind: 'spot',
-      pair: 'BTC-USDT',
+      // An account in Europe has no USDT there.
+      pairs: ['BTC-USDT', 'BTC-USDC', 'BTC-EUR'],
       create: () => createOkxMarketConnectorPlugin(okxMarketConnectorManifest),
       brackets: true,
       exitsOnOrder: true,
@@ -58,13 +61,14 @@ const EXCHANGES = {
     {
       market: 'okx-futures',
       kind: 'perp',
-      pair: 'BTC-USDT-USDT',
+      pairs: ['BTC-USDT-USDT'],
       create: () =>
         createOkxFuturesMarketConnectorPlugin(
           okxFuturesMarketConnectorManifest,
         ),
       // A hundredth of a bitcoin.
       contracts: '1',
+      exitsOnOrder: true,
     },
   ],
 } as const
@@ -84,19 +88,19 @@ const country = values.country?.toUpperCase()
 if (!(exchange in EXCHANGES) || !country) {
   console.error(
     `bun run rehearse <${Object.keys(EXCHANGES).join('|')}> --country ES\n` +
-      '  --pair, --futures-pair   other markets than BTC-USDT\n' +
+      '  --pair, --futures-pair   a market of your own choice\n' +
       '  --only spot|perp         one half',
   )
   process.exit(2)
 }
 
 const all: Array<Step> = []
+const leftOut: Array<string> = []
 for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
   if (values.only && values.only !== part.kind) continue
-  const { create, ...about } = part
-  const pair =
-    (part.kind === 'spot' ? values.pair : values['futures-pair']) ?? part.pair
-  console.log(`\n${part.market}, ${pair}, on paper`)
+  const { create, pairs, ...about } = part
+  const chosen = part.kind === 'spot' ? values.pair : values['futures-pair']
+  console.log(`\n${part.market}, on paper`)
   const plugin = create()
   await plugin.initialize?.({
     ...readKeys(part.market, exchange, {}),
@@ -105,6 +109,16 @@ for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
     country,
   })
   try {
+    const account = { plugin, market: part.market, country }
+    const { pair, has } = await pairFor(account, chosen ? [chosen] : pairs)
+    console.log(`  In the account: ${has}`)
+    if (!pair) {
+      const wanted = (chosen ? [chosen] : pairs).join(', ')
+      console.log(`  Not enough of the money that these are paid in: ${wanted}`)
+      leftOut.push(part.market)
+      continue
+    }
+    console.log(`  With ${pair}`)
     all.push(
       ...(await rehearse({
         ...about,
@@ -114,6 +128,10 @@ for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
         say: console.log,
       })),
     )
+  } catch (error) {
+    // Mostly a key that is wrong, which the exchange says in a sentence.
+    console.log(`✗ ${error instanceof Error ? error.message : String(error)}`)
+    leftOut.push(part.market)
   } finally {
     await plugin.destroy?.()
   }
@@ -122,7 +140,8 @@ for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
 const failed = all.filter(({ ok }) => !ok)
 console.log(
   failed.length === 0
-    ? `\nAll ${all.length} steps went through.`
+    ? `\n${all.length} steps went through.`
     : `\n${failed.length} of ${all.length} steps did not go through.`,
 )
-process.exit(failed.length === 0 ? 0 : 1)
+if (leftOut.length > 0) console.log(`Not tried: ${leftOut.join(', ')}.`)
+process.exit(failed.length + leftOut.length === 0 ? 0 : 1)
