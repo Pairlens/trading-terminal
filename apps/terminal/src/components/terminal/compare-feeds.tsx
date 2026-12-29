@@ -3,13 +3,19 @@
 import { useEffect, useRef } from 'react'
 
 import type { PluginCandle } from '@/hooks/use-candle-stream'
-import type { CompareSymbol } from '@/hooks/use-chart-terminal-state'
+import type {
+  CompareEntry,
+  CompareFeedState,
+} from '@/hooks/use-chart-terminal-state'
 import { useCandleStream } from '@/hooks/use-candle-stream'
 import { compareSeriesId } from '@/hooks/use-chart-terminal-state'
+import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
 
 type FeedCallbacks = {
   onSnapshot: (seriesId: string, candles: Array<PluginCandle>) => void
   onCandle: (seriesId: string, candle: PluginCandle) => void
+  /** How it goes. Null when nobody asks for these candles any more. */
+  onState: (seriesId: string, state: CompareFeedState | null) => void
 }
 
 /**
@@ -23,16 +29,20 @@ function CompareFeed({
   timeframe,
   onSnapshot,
   onCandle,
+  onState,
 }: {
-  entry: CompareSymbol
+  entry: CompareEntry
   timeframe: string
 } & FeedCallbacks) {
   const seriesId = compareSeriesId(entry)
-  const { candles, hasSnapshot } = useCandleStream({
+  const { state: gate } = useMarketCredentialGate(entry.market)
+  const { candles, hasSnapshot, noData, desktopOnly } = useCandleStream({
     market: entry.market,
     pairKey: entry.pairKey,
     timeframe,
-    enabled: true,
+    // A venue that only answers an account says nothing without one, and its
+    // silence would end up here as "no candles".
+    enabled: gate === 'ok',
   })
 
   const seededKeyRef = useRef<string | null>(null)
@@ -60,28 +70,42 @@ function CompareFeed({
     }
   }, [candles, hasSnapshot, onCandle, onSnapshot, seriesId, streamKey])
 
+  const state: CompareFeedState =
+    gate !== 'ok'
+      ? gate
+      : desktopOnly
+        ? 'desktop'
+        : hasSnapshot && candles.length > 0
+          ? 'ready'
+          : noData || hasSnapshot
+            ? 'none'
+            : 'loading'
+  // Keyed on the stream too: another timeframe starts from nothing.
+  useEffect(() => {
+    onState(seriesId, state)
+  }, [onState, seriesId, state, streamKey])
+  useEffect(() => () => onState(seriesId, null), [onState, seriesId])
+
   return null
 }
 
-/** Mounts one headless candle feed per active compare symbol. */
+/** Mounts one headless candle feed per pair that needs its candles. */
 export function CompareFeeds({
-  compareSymbols,
+  entries,
   timeframe,
-  onSnapshot,
-  onCandle,
+  ...callbacks
 }: {
-  compareSymbols: Array<CompareSymbol>
+  entries: Array<CompareEntry>
   timeframe: string
 } & FeedCallbacks) {
   return (
     <>
-      {compareSymbols.map((entry) => (
+      {entries.map((entry) => (
         <CompareFeed
           key={compareSeriesId(entry)}
           entry={entry}
           timeframe={timeframe}
-          onSnapshot={onSnapshot}
-          onCandle={onCandle}
+          {...callbacks}
         />
       ))}
     </>

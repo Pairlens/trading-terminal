@@ -1700,17 +1700,19 @@
       "below": "低於"
     },
     "compare": {
-      "title": "比較商品",
       "tooltip": "與其他商品比較",
-      "addSymbol": "新增商品…",
-      "searchPlaceholder": "搜尋要比較的商品…",
-      "noResults": "找不到商品。",
-      "added": "已新增",
+      "searchPlaceholder": "比較商品...",
       "scaleMode": "刻度",
-      "scaleIndexed": "百分比（指數化）",
-      "scalePrice": "價格疊加",
-      "scaleDualAxis": "雙軸",
-      "short": "比較"
+      "scaleIndexed": "百分比",
+      "scalePrice": "價格",
+      "scaleDualAxis": "各自",
+      "short": "比較",
+      "since": "自 {{time}} 起",
+      "close": "關閉比較",
+      "remove": "不再比較 {{name}}",
+      "desktopOnly": "{{venue}} 只能在桌面應用程式使用",
+      "noCandles": "{{venue}} 沒有 K 線",
+      "sameQuestion": "同一問題"
     },
     "replay": {
       "title": "回放",

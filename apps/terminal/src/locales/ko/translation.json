@@ -1700,17 +1700,19 @@
       "below": "이하"
     },
     "compare": {
-      "title": "심볼 비교",
       "tooltip": "다른 심볼과 비교",
-      "addSymbol": "심볼 추가...",
-      "searchPlaceholder": "비교할 심볼 검색...",
-      "noResults": "심볼을 찾을 수 없습니다.",
-      "added": "추가됨",
+      "searchPlaceholder": "비교할 종목...",
       "scaleMode": "스케일",
-      "scaleIndexed": "퍼센트 (지수화)",
-      "scalePrice": "가격 오버레이",
-      "scaleDualAxis": "이중 축",
-      "short": "비교"
+      "scaleIndexed": "퍼센트",
+      "scalePrice": "가격",
+      "scaleDualAxis": "개별",
+      "short": "비교",
+      "since": "{{time}}부터",
+      "close": "비교 닫기",
+      "remove": "{{name}} 비교 그만하기",
+      "desktopOnly": "{{venue}}은(는) 데스크톱 앱에서만 됩니다",
+      "noCandles": "{{venue}}에 캔들이 없습니다",
+      "sameQuestion": "같은 질문"
     },
     "replay": {
       "title": "리플레이",

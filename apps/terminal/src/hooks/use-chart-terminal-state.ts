@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import type { Dispatch, SetStateAction } from 'react'
 import type {
   Chart,
+  ChartBar,
   ChartCommand,
   ChartContextMenuPayload,
   ChartType,
@@ -157,6 +159,59 @@ function saveDrawingStyleDefaults(defaults: DrawingStyleDefaults) {
 export type CompareSymbol = { pairKey: string; market: string; color: string }
 
 const COMPARE_STORAGE_KEY = 'pairlens:terminal.compareSymbols'
+
+/** What somebody asks to see beside the chart's own pair. */
+export type CompareEntry = Pick<CompareSymbol, 'pairKey' | 'market'>
+
+/**
+ * How it goes with the candles of one compared pair. `none`: the venue answers
+ * and has nothing. `missing` and `sealed`: it only answers a connected account.
+ */
+export type CompareFeedState =
+  'loading' | 'ready' | 'none' | 'desktop' | 'missing' | 'sealed'
+
+const NO_PREVIEW = { wanted: null, shown: null }
+
+type SidePanel = 'indicators' | 'compare'
+
+/** Opens and closes one of them, and never closes the other. */
+function useSidePanelSwitch(
+  panel: SidePanel,
+  setSidePanel: Dispatch<SetStateAction<SidePanel | null>>,
+): Dispatch<SetStateAction<boolean>> {
+  return useCallback(
+    (next) =>
+      setSidePanel((was) => {
+        const open = typeof next === 'function' ? next(was === panel) : next
+        if (open) return panel
+        return was === panel ? null : was
+      }),
+    [panel, setSidePanel],
+  )
+}
+
+/**
+ * A compared pair's candles as the chart takes them. One list per snapshot,
+ * however often it is asked for: the chart knows a list it was given before,
+ * and keeps the live candles it has added to it since.
+ */
+const compareBars = new WeakMap<Array<PluginCandle>, Array<ChartBar>>()
+function compareBarsOf(seed: Array<PluginCandle>): Array<ChartBar> {
+  let bars = compareBars.get(seed)
+  if (!bars) {
+    // A line on closes. The volume stays 0 so it never mixes two venues.
+    bars = seed.map(({ ts, open, high, low, close }) => ({
+      ts,
+      open,
+      high,
+      low,
+      close,
+      volume: 0,
+    }))
+    compareBars.set(seed, bars)
+  }
+  return bars
+}
 
 export const compareSeriesId = (entry: {
   market: string
@@ -489,6 +544,22 @@ export function useChartTerminalState(
   const [compareSeeds, setCompareSeeds] = useState<
     Record<string, Array<PluginCandle>>
   >({})
+  const [compareStates, setCompareStates] = useState<
+    Record<string, CompareFeedState>
+  >({})
+  // One that is pointed at in the list and not added. `wanted` is asked for,
+  // `shown` is drawn: the last one stays until the next has its candles, so
+  // walking down the list never empties the chart in between.
+  const [comparePreview, setComparePreview] = useState<{
+    wanted: CompareEntry | null
+    shown: CompareEntry | null
+  }>(NO_PREVIEW)
+  /** The lines the engine holds, for the candles that arrive in between. */
+  const drawnSeriesRef = useRef<ReadonlySet<string>>(new Set())
+  /** Which of the two panels stands beside the chart. There is room for one. */
+  const [sidePanel, setSidePanel] = useState<SidePanel | null>(null)
+  const setIndicatorPaletteOpen = useSidePanelSwitch('indicators', setSidePanel)
+  const setComparePanelOpen = useSidePanelSwitch('compare', setSidePanel)
 
   // ── Bar replay (TradingView-style) ──
   // replayBaseIndex: bar count shown when replay began (null = live mode).
@@ -557,7 +628,6 @@ export function useChartTerminalState(
     kind: 'one' | 'set'
     list: Array<IndicatorInstanceInput>
   } | null>(null)
-  const [indicatorPaletteOpen, setIndicatorPaletteOpen] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [contextMenuState, setContextMenuState] = useState<
     (ChartContextMenuPayload & { clientX: number; clientY: number }) | null
@@ -578,6 +648,8 @@ export function useChartTerminalState(
   // Indicator persistence refs
   const currentPairKeyRef = useRef(pairKey)
   currentPairKeyRef.current = pairKey
+  const currentMarketRef = useRef(market)
+  currentMarketRef.current = market
   const prevIndicatorPairRef = useRef(pairKey)
   // Storage scope + engine generation the indicator set was last applied to.
   const appliedIndicatorsRef = useRef<{
@@ -680,6 +752,8 @@ export function useChartTerminalState(
     }
     // Compare seeds are per market/pair/timeframe — always refetch on switch.
     setCompareSeeds({})
+    setCompareStates({})
+    setComparePreview(NO_PREVIEW)
     backfillRef.current = { loading: false, exhausted: false }
 
     // Replay is bound to one stream — switching exits it.
@@ -1014,19 +1088,22 @@ export function useChartTerminalState(
   }, [compareSymbols])
 
   const addCompareSymbol = useCallback(
-    (entry: { pairKey: string; market: string }) => {
-      if (entry.pairKey === currentPairKeyRef.current) return
+    ({ pairKey: compared, market: venue }: CompareEntry) => {
+      const id = compareSeriesId({ pairKey: compared, market: venue })
+      // The same pair elsewhere is a comparison. The same one here is not.
+      if (
+        compared === currentPairKeyRef.current &&
+        venue === currentMarketRef.current
+      ) {
+        return
+      }
       setCompareSymbols((prev) => {
-        if (
-          prev.some(
-            (s) => s.pairKey === entry.pairKey && s.market === entry.market,
-          )
-        ) {
-          return prev
-        }
-        const color = nextCompareHue(prev.map((s) => s.color))
-        return [...prev, { ...entry, color }]
+        if (prev.some((entry) => compareSeriesId(entry) === id)) return prev
+        const color = nextCompareHue(prev.map((entry) => entry.color))
+        return [...prev, { pairKey: compared, market: venue, color }]
       })
+      // Looked at and kept: the same line, which nothing takes off again.
+      setComparePreview(NO_PREVIEW)
     },
     [],
   )
@@ -1035,13 +1112,39 @@ export function useChartTerminalState(
     setCompareSymbols((prev) =>
       prev.filter((s) => compareSeriesId(s) !== seriesId),
     )
-    setCompareSeeds((prev) => {
-      if (!(seriesId in prev)) return prev
-      const next = { ...prev }
-      delete next[seriesId]
-      return next
+  }, [])
+
+  /** Draws a pair without adding it. Null takes it off again. */
+  const previewCompareSymbol = useCallback((entry: CompareEntry | null) => {
+    setComparePreview((prev) => {
+      if (!entry) return prev.wanted || prev.shown ? NO_PREVIEW : prev
+      if (
+        prev.wanted &&
+        compareSeriesId(prev.wanted) === compareSeriesId(entry)
+      )
+        return prev
+      return { ...prev, wanted: entry }
     })
   }, [])
+
+  // The wanted one takes over once its candles are there.
+  const { wanted: wantedCompare, shown: shownCompare } = comparePreview
+  if (
+    wantedCompare &&
+    wantedCompare !== shownCompare &&
+    compareSeeds[compareSeriesId(wantedCompare)]?.length
+  ) {
+    setComparePreview({ wanted: wantedCompare, shown: wantedCompare })
+  }
+
+  /** What needs candles: everything compared, and what is only looked at. */
+  const compareFeeds = useMemo(() => {
+    const feeds = new Map<string, CompareEntry>()
+    for (const entry of [...compareSymbols, shownCompare, wantedCompare]) {
+      if (entry) feeds.set(compareSeriesId(entry), entry)
+    }
+    return [...feeds.values()]
+  }, [compareSymbols, shownCompare, wantedCompare])
 
   // Snapshot/live handlers for the per-symbol compare feeds (rendered by the
   // provider). Snapshots replace the seed (chart rebuild); live candles refine
@@ -1055,11 +1158,33 @@ export function useChartTerminalState(
 
   const handleCompareCandle = useCallback(
     (seriesId: string, candle: PluginCandle) => {
+      // A tick for a series the engine does not hold would open one.
+      if (!drawnSeriesRef.current.has(seriesId)) return
       // Compare series render as close-value lines; volume stays 0 so the
       // volume pass never mixes venues.
       chartRef.current?.applyTicks([
         { seriesId, ts: candle.ts, price: candle.close, volume: 0 },
       ])
+    },
+    [],
+  )
+
+  const handleCompareState = useCallback(
+    (seriesId: string, state: CompareFeedState | null) => {
+      if (state !== null) {
+        setCompareStates((prev) =>
+          prev[seriesId] === state ? prev : { ...prev, [seriesId]: state },
+        )
+        return
+      }
+      // Its feed is gone, and with it whatever would keep these up to date.
+      const without = <T>(prev: Record<string, T>): Record<string, T> => {
+        if (!(seriesId in prev)) return prev
+        const { [seriesId]: _, ...rest } = prev
+        return rest
+      }
+      setCompareStates(without)
+      setCompareSeeds(without)
     },
     [],
   )
@@ -1396,7 +1521,10 @@ export function useChartTerminalState(
     [alertPriceLines, ideaPriceLines],
   )
 
-  const chartSeries = useMemo(() => {
+  // On its own, and not with the lines below: the chart keeps the live candles
+  // of a list it was given before. Built anew for every alert or compared pair,
+  // it went back to the candles the pair was opened with.
+  const mainBars = useMemo(() => {
     // Replay shows only bars up to the cursor; later bars stream in via
     // appendBar. replayPosRef (not state) keeps mid-replay memo recomputes
     // from rolling the chart back to the start position.
@@ -1423,49 +1551,57 @@ export function useChartTerminalState(
     // rendering rather than a fabrication. Filled buckets carry volume 0, so
     // the volume pane leaves them empty and the quiet stretch stays legible.
     // See `lib/chart-defaults.ts` for the bounds, including the 5000-bucket cap.
-    const bars = isPredictionInstrument
+    return isPredictionInstrument
       ? fillPredictionBars(rawBars, chartBucketMs(timeframe))
       : rawBars
+  }, [seedCandles, replayBaseIndex, isPredictionInstrument, timeframe])
+
+  const chartSeries = useMemo(() => {
     const main = {
       id: pairKey,
       label: pairKey,
       color: MAIN_SERIES_HUE,
       pricePrecision: 8,
       priceLines,
-      bars,
+      bars: mainBars,
     }
-    const compares = compareSymbols.flatMap((entry) => {
-      const seriesId = compareSeriesId(entry)
-      const seed = compareSeeds[seriesId]
-      if (!seed || seed.length === 0) return []
+    const looked: Array<CompareSymbol> = shownCompare
+      ? [
+          {
+            ...shownCompare,
+            // What it is going to have when it is added.
+            color: nextCompareHue(compareSymbols.map((entry) => entry.color)),
+          },
+        ]
+      : []
+    const drawn = new Set<string>()
+    const compares = [...compareSymbols, ...looked].flatMap((entry) => {
+      const id = compareSeriesId(entry)
+      const seed = compareSeeds[id]
+      if (drawn.has(id) || !seed || seed.length === 0) return []
+      drawn.add(id)
       return [
         {
-          id: seriesId,
+          id,
           label: entry.pairKey,
           color: entry.color,
           pricePrecision: 8,
-          bars: seed.map((c) => ({
-            ts: c.ts,
-            open: c.open,
-            high: c.high,
-            low: c.low,
-            close: c.close,
-            volume: 0,
-          })),
+          bars: compareBarsOf(seed),
         },
       ]
     })
     return [main, ...compares]
   }, [
     pairKey,
-    seedCandles,
+    mainBars,
     compareSymbols,
+    shownCompare,
     compareSeeds,
     priceLines,
-    replayBaseIndex,
-    isPredictionInstrument,
-    timeframe,
   ])
+  useEffect(() => {
+    drawnSeriesRef.current = new Set(chartSeries.map((series) => series.id))
+  }, [chartSeries])
 
   const chartTimeframe = toChartTimeframe(timeframe)
 
@@ -1750,8 +1886,13 @@ export function useChartTerminalState(
     setCompareScaleMode,
     addCompareSymbol,
     removeCompareSymbol,
+    previewCompareSymbol,
+    comparePreview: shownCompare,
+    compareStates,
+    compareFeeds,
     handleCompareSnapshot,
     handleCompareCandle,
+    handleCompareState,
 
     // History backfill
     handleChartViewportChange,
@@ -1787,8 +1928,11 @@ export function useChartTerminalState(
     removeIndicator,
     removeAllIndicators,
     clearAll,
-    indicatorPaletteOpen,
+    indicatorPaletteOpen: sidePanel === 'indicators',
     setIndicatorPaletteOpen,
+    comparePanelOpen: sidePanel === 'compare',
+    chartEpoch,
+    setComparePanelOpen,
     isFullscreen,
     setIsFullscreen,
 

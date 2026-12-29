@@ -10,6 +10,7 @@ import {
   Equal,
   EyeOff,
   FileSpreadsheet,
+  GitCompareArrows,
   Hash,
   History,
   Magnet,
@@ -57,7 +58,6 @@ import {
 } from '@/lib/chart-timeframes'
 import { ChartSymbolChip } from '@/components/terminal/chart-symbol-chip'
 import { ChartTypeMenu } from '@/components/terminal/chart-type-menu'
-import { CompareMenu } from '@/components/terminal/compare-symbol-menu'
 import { ChartExportDataDialog } from '@/components/terminal/chart-export-data-dialog'
 import { ShortcutHint } from '@/components/shortcut-hints'
 import {
@@ -133,6 +133,8 @@ export function ChartToolbar() {
     replayActive,
     isFullscreen,
     indicatorPaletteOpen,
+    comparePanelOpen,
+    compareSymbols,
     chartRef,
     chartSeries,
   } = useChartConfig()
@@ -143,6 +145,7 @@ export function ChartToolbar() {
     setShowBidAsk,
     setInvertedScale,
     setIndicatorPaletteOpen,
+    setComparePanelOpen,
     setIsFullscreen,
     startReplay,
     exitReplay,
@@ -320,9 +323,25 @@ export function ChartToolbar() {
         </TooltipContent>
       </Tooltip>
 
-      <Menubar className="flex h-auto gap-0.5 rounded-none border-0 bg-transparent p-0">
-        <CompareMenu />
-      </Menubar>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              aria-expanded={comparePanelOpen}
+              className={PICK}
+              onClick={() => setComparePanelOpen((open) => !open)}
+            />
+          }
+        >
+          <GitCompareArrows className="size-4" />
+          <span className="@max-[760px]/pane:hidden">
+            {t('chart.compare.short')}
+          </span>
+          {compareSymbols.length > 0 ? compareSymbols.length : null}
+        </TooltipTrigger>
+        <TooltipContent>{t('chart.compare.tooltip')}</TooltipContent>
+      </Tooltip>
 
       <Tooltip>
         <TooltipTrigger

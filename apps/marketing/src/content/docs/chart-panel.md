@@ -125,12 +125,12 @@ appears under your finger. See
 
 Four modes, and the second one matters more than people expect:
 
-| Mode               | What it shows                                        |
-| ------------------ | ---------------------------------------------------- |
-| **Linear**         | Absolute price, evenly spaced                        |
-| **Logarithmic**    | Equal percentage moves take equal vertical space     |
-| **Percentage**     | Everything relative to the first visible bar         |
-| **Indexed to 100** | All series start at 100, ideal for comparing symbols |
+| Mode               | What it shows                                    |
+| ------------------ | ------------------------------------------------ |
+| **Linear**         | Absolute price, evenly spaced                    |
+| **Logarithmic**    | Equal percentage moves take equal vertical space |
+| **Percentage**     | Everything relative to the first visible bar     |
+| **Indexed to 100** | The first visible bar counts as 100              |
 
 **Use logarithmic on anything with a long history.** On a linear scale, a move
 from $1 to $2 (a doubling) looks like a tiny wiggle next to a move from $60,000
@@ -228,20 +228,37 @@ whether a setup works, this is how you find out without paying for the lesson.
 
 ## Compare symbols
 
-Add up to five symbols to one chart. Three modes decide how they are drawn
-together:
+**Compare** in the chart's toolbar opens a list beside the chart. The chart
+stays in view and makes room for it.
 
-**Percentage (indexed).** Every series rebased to its first visible bar. This is
-the right choice for "which of these outran the other", and the one you want
-almost always.
+Point at a pair and its line is drawn before you decide. Click to keep it, click
+it again to take it off. The list stays open, so three pairs are three clicks.
+Without a mouse, the arrow keys move through the list and <kbd>Enter</kbd> adds.
 
-**Price overlay.** Raw prices on one axis. Only readable when the symbols trade
-in a similar range.
+It opens with the same coin as a perpetual (or as spot, if you are on the
+perpetual), then the pairs you looked at last, then the popular ones. **Spot**,
+**Perps** and **Stocks** each list everything of that kind. On a prediction, the
+other answers to the same question come first. Pairlens uses the exchange you are
+on whenever it lists the pair, and names the exchange when it is another one.
+Stocks need a connected [Alpaca](/docs/equities) account for their prices.
 
-**Dual axis.** Each series keeps its own scale. Good for pairing an asset
-against something on a completely different order of magnitude.
+Every line has a colour, and its name stands at the end of it on the chart. The
+panel shows how far each one moved over the time on screen, and the numbers
+follow when you zoom, pan or point at a candle. Below them you pick how the
+lines are drawn together:
 
-A prediction contract starts on dual axis, because a contract priced at 47¢ next
+**Percent.** Every line starts from its first candle in view, and the axis says
+how far it moved since. This is the right choice for "which of these outran the
+other", and the one you want almost always.
+
+**Price.** Raw prices on one axis. Only readable when the pairs trade in a
+similar range.
+
+**Separate.** Each line keeps its own scale. Good for pairing an asset against
+something on a completely different order of magnitude. The axis belongs to the
+pair the chart is about.
+
+A prediction contract starts on Separate, because a contract priced at 47¢ next
 to Bitcoin at 64,000 would otherwise be a flat line along the bottom.
 
 ## Right-click menu

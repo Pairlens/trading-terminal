@@ -1722,17 +1722,19 @@
       "below": "poniżej"
     },
     "compare": {
-      "title": "Porównaj symbole",
       "tooltip": "Porównaj z innym symbolem",
-      "addSymbol": "Dodaj symbol...",
-      "searchPlaceholder": "Szukaj symboli do porównania...",
-      "noResults": "Nie znaleziono symboli.",
-      "added": "Dodano",
+      "searchPlaceholder": "Porównaj z...",
       "scaleMode": "Skala",
-      "scaleIndexed": "Procentowa (indeksowana)",
-      "scalePrice": "Nakładka ceny",
-      "scaleDualAxis": "Podwójna oś",
-      "short": "Porównaj"
+      "scaleIndexed": "Procent",
+      "scalePrice": "Cena",
+      "scaleDualAxis": "Osobne",
+      "short": "Porównaj",
+      "since": "Od {{time}}",
+      "close": "Zamknij porównanie",
+      "remove": "Przestań porównywać {{name}}",
+      "desktopOnly": "{{venue}} działa tylko w aplikacji desktopowej",
+      "noCandles": "Brak świec na {{venue}}",
+      "sameQuestion": "To samo pytanie"
     },
     "replay": {
       "title": "Powtórka",

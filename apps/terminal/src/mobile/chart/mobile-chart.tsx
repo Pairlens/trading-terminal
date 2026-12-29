@@ -29,7 +29,10 @@ import { useChartInspect } from './use-chart-inspect'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 import { useChartEvents } from '@/components/terminal/indicators/chart-readings'
 import { IndicatorNames } from '@/components/terminal/indicators/indicator-names'
+import { LineTags } from '@/components/terminal/compare/line-tags'
 import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
+import { axisText } from '@/lib/compare/axis-text'
+import { COMPARED_PALETTE } from '@/lib/compare/line-colors'
 import {
   formatChartPrice,
   formatPredictionChartPrice,
@@ -97,14 +100,17 @@ export const MobileChart = memo(function MobileChart({
   const formatPrice = isPrediction
     ? formatPredictionChartPrice
     : formatChartPrice
+  const comparing = chartSeries.length > 1
   // The highest bar has the longest label. A number, so the theme below only
   // changes when a digit is won or lost.
   const priceAxisWidth = useMemo(() => {
     let top = 0
     for (const bar of chartSeries[0]?.bars ?? [])
       if (bar.high > top) top = bar.high
-    return axisRoom(formatPrice(top))
-  }, [chartSeries, formatPrice])
+    const room = axisRoom(formatPrice(top))
+    // A cheap pair's price is shorter than how far it can have moved.
+    return Math.max(room, axisRoom(comparing ? '+100.00%' : ''))
+  }, [chartSeries, comparing, formatPrice])
 
   // `timeAxisHeight` is the engine's own default, pinned rather than inherited:
   // the limit-line overlay subtracts it to find the bottom of the plot box, and
@@ -114,6 +120,7 @@ export const MobileChart = memo(function MobileChart({
   const theme = useMemo(
     () => ({
       ...baseTheme,
+      ...(comparing ? COMPARED_PALETTE : {}),
       fontSizeAxis: 10,
       layout: {
         ...baseTheme.layout,
@@ -123,7 +130,7 @@ export const MobileChart = memo(function MobileChart({
         priceAxisWidth,
       },
     }),
-    [baseTheme, priceAxisWidth],
+    [baseTheme, comparing, priceAxisWidth],
   )
 
   const crosshairConfig = useMemo(
@@ -177,8 +184,15 @@ export const MobileChart = memo(function MobileChart({
   })
 
   const localization = useMemo(
-    () => ({ priceFormatter: formatPrice }),
-    [formatPrice],
+    () => ({
+      priceFormatter: axisText({
+        comparing,
+        compareMode: compareScaleMode,
+        priceScaleMode,
+        price: formatPrice,
+      }),
+    }),
+    [comparing, compareScaleMode, priceScaleMode, formatPrice],
   )
 
   const interaction = useMemo(
@@ -196,7 +210,7 @@ export const MobileChart = memo(function MobileChart({
     [crosshairMode, drawingToolMode],
   )
 
-  // `compareMode` below is not decoration. The phone has no compare UI, but
+  // `compareMode` below is not decoration. The phone adds no pairs itself, but
   // compare symbols persist per pair key and this provider is mounted without a
   // `stateScope`, so one added on the laptop is drawn here too. Left unset, the
   // engine fell back to its own `indexed` default: a prediction outcome with a
@@ -241,6 +255,8 @@ export const MobileChart = memo(function MobileChart({
         timeframe={chartTimeframe}
         timeScale={timeScale}
       />
+
+      <LineTags chartRef={chartRef} />
 
       {/* Drawing with a finger: the reticle replaces drag-to-draw for every
           tool that is not freehand. Freehand keeps the engine's own drag —

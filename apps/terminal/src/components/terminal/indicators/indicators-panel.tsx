@@ -19,10 +19,9 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { Code, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
+import { Code, Plus, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Kbd } from '@pairlens/ui/components/ui/kbd'
 import { cn } from '@pairlens/ui'
 
 import { useRowValues } from './use-row-values'
@@ -35,6 +34,11 @@ import type {
 } from '@pairlens/fast-financial-charts/types'
 import type { IndicatorTemplate } from '@/stores/indicator-templates-store'
 import type { NamedIndicator } from '@/lib/indicators/find-indicators'
+import {
+  ChartSide,
+  ChartSidePanel,
+  ChartSideSearch,
+} from '@/components/terminal/chart-side/chart-side'
 import { useChartActions } from '@/lib/chart-terminal-context'
 import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 import { useIndicatorTemplatesStore } from '@/stores/indicator-templates-store'
@@ -63,8 +67,6 @@ import { BLANK_SCRIPT } from '@/lib/python/examples'
 type Kind = 'templates' | 'active' | 'all' | (typeof CATEGORY_KEYS)[number]
 type Where = 'all' | 'overlay' | 'separate'
 
-/** Matches the slide of the panel in `indicators.css`. */
-const SLIDE_MS = 300
 /** Passing over a row on the way to another one is not pointing at it. */
 const POINT_MS = 45
 /** After a press the list may move under a still pointer. */
@@ -94,33 +96,19 @@ export function IndicatorsPanel({
   // finds them again.
   const [kind, setKind] = useState<Kind>('all')
   const [where, setWhere] = useState<Where>('all')
-  const [present, setPresent] = useState(open)
-  if (open && !present) setPresent(true)
-
-  useEffect(() => {
-    if (open || !present) return
-    const timer = setTimeout(() => setPresent(false), SLIDE_MS)
-    return () => clearTimeout(timer)
-  }, [open, present])
 
   return (
-    <div
-      className="indicators-slot"
-      data-open={open || undefined}
-      data-phone={phone || undefined}
-    >
-      {present ? (
-        <Panel
-          {...props}
-          open={open}
-          phone={phone}
-          kind={kind}
-          setKind={setKind}
-          where={where}
-          setWhere={setWhere}
-        />
-      ) : null}
-    </div>
+    <ChartSide open={open} phone={phone}>
+      <Panel
+        {...props}
+        open={open}
+        phone={phone}
+        kind={kind}
+        setKind={setKind}
+        where={where}
+        setWhere={setWhere}
+      />
+    </ChartSide>
   )
 }
 
@@ -450,37 +438,20 @@ function Panel({
   )
 
   return (
-    <section
-      aria-label={t('chart.toolbar.indicators')}
-      className="indicators-panel"
+    <ChartSidePanel
+      label={t('chart.toolbar.indicators')}
+      open={open}
       onKeyDown={onKeyDown}
-      // The pane takes the focus on every press, for the chart's plain keys.
-      // In here the letters belong to the search.
-      onPointerDown={(event) => event.stopPropagation()}
-      inert={!open}
     >
-      <header className="flex h-[50px] flex-none items-center gap-[9px] pr-2.5 pl-3.5 text-muted-foreground">
-        <Search className="size-[17px] shrink-0" />
-        <input
-          ref={inputRef}
-          type="text"
-          value={query}
-          onChange={(event) => search(event.target.value)}
-          placeholder={t('indicators.searchPlaceholder')}
-          aria-label={t('indicators.searchPlaceholder')}
-          autoComplete="off"
-          spellCheck={false}
-          className="h-11 min-w-0 flex-1 bg-transparent font-display text-[20px] font-semibold tracking-[-0.035em] text-foreground outline-none placeholder:text-muted-foreground"
-        />
-        <button
-          type="button"
-          aria-label={t('indicators.panel.close')}
-          className="flex cursor-pointer rounded-[6px] py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
-          onClick={onClose}
-        >
-          {phone ? <X className="size-[21px]" /> : <Kbd>Esc</Kbd>}
-        </button>
-      </header>
+      <ChartSideSearch
+        inputRef={inputRef}
+        value={query}
+        onChange={search}
+        placeholder={t('indicators.searchPlaceholder')}
+        closeLabel={t('indicators.panel.close')}
+        onClose={onClose}
+        phone={phone}
+      />
 
       <div className="indicators-body">
         <nav
@@ -624,7 +595,7 @@ function Panel({
           if (listRef.current) listRef.current.scrollTop = 0
         }}
       />
-    </section>
+    </ChartSidePanel>
   )
 }
 
@@ -786,7 +757,7 @@ function TemplateCard({
       <button
         type="button"
         aria-label={t('indicators.templates.delete')}
-        className="absolute top-2 right-2 cursor-pointer rounded-[7px] p-1 text-muted-foreground opacity-0 group-hover/template:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden pointer-coarse:opacity-100"
+        className="absolute top-2 right-2 cursor-pointer rounded-pick p-1 text-muted-foreground opacity-0 group-hover/template:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden pointer-coarse:opacity-100"
         onClick={onDelete}
       >
         <Trash2 className="size-4" />

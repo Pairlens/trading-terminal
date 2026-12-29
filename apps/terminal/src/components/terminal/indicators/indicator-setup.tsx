@@ -151,7 +151,7 @@ export function IndicatorSetup({
               <button
                 type="button"
                 aria-label={t('common.done')}
-                className="-mt-0.5 -mr-1 flex cursor-pointer items-center rounded-[6px] p-[3px] focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-hidden"
+                className="-mt-0.5 -mr-1 flex cursor-pointer items-center rounded-pick p-[3px] focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-hidden"
                 onClick={onClose}
               >
                 <X className="size-4" />
@@ -179,7 +179,7 @@ export function IndicatorSetup({
             <div
               role="group"
               aria-label={t('indicators.settings.color')}
-              className="mt-3 flex gap-[5px] rounded-[12px] bg-ink p-[7px]"
+              className="mt-3 flex gap-[5px] rounded-lg bg-ink p-[7px]"
             >
               {INDICATOR_HUES.map((hue, index) => (
                 <button
@@ -196,7 +196,7 @@ export function IndicatorSetup({
               ))}
             </div>
 
-            <footer className="mt-2.5 flex gap-1.5 [&>button]:h-[34px] [&>button]:flex-1 [&>button]:cursor-pointer [&>button]:rounded-[10px] [&>button]:text-[13px] [&>button]:font-semibold [&>button]:whitespace-nowrap [&>button]:focus-visible:ring-2 [&>button]:focus-visible:ring-ink [&>button]:focus-visible:outline-hidden">
+            <footer className="mt-2.5 flex gap-1.5 [&>button]:h-[34px] [&>button]:flex-1 [&>button]:cursor-pointer [&>button]:rounded-chip [&>button]:text-[13px] [&>button]:font-semibold [&>button]:whitespace-nowrap [&>button]:focus-visible:ring-2 [&>button]:focus-visible:ring-ink [&>button]:focus-visible:outline-hidden">
               {specs.length > 0 ? (
                 <button
                   type="button"
@@ -271,7 +271,7 @@ function usePacedSend(
 }
 
 const BAR =
-  'indicator-setup-bar group/bar relative flex h-[54px] items-center justify-between gap-2 overflow-hidden rounded-[12px] px-[13px] outline-none'
+  'indicator-setup-bar group/bar relative flex h-[54px] items-center justify-between gap-2 overflow-hidden rounded-lg px-[13px] outline-none'
 const BAR_LABEL =
   'relative max-w-[92px] text-[13px] leading-[1.15] font-semibold'
 
