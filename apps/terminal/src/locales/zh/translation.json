@@ -1710,6 +1710,8 @@
       "since": "自 {{time}} 起",
       "close": "关闭对比",
       "remove": "不再对比 {{name}}",
+      "clear": "清除所有对比",
+      "cleared": "已清除对比",
       "desktopOnly": "{{venue}} 只能在桌面应用中使用",
       "noCandles": "{{venue}} 没有 K 线",
       "sameQuestion": "同一问题"

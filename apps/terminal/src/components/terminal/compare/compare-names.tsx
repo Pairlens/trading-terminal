@@ -4,7 +4,9 @@
  * The compared pairs in the row of names on the chart. Each says what the axis
  * says about it: how far it has moved, or its price on an axis of prices.
  */
+import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useClearCompare } from './use-clear-compare'
 import { useComparedLines } from './use-compared-lines'
 import { useLineMoves } from './use-line-moves'
 import type { ReactNode, RefObject } from 'react'
@@ -29,6 +31,7 @@ export function useCompareNames(
   const { t } = useTranslation()
   const config = useOptionalChartConfig()
   const actions = useOptionalChartActions()
+  const clear = useClearCompare('chart')
   const lines = useComparedLines()
   const { moves } = useLineMoves({
     chartRef,
@@ -42,7 +45,7 @@ export function useCompareNames(
   if (drawn.length < 2) return []
   const moved = config?.compareScaleMode === 'indexed'
 
-  return lines.flatMap(({ id, name, color, kind, chance }) => {
+  const names = lines.flatMap(({ id, name, color, kind, chance }) => {
     if (drawn.every((series) => series.id !== id)) return []
     const move = moves.get(id)
     const price = chance ? formatPredictionChartPrice : formatChartPrice
@@ -67,4 +70,23 @@ export function useCompareNames(
       />,
     ]
   })
+  const added = lines.filter(({ kind }) => kind === 'added')
+  // The toolbar has a button for it. A phone has no toolbar, and taking three
+  // off one by one is three small targets.
+  if (added.length < 2 || !actions) return names
+  return [
+    ...names,
+    <button
+      key="clear"
+      type="button"
+      className="pointer-events-auto hidden h-7 cursor-pointer items-center gap-1 rounded-pick bg-card/82 px-2 text-[13px] font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden pointer-coarse:flex"
+      onClick={(event) => {
+        event.stopPropagation()
+        clear()
+      }}
+    >
+      <X className="size-3" />
+      {t('indicators.picker.clearAll')}
+    </button>,
+  ]
 }

@@ -26,6 +26,7 @@ import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { PluginCandle } from '@/hooks/use-candle-stream'
 import { track } from '@/lib/analytics-events'
 import { trackDrawingToolUse } from '@/lib/chart-drawing-tools'
+import { bringBack } from '@/lib/compare/bring-back'
 import {
   DRAWING_HUE,
   MAIN_SERIES_HUE,
@@ -529,6 +530,8 @@ export function useChartTerminalState(
   const [compareSymbols, setCompareSymbols] = useState<Array<CompareSymbol>>(
     () => loadCompareSymbolsForPair(chartStorageKey),
   )
+  const compareSymbolsRef = useRef(compareSymbols)
+  compareSymbolsRef.current = compareSymbols
   // Class-scoped for the same reason, and it fixes a real misreading:
   // `indexed` rebases every series to 100, and on an outcome that number then
   // went through the cents formatter and drew `10000¢` up the axis. Outcomes
@@ -1112,6 +1115,20 @@ export function useChartTerminalState(
     setCompareSymbols((prev) =>
       prev.filter((s) => compareSeriesId(s) !== seriesId),
     )
+  }, [])
+
+  /** Takes every compared pair off. What it hands back brings them again. */
+  const clearCompareSymbols = useCallback(() => {
+    const chart = chartStorageKeyRef.current
+    const cleared = compareSymbolsRef.current
+    setCompareSymbols([])
+    setComparePreview(NO_PREVIEW)
+    return () => {
+      const lines = bringBack(cleared, loadCompareSymbolsForPair(chart))
+      // Saved here too: by then the chart may be of another pair, or gone.
+      saveCompareSymbolsForPair(chart, lines)
+      if (chartStorageKeyRef.current === chart) setCompareSymbols(lines)
+    }
   }, [])
 
   /** Draws a pair without adding it. Null takes it off again. */
@@ -1886,6 +1903,7 @@ export function useChartTerminalState(
     setCompareScaleMode,
     addCompareSymbol,
     removeCompareSymbol,
+    clearCompareSymbols,
     previewCompareSymbol,
     comparePreview: shownCompare,
     compareStates,

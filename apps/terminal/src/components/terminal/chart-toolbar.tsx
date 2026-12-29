@@ -20,6 +20,7 @@ import {
   Scaling,
   SquareFunction,
   TrendingUp,
+  X,
 } from 'lucide-react'
 
 import { useCallback, useMemo, useState } from 'react'
@@ -58,6 +59,7 @@ import {
 } from '@/lib/chart-timeframes'
 import { ChartSymbolChip } from '@/components/terminal/chart-symbol-chip'
 import { ChartTypeMenu } from '@/components/terminal/chart-type-menu'
+import { useClearCompare } from '@/components/terminal/compare/use-clear-compare'
 import { ChartExportDataDialog } from '@/components/terminal/chart-export-data-dialog'
 import { ShortcutHint } from '@/components/shortcut-hints'
 import {
@@ -150,6 +152,9 @@ export function ChartToolbar() {
     startReplay,
     exitReplay,
   } = useChartActions()
+
+  const clearCompare = useClearCompare('toolbar')
+  const comparing = compareSymbols.length > 0
 
   // The picture you took is the message's own picture. A chart's newest bars
   // are on the right, so that is the part a small tile keeps.
@@ -323,25 +328,53 @@ export function ChartToolbar() {
         </TooltipContent>
       </Tooltip>
 
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <button
-              type="button"
-              aria-expanded={comparePanelOpen}
-              className={PICK}
-              onClick={() => setComparePanelOpen((open) => !open)}
-            />
-          }
-        >
-          <GitCompareArrows className="size-4" />
-          <span className="@max-[760px]/pane:hidden">
-            {t('chart.compare.short')}
-          </span>
-          {compareSymbols.length > 0 ? compareSymbols.length : null}
-        </TooltipTrigger>
-        <TooltipContent>{t('chart.compare.tooltip')}</TooltipContent>
-      </Tooltip>
+      {/* With pairs on the chart it is one block with a way to empty it. */}
+      <span
+        className={cn(
+          'flex shrink-0 items-center rounded-pick',
+          comparing && 'bg-raised',
+        )}
+      >
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                aria-expanded={comparePanelOpen}
+                className={cn(PICK, comparing && 'pr-1 text-foreground')}
+                onClick={() => setComparePanelOpen((open) => !open)}
+              />
+            }
+          >
+            <GitCompareArrows className="size-4" />
+            <span className="@max-[760px]/pane:hidden">
+              {t('chart.compare.short')}
+            </span>
+            {comparing ? compareSymbols.length : null}
+          </TooltipTrigger>
+          <TooltipContent>{t('chart.compare.tooltip')}</TooltipContent>
+        </Tooltip>
+        {comparing ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  className={cn(
+                    PICK_ICON,
+                    'px-[5px] hover:bg-key [&_svg]:size-3.5',
+                  )}
+                  aria-label={t('chart.compare.clear')}
+                  onClick={clearCompare}
+                />
+              }
+            >
+              <X />
+            </TooltipTrigger>
+            <TooltipContent>{t('chart.compare.clear')}</TooltipContent>
+          </Tooltip>
+        ) : null}
+      </span>
 
       <Tooltip>
         <TooltipTrigger
