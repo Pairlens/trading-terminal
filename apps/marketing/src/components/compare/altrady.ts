@@ -325,6 +325,7 @@ export const ALTRADY: Comparison = {
       label: 'Accounts and keys',
       href: 'https://www.altrady.com/features/multi-cryptocurrency-exchanges',
     },
+    { label: 'Scripts', href: 'https://www.altrady.com/charts' },
     { label: 'AI', href: 'https://www.altrady.com/features/mcp' },
   ],
   checked: '2026-12-29',
