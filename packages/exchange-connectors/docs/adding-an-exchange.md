@@ -135,3 +135,9 @@ Record a minute of real frames into `src/__tests__/frames/`, without anything th
 **The book against the exchange itself.** Record its whole book next to its changes, and compare the two at the same moment, level by level. `hyperliquid.test.ts` does it. A book that merely looks right is not a test.
 
 Then watch it live for a while: the number of messages, whether bid and ask ever cross, and how old the prices are when they arrive.
+
+## 8. Place a real order
+
+Nobody has ever sent the requests you just wrote. Before anybody trades with them, every kind of order goes once to the exchange's test network, with a key of a demo account: placed, found among the open orders, heard of, cancelled, filled, closed again. Believe the exchange and not the answer to your own request.
+
+In the Pairlens repository `bun run rehearse okx --country ES` does all of it and prints what went through. An exchange that has no test network gets the smallest orders it takes, by hand, from somebody who agreed to spend the money.

@@ -325,6 +325,7 @@ it is a rehearsal: red only when a part did not finish.
 - **Nothing is sent for ourselves either.** No `builder`, `approveBuilderFee` or `setReferrer` at Hyperliquid, and no such field at the next one.
 
 - **OKX is three companies** (`companyOf` in `exchanges/okx-account.ts`): prices come from whichever answers here, an order goes to the one the account is with, and only the global one lets a web page into an account. In a browser a European, US or Australian account gets a sentence that says so. An order over its socket would get around that and is not built.
+- **No exchange moves before real orders have gone through.** `bun run rehearse okx --country ES` sends every kind of order once to its test network, with a demo key from `.env.local` (`rehearsal.ts` in `__tests__/live/`; there is no switch for a real account). A new exchange is a row in `scripts/rehearse-orders.ts`.
 - **ccxt stays for one release after an exchange has moved.** Its venue files are still there and tested (`ccxt-connector/venues/okx.ts`, `ccxt-futures-connector/venues/okx-futures.ts`), and nothing loads them. To go back, export those in `packages/plugins/src/index.ts`.
 
 ### CCXT bridge
