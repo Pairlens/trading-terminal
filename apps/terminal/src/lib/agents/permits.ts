@@ -175,8 +175,10 @@ const SCREEN_ACTIONS: ReadonlySet<string> = new Set([
   'create_workspace_from_template',
   'list_workspace_panes',
   'add_pane',
+  'set_pane_pair',
   'remove_pane',
   'save_current_workspace',
+  'use_chart',
 ])
 
 export function isScreenAction(action: {

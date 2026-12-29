@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
 
@@ -12,6 +12,7 @@ import { PairFinder } from '@/components/pair-picker/pair-finder'
 import { PaneNotice, PaneNoticeButton } from '@/components/panes/pane-notice'
 import { usePaneContext } from '@/lib/layout/pane-context'
 import { useOptionalWorkspaceVariables } from '@/lib/layout/workspace-variables-context'
+import { useAskPairStore } from '@/stores/ask-pair-store'
 
 /**
  * What a panel that needs a market shows until it has one: the question, then
@@ -24,8 +25,8 @@ import { useOptionalWorkspaceVariables } from '@/lib/layout/workspace-variables-
  */
 export function PanePairPicker() {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
   const {
+    paneId,
     setPaneOverride,
     setVariableValue,
     setPaneBinding,
@@ -33,6 +34,15 @@ export function PanePairPicker() {
     boundVariableName,
     boundVariableLabel,
   } = usePaneContext()
+
+  const [open, setOpen] = useState(false)
+  // A chart just put beside another one asks at once.
+  const asked = useAskPairStore((state) => state.paneId === paneId)
+  useEffect(() => {
+    if (!asked) return
+    useAskPairStore.getState().asked()
+    setOpen(true)
+  }, [asked])
 
   const varCtx = useOptionalWorkspaceVariables()
   const pairVars = varCtx?.variables.filter((v) => v.type === 'pair') ?? []

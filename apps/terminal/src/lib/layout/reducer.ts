@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { findPane, putPanes, takePanes } from './moves'
+import { findPane, newColumnShare, putPanes, takePanes } from './moves'
 import { layoutId, normalizeLayout } from './utils'
 import { isBindingValid } from './variable-utils'
 import type {
@@ -21,22 +21,33 @@ export function hasPaneType(layout: TerminalLayout, type: string): boolean {
 }
 
 /**
- * Whether another one of these may go on the board. Most panes are one of a
- * kind; where the workspace has variables, one that shows an instrument can be
- * there once per instrument.
+ * Whether a board has room for only one of these.
+ *
+ * A page is about one pair, so a second ticket on it would only say the same
+ * again. A workspace of somebody's own is about whatever they put on it, and a
+ * panel that shows a pair can be there once for each.
  */
+export function isOnePerBoard(
+  def: PaneDefinition | undefined,
+  workspace: WorkspaceConfig | undefined,
+): boolean {
+  if (!def?.singleton) return false
+  const ownWorkspace =
+    workspace?.id !== undefined || Boolean(workspace?.variables?.length)
+  return !(ownWorkspace && def.requires?.includes('workspace:active-pair'))
+}
+
+/** Whether another one of these may go on the board. */
 export function canAddPane(
   type: string,
   paneDefinitions: Record<string, PaneDefinition>,
   workspace: WorkspaceConfig | undefined,
   layout: TerminalLayout,
 ): boolean {
-  const def = paneDefinitions[type]
-  if (!def?.singleton) return true
-  const perInstrument =
-    Boolean(workspace?.variables?.length) &&
-    def.requires?.includes('workspace:active-pair')
-  return Boolean(perInstrument) || !hasPaneType(layout, type)
+  return (
+    !isOnePerBoard(paneDefinitions[type], workspace) ||
+    !hasPaneType(layout, type)
+  )
 }
 
 /** Update a specific pane in the layout tree by ID. */
@@ -67,9 +78,12 @@ export function createPaneInstance(
   workspace: WorkspaceConfig | undefined,
   layout: TerminalLayout,
   overrides?: Record<string, unknown>,
+  paneId: string = layoutId(),
 ): PaneInstance {
-  const pane: PaneInstance = { id: layoutId(), type: paneType }
-  if (overrides) pane.overrides = overrides
+  const pane: PaneInstance = { id: paneId, type: paneType }
+  if (overrides && Object.keys(overrides).length > 0) {
+    pane.overrides = overrides
+  }
   const def = paneDefinitions[paneType]
   if (
     def?.requires?.includes('workspace:active-pair') &&
@@ -298,6 +312,7 @@ export function layoutReducer(
         workspace,
         state,
         action.overrides,
+        action.paneId,
       )
       return {
         ...state,
@@ -321,20 +336,27 @@ export function layoutReducer(
         return state
       }
 
+      const pane = createPaneInstance(
+        action.paneType,
+        paneDefinitions,
+        workspace,
+        state,
+        action.overrides,
+        action.paneId,
+      )
       const newColumn: LayoutColumn = {
         id: layoutId(),
-        widthPercent: 25, // will be normalized
+        // Its share of the board is worked out below, with the others'.
+        widthPercent: newColumnShare(
+          state.columns.at(
+            Math.min(action.columnIndex, state.columns.length) - 1,
+          ),
+          [pane],
+        ),
         cells: [
           {
             id: layoutId(),
-            panes: [
-              createPaneInstance(
-                action.paneType,
-                paneDefinitions,
-                workspace,
-                state,
-              ),
-            ],
+            panes: [pane],
             activeTabIndex: 0,
             heightPercent: 100,
           },
@@ -391,10 +413,15 @@ export function layoutReducer(
     }
 
     case 'SET_PANE_BINDING': {
-      return updatePaneInLayout(state, action.paneId, (pane) => ({
-        ...pane,
-        bindings: { ...pane.bindings, [action.slot]: action.variableName },
-      }))
+      return updatePaneInLayout(state, action.paneId, (pane) => {
+        // What was pinned here would win over the variable just chosen.
+        const { [action.slot]: _, ...pinned } = pane.overrides ?? {}
+        return {
+          ...pane,
+          bindings: { ...pane.bindings, [action.slot]: action.variableName },
+          overrides: Object.keys(pinned).length > 0 ? pinned : undefined,
+        }
+      })
     }
 
     case 'CLEAR_PANE_BINDING': {

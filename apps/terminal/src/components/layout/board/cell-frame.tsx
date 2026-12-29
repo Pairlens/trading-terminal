@@ -394,8 +394,9 @@ function Badges({ pane }: { pane: PaneInstance }) {
     context?.variables.find((variable) => variable.name === name)?.label ?? name
   const override = pane.overrides?.['active-pair'] as
     { pairKey: string } | undefined
+  // What is pinned wins over the variable, so that is what the badge says.
   const bound = (['active-pair', 'active-wallet', 'active-timeframe'] as const)
-    .map((slot) => pane.bindings?.[slot])
+    .map((slot) => (pane.overrides?.[slot] ? undefined : pane.bindings?.[slot]))
     .filter((name) => name !== undefined)
 
   return (
@@ -406,9 +407,7 @@ function Badges({ pane }: { pane: PaneInstance }) {
           {t('remotePanel.badge')}
         </Badge>
       )}
-      {!pane.bindings?.['active-pair'] && override && (
-        <Badge mono>{override.pairKey}</Badge>
-      )}
+      {override && <Badge mono>{override.pairKey}</Badge>}
       {bound.map((name) => (
         <Badge key={name}>
           <Variable className="size-2.5" />

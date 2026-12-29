@@ -21,7 +21,17 @@ import {
 import { isSameArrangement } from './arrangement'
 import { MOVE_KIND, findPane } from './moves'
 import { loadLayout, saveFirstLayout, saveLayoutDebounced } from './persistence'
-import { isValidLayout, normalizeLayout } from './utils'
+import {
+  CHART,
+  PAIR_SLOT,
+  TIMEFRAME_SLOT,
+  chartsOf,
+  hasOwnTimeframe,
+  pageStreamTaken,
+  secondChartStart,
+  timeframeInUse,
+} from './several-charts'
+import { isValidLayout, layoutId, normalizeLayout } from './utils'
 import { useWorkspace } from './workspace-context'
 import { usePaneRegistry } from './pane-registry'
 import { LayoutAssistantSurface } from './layout-assistant-surface'
@@ -42,6 +52,7 @@ import {
   visiblePaneTypes,
   workspaceAnalyticsKind,
 } from '@/lib/analytics-panels'
+import { useAskPairStore } from '@/stores/ask-pair-store'
 import { usePaneAddRequestStore } from '@/stores/pane-add-request-store'
 
 /** Panels on their way to a place, off wherever they were. */
@@ -67,6 +78,12 @@ export type BoardDoor = {
 
 /** One at a time: a new move takes the place of the last one's message. */
 export const MOVED_MESSAGE = 'pane-moved'
+
+/** A second chart is there to show something else, so ask what. */
+const askWhatItIsOf = (pane: PaneInstance, before: TerminalLayout) => {
+  if (pane.type !== CHART || pane.overrides?.[PAIR_SLOT]) return
+  if (chartsOf(before).length > 0) useAskPairStore.getState().ask(pane.id)
+}
 
 type LayoutContextValue = {
   layout: TerminalLayout
@@ -111,6 +128,9 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     null,
     () => loadLayout(workspace),
   )
+
+  const workspaceRef = useRef(workspace)
+  workspaceRef.current = workspace
 
   // Pre-action layout for analytics lookups inside the stable dispatch
   // callback (SET_ACTIVE_TAB doesn't change pane identity, so resolving
@@ -175,6 +195,42 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
         action.type === 'ADD_PANE_NEW_COLUMN'
       ) {
         track('panel_added', { pane_type: action.paneType })
+        const before = layoutRef.current
+        const overrides =
+          action.paneType === CHART
+            ? secondChartStart(before, timeframeInUse(), action.overrides)
+            : action.overrides
+        const id = action.paneId ?? layoutId()
+        rawDispatch({ ...action, overrides, paneId: id })
+        // By hand. The assistant has said what it is of, or asks itself.
+        if (action.type === 'ADD_PANE') {
+          askWhatItIsOf({ id, type: action.paneType, overrides }, before)
+        }
+        return
+      } else if (
+        (action.type === 'SET_PANE_OVERRIDE' ||
+          action.type === 'CLEAR_PANE_OVERRIDE') &&
+        action.slot === PAIR_SLOT &&
+        !workspaceRef.current.id
+      ) {
+        // On and off the page's own stream, which has the timeframe in it: the
+        // chart keeps the interval it is on, and two never share the stream.
+        const before = layoutRef.current
+        const pane = findPane(before, action.paneId)?.pane
+        if (
+          pane?.type === CHART &&
+          !hasOwnTimeframe(pane) &&
+          (action.type === 'SET_PANE_OVERRIDE'
+            ? !pane.overrides?.[PAIR_SLOT]
+            : pageStreamTaken(before, pane.id))
+        ) {
+          rawDispatch({
+            type: 'SET_PANE_OVERRIDE',
+            paneId: pane.id,
+            slot: TIMEFRAME_SLOT,
+            value: timeframeInUse(),
+          })
+        }
       } else if (action.type === 'REMOVE_PANE') {
         track('panel_removed')
         sayPaneClosed(action.paneId, layoutRef.current)
@@ -203,9 +259,6 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     return () => reportVisiblePanes(workspaceKind, [])
   }, [workspaceKind])
-
-  const workspaceRef = useRef(workspace)
-  workspaceRef.current = workspace
 
   const movePanes = useCallback(
     ({ panes, lead, target, ids, fresh = false }: PanelMove) => {
@@ -254,6 +307,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
         },
         MOVED_MESSAGE,
       )
+      if (fresh) askWhatItIsOf(pane, before)
     },
     [nameOf],
   )
@@ -311,7 +365,9 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
         defs,
         workspaceRef.current,
         now,
-        overrides,
+        type === CHART
+          ? secondChartStart(now, timeframeInUse(), overrides)
+          : overrides,
       )
       board.current?.take(pane, at ?? null, !dragged)
     },

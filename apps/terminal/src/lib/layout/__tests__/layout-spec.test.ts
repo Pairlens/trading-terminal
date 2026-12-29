@@ -8,8 +8,8 @@ import {
   layoutToSpec,
   paneTypesOf,
 } from '../layout-spec'
-import type { LayoutSpec } from '../layout-spec'
-import type { PaneDefinition } from '../types'
+import type { LayoutSpec, LayoutSpecPane } from '../layout-spec'
+import type { PaneDefinition, WorkspaceConfig } from '../types'
 
 function defs(
   types: Array<string>,
@@ -189,6 +189,81 @@ describe('layoutFromSpec', () => {
       ),
     )
     expect(layout.columns[0].widthPercent).toBe(100)
+  })
+})
+
+describe('a pane with something of its own to show', () => {
+  const PAIR = 'workspace:active-pair' as const
+  const catalog = defs(['chart', 'watchlist', 'ticket'], {
+    chart: { requires: [PAIR] },
+    watchlist: { singleton: true },
+    ticket: { requires: [PAIR], singleton: true },
+  })
+  const read = ({ pair, timeframe }: { pair?: string; timeframe?: string }) =>
+    pair === 'NOPE'
+      ? { error: 'Nobody has NOPE.' }
+      : {
+          overrides: {
+            ...(pair
+              ? { 'active-pair': { pairKey: pair, market: 'okx' } }
+              : {}),
+            ...(timeframe ? { 'active-timeframe': timeframe } : {}),
+          },
+        }
+  const board = (...panes: Array<LayoutSpecPane>): LayoutSpec => ({
+    columns: panes.map((pane) => ({
+      width: 100 / panes.length,
+      cells: [{ height: 100, panes: [pane] }],
+    })),
+  })
+
+  it('round-trips a pair and a timeframe', () => {
+    const spec = board(
+      'chart',
+      { type: 'chart', pair: 'ETH-USDT', market: 'okx' },
+      { type: 'chart', timeframe: '4h' },
+      { type: 'chart', pair: 'XRP-USDT', market: 'okx', timeframe: '1d' },
+    )
+    expect(
+      layoutToSpec(expectLayout(layoutFromSpec(spec, catalog, { read }))),
+    ).toEqual(spec)
+  })
+
+  it('writes the pair of a second variable, and not the one of the board', () => {
+    const layout = expectLayout(
+      layoutFromSpec(board('chart', 'chart'), catalog),
+    )
+    const names = ['$pair', '$pair2']
+    layout.columns.forEach((column, i) => {
+      column.cells[0].panes[0].bindings = { 'active-pair': names[i] }
+    })
+    const valueOf = (name: string) => ({ pairKey: name, market: 'okx' })
+    expect(layoutToSpec(layout, valueOf, '$pair')).toEqual(
+      board('chart', { type: 'chart', pair: '$pair2', market: 'okx' }),
+    )
+  })
+
+  it('says every pair it could not find, and which panes take none', () => {
+    const wrong = (...panes: Array<LayoutSpecPane>) =>
+      layoutFromSpec(board(...panes), catalog, { read })
+    expect(wrong('chart', { type: 'chart', pair: 'NOPE' })).toEqual({
+      error: 'Nobody has NOPE.',
+    })
+    const list = wrong({ type: 'watchlist', pair: 'ETH-USDT' })
+    expect('error' in list && list.error).toContain('watchlist')
+  })
+
+  it('a workspace holds two tickets, a page one', () => {
+    const page: WorkspaceConfig = {
+      storageKey: 'page',
+      defaultPreset: { version: 1, columns: [] },
+      presets: {},
+    }
+    const two = board('ticket', { type: 'ticket', pair: 'ETH-USDT' })
+    const on = (workspace: WorkspaceConfig) =>
+      'error' in layoutFromSpec(two, catalog, { workspace, read })
+    expect(on({ ...page, id: 'ws1' })).toBe(false)
+    expect(on(page)).toBe(true)
   })
 })
 

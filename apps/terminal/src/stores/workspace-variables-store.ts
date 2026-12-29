@@ -86,6 +86,14 @@ function persistDebounced(
   })
 }
 
+/** What a workspace's variables stand for, whether it is open or not. */
+export function readVarValues(workspaceId: string): Record<string, unknown> {
+  return (
+    storeRegistry.get(workspaceId)?.getState().values ??
+    loadPersistedValues(workspaceId)
+  )
+}
+
 /** Write any pending debounced values immediately. */
 export function flushVarStorePersist(workspaceId: string): void {
   const pending = pendingPersists.get(workspaceId)

@@ -26,21 +26,31 @@ import { z } from 'zod'
 
 import { PANE_CATEGORY_DEFINITIONS } from '@pairlens/shared/pane-categories'
 
+import { LAYOUT_SCHEMA, paneReader } from './board-panes'
+import type { BoardPaneDeps, LayoutArg } from './board-panes'
 import type { AssistantAction, AssistantSurfaceFocus } from './types'
 import type {
   CustomWorkspaceDefinition,
   PaneDefinition,
   TerminalLayout,
+  WorkspaceConfig,
   WorkspaceFolder,
   WorkspaceVariableDefinition,
 } from '@/lib/layout/types'
 import type { WorkspaceTemplate } from '@/lib/workspace-store/types'
+import { isOnePerBoard } from '@/lib/layout/reducer'
+import {
+  boardVariableOf,
+  firstPairOn,
+  followBoardPair,
+} from '@/lib/layout/several-charts'
+import { readVarValues } from '@/stores/workspace-variables-store'
 import {
   layoutFromSpec,
   layoutToSpec,
   paneTypesOf,
 } from '@/lib/layout/layout-spec'
-import { saveLayout } from '@/lib/layout/persistence'
+import { loadLayout, saveLayout } from '@/lib/layout/persistence'
 import {
   uniqueWorkspaceName,
   workspaceParamsFromLayout,
@@ -61,6 +71,8 @@ export type WorkspaceAuthoringDeps = {
   translate: (key: string) => string
   /** The ranked instrument focus, used to seed a new board's $pair. */
   getFocus: () => AssistantSurfaceFocus | null
+  /** The exchanges that can be used here, to find the pair a pane names. */
+  getMarketData: BoardPaneDeps['getMarketData']
   /** Put a saved workspace on screen. */
   openWorkspace: (workspaceId: string) => void
   /** The store templates a copy can be made from. */
@@ -71,45 +83,7 @@ export type WorkspaceAuthoringDeps = {
   currentPath: () => string
 }
 
-// ── The layout argument ──────────────────────────────────────────────
-
-const LAYOUT_SCHEMA = z
-  .object({
-    columns: z
-      .array(
-        z.object({
-          width: z
-            .number()
-            .optional()
-            .describe(
-              'Share of the board width, roughly a percentage. Omit for an even split.',
-            ),
-          cells: z
-            .array(
-              z.object({
-                height: z
-                  .number()
-                  .optional()
-                  .describe(
-                    'Share of this column height. Omit for an even split.',
-                  ),
-                panes: z
-                  .array(z.string())
-                  .describe(
-                    'Pane type ids from list_pane_types. More than one renders the cell as tabs.',
-                  ),
-              }),
-            )
-            .describe('Cells stacked top to bottom in this column.'),
-        }),
-      )
-      .describe('Columns, left to right.'),
-  })
-  .describe(
-    'The board geometry: columns left to right, each holding cells stacked top to bottom, each cell holding one pane or several as tabs.',
-  )
-
-type LayoutArg = z.infer<typeof LAYOUT_SCHEMA>
+// ── The arguments ────────────────────────────────────────────────────
 
 const ICON_FIELD = z
   .string()
@@ -188,6 +162,16 @@ function iconOrDefault(icon: string | undefined): string {
   return icon && icon in WORKSPACE_ICONS ? icon : DEFAULT_WORKSPACE_ICON
 }
 
+const layoutKey = (workspaceId: string) =>
+  `pairlens:workspace.${workspaceId}.layout`
+
+/** The board the way the user left it, which is not the one it began as. */
+const boardOf = (workspace: CustomWorkspaceDefinition): TerminalLayout =>
+  loadLayout({
+    storageKey: layoutKey(workspace.id),
+    defaultPreset: workspace.defaultLayout,
+  })
+
 function summarize(
   workspace: CustomWorkspaceDefinition,
   folders: ReadonlyArray<WorkspaceFolder>,
@@ -202,10 +186,29 @@ function summarize(
     icon: workspace.icon ?? DEFAULT_WORKSPACE_ICON,
     folder: folder ? folderPath(folder, folders) : null,
     folderId: workspace.folderId ?? null,
-    panes: paneTypesOf(workspace.defaultLayout).length,
+    panes: paneTypesOf(boardOf(workspace)).length,
     variables: workspace.variables.map((variable) => variable.name),
     url: `/workspace/${workspace.id}`,
   }
+}
+
+/** What each variable of a saved workspace stands for right now. */
+function variableReader(workspace: CustomWorkspaceDefinition) {
+  const values = readVarValues(workspace.id)
+  return (name: string): unknown =>
+    values[name] ??
+    workspace.variables.find((variable) => variable.name === name)?.defaultValue
+}
+
+const placeOf = (value: unknown) =>
+  (value ?? null) as { pairKey: string; market: string } | null
+
+/** Any saved workspace, for what a board of one has room for. */
+const SAVED: WorkspaceConfig = {
+  id: '',
+  storageKey: '',
+  defaultPreset: { version: 1, columns: [] },
+  presets: {},
 }
 
 // ── The actions ──────────────────────────────────────────────────────
@@ -213,6 +216,7 @@ function summarize(
 export function buildWorkspaceAuthoringActions(
   deps: WorkspaceAuthoringDeps,
 ): Array<AssistantAction> {
+  const read = paneReader(deps)
   const label = (definition: PaneDefinition) =>
     deps.translate(definition.labelKey)
   const describe = (definition: PaneDefinition) =>
@@ -309,7 +313,8 @@ export function buildWorkspaceAuthoringActions(
             // capability only some venues serve. These are what get wired
             // to the workspace's own variables when a board is created.
             requires: definition.requires ?? [],
-            singleton: definition.singleton ?? false,
+            // On a saved workspace. A page has room for one of some more.
+            singleton: isOnePerBoard(definition, SAVED),
             desktopOnly: definition.requiresDesktop ?? false,
             plugin: deps.getPluginForPane(definition.type),
           }))
@@ -322,7 +327,7 @@ export function buildWorkspaceAuthoringActions(
             label: entry.label,
           })),
           panes,
-          note: 'A pane requiring workspace:active-pair or workspace:active-wallet is bound automatically to the new workspace’s $pair / $wallet variable.',
+          note: 'A pane requiring workspace:active-pair or workspace:active-wallet is bound automatically to the new workspace’s $pair / $wallet variable. One that requires workspace:active-pair can also be given a pair of its own in the layout, and can be there once per pair unless singleton says otherwise: four charts of four coins is one board.',
         }
       },
     },
@@ -363,11 +368,15 @@ export function buildWorkspaceAuthoringActions(
         if (!workspace) return notFound(workspaceId)
 
         const definitions = deps.getPaneDefinitions()
+        const valueOf = variableReader(workspace)
+        const boardVariable = boardVariableOf(workspace.variables)
         return {
           ...summarize(workspace, store.folders),
-          layout: layoutToSpec(workspace.defaultLayout),
+          // A pane without a pair in the layout is of this one.
+          pair: boardVariable ? (valueOf(boardVariable) ?? null) : null,
+          layout: layoutToSpec(boardOf(workspace), valueOf, boardVariable),
           paneLabels: Object.fromEntries(
-            [...new Set(paneTypesOf(workspace.defaultLayout))].map((type) => [
+            [...new Set(paneTypesOf(boardOf(workspace)))].map((type) => [
               type,
               definitions[type] ? label(definitions[type]) : 'not installed',
             ]),
@@ -380,7 +389,7 @@ export function buildWorkspaceAuthoringActions(
     {
       name: 'create_workspace',
       description:
-        'Build the user a new saved workspace and put it in their sidebar. Call list_pane_types first so every pane type id is real. Panes that follow a pair or an account are wired to the workspace’s own variables, seeded with whatever instrument is on screen.',
+        'Build the user a new saved workspace and put it in their sidebar. Call list_pane_types first so every pane type id is real. A board can hold several charts, books or tickets, each with its own pair: to compare coins, give every chart pane its pair. Panes without one follow the workspace’s own pair, which is the first pair named in the layout, or else what is on screen.',
       inputSchema: z.object({
         name: z.string().describe('What to call it, e.g. "Perps desk"'),
         description: z
@@ -408,34 +417,43 @@ export function buildWorkspaceAuthoringActions(
         const target = resolveFolder(args.folder, store.folders)
         if ('error' in target) return target
 
-        const built = layoutFromSpec(args.layout, deps.getPaneDefinitions())
+        const built = layoutFromSpec(args.layout, deps.getPaneDefinitions(), {
+          workspace: SAVED,
+          read,
+        })
         if ('error' in built) return built
 
         // Seeded from the ranked focus rather than a route: the assistant
         // sits above the routes, and the registry already resolves which
         // instrument the user is actually looking at.
         const focus = deps.getFocus()
+        const boardPair =
+          firstPairOn(built.layout) ??
+          (focus?.pair && focus.market
+            ? { pairKey: focus.pair, market: focus.market }
+            : null)
         const params = workspaceParamsFromLayout({
-          layout: built.layout,
+          layout: followBoardPair(built.layout, boardPair),
           paneDefinitions: deps.getPaneDefinitions(),
           name: args.name.trim(),
           description: args.description?.trim() || undefined,
           icon: iconOrDefault(args.icon),
-          activePair:
-            focus?.pair && focus.market
-              ? { pairKey: focus.pair, market: focus.market }
-              : null,
+          activePair: boardPair,
           labels: {
             pair: deps.translate('workspace.variables.typePair'),
             wallet: deps.translate('accounts.account'),
           },
         })
 
-        return persist({
-          ...params,
-          folderId: target.folderId,
-          open: args.open !== false,
-        })
+        return {
+          ...persist({
+            ...params,
+            folderId: target.folderId,
+            open: args.open !== false,
+          }),
+          pair: boardPair,
+          layout: layoutToSpec(params.defaultLayout),
+        }
       },
     },
 
@@ -489,23 +507,34 @@ export function buildWorkspaceAuthoringActions(
                 'That workspace is the board on screen. Use apply_board_layout to rebuild it live.',
             }
           }
-          const built = layoutFromSpec(args.layout, deps.getPaneDefinitions())
+          const built = layoutFromSpec(args.layout, deps.getPaneDefinitions(), {
+            workspace: SAVED,
+            read,
+          })
           if ('error' in built) return built
 
+          const variable = boardVariableOf(workspace.variables)
+          const boardPair =
+            placeOf(variable ? variableReader(workspace)(variable) : null) ??
+            firstPairOn(built.layout)
           const params = workspaceParamsFromLayout({
-            layout: built.layout,
+            layout: followBoardPair(built.layout, boardPair),
             paneDefinitions: deps.getPaneDefinitions(),
             variables: workspace.variables,
             name: patch.name ?? workspace.name,
+            activePair: boardPair,
+            labels: {
+              pair: deps.translate('workspace.variables.typePair'),
+              wallet: deps.translate('accounts.account'),
+            },
           })
           patch.defaultLayout = params.defaultLayout
+          // One without any was given those its panes need.
+          patch.variables = params.variables
           // A workspace opened before carries a saved arrangement that
           // would win over the new default. Replace that too, so "change
           // my board" changes the board rather than the reset button.
-          saveLayout(
-            params.defaultLayout,
-            `pairlens:workspace.${args.workspaceId}.layout`,
-          )
+          saveLayout(params.defaultLayout, layoutKey(args.workspaceId))
         }
 
         store.updateWorkspace(args.workspaceId, patch)

@@ -29,6 +29,8 @@ type PaneEntry = {
    *  dialog, and the element it was mounted with is gone by then. */
   container: RefObject<HTMLElement | null>
   handler: (e: KeyboardEvent) => void
+  /** Somebody went from another chart to this one. */
+  onActive: () => void
 }
 
 const panes: Array<PaneEntry> = []
@@ -46,7 +48,10 @@ function paneAt(target: EventTarget | null) {
 
 /** Pointing or focusing into a pane makes it the active one. */
 function onWindowTouch(e: Event) {
-  activePane = paneAt(e.target) ?? activePane
+  const touched = paneAt(e.target)
+  if (!touched || touched === activePane) return
+  activePane = touched
+  touched.onActive()
 }
 
 function onWindowKeyDown(e: KeyboardEvent) {
@@ -74,16 +79,20 @@ function onWindowKeyDown(e: KeyboardEvent) {
  * Register a chart pane with the shortcut router. The pane becomes "active"
  * on mount and whenever the user points or focuses into it; global chart
  * chords are delivered to the active pane no matter where DOM focus sits.
+ * `onActive` is for whoever else goes by the chart in use, like the assistant.
  */
 export function useChartPaneShortcuts(
   containerRef: RefObject<HTMLElement | null>,
   handler: (e: KeyboardEvent) => void,
+  onActive: () => void,
 ) {
   // Keep the entry stable across re-renders so a pane re-rendering doesn't
   // re-register (and thereby steal the "active" slot from another pane).
   const handlerRef = useRef(handler)
+  const onActiveRef = useRef(onActive)
   useEffect(() => {
     handlerRef.current = handler
+    onActiveRef.current = onActive
   })
   const inPicture = useInPicture()
 
@@ -92,6 +101,7 @@ export function useChartPaneShortcuts(
     const entry: PaneEntry = {
       container: containerRef,
       handler: (e) => handlerRef.current(e),
+      onActive: () => onActiveRef.current(),
     }
     panes.push(entry)
     activePane = entry

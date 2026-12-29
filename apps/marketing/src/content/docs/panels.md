@@ -6,7 +6,7 @@ group: traders
 parent: workspaces
 order: 1
 eyebrow: For traders
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 17 min read
 ---
 
@@ -371,13 +371,18 @@ follows.
 
 ## Singletons
 
-Seventeen panels are singletons, one per workspace: Chart, Trade Entry,
-Portfolio, Risk, Markets, Liquidity heatmap, Recent tickers, News, Top coins,
-Heatmap, Chains, Pool map, Events, Categories, Event board, Crypto up/down,
-and Basket ticket.
+Twenty panels fit on a board once, because a second one would show the same
+thing: Portfolio, Risk, Markets, Recent tickers, News, Top coins, Heatmap,
+Chains, Pool map, Events, Categories, Event board, Crypto up/down, the four
+memecoin columns, and the NFT Chains, Collections and NFT market panels.
 
-Everything else can appear as many times as you like, which is how you get four
-order books for four venues side by side.
+Trade Entry, Basket ticket and Liquidity heatmap are about one pair. A pair page
+has room for one of each. A workspace of your own takes as many as you give
+pairs to.
+
+Everything else can appear as many times as you like, charts included, which is
+how you get [four charts of four coins](/docs/workspaces#several-charts-one-board)
+or four order books for four venues side by side.
 
 ## Panels from plugins
 

@@ -116,6 +116,12 @@ describe('paneRequirements', () => {
     ])
   })
 
+  test('one of a kind is a fact of the board as well', () => {
+    const ticket = def({ singleton: true })
+    expect(paneRequirements(ticket, false)).toEqual([])
+    expect(paneRequirements(ticket, true)).toEqual([{ kind: 'singleton' }])
+  })
+
   test('a panel that needs nothing says nothing', () => {
     expect(paneRequirements(def({}))).toEqual([])
   })

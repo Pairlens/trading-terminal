@@ -12,7 +12,9 @@ const SRC = join(import.meta.dir, '../../..')
 /** Where a screen publishes what the assistant may do on it. */
 const PUBLISHERS = [
   'components/web-panel/use-page-for-assistant.ts',
+  'lib/assistant-core/built-in-surfaces.tsx',
   'lib/assistant-core/workspace-authoring-tools.ts',
+  'lib/layout/board-actions.ts',
   'lib/layout/layout-assistant-surface.tsx',
 ]
 
@@ -51,6 +53,7 @@ describe('what a screen offers', () => {
     )
     expect(files.sort()).toEqual([
       'components/web-panel/use-page-for-assistant.ts',
+      'lib/assistant-core/built-in-surfaces.tsx',
       // Hands on what `workspace-authoring-tools.ts` builds.
       'lib/assistant-core/use-assistant-surface.ts',
       'lib/assistant-core/workspace-authoring-surface.tsx',

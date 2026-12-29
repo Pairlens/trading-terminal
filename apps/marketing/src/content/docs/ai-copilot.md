@@ -5,7 +5,7 @@ description: Ask your AI to analyze a chart, write Python or draft an order. Lea
 group: traders
 order: 4
 eyebrow: For traders
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 14 min read
 ---
 
@@ -65,6 +65,7 @@ If you are not sure what to ask it, these all work as typed:
 - "Set an alert if ETH breaks 3,200"
 - "Mark my entry, stop and target on this chart"
 - "Build me a workspace for trading perpetuals"
+- "Put BTC, XRP, ETH and PEPE next to each other, one chart each"
 - "What did I trade this week, and how did it go?"
 
 An empty conversation asks **What are we working on?** and offers a few starters
@@ -196,7 +197,8 @@ bot.
 **Automation.** Build and edit workflows, price alerts and alert flows.
 
 **Workspaces.** Read the whole panel catalogue and build you a saved layout out
-of it, from scratch, from a template, or from the board you are looking at. See
+of it, from scratch, from a template, or from the board you are looking at, with
+as many charts as you ask for and a coin on each. See
 [workspaces](/docs/workspaces).
 
 **Research.** Web search, news, top coins and market sentiment. Ask for research, a

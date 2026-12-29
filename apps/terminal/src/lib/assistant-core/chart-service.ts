@@ -38,6 +38,12 @@ export type ChartServiceHandle = {
   pair: string
   timeframe: string
 
+  /**
+   * Make this the chart in use, on a board with several: the one a word like
+   * "this chart" is about. Pressing a chart does the same.
+   */
+  bringToFront?: () => void
+
   /** The pane's full action surface: drawings, view config, compare, replay. */
   chartActions: ChartActionsValue
 
