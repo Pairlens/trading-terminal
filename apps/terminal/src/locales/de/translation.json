@@ -1710,6 +1710,8 @@
       "since": "Seit {{time}}",
       "close": "Vergleich schließen",
       "remove": "{{name}} nicht mehr vergleichen",
+      "clear": "Alle Vergleiche entfernen",
+      "cleared": "Vergleiche entfernt",
       "desktopOnly": "{{venue}} läuft nur in der Desktop-App",
       "noCandles": "Keine Kerzen auf {{venue}}",
       "sameQuestion": "Dieselbe Frage"

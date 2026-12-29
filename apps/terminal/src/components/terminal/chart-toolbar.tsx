@@ -20,6 +20,7 @@ import {
   Scaling,
   SquareFunction,
   TrendingUp,
+  X,
 } from 'lucide-react'
 
 import { useCallback, useMemo, useState } from 'react'
@@ -59,6 +60,7 @@ import {
 import { ChartSymbolChip } from '@/components/terminal/chart-symbol-chip'
 import { ChartTypeMenu } from '@/components/terminal/chart-type-menu'
 import { ChartValueSwitch } from '@/components/terminal/chart-value-switch'
+import { useClearCompare } from '@/components/terminal/compare/use-clear-compare'
 import { ChartExportDataDialog } from '@/components/terminal/chart-export-data-dialog'
 import { ShortcutHint } from '@/components/shortcut-hints'
 import {
@@ -151,6 +153,9 @@ export function ChartToolbar() {
     startReplay,
     exitReplay,
   } = useChartActions()
+
+  const clearCompare = useClearCompare('toolbar')
+  const comparing = compareSymbols.length > 0
 
   // The picture you took is the message's own picture. A chart's newest bars
   // are on the right, so that is the part a small tile keeps.
@@ -253,7 +258,7 @@ export function ChartToolbar() {
           </button>
         ))}
       </div>
-      <Menubar className="flex h-auto gap-0.5 rounded-none border-0 bg-transparent p-0">
+      <Menubar className="flex h-auto min-w-0 gap-0.5 rounded-none border-0 bg-transparent p-0">
         {/* Timeframe */}
         <MenubarMenu>
           <Tooltip>
@@ -306,6 +311,7 @@ export function ChartToolbar() {
           render={
             <button
               type="button"
+              aria-label={t('chart.toolbar.indicators')}
               aria-expanded={indicatorPaletteOpen}
               className={PICK}
               onClick={() => setIndicatorPaletteOpen((open) => !open)}
@@ -313,7 +319,7 @@ export function ChartToolbar() {
           }
         >
           <SquareFunction className="size-4" />
-          <span className="@max-[560px]/pane:hidden">
+          <span className="@max-[560px]/pane:hidden @min-[640px]/pane:@max-[740px]/pane:hidden">
             {t('chart.toolbar.indicators')}
           </span>
           <ShortcutHint keys={indicatorsShortcut} />
@@ -324,31 +330,61 @@ export function ChartToolbar() {
         </TooltipContent>
       </Tooltip>
 
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <button
-              type="button"
-              aria-expanded={comparePanelOpen}
-              className={PICK}
-              onClick={() => setComparePanelOpen((open) => !open)}
-            />
-          }
-        >
-          <GitCompareArrows className="size-4" />
-          <span className="@max-[760px]/pane:hidden">
-            {t('chart.compare.short')}
-          </span>
-          {compareSymbols.length > 0 ? compareSymbols.length : null}
-        </TooltipTrigger>
-        <TooltipContent>{t('chart.compare.tooltip')}</TooltipContent>
-      </Tooltip>
+      {/* With pairs on the chart it is one block with a way to empty it. */}
+      <span
+        className={cn(
+          'flex shrink-0 items-center rounded-pick',
+          comparing && 'bg-raised',
+        )}
+      >
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                aria-label={t('chart.compare.short')}
+                aria-expanded={comparePanelOpen}
+                className={cn(PICK, comparing && 'pr-1 text-foreground')}
+                onClick={() => setComparePanelOpen((open) => !open)}
+              />
+            }
+          >
+            <GitCompareArrows className="size-4" />
+            <span className="@max-[900px]/pane:hidden">
+              {t('chart.compare.short')}
+            </span>
+            {comparing ? compareSymbols.length : null}
+          </TooltipTrigger>
+          <TooltipContent>{t('chart.compare.tooltip')}</TooltipContent>
+        </Tooltip>
+        {comparing ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  className={cn(
+                    PICK_ICON,
+                    'px-[5px] hover:bg-key [&_svg]:size-3.5',
+                  )}
+                  aria-label={t('chart.compare.clear')}
+                  onClick={clearCompare}
+                />
+              }
+            >
+              <X />
+            </TooltipTrigger>
+            <TooltipContent>{t('chart.compare.clear')}</TooltipContent>
+          </Tooltip>
+        ) : null}
+      </span>
 
       <Tooltip>
         <TooltipTrigger
           render={
             <button
               type="button"
+              aria-label={t('chart.replay.title')}
               className={cn(PICK, replayActive && PICK_ON)}
               aria-pressed={replayActive}
               onClick={() => (replayActive ? exitReplay() : startReplay())}
@@ -356,7 +392,7 @@ export function ChartToolbar() {
           }
         >
           <History className="size-4" />
-          <span className="@max-[760px]/pane:hidden">
+          <span className="@max-[900px]/pane:hidden">
             {t('chart.replay.title')}
           </span>
         </TooltipTrigger>

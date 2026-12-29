@@ -9,6 +9,7 @@
  */
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useClearCompare } from './use-clear-compare'
 import { useComparedLines } from './use-compared-lines'
 import { useLineMoves } from './use-line-moves'
 import { VenueKey } from './venue-key'
@@ -39,6 +40,7 @@ export function ComparedLines({
   const { t } = useTranslation()
   const { compareSymbols, compareScaleMode, chartTimeframe } = useChartConfig()
   const { removeCompareSymbol, setCompareScaleMode } = useChartActions()
+  const clear = useClearCompare('panel')
   const lines = useComparedLines()
   const { moves, span } = useLineMoves({ chartRef, events, lines })
 
@@ -48,7 +50,18 @@ export function ComparedLines({
 
   return (
     <div className="compare-lines">
-      <SinceWhen from={span?.from ?? null} timeframe={chartTimeframe} />
+      <div className="compare-lines-head">
+        <SinceWhen from={span?.from ?? null} timeframe={chartTimeframe} />
+        <button
+          type="button"
+          className="compare-clear"
+          // The hand stays on the search, ready for the next pair.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={clear}
+        >
+          {t('indicators.picker.clearAll')}
+        </button>
+      </div>
       <div ref={ref} className="compare-blocks">
         {lines
           .filter((line) => line.kind !== 'looked')

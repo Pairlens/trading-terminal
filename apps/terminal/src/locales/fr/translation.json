@@ -1710,6 +1710,8 @@
       "since": "Depuis le {{time}}",
       "close": "Fermer la comparaison",
       "remove": "Ne plus comparer {{name}}",
+      "clear": "Retirer toutes les comparaisons",
+      "cleared": "Comparaisons retirées",
       "desktopOnly": "{{venue}} ne marche que dans l’application de bureau",
       "noCandles": "Pas de bougies sur {{venue}}",
       "sameQuestion": "Même question"

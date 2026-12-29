@@ -1732,6 +1732,8 @@
       "since": "Od {{time}}",
       "close": "Zamknij porównanie",
       "remove": "Przestań porównywać {{name}}",
+      "clear": "Usuń wszystkie porównania",
+      "cleared": "Usunięto porównania",
       "desktopOnly": "{{venue}} działa tylko w aplikacji desktopowej",
       "noCandles": "Brak świec na {{venue}}",
       "sameQuestion": "To samo pytanie"

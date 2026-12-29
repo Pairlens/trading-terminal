@@ -102,6 +102,7 @@ export type ChartActionsValue = Pick<
   | 'setCompareScaleMode'
   | 'addCompareSymbol'
   | 'removeCompareSymbol'
+  | 'clearCompareSymbols'
   | 'previewCompareSymbol'
   | 'setComparePanelOpen'
   | 'handleChartViewportChange'
@@ -328,6 +329,7 @@ export function ChartTerminalProvider({
       setCompareScaleMode: state.setCompareScaleMode,
       addCompareSymbol: state.addCompareSymbol,
       removeCompareSymbol: state.removeCompareSymbol,
+      clearCompareSymbols: state.clearCompareSymbols,
       previewCompareSymbol: state.previewCompareSymbol,
       setComparePanelOpen: state.setComparePanelOpen,
       handleChartViewportChange: state.handleChartViewportChange,
@@ -369,6 +371,7 @@ export function ChartTerminalProvider({
       state.setCompareScaleMode,
       state.addCompareSymbol,
       state.removeCompareSymbol,
+      state.clearCompareSymbols,
       state.previewCompareSymbol,
       state.setComparePanelOpen,
       state.handleChartViewportChange,

@@ -1710,6 +1710,8 @@
       "since": "Dal {{time}}",
       "close": "Chiudi il confronto",
       "remove": "Non confrontare più {{name}}",
+      "clear": "Rimuovi tutti i confronti",
+      "cleared": "Confronti rimossi",
       "desktopOnly": "{{venue}} funziona solo nell’app desktop",
       "noCandles": "Nessuna candela su {{venue}}",
       "sameQuestion": "Stessa domanda"

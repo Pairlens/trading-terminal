@@ -1717,6 +1717,8 @@
       "since": "Since {{time}}",
       "close": "Close compare",
       "remove": "Stop comparing {{name}}",
+      "clear": "Clear all comparisons",
+      "cleared": "Comparisons cleared",
       "desktopOnly": "{{venue}} works in the desktop app only",
       "noCandles": "No candles on {{venue}}",
       "sameQuestion": "Same question"

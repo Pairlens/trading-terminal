@@ -41,7 +41,7 @@ export function ChartValueSwitch() {
       <div
         role="group"
         aria-label={t('chart.value.label')}
-        className="mr-1 flex gap-0.5 @max-[960px]/pane:hidden"
+        className="mr-1 flex shrink-0 gap-0.5 @max-[1000px]/pane:hidden"
       >
         <button
           type="button"
@@ -82,7 +82,7 @@ export function ChartValueSwitch() {
               aria-pressed={inCap}
               className={cn(
                 PICK,
-                'px-2 @min-[960px]/pane:hidden',
+                'px-2 @min-[1000px]/pane:hidden',
                 inCap && PICK_ON,
               )}
               onClick={() => pick(inCap ? 'price' : 'marketCap')}

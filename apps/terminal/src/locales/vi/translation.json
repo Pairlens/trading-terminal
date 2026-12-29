@@ -1710,6 +1710,8 @@
       "since": "Từ {{time}}",
       "close": "Đóng so sánh",
       "remove": "Ngừng so sánh {{name}}",
+      "clear": "Xóa mọi so sánh",
+      "cleared": "Đã xóa các so sánh",
       "desktopOnly": "{{venue}} chỉ dùng được trong ứng dụng máy tính",
       "noCandles": "Không có nến trên {{venue}}",
       "sameQuestion": "Cùng câu hỏi"

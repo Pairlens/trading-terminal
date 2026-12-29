@@ -582,6 +582,8 @@ export interface AnalyticsEvents {
    * and whether people pick from the list or type.
    */
   compare_added: { asset_class: string; from: 'list' | 'search' }
+  /** All of them taken off at once, and which of the three buttons did it. */
+  compare_cleared: { from: 'toolbar' | 'panel' | 'chart' }
   /**
    * Python workbench script run finished (script content never captured).
    * `from` says whether people find Run, and which of its places they find.

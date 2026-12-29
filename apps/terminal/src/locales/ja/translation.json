@@ -1710,6 +1710,8 @@
       "since": "{{time}} から",
       "close": "比較を閉じる",
       "remove": "{{name}} の比較をやめる",
+      "clear": "比較をすべて解除",
+      "cleared": "比較をすべて解除しました",
       "desktopOnly": "{{venue}} はデスクトップアプリでのみ使えます",
       "noCandles": "{{venue}} にローソク足がありません",
       "sameQuestion": "同じ質問"

@@ -267,6 +267,11 @@ other answers to the same question come first. Pairlens uses the exchange you ar
 on whenever it lists the pair, and names the exchange when it is another one.
 Stocks need a connected [Alpaca](/docs/equities) account for their prices.
 
+When you are done, the **×** on the Compare button takes every pair off at once
+and the candles are back. **Clear all** in the panel does the same, and so does
+the one under the names on a phone. **Undo** in the message brings them back, in
+the same colours.
+
 Every line has a colour, and its name stands at the end of it on the chart. The
 panel shows how far each one moved over the time on screen, and the numbers
 follow when you zoom, pan or point at a candle. Below them you pick how the
