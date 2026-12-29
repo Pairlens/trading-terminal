@@ -1,0 +1,315 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Tradoor Terminal, tradoorterminal.com. The exchange at tradoor.io, the one with
+// the TRADOOR token, is another product.
+import { KEYS } from './answers'
+import type { Comparison } from './page'
+
+export const TRADOOR: Comparison = {
+  slug: 'tradoor',
+  name: 'Tradoor',
+  on: 'iris',
+  // Both are free, so there is no price to work out.
+  hues: { ours: 'gold' },
+  title: 'Pairlens vs Tradoor: markets, order flow, AI and bots',
+  description:
+    'Two free terminals. Tradoor is open source and made for crypto order flow. Pairlens trades on more exchanges, and adds stocks, memecoins, bots and your own AI.',
+  ask: 'Pairlens vs Tradoor: which one?',
+  answer: 'Footprint charts? Them. More markets? Us.',
+  lead: 'Pairlens is a free trading terminal for crypto, US stocks, prediction markets and NFTs, with your own AI in it. Tradoor Terminal is a free, open source trading terminal for crypto that runs in the browser, with footprint charts, market profile and an order book heatmap.',
+  short: 'An open source terminal for crypto order flow, in the browser. Free.',
+  pick: {
+    us: [
+      'You trade on Binance, OKX, Coinbase or Kraken',
+      'You also trade US stocks, memecoins, predictions or NFTs',
+      'You want an AI that sees your chart',
+      'You want a bot that trades the strategy you tested',
+    ],
+    them: [
+      'You read footprint charts, volume delta or market profile',
+      'You trade on candles of a few seconds',
+      'You place orders with hotkeys, chasers and TWAPs',
+      'You want a terminal that is open source',
+    ],
+  },
+  lines: {
+    answer: 'Deep charts, or many markets.',
+    groups: [
+      {
+        name: 'Price',
+        lines: [
+          {
+            about: 'What it costs',
+            us: 'Nothing',
+            them: 'Nothing',
+            better: 'even',
+          },
+          {
+            about: 'An account with the maker',
+            us: 'Not needed',
+            them: 'Not for charts. To trade you sign in with Telegram or Discord',
+            better: 'us',
+          },
+        ],
+      },
+      {
+        name: 'Markets',
+        lines: [
+          {
+            about: 'Exchanges to trade on',
+            us: '14 for spot and 5 for futures',
+            them: 'Bybit, Gate and Bitget, spot and perps',
+            better: 'us',
+          },
+          {
+            about: 'Exchanges on the charts',
+            us: 'The same ones',
+            them: '26, Hyperliquid among them',
+            better: 'them',
+          },
+          {
+            about: 'Memecoins and other tokens',
+            us: 'Swaps from your own wallet, on Solana and five more chains',
+            them: 'No swaps in its docs',
+            better: 'us',
+          },
+          {
+            about: 'Stocks',
+            us: 'US stocks and ETFs, with an Alpaca account',
+            them: 'No stock broker',
+            better: 'us',
+          },
+          {
+            about: 'Prediction markets',
+            us: 'Kalshi and Polymarket',
+            them: 'None in its docs',
+            better: 'us',
+          },
+        ],
+      },
+      {
+        name: 'Charts',
+        lines: [
+          {
+            about: 'Order flow',
+            us: 'Order book, heatmap, tape, big trades and liquidations',
+            them: 'All of that, and footprints, volume delta and market profile',
+            better: 'them',
+          },
+          {
+            about: 'Shortest candle',
+            us: '1 minute',
+            them: '1 second, and tick and range bars',
+            better: 'them',
+          },
+          {
+            about: 'Drawing tools',
+            us: '45',
+            them: '62',
+            better: 'them',
+          },
+          {
+            about: 'Your own indicators',
+            us: 'In Python',
+            them: 'In Frost Script, a language of its own, with scripts to share',
+            better: 'even',
+          },
+        ],
+      },
+      {
+        name: 'Orders',
+        lines: [
+          {
+            about: 'Kinds of orders',
+            us: 'Market, limit, stop loss, take profit, and plans you draw step by step',
+            them: 'The usual ones, and chasers, TWAPs, scaled orders and baskets',
+            better: 'them',
+          },
+          {
+            about: 'Hotkeys for orders',
+            us: 'No',
+            them: 'Yes, and orders you type',
+            better: 'them',
+          },
+          {
+            about: 'Risk limits',
+            us: 'A daily loss, a position size and a number of trades',
+            them: 'A size per order, a price range, and a guard against liquidation',
+            better: 'even',
+          },
+        ],
+      },
+      {
+        name: 'While you are away',
+        lines: [
+          {
+            about: 'Bots',
+            us: 'The strategy you tested can trade, on paper or live',
+            them: 'Backtests, and no bots. Every order starts with you',
+            better: 'us',
+          },
+          {
+            about: 'Alerts',
+            us: 'No limit, while Pairlens is open',
+            them: 'With the tab closed too, on six exchanges and from 15 minutes up',
+            better: 'them',
+          },
+        ],
+      },
+      {
+        name: 'AI',
+        lines: [
+          {
+            about: 'An assistant in the terminal',
+            us: 'Yes, on your ChatGPT plan, an API key or a model on your computer',
+            them: 'None in its docs',
+            better: 'us',
+          },
+          {
+            about: 'Claude and other agents',
+            us: 'Through MCP: read, draw, build, and place orders you approve',
+            them: 'No MCP server in its docs, but instructions for an AI to write its scripts',
+            better: 'us',
+          },
+        ],
+      },
+      {
+        name: 'Everything else',
+        lines: [
+          {
+            about: 'Where it runs',
+            us: 'An app for Mac, Windows and Linux, and the browser',
+            them: 'The browser',
+            better: 'us',
+          },
+          {
+            about: 'Your exchange keys',
+            us: 'On your device. Orders go straight to the exchange',
+            them: 'In your browser. Orders may pass through its server, never with the secret',
+            better: 'us',
+          },
+          {
+            about: 'Source code',
+            us: 'Public on GitHub',
+            them: 'Open source, under the AGPL-3.0',
+            better: 'them',
+          },
+        ],
+      },
+    ],
+  },
+  theirs: {
+    answer: 'Order flow, down to the second.',
+    facts: [
+      {
+        name: 'Footprints and market profile',
+        text: 'See what was bought and sold at each price inside a candle, the volume delta, and where a day spent its time. Candles start at one second. In Pairlens they start at one minute, and there are no footprints.',
+      },
+      {
+        name: 'Orders from the keyboard',
+        text: 'Type “close btc 50%”, or put an order on a key. It has chasers, TWAPs, scaled orders and baskets too. Pairlens has none of these.',
+      },
+      {
+        name: 'Alerts with the tab closed',
+        text: 'Its server watches indicator alerts from 15 minutes up on six exchanges, and writes to you on Telegram or Discord. Pairlens has to be open.',
+      },
+      {
+        name: 'Open source',
+        text: 'The license is the AGPL-3.0, and one Docker image runs all of it on a server of your own. There it trades on Hyperliquid and Lighter too.',
+      },
+    ],
+  },
+  ours: {
+    answer: 'More to trade, and an AI.',
+    facts: [
+      {
+        name: 'Seven kinds of markets',
+        text: 'Spot, perps, US stocks, on-chain tokens, memecoins, predictions and NFTs, each with boards made for it. You trade all of them from one place.',
+      },
+      {
+        name: 'An AI that sees the chart',
+        text: 'It reads what is on your screen, draws levels, writes indicators and prepares orders for you to approve. You choose the AI.',
+      },
+      {
+        name: 'From a backtest to a bot',
+        text: 'Write a strategy in Python or ask the AI for one, run it over past candles, then let it trade on paper. Going live is a switch only you can press.',
+      },
+      {
+        name: 'An app on your computer',
+        text: 'For Mac, Windows and Linux. Your keys stay in the keychain of your system, and there is nothing to sign up for.',
+      },
+    ],
+    film: {
+      name: 'omnisearch-wide',
+      label:
+        'A clip: the search opens, someone types a pair, and the chart switches to Bitcoin',
+    },
+  },
+  faq: [
+    {
+      question: 'Is Pairlens a free alternative to Tradoor?',
+      answer:
+        'Yes, and Tradoor is free too. Pairlens has more kinds of markets and more exchanges to trade on, an AI and bots. Tradoor goes deeper into order flow, with footprint charts, market profile and candles of one second.',
+    },
+    {
+      question: 'Is this the Tradoor with the token?',
+      answer:
+        'No. This page is about Tradoor Terminal, at tradoorterminal.com, which says it is not an exchange. The TRADOOR token goes with a trading app at tradoor.io. The two share a name.',
+    },
+    {
+      question: 'Which exchanges can I trade on?',
+      answer:
+        'With Tradoor, on Bybit, Gate and Bitget. With Pairlens, on 14 spot and 5 futures exchanges, Binance, Bybit, OKX, Coinbase and Kraken among them, and on Alpaca, Kalshi, Polymarket and OpenSea.',
+    },
+    {
+      question: 'Is Tradoor open source, and is Pairlens?',
+      answer:
+        'Tradoor is open source, under the AGPL-3.0. The code of Pairlens is public on GitHub: you can read it, change it and run it yourself, but not sell a competing product made from it. Two years after a version comes out, it moves to the Apache 2.0 license.',
+    },
+    {
+      question: 'Does Pairlens have footprint charts?',
+      answer:
+        'No. For order flow it has the order book, a heatmap of resting orders, the tape, a panel for big trades and a map of liquidations. For footprints, volume delta or market profile, Tradoor is the one of the two to use.',
+    },
+    KEYS,
+    {
+      question: 'How do the two earn money?',
+      answer:
+        'Exchanges pay both. Tradoor writes that its referral links, and orders sent through it on some exchanges, may earn it a share of the fees. Pairlens gets a fee from the exchange when somebody opens a new account through us.',
+    },
+    {
+      question: 'Can I use both?',
+      answer:
+        'Yes. An exchange lets you create more than one API key, so give each terminal its own. Your orders and positions are at the exchange, and both show them.',
+    },
+    {
+      question: 'Who wrote this comparison?',
+      answer:
+        'We did, and we make Pairlens. So everything about Tradoor comes from its own pages, which are linked here, read on 29 December 2026. If something has changed, write to hello@pairlens.finance and we will correct it.',
+    },
+  ],
+  sources: [
+    { label: 'Home', href: 'https://tradoorterminal.com/' },
+    { label: 'Docs', href: 'https://tradoorterminal.com/doc.html' },
+    {
+      label: 'Footprint charts',
+      href: 'https://tradoorterminal.com/learn/footprint-chart/',
+    },
+    {
+      label: 'Order flow',
+      href: 'https://tradoorterminal.com/learn/order-flow/',
+    },
+    { label: 'Keys', href: 'https://tradoorterminal.com/privacy.html' },
+    { label: 'Terms', href: 'https://tradoorterminal.com/terms.html' },
+    {
+      label: 'How it earns money',
+      href: 'https://tradoorterminal.com/disclaimer.html',
+    },
+    { label: 'License', href: 'https://tradoorterminal.com/llms.txt' },
+    {
+      label: 'Source code',
+      href: 'https://github.com/tradoor-terminal/tradoor',
+    },
+  ],
+  checked: '2026-12-29',
+}
