@@ -143,20 +143,34 @@ test('the assistant draws what it adds, and goes home', async ({
   ])
   await page.goto('/spot/okx/BTC-USDT')
   await expect(page.locator('.draw-layer').first()).toBeVisible()
-  await page.keyboard.press('Control+/')
-  const question = page.locator('.assistant-window textarea')
-  await question.fill('Mark the level')
-  await question.press('Enter')
+  await page.getByRole('button', { name: 'Open the assistant' }).click()
+  const chat = page.getByRole('dialog', { name: 'Assistant' })
+  // The word for the AI is there once the AI is.
+  await expect(chat.getByText('slow', { exact: true })).toBeVisible()
 
-  const hand = page.locator('.drawing-hand')
-  await expect(hand).toBeVisible()
-  const from = (await hand.boundingBox())!
-  // On the chart it goes from the left to the right, along the line.
-  await expect
-    .poll(async () => (await hand.boundingBox())?.x ?? 0)
-    .toBeGreaterThan(from.x + 300)
+  // Where the hand is while its pen is on the chart, frame by frame: it is too
+  // quick to be asked from out here.
+  const drawnAt = await page.evaluateHandle(() => {
+    const places: Array<number> = []
+    const look = () => {
+      const hand = document.querySelector<HTMLElement>('.drawing-hand')
+      if (hand?.style.zIndex) places.push(hand.getBoundingClientRect().x)
+      requestAnimationFrame(look)
+    }
+    look()
+    return places
+  })
+  await chat.getByRole('textbox').fill('Mark the level')
+  await chat.getByRole('textbox').press('Enter')
+
   await expect(page.getByText('Two things are on your chart')).toBeVisible()
-  await expect(hand).toHaveCount(0, { timeout: 15_000 })
+  // From the left to the right, along the line, and then home.
+  await expect
+    .poll(() => drawnAt.evaluate((all) => Math.max(...all) - all[0]))
+    .toBeGreaterThan(300)
+  await expect(page.locator('.drawing-hand')).toHaveCount(0, {
+    timeout: 15_000,
+  })
 
   const saved = await page.evaluate(() => [
     localStorage.getItem('pairlens:terminal.drawings'),
