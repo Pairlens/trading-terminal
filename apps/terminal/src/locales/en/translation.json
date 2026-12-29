@@ -6952,8 +6952,7 @@
       "crosshairMode": "Crosshair: {{mode}}",
       "indicatorsActive_one": "Indicators, {{count}} active",
       "indicatorsActive_other": "Indicators, {{count}} active",
-      "drawingsOnChart_one": "Drawings on this chart: {{count}}",
-      "drawingsOnChart_other": "Drawings on this chart: {{count}}",
+      "drawingsOnChart": "Drawings on this chart: {{count}}",
       "inspect": {
         "label": "Bar details",
         "close": "Hide crosshair",

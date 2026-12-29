@@ -1015,6 +1015,10 @@
     "sourceNote": "Todas las versiones son de código abierto y están firmadas.",
     "releaseNotes": "Notas de la versión",
     "benefits": {
+      "web": {
+        "title": "Cualquier web junto a tu gráfico",
+        "detail": "Lee X, recorre Reddit o pon un análisis de YouTube sin perder de vista el precio."
+      },
       "venues": {
         "title": "Todos los exchanges",
         "detail": "Los {{total}} conectores. {{venues}} no dejan que un navegador lea sus precios, así que solo funcionan aquí."
@@ -1038,10 +1042,6 @@
       "keychain": {
         "title": "Claves en tu llavero",
         "detail": "Las claves del exchange viven en el llavero del sistema, nunca en el navegador ni en nuestros servidores."
-      },
-      "web": {
-        "title": "Cualquier web junto a tu gráfico",
-        "detail": "Lee X, recorre Reddit o pon un análisis de YouTube sin perder de vista el precio."
       }
     },
     "nudge": {
@@ -1512,83 +1512,177 @@
       "deleteDrawing": "Eliminar dibujo"
     },
     "drawing": {
-      "selectPan": "Seleccionar / Mover",
+      "selectPan": "Puntero",
       "trendLine": "Línea de tendencia",
       "ray": "Rayo",
       "extendedLine": "Línea extendida",
-      "abcdPattern": "Patrón ABCD",
-      "anchoredVwap": "VWAP Anclado",
-      "arrow": "Flecha",
+      "infoLine": "Línea informativa",
+      "trendAngle": "Ángulo de tendencia",
       "horizontalLine": "Línea horizontal",
+      "horizontalRay": "Rayo horizontal",
       "verticalLine": "Línea vertical",
+      "crossLine": "Línea cruzada",
+      "channel": "Canal paralelo",
+      "pitchfork": "Tridente",
+      "fibChannel": "Canal de Fibonacci",
+      "fibonacci": "Retroceso de Fibonacci",
+      "fibExtension": "Extensión de Fibonacci",
+      "fibTimeZone": "Zonas temporales de Fibonacci",
+      "fibWedge": "Cuña de Fibonacci",
+      "gannFan": "Abanico de Gann",
+      "gannBox": "Caja de Gann",
+      "abcdPattern": "Patrón ABCD",
+      "xabcdPattern": "Patrón XABCD",
+      "headShoulders": "Hombro-cabeza-hombro",
+      "trianglePattern": "Patrón de triángulo",
+      "elliottWave": "Onda de Elliott",
       "rectangle": "Rectángulo",
+      "rotatedRectangle": "Rectángulo rotado",
+      "circle": "Círculo",
       "ellipse": "Elipse",
       "triangle": "Triángulo",
-      "trianglePattern": "Patrón de Triángulo",
       "diamond": "Diamante",
       "star": "Estrella",
       "hexagon": "Hexágono",
-      "measure": "Medir",
-      "fibonacci": "Fibonacci",
-      "circle": "Círculo",
-      "text": "Texto",
-      "headShoulders": "Hombro-Cabeza-Hombro",
-      "horizontalRay": "Rayo horizontal",
-      "crossLine": "Línea cruzada",
-      "infoLine": "Línea informativa",
-      "trendAngle": "Ángulo de tendencia",
-      "longPosition": "Posición larga",
-      "shortPosition": "Posición corta",
-      "dateRange": "Rango de fechas",
-      "callout": "Anotación",
-      "channel": "Canal paralelo",
-      "pitchfork": "Tridente",
+      "arc": "Arco",
       "polyline": "Polilínea",
-      "fibExtension": "Extensión de Fibonacci",
-      "fibChannel": "Canal de Fibonacci",
-      "forecast": "Proyección",
-      "xabcdPattern": "Patrón XABCD",
+      "text": "Texto",
+      "callout": "Anotación",
+      "arrow": "Flecha",
       "brush": "Pincel",
       "highlighter": "Resaltador",
-      "arc": "Arco",
-      "rotatedRectangle": "Rectángulo Rotado",
-      "gannFan": "Abanico de Gann",
-      "gannBox": "Caja de Gann",
-      "fibTimeZone": "Zonas temporales de Fibonacci",
-      "fibWedge": "Cuña de Fibonacci",
-      "elliottWave": "Onda de Elliott",
-      "priceDateRange": "Rango de precio y fecha",
-      "clearAll": "Borrar todos los dibujos e indicadores",
-      "clearMenu": "Borrar…",
-      "clearDrawings": "Borrar dibujos",
-      "clearIndicators": "Borrar indicadores",
-      "stickyEnabled": "Herramientas fijas activadas",
-      "singleUseEnabled": "Herramientas de un solo uso activadas",
-      "stickyTools": "Herramientas fijas (dibujo continuo)",
-      "singleUseTools": "Herramientas de un solo uso",
+      "longPosition": "Posición larga",
+      "shortPosition": "Posición corta",
+      "forecast": "Proyección",
+      "anchoredVwap": "VWAP anclado",
+      "measure": "Medir",
+      "dateRange": "Rango de fechas",
+      "priceDateRange": "Rango de fecha y precio",
+      "families": {
+        "lines": "Líneas",
+        "channels": "Canales",
+        "levels": "Fibonacci y Gann",
+        "patterns": "Patrones",
+        "shapes": "Formas",
+        "notes": "Notas",
+        "plan": "Planear una operación",
+        "measure": "Medir"
+      },
+      "short": {
+        "fibChannel": "Fibonacci",
+        "fibonacci": "Retroceso",
+        "fibExtension": "Extensión",
+        "fibTimeZone": "Zonas temporales",
+        "fibWedge": "Cuña",
+        "abcdPattern": "ABCD",
+        "xabcdPattern": "XABCD",
+        "headShoulders": "HCH",
+        "trianglePattern": "Triángulo",
+        "rotatedRectangle": "Rotado",
+        "longPosition": "Largo",
+        "shortPosition": "Corto",
+        "anchoredVwap": "VWAP",
+        "priceDateRange": "Fecha y precio"
+      },
+      "how": {
+        "idle": "Apunta a una herramienta para verla sobre tus velas.",
+        "one": "Un clic.",
+        "two": "Clic, mover, clic. O arrastrar.",
+        "more": "Haz clic en cada uno de sus {{points}} puntos.",
+        "openEnded": "Haz clic en cada punto. Enter, o el último punto otra vez, lo termina.",
+        "byHand": "Pulsa y dibuja. El imán no interviene.",
+        "text": "Haz clic y escribe sobre el gráfico.",
+        "callout": "Clic en el punto, clic donde van las palabras, y escribe."
+      },
+      "placing": {
+        "draw": "Pulsa y dibuja",
+        "point": "Punto {{number}}",
+        "pointOf": "Punto {{number}} de {{points}}",
+        "pointOrEnd": "Punto {{number}}, Enter lo termina",
+        "one": "Haz clic para colocarlo",
+        "write": "Haz clic y escribe",
+        "straight": "Recta",
+        "open": "Apertura",
+        "high": "Máximo",
+        "low": "Mínimo",
+        "close": "Cierre",
+        "escape": "Esc cuando termines"
+      },
+      "yourWords": "Tus palabras",
+      "typeHere": "Escribe aquí",
+      "nameIt": "Ponle nombre",
+      "magnet": "Imán",
+      "magnetHint": "Imán: los puntos caen en la apertura, el máximo, el mínimo o el cierre",
+      "keep": "Conservar la herramienta",
+      "keepOn": "Fijada: la herramienta sigue en tu mano hasta que pulses Esc",
+      "keepOff": "Conservar la herramienta en la mano después de dibujar",
+      "bar": {
+        "color": "Color",
+        "useColor": "Color {{number}}",
+        "weight": "Grosor de línea",
+        "lineStyle": "Estilo de línea",
+        "solid": "Continua",
+        "dashed": "Discontinua",
+        "dotted": "Punteada",
+        "extend": "Extender",
+        "reach": {
+          "none": "Termina en los dos puntos",
+          "right": "Sigue hacia la derecha",
+          "both": "Sigue hacia los dos lados"
+        },
+        "levels": "Niveles",
+        "toTheEdge": "Hasta el borde",
+        "words": "Palabras",
+        "changeWords": "Cambiar las palabras",
+        "name": "Nombre",
+        "rename": "Renombrar",
+        "giveName": "Ponerle un nombre",
+        "fillTicket": "Rellenar el ticket",
+        "alertOn": "La alerta está activada",
+        "alertOff": "Avísame cuando el precio llegue aquí",
+        "duplicate": "Duplicar",
+        "lock": "Bloquear",
+        "unlock": "Desbloquear",
+        "delete": "Eliminar"
+      },
+      "list": {
+        "title": "Dibujos",
+        "open": "Dibujos en este gráfico",
+        "close": "Cerrar los dibujos",
+        "empty": "Aún no hay nada dibujado en este gráfico.",
+        "candles": "Velas",
+        "candlesHint": "Velas. Los dibujos por debajo de esta fila quedan detrás de ellas.",
+        "hide": "Ocultar",
+        "show": "Mostrar",
+        "hideAll": "Ocultar todos",
+        "showAll": "Mostrar todos",
+        "clearAll": "Limpiar todo",
+        "cleared": "Dibujos eliminados",
+        "byAssistant": "Del asistente",
+        "byHand": "Dibujado a mano",
+        "at": "En {{price}}",
+        "since": "Desde {{time}}",
+        "between": "De {{from}} a {{to}}",
+        "position": "{{ratio}} a 1, desde {{price}}",
+        "edit": "Colores y líneas"
+      },
+      "words": {
+        "target": "Objetivo",
+        "stop": "Stop",
+        "ratio": "{{ratio}} a 1",
+        "after": "después de {{span}}",
+        "by": "antes de {{time}}",
+        "vwapSince": "VWAP desde {{time}}",
+        "neckline": "Línea de cuello"
+      },
       "undo": "Deshacer",
       "redo": "Rehacer",
       "addToFavorites": "Añadir a favoritos",
       "removeFromFavorites": "Quitar de favoritos",
-      "recentTools": "Herramientas recientes",
-      "noRecentTools": "Aún no has usado ninguna herramienta",
-      "categories": {
-        "lines": "Líneas",
-        "shapes": "Formas",
-        "annotations": "Anotaciones",
-        "fibonacci": "Fibonacci",
-        "gann": "Gann",
-        "measure": "Medir",
-        "patterns": "Patrones",
-        "projection": "Proyección",
-        "channels": "Canales"
-      },
-      "properties": {
-        "color": "Color",
-        "delete": "Eliminar",
-        "lineWidth": "Grosor de línea",
-        "lock": "Bloquear",
-        "unlock": "Desbloquear"
+      "bell": {
+        "on": "Te avisaremos cuando el precio llegue a esta línea",
+        "onLevels": "Te avisaremos cuando el precio llegue a uno de los niveles",
+        "off": "Alerta eliminada"
       }
     },
     "toolbar": {
@@ -1660,6 +1754,13 @@
       "1w": "1 semana",
       "1M": "1 mes"
     },
+    "value": {
+      "label": "Precio o capitalización",
+      "price": "Precio",
+      "marketCap": "Cap. de mercado",
+      "short": "Cap.",
+      "hint": "El precio por la oferta de hoy. Más atrás es una estimación, porque la oferta puede haber cambiado desde entonces."
+    },
     "chartTypes": {
       "candles": "Velas",
       "heikinAshi": "Heikin-Ashi",
@@ -1688,11 +1789,6 @@
       "logarithmic": "Logarítmico",
       "percentage": "Porcentaje",
       "indexedTo100": "Indexado a 100"
-    },
-    "textDialog": {
-      "editText": "Editar texto",
-      "textContent": "Contenido del texto",
-      "enterText": "Ingresa texto..."
     },
     "alerts": {
       "created": "Alerta creada: {{pair}} {{direction}} {{price}}",
@@ -1725,14 +1821,7 @@
       "exit": "Salir del replay"
     },
     "fullscreenTitle": "Gráfico a pantalla completa",
-    "fullscreenHint": "Gráfico en pantalla completa. Pulsa Escape para salir.",
-    "value": {
-      "label": "Precio o capitalización",
-      "price": "Precio",
-      "marketCap": "Cap. de mercado",
-      "short": "Cap.",
-      "hint": "El precio por la oferta de hoy. Más atrás es una estimación, porque la oferta puede haber cambiado desde entonces."
-    }
+    "fullscreenHint": "Gráfico en pantalla completa. Pulsa Escape para salir."
   },
   "botsPage": {
     "loading": "Cargando bots…",
@@ -2438,6 +2527,10 @@
     "newPage": "Página nueva",
     "openNew": "Abrir otra página",
     "sentence": "<site/> <quiet>sobre</quiet> <subject/>",
+    "key": {
+      "note": "Las llaves de seguridad y las passkeys no funcionan en este panel. Google puede darte un código en su lugar: consíguelo en un navegador donde ya tengas la sesión abierta y elige aquí otra forma de iniciar sesión.",
+      "code": "Conseguir un código"
+    },
     "followTheChart": "Seguir al gráfico",
     "followsTheChart": "Sigue al gráfico",
     "stayOn": "Quedarse en {{name}}",
@@ -2512,11 +2605,7 @@
     "fileSaved": "{{name}} está en tus descargas",
     "fileNotSaved": "No se ha podido descargar {{name}}",
     "desktopOnlyTitle": "El panel Web necesita la app de escritorio",
-    "desktopOnlyDescription": "X, Reddit, YouTube o cualquier otra web, justo al lado de tu gráfico. Las webs no se abren dentro de una pestaña del navegador, por eso este panel vive en la app.",
-    "key": {
-      "note": "Las llaves de seguridad y las passkeys no funcionan en este panel. Google puede darte un código en su lugar: consíguelo en un navegador donde ya tengas la sesión abierta y elige aquí otra forma de iniciar sesión.",
-      "code": "Conseguir un código"
-    }
+    "desktopOnlyDescription": "X, Reddit, YouTube o cualquier otra web, justo al lado de tu gráfico. Las webs no se abren dentro de una pestaña del navegador, por eso este panel vive en la app."
   },
   "intelligence": {
     "analyzing": "Analizando el mercado…",
@@ -2575,6 +2664,13 @@
     "marketDepth": "Profundidad de mercado",
     "pairInfo": "Info del par",
     "multiPrice": "Multiprecio",
+    "timeframes": "Temporalidades",
+    "bigTrades": "Operaciones grandes",
+    "seasonality": "Estacionalidad",
+    "correlation": "Se mueven juntas",
+    "priceAlerts": "Alertas de precio",
+    "notes": "Notas",
+    "positionSize": "Tamaño de posición",
     "social": "Social",
     "risk": "Riesgo",
     "symbolNews": "Noticias del símbolo",
@@ -2594,6 +2690,7 @@
     "fundingMatrix": "Matriz de financiación",
     "basisMonitor": "Monitor de base",
     "openInterest": "Interés abierto",
+    "expectedMove": "Movimiento esperado",
     "fundingExtremes": "Extremos de financiación",
     "fundingBelt": "Carril de financiación",
     "liquidationMap": "Mapa de liquidación",
@@ -2652,15 +2749,7 @@
     "memeLegendary": "Legendarios",
     "memeTokenStats": "Datos del token",
     "memeFlow": "Flujo compra/venta",
-    "memeSafety": "Seguridad del token",
-    "timeframes": "Temporalidades",
-    "bigTrades": "Operaciones grandes",
-    "seasonality": "Estacionalidad",
-    "correlation": "Se mueven juntas",
-    "priceAlerts": "Alertas de precio",
-    "notes": "Notas",
-    "positionSize": "Tamaño de posición",
-    "expectedMove": "Movimiento esperado"
+    "memeSafety": "Seguridad del token"
   },
   "paneDescriptions": {
     "markets": "Explora todos los pares de trading disponibles en los exchanges",
@@ -2679,6 +2768,13 @@
     "marketDepth": "Gráfico de profundidad de mercado acumulada para el par activo",
     "pairInfo": "Qué es la moneda o la empresa: descripción, tamaño, antigüedad y enlaces",
     "multiPrice": "El mismo par cotizado en todos los exchanges a la vez, ordenado para encontrar la mejor ejecución",
+    "timeframes": "¿Sube o baja? La tendencia y el RSI en seis temporalidades a la vez, de 5 minutos a una semana",
+    "bigTrades": "Solo las operaciones que son grandes para este par, de los exchanges más activos a la vez, y de qué lado están",
+    "seasonality": "Lo que suele hacer este mes, este día de la semana o esta hora, contado año por año",
+    "correlation": "Si las monedas que tienes o sigues son varias apuestas o la misma, según los últimos 30 días",
+    "priceAlerts": "Las alertas de este par, cada una a su distancia del precio. Añade otra escribiendo un número",
+    "notes": "Escribe lo que piensas de un par y mira qué hizo el precio después",
+    "positionSize": "Di cuánto puedes perder, arrastra el stop y verás cuánto comprar",
     "social": "Sentimiento social y actividad de la comunidad para un par",
     "risk": "Métricas de riesgo del portafolio y configuración de límites",
     "symbolNews": "Noticias y análisis de sentimiento para el par de trading activo",
@@ -2697,6 +2793,7 @@
     "fundingMatrix": "Financiación de cada perpetuo en cada exchange que conectaste, en una cuadrícula que puedes ordenar por cualquier columna",
     "basisMonitor": "Perpetuo contra spot en puntos básicos y anualizado, para que el carry se lea como un rendimiento y no como un hueco",
     "openInterest": "Open Interest por contrato con su cambio de 24h, para que el crowding aparezca antes que el precio",
+    "expectedMove": "Hasta dónde puede llegar el precio en una fecha, según lo que se paga por opciones en Deribit",
     "fundingExtremes": "El carry más caro y el más barato, cada tasa ordenada contra el rango de financiación de 30 días de ese contrato",
     "fundingBelt": "La cuenta atrás hasta el próximo pago de financiación, la tasa actual y la prevista, y lo que paga o gana tu posición",
     "liquidationMap": "Un mapa de calor por tiempo y precio de lo que el exchange liquidó realmente, pintado detrás de las velas del contrato y con tus propios precios de liquidación encima",
@@ -2755,15 +2852,7 @@
     "memeLegendary": "Memecoins de gran capitalización en todas las cadenas, ordenadas por capitalización.",
     "memeTokenStats": "Capitalización, FDV, liquidez, holders y avance de la curva de bonding del token activo.",
     "memeFlow": "Compras contra ventas en cuatro horizontes, con la variación y el volumen negociado detrás de cada uno.",
-    "memeSafety": "Autoridad de mint y de congelación, concentración de holders e historial del deployer.",
-    "timeframes": "¿Sube o baja? La tendencia y el RSI en seis temporalidades a la vez, de 5 minutos a una semana",
-    "bigTrades": "Solo las operaciones que son grandes para este par, de los exchanges más activos a la vez, y de qué lado están",
-    "seasonality": "Lo que suele hacer este mes, este día de la semana o esta hora, contado año por año",
-    "correlation": "Si las monedas que tienes o sigues son varias apuestas o la misma, según los últimos 30 días",
-    "priceAlerts": "Las alertas de este par, cada una a su distancia del precio. Añade otra escribiendo un número",
-    "notes": "Escribe lo que piensas de un par y mira qué hizo el precio después",
-    "positionSize": "Di cuánto puedes perder, arrastra el stop y verás cuánto comprar",
-    "expectedMove": "Hasta dónde puede llegar el precio en una fecha, según lo que se paga por opciones en Deribit"
+    "memeSafety": "Autoridad de mint y de congelación, concentración de holders e historial del deployer."
   },
   "venueLadder": {
     "emptyTitle": "No hay otro exchange que comparar",
@@ -3119,7 +3208,6 @@
         "cheaper": "{{percent}} más barata",
         "listed": "Listada {{when}}",
         "poolOn": "{{place}} en {{chain}}",
-        "fdv": "{{value}} FDV",
         "noSales": "Nadie ha vendido aún",
         "noSalesBody_one": "{{count}} compra y ninguna venta. Puede que nadie pueda vender.",
         "noSalesBody_other": "{{count}} compras y ninguna venta. Puede que nadie pueda vender.",
@@ -3127,7 +3215,8 @@
         "open": "Hay dinero para vender",
         "costToLeave": "Vender {{amount}} perdería cerca del {{percent}}",
         "inThePool": "En el pool",
-        "buysAndSells": "Compras y ventas en 24h"
+        "buysAndSells": "Compras y ventas en 24h",
+        "fdv": "{{value}} FDV"
       }
     }
   },
@@ -3693,6 +3782,10 @@
         "title": "Liquidaciones de Coinglass",
         "description": "Liquidaciones reales con tu propia clave de Coinglass, para los mercados de perpetuos que Pairlens no recopila por su cuenta. Siete días de histórico en vez de tres. Solo escritorio, porque Coinglass no envía cabeceras CORS, y el endpoint que usa arranca en el plan Standard de Coinglass."
       },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "Lo que dicen las opciones sobre BTC, ETH, SOL, XRP, HYPE, TRX y AVAX de los próximos días: cuánto se espera que se mueva el precio y cuánto se paga por cubrirse. Alimenta el panel Movimiento esperado, lee datos públicos y no necesita clave."
+      },
       "helius-rpc-provider": {
         "title": "Helius Solana RPC",
         "description": "El nodo de Solana por el que pasa toda lectura y todo envío en Solana: saldos, posiciones de liquidez, envío de swaps. Añade tu propia clave de Helius para un endpoint fiable; sin ella se recurre al RPC público, que descarta tráfico sin avisar."
@@ -3800,10 +3893,6 @@
       "local-inference": {
         "title": "Modelo local o propio",
         "description": "Un modelo que se ejecuta en tu propia máquina (Ollama, LM Studio) o cualquier servidor compatible con OpenAI. Nada sale del dispositivo salvo que la dirección que pongas apunte a otro sitio."
-      },
-      "deribit-options-provider": {
-        "title": "Deribit Options",
-        "description": "Lo que dicen las opciones sobre BTC, ETH, SOL, XRP, HYPE, TRX y AVAX de los próximos días: cuánto se espera que se mueva el precio y cuánto se paga por cubrirse. Alimenta el panel Movimiento esperado, lee datos públicos y no necesita clave."
       }
     },
     "families": {
@@ -4340,6 +4429,20 @@
       "riskOfCap": "{{used}}% del tope de {{cap}}%",
       "leftAfter": "Te queda después",
       "stoppedTitle": "La frenó tu propio límite.",
+      "takeProfit": "Take profit",
+      "stopLoss": "Stop loss",
+      "entry": "Entrada",
+      "atTarget": "En el objetivo",
+      "atStop": "En el stop",
+      "exitsNotHereTitle": "Aquí no con una orden límite.",
+      "exitsNotHere": "En {{venue}}, el take profit y el stop loss solo pueden seguir a una orden a precio de mercado.",
+      "buyAtMarket": "Comprar a precio de mercado",
+      "sellAtMarket": "Vender a precio de mercado",
+      "leaveExitsOut": "Quitarlos",
+      "leaveOut": "Quitarlo",
+      "exitAbove": "{{exit}} tiene que estar por encima del precio de la orden.",
+      "exitBelow": "{{exit}} tiene que estar por debajo del precio de la orden.",
+      "stopRoom": "En {{venue}}, el stop loss se ejecuta hasta un 5 % más allá de su precio. Si el mercado se mueve más rápido, se queda esperando ahí.",
       "lowerTo": "Bajar a {{amount}}",
       "riskSettings": "Gestión de riesgo",
       "largePosition": "Posición grande: {{ratioPct}}% de la cartera (máx. {{maxPositionSize}}%)",
@@ -4682,6 +4785,7 @@
       "removeAsk": "¿Quitar {{name}} de la tienda?",
       "removeMeans_one": "Nadie más podrá copiarlo. La copia que alguien ya hizo sigue funcionando.",
       "removeMeans_other": "Nadie más podrá copiarlo. Las {{count}} copias que ya se hicieron siguen funcionando.",
+      "removeMeans_zero": "Todavía no lo copió nadie.",
       "removeYes": "Quitar",
       "keep": "Dejarlo",
       "looksLike": "Así se ve en la tienda.",
@@ -4704,8 +4808,7 @@
       "sharedByToo_other": "Compartido por {{name}}, en este y en tus otros {{count}} espacios.",
       "changeName": "Cambiar el nombre",
       "choose": "Elegir…",
-      "makeOne": "Copia uno de la tienda o guarda un tablero tuyo, y aparece aquí.",
-      "removeMeans_zero": "Todavía no lo copió nadie."
+      "makeOne": "Copia uno de la tienda o guarda un tablero tuyo, y aparece aquí."
     },
     "anyTrader": "Cualquier operador",
     "communitySub": "Compartidos por otros operadores",
@@ -5173,7 +5276,12 @@
     },
     "stepTypes": {
       "price-alert": {
-        "label": "Alerta de precio"
+        "label": "Alerta de precio",
+        "fields": {
+          "direction": {
+            "options": {}
+          }
+        }
       },
       "order-executed": {
         "label": "Orden ejecutada",
@@ -5226,6 +5334,9 @@
       },
       "percent-move": {
         "label": "Movimiento de precio"
+      },
+      "line-touch": {
+        "label": "Línea en el gráfico"
       }
     },
     "messages": {
@@ -5256,7 +5367,14 @@
         "up": "{{pair}} sube {{percent}}% en {{window}}",
         "down": "{{pair}} baja {{percent}}% en {{window}}"
       },
-      "priceNow": "El precio ahora es {{price}}."
+      "priceNow": "El precio ahora es {{price}}.",
+      "lineTouch": {
+        "named": "{{pair}} llegó a «{{name}}»",
+        "price": "{{pair}} llegó a {{price}}",
+        "level": "{{pair}} llegó al nivel {{level}} de tu Fibonacci",
+        "channel": "{{pair}} llegó al borde de tu canal",
+        "line": "{{pair}} llegó a la línea que dibujaste"
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5355,7 +5473,9 @@
       "address": "Dirección",
       "method": "Método",
       "withMessage": "Enviar los datos del evento",
-      "noSound": "sin sonido"
+      "noSound": "sin sonido",
+      "lineNote": "Muévela en el gráfico y esto la sigue.",
+      "lineGone": "La línea ya no está en el gráfico."
     },
     "testTitle": "Prueba: {{title}}",
     "write": {
@@ -5432,7 +5552,12 @@
       "silence": "Silenciar aquí",
       "unsilence": "Quitar el silencio aquí",
       "stopWatching": "Dejar de vigilar",
-      "deleteBody": "Deja de vigilar de inmediato, y no se puede deshacer."
+      "deleteBody": "Deja de vigilar de inmediato, y no se puede deshacer.",
+      "reachesNamed": "Llega a «{{name}}»",
+      "reachesPrice": "Llega a {{price}}",
+      "reachesLevel": "Llega a un nivel de Fibonacci",
+      "reachesChannel": "Llega al borde de un canal",
+      "reachesLine": "Llega a la línea que dibujaste"
     },
     "errors": {
       "blocked": "Las notificaciones del sistema están bloqueadas. Permítelas para Pairlens y prueba de nuevo.",
@@ -6519,6 +6644,10 @@
         "label": "Liquidaciones",
         "description": "Dónde se cerraron posiciones a la fuerza"
       },
+      "options": {
+        "label": "Opciones",
+        "description": "Cuánto esperan las opciones que se mueva una moneda"
+      },
       "bridge": {
         "label": "Cotizaciones de bridge",
         "description": "Cuánto cuesta mover tokens entre redes"
@@ -6530,10 +6659,6 @@
       "launchpad": {
         "label": "Tokens de launchpad",
         "description": "Tokens nuevos y cuánto les falta para graduarse"
-      },
-      "options": {
-        "label": "Opciones",
-        "description": "Cuánto esperan las opciones que se mueva una moneda"
       }
     },
     "domains": {
@@ -6824,14 +6949,10 @@
       "pinned": "Fijado",
       "moreLongPress": "Más · mantén pulsado para fijar",
       "drawingTools": "Herramientas de dibujo",
-      "clearConfirm": "¿Borrar todos los dibujos de este gráfico?",
       "crosshairMode": "Cursor: {{mode}}",
       "indicatorsActive_one": "Indicadores, {{count}} activo",
       "indicatorsActive_other": "Indicadores, {{count}} activos",
-      "sections": {
-        "channelsFib": "Canales y Fibonacci",
-        "annotate": "Anotaciones"
-      },
+      "drawingsOnChart": "Dibujos en este gráfico: {{count}}",
       "inspect": {
         "label": "Detalles de la vela",
         "close": "Ocultar la cruz",
@@ -6850,16 +6971,23 @@
       "setPoint": "Fijar punto",
       "cancel": "Cancelar",
       "done": "Listo",
-      "dragHint": "Arrastra para colocar",
-      "textLabel": "Texto de la etiqueta",
-      "textPlaceholder": "Añade una etiqueta",
+      "dragHint": "Arrastra en el gráfico para apuntar",
       "at": {
         "open": "Apertura de {{when}}",
         "high": "Máximo de {{when}}",
         "low": "Mínimo de {{when}}",
         "close": "Cierre de {{when}}"
       },
-      "toolStep": "{{tool}}, punto {{current}} de {{total}}"
+      "toolStep": "{{tool}}, punto {{current}} de {{total}}",
+      "setLast": "Fijar el último punto",
+      "finish": "Terminar",
+      "back": "Atrás",
+      "openStep": "{{tool}}, punto {{current}}",
+      "byHand": "Dibuja con el dedo",
+      "keep": "Conservar",
+      "alert": "Alerta",
+      "copy": "Copiar",
+      "usedLast": "Usadas hace poco"
     },
     "settings": {
       "accountsHeader": "Cuentas y conexiones",
@@ -7887,6 +8015,7 @@
   "nftCollections": {
     "searchPlaceholder": "Buscar colecciones",
     "countMetric_one": "{{count}} colección",
+    "countMetric_other": "{{count}} colecciones",
     "loadingLabel": "Leyendo el ranking de colecciones",
     "verified": "Colección verificada",
     "emptyTitle": "Sin colecciones",
@@ -7902,7 +8031,6 @@
       "listed": "Listado",
       "holders": "Holders"
     },
-    "countMetric_other": "{{count}} colecciones",
     "asCards": "Ver como tarjetas",
     "asTable": "Ver como tabla",
     "salesToday_one": "{{value}} venta hoy",

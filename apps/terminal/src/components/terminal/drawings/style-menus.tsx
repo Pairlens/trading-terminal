@@ -16,7 +16,12 @@ import type { Reach } from '@/lib/drawings/style-of'
 import { DRAWING_HUES } from '@/lib/drawing-look'
 import { hueVars } from '@/lib/drawings/hue'
 import { DEFAULT_LEVELS } from '@/lib/drawings/levels'
-import { levelsOf, priceOfLevel, reachOf } from '@/lib/drawings/style-of'
+import {
+  levelsOf,
+  priceOfLevel,
+  reachOf,
+  reachesTheEdge,
+} from '@/lib/drawings/style-of'
 
 export function BarMenu({
   label,
@@ -223,7 +228,7 @@ export function Levels({
   const shown = levelsOf(drawing)
   // One of its own, from the assistant or an older version, can be taken off.
   const all = [...new Set([...DEFAULT_LEVELS, ...shown])].sort((a, b) => a - b)
-  const goesOn = drawing.extend === 'right' || drawing.extend === 'both'
+  const goesOn = reachesTheEdge(drawing)
   return (
     <>
       {all.map((level) => (

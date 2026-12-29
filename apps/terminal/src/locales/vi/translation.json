@@ -1015,6 +1015,10 @@
     "sourceNote": "Mọi bản dựng đều mở mã nguồn và được ký.",
     "releaseNotes": "Ghi chú phát hành",
     "benefits": {
+      "web": {
+        "title": "Mọi trang web ngay cạnh biểu đồ",
+        "detail": "Đọc X, lướt Reddit hoặc xem một bài phân tích trên YouTube mà mắt vẫn không rời giá."
+      },
       "venues": {
         "title": "Mọi sàn giao dịch",
         "detail": "Cả {{total}} kết nối. {{venues}} không cho trình duyệt đọc giá, nên chỉ chạy ở đây."
@@ -1038,10 +1042,6 @@
       "keychain": {
         "title": "Khóa nằm trong keychain",
         "detail": "Khóa sàn nằm trong keychain hệ thống, không bao giờ ở bộ nhớ trình duyệt hay máy chủ của chúng tôi."
-      },
-      "web": {
-        "title": "Mọi trang web ngay cạnh biểu đồ",
-        "detail": "Đọc X, lướt Reddit hoặc xem một bài phân tích trên YouTube mà mắt vẫn không rời giá."
       }
     },
     "nudge": {
@@ -1512,83 +1512,177 @@
       "deleteDrawing": "Xóa hình vẽ"
     },
     "drawing": {
-      "selectPan": "Chọn / Di chuyển",
+      "selectPan": "Con trỏ",
       "trendLine": "Đường xu hướng",
       "ray": "Tia",
       "extendedLine": "Đường mở rộng",
-      "abcdPattern": "Mẫu hình ABCD",
-      "anchoredVwap": "VWAP neo",
-      "arrow": "Mũi tên",
+      "infoLine": "Đường thông tin",
+      "trendAngle": "Góc xu hướng",
       "horizontalLine": "Đường ngang",
+      "horizontalRay": "Tia ngang",
       "verticalLine": "Đường dọc",
+      "crossLine": "Đường chữ thập",
+      "channel": "Kênh song song",
+      "pitchfork": "Pitchfork",
+      "fibChannel": "Kênh Fibonacci",
+      "fibonacci": "Fibonacci thoái lui",
+      "fibExtension": "Fibonacci mở rộng",
+      "fibTimeZone": "Vùng thời gian Fibonacci",
+      "fibWedge": "Nêm Fibonacci",
+      "gannFan": "Quạt Gann",
+      "gannBox": "Hộp Gann",
+      "abcdPattern": "Mẫu hình ABCD",
+      "xabcdPattern": "Mẫu hình XABCD",
+      "headShoulders": "Vai đầu vai",
+      "trianglePattern": "Mẫu hình tam giác",
+      "elliottWave": "Sóng Elliott",
       "rectangle": "Hình chữ nhật",
+      "rotatedRectangle": "Hình chữ nhật xoay",
+      "circle": "Hình tròn",
       "ellipse": "Hình elip",
       "triangle": "Hình tam giác",
-      "trianglePattern": "Mẫu hình tam giác",
       "diamond": "Hình thoi",
       "star": "Ngôi sao",
       "hexagon": "Hình lục giác",
-      "measure": "Đo lường",
-      "fibonacci": "Fibonacci",
-      "circle": "Hình tròn",
-      "text": "Văn bản",
-      "headShoulders": "Vai đầu vai",
-      "horizontalRay": "Tia ngang",
-      "crossLine": "Đường chữ thập",
-      "infoLine": "Đường thông tin",
-      "trendAngle": "Góc xu hướng",
-      "longPosition": "Vị thế Long",
-      "shortPosition": "Vị thế Short",
-      "dateRange": "Khoảng ngày",
-      "callout": "Chú thích",
-      "channel": "Kênh song song",
-      "pitchfork": "Pitchfork",
+      "arc": "Cung tròn",
       "polyline": "Đường đa giác",
-      "fibExtension": "Fib Extension",
-      "fibChannel": "Kênh Fibonacci",
-      "forecast": "Dự báo",
-      "xabcdPattern": "Mẫu hình XABCD",
+      "text": "Văn bản",
+      "callout": "Chú thích",
+      "arrow": "Mũi tên",
       "brush": "Bút vẽ",
       "highlighter": "Bút highlight",
-      "arc": "Cung tròn",
-      "rotatedRectangle": "Hình chữ nhật xoay",
-      "gannFan": "Quạt Gann",
-      "gannBox": "Hộp Gann",
-      "fibTimeZone": "Vùng thời gian Fibonacci",
-      "fibWedge": "Nêm Fibonacci",
-      "elliottWave": "Sóng Elliott",
-      "priceDateRange": "Khoảng giá & ngày",
-      "clearAll": "Xóa tất cả hình vẽ & chỉ báo",
-      "clearMenu": "Xóa…",
-      "clearDrawings": "Xóa hình vẽ",
-      "clearIndicators": "Xóa chỉ báo",
-      "stickyEnabled": "Đã bật công cụ ghim",
-      "singleUseEnabled": "Đã bật công cụ dùng một lần",
-      "stickyTools": "Công cụ ghim (vẽ liên tục)",
-      "singleUseTools": "Công cụ dùng một lần",
+      "longPosition": "Vị thế Long",
+      "shortPosition": "Vị thế Short",
+      "forecast": "Dự báo",
+      "anchoredVwap": "VWAP neo",
+      "measure": "Đo lường",
+      "dateRange": "Khoảng ngày",
+      "priceDateRange": "Khoảng ngày và giá",
+      "families": {
+        "lines": "Đường",
+        "channels": "Kênh",
+        "levels": "Fibonacci và Gann",
+        "patterns": "Mẫu hình",
+        "shapes": "Hình khối",
+        "notes": "Ghi chú",
+        "plan": "Lên kế hoạch giao dịch",
+        "measure": "Đo"
+      },
+      "short": {
+        "fibChannel": "Fibonacci",
+        "fibonacci": "Thoái lui",
+        "fibExtension": "Mở rộng",
+        "fibTimeZone": "Vùng thời gian",
+        "fibWedge": "Nêm",
+        "abcdPattern": "ABCD",
+        "xabcdPattern": "XABCD",
+        "headShoulders": "VĐV",
+        "trianglePattern": "Tam giác",
+        "rotatedRectangle": "Xoay",
+        "longPosition": "Long",
+        "shortPosition": "Short",
+        "anchoredVwap": "VWAP",
+        "priceDateRange": "Ngày và giá"
+      },
+      "how": {
+        "idle": "Trỏ vào một công cụ để xem nó trên nến của bạn.",
+        "one": "Một cú nhấp.",
+        "two": "Nhấp, di chuyển, nhấp. Hoặc kéo.",
+        "more": "Nhấp từng điểm trong {{points}} điểm.",
+        "openEnded": "Nhấp từng điểm. Nhấn Enter, hoặc nhấp lại điểm cuối, để kết thúc.",
+        "byHand": "Nhấn giữ và vẽ. Nam châm không can thiệp.",
+        "text": "Nhấp, rồi gõ ngay trên biểu đồ.",
+        "callout": "Nhấp vào vị trí, nhấp vào chỗ đặt chữ, rồi gõ."
+      },
+      "placing": {
+        "draw": "Nhấn giữ và vẽ",
+        "point": "Điểm {{number}}",
+        "pointOf": "Điểm {{number}} trên {{points}}",
+        "pointOrEnd": "Điểm {{number}}, Enter để kết thúc",
+        "one": "Nhấp để đặt",
+        "write": "Nhấp và gõ",
+        "straight": "Thẳng",
+        "open": "Mở",
+        "high": "Cao",
+        "low": "Thấp",
+        "close": "Đóng",
+        "escape": "Esc khi xong"
+      },
+      "yourWords": "Chữ của bạn",
+      "typeHere": "Gõ ở đây",
+      "nameIt": "Đặt tên",
+      "magnet": "Nam châm",
+      "magnetHint": "Nam châm: điểm bám vào giá mở, cao, thấp hoặc đóng",
+      "keep": "Giữ công cụ",
+      "keepOn": "Đã ghim: công cụ ở trong tay bạn cho đến khi nhấn Esc",
+      "keepOff": "Giữ công cụ trong tay sau khi vẽ",
+      "bar": {
+        "color": "Màu",
+        "useColor": "Màu {{number}}",
+        "weight": "Độ dày đường",
+        "lineStyle": "Kiểu đường",
+        "solid": "Liền",
+        "dashed": "Gạch",
+        "dotted": "Chấm",
+        "extend": "Kéo dài",
+        "reach": {
+          "none": "Dừng ở cả hai điểm",
+          "right": "Đi tiếp sang phải",
+          "both": "Đi tiếp về cả hai phía"
+        },
+        "levels": "Các mức",
+        "toTheEdge": "Đến tận mép",
+        "words": "Chữ",
+        "changeWords": "Đổi chữ",
+        "name": "Tên",
+        "rename": "Đổi tên",
+        "giveName": "Đặt tên",
+        "fillTicket": "Điền vào phiếu lệnh",
+        "alertOn": "Cảnh báo đang bật",
+        "alertOff": "Báo cho tôi khi giá đến đây",
+        "duplicate": "Nhân bản",
+        "lock": "Khoá",
+        "unlock": "Mở khoá",
+        "delete": "Xóa"
+      },
+      "list": {
+        "title": "Hình vẽ",
+        "open": "Hình vẽ trên biểu đồ này",
+        "close": "Đóng danh sách hình vẽ",
+        "empty": "Chưa vẽ gì trên biểu đồ này.",
+        "candles": "Nến",
+        "candlesHint": "Nến. Hình vẽ bên dưới hàng này nằm phía sau nến.",
+        "hide": "Ẩn",
+        "show": "Hiện",
+        "hideAll": "Ẩn tất cả",
+        "showAll": "Hiện tất cả",
+        "clearAll": "Xóa tất cả",
+        "cleared": "Đã xóa mọi hình vẽ",
+        "byAssistant": "Do trợ lý vẽ",
+        "byHand": "Vẽ tay",
+        "at": "Tại {{price}}",
+        "since": "Từ {{time}}",
+        "between": "{{from}} đến {{to}}",
+        "position": "{{ratio}} ăn 1, từ {{price}}",
+        "edit": "Màu và đường"
+      },
+      "words": {
+        "target": "Mục tiêu",
+        "stop": "Cắt lỗ",
+        "ratio": "{{ratio}} ăn 1",
+        "after": "sau {{span}}",
+        "by": "trước {{time}}",
+        "vwapSince": "VWAP từ {{time}}",
+        "neckline": "Đường viền cổ"
+      },
       "undo": "Hoàn tác",
       "redo": "Làm lại",
       "addToFavorites": "Thêm vào yêu thích",
       "removeFromFavorites": "Xóa khỏi yêu thích",
-      "recentTools": "Công cụ gần đây",
-      "noRecentTools": "Chưa dùng công cụ nào",
-      "categories": {
-        "lines": "Đường",
-        "shapes": "Hình dạng",
-        "annotations": "Chú thích",
-        "fibonacci": "Fibonacci",
-        "gann": "Gann",
-        "measure": "Đo lường",
-        "patterns": "Mẫu hình",
-        "projection": "Dự phóng",
-        "channels": "Kênh"
-      },
-      "properties": {
-        "color": "Màu sắc",
-        "delete": "Xóa",
-        "lineWidth": "Độ dày đường",
-        "lock": "Khóa",
-        "unlock": "Mở khóa"
+      "bell": {
+        "on": "Bạn sẽ được báo khi giá đến đường này",
+        "onLevels": "Bạn sẽ được báo khi giá đến một trong các mức",
+        "off": "Đã xóa cảnh báo"
       }
     },
     "toolbar": {
@@ -1660,6 +1754,13 @@
       "1w": "1 tuần",
       "1M": "1 tháng"
     },
+    "value": {
+      "label": "Giá hoặc vốn hóa",
+      "price": "Giá",
+      "marketCap": "Vốn hóa",
+      "short": "Vốn hóa",
+      "hint": "Giá nhân với nguồn cung hôm nay. Càng về trước thì chỉ là ước tính, vì nguồn cung có thể đã thay đổi từ đó đến nay."
+    },
     "chartTypes": {
       "candles": "Nến",
       "heikinAshi": "Heikin-Ashi",
@@ -1688,11 +1789,6 @@
       "logarithmic": "Logarit",
       "percentage": "Phần trăm",
       "indexedTo100": "Chỉ số hóa về 100"
-    },
-    "textDialog": {
-      "editText": "Chỉnh sửa văn bản",
-      "textContent": "Nội dung văn bản",
-      "enterText": "Nhập văn bản..."
     },
     "alerts": {
       "created": "Đã đặt cảnh báo: {{pair}} {{direction}} {{price}}",
@@ -1725,14 +1821,7 @@
       "exit": "Thoát phát lại"
     },
     "fullscreenTitle": "Biểu đồ toàn màn hình",
-    "fullscreenHint": "Biểu đồ đang ở chế độ toàn màn hình. Nhấn Escape để thoát.",
-    "value": {
-      "label": "Giá hoặc vốn hóa",
-      "price": "Giá",
-      "marketCap": "Vốn hóa",
-      "short": "Vốn hóa",
-      "hint": "Giá nhân với nguồn cung hôm nay. Càng về trước thì chỉ là ước tính, vì nguồn cung có thể đã thay đổi từ đó đến nay."
-    }
+    "fullscreenHint": "Biểu đồ đang ở chế độ toàn màn hình. Nhấn Escape để thoát."
   },
   "botsPage": {
     "loading": "Đang tải bot…",
@@ -2438,6 +2527,10 @@
     "newPage": "Trang mới",
     "openNew": "Mở trang khác",
     "sentence": "<site/> <quiet>về</quiet> <subject/>",
+    "key": {
+      "note": "Khoá bảo mật và passkey không dùng được trong bảng này. Google có thể cho bạn một mã để thay thế: lấy mã trong trình duyệt mà bạn đã đăng nhập, rồi chọn cách đăng nhập khác ở đây.",
+      "code": "Lấy mã"
+    },
     "followTheChart": "Theo biểu đồ",
     "followsTheChart": "Đang theo biểu đồ",
     "stayOn": "Giữ ở {{name}}",
@@ -2512,11 +2605,7 @@
     "fileSaved": "{{name}} đã có trong thư mục tải xuống",
     "fileNotSaved": "Không tải được {{name}}",
     "desktopOnlyTitle": "Bảng Web cần ứng dụng máy tính",
-    "desktopOnlyDescription": "X, Reddit, YouTube hoặc bất kỳ trang web nào khác, ngay cạnh biểu đồ của bạn. Trang web không mở được bên trong một tab trình duyệt, nên bảng này nằm trong ứng dụng.",
-    "key": {
-      "note": "Khoá bảo mật và passkey không dùng được trong bảng này. Google có thể cho bạn một mã để thay thế: lấy mã trong trình duyệt mà bạn đã đăng nhập, rồi chọn cách đăng nhập khác ở đây.",
-      "code": "Lấy mã"
-    }
+    "desktopOnlyDescription": "X, Reddit, YouTube hoặc bất kỳ trang web nào khác, ngay cạnh biểu đồ của bạn. Trang web không mở được bên trong một tab trình duyệt, nên bảng này nằm trong ứng dụng."
   },
   "intelligence": {
     "analyzing": "Đang phân tích thị trường…",
@@ -2575,6 +2664,13 @@
     "marketDepth": "Độ sâu thị trường",
     "pairInfo": "Thông tin cặp",
     "multiPrice": "Giá đa sàn",
+    "timeframes": "Khung thời gian",
+    "bigTrades": "Giao dịch lớn",
+    "seasonality": "Tính mùa vụ",
+    "correlation": "Đi cùng nhau",
+    "priceAlerts": "Cảnh báo giá",
+    "notes": "Ghi chú",
+    "positionSize": "Khối lượng vị thế",
     "social": "Mạng xã hội",
     "risk": "Rủi ro",
     "symbolNews": "Tin tức mã",
@@ -2594,6 +2690,7 @@
     "fundingMatrix": "Ma trận funding",
     "basisMonitor": "Theo dõi basis",
     "openInterest": "Hợp đồng mở",
+    "expectedMove": "Biến động dự kiến",
     "fundingExtremes": "Funding cực trị",
     "fundingBelt": "Dải funding",
     "liquidationMap": "Bản đồ thanh lý",
@@ -2652,15 +2749,7 @@
     "memeLegendary": "Huyền thoại",
     "memeTokenStats": "Thống kê token",
     "memeFlow": "Dòng mua/bán",
-    "memeSafety": "An toàn token",
-    "timeframes": "Khung thời gian",
-    "bigTrades": "Giao dịch lớn",
-    "seasonality": "Tính mùa vụ",
-    "correlation": "Đi cùng nhau",
-    "priceAlerts": "Cảnh báo giá",
-    "notes": "Ghi chú",
-    "positionSize": "Khối lượng vị thế",
-    "expectedMove": "Biến động dự kiến"
+    "memeSafety": "An toàn token"
   },
   "paneDescriptions": {
     "markets": "Duyệt tất cả các cặp giao dịch khả dụng trên các sàn",
@@ -2679,6 +2768,13 @@
     "marketDepth": "Biểu đồ độ sâu thị trường tích lũy cho cặp đang hoạt động",
     "pairInfo": "Coin hoặc công ty này là gì: mô tả, quy mô, tuổi đời và liên kết",
     "multiPrice": "Cùng một cặp trên mọi sàn cùng lúc, sắp xếp để tìm mức khớp tốt nhất",
+    "timeframes": "Đang lên hay xuống? Xu hướng và RSI trên sáu khung thời gian cùng lúc, từ 5 phút đến một tuần",
+    "bigTrades": "Chỉ những giao dịch lớn đối với cặp này, từ các sàn sôi động nhất cùng lúc, và chúng ở phía nào",
+    "seasonality": "Tháng này, thứ này hay giờ này thường ra sao, đếm qua từng năm",
+    "correlation": "Các coin bạn giữ hoặc theo dõi là nhiều kèo khác nhau hay chỉ là một, theo 30 ngày qua",
+    "priceAlerts": "Các cảnh báo của cặp này, mỗi cái cách giá bao xa. Gõ một con số để thêm",
+    "notes": "Viết điều bạn nghĩ về một cặp rồi xem sau đó giá đã làm gì",
+    "positionSize": "Cho biết bạn có thể mất bao nhiêu, kéo mức cắt lỗ và xem nên mua bao nhiêu",
     "social": "Tâm lý mạng xã hội và hoạt động cộng đồng cho một cặp",
     "risk": "Chỉ số rủi ro danh mục và cấu hình giới hạn bảo vệ",
     "symbolNews": "Tin tức và phân tích tâm lý cho cặp giao dịch đang hoạt động",
@@ -2697,6 +2793,7 @@
     "fundingMatrix": "Funding cho mọi perp trên mọi sàn bạn đã kết nối, trong một lưới bạn có thể sắp xếp theo bất kỳ cột nào",
     "basisMonitor": "Perp so với spot tính theo điểm cơ bản và quy đổi theo năm, để chi phí carry đọc như một khoản lợi suất thay vì một khoảng cách",
     "openInterest": "Open Interest theo từng hợp đồng cùng mức thay đổi 24 giờ, để sự chen chúc lộ ra trước khi giá phản ứng",
+    "expectedMove": "Giá có thể đi xa đến đâu tính tới một ngày, theo số tiền người ta trả cho quyền chọn trên Deribit",
     "fundingExtremes": "Chi phí nắm giữ đắt nhất và rẻ nhất, mỗi mức xếp hạng theo biên độ funding 30 ngày của chính hợp đồng đó",
     "fundingBelt": "Đếm ngược đến lần thu funding tiếp theo, tỷ lệ hiện tại và dự đoán, và khối lượng của bạn phải trả hay được nhận bao nhiêu",
     "liquidationMap": "Bản đồ nhiệt theo thời gian và giá của những gì sàn thực sự đã thanh lý, vẽ phía sau nến của hợp đồng, với giá thanh lý của chính bạn nằm trên",
@@ -2755,15 +2852,7 @@
     "memeLegendary": "Memecoin vốn hóa lớn trên mọi chuỗi, xếp theo vốn hóa.",
     "memeTokenStats": "Vốn hóa, FDV, thanh khoản, holder và tiến độ đường cong bonding của token đang xem.",
     "memeFlow": "Mua so với bán trên bốn khung thời gian, kèm mức biến động và khối lượng đằng sau mỗi khung.",
-    "memeSafety": "Quyền mint và quyền đóng băng, mức tập trung của holder, và lịch sử của người deploy.",
-    "timeframes": "Đang lên hay xuống? Xu hướng và RSI trên sáu khung thời gian cùng lúc, từ 5 phút đến một tuần",
-    "bigTrades": "Chỉ những giao dịch lớn đối với cặp này, từ các sàn sôi động nhất cùng lúc, và chúng ở phía nào",
-    "seasonality": "Tháng này, thứ này hay giờ này thường ra sao, đếm qua từng năm",
-    "correlation": "Các coin bạn giữ hoặc theo dõi là nhiều kèo khác nhau hay chỉ là một, theo 30 ngày qua",
-    "priceAlerts": "Các cảnh báo của cặp này, mỗi cái cách giá bao xa. Gõ một con số để thêm",
-    "notes": "Viết điều bạn nghĩ về một cặp rồi xem sau đó giá đã làm gì",
-    "positionSize": "Cho biết bạn có thể mất bao nhiêu, kéo mức cắt lỗ và xem nên mua bao nhiêu",
-    "expectedMove": "Giá có thể đi xa đến đâu tính tới một ngày, theo số tiền người ta trả cho quyền chọn trên Deribit"
+    "memeSafety": "Quyền mint và quyền đóng băng, mức tập trung của holder, và lịch sử của người deploy."
   },
   "venueLadder": {
     "emptyTitle": "Không có sàn nào để so sánh",
@@ -3119,7 +3208,6 @@
         "cheaper": "rẻ hơn {{percent}}",
         "listed": "Niêm yết {{when}}",
         "poolOn": "{{place}} trên {{chain}}",
-        "fdv": "FDV {{value}}",
         "noSales": "Chưa ai bán",
         "noSalesBody_one": "{{count}} lệnh mua và chưa có lệnh bán nào. Có thể không ai bán được.",
         "noSalesBody_other": "{{count}} lệnh mua và chưa có lệnh bán nào. Có thể không ai bán được.",
@@ -3127,7 +3215,8 @@
         "open": "Đủ tiền để bán",
         "costToLeave": "Bán {{amount}} sẽ mất khoảng {{percent}}",
         "inThePool": "Trong pool",
-        "buysAndSells": "Mua và bán trong 24h"
+        "buysAndSells": "Mua và bán trong 24h",
+        "fdv": "FDV {{value}}"
       }
     }
   },
@@ -3693,6 +3782,10 @@
         "title": "Thanh lý Coinglass",
         "description": "Dữ liệu thanh lý thật từ khóa Coinglass của riêng bạn, cho các sàn hợp đồng vĩnh cửu mà Pairlens không tự thu thập. Bảy ngày lịch sử thay vì ba. Chỉ dùng trên desktop, vì Coinglass không gửi header CORS, và endpoint nó đọc bắt đầu từ gói Standard của Coinglass."
       },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "Quyền chọn trên BTC, ETH, SOL, XRP, HYPE, TRX và AVAX nói gì về những ngày tới: giá dự kiến đi bao xa và người ta trả bao nhiêu để được bảo vệ. Cung cấp dữ liệu cho bảng Biến động dự kiến, đọc số liệu công khai và không cần khóa."
+      },
       "helius-rpc-provider": {
         "title": "Helius Solana RPC",
         "description": "Node Solana mà mọi lượt đọc và mọi lượt gửi trên Solana đều đi qua: số dư, vị thế thanh khoản, gửi lệnh swap. Thêm khóa Helius của bạn để có điểm truy cập ổn định; nếu không có khóa, ứng dụng dùng RPC công cộng, vốn từ chối tải mà không báo trước."
@@ -3800,10 +3893,6 @@
       "local-inference": {
         "title": "Mô hình cục bộ hoặc tùy chỉnh",
         "description": "Một mô hình chạy trên chính máy của bạn (Ollama, LM Studio) hoặc bất kỳ máy chủ nào tương thích OpenAI. Không có gì rời khỏi thiết bị trừ khi địa chỉ bạn đặt trỏ đi nơi khác."
-      },
-      "deribit-options-provider": {
-        "title": "Deribit Options",
-        "description": "Quyền chọn trên BTC, ETH, SOL, XRP, HYPE, TRX và AVAX nói gì về những ngày tới: giá dự kiến đi bao xa và người ta trả bao nhiêu để được bảo vệ. Cung cấp dữ liệu cho bảng Biến động dự kiến, đọc số liệu công khai và không cần khóa."
       }
     },
     "families": {
@@ -4340,6 +4429,20 @@
       "riskOfCap": "{{used}}% trên mức trần {{cap}}%",
       "leftAfter": "Còn lại sau lệnh này",
       "stoppedTitle": "Bị chặn bởi giới hạn của chính bạn.",
+      "takeProfit": "Chốt lời",
+      "stopLoss": "Cắt lỗ",
+      "entry": "Vào",
+      "atTarget": "Tại mục tiêu",
+      "atStop": "Tại điểm cắt lỗ",
+      "exitsNotHereTitle": "Không dùng được với lệnh giới hạn ở đây.",
+      "exitsNotHere": "Trên {{venue}}, chốt lời và cắt lỗ chỉ đi kèm được lệnh theo giá thị trường.",
+      "buyAtMarket": "Mua theo giá thị trường",
+      "sellAtMarket": "Bán theo giá thị trường",
+      "leaveExitsOut": "Bỏ ra",
+      "leaveOut": "Bỏ ra",
+      "exitAbove": "{{exit}} phải cao hơn giá của lệnh.",
+      "exitBelow": "{{exit}} phải thấp hơn giá của lệnh.",
+      "stopRoom": "Trên {{venue}}, lệnh cắt lỗ khớp tối đa 5% vượt quá mức giá của nó. Nếu thị trường chạy nhanh hơn, lệnh sẽ chờ ở đó.",
       "lowerTo": "Giảm xuống {{amount}}",
       "riskSettings": "Quản lý rủi ro",
       "largePosition": "Vị thế lớn: {{ratioPct}}% danh mục (tối đa {{maxPositionSize}}%)",
@@ -4682,6 +4785,7 @@
       "removeAsk": "Gỡ {{name}} khỏi cửa hàng?",
       "removeMeans_one": "Không ai chép mới được nữa. 1 bản sao đã có vẫn hoạt động.",
       "removeMeans_other": "Không ai chép mới được nữa. {{count}} bản sao đã có vẫn hoạt động.",
+      "removeMeans_zero": "Chưa ai chép cả.",
       "removeYes": "Gỡ",
       "keep": "Giữ lại",
       "looksLike": "Trong cửa hàng nó trông như thế này.",
@@ -4704,8 +4808,7 @@
       "sharedByToo_other": "Chia sẻ bởi {{name}}, ở không gian này và {{count}} không gian khác của bạn.",
       "changeName": "Đổi tên",
       "choose": "Chọn…",
-      "makeOne": "Chép một không gian từ cửa hàng hoặc lưu cái của riêng bạn, nó sẽ hiện ở đây.",
-      "removeMeans_zero": "Chưa ai chép cả."
+      "makeOne": "Chép một không gian từ cửa hàng hoặc lưu cái của riêng bạn, nó sẽ hiện ở đây."
     },
     "anyTrader": "Mọi trader",
     "communitySub": "Được chia sẻ bởi các trader khác",
@@ -5173,7 +5276,12 @@
     },
     "stepTypes": {
       "price-alert": {
-        "label": "Cảnh báo giá"
+        "label": "Cảnh báo giá",
+        "fields": {
+          "direction": {
+            "options": {}
+          }
+        }
       },
       "order-executed": {
         "label": "Lệnh khớp",
@@ -5226,6 +5334,9 @@
       },
       "percent-move": {
         "label": "Biến động giá"
+      },
+      "line-touch": {
+        "label": "Đường trên biểu đồ"
       }
     },
     "messages": {
@@ -5256,7 +5367,14 @@
         "up": "{{pair}} tăng {{percent}}% trong {{window}}",
         "down": "{{pair}} giảm {{percent}}% trong {{window}}"
       },
-      "priceNow": "Giá hiện tại là {{price}}."
+      "priceNow": "Giá hiện tại là {{price}}.",
+      "lineTouch": {
+        "named": "{{pair}} đã chạm “{{name}}”",
+        "price": "{{pair}} đã chạm {{price}}",
+        "level": "{{pair}} đã chạm mức {{level}} của Fibonacci",
+        "channel": "{{pair}} đã chạm mép kênh của bạn",
+        "line": "{{pair}} đã chạm đường bạn vẽ"
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5355,7 +5473,9 @@
       "address": "Địa chỉ",
       "method": "Phương thức",
       "withMessage": "Gửi dữ liệu sự kiện",
-      "noSound": "không âm thanh"
+      "noSound": "không âm thanh",
+      "lineNote": "Di chuyển nó trên biểu đồ, cảnh báo sẽ đi theo.",
+      "lineGone": "Đường này không còn trên biểu đồ."
     },
     "testTitle": "Thử: {{title}}",
     "write": {
@@ -5432,7 +5552,12 @@
       "silence": "Tắt tiếng ở đây",
       "unsilence": "Bật tiếng ở đây",
       "stopWatching": "Ngừng theo dõi",
-      "deleteBody": "Ngừng theo dõi ngay lập tức, và không thể hoàn tác."
+      "deleteBody": "Ngừng theo dõi ngay lập tức, và không thể hoàn tác.",
+      "reachesNamed": "Chạm “{{name}}”",
+      "reachesPrice": "Chạm {{price}}",
+      "reachesLevel": "Chạm một mức Fibonacci",
+      "reachesChannel": "Chạm mép kênh",
+      "reachesLine": "Chạm đường bạn vẽ"
     },
     "errors": {
       "blocked": "Thông báo hệ thống đang bị chặn. Hãy cho phép Pairlens rồi thử lại.",
@@ -6519,6 +6644,10 @@
         "label": "Thanh lý",
         "description": "Nơi các vị thế bị buộc đóng"
       },
+      "options": {
+        "label": "Quyền chọn",
+        "description": "Quyền chọn cho rằng một coin sẽ đi bao xa"
+      },
       "bridge": {
         "label": "Báo giá bridge",
         "description": "Chi phí chuyển token giữa các chain"
@@ -6530,10 +6659,6 @@
       "launchpad": {
         "label": "Token launchpad",
         "description": "Token mới và còn bao lâu nữa thì tốt nghiệp"
-      },
-      "options": {
-        "label": "Quyền chọn",
-        "description": "Quyền chọn cho rằng một coin sẽ đi bao xa"
       }
     },
     "domains": {
@@ -6824,14 +6949,10 @@
       "pinned": "Đã ghim",
       "moreLongPress": "Thêm · nhấn giữ để ghim",
       "drawingTools": "Công cụ vẽ",
-      "clearConfirm": "Xóa tất cả hình vẽ trên biểu đồ này?",
       "crosshairMode": "Con trỏ chữ thập: {{mode}}",
       "indicatorsActive_one": "Chỉ báo, {{count}} đang hoạt động",
       "indicatorsActive_other": "Chỉ báo, {{count}} đang hoạt động",
-      "sections": {
-        "channelsFib": "Kênh & Fibonacci",
-        "annotate": "Chú thích"
-      },
+      "drawingsOnChart": "Hình vẽ trên biểu đồ này: {{count}}",
       "inspect": {
         "label": "Chi tiết nến",
         "close": "Ẩn chữ thập",
@@ -6850,16 +6971,23 @@
       "setPoint": "Đặt điểm",
       "cancel": "Hủy",
       "done": "Xong",
-      "dragHint": "Kéo để định vị",
-      "textLabel": "Nội dung nhãn",
-      "textPlaceholder": "Thêm nhãn",
+      "dragHint": "Kéo trên biểu đồ để ngắm",
       "at": {
         "open": "Giá mở {{when}}",
         "high": "Giá cao {{when}}",
         "low": "Giá thấp {{when}}",
         "close": "Giá đóng {{when}}"
       },
-      "toolStep": "{{tool}}, điểm {{current}} trên {{total}}"
+      "toolStep": "{{tool}}, điểm {{current}} trên {{total}}",
+      "setLast": "Đặt điểm cuối",
+      "finish": "Kết thúc",
+      "back": "Quay lại",
+      "openStep": "{{tool}}, điểm {{current}}",
+      "byHand": "Vẽ bằng ngón tay",
+      "keep": "Giữ lại",
+      "alert": "Cảnh báo",
+      "copy": "Sao chép",
+      "usedLast": "Dùng gần đây"
     },
     "settings": {
       "accountsHeader": "Tài khoản & kết nối",
@@ -7887,6 +8015,7 @@
   "nftCollections": {
     "searchPlaceholder": "Tìm bộ sưu tập",
     "countMetric_one": "{{count}} bộ sưu tập",
+    "countMetric_other": "{{count}} bộ sưu tập",
     "loadingLabel": "Đang đọc xếp hạng bộ sưu tập",
     "verified": "Bộ sưu tập đã xác minh",
     "emptyTitle": "Không có bộ sưu tập",
@@ -7902,7 +8031,6 @@
       "listed": "Niêm yết",
       "holders": "Người giữ"
     },
-    "countMetric_other": "{{count}} bộ sưu tập",
     "asCards": "Hiện dạng thẻ",
     "asTable": "Hiện dạng bảng",
     "salesToday_one": "{{value}} lượt bán hôm nay",

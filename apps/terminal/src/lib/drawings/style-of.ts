@@ -64,6 +64,12 @@ export const levelsOf = (drawing: DrawingObject): ReadonlyArray<number> =>
     ? (drawing.levels ?? DEFAULT_LEVELS)
     : DEFAULT_LEVELS
 
+/** Whether the levels go on to the edge, as one that does not say does. */
+export const reachesTheEdge = ({
+  extend = 'right',
+}: Extract<DrawingObject, { type: 'fibonacci' }>): boolean =>
+  extend === 'right' || extend === 'both'
+
 /** One level more or less. Two of them have to stay, or nothing is left. */
 export const toggleLevel = (
   levels: ReadonlyArray<number>,

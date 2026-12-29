@@ -1015,6 +1015,10 @@
     "sourceNote": "Setiap build sumbernya terbuka dan bertanda tangan.",
     "releaseNotes": "Catatan rilis",
     "benefits": {
+      "web": {
+        "title": "Situs apa pun di samping chart",
+        "detail": "Baca X, gulir Reddit, atau putar analisis di YouTube tanpa melepaskan pandangan dari harga."
+      },
       "venues": {
         "title": "Semua bursa",
         "detail": "Semua {{total}} konektor. {{venues}} tidak mengizinkan browser membaca harganya, jadi hanya bisa dipakai di sini."
@@ -1038,10 +1042,6 @@
       "keychain": {
         "title": "Kunci di keychain OS",
         "detail": "Kunci bursa tersimpan di keychain sistem, tidak pernah di penyimpanan browser atau server kami."
-      },
-      "web": {
-        "title": "Situs apa pun di samping chart",
-        "detail": "Baca X, gulir Reddit, atau putar analisis di YouTube tanpa melepaskan pandangan dari harga."
       }
     },
     "nudge": {
@@ -1512,83 +1512,177 @@
       "deleteDrawing": "Hapus Gambar"
     },
     "drawing": {
-      "selectPan": "Pilih / Geser",
-      "trendLine": "Garis Tren",
+      "selectPan": "Penunjuk",
+      "trendLine": "Garis tren",
       "ray": "Ray",
-      "extendedLine": "Garis Diperpanjang",
+      "extendedLine": "Garis diperpanjang",
+      "infoLine": "Garis info",
+      "trendAngle": "Sudut tren",
+      "horizontalLine": "Garis horizontal",
+      "horizontalRay": "Ray horizontal",
+      "verticalLine": "Garis vertikal",
+      "crossLine": "Garis silang",
+      "channel": "Kanal paralel",
+      "pitchfork": "Pitchfork",
+      "fibChannel": "Fibonacci Channel",
+      "fibonacci": "Fibonacci Retracement",
+      "fibExtension": "Fibonacci Extension",
+      "fibTimeZone": "Fibonacci Time Zones",
+      "fibWedge": "Fibonacci Wedge",
+      "gannFan": "Gann Fan",
+      "gannBox": "Gann Box",
       "abcdPattern": "Pola ABCD",
-      "anchoredVwap": "Anchored VWAP",
-      "arrow": "Panah",
-      "horizontalLine": "Garis Horizontal",
-      "verticalLine": "Garis Vertikal",
-      "rectangle": "Persegi Panjang",
+      "xabcdPattern": "Pola XABCD",
+      "headShoulders": "Head & Shoulders",
+      "trianglePattern": "Pola segitiga",
+      "elliottWave": "Elliott Wave",
+      "rectangle": "Persegi panjang",
+      "rotatedRectangle": "Persegi panjang diputar",
+      "circle": "Lingkaran",
       "ellipse": "Elips",
       "triangle": "Segitiga",
-      "trianglePattern": "Pola Segitiga",
       "diamond": "Diamond",
       "star": "Bintang",
       "hexagon": "Heksagon",
-      "measure": "Ukur",
-      "fibonacci": "Fibonacci",
-      "circle": "Lingkaran",
-      "text": "Teks",
-      "headShoulders": "Head & Shoulders",
-      "horizontalRay": "Ray Horizontal",
-      "crossLine": "Garis Silang",
-      "infoLine": "Garis Info",
-      "trendAngle": "Sudut Tren",
-      "longPosition": "Posisi Long",
-      "shortPosition": "Posisi Short",
-      "dateRange": "Rentang Tanggal",
-      "callout": "Callout",
-      "channel": "Kanal Paralel",
-      "pitchfork": "Pitchfork",
+      "arc": "Busur",
       "polyline": "Polyline",
-      "fibExtension": "Fib Extension",
-      "fibChannel": "Fib Channel",
-      "forecast": "Perkiraan",
-      "xabcdPattern": "Pola XABCD",
+      "text": "Teks",
+      "callout": "Callout",
+      "arrow": "Panah",
       "brush": "Kuas",
       "highlighter": "Penanda",
-      "arc": "Busur",
-      "rotatedRectangle": "Persegi Panjang Diputar",
-      "gannFan": "Gann Fan",
-      "gannBox": "Gann Box",
-      "fibTimeZone": "Fib Time Zone",
-      "fibWedge": "Fib Wedge",
-      "elliottWave": "Elliott Wave",
-      "priceDateRange": "Rentang Harga & Tanggal",
-      "clearAll": "Hapus semua gambar & indikator",
-      "clearMenu": "Hapus…",
-      "clearDrawings": "Hapus gambar",
-      "clearIndicators": "Hapus indikator",
-      "stickyEnabled": "Alat sticky diaktifkan",
-      "singleUseEnabled": "Alat sekali pakai diaktifkan",
-      "stickyTools": "Alat sticky (gambar berkelanjutan)",
-      "singleUseTools": "Alat sekali pakai",
+      "longPosition": "Posisi long",
+      "shortPosition": "Posisi short",
+      "forecast": "Perkiraan",
+      "anchoredVwap": "Anchored VWAP",
+      "measure": "Ukur",
+      "dateRange": "Rentang tanggal",
+      "priceDateRange": "Rentang tanggal dan harga",
+      "families": {
+        "lines": "Garis",
+        "channels": "Kanal",
+        "levels": "Fibonacci dan Gann",
+        "patterns": "Pola",
+        "shapes": "Bentuk",
+        "notes": "Catatan",
+        "plan": "Rencanakan trade",
+        "measure": "Ukur"
+      },
+      "short": {
+        "fibChannel": "Fibonacci",
+        "fibonacci": "Retracement",
+        "fibExtension": "Extension",
+        "fibTimeZone": "Zona waktu",
+        "fibWedge": "Wedge",
+        "abcdPattern": "ABCD",
+        "xabcdPattern": "XABCD",
+        "headShoulders": "H&S",
+        "trianglePattern": "Segitiga",
+        "rotatedRectangle": "Diputar",
+        "longPosition": "Long",
+        "shortPosition": "Short",
+        "anchoredVwap": "VWAP",
+        "priceDateRange": "Tanggal dan harga"
+      },
+      "how": {
+        "idle": "Arahkan ke sebuah alat untuk melihatnya di candle Anda.",
+        "one": "Satu klik.",
+        "two": "Klik, geser, klik. Atau seret.",
+        "more": "Klik masing-masing dari {{points}} titiknya.",
+        "openEnded": "Klik setiap titik. Enter, atau titik terakhir sekali lagi, untuk selesai.",
+        "byHand": "Tekan dan gambar. Magnet tidak ikut campur.",
+        "text": "Klik, lalu ketik di grafik.",
+        "callout": "Klik tempatnya, klik letak teksnya, lalu ketik."
+      },
+      "placing": {
+        "draw": "Tekan dan gambar",
+        "point": "Titik {{number}}",
+        "pointOf": "Titik {{number}} dari {{points}}",
+        "pointOrEnd": "Titik {{number}}, Enter untuk selesai",
+        "one": "Klik untuk menempatkannya",
+        "write": "Klik dan ketik",
+        "straight": "Lurus",
+        "open": "Buka",
+        "high": "Tinggi",
+        "low": "Rendah",
+        "close": "Tutup",
+        "escape": "Esc kalau sudah selesai"
+      },
+      "yourWords": "Teks Anda",
+      "typeHere": "Ketik di sini",
+      "nameIt": "Beri nama",
+      "magnet": "Magnet",
+      "magnetHint": "Magnet: titik menempel di harga buka, tertinggi, terendah, atau tutup",
+      "keep": "Pertahankan alat",
+      "keepOn": "Disematkan: alat tetap di tangan Anda sampai Esc",
+      "keepOff": "Pertahankan alat di tangan setelah menggambar",
+      "bar": {
+        "color": "Warna",
+        "useColor": "Warna {{number}}",
+        "weight": "Tebal garis",
+        "lineStyle": "Gaya garis",
+        "solid": "Utuh",
+        "dashed": "Putus-putus",
+        "dotted": "Titik-titik",
+        "extend": "Perpanjang",
+        "reach": {
+          "none": "Berhenti di kedua titik",
+          "right": "Berlanjut ke kanan",
+          "both": "Berlanjut ke dua arah"
+        },
+        "levels": "Level",
+        "toTheEdge": "Sampai ke tepi",
+        "words": "Teks",
+        "changeWords": "Ubah teks",
+        "name": "Nama",
+        "rename": "Ganti nama",
+        "giveName": "Beri nama",
+        "fillTicket": "Isi tiket",
+        "alertOn": "Alert aktif",
+        "alertOff": "Beri tahu saya saat harga sampai di sini",
+        "duplicate": "Duplikat",
+        "lock": "Kunci",
+        "unlock": "Buka kunci",
+        "delete": "Hapus"
+      },
+      "list": {
+        "title": "Gambar",
+        "open": "Gambar di grafik ini",
+        "close": "Tutup daftar gambar",
+        "empty": "Belum ada yang digambar di grafik ini.",
+        "candles": "Candle",
+        "candlesHint": "Candle. Gambar di bawah baris ini berada di belakangnya.",
+        "hide": "Sembunyikan",
+        "show": "Tampilkan",
+        "hideAll": "Sembunyikan semua",
+        "showAll": "Tampilkan semua",
+        "clearAll": "Bersihkan semua",
+        "cleared": "Semua gambar dihapus",
+        "byAssistant": "Oleh asisten",
+        "byHand": "Digambar sendiri",
+        "at": "Di {{price}}",
+        "since": "Sejak {{time}}",
+        "between": "{{from}} sampai {{to}}",
+        "position": "{{ratio}} banding 1, dari {{price}}",
+        "edit": "Warna dan garis"
+      },
+      "words": {
+        "target": "Target",
+        "stop": "Stop",
+        "ratio": "{{ratio}} banding 1",
+        "after": "setelah {{span}}",
+        "by": "sebelum {{time}}",
+        "vwapSince": "VWAP sejak {{time}}",
+        "neckline": "Neckline"
+      },
       "undo": "Urungkan",
       "redo": "Ulangi",
       "addToFavorites": "Tambahkan ke favorit",
       "removeFromFavorites": "Hapus dari favorit",
-      "recentTools": "Alat terbaru",
-      "noRecentTools": "Belum ada alat yang dipakai",
-      "categories": {
-        "lines": "Garis",
-        "shapes": "Bentuk",
-        "annotations": "Anotasi",
-        "fibonacci": "Fibonacci",
-        "gann": "Gann",
-        "measure": "Ukur",
-        "patterns": "Pola",
-        "projection": "Proyeksi",
-        "channels": "Kanal"
-      },
-      "properties": {
-        "color": "Warna",
-        "delete": "Hapus",
-        "lineWidth": "Lebar Garis",
-        "lock": "Kunci",
-        "unlock": "Buka Kunci"
+      "bell": {
+        "on": "Anda akan diberi tahu saat harga sampai di garis ini",
+        "onLevels": "Anda akan diberi tahu saat harga sampai di salah satu level",
+        "off": "Alert dihapus"
       }
     },
     "toolbar": {
@@ -1660,6 +1754,13 @@
       "1w": "1 minggu",
       "1M": "1 bulan"
     },
+    "value": {
+      "label": "Harga atau kapitalisasi pasar",
+      "price": "Harga",
+      "marketCap": "Kapitalisasi pasar",
+      "short": "Kap.",
+      "hint": "Harga dikali suplai hari ini. Untuk masa yang lebih lama ini perkiraan, karena suplainya mungkin sudah berubah sejak itu."
+    },
     "chartTypes": {
       "candles": "Candlestick",
       "heikinAshi": "Heikin-Ashi",
@@ -1688,11 +1789,6 @@
       "logarithmic": "Logaritmik",
       "percentage": "Persentase",
       "indexedTo100": "Diindeks ke 100"
-    },
-    "textDialog": {
-      "editText": "Edit Teks",
-      "textContent": "Konten teks",
-      "enterText": "Masukkan teks..."
     },
     "alerts": {
       "created": "Alert diatur: {{pair}} {{direction}} {{price}}",
@@ -1725,14 +1821,7 @@
       "exit": "Keluar dari replay"
     },
     "fullscreenTitle": "Grafik layar penuh",
-    "fullscreenHint": "Grafik dalam mode layar penuh. Tekan Escape untuk keluar.",
-    "value": {
-      "label": "Harga atau kapitalisasi pasar",
-      "price": "Harga",
-      "marketCap": "Kapitalisasi pasar",
-      "short": "Kap.",
-      "hint": "Harga dikali suplai hari ini. Untuk masa yang lebih lama ini perkiraan, karena suplainya mungkin sudah berubah sejak itu."
-    }
+    "fullscreenHint": "Grafik dalam mode layar penuh. Tekan Escape untuk keluar."
   },
   "botsPage": {
     "loading": "Memuat bot…",
@@ -2438,6 +2527,10 @@
     "newPage": "Halaman baru",
     "openNew": "Buka halaman lain",
     "sentence": "<site/> <quiet>tentang</quiet> <subject/>",
+    "key": {
+      "note": "Kunci keamanan dan passkey tidak berfungsi di panel ini. Google bisa memberi Anda kode sebagai gantinya: ambil di browser tempat Anda sudah masuk, lalu pilih cara masuk lain di sini.",
+      "code": "Ambil kode"
+    },
     "followTheChart": "Ikuti chart",
     "followsTheChart": "Mengikuti chart",
     "stayOn": "Tetap di {{name}}",
@@ -2512,11 +2605,7 @@
     "fileSaved": "{{name}} ada di folder unduhan Anda",
     "fileNotSaved": "{{name}} tidak bisa diunduh",
     "desktopOnlyTitle": "Panel Web memerlukan aplikasi desktop",
-    "desktopOnlyDescription": "X, Reddit, YouTube, atau situs lain apa pun, tepat di samping chart Anda. Situs tidak bisa dibuka di dalam tab browser, jadi panel ini ada di aplikasi.",
-    "key": {
-      "note": "Kunci keamanan dan passkey tidak berfungsi di panel ini. Google bisa memberi Anda kode sebagai gantinya: ambil di browser tempat Anda sudah masuk, lalu pilih cara masuk lain di sini.",
-      "code": "Ambil kode"
-    }
+    "desktopOnlyDescription": "X, Reddit, YouTube, atau situs lain apa pun, tepat di samping chart Anda. Situs tidak bisa dibuka di dalam tab browser, jadi panel ini ada di aplikasi."
   },
   "intelligence": {
     "analyzing": "Menganalisis pasar…",
@@ -2575,6 +2664,13 @@
     "marketDepth": "Kedalaman market",
     "pairInfo": "Info pair",
     "multiPrice": "Multi-Harga",
+    "timeframes": "Timeframe",
+    "bigTrades": "Transaksi besar",
+    "seasonality": "Musiman",
+    "correlation": "Bergerak bersama",
+    "priceAlerts": "Peringatan harga",
+    "notes": "Catatan",
+    "positionSize": "Ukuran posisi",
     "social": "Sosial",
     "risk": "Risiko",
     "symbolNews": "Berita simbol",
@@ -2594,6 +2690,7 @@
     "fundingMatrix": "Matriks funding",
     "basisMonitor": "Monitor basis",
     "openInterest": "Minat terbuka",
+    "expectedMove": "Perkiraan gerak",
     "fundingExtremes": "Funding ekstrem",
     "fundingBelt": "Pita funding",
     "liquidationMap": "Peta likuidasi",
@@ -2652,15 +2749,7 @@
     "memeLegendary": "Legendaris",
     "memeTokenStats": "Statistik token",
     "memeFlow": "Aliran Beli/Jual",
-    "memeSafety": "Keamanan token",
-    "timeframes": "Timeframe",
-    "bigTrades": "Transaksi besar",
-    "seasonality": "Musiman",
-    "correlation": "Bergerak bersama",
-    "priceAlerts": "Peringatan harga",
-    "notes": "Catatan",
-    "positionSize": "Ukuran posisi",
-    "expectedMove": "Perkiraan gerak"
+    "memeSafety": "Keamanan token"
   },
   "paneDescriptions": {
     "markets": "Jelajahi semua pair trading yang tersedia di berbagai exchange",
@@ -2679,6 +2768,13 @@
     "marketDepth": "Chart kedalaman market kumulatif untuk pair aktif",
     "pairInfo": "Apa itu koin atau perusahaannya: deskripsi, ukuran, umur, dan tautan",
     "multiPrice": "Pasangan yang sama di semua bursa sekaligus, diurutkan untuk menemukan eksekusi terbaik",
+    "timeframes": "Naik atau turun? Tren dan RSI di enam timeframe sekaligus, dari 5 menit sampai seminggu",
+    "bigTrades": "Hanya transaksi yang besar untuk pasangan ini, dari bursa paling ramai sekaligus, dan di sisi mana",
+    "seasonality": "Apa yang biasanya terjadi di bulan, hari, atau jam ini, dihitung tahun demi tahun",
+    "correlation": "Apakah koin yang Anda miliki atau pantau itu beberapa taruhan atau satu yang sama, dari 30 hari terakhir",
+    "priceAlerts": "Peringatan pasangan ini, masing-masing pada jaraknya dari harga. Tambah dengan mengetik angka",
+    "notes": "Tulis pendapat Anda tentang satu pasangan, lalu lihat apa yang dilakukan harga setelahnya",
+    "positionSize": "Sebutkan berapa yang siap hilang, geser stop, dan lihat berapa yang bisa dibeli",
     "social": "Sentimen sosial dan aktivitas komunitas untuk sebuah pair",
     "risk": "Metrik risiko portofolio dan konfigurasi guardrail",
     "symbolNews": "Berita dan analisis sentimen untuk pair trading aktif",
@@ -2697,6 +2793,7 @@
     "fundingMatrix": "Funding untuk setiap perp di setiap bursa yang Anda hubungkan, dalam satu grid yang bisa diurutkan berdasarkan kolom apa pun",
     "basisMonitor": "Perp terhadap spot dalam basis point dan disetahunkan, sehingga carry terbaca sebagai imbal hasil, bukan sekadar selisih",
     "openInterest": "Open interest per kontrak beserta perubahan 24 jamnya, sehingga penumpukan posisi terlihat sebelum harga bereaksi",
+    "expectedMove": "Sejauh mana harga bisa bergerak sampai suatu tanggal, dari harga opsi di Deribit",
     "fundingExtremes": "Carry termahal dan termurah, tiap tingkat diperingkat terhadap rentang funding 30 hari kontrak itu sendiri",
     "fundingBelt": "Hitung mundur ke funding berikutnya, rate saat ini dan yang diprediksi, serta berapa yang dibayar atau didapat posisi Anda",
     "liquidationMap": "Heatmap waktu terhadap harga dari apa yang benar-benar dilikuidasi bursa, dilukis di belakang candle kontrak dengan harga likuidasi milikmu di atasnya",
@@ -2755,15 +2852,7 @@
     "memeLegendary": "Memecoin berkapitalisasi besar dari semua chain, diurutkan menurut kapitalisasi pasar.",
     "memeTokenStats": "Kapitalisasi pasar, FDV, likuiditas, holder, dan progres bonding curve token yang sedang aktif.",
     "memeFlow": "Beli lawan jual di empat rentang waktu, beserta pergerakan harga dan volume di baliknya.",
-    "memeSafety": "Otoritas mint dan freeze, konsentrasi holder, dan riwayat deployer.",
-    "timeframes": "Naik atau turun? Tren dan RSI di enam timeframe sekaligus, dari 5 menit sampai seminggu",
-    "bigTrades": "Hanya transaksi yang besar untuk pasangan ini, dari bursa paling ramai sekaligus, dan di sisi mana",
-    "seasonality": "Apa yang biasanya terjadi di bulan, hari, atau jam ini, dihitung tahun demi tahun",
-    "correlation": "Apakah koin yang Anda miliki atau pantau itu beberapa taruhan atau satu yang sama, dari 30 hari terakhir",
-    "priceAlerts": "Peringatan pasangan ini, masing-masing pada jaraknya dari harga. Tambah dengan mengetik angka",
-    "notes": "Tulis pendapat Anda tentang satu pasangan, lalu lihat apa yang dilakukan harga setelahnya",
-    "positionSize": "Sebutkan berapa yang siap hilang, geser stop, dan lihat berapa yang bisa dibeli",
-    "expectedMove": "Sejauh mana harga bisa bergerak sampai suatu tanggal, dari harga opsi di Deribit"
+    "memeSafety": "Otoritas mint dan freeze, konsentrasi holder, dan riwayat deployer."
   },
   "venueLadder": {
     "emptyTitle": "Tidak ada bursa pembanding",
@@ -3119,7 +3208,6 @@
         "cheaper": "{{percent}} lebih murah",
         "listed": "Terdaftar {{when}}",
         "poolOn": "{{place}} di {{chain}}",
-        "fdv": "FDV {{value}}",
         "noSales": "Belum ada yang menjual",
         "noSalesBody_one": "{{count}} pembelian dan belum ada penjualan. Mungkin memang tidak bisa dijual.",
         "noSalesBody_other": "{{count}} pembelian dan belum ada penjualan. Mungkin memang tidak bisa dijual.",
@@ -3127,7 +3215,8 @@
         "open": "Cukup uang untuk menjual",
         "costToLeave": "Menjual {{amount}} akan kehilangan sekitar {{percent}}",
         "inThePool": "Di dalam pool",
-        "buysAndSells": "Beli dan jual dalam 24h"
+        "buysAndSells": "Beli dan jual dalam 24h",
+        "fdv": "FDV {{value}}"
       }
     }
   },
@@ -3693,6 +3782,10 @@
         "title": "Likuidasi Coinglass",
         "description": "Data likuidasi nyata dari kunci Coinglass Anda sendiri, untuk bursa perpetual yang tidak dikumpulkan sendiri oleh Pairlens. Riwayat tujuh hari, bukan tiga. Hanya desktop, karena Coinglass tidak mengirim header CORS, dan endpoint yang dibacanya mulai dari paket Standard Coinglass."
       },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "Apa kata opsi BTC, ETH, SOL, XRP, HYPE, TRX, dan AVAX tentang hari-hari ke depan: sejauh mana harga diperkirakan bergerak dan berapa yang dibayar untuk perlindungan. Mengisi panel Perkiraan gerak, membaca angka publik, dan tidak butuh kunci."
+      },
       "helius-rpc-provider": {
         "title": "Helius Solana RPC",
         "description": "Node Solana yang dilalui setiap pembacaan dan pengiriman di Solana: saldo, posisi likuiditas, pengiriman swap. Tambahkan kunci Helius Anda sendiri untuk endpoint yang andal; tanpa kunci, aplikasi memakai RPC publik yang menolak beban tanpa peringatan."
@@ -3800,10 +3893,6 @@
       "local-inference": {
         "title": "Model lokal atau kustom",
         "description": "Model yang berjalan di mesin Anda sendiri (Ollama, LM Studio) atau server apa pun yang kompatibel dengan OpenAI. Tidak ada yang keluar dari perangkat kecuali alamat yang Anda atur mengarah ke tempat lain."
-      },
-      "deribit-options-provider": {
-        "title": "Deribit Options",
-        "description": "Apa kata opsi BTC, ETH, SOL, XRP, HYPE, TRX, dan AVAX tentang hari-hari ke depan: sejauh mana harga diperkirakan bergerak dan berapa yang dibayar untuk perlindungan. Mengisi panel Perkiraan gerak, membaca angka publik, dan tidak butuh kunci."
       }
     },
     "families": {
@@ -4340,6 +4429,20 @@
       "riskOfCap": "{{used}}% dari batas {{cap}}%",
       "leftAfter": "Sisa setelah ini",
       "stoppedTitle": "Dihentikan oleh batas Anda sendiri.",
+      "takeProfit": "Take profit",
+      "stopLoss": "Stop loss",
+      "entry": "Masuk",
+      "atTarget": "Di target",
+      "atStop": "Di stop",
+      "exitsNotHereTitle": "Tidak bisa dengan order limit di sini.",
+      "exitsNotHere": "Di {{venue}}, take profit dan stop loss hanya bisa mengikuti order dengan harga pasar.",
+      "buyAtMarket": "Beli dengan harga pasar",
+      "sellAtMarket": "Jual dengan harga pasar",
+      "leaveExitsOut": "Hapus saja",
+      "leaveOut": "Hapus saja",
+      "exitAbove": "{{exit}} harus di atas harga order.",
+      "exitBelow": "{{exit}} harus di bawah harga order.",
+      "stopRoom": "Di {{venue}}, stop loss dieksekusi sampai 5% melewati harganya. Jika pasar bergerak lebih cepat dari itu, stop menunggu di sana.",
       "lowerTo": "Turunkan ke {{amount}}",
       "riskSettings": "Manajemen Risiko",
       "largePosition": "Posisi besar: {{ratioPct}}% dari portofolio (maks. {{maxPositionSize}}%)",
@@ -4682,6 +4785,7 @@
       "removeAsk": "Hapus {{name}} dari toko?",
       "removeMeans_one": "Tidak ada lagi yang bisa menyalinnya. 1 salinan yang sudah dibuat tetap berfungsi.",
       "removeMeans_other": "Tidak ada lagi yang bisa menyalinnya. {{count}} salinan yang sudah dibuat tetap berfungsi.",
+      "removeMeans_zero": "Belum ada yang menyalinnya.",
       "removeYes": "Hapus",
       "keep": "Biarkan",
       "looksLike": "Beginilah tampilannya di toko.",
@@ -4704,8 +4808,7 @@
       "sharedByToo_other": "Dibagikan oleh {{name}}, di yang ini dan {{count}} lainnya milik Anda.",
       "changeName": "Ganti nama",
       "choose": "Pilih…",
-      "makeOne": "Salin satu dari toko atau simpan buatan Anda sendiri, lalu akan muncul di sini.",
-      "removeMeans_zero": "Belum ada yang menyalinnya."
+      "makeOne": "Salin satu dari toko atau simpan buatan Anda sendiri, lalu akan muncul di sini."
     },
     "anyTrader": "Trader apa pun",
     "communitySub": "Dibagikan oleh trader lain",
@@ -5173,7 +5276,12 @@
     },
     "stepTypes": {
       "price-alert": {
-        "label": "Alert Harga"
+        "label": "Alert Harga",
+        "fields": {
+          "direction": {
+            "options": {}
+          }
+        }
       },
       "order-executed": {
         "label": "Order Tereksekusi",
@@ -5226,6 +5334,9 @@
       },
       "percent-move": {
         "label": "Pergerakan Harga"
+      },
+      "line-touch": {
+        "label": "Garis di grafik"
       }
     },
     "messages": {
@@ -5256,7 +5367,14 @@
         "up": "{{pair}} naik {{percent}}% dalam {{window}}",
         "down": "{{pair}} turun {{percent}}% dalam {{window}}"
       },
-      "priceNow": "Harga sekarang {{price}}."
+      "priceNow": "Harga sekarang {{price}}.",
+      "lineTouch": {
+        "named": "{{pair}} mencapai “{{name}}”",
+        "price": "{{pair}} mencapai {{price}}",
+        "level": "{{pair}} mencapai level {{level}} Fibonacci Anda",
+        "channel": "{{pair}} mencapai tepi kanal Anda",
+        "line": "{{pair}} mencapai garis yang Anda gambar"
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5355,7 +5473,9 @@
       "address": "Alamat",
       "method": "Metode",
       "withMessage": "Kirim data kejadiannya",
-      "noSound": "tanpa suara"
+      "noSound": "tanpa suara",
+      "lineNote": "Pindahkan di grafik, dan ini ikut.",
+      "lineGone": "Garisnya sudah tidak ada di grafik."
     },
     "testTitle": "Uji coba: {{title}}",
     "write": {
@@ -5432,7 +5552,12 @@
       "silence": "Bisukan di sini",
       "unsilence": "Bunyikan lagi di sini",
       "stopWatching": "Berhenti memantau",
-      "deleteBody": "Pemantauan langsung berhenti, dan ini tidak bisa dibatalkan."
+      "deleteBody": "Pemantauan langsung berhenti, dan ini tidak bisa dibatalkan.",
+      "reachesNamed": "Mencapai “{{name}}”",
+      "reachesPrice": "Mencapai {{price}}",
+      "reachesLevel": "Mencapai level Fibonacci",
+      "reachesChannel": "Mencapai tepi kanal",
+      "reachesLine": "Mencapai garis yang Anda gambar"
     },
     "errors": {
       "blocked": "Notifikasi sistem diblokir. Izinkan untuk Pairlens, lalu coba lagi.",
@@ -6519,6 +6644,10 @@
         "label": "Likuidasi",
         "description": "Di mana posisi ditutup paksa"
       },
+      "options": {
+        "label": "Opsi",
+        "description": "Sejauh mana opsi memperkirakan koin bergerak"
+      },
       "bridge": {
         "label": "Kuotasi bridge",
         "description": "Biaya memindahkan token antar-chain"
@@ -6530,10 +6659,6 @@
       "launchpad": {
         "label": "Token Launchpad",
         "description": "Token baru dan seberapa dekat dengan kelulusannya"
-      },
-      "options": {
-        "label": "Opsi",
-        "description": "Sejauh mana opsi memperkirakan koin bergerak"
       }
     },
     "domains": {
@@ -6824,14 +6949,10 @@
       "pinned": "Disematkan",
       "moreLongPress": "Lainnya · tekan lama untuk menyematkan",
       "drawingTools": "Alat gambar",
-      "clearConfirm": "Hapus semua gambar di chart ini?",
       "crosshairMode": "Crosshair: {{mode}}",
       "indicatorsActive_one": "Indikator, {{count}} aktif",
       "indicatorsActive_other": "Indikator, {{count}} aktif",
-      "sections": {
-        "channelsFib": "Kanal & Fibonacci",
-        "annotate": "Anotasi"
-      },
+      "drawingsOnChart": "Gambar di grafik ini: {{count}}",
       "inspect": {
         "label": "Detail bar",
         "close": "Sembunyikan crosshair",
@@ -6850,16 +6971,23 @@
       "setPoint": "Pasang titik",
       "cancel": "Batal",
       "done": "Selesai",
-      "dragHint": "Seret untuk mengatur posisi",
-      "textLabel": "Teks label",
-      "textPlaceholder": "Tambahkan label",
+      "dragHint": "Seret di grafik untuk membidik",
       "at": {
         "open": "Pembukaan {{when}}",
         "high": "Tertinggi {{when}}",
         "low": "Terendah {{when}}",
         "close": "Penutupan {{when}}"
       },
-      "toolStep": "{{tool}}, titik {{current}} dari {{total}}"
+      "toolStep": "{{tool}}, titik {{current}} dari {{total}}",
+      "setLast": "Pasang titik terakhir",
+      "finish": "Selesaikan",
+      "back": "Kembali",
+      "openStep": "{{tool}}, titik {{current}}",
+      "byHand": "Gambar dengan jari Anda",
+      "keep": "Pertahankan",
+      "alert": "Alert",
+      "copy": "Salin",
+      "usedLast": "Terakhir dipakai"
     },
     "settings": {
       "accountsHeader": "Akun & koneksi",
@@ -7887,6 +8015,7 @@
   "nftCollections": {
     "searchPlaceholder": "Cari koleksi",
     "countMetric_one": "{{count}} koleksi",
+    "countMetric_other": "{{count}} koleksi",
     "loadingLabel": "Membaca peringkat koleksi",
     "verified": "Koleksi terverifikasi",
     "emptyTitle": "Tidak ada koleksi",
@@ -7902,7 +8031,6 @@
       "listed": "Terdaftar",
       "holders": "Pemegang"
     },
-    "countMetric_other": "{{count}} koleksi",
     "asCards": "Tampilkan sebagai kartu",
     "asTable": "Tampilkan sebagai tabel",
     "salesToday_one": "{{value}} penjualan hari ini",

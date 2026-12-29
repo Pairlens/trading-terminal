@@ -1025,6 +1025,10 @@
     "sourceNote": "Każda kompilacja ma dostępne źródła i jest podpisana.",
     "releaseNotes": "Informacje o wydaniu",
     "benefits": {
+      "web": {
+        "title": "Dowolna strona obok wykresu",
+        "detail": "Czytaj X, przewijaj Reddita albo włącz analizę na YouTube, nie spuszczając ceny z oczu."
+      },
       "venues": {
         "title": "Każda giełda",
         "detail": "Wszystkie {{total}} konektorów. {{venues}} nie pozwalają przeglądarce odczytać cen, więc działają tylko tutaj."
@@ -1048,10 +1052,6 @@
       "keychain": {
         "title": "Klucze w magazynie systemu",
         "detail": "Klucze giełdowe zostają w magazynie systemowym, nigdy w przeglądarce ani na naszych serwerach."
-      },
-      "web": {
-        "title": "Dowolna strona obok wykresu",
-        "detail": "Czytaj X, przewijaj Reddita albo włącz analizę na YouTube, nie spuszczając ceny z oczu."
       }
     },
     "nudge": {
@@ -1528,83 +1528,177 @@
       "deleteDrawing": "Usuń rysunek"
     },
     "drawing": {
-      "selectPan": "Zaznacz / Przesuń",
+      "selectPan": "Wskaźnik",
       "trendLine": "Linia trendu",
       "ray": "Promień",
       "extendedLine": "Linia rozszerzona",
-      "abcdPattern": "Formacja ABCD",
-      "anchoredVwap": "Zakotwiczone VWAP",
-      "arrow": "Strzałka",
+      "infoLine": "Linia informacyjna",
+      "trendAngle": "Kąt trendu",
       "horizontalLine": "Linia pozioma",
+      "horizontalRay": "Promień poziomy",
       "verticalLine": "Linia pionowa",
+      "crossLine": "Linia krzyżowa",
+      "channel": "Kanał równoległy",
+      "pitchfork": "Widły Andrewsa",
+      "fibChannel": "Kanał Fibonacciego",
+      "fibonacci": "Zniesienie Fibonacciego",
+      "fibExtension": "Rozszerzenie Fibonacciego",
+      "fibTimeZone": "Strefy czasowe Fibonacciego",
+      "fibWedge": "Klin Fibonacciego",
+      "gannFan": "Wachlarz Ganna",
+      "gannBox": "Skrzynka Ganna",
+      "abcdPattern": "Formacja ABCD",
+      "xabcdPattern": "Formacja XABCD",
+      "headShoulders": "Głowa i ramiona",
+      "trianglePattern": "Formacja trójkąta",
+      "elliottWave": "Fala Elliotta",
       "rectangle": "Prostokąt",
+      "rotatedRectangle": "Obrócony prostokąt",
+      "circle": "Okrąg",
       "ellipse": "Elipsa",
       "triangle": "Trójkąt",
-      "trianglePattern": "Formacja trójkąta",
       "diamond": "Romb",
       "star": "Gwiazda",
       "hexagon": "Sześciokąt",
-      "measure": "Miarka",
-      "fibonacci": "Fibonacci",
-      "circle": "Okrąg",
-      "text": "Tekst",
-      "headShoulders": "Głowa i ramiona",
-      "horizontalRay": "Promień poziomy",
-      "crossLine": "Linia krzyżowa",
-      "infoLine": "Linia informacyjna",
-      "trendAngle": "Kąt trendu",
-      "longPosition": "Pozycja długa",
-      "shortPosition": "Pozycja krótka",
-      "dateRange": "Zakres dat",
-      "callout": "Dymek",
-      "channel": "Kanał równoległy",
-      "pitchfork": "Widły Andrewsa",
+      "arc": "Łuk",
       "polyline": "Linia łamana",
-      "fibExtension": "Rozszerzenie Fibonacciego",
-      "fibChannel": "Kanał Fibonacciego",
-      "forecast": "Prognoza",
-      "xabcdPattern": "Formacja XABCD",
+      "text": "Tekst",
+      "callout": "Dymek",
+      "arrow": "Strzałka",
       "brush": "Pędzel",
       "highlighter": "Zakreślacz",
-      "arc": "Łuk",
-      "rotatedRectangle": "Obrócony prostokąt",
-      "gannFan": "Wachlarz Ganna",
-      "gannBox": "Skrzynka Ganna",
-      "fibTimeZone": "Strefa czasowa Fibonacciego",
-      "fibWedge": "Klin Fibonacciego",
-      "elliottWave": "Fala Elliotta",
+      "longPosition": "Pozycja długa",
+      "shortPosition": "Pozycja krótka",
+      "forecast": "Prognoza",
+      "anchoredVwap": "Zakotwiczone VWAP",
+      "measure": "Miarka",
+      "dateRange": "Zakres dat",
       "priceDateRange": "Zakres ceny i daty",
-      "clearAll": "Wyczyść wszystkie rysunki i wskaźniki",
-      "clearMenu": "Wyczyść…",
-      "clearDrawings": "Wyczyść rysunki",
-      "clearIndicators": "Wyczyść wskaźniki",
-      "stickyEnabled": "Narzędzia przyklejone włączone",
-      "singleUseEnabled": "Narzędzia jednorazowe włączone",
-      "stickyTools": "Narzędzia przyklejone (ciągłe rysowanie)",
-      "singleUseTools": "Narzędzia jednorazowe",
+      "families": {
+        "lines": "Linie",
+        "channels": "Kanały",
+        "levels": "Fibonacci i Gann",
+        "patterns": "Formacje",
+        "shapes": "Kształty",
+        "notes": "Notatki",
+        "plan": "Zaplanuj transakcję",
+        "measure": "Zmierz"
+      },
+      "short": {
+        "fibChannel": "Fibonacci",
+        "fibonacci": "Zniesienie",
+        "fibExtension": "Rozszerzenie",
+        "fibTimeZone": "Strefy czasowe",
+        "fibWedge": "Klin",
+        "abcdPattern": "ABCD",
+        "xabcdPattern": "XABCD",
+        "headShoulders": "RGR",
+        "trianglePattern": "Trójkąt",
+        "rotatedRectangle": "Obrócony",
+        "longPosition": "Long",
+        "shortPosition": "Short",
+        "anchoredVwap": "VWAP",
+        "priceDateRange": "Data i cena"
+      },
+      "how": {
+        "idle": "Wskaż narzędzie, a zobaczysz je na swoich świecach.",
+        "one": "Jedno kliknięcie.",
+        "two": "Kliknij, przesuń, kliknij. Albo przeciągnij.",
+        "more": "Kliknij każdy z {{points}} punktów.",
+        "openEnded": "Klikaj kolejne punkty. Enter albo ostatni punkt jeszcze raz kończy.",
+        "byHand": "Naciśnij i rysuj. Magnes się nie wtrąca.",
+        "text": "Kliknij i pisz prosto na wykresie.",
+        "callout": "Kliknij miejsce, kliknij, gdzie mają być słowa, i pisz."
+      },
+      "placing": {
+        "draw": "Naciśnij i rysuj",
+        "point": "Punkt {{number}}",
+        "pointOf": "Punkt {{number}} z {{points}}",
+        "pointOrEnd": "Punkt {{number}}, Enter kończy",
+        "one": "Kliknij, aby umieścić",
+        "write": "Kliknij i pisz",
+        "straight": "Prosto",
+        "open": "Otwarcie",
+        "high": "Maks.",
+        "low": "Min.",
+        "close": "Zamknięcie",
+        "escape": "Esc, gdy skończysz"
+      },
+      "yourWords": "Twoje słowa",
+      "typeHere": "Pisz tutaj",
+      "nameIt": "Nazwij",
+      "magnet": "Magnes",
+      "magnetHint": "Magnes: punkty trafiają w otwarcie, maksimum, minimum lub zamknięcie",
+      "keep": "Zatrzymaj narzędzie",
+      "keepOn": "Przypięte: narzędzie zostaje w ręce, aż naciśniesz Esc",
+      "keepOff": "Zatrzymaj narzędzie w ręce po narysowaniu",
+      "bar": {
+        "color": "Kolor",
+        "useColor": "Kolor {{number}}",
+        "weight": "Grubość linii",
+        "lineStyle": "Styl linii",
+        "solid": "Ciągła",
+        "dashed": "Kreskowana",
+        "dotted": "Kropkowana",
+        "extend": "Przedłuż",
+        "reach": {
+          "none": "Kończy się na obu punktach",
+          "right": "Biegnie dalej w prawo",
+          "both": "Biegnie dalej w obie strony"
+        },
+        "levels": "Poziomy",
+        "toTheEdge": "Aż do krawędzi",
+        "words": "Słowa",
+        "changeWords": "Zmień słowa",
+        "name": "Nazwa",
+        "rename": "Zmień nazwę",
+        "giveName": "Nadaj nazwę",
+        "fillTicket": "Wypełnij zlecenie",
+        "alertOn": "Alert jest włączony",
+        "alertOff": "Daj znać, gdy cena tu dotrze",
+        "duplicate": "Duplikuj",
+        "lock": "Zablokuj",
+        "unlock": "Odblokuj",
+        "delete": "Usuń"
+      },
+      "list": {
+        "title": "Rysunki",
+        "open": "Rysunki na tym wykresie",
+        "close": "Zamknij rysunki",
+        "empty": "Na tym wykresie nic jeszcze nie narysowano.",
+        "candles": "Świece",
+        "candlesHint": "Świece. Rysunki poniżej tego wiersza leżą za nimi.",
+        "hide": "Ukryj",
+        "show": "Pokaż",
+        "hideAll": "Ukryj wszystkie",
+        "showAll": "Pokaż wszystkie",
+        "clearAll": "Wyczyść wszystkie",
+        "cleared": "Usunięto wszystkie rysunki",
+        "byAssistant": "Od asystenta",
+        "byHand": "Narysowane ręcznie",
+        "at": "Na {{price}}",
+        "since": "Od {{time}}",
+        "between": "Od {{from}} do {{to}}",
+        "position": "{{ratio}} do 1, od {{price}}",
+        "edit": "Kolory i linie"
+      },
+      "words": {
+        "target": "Cel",
+        "stop": "Stop",
+        "ratio": "{{ratio}} do 1",
+        "after": "po {{span}}",
+        "by": "do {{time}}",
+        "vwapSince": "VWAP od {{time}}",
+        "neckline": "Linia szyi"
+      },
       "undo": "Cofnij",
       "redo": "Ponów",
       "addToFavorites": "Dodaj do ulubionych",
       "removeFromFavorites": "Usuń z ulubionych",
-      "recentTools": "Ostatnie narzędzia",
-      "noRecentTools": "Nie użyto jeszcze żadnego narzędzia",
-      "categories": {
-        "lines": "Linie",
-        "shapes": "Kształty",
-        "annotations": "Adnotacje",
-        "fibonacci": "Fibonacci",
-        "gann": "Gann",
-        "measure": "Miarka",
-        "patterns": "Formacje",
-        "projection": "Projekcja",
-        "channels": "Kanały"
-      },
-      "properties": {
-        "color": "Kolor",
-        "delete": "Usuń",
-        "lineWidth": "Grubość linii",
-        "lock": "Zablokuj",
-        "unlock": "Odblokuj"
+      "bell": {
+        "on": "Damy znać, gdy cena dotrze do tej linii",
+        "onLevels": "Damy znać, gdy cena dotrze do jednego z poziomów",
+        "off": "Alert usunięty"
       }
     },
     "toolbar": {
@@ -1682,6 +1776,13 @@
       "1w": "1 tydzień",
       "1M": "1 miesiąc"
     },
+    "value": {
+      "label": "Cena lub kapitalizacja",
+      "price": "Cena",
+      "marketCap": "Kapitalizacja",
+      "short": "Kap.",
+      "hint": "Cena razy dzisiejsza podaż. Dalej wstecz to szacunek, bo podaż mogła się od tego czasu zmienić."
+    },
     "chartTypes": {
       "candles": "Świece",
       "heikinAshi": "Heikin-Ashi",
@@ -1710,11 +1811,6 @@
       "logarithmic": "Logarytmiczna",
       "percentage": "Procentowa",
       "indexedTo100": "Indeksowana do 100"
-    },
-    "textDialog": {
-      "editText": "Edytuj tekst",
-      "textContent": "Treść tekstu",
-      "enterText": "Wpisz tekst..."
     },
     "alerts": {
       "created": "Alert ustawiony: {{pair}} {{direction}} {{price}}",
@@ -1747,14 +1843,7 @@
       "exit": "Zakończ powtórkę"
     },
     "fullscreenTitle": "Wykres pełnoekranowy",
-    "fullscreenHint": "Wykres w trybie pełnoekranowym. Naciśnij Escape, aby wyjść.",
-    "value": {
-      "label": "Cena lub kapitalizacja",
-      "price": "Cena",
-      "marketCap": "Kapitalizacja",
-      "short": "Kap.",
-      "hint": "Cena razy dzisiejsza podaż. Dalej wstecz to szacunek, bo podaż mogła się od tego czasu zmienić."
-    }
+    "fullscreenHint": "Wykres w trybie pełnoekranowym. Naciśnij Escape, aby wyjść."
   },
   "botsPage": {
     "loading": "Ładowanie botów…",
@@ -2498,6 +2587,10 @@
     "newPage": "Nowa strona",
     "openNew": "Otwórz kolejną stronę",
     "sentence": "<site/> <quiet>o</quiet> <subject/>",
+    "key": {
+      "note": "Klucze bezpieczeństwa i passkeye nie działają w tym panelu. Google może zamiast tego podać kod: pobierz go w przeglądarce, w której masz otwartą sesję, a tutaj wybierz inny sposób logowania.",
+      "code": "Pobierz kod"
+    },
     "followTheChart": "Podążaj za wykresem",
     "followsTheChart": "Podąża za wykresem",
     "stayOn": "Zostań przy {{name}}",
@@ -2572,11 +2665,7 @@
     "fileSaved": "{{name}} jest w pobranych plikach",
     "fileNotSaved": "Nie udało się pobrać {{name}}",
     "desktopOnlyTitle": "Panel Web wymaga aplikacji na komputer",
-    "desktopOnlyDescription": "X, Reddit, YouTube albo dowolna inna strona, tuż obok twojego wykresu. Strony nie otwierają się wewnątrz karty przeglądarki, dlatego ten panel działa w aplikacji.",
-    "key": {
-      "note": "Klucze bezpieczeństwa i passkeye nie działają w tym panelu. Google może zamiast tego podać kod: pobierz go w przeglądarce, w której masz otwartą sesję, a tutaj wybierz inny sposób logowania.",
-      "code": "Pobierz kod"
-    }
+    "desktopOnlyDescription": "X, Reddit, YouTube albo dowolna inna strona, tuż obok twojego wykresu. Strony nie otwierają się wewnątrz karty przeglądarki, dlatego ten panel działa w aplikacji."
   },
   "intelligence": {
     "analyzing": "Analizowanie rynku…",
@@ -2635,6 +2724,13 @@
     "marketDepth": "Głębokość rynku",
     "pairInfo": "Informacje o parze",
     "multiPrice": "Porównanie cen",
+    "timeframes": "Interwały",
+    "bigTrades": "Duże transakcje",
+    "seasonality": "Sezonowość",
+    "correlation": "Idą razem",
+    "priceAlerts": "Alerty cenowe",
+    "notes": "Notatki",
+    "positionSize": "Wielkość pozycji",
     "social": "Społeczność",
     "risk": "Ryzyko",
     "symbolNews": "Wiadomości o symbolu",
@@ -2654,6 +2750,7 @@
     "fundingMatrix": "Macierz finansowania",
     "basisMonitor": "Monitor bazy",
     "openInterest": "Otwarte pozycje",
+    "expectedMove": "Oczekiwany ruch",
     "fundingExtremes": "Ekstrema finansowania",
     "fundingBelt": "Pasek finansowania",
     "liquidationMap": "Mapa likwidacji",
@@ -2712,15 +2809,7 @@
     "memeLegendary": "Legendarne",
     "memeTokenStats": "Statystyki tokena",
     "memeFlow": "Przepływ kup./sprz.",
-    "memeSafety": "Bezpieczeństwo tokena",
-    "timeframes": "Interwały",
-    "bigTrades": "Duże transakcje",
-    "seasonality": "Sezonowość",
-    "correlation": "Idą razem",
-    "priceAlerts": "Alerty cenowe",
-    "notes": "Notatki",
-    "positionSize": "Wielkość pozycji",
-    "expectedMove": "Oczekiwany ruch"
+    "memeSafety": "Bezpieczeństwo tokena"
   },
   "paneDescriptions": {
     "markets": "Przeglądaj wszystkie dostępne pary handlowe na giełdach",
@@ -2739,6 +2828,13 @@
     "marketDepth": "Skumulowany wykres głębokości rynku dla aktywnej pary",
     "pairInfo": "Czym jest ta moneta lub firma: opis, wielkość, wiek i linki",
     "multiPrice": "Ta sama para wyceniana jednocześnie na wszystkich giełdach, posortowana pod najlepsze wykonanie",
+    "timeframes": "Rośnie czy spada? Trend i RSI na sześciu interwałach naraz, od 5 minut do tygodnia",
+    "bigTrades": "Tylko transakcje duże jak na tę parę, z najaktywniejszych giełd naraz, i po której są stronie",
+    "seasonality": "Co zwykle robi ten miesiąc, ten dzień tygodnia albo ta godzina, liczone rok po roku",
+    "correlation": "Czy monety, które masz lub obserwujesz, to kilka zakładów, czy ten sam, z ostatnich 30 dni",
+    "priceAlerts": "Alerty tej pary, każdy w swojej odległości od ceny. Dodaj nowy, wpisując liczbę",
+    "notes": "Zapisz, co myślisz o parze, i zobacz, co cena zrobiła potem",
+    "positionSize": "Powiedz, ile możesz stracić, przeciągnij stop i zobacz, ile kupić",
     "social": "Nastroje społeczne i aktywność społeczności dla pary",
     "risk": "Metryki ryzyka portfela i konfiguracja zabezpieczeń",
     "symbolNews": "Wiadomości i analiza nastrojów dla aktywnej pary handlowej",
@@ -2757,6 +2853,7 @@
     "fundingMatrix": "Finansowanie dla każdego kontraktu wieczystego na każdej podłączonej giełdzie, w jednej tabeli, którą możesz sortować według dowolnej kolumny",
     "basisMonitor": "Kontrakt wieczysty względem spotu w punktach bazowych i w ujęciu rocznym, więc koszt utrzymania pozycji czyta się jak rentowność, a nie lukę",
     "openInterest": "Otwarte kontrakty dla każdego instrumentu, ze zmianą w ciągu 24h, więc zatłoczenie rynku widać, zanim zrobi to cena",
+    "expectedMove": "Jak daleko cena może dojść do danego dnia, według tego, ile płaci się za opcje na Deribit",
     "fundingExtremes": "Najdroższy i najtańszy carry, każda stawka uszeregowana względem 30-dniowego zakresu finansowania tego kontraktu",
     "fundingBelt": "Odliczanie do następnej wypłaty finansowania, aktualna i przewidywana stopa oraz to, ile płaci lub zarabia Twoja pozycja",
     "liquidationMap": "Mapa cieplna czasu i ceny tego, co giełda faktycznie zlikwidowała, malowana za świecami kontraktu, z twoimi własnymi cenami likwidacji na wierzchu",
@@ -2815,15 +2912,7 @@
     "memeLegendary": "Memecoiny o dużej kapitalizacji ze wszystkich łańcuchów, uszeregowane według kapitalizacji.",
     "memeTokenStats": "Kapitalizacja, FDV, płynność, holderzy i postęp krzywej bondingu aktywnego tokena.",
     "memeFlow": "Kupna przeciw sprzedażom na czterech horyzontach, wraz ze zmianą ceny i wolumenem za każdym z nich.",
-    "memeSafety": "Prawo mintowania i zamrażania, koncentracja holderów oraz historia deployera.",
-    "timeframes": "Rośnie czy spada? Trend i RSI na sześciu interwałach naraz, od 5 minut do tygodnia",
-    "bigTrades": "Tylko transakcje duże jak na tę parę, z najaktywniejszych giełd naraz, i po której są stronie",
-    "seasonality": "Co zwykle robi ten miesiąc, ten dzień tygodnia albo ta godzina, liczone rok po roku",
-    "correlation": "Czy monety, które masz lub obserwujesz, to kilka zakładów, czy ten sam, z ostatnich 30 dni",
-    "priceAlerts": "Alerty tej pary, każdy w swojej odległości od ceny. Dodaj nowy, wpisując liczbę",
-    "notes": "Zapisz, co myślisz o parze, i zobacz, co cena zrobiła potem",
-    "positionSize": "Powiedz, ile możesz stracić, przeciągnij stop i zobacz, ile kupić",
-    "expectedMove": "Jak daleko cena może dojść do danego dnia, według tego, ile płaci się za opcje na Deribit"
+    "memeSafety": "Prawo mintowania i zamrażania, koncentracja holderów oraz historia deployera."
   },
   "venueLadder": {
     "emptyTitle": "Brak giełdy do porównania",
@@ -3207,7 +3296,6 @@
         "cheaper": "{{percent}} taniej",
         "listed": "Notowana {{when}}",
         "poolOn": "{{place}} na {{chain}}",
-        "fdv": "{{value}} FDV",
         "noSales": "Nikt jeszcze nie sprzedał",
         "noSalesBody_one": "{{count}} zakup i ani jednej sprzedaży. Być może nikt nie może sprzedać.",
         "noSalesBody_few": "{{count}} zakupy i ani jednej sprzedaży. Być może nikt nie może sprzedać.",
@@ -3217,7 +3305,8 @@
         "open": "Jest komu sprzedać",
         "costToLeave": "Sprzedaż za {{amount}} straciłaby około {{percent}}",
         "inThePool": "W puli",
-        "buysAndSells": "Kupna i sprzedaże w 24h"
+        "buysAndSells": "Kupna i sprzedaże w 24h",
+        "fdv": "{{value}} FDV"
       }
     }
   },
@@ -3785,6 +3874,10 @@
         "title": "Likwidacje Coinglass",
         "description": "Rzeczywiste likwidacje z twojego własnego klucza Coinglass, dla giełd kontraktów wieczystych, których Pairlens nie zbiera samodzielnie. Siedem dni historii zamiast trzech. Tylko desktop, bo Coinglass nie wysyła nagłówków CORS, a używany endpoint zaczyna się od planu Standard w Coinglass."
       },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "Co opcje na BTC, ETH, SOL, XRP, HYPE, TRX i AVAX mówią o najbliższych dniach: jak daleko ma się ruszyć cena i ile płaci się za zabezpieczenie. Zasila panel Oczekiwany ruch, czyta publiczne dane i nie wymaga klucza."
+      },
       "helius-rpc-provider": {
         "title": "Helius Solana RPC",
         "description": "Węzeł Solany, przez który przechodzi każdy odczyt i każda wysyłka: salda, pozycje płynności, wysyłanie swapów. Dodaj własny klucz Helius, aby mieć niezawodny endpoint; bez klucza używany jest publiczny RPC, który bez ostrzeżenia odrzuca ruch."
@@ -3892,10 +3985,6 @@
       "local-inference": {
         "title": "Model lokalny lub własny",
         "description": "Model działający na Twoim komputerze (Ollama, LM Studio) albo dowolny serwer zgodny z OpenAI. Nic nie opuszcza urządzenia, chyba że podany adres wskazuje gdzie indziej."
-      },
-      "deribit-options-provider": {
-        "title": "Deribit Options",
-        "description": "Co opcje na BTC, ETH, SOL, XRP, HYPE, TRX i AVAX mówią o najbliższych dniach: jak daleko ma się ruszyć cena i ile płaci się za zabezpieczenie. Zasila panel Oczekiwany ruch, czyta publiczne dane i nie wymaga klucza."
       }
     },
     "families": {
@@ -4436,6 +4525,20 @@
       "riskOfCap": "{{used}}% z limitu {{cap}}%",
       "leftAfter": "Zostanie po tym",
       "stoppedTitle": "Zatrzymane przez twój własny limit.",
+      "takeProfit": "Take profit",
+      "stopLoss": "Stop loss",
+      "entry": "Wejście",
+      "atTarget": "Na celu",
+      "atStop": "Na stopie",
+      "exitsNotHereTitle": "Tutaj nie ze zleceniem z limitem.",
+      "exitsNotHere": "Na {{venue}} take profit i stop loss mogą towarzyszyć tylko zleceniu po cenie rynkowej.",
+      "buyAtMarket": "Kup po cenie rynkowej",
+      "sellAtMarket": "Sprzedaj po cenie rynkowej",
+      "leaveExitsOut": "Pomiń je",
+      "leaveOut": "Pomiń",
+      "exitAbove": "{{exit}} musi być powyżej ceny zlecenia.",
+      "exitBelow": "{{exit}} musi być poniżej ceny zlecenia.",
+      "stopRoom": "Na {{venue}} stop loss realizuje się do 5% poza swoją ceną. Jeśli rynek ruszy szybciej, zlecenie czeka w tym miejscu.",
       "lowerTo": "Zmniejsz do {{amount}}",
       "riskSettings": "Zarządzanie ryzykiem",
       "largePosition": "Duża pozycja: {{ratioPct}}% portfela (maks. {{maxPositionSize}}%)",
@@ -4784,6 +4887,7 @@
       "removeMeans_few": "Nikt nowy go nie skopiuje. {{count}} zrobione już kopie działają dalej.",
       "removeMeans_many": "Nikt nowy go nie skopiuje. {{count}} zrobionych już kopii działa dalej.",
       "removeMeans_other": "Nikt nowy go nie skopiuje. {{count}} zrobionych już kopii działa dalej.",
+      "removeMeans_zero": "Nikt go jeszcze nie skopiował.",
       "removeYes": "Usuń",
       "keep": "Zostaw",
       "looksLike": "Tak to wygląda w sklepie.",
@@ -4810,8 +4914,7 @@
       "sharedByToo_other": "Udostępnia: {{name}}, przy tym i przy {{count}} innych twoich.",
       "changeName": "Zmień nazwę",
       "choose": "Wybierz…",
-      "makeOne": "Skopiuj któryś ze sklepu albo zapisz własny, a pojawi się tutaj.",
-      "removeMeans_zero": "Nikt go jeszcze nie skopiował."
+      "makeOne": "Skopiuj któryś ze sklepu albo zapisz własny, a pojawi się tutaj."
     },
     "anyTrader": "Dowolny trader",
     "communitySub": "Udostępnione przez innych traderów",
@@ -5289,7 +5392,12 @@
     },
     "stepTypes": {
       "price-alert": {
-        "label": "Alert cenowy"
+        "label": "Alert cenowy",
+        "fields": {
+          "direction": {
+            "options": {}
+          }
+        }
       },
       "order-executed": {
         "label": "Zlecenie zrealizowane",
@@ -5342,6 +5450,9 @@
       },
       "percent-move": {
         "label": "Ruch ceny"
+      },
+      "line-touch": {
+        "label": "Linia na wykresie"
       }
     },
     "messages": {
@@ -5372,7 +5483,14 @@
         "up": "{{pair}} rośnie o {{percent}}% w {{window}}",
         "down": "{{pair}} spada o {{percent}}% w {{window}}"
       },
-      "priceNow": "Cena wynosi teraz {{price}}."
+      "priceNow": "Cena wynosi teraz {{price}}.",
+      "lineTouch": {
+        "named": "{{pair}}: cena dotarła do „{{name}}”",
+        "price": "{{pair}}: cena dotarła do {{price}}",
+        "level": "{{pair}}: cena dotarła do poziomu {{level}} Twojego Fibonacciego",
+        "channel": "{{pair}}: cena dotarła do krawędzi Twojego kanału",
+        "line": "{{pair}}: cena dotarła do narysowanej linii"
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5471,7 +5589,9 @@
       "address": "Adres",
       "method": "Metoda",
       "withMessage": "Wyślij dane zdarzenia",
-      "noSound": "bez dźwięku"
+      "noSound": "bez dźwięku",
+      "lineNote": "Przesuń ją na wykresie, a alert pójdzie za nią.",
+      "lineGone": "Tej linii nie ma już na wykresie."
     },
     "testTitle": "Test: {{title}}",
     "write": {
@@ -5554,7 +5674,12 @@
       "silence": "Wycisz tutaj",
       "unsilence": "Wyłącz wyciszenie tutaj",
       "stopWatching": "Przestań obserwować",
-      "deleteBody": "Od razu przestaje obserwować i nie da się tego cofnąć."
+      "deleteBody": "Od razu przestaje obserwować i nie da się tego cofnąć.",
+      "reachesNamed": "Dotrze do „{{name}}”",
+      "reachesPrice": "Dotrze do {{price}}",
+      "reachesLevel": "Dotrze do poziomu Fibonacciego",
+      "reachesChannel": "Dotrze do krawędzi kanału",
+      "reachesLine": "Dotrze do narysowanej linii"
     },
     "errors": {
       "blocked": "Powiadomienia systemowe są zablokowane. Zezwól na nie dla Pairlens i spróbuj ponownie.",
@@ -6679,6 +6804,10 @@
         "label": "Likwidacje",
         "description": "Gdzie pozycje zamknięto przymusowo"
       },
+      "options": {
+        "label": "Opcje",
+        "description": "Jak dużego ruchu monety oczekują opcje"
+      },
       "bridge": {
         "label": "Wyceny bridge",
         "description": "Ile kosztuje przenoszenie tokenów między sieciami"
@@ -6690,10 +6819,6 @@
       "launchpad": {
         "label": "Tokeny z launchpadów",
         "description": "Nowe tokeny i ile im brakuje do graduacji"
-      },
-      "options": {
-        "label": "Opcje",
-        "description": "Jak dużego ruchu monety oczekują opcje"
       }
     },
     "domains": {
@@ -6998,16 +7123,12 @@
       "pinned": "Przypięte",
       "moreLongPress": "Więcej · przytrzymaj, aby przypiąć",
       "drawingTools": "Narzędzia rysowania",
-      "clearConfirm": "Wyczyścić wszystkie rysunki na tym wykresie?",
       "crosshairMode": "Celownik: {{mode}}",
       "indicatorsActive_one": "Wskaźniki, {{count}} aktywny",
       "indicatorsActive_few": "Wskaźniki, {{count}} aktywne",
       "indicatorsActive_many": "Wskaźniki, {{count}} aktywnych",
       "indicatorsActive_other": "Wskaźniki, {{count}} aktywnych",
-      "sections": {
-        "channelsFib": "Kanały i Fibonacci",
-        "annotate": "Adnotacje"
-      },
+      "drawingsOnChart": "Rysunki na tym wykresie: {{count}}",
       "inspect": {
         "label": "Szczegóły świecy",
         "close": "Ukryj celownik",
@@ -7026,16 +7147,23 @@
       "setPoint": "Ustaw punkt",
       "cancel": "Anuluj",
       "done": "Gotowe",
-      "dragHint": "Przeciągnij na miejsce",
-      "textLabel": "Tekst etykiety",
-      "textPlaceholder": "Dodaj etykietę",
+      "dragHint": "Przeciągaj po wykresie, aby celować",
       "at": {
         "open": "Otwarcie {{when}}",
         "high": "Maksimum {{when}}",
         "low": "Minimum {{when}}",
         "close": "Zamknięcie {{when}}"
       },
-      "toolStep": "{{tool}}, punkt {{current}} z {{total}}"
+      "toolStep": "{{tool}}, punkt {{current}} z {{total}}",
+      "setLast": "Ustaw ostatni punkt",
+      "finish": "Zakończ",
+      "back": "Wstecz",
+      "openStep": "{{tool}}, punkt {{current}}",
+      "byHand": "Rysuj palcem",
+      "keep": "Zatrzymaj",
+      "alert": "Alert",
+      "copy": "Kopiuj",
+      "usedLast": "Ostatnio używane"
     },
     "settings": {
       "accountsHeader": "Konta i połączenia",
@@ -8115,6 +8243,7 @@
     "countMetric_one": "{{count}} kolekcja",
     "countMetric_few": "{{count}} kolekcje",
     "countMetric_many": "{{count}} kolekcji",
+    "countMetric_other": "{{count}} kolekcji",
     "loadingLabel": "Odczytywanie rankingu kolekcji",
     "verified": "Zweryfikowana kolekcja",
     "emptyTitle": "Brak kolekcji",
@@ -8130,7 +8259,6 @@
       "listed": "Wystawione",
       "holders": "Posiadacze"
     },
-    "countMetric_other": "{{count}} kolekcji",
     "asCards": "Pokaż jako karty",
     "asTable": "Pokaż jako tabelę",
     "salesToday_one": "{{value}} sprzedaż dzisiaj",

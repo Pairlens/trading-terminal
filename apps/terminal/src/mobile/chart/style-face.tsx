@@ -47,6 +47,7 @@ import {
   ownSettingOf,
   reachOf,
   reachPatch,
+  reachesTheEdge,
   toggleLevel,
 } from '@/lib/drawings/style-of'
 import { toolOfDrawing } from '@/lib/drawings/tools'
@@ -115,7 +116,7 @@ export function StyleFace({
       const all = [...new Set([...DEFAULT_LEVELS, ...shown])].sort(
         (a, b) => a - b,
       )
-      const goesOn = drawing.extend === 'right' || drawing.extend === 'both'
+      const goesOn = reachesTheEdge(drawing)
       return (
         <div className="pl-draw-levels">
           {all.map((level) => (

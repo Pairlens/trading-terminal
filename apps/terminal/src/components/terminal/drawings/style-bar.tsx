@@ -39,6 +39,7 @@ import {
   levelsOf,
   ownSettingOf,
   reachPatch,
+  reachesTheEdge,
   toggleLevel,
 } from '@/lib/drawings/style-of'
 import { toolOfDrawing } from '@/lib/drawings/tools'
@@ -208,10 +209,7 @@ export function StyleBar({
                   }
                   onReach={() =>
                     patch({
-                      extend:
-                        drawing.extend === 'right' || drawing.extend === 'both'
-                          ? 'none'
-                          : 'right',
+                      extend: reachesTheEdge(drawing) ? 'none' : 'right',
                     })
                   }
                 />

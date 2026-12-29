@@ -1015,6 +1015,10 @@
     "sourceNote": "Her sürüm kaynağı açık ve imzalıdır.",
     "releaseNotes": "Sürüm notları",
     "benefits": {
+      "web": {
+        "title": "Grafiğinin yanında istediğin site",
+        "detail": "Gözünü fiyattan ayırmadan X oku, Reddit’te gezin ya da YouTube’da bir analiz izle."
+      },
       "venues": {
         "title": "Her borsa",
         "detail": "{{total}} bağlayıcının tamamı. {{venues}} bir tarayıcının fiyatlarını okumasına izin vermez, bu yüzden yalnızca burada çalışır."
@@ -1038,10 +1042,6 @@
       "keychain": {
         "title": "Anahtarlar sistem kasanızda",
         "detail": "Borsa anahtarları sistem anahtar zincirinde kalır, tarayıcı deposunda ya da sunucularımızda asla."
-      },
-      "web": {
-        "title": "Grafiğinin yanında istediğin site",
-        "detail": "Gözünü fiyattan ayırmadan X oku, Reddit’te gezin ya da YouTube’da bir analiz izle."
       }
     },
     "nudge": {
@@ -1512,83 +1512,177 @@
       "deleteDrawing": "Çizimi Sil"
     },
     "drawing": {
-      "selectPan": "Seç / Kaydır",
-      "trendLine": "Trend Çizgisi",
+      "selectPan": "İşaretçi",
+      "trendLine": "Trend çizgisi",
       "ray": "Işın",
-      "extendedLine": "Uzatılmış Çizgi",
-      "abcdPattern": "ABCD Deseni",
-      "anchoredVwap": "Sabitlenmiş VWAP",
-      "arrow": "Ok",
-      "horizontalLine": "Yatay Çizgi",
-      "verticalLine": "Dikey Çizgi",
+      "extendedLine": "Uzatılmış çizgi",
+      "infoLine": "Bilgi çizgisi",
+      "trendAngle": "Trend açısı",
+      "horizontalLine": "Yatay çizgi",
+      "horizontalRay": "Yatay ışın",
+      "verticalLine": "Dikey çizgi",
+      "crossLine": "Çapraz çizgi",
+      "channel": "Paralel kanal",
+      "pitchfork": "Çatal",
+      "fibChannel": "Fibonacci kanalı",
+      "fibonacci": "Fibonacci düzeltmesi",
+      "fibExtension": "Fibonacci uzantısı",
+      "fibTimeZone": "Fibonacci zaman dilimleri",
+      "fibWedge": "Fibonacci kaması",
+      "gannFan": "Gann yelpazesi",
+      "gannBox": "Gann kutusu",
+      "abcdPattern": "ABCD formasyonu",
+      "xabcdPattern": "XABCD formasyonu",
+      "headShoulders": "Omuz baş omuz",
+      "trianglePattern": "Üçgen formasyonu",
+      "elliottWave": "Elliott dalgası",
       "rectangle": "Dikdörtgen",
+      "rotatedRectangle": "Döndürülmüş dikdörtgen",
+      "circle": "Daire",
       "ellipse": "Elips",
       "triangle": "Üçgen",
-      "trianglePattern": "Üçgen Deseni",
       "diamond": "Elmas",
       "star": "Yıldız",
       "hexagon": "Altıgen",
-      "measure": "Ölç",
-      "fibonacci": "Fibonacci",
-      "circle": "Daire",
+      "arc": "Yay",
+      "polyline": "Çoklu çizgi",
       "text": "Metin",
-      "headShoulders": "Omuz Baş Omuz",
-      "horizontalRay": "Yatay Işın",
-      "crossLine": "Çapraz Çizgi",
-      "infoLine": "Bilgi Çizgisi",
-      "trendAngle": "Trend Açısı",
-      "longPosition": "Uzun Pozisyon",
-      "shortPosition": "Kısa Pozisyon",
-      "dateRange": "Tarih Aralığı",
-      "callout": "Açıklama Balonu",
-      "channel": "Paralel Kanal",
-      "pitchfork": "Çatal",
-      "polyline": "Çoklu Çizgi",
-      "fibExtension": "Fib Uzantısı",
-      "fibChannel": "Fib Kanalı",
-      "forecast": "Tahmin",
-      "xabcdPattern": "XABCD Deseni",
+      "callout": "Açıklama balonu",
+      "arrow": "Ok",
       "brush": "Fırça",
       "highlighter": "Vurgulayıcı",
-      "arc": "Yay",
-      "rotatedRectangle": "Döndürülmüş Dikdörtgen",
-      "gannFan": "Gann Yelpazesi",
-      "gannBox": "Gann Kutusu",
-      "fibTimeZone": "Fib Zaman Dilimi",
-      "fibWedge": "Fib Kama",
-      "elliottWave": "Elliott Dalgası",
-      "priceDateRange": "Fiyat ve Tarih Aralığı",
-      "clearAll": "Tüm çizimleri ve göstergeleri temizle",
-      "clearMenu": "Temizle…",
-      "clearDrawings": "Çizimleri temizle",
-      "clearIndicators": "Göstergeleri temizle",
-      "stickyEnabled": "Yapışkan araçlar etkin",
-      "singleUseEnabled": "Tek kullanımlık araçlar etkin",
-      "stickyTools": "Yapışkan araçlar (sürekli çizim)",
-      "singleUseTools": "Tek kullanımlık araçlar",
+      "longPosition": "Uzun pozisyon",
+      "shortPosition": "Kısa pozisyon",
+      "forecast": "Tahmin",
+      "anchoredVwap": "Sabitlenmiş VWAP",
+      "measure": "Ölç",
+      "dateRange": "Tarih aralığı",
+      "priceDateRange": "Tarih ve fiyat aralığı",
+      "families": {
+        "lines": "Çizgiler",
+        "channels": "Kanallar",
+        "levels": "Fibonacci ve Gann",
+        "patterns": "Formasyonlar",
+        "shapes": "Şekiller",
+        "notes": "Notlar",
+        "plan": "İşlem planla",
+        "measure": "Ölç"
+      },
+      "short": {
+        "fibChannel": "Fibonacci",
+        "fibonacci": "Düzeltme",
+        "fibExtension": "Uzantı",
+        "fibTimeZone": "Zaman dilimleri",
+        "fibWedge": "Kama",
+        "abcdPattern": "ABCD",
+        "xabcdPattern": "XABCD",
+        "headShoulders": "OBO",
+        "trianglePattern": "Üçgen",
+        "rotatedRectangle": "Döndürülmüş",
+        "longPosition": "Uzun",
+        "shortPosition": "Kısa",
+        "anchoredVwap": "VWAP",
+        "priceDateRange": "Tarih ve fiyat"
+      },
+      "how": {
+        "idle": "Bir aracın üzerine gel, mumlarının üzerinde gör.",
+        "one": "Tek tık.",
+        "two": "Tıkla, ilerle, tıkla. Ya da sürükle.",
+        "more": "{{points}} noktanın her birine tıkla.",
+        "openEnded": "Her noktaya tıkla. Enter ya da son noktaya bir daha tıklamak bitirir.",
+        "byHand": "Basılı tut ve çiz. Mıknatıs karışmaz.",
+        "text": "Tıkla, sonra grafiğin üzerine yaz.",
+        "callout": "Yere tıkla, yazının duracağı yere tıkla, yaz."
+      },
+      "placing": {
+        "draw": "Basılı tut ve çiz",
+        "point": "Nokta {{number}}",
+        "pointOf": "Nokta {{number}}/{{points}}",
+        "pointOrEnd": "Nokta {{number}}, Enter bitirir",
+        "one": "Yerleştirmek için tıkla",
+        "write": "Tıkla ve yaz",
+        "straight": "Düz",
+        "open": "Açılış",
+        "high": "Yüksek",
+        "low": "Düşük",
+        "close": "Kapanış",
+        "escape": "Bitince Esc"
+      },
+      "yourWords": "Yazın",
+      "typeHere": "Buraya yaz",
+      "nameIt": "Ad ver",
+      "magnet": "Mıknatıs",
+      "magnetHint": "Mıknatıs: noktalar açılış, en yüksek, en düşük ya da kapanışa oturur",
+      "keep": "Aracı elde tut",
+      "keepOn": "Sabitlendi: araç sen Esc’e basana kadar elinde kalır",
+      "keepOff": "Çizimden sonra aracı elde tut",
+      "bar": {
+        "color": "Renk",
+        "useColor": "Renk {{number}}",
+        "weight": "Çizgi kalınlığı",
+        "lineStyle": "Çizgi stili",
+        "solid": "Düz",
+        "dashed": "Kesik",
+        "dotted": "Noktalı",
+        "extend": "Uzat",
+        "reach": {
+          "none": "İki noktada da durur",
+          "right": "Sağa doğru sürer",
+          "both": "İki yöne de sürer"
+        },
+        "levels": "Seviyeler",
+        "toTheEdge": "Kenara kadar",
+        "words": "Yazı",
+        "changeWords": "Yazıyı değiştir",
+        "name": "Ad",
+        "rename": "Yeniden adlandır",
+        "giveName": "Ad ver",
+        "fillTicket": "İşlem panelini doldur",
+        "alertOn": "Alarm açık",
+        "alertOff": "Fiyat buraya gelince bana haber ver",
+        "duplicate": "Çoğalt",
+        "lock": "Kilitle",
+        "unlock": "Kilidi aç",
+        "delete": "Sil"
+      },
+      "list": {
+        "title": "Çizimler",
+        "open": "Bu grafikteki çizimler",
+        "close": "Çizimleri kapat",
+        "empty": "Bu grafikte henüz çizim yok.",
+        "candles": "Mumlar",
+        "candlesHint": "Mumlar. Bu satırın altındaki çizimler mumların arkasında kalır.",
+        "hide": "Gizle",
+        "show": "Göster",
+        "hideAll": "Tümünü gizle",
+        "showAll": "Tümünü göster",
+        "clearAll": "Tümünü temizle",
+        "cleared": "Tüm çizimler temizlendi",
+        "byAssistant": "Asistan çizdi",
+        "byHand": "Elle çizildi",
+        "at": "{{price}} seviyesinde",
+        "since": "{{time}} tarihinden beri",
+        "between": "{{from}} ile {{to}} arası",
+        "position": "{{ratio}}’e 1, {{price}} fiyatından",
+        "edit": "Renkler ve çizgiler"
+      },
+      "words": {
+        "target": "Hedef",
+        "stop": "Stop",
+        "ratio": "{{ratio}}’e 1",
+        "after": "{{span}} sonra",
+        "by": "{{time}} tarihine kadar",
+        "vwapSince": "VWAP, {{time}} tarihinden beri",
+        "neckline": "Boyun çizgisi"
+      },
       "undo": "Geri al",
       "redo": "Yinele",
       "addToFavorites": "Favorilere ekle",
       "removeFromFavorites": "Favorilerden çıkar",
-      "recentTools": "Son kullanılan araçlar",
-      "noRecentTools": "Henüz araç kullanılmadı",
-      "categories": {
-        "lines": "Çizgiler",
-        "shapes": "Şekiller",
-        "annotations": "Notlar",
-        "fibonacci": "Fibonacci",
-        "gann": "Gann",
-        "measure": "Ölçüm",
-        "patterns": "Desenler",
-        "projection": "Projeksiyon",
-        "channels": "Kanallar"
-      },
-      "properties": {
-        "color": "Renk",
-        "delete": "Sil",
-        "lineWidth": "Çizgi Kalınlığı",
-        "lock": "Kilitle",
-        "unlock": "Kilidi aç"
+      "bell": {
+        "on": "Fiyat bu çizgiye gelince haber vereceğiz",
+        "onLevels": "Fiyat seviyelerden birine gelince haber vereceğiz",
+        "off": "Alarm kaldırıldı"
       }
     },
     "toolbar": {
@@ -1660,6 +1754,13 @@
       "1w": "1 hafta",
       "1M": "1 ay"
     },
+    "value": {
+      "label": "Fiyat veya piyasa değeri",
+      "price": "Fiyat",
+      "marketCap": "Piyasa değeri",
+      "short": "P. değeri",
+      "hint": "Fiyat çarpı bugünkü arz. Geriye gittikçe bu bir tahmindir, çünkü arz o zamandan beri değişmiş olabilir."
+    },
     "chartTypes": {
       "candles": "Mum Grafik",
       "heikinAshi": "Heikin-Ashi",
@@ -1688,11 +1789,6 @@
       "logarithmic": "Logaritmik",
       "percentage": "Yüzde",
       "indexedTo100": "100’e Endeksli"
-    },
-    "textDialog": {
-      "editText": "Metni Düzenle",
-      "textContent": "Metin içeriği",
-      "enterText": "Metin gir..."
     },
     "alerts": {
       "created": "Uyarı ayarlandı: {{pair}} {{direction}} {{price}}",
@@ -1725,14 +1821,7 @@
       "exit": "Tekrardan çık"
     },
     "fullscreenTitle": "Tam ekran grafik",
-    "fullscreenHint": "Grafik tam ekran modunda. Çıkmak için Escape tuşuna basın.",
-    "value": {
-      "label": "Fiyat veya piyasa değeri",
-      "price": "Fiyat",
-      "marketCap": "Piyasa değeri",
-      "short": "P. değeri",
-      "hint": "Fiyat çarpı bugünkü arz. Geriye gittikçe bu bir tahmindir, çünkü arz o zamandan beri değişmiş olabilir."
-    }
+    "fullscreenHint": "Grafik tam ekran modunda. Çıkmak için Escape tuşuna basın."
   },
   "botsPage": {
     "loading": "Botlar yükleniyor…",
@@ -2438,6 +2527,10 @@
     "newPage": "Yeni sayfa",
     "openNew": "Başka bir sayfa aç",
     "sentence": "<site/> <quiet>üzerinde</quiet> <subject/>",
+    "key": {
+      "note": "Güvenlik anahtarları ve passkey’ler bu panelde çalışmaz. Google bunun yerine bir kod verebilir: kodu oturumunun açık olduğu bir tarayıcıda al, sonra burada başka bir giriş yolu seç.",
+      "code": "Kod al"
+    },
     "followTheChart": "Grafiği izle",
     "followsTheChart": "Grafiği izliyor",
     "stayOn": "{{name}} üzerinde kal",
@@ -2512,11 +2605,7 @@
     "fileSaved": "{{name}} indirilenler klasöründe",
     "fileNotSaved": "{{name}} indirilemedi",
     "desktopOnlyTitle": "Web paneli masaüstü uygulamasını gerektiriyor",
-    "desktopOnlyDescription": "X, Reddit, YouTube ya da başka herhangi bir site, grafiğinin hemen yanında. Siteler bir tarayıcı sekmesinin içinde açılmaz, bu yüzden bu panel uygulamada.",
-    "key": {
-      "note": "Güvenlik anahtarları ve passkey’ler bu panelde çalışmaz. Google bunun yerine bir kod verebilir: kodu oturumunun açık olduğu bir tarayıcıda al, sonra burada başka bir giriş yolu seç.",
-      "code": "Kod al"
-    }
+    "desktopOnlyDescription": "X, Reddit, YouTube ya da başka herhangi bir site, grafiğinin hemen yanında. Siteler bir tarayıcı sekmesinin içinde açılmaz, bu yüzden bu panel uygulamada."
   },
   "intelligence": {
     "analyzing": "Piyasa analiz ediliyor…",
@@ -2575,6 +2664,13 @@
     "marketDepth": "Piyasa derinliği",
     "pairInfo": "Parite bilgisi",
     "multiPrice": "Çoklu Fiyat",
+    "timeframes": "Zaman dilimleri",
+    "bigTrades": "Büyük işlemler",
+    "seasonality": "Mevsimsellik",
+    "correlation": "Birlikte hareket",
+    "priceAlerts": "Fiyat uyarıları",
+    "notes": "Notlar",
+    "positionSize": "Pozisyon büyüklüğü",
     "social": "Sosyal",
     "risk": "Risk",
     "symbolNews": "Sembol haberleri",
@@ -2594,6 +2690,7 @@
     "fundingMatrix": "Fonlama matrisi",
     "basisMonitor": "Bazis takibi",
     "openInterest": "Açık pozisyon",
+    "expectedMove": "Beklenen hareket",
     "fundingExtremes": "Fonlama uçları",
     "fundingBelt": "Fonlama kuşağı",
     "liquidationMap": "Likidasyon haritası",
@@ -2652,15 +2749,7 @@
     "memeLegendary": "Efsaneler",
     "memeTokenStats": "Token istatistiği",
     "memeFlow": "Alım/Satım akışı",
-    "memeSafety": "Token güvenliği",
-    "timeframes": "Zaman dilimleri",
-    "bigTrades": "Büyük işlemler",
-    "seasonality": "Mevsimsellik",
-    "correlation": "Birlikte hareket",
-    "priceAlerts": "Fiyat uyarıları",
-    "notes": "Notlar",
-    "positionSize": "Pozisyon büyüklüğü",
-    "expectedMove": "Beklenen hareket"
+    "memeSafety": "Token güvenliği"
   },
   "paneDescriptions": {
     "markets": "Borsalar genelindeki tüm mevcut işlem paritelerine göz at",
@@ -2679,6 +2768,13 @@
     "marketDepth": "Aktif parite için kümülatif piyasa derinliği grafiği",
     "pairInfo": "Coin’in ya da şirketin ne olduğu: açıklama, büyüklük, yaş ve bağlantılar",
     "multiPrice": "Aynı parite tüm borsalarda aynı anda, en iyi gerçekleşme için sıralanmış",
+    "timeframes": "Yükseliyor mu, düşüyor mu? 5 dakikadan bir haftaya, altı zaman diliminde trend ve RSI bir arada",
+    "bigTrades": "Yalnızca bu parite için büyük olan işlemler, en hareketli borsalardan birden, ve hangi tarafta oldukları",
+    "seasonality": "Bu ayın, bu günün ya da bu saatin genelde ne yaptığı, yıl yıl sayılmış",
+    "correlation": "Sahip olduğun ya da izlediğin coin’ler ayrı bahisler mi, yoksa aynısı mı, son 30 güne göre",
+    "priceAlerts": "Bu paritenin uyarıları, her biri fiyata olan uzaklığında. Yenisini eklemek için bir sayı yaz",
+    "notes": "Bir parite hakkında ne düşündüğünü yaz, fiyatın sonra ne yaptığını gör",
+    "positionSize": "Ne kadar kaybedebileceğini söyle, stopu sürükle, ne kadar alacağını gör",
     "social": "Bir parite için sosyal duyarlılık ve topluluk aktivitesi",
     "risk": "Portföy risk ölçümleri ve sınır yapılandırması",
     "symbolNews": "Aktif işlem paritesi için haberler ve duyarlılık analizi",
@@ -2697,6 +2793,7 @@
     "fundingMatrix": "Bağladığın her borsadaki her perp için fonlama, herhangi bir sütuna göre sıralayabileceğin tek bir ızgarada",
     "basisMonitor": "Perp’in spot karşısındaki farkı baz puan cinsinden ve yıllıklandırılmış olarak, böylece taşıma maliyeti bir açık yerine getiri gibi okunur",
     "openInterest": "Kontrat başına açık pozisyon ve 24 saatlik değişimi, böylece kalabalıklaşma fiyattan önce görünür",
+    "expectedMove": "Deribit’te opsiyonlara ödenene göre fiyatın bir tarihe kadar nereye gidebileceği",
     "fundingExtremes": "En pahalı ve en ucuz taşıma maliyeti; her oran, o sözleşmenin kendi 30 günlük fonlama aralığına göre sıralanır",
     "fundingBelt": "Bir sonraki fonlama anına geri sayım, güncel ve tahmini oran, ve boyutunun ne ödediği ya da kazandığı",
     "liquidationMap": "Borsanın gerçekten tasfiye ettiklerinin zaman ve fiyata göre ısı haritası, kontratın mumlarının arkasına boyanır ve üzerinde kendi tasfiye fiyatlarınız yer alır",
@@ -2755,15 +2852,7 @@
     "memeLegendary": "Tüm zincirlerdeki yüksek piyasa değerli memecoinler, piyasa değerine göre sıralanır.",
     "memeTokenStats": "Aktif tokenın piyasa değeri, FDV, likidite, holder sayısı ve bonding eğrisi ilerlemesi.",
     "memeFlow": "Dört zaman aralığında alımlara karşı satımlar, her birinin arkasındaki fiyat hareketi ve işlem hacmiyle.",
-    "memeSafety": "Mint ve freeze yetkisi, holder yoğunlaşması ve dağıtıcının geçmişi.",
-    "timeframes": "Yükseliyor mu, düşüyor mu? 5 dakikadan bir haftaya, altı zaman diliminde trend ve RSI bir arada",
-    "bigTrades": "Yalnızca bu parite için büyük olan işlemler, en hareketli borsalardan birden, ve hangi tarafta oldukları",
-    "seasonality": "Bu ayın, bu günün ya da bu saatin genelde ne yaptığı, yıl yıl sayılmış",
-    "correlation": "Sahip olduğun ya da izlediğin coin’ler ayrı bahisler mi, yoksa aynısı mı, son 30 güne göre",
-    "priceAlerts": "Bu paritenin uyarıları, her biri fiyata olan uzaklığında. Yenisini eklemek için bir sayı yaz",
-    "notes": "Bir parite hakkında ne düşündüğünü yaz, fiyatın sonra ne yaptığını gör",
-    "positionSize": "Ne kadar kaybedebileceğini söyle, stopu sürükle, ne kadar alacağını gör",
-    "expectedMove": "Deribit’te opsiyonlara ödenene göre fiyatın bir tarihe kadar nereye gidebileceği"
+    "memeSafety": "Mint ve freeze yetkisi, holder yoğunlaşması ve dağıtıcının geçmişi."
   },
   "venueLadder": {
     "emptyTitle": "Karşılaştırılacak borsa yok",
@@ -3119,7 +3208,6 @@
         "cheaper": "{{percent}} daha ucuz",
         "listed": "Listelendi: {{when}}",
         "poolOn": "{{chain}} üzerinde {{place}}",
-        "fdv": "{{value}} FDV",
         "noSales": "Henüz satan yok",
         "noSalesBody_one": "{{count}} alım var, satış yok. Belki de kimse satamıyor.",
         "noSalesBody_other": "{{count}} alım var, satış yok. Belki de kimse satamıyor.",
@@ -3127,7 +3215,8 @@
         "open": "Satacak kadar para var",
         "costToLeave": "{{amount}} satmak yaklaşık {{percent}} kaybettirir",
         "inThePool": "Havuzda",
-        "buysAndSells": "24 saatte alım ve satım"
+        "buysAndSells": "24 saatte alım ve satım",
+        "fdv": "{{value}} FDV"
       }
     }
   },
@@ -3693,6 +3782,10 @@
         "title": "Coinglass Likidasyonları",
         "description": "Kendi Coinglass anahtarınla gerçek likidasyon kayıtları, Pairlens’in kendi toplamadığı vadeli borsalar için. Üç gün yerine yedi günlük geçmiş. Coinglass CORS başlığı göndermediği için yalnızca masaüstü, ve okuduğu uç nokta Coinglass Standard planından itibaren açılıyor."
       },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "BTC, ETH, SOL, XRP, HYPE, TRX ve AVAX opsiyonlarının önümüzdeki günler için söyledikleri: fiyatın ne kadar hareket etmesi bekleniyor ve korunmak için ne kadar ödeniyor. Beklenen hareket panelini besler, herkese açık verileri okur ve anahtar istemez."
+      },
       "helius-rpc-provider": {
         "title": "Helius Solana RPC",
         "description": "Solana üzerindeki her okumanın ve her gönderimin geçtiği düğüm: bakiyeler, likidite pozisyonları, takas gönderimi. Güvenilir bir uç nokta için kendi Helius anahtarınızı ekleyin; anahtar yoksa uyarmadan yük atan genel RPC devreye girer."
@@ -3800,10 +3893,6 @@
       "local-inference": {
         "title": "Yerel veya özel model",
         "description": "Kendi makinende çalışan bir model (Ollama, LM Studio) veya OpenAI uyumlu herhangi bir sunucu. Girdiğin adres başka bir yeri göstermediği sürece cihazdan hiçbir şey çıkmaz."
-      },
-      "deribit-options-provider": {
-        "title": "Deribit Options",
-        "description": "BTC, ETH, SOL, XRP, HYPE, TRX ve AVAX opsiyonlarının önümüzdeki günler için söyledikleri: fiyatın ne kadar hareket etmesi bekleniyor ve korunmak için ne kadar ödeniyor. Beklenen hareket panelini besler, herkese açık verileri okur ve anahtar istemez."
       }
     },
     "families": {
@@ -4340,6 +4429,20 @@
       "riskOfCap": "%{{cap}} sınırının %{{used}} kadarı",
       "leftAfter": "Sonrasında kalan",
       "stoppedTitle": "Kendi sınırın durdurdu.",
+      "takeProfit": "Kâr al",
+      "stopLoss": "Zarar durdur",
+      "entry": "Giriş",
+      "atTarget": "Hedefte",
+      "atStop": "Stopta",
+      "exitsNotHereTitle": "Burada limit emirle olmaz.",
+      "exitsNotHere": "{{venue}} üzerinde kâr al ve zarar durdur yalnızca piyasa fiyatından verilen bir emre eklenebilir.",
+      "buyAtMarket": "Piyasa fiyatından al",
+      "sellAtMarket": "Piyasa fiyatından sat",
+      "leaveExitsOut": "Çıkar",
+      "leaveOut": "Çıkar",
+      "exitAbove": "{{exit}} emrin fiyatının üzerinde olmalı.",
+      "exitBelow": "{{exit}} emrin fiyatının altında olmalı.",
+      "stopRoom": "{{venue}} üzerinde zarar durdur, fiyatının en fazla %5 ötesine kadar gerçekleşir. Piyasa daha hızlı hareket ederse orada bekler.",
       "lowerTo": "{{amount}} tutarına düşür",
       "riskSettings": "Risk Yönetimi",
       "largePosition": "Büyük pozisyon: portföyün %{{ratioPct}} kadarı (en fazla %{{maxPositionSize}})",
@@ -4682,6 +4785,7 @@
       "removeAsk": "{{name}} mağazadan kaldırılsın mı?",
       "removeMeans_one": "Artık kimse kopyalayamaz. Daha önce alınmış kopya çalışmaya devam eder.",
       "removeMeans_other": "Artık kimse kopyalayamaz. Daha önce alınmış {{count}} kopya çalışmaya devam eder.",
+      "removeMeans_zero": "Henüz kimse kopyalamadı.",
       "removeYes": "Kaldır",
       "keep": "Kalsın",
       "looksLike": "Mağazada böyle görünür.",
@@ -4704,8 +4808,7 @@
       "sharedByToo_other": "Paylaşan: {{name}}, hem bunda hem diğer {{count}} alanında.",
       "changeName": "Adı değiştir",
       "choose": "Seç…",
-      "makeOne": "Mağazadan birini kopyala veya kendi alanını kaydet, burada görünür.",
-      "removeMeans_zero": "Henüz kimse kopyalamadı."
+      "makeOne": "Mağazadan birini kopyala veya kendi alanını kaydet, burada görünür."
     },
     "anyTrader": "Herhangi bir trader",
     "communitySub": "Diğer trader’lar tarafından paylaşıldı",
@@ -5173,7 +5276,12 @@
     },
     "stepTypes": {
       "price-alert": {
-        "label": "Fiyat Alarmı"
+        "label": "Fiyat Alarmı",
+        "fields": {
+          "direction": {
+            "options": {}
+          }
+        }
       },
       "order-executed": {
         "label": "Emir Gerçekleşti",
@@ -5226,6 +5334,9 @@
       },
       "percent-move": {
         "label": "Fiyat Hareketi"
+      },
+      "line-touch": {
+        "label": "Grafikteki çizgi"
       }
     },
     "messages": {
@@ -5256,7 +5367,14 @@
         "up": "{{pair}} {{window}} içinde %{{percent}} yükseldi",
         "down": "{{pair}} {{window}} içinde %{{percent}} düştü"
       },
-      "priceNow": "Şu anki fiyat {{price}}."
+      "priceNow": "Şu anki fiyat {{price}}.",
+      "lineTouch": {
+        "named": "{{pair}}, “{{name}}” çizgisine ulaştı",
+        "price": "{{pair}}, {{price}} fiyatına ulaştı",
+        "level": "{{pair}}, Fibonacci’nin {{level}} seviyesine ulaştı",
+        "channel": "{{pair}}, kanalının kenarına ulaştı",
+        "line": "{{pair}}, çizdiğin çizgiye ulaştı"
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5355,7 +5473,9 @@
       "address": "Adres",
       "method": "Yöntem",
       "withMessage": "Olay verisini gönder",
-      "noSound": "ses yok"
+      "noSound": "ses yok",
+      "lineNote": "Çizgiyi grafikte taşı, bu da onunla gelir.",
+      "lineGone": "Çizgi artık grafikte değil."
     },
     "testTitle": "Deneme: {{title}}",
     "write": {
@@ -5432,7 +5552,12 @@
       "silence": "Burada sessize al",
       "unsilence": "Burada sesi aç",
       "stopWatching": "İzlemeyi bırak",
-      "deleteBody": "İzlemeyi hemen bırakır ve bu geri alınamaz."
+      "deleteBody": "İzlemeyi hemen bırakır ve bu geri alınamaz.",
+      "reachesNamed": "“{{name}}” çizgisine ulaşır",
+      "reachesPrice": "{{price}} fiyatına ulaşır",
+      "reachesLevel": "Bir Fibonacci seviyesine ulaşır",
+      "reachesChannel": "Bir kanalın kenarına ulaşır",
+      "reachesLine": "Çizdiğin çizgiye ulaşır"
     },
     "errors": {
       "blocked": "Sistem bildirimleri engelli. Pairlens için izin ver, sonra yeniden dene.",
@@ -6519,6 +6644,10 @@
         "label": "Likidasyonlar",
         "description": "Pozisyonların zorla kapatıldığı yerler"
       },
+      "options": {
+        "label": "Opsiyonlar",
+        "description": "Opsiyonların bir coin’den beklediği hareket"
+      },
       "bridge": {
         "label": "Köprü kotasyonları",
         "description": "Zincirler arası token taşımanın maliyeti"
@@ -6530,10 +6659,6 @@
       "launchpad": {
         "label": "Launchpad Tokenları",
         "description": "Yeni token’lar ve mezuniyete ne kadar yakın oldukları"
-      },
-      "options": {
-        "label": "Opsiyonlar",
-        "description": "Opsiyonların bir coin’den beklediği hareket"
       }
     },
     "domains": {
@@ -6824,14 +6949,10 @@
       "pinned": "Sabitlendi",
       "moreLongPress": "Daha fazla · sabitlemek için basılı tut",
       "drawingTools": "Çizim araçları",
-      "clearConfirm": "Bu grafikteki tüm çizimler temizlensin mi?",
       "crosshairMode": "İmleç: {{mode}}",
       "indicatorsActive_one": "Göstergeler, {{count}} aktif",
       "indicatorsActive_other": "Göstergeler, {{count}} aktif",
-      "sections": {
-        "channelsFib": "Kanallar ve Fibonacci",
-        "annotate": "Notlar"
-      },
+      "drawingsOnChart": "Bu grafikteki çizimler: {{count}}",
       "inspect": {
         "label": "Mum ayrıntıları",
         "close": "Nişangahı gizle",
@@ -6850,16 +6971,23 @@
       "setPoint": "Noktayı koy",
       "cancel": "İptal",
       "done": "Bitti",
-      "dragHint": "Konumlandırmak için sürükle",
-      "textLabel": "Etiket metni",
-      "textPlaceholder": "Etiket ekle",
+      "dragHint": "Nişan almak için grafikte sürükle",
       "at": {
         "open": "{{when}} açılışı",
         "high": "{{when}} en yükseği",
         "low": "{{when}} en düşüğü",
         "close": "{{when}} kapanışı"
       },
-      "toolStep": "{{tool}}, nokta {{current}}/{{total}}"
+      "toolStep": "{{tool}}, nokta {{current}}/{{total}}",
+      "setLast": "Son noktayı koy",
+      "finish": "Bitir",
+      "back": "Geri",
+      "openStep": "{{tool}}, nokta {{current}}",
+      "byHand": "Parmağınla çiz",
+      "keep": "Elde tut",
+      "alert": "Alarm",
+      "copy": "Kopyala",
+      "usedLast": "Son kullanılan"
     },
     "settings": {
       "accountsHeader": "Hesaplar ve bağlantılar",
@@ -7887,6 +8015,7 @@
   "nftCollections": {
     "searchPlaceholder": "Koleksiyon ara",
     "countMetric_one": "{{count}} koleksiyon",
+    "countMetric_other": "{{count}} koleksiyon",
     "loadingLabel": "Koleksiyon sıralamaları okunuyor",
     "verified": "Doğrulanmış koleksiyon",
     "emptyTitle": "Koleksiyon yok",
@@ -7902,7 +8031,6 @@
       "listed": "Listede",
       "holders": "Sahip"
     },
-    "countMetric_other": "{{count}} koleksiyon",
     "asCards": "Kart olarak göster",
     "asTable": "Tablo olarak göster",
     "salesToday_one": "bugün {{value}} satış",
