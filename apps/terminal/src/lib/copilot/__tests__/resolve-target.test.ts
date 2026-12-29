@@ -14,6 +14,7 @@ import { describe, expect, test } from 'bun:test'
 import { resolveTarget } from '../tool-deps'
 import { buildTradingTools } from '../trading-tools'
 import type { CopilotContextInfo, CopilotToolDeps } from '../tool-deps'
+import { useLookingAtStore } from '@/stores/looking-at-store'
 
 function deps(focus: CopilotContextInfo): CopilotToolDeps {
   return {
@@ -90,6 +91,34 @@ describe('trading on an assumed target', () => {
 
     expect(result.status).toBe('awaiting_confirmation')
     expect((result.order as Record<string, unknown>).pair).toBe('BTC-USDT')
+  })
+
+  test('on a board of several charts an order says which one it is for', async () => {
+    const { show, hide } = useLookingAtStore.getState()
+    const open = (owner: string, pair: string, market = 'okx') =>
+      show(owner, { pair, market, timeframe: '1h' })
+    const buy = (args: Record<string, unknown> = {}) =>
+      call(
+        buildTradingTools(deps({ market: 'okx', pair: 'ETH-USDT' }))
+          .place_order,
+        { side: 'buy', size: 1, ...args },
+      )
+    open('a', 'BTC-USDT')
+    open('b', 'BTC-USDT')
+    // One market on three timeframes is still one market.
+    expect((await buy()).status).toBe('awaiting_confirmation')
+    open('b', 'ETH-USDT')
+    expect(String((await buy()).error)).toContain('BTC-USDT on okx')
+    expect((await buy({ pair: 'ETH-USDT' })).status).toBe(
+      'awaiting_confirmation',
+    )
+    open('a', 'BTC-USDT', 'kraken')
+    expect((await buy({ pair: 'ETH-USDT' })).status).toBe('invalid')
+    expect(
+      (await buy({ pair: 'ETH-USDT', market: 'okx' })).order,
+    ).toMatchObject({ pair: 'ETH-USDT', market: 'okx' })
+    hide('a')
+    hide('b')
   })
 
   test('cancel_order refuses the same way', async () => {

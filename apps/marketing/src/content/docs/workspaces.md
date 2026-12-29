@@ -6,7 +6,7 @@ group: traders
 order: 8
 eyebrow: For traders
 updated: 29 DEC 2026
-readTime: 16 min read
+readTime: 17 min read
 ---
 
 A workspace is a saved arrangement of panels, and it is the feature that turns a
@@ -43,6 +43,10 @@ wants a connected account, whether it only runs in the desktop app. The plugin
 that brings it is named at the bottom. A panel you can only have once says so
 when it is already on the board.
 
+Add as many charts as you like. A new one opens its list of pairs by itself, so
+you pick its coin right away, and it starts on the timeframe of the chart you
+used last. [Several charts](#several-charts-one-board) has the rest.
+
 Type to search across every panel at once. The search reads names, descriptions,
 categories and the contributing plugin, so "nfts" finds the whole NFT family and
 "funding" finds the panels that answer a funding question. The arrow keys move
@@ -55,8 +59,9 @@ fill in, and **Reset to default** brings back the arrangement it came with. If
 that was one click too many, **Undo** on the message at the bottom left brings
 yours back.
 
-Panels marked as singletons appear once per workspace, which is why you cannot
-end up with two Portfolio panels quietly disagreeing.
+Some panels fit on a board once, because a second one would show the same thing:
+Portfolio, News and the markets list are among them. The
+[full list](/docs/panels#singletons) is short.
 
 Rename a workspace, change its icon, or delete it from its context menu.
 
@@ -99,6 +104,30 @@ first. Deleting a workspace asks too.
 
 Full tool list in the
 [assistant tool reference](/docs/copilot-tools#building-workspaces).
+
+## Several charts, one board
+
+To watch BTC, ETH, XRP and PEPE side by side, add four charts and give each its
+coin. There are two ways.
+
+**By hand.** Open **Panels**, take **Chart**, and click a place. Type the coin
+and press <kbd>Enter</kbd>. Do it again for the next one. Charts next to each
+other start out equally wide.
+
+**With the assistant.** Say what to compare:
+
+> Build a workspace with four charts: BTC, XRP, ETH and PEPE.
+
+It finds a pair for each coin on an exchange you can use, builds the board and
+opens it. On a board that is already open, "add a SOL chart", "point the last
+one at DOGE" and "put the ETH chart on 4h" work too.
+
+One pair leads the board: the one in the bar above the panels, or in the top bar
+on a pair page. The order book, the ticket and every chart without a coin of its
+own follow it. A chart that holds its own coin says **Pinned** next to it, and
+picking a coin there never moves the ticket, so looking at another chart cannot
+change what an order buys. **Follow the board** in the same list hands the chart
+back.
 
 ## Moving a panel
 

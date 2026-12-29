@@ -236,6 +236,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
   const liveRef = useRef(live)
   liveRef.current = live
 
+  const bringToFrontRef = useRef(() => {})
   const chartService = useMemo<ChartServiceHandle>(
     () => ({
       get chartRef() {
@@ -264,6 +265,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
       // subscribing to it here would make the chart pane re-render on every
       // ticker message, which is exactly the invariant the pane exists to keep.
       getMarketContext: () => liveRef.current.marketContextRef.current,
+      bringToFront: () => bringToFrontRef.current(),
     }),
     [],
   )
@@ -278,7 +280,17 @@ const ChartPaneInner = memo(function ChartPaneInner({
     () => serviceRegistryRef.current.register(CHART_SERVICE_NAME, chartService),
     [chartService],
   )
-  useChartInView(chartConfig.market, pairKey, chartConfig.timeframe)
+  const showFirst = useChartInView(
+    chartConfig.market,
+    pairKey,
+    chartConfig.timeframe,
+  )
+  bringToFrontRef.current = () => {
+    // Registering again only moves it: what the effect above cleans up is
+    // this service, wherever it stands.
+    serviceRegistryRef.current.register(CHART_SERVICE_NAME, chartService)
+    showFirst()
+  }
 
   // Keyboard shortcuts delivered by the window-level router — they work no
   // matter where DOM focus sits, targeting the active (last-used) chart pane.
@@ -352,7 +364,9 @@ const ChartPaneInner = memo(function ChartPaneInner({
     ],
   )
 
-  useChartPaneShortcuts(containerRef, handleKeyDown)
+  useChartPaneShortcuts(containerRef, handleKeyDown, () =>
+    bringToFrontRef.current(),
+  )
 
   const chartContent = (
     // tabIndex={-1} lets clicks move focus here, blurring inputs elsewhere so

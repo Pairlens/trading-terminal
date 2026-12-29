@@ -8,6 +8,9 @@
 // workspace" cannot be a global tool. It can only be offered by the
 // board that is currently mounted, which is exactly what this does.
 //
+// What can be done with the board itself is in `board-actions.ts`, which
+// takes the board as it stands. This file is where it stands.
+//
 // Mounted inside LayoutProvider, so it withdraws itself the moment the
 // user leaves a board.
 //
@@ -18,7 +21,7 @@
 // that acts on THIS board — including replacing its whole geometry, and
 // saving what the user has assembled as a workspace of their own.
 
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -26,12 +29,20 @@ import { z } from 'zod'
 import { usePaneRegistry } from './pane-registry'
 import { useLayout } from './context'
 import { useWorkspace } from './workspace-context'
-import { layoutFromSpec, layoutToSpec } from './layout-spec'
+import { useOptionalWorkspaceVariables } from './workspace-variables-context'
+import { buildBoardActions } from './board-actions'
+import { boardVariableOf, timeframeInUse } from './several-charts'
 import {
   uniqueWorkspaceName,
   workspaceParamsFromLayout,
 } from './save-workspace'
+import type { BoardNow } from './board-actions'
+import type { ActivePairState } from '@/lib/active-pair-context'
 import type { AssistantAction } from '@/lib/assistant-core/types'
+import { paneReader } from '@/lib/assistant-core/board-panes'
+import { toMarketDataHandle } from '@/lib/assistant-core/client-tools'
+import { useAssistantSurfaceRegistry } from '@/lib/assistant-core/surface-registry'
+import { useMarketData } from '@/lib/market-data-provider'
 import { useAssistantSurface } from '@/lib/assistant-core/use-assistant-surface'
 import { useActivePair } from '@/lib/active-pair-context'
 import { useActiveWallet } from '@/lib/active-wallet-context'
@@ -44,30 +55,6 @@ import {
 import { track } from '@/lib/analytics-events'
 import { workspaceAnalyticsKind } from '@/lib/analytics-panels'
 
-const BOARD_LAYOUT_SCHEMA = z.object({
-  columns: z.array(
-    z.object({
-      width: z
-        .number()
-        .optional()
-        .describe('Share of the board width. Omit for an even split.'),
-      cells: z.array(
-        z.object({
-          height: z
-            .number()
-            .optional()
-            .describe('Share of the column height. Omit for an even split.'),
-          panes: z
-            .array(z.string())
-            .describe(
-              'Pane type ids from list_pane_types. More than one renders as tabs.',
-            ),
-        }),
-      ),
-    }),
-  ),
-})
-
 export function LayoutAssistantSurface() {
   const { layout, dispatch, applyBoard } = useLayout()
   const registry = usePaneRegistry()
@@ -77,99 +64,54 @@ export function LayoutAssistantSurface() {
   const { activePair } = useActivePair()
   const { activeWallet } = useActiveWallet()
 
-  // Read live inside each action rather than closing over a snapshot:
-  // the model may add three panes in one turn, and the second call must
-  // see what the first one did.
+  const variables = useOptionalWorkspaceVariables()
+  const marketData = useMarketData()
+  const surfaces = useAssistantSurfaceRegistry()
+
+  // Read when an action runs rather than closed over: the model may add three
+  // panes in one turn, and the second call must see what the first one did.
+  const board = (): BoardNow => {
+    const variable = boardVariableOf(workspace.variables)
+    const values = variables?.store.getState().values ?? {}
+    return {
+      layout,
+      definitions: registry.getDefinitions(),
+      workspace,
+      variable,
+      valueOf: (name) => values[name],
+      pair:
+        ((variable ? values[variable] : activePair) as
+          ActivePairState | undefined) ?? null,
+      timeframe: timeframeInUse(),
+    }
+  }
+  const latest = useRef({ board, dispatch, applyBoard, marketData })
+  latest.current = { board, dispatch, applyBoard, marketData }
+
+  const boardActions = useMemo(
+    () =>
+      buildBoardActions({
+        now: () => latest.current.board(),
+        dispatch: (action) => latest.current.dispatch(action),
+        applyBoard: (next) => latest.current.applyBoard(next),
+        read: paneReader({
+          getMarketData: () => toMarketDataHandle(latest.current.marketData),
+          getFocus: () =>
+            latest.current.board().pair
+              ? {
+                  pair: latest.current.board().pair?.pairKey,
+                  market: latest.current.board().pair?.market,
+                }
+              : surfaces.getFocus(),
+        }),
+        light: (paneType) => requestPendingSpotlight(`pane:${paneType}`),
+      }),
+    [surfaces],
+  )
+
   const actions = useMemo<Array<AssistantAction>>(
     () => [
-      {
-        name: 'list_workspace_panes',
-        description:
-          'List the panes on the workspace the user is looking at, and every pane type that could be added. Call this before add_pane so you use a real type id. For what each pane type actually shows, call list_pane_types.',
-        inputSchema: z.object({}),
-        execute: () => ({
-          open: layout.columns.flatMap((column) =>
-            column.cells.flatMap((cell) =>
-              cell.panes.map((pane) => ({ id: pane.id, type: pane.type })),
-            ),
-          ),
-          available: Object.values(registry.getDefinitions())
-            .filter((def) => def.unlisted !== true)
-            .map((def) => def.type),
-        }),
-      },
-      {
-        name: 'add_pane',
-        description:
-          'Add a pane to the workspace the user is looking at. Use a type id from list_workspace_panes. It lands in a new column on the right.',
-        inputSchema: z.object({
-          paneType: z
-            .string()
-            .describe('A pane type id, e.g. orderbook, trades, watchlist'),
-        }),
-        execute: ({ paneType }: { paneType: string }) => {
-          const known = paneType in registry.getDefinitions()
-          if (!known) {
-            return {
-              error: `'${paneType}' is not a pane type on this workspace. Call list_workspace_panes for the available ids.`,
-            }
-          }
-          dispatch({
-            type: 'ADD_PANE_NEW_COLUMN',
-            paneType,
-            columnIndex: layout.columns.length,
-          })
-          // It arrives lit, so nobody has to look for it.
-          requestPendingSpotlight(`pane:${paneType}`)
-          return {
-            added: paneType,
-            note: `It is on screen and lit up. Name it in your reply as a link: [its name](#show/pane:${paneType}).`,
-          }
-        },
-      },
-      {
-        name: 'remove_pane',
-        description:
-          'Remove a pane from the workspace the user is looking at, by the pane id from list_workspace_panes.',
-        inputSchema: z.object({
-          paneId: z.string().describe('A pane id from list_workspace_panes'),
-        }),
-        execute: ({ paneId }: { paneId: string }) => {
-          const exists = layout.columns.some((column) =>
-            column.cells.some((cell) =>
-              cell.panes.some((pane) => pane.id === paneId),
-            ),
-          )
-          if (!exists) {
-            return { error: `There is no pane '${paneId}' on this workspace.` }
-          }
-          dispatch({ type: 'REMOVE_PANE', paneId })
-          return { removed: paneId }
-        },
-      },
-      {
-        name: 'apply_board_layout',
-        // Approval-gated, unlike add_pane: this throws away an
-        // arrangement the user may have spent a while on, and the card
-        // shows them the geometry before it lands.
-        needsApproval: true,
-        description:
-          'Rebuild the board the user is looking at, replacing every pane on it. Use this to restructure a board in one step rather than a dozen add_pane calls. Call list_pane_types first. To build a NEW saved workspace instead of changing this one, use create_workspace.',
-        inputSchema: z.object({ layout: BOARD_LAYOUT_SCHEMA }),
-        execute: ({
-          layout: spec,
-        }: {
-          layout: z.infer<typeof BOARD_LAYOUT_SCHEMA>
-        }) => {
-          const built = layoutFromSpec(spec, registry.getDefinitions())
-          if ('error' in built) return built
-          applyBoard(built.layout)
-          return {
-            applied: layoutToSpec(built.layout),
-            note: 'The board on screen now has this geometry. It is saved as the user’s arrangement for this surface.',
-          }
-        },
-      },
+      ...boardActions,
       {
         name: 'save_current_workspace',
         description:
@@ -239,9 +181,8 @@ export function LayoutAssistantSurface() {
       },
     ],
     [
+      boardActions,
       layout,
-      dispatch,
-      applyBoard,
       registry,
       workspace,
       navigate,
@@ -263,7 +204,7 @@ export function LayoutAssistantSurface() {
           total +
           column.cells.reduce((cells, cell) => cells + cell.panes.length, 0),
         0,
-      )} panes. It can be rearranged with add_pane and remove_pane, rebuilt in one step with apply_board_layout, or saved to their own workspaces with save_current_workspace.`,
+      )} panes. It can be rearranged with add_pane, remove_pane and set_pane_pair, rebuilt in one step with apply_board_layout, or saved to their own workspaces with save_current_workspace.`,
     }),
   })
 

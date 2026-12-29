@@ -54,6 +54,7 @@ export const TOOL_SETS: Record<ToolSetId, ToolSetEntry> = {
       ...CHART_ACTION_TOOL_NAMES,
       'get_chart_indicators',
       'get_chart_drawings',
+      'use_chart',
     ],
   },
   scripts: {
@@ -97,7 +98,7 @@ export const TOOL_SETS: Record<ToolSetId, ToolSetEntry> = {
   },
   boards: {
     about:
-      'the catalogue of panes, the board on screen (add, remove and arrange its panes), and the user’s saved workspaces, folders and templates',
+      'the catalogue of panes, the board on screen (add, remove and arrange its panes, and choose the pair each one shows, such as a chart per coin), and the user’s saved workspaces, folders and templates',
     tools: [
       'list_pane_types',
       'list_workspaces',
@@ -111,6 +112,7 @@ export const TOOL_SETS: Record<ToolSetId, ToolSetEntry> = {
       'create_workspace_from_template',
       'list_workspace_panes',
       'add_pane',
+      'set_pane_pair',
       'remove_pane',
       'apply_board_layout',
       'save_current_workspace',

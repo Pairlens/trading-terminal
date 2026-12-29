@@ -376,6 +376,12 @@ export function useChartTerminalState(
     /** Called on every venue change so the owner can move the URL. */
     onMarketChange?: (market: string) => void
     /**
+     * Called instead of storing the timeframe, by whoever decides it: a pane
+     * with a timeframe of its own keeps it on the board, and storing it here
+     * as well would leave the toolbar changing something nobody reads.
+     */
+    onTimeframeChange?: (timeframe: string) => void
+    /**
      * What this chart is drawing, when something above owns the answer: the
      * chart route reads it out of its URL, the mobile shell out of its focus.
      * Only the stale-venue correction consumes it, and only to refuse to move
@@ -389,6 +395,7 @@ export function useChartTerminalState(
   const defaultMarket = options?.defaultMarket ?? 'okx'
   const scope = options?.scope
   const onMarketChange = options?.onMarketChange
+  const onTimeframeChange = options?.onTimeframeChange
   // Stable per mount — panes never change their id while mounted.
   const scopedKey = (base: string) => (scope ? `${base}::${scope}` : base)
   const [persistedMarket, setPersistedMarket] = usePersistedState<string>(
@@ -415,9 +422,8 @@ export function useChartTerminalState(
     scopedKey('terminal.timeframe'),
     '15m',
   )
-  // When a workspace variable provides a timeframe, use it as the active value.
-  // The user can still change it via the chart toolbar (which updates the
-  // persisted value), but the variable acts as the initial/default timeframe.
+  // A pane's own timeframe, or its workspace variable's, wins over the stored
+  // one, and the toolbar changes it there (`onTimeframeChange`).
   const requestedTimeframe = options?.defaultTimeframe ?? persistedTimeframe
 
   // What the ACTIVE venue serves, and the interval to actually chart.
@@ -441,9 +447,10 @@ export function useChartTerminalState(
   const setTimeframe = useCallback(
     (tf: string) => {
       track('timeframe_changed', { timeframe: tf })
-      setPersistedTimeframe(tf)
+      if (onTimeframeChange) onTimeframeChange(tf)
+      else setPersistedTimeframe(tf)
     },
-    [setPersistedTimeframe],
+    [setPersistedTimeframe, onTimeframeChange],
   )
   // What this chart is drawing, which decides how it opens.
   const assetClass = useChartAssetClass(pairKey, market)

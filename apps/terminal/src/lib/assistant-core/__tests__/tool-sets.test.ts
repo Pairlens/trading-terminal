@@ -20,6 +20,7 @@ import { buildWorkspaceAuthoringActions } from '../workspace-authoring-tools'
 import { guideText } from '../guides'
 import type { AssistantDeps } from '../tool-deps'
 import type { UIMessage } from 'ai'
+import { buildBoardActions } from '@/lib/layout/board-actions'
 
 function stubDeps(overrides: Partial<AssistantDeps> = {}): AssistantDeps {
   return {
@@ -41,11 +42,10 @@ const openTools = buildOpenToolsTool({
 
 /** The board's own actions, published by the pane grid while one is open. */
 const ON_A_BOARD = [
-  'list_workspace_panes',
-  'add_pane',
-  'remove_pane',
-  'apply_board_layout',
+  ...buildBoardActions({} as never).map(({ name }) => name),
   'save_current_workspace',
+  // With a second chart on it.
+  'use_chart',
 ]
 
 describe('what is filed where', () => {

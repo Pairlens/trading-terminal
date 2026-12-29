@@ -31,27 +31,32 @@ const MONEY = new Set([
   ...['EURC', 'USD1', 'BTC', 'ETH', 'BNB'],
 ])
 
-const listedOn = (pair: string): Array<string> => {
+export const listedOn = (pair: string): Array<string> => {
   const listings = getSymbolListings(pair)
   return listings ? [...listings.local, ...listings.snapshot] : []
 }
+
+/** Whether a pair nobody here lists is one that nobody lists. */
+export const everyExchangeIsKnown = (): boolean =>
+  getLocalInstrumentIndex()?.snapshotBuiltAt != null
 
 /** A coin by its symbol alone. Null where nobody here is known to have it. */
 export function coinAt(
   symbol: string,
   context: MarketRefContext,
 ): Place | null {
-  // Nobody can say who lists it yet. The large ones are everywhere.
-  if (!getLocalInstrumentIndex()) {
-    const market =
-      coinKind(symbol) === 'coin' ? null : resolveVenueForClass('spot', context)
-    return market ? { pair: `${symbol}-USDT`, market } : null
-  }
   const listed = PRICED_IN.flatMap((quote) => {
     const pair = `${symbol}-${quote}`
     const on = listedOn(pair)
     return on.length > 0 ? [{ pair, on }] : []
   })
+  // Nobody can say who lists it: the list of every exchange is not here yet,
+  // or never comes, without the App Server. The large ones are everywhere.
+  if (listed.length === 0 && !everyExchangeIsKnown()) {
+    const market =
+      coinKind(symbol) === 'coin' ? null : resolveVenueForClass('spot', context)
+    return market ? { pair: `${symbol}-USDT`, market } : null
+  }
   const chosen = listed.find(({ on }) => on.includes(context.preferred))
   for (const { pair, on } of chosen ? [chosen, ...listed] : listed) {
     const market = resolveVenueForClass('spot', { ...context, listedOn: on })

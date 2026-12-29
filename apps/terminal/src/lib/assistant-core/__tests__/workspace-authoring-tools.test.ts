@@ -100,6 +100,11 @@ function makeDeps(recorder: Recorder): WorkspaceAuthoringDeps {
     // to assert that labels are resolved rather than passed through raw.
     translate: (key) => `t(${key})`,
     getFocus: () => ({ market: 'okx', pair: 'ETH-USDT' }),
+    getMarketData: () => ({
+      availableMarkets: [
+        { marketId: 'okx', displayName: 'OKX', assetClasses: ['crypto-spot'] },
+      ],
+    }),
     openWorkspace: (id) => recorder.opened.push(id),
     listTemplates: async () => [TEMPLATE],
     isPhone: () => recorder.phone,
@@ -262,6 +267,77 @@ describe('create_workspace', () => {
       layout: ONE_COLUMN,
     })
     expect((second.created as { name: string }).name).toBe('Desk 2')
+  })
+})
+
+// "Only one chart fits on a workspace", the assistant said when somebody asked
+// for exactly this board.
+describe('a board that compares coins', () => {
+  const of = (coin: string, extra = {}) => ({
+    cells: [{ panes: [{ type: 'chart', pair: coin, ...extra }] }],
+  })
+  const FOUR = { columns: ['BTC', 'XRP', 'ETH', 'PEPE'].map((c) => of(c)) }
+  const at = (pairKey: string) => ({ pairKey, market: 'okx' })
+  const charts = () =>
+    useCustomWorkspacesStore
+      .getState()
+      .workspaces[0].defaultLayout.columns.map(({ cells }) => cells[0].panes[0])
+
+  test('four charts, the first of the board and the others of their own', async () => {
+    const answer = await run(actions, 'create_workspace', {
+      name: 'BTC, XRP, ETH and PEPE',
+      layout: FOUR,
+    })
+    expect(answer).toMatchObject({ opened: true, pair: at('BTC-USDT') })
+    const [{ variables }] = useCustomWorkspacesStore.getState().workspaces
+    expect(variables).toMatchObject([
+      { name: '$pair', type: 'pair', defaultValue: at('BTC-USDT') },
+    ])
+    expect(charts().map((pane) => pane.overrides?.['active-pair'])).toEqual([
+      undefined,
+      at('XRP-USDT'),
+      at('ETH-USDT'),
+      at('PEPE-USDT'),
+    ])
+    for (const { bindings } of charts())
+      expect(bindings).toEqual({ 'active-pair': '$pair' })
+  })
+
+  test('it can be read, changed and written back', async () => {
+    const { created } = (await run(actions, 'create_workspace', {
+      name: 'Coins',
+      layout: FOUR,
+    })) as { created: { workspaceId: string } }
+    const { layout, pair } = (await run(actions, 'get_workspace', created)) as {
+      layout: { columns: Array<unknown> }
+      pair: unknown
+    }
+    expect(pair).toEqual(at('BTC-USDT'))
+    expect(JSON.stringify(layout)).toContain('PEPE-USDT')
+
+    const columns = [
+      ...layout.columns.slice(0, 3),
+      of('SOL', { timeframe: '4h' }),
+    ]
+    await run(actions, 'update_workspace', {
+      workspaceId: created.workspaceId,
+      layout: { columns },
+    })
+    expect(charts().map((pane) => pane.overrides ?? null)).toEqual([
+      null,
+      { 'active-pair': at('XRP-USDT') },
+      { 'active-pair': at('ETH-USDT') },
+      { 'active-pair': at('SOL-USDT'), 'active-timeframe': '4h' },
+    ])
+  })
+
+  test('a coin nobody has saves nothing, and says which one', async () => {
+    const answer = await run(actions, 'create_workspace', {
+      name: 'Coins',
+      layout: { columns: [of('BTC'), of('NOSUCHCOIN')] },
+    })
+    expect(answer.error).toContain('NOSUCHCOIN')
+    expect(useCustomWorkspacesStore.getState().workspaces).toEqual([])
   })
 })
 

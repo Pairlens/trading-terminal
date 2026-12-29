@@ -13,9 +13,11 @@ import { create } from 'zustand'
 export type ChartInView = { market: string; pair: string; timeframe: string }
 
 type LookingAtStore = {
-  /** Newest last, so closing one of two charts falls back to the other. */
+  /** The one in use last, so closing it falls back to the one before. */
   charts: Array<{ owner: string; chart: ChartInView }>
   show: (owner: string, chart: ChartInView) => void
+  /** This one is in use now. */
+  toFront: (owner: string) => void
   hide: (owner: string) => void
 }
 
@@ -29,6 +31,14 @@ export const useLookingAtStore = create<LookingAtStore>((set) => ({
         charts: state.charts.map((entry, i) =>
           i === at ? { owner, chart } : entry,
         ),
+      }
+    }),
+  toFront: (owner) =>
+    set((state) => {
+      const mine = state.charts.find((entry) => entry.owner === owner)
+      if (!mine || state.charts.at(-1) === mine) return state
+      return {
+        charts: [...state.charts.filter((entry) => entry !== mine), mine],
       }
     }),
   hide: (owner) =>

@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-type ActivePairState = {
+export type ActivePairState = {
   pairKey: string
   market: string
 }
