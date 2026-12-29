@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
-// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'bun:test'
-import { CandleBuffer, sortCandlesAscending } from '../candle-buffer'
-import type { Candle } from '@pairlens/shared/types'
+import { CandleBuffer, sortCandlesAscending } from '../core/candle-buffer'
+import type { Candle } from '../types'
 
 function candle(ts: number, close = 100): Candle {
   return {

@@ -30,6 +30,12 @@ const BUN_AND_NODE = {
   message: 'This runs in a browser: Bun and Node are only there in tests.',
 }
 
+const OF_PAIRLENS = {
+  regex: '^@pairlens/',
+  message:
+    'The exchange library stands on its own: whoever uses it hands in what it needs.',
+}
+
 /** Everything that is only run by Bun, on a computer. */
 const NOT_IN_A_BROWSER = [
   '**/__tests__/**',
@@ -120,6 +126,16 @@ export default [
       '@typescript-eslint/no-restricted-imports': [
         'error',
         { patterns: [BUN_AND_NODE] },
+      ],
+    },
+  },
+  {
+    files: ['packages/exchange-connectors/src/**/*.ts'],
+    ignores: NOT_IN_A_BROWSER,
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        { patterns: [BUN_AND_NODE, OF_PAIRLENS] },
       ],
     },
   },

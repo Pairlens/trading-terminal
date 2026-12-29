@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
-// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// SPDX-License-Identifier: MIT
 /**
  * The sliding-window budget every paced provider shares.
  *
@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from 'bun:test'
 
-import { createRequestLimiter } from '../request-limiter'
+import { createRequestLimiter } from '../core/limiter'
 
 function virtualClock(start = 1_000_000) {
   let t = start

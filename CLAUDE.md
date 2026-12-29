@@ -300,6 +300,15 @@ it is a rehearsal: red only when a part did not finish.
   loading state): a panel that waits for market data without it is invisible there.
 - It places no order and holds no key.
 
+### Our own exchange library
+
+`packages/exchange-connectors` (`@pairlens/fast-exchange-connectors`, MIT, a repository of its own later) replaces ccxt one exchange at a time: Juani decided so on 29 December 2026, after ccxt turned out to put its own broker code on our orders. How to add an exchange is in its `docs/adding-an-exchange.md`.
+
+- **One core, written once** (`src/core/`): connections, books, candles, budgets, what happens after a cut. An exchange is one file in `src/exchanges/` that says how its messages are spelled (`src/format.ts` is all it can say). It opens no connection, starts no timer and remembers nothing. When one needs something the format cannot say, the format grows for all of them.
+- **It imports nothing of Pairlens** (`eslint.config.js` holds that). The network is handed in, and keys, countries, risk limits and plugins stay on our side. `market-engine` re-exports the four parts that came from there (`ws-session`, `request-limiter`, `wake-monitor`, `candle-buffer`), so change them in the library.
+- **TypeScript 7 in there, 6 everywhere else.** The code has to pass both, because `market-engine` and the linter read it with 6.
+- **Written from the exchange's own documentation**, never from ccxt's code, and tested on frames recorded from the exchange.
+
 ### CCXT bridge
 
 The 14 spot CEX connectors ride on **ccxt@4.5.99, pinned in `packages/plugins` only** (the 3 futures venues ride the same pinned ccxt through the sibling `ccxt-futures-connector/` factory; the 2 prediction venues ride a **separate runtime**, `prediction-connector/` — the spot bridge assumes symbols, base/quote and spot markets throughout, so do not try to host a `PredictionExchange` on it) and patched via bun's patch mechanism (`patches/ccxt@4.5.99.patch`). The patch is one item: an `onMessage` fix normalizing browser `ArrayBuffer` frames to `Uint8Array` (ccxt assumes Node Buffers; without it HTX is completely dead in a browser and Upbit's frames parse wrong). Upstream normalizes only the plain-binary branch, so the gzip (HTX) and decompressBinary (Upbit) branches still need it. Up to 4.5.97 it also added the subpath exports and `fflate`; 4.5.99 ships both (`fflate` as an optional dependency, so an install with `--omit=optional` kills HTX in a browser). Rules that keep it working:
@@ -326,6 +335,7 @@ packages/
   design-system/      The look: tokens, components and written rules, sized for the site or the terminal
   shared/             Shared types — the client/server API contract (mirrored into the App Server repo)
   strategy-engine/    Deterministic signal engine (EMA, ATR, breakout, pullback, mean reversion, regime)
+  exchange-connectors/ Our own exchange library, MIT, takes over from ccxt one exchange at a time
   market-engine/      MarketAdapter interface, CandleBuffer, StreamThrottle, HMAC signer, WS adapter
   plugin-system/      Plugin manager, capability resolver, types
   plugin-sdk/         SDK for third-party plugin authors (bundled to apps/terminal/public/_sdk/)
