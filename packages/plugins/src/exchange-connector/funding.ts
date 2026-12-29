@@ -30,6 +30,8 @@ const RATES_TTL_MS = 45_000
 /** Four panels ask the same at the same moment, and a list is read, not watched. */
 const PRICES_TTL_MS = 25_000
 const HISTORY_TTL_MS = 300_000
+/** Contracts asked for one by one, where no answer has all of them. */
+const MOST_CONTRACTS = 24
 /** A month of payments every hour, and some to spare. */
 const MOST_PAYMENTS = 800
 /** The first of these is a little over a day ago. */
@@ -54,9 +56,12 @@ export function createFundingReads(
   exchange: Exchange,
   marketId: string,
   marketOf: (pair: string) => MarketName,
+  /** It tells what is held of one contract at a time. */
+  interestIsAskedEach: boolean,
 ): (request: FundingRequest) => Promise<FundingAnswer> {
   const rates = new SharedReads<Array<Funding>>(RATES_TTL_MS)
   const prices = new SharedReads<Map<string, Ticker>>(PRICES_TTL_MS)
+  const interest = new SharedReads<PastOpenInterest>(PRICES_TTL_MS)
   const payments = new SharedReads<FundingHistoryResponse>(HISTORY_TTL_MS)
   const lastDay = new SharedReads<Array<PastOpenInterest>>(HISTORY_TTL_MS)
 
@@ -81,6 +86,56 @@ export function createFundingReads(
     }
     return rows
   }
+
+  /** One that fails is left out, unless all of them do. */
+  const interestOfEach = async (
+    wanted: Array<string>,
+  ): Promise<Array<OpenInterestEntry>> => {
+    const names = new Set(wanted.map((pair) => pair.toUpperCase()))
+    const markets = (await exchange.markets())
+      .filter((market) => market.open && names.has(pairOf(market)))
+      .slice(0, MOST_CONTRACTS)
+    const said = await Promise.allSettled(
+      markets.map(async (market): Promise<OpenInterestEntry> => {
+        const { openInterest, ts } = await interest.read(market.id, () =>
+          exchange.openInterest(market),
+        )
+        return {
+          pair: pairOf(market),
+          base: market.base.toUpperCase(),
+          amount: openInterest,
+          contractSize: 1,
+          ts,
+        }
+      }),
+    )
+    const entries = said.flatMap((each) =>
+      each.status === 'fulfilled' ? each.value : [],
+    )
+    const failed = said.find((each) => each.status === 'rejected')
+    if (failed && entries.length === 0) throw failed.reason
+    return entries
+  }
+
+  const interestOfAll = async (
+    wanted: Array<string>,
+  ): Promise<Array<OpenInterestEntry>> =>
+    perPair<Ticker, OpenInterestEntry>(
+      await prices.read('*', () => exchange.tickers()),
+      wanted,
+      (pair, _, { openInterest, mark, last, ts }) =>
+        openInterest === null
+          ? null
+          : {
+              pair,
+              base: pair.split('-')[0],
+              // In coins already, so one "contract" is one coin.
+              amount: openInterest,
+              contractSize: 1,
+              value: openInterest * (mark ?? last),
+              ts,
+            },
+    )
 
   /** How it went over the last day, where the exchange says so to us. */
   const withLastDay = async (
@@ -124,23 +179,9 @@ export function createFundingReads(
         }
       }
       case 'open-interest': {
-        const said = await prices.read('*', () => exchange.tickers())
-        const entries = await perPair<Ticker, OpenInterestEntry>(
-          said,
-          request.pairs,
-          (pair, _, { openInterest, mark, last, ts: saidAt }) =>
-            openInterest === null
-              ? null
-              : {
-                  pair,
-                  base: pair.split('-')[0],
-                  // In coins already, so one "contract" is one coin.
-                  amount: openInterest,
-                  contractSize: 1,
-                  value: openInterest * (mark ?? last),
-                  ts: saidAt,
-                },
-        )
+        const entries = interestIsAskedEach
+          ? await interestOfEach(request.pairs)
+          : await interestOfAll(request.pairs)
         return {
           market: marketId,
           entries: request.history

@@ -79,6 +79,7 @@ const HAS_A_NAME = new Set<TroubleKind>([
 ])
 
 type Slot = CexSlot<CexCredentials>
+type Closed = Array<NormalizedOrderUpdate>
 type Accepted = Extract<OrderAnswer, { state: 'accepted' }>
 type NotDone = Exclude<
   OrderAnswer | CancelAnswer,
@@ -108,6 +109,8 @@ export type AccountRules = {
 export type AccountsOptions = AccountRules & {
   name: string
   kind: Kind
+  /** It tells what closed one market at a time. */
+  pastIsPerMarket: boolean
   /** The exchange itself, or its test network. */
   exchange: (mode: Slot['mode']) => Exchange
   marketOf: (pair: string) => MarketName
@@ -138,7 +141,12 @@ export function orderUpdate(order: AccountOrder): NormalizedOrderUpdate {
   const { market, trigger, state, fee } = order
   const isFilling = state === 'open' && Number(order.filled) > 0
   return {
-    ...(trigger ? { triggerOrder: true, triggerPrice: trigger.price } : {}),
+    ...(trigger
+      ? { triggerOrder: true, triggerPrice: trigger.price }
+      : // The other half has the trigger, and goes when this one goes.
+        order.paired
+        ? { pairedWithStop: true }
+        : {}),
     orderId: order.id,
     pair: pairOf(market),
     side: order.side,
@@ -279,10 +287,10 @@ export function libraryOrder(
 // The hooks
 
 export function createAccounts(options: AccountsOptions): Accounts {
-  const { name, kind, marketOf } = options
+  const { name, kind, marketOf, pastIsPerMarket } = options
   const accounts = new Map<Slot, Account>()
   /** What closed, while it is asked for: the shell asks once for each market. */
-  const histories = new Map<Slot, Promise<Array<NormalizedOrderUpdate>>>()
+  const histories = new Map<Slot, Map<string, Promise<Closed>>>()
   /** Whose key the exchange has said yes to. */
   const checked = new WeakSet<Account>()
 
@@ -386,20 +394,46 @@ export function createAccounts(options: AccountsOptions): Accounts {
     ...(options.sameMoneyAsSpot ? { sameAsSpot: true } : {}),
   })
 
-  const historyOf = (slot: Slot) => {
-    const underway = histories.get(slot)
-    if (underway) return underway
+  /**
+   * Where an exchange tells it one market at a time, only of the ones somebody
+   * names: the last one traded, and those with something to catch up on.
+   */
+  const historyOf = async (
+    slot: Slot,
+    pair = slot.currentPair,
+  ): Promise<Closed> => {
+    const market = pastIsPerMarket ? await listed(slot, pair) : undefined
+    if (market === null) return []
+    const underway = histories.get(slot) ?? new Map<string, Promise<Closed>>()
+    histories.set(slot, underway)
+    const which = market?.id ?? ''
+    const there = underway.get(which)
+    if (there) return there
     const asked = read(slot, async (account) => {
       await learnSizes(slot)
-      return (await account.pastOrders()).map(orderRow)
-    }).finally(() => histories.delete(slot))
-    histories.set(slot, asked)
+      return (await account.pastOrders(market)).map(orderRow)
+    }).finally(() => underway.delete(which))
+    underway.set(which, asked)
     return asked
   }
+
+  /** Null for no market, and for one it has not got (any more). */
+  const listed = (slot: Slot, pair: string): Promise<Market | null> =>
+    pair === ''
+      ? Promise.resolve(null)
+      : read(slot, async () => {
+          try {
+            return await options.exchange(slot.mode).market(marketOf(pair))
+          } catch (error) {
+            if (isExchangeError(error) && error.kind === 'unlisted') return null
+            throw error
+          }
+        })
 
   return {
     placeOrder: async (order, slot) => {
       if (!order.reduceOnly) options.tradeGeoCheck?.(slot)
+      slot.currentPair = order.pair
       // Coins that are sold leave nothing behind to protect.
       if (kind === 'spot' && order.exits && order.side === 'sell') {
         return refuse(
@@ -478,6 +512,7 @@ export function createAccounts(options: AccountsOptions): Accounts {
     release: (slot) => {
       accounts.get(slot)?.close()
       accounts.delete(slot)
+      histories.delete(slot)
     },
   }
 

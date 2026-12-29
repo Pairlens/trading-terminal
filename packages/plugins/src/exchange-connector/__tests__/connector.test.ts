@@ -20,7 +20,8 @@ import {
 import { appError } from '../network'
 import { readCachedFuturesListings } from '../../ccxt-futures-connector/listings'
 import { fakeHyperliquid } from '../../test-utils/fake-hyperliquid'
-import type { KeptMarkets, MarketsStorage } from '../kept-markets'
+import type { KeptMarkets } from '@pairlens/fast-exchange-connectors'
+import type { MarketsStorage } from '../kept-markets'
 import type {
   CapabilityId,
   PluginInstance,

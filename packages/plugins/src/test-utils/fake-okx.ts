@@ -1,11 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * A pretend OKX, for a connector that runs whole.
- *
- * It answers a question with what it was told to answer, by the path after
- * `/api/v5`. An order comes back with a refusal that says it was read and not
- * sent, unless a test says otherwise.
+ * A pretend OKX. Its answers go by the path after `/api/v5`.
  */
 import {
   READ_NOT_SENT,
@@ -13,21 +9,12 @@ import {
   WIRE_CREDENTIALS,
   WIRE_PRICE,
 } from './order-wire'
-import type { WireMessage } from './order-wire'
-import type { Network } from '@pairlens/fast-exchange-connectors'
+import { fakeExchange } from './fake-exchange'
+import type { ExchangeAnswer, Question } from './fake-exchange'
 
 export const OKX_ACCOUNT = WIRE_CREDENTIALS
 
-type Fields = Record<string, any>
-export type OkxQuestion = {
-  host: string
-  path: string
-  method: string
-  headers: Record<string, string>
-  query: Fields
-  body: any
-}
-export type OkxAnswer = object | ((asked: OkxQuestion) => unknown)
+export type OkxAnswer = ExchangeAnswer
 
 export const okxDone = (...data: Array<unknown>) => ({
   code: '0',
@@ -84,7 +71,7 @@ export const OKX_X_PERP = {
   lever: '50',
 }
 const MARKETS = [OKX_SPOT, OKX_SWAP, OKX_X_PERP]
-const marketsOf = ({ query }: OkxQuestion) =>
+const marketsOf = ({ query }: Question) =>
   MARKETS.filter(({ instType }) => instType === query['instType'])
 
 const px = String(WIRE_PRICE)
@@ -136,75 +123,9 @@ const ANSWERS: Record<string, OkxAnswer> = {
   '/account/set-leverage': okxDone({}),
 }
 
-export function fakeOkx(over: Record<string, OkxAnswer> = {}) {
-  /** What it will say from now on. A function that throws loses the answer. */
-  const answers: Record<string, OkxAnswer> = { ...ANSWERS, ...over }
-  const asked: Array<OkxQuestion> = []
-  /** What changes something, as it left. */
-  const sent: Array<WireMessage> = []
-  const sockets: Array<{
-    url: string
-    says: (frame: object | string) => void
-    drops: () => void
-    sent: Array<any>
-  }> = []
-
-  const network: Network = {
-    fetch: async (url, { method = 'GET', headers, body }) => {
-      const { host, pathname, searchParams } = new URL(url)
-      const question: OkxQuestion = {
-        host,
-        path: pathname.replace('/api/v5', ''),
-        method,
-        headers: Object.fromEntries(
-          Object.entries(headers as Record<string, string>).map(
-            ([name, value]) => [name.toLowerCase(), value],
-          ),
-        ),
-        query: Object.fromEntries(searchParams),
-        body: body ? JSON.parse(String(body)) : undefined,
-      }
-      asked.push(question)
-      const isRead = method === 'GET'
-      if (!isRead) {
-        sent.push({
-          via: 'rest',
-          host,
-          path: pathname,
-          headers: question.headers,
-          body: question.body,
-        })
-      }
-      const known: OkxAnswer | undefined = answers[question.path]
-      if (!known && isRead) {
-        throw new Error(`nobody wrote down '${question.path}'`)
-      }
-      const answer =
-        typeof known === 'function'
-          ? await known(question)
-          : (known ?? okxNo('51000', READ_NOT_SENT))
-      return answer instanceof Response ? answer.clone() : Response.json(answer)
-    },
-    connect: async (url, events) => {
-      const socket = {
-        url,
-        says: (frame: object | string) =>
-          events.onMessage(
-            typeof frame === 'string' ? frame : JSON.stringify(frame),
-          ),
-        drops: () => events.onClose?.(1006, 'gone'),
-        sent: [] as Array<any>,
-      }
-      sockets.push(socket)
-      events.onOpen?.()
-      return {
-        send: (frame) => {
-          const text = String(frame)
-          socket.sent.push(text === 'ping' ? text : JSON.parse(text))
-        },
-        close: () => {},
-      }
-    },
-  }
-  return { asked, sent, network, sockets, answers }
-}
+export const fakeOkx = (over: Record<string, OkxAnswer> = {}) =>
+  fakeExchange({
+    answers: { ...ANSWERS, ...over },
+    notSent: () => okxNo('51000', READ_NOT_SENT),
+    prefix: '/api/v5',
+  })

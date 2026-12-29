@@ -543,6 +543,7 @@ function accountThat(account: Partial<Account>, askAgainMs = 5) {
   const accounts = createAccounts({
     name: 'Pretend',
     kind: 'perp',
+    pastIsPerMarket: false,
     marketOf: () => ({ base: 'BTC', quote: 'USD', settle: 'USD' }),
     keyOf: () => ({}),
     aboutKey: (words) => `${words}. Make a new one`,
@@ -678,6 +679,7 @@ describe('a test network where a contract is something else', () => {
     const accounts = createAccounts({
       name: 'Pretend',
       kind: 'perp',
+      pastIsPerMarket: false,
       marketOf: () => ({ base: 'BTC', quote: 'USD', settle: 'USD' }),
       keyOf: () => ({}),
       aboutKey: (words) => words,
