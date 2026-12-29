@@ -3329,7 +3329,6 @@
   },
   "watchlist": {
     "addTitle": "添加到自选列表",
-    "addDescription": "选择要将 {{symbol}} 添加到的自选列表。",
     "listNamePlaceholder": "列表名称……",
     "newWatchlist": "新建自选列表",
     "addSymbol": "添加标的",
@@ -3342,7 +3341,9 @@
     "switchList": "选择自选列表",
     "rename": "重命名 {{name}}",
     "deleteList": "删除 {{name}}",
-    "remove": "把 {{symbol}} 从这个列表移除"
+    "remove": "把 {{symbol}} 从这个列表移除",
+    "isNowhere": "还不在任何列表中",
+    "isOn": "已在 {{lists}}"
   },
   "discovery": {
     "title": "发现",

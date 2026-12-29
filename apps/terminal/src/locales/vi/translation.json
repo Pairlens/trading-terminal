@@ -3329,7 +3329,6 @@
   },
   "watchlist": {
     "addTitle": "Thêm vào danh sách theo dõi",
-    "addDescription": "Chọn danh sách theo dõi để thêm {{symbol}} vào.",
     "listNamePlaceholder": "Tên danh sách...",
     "newWatchlist": "Danh sách theo dõi mới",
     "addSymbol": "Thêm mã",
@@ -3342,7 +3341,9 @@
     "switchList": "Chọn danh sách theo dõi",
     "rename": "Đổi tên {{name}}",
     "deleteList": "Xóa {{name}}",
-    "remove": "Bỏ {{symbol}} khỏi danh sách này"
+    "remove": "Bỏ {{symbol}} khỏi danh sách này",
+    "isNowhere": "Chưa có trong danh sách nào",
+    "isOn": "Có trong {{lists}}"
   },
   "discovery": {
     "title": "Khám phá",

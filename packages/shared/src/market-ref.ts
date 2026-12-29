@@ -258,7 +258,7 @@ export function formatMarketRef(ref: MarketRef): string {
  * a `MarketRef` directly gives `spot:binance:BTC-USDT`, which matches nothing
  * a watchlist ever wrote.
  */
-export function toWatchlistRef(ref: MarketRef): InstrumentRef {
+export function toWatchlistRef(ref: InstrumentRef): InstrumentRef {
   return isVenueBoundClass(ref.cls)
     ? { cls: ref.cls, market: ref.market, id: ref.id }
     : { cls: ref.cls, id: ref.id }

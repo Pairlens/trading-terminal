@@ -3419,7 +3419,6 @@
   },
   "watchlist": {
     "addTitle": "Додати до списку відстеження",
-    "addDescription": "Виберіть, до яких списків відстеження додати {{symbol}}.",
     "listNamePlaceholder": "Назва списку...",
     "newWatchlist": "Новий список відстеження",
     "addSymbol": "Додати символ",
@@ -3432,7 +3431,9 @@
     "switchList": "Вибрати список спостереження",
     "rename": "Перейменувати {{name}}",
     "deleteList": "Видалити {{name}}",
-    "remove": "Прибрати {{symbol}} з цього списку"
+    "remove": "Прибрати {{symbol}} з цього списку",
+    "isNowhere": "Поки що в жодному списку",
+    "isOn": "Уже в: {{lists}}"
   },
   "discovery": {
     "title": "Огляд",

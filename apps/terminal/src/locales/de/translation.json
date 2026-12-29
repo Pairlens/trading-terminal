@@ -3329,7 +3329,6 @@
   },
   "watchlist": {
     "addTitle": "Zur Watchlist hinzufügen",
-    "addDescription": "Wähle, zu welchen Watchlists {{symbol}} hinzugefügt werden soll.",
     "listNamePlaceholder": "Listenname...",
     "newWatchlist": "Neue Watchlist",
     "addSymbol": "Symbol hinzufügen",
@@ -3342,7 +3341,9 @@
     "switchList": "Watchlist auswählen",
     "rename": "{{name}} umbenennen",
     "deleteList": "{{name}} löschen",
-    "remove": "{{symbol}} aus dieser Watchlist entfernen"
+    "remove": "{{symbol}} aus dieser Watchlist entfernen",
+    "isNowhere": "Noch auf keiner Liste",
+    "isOn": "Auf {{lists}}"
   },
   "discovery": {
     "title": "Entdecken",

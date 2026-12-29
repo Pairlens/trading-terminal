@@ -3329,7 +3329,6 @@
   },
   "watchlist": {
     "addTitle": "ウォッチリストに追加",
-    "addDescription": "{{symbol}}を追加するウォッチリストを選択してください。",
     "listNamePlaceholder": "リスト名...",
     "newWatchlist": "新しいウォッチリスト",
     "addSymbol": "銘柄を追加",
@@ -3342,7 +3341,9 @@
     "switchList": "ウォッチリストを選ぶ",
     "rename": "{{name}}の名前を変更",
     "deleteList": "{{name}}を削除",
-    "remove": "{{symbol}}をこのリストから外す"
+    "remove": "{{symbol}}をこのリストから外す",
+    "isNowhere": "まだどのリストにもありません",
+    "isOn": "{{lists}}に登録済み"
   },
   "discovery": {
     "title": "ディスカバリー",

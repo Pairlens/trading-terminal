@@ -14,7 +14,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight, Clock, LayoutGrid, List, Search, Star } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
-import { Button } from '@pairlens/ui/components/ui/button'
+import { buttonVariants } from '@pairlens/ui/components/ui/button'
 import { Kbd } from '@pairlens/ui/components/ui/kbd'
 import {
   Table,
@@ -35,7 +35,6 @@ import type {
   PairEntry,
 } from '@/components/pair-picker/pair-picker-data'
 import type { ReactNode } from 'react'
-import type { InstrumentRef } from '@pairlens/shared/market-ref'
 import type { DexChainRow } from '@/hooks/use-dex-chains'
 import type { ChainPick } from '@/hooks/use-onchain-pairs'
 import type { PairQuoteValue } from '@/components/discovery/pair-quote'
@@ -56,6 +55,7 @@ import { useKeybindingLabel } from '@/hooks/use-keybindings'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useWatchlistsStore } from '@/stores/watchlists-store'
 import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
+import { WatchStar } from '@/components/watchlist/watch-star'
 import { VenueBadge } from '@/components/pair-picker/venue-badge'
 import {
   ASSET_CLASSES,
@@ -172,7 +172,6 @@ export function MarketsPane() {
   )
   const allSymbolsSet = useWatchlistsStore((s) => s.allSymbolsSet)
   const watchedRefs = useWatchlistsStore((s) => s.watchedRefs)
-  const openAddDialog = useWatchlistsStore((s) => s.openAddDialog)
   const coinsBySymbol = useTopCoinsSnapshot()
   const liveQuotes = useBulkTickerQuotes()
   // Trend lines come from candles, which need a venue — an equity row can't
@@ -696,7 +695,6 @@ export function MarketsPane() {
                           quote={quoteOf(pair)}
                           market={marketOf(pair)}
                           isWatched={isEntryWatched(pair, watchedRefs)}
-                          onStarClick={openAddDialog}
                           onNavigate={trackRecent}
                         />
                       )
@@ -727,7 +725,6 @@ export function MarketsPane() {
                   quote={quoteOf(pair)}
                   market={marketOf(pair)}
                   isWatched={isEntryWatched(pair, watchedRefs)}
-                  onStarClick={openAddDialog}
                   onNavigate={trackRecent}
                 />
               ))}
@@ -934,34 +931,19 @@ function RowMoney({ value }: { value: number | null }) {
   )
 }
 
-function StarButton({
-  pair,
-  watched,
-  onClick,
-}: {
-  pair: PairEntry
-  watched: boolean
-  onClick: (target: InstrumentRef) => void
-}) {
+function StarButton({ pair, watched }: { pair: PairEntry; watched: boolean }) {
   const { t } = useTranslation()
   return (
-    <Button
-      size="icon-xs"
-      variant="ghost"
-      aria-label={t('watchlist.addTitle')}
-      onClick={(e) => {
-        e.preventDefault()
-        e.stopPropagation()
-        onClick(entryToInstrumentRef(pair))
-      }}
-    >
-      <Star
-        className={cn(
-          'size-3.5',
-          watched ? 'fill-foreground text-foreground' : 'text-muted-foreground',
-        )}
-      />
-    </Button>
+    <WatchStar
+      target={entryToInstrumentRef(pair)}
+      watched={watched}
+      label={t('watchlist.addTitle')}
+      className={cn(
+        buttonVariants({ size: 'icon-xs', variant: 'ghost' }),
+        '[--star:14px] aria-expanded:bg-raised',
+        watched ? 'text-foreground' : 'text-muted-foreground',
+      )}
+    />
   )
 }
 
@@ -1158,7 +1140,6 @@ const PairTableRow = memo(function PairTableRow({
   quote,
   market,
   isWatched,
-  onStarClick,
   onNavigate,
 }: {
   pair: PairEntry
@@ -1166,7 +1147,6 @@ const PairTableRow = memo(function PairTableRow({
   /** Venue the trend line is drawn from — resolved for the asset class. */
   market: string
   isWatched: boolean
-  onStarClick: (target: InstrumentRef) => void
   onNavigate: (pair: PairEntry) => void
 }) {
   return (
@@ -1222,7 +1202,7 @@ const PairTableRow = memo(function PairTableRow({
         </TableCell>
       )}
       <TableCell className="px-1">
-        <StarButton pair={pair} watched={isWatched} onClick={onStarClick} />
+        <StarButton pair={pair} watched={isWatched} />
       </TableCell>
     </TableRow>
   )
@@ -1233,7 +1213,6 @@ const PairCard = memo(function PairCard({
   quote,
   market,
   isWatched,
-  onStarClick,
   onNavigate,
 }: {
   pair: PairEntry
@@ -1241,7 +1220,6 @@ const PairCard = memo(function PairCard({
   /** Venue the trend line is drawn from — resolved for the asset class. */
   market: string
   isWatched: boolean
-  onStarClick: (target: InstrumentRef) => void
   onNavigate: (pair: PairEntry) => void
 }) {
   const { t } = useTranslation()
@@ -1284,7 +1262,7 @@ const PairCard = memo(function PairCard({
           ) : (
             <RowTags pair={pair} />
           )}
-          <StarButton pair={pair} watched={isWatched} onClick={onStarClick} />
+          <StarButton pair={pair} watched={isWatched} />
         </div>
       </div>
     </Link>

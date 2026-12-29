@@ -5,6 +5,7 @@
  * same order: what it is and what it costs, what it did, whether that is a
  * real move and why, what you need to act on it, and where a click goes.
  */
+import { useRef } from 'react'
 import { Activity, CircleHelp, TriangleAlert } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -484,9 +485,10 @@ export function Foot({
 function WatchKey({ target }: { target: InstrumentRef }) {
   const { t } = useTranslation()
   const { toggle, watched } = useWatchKey(target)
+  const ref = useRef<HTMLSpanElement>(null)
   return (
-    <span className="flex shrink-0 items-center gap-2">
-      <CardKey letter="W" onPress={toggle} />
+    <span ref={ref} className="flex shrink-0 items-center gap-2">
+      <CardKey letter="W" onPress={() => ref.current && toggle(ref.current)} />
       <span
         className={cn('font-medium', watched ? 'text-caution' : 'text-quiet')}
       >

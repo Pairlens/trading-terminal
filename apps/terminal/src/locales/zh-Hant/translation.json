@@ -3329,7 +3329,6 @@
   },
   "watchlist": {
     "addTitle": "加入自選清單",
-    "addDescription": "選擇要將 {{symbol}} 加入的自選清單。",
     "listNamePlaceholder": "清單名稱…",
     "newWatchlist": "新增自選清單",
     "addSymbol": "新增商品",
@@ -3342,7 +3341,9 @@
     "switchList": "選擇自選清單",
     "rename": "重新命名 {{name}}",
     "deleteList": "刪除 {{name}}",
-    "remove": "把 {{symbol}} 從這個清單移除"
+    "remove": "把 {{symbol}} 從這個清單移除",
+    "isNowhere": "還不在任何清單中",
+    "isOn": "已在 {{lists}}"
   },
   "discovery": {
     "title": "探索",

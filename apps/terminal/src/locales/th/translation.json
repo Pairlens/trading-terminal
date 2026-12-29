@@ -3329,7 +3329,6 @@
   },
   "watchlist": {
     "addTitle": "เพิ่มลงรายการติดตาม",
-    "addDescription": "เลือกรายการติดตามที่จะเพิ่ม {{symbol}} เข้าไป",
     "listNamePlaceholder": "ชื่อรายการ...",
     "newWatchlist": "รายการติดตามใหม่",
     "addSymbol": "เพิ่มสัญลักษณ์",
@@ -3342,7 +3341,9 @@
     "switchList": "เลือกรายการเฝ้าดู",
     "rename": "เปลี่ยนชื่อ {{name}}",
     "deleteList": "ลบ {{name}}",
-    "remove": "เอา {{symbol}} ออกจากรายการนี้"
+    "remove": "เอา {{symbol}} ออกจากรายการนี้",
+    "isNowhere": "ยังไม่อยู่ในรายการใด",
+    "isOn": "อยู่ใน {{lists}}"
   },
   "discovery": {
     "title": "ค้นพบ",

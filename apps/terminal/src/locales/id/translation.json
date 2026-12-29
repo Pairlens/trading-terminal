@@ -3329,7 +3329,6 @@
   },
   "watchlist": {
     "addTitle": "Tambah ke daftar pantauan",
-    "addDescription": "Pilih daftar pantauan mana yang akan ditambahkan {{symbol}}.",
     "listNamePlaceholder": "Nama daftar...",
     "newWatchlist": "Daftar pantauan baru",
     "addSymbol": "Tambah simbol",
@@ -3342,7 +3341,9 @@
     "switchList": "Pilih watchlist",
     "rename": "Ganti nama {{name}}",
     "deleteList": "Hapus {{name}}",
-    "remove": "Hapus {{symbol}} dari watchlist ini"
+    "remove": "Hapus {{symbol}} dari watchlist ini",
+    "isNowhere": "Belum ada di daftar mana pun",
+    "isOn": "Ada di {{lists}}"
   },
   "discovery": {
     "title": "Jelajahi",

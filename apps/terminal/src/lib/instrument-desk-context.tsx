@@ -23,7 +23,10 @@ import {
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
-import type { InstrumentClass } from '@pairlens/shared/market-ref'
+import type {
+  InstrumentClass,
+  InstrumentRef,
+} from '@pairlens/shared/market-ref'
 import type { MarketOption } from '@/hooks/use-available-markets'
 
 export type InstrumentDesk = {
@@ -39,7 +42,8 @@ export type InstrumentDesk = {
   marketOptions: Array<MarketOption>
   assetClass: InstrumentClass
   isWatched: boolean
-  onStarClick: () => void
+  /** What the star keeps: the instrument, without its venue. */
+  watchRef: InstrumentRef
   onMarketChange: (market: string) => void
   /** Speculative pre-connect when a venue in the dropdown is hovered. */
   onMarketHover?: (market: string) => void

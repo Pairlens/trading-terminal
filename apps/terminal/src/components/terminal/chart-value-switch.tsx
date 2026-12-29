@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 import {
-  Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@pairlens/ui/components/ui/tooltip'
 import type { ChartValue } from '@/lib/market-cap/cap-scale'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { ToolbarTooltip } from '@/components/terminal/toolbar-tooltip'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 
 /**
@@ -51,7 +51,7 @@ export function ChartValueSwitch() {
         >
           {t('chart.value.price')}
         </button>
-        <Tooltip>
+        <ToolbarTooltip>
           <TooltipTrigger
             render={
               <button
@@ -71,9 +71,9 @@ export function ChartValueSwitch() {
             </span>
           </TooltipTrigger>
           <TooltipContent className="max-w-64">{cap}</TooltipContent>
-        </Tooltip>
+        </ToolbarTooltip>
       </div>
-      <Tooltip>
+      <ToolbarTooltip>
         <TooltipTrigger
           render={
             <button
@@ -92,7 +92,7 @@ export function ChartValueSwitch() {
           {t('chart.value.short')}
         </TooltipTrigger>
         <TooltipContent className="max-w-64">{cap}</TooltipContent>
-      </Tooltip>
+      </ToolbarTooltip>
     </>
   )
 }

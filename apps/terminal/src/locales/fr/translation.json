@@ -3329,7 +3329,6 @@
   },
   "watchlist": {
     "addTitle": "Ajouter à la liste de suivi",
-    "addDescription": "Choisissez à quelles listes de suivi ajouter {{symbol}}.",
     "listNamePlaceholder": "Nom de la liste...",
     "newWatchlist": "Nouvelle liste de suivi",
     "addSymbol": "Ajouter un symbole",
@@ -3342,7 +3341,9 @@
     "switchList": "Choisir une liste de suivi",
     "rename": "Renommer {{name}}",
     "deleteList": "Supprimer {{name}}",
-    "remove": "Retirer {{symbol}} de cette liste"
+    "remove": "Retirer {{symbol}} de cette liste",
+    "isNowhere": "Dans aucune liste pour l'instant",
+    "isOn": "Dans {{lists}}"
   },
   "discovery": {
     "title": "Découverte",

@@ -43,7 +43,6 @@ import {
   MenubarTrigger,
 } from '@pairlens/ui/components/ui/menubar'
 import {
-  Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@pairlens/ui/components/ui/tooltip'
@@ -60,6 +59,7 @@ import {
 import { ChartSymbolChip } from '@/components/terminal/chart-symbol-chip'
 import { ChartTypeMenu } from '@/components/terminal/chart-type-menu'
 import { ChartValueSwitch } from '@/components/terminal/chart-value-switch'
+import { ToolbarTooltip } from '@/components/terminal/toolbar-tooltip'
 import { useClearCompare } from '@/components/terminal/compare/use-clear-compare'
 import { ChartExportDataDialog } from '@/components/terminal/chart-export-data-dialog'
 import { ShortcutHint } from '@/components/shortcut-hints'
@@ -261,7 +261,7 @@ export function ChartToolbar() {
       <Menubar className="flex h-auto min-w-0 gap-0.5 rounded-none border-0 bg-transparent p-0">
         {/* Timeframe */}
         <MenubarMenu>
-          <Tooltip>
+          <ToolbarTooltip>
             <TooltipTrigger
               render={
                 <MenubarTrigger
@@ -277,7 +277,7 @@ export function ChartToolbar() {
               <ChevronDown className="size-[13px]" />
             </TooltipTrigger>
             <TooltipContent>{t('chart.toolbar.timeframe')}</TooltipContent>
-          </Tooltip>
+          </ToolbarTooltip>
           <MenubarContent className="w-44">
             <MenubarGroup>
               <MenubarLabel>{t('chart.toolbar.timeframe')}</MenubarLabel>
@@ -306,7 +306,7 @@ export function ChartToolbar() {
         <ChartTypeMenu />
       </Menubar>
 
-      <Tooltip>
+      <ToolbarTooltip>
         <TooltipTrigger
           render={
             <button
@@ -328,7 +328,7 @@ export function ChartToolbar() {
           {t('chart.toolbar.addIndicator')}{' '}
           {indicatorsShortcut ? <Kbd>{indicatorsShortcut}</Kbd> : null}
         </TooltipContent>
-      </Tooltip>
+      </ToolbarTooltip>
 
       {/* With pairs on the chart it is one block with a way to empty it. */}
       <span
@@ -337,7 +337,7 @@ export function ChartToolbar() {
           comparing && 'bg-raised',
         )}
       >
-        <Tooltip>
+        <ToolbarTooltip>
           <TooltipTrigger
             render={
               <button
@@ -356,9 +356,9 @@ export function ChartToolbar() {
             {comparing ? compareSymbols.length : null}
           </TooltipTrigger>
           <TooltipContent>{t('chart.compare.tooltip')}</TooltipContent>
-        </Tooltip>
+        </ToolbarTooltip>
         {comparing ? (
-          <Tooltip>
+          <ToolbarTooltip>
             <TooltipTrigger
               render={
                 <button
@@ -375,11 +375,11 @@ export function ChartToolbar() {
               <X />
             </TooltipTrigger>
             <TooltipContent>{t('chart.compare.clear')}</TooltipContent>
-          </Tooltip>
+          </ToolbarTooltip>
         ) : null}
       </span>
 
-      <Tooltip>
+      <ToolbarTooltip>
         <TooltipTrigger
           render={
             <button
@@ -397,7 +397,7 @@ export function ChartToolbar() {
           </span>
         </TooltipTrigger>
         <TooltipContent>{t('chart.replay.tooltip')}</TooltipContent>
-      </Tooltip>
+      </ToolbarTooltip>
 
       <span className="flex-1" />
 
@@ -405,7 +405,7 @@ export function ChartToolbar() {
 
       {/* How the chart is drawn, and ways to take it with you. Icons only:
           each is set once and left alone. */}
-      <Tooltip>
+      <ToolbarTooltip>
         <TooltipTrigger
           render={
             <button
@@ -420,11 +420,11 @@ export function ChartToolbar() {
           <Equal />
         </TooltipTrigger>
         <TooltipContent>{t('chart.toolbar.bidAskTooltip')}</TooltipContent>
-      </Tooltip>
+      </ToolbarTooltip>
       <Menubar className="flex h-auto gap-0.5 rounded-none border-0 bg-transparent p-0">
         {/* Crosshair */}
         <MenubarMenu>
-          <Tooltip>
+          <ToolbarTooltip>
             <TooltipTrigger
               aria-label={t('chart.toolbar.crosshairMode')}
               render={<MenubarTrigger className={PICK_ICON} />}
@@ -432,7 +432,7 @@ export function ChartToolbar() {
               <activeCrosshairOption.icon />
             </TooltipTrigger>
             <TooltipContent>{t('chart.toolbar.crosshairMode')}</TooltipContent>
-          </Tooltip>
+          </ToolbarTooltip>
           <MenubarContent className="w-40">
             <MenubarGroup>
               <MenubarLabel>{t('chart.toolbar.crosshair')}</MenubarLabel>
@@ -454,7 +454,7 @@ export function ChartToolbar() {
 
         {/* Price scale */}
         <MenubarMenu>
-          <Tooltip>
+          <ToolbarTooltip>
             <TooltipTrigger
               render={
                 <MenubarTrigger
@@ -465,7 +465,7 @@ export function ChartToolbar() {
               {activePriceScaleOption.shortLabel}
             </TooltipTrigger>
             <TooltipContent>{t('chart.toolbar.priceScale')}</TooltipContent>
-          </Tooltip>
+          </ToolbarTooltip>
           <MenubarContent className="w-44">
             <MenubarGroup>
               <MenubarLabel>{t('chart.toolbar.priceScale')}</MenubarLabel>
@@ -495,7 +495,7 @@ export function ChartToolbar() {
 
         {/* Screenshot */}
         <MenubarMenu>
-          <Tooltip>
+          <ToolbarTooltip>
             <TooltipTrigger
               aria-label={t('chart.toolbar.screenshot')}
               render={<MenubarTrigger className={PICK_ICON} />}
@@ -503,7 +503,7 @@ export function ChartToolbar() {
               <Camera />
             </TooltipTrigger>
             <TooltipContent>{t('chart.toolbar.screenshot')}</TooltipContent>
-          </Tooltip>
+          </ToolbarTooltip>
           <MenubarContent className="w-48">
             <MenubarGroup>
               <MenubarLabel>{t('chart.toolbar.screenshot')}</MenubarLabel>
@@ -520,7 +520,7 @@ export function ChartToolbar() {
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
-      <Tooltip>
+      <ToolbarTooltip>
         <TooltipTrigger
           render={
             <button
@@ -534,8 +534,8 @@ export function ChartToolbar() {
           <FileSpreadsheet />
         </TooltipTrigger>
         <TooltipContent>{t('chart.toolbar.exportData')}</TooltipContent>
-      </Tooltip>
-      <Tooltip>
+      </ToolbarTooltip>
+      <ToolbarTooltip>
         <TooltipTrigger
           render={
             <button
@@ -557,7 +557,7 @@ export function ChartToolbar() {
             ? t('chart.toolbar.exitFullscreen')
             : t('chart.toolbar.fullscreen')}
         </TooltipContent>
-      </Tooltip>
+      </ToolbarTooltip>
 
       <ChartExportDataDialog
         open={exportDataOpen}

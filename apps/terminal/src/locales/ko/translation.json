@@ -3329,7 +3329,6 @@
   },
   "watchlist": {
     "addTitle": "관심 목록에 추가",
-    "addDescription": "{{symbol}}을(를) 추가할 관심 목록을 선택하세요.",
     "listNamePlaceholder": "목록 이름...",
     "newWatchlist": "새 관심 목록",
     "addSymbol": "심볼 추가",
@@ -3342,7 +3341,9 @@
     "switchList": "관심 목록 선택",
     "rename": "{{name}} 이름 바꾸기",
     "deleteList": "{{name}} 삭제",
-    "remove": "이 목록에서 {{symbol}} 빼기"
+    "remove": "이 목록에서 {{symbol}} 빼기",
+    "isNowhere": "아직 어느 목록에도 없음",
+    "isOn": "{{lists}}에 있음"
   },
   "discovery": {
     "title": "탐색",
