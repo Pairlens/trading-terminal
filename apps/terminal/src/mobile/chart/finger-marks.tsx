@@ -27,6 +27,8 @@ const FOLLOWED_MS = 520
 /** Where the chart is on the screen. It follows it while it is still moving. */
 export function useFrameRect(
   frameRef: RefObject<HTMLDivElement | null>,
+  /** Another number sends it on its way again. */
+  lift = 0,
 ): FrameRect | null {
   const [rect, setRect] = useState<FrameRect | null>(null)
   useEffect(() => {
@@ -64,7 +66,7 @@ export function useFrameRect(
       observer.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [frameRef])
+  }, [frameRef, lift])
   return rect
 }
 

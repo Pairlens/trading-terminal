@@ -5,22 +5,18 @@
  * note, or the name of a line. Enter keeps them, Escape leaves them as they
  * were.
  */
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
+import { useWordsPlace } from './use-words-place'
 import type { RefObject } from 'react'
 import type {
   Chart,
   DrawingObject,
-  DrawingPlace,
 } from '@pairlens/fast-financial-charts/types'
 
 import type { ChartEvents } from '@/components/terminal/indicators/chart-readings'
+import { commandForWords, isNote, wordsOf } from '@/lib/drawings/write'
 
 export function WordsField({
   chartRef,
@@ -37,50 +33,19 @@ export function WordsField({
   onDone: () => void
 }) {
   const { t } = useTranslation()
-  const isNote = drawing.type === 'text' || drawing.type === 'callout'
-  const [before] = useState(
-    () => (isNote ? !isNew && drawing.content : drawing.label) || '',
-  )
+  const isText = isNote(drawing)
+  const [before] = useState(() => wordsOf(drawing, isNew))
   const [words, setWords] = useState(before)
   const fieldRef = useRef<HTMLInputElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const isDone = useRef(false)
   const id = drawing.id
 
-  const follow = useCallback((place: DrawingPlace | null) => {
-    const box = boxRef.current
-    if (!box) return
-    const at = place?.words
-    box.style.visibility = at ? '' : 'hidden'
-    if (!at) return
-    box.dataset.align = at.align
-    box.style.left = `${at.align === 'left' ? at.x : at.align === 'right' ? at.x + at.width : at.x + at.width / 2}px`
-    box.style.top = `${at.y + at.height / 2}px`
-    box.style.fontSize = `${at.fontSize}px`
-    box.style.color = at.color
-    box.style.backgroundColor = at.background
-  }, [])
-
+  useWordsPlace(chartRef, events, id, boxRef)
   useLayoutEffect(() => {
-    const chart = chartRef.current
-    chart?.executeCommand({ type: 'writeInDrawing', payload: { id } })
-    const answer = chart?.executeCommand({
-      type: 'getDrawingPlace',
-      payload: { id },
-    })
-    follow((answer?.result as DrawingPlace | null | undefined) ?? null)
     fieldRef.current?.focus({ preventScroll: true })
     fieldRef.current?.select()
-    const stop = events.subscribe((event) => {
-      if (event.type === 'drawingPlaceChange' && event.payload) {
-        if (event.payload.drawingId === id) follow(event.payload)
-      }
-    })
-    return () => {
-      stop()
-      chart?.executeCommand({ type: 'writeInDrawing', payload: { id: null } })
-    }
-  }, [chartRef, events, follow, id])
+  }, [])
 
   // The drawing went away under it: undone, or cleared from the list.
   useEffect(
@@ -100,31 +65,19 @@ export function WordsField({
   const finish = (written: string) => {
     if (isDone.current) return
     isDone.current = true
-    const next = written.trim()
-    const chart = chartRef.current
-    if (isNote && next === '') {
-      // Nothing to read, so nothing that could be found again.
-      chart?.executeCommand({ type: 'removeDrawing', payload: { id } })
-    } else if (next !== before) {
-      chart?.executeCommand({
-        type: 'updateDrawing',
-        payload: {
-          id,
-          patch: isNote ? { content: next } : { label: next || undefined },
-        },
-      })
-    }
+    const command = commandForWords(drawing, before, written)
+    if (command) chartRef.current?.executeCommand(command)
     onDone()
   }
 
   const placeholder = t(
-    isNote ? 'chart.drawing.typeHere' : 'chart.drawing.nameIt',
+    isText ? 'chart.drawing.typeHere' : 'chart.drawing.nameIt',
   )
   return (
     <div
       ref={boxRef}
       className="draw-words"
-      data-note={isNote || undefined}
+      data-note={isText || undefined}
       // As wide as what is in it.
       data-words={words || placeholder}
     >

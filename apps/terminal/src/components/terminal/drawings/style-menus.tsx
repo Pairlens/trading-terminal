@@ -120,7 +120,11 @@ export function Swatches({
 }
 
 export const LINE_WIDTHS = [1, 2, 3, 4]
-const LINE_STYLES: ReadonlyArray<LineStyleType> = ['solid', 'dashed', 'dotted']
+export const LINE_STYLES: ReadonlyArray<LineStyleType> = [
+  'solid',
+  'dashed',
+  'dotted',
+]
 
 function Row({
   on,
@@ -181,7 +185,7 @@ export function LineStyles({
   ))
 }
 
-const REACHES: ReadonlyArray<[Reach, string]> = [
+export const REACHES: ReadonlyArray<[Reach, string]> = [
   ['none', 'line'],
   ['right', 'ray'],
   ['both', 'xline'],

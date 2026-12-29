@@ -39,7 +39,6 @@ import { CHART_SERVICE_NAME } from '@/lib/assistant-core/chart-service'
 import { useChartInView } from '@/lib/assistant-core/use-chart-in-view'
 import { buildChartSnapshot } from '@/lib/assistant-core/client-tools'
 import { useChartPaneShortcuts } from '@/lib/chart-shortcuts'
-import { DRAWING_HUE } from '@/lib/drawing-look'
 import { matchCommand } from '@/lib/keybindings/store'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { PaneTransition } from '@/components/layout/pane-transition'
@@ -497,6 +496,23 @@ const ChartPaneInner = memo(function ChartPaneInner({
     </div>
   )
 
+  /** In the style of the tool, and in the hand of whoever asked for it. */
+  const drawLineAt = (price: number) => {
+    const id = `draw_${crypto.randomUUID()}`
+    runCommand({
+      type: 'addDrawing',
+      payload: {
+        lineWidth: 2,
+        ...drawingStyleDefaults.hline,
+        id,
+        type: 'hline',
+        price,
+        visible: true,
+      },
+    } as ChartCommand)
+    runCommand({ type: 'selectDrawing', payload: { id } })
+  }
+
   const overlays = (
     <>
       {/* Context menu */}
@@ -506,18 +522,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
         onClose={() => setContextMenuState(null)}
         onAddIndicator={() => setIndicatorPaletteOpen(true)}
         onAddAlert={handleAddAlert}
-        onDrawHLine={(price) =>
-          runCommand({
-            type: 'addDrawing',
-            payload: {
-              type: 'hline',
-              price,
-              color: DRAWING_HUE,
-              lineWidth: 1,
-              visible: true,
-            },
-          } as ChartCommand)
-        }
+        onDrawHLine={drawLineAt}
         onDrawTrendLine={() => applyTool('line')}
         onDrawRay={() => applyTool('ray')}
         onDrawArrow={() => applyTool('arrow')}

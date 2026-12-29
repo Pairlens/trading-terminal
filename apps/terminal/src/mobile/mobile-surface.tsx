@@ -138,6 +138,7 @@ const InstallScreen = lazyChunk(importInstallScreen)
 /** What stands on the chart itself. */
 const importChartTools = () => import('./chart/drawing-toolbar')
 const importChartToolSheet = () => import('./chart/chart-tool-sheet')
+const importDrawingDesk = () => import('./chart/drawing-desk')
 const importLimitLine = () => import('./chart/limit-line-overlay')
 
 const ChartTools = lazyChunk(importChartTools)
@@ -163,6 +164,7 @@ const PANELS_BY_USE: Array<PanelTab> = [
 const SCREENS_BY_USE: Array<() => Promise<unknown>> = [
   importChartTools,
   importChartToolSheet,
+  importDrawingDesk,
   importLimitLine,
   importPairPickerScreen,
   importSettingsScreen,
@@ -495,8 +497,8 @@ export function MobileSurface() {
       {toolsOpened ? (
         <Suspense fallback={null}>
           <ChartToolSheet
-            onClose={closeTools}
             onSetup={setSetupId}
+            onView={setToolSheet}
             view={toolSheet}
           />
         </Suspense>

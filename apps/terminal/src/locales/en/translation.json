@@ -1663,7 +1663,8 @@
         "at": "At {{price}}",
         "since": "Since {{time}}",
         "between": "{{from}} to {{to}}",
-        "position": "{{ratio}} to 1, from {{price}}"
+        "position": "{{ratio}} to 1, from {{price}}",
+        "edit": "Colors and lines"
       },
       "words": {
         "target": "Target",
@@ -1678,18 +1679,6 @@
       "redo": "Redo",
       "addToFavorites": "Add to favorites",
       "removeFromFavorites": "Remove from favorites",
-      "clearDrawings": "Clear drawings",
-      "categories": {
-        "lines": "Lines",
-        "shapes": "Shapes",
-        "annotations": "Annotations",
-        "fibonacci": "Fibonacci",
-        "gann": "Gann",
-        "measure": "Measure",
-        "patterns": "Patterns",
-        "projection": "Projection",
-        "channels": "Channels"
-      },
       "bell": {
         "on": "You will hear when the price gets to this line",
         "onLevels": "You will hear when the price gets to one of the levels",
@@ -6960,14 +6949,11 @@
       "pinned": "Pinned",
       "moreLongPress": "More · long-press to pin",
       "drawingTools": "Drawing tools",
-      "clearConfirm": "Clear every drawing on this chart?",
       "crosshairMode": "Crosshair: {{mode}}",
       "indicatorsActive_one": "Indicators, {{count}} active",
       "indicatorsActive_other": "Indicators, {{count}} active",
-      "sections": {
-        "channelsFib": "Channels & Fibonacci",
-        "annotate": "Annotate"
-      },
+      "drawingsOnChart_one": "Drawings on this chart: {{count}}",
+      "drawingsOnChart_other": "Drawings on this chart: {{count}}",
       "inspect": {
         "label": "Bar details",
         "close": "Hide crosshair",
@@ -6986,16 +6972,23 @@
       "setPoint": "Set point",
       "cancel": "Cancel",
       "done": "Done",
-      "dragHint": "Drag to position",
-      "textLabel": "Label text",
-      "textPlaceholder": "Add a label",
+      "dragHint": "Drag on the chart to aim",
       "at": {
         "open": "Open of {{when}}",
         "high": "High of {{when}}",
         "low": "Low of {{when}}",
         "close": "Close of {{when}}"
       },
-      "toolStep": "{{tool}}, point {{current}} of {{total}}"
+      "toolStep": "{{tool}}, point {{current}} of {{total}}",
+      "setLast": "Set the last point",
+      "finish": "Finish",
+      "back": "Back",
+      "openStep": "{{tool}}, point {{current}}",
+      "byHand": "Draw with your finger",
+      "keep": "Keep it",
+      "alert": "Alert",
+      "copy": "Copy",
+      "usedLast": "Used last"
     },
     "settings": {
       "accountsHeader": "Accounts & connections",

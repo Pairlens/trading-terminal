@@ -29,7 +29,7 @@ const fakeChart = (wordsWidth = 0) => {
       const at = asked.filter(({ type }) => type === 'addDrawing').at(-1)
       if (command.type !== 'getDrawingPlace' || at?.type !== 'addDrawing')
         return { ok: true }
-      const { point } = at.payload as { point: { ts: number } }
+      const { point } = at.payload as unknown as { point: { ts: number } }
       const x = (point.ts / HOUR) * 10
       const width = Math.min(wordsWidth, 500 - x)
       return {

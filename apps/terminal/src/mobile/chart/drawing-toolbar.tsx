@@ -3,40 +3,41 @@
 /**
  * The row of tools under the chart.
  *
- * Left to right: what you draw with (the cursor and the two tools you last
- * took), what you draw from (indicators, all the tools), and what you do to
- * the drawings (snap, undo, clear).
+ * Left to right: what you draw with (the pointer and the two tools you took
+ * last), what you take from (indicators, all the tools), and what goes for all
+ * the drawings (snap, the list of them, undo).
  *
- * Every tool goes through `chartActions.applyTool`, the one way the desktop
- * rail, the keyboard and the assistant use too, so recents and the
+ * Every tool goes through `chartActions.applyTool`, the one way the toolbar of
+ * the computer, the keyboard and the assistant use too, so recents and the
  * `drawing_tool_selected` event are recorded in one place. Undo is the
  * engine's own history through `runCommand`, not a second one.
  *
  * `memo`, and it reads only ChartConfig and ChartActions: a streaming ticker
  * must leave it at zero re-renders.
  */
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback } from 'react'
 import {
   ChartSpline,
   Crosshair,
   EyeOff,
-  Grid2x2,
+  Layers,
   Magnet,
   MousePointer2,
-  Trash2,
+  Shapes,
   Undo2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Glyph } from '../primitives/glyphs'
 import { PRESS } from '../primitives/press'
-import { SELECT_SLOT, SLOT_GLYPHS, useDrawingSlots } from './use-drawing-slots'
+import { useLiveEvents } from './use-live-events'
+import { IN_THE_ROW, useRecentTools } from './use-recent-tools'
 import type { ChartToolSheetView } from './chart-tool-sheet'
 import type { CrosshairMode } from '@pairlens/fast-financial-charts/types'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { toast } from '@/lib/messages'
-import { findDrawingTool } from '@/components/terminal/drawing-tool-catalog'
+import type { DrawingTool } from '@/lib/drawings/tools'
+import { ToolGlyph } from '@/components/terminal/drawings/tool-glyph'
+import { useDrawingCount } from '@/components/terminal/drawings/use-drawings'
 import { drawingToolKey } from '@/lib/chart-drawing-tools'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 
@@ -63,7 +64,7 @@ export default memo(function MobileDrawingToolbar({
   onSheetChange,
   usable,
 }: {
-  /** Which of the two sheets it opens is open. */
+  /** Which of the sheets it opens is open. */
   sheet: ChartToolSheetView | null
   onSheetChange: (view: ChartToolSheetView | null) => void
   /** Out of reach while something covers it. */
@@ -74,45 +75,22 @@ export default memo(function MobileDrawingToolbar({
     activeIndicators,
     activeTool,
     activeToolMeta,
+    chartRef,
     crosshairMode,
     drawingHistory,
   } = useChartConfig()
-  const { applyTool, setCrosshairMode, clearAllDrawings, runCommand } =
-    useChartActions()
-  const { slots } = useDrawingSlots()
+  const { applyTool, setCrosshairMode, runCommand } = useChartActions()
+  const { tools } = useRecentTools()
+  const drawingCount = useDrawingCount(chartRef, useLiveEvents())
 
   const activeKey = activeTool
     ? drawingToolKey(activeTool, activeToolMeta)
-    : SELECT_SLOT
-
-  const resolved = useMemo(
-    () =>
-      slots.map((key) => ({
-        key,
-        option: key === SELECT_SLOT ? null : findDrawingTool(key),
-      })),
-    [slots],
-  )
-
-  const pickSlot = useCallback(
-    (key: string) => {
-      const option = key === SELECT_SLOT ? null : findDrawingTool(key)
-      // The tool in your hand, pressed again, is put down: a tool stays armed
-      // after every drawing, so there has to be a way out under the thumb.
-      if (!option || key === activeKey) applyTool(null)
-      else applyTool(option.tool, option.meta)
-    },
-    [activeKey, applyTool],
-  )
-
-  const confirmClear = useCallback(() => {
-    toast.warning(t('mobile.chart.clearConfirm'), {
-      action: {
-        label: t('chart.drawing.clearDrawings'),
-        onClick: () => clearAllDrawings(),
-      },
-    })
-  }, [clearAllDrawings, t])
+    : null
+  const pick = ({ key, tool, meta }: DrawingTool) => {
+    // The tool in your hand, pressed again, is put down.
+    if (key === activeKey) applyTool(null)
+    else applyTool(tool, meta)
+  }
 
   const undo = useCallback(() => {
     runCommand({ type: 'undo', payload: {} })
@@ -125,32 +103,23 @@ export default memo(function MobileDrawingToolbar({
 
   return (
     <div className="pl-tools" inert={!usable || undefined}>
-      {resolved.map(({ key, option }) => {
-        const glyph = SLOT_GLYPHS[key]
-        const Icon = option?.icon
-        return (
-          <Tool
-            active={key === activeKey}
-            key={key}
-            label={
-              key === SELECT_SLOT
-                ? t('chart.drawing.selectPan')
-                : option
-                  ? t(option.labelKey)
-                  : key
-            }
-            onPress={() => pickSlot(key)}
-          >
-            {key === SELECT_SLOT ? (
-              <MousePointer2 {...ICON} />
-            ) : glyph ? (
-              <Glyph name={glyph} size={21} strokeWidth={1.9} />
-            ) : Icon ? (
-              <Icon className="size-[21px]" />
-            ) : null}
-          </Tool>
-        )
-      })}
+      <Tool
+        active={activeKey === null}
+        label={t('chart.drawing.selectPan')}
+        onPress={() => applyTool(null)}
+      >
+        <MousePointer2 {...ICON} />
+      </Tool>
+      {tools.slice(0, IN_THE_ROW).map((tool) => (
+        <Tool
+          active={tool.key === activeKey}
+          key={tool.key}
+          label={t(tool.labelKey)}
+          onPress={() => pick(tool)}
+        >
+          <ToolGlyph name={tool.key} size={23} />
+        </Tool>
+      ))}
 
       <Tool
         active={sheet === 'indicators'}
@@ -162,19 +131,14 @@ export default memo(function MobileDrawingToolbar({
         onPress={() => toggle('indicators')}
       >
         <ChartSpline {...ICON} />
-        {indicatorCount > 0 ? (
-          // Already in the button's name.
-          <span aria-hidden className="pl-tool-count">
-            {indicatorCount > 99 ? '99' : indicatorCount}
-          </span>
-        ) : null}
+        <Count of={indicatorCount} />
       </Tool>
       <Tool
         active={sheet === 'tools'}
         label={t('mobile.chart.drawingTools')}
         onPress={() => toggle('tools')}
       >
-        <Grid2x2 {...ICON} />
+        <Shapes {...ICON} />
       </Tool>
 
       <Tool
@@ -187,18 +151,35 @@ export default memo(function MobileDrawingToolbar({
         <CrosshairIcon {...ICON} />
       </Tool>
       <Tool
+        active={sheet === 'drawings'}
+        label={
+          drawingCount > 0
+            ? t('mobile.chart.drawingsOnChart', { count: drawingCount })
+            : t('chart.drawing.list.open')
+        }
+        onPress={() => toggle('drawings')}
+      >
+        <Layers {...ICON} />
+        <Count of={drawingCount} />
+      </Tool>
+      <Tool
         disabled={!drawingHistory.canUndo}
         label={t('chart.drawing.undo')}
         onPress={undo}
       >
         <Undo2 {...ICON} />
       </Tool>
-      <Tool label={t('chart.drawing.clearDrawings')} onPress={confirmClear}>
-        <Trash2 {...ICON} />
-      </Tool>
     </div>
   )
 })
+
+/** On the corner of a button whose name says it already. */
+const Count = ({ of }: { of: number }) =>
+  of > 0 ? (
+    <span aria-hidden className="pl-tool-count">
+      {of > 99 ? '99' : of}
+    </span>
+  ) : null
 
 const Tool = memo(function Tool({
   active,

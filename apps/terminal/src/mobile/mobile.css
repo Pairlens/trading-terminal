@@ -13,6 +13,7 @@
 
 @import './stage/stage.css';
 @import './boot/boot.css';
+@import './chart/drawing-desk.css';
 @import './screens/markets/coin-sheet.css';
 
 @layer components {
@@ -56,6 +57,7 @@
     /* What is left of the chart above a ticket with a price of its own. */
     --pl-strip: clamp(96px, 17.2svh, 150px);
     --pl-indicators-h: clamp(320px, 50svh, 460px);
+    --pl-drawings-h: clamp(340px, 59svh, 560px);
   }
 
   /* The handle of a picker. It sits over the title's first letter, not in the

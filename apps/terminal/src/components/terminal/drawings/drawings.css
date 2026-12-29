@@ -897,6 +897,75 @@
 .draw-list-foot button:focus-visible {
   box-shadow: 0 0 0 2px var(--ring);
 }
+
+/* A finger needs all of it bigger, and there is nothing to rest on: what the
+   computer shows under the pointer is always there. */
+.draw-list[data-phone] {
+  padding: 2px 8px 10px;
+}
+.draw-list[data-phone] .draw-row {
+  height: 56px;
+  padding-right: 44px;
+}
+.draw-list[data-phone] .draw-row-face {
+  gap: 12px;
+  padding-left: 8px;
+}
+.draw-list[data-phone] .draw-row-face b {
+  font-size: 16px;
+}
+.draw-list[data-phone] .draw-row-face em {
+  font-size: 12.5px;
+}
+.draw-list[data-phone] .draw-row-icon {
+  width: 40px;
+  height: 40px;
+}
+.draw-list[data-phone] .draw-row-grip {
+  right: 0;
+  left: auto;
+  justify-content: center;
+  width: 44px;
+  opacity: 1;
+}
+.draw-list[data-phone] .draw-row-grip svg {
+  width: 19px;
+  height: 19px;
+}
+.draw-list[data-phone] .draw-row-button {
+  width: 44px;
+  height: 100%;
+  opacity: 1;
+}
+.draw-list[data-phone] .draw-row-button svg {
+  width: 20px;
+  height: 20px;
+}
+.draw-list[data-phone] .draw-row[data-under] {
+  padding-right: calc(44px - var(--lip));
+}
+.draw-list[data-phone] .draw-row[data-under] .draw-row-face {
+  padding-left: 1px;
+}
+.draw-list[data-phone] .draw-row[data-under] .draw-row-grip {
+  right: calc(-1 * var(--lip));
+}
+.draw-list[data-phone] .draw-list-slot {
+  right: 8px;
+  left: 8px;
+  height: 56px;
+}
+.draw-list-foot[data-phone] {
+  padding: 8px 16px 14px;
+}
+.draw-list-foot[data-phone] button {
+  flex: 1;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--well);
+  font-size: 16px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .draw-row,
   .draw-list[data-sorting] .draw-row,

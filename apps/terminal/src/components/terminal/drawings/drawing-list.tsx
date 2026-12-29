@@ -12,6 +12,7 @@ import {
   EyeOff,
   GripVertical,
   Lock,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,8 @@ type DrawingListProps = {
   formatPrice: (value: number) => string
   /** Rows for a finger: the handle is always there, and less beside it. */
   phone?: boolean
-  onPick?: (id: string) => void
+  /** On to its colours and lines, where no bar stands beside the drawing. */
+  onEdit?: () => void
 }
 
 export function DrawingList({
@@ -42,7 +44,7 @@ export function DrawingList({
   actions,
   formatPrice,
   phone = false,
-  onPick,
+  onEdit,
 }: DrawingListProps) {
   const { t } = useTranslation()
   const listRef = useRef<HTMLDivElement>(null)
@@ -62,7 +64,6 @@ export function DrawingList({
   const pick = (id: string) => {
     if (isHolding()) return
     actions.select(id)
-    onPick?.(id)
   }
 
   /** Up and down go through the rows. With Alt they take the row along. */
@@ -94,6 +95,7 @@ export function DrawingList({
       aria-label={t('chart.drawing.list.title')}
       className="draw-list"
       data-phone={phone || undefined}
+      data-pull-list={phone || undefined}
       onPointerDown={onPointerDown}
       onPointerLeave={() => actions.light(null)}
       onKeyDown={onKeyDown}
@@ -111,6 +113,7 @@ export function DrawingList({
             actions={actions}
             formatPrice={formatPrice}
             onPick={pick}
+            onEdit={onEdit}
           />
         )
       })}
@@ -120,7 +123,7 @@ export function DrawingList({
 }
 
 const Grip = () => (
-  <span data-grip className="draw-row-grip" aria-hidden>
+  <span data-grip data-no-pull className="draw-row-grip" aria-hidden>
     <GripVertical />
   </span>
 )
@@ -156,6 +159,7 @@ const DrawingRow = memo(function DrawingRow({
   actions,
   formatPrice,
   onPick,
+  onEdit,
 }: {
   drawing: DrawingObject
   isUnder: boolean
@@ -164,6 +168,7 @@ const DrawingRow = memo(function DrawingRow({
   actions: ListActions
   formatPrice: (value: number) => string
   onPick: (id: string) => void
+  onEdit?: () => void
 }) {
   const { t, i18n } = useTranslation()
   const { id } = drawing
@@ -204,6 +209,11 @@ const DrawingRow = memo(function DrawingRow({
           {what ? <em>{what}</em> : null}
         </span>
       </button>
+      {isSelected && onEdit ? (
+        <RowButton label={t('chart.drawing.list.edit')} onClick={onEdit}>
+          <SlidersHorizontal />
+        </RowButton>
+      ) : null}
       {phone ? null : (
         <RowButton
           label={t(
@@ -267,14 +277,16 @@ function RowButton({
 export function DrawingListFoot({
   drawings,
   actions,
+  phone = false,
 }: {
   drawings: ReadonlyArray<DrawingObject>
   actions: ListActions
+  phone?: boolean
 }) {
   const { t } = useTranslation()
   const isAllHidden = drawings.every(({ visible }) => !visible)
   return (
-    <footer className="draw-list-foot">
+    <footer className="draw-list-foot" data-phone={phone || undefined}>
       <button type="button" onClick={() => actions.showAll(isAllHidden)}>
         {t(
           isAllHidden

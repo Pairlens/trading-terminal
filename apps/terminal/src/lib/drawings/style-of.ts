@@ -54,8 +54,10 @@ export const reachOf = (drawing: DrawingObject): Reach | null => {
 }
 
 /** A line, a ray and an extended line are the same two points. */
-export const reachPatch = (reach: Reach): Partial<DrawingObject> =>
-  ({ type: REACH_TYPES[reach], extend: undefined })
+export const reachPatch = (reach: Reach): Partial<DrawingObject> => ({
+  type: REACH_TYPES[reach],
+  extend: undefined,
+})
 
 export const levelsOf = (drawing: DrawingObject): ReadonlyArray<number> =>
   drawing.type === 'fibonacci'
