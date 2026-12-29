@@ -3856,6 +3856,10 @@
         "title": "Kraken Futures 市场连接器",
         "description": "Kraken Futures 的永续合约：可做多做空的杠杆仓位，以 USD 结算"
       },
+      "hyperliquid-market-connector": {
+        "title": "Hyperliquid 市场连接器",
+        "description": "Hyperliquid 的永续合约：可做多做空的杠杆仓位，以 USDC 结算"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens 期货",
         "description": "永续合约功能：持仓、资金费率与基差扫描器、强平与保证金面板"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "你的保险库已锁定",
     "sealedBody": "你的账户都还在。解锁即可查看和使用。",
     "unreadableTitle": "无法读取你的账户",
-    "unreadableBody": "什么都没有丢失。请重试，或重启 Pairlens。"
+    "unreadableBody": "什么都没有丢失。请重试，或重启 Pairlens。",
+    "walletAddress": "钱包地址",
+    "apiWalletKey": "API 钱包的私钥",
+    "fieldHex": "{{field}}：0x 加 {{digits}} 位字母和数字",
+    "apiWalletHelp": "填写存放资金的地址，以及你在 {{venue}} 上创建的 API 钱包的私钥。API 钱包只能交易，不能提现，最长 {{days}} 天后失效。",
+    "apiWalletPaper": "模拟订单会发送到 {{venue}} 的测试网络，那里需要单独的地址和 API 钱包。",
+    "apiWalletLink": "创建 API 钱包"
   },
   "workspaceStore": {
     "searchPlaceholder": "搜索工作区……",
@@ -8647,7 +8657,11 @@
     "paneAdded": "已添加{{pane}}",
     "boardOpened": "已打开{{board}}",
     "boardChanged": "面板布局已更改",
-    "boardsReplaced": "已用你账号中的面板布局替换这台设备上的布局"
+    "boardsReplaced": "已用你账号中的面板布局替换这台设备上的布局",
+    "exitsMissing": {
+      "title": "订单已提交，但没有带上止损或止盈",
+      "detail": "{{venue}} 接受了 {{pair}} 订单，但拒绝了随单的委托：{{reason}}。如果需要，请自行下单。"
+    }
   },
   "aiSwitch": {
     "title": "由谁回答",

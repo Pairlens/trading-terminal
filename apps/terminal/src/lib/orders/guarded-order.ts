@@ -17,6 +17,7 @@ import { track } from '@/lib/analytics-events'
 import { cachedLastPrice, collectPricesUsd } from '@/lib/cached-prices'
 import { contractSizeFor } from '@/lib/futures/contract-size'
 import i18n from '@/lib/i18n'
+import { sayExitsMissing } from '@/lib/messages/order-messages'
 import { aboutPair } from '@/lib/pairs'
 import {
   evaluatePositionSize,
@@ -155,6 +156,9 @@ export function createGuardedOrder(
       useRiskConfigStore.getState().incrementTradeCount()
       useRiskConfigStore.getState().checkAndLock()
 
+      if (result?.success && result.without) {
+        sayExitsMissing(order, result.without)
+      }
       if (result?.success) track('trade_executed', analytics)
       else track('trade_failed', { ...analytics, reason: 'rejected' })
       return result

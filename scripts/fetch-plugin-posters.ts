@@ -91,6 +91,7 @@ const DOMAINS: Record<string, string> = {
   // TLS handshake, polymarket.com sits behind bot protection), so the Google
   // favicon fallback is the one source that resolves them. It returns their
   // current app marks at 192px and 180px.
+  'hyperliquid-market-connector': 'hyperliquid.xyz',
   'kalshi-market-connector': 'kalshi.com',
   'polymarket-market-connector': 'polymarket.com',
   'exa-search': 'exa.ai',

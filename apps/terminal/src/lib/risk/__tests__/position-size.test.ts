@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, it } from 'bun:test'
 import {
+  contractDecimals,
   evaluatePositionSize,
   lowerToLimit,
   orderNotionalUsd,
@@ -282,6 +283,15 @@ describe('lowerToLimit', () => {
       decimals: 2,
     })
     expect(lowered).toBe(24_975)
+  })
+
+  it('offers a part of a contract where one contract is one coin', () => {
+    const over = { amount: 0.05, ratioPct: 50, limitPct: 25 }
+    const parts = contractDecimals(1)
+    expect(lowerToLimit({ ...over, decimals: parts })).toBe(0.024975)
+    // 0.001 BTC, 1000 DOGE, and one nobody has told us the size of.
+    for (const size of [0.001, 1000, null])
+      expect(contractDecimals(size)).toBe(0)
   })
 
   it('has nothing to offer when no whole contract fits', () => {

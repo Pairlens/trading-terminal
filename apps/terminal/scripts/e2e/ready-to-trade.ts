@@ -26,8 +26,8 @@ export async function readyToTrade({
     (route) => route.abort(),
   )
   await context.route('/api/**', (route) => route.abort())
-  // The server only lets the page talk to itself. OKX is the one exception
-  // here, and it is answered by the test.
+  // The server only lets the page talk to itself. The exchanges the tests
+  // answer for are the exceptions.
   await context.route('**/*', async (route) => {
     if (!route.request().isNavigationRequest()) return route.fallback()
     const response = await route.fetch()
@@ -36,7 +36,7 @@ export async function readyToTrade({
       headers: {
         ...response.headers(),
         'content-security-policy':
-          "connect-src 'self' https://*.okx.com wss://*.okx.com:*",
+          "connect-src 'self' https://*.okx.com wss://*.okx.com:* https://*.hyperliquid.xyz wss://*.hyperliquid.xyz https://*.hyperliquid-testnet.xyz wss://*.hyperliquid-testnet.xyz",
       },
     })
   })
@@ -58,14 +58,20 @@ export async function readyToTrade({
   })
 }
 
+const OKX = {
+  venue: 'OKX',
+  keys: { 'API Key': 'smoke', 'API Secret': 'smoke', Passphrase: 'smoke' },
+}
+
 /**
- * Connects a first OKX account from the ticket, and presses the button that
- * goes back to it, or the one that shows the account.
+ * Connects a first account from the ticket, at OKX unless told otherwise, and
+ * presses the button that goes back to it, or the one that shows the account.
  */
 export async function connect(
   page: Page,
   mode: 'Paper' | 'Live',
   then: 'Start trading' | 'See your accounts' = 'Start trading',
+  { venue, keys }: { venue: string; keys: Record<string, string> } = OKX,
 ) {
   const pair = page.url()
   const phone = page.viewportSize()!.width < 768
@@ -78,7 +84,7 @@ export async function connect(
   // The top bar shows the same button until the chart is there, so a press
   // before the ticket has come up lands where the button no longer is.
   await expect(
-    page.getByText(/^Connect your OKX.* account to trade/),
+    page.getByText(new RegExp(`^Connect your ${venue}.* account to trade`)),
   ).toBeVisible()
   // The chart's header has the same one, before the ticket's. On a wide screen
   // it leads to the Accounts page, so there it is a link.
@@ -93,10 +99,13 @@ export async function connect(
   await dialog.getByLabel('Confirm password').fill('correct horse battery')
   await dialog.getByRole('button', { name: 'Continue' }).click()
   await dialog.getByRole('button', { name: 'Done' }).click()
-  await dialog.getByRole('button', { name: /^Yes, I have one/ }).click()
+  // Only where there is a page to open an account on.
+  if (venue === OKX.venue) {
+    await dialog.getByRole('button', { name: /^Yes, I have one/ }).click()
+  }
   await dialog.getByRole('button', { name: new RegExp(`^${mode}`) }).click()
-  for (const field of ['API Key', 'API Secret', 'Passphrase']) {
-    await dialog.getByLabel(field).fill('smoke')
+  for (const [field, key] of Object.entries(keys)) {
+    await dialog.getByLabel(field).fill(key)
   }
   await dialog.getByRole('button', { name: 'Save API Key' }).click()
   await dialog.getByRole('button', { name: then }).click()

@@ -149,6 +149,14 @@ export function evaluatePositionSize(
 }
 
 /**
+ * Decimals an amount of contracts may carry. Where one contract is one coin,
+ * exchanges sell parts of it (0.001 BTC), and whole ones only would turn "the
+ * most your limit allows" into nothing. Any other contract is counted whole.
+ */
+export const contractDecimals = (contractSize: number | null): number =>
+  contractSize === 1 ? 6 : 0
+
+/**
  * The largest amount the limit allows, given how far over an amount already is.
  *
  * An order's worth is its size times a price that does not depend on the size,

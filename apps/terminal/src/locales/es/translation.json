@@ -3856,6 +3856,10 @@
         "title": "Conector de mercado Kraken Futures",
         "description": "Futuros perpetuos en Kraken Futures: posiciones largas y cortas con apalancamiento, liquidadas en USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Conector de mercado Hyperliquid",
+        "description": "Futuros perpetuos en Hyperliquid: posiciones largas y cortas con apalancamiento, liquidadas en USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Futuros",
         "description": "Superficies de futuros perpetuos: posiciones abiertas, escáneres de financiación y base, paneles de liquidación y margen"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "Tu bóveda está bloqueada",
     "sealedBody": "Tus cuentas siguen aquí. Desbloquea para verlas y usarlas.",
     "unreadableTitle": "No se pudieron leer tus cuentas",
-    "unreadableBody": "No se perdió nada. Prueba de nuevo o reinicia Pairlens."
+    "unreadableBody": "No se perdió nada. Prueba de nuevo o reinicia Pairlens.",
+    "walletAddress": "Dirección de la wallet",
+    "apiWalletKey": "Clave privada de una API wallet",
+    "fieldHex": "{{field}}: 0x y después {{digits}} letras y números",
+    "apiWalletHelp": "Escribe la dirección donde está tu dinero y la clave de una API wallet que creas en {{venue}}. Una API wallet puede operar y nunca retirar, y caduca a los {{days}} días como máximo.",
+    "apiWalletPaper": "Las órdenes paper van a la red de pruebas de {{venue}}, que necesita su propia dirección y su propia API wallet.",
+    "apiWalletLink": "Crear una API wallet"
   },
   "workspaceStore": {
     "searchPlaceholder": "Buscar espacios…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "Se agregó {{pane}}",
     "boardOpened": "{{board}} abierto",
     "boardChanged": "El tablero cambió",
-    "boardsReplaced": "Los tableros de tu cuenta han sustituido a los de este dispositivo"
+    "boardsReplaced": "Los tableros de tu cuenta han sustituido a los de este dispositivo",
+    "exitsMissing": {
+      "title": "Tu orden entró, pero sin su stop loss o take profit",
+      "detail": "{{venue}} aceptó la orden de {{pair}} y rechazó lo que iba con ella: {{reason}}. Si lo quieres, colócalo tú."
+    }
   },
   "aiSwitch": {
     "title": "Quién responde",

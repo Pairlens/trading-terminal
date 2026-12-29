@@ -29,11 +29,7 @@ import {
   readArrived,
   readLeverage,
 } from '@pairlens/plugins/test-utils/order-reader'
-import {
-  WIRE_CONTRACT,
-  WIRE_CREDENTIALS,
-  WIRE_PRICE,
-} from '@pairlens/plugins/test-utils/order-wire'
+import { WIRE_PRICE } from '@pairlens/plugins/test-utils/order-wire'
 import {
   NOWHERE_TO_PRACTISE,
   NO_PAPER,
@@ -89,11 +85,11 @@ beforeAll(async () => {
   }
   // The app also keeps the sizes it has read, and does not read them twice.
   await warmContractSizes()
-  for (const { manifest, create } of connectors) {
+  for (const { manifest, create, account: keys } of connectors) {
     await app.installPlugin(manifest, create)
     for (const mode of ['paper', 'live'] as const) {
       await app.activatePlugin(manifest.id, {
-        ...WIRE_CREDENTIALS,
+        ...keys,
         credentialId: account(mode).id,
         mode,
         country: 'ES',
@@ -116,7 +112,7 @@ afterAll(async () => {
 type Said = Omit<ArrivedOrder, 'paper' | 'size' | 'counts'> & { coins: number }
 
 /** What the exchange understood, whichever unit it was told in. */
-function heard({ market, sent }: TappedConnector) {
+function heard({ market, sent, contract }: TappedConnector) {
   let leverage: number | undefined
   const orders: Array<Said & { paper: boolean }> = []
   for (const message of sent) {
@@ -129,7 +125,7 @@ function heard({ market, sent }: TappedConnector) {
     const coins = {
       coins: size,
       money: size / WIRE_PRICE,
-      contracts: size * WIRE_CONTRACT,
+      contracts: size * contract,
     }[counts]
     // KuCoin has a leverage on every order, and 1 is what it says for none.
     const chosen = leverage ?? order.leverage ?? 1
@@ -173,18 +169,21 @@ const ticket =
       ),
     )
 
+/** What 0.01 BTC is in contracts, which is how a ticket counts there. */
+const contractsFor = (contract: number) => String(0.01 / contract)
+
 /** The order ticket on a perpetual, and the close button of a position. */
 const perpTicket =
   (
     typed: Pick<Parameters<typeof perpOrder>[0], 'side'> &
       Partial<Parameters<typeof perpOrder>[0]>,
   ): Ask['send'] =>
-  async ({ market, pair }, mode) =>
+  async ({ market, pair, contract }, mode) =>
     refusal(
       await place(
         perpOrder({
           type: 'market',
-          contracts: '10',
+          contracts: contractsFor(contract),
           reduceOnly: false,
           ...typed,
           market,
@@ -252,10 +251,10 @@ const drawn =
     typed: { side: 'buy' | 'sell'; limitPrice?: string },
     exits: { stop: string; target: string },
   ): Ask['send'] =>
-  async ({ market, pair, manifest, futures }, mode) => {
+  async ({ market, pair, manifest, futures, contract }, mode) => {
     const type = typed.limitPrice === undefined ? 'market' : 'limit'
     const way = exitsWay(getConnectorAdapterInfo({ manifest })!, type)
-    const amount = futures ? '10' : '0.01'
+    const amount = futures ? contractsFor(contract) : '0.01'
     if (way === 'together') {
       const order = {
         ...typed,
@@ -438,7 +437,11 @@ const PERP_ASKS: Array<Ask> = [
   { what: PERP_BOT, send: bot, says: [] },
   {
     what: 'a plan opens at 3x and rests both exits',
-    send: plan('bracket', { amount: '10', tgtCcy: 'base_ccy' }),
+    send: (venue, mode) =>
+      plan('bracket', {
+        amount: contractsFor(venue.contract),
+        tgtCcy: 'base_ccy',
+      })(venue, mode),
     // Not 5x again: a leverage the account already has is not sent twice.
     says: [
       { ...buy, leverage: 3 },
@@ -481,7 +484,13 @@ const PLANS = [
   DRAWN_NOW,
 ]
 /** These take a stop loss and a take profit along with an order. */
-const TAKES_EXITS = new Set(['okx', 'bybit', 'okx-futures', 'bybit-futures'])
+const TAKES_EXITS = new Set([
+  'okx',
+  'bybit',
+  'okx-futures',
+  'bybit-futures',
+  'hyperliquid',
+])
 
 const refuses = (reason: string, ...whats: Array<string>) =>
   Object.fromEntries(whats.map((what) => [what, reason]))
@@ -552,6 +561,7 @@ const INSTEAD: Record<string, Record<string, Array<Said>>> = {
   okx: WITH_THE_ORDER,
   'okx-futures': WITH_THE_ORDER,
   'bybit-futures': WITH_THE_ORDER,
+  hyperliquid: WITH_THE_ORDER,
   binance: EXITS_AS_ONE,
   coinbase: EXITS_AS_ONE,
   // Bitfinex has no order that waits for a gain. A limit at the target is one.

@@ -8,7 +8,7 @@
  * go through and waits for your next move, and one that filled later, while
  * you were looking at something else.
  */
-import { OctagonX } from 'lucide-react'
+import { OctagonX, ShieldAlert } from 'lucide-react'
 
 import { isTokenAddress } from '@pairlens/shared/market-ref'
 
@@ -53,6 +53,32 @@ export function orderTrouble(
       actions,
     },
     TROUBLE,
+  )
+}
+
+/**
+ * The order is in, and the stop loss or take profit that was to go along with
+ * it is not. Whoever sent it may believe that they are protected, so this waits
+ * for an answer, in the place where the next order would clear it: not there.
+ */
+export function sayExitsMissing(
+  { market, pair }: { market: string; pair: string },
+  reason: string,
+): void {
+  say(
+    {
+      look: 'need',
+      icon: ShieldAlert,
+      title: i18n.t('messages.exitsMissing.title'),
+      detail: i18n.t('messages.exitsMissing.detail', {
+        pair: splitPairAssets(pair).base,
+        venue: CREDENTIAL_SCHEMAS[market]?.label ?? market.toUpperCase(),
+        reason: refusalReason(reason).replace(/\.$/, ''),
+      }),
+      needsYou: true,
+      stays: true,
+    },
+    `exits-missing:${market}:${pair}`,
   )
 }
 

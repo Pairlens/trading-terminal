@@ -3856,6 +3856,10 @@
         "title": "Kraken Futures 마켓 커넥터",
         "description": "Kraken Futures의 무기한 선물. 레버리지 롱/숏 포지션, USD 정산"
       },
+      "hyperliquid-market-connector": {
+        "title": "Hyperliquid 마켓 커넥터",
+        "description": "Hyperliquid의 무기한 선물. 레버리지 롱/숏 포지션, USDC 정산"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens 선물",
         "description": "무기한 선물 기능: 보유 포지션, 펀딩・베이시스 스캐너, 청산・마진 패널"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "보관함이 잠겨 있습니다",
     "sealedBody": "계정은 그대로 있습니다. 잠금을 해제하면 보고 사용할 수 있습니다.",
     "unreadableTitle": "계정을 읽지 못했습니다",
-    "unreadableBody": "잃어버린 것은 없습니다. 다시 시도하거나 Pairlens를 다시 시작하세요."
+    "unreadableBody": "잃어버린 것은 없습니다. 다시 시도하거나 Pairlens를 다시 시작하세요.",
+    "walletAddress": "지갑 주소",
+    "apiWalletKey": "API 지갑의 개인 키",
+    "fieldHex": "{{field}}: 0x 다음에 영문과 숫자 {{digits}}자",
+    "apiWalletHelp": "자금이 있는 주소와 {{venue}}에서 만든 API 지갑의 키를 입력하세요. API 지갑은 거래만 할 수 있고 출금은 할 수 없으며, 최대 {{days}}일 후에 만료됩니다.",
+    "apiWalletPaper": "모의 주문은 {{venue}} 테스트 네트워크로 전송됩니다. 별도의 주소와 API 지갑이 필요합니다.",
+    "apiWalletLink": "API 지갑 만들기"
   },
   "workspaceStore": {
     "searchPlaceholder": "워크스페이스 검색…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "{{pane}} 추가함",
     "boardOpened": "{{board}} 열림",
     "boardChanged": "보드를 바꿨습니다",
-    "boardsReplaced": "이 기기의 보드를 계정의 보드로 바꿨습니다"
+    "boardsReplaced": "이 기기의 보드를 계정의 보드로 바꿨습니다",
+    "exitsMissing": {
+      "title": "주문은 들어갔지만 손절 또는 익절이 빠졌습니다",
+      "detail": "{{venue}}에서 {{pair}} 주문은 받았지만 함께 보낸 주문은 거부했습니다: {{reason}}. 필요하면 직접 주문하세요."
+    }
   },
   "aiSwitch": {
     "title": "누가 답하나요",

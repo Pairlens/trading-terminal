@@ -3856,6 +3856,10 @@
         "title": "Kraken Futures Connettore di Mercato",
         "description": "Futures perpetui su Kraken Futures: posizioni long e short con leva, regolate in USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Hyperliquid Connettore di Mercato",
+        "description": "Futures perpetui su Hyperliquid: posizioni long e short con leva, regolate in USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Futures",
         "description": "Superfici per i futures perpetui: posizioni aperte, scanner di funding e base, pannelli di liquidazione e margine"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "La tua cassaforte è bloccata",
     "sealedBody": "I tuoi account sono ancora qui. Sblocca per vederli e usarli.",
     "unreadableTitle": "Impossibile leggere i tuoi account",
-    "unreadableBody": "Non si è perso nulla. Riprova o riavvia Pairlens."
+    "unreadableBody": "Non si è perso nulla. Riprova o riavvia Pairlens.",
+    "walletAddress": "Indirizzo del wallet",
+    "apiWalletKey": "Chiave privata di un API wallet",
+    "fieldHex": "{{field}}: 0x e poi {{digits}} lettere e cifre",
+    "apiWalletHelp": "Inserisci l’indirizzo su cui hai i soldi e la chiave di un API wallet che crei su {{venue}}. Un API wallet può fare trading, mai prelevare, e scade al massimo dopo {{days}} giorni.",
+    "apiWalletPaper": "Gli ordini paper vanno sulla rete di test di {{venue}}, che richiede un indirizzo e un API wallet suoi.",
+    "apiWalletLink": "Crea un API wallet"
   },
   "workspaceStore": {
     "searchPlaceholder": "Cerca spazi di lavoro…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "Pannello aggiunto: {{pane}}",
     "boardOpened": "{{board}} aperta",
     "boardChanged": "La dashboard è cambiata",
-    "boardsReplaced": "Le dashboard del tuo account hanno sostituito quelle di questo dispositivo"
+    "boardsReplaced": "Le dashboard del tuo account hanno sostituito quelle di questo dispositivo",
+    "exitsMissing": {
+      "title": "Il tuo ordine è entrato, ma senza stop loss o take profit",
+      "detail": "{{venue}} ha accettato l’ordine {{pair}} e ha rifiutato ciò che doveva accompagnarlo: {{reason}}. Se lo vuoi, inseriscilo tu."
+    }
   },
   "aiSwitch": {
     "title": "Chi risponde",

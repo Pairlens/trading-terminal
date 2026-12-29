@@ -65,6 +65,7 @@ export const MARK_GROUNDS: Record<string, { fill: string; bare?: boolean }> = {
   '/posters/cryptocom-market-connector.png': { fill: '#ffffff' },
   '/posters/ethereum-dex-connector.png': { fill: '#ffffff', bare: true },
   '/posters/gemini-inference.png': { fill: '#ffffff', bare: true },
+  '/posters/hyperliquid-market-connector.png': { fill: '#072723', bare: true },
   '/posters/mexc-market-connector.png': { fill: '#ffffff', bare: true },
 }
 
@@ -109,6 +110,11 @@ const BRANDS: Record<string, PluginBrand> = {
   'coinbase-market-connector': { mono: 'CB', tint: '#0052ff', fg: '#ffffff' },
   'kraken-market-connector': { mono: 'KR', tint: '#7132f5', fg: '#ffffff' },
   'htx-market-connector': { mono: 'HTX', tint: '#1e88e5', fg: '#ffffff' },
+  'hyperliquid-market-connector': {
+    mono: 'HL',
+    tint: '#072723',
+    fg: '#97fce4',
+  },
   'cryptocom-market-connector': { mono: 'CRO', tint: '#0a2c6b', fg: '#ffffff' },
   'bitfinex-market-connector': { mono: 'BFX', tint: '#16b157', fg: '#052015' },
   'upbit-market-connector': { mono: 'UP', tint: '#093687', fg: '#ffffff' },

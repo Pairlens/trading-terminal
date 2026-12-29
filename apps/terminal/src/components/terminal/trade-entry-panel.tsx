@@ -146,6 +146,7 @@ import { liveQuotePrice } from '@/lib/live-price'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
 import { usePortfolioValue } from '@/hooks/use-portfolio-value'
 import {
+  contractDecimals,
   evaluatePositionSize,
   lowerToLimit,
   orderNotionalUsd,
@@ -1006,8 +1007,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       amount: typedAmount,
       ratioPct,
       limitPct,
-      // Venues count contracts whole; money and coins divide.
-      decimals: isPerp ? 0 : isPrediction || sizeCcy === 'quote' ? 2 : 6,
+      decimals: isPerp
+        ? contractDecimals(contractSizeKnown ? contractSize : null)
+        : isPrediction || sizeCcy === 'quote'
+          ? 2
+          : 6,
     })
   const mostAllowed = stoppedByLimit
     ? mostWithin(verdict.ratioPct, maxPositionSize)

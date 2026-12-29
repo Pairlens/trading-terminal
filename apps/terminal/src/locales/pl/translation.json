@@ -3948,6 +3948,10 @@
         "title": "Kraken Futures Konektor Rynkowy",
         "description": "Kontrakty wieczyste na Kraken Futures: pozycje długie i krótkie z dźwignią, rozliczane w USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Hyperliquid Konektor Rynkowy",
+        "description": "Kontrakty wieczyste na Hyperliquid: pozycje długie i krótkie z dźwignią, rozliczane w USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Futures",
         "description": "Funkcje kontraktów wieczystych: otwarte pozycje, skanery finansowania i bazy, panele likwidacji i marginesu"
@@ -4808,7 +4812,13 @@
     "sealedTitle": "Twój sejf jest zablokowany",
     "sealedBody": "Twoje konta nadal tu są. Odblokuj, żeby je zobaczyć i ich używać.",
     "unreadableTitle": "Nie udało się odczytać twoich kont",
-    "unreadableBody": "Nic nie zginęło. Spróbuj ponownie albo uruchom Pairlens od nowa."
+    "unreadableBody": "Nic nie zginęło. Spróbuj ponownie albo uruchom Pairlens od nowa.",
+    "walletAddress": "Adres portfela",
+    "apiWalletKey": "Klucz prywatny portfela API",
+    "fieldHex": "{{field}}: 0x, a potem {{digits}} liter i cyfr",
+    "apiWalletHelp": "Wpisz adres, na którym masz pieniądze, i klucz portfela API utworzonego na {{venue}}. Portfel API może handlować, nigdy nie wypłaca i wygasa najpóźniej po {{days}} dniach.",
+    "apiWalletPaper": "Zlecenia paper trafiają do sieci testowej {{venue}}, która wymaga własnego adresu i własnego portfela API.",
+    "apiWalletLink": "Utwórz portfel API"
   },
   "workspaceStore": {
     "searchPlaceholder": "Szukaj obszarów roboczych…",
@@ -8921,7 +8931,11 @@
     "paneAdded": "Dodano: {{pane}}",
     "boardOpened": "Otwarto: {{board}}",
     "boardChanged": "Zmieniono układ",
-    "boardsReplaced": "Układy z Twojego konta zastąpiły te na tym urządzeniu"
+    "boardsReplaced": "Układy z Twojego konta zastąpiły te na tym urządzeniu",
+    "exitsMissing": {
+      "title": "Twoje zlecenie przyjęto, ale bez stop loss lub take profit",
+      "detail": "{{venue}} przyjęło zlecenie {{pair}}, a odrzuciło to, co miało iść razem z nim: {{reason}}. Jeśli tego chcesz, złóż je samodzielnie."
+    }
   },
   "aiSwitch": {
     "title": "Kto odpowiada",
