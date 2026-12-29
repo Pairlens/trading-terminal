@@ -190,6 +190,11 @@
     background: var(--key);
     color: var(--draw-text);
   }
+  /* A letter is a bit wider than half its height. */
+  .pl-fit-word {
+    max-width: 100%;
+    font-size: clamp(9.5px, 94cqw / (var(--letters) * 0.58), var(--word));
+  }
   .pl-draw-acts {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
@@ -206,13 +211,12 @@
     height: 60px;
     border-radius: 14px;
     background: var(--well);
-    font-size: 12.5px;
     font-weight: 600;
     line-height: 1.1;
+    container-type: inline-size;
+    --word: 12.5px;
   }
   .pl-draw-acts button span {
-    max-width: 100%;
-    padding: 0 3px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -301,18 +305,18 @@
     padding: 14px 3px 11px;
     border-radius: 14px;
     background: var(--well);
-    font-size: 12px;
     font-weight: 500;
     line-height: 1.05;
     letter-spacing: -0.01em;
     text-align: center;
+    container-type: inline-size;
+    --word: 12px;
   }
   .pl-draw-tile > svg {
     color: var(--draw-text);
   }
   .pl-draw-tile > span {
     display: -webkit-box;
-    max-width: 100%;
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;

@@ -9,6 +9,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PRESS } from '../primitives/press'
+import { FitWord } from './fit-word'
 import { SheetHead } from './sheet-head'
 import { useRecentTools } from './use-recent-tools'
 import type { CSSProperties, RefObject } from 'react'
@@ -72,7 +73,7 @@ export default memo(function DrawingToolsPanel({
           {...PRESS}
         >
           <ToolGlyph name={tool.key} size={30} strokeWidth={1.7} />
-          <span>{t(tool.shortKey ?? tool.labelKey)}</span>
+          <FitWord>{t(tool.shortKey ?? tool.labelKey)}</FitWord>
         </button>
       ))}
     </div>

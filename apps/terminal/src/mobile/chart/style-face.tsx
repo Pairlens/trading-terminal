@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 
 import { BigButton, IconButton } from '../primitives/phone-kit'
 import { PRESS } from '../primitives/press'
+import { FitWord } from './fit-word'
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type {
@@ -321,7 +322,7 @@ function Act({
       {...PRESS}
     >
       <Icon />
-      <span>{label}</span>
+      <FitWord>{label}</FitWord>
     </button>
   )
 }
