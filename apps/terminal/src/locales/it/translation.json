@@ -810,12 +810,18 @@
         "workspace": "Spazio di lavoro",
         "chart": "Grafico",
         "timeframe": "Intervalli",
-        "drawing": "Strumenti di disegno"
+        "drawing": "Strumenti di disegno",
+        "trading": "Trading"
       },
       "commands": {
         "workspaceTree": "Mostra/nascondi l’albero degli spazi di lavoro",
         "workspaceMenu": "Menu degli spazi di lavoro",
-        "chartCancel": "Annulla strumento / esci da schermo intero"
+        "chartCancel": "Annulla strumento / esci da schermo intero",
+        "cancelOrders": "Annulla gli ordini in attesa",
+        "quickAmount1": "Importo rapido 1",
+        "quickAmount2": "Importo rapido 2",
+        "quickAmount3": "Importo rapido 3",
+        "quickAmount4": "Importo rapido 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "Consentito",
     "hold": "Tieni premuto per consentirlo",
     "notGiven": "Non è consentito e non è stato inviato nulla. Prima vengono “Prima di fare trading” e la tua password."
+  },
+  "orderKeys": {
+    "askTitle": "Inviare ordini con un tasto?",
+    "askText": "Una pressione invia l’ordine così com’è nel ticket, e nulla ti chiede più conferma. Su un conto reale sono soldi veri.",
+    "askLimits": "I tuoi limiti di rischio valgono ancora. Cambia i tasti o spegnili in Impostazioni, Tastiera.",
+    "quickAmounts": "Importi rapidi",
+    "turnOn": "Accendi",
+    "onTitle": "I tasti per gli ordini sono accesi",
+    "onText": "Non è stato ancora inviato nulla. Da adesso, una pressione è un ordine.",
+    "settingsTitle": "Invia ordini con un tasto",
+    "settingsText": "Una pressione invia l’ordine che vedi sullo schermo, senza chiedere. Solo su questo dispositivo.",
+    "nothingSent": "Non è stato inviato nulla",
+    "noTicket": "I tasti per gli ordini hanno bisogno di un ticket visibile.",
+    "severalTickets": "Ci sono più ticket visibili. Fai clic su quello che vuoi usare.",
+    "connectFirst": "Prima collega un conto per {{venue}}.",
+    "pickAccount": "Prima scegli un conto nel ticket.",
+    "offline": "In questo momento Pairlens non è connesso all’exchange.",
+    "noAmount": "Prima inserisci una quantità.",
+    "noPrice": "Prima inserisci un prezzo limite.",
+    "notReady": "Il ticket dice che cosa manca.",
+    "cancelled_one": "{{count}} ordine in attesa annullato",
+    "cancelled_other": "{{count}} ordini in attesa annullati",
+    "noneWaiting": "Qui non ci sono ordini in attesa da annullare",
+    "stopsStay": "Gli stop loss e gli altri ordini con prezzo di attivazione restano."
   }
 }

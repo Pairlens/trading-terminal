@@ -320,7 +320,7 @@ export const TRADINGVIEW: Comparison = {
     {
       question: 'Do my TradingView shortcuts work in Pairlens?',
       answer:
-        'The ones for drawing do. Pick the TradingView set in the settings, under Keyboard. There are 55 actions you can put on a key, and one search, ⌘K, for coins, exchanges, pages, panels and indicators.',
+        'The ones for drawing do. Pick the TradingView set in the settings, under Keyboard. There are 62 actions you can put on a key, and one search, ⌘K, for coins, exchanges, pages, panels and indicators.',
     },
     {
       question: 'Can I trade from TradingView?',

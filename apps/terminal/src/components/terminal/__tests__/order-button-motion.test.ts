@@ -64,6 +64,7 @@ function drawFrame() {
 
 function slideButton() {
   let orders = 0
+  const keyed: Array<boolean> = []
   const button = {
     ...target(),
     dataset: {},
@@ -72,18 +73,26 @@ function slideButton() {
     getBoundingClientRect: () => ({ width: WIDTH }),
     querySelector: () => null,
     querySelectorAll: () => [],
+    getAnimations: () => [],
     focus: () => {},
   }
-  createOrderButtonMotion(() => ({
+  const motion = createOrderButtonMotion(() => ({
     gesture: 'slide',
     holdMs: 700,
     disabled: false,
-    onFull: () => orders++,
+    onFull: (byKey) => {
+      orders++
+      keyed.push(byKey)
+    },
     onHold: () => {},
     onTip: () => {},
     onDone: () => {},
-  })).attach(button as unknown as HTMLButtonElement)
+  }))
+  const detach = motion.attach(button as unknown as HTMLButtonElement)
   return {
+    motion,
+    detach,
+    keyed: () => keyed,
     press: (pointerId = 1) =>
       button.fire('pointerdown', { pointerId, clientX: 40 }),
     /** How far across, 0 to 1. */
@@ -156,5 +165,44 @@ describe('sliding an order across', () => {
     slide.move(1)
     drawFrame()
     expect(slide.orders()).toBe(1)
+  })
+})
+
+describe('sending with a key', () => {
+  test('a press is an order, and says a key sent it', () => {
+    const { motion, keyed } = slideButton()
+    expect(motion.press()).toBe(true)
+    expect(keyed()).toEqual([true])
+  })
+
+  test('the next key waits until the exchange has answered', () => {
+    const { motion, orders } = slideButton()
+    motion.press()
+    expect(motion.press()).toBe(false)
+    motion.settle('placed')
+    expect(motion.press()).toBe(true)
+    expect(orders()).toBe(2)
+  })
+
+  test('a key in the middle of a slide sends nothing', () => {
+    const slide = slideButton()
+    slide.press()
+    slide.move(0.5)
+    expect(slide.motion.press()).toBe(false)
+    expect(slide.orders()).toBe(0)
+  })
+
+  // The ticket empties itself when the finish has played. Until then the
+  // amount of the order that just left is still in it.
+  test('after an order by hand a key waits for the ticket to clear', () => {
+    const slide = slideButton()
+    slide.press()
+    slide.move(1)
+    slide.lift()
+    slide.motion.settle('placed')
+    expect(slide.motion.press()).toBe(false)
+    slide.motion.reset()
+    expect(slide.motion.press()).toBe(true)
+    expect(slide.keyed()).toEqual([false, true])
   })
 })

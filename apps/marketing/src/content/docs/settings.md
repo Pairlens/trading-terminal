@@ -4,7 +4,7 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 14 min read
 ---
 
@@ -340,9 +340,13 @@ one you pick, so switching preset never throws your customizations away.
 | **TradingView style** | Drawing chords and redo follow TradingView habits                       |
 | **Bloomberg style**   | Function keys jump between sections, the way a Bloomberg keyboard works |
 
-Below that is every command, grouped as General, Navigation, Workspace, Chart,
-Timeframes, and Drawing tools, with a search box because the list runs past
-forty rows. Hover a row to add a chord, remove one, or restore its default. A
+**Place orders with a key** switches the [order keys](/docs/keyboard-shortcuts#orders)
+on and off. On, one press sends what the ticket on screen says. The switch counts for
+this device only and does not travel with cloud sync.
+
+Below that is every command, grouped as General, Navigation, Workspace, Trading,
+Chart, Timeframes, and Drawing tools, with a search box because the list runs past
+sixty rows. Hover a row to add a chord, remove one, or restore its default. A
 command can carry more than one chord, and a command can carry none: a few ship
 deliberately unbound, including **Lock terminal** and **Hard lock**, because the
 obvious chords are already taken and stealing one is worse than leaving a

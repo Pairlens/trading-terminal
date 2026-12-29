@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 3
 eyebrow: For traders
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 5 min read
 ---
 
@@ -130,6 +130,9 @@ If that half second is in your way, the same settings page switches it to a
 single click, with a button to try either one without sending anything. The line
 under the submit button always says which one is in force. Nothing else changes:
 the caps above are enforced identically either way.
+
+The [order keys](/docs/keyboard-shortcuts#orders) skip the hold too, once you have
+turned them on: one press is an order. The caps apply to them just the same.
 
 ## What the AI is allowed to do
 

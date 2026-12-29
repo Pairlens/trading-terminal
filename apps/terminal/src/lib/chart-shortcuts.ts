@@ -38,7 +38,7 @@ let activePane: PaneEntry | null = null
 
 const INPUT_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
 
-const OVERLAY_SELECTOR =
+export const OVERLAY_SELECTOR =
   '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[role="combobox"]'
 
 function paneAt(target: EventTarget | null) {

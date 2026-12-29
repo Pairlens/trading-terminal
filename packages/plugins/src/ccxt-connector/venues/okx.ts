@@ -48,6 +48,7 @@
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { ordersOfKind, patchOkxOrders } from '../shared-key'
+import { okxOrderStands } from '../order-stands'
 import {
   okxPaperWs,
   resolveOkxCcxtUrls,
@@ -141,6 +142,7 @@ export const okxCcxtVenue: CcxtVenueConfig = {
   },
   exitsOnOrder: true,
   ownsOrder: ordersOfKind('instType', 'SPOT', 'MARGIN'),
+  orderStands: okxOrderStands,
   timeframeOverrides: { '3d': '3D' },
   // `books` (400 levels, checksum-validated) is what the native subscribes to.
   // Deliberately NOT 50: `books50-l2-tbt` needs VIP4 and an authenticated

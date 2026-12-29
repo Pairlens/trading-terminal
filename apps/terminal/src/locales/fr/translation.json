@@ -810,12 +810,18 @@
         "workspace": "Espace de travail",
         "chart": "Graphique",
         "timeframe": "Unités de temps",
-        "drawing": "Outils de dessin"
+        "drawing": "Outils de dessin",
+        "trading": "Trading"
       },
       "commands": {
         "workspaceTree": "Afficher/masquer l’arborescence des espaces",
         "workspaceMenu": "Menu des espaces de travail",
-        "chartCancel": "Annuler l’outil / quitter le plein écran"
+        "chartCancel": "Annuler l’outil / quitter le plein écran",
+        "cancelOrders": "Annuler les ordres en attente",
+        "quickAmount1": "Montant rapide 1",
+        "quickAmount2": "Montant rapide 2",
+        "quickAmount3": "Montant rapide 3",
+        "quickAmount4": "Montant rapide 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "Autorisé",
     "hold": "Maintenez pour autoriser",
     "notGiven": "Rien n’a été autorisé ni envoyé. « Avant de trader » et votre mot de passe passent d’abord."
+  },
+  "orderKeys": {
+    "askTitle": "Passer des ordres d’une touche ?",
+    "askText": "Une pression envoie l’ordre tel qu’il est dans le ticket, et rien ne vous demande plus de confirmer. Sur un compte réel, c’est de l’argent réel.",
+    "askLimits": "Vos limites de risque comptent toujours. Changez les touches ou désactivez-les dans Paramètres, Clavier.",
+    "quickAmounts": "Montants rapides",
+    "turnOn": "Activer",
+    "onTitle": "Les touches d’ordre sont activées",
+    "onText": "Rien n’a encore été envoyé. Désormais, une pression est un ordre.",
+    "settingsTitle": "Passer des ordres d’une touche",
+    "settingsText": "Une pression envoie l’ordre affiché à l’écran, sans rien demander. Sur cet appareil uniquement.",
+    "nothingSent": "Rien n’a été envoyé",
+    "noTicket": "Les touches d’ordre ont besoin d’un ticket visible.",
+    "severalTickets": "Plusieurs tickets sont visibles. Cliquez sur celui que vous voulez.",
+    "connectFirst": "Connectez d’abord un compte pour {{venue}}.",
+    "pickAccount": "Choisissez d’abord un compte dans le ticket.",
+    "offline": "Pairlens n’est pas connecté à la plateforme pour le moment.",
+    "noAmount": "Saisissez d’abord un montant.",
+    "noPrice": "Saisissez d’abord un prix limite.",
+    "notReady": "Le ticket indique ce qui manque encore.",
+    "cancelled_one": "{{count}} ordre en attente annulé",
+    "cancelled_other": "{{count}} ordres en attente annulés",
+    "noneWaiting": "Aucun ordre en attente à annuler ici",
+    "stopsStay": "Les stop loss et les autres ordres à prix de déclenchement restent en place."
   }
 }

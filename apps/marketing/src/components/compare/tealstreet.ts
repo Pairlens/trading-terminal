@@ -25,7 +25,7 @@ export const TEALSTREET: Comparison = {
     ],
     them: [
       'You trade perps on Hyperliquid, Lighter or Paradex',
-      'You place orders with hotkeys, chasers and TWAPs',
+      'You place orders with chasers, TWAPs and clicks on the chart',
       'You send one trade to several accounts at once',
       'You like the charts of TradingView',
     ],
@@ -196,8 +196,8 @@ export const TEALSTREET: Comparison = {
         text: 'A chaser follows the best price until your order is filled. A TWAP spreads it over time. In Pairlens you spread an order with a plan you draw, and nothing chases the price.',
       },
       {
-        name: 'Orders by hotkey',
-        text: 'Hold a key and click a price on the chart. In Pairlens you press the button on the ticket, or write the order to the assistant.',
+        name: 'Orders with a click',
+        text: 'Hold a key and click a price on the chart. In Pairlens a key sends what the ticket says, at the price you typed there.',
       },
       {
         name: 'Many accounts, one trade',

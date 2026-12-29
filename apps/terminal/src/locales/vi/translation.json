@@ -810,12 +810,18 @@
         "workspace": "Không gian làm việc",
         "chart": "Biểu đồ",
         "timeframe": "Khung thời gian",
-        "drawing": "Công cụ vẽ"
+        "drawing": "Công cụ vẽ",
+        "trading": "Giao dịch"
       },
       "commands": {
         "workspaceTree": "Bật/tắt cây không gian làm việc",
         "workspaceMenu": "Menu không gian làm việc",
-        "chartCancel": "Huỷ công cụ / thoát toàn màn hình"
+        "chartCancel": "Huỷ công cụ / thoát toàn màn hình",
+        "cancelOrders": "Hủy các lệnh chờ",
+        "quickAmount1": "Số tiền nhanh 1",
+        "quickAmount2": "Số tiền nhanh 2",
+        "quickAmount3": "Số tiền nhanh 3",
+        "quickAmount4": "Số tiền nhanh 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "Đã cho phép",
     "hold": "Giữ để cho phép",
     "notGiven": "Chưa được cho phép và chưa gửi gì cả. Trước hết là “Trước khi giao dịch” và mật khẩu của bạn."
+  },
+  "orderKeys": {
+    "askTitle": "Đặt lệnh bằng một phím?",
+    "askText": "Một lần nhấn sẽ gửi đúng những gì phiếu lệnh đang ghi, và không có gì hỏi lại bạn. Với tài khoản thật, đó là tiền thật.",
+    "askLimits": "Giới hạn rủi ro của bạn vẫn áp dụng. Đổi phím hoặc tắt chúng trong Cài đặt, Bàn phím.",
+    "quickAmounts": "Số tiền nhanh",
+    "turnOn": "Bật",
+    "onTitle": "Phím đặt lệnh đã bật",
+    "onText": "Chưa có gì được gửi. Từ giờ, một lần nhấn là một lệnh.",
+    "settingsTitle": "Đặt lệnh bằng một phím",
+    "settingsText": "Một lần nhấn sẽ gửi phiếu lệnh đang hiển thị mà không hỏi lại. Chỉ trên thiết bị này.",
+    "nothingSent": "Không có gì được gửi",
+    "noTicket": "Phím đặt lệnh cần một phiếu lệnh đang hiển thị.",
+    "severalTickets": "Có nhiều phiếu lệnh đang hiển thị. Hãy nhấp vào phiếu bạn muốn dùng.",
+    "connectFirst": "Trước tiên hãy kết nối tài khoản {{venue}}.",
+    "pickAccount": "Trước tiên hãy chọn tài khoản trên phiếu lệnh.",
+    "offline": "Hiện Pairlens chưa kết nối với sàn.",
+    "noAmount": "Trước tiên hãy nhập số lượng.",
+    "noPrice": "Trước tiên hãy nhập giá giới hạn.",
+    "notReady": "Phiếu lệnh cho biết còn thiếu gì.",
+    "cancelled_one": "Đã hủy {{count}} lệnh chờ",
+    "cancelled_other": "Đã hủy {{count}} lệnh chờ",
+    "noneWaiting": "Không có lệnh chờ nào để hủy ở đây",
+    "stopsStay": "Lệnh cắt lỗ và các lệnh khác có giá kích hoạt vẫn được giữ lại."
   }
 }

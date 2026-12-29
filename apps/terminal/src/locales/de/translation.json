@@ -810,12 +810,18 @@
         "workspace": "Workspace",
         "chart": "Chart",
         "timeframe": "Zeitrahmen",
-        "drawing": "Zeichenwerkzeuge"
+        "drawing": "Zeichenwerkzeuge",
+        "trading": "Handel"
       },
       "commands": {
         "workspaceTree": "Workspaces-Baum ein-/ausblenden",
         "workspaceMenu": "Workspaces-Menü",
-        "chartCancel": "Werkzeug abbrechen / Vollbild verlassen"
+        "chartCancel": "Werkzeug abbrechen / Vollbild verlassen",
+        "cancelOrders": "Wartende Orders stornieren",
+        "quickAmount1": "Schnellbetrag 1",
+        "quickAmount2": "Schnellbetrag 2",
+        "quickAmount3": "Schnellbetrag 3",
+        "quickAmount4": "Schnellbetrag 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "Erlaubt",
     "hold": "Gedrückt halten zum Erlauben",
     "notGiven": "Nicht erlaubt, und nichts wurde gesendet. Zuerst kommen „Bevor du handelst“ und dein Passwort."
+  },
+  "orderKeys": {
+    "askTitle": "Orders per Taste platzieren?",
+    "askText": "Ein Tastendruck sendet, was im Ticket steht, und niemand fragt noch einmal nach. Auf einem Live-Konto ist das echtes Geld.",
+    "askLimits": "Deine Risikolimits gelten weiter. Tasten ändern oder ausschalten kannst du unter Einstellungen, Tastatur.",
+    "quickAmounts": "Schnellbeträge",
+    "turnOn": "Einschalten",
+    "onTitle": "Order-Tasten sind an",
+    "onText": "Es wurde noch nichts gesendet. Ab jetzt ist ein Tastendruck eine Order.",
+    "settingsTitle": "Orders per Taste platzieren",
+    "settingsText": "Ein Tastendruck sendet ohne Rückfrage, was im Ticket auf dem Bildschirm steht. Nur auf diesem Gerät.",
+    "nothingSent": "Es wurde nichts gesendet",
+    "noTicket": "Die Order-Tasten brauchen ein sichtbares Ticket.",
+    "severalTickets": "Es sind mehrere Tickets zu sehen. Klicke auf das, das du meinst.",
+    "connectFirst": "Verbinde zuerst ein Konto für {{venue}}.",
+    "pickAccount": "Wähle zuerst ein Konto im Ticket.",
+    "offline": "Pairlens ist gerade nicht mit der Börse verbunden.",
+    "noAmount": "Gib zuerst eine Menge ein.",
+    "noPrice": "Gib zuerst einen Limitpreis ein.",
+    "notReady": "Im Ticket steht, was noch fehlt.",
+    "cancelled_one": "{{count}} wartende Order storniert",
+    "cancelled_other": "{{count}} wartende Orders storniert",
+    "noneWaiting": "Hier warten keine Orders zum Stornieren",
+    "stopsStay": "Stop-Loss und andere Orders mit Auslösepreis bleiben bestehen."
   }
 }

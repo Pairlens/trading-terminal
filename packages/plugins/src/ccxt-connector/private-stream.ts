@@ -40,11 +40,7 @@
 
 import { wakeMonitor } from '@pairlens/market-engine/wake-monitor'
 import { CcxtExchangeHost, toCcxtCredentials } from './exchange-host'
-import {
-  normalizeCcxtBalances,
-  normalizeCcxtOrder,
-  redactSecrets,
-} from './orders'
+import { normalizeCcxtBalances, readVenueOrder, redactSecrets } from './orders'
 import type { CcxtExchangeLike, CcxtVenueConfig } from './types'
 import type { CexCredentials, CexPrivateWsClient } from '../cex-connector'
 import type { OrderFeedState } from '@pairlens/market-engine/types'
@@ -252,7 +248,7 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
         for (const raw of rows) {
           if (this.opts.venue.ownsOrder?.(raw) === false) continue
           this.onOrderUpdate?.(
-            normalizeCcxtOrder(raw, '', this.opts.symbolToPair),
+            readVenueOrder(this.opts.venue, raw, '', this.opts.symbolToPair),
           )
         }
       } catch (error) {

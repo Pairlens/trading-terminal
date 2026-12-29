@@ -73,12 +73,19 @@ export type RunFrom =
 /** How the user reached the assistant. Names our own affordances only. */
 export type AssistantOpenSource = 'orb' | 'shortcut' | 'palette'
 
-/** Where an order originated: manual panel, copilot proposal, workflow, the
+/** Where an order originated: manual panel (`order_key` when a key pressed its
+ * button), copilot proposal, workflow, the
  * prediction basket (one submission fans out to one order per leg), a launchpad
  * column's quick buy, or an outside agent, asked about on a card or allowed to
  * go ahead. */
 export type TradeSource =
-  'trade_panel' | 'copilot' | 'workflow' | 'basket' | 'memecoin_board' | 'agent'
+  | 'trade_panel'
+  | 'order_key'
+  | 'copilot'
+  | 'workflow'
+  | 'basket'
+  | 'memecoin_board'
+  | 'agent'
 
 /** Which lane a DEX swap was sent through. Names our own control, never an
  * amount: the tip and the fee cap stay out. */
@@ -124,6 +131,10 @@ export interface AnalyticsEvents {
    * error string (those can echo sizes/balances). */
   trade_failed: TradeEventProps & { reason: TradeFailReason }
   order_cancelled: { venue: string }
+  /** The question before the first order by key, and what was answered. */
+  order_keys_asked: { from: 'key' | 'settings'; turned_on: boolean }
+  /** Somebody who had the keys switched them off again. */
+  order_keys_off: Record<string, never>
   /** Copilot proposed a trade via confirm card and the user decided. */
   trade_proposal_decided: {
     decision: 'accepted' | 'rejected'

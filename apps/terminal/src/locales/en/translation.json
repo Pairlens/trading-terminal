@@ -810,12 +810,18 @@
         "workspace": "Workspace",
         "chart": "Chart",
         "timeframe": "Timeframes",
-        "drawing": "Drawing tools"
+        "drawing": "Drawing tools",
+        "trading": "Trading"
       },
       "commands": {
         "workspaceTree": "Toggle workspaces tree",
         "workspaceMenu": "Workspace menu",
-        "chartCancel": "Cancel tool / exit fullscreen"
+        "chartCancel": "Cancel tool / exit fullscreen",
+        "cancelOrders": "Cancel waiting orders",
+        "quickAmount1": "Quick amount 1",
+        "quickAmount2": "Quick amount 2",
+        "quickAmount3": "Quick amount 3",
+        "quickAmount4": "Quick amount 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "Allowed",
     "hold": "Hold to allow it",
     "notGiven": "Not allowed, and nothing was sent. “Before you trade” and your password come first."
+  },
+  "orderKeys": {
+    "askTitle": "Place orders with a key?",
+    "askText": "One press sends what the ticket says, and nothing asks you again. On a live account that is real money.",
+    "askLimits": "Your risk limits still count. Change the keys or turn them off in Settings, Keyboard.",
+    "quickAmounts": "Quick amounts",
+    "turnOn": "Turn on",
+    "onTitle": "Order keys are on",
+    "onText": "Nothing was sent yet. From now on, one press is an order.",
+    "settingsTitle": "Place orders with a key",
+    "settingsText": "One press sends what the ticket on screen says, without asking. Only on this device.",
+    "nothingSent": "Nothing was sent",
+    "noTicket": "The order keys need a trade ticket in view.",
+    "severalTickets": "There are several trade tickets in view. Click the one you mean.",
+    "connectFirst": "Connect an account for {{venue}} first.",
+    "pickAccount": "Pick an account on the ticket first.",
+    "offline": "Pairlens is not connected to the exchange right now.",
+    "noAmount": "Type an amount first.",
+    "noPrice": "Type a limit price first.",
+    "notReady": "The ticket says what is still missing.",
+    "cancelled_one": "{{count}} waiting order cancelled",
+    "cancelled_other": "{{count}} waiting orders cancelled",
+    "noneWaiting": "No waiting orders to cancel here",
+    "stopsStay": "Stop losses and other orders with a trigger price stay."
   }
 }

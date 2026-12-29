@@ -20,7 +20,13 @@
 export type KeybindingScope = 'global' | 'chart'
 
 export type KeybindingCategoryId =
-  'general' | 'navigation' | 'workspace' | 'chart' | 'timeframe' | 'drawing'
+  | 'general'
+  | 'navigation'
+  | 'workspace'
+  | 'trading'
+  | 'chart'
+  | 'timeframe'
+  | 'drawing'
 
 export type KeybindingCommand = {
   id: string
@@ -43,6 +49,7 @@ export const KEYBINDING_CATEGORIES: Array<KeybindingCategory> = [
   { id: 'general', labelKey: 'settings.keyboard.categories.general' },
   { id: 'navigation', labelKey: 'settings.keyboard.categories.navigation' },
   { id: 'workspace', labelKey: 'settings.keyboard.categories.workspace' },
+  { id: 'trading', labelKey: 'settings.keyboard.categories.trading' },
   { id: 'chart', labelKey: 'settings.keyboard.categories.chart' },
   { id: 'timeframe', labelKey: 'settings.keyboard.categories.timeframe' },
   { id: 'drawing', labelKey: 'settings.keyboard.categories.drawing' },
@@ -252,6 +259,50 @@ export const KEYBINDING_COMMANDS: Array<KeybindingCommand> = [
     labelKey: 'settings.keyboard.commands.workspaceMenu',
   },
 
+  // ── Trading (lib/orders/order-keys.ts) ─────────────────────────────
+  {
+    id: 'trade.buy',
+    categoryId: 'trading',
+    scope: 'global',
+    labelKey: 'terminal.trade.buy',
+  },
+  {
+    id: 'trade.sell',
+    categoryId: 'trading',
+    scope: 'global',
+    labelKey: 'terminal.trade.sell',
+  },
+  {
+    id: 'trade.cancelOrders',
+    categoryId: 'trading',
+    scope: 'global',
+    labelKey: 'settings.keyboard.commands.cancelOrders',
+  },
+  {
+    id: 'trade.amount.1',
+    categoryId: 'trading',
+    scope: 'global',
+    labelKey: 'settings.keyboard.commands.quickAmount1',
+  },
+  {
+    id: 'trade.amount.2',
+    categoryId: 'trading',
+    scope: 'global',
+    labelKey: 'settings.keyboard.commands.quickAmount2',
+  },
+  {
+    id: 'trade.amount.3',
+    categoryId: 'trading',
+    scope: 'global',
+    labelKey: 'settings.keyboard.commands.quickAmount3',
+  },
+  {
+    id: 'trade.amount.4',
+    categoryId: 'trading',
+    scope: 'global',
+    labelKey: 'settings.keyboard.commands.quickAmount4',
+  },
+
   // ── Chart ──────────────────────────────────────────────────────────
   {
     id: 'chart.indicators',
@@ -368,6 +419,17 @@ const PAIRLENS_BINDINGS: Record<string, Array<string>> = {
 
   'workspace.addPane': ['Mod+Shift+P'],
   'workspace.menu': ['Mod+Shift+L'],
+
+  // Not F1 and F2: a Mac gives those to the screen's brightness, F1 is Help on
+  // Windows and F5 reloads a page. These are next to each other under one hand,
+  // say what they do, and no browser wants them.
+  'trade.buy': ['Shift+B'],
+  'trade.sell': ['Shift+S'],
+  'trade.cancelOrders': ['Shift+X'],
+  'trade.amount.1': ['Shift+1'],
+  'trade.amount.2': ['Shift+2'],
+  'trade.amount.3': ['Shift+3'],
+  'trade.amount.4': ['Shift+4'],
 
   'chart.indicators': ['Mod+I'],
   'chart.undo': ['Mod+Z'],

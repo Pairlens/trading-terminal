@@ -10,8 +10,10 @@
  */
 import { Repeat2, X } from 'lucide-react'
 import { cn } from '@pairlens/ui'
+import { Kbd } from '@pairlens/ui/components/ui/kbd'
 
 import type { ReactNode, Ref } from 'react'
+import { ShortcutHint } from '@/components/shortcut-hints'
 import { tradeButtonInk } from '@/lib/trade-button-ink'
 
 export type TicketSide = 'buy' | 'sell'
@@ -34,6 +36,7 @@ export function SideKeys({
   buyLabel,
   sellLabel,
   paper = false,
+  orderKeys,
   className,
 }: {
   side: TicketSide
@@ -41,12 +44,18 @@ export function SideKeys({
   buyLabel: string
   sellLabel: string
   paper?: boolean
+  /**
+   * The keys that send an order from here. Once they do they stay in sight,
+   * where they fit: an order from a key should not come as a surprise.
+   */
+  orderKeys?: { buy: string; sell: string; on: boolean }
   className?: string
 }) {
   return (
     <div className={cn('grid grid-cols-2 gap-1.5', className)}>
       {(['buy', 'sell'] as const).map((value) => {
         const on = side === value
+        const cap = orderKeys?.on ? orderKeys[value] : ''
         return (
           <button
             key={value}
@@ -55,13 +64,23 @@ export function SideKeys({
             onClick={() => onChange(value)}
             style={on ? sideStyle(value, paper) : undefined}
             className={cn(
-              'flex h-9 min-w-0 cursor-pointer items-center justify-center rounded-chip px-2 text-sm font-semibold transition-[transform,background-color,color] duration-150 active:translate-y-[3px] motion-reduce:active:translate-y-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+              'flex h-9 min-w-0 cursor-pointer items-center justify-center gap-x-1.5 rounded-chip px-2 text-sm font-semibold transition-[transform,background-color,color] duration-150 active:translate-y-[3px] motion-reduce:active:translate-y-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
               !on && 'bg-well text-muted-foreground hover:text-foreground',
+              // Where both do not fit, the key goes to a second line that
+              // nobody sees: the word is what the button is for.
+              cap && 'flex-wrap content-start overflow-hidden px-1.5',
             )}
           >
-            <span className="truncate">
+            <span className={cn('truncate', cap && 'leading-9')}>
               {value === 'buy' ? buyLabel : sellLabel}
             </span>
+            {cap ? (
+              <span className="flex h-9 shrink-0 items-center">
+                <Kbd>{cap}</Kbd>
+              </span>
+            ) : (
+              <ShortcutHint keys={orderKeys?.[value] ?? ''} />
+            )}
           </button>
         )
       })}
@@ -77,6 +96,7 @@ export function QuickRow<T extends string | number>({
   render,
   trailing,
   label,
+  keys,
 }: {
   values: ReadonlyArray<T>
   active: (value: T) => boolean
@@ -84,12 +104,15 @@ export function QuickRow<T extends string | number>({
   render: (value: T) => ReactNode
   trailing?: ReactNode
   label?: string
+  /** The key of each, in the same order. */
+  keys?: ReadonlyArray<string>
 }) {
   return (
     <div className="flex items-center gap-1.5" role="group" aria-label={label}>
-      {values.map((value) => (
+      {values.map((value, i) => (
         <QuickPick key={value} on={active(value)} onClick={() => onPick(value)}>
           {render(value)}
+          <ShortcutHint keys={keys?.[i] ?? ''} />
         </QuickPick>
       ))}
       {trailing}

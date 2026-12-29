@@ -54,6 +54,7 @@ import { FundingEntryRow } from './funding-entry-row'
 import { PredictionOrderSummary } from './prediction-payout-card'
 import { CHAIN_NAME, WalletSelector } from './wallet-selector'
 import type { ReactNode, Ref, RefObject } from 'react'
+import type { OrderButtonHandle } from './order-button/order-button'
 import type { OrderReceiptData } from './ticket/order-receipt'
 
 import type {
@@ -116,6 +117,7 @@ import {
   usePredictionOutcome,
 } from '@/stores/prediction-directory-store'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { ShortcutHint } from '@/components/shortcut-hints'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 
 import { useMarketData } from '@/lib/market-data-provider'
@@ -154,6 +156,15 @@ import { isRegionExplicitlySet } from '@/lib/region-settings'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useEquitySessionPhase } from '@/hooks/use-equity-session'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
+import { useCancelWaiting } from '@/hooks/use-cancel-waiting'
+import { useKeybindingLabels } from '@/hooks/use-keybindings'
+import { useOrderTicket } from '@/hooks/use-order-keys'
+import {
+  AMOUNT_COMMANDS,
+  nothingSent,
+  orderKeys,
+} from '@/lib/orders/order-keys'
+import { followSent } from '@/lib/orders/waiting-orders'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 import {
@@ -670,21 +681,29 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     setReduceOnly(false)
   }, [market, pairKey])
 
-  // A price is denominated in the instrument that is on screen. Moving to a
-  // prediction outcome must therefore drop whatever the previous pair left in
-  // the field: `60000` from a BTC-USDT draft is a valid-looking number that
-  // the cents converter now refuses, but an empty field is what lets the price
-  // field re-seed itself from this venue's own book.
-  const pricedPairRef = useRef<string | null>(null)
+  // A price belongs to the instrument that was on screen when it was typed, and
+  // so does an amount of its coins or contracts. Neither may wait in the ticket
+  // for the next pair: 60000 left over from BTC buys ETH at whatever it costs,
+  // and a key sends that before anybody has read it. Money stays money, so 100
+  // USDT is still there on the next pair that is paid in USDT.
+  //
+  // On a prediction the empty field is also what lets the price field re-seed
+  // itself from this venue's own book.
+  const countedIn = isPrediction
+    ? 'stake'
+    : isPerp
+      ? `contracts ${market} ${pairKey}`
+      : sizeCcy === 'base'
+        ? `coins ${baseAsset}`
+        : `money ${quoteAsset}`
+  const typedFor = useRef({ pairKey, countedIn })
   useEffect(() => {
-    if (!isPrediction) {
-      pricedPairRef.current = null
-      return
-    }
-    if (pricedPairRef.current === pairKey) return
-    pricedPairRef.current = pairKey
+    const before = typedFor.current
+    typedFor.current = { pairKey, countedIn }
+    if (before.pairKey === pairKey) return
     setLimitPrice('')
-  }, [isPrediction, pairKey])
+    if (before.countedIn !== countedIn) setSize('')
+  }, [pairKey, countedIn])
 
   // Prediction venues never run workflows (the step catalogue is spot-shaped),
   // and a limit-only venue is coerced the same way the DEX branch below does.
@@ -1167,19 +1186,31 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   }, [pairOnScreen])
   useEffect(() => setReceipt(null), [pairOnScreen])
 
-  const placed = (data: OrderReceiptData): true => {
+  const placed = (data: OrderReceiptData, byKey: boolean): true => {
     receiptRef.current = data
-    if (pairRef.current !== pairOnScreen) {
-      // The reader moved on while the venue was answering. There is no ticket
-      // left to print on, and an order nobody confirms reads as lost.
-      toast.success(t('terminal.trade.sentTo', { venue: exchangeLabel }), {
-        description: `${data.side === 'buy' ? t('terminal.trade.buy') : t('terminal.trade.sell')} ${data.amount ?? ''} ${data.unit}`,
+    // A receipt takes the button's place, which is where the next key would
+    // land, so an order sent by key says so in a message. So does one whose
+    // reader moved on while the venue was answering: there is no ticket left to
+    // print on, and an order nobody confirms reads as lost.
+    if (byKey || pairRef.current !== pairOnScreen) {
+      toast.success(sentLabel, {
+        description: [
+          data.side === 'buy'
+            ? t('terminal.trade.buy')
+            : t('terminal.trade.sell'),
+          data.amount !== null ? formatTicketAmount(data.amount) : '',
+          data.unit,
+        ]
+          .filter(Boolean)
+          .join(' '),
       })
     }
     return true
   }
 
-  const handleDone = () => {
+  const handleDone = (byKey: boolean) => {
+    // The ticket stays as it is: the next press sends the same again.
+    if (byKey) return
     setReceipt(receiptRef.current)
     receiptRef.current = null
     setSize('')
@@ -1201,7 +1232,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   const runPlan = async (
     plan: WorkflowDSL,
     account: { id: string },
-    source: 'workflow' | 'trade_panel',
+    source: 'workflow' | 'trade_panel' | 'order_key',
   ): Promise<WorkflowExecutionResult | null> => {
     // One identity check for the whole run, here, while the user is still
     // in front of the screen. The steps below deliberately do NOT go
@@ -1301,9 +1332,17 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   }
 
   /** Sends the order. Resolves true only when the venue took it. */
-  const handleSubmit = async (): Promise<boolean> => {
+  const handleSubmit = async (byKey: boolean): Promise<boolean> => {
+    const source = byKey ? ('order_key' as const) : ('trade_panel' as const)
     clearOrderTrouble()
     if (!canSubmit) return false
+    // One that waits at a price can be cancelled with a key right away.
+    const send = (id: string, order: Parameters<typeof placeOrder>[0]) => {
+      const result = placeOrder(order)
+      return orderType === 'limit'
+        ? followSent({ market, pair: pairKey, accountId: id }, result)
+        : result
+    }
 
     // ── Prediction path: contracts at a probability price ──
     //
@@ -1318,7 +1357,8 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       if (orderType === 'limit' && priceDollars === null) return false
       setSubmitting(true)
       try {
-        const result = await placeOrder(
+        const result = await send(
+          account.id,
           outcomeOrder({
             market,
             pair: pairKey,
@@ -1330,21 +1370,25 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             type: orderType === 'limit' ? 'limit' : 'market',
             price: priceDollars,
             account: { id: account.id, mode: accountMode },
+            source,
           }),
         )
         if (result.success) {
-          return placed({
-            orderId: result.orderId,
-            side,
-            kind: orderType === 'limit' ? 'limit' : 'market',
-            // What was sent, not what was typed.
-            amount: contracts,
-            unit: outcomeLabel || t('terminal.trade.contracts').toLowerCase(),
-            price: predictionPrice,
-            quote: collateral.currency,
-            venue: exchangeLabel,
-            formatPrice: formatPredictionPrice,
-          })
+          return placed(
+            {
+              orderId: result.orderId,
+              side,
+              kind: orderType === 'limit' ? 'limit' : 'market',
+              // What was sent, not what was typed.
+              amount: contracts,
+              unit: outcomeLabel || t('terminal.trade.contracts').toLowerCase(),
+              price: predictionPrice,
+              quote: collateral.currency,
+              venue: exchangeLabel,
+              formatPrice: formatPredictionPrice,
+            },
+            byKey,
+          )
         } else {
           orderTrouble(
             t('terminal.trade.orderRejected'),
@@ -1419,6 +1463,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             limitPrice,
             walletId: selectedWallet.id,
             slippageBps,
+            source,
           })
           const result = await placeOrder(order)
 
@@ -1441,16 +1486,19 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
               account: { walletId: selectedWallet.id },
             })
             refreshWalletBalances(market, selectedWallet.id, pairKey)
-            return placed({
-              orderId: result.orderId,
-              side,
-              kind: 'limit',
-              amount: Number(order.size),
-              unit: baseLabel,
-              price: Number(limitPrice),
-              quote: quoteAsset,
-              venue: exchangeLabel,
-            })
+            return placed(
+              {
+                orderId: result.orderId,
+                side,
+                kind: 'limit',
+                amount: Number(order.size),
+                unit: baseLabel,
+                price: Number(limitPrice),
+                quote: quoteAsset,
+                venue: exchangeLabel,
+              },
+              byKey,
+            )
           } else {
             orderTrouble(
               t('terminal.trade.limitOrderFailed'),
@@ -1471,6 +1519,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           lastPrice: price,
           walletId: selectedWallet.id,
           slippageBps,
+          source,
           ...(swapExecution ? { swap: swapExecution } : {}),
         })
         const result = await placeOrder(order)
@@ -1502,16 +1551,19 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             ts: Date.now(),
           })
           refreshWalletBalances(market, selectedWallet.id, pairKey)
-          return placed({
-            orderId: result.orderId,
-            side,
-            kind: 'market',
-            amount: baseFill > 0 ? baseFill : null,
-            unit: baseLabel,
-            price: fillPrice > 0 ? fillPrice : null,
-            quote: quoteAsset,
-            venue: exchangeLabel,
-          })
+          return placed(
+            {
+              orderId: result.orderId,
+              side,
+              kind: 'market',
+              amount: baseFill > 0 ? baseFill : null,
+              unit: baseLabel,
+              price: fillPrice > 0 ? fillPrice : null,
+              quote: quoteAsset,
+              venue: exchangeLabel,
+            },
+            byKey,
+          )
         } else {
           orderTrouble(
             t('terminal.trade.swapFailed'),
@@ -1610,7 +1662,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             ),
           ),
           selectedCred,
-          'trade_panel',
+          source,
         )
         // The order went, even where an exit did not: the message says so and
         // stays. A ticket still filled in would ask to buy a second time.
@@ -1625,9 +1677,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         type: orderType,
         limitPrice,
         account: selectedCred,
+        source,
         ...(exitsGo === 'together' ? { exits: orderExits(exits) } : {}),
       }
-      const result = await placeOrder(
+      const result = await send(
+        selectedCred.id,
         isPerp
           ? perpOrder({
               ...typed,
@@ -1653,25 +1707,28 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             ? Number(limitPrice)
             : (pricesRef.current.latestPrice ?? null)
         const typed = Number(size)
-        return placed({
-          orderId: result.orderId,
-          side,
-          kind: orderType === 'limit' ? 'limit' : 'market',
-          amount:
-            isPerp || sizeCcy === 'base'
-              ? typed
-              : price !== null && price > 0
-                ? typed / price
-                : null,
-          unit: isPerp
-            ? t('terminal.trade.contracts').toLowerCase()
-            : baseLabel,
-          ...(isPerp ? { contractSize } : {}),
-          ...(exitsGo === 'together' ? { exits } : {}),
-          price,
-          quote: quoteAsset,
-          venue: exchangeLabel,
-        })
+        return placed(
+          {
+            orderId: result.orderId,
+            side,
+            kind: orderType === 'limit' ? 'limit' : 'market',
+            amount:
+              isPerp || sizeCcy === 'base'
+                ? typed
+                : price !== null && price > 0
+                  ? typed / price
+                  : null,
+            unit: isPerp
+              ? t('terminal.trade.contracts').toLowerCase()
+              : baseLabel,
+            ...(isPerp ? { contractSize } : {}),
+            ...(exitsGo === 'together' ? { exits } : {}),
+            price,
+            quote: quoteAsset,
+            venue: exchangeLabel,
+          },
+          byKey,
+        )
       } else {
         orderTrouble(
           t('terminal.trade.orderRejected'),
@@ -1711,6 +1768,108 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             { asset: buttonAsset },
           )
 
+  const sentLabel =
+    orderType === 'workflow'
+      ? t('common.done')
+      : isLiveOrder
+        ? t('terminal.trade.sentTo', { venue: exchangeLabel })
+        : t('terminal.trade.placedOnPaper')
+
+  const pickPreset = (amount: number) => {
+    // The presets are amounts of money, whichever leg is showing.
+    if (!isPrediction) setSizeCcy('quote')
+    setSize(String(amount))
+  }
+
+  // ── The keys ──
+  //
+  // They press this ticket's button and nothing else, so what a key sends has
+  // passed every check a hand has to pass (`lib/orders/order-keys.ts`).
+  const rootRef = useRef<HTMLDivElement>(null)
+  const orderButtonRef = useRef<OrderButtonHandle>(null)
+  const cancelWaiting = useCancelWaiting()
+  const accountId = usesWallet ? selectedWallet?.id : selectedCred?.id
+
+  /** What an account has to be there for. Null when one is. */
+  const noAccount = (): string | null =>
+    needsConnect
+      ? t('orderKeys.connectFirst', { venue: exchangeLabel })
+      : hasAccount
+        ? null
+        : t('orderKeys.pickAccount')
+
+  const whyNot = (): string | null => {
+    const account = noAccount()
+    if (account) return account
+    if (mdStatus !== 'connected') return t('orderKeys.offline')
+    if (!hasAmount) {
+      amountRef.current?.focus({ preventScroll: true })
+      return t('orderKeys.noAmount')
+    }
+    if (
+      orderType === 'limit' &&
+      (isPrediction ? predictionLimitPrice === null : !(Number(limitPrice) > 0))
+    ) {
+      return t('orderKeys.noPrice')
+    }
+    if (stoppedByLimit) {
+      return t('common.positionSizeExceeded', {
+        ratioPct: verdict.ratioPct.toFixed(1),
+        maxPositionSize,
+      })
+    }
+    return canSubmit ? null : t('orderKeys.notReady')
+  }
+
+  // The side first, the press after the render that has it: every check above
+  // reads the side on screen.
+  const [keyed, setKeyed] = useState<{ side: 'buy' | 'sell' } | null>(null)
+  useEffect(() => {
+    if (!keyed) return
+    setKeyed(null)
+    const reason = whyNot()
+    if (reason) nothingSent(reason)
+    else if (orderKeys.get()) orderButtonRef.current?.press()
+  }, [keyed])
+
+  const keysReachIt = useOrderTicket(
+    {
+      root: () => rootRef.current,
+      ready: () => hasAccount,
+      send: (wanted) => {
+        // One at a time: a press while an order is on its way is dropped.
+        if (submitting || orderButtonRef.current?.free() === false) return
+        handleSideChange(wanted)
+        setReceipt(null)
+        setKeyed({ side: wanted })
+      },
+      cancelWaiting: () => {
+        const reason = noAccount()
+        if (reason) nothingSent(reason)
+        else if (accountId) {
+          void cancelWaiting({ market, pair: pairKey, accountId })
+        }
+      },
+      pickAmount: (place) => {
+        setReceipt(null)
+        if (isPrediction) {
+          if (place < predictionPresets.length) {
+            pickPreset(predictionPresets[place])
+          } else if (place === predictionPresets.length && maxCollateral) {
+            setSize(maxCollateral)
+          }
+        } else if (isPerp) {
+          // Contracts have no quick amounts.
+        } else if (side === 'sell') {
+          if (place < SELL_SHARES.length) handleSellShare(SELL_SHARES[place])
+        } else if (place < presets.length) pickPreset(presets[place])
+      },
+    },
+    { off: inPicture },
+  )
+  const keysOf = useKeybindingLabels()
+  const amountKeys = AMOUNT_COMMANDS.map(keysOf)
+
   const orderTypes = [
     { value: 'market' as const, label: t('terminal.trade.orderTypeMarket') },
     { value: 'limit' as const, label: t('terminal.trade.orderTypeLimit') },
@@ -1736,7 +1895,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   )
 
   const body = (
-    <div className="flex shrink-0 flex-col">
+    <div ref={rootRef} className="flex shrink-0 flex-col">
       {hasAccount && (
         <PaneHeaderMetric>
           {isLiveOrder ? t('accounts.live') : t('accounts.paper')}
@@ -1866,6 +2025,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           buyLabel={t('terminal.trade.buy')}
           sellLabel={t('terminal.trade.sell')}
           paper={hasAccount && !isLiveOrder}
+          orderKeys={{
+            buy: keysOf('trade.buy'),
+            sell: keysOf('trade.sell'),
+            on: keysReachIt && hasAccount,
+          }}
         />
 
         {/* Order type. A DEX venue gets the row only when it rests orders,
@@ -2112,8 +2276,9 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             })}
             values={predictionPresets}
             active={(p) => size === String(p)}
-            onPick={(p) => setSize(String(p))}
+            onPick={pickPreset}
             render={(p) => p.toLocaleString()}
+            keys={amountKeys}
             trailing={
               <>
                 <QuickPick
@@ -2123,6 +2288,9 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                   className="font-sans"
                 >
                   {t('terminal.trade.maxAmount')}
+                  <ShortcutHint
+                    keys={amountKeys[predictionPresets.length] ?? ''}
+                  />
                 </QuickPick>
                 {editPresets}
               </>
@@ -2142,18 +2310,16 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             }
             onPick={handleSellShare}
             render={(percent) => `${percent}%`}
+            keys={amountKeys}
           />
         ) : (
           <QuickRow
             label={t('terminal.trade.presetsTitle', { quote: quoteAsset })}
             values={presets}
             active={(p) => sizeCcy === 'quote' && size === String(p)}
-            onPick={(p) => {
-              // The presets are amounts of money, whichever leg is showing.
-              setSizeCcy('quote')
-              setSize(String(p))
-            }}
+            onPick={pickPreset}
             render={(p) => p.toLocaleString()}
+            keys={amountKeys}
             trailing={editPresets}
           />
         )}
@@ -2369,18 +2535,13 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                 settings). A fuller hold for live funds. */}
             <OrderButton
               key={pairOnScreen}
+              ref={orderButtonRef}
               label={buttonLabel}
               tone={hasAccount && !isLiveOrder ? 'paper' : side}
               disabled={!canSubmit}
               holdMs={tradeHoldMs(isLiveOrder)}
               hint={submitHint}
-              sentLabel={
-                orderType === 'workflow'
-                  ? t('common.done')
-                  : isLiveOrder
-                    ? t('terminal.trade.sentTo', { venue: exchangeLabel })
-                    : t('terminal.trade.placedOnPaper')
-              }
+              sentLabel={sentLabel}
               onConfirm={handleSubmit}
               onDone={handleDone}
             />
@@ -2409,7 +2570,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     // The trade panel is as tall as its content, and the notice measures the
     // panel, so somebody has to name a height. The outer one is what it asks
     // for, the inner one what a low column gave it: the button stays in sight.
-    <div className="h-[340px]">
+    <div ref={rootRef} className="h-[340px]">
       <div className="sticky top-0 h-[min(100%,var(--pane-room,100%))]">
         <TradeConnectGate
           market={market}

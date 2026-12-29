@@ -31,6 +31,8 @@ export type OrderEvent = {
   triggerOrder?: boolean
   /** Trigger price for trigger orders (display). */
   triggerPrice?: string
+  /** A take profit whose cancel takes the stop loss with it. */
+  pairedWithStop?: boolean
   /** Two accounts on one exchange each hold their own orders, and only the one
    * that holds an order can cancel it. */
   account?: OrderAccount

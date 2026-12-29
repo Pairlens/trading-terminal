@@ -13,6 +13,7 @@ import type { RailSection } from './rail-chrome'
 import { AiSpotlight } from '@/components/assistant-dock/ai-spotlight'
 import { StatusBar } from '@/components/layout/status-bar'
 import { SectionTour } from '@/components/onboarding/section-tour'
+import { OrderKeysHost } from '@/components/terminal/order-keys/order-keys-host'
 import { VaultSealedBanner } from '@/components/security/vault-sealed-banner'
 import {
   TauriDragRegion,
@@ -59,6 +60,7 @@ export function DesktopShell({ children }: { children: ReactNode }) {
     >
       <TitleBar />
       <PageTour />
+      <OrderKeysHost />
       <TerminalRail>
         <RailAccount />
       </TerminalRail>

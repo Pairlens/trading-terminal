@@ -810,12 +810,18 @@
         "workspace": "工作区",
         "chart": "图表",
         "timeframe": "周期",
-        "drawing": "绘图工具"
+        "drawing": "绘图工具",
+        "trading": "交易"
       },
       "commands": {
         "workspaceTree": "显示/隐藏工作区树",
         "workspaceMenu": "工作区菜单",
-        "chartCancel": "取消工具 / 退出全屏"
+        "chartCancel": "取消工具 / 退出全屏",
+        "cancelOrders": "撤销挂单",
+        "quickAmount1": "快捷金额 1",
+        "quickAmount2": "快捷金额 2",
+        "quickAmount3": "快捷金额 3",
+        "quickAmount4": "快捷金额 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "已允许",
     "hold": "长按以允许",
     "notGiven": "尚未允许，也没有发送任何内容。请先完成“交易之前”并输入你的密码。"
+  },
+  "orderKeys": {
+    "askTitle": "用按键下单？",
+    "askText": "按一下就会发送下单面板上的内容，不会再次询问。在实盘账户里，这是真实资金。",
+    "askLimits": "你的风险限额仍然有效。可在设置的“键盘”中更改按键或将其关闭。",
+    "quickAmounts": "快捷金额",
+    "turnOn": "开启",
+    "onTitle": "下单按键已开启",
+    "onText": "尚未发送任何内容。从现在起，按一下就是一笔订单。",
+    "settingsTitle": "用按键下单",
+    "settingsText": "按一下即发送屏幕上下单面板的内容，不再询问。仅限此设备。",
+    "nothingSent": "没有发送任何内容",
+    "noTicket": "下单按键需要一个可见的下单面板。",
+    "severalTickets": "当前显示了多个下单面板。请点击你要用的那个。",
+    "connectFirst": "请先连接 {{venue}} 账户。",
+    "pickAccount": "请先在下单面板上选择账户。",
+    "offline": "Pairlens 目前未连接到交易所。",
+    "noAmount": "请先输入数量。",
+    "noPrice": "请先输入限价。",
+    "notReady": "下单面板上写明了还缺什么。",
+    "cancelled_one": "已撤销 {{count}} 笔挂单",
+    "cancelled_other": "已撤销 {{count}} 笔挂单",
+    "noneWaiting": "这里没有可撤销的挂单",
+    "stopsStay": "止损和其他带触发价的订单会保留。"
   }
 }

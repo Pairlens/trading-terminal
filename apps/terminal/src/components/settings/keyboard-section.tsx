@@ -17,6 +17,7 @@ import {
 } from '@pairlens/ui/components/ui/alert-dialog'
 import { Input } from '@pairlens/ui/components/ui/input'
 import { Kbd } from '@pairlens/ui/components/ui/kbd'
+import { Switch } from '@pairlens/ui/components/ui/switch'
 import {
   Tooltip,
   TooltipContent,
@@ -28,6 +29,8 @@ import {
   Choices,
   SettingsButton,
   SettingsPage,
+  SettingsRow,
+  SettingsRows,
   SettingsSay,
   SettingsTitle,
   THREE_UP,
@@ -56,6 +59,9 @@ import {
   setKeymap,
 } from '@/lib/keybindings'
 import { track } from '@/lib/analytics-events'
+import { orderKeys } from '@/lib/orders/order-keys'
+import { useOrderKeysOn } from '@/hooks/use-order-keys'
+import { OrderKeysQuestion } from '@/components/terminal/order-keys/order-keys-question'
 
 /**
  * The keyboard settings surface: pick a preset, rebind anything, see what
@@ -142,6 +148,10 @@ export function KeyboardSection() {
       <p className="mt-2.5 text-[13.5px] leading-[1.42] text-muted-foreground">
         {t('settings.keyboard.presetDescription')}
       </p>
+
+      <SettingsRows>
+        <OrderKeysRow />
+      </SettingsRows>
 
       {conflicts.length > 0 ? (
         <SettingsSay>
@@ -243,6 +253,39 @@ export function KeyboardSection() {
         </AlertDialogContent>
       </AlertDialog>
     </SettingsPage>
+  )
+}
+
+/** Whether a key may send an order. On goes through the question, off is off. */
+function OrderKeysRow() {
+  const { t } = useTranslation()
+  const on = useOrderKeysOn()
+  const [asking, setAsking] = React.useState(false)
+  return (
+    <>
+      <SettingsRow
+        title={t('orderKeys.settingsTitle')}
+        description={t('orderKeys.settingsText')}
+        labelFor="order-keys"
+      >
+        <Switch
+          id="order-keys"
+          aria-label={t('orderKeys.settingsTitle')}
+          checked={on}
+          onCheckedChange={(next) => {
+            if (next) {
+              setAsking(true)
+              return
+            }
+            orderKeys.set(false)
+            track('order_keys_off')
+          }}
+        />
+      </SettingsRow>
+      {asking && (
+        <OrderKeysQuestion from="settings" onClose={() => setAsking(false)} />
+      )}
+    </>
   )
 }
 

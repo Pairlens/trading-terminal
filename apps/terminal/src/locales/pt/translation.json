@@ -810,12 +810,18 @@
         "workspace": "Área de trabalho",
         "chart": "Gráfico",
         "timeframe": "Períodos",
-        "drawing": "Ferramentas de desenho"
+        "drawing": "Ferramentas de desenho",
+        "trading": "Trading"
       },
       "commands": {
         "workspaceTree": "Mostrar/ocultar a árvore de áreas de trabalho",
         "workspaceMenu": "Menu de áreas de trabalho",
-        "chartCancel": "Cancelar ferramenta / sair do ecrã inteiro"
+        "chartCancel": "Cancelar ferramenta / sair do ecrã inteiro",
+        "cancelOrders": "Cancelar ordens pendentes",
+        "quickAmount1": "Valor rápido 1",
+        "quickAmount2": "Valor rápido 2",
+        "quickAmount3": "Valor rápido 3",
+        "quickAmount4": "Valor rápido 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "Permitido",
     "hold": "Segure para permitir",
     "notGiven": "Não foi permitido, e nada foi enviado. Primeiro vêm “Antes de negociar” e a sua senha."
+  },
+  "orderKeys": {
+    "askTitle": "Enviar ordens com uma tecla?",
+    "askText": "Um toque envia o que está no ticket, e nada pergunta de novo. Em uma conta real, é dinheiro real.",
+    "askLimits": "Seus limites de risco continuam valendo. Mude as teclas ou desligue-as em Configurações, Teclado.",
+    "quickAmounts": "Valores rápidos",
+    "turnOn": "Ligar",
+    "onTitle": "As teclas de ordem estão ligadas",
+    "onText": "Nada foi enviado ainda. A partir de agora, um toque é uma ordem.",
+    "settingsTitle": "Enviar ordens com uma tecla",
+    "settingsText": "Um toque envia o que está no ticket na tela, sem perguntar. Só neste dispositivo.",
+    "nothingSent": "Nada foi enviado",
+    "noTicket": "As teclas de ordem precisam de um ticket visível.",
+    "severalTickets": "Há vários tickets visíveis. Clique no que você quer usar.",
+    "connectFirst": "Conecte primeiro uma conta para {{venue}}.",
+    "pickAccount": "Escolha primeiro uma conta no ticket.",
+    "offline": "O Pairlens não está conectado à exchange agora.",
+    "noAmount": "Digite primeiro uma quantidade.",
+    "noPrice": "Digite primeiro um preço limite.",
+    "notReady": "O ticket diz o que ainda falta.",
+    "cancelled_one": "{{count}} ordem pendente cancelada",
+    "cancelled_other": "{{count}} ordens pendentes canceladas",
+    "noneWaiting": "Não há ordens pendentes para cancelar aqui",
+    "stopsStay": "Os stop loss e as outras ordens com preço de gatilho continuam."
   }
 }
