@@ -27,6 +27,8 @@ export type ArrivedOrder = {
   waitsFor?: number
   /** A take profit in the same order, whose stop loss is `waitsFor`. */
   target?: number
+  /** What it places once it has filled, both at market. */
+  exits?: { stop?: number; target?: number }
   reduceOnly?: true
   leverage?: number
 }
@@ -63,12 +65,14 @@ function terms({
   price,
   waitsFor,
   target,
+  exits,
   reduceOnly,
   leverage,
 }: {
   price?: unknown
   waitsFor?: unknown
   target?: unknown
+  exits?: { stop: unknown; target: unknown }
   reduceOnly?: unknown
   leverage?: unknown
 }): Omit<ArrivedOrder, 'paper' | 'side' | 'type' | 'size' | 'counts'> {
@@ -76,6 +80,17 @@ function terms({
     ...(price === undefined ? {} : { price: Number(price) }),
     ...(waitsFor === undefined ? {} : { waitsFor: Number(waitsFor) }),
     ...(target === undefined ? {} : { target: Number(target) }),
+    ...(exits === undefined ||
+    (exits.stop === undefined && exits.target === undefined)
+      ? {}
+      : {
+          exits: {
+            ...(exits.stop === undefined ? {} : { stop: Number(exits.stop) }),
+            ...(exits.target === undefined
+              ? {}
+              : { target: Number(exits.target) }),
+          },
+        }),
     ...(String(reduceOnly) === 'true' ? { reduceOnly: true } : {}),
     ...(leverage === undefined ? {} : { leverage: Number(leverage) }),
   }
@@ -102,6 +117,11 @@ const okx = (counts: 'coins' | 'contracts'): Reader => ({
     const exit = o['ordType'] === 'conditional'
     const waitsFor = o['slTriggerPx'] ?? o['tpTriggerPx']
     const execution = o['slOrdPx'] ?? o['tpOrdPx']
+    const [along, ...more] = (o['attachAlgoOrds'] ?? []) as Array<Fields>
+    if (more.length > 0) throw new Error('exits in several pieces')
+    for (const at of [along?.['slOrdPx'], along?.['tpOrdPx']]) {
+      if (at !== undefined && at !== '-1') throw new Error('an exit at a limit')
+    }
     const type = exit
       ? execution === '-1'
         ? M
@@ -122,6 +142,10 @@ const okx = (counts: 'coins' | 'contracts'): Reader => ({
       ...terms({
         price: type === L ? (o['px'] ?? execution) : undefined,
         waitsFor,
+        exits: along && {
+          stop: along['slTriggerPx'],
+          target: along['tpTriggerPx'],
+        },
         reduceOnly: o['reduceOnly'],
       }),
     }
@@ -136,6 +160,16 @@ const bybit = (category: 'spot' | 'linear'): Reader => ({
     const side = sideOf(o['side'])
     // Unsaid, the size of a spot market buy is money and of a sell is coins.
     const unit = o['marketUnit'] ?? (side === 'buy' ? 'quoteCoin' : 'baseCoin')
+    const exits = { stop: o['stopLoss'], target: o['takeProfit'] }
+    const brings = exits.stop !== undefined || exits.target !== undefined
+    // Spot refuses them on a market order. On a perp they are for the whole
+    // position unless it says otherwise.
+    if (brings && category === 'spot' && type === M) {
+      throw new Error('exits on a market order')
+    }
+    if (brings && category === 'linear' && o['tpslMode'] !== 'Partial') {
+      throw new Error('exits for the whole position')
+    }
     return {
       side,
       type,
@@ -149,6 +183,7 @@ const bybit = (category: 'spot' | 'linear'): Reader => ({
       ...terms({
         price: type === L ? o['price'] : undefined,
         waitsFor: o['triggerPrice'],
+        exits,
         // Spot has nothing to reduce and does not read it.
         reduceOnly: category === 'linear' ? o['reduceOnly'] : undefined,
       }),

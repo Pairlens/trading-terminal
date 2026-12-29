@@ -23,6 +23,7 @@
  */
 import type {
   OrderBracket,
+  OrderExits,
   OrderParams,
   OrderResult,
   OrderSide,
@@ -37,6 +38,8 @@ export type OrderOption =
   | 'trigger'
   /** Both of them as one order, on the same coins. */
   | 'bracket'
+  /** A stop loss and a take profit that go along with the order that opens. */
+  | 'exits'
   | 'reduceOnly'
   | 'leverage'
   | 'extendedHours'
@@ -209,6 +212,25 @@ export function readOrder(
       'A stop loss and a take profit in one order only sell, at market, and wait for no other price.',
     )
   }
+  const exits = exitsOf(raw['exits'])
+  if (exits === 'unreadable') {
+    return refuse(
+      'This order brings a stop loss or a take profit, and their prices cannot be read.',
+    )
+  }
+  if (exits && (trigger || bracket || raw['reduceOnly'] === true)) {
+    return refuse(
+      'An order that closes something has no stop loss and no take profit of its own.',
+    )
+  }
+  // The other way up they would close the trade the moment it opens.
+  if (exits && !areExitsAround(exits, side, amountOf(raw['price']))) {
+    return refuse(
+      side === 'buy'
+        ? 'A stop loss for a buy is below its price, and a take profit above it.'
+        : 'A stop loss for a sell is above its price, and a take profit below it.',
+    )
+  }
   for (const key of ['reduceOnly', 'extendedHours'] as const) {
     const value = raw[key]
     if (value !== undefined && typeof value !== 'boolean') {
@@ -271,6 +293,7 @@ export function readOrder(
     mode: rules.account,
     ...(trigger ? { trigger } : {}),
     ...(bracket ? { bracket } : {}),
+    ...(exits ? { exits } : {}),
     ...(raw['reduceOnly'] === true ? { reduceOnly: true } : {}),
     ...(raw['extendedHours'] === true ? { extendedHours: true } : {}),
     ...(typeof leverage === 'number' ? { leverage } : {}),
@@ -322,4 +345,34 @@ function bracketOf(value: unknown): OrderBracket | 'unreadable' | undefined {
   const target = amountOf(targetPrice)
   if (stop === null || target === null || stop >= target) return 'unreadable'
   return { stopPrice: String(stopPrice), targetPrice: String(targetPrice) }
+}
+
+function exitsOf(value: unknown): OrderExits | 'unreadable' | undefined {
+  if (value === undefined) return undefined
+  if (typeof value !== 'object' || value === null) return 'unreadable'
+  const { stopPrice, targetPrice } = value as Record<string, unknown>
+  if (stopPrice === undefined && targetPrice === undefined) return 'unreadable'
+  if (stopPrice !== undefined && amountOf(stopPrice) === null) {
+    return 'unreadable'
+  }
+  if (targetPrice !== undefined && amountOf(targetPrice) === null) {
+    return 'unreadable'
+  }
+  return {
+    ...(stopPrice === undefined ? {} : { stopPrice: String(stopPrice) }),
+    ...(targetPrice === undefined ? {} : { targetPrice: String(targetPrice) }),
+  }
+}
+
+/** Without a price of its own, a market order only knows which one is higher. */
+export function areExitsAround(
+  { stopPrice, targetPrice }: OrderExits,
+  side: OrderSide,
+  price: number | null,
+): boolean {
+  const up = side === 'buy' ? 1 : -1
+  const levels = [amountOf(stopPrice), price, amountOf(targetPrice)].filter(
+    (level) => level !== null,
+  )
+  return levels.every((level, i) => i === 0 || (level - levels[i - 1]) * up > 0)
 }

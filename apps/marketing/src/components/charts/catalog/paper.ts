@@ -157,7 +157,8 @@ export class Paper {
     return `fill="${color}"${alpha < 1 ? ` fill-opacity="${alpha.toFixed(2)}"` : ''}`
   }
   private stroked() {
-    const { strokeStyle, globalAlpha, lineWidth, dash } = this.pen
+    const { strokeStyle, globalAlpha, lineWidth, lineCap, lineJoin, dash } =
+      this.pen
     const [color, share] = colorOf(strokeStyle)
     const alpha = share * globalAlpha
     return [
@@ -166,6 +167,9 @@ export class Paper {
       `stroke-width="${short(lineWidth * this.bold)}"`,
       ...(alpha < 1 ? [`stroke-opacity="${alpha.toFixed(2)}"`] : []),
       ...(dash.length ? [`stroke-dasharray="${dash.join(' ')}"`] : []),
+      // Dots are dashes of no length: their round ends are all there is.
+      ...(lineCap === 'round' ? ['stroke-linecap="round"'] : []),
+      ...(lineJoin === 'round' ? ['stroke-linejoin="round"'] : []),
     ].join(' ')
   }
   private go(sign: string, ...values: Array<number>) {
@@ -246,8 +250,32 @@ export class Paper {
   rect(x: number, y: number, width: number, height: number) {
     this.d += `M${short(x)} ${short(y)}h${short(width)}v${short(height)}h${short(-width)}Z`
   }
-  roundRect(x: number, y: number, width: number, height: number) {
-    this.rect(x, y, width, height)
+  roundRect(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radii: number | ReadonlyArray<number> = 0,
+  ) {
+    const most = Math.min(width, height) / 2
+    const [topLeft, topRight, right, left] = (
+      typeof radii === 'number' ? [radii, radii, radii, radii] : radii
+    ).map((radius) => Math.min(radius, most))
+    const bend = (radius: number, dx: number, dy: number) =>
+      radius
+        ? `a${short(radius)} ${short(radius)} 0 0 1 ${short(dx)} ${short(dy)}`
+        : ''
+    this.d += [
+      `M${short(x + topLeft)} ${short(y)}h${short(width - topLeft - topRight)}`,
+      bend(topRight, topRight, topRight),
+      `v${short(height - topRight - right)}`,
+      bend(right, -right, right),
+      `h${short(right + left - width)}`,
+      bend(left, -left, -left),
+      `v${short(left + topLeft - height)}`,
+      bend(topLeft, topLeft, -topLeft),
+      'Z',
+    ].join('')
   }
   fill(path?: ShapePath) {
     if (path instanceof ShapePath) this.shape(path, this.filled())

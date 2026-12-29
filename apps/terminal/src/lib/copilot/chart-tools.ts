@@ -31,6 +31,23 @@ const INDICATOR_HINT =
 
 const point = z.object({ ts: z.number(), price: z.number() })
 
+const color = z
+  .string()
+  .optional()
+  .describe(
+    'Leave it out: what you draw has your own colour, so the user sees it is ' +
+      'yours. Only for a colour the user asked for.',
+  )
+
+const label = z
+  .string()
+  .max(40)
+  .optional()
+  .describe(
+    "What it is, in one to three words of the user's language. It is written " +
+      'on the chart: "Support", "Last week\'s high".',
+  )
+
 export const CHART_ACTION_TOOL_NAMES = [
   'add_indicator',
   'remove_indicator',
@@ -116,7 +133,8 @@ export function buildChartTools(deps: CopilotToolDeps) {
       description: 'Draw a horizontal price level line.',
       inputSchema: z.object({
         price: z.number(),
-        color: z.string().optional(),
+        label,
+        color,
         lineWidth: z.number().optional(),
       }),
       execute: async ({ price }) =>
@@ -126,7 +144,8 @@ export function buildChartTools(deps: CopilotToolDeps) {
       description: 'Draw a vertical line at a timestamp.',
       inputSchema: z.object({
         ts: z.number(),
-        color: z.string().optional(),
+        label,
+        color,
         lineWidth: z.number().optional(),
       }),
       execute: async () => 'Drew a vertical line.',
@@ -138,7 +157,8 @@ export function buildChartTools(deps: CopilotToolDeps) {
         start: point,
         end: point,
         extend: z.enum(['none', 'left', 'right', 'both']).optional(),
-        color: z.string().optional(),
+        label,
+        color,
         lineWidth: z.number().optional(),
       }),
       execute: async () => 'Drew a trendline.',
@@ -148,7 +168,8 @@ export function buildChartTools(deps: CopilotToolDeps) {
       inputSchema: z.object({
         start: point,
         end: point,
-        color: z.string().optional(),
+        label,
+        color,
         lineWidth: z.number().optional(),
       }),
       execute: async () => 'Drew a rectangle zone.',
@@ -158,7 +179,7 @@ export function buildChartTools(deps: CopilotToolDeps) {
       inputSchema: z.object({
         center: point,
         radiusBars: z.number().optional(),
-        color: z.string().optional(),
+        color,
         lineWidth: z.number().optional(),
       }),
       execute: async () => 'Drew a circle.',
@@ -169,7 +190,7 @@ export function buildChartTools(deps: CopilotToolDeps) {
         start: point,
         end: point,
         levels: z.array(z.number()).optional(),
-        color: z.string().optional(),
+        color,
       }),
       execute: async () => 'Drew a Fibonacci retracement.',
     }),
@@ -180,7 +201,7 @@ export function buildChartTools(deps: CopilotToolDeps) {
         ts: z.number(),
         price: z.number(),
         fontSize: z.number().optional(),
-        color: z.string().optional(),
+        color,
       }),
       execute: async ({ text }) => `Added annotation “${text}”.`,
     }),
@@ -197,7 +218,7 @@ export function buildChartTools(deps: CopilotToolDeps) {
         `Drew a take-profit at ${price.toLocaleString()}.`,
     }),
     draw_entry_price: tool({
-      description: 'Draw a blue entry price line at a price.',
+      description: 'Draw an entry price line at a price.',
       inputSchema: z.object({ price: z.number() }),
       execute: async ({ price }) =>
         `Drew an entry line at ${price.toLocaleString()}.`,

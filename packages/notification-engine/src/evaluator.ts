@@ -6,6 +6,7 @@
 // through conditions to channel steps. Pair/market matching is done
 // via the binding, not on the rule itself.
 
+import { touchedBy } from './line-touch'
 import { getStepType } from './step-registry'
 import type { NotificationStepTypeDefinition } from './step-registry'
 import type {
@@ -308,6 +309,10 @@ export function matchesEventFilter(
       }
     }
   }
+
+  // Every tick is an event for a line, and the line is in the step. Without a
+  // price before this one there is nothing it could have come from.
+  if (eventStep.type === 'line-touch' && !touchedBy(data, payload)) return false
 
   // Filter by move size (percent-move). One candle stream serves every rule
   // watching a window, so the threshold lives here rather than in the event

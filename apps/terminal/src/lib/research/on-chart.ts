@@ -8,6 +8,7 @@ import type { DrawingObject } from '@pairlens/fast-financial-charts/types'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 import type { ChartServiceHandle } from '@/lib/assistant-core/chart-service'
 import type { ChartBlock } from './report'
+import { addDrawingsByHand } from '@/lib/assistant-core/by-hand'
 import { ASSISTANT_HUE } from '@/lib/drawing-look'
 import { loadDrawingsForKey, saveDrawingsForKey } from '@/lib/saved-drawings'
 
@@ -70,8 +71,7 @@ export function putOnChart(
         type: 'removeDrawing',
         payload: { id: drawingId },
       })
-    for (const drawing of drawings)
-      engine.executeCommand({ type: 'addDrawing', payload: drawing })
+    addDrawingsByHand(chart, drawings)
     return
   }
   saveDrawingsForKey(key, [

@@ -603,8 +603,7 @@ function PutInTicket({
       market,
       pairKey,
       side: plan.side,
-      amount: plan.amount,
-      units: plan.units,
+      size: { amount: plan.amount, units: plan.units },
       price,
       at: Date.now(),
     })

@@ -307,6 +307,26 @@ describe('drawings and indicators', () => {
     expect(desktop.read(drawings)).toEqual({})
   })
 
+  test('the order somebody put them in goes along', async () => {
+    const behind = (id: string) => ({ ...line(id), behindSeries: true })
+    laptop.write(drawings, { 'BTC-USDT': [line('a'), line('b')] })
+    await sync(laptop)
+    await sync(desktop)
+    laptop.write(drawings, { 'BTC-USDT': [behind('b'), line('a')] })
+    await sync(laptop)
+    // A line it did not know of goes under what it has, and moves nothing.
+    desktop.write(drawings, { 'BTC-USDT': [line('a'), line('b'), line('c')] })
+    await sync(desktop)
+    await sync(laptop)
+    expect(laptop.read(drawings)).toEqual(desktop.read(drawings))
+    laptop.write(drawings, { 'BTC-USDT': [line('c'), behind('b'), line('a')] })
+    await sync(laptop)
+    await sync(desktop)
+    expect(desktop.read(drawings)).toEqual({
+      'BTC-USDT': [line('c'), behind('b'), line('a')],
+    })
+  })
+
   test('a new device with empty charts does not empty the account', async () => {
     laptop.write(drawings, { 'BTC-USDT': [line('a')] })
     laptop.write('terminal.indicators', { 'BTC-USDT': [{ type: 'ema' }] })

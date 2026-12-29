@@ -1015,6 +1015,10 @@
     "sourceNote": "すべてのビルドはソース公開で署名済みです。",
     "releaseNotes": "リリースノート",
     "benefits": {
+      "web": {
+        "title": "どんなサイトもチャートの横に",
+        "detail": "価格から目を離さずに、X を読み、Reddit を眺め、YouTube の分析動画を再生できます。"
+      },
       "venues": {
         "title": "すべての取引所",
         "detail": "{{total}}個のコネクターすべて。{{venues}}はブラウザーに価格を読ませないため、ここでしか動きません。"
@@ -1038,10 +1042,6 @@
       "keychain": {
         "title": "鍵は OS のキーチェーンに",
         "detail": "取引所の鍵はシステムのキーチェーンに保存され、ブラウザにも当社サーバーにも残りません。"
-      },
-      "web": {
-        "title": "どんなサイトもチャートの横に",
-        "detail": "価格から目を離さずに、X を読み、Reddit を眺め、YouTube の分析動画を再生できます。"
       }
     },
     "nudge": {
@@ -1512,83 +1512,177 @@
       "deleteDrawing": "描画を削除"
     },
     "drawing": {
-      "selectPan": "選択／パン",
+      "selectPan": "ポインター",
       "trendLine": "トレンドライン",
       "ray": "レイ",
       "extendedLine": "延長ライン",
-      "abcdPattern": "ABCDパターン",
-      "anchoredVwap": "アンカーVWAP",
-      "arrow": "矢印",
+      "infoLine": "情報ライン",
+      "trendAngle": "トレンド角度",
       "horizontalLine": "水平線",
+      "horizontalRay": "水平レイ",
       "verticalLine": "垂直線",
+      "crossLine": "クロスライン",
+      "channel": "平行チャネル",
+      "pitchfork": "ピッチフォーク",
+      "fibChannel": "フィボナッチ・チャネル",
+      "fibonacci": "フィボナッチ・リトレースメント",
+      "fibExtension": "フィボナッチ・エクステンション",
+      "fibTimeZone": "フィボナッチ・タイムゾーン",
+      "fibWedge": "フィボナッチ・ウェッジ",
+      "gannFan": "ギャン・ファン",
+      "gannBox": "ギャン・ボックス",
+      "abcdPattern": "ABCDパターン",
+      "xabcdPattern": "XABCDパターン",
+      "headShoulders": "ヘッド・アンド・ショルダー",
+      "trianglePattern": "三角形パターン",
+      "elliottWave": "エリオット波動",
       "rectangle": "長方形",
+      "rotatedRectangle": "回転長方形",
+      "circle": "円",
       "ellipse": "楕円",
       "triangle": "三角形",
-      "trianglePattern": "三角形パターン",
       "diamond": "ダイヤモンド",
       "star": "星",
       "hexagon": "六角形",
-      "measure": "計測",
-      "fibonacci": "フィボナッチ",
-      "circle": "円",
-      "text": "テキスト",
-      "headShoulders": "ヘッド・アンド・ショルダー",
-      "horizontalRay": "水平レイ",
-      "crossLine": "クロスライン",
-      "infoLine": "情報ライン",
-      "trendAngle": "トレンド角度",
-      "longPosition": "ロングポジション",
-      "shortPosition": "ショートポジション",
-      "dateRange": "日付範囲",
-      "callout": "コールアウト",
-      "channel": "平行チャネル",
-      "pitchfork": "ピッチフォーク",
+      "arc": "円弧",
       "polyline": "ポリライン",
-      "fibExtension": "フィボナッチ・エクステンション",
-      "fibChannel": "フィボナッチ・チャネル",
-      "forecast": "予測",
-      "xabcdPattern": "XABCDパターン",
+      "text": "テキスト",
+      "callout": "コールアウト",
+      "arrow": "矢印",
       "brush": "ブラシ",
       "highlighter": "ハイライター",
-      "arc": "円弧",
-      "rotatedRectangle": "回転長方形",
-      "gannFan": "ギャン・ファン",
-      "gannBox": "ギャン・ボックス",
-      "fibTimeZone": "フィボナッチ・タイムゾーン",
-      "fibWedge": "フィボナッチ・ウェッジ",
-      "elliottWave": "エリオット波動",
+      "longPosition": "ロングポジション",
+      "shortPosition": "ショートポジション",
+      "forecast": "予測",
+      "anchoredVwap": "アンカーVWAP",
+      "measure": "計測",
+      "dateRange": "日付範囲",
       "priceDateRange": "価格＆日付範囲",
-      "clearAll": "すべての描画とインジケーターを消去",
-      "clearMenu": "消去…",
-      "clearDrawings": "描画を消去",
-      "clearIndicators": "インジケーターを消去",
-      "stickyEnabled": "連続描画モードが有効",
-      "singleUseEnabled": "単発描画モードが有効",
-      "stickyTools": "連続描画ツール",
-      "singleUseTools": "単発描画ツール",
+      "families": {
+        "lines": "ライン",
+        "channels": "チャネル",
+        "levels": "フィボナッチとギャン",
+        "patterns": "パターン",
+        "shapes": "図形",
+        "notes": "メモ",
+        "plan": "トレードの計画",
+        "measure": "計測"
+      },
+      "short": {
+        "fibChannel": "フィボナッチ",
+        "fibonacci": "リトレースメント",
+        "fibExtension": "エクステンション",
+        "fibTimeZone": "タイムゾーン",
+        "fibWedge": "ウェッジ",
+        "abcdPattern": "ABCD",
+        "xabcdPattern": "XABCD",
+        "headShoulders": "三尊",
+        "trianglePattern": "三角形",
+        "rotatedRectangle": "回転",
+        "longPosition": "ロング",
+        "shortPosition": "ショート",
+        "anchoredVwap": "VWAP",
+        "priceDateRange": "日付と価格"
+      },
+      "how": {
+        "idle": "ツールにカーソルを合わせると、ローソク足の上に表示されます。",
+        "one": "1回クリック。",
+        "two": "クリック、動かす、クリック。ドラッグでも描けます。",
+        "more": "{{points}} 個の点を順にクリック。",
+        "openEnded": "点を順にクリック。Enter、または最後の点をもう一度クリックで終了。",
+        "byHand": "押したまま描きます。マグネットは効きません。",
+        "text": "クリックして、チャートに直接入力。",
+        "callout": "場所をクリック、言葉を置く所をクリック、入力。"
+      },
+      "placing": {
+        "draw": "押したまま描く",
+        "point": "点 {{number}}",
+        "pointOf": "点 {{number}} / {{points}}",
+        "pointOrEnd": "点 {{number}}、Enter で終了",
+        "one": "クリックで配置",
+        "write": "クリックして入力",
+        "straight": "まっすぐ",
+        "open": "始値",
+        "high": "高値",
+        "low": "安値",
+        "close": "終値",
+        "escape": "終わったら Esc"
+      },
+      "yourWords": "テキスト",
+      "typeHere": "ここに入力",
+      "nameIt": "名前を付ける",
+      "magnet": "マグネット",
+      "magnetHint": "マグネット：点が始値、高値、安値、終値に吸い付きます",
+      "keep": "ツールを持ち続ける",
+      "keepOn": "固定中：Esc を押すまでツールを持ち続けます",
+      "keepOff": "描いた後もツールを持ち続ける",
+      "bar": {
+        "color": "色",
+        "useColor": "色 {{number}}",
+        "weight": "線の太さ",
+        "lineStyle": "線の種類",
+        "solid": "実線",
+        "dashed": "破線",
+        "dotted": "点線",
+        "extend": "延長",
+        "reach": {
+          "none": "両方の点で止まる",
+          "right": "右へ延ばす",
+          "both": "両側へ延ばす"
+        },
+        "levels": "レベル",
+        "toTheEdge": "端まで",
+        "words": "テキスト",
+        "changeWords": "テキストを変更",
+        "name": "名前",
+        "rename": "名前を変更",
+        "giveName": "名前を付ける",
+        "fillTicket": "チケットに入力",
+        "alertOn": "アラートはオンです",
+        "alertOff": "価格がここに来たら知らせる",
+        "duplicate": "複製",
+        "lock": "ロック",
+        "unlock": "ロック解除",
+        "delete": "削除"
+      },
+      "list": {
+        "title": "描画",
+        "open": "このチャートの描画",
+        "close": "描画を閉じる",
+        "empty": "このチャートにはまだ何も描かれていません。",
+        "candles": "ローソク足",
+        "candlesHint": "ローソク足。この行より下の描画は後ろに隠れます。",
+        "hide": "非表示",
+        "show": "表示",
+        "hideAll": "すべて非表示",
+        "showAll": "すべて表示",
+        "clearAll": "すべてクリア",
+        "cleared": "すべての描画を消しました",
+        "byAssistant": "アシスタントが描画",
+        "byHand": "手で描画",
+        "at": "{{price}}",
+        "since": "{{time}} から",
+        "between": "{{from}} から {{to}}",
+        "position": "{{ratio}} 対 1、{{price}} から",
+        "edit": "色と線"
+      },
+      "words": {
+        "target": "目標",
+        "stop": "ストップ",
+        "ratio": "{{ratio}} 対 1",
+        "after": "{{span}} 後",
+        "by": "{{time}} まで",
+        "vwapSince": "{{time}} からの VWAP",
+        "neckline": "ネックライン"
+      },
       "undo": "元に戻す",
       "redo": "やり直す",
       "addToFavorites": "お気に入りに追加",
       "removeFromFavorites": "お気に入りから削除",
-      "recentTools": "最近使ったツール",
-      "noRecentTools": "まだツールを使っていません",
-      "categories": {
-        "lines": "ライン",
-        "shapes": "図形",
-        "annotations": "注釈",
-        "fibonacci": "フィボナッチ",
-        "gann": "ギャン",
-        "measure": "計測",
-        "patterns": "パターン",
-        "projection": "投影",
-        "channels": "チャネル"
-      },
-      "properties": {
-        "color": "色",
-        "delete": "削除",
-        "lineWidth": "線の太さ",
-        "lock": "ロック",
-        "unlock": "ロック解除"
+      "bell": {
+        "on": "価格がこの線に来たらお知らせします",
+        "onLevels": "価格がいずれかのレベルに来たらお知らせします",
+        "off": "アラートを削除しました"
       }
     },
     "toolbar": {
@@ -1660,6 +1754,13 @@
       "1w": "1週間",
       "1M": "1ヶ月"
     },
+    "value": {
+      "label": "価格または時価総額",
+      "price": "価格",
+      "marketCap": "時価総額",
+      "short": "時価総額",
+      "hint": "価格に現在の供給量を掛けた値です。過去の値は、その後に供給量が変わっている可能性があるため推定です。"
+    },
     "chartTypes": {
       "candles": "ローソク足",
       "heikinAshi": "平均足",
@@ -1688,11 +1789,6 @@
       "logarithmic": "対数",
       "percentage": "パーセンテージ",
       "indexedTo100": "100を基準に指数化"
-    },
-    "textDialog": {
-      "editText": "テキストを編集",
-      "textContent": "テキスト内容",
-      "enterText": "テキストを入力..."
     },
     "alerts": {
       "created": "アラート設定：{{pair}} {{direction}} {{price}}",
@@ -1725,14 +1821,7 @@
       "exit": "リプレイを終了"
     },
     "fullscreenTitle": "全画面チャート",
-    "fullscreenHint": "チャートは全画面表示です。Esc キーで終了します。",
-    "value": {
-      "label": "価格または時価総額",
-      "price": "価格",
-      "marketCap": "時価総額",
-      "short": "時価総額",
-      "hint": "価格に現在の供給量を掛けた値です。過去の値は、その後に供給量が変わっている可能性があるため推定です。"
-    }
+    "fullscreenHint": "チャートは全画面表示です。Esc キーで終了します。"
   },
   "botsPage": {
     "loading": "ボットを読み込み中…",
@@ -2438,6 +2527,10 @@
     "newPage": "新しいページ",
     "openNew": "別のページを開く",
     "sentence": "<site/> <quiet>で</quiet> <subject/>",
+    "key": {
+      "note": "このパネルではセキュリティキーとパスキーを使えません。代わりに Google からコードを受け取れます。ログイン済みのブラウザーでコードを取得し、ここで別のログイン方法を選んでください。",
+      "code": "コードを取得"
+    },
     "followTheChart": "チャートに合わせる",
     "followsTheChart": "チャートに合わせて表示中",
     "stayOn": "{{name}} に固定",
@@ -2512,11 +2605,7 @@
     "fileSaved": "{{name}} をダウンロードに保存しました",
     "fileNotSaved": "{{name}} をダウンロードできませんでした",
     "desktopOnlyTitle": "Web パネルにはデスクトップアプリが必要です",
-    "desktopOnlyDescription": "X、Reddit、YouTube、そのほかどんなサイトもチャートのすぐ横に。サイトはブラウザーのタブの中では開けないため、このパネルはアプリにあります。",
-    "key": {
-      "note": "このパネルではセキュリティキーとパスキーを使えません。代わりに Google からコードを受け取れます。ログイン済みのブラウザーでコードを取得し、ここで別のログイン方法を選んでください。",
-      "code": "コードを取得"
-    }
+    "desktopOnlyDescription": "X、Reddit、YouTube、そのほかどんなサイトもチャートのすぐ横に。サイトはブラウザーのタブの中では開けないため、このパネルはアプリにあります。"
   },
   "intelligence": {
     "analyzing": "市場を分析中…",
@@ -2575,6 +2664,13 @@
     "marketDepth": "マーケットデプス",
     "pairInfo": "ペア情報",
     "multiPrice": "マルチプライス",
+    "timeframes": "時間軸",
+    "bigTrades": "大口取引",
+    "seasonality": "季節性",
+    "correlation": "連動",
+    "priceAlerts": "価格アラート",
+    "notes": "メモ",
+    "positionSize": "ポジションサイズ",
     "social": "ソーシャル",
     "risk": "リスク",
     "symbolNews": "銘柄ニュース",
@@ -2594,6 +2690,7 @@
     "fundingMatrix": "ファンディングマトリクス",
     "basisMonitor": "ベーシスモニター",
     "openInterest": "建玉",
+    "expectedMove": "予想変動",
     "fundingExtremes": "ファンディング極値",
     "fundingBelt": "ファンディングベルト",
     "liquidationMap": "清算マップ",
@@ -2652,15 +2749,7 @@
     "memeLegendary": "レジェンド",
     "memeTokenStats": "トークン統計",
     "memeFlow": "売買フロー",
-    "memeSafety": "トークン安全性",
-    "timeframes": "時間軸",
-    "bigTrades": "大口取引",
-    "seasonality": "季節性",
-    "correlation": "連動",
-    "priceAlerts": "価格アラート",
-    "notes": "メモ",
-    "positionSize": "ポジションサイズ",
-    "expectedMove": "予想変動"
+    "memeSafety": "トークン安全性"
   },
   "paneDescriptions": {
     "markets": "全取引所の全取引ペアを閲覧",
@@ -2679,6 +2768,13 @@
     "marketDepth": "アクティブなペアの累積マーケットデプスチャート",
     "pairInfo": "そのコインや会社について：説明、規模、歴史、リンク",
     "multiPrice": "同じペアを全取引所で同時に表示し、最良の約定を探せる順に並べます",
+    "timeframes": "上がっている？下がっている？5分から1週間まで、6つの時間軸のトレンドとRSIを一度に表示",
+    "bigTrades": "このペアにとって大きな取引だけを取引の多い取引所からまとめて表示。買いか売りかもわかります",
+    "seasonality": "この月、この曜日、この時間はふだんどう動くか。年ごとに数えます",
+    "correlation": "保有中や監視中のコインが別々の賭けか、同じ賭けか。直近30日からわかります",
+    "priceAlerts": "このペアのアラートを、価格からの距離で表示。数字を入力すると追加できます",
+    "notes": "ペアについて思ったことを書き、その後の価格の動きを確かめられます",
+    "positionSize": "失ってもよい額を決めてストップを動かすと、いくら買えるかがわかります",
     "social": "ペアに関するソーシャルセンチメントとコミュニティ活動",
     "risk": "ポートフォリオのリスク指標とガードレール設定",
     "symbolNews": "アクティブな取引ペアに関するニュースとセンチメント分析",
@@ -2697,6 +2793,7 @@
     "fundingMatrix": "接続したすべての取引所の全無期限先物のファンディングを1つのグリッドにまとめ、どの列でも並べ替え可能",
     "basisMonitor": "無期限先物と現物の価格差をベーシスポイントと年率で表示し、キャリーを単なる差ではなく利回りとして読めます",
     "openInterest": "各契約の建玉と24時間変化を表示し、価格が動く前にポジションの集中を捉えます",
+    "expectedMove": "Deribitのオプションに支払われている額から見た、その日までに価格が届きうる範囲",
     "fundingExtremes": "最も高いキャリーと最も安いキャリー。各レートをその契約自身の30日ファンディングレンジに照らして順位付け",
     "fundingBelt": "次回のファンディング精算までのカウントダウン、現在と予測のレート、そしてあなたのサイズが支払う額または受け取る額",
     "liquidationMap": "取引所が実際に清算した額を時間×価格のヒートマップにし、銘柄のローソク足の背後に描画。あなた自身の清算価格を重ねて表示します",
@@ -2755,15 +2852,7 @@
     "memeLegendary": "あらゆるチェーンの大型ミームコインを時価総額順に並べます。",
     "memeTokenStats": "アクティブなトークンの時価総額、FDV、流動性、ホルダー数、ボンディングカーブの進捗。",
     "memeFlow": "4 つの時間軸での買いと売りの対比。それぞれの値動きと出来高も添えます。",
-    "memeSafety": "ミント権限とフリーズ権限、ホルダーの集中度、デプロイヤーの履歴。",
-    "timeframes": "上がっている？下がっている？5分から1週間まで、6つの時間軸のトレンドとRSIを一度に表示",
-    "bigTrades": "このペアにとって大きな取引だけを取引の多い取引所からまとめて表示。買いか売りかもわかります",
-    "seasonality": "この月、この曜日、この時間はふだんどう動くか。年ごとに数えます",
-    "correlation": "保有中や監視中のコインが別々の賭けか、同じ賭けか。直近30日からわかります",
-    "priceAlerts": "このペアのアラートを、価格からの距離で表示。数字を入力すると追加できます",
-    "notes": "ペアについて思ったことを書き、その後の価格の動きを確かめられます",
-    "positionSize": "失ってもよい額を決めてストップを動かすと、いくら買えるかがわかります",
-    "expectedMove": "Deribitのオプションに支払われている額から見た、その日までに価格が届きうる範囲"
+    "memeSafety": "ミント権限とフリーズ権限、ホルダーの集中度、デプロイヤーの履歴。"
   },
   "venueLadder": {
     "emptyTitle": "比較できる取引所がありません",
@@ -3119,7 +3208,6 @@
         "cheaper": "{{percent}}安い",
         "listed": "上場 {{when}}",
         "poolOn": "{{chain}}の{{place}}",
-        "fdv": "FDV {{value}}",
         "noSales": "まだ誰も売っていません",
         "noSalesBody_one": "買い{{count}}件、売りはゼロ。誰も売れない可能性があります。",
         "noSalesBody_other": "買い{{count}}件、売りはゼロ。誰も売れない可能性があります。",
@@ -3127,7 +3215,8 @@
         "open": "売れるだけの資金あり",
         "costToLeave": "{{amount}}を売ると約{{percent}}を失います",
         "inThePool": "プール内",
-        "buysAndSells": "24時間の買いと売り"
+        "buysAndSells": "24時間の買いと売り",
+        "fdv": "FDV {{value}}"
       }
     }
   },
@@ -3693,6 +3782,10 @@
         "title": "Coinglass 清算データ",
         "description": "自分の Coinglass キーで取得する実際の清算約定。Pairlens が自前で収集していない無期限先物の取引所に対応します。履歴は3日ではなく7日。Coinglass は CORS ヘッダーを返さないためデスクトップ専用で、読み込むエンドポイントは Coinglass の Standard プラン以上が必要です。"
       },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "BTC、ETH、SOL、XRP、HYPE、TRX、AVAXのオプションから見たこの先の数日。価格がどこまで動くと見られているか、保険にいくら払われているかがわかります。「予想変動」パネルに使われ、公開データを読むだけなのでキーは不要です。"
+      },
       "helius-rpc-provider": {
         "title": "Helius Solana RPC",
         "description": "Solana の読み取りと送信がすべて経由するノードです。残高、流動性ポジション、スワップの送信に使われます。自分の Helius キーを登録すると安定したエンドポイントになります。キーがない場合は公開 RPC を使いますが、こちらは予告なく負荷を切り捨てます。"
@@ -3800,10 +3893,6 @@
       "local-inference": {
         "title": "ローカルまたはカスタムモデル",
         "description": "自分のマシンで動くモデル（Ollama、LM Studio）、またはOpenAI互換の任意のサーバー。設定したアドレスが外部を指していない限り、何も端末の外に出ません。"
-      },
-      "deribit-options-provider": {
-        "title": "Deribit Options",
-        "description": "BTC、ETH、SOL、XRP、HYPE、TRX、AVAXのオプションから見たこの先の数日。価格がどこまで動くと見られているか、保険にいくら払われているかがわかります。「予想変動」パネルに使われ、公開データを読むだけなのでキーは不要です。"
       }
     },
     "families": {
@@ -4340,6 +4429,20 @@
       "riskOfCap": "上限 {{cap}}% のうち {{used}}%",
       "leftAfter": "この後の残り",
       "stoppedTitle": "ご自身で決めた上限で止まりました。",
+      "takeProfit": "利確",
+      "stopLoss": "損切り",
+      "entry": "エントリー",
+      "atTarget": "目標で",
+      "atStop": "ストップで",
+      "exitsNotHereTitle": "ここでは指値注文に付けられません。",
+      "exitsNotHere": "{{venue}} では、利確と損切りは成行注文にだけ付けられます。",
+      "buyAtMarket": "成行で買う",
+      "sellAtMarket": "成行で売る",
+      "leaveExitsOut": "付けない",
+      "leaveOut": "付けない",
+      "exitAbove": "{{exit}}は注文価格より上にしてください。",
+      "exitBelow": "{{exit}}は注文価格より下にしてください。",
+      "stopRoom": "{{venue}} では、損切りは設定価格から 5% 先まで約定します。相場がそれより速く動くと、そこで待機します。",
       "lowerTo": "{{amount}} に下げる",
       "riskSettings": "リスク管理",
       "largePosition": "大きなポジション: ポートフォリオの {{ratioPct}}%（上限 {{maxPositionSize}}%）",
@@ -4682,6 +4785,7 @@
       "removeAsk": "{{name}} をストアから取り下げますか？",
       "removeMeans_one": "新しくコピーすることはできなくなります。すでに作られた 1 件のコピーはそのまま使えます。",
       "removeMeans_other": "新しくコピーすることはできなくなります。すでに作られた {{count}} 件のコピーはそのまま使えます。",
+      "removeMeans_zero": "まだ誰もコピーしていません。",
       "removeYes": "取り下げる",
       "keep": "残す",
       "looksLike": "ストアではこのように表示されます。",
@@ -4704,8 +4808,7 @@
       "sharedByToo_other": "共有者: {{name}}（これと、ほかの {{count}} 件）",
       "changeName": "名前を変更",
       "choose": "選ぶ…",
-      "makeOne": "ストアからコピーするか、自分のボードを保存すると、ここに表示されます。",
-      "removeMeans_zero": "まだ誰もコピーしていません。"
+      "makeOne": "ストアからコピーするか、自分のボードを保存すると、ここに表示されます。"
     },
     "anyTrader": "すべてのトレーダー",
     "communitySub": "他のトレーダーによる共有",
@@ -5173,7 +5276,12 @@
     },
     "stepTypes": {
       "price-alert": {
-        "label": "価格アラート"
+        "label": "価格アラート",
+        "fields": {
+          "direction": {
+            "options": {}
+          }
+        }
       },
       "order-executed": {
         "label": "注文約定",
@@ -5226,6 +5334,9 @@
       },
       "percent-move": {
         "label": "価格の変動"
+      },
+      "line-touch": {
+        "label": "チャート上の線"
       }
     },
     "messages": {
@@ -5256,7 +5367,14 @@
         "up": "{{pair}} が {{window}} で {{percent}}% 上昇",
         "down": "{{pair}} が {{window}} で {{percent}}% 下落"
       },
-      "priceNow": "現在の価格は {{price}} です。"
+      "priceNow": "現在の価格は {{price}} です。",
+      "lineTouch": {
+        "named": "{{pair}} が「{{name}}」に到達",
+        "price": "{{pair}} が {{price}} に到達",
+        "level": "{{pair}} がフィボナッチのレベル {{level}} に到達",
+        "channel": "{{pair}} がチャネルの端に到達",
+        "line": "{{pair}} が描いた線に到達"
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5355,7 +5473,9 @@
       "address": "アドレス",
       "method": "メソッド",
       "withMessage": "イベントのデータを送る",
-      "noSound": "音なし"
+      "noSound": "音なし",
+      "lineNote": "チャートで線を動かすと、これも一緒に動きます。",
+      "lineGone": "その線はもうチャートにありません。"
     },
     "testTitle": "テスト: {{title}}",
     "write": {
@@ -5432,7 +5552,12 @@
       "silence": "ここでミュート",
       "unsilence": "ここでミュート解除",
       "stopWatching": "見張りをやめる",
-      "deleteBody": "すぐに見張りが止まります。元に戻すことはできません。"
+      "deleteBody": "すぐに見張りが止まります。元に戻すことはできません。",
+      "reachesNamed": "「{{name}}」に到達",
+      "reachesPrice": "{{price}} に到達",
+      "reachesLevel": "フィボナッチのレベルに到達",
+      "reachesChannel": "チャネルの端に到達",
+      "reachesLine": "描いた線に到達"
     },
     "errors": {
       "blocked": "システム通知がブロックされています。Pairlens に許可してから、もう一度試してください。",
@@ -6519,6 +6644,10 @@
         "label": "清算",
         "description": "強制決済が起きた場所"
       },
+      "options": {
+        "label": "オプション",
+        "description": "オプションが見込むコインの値動きの幅"
+      },
       "bridge": {
         "label": "ブリッジ見積もり",
         "description": "チェーン間でトークンを移す費用"
@@ -6530,10 +6659,6 @@
       "launchpad": {
         "label": "Launchpad トークン",
         "description": "新しいトークンと卒業までの近さ"
-      },
-      "options": {
-        "label": "オプション",
-        "description": "オプションが見込むコインの値動きの幅"
       }
     },
     "domains": {
@@ -6824,14 +6949,10 @@
       "pinned": "固定済み",
       "moreLongPress": "その他 · 長押しで固定",
       "drawingTools": "描画ツール",
-      "clearConfirm": "このチャート上のすべての描画を消去しますか？",
       "crosshairMode": "十字線：{{mode}}",
       "indicatorsActive_one": "インジケーター、{{count}}件使用中",
       "indicatorsActive_other": "インジケーター、{{count}}件使用中",
-      "sections": {
-        "channelsFib": "チャネル＆フィボナッチ",
-        "annotate": "注釈"
-      },
+      "drawingsOnChart": "このチャートの描画：{{count}}",
       "inspect": {
         "label": "足の詳細",
         "close": "十字線を隠す",
@@ -6850,16 +6971,23 @@
       "setPoint": "点を設定",
       "cancel": "キャンセル",
       "done": "完了",
-      "dragHint": "ドラッグして位置を調整",
-      "textLabel": "ラベルのテキスト",
-      "textPlaceholder": "ラベルを追加",
+      "dragHint": "チャート上でドラッグして合わせます",
       "at": {
         "open": "{{when}} の始値",
         "high": "{{when}} の高値",
         "low": "{{when}} の安値",
         "close": "{{when}} の終値"
       },
-      "toolStep": "{{tool}}、{{total}} 点中 {{current}} 点目"
+      "toolStep": "{{tool}}、{{total}} 点中 {{current}} 点目",
+      "setLast": "最後の点を設定",
+      "finish": "終了",
+      "back": "戻る",
+      "openStep": "{{tool}}、{{current}} 点目",
+      "byHand": "指で描いてください",
+      "keep": "持ち続ける",
+      "alert": "アラート",
+      "copy": "コピー",
+      "usedLast": "最近使ったもの"
     },
     "settings": {
       "accountsHeader": "アカウント＆接続",
@@ -7887,6 +8015,7 @@
   "nftCollections": {
     "searchPlaceholder": "コレクションを検索",
     "countMetric_one": "コレクション {{count}} 件",
+    "countMetric_other": "コレクション {{count}} 件",
     "loadingLabel": "コレクションのランキングを読み込み中",
     "verified": "認証済みコレクション",
     "emptyTitle": "コレクションがありません",
@@ -7902,7 +8031,6 @@
       "listed": "出品率",
       "holders": "保有者"
     },
-    "countMetric_other": "コレクション {{count}} 件",
     "asCards": "カードで表示",
     "asTable": "表で表示",
     "salesToday_one": "今日 {{value}} 件の販売",

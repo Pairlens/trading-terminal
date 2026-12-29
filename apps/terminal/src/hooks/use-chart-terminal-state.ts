@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import type { Forgotten } from '@/lib/drawings/follow-alerts'
+import type { ChartTime } from '@/lib/drawings/watched'
 import type { Dispatch, SetStateAction } from 'react'
 import type {
   Chart,
@@ -27,7 +29,6 @@ import type { PluginCandle } from '@/hooks/use-candle-stream'
 import type { ChartValue } from '@/lib/market-cap/cap-scale'
 import { useCapScale } from '@/hooks/use-cap-scale'
 import { track } from '@/lib/analytics-events'
-import { trackDrawingToolUse } from '@/lib/chart-drawing-tools'
 import { bringBack } from '@/lib/compare/bring-back'
 import {
   DRAWING_HUE,
@@ -36,6 +37,7 @@ import {
   nextCompareHue,
   withCompareHues,
 } from '@/lib/drawing-look'
+import { followDrawings, followLines } from '@/lib/drawings/follow-alerts'
 import { useIdeaPriceLines } from '@/hooks/use-idea-price-lines'
 import {
   DRAWINGS_KEY,
@@ -176,7 +178,7 @@ export type CompareFeedState =
 
 const NO_PREVIEW = { wanted: null, shown: null }
 
-type SidePanel = 'indicators' | 'compare'
+type SidePanel = 'indicators' | 'compare' | 'drawings'
 
 /** Opens and closes one of them, and never closes the other. */
 function useSidePanelSwitch(
@@ -507,8 +509,9 @@ export function useChartTerminalState(
     scopedKey('terminal.priceScaleMode'),
     'normal',
   )
+  // One drawing and back to the pointer, until somebody pins the tool.
   const [drawingToolMode, setDrawingToolMode] =
-    usePersistedState<DrawingToolMode>('terminal.drawingToolMode', 'sticky')
+    usePersistedState<DrawingToolMode>('terminal.drawingToolMode', 'single-use')
   // TradingView-style "Bid and Ask" chart lines — off by default, like TV.
   const [showBidAsk, setShowBidAsk] = usePersistedState<boolean>(
     'terminal.showBidAsk',
@@ -586,10 +589,11 @@ export function useChartTerminalState(
   }>(NO_PREVIEW)
   /** The lines the engine holds, for the candles that arrive in between. */
   const drawnSeriesRef = useRef<ReadonlySet<string>>(new Set())
-  /** Which of the two panels stands beside the chart. There is room for one. */
+  /** Which of the panels stands beside the chart. There is room for one. */
   const [sidePanel, setSidePanel] = useState<SidePanel | null>(null)
   const setIndicatorPaletteOpen = useSidePanelSwitch('indicators', setSidePanel)
   const setComparePanelOpen = useSidePanelSwitch('compare', setSidePanel)
+  const setDrawingsPanelOpen = useSidePanelSwitch('drawings', setSidePanel)
 
   // ── Bar replay (TradingView-style) ──
   // replayBaseIndex: bar count shown when replay began (null = live mode).
@@ -662,10 +666,6 @@ export function useChartTerminalState(
   const [contextMenuState, setContextMenuState] = useState<
     (ChartContextMenuPayload & { clientX: number; clientY: number }) | null
   >(null)
-  const [textInputDialog, setTextInputDialog] = useState<{
-    drawingId: string
-    currentText: string
-  } | null>(null)
 
   const chartRef = useRef<Chart | null>(null)
   // Dev-only debug handle for driving the chart from the browser console.
@@ -963,7 +963,30 @@ export function useChartTerminalState(
     timer: ReturnType<typeof setTimeout>
     key: string
     drawings: Array<DrawingObject>
+    /** What there was before the first change that is not saved yet. */
+    was: Array<DrawingObject>
   } | null>(null)
+  // Alerts on a line go along with it, and leave and come back with it.
+  const forgottenAlertsRef = useRef<Forgotten>(new Map())
+  const chartTimeRef = useRef<() => ChartTime>(null!)
+  chartTimeRef.current = () => ({
+    bars: chartRef.current?.data() ?? [],
+    step: chartBucketMs(timeframe) || 60_000,
+    isLog: priceScaleMode === 'logarithmic',
+  })
+  const saveDrawingsNow = useCallback(() => {
+    const pending = drawingsSaveTimerRef.current
+    if (!pending) return
+    clearTimeout(pending.timer)
+    drawingsSaveTimerRef.current = null
+    saveDrawingsForKey(pending.key, pending.drawings)
+    followDrawings(
+      pending.was,
+      pending.drawings,
+      chartTimeRef.current(),
+      forgottenAlertsRef.current,
+    )
+  }, [])
 
   // Bumped by the chart's onReady on every engine (re)mount. A fresh engine
   // starts with zero drawings, so the restore must re-apply per instance —
@@ -1031,24 +1054,32 @@ export function useChartTerminalState(
   const shownDrawingsRef = useRef<Array<DrawingObject>>([])
   const handleDrawingsChange = useCallback(
     (drawings: Array<DrawingObject>) => {
+      const before = shownDrawingsRef.current
       shownDrawingsRef.current = drawings
       refreshDrawingHistory()
       if (!drawingsPersistReadyRef.current) return
       const key = drawingsScopeKeyRef.current
-      if (drawingsSaveTimerRef.current) {
-        clearTimeout(drawingsSaveTimerRef.current.timer)
-      }
+      // Drawn on the pair before this one, a moment ago.
+      if (drawingsSaveTimerRef.current?.key !== key) saveDrawingsNow()
+      const pending = drawingsSaveTimerRef.current
+      if (pending) clearTimeout(pending.timer)
       drawingsSaveTimerRef.current = {
         key,
         drawings,
-        timer: setTimeout(() => {
-          drawingsSaveTimerRef.current = null
-          saveDrawingsForKey(key, drawings)
-        }, 400),
+        was: pending?.was ?? before,
+        timer: setTimeout(saveDrawingsNow, 400),
       }
     },
-    [refreshDrawingHistory],
+    [refreshDrawingHistory, saveDrawingsNow],
   )
+
+  // On another scale a slanted line is at other prices, and what it is at on
+  // this chart is what somebody sees.
+  const hasBars = seedCandles.length > 0
+  useEffect(() => {
+    if (!hasBars) return
+    followLines(shownDrawingsRef.current, chartTimeRef.current())
+  }, [drawingsScopeKey, hasBars, priceScaleMode, chartEpoch])
 
   // Drawn on this chart in another window or on another device. A chart that
   // went on without it would delete it with the next line somebody draws here.
@@ -1083,16 +1114,7 @@ export function useChartTerminalState(
   }, [refreshDrawingHistory])
 
   // Flush a pending debounced save on unmount so the last edit isn't lost.
-  useEffect(() => {
-    return () => {
-      const pending = drawingsSaveTimerRef.current
-      if (pending) {
-        clearTimeout(pending.timer)
-        drawingsSaveTimerRef.current = null
-        saveDrawingsForKey(pending.key, pending.drawings)
-      }
-    }
-  }, [])
+  useEffect(() => saveDrawingsNow, [saveDrawingsNow])
 
   // Persist indicator changes to localStorage
   useEffect(() => {
@@ -1686,13 +1708,8 @@ export function useChartTerminalState(
 
   const applyTool = useCallback(
     (tool: DrawingToolType | null, meta?: Record<string, unknown>) => {
-      // Every source of a tool selection lands here — the rail, a keyboard
-      // chord, the copilot — so this is the one place recents can be recorded
-      // from.
-      if (tool) {
-        track('drawing_tool_selected', { tool })
-        trackDrawingToolUse(tool, meta)
-      }
+      // The toolbar, a key and the assistant all take a tool up here.
+      if (tool) track('drawing_tool_selected', { tool })
       // The chart answers through handleActiveToolChange before this returns,
       // without the meta. What is set after it stays.
       runCommand({ type: 'setActiveTool', payload: { tool, meta } })
@@ -1902,20 +1919,6 @@ export function useChartTerminalState(
     runCommand({ type: 'removeAllIndicators', payload: {} })
   }, [runCommand])
 
-  // Drawings only — the eraser's default action. Undoable (clearDrawings
-  // pushes onto the undo stack), unlike a full clearAll.
-  const clearAllDrawings = useCallback(() => {
-    runCommand({ type: 'clearDrawings', payload: {} })
-  }, [runCommand])
-
-  const clearAll = useCallback(() => {
-    setActiveIndicators([])
-    setActiveTool(null)
-    runCommand({ type: 'removeAllIndicators', payload: {} })
-    runCommand({ type: 'clearDrawings', payload: {} })
-    runCommand({ type: 'setActiveTool', payload: { tool: null } })
-  }, [runCommand])
-
   return {
     // Market/data config
     market,
@@ -1927,6 +1930,8 @@ export function useChartTerminalState(
     chartType,
     setChartType,
     previewChartType,
+    /** A stock has nights and weekends, everything else is always traded. */
+    isTradedAllDay: assetClass !== 'stocks',
     isMemecoin,
     chartValue,
     setChartValue,
@@ -1981,7 +1986,6 @@ export function useChartTerminalState(
     drawingHistory,
     drawingStyleDefaults,
     updateDrawingStyleDefault,
-    clearAllDrawings,
 
     // Indicators
     activeIndicators,
@@ -1991,22 +1995,19 @@ export function useChartTerminalState(
     replaceIndicators,
     removeIndicator,
     removeAllIndicators,
-    clearAll,
     indicatorPaletteOpen: sidePanel === 'indicators',
     setIndicatorPaletteOpen,
     comparePanelOpen: sidePanel === 'compare',
-    chartEpoch,
     setComparePanelOpen,
+    drawingsPanelOpen: sidePanel === 'drawings',
+    setDrawingsPanelOpen,
+    chartEpoch,
     isFullscreen,
     setIsFullscreen,
 
     // Context menu
     contextMenuState,
     setContextMenuState,
-
-    // Text input dialog
-    textInputDialog,
-    setTextInputDialog,
 
     // Chart
     chartRef,

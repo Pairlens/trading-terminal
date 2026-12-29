@@ -20,6 +20,11 @@
  * configured it always read the same word.
  */
 import {
+  levelPriceOf,
+  readLineTouch,
+  touchedBy,
+} from '@pairlens/notification-engine/line-touch'
+import {
   getStepType,
   registerStepType,
 } from '@pairlens/notification-engine/step-registry'
@@ -100,6 +105,44 @@ export function registerEventMessages(): void {
         body: priceNow(payload),
         severity: 'info',
       }),
+    })
+  }
+
+  const lineTouch = getStepType('line-touch')
+  if (lineTouch) {
+    registerStepType({
+      ...lineTouch,
+      formatMessage: (data, payload) => {
+        const line = readLineTouch(data)
+        const level = touchedBy(data, payload)?.line.label
+        const pair = payload.pair ?? UNKNOWN_PAIR()
+        const price = line && levelPriceOf(line)
+        return {
+          title: line?.name
+            ? i18n.t('notifications.messages.lineTouch.named', {
+                pair,
+                name: line.name,
+              })
+            : price
+              ? i18n.t('notifications.messages.lineTouch.price', {
+                  pair,
+                  price: plainNumber(price),
+                })
+              : level
+                ? i18n.t('notifications.messages.lineTouch.level', {
+                    pair,
+                    level,
+                  })
+                : i18n.t(
+                    line?.drawing === 'channel'
+                      ? 'notifications.messages.lineTouch.channel'
+                      : 'notifications.messages.lineTouch.line',
+                    { pair },
+                  ),
+          body: priceNow(payload),
+          severity: 'info',
+        }
+      },
     })
   }
 

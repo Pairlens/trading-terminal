@@ -17,6 +17,10 @@ import {
   matchesEventFilter,
 } from '@pairlens/notification-engine/evaluator'
 import {
+  linePriceAt,
+  readLineTouch,
+} from '@pairlens/notification-engine/line-touch'
+import {
   PERCENT_WINDOW_BASE_TIMEFRAME,
   PERCENT_WINDOW_MS,
   isPercentWindow,
@@ -86,7 +90,10 @@ export function rehearsalPlan(
 ): RehearsalPlan | null {
   for (const event of steps) {
     const { type, data } = event
-    if (type === 'price-alert')
+    if (
+      type === 'price-alert' ||
+      (type === 'line-touch' && readLineTouch(data))
+    )
       return { event, timeframe: '1h', bars: 7 * 24, before: 1 }
     if (type === 'candle-close' || type === 'signal-generated')
       return {
@@ -132,6 +139,22 @@ function* stops(from: number, to: number, levels: Array<number>) {
 const number = (value: unknown): number => {
   const read = Number(value)
   return Number.isFinite(read) ? read : 0
+}
+
+/** Every price these steps wait for, which for a slanted line moves. */
+function levelsOf(steps: ReadonlyArray<NotificationStepDSL>) {
+  const fixed = steps
+    .filter(({ type }) => type === 'price-alert')
+    .map(({ data }) => number(data.price))
+  const drawn = steps.flatMap(({ type, data }) =>
+    type === 'line-touch' ? (readLineTouch(data) ?? []) : [],
+  )
+  return (at: number): Array<number> => [
+    ...fixed,
+    ...drawn.flatMap(({ lines, isLog }) =>
+      lines.flatMap((line) => linePriceAt(line, at, isLog) ?? []),
+    ),
+  ]
 }
 
 /**
@@ -198,18 +221,17 @@ export function rehearse(
     })
   }
 
-  if (event.type === 'price-alert') {
-    const levels = watched.map((step) => number(step.data.price))
+  if (event.type === 'price-alert' || event.type === 'line-touch') {
+    const levelsAt = levelsOf(watched)
     let price = bars.at(0)?.open ?? 0
+    let prevAt = bars.at(0)?.ts ?? 0
     bars.forEach((bar, index) => {
       walk(bar).forEach((next, leg) => {
-        for (const stop of stops(price, next, levels)) {
-          tell(index, bar.ts + (span * leg) / 4, {
-            price: stop,
-            prevPrice: price,
-            data: {},
-          })
+        const at = bar.ts + (span * leg) / 4
+        for (const stop of stops(price, next, levelsAt(at))) {
+          tell(index, at, { price: stop, prevPrice: price, data: { prevAt } })
           price = stop
+          prevAt = at
         }
       })
     })
@@ -297,7 +319,10 @@ export function sampleMessage(
     timestamp: Date.now(),
     pair,
     market,
-    price: type === 'price-alert' ? number(data.price) : price,
+    price:
+      type === 'price-alert' || type === 'line-touch'
+        ? levelsOf([event])(Date.now()).at(0)
+        : price,
     data: {
       ...data,
       side: data.side === 'sell' ? 'sell' : 'buy',

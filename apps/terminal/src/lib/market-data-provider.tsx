@@ -260,9 +260,9 @@ function venueNameOf(plugins: Array<PluginInstance>, market: string): string {
   return market
 }
 
-/** Exported for the manifest-walking test; not part of the provider's API. */
+/** Exported for the tests that walk manifests; not part of the provider's API. */
 export function getConnectorAdapterInfo(
-  plugin: PluginInstance,
+  plugin: Pick<PluginInstance, 'manifest'>,
 ): MarketAdapterInfo | null {
   // A market venue plugin declares at least one market-specific (non-wildcard)
   // candles or discovery capability. Wildcard providers are data sources, not venues.
@@ -294,6 +294,9 @@ export function getConnectorAdapterInfo(
   const triggerNeedsLimitPrice =
     rawNeedsLimit === 'buy' || rawNeedsLimit === true ? rawNeedsLimit : false
   const brackets = meta?.['brackets'] === true
+  const rawExits = meta?.['exitsOnOrder']
+  const exitsOnOrder =
+    rawExits === 'limit' || rawExits === true ? rawExits : false
   // Prediction venues: Kalshi refuses a priceless order outright, so the
   // ticket has to know before the submit rather than after the rejection.
   const rawMarketOrders = meta?.['marketOrders']
@@ -346,6 +349,7 @@ export function getConnectorAdapterInfo(
     triggerOrders,
     triggerNeedsLimitPrice,
     brackets,
+    exitsOnOrder,
     limitOnly,
     ...(marketOrders ? { marketOrders } : {}),
     ...(maxLeverage !== undefined ? { maxLeverage } : {}),

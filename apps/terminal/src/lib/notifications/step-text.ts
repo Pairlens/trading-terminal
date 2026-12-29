@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /** One step of an alert flow in a few characters: "±3%", "1H", "13:00 to 21:00". */
+import { readLineTouch } from '@pairlens/notification-engine/line-touch'
 import type { TFunction } from 'i18next'
+import { sayLine } from '@/lib/notifications/say-alert'
 import { plainNumber } from '@/lib/workflows/step-text'
 
 type StepLike = { type: string; data: Record<string, unknown> }
@@ -45,6 +47,10 @@ export function alertStepSummary(t: TFunction, step: StepLike): string {
           ? t('notifications.builder.below')
           : t('notifications.builder.above')
       } ${plainNumber(num(data.price, 0))}`
+    case 'line-touch': {
+      const line = readLineTouch(data)
+      return line ? sayLine(t, line) : t('notifications.node.lineGone')
+    }
     case 'percent-move':
       return `${moveText(num(data.percent, 5), data.direction)}, ${mark(data.window, '1h')}`
     case 'percent-change':

@@ -9,37 +9,38 @@ import {
 } from '../ticket-draft-store'
 import type { TicketDraft } from '../ticket-draft-store'
 
+const size = { amount: 7_246.789, units: 0.146_392 }
+const plan = { side: 'buy' as const, ...size }
 const draft: TicketDraft = {
   market: 'okx',
   pairKey: 'BTC-USDT',
   side: 'buy',
-  amount: 7_246.789,
-  units: 0.146_392,
+  size,
   price: null,
   at: Date.now(),
 }
 
 describe('ticketFields', () => {
   it('buys in money and sells in the coin', () => {
-    expect(ticketFields(draft, null)).toEqual({
+    expect(ticketFields(plan, null)).toEqual({
       size: '7246.78',
       unit: 'quote',
     })
-    expect(ticketFields({ ...draft, side: 'sell' }, null)).toEqual({
+    expect(ticketFields({ ...plan, side: 'sell' }, null)).toEqual({
       size: '0.146392',
       unit: 'base',
     })
   })
 
   it('counts contracts, and never rounds up into more risk', () => {
-    expect(ticketFields(draft, 0.01)).toEqual({ size: '14.6' })
-    expect(ticketFields(draft, 0.0001)).toEqual({ size: '1463' })
+    expect(ticketFields(plan, 0.01)).toEqual({ size: '14.6' })
+    expect(ticketFields(plan, 0.0001)).toEqual({ size: '1463' })
     // One contract is one whole coin.
-    expect(ticketFields(draft, 1)).toEqual({ size: '0.146' })
+    expect(ticketFields(plan, 1)).toEqual({ size: '0.146' })
   })
 
   it('writes small amounts out in full', () => {
-    expect(ticketFields({ ...draft, amount: 0.000_012_345 }, null).size).toBe(
+    expect(ticketFields({ ...plan, amount: 0.000_012_345 }, null).size).toBe(
       '0.00001234',
     )
   })
@@ -54,7 +55,7 @@ describe('the way to the ticket', () => {
     put({ ...draft, at: Date.now() })
     expect(take(ticketKey('okx', 'ETH-USDT'))).toBeNull()
     expect(take(ticketKey('kraken', 'BTC-USDT'))).toBeNull()
-    expect(take(okx)?.amount).toBe(draft.amount)
+    expect(take(okx)?.size).toEqual(size)
     expect(take(okx)).toBeNull()
   })
 

@@ -16,13 +16,21 @@
  * The chart NEVER unmounts for the life of a mobile session. Panels layer over
  * it; the co-pilot draws on it while its own sheet covers two thirds of it.
  */
-import { Suspense, memo, useCallback, useMemo, useRef } from 'react'
+import {
+  Suspense,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import { useTranslation } from 'react-i18next'
 import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 
 import { CHART_TIME_AXIS_HEIGHT } from '../lib/mobile-geometry'
 import { useMobileFocus } from '../mobile-focus-context'
 import { axisRoom } from '../lib/axis-room'
-import { isPlaceableTool } from './drawing-placement'
 import { InspectHint, useInspectHint } from './inspect-hint'
 import { ChartInspector } from './chart-inspector'
 import { useChartInspect } from './use-chart-inspect'
@@ -30,19 +38,17 @@ import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 import { useChartEvents } from '@/components/terminal/indicators/chart-readings'
 import { IndicatorNames } from '@/components/terminal/indicators/indicator-names'
 import { LineTags } from '@/components/terminal/compare/line-tags'
+import { useDrawingMarks } from '@/components/terminal/drawings/use-line-bell'
 import { useChartText } from '@/hooks/use-chart-text'
 import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
 import { axisText } from '@/lib/compare/axis-text'
 import { COMPARED_PALETTE } from '@/lib/compare/line-colors'
+import { drawingWords } from '@/lib/drawings/words'
 import { lazyChunk } from '@/lib/lazy-chunk'
 import { track } from '@/lib/analytics-events'
 
-/**
- * Lazy because it pulls the drawing-tool catalog in for its labels. By the
- * time a tool is armed the toolbar chunk that armed it has already loaded the
- * catalog, so this costs one small module and never touches the shell chunk.
- */
-const CrosshairPlacement = lazyChunk(() => import('./crosshair-placement'))
+/** Nobody needs it to look at a chart. The idle warm-up fetches it. */
+const DrawingDesk = lazyChunk(() => import('./drawing-desk'))
 
 export type MobileChartProps = {
   /**
@@ -96,6 +102,22 @@ export const MobileChart = memo(function MobileChart({
   const { focusedPair, focusedVenue } = useMobileFocus()
   const formatPrice = useChartText(isPrediction).value
   const comparing = chartSeries.length > 1
+  const { t, i18n } = useTranslation()
+  const drawingMarks = useDrawingMarks()
+
+  // Somebody has a tool in hand, or a drawing selected.
+  const [hasSelected, setHasSelected] = useState(false)
+  const isDrawing = activeTool !== null || hasSelected
+  const [hasDrawn, setHasDrawn] = useState(false)
+  if (isDrawing && !hasDrawn) setHasDrawn(true)
+  useEffect(
+    () =>
+      events.subscribe((event) => {
+        if (event.type !== 'selectionChange') return
+        setHasSelected(event.payload.drawingId !== null)
+      }),
+    [events],
+  )
   // The highest bar has the longest label. A number, so the theme below only
   // changes when a digit is won or lost.
   const priceAxisWidth = useMemo(() => {
@@ -157,14 +179,14 @@ export const MobileChart = memo(function MobileChart({
   /**
    * Press and hold to read a bar.
    *
-   * Only while the chart is what is being looked at, and off while a drawing
-   * tool is armed — that tool's own reticle owns the finger, and two
+   * Only while the chart is what is being looked at, and off while somebody
+   * draws: the finger belongs to the tool, or to the drawing it moves, and two
    * crosshairs on one chart is one too many. Nothing here is mounted unless
    * the hold succeeds, so the cost of the feature on a chart nobody touches is
    * four pointer listeners.
    */
   const hint = useInspectHint()
-  const inspectable = focus && !isPlaceableTool(activeTool)
+  const inspectable = focus && !isDrawing
   const retireHint = hint.retire
   const onArm = useCallback(() => {
     // From the gesture, never from the state change (see lib/haptics).
@@ -186,8 +208,16 @@ export const MobileChart = memo(function MobileChart({
         priceScaleMode,
         price: formatPrice,
       }),
+      drawingWords: drawingWords(t, i18n.language),
     }),
-    [comparing, compareScaleMode, priceScaleMode, formatPrice],
+    [
+      comparing,
+      compareScaleMode,
+      priceScaleMode,
+      formatPrice,
+      t,
+      i18n.language,
+    ],
   )
 
   const interaction = useMemo(
@@ -212,8 +242,8 @@ export const MobileChart = memo(function MobileChart({
   // compare on it read `10099.5¢` up the axis on the phone while the same chart
   // read cents on the desktop, because only the desktop pane passed the prop.
   //
-  // The wrapper exists so the placement layer can measure the chart's exact
-  // box: it paints from a body portal and has to be told where the plot is.
+  // The wrapper exists so whatever paints from a body portal can measure the
+  // chart's exact box.
   return (
     <div className="relative h-full w-full" ref={frameRef}>
       <FastFinancialChart
@@ -223,6 +253,7 @@ export const MobileChart = memo(function MobileChart({
         compareMode={compareScaleMode}
         crosshairConfig={crosshairConfig}
         defaultViewport={defaultViewport}
+        drawingMarks={drawingMarks}
         drawingStyleDefaults={drawingStyleDefaults}
         interaction={interaction}
         localization={localization}
@@ -253,15 +284,14 @@ export const MobileChart = memo(function MobileChart({
 
       <LineTags chartRef={chartRef} />
 
-      {/* Drawing with a finger: the reticle replaces drag-to-draw for every
-          tool that is not freehand. Freehand keeps the engine's own drag —
-          a stroke is the one gesture a finger is better at.
-
-          Only while the chart is the subject: beside a sheet a tap on it is
-          the way back, and a layer over an armed tool would eat that tap. */}
-      {focus && isPlaceableTool(activeTool) ? (
+      {/* Drawing with a finger. It stays once it was needed, because it hears
+          from the chart when there are words to write. */}
+      {hasDrawn ? (
         <Suspense fallback={null}>
-          <CrosshairPlacement
+          <DrawingDesk
+            events={events}
+            focus={focus}
+            formatPrice={formatPrice}
             frameRef={frameRef}
             priceAxisWidth={priceAxisWidth}
           />
@@ -272,9 +302,8 @@ export const MobileChart = memo(function MobileChart({
           chart carries no extra layer, no extra subscription and no extra
           paint until somebody asks a question of it.
 
-          Statically imported, unlike the placement layer above: that one pulls
-          the whole drawing-tool catalog in for its labels, this one imports
-          nothing the shell does not already have. Behind `lazyChunk` it cost
+          Statically imported, unlike the desk above: it imports nothing the
+          shell does not already have. Behind `lazyChunk` it cost
           ~300ms between the hold landing and the crosshair appearing — on the
           one gesture whose entire promise is that it answers immediately. */}
       {inspect.armed ? (

@@ -192,7 +192,12 @@ describe('get_step_reference', () => {
         result.steps.map((step) => [step.type, step.config.length]),
       )
       for (const def of registry) {
-        expect(described.get(def.type)).toBe(def.configSchema.length)
+        // An alert on a line has nothing that could be typed: its line is on
+        // the chart, so whoever builds a flow never hears of it.
+        const isOffered = !('onlyFromChart' in def && def.onlyFromChart)
+        expect(described.get(def.type)).toBe(
+          isOffered ? def.configSchema.length : undefined,
+        )
       }
     }
   })

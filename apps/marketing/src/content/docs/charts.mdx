@@ -5,7 +5,7 @@ description: The WebGL2 chart engine of Pairlens for your own app, in React, Sve
 group: builders
 order: 5
 eyebrow: For builders
-updated: 27 DEC 2026
+updated: 29 DEC 2026
 readTime: 5 min read
 ---
 
@@ -289,8 +289,9 @@ chart.applyTicks(batchOfTicks) // many at once, for busy feeds
 - **91 built-in indicators** computed off the main thread in a Web Worker:
   moving averages, oscillators, bands, trend, volume, volatility, statistical.
   [See all of them on a live chart](/charts/indicators).
-- **[42 drawing tools](/charts/drawing-tools)** with magnet snapping, measurement labels, and undo/redo; custom
-  shapes via `DrawingShapeDefinition`.
+- **[42 drawing tools](/charts/drawing-tools)**, all placed the same way: a click
+  for each point, or pull. With a magnet, layers in front of and behind the
+  candles, and undo. Shapes of your own via `DrawingShapeDefinition`.
 - **Multi-pane layouts** with resizable separators and per-pane price scales.
 - **Four price-scale modes** (linear, log, percentage, indexed-to-100),
   configurable time scale, crosshair modes, watermarks, price lines, markers,
@@ -304,7 +305,7 @@ chart.applyTicks(batchOfTicks) // many at once, for busy feeds
 
 ## Entry points
 
-A page with a chart loads about 51 kB (brotli), with all indicators and drawing
+A page with a chart loads about 65 kB (brotli), with all indicators and drawing
 tools in it. The rest of the chart package loads only when you import it:
 
 | Entry point                                   | What it exports                                                 |

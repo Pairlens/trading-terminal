@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { SlipButton } from './ticket-parts'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Tear } from '@/lib/motion/tear-receipt'
+import type { TicketExits } from '@/lib/orders/ticket-exits'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 import { createTear } from '@/lib/motion/tear-receipt'
 import { fitTitle } from '@/lib/fit-title'
@@ -46,6 +47,8 @@ export type OrderReceiptData = {
   venue: string
   /** How this instrument writes a price, where it is not a plain number. */
   formatPrice?: (price: number) => string
+  /** The stop loss and the take profit that went along with it. */
+  exits?: TicketExits
 }
 
 function useFill(orderId: string | undefined) {
@@ -247,6 +250,16 @@ export function OrderReceipt({
             {total !== null && !phone && (
               <Line label={t('positions.total')}>
                 {totalText} {receipt.quote}
+              </Line>
+            )}
+            {receipt.exits?.target && (
+              <Line label={t('terminal.trade.takeProfit')}>
+                {formatPrice(Number(receipt.exits.target))}
+              </Line>
+            )}
+            {receipt.exits?.stop && (
+              <Line label={t('terminal.trade.stopLoss')}>
+                {formatPrice(Number(receipt.exits.stop))}
               </Line>
             )}
             {fill?.fee != null && (

@@ -61,6 +61,8 @@ export type CexManifestOptions = {
   triggerNeedsLimitPrice?: boolean | 'buy'
   /** Takes a stop loss and a take profit as one order. Same test, same rule. */
   brackets?: boolean
+  /** Takes both along with the order that opens. Same test, same rule. */
+  exitsOnOrder?: boolean | 'limit'
   /**
    * The venue is unreachable from a browser build (no CORS headers on its
    * public REST, no candle history on its WS) and works only on desktop.
@@ -148,6 +150,7 @@ export function createCexConnectorManifest(
         ? { triggerNeedsLimitPrice: opts.triggerNeedsLimitPrice }
         : {}),
       ...(opts.brackets ? { brackets: true } : {}),
+      ...(opts.exitsOnOrder ? { exitsOnOrder: opts.exitsOnOrder } : {}),
       ...(opts.requiresDesktop ? { requiresDesktop: true } : {}),
     },
     config: {},

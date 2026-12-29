@@ -14,6 +14,7 @@ import type { MessageStep } from '@/lib/messages'
 
 import i18n from '@/lib/i18n'
 import { change, say } from '@/lib/messages'
+import { refusalReason } from '@/lib/messages/refusal-reason'
 import { stepTypeLabelById } from '@/lib/registry-labels'
 
 /** Long enough to read what each step did once the last one is done. */
@@ -43,7 +44,7 @@ function lineOf(result: StepExecutionResult, at: number): MessageStep {
     // The venue's own reason belongs to the step it stopped.
     label:
       result.status === 'failed' && result.error
-        ? `${name}: ${result.error}`
+        ? `${name}: ${refusalReason(result.error)}`
         : name,
     state: STATES[result.status],
     value: i18n.t(STATE_KEYS[result.status]),

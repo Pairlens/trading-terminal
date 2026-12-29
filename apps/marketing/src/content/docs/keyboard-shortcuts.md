@@ -5,7 +5,7 @@ description: Every shortcut in the terminal, on macOS, Windows and Linux, plus t
 group: reference
 order: 3
 eyebrow: Reference
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 3 min read
 ---
 
@@ -84,6 +84,12 @@ it.
 | <kbd>Delete</kbd> or <kbd>Backspace</kbd> | Delete the selected drawing                                |
 | <kbd>Esc</kbd>                            | Exit fullscreen, close the picker, or drop the active tool |
 | <kbd>⇧</kbd> + drag                       | Quick measure, gone when you let go                        |
+
+With a drawing selected, <kbd>]</kbd> and <kbd>[</kbd> bring it to the front or send
+it to the back, <kbd>⌥↑</kbd> and <kbd>⌥↓</kbd> move it one step, <kbd>H</kbd> hides
+it and <kbd>L</kbd> locks it. While you draw, <kbd>⇧</kbd> keeps the line straight,
+<kbd>⌥</kbd> lets go of the magnet, <kbd>⌫</kbd> takes the last point back and
+<kbd>↵</kbd> ends a polyline.
 
 ## Drawing tools
 

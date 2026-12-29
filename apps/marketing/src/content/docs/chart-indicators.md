@@ -6,7 +6,7 @@ group: traders
 parent: chart-panel
 order: 2
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 29 DEC 2026
 readTime: 5 min read
 ---
 
@@ -113,8 +113,9 @@ one first and the chart shows it to you before you decide.
 ## Managing what is on the chart
 
 **On the chart** in the panel lists what is currently applied. Remove one there,
-or press the small cross beside its name on the chart. The eraser in the drawing
-toolbar clears all indicators, all drawings, or both.
+or press the small cross beside its name on the chart. **Clear all** under that
+list takes every indicator off at once. Your drawings stay: they have a list, and a
+**Clear all**, [of their own](/docs/drawing-tools#the-list-and-what-lies-in-front).
 
 ## Your own indicators
 

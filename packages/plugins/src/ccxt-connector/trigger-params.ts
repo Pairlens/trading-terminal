@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import type { OrderParams } from '@pairlens/market-engine/types'
+import type { OrderExits, OrderParams } from '@pairlens/market-engine/types'
 
 export type OrderTrigger = NonNullable<OrderParams['trigger']>
 
@@ -25,4 +25,19 @@ export function explicitTriggerParams(
   return trigger.triggerType === 'tp'
     ? { takeProfitPrice: price }
     : { stopLossPrice: price }
+}
+
+/** The same two for an order that brings its exits, sold at market. */
+export function exitParams({
+  stopPrice,
+  targetPrice,
+}: OrderExits): Record<string, unknown> {
+  const at = (price: string) => ({
+    triggerPrice: Number(price),
+    type: 'market',
+  })
+  return {
+    ...(stopPrice === undefined ? {} : { stopLoss: at(stopPrice) }),
+    ...(targetPrice === undefined ? {} : { takeProfit: at(targetPrice) }),
+  }
 }

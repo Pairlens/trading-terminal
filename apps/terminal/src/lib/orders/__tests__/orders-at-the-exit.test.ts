@@ -48,6 +48,7 @@ import {
   openTheApp,
   placeWith,
   planBuys,
+  readyPlan,
   refusal,
 } from './from-the-app'
 import type { ArrivedOrder } from '@pairlens/plugins/test-utils/order-reader'
@@ -57,6 +58,8 @@ import type { Mode } from './from-the-app'
 
 openAWindow()
 const { exchangeOrder, perpOrder } = await import('../terminal-order')
+const { exitsPlan, exitsWay, orderExits } = await import('../ticket-exits')
+const { getConnectorAdapterInfo } = await import('@/lib/market-data-provider')
 const { assistantOrder } = await import('@/lib/copilot/assistant-order')
 const { warmContractSizes } = await import('@/lib/futures/contract-size')
 const { agentBuys } = await import('./from-an-agent')
@@ -233,15 +236,64 @@ const plan =
       place,
       { market, pair, price: WIRE_PRICE, manifest },
       {
-        templateId,
+        workflow: readyPlan(templateId),
         amount,
         account: account(mode),
         ...(futures ? { perp: { reduceOnly: false, leverage: 3 } } : {}),
       },
     )
 
+/**
+ * A trade drawn on the chart, out of the ticket it filled. An exchange gets the
+ * exits with the order where it takes them, and right after it where not.
+ */
+const drawn =
+  (
+    typed: { side: 'buy' | 'sell'; limitPrice?: string },
+    exits: { stop: string; target: string },
+  ): Ask['send'] =>
+  async ({ market, pair, manifest, futures }, mode) => {
+    const type = typed.limitPrice === undefined ? 'market' : 'limit'
+    const way = exitsWay(getConnectorAdapterInfo({ manifest })!, type)
+    const amount = futures ? '10' : '0.01'
+    if (way === 'together') {
+      const order = {
+        ...typed,
+        type,
+        market,
+        pair,
+        account: account(mode),
+        exits: orderExits(exits),
+      } as const
+      return refusal(
+        await place(
+          futures
+            ? perpOrder({ ...order, contracts: amount, reduceOnly: false })
+            : exchangeOrder({ ...order, amount, amountIn: 'base' }),
+        ),
+      )
+    }
+    // The ticket says this one and has no button to press.
+    if (way !== 'after') return way
+    return planBuys(
+      place,
+      { market, pair, price: WIRE_PRICE, manifest },
+      {
+        workflow: exitsPlan(exits, 'Buy BTC'),
+        amount: { amount, tgtCcy: 'base_ccy' },
+        account: account(mode),
+        ...(futures ? { perp: { reduceOnly: false } } : {}),
+      },
+    )
+  }
+
 const buy = { side: 'buy', type: 'market', coins: 0.01 } as const
 const sell = { side: 'sell', type: 'market', coins: 0.01 } as const
+
+const DRAWN_NOW = 'a drawn trade buys 0.01 BTC'
+const DRAWN_BID = 'a drawn trade bids 59000'
+const DRAWN_SHORT = 'a drawn trade offers 0.01 BTC at 61000'
+const AROUND = { stop: '58200', target: '63000' }
 
 const SPOT_ASKS: Array<Ask> = [
   {
@@ -316,6 +368,23 @@ const SPOT_ASKS: Array<Ask> = [
     send: plan('bracket', { amount: '0.01', tgtCcy: 'base_ccy' }),
     says: [buy, { ...sell, waitsFor: 58200 }, { ...sell, waitsFor: 63000 }],
   },
+  {
+    what: DRAWN_NOW,
+    send: drawn({ side: 'buy' }, AROUND),
+    says: [buy, { ...sell, waitsFor: 58200 }, { ...sell, waitsFor: 63000 }],
+  },
+  {
+    what: DRAWN_BID,
+    send: drawn({ side: 'buy', limitPrice: '59000' }, AROUND),
+    says: [
+      {
+        ...buy,
+        type: 'limit',
+        price: 59000,
+        exits: { stop: 58200, target: 63000 },
+      },
+    ],
+  },
 ]
 
 const PERP_BOT = 'a bot buys 0.01 BTC'
@@ -377,6 +446,30 @@ const PERP_ASKS: Array<Ask> = [
       { ...sell, reduceOnly: true, waitsFor: 63000 },
     ],
   },
+  {
+    what: DRAWN_NOW,
+    send: drawn({ side: 'buy' }, AROUND),
+    says: [
+      buy,
+      { ...sell, reduceOnly: true, waitsFor: 58200 },
+      { ...sell, reduceOnly: true, waitsFor: 63000 },
+    ],
+  },
+  {
+    what: DRAWN_SHORT,
+    send: drawn(
+      { side: 'sell', limitPrice: '61000' },
+      { stop: '62500', target: '57000' },
+    ),
+    says: [
+      {
+        ...sell,
+        type: 'limit',
+        price: 61000,
+        exits: { stop: 62500, target: 57000 },
+      },
+    ],
+  },
 ]
 
 const BUYS_FOR = 'the ticket buys for 600'
@@ -385,7 +478,10 @@ const STOP = 'the ticket sells if it falls to 57000'
 const PLANS = [
   'a plan buys for 600 and rests both exits',
   'a plan buys 0.01 BTC and rests both exits',
+  DRAWN_NOW,
 ]
+/** These take a stop loss and a take profit along with an order. */
+const TAKES_EXITS = new Set(['okx', 'bybit', 'okx-futures', 'bybit-futures'])
 
 const refuses = (reason: string, ...whats: Array<string>) =>
   Object.fromEntries(whats.map((what) => [what, reason]))
@@ -406,6 +502,7 @@ const STOP_NEEDS_LIMIT = refuses(
 const NO_STOP = {
   ...refuses('does not support trigger (TP/SL) orders', STOP),
   ...refuses('no exchange-native trigger orders', ...PLANS),
+  ...refuses('never', DRAWN_NOW, DRAWN_BID),
 }
 /** A bot knows amounts of the asset and no contracts, so it may not trade. */
 const NO_BOTS = refuses('takes the size of this order in contracts', PERP_BOT)
@@ -414,7 +511,7 @@ const NO_BOTS = refuses('takes the size of this order in contracts', PERP_BOT)
  * What an exchange cannot do. It has to say so, with nothing sent. Everything
  * that is not here has to arrive.
  */
-const REFUSED: Record<string, Record<string, string>> = {
+const REFUSALS: Record<string, Record<string, string>> = {
   bitfinex: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
   bitget: NO_MONEY_SELL,
   coinbase: { ...NO_MONEY_SELL, ...STOP_NEEDS_LIMIT },
@@ -425,6 +522,18 @@ const REFUSED: Record<string, Record<string, string>> = {
   upbit: { ...NO_MONEY_SELL, ...NO_STOP },
   ...Object.fromEntries(PERPS.map(({ market }) => [market, NO_BOTS])),
 }
+const REFUSED = Object.fromEntries(
+  connectors.map(({ market }) => [
+    market,
+    {
+      // Pairlens cannot place exits for an order that fills tomorrow.
+      ...(TAKES_EXITS.has(market)
+        ? {}
+        : refuses('market-only', DRAWN_BID, DRAWN_SHORT)),
+      ...REFUSALS[market],
+    },
+  ]),
+)
 
 /** Where one exit cancels the other, both go out as one order. */
 const EXITS_AS_ONE = Object.fromEntries(
@@ -434,17 +543,29 @@ const EXITS_AS_ONE = Object.fromEntries(
   ]),
 )
 
+const WITH_THE_ORDER = {
+  [DRAWN_NOW]: [{ ...buy, exits: { stop: 58200, target: 63000 } }],
+}
+
 /** What arrives in another form, and does the same. */
 const INSTEAD: Record<string, Record<string, Array<Said>>> = {
+  okx: WITH_THE_ORDER,
+  'okx-futures': WITH_THE_ORDER,
+  'bybit-futures': WITH_THE_ORDER,
   binance: EXITS_AS_ONE,
   coinbase: EXITS_AS_ONE,
   // Bitfinex has no order that waits for a gain. A limit at the target is one.
   bitfinex: {
-    [PLANS[1]]: [
-      buy,
-      { ...sell, waitsFor: 58200 },
-      { ...sell, type: 'limit', price: 63000 },
-    ],
+    ...Object.fromEntries(
+      PLANS.slice(1).map((what) => [
+        what,
+        [
+          buy,
+          { ...sell, waitsFor: 58200 },
+          { ...sell, type: 'limit', price: 63000 },
+        ],
+      ]),
+    ),
   },
 }
 

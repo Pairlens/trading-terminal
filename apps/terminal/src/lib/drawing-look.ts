@@ -27,17 +27,18 @@ export const ASSISTANT_HUE = '#929bf5'
 /** The same for words and thin lines on a light chart. */
 export const ASSISTANT_HUE_LIGHT = '#575ac2'
 
+/** Words, plans and measuring. On a light chart the engine turns it to ink. */
+export const DRAWING_CREAM = '#f6f3ee'
+
 /**
- * The swatches in the drawing toolbar. The eight an indicator can take, then
- * up and down for a level that means one of them, then the two ends of the
- * scale: cream reads on a dark chart, ink on a light one.
+ * The swatches beside a drawing. The eight an indicator can take, then up and
+ * down for a level that means one of them, then the one with no colour.
  */
 export const DRAWING_HUES = [
   ...INDICATOR_HUES,
   DRAWING_UP,
   DRAWING_DOWN,
-  '#f6f3ee',
-  '#14110d',
+  DRAWING_CREAM,
 ] as const
 
 /** The chart's own line while other pairs are compared with it. */
@@ -77,14 +78,40 @@ export function withCompareHues<T extends { color: string }>(
   })
 }
 
-/** The tools that do not start in `DRAWING_HUE`. */
+const CHANNEL_HUE = '#ef852e'
+const LEVEL_HUE = '#53cae1'
+const PATTERN_HUE = '#d58be6'
+
+/**
+ * The tools that do not start in `DRAWING_HUE`: a colour for each family, so a
+ * chart full of drawings still says what is what. Green and red stay with money
+ * and the assistant's violet with the assistant.
+ */
 const TOOL_HUES: Partial<Record<DrawingToolType, string>> = {
-  'long-position': DRAWING_UP,
-  'short-position': DRAWING_DOWN,
-  measure: NEUTRAL,
-  'date-range': NEUTRAL,
-  'price-date-range': NEUTRAL,
-  'anchored-vwap': '#d58be6',
+  channel: CHANNEL_HUE,
+  pitchfork: CHANNEL_HUE,
+  fibonacci: LEVEL_HUE,
+  'fib-extension': LEVEL_HUE,
+  'fib-channel': LEVEL_HUE,
+  'fib-time-zone': LEVEL_HUE,
+  'fib-wedge': LEVEL_HUE,
+  'gann-fan': LEVEL_HUE,
+  'gann-box': LEVEL_HUE,
+  'abcd-pattern': PATTERN_HUE,
+  'xabcd-pattern': PATTERN_HUE,
+  'head-shoulders': PATTERN_HUE,
+  'triangle-pattern': PATTERN_HUE,
+  'elliott-wave': PATTERN_HUE,
+  'anchored-vwap': PATTERN_HUE,
+  text: DRAWING_CREAM,
+  callout: DRAWING_CREAM,
+  arrow: DRAWING_CREAM,
+  'long-position': DRAWING_CREAM,
+  'short-position': DRAWING_CREAM,
+  forecast: DRAWING_CREAM,
+  measure: DRAWING_CREAM,
+  'date-range': DRAWING_CREAM,
+  'price-date-range': DRAWING_CREAM,
 }
 
 /** The colour a tool draws in before anybody has restyled it. */

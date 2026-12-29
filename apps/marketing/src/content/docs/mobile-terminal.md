@@ -6,7 +6,7 @@ group: get-started
 order: 5
 eyebrow: Get started
 updated: 29 DEC 2026
-readTime: 12 min read
+readTime: 13 min read
 ---
 
 Open [terminal.pairlens.finance](https://terminal.pairlens.finance) on a phone
@@ -140,18 +140,25 @@ opens the rest. Long-press any of them there to pin it.
 price, where the supply is known. Memecoins open with it on. See
 [price or market cap](/docs/chart-panel#price-or-market-cap).
 
-**The toolbar** above the tabs holds eight buttons: the cursor, two tool slots,
-indicators, the full tool sheet, snapping, undo and clear. The tool sheet shows
-each tool as a small picture of what it draws. The two slots are earned: pick
-anything from the sheet and it moves into the toolbar, pushing out whatever you use
-least. After a day, the toolbar is the two tools you actually draw with.
+**The toolbar** above the tabs holds eight buttons: the pointer, the two tools you
+took last, indicators, all the tools, snapping, your drawings and undo. The sheet
+with [all 45 tools](/docs/drawing-tools) shows each one as a small picture of what
+it draws. Pick anything from it and it moves into the toolbar. After a day, the
+toolbar is the two tools you actually draw with.
 
 **Drawing uses a target, not your fingertip.** Your finger covers the exact spot
 you are trying to hit, so instead a crosshair parks in the middle of the chart
 and the price it points at stands large under the bars. Drag anywhere to move it,
-floated well above your finger, then tap **Set point**. Multi-point tools count
-the steps for you. Freehand tools (brush, highlighter) still draw directly under
-your finger.
+floated well above your finger, then tap **Set point**. The drawing follows the
+crosshair on the way to the next point, the sheet counts the points for you, and
+**Back** takes one away. Turn on **Keep it** and the tool stays for the next one.
+Freehand tools (brush, highlighter) still draw directly under your finger.
+
+**Tap a drawing and its colours come up** under the chart, with the line, how far it
+goes on, a name, a bell for [an alert on it](/docs/drawing-tools#tell-me-when-the-price-gets-here),
+copy, lock and delete. The button with the layers opens the list of everything you
+drew: tap a row to go there, drag it to change what lies in front, and drop it below
+**Candles** to put it behind them.
 
 The snap button cycles **Magnet**, **Free** and **Hidden**. In Magnet your points
 land on the candle, which is what you want for a support level, and the readout
@@ -278,8 +285,10 @@ NFTs are on that list for an honest reason. Trading a collection means reading a
 bid ladder, a listings ladder, trait floors and a sweep ticket at the same time,
 and half of that on a phone screen would be worse than sending you to a laptop.
 
-One smaller thing is desktop-only: making, renaming and sorting watchlists. Adding
-a market to one works on the phone.
+Two smaller things are desktop-only. One is making, renaming and sorting
+watchlists: adding a market to one works on the phone. The other is filling the
+ticket from a long or a short position, because the phone's ticket has no take profit
+and stop loss of its own yet.
 
 **Eight exchanges cannot be reached from any browser**, phone included:
 Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken

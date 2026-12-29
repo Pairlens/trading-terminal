@@ -673,6 +673,14 @@ export type CcxtVenueConfig = {
     bracket: CcxtBracket,
   ) => Promise<Record<string, unknown>>
   /**
+   * Takes a stop loss and a take profit along with the order that opens, on
+   * every order or only on a limit order. Absent, an order with `exits` is
+   * refused. ccxt reads them on more venues than hold them on spot, so a new
+   * entry needs the exchange's own documentation and a line in
+   * `__tests__/order-wire.test.ts`.
+   */
+  exitsOnOrder?: boolean | 'limit'
+  /**
    * The venue has stops and no take profit type. A take profit rests as a
    * limit order instead: its price is on the far side of the market, so it
    * waits there until the market gets to it.

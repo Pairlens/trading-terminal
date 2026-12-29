@@ -249,7 +249,11 @@ const Surface = memo(function Surface({
         </div>
       ) : nothing ? null : (
         <TimeframeRow
-          chip={tab === 'trade' || toolSheet !== null}
+          chip={
+            tab === 'trade' ||
+            toolSheet === 'tools' ||
+            toolSheet === 'indicators'
+          }
           small={small}
         >
           {predictionView ? (

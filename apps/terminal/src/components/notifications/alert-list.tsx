@@ -42,6 +42,7 @@ import {
 import type { SimpleAlertSpec } from '@pairlens/notification-engine/simple-alerts'
 import type { NotificationRuleDSL } from '@pairlens/notification-engine/types'
 import type { ReactNode } from 'react'
+import type { AlertWords } from '@/lib/notifications/say-alert'
 import { AssistantMark } from '@/components/assistant-dock/assistant-mark'
 import { NameDialog, RemoveDialog } from '@/components/builders/item-dialogs'
 import { HEADER_ICON } from '@/components/chrome/header-chrome'
@@ -50,11 +51,7 @@ import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { useLivePairPrice } from '@/hooks/use-live-pair-price'
 import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
-import {
-  isGeneratedName,
-  ruleTitle,
-  sayAlert,
-} from '@/lib/notifications/say-alert'
+import { alertWords, ruleTitle } from '@/lib/notifications/say-alert'
 import { awayFrom } from '@/lib/notifications/alert-draft'
 import { percentText } from '@/lib/workflows/step-text'
 import { askAssistant } from '@/stores/assistant-store'
@@ -101,11 +98,11 @@ export function AlertList({
   const [asking, setAsking] = useState<Asking | null>(null)
   const duplicateRule = useNotificationStore((s) => s.duplicateRule)
 
-  const said = rules.map((rule) => ({ rule, spec: readSimpleAlert(rule) }))
-  const alerts = said.flatMap(({ rule, spec }) =>
-    spec ? [{ rule, spec }] : [],
+  const said = rules.map((rule) => ({ rule, words: alertWords(t, rule) }))
+  const alerts = said.flatMap(({ rule, words }) =>
+    words ? [{ rule, words }] : [],
   )
-  const flows = said.filter(({ spec }) => !spec)
+  const flows = said.filter(({ words }) => !words)
   const rowOf = (rule: NotificationRuleDSL) => ({
     rule,
     selected: rule.id === selectedId,
@@ -173,8 +170,8 @@ export function AlertList({
               {t('notifications.list.nothing')}
             </p>
           ) : null}
-          {alerts.map(({ rule, spec }) => (
-            <AlertRow key={rule.id} spec={spec} {...rowOf(rule)} />
+          {alerts.map(({ rule, words }) => (
+            <AlertRow key={rule.id} words={words} {...rowOf(rule)} />
           ))}
           {alerts.length > 0 && flows.length > 0 ? (
             <hr className={cn(PAGE_RULE, 'mx-3 my-1.5')} />
@@ -312,7 +309,7 @@ type RowProps = {
   onDelete: () => void
 }
 
-function AlertRow({ spec, ...row }: RowProps & { spec: SimpleAlertSpec }) {
+function AlertRow({ words, ...row }: RowProps & { words: AlertWords }) {
   const { rule } = row
   const { t } = useTranslation()
   const on = useNotificationStore((s) =>
@@ -320,8 +317,9 @@ function AlertRow({ spec, ...row }: RowProps & { spec: SimpleAlertSpec }) {
   )
   const pair = on?.pair ?? ''
   const { name, symbol } = useInstrumentName(pair, on?.market ?? '')
-  const own = !isGeneratedName(rule.name, spec, pair)
-  const waits = sayAlert(t, spec)
+  const own = !words.isGenerated(rule.name, pair)
+  const waits = words.text
+  const spec = readSimpleAlert(rule)
   const armed = rule.enabled !== false && on !== undefined
   return (
     <Row
@@ -338,7 +336,7 @@ function AlertRow({ spec, ...row }: RowProps & { spec: SimpleAlertSpec }) {
       }
       name={own ? rule.name : name || rule.name}
     >
-      {armed && spec.kind === 'price-level' ? (
+      {armed && spec?.kind === 'price-level' ? (
         <Away
           spec={spec}
           pair={pair}

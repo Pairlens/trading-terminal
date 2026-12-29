@@ -1,0 +1,329 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Drawing on the phone: the sheet under the chart, what lies over the chart
+   meanwhile, and the tiles of the tools. */
+@layer components {
+  .pl-placing {
+    position: fixed;
+    z-index: 37;
+    right: 0;
+    bottom: var(--pl-tabbar-total);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(var(--pl-hero-h) + var(--pl-times-h) + var(--pl-tools-h));
+    border-radius: 26px 26px 0 0;
+    background: var(--card);
+    transition: translate 360ms cubic-bezier(0.3, 1.05, 0.4, 1);
+    @starting-style {
+      translate: 0 100%;
+    }
+  }
+  /* The ground under the tabs goes with it. */
+  .pl-placing::after {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 24px;
+    background: var(--card);
+    content: '';
+  }
+  .pl-placing > .pl-grip {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    margin: 0;
+    translate: -50% 0;
+  }
+  .pl-placing[data-typing] {
+    min-height: 0;
+  }
+  .pl-desk-face {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 24px 16px 14px;
+  }
+
+  /* A short phone in a browser: the dates of the chart stay in view. */
+  @media (max-height: 720px) {
+    .pl-desk-face {
+      gap: 7px;
+      padding: 20px 16px 10px;
+    }
+  }
+
+  /* ── Setting points ─────────────────────────────────────────────── */
+  .pl-draw-cross {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 7px solid var(--draw);
+    border-radius: 50%;
+    background: var(--draw-ink);
+    translate: -50% -50%;
+  }
+  .pl-draw-dots {
+    display: flex;
+    flex: none;
+    gap: 4px;
+  }
+  .pl-draw-dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--key);
+    transition:
+      background-color 160ms ease-out,
+      scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .pl-draw-dots i[data-state='done'] {
+    background: var(--draw);
+  }
+  .pl-draw-dots i[data-state='next'] {
+    background: color-mix(in oklab, var(--draw) 45%, var(--card));
+    scale: 1.15;
+  }
+  .pl-draw-keep {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    height: 44px;
+    margin-left: auto;
+    padding: 0 13px;
+    border-radius: 13px;
+    background: var(--well);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .pl-draw-keep svg {
+    width: 17px;
+    height: 17px;
+  }
+  .pl-draw-keep[aria-pressed='true'] {
+    background: var(--solid);
+    color: var(--solid-foreground);
+  }
+  /* The same box as the field of the computer, with the words in it. */
+  .pl-draw-words {
+    white-space: pre;
+  }
+  .pl-draw-words::after {
+    display: none;
+  }
+
+  /* ── The drawing that is selected ───────────────────────────────── */
+  .pl-draw-badge {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px 13px 13px 4px;
+    background: var(--draw);
+    color: var(--draw-ink);
+  }
+  .pl-draw-hues {
+    display: flex;
+    margin: 0 -16px;
+    padding: 0 11px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .pl-draw-hues::-webkit-scrollbar {
+    display: none;
+  }
+  .pl-draw-hues .draw-swatch {
+    flex: 1 0 auto;
+    width: 45px;
+    height: 44px;
+  }
+  .pl-draw-hues .draw-swatch i {
+    width: 29px;
+    height: 29px;
+  }
+  .pl-draw-picks {
+    display: flex;
+    height: 48px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--well);
+  }
+  .pl-draw-picks button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    border-radius: 10px;
+    color: var(--draw-text);
+  }
+  .pl-draw-picks button[aria-pressed='true'] {
+    background: var(--key);
+  }
+  .pl-draw-levels {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .pl-draw-levels button {
+    height: 44px;
+    padding: 0 4px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--well);
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .pl-draw-levels button[aria-pressed='true'] {
+    background: var(--key);
+    color: var(--draw-text);
+  }
+  /* A letter is a bit wider than half its height. */
+  .pl-fit-word {
+    max-width: 100%;
+    font-size: clamp(9.5px, 94cqw / (var(--letters) * 0.58), var(--word));
+  }
+  .pl-draw-acts {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 7px;
+  }
+  .pl-draw-acts button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    height: 60px;
+    border-radius: 14px;
+    background: var(--well);
+    font-weight: 600;
+    line-height: 1.1;
+    container-type: inline-size;
+    --word: 12.5px;
+  }
+  .pl-draw-acts button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pl-draw-acts button[aria-pressed='true'] {
+    background: var(--draw);
+    color: var(--draw-ink);
+  }
+  .pl-draw-acts svg {
+    width: 20px;
+    height: 20px;
+  }
+  .pl-draw-plan {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 7px;
+  }
+  .pl-draw-plan div {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--well);
+  }
+  .pl-draw-plan dt,
+  .pl-draw-plan dd + dd {
+    color: var(--quiet);
+    font-size: 12.5px;
+    line-height: 1.1;
+  }
+  .pl-draw-plan dt + dd {
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+  }
+
+  /* ── All the tools ──────────────────────────────────────────────── */
+  .pl-draw-chips {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: 6px;
+    padding: 4px 16px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .pl-draw-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .pl-draw-chips button {
+    flex: none;
+    height: 44px;
+    padding: 0 15px;
+    border-radius: 13px;
+    background: var(--well);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pl-draw-chips button[aria-pressed='true'] {
+    background: var(--draw);
+    color: var(--draw-ink);
+  }
+  .pl-draw-family {
+    padding: 12px 0 8px;
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .pl-draw-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    height: 82px;
+    padding: 14px 3px 11px;
+    border-radius: 14px;
+    background: var(--well);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-align: center;
+    container-type: inline-size;
+    --word: 12px;
+  }
+  .pl-draw-tile > svg {
+    color: var(--draw-text);
+  }
+  .pl-draw-tile > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .pl-draw-tile[aria-pressed='true'],
+  .pl-draw-tile[aria-pressed='true'] > svg {
+    background: var(--draw);
+    color: var(--draw-ink);
+  }
+}

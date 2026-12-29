@@ -1015,6 +1015,10 @@
     "sourceNote": "모든 빌드는 소스가 공개되어 있고 서명되어 있습니다.",
     "releaseNotes": "릴리스 노트",
     "benefits": {
+      "web": {
+        "title": "차트 옆에 어떤 웹사이트든",
+        "detail": "가격에서 눈을 떼지 않고 X를 읽고, Reddit을 훑고, YouTube 분석 영상을 볼 수 있습니다."
+      },
       "venues": {
         "title": "모든 거래소",
         "detail": "커넥터 {{total}}개 전부. 브라우저가 가격을 읽지 못하게 막아 여기서만 작동하는 곳: {{venues}}."
@@ -1038,10 +1042,6 @@
       "keychain": {
         "title": "키는 OS 키체인에",
         "detail": "거래소 키는 시스템 키체인에 있으며 브라우저 저장소나 저희 서버에는 없습니다."
-      },
-      "web": {
-        "title": "차트 옆에 어떤 웹사이트든",
-        "detail": "가격에서 눈을 떼지 않고 X를 읽고, Reddit을 훑고, YouTube 분석 영상을 볼 수 있습니다."
       }
     },
     "nudge": {
@@ -1512,83 +1512,177 @@
       "deleteDrawing": "그리기 삭제"
     },
     "drawing": {
-      "selectPan": "선택 / 이동",
+      "selectPan": "포인터",
       "trendLine": "추세선",
       "ray": "레이",
       "extendedLine": "연장선",
-      "abcdPattern": "ABCD 패턴",
-      "anchoredVwap": "앵커드 VWAP",
-      "arrow": "화살표",
+      "infoLine": "정보선",
+      "trendAngle": "추세 각도",
       "horizontalLine": "수평선",
+      "horizontalRay": "수평 레이",
       "verticalLine": "수직선",
+      "crossLine": "십자선",
+      "channel": "평행 채널",
+      "pitchfork": "피치포크",
+      "fibChannel": "피보나치 채널",
+      "fibonacci": "피보나치 되돌림",
+      "fibExtension": "피보나치 확장",
+      "fibTimeZone": "피보나치 타임존",
+      "fibWedge": "피보나치 쐐기",
+      "gannFan": "간 팬",
+      "gannBox": "간 박스",
+      "abcdPattern": "ABCD 패턴",
+      "xabcdPattern": "XABCD 패턴",
+      "headShoulders": "헤드 앤 숄더",
+      "trianglePattern": "삼각형 패턴",
+      "elliottWave": "엘리엇 파동",
       "rectangle": "직사각형",
+      "rotatedRectangle": "회전된 직사각형",
+      "circle": "원",
       "ellipse": "타원",
       "triangle": "삼각형",
-      "trianglePattern": "삼각형 패턴",
       "diamond": "다이아몬드",
       "star": "별",
       "hexagon": "육각형",
-      "measure": "측정",
-      "fibonacci": "피보나치",
-      "circle": "원",
-      "text": "텍스트",
-      "headShoulders": "헤드 앤 숄더",
-      "horizontalRay": "수평 레이",
-      "crossLine": "십자선",
-      "infoLine": "정보선",
-      "trendAngle": "추세 각도",
-      "longPosition": "롱 포지션",
-      "shortPosition": "숏 포지션",
-      "dateRange": "날짜 범위",
-      "callout": "설명 상자",
-      "channel": "평행 채널",
-      "pitchfork": "피치포크",
+      "arc": "호",
       "polyline": "폴리라인",
-      "fibExtension": "피보나치 확장",
-      "fibChannel": "피보나치 채널",
-      "forecast": "예측",
-      "xabcdPattern": "XABCD 패턴",
+      "text": "텍스트",
+      "callout": "설명 상자",
+      "arrow": "화살표",
       "brush": "브러시",
       "highlighter": "형광펜",
-      "arc": "호",
-      "rotatedRectangle": "회전된 직사각형",
-      "gannFan": "간 팬",
-      "gannBox": "간 박스",
-      "fibTimeZone": "피보나치 타임존",
-      "fibWedge": "피보나치 쐐기",
-      "elliottWave": "엘리엇 파동",
-      "priceDateRange": "가격 & 날짜 범위",
-      "clearAll": "모든 그리기 및 지표 지우기",
-      "clearMenu": "지우기…",
-      "clearDrawings": "그리기 지우기",
-      "clearIndicators": "지표 지우기",
-      "stickyEnabled": "스티키 도구 활성화됨",
-      "singleUseEnabled": "일회용 도구 활성화됨",
-      "stickyTools": "스티키 도구 (연속 그리기)",
-      "singleUseTools": "일회용 도구",
+      "longPosition": "롱 포지션",
+      "shortPosition": "숏 포지션",
+      "forecast": "예측",
+      "anchoredVwap": "앵커드 VWAP",
+      "measure": "측정",
+      "dateRange": "날짜 범위",
+      "priceDateRange": "날짜와 가격 범위",
+      "families": {
+        "lines": "선",
+        "channels": "채널",
+        "levels": "피보나치와 간",
+        "patterns": "패턴",
+        "shapes": "도형",
+        "notes": "메모",
+        "plan": "거래 계획",
+        "measure": "측정"
+      },
+      "short": {
+        "fibChannel": "피보나치",
+        "fibonacci": "되돌림",
+        "fibExtension": "확장",
+        "fibTimeZone": "타임존",
+        "fibWedge": "쐐기",
+        "abcdPattern": "ABCD",
+        "xabcdPattern": "XABCD",
+        "headShoulders": "H&S",
+        "trianglePattern": "삼각형",
+        "rotatedRectangle": "회전",
+        "longPosition": "롱",
+        "shortPosition": "숏",
+        "anchoredVwap": "VWAP",
+        "priceDateRange": "날짜와 가격"
+      },
+      "how": {
+        "idle": "도구 위에 포인터를 올리면 캔들 위에 보여 줍니다.",
+        "one": "클릭 한 번.",
+        "two": "클릭, 이동, 클릭. 끌어도 됩니다.",
+        "more": "점 {{points}}개를 차례로 클릭하세요.",
+        "openEnded": "점을 차례로 클릭하세요. Enter나 마지막 점을 다시 누르면 끝납니다.",
+        "byHand": "누른 채로 그리세요. 마그넷은 작동하지 않습니다.",
+        "text": "클릭한 뒤 차트에 바로 입력하세요.",
+        "callout": "위치를 클릭하고, 글을 둘 곳을 클릭한 뒤 입력하세요."
+      },
+      "placing": {
+        "draw": "누른 채로 그리기",
+        "point": "점 {{number}}",
+        "pointOf": "점 {{number}}/{{points}}",
+        "pointOrEnd": "점 {{number}}, Enter로 끝내기",
+        "one": "클릭해서 놓기",
+        "write": "클릭하고 입력",
+        "straight": "직선",
+        "open": "시가",
+        "high": "고가",
+        "low": "저가",
+        "close": "종가",
+        "escape": "다 그렸으면 Esc"
+      },
+      "yourWords": "텍스트",
+      "typeHere": "여기에 입력",
+      "nameIt": "이름 붙이기",
+      "magnet": "마그넷",
+      "magnetHint": "마그넷: 점이 시가, 고가, 저가, 종가에 붙습니다",
+      "keep": "도구 계속 쓰기",
+      "keepOn": "고정됨: Esc를 누를 때까지 도구를 계속 씁니다",
+      "keepOff": "그린 뒤에도 도구 계속 쓰기",
+      "bar": {
+        "color": "색상",
+        "useColor": "색상 {{number}}",
+        "weight": "선 굵기",
+        "lineStyle": "선 종류",
+        "solid": "실선",
+        "dashed": "파선",
+        "dotted": "점선",
+        "extend": "연장",
+        "reach": {
+          "none": "두 점에서 멈춤",
+          "right": "오른쪽으로 이어짐",
+          "both": "양쪽으로 이어짐"
+        },
+        "levels": "레벨",
+        "toTheEdge": "끝까지",
+        "words": "텍스트",
+        "changeWords": "텍스트 바꾸기",
+        "name": "이름",
+        "rename": "이름 변경",
+        "giveName": "이름 붙이기",
+        "fillTicket": "티켓 채우기",
+        "alertOn": "알림이 켜져 있습니다",
+        "alertOff": "가격이 여기 오면 알려 주세요",
+        "duplicate": "복제",
+        "lock": "잠금",
+        "unlock": "잠금 해제",
+        "delete": "삭제"
+      },
+      "list": {
+        "title": "그림",
+        "open": "이 차트의 그림",
+        "close": "그림 목록 닫기",
+        "empty": "이 차트에는 아직 그린 것이 없습니다.",
+        "candles": "캔들",
+        "candlesHint": "캔들. 이 행 아래의 그림은 캔들 뒤에 놓입니다.",
+        "hide": "숨기기",
+        "show": "보이기",
+        "hideAll": "모두 숨기기",
+        "showAll": "모두 보이기",
+        "clearAll": "모두 지우기",
+        "cleared": "그림을 모두 지웠습니다",
+        "byAssistant": "어시스턴트가 그림",
+        "byHand": "직접 그림",
+        "at": "{{price}}",
+        "since": "{{time}}부터",
+        "between": "{{from}}에서 {{to}}",
+        "position": "{{ratio}} 대 1, {{price}}부터",
+        "edit": "색상과 선"
+      },
+      "words": {
+        "target": "목표",
+        "stop": "스톱",
+        "ratio": "{{ratio}} 대 1",
+        "after": "{{span}} 후",
+        "by": "{{time}}까지",
+        "vwapSince": "{{time}}부터의 VWAP",
+        "neckline": "넥라인"
+      },
       "undo": "실행 취소",
       "redo": "다시 실행",
       "addToFavorites": "즐겨찾기에 추가",
       "removeFromFavorites": "즐겨찾기에서 제거",
-      "recentTools": "최근 사용한 도구",
-      "noRecentTools": "아직 사용한 도구가 없습니다",
-      "categories": {
-        "lines": "선",
-        "shapes": "도형",
-        "annotations": "주석",
-        "fibonacci": "피보나치",
-        "gann": "간",
-        "measure": "측정",
-        "patterns": "패턴",
-        "projection": "예측",
-        "channels": "채널"
-      },
-      "properties": {
-        "color": "색상",
-        "delete": "삭제",
-        "lineWidth": "선 두께",
-        "lock": "잠금",
-        "unlock": "잠금 해제"
+      "bell": {
+        "on": "가격이 이 선에 닿으면 알려 드립니다",
+        "onLevels": "가격이 레벨 중 하나에 닿으면 알려 드립니다",
+        "off": "알림을 삭제했습니다"
       }
     },
     "toolbar": {
@@ -1660,6 +1754,13 @@
       "1w": "1주",
       "1M": "1개월"
     },
+    "value": {
+      "label": "가격 또는 시가총액",
+      "price": "가격",
+      "marketCap": "시가총액",
+      "short": "시총",
+      "hint": "가격에 오늘의 공급량을 곱한 값입니다. 과거 값은 그 사이 공급량이 달라졌을 수 있어 추정치입니다."
+    },
     "chartTypes": {
       "candles": "캔들스틱",
       "heikinAshi": "헤이킨 아시",
@@ -1688,11 +1789,6 @@
       "logarithmic": "로그",
       "percentage": "퍼센트",
       "indexedTo100": "100 기준 지수화"
-    },
-    "textDialog": {
-      "editText": "텍스트 편집",
-      "textContent": "텍스트 내용",
-      "enterText": "텍스트 입력..."
     },
     "alerts": {
       "created": "알림 설정됨: {{pair}} {{direction}} {{price}}",
@@ -1725,14 +1821,7 @@
       "exit": "리플레이 종료"
     },
     "fullscreenTitle": "전체 화면 차트",
-    "fullscreenHint": "차트가 전체 화면입니다. Esc 키를 누르면 종료됩니다.",
-    "value": {
-      "label": "가격 또는 시가총액",
-      "price": "가격",
-      "marketCap": "시가총액",
-      "short": "시총",
-      "hint": "가격에 오늘의 공급량을 곱한 값입니다. 과거 값은 그 사이 공급량이 달라졌을 수 있어 추정치입니다."
-    }
+    "fullscreenHint": "차트가 전체 화면입니다. Esc 키를 누르면 종료됩니다."
   },
   "botsPage": {
     "loading": "봇 불러오는 중…",
@@ -2438,6 +2527,10 @@
     "newPage": "새 페이지",
     "openNew": "다른 페이지 열기",
     "sentence": "<site/> <quiet>에서</quiet> <subject/>",
+    "key": {
+      "note": "이 패널에서는 보안 키와 패스키를 쓸 수 없습니다. 대신 Google에서 코드를 받을 수 있습니다. 이미 로그인된 브라우저에서 코드를 받은 다음, 여기에서 다른 로그인 방법을 선택하세요.",
+      "code": "코드 받기"
+    },
     "followTheChart": "차트 따라가기",
     "followsTheChart": "차트를 따라갑니다",
     "stayOn": "{{name}}에 고정",
@@ -2512,11 +2605,7 @@
     "fileSaved": "{{name}}을(를) 다운로드 폴더에 저장했습니다",
     "fileNotSaved": "{{name}}을(를) 다운로드하지 못했습니다",
     "desktopOnlyTitle": "웹 패널에는 데스크톱 앱이 필요합니다",
-    "desktopOnlyDescription": "X, Reddit, YouTube 등 어떤 웹사이트든 차트 바로 옆에 둘 수 있습니다. 웹사이트는 브라우저 탭 안에서 열리지 않아 이 패널은 앱에 있습니다.",
-    "key": {
-      "note": "이 패널에서는 보안 키와 패스키를 쓸 수 없습니다. 대신 Google에서 코드를 받을 수 있습니다. 이미 로그인된 브라우저에서 코드를 받은 다음, 여기에서 다른 로그인 방법을 선택하세요.",
-      "code": "코드 받기"
-    }
+    "desktopOnlyDescription": "X, Reddit, YouTube 등 어떤 웹사이트든 차트 바로 옆에 둘 수 있습니다. 웹사이트는 브라우저 탭 안에서 열리지 않아 이 패널은 앱에 있습니다."
   },
   "intelligence": {
     "analyzing": "시장 분석 중…",
@@ -2575,6 +2664,13 @@
     "marketDepth": "시장 심도",
     "pairInfo": "페어 정보",
     "multiPrice": "멀티 프라이스",
+    "timeframes": "시간대별 추세",
+    "bigTrades": "대형 체결",
+    "seasonality": "계절성",
+    "correlation": "함께 움직임",
+    "priceAlerts": "가격 알림",
+    "notes": "메모",
+    "positionSize": "포지션 크기",
     "social": "소셜",
     "risk": "리스크",
     "symbolNews": "심볼 뉴스",
@@ -2594,6 +2690,7 @@
     "fundingMatrix": "펀딩 매트릭스",
     "basisMonitor": "베이시스 모니터",
     "openInterest": "미결제약정",
+    "expectedMove": "예상 변동폭",
     "fundingExtremes": "펀딩비 극값",
     "fundingBelt": "펀딩 벨트",
     "liquidationMap": "청산 맵",
@@ -2652,15 +2749,7 @@
     "memeLegendary": "레전드",
     "memeTokenStats": "토큰 통계",
     "memeFlow": "매수/매도 흐름",
-    "memeSafety": "토큰 안전성",
-    "timeframes": "시간대별 추세",
-    "bigTrades": "대형 체결",
-    "seasonality": "계절성",
-    "correlation": "함께 움직임",
-    "priceAlerts": "가격 알림",
-    "notes": "메모",
-    "positionSize": "포지션 크기",
-    "expectedMove": "예상 변동폭"
+    "memeSafety": "토큰 안전성"
   },
   "paneDescriptions": {
     "markets": "거래소 전반의 모든 거래 페어를 탐색하세요",
@@ -2679,6 +2768,13 @@
     "marketDepth": "활성 페어의 누적 시장 심도 차트",
     "pairInfo": "코인이나 회사 소개: 설명, 규모, 출시 시기, 링크",
     "multiPrice": "같은 페어를 모든 거래소에서 한눈에, 최적 체결 순으로 정렬합니다",
+    "timeframes": "오르는 중일까요, 내리는 중일까요? 5분부터 1주까지 여섯 시간대의 추세와 RSI를 한 번에",
+    "bigTrades": "이 페어에서 큰 체결만, 거래가 가장 많은 거래소들에서 한 번에, 매수인지 매도인지까지",
+    "seasonality": "이번 달, 이 요일, 이 시간이 보통 어땠는지 해마다 세어 봅니다",
+    "correlation": "보유하거나 지켜보는 코인이 여러 베팅인지 같은 베팅인지, 최근 30일 기준",
+    "priceAlerts": "이 페어의 알림을 가격과의 거리로 보여 줍니다. 숫자를 입력해 추가하세요",
+    "notes": "페어에 대한 생각을 적고, 그 뒤 가격이 어떻게 됐는지 확인하세요",
+    "positionSize": "잃어도 되는 금액을 정하고 스톱을 끌면 얼마를 살지 알려 줍니다",
     "social": "페어에 대한 소셜 심리 및 커뮤니티 활동",
     "risk": "포트폴리오 리스크 지표 및 가드레일 설정",
     "symbolNews": "활성 거래 페어에 대한 뉴스 및 심리 분석",
@@ -2697,6 +2793,7 @@
     "fundingMatrix": "연결한 모든 거래소의 모든 무기한 계약 펀딩비를 하나의 표로, 어떤 열로도 정렬 가능",
     "basisMonitor": "무기한 계약과 현물의 가격 차이를 베이시스 포인트와 연율로 표시, 캐리를 격차가 아니라 수익률로 읽을 수 있게",
     "openInterest": "계약별 미결제약정과 24시간 변화, 가격이 움직이기 전에 쏠림을 먼저 포착",
+    "expectedMove": "Deribit에서 옵션에 지불되는 금액으로 본, 그날까지 가격이 갈 수 있는 범위",
     "fundingExtremes": "가장 비싼 캐리와 가장 싼 캐리, 각 비율을 해당 계약 자신의 30일 펀딩 범위에 견줘 순위화",
     "fundingBelt": "다음 펀딩 정산까지 남은 시간, 현재 요율과 예측 요율, 그리고 내 포지션 크기가 지불하거나 받는 금액",
     "liquidationMap": "거래소가 실제로 청산한 금액을 시간과 가격의 히트맵으로 만들어 계약 캔들 뒤에 그리고, 본인의 청산 가격을 위에 겹쳐 보여줍니다",
@@ -2755,15 +2852,7 @@
     "memeLegendary": "모든 체인의 대형 밈코인을 시가총액순으로 정렬합니다.",
     "memeTokenStats": "활성 토큰의 시가총액, FDV, 유동성, 홀더 수, 본딩 커브 진행도.",
     "memeFlow": "네 개 구간의 매수 대 매도, 각 구간의 가격 변동과 거래대금까지.",
-    "memeSafety": "민트 권한과 프리즈 권한, 홀더 집중도, 배포자 이력.",
-    "timeframes": "오르는 중일까요, 내리는 중일까요? 5분부터 1주까지 여섯 시간대의 추세와 RSI를 한 번에",
-    "bigTrades": "이 페어에서 큰 체결만, 거래가 가장 많은 거래소들에서 한 번에, 매수인지 매도인지까지",
-    "seasonality": "이번 달, 이 요일, 이 시간이 보통 어땠는지 해마다 세어 봅니다",
-    "correlation": "보유하거나 지켜보는 코인이 여러 베팅인지 같은 베팅인지, 최근 30일 기준",
-    "priceAlerts": "이 페어의 알림을 가격과의 거리로 보여 줍니다. 숫자를 입력해 추가하세요",
-    "notes": "페어에 대한 생각을 적고, 그 뒤 가격이 어떻게 됐는지 확인하세요",
-    "positionSize": "잃어도 되는 금액을 정하고 스톱을 끌면 얼마를 살지 알려 줍니다",
-    "expectedMove": "Deribit에서 옵션에 지불되는 금액으로 본, 그날까지 가격이 갈 수 있는 범위"
+    "memeSafety": "민트 권한과 프리즈 권한, 홀더 집중도, 배포자 이력."
   },
   "venueLadder": {
     "emptyTitle": "비교할 거래소가 없습니다",
@@ -3119,7 +3208,6 @@
         "cheaper": "{{percent}} 쌈",
         "listed": "상장 {{when}}",
         "poolOn": "{{chain}}의 {{place}}",
-        "fdv": "FDV {{value}}",
         "noSales": "아직 판 사람이 없음",
         "noSalesBody_one": "매수 {{count}}건, 매도 0건. 아무도 팔 수 없는 코인일 수 있습니다.",
         "noSalesBody_other": "매수 {{count}}건, 매도 0건. 아무도 팔 수 없는 코인일 수 있습니다.",
@@ -3127,7 +3215,8 @@
         "open": "팔 만한 자금이 있음",
         "costToLeave": "{{amount}}를 팔면 약 {{percent}}를 잃음",
         "inThePool": "풀에 있는 금액",
-        "buysAndSells": "24시간 매수와 매도"
+        "buysAndSells": "24시간 매수와 매도",
+        "fdv": "FDV {{value}}"
       }
     }
   },
@@ -3693,6 +3782,10 @@
         "title": "Coinglass 청산 데이터",
         "description": "직접 발급한 Coinglass 키로 가져오는 실제 청산 체결입니다. Pairlens가 자체 수집하지 않는 무기한 선물 거래소를 지원합니다. 히스토리는 3일이 아니라 7일. Coinglass가 CORS 헤더를 보내지 않아 데스크톱 전용이며, 사용하는 엔드포인트는 Coinglass Standard 플랜부터 열립니다."
       },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "BTC, ETH, SOL, XRP, HYPE, TRX, AVAX 옵션이 앞으로 며칠에 대해 말하는 것: 가격이 얼마나 움직일 것으로 보는지, 보호에 얼마를 지불하는지. 예상 변동폭 패널에 쓰이며, 공개 수치를 읽고 키가 필요 없습니다."
+      },
       "helius-rpc-provider": {
         "title": "Helius Solana RPC",
         "description": "솔라나의 모든 조회와 전송이 거치는 노드입니다. 잔고, 유동성 포지션, 스왑 전송에 쓰입니다. 자신의 Helius 키를 등록하면 안정적인 엔드포인트를 사용할 수 있고, 키가 없으면 공개 RPC로 대체되는데 이쪽은 예고 없이 요청을 거절합니다."
@@ -3800,10 +3893,6 @@
       "local-inference": {
         "title": "로컬 또는 사용자 지정 모델",
         "description": "내 기기에서 실행되는 모델(Ollama, LM Studio) 또는 OpenAI 호환 서버. 설정한 주소가 다른 곳을 가리키지 않는 한 아무것도 기기 밖으로 나가지 않습니다."
-      },
-      "deribit-options-provider": {
-        "title": "Deribit Options",
-        "description": "BTC, ETH, SOL, XRP, HYPE, TRX, AVAX 옵션이 앞으로 며칠에 대해 말하는 것: 가격이 얼마나 움직일 것으로 보는지, 보호에 얼마를 지불하는지. 예상 변동폭 패널에 쓰이며, 공개 수치를 읽고 키가 필요 없습니다."
       }
     },
     "families": {
@@ -4340,6 +4429,20 @@
       "riskOfCap": "한도 {{cap}}% 중 {{used}}%",
       "leftAfter": "주문 후 남는 금액",
       "stoppedTitle": "직접 정한 한도에 걸렸습니다.",
+      "takeProfit": "익절",
+      "stopLoss": "손절",
+      "entry": "진입",
+      "atTarget": "목표에서",
+      "atStop": "스톱에서",
+      "exitsNotHereTitle": "여기서는 지정가 주문에 붙일 수 없습니다.",
+      "exitsNotHere": "{{venue}}에서는 익절과 손절을 시장가 주문에만 붙일 수 있습니다.",
+      "buyAtMarket": "시장가로 매수",
+      "sellAtMarket": "시장가로 매도",
+      "leaveExitsOut": "빼기",
+      "leaveOut": "빼기",
+      "exitAbove": "{{exit}} 가격은 주문 가격보다 높아야 합니다.",
+      "exitBelow": "{{exit}} 가격은 주문 가격보다 낮아야 합니다.",
+      "stopRoom": "{{venue}}에서는 손절이 설정 가격에서 5% 더 벗어난 곳까지 체결됩니다. 시장이 더 빨리 움직이면 그 자리에서 기다립니다.",
       "lowerTo": "{{amount}}로 낮추기",
       "riskSettings": "리스크 관리",
       "largePosition": "큰 포지션: 포트폴리오의 {{ratioPct}}% (최대 {{maxPositionSize}}%)",
@@ -4682,6 +4785,7 @@
       "removeAsk": "스토어에서 {{name}}을(를) 내릴까요?",
       "removeMeans_one": "새로 복사할 수 없게 됩니다. 이미 만들어진 사본 1개는 계속 작동합니다.",
       "removeMeans_other": "새로 복사할 수 없게 됩니다. 이미 만들어진 사본 {{count}}개는 계속 작동합니다.",
+      "removeMeans_zero": "아직 아무도 복사하지 않았습니다.",
       "removeYes": "내리기",
       "keep": "유지",
       "looksLike": "스토어에서 이렇게 보입니다.",
@@ -4704,8 +4808,7 @@
       "sharedByToo_other": "공유한 사람: {{name}} (이것과 다른 {{count}}개)",
       "changeName": "이름 변경",
       "choose": "선택…",
-      "makeOne": "스토어에서 복사하거나 내 보드를 저장하면 여기에 표시됩니다.",
-      "removeMeans_zero": "아직 아무도 복사하지 않았습니다."
+      "makeOne": "스토어에서 복사하거나 내 보드를 저장하면 여기에 표시됩니다."
     },
     "anyTrader": "모든 트레이더",
     "communitySub": "다른 트레이더가 공유함",
@@ -5173,7 +5276,12 @@
     },
     "stepTypes": {
       "price-alert": {
-        "label": "가격 알림"
+        "label": "가격 알림",
+        "fields": {
+          "direction": {
+            "options": {}
+          }
+        }
       },
       "order-executed": {
         "label": "주문 체결",
@@ -5226,6 +5334,9 @@
       },
       "percent-move": {
         "label": "가격 변동"
+      },
+      "line-touch": {
+        "label": "차트의 선"
       }
     },
     "messages": {
@@ -5256,7 +5367,14 @@
         "up": "{{pair}} {{window}} 동안 {{percent}}% 상승",
         "down": "{{pair}} {{window}} 동안 {{percent}}% 하락"
       },
-      "priceNow": "현재 가격은 {{price}}입니다."
+      "priceNow": "현재 가격은 {{price}}입니다.",
+      "lineTouch": {
+        "named": "{{pair}}, “{{name}}” 도달",
+        "price": "{{pair}}, {{price}} 도달",
+        "level": "{{pair}}, 피보나치 {{level}} 레벨 도달",
+        "channel": "{{pair}}, 채널 끝 도달",
+        "line": "{{pair}}, 그린 선에 도달"
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5355,7 +5473,9 @@
       "address": "주소",
       "method": "메서드",
       "withMessage": "이벤트 데이터 보내기",
-      "noSound": "소리 없음"
+      "noSound": "소리 없음",
+      "lineNote": "차트에서 선을 옮기면 이것도 함께 움직입니다.",
+      "lineGone": "선이 더 이상 차트에 없습니다."
     },
     "testTitle": "테스트: {{title}}",
     "write": {
@@ -5432,7 +5552,12 @@
       "silence": "여기서 음소거",
       "unsilence": "여기서 음소거 해제",
       "stopWatching": "그만 지켜보기",
-      "deleteBody": "바로 지켜보기를 멈추며, 되돌릴 수 없습니다."
+      "deleteBody": "바로 지켜보기를 멈추며, 되돌릴 수 없습니다.",
+      "reachesNamed": "“{{name}}” 도달",
+      "reachesPrice": "{{price}} 도달",
+      "reachesLevel": "피보나치 레벨 도달",
+      "reachesChannel": "채널 끝 도달",
+      "reachesLine": "그린 선에 도달"
     },
     "errors": {
       "blocked": "시스템 알림이 차단되어 있습니다. Pairlens에 허용한 뒤 다시 시도하세요.",
@@ -6519,6 +6644,10 @@
         "label": "청산",
         "description": "포지션이 강제 청산된 곳"
       },
+      "options": {
+        "label": "옵션",
+        "description": "옵션이 예상하는 코인의 움직임"
+      },
       "bridge": {
         "label": "브리지 견적",
         "description": "체인 간 토큰 이동 비용"
@@ -6530,10 +6659,6 @@
       "launchpad": {
         "label": "Launchpad 토큰",
         "description": "새 토큰과 졸업까지 남은 정도"
-      },
-      "options": {
-        "label": "옵션",
-        "description": "옵션이 예상하는 코인의 움직임"
       }
     },
     "domains": {
@@ -6824,14 +6949,10 @@
       "pinned": "고정됨",
       "moreLongPress": "더보기 · 길게 눌러 고정",
       "drawingTools": "그리기 도구",
-      "clearConfirm": "이 차트의 모든 그리기를 지울까요?",
       "crosshairMode": "십자선: {{mode}}",
       "indicatorsActive_one": "지표, {{count}}개 활성",
       "indicatorsActive_other": "지표, {{count}}개 활성",
-      "sections": {
-        "channelsFib": "채널 & 피보나치",
-        "annotate": "주석"
-      },
+      "drawingsOnChart": "이 차트의 그림: {{count}}",
       "inspect": {
         "label": "봉 상세",
         "close": "십자선 숨기기",
@@ -6850,16 +6971,23 @@
       "setPoint": "점 지정",
       "cancel": "취소",
       "done": "완료",
-      "dragHint": "드래그하여 위치 지정",
-      "textLabel": "라벨 텍스트",
-      "textPlaceholder": "라벨 추가",
+      "dragHint": "차트를 끌어 위치를 맞추세요",
       "at": {
         "open": "{{when}} 시가",
         "high": "{{when}} 고가",
         "low": "{{when}} 저가",
         "close": "{{when}} 종가"
       },
-      "toolStep": "{{tool}}, {{total}}개 중 {{current}}번째 점"
+      "toolStep": "{{tool}}, {{total}}개 중 {{current}}번째 점",
+      "setLast": "마지막 점 지정",
+      "finish": "끝내기",
+      "back": "뒤로",
+      "openStep": "{{tool}}, {{current}}번째 점",
+      "byHand": "손가락으로 그리세요",
+      "keep": "계속 쓰기",
+      "alert": "알림",
+      "copy": "복사",
+      "usedLast": "최근 사용"
     },
     "settings": {
       "accountsHeader": "계정 & 연결",
@@ -7887,6 +8015,7 @@
   "nftCollections": {
     "searchPlaceholder": "컬렉션 검색",
     "countMetric_one": "컬렉션 {{count}}개",
+    "countMetric_other": "컬렉션 {{count}}개",
     "loadingLabel": "컬렉션 순위를 읽는 중",
     "verified": "인증된 컬렉션",
     "emptyTitle": "컬렉션 없음",
@@ -7902,7 +8031,6 @@
       "listed": "매물",
       "holders": "홀더"
     },
-    "countMetric_other": "컬렉션 {{count}}개",
     "asCards": "카드로 보기",
     "asTable": "표로 보기",
     "salesToday_one": "오늘 {{value}}건 판매",

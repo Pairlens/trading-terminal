@@ -234,6 +234,18 @@ export interface AnalyticsEvents {
    * anybody wants it on the others. */
   chart_value_changed: { value: 'price' | 'marketCap'; asset_class: string }
   drawing_tool_selected: { tool: string }
+  /** A row of the list of drawings was dropped somewhere else. Says whether
+   * anybody wants to choose what lies in front of the candles. */
+  drawings_arranged: Record<string, never>
+  /** A long or a short on the chart filled the order ticket. Says whether
+   * drawing a trade is a way to place one, and how often the exchange cannot
+   * take its exits (`market-only`): whether the entry was at the price or away
+   * from it, never where. */
+  ticket_filled_from_drawing: {
+    side: 'buy' | 'sell'
+    entry: 'now' | 'limit'
+    exits: 'together' | 'after' | 'market-only' | 'never'
+  }
   /** A Shift+drag quick measure finished on the desktop chart. Fires once per
    * measurement that actually moved, never for a plain Shift+click. Carries
    * nothing: the question is whether the gesture is found at all, next to

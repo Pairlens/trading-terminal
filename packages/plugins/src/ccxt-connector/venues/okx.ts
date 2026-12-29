@@ -87,6 +87,7 @@ export const OKX_ADAPTER_INFO: MarketAdapterInfo = {
   ],
   iconUrl: ICON_URL,
   triggerOrders: true,
+  exitsOnOrder: true,
 }
 
 export const okxMarketConnectorManifest: PluginManifest =
@@ -98,6 +99,7 @@ export const okxMarketConnectorManifest: PluginManifest =
     icon: ICON_URL,
     abbr: 'OKX',
     triggerOrders: true,
+    exitsOnOrder: true,
     tickerSnapshot: true,
     trades: true,
     headerImage:
@@ -137,6 +139,7 @@ export const okxCcxtVenue: CcxtVenueConfig = {
       fetchOHLCV: { timezone: 'HK' },
     },
   },
+  exitsOnOrder: true,
   ownsOrder: ordersOfKind('instType', 'SPOT', 'MARGIN'),
   timeframeOverrides: { '3d': '3D' },
   // `books` (400 levels, checksum-validated) is what the native subscribes to.

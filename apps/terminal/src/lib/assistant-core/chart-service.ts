@@ -38,6 +38,9 @@ export type ChartServiceHandle = {
   pair: string
   timeframe: string
 
+  /** The panel the chart is in, for what flies there. Null when not mounted. */
+  getElement?: () => HTMLElement | null
+
   /**
    * Make this the chart in use, on a board with several: the one a word like
    * "this chart" is about. Pressing a chart does the same.

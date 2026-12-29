@@ -35,14 +35,19 @@ import {
   CcxtExchangeHost,
   toCcxtCredentials,
 } from '../ccxt-connector/exchange-host'
-import { explicitTriggerParams } from '../ccxt-connector/trigger-params'
+import {
+  exitParams,
+  explicitTriggerParams,
+} from '../ccxt-connector/trigger-params'
 import {
   callOrThrow,
+  noExits,
   normalizeCcxtBalances,
   normalizeCcxtOrder,
   numberOf,
   redactSecrets,
   stringOf,
+  takesExits,
 } from '../ccxt-connector/orders'
 import {
   fromFuturesSymbol,
@@ -159,7 +164,11 @@ export function buildCcxtFuturesOrderCall(
   has: FuturesOrderCapabilities,
   venue: Pick<
     CcxtFuturesVenueConfig,
-    'displayName' | 'orderParams' | 'supportsTriggerOrders'
+    | 'displayName'
+    | 'orderParams'
+    | 'supportsTriggerOrders'
+    | 'exitsOnOrder'
+    | 'exitOrderParams'
   >,
 ): CcxtFuturesOrderCall {
   const label = venue.displayName
@@ -209,6 +218,13 @@ export function buildCcxtFuturesOrderCall(
       }
     }
     Object.assign(params, explicitTriggerParams(order.trigger))
+  }
+
+  if (order.exits) {
+    if (!takesExits(venue.exitsOnOrder, order.type)) {
+      return { kind: 'reject', error: noExits(label, venue.exitsOnOrder) }
+    }
+    Object.assign(params, exitParams(order.exits), venue.exitOrderParams)
   }
 
   return {

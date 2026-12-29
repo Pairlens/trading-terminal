@@ -70,7 +70,8 @@ jobs:
       - name: Smoke test the built terminal (Chromium and WebKit)
         id: smoke
         working-directory: apps/terminal
-        timeout-minutes: 10
+        # Two engines, one test after the other: that takes about ten minutes.
+        timeout-minutes: 15
         run: bun run test:e2e
       - name: Upload browser failure traces
         if: failure() && steps.smoke.outcome == 'failure'

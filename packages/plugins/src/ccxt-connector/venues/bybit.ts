@@ -86,6 +86,7 @@ export const BYBIT_ADAPTER_INFO: MarketAdapterInfo = {
   ],
   iconUrl: ICON_URL,
   triggerOrders: true,
+  exitsOnOrder: 'limit',
 }
 
 export const bybitMarketConnectorManifest: PluginManifest =
@@ -98,6 +99,7 @@ export const bybitMarketConnectorManifest: PluginManifest =
     abbr: 'BB',
     tickerSnapshot: true,
     triggerOrders: true,
+    exitsOnOrder: 'limit',
     headerImage:
       'https://cdn.prod.website-files.com/67ed326db9d26b1dc1df7929/680180233aeb270c28777c41_67b3e61a44517e3aa323445d_bybit%2520supported%2520and%2520restricted%2520countries.webp',
     trades: true,
@@ -130,6 +132,9 @@ export const bybitCcxtVenue: CcxtVenueConfig = {
       createOrder: { createMarketBuyOrderRequiresPrice: true },
     },
   },
+  // "Spot Limit order supports take profit, stop loss [...] when creating an
+  // order", and a market order does not.
+  exitsOnOrder: 'limit',
   ownsOrder: ordersOfKind('category', 'spot'),
   describeTradingError: (message) =>
     message.includes('requires the price argument for market buy')

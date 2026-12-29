@@ -38,7 +38,7 @@
 
 import { normalizePair, toCcxtSymbol } from './parser'
 import { CcxtExchangeHost, toCcxtCredentials } from './exchange-host'
-import { explicitTriggerParams } from './trigger-params'
+import { exitParams, explicitTriggerParams } from './trigger-params'
 import type { CcxtCredentialSet } from './exchange-host'
 import type { CcxtBracket, CcxtExchangeLike, CcxtVenueConfig } from './types'
 import type { CexCredentials, CexSlot } from '../cex-connector'
@@ -237,7 +237,10 @@ export type CcxtOrderCall =
        * fill `price` with a reference price before making the call.
        */
       needsReferencePrice?: true
-      /** Waits at the venue for its trigger price. Always goes by REST. */
+      /**
+       * Has a price to wait for, its own or that of its exits. Always goes by
+       * REST.
+       */
       trigger?: true
     }
   | {
@@ -273,6 +276,7 @@ export function buildCcxtOrderCall(
     | 'triggerNeedsLimitPrice'
     | 'takeProfitRestsAsLimit'
     | 'placeBracket'
+    | 'exitsOnOrder'
   >,
 ): CcxtOrderCall {
   const label = venue.displayName
@@ -368,6 +372,20 @@ export function buildCcxtOrderCall(
     }
   }
 
+  if (order.exits) {
+    if (!takesExits(venue.exitsOnOrder, order.type)) {
+      return { kind: 'reject', error: noExits(label, venue.exitsOnOrder) }
+    }
+    // Coins that are sold leave nothing behind to protect.
+    if (order.side === 'sell') {
+      return {
+        kind: 'reject',
+        error: 'Only a buy can bring a stop loss and a take profit on spot',
+      }
+    }
+    Object.assign(params, exitParams(order.exits))
+  }
+
   // Quote-denominated sizing. Only meaningful on a market order: a limit order
   // already prices the base amount, and the terminal's own risk math treats
   // `quote_ccy` as "this number is money" (market-data-provider.tsx:1247).
@@ -389,9 +407,24 @@ export function buildCcxtOrderCall(
     amount: size,
     price,
     params,
+    ...(order.exits ? { trigger: true as const } : {}),
     ...(needsReferencePrice ? { needsReferencePrice: true as const } : {}),
   }
 }
+
+/** Whether an order of this type can bring its exits here. */
+export const takesExits = (
+  exitsOnOrder: boolean | 'limit' | undefined,
+  type: OrderParams['type'],
+): boolean => exitsOnOrder === true || exitsOnOrder === type
+
+export const noExits = (
+  label: string,
+  exitsOnOrder: boolean | 'limit' | undefined,
+): string =>
+  exitsOnOrder === 'limit'
+    ? `${label} takes a stop loss and a take profit only along with a limit order`
+    : `${label} does not take a stop loss and a take profit along with an order`
 
 function hasTriggerSupport(has: OrderCapabilities): boolean {
   return (

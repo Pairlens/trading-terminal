@@ -246,12 +246,18 @@
   .pl-chart-zone[data-covered] {
     visibility: hidden;
   }
-  /* What is picked from the indicators is seen on the candles above them. */
+  /* What is picked from the indicators is seen on the candles above them, and
+     a drawing that is picked from the list too. */
   .pl-chart-zone[data-tool='indicators'] {
     top: calc(var(--pl-chart-top) + var(--pl-price-h));
     bottom: calc(var(--pl-tabbar-total) + var(--pl-indicators-h) - 24px);
   }
-  .pl-chart-zone[data-tool='indicators'] .pl-tools {
+  .pl-chart-zone[data-tool='drawings'] {
+    top: var(--pl-chart-top);
+    bottom: calc(var(--pl-tabbar-total) + var(--pl-drawings-h) - 24px);
+  }
+  .pl-chart-zone:is([data-tool='indicators'], [data-tool='drawings'])
+    .pl-tools {
     display: none;
   }
   .pl-plot {
@@ -284,10 +290,14 @@
       translate: 0 0;
     }
   }
-  /* Placing a drawing: the chart takes the room of the live price and the
-     timeframes, and leaves its own to the price you point at. */
+  /* Drawing: the chart takes the room of the live price and the timeframes,
+     and leaves its own to the sheet of whoever draws. Further up while a
+     keyboard covers the place where the words are going to be. */
   html.pl-chart-placing .pl-chart-zone {
-    translate: 0 calc(-1 * (var(--pl-hero-h) + var(--pl-times-h)));
+    translate: 0
+      calc(
+        -1 * (var(--pl-hero-h) + var(--pl-times-h) + var(--pl-words-lift, 0px))
+      );
     transition: translate 360ms cubic-bezier(0.3, 1.05, 0.4, 1);
   }
   html.pl-chart-placing :is(.pl-hero, .pl-times, .pl-tools) {
@@ -298,27 +308,9 @@
   .pl-times {
     transition: opacity 160ms ease-out;
   }
-  .pl-placing {
-    position: fixed;
-    z-index: 36;
-    right: 0;
-    bottom: var(--pl-tabbar-total);
-    left: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: calc(var(--pl-hero-h) + var(--pl-times-h) + var(--pl-tools-h));
-    padding: 20px 16px 16px;
-    border-radius: 26px 26px 0 0;
-    background: var(--card);
-    transition: translate 360ms cubic-bezier(0.3, 1.05, 0.4, 1);
-    @starting-style {
-      translate: 0 100%;
-    }
-  }
-  .pl-point-set {
-    animation: pl-hop 320ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  /* The list of drawings leaves the chart all the room there is above it. */
+  :is(.pl-hero, .pl-times):has(~ .pl-chart-zone[data-tool='drawings']) {
+    visibility: hidden;
   }
   /* All that is left of the chart beside a sheet is one big way back. */
   .pl-plot-back {
@@ -569,30 +561,13 @@
   .pl-tool-sheet[data-view='indicators'] {
     height: var(--pl-indicators-h);
   }
+  .pl-tool-sheet[data-view='drawings'] {
+    height: var(--pl-drawings-h);
+  }
   .pl-tool-sheet[data-keyboard] {
     z-index: 51;
     bottom: calc(var(--pl-keyboard) - 24px);
     height: min(344px, calc(100% - var(--pl-keyboard) - var(--pl-chart-top)));
-  }
-  .pl-draw-tile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    min-width: 0;
-    height: 78px;
-    padding: 11px 4px 9px;
-    border-radius: 14px;
-    background: var(--well);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.01em;
-    text-align: center;
-  }
-  .pl-draw-tile[aria-pressed='true'] {
-    background: var(--primary);
-    color: var(--primary-foreground);
   }
 
   /* ── The sheet of Watchlist and Trade ───────────────────────────── */

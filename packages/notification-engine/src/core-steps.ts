@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // ── Built-in Notification Step Definitions ──────────────────────────
 //
-// Event steps:     price-alert, percent-move, order-executed,
+// Event steps:     price-alert, line-touch, percent-move, order-executed,
 //                  signal-generated, indicator-alert, candle-close
 // Condition steps: price-condition, percent-change, time-window
 // Channel steps:   local-toast, os-notification, webhook, telegram
@@ -12,6 +12,7 @@
 // incoming edges. Channel `deliver` functions are stubs — the terminal
 // registers concrete implementations at runtime.
 
+import { readLineTouch, touchedBy } from './line-touch'
 import { PERCENT_WINDOWS } from './simple-alerts'
 import type { NotificationStepTypeDefinition } from './step-registry'
 
@@ -78,6 +79,39 @@ const priceAlert: NotificationStepTypeDefinition = {
     body: `${String(payload.pair ?? '')} is now ${String(data.direction)} ${String(data.price)} (current: ${String(payload.price ?? 'N/A')})`,
     severity: 'info',
   }),
+}
+
+/**
+ * "Tell me when the price gets to this line."
+ *
+ * The line is one somebody drew on a chart, and the chart writes the step:
+ * there is nothing in it to type.
+ */
+const lineTouch: NotificationStepTypeDefinition = {
+  type: 'line-touch',
+  label: 'Line on the chart',
+  icon: 'PencilLine',
+  category: 'event',
+  onlyFromChart: true,
+  handles: {
+    inputs: [],
+    outputs: [{ id: 'out', label: 'Triggered' }],
+  },
+  configSchema: [],
+  validate: (data) => (readLineTouch(data) ? [] : ['The line is gone']),
+  defaultData: () => ({ drawingId: '', drawing: 'line', lines: [] }),
+  formatMessage: (data, payload) => {
+    const drawn = readLineTouch(data)
+    const touch = touchedBy(data, payload)
+    const name = [drawn?.name ?? drawn?.drawing ?? 'line', touch?.line.label]
+      .filter(Boolean)
+      .join(' ')
+    return {
+      title: `${String(payload.pair ?? 'Price')} reached your ${name}`,
+      body: `The price now is ${String(payload.price ?? 'N/A')}`,
+      severity: 'info',
+    }
+  },
 }
 
 /** Window labels for the `percent-move` config select. */
@@ -627,6 +661,7 @@ const telegram: NotificationStepTypeDefinition = {
 export const CORE_NOTIFICATION_STEPS: Array<NotificationStepTypeDefinition> = [
   // Events
   priceAlert,
+  lineTouch,
   percentMove,
   orderExecuted,
   signalGenerated,

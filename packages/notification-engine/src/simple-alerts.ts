@@ -15,6 +15,8 @@
 // by one runtime — and what makes "convert to a custom flow" a one-way door
 // the user walks through rather than a migration the app performs.
 
+import { levelPriceOf, readLineTouch } from './line-touch'
+import type { LineTouchData } from './line-touch'
 import type {
   NotificationEdgeDSL,
   NotificationRuleDSL,
@@ -188,12 +190,39 @@ function channelStepsFor(
  * the store can rebuild a rule's steps in place when the user edits the
  * form, and so tests can hand the result straight to `validateRule`.
  */
-export function buildSimpleAlertGraph(spec: SimpleAlertSpec): {
+export function buildSimpleAlertGraph(spec: SimpleAlertSpec): AlertGraph {
+  return graphOf(eventStepFor(spec), spec.channels)
+}
+
+/**
+ * The graph of an alert on a line somebody drew. No `SimpleAlertSpec`: there is
+ * no form for it, it is made and changed on the chart.
+ */
+export function buildLineAlertGraph(
+  line: LineTouchData,
+  channels: SimpleAlertChannels,
+): AlertGraph {
+  return graphOf(
+    {
+      id: newId(),
+      type: 'line-touch',
+      position: { ...EVENT_POSITION },
+      data: { ...line },
+    },
+    channels,
+  )
+}
+
+type AlertGraph = {
   steps: Array<NotificationStepDSL>
   edges: Array<NotificationEdgeDSL>
-} {
-  const event = eventStepFor(spec)
-  const channels = channelStepsFor(spec.channels)
+}
+
+function graphOf(
+  event: NotificationStepDSL,
+  wanted: SimpleAlertChannels,
+): AlertGraph {
+  const channels = channelStepsFor(wanted)
   return {
     steps: [event, ...channels],
     edges: channels.map((channel) => ({
@@ -215,14 +244,25 @@ export function buildSimpleAlertGraph(spec: SimpleAlertSpec): {
  */
 export function simpleAlertName(spec: SimpleAlertSpec, pair: string): string {
   if (spec.kind === 'price-level') {
-    const level = Number(spec.price.toPrecision(8)).toLocaleString('en-US', {
-      maximumFractionDigits: 8,
-    })
-    return `${pair} ${spec.direction === 'above' ? '≥' : '≤'} ${level}`
+    return `${pair} ${spec.direction === 'above' ? '≥' : '≤'} ${levelText(spec.price)}`
   }
   const sign =
     spec.direction === 'up' ? '+' : spec.direction === 'down' ? '-' : '±'
   return `${pair} ${sign}${spec.percent}% / ${spec.window}`
+}
+
+const levelText = (price: number) =>
+  Number(price.toPrecision(8)).toLocaleString('en-US', {
+    maximumFractionDigits: 8,
+  })
+
+/** Its own name, its price when it is level, or what was drawn. */
+export function lineAlertName(line: LineTouchData, pair: string): string {
+  const price = levelPriceOf(line)
+  if (line.name) return `${pair}: ${line.name}`
+  return price === null
+    ? `${pair}: ${line.drawing}`
+    : `${pair} = ${levelText(price)}`
 }
 
 // ── Read back ────────────────────────────────────────────────────────
@@ -239,9 +279,48 @@ export function simpleAlertName(spec: SimpleAlertSpec, pair: string): string {
 export function readSimpleAlert(
   rule: NotificationRuleDSL,
 ): SimpleAlertSpec | null {
-  const events = rule.steps.filter(
-    (s) => s.type === 'price-alert' || s.type === 'percent-move',
-  )
+  const shape = readShape(rule, ['price-alert', 'percent-move'])
+  if (!shape) return null
+  const { event, channels } = shape
+
+  if (event.type === 'price-alert') {
+    const price = Number(event.data.price ?? 0)
+    if (!Number.isFinite(price) || price <= 0) return null
+    return {
+      kind: 'price-level',
+      direction: event.data.direction === 'below' ? 'below' : 'above',
+      price,
+      channels,
+    }
+  }
+
+  const percent = Number(event.data.percent ?? 0)
+  if (!Number.isFinite(percent) || percent <= 0) return null
+  const window = event.data.window
+  if (!isPercentWindow(window)) return null
+  const direction = event.data.direction
+  return {
+    kind: 'percent-move',
+    direction:
+      direction === 'up' ? 'up' : direction === 'down' ? 'down' : 'either',
+    percent,
+    window,
+    channels,
+  }
+}
+
+/** The line of an alert that is nothing more than a line and its channels. */
+export function readLineAlert(rule: NotificationRuleDSL): LineTouchData | null {
+  const shape = readShape(rule, ['line-touch'])
+  return shape && readLineTouch(shape.event.data)
+}
+
+/** One event of these kinds, straight to its channels, and nothing else. */
+function readShape(
+  rule: NotificationRuleDSL,
+  kinds: ReadonlyArray<string>,
+): { event: NotificationStepDSL; channels: SimpleAlertChannels } | null {
+  const events = rule.steps.filter((s) => kinds.includes(s.type))
   if (events.length !== 1) return null
   const event = events[0]
 
@@ -267,31 +346,7 @@ export function readSimpleAlert(
   for (const channel of channels) {
     selected[CHANNEL_TYPE_TO_KEY[channel.type]] = true
   }
-
-  if (event.type === 'price-alert') {
-    const price = Number(event.data.price ?? 0)
-    if (!Number.isFinite(price) || price <= 0) return null
-    return {
-      kind: 'price-level',
-      direction: event.data.direction === 'below' ? 'below' : 'above',
-      price,
-      channels: selected,
-    }
-  }
-
-  const percent = Number(event.data.percent ?? 0)
-  if (!Number.isFinite(percent) || percent <= 0) return null
-  const window = event.data.window
-  if (!isPercentWindow(window)) return null
-  const direction = event.data.direction
-  return {
-    kind: 'percent-move',
-    direction:
-      direction === 'up' ? 'up' : direction === 'down' ? 'down' : 'either',
-    percent,
-    window,
-    channels: selected,
-  }
+  return { event, channels: selected }
 }
 
 export function isSimpleAlert(rule: NotificationRuleDSL): boolean {

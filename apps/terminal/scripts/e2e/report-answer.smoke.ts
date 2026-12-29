@@ -6,6 +6,7 @@
  * where the reader puts it.
  */
 import { expect, test } from '@playwright/test'
+import { WITH_PRETEND_AI, pretendAi } from './pretend-ai'
 import type { Page } from '@playwright/test'
 
 const LINE =
@@ -19,65 +20,7 @@ const ANSWER = [
   ...Array.from({ length: 6 }, () => LINE.repeat(4)),
 ].join('\n\n')
 
-/** Where the AI would be. Nothing leaves the page: see `slowAi`. */
-const AI = 'http://127.0.0.1:11434/v1'
-
-/**
- * An AI that looks one thing up and then writes. It answers in the page,
- * because a test has no other way to send an answer in pieces.
- */
-function slowAi({ address, first, then }: Record<string, string>) {
-  const real = window.fetch
-  const headers = { 'content-type': 'text/event-stream' }
-  const answer = async (to: RequestInfo | URL, init?: RequestInit) => {
-    const url = to instanceof Request ? to.url : String(to)
-    if (!url.startsWith(address)) return real(to, init)
-    if (init?.method !== 'POST')
-      return Response.json({ data: [{ id: 'slow' }] })
-    const { messages } = JSON.parse(String(init.body)) as {
-      messages: Array<{ role: string }>
-    }
-    const looks = !messages.some(({ role }) => role === 'tool')
-    const steps: Array<[object, string | null]> = [
-      [{ role: 'assistant' }, null],
-      ...((looks ? first : then).match(/[^]{1,24}/g) ?? []).map(
-        (content): [object, null] => [{ content }, null],
-      ),
-    ]
-    const look = { name: 'open_page', arguments: '{"url":"https://a.test/"}' }
-    if (looks)
-      steps.push([
-        {
-          tool_calls: [
-            { index: 0, id: 'look', type: 'function', function: look },
-          ],
-        },
-        null,
-      ])
-    steps.push([{}, looks ? 'tool_calls' : 'stop'])
-    const lines = steps.map(
-      ([delta, finish_reason]) =>
-        `data: ${JSON.stringify({
-          id: 'x',
-          object: 'chat.completion.chunk',
-          created: 1,
-          model: 'slow',
-          choices: [{ index: 0, delta, finish_reason }],
-        })}\n\n`,
-    )
-    const bytes = new TextEncoder()
-    const body = new ReadableStream({
-      async pull(stream) {
-        await new Promise((resolve) => setTimeout(resolve, 12))
-        const line = lines.shift()
-        if (line) stream.enqueue(bytes.encode(line))
-        else stream.close()
-      },
-    })
-    return new Response(body, { headers })
-  }
-  Object.assign(window, { fetch: answer })
-}
+const LOOK = { name: 'open_page', args: { url: 'https://a.test/' } }
 
 const about = {
   kind: 'one',
@@ -121,11 +64,8 @@ test.beforeEach(async ({ context, baseURL }) => {
     (url) => url.origin !== baseURL || url.pathname.startsWith('/api/'),
     (route) => route.abort(),
   )
-  await context.addInitScript(slowAi, {
-    address: AI,
-    first: FIRST,
-    then: ANSWER,
-  })
+  // It looks one thing up, and then it writes.
+  await pretendAi(context, [{ text: FIRST, calls: [LOOK] }, { text: ANSWER }])
   const now = Date.now()
   await context.addInitScript(
     (stored) => {
@@ -136,16 +76,7 @@ test.beforeEach(async ({ context, baseURL }) => {
       'pairlens:analytics-enabled': 'false',
       'pairlens:section-tours-disabled': '1',
       'pairlens:get-started-dismissed': '1',
-      'pairlens:ai.provider': 'local-inference',
-      'pairlens:plugin-ledger': JSON.stringify({
-        'local-inference': {
-          pluginId: 'local-inference',
-          source: 'bootstrap',
-          enabled: true,
-          config: { baseUrl: AI, model: 'slow' },
-          version: '0.1.0',
-        },
-      }),
+      ...WITH_PRETEND_AI,
       'pairlens:research.reports': JSON.stringify({
         version: 1,
         items: [

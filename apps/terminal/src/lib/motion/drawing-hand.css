@@ -1,0 +1,24 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * The assistant while it draws on a chart: its own bubble, and the tail is the
+ * nib. Placed and moved by drawing-hand.ts.
+ */
+
+@layer components {
+  .drawing-hand {
+    position: fixed;
+    z-index: 60;
+    top: -22px;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 11px 11px 11px 2px;
+    background: var(--field-iris);
+    pointer-events: none;
+    /* Whatever it does, the nib stays on the line. */
+    transform-origin: 0 100%;
+    will-change: transform;
+  }
+}

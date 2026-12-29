@@ -1015,6 +1015,10 @@
     "sourceNote": "每個版本都公開原始碼並已簽章。",
     "releaseNotes": "發行說明",
     "benefits": {
+      "web": {
+        "title": "任何網站，就在圖表旁邊",
+        "detail": "看 X、滑 Reddit、播放 YouTube 上的行情分析，價格始終在眼前。"
+      },
       "venues": {
         "title": "所有交易所",
         "detail": "全部 {{total}} 個連接器。{{venues}} 不允許瀏覽器讀取價格，所以只能在這裡使用。"
@@ -1038,10 +1042,6 @@
       "keychain": {
         "title": "金鑰存於系統鑰匙圈",
         "detail": "交易所金鑰保存在系統鑰匙圈中，不會進入瀏覽器儲存空間，也不會到我們的伺服器。"
-      },
-      "web": {
-        "title": "任何網站，就在圖表旁邊",
-        "detail": "看 X、滑 Reddit、播放 YouTube 上的行情分析，價格始終在眼前。"
       }
     },
     "nudge": {
@@ -1512,83 +1512,177 @@
       "deleteDrawing": "刪除繪圖"
     },
     "drawing": {
-      "selectPan": "選取／平移",
+      "selectPan": "游標",
       "trendLine": "趨勢線",
       "ray": "射線",
       "extendedLine": "延伸線",
-      "abcdPattern": "ABCD 型態",
-      "anchoredVwap": "錨定 VWAP",
-      "arrow": "箭頭",
+      "infoLine": "資訊線",
+      "trendAngle": "趨勢角度",
       "horizontalLine": "水平線",
+      "horizontalRay": "水平射線",
       "verticalLine": "垂直線",
+      "crossLine": "十字線",
+      "channel": "平行通道",
+      "pitchfork": "音叉線",
+      "fibChannel": "費波那契通道",
+      "fibonacci": "費波那契回撤",
+      "fibExtension": "費波那契延伸",
+      "fibTimeZone": "費波那契時間區",
+      "fibWedge": "費波那契楔形",
+      "gannFan": "江恩扇形線",
+      "gannBox": "江恩箱型",
+      "abcdPattern": "ABCD 型態",
+      "xabcdPattern": "XABCD 型態",
+      "headShoulders": "頭肩型態",
+      "trianglePattern": "三角型態",
+      "elliottWave": "艾略特波浪",
       "rectangle": "矩形",
+      "rotatedRectangle": "旋轉矩形",
+      "circle": "圓形",
       "ellipse": "橢圓形",
       "triangle": "三角形",
-      "trianglePattern": "三角型態",
       "diamond": "菱形",
       "star": "星形",
       "hexagon": "六邊形",
-      "measure": "測量",
-      "fibonacci": "費波那契",
-      "circle": "圓形",
-      "text": "文字",
-      "headShoulders": "頭肩型態",
-      "horizontalRay": "水平射線",
-      "crossLine": "十字線",
-      "infoLine": "資訊線",
-      "trendAngle": "趨勢角度",
-      "longPosition": "多單部位",
-      "shortPosition": "空單部位",
-      "dateRange": "日期範圍",
-      "callout": "標註框",
-      "channel": "平行通道",
-      "pitchfork": "音叉線",
+      "arc": "弧形",
       "polyline": "多邊折線",
-      "fibExtension": "費波那契延伸",
-      "fibChannel": "費波那契通道",
-      "forecast": "預測",
-      "xabcdPattern": "XABCD 型態",
+      "text": "文字",
+      "callout": "標註框",
+      "arrow": "箭頭",
       "brush": "畫筆",
       "highlighter": "螢光筆",
-      "arc": "弧形",
-      "rotatedRectangle": "旋轉矩形",
-      "gannFan": "江恩扇形線",
-      "gannBox": "江恩箱型",
-      "fibTimeZone": "費波那契時間區",
-      "fibWedge": "費波那契楔形",
-      "elliottWave": "艾略特波浪",
+      "longPosition": "多單部位",
+      "shortPosition": "空單部位",
+      "forecast": "預測",
+      "anchoredVwap": "錨定 VWAP",
+      "measure": "測量",
+      "dateRange": "日期範圍",
       "priceDateRange": "價格與日期範圍",
-      "clearAll": "清除所有繪圖與指標",
-      "clearMenu": "清除…",
-      "clearDrawings": "清除繪圖",
-      "clearIndicators": "清除指標",
-      "stickyEnabled": "已啟用連續繪圖工具",
-      "singleUseEnabled": "已啟用單次繪圖工具",
-      "stickyTools": "連續繪圖工具（持續繪製）",
-      "singleUseTools": "單次繪圖工具",
+      "families": {
+        "lines": "線條",
+        "channels": "通道",
+        "levels": "費波那契與江恩",
+        "patterns": "型態",
+        "shapes": "圖形",
+        "notes": "筆記",
+        "plan": "規劃交易",
+        "measure": "測量"
+      },
+      "short": {
+        "fibChannel": "費波那契",
+        "fibonacci": "回撤",
+        "fibExtension": "延伸",
+        "fibTimeZone": "時間區",
+        "fibWedge": "楔形",
+        "abcdPattern": "ABCD",
+        "xabcdPattern": "XABCD",
+        "headShoulders": "頭肩",
+        "trianglePattern": "三角形",
+        "rotatedRectangle": "旋轉",
+        "longPosition": "做多",
+        "shortPosition": "做空",
+        "anchoredVwap": "VWAP",
+        "priceDateRange": "日期與價格"
+      },
+      "how": {
+        "idle": "把游標移到工具上，就能在你的 K 線上看到它。",
+        "one": "點一下。",
+        "two": "點一下、移動、再點一下。拖曳也行。",
+        "more": "依序點選 {{points}} 個點。",
+        "openEnded": "依序點選各點。按 Enter，或再點一次最後的點即可結束。",
+        "byHand": "按住並繪製。磁吸不會介入。",
+        "text": "點一下，直接在圖表上輸入。",
+        "callout": "點選位置，再點選文字要放的地方，然後輸入。"
+      },
+      "placing": {
+        "draw": "按住並繪製",
+        "point": "第 {{number}} 點",
+        "pointOf": "第 {{number}} 點，共 {{points}} 點",
+        "pointOrEnd": "第 {{number}} 點，按 Enter 結束",
+        "one": "點一下放置",
+        "write": "點一下並輸入",
+        "straight": "平直",
+        "open": "開",
+        "high": "高",
+        "low": "低",
+        "close": "收",
+        "escape": "完成後按 Esc"
+      },
+      "yourWords": "你的文字",
+      "typeHere": "在此輸入",
+      "nameIt": "取個名字",
+      "magnet": "磁吸",
+      "magnetHint": "磁吸：點會落在開盤、最高、最低或收盤價上",
+      "keep": "保留工具",
+      "keepOn": "已釘選：工具一直在手上，直到按下 Esc",
+      "keepOff": "畫完後繼續保留工具",
+      "bar": {
+        "color": "顏色",
+        "useColor": "顏色 {{number}}",
+        "weight": "線條粗細",
+        "lineStyle": "線條樣式",
+        "solid": "實線",
+        "dashed": "虛線",
+        "dotted": "點線",
+        "extend": "延伸",
+        "reach": {
+          "none": "止於兩個點",
+          "right": "向右延伸",
+          "both": "向兩側延伸"
+        },
+        "levels": "價位",
+        "toTheEdge": "直到邊緣",
+        "words": "文字",
+        "changeWords": "修改文字",
+        "name": "名稱",
+        "rename": "重新命名",
+        "giveName": "取個名字",
+        "fillTicket": "填入下單面板",
+        "alertOn": "提醒已開啟",
+        "alertOff": "價格到這裡時告訴我",
+        "duplicate": "複製",
+        "lock": "鎖定",
+        "unlock": "解鎖",
+        "delete": "刪除"
+      },
+      "list": {
+        "title": "繪圖",
+        "open": "這張圖表上的繪圖",
+        "close": "關閉繪圖清單",
+        "empty": "這張圖表上還沒有繪圖。",
+        "candles": "K 線",
+        "candlesHint": "K 線。此列以下的繪圖位於 K 線後面。",
+        "hide": "隱藏",
+        "show": "顯示",
+        "hideAll": "全部隱藏",
+        "showAll": "全部顯示",
+        "clearAll": "全部清除",
+        "cleared": "已清除所有繪圖",
+        "byAssistant": "由助理繪製",
+        "byHand": "手繪",
+        "at": "位於 {{price}}",
+        "since": "自 {{time}} 起",
+        "between": "{{from}} 至 {{to}}",
+        "position": "{{ratio}} 比 1，自 {{price}}",
+        "edit": "顏色與線條"
+      },
+      "words": {
+        "target": "目標",
+        "stop": "停損",
+        "ratio": "{{ratio}} 比 1",
+        "after": "{{span}}後",
+        "by": "{{time}} 前",
+        "vwapSince": "自 {{time}} 起的 VWAP",
+        "neckline": "頸線"
+      },
       "undo": "復原",
       "redo": "重做",
       "addToFavorites": "加入收藏",
       "removeFromFavorites": "從收藏移除",
-      "recentTools": "最近使用的工具",
-      "noRecentTools": "尚未使用任何工具",
-      "categories": {
-        "lines": "線條",
-        "shapes": "形狀",
-        "annotations": "標註",
-        "fibonacci": "費波那契",
-        "gann": "江恩",
-        "measure": "測量",
-        "patterns": "型態",
-        "projection": "推估",
-        "channels": "通道"
-      },
-      "properties": {
-        "color": "顏色",
-        "delete": "刪除",
-        "lineWidth": "線條寬度",
-        "lock": "鎖定",
-        "unlock": "解鎖"
+      "bell": {
+        "on": "價格到達這條線時會通知你",
+        "onLevels": "價格到達任一價位時會通知你",
+        "off": "提醒已移除"
       }
     },
     "toolbar": {
@@ -1660,6 +1754,13 @@
       "1w": "1 週",
       "1M": "1 個月"
     },
+    "value": {
+      "label": "價格或市值",
+      "price": "價格",
+      "marketCap": "市值",
+      "short": "市值",
+      "hint": "價格乘以今天的供應量。越往前越只是估算，因為供應量可能已經改變。"
+    },
     "chartTypes": {
       "candles": "K 線圖",
       "heikinAshi": "平均足",
@@ -1688,11 +1789,6 @@
       "logarithmic": "對數",
       "percentage": "百分比",
       "indexedTo100": "指數化（基準 100）"
-    },
-    "textDialog": {
-      "editText": "編輯文字",
-      "textContent": "文字內容",
-      "enterText": "輸入文字…"
     },
     "alerts": {
       "created": "已設定提醒：{{pair}} {{direction}} {{price}}",
@@ -1725,14 +1821,7 @@
       "exit": "結束回放"
     },
     "fullscreenTitle": "全螢幕圖表",
-    "fullscreenHint": "圖表處於全螢幕模式。按 Escape 退出。",
-    "value": {
-      "label": "價格或市值",
-      "price": "價格",
-      "marketCap": "市值",
-      "short": "市值",
-      "hint": "價格乘以今天的供應量。越往前越只是估算，因為供應量可能已經改變。"
-    }
+    "fullscreenHint": "圖表處於全螢幕模式。按 Escape 退出。"
   },
   "botsPage": {
     "loading": "正在載入機器人…",
@@ -2438,6 +2527,10 @@
     "newPage": "新頁面",
     "openNew": "再開一個頁面",
     "sentence": "<site/> <quiet>上的</quiet> <subject/>",
+    "key": {
+      "note": "安全金鑰和通行密鑰無法在這個面板使用。Google 可以改為提供一組代碼：在已登入的瀏覽器取得，再於這裡選擇其他登入方式。",
+      "code": "取得代碼"
+    },
     "followTheChart": "跟隨圖表",
     "followsTheChart": "正在跟隨圖表",
     "stayOn": "固定在 {{name}}",
@@ -2512,11 +2605,7 @@
     "fileSaved": "{{name}} 已存到下載資料夾",
     "fileNotSaved": "無法下載 {{name}}",
     "desktopOnlyTitle": "Web 面板需要桌面應用程式",
-    "desktopOnlyDescription": "X、Reddit、YouTube 或任何其他網站，就在圖表旁邊。網站無法在瀏覽器分頁內開啟，所以這個面板在應用程式裡。",
-    "key": {
-      "note": "安全金鑰和通行密鑰無法在這個面板使用。Google 可以改為提供一組代碼：在已登入的瀏覽器取得，再於這裡選擇其他登入方式。",
-      "code": "取得代碼"
-    }
+    "desktopOnlyDescription": "X、Reddit、YouTube 或任何其他網站，就在圖表旁邊。網站無法在瀏覽器分頁內開啟，所以這個面板在應用程式裡。"
   },
   "intelligence": {
     "analyzing": "正在分析市場…",
@@ -2575,6 +2664,13 @@
     "marketDepth": "市場深度",
     "pairInfo": "交易對資訊",
     "multiPrice": "多平台價格",
+    "timeframes": "多週期",
+    "bigTrades": "大額成交",
+    "seasonality": "季節性",
+    "correlation": "連動",
+    "priceAlerts": "價格提醒",
+    "notes": "筆記",
+    "positionSize": "部位大小",
     "social": "社群動態",
     "risk": "風險",
     "symbolNews": "商品新聞",
@@ -2594,6 +2690,7 @@
     "fundingMatrix": "資金費率矩陣",
     "basisMonitor": "基差監控",
     "openInterest": "未平倉量",
+    "expectedMove": "預期波動",
     "fundingExtremes": "資金費極值",
     "fundingBelt": "資金費倒數",
     "liquidationMap": "強平地圖",
@@ -2652,15 +2749,7 @@
     "memeLegendary": "傳奇",
     "memeTokenStats": "代幣統計",
     "memeFlow": "買賣流向",
-    "memeSafety": "代幣安全",
-    "timeframes": "多週期",
-    "bigTrades": "大額成交",
-    "seasonality": "季節性",
-    "correlation": "連動",
-    "priceAlerts": "價格提醒",
-    "notes": "筆記",
-    "positionSize": "部位大小",
-    "expectedMove": "預期波動"
+    "memeSafety": "代幣安全"
   },
   "paneDescriptions": {
     "markets": "瀏覽各交易所所有可用的交易對",
@@ -2679,6 +2768,13 @@
     "marketDepth": "目前交易對的累積市場深度圖",
     "pairInfo": "這個幣或公司是什麼：簡介、規模、歷史和連結",
     "multiPrice": "同一交易對在所有交易所的即時價格，依最佳成交排序",
+    "timeframes": "在漲還是在跌？一次看六個週期的趨勢和 RSI，從 5 分鐘到一週",
+    "bigTrades": "只看對這個交易對來說較大的成交，彙整成交最活躍的交易所，並標明是買是賣",
+    "seasonality": "這個月、這個星期幾或這個小時通常怎麼走，逐年統計",
+    "correlation": "你持有或關注的幣是幾個不同的押注，還是同一個，依據最近 30 天",
+    "priceAlerts": "這個交易對的提醒，依離價格的遠近排列。輸入一個數字即可新增",
+    "notes": "寫下你對一個交易對的看法，再看看之後價格怎麼走",
+    "positionSize": "說出你能虧多少，拖動停損，就知道該買多少",
     "social": "交易對的社群情緒與討論動態",
     "risk": "投資組合風險指標與護欄設定",
     "symbolNews": "目前交易對的新聞與情緒分析",
@@ -2697,6 +2793,7 @@
     "fundingMatrix": "把已連接每個交易所的所有永續合約資金費率彙整成一張表，任何欄位都能排序",
     "basisMonitor": "永續合約與現貨的價差以基點和年化利率呈現，讓持倉成本讀起來像收益率而不是價差",
     "openInterest": "每個合約的未平倉量及 24 小時變化，讓資金擁擠先於價格顯現",
+    "expectedMove": "根據 Deribit 上選擇權的價格，看價格到某天能走多遠",
     "fundingExtremes": "最貴與最便宜的持倉成本，每個費率都依該合約自身的 30 天資金費率區間排序",
     "fundingBelt": "距離下次資金費結算的倒數、目前與預測費率，以及你的部位規模要支付或賺取的金額",
     "liquidationMap": "把交易所真正強平的金額畫成時間×價格熱力圖，襯在合約K線之後，並把你自己的強平價格疊在上面",
@@ -2755,15 +2852,7 @@
     "memeLegendary": "各條鏈上的大市值迷因幣，按市值排序。",
     "memeTokenStats": "目前代幣的市值、FDV、流動性、持幣人數與綁定曲線進度。",
     "memeFlow": "四個時間視窗下的買入與賣出對比，附上各自的漲跌與成交額。",
-    "memeSafety": "鑄造權限與凍結權限、持幣集中度，以及部署者的歷史。",
-    "timeframes": "在漲還是在跌？一次看六個週期的趨勢和 RSI，從 5 分鐘到一週",
-    "bigTrades": "只看對這個交易對來說較大的成交，彙整成交最活躍的交易所，並標明是買是賣",
-    "seasonality": "這個月、這個星期幾或這個小時通常怎麼走，逐年統計",
-    "correlation": "你持有或關注的幣是幾個不同的押注，還是同一個，依據最近 30 天",
-    "priceAlerts": "這個交易對的提醒，依離價格的遠近排列。輸入一個數字即可新增",
-    "notes": "寫下你對一個交易對的看法，再看看之後價格怎麼走",
-    "positionSize": "說出你能虧多少，拖動停損，就知道該買多少",
-    "expectedMove": "根據 Deribit 上選擇權的價格，看價格到某天能走多遠"
+    "memeSafety": "鑄造權限與凍結權限、持幣集中度，以及部署者的歷史。"
   },
   "venueLadder": {
     "emptyTitle": "沒有可比較的交易所",
@@ -3119,7 +3208,6 @@
         "cheaper": "便宜 {{percent}}",
         "listed": "{{when}}上架",
         "poolOn": "{{chain}} 上的 {{place}}",
-        "fdv": "完全稀釋估值 {{value}}",
         "noSales": "還沒有人賣出",
         "noSalesBody_one": "{{count}} 筆買入，沒有賣出。有可能根本賣不掉。",
         "noSalesBody_other": "{{count}} 筆買入，沒有賣出。有可能根本賣不掉。",
@@ -3127,7 +3215,8 @@
         "open": "有足夠資金接盤",
         "costToLeave": "賣出 {{amount}} 約損失 {{percent}}",
         "inThePool": "池內資金",
-        "buysAndSells": "24h 買入和賣出"
+        "buysAndSells": "24h 買入和賣出",
+        "fdv": "完全稀釋估值 {{value}}"
       }
     }
   },
@@ -3693,6 +3782,10 @@
         "title": "Coinglass 爆倉數據",
         "description": "用你自己的 Coinglass 金鑰取得真實爆倉成交，涵蓋 Pairlens 自己不採集的永續合約交易所。歷史視窗是七天，而不是三天。僅限桌面版，因為 Coinglass 不回傳 CORS 標頭；它讀取的介面需要 Coinglass Standard 以上方案。"
       },
+      "deribit-options-provider": {
+        "title": "Deribit Options",
+        "description": "BTC、ETH、SOL、XRP、HYPE、TRX 和 AVAX 的選擇權對未來幾天的看法：預計價格會走多遠，以及人們為保護付了多少錢。為「預期波動」面板提供資料，只讀取公開數字，不需要金鑰。"
+      },
       "helius-rpc-provider": {
         "title": "Helius Solana RPC",
         "description": "Solana 上每一次讀取與每一次發送都會經過的節點：餘額、流動性部位、兌換提交。填入你自己的 Helius 金鑰可取得穩定的連線端點；沒有金鑰時會退回公用 RPC，而它會在毫無預警的情況下丟棄請求。"
@@ -3800,10 +3893,6 @@
       "local-inference": {
         "title": "本機或自訂模型",
         "description": "在你自己機器上執行的模型（Ollama、LM Studio），或任何相容 OpenAI 的伺服器。除非你設定的位址指向別處，否則沒有任何資料離開裝置。"
-      },
-      "deribit-options-provider": {
-        "title": "Deribit Options",
-        "description": "BTC、ETH、SOL、XRP、HYPE、TRX 和 AVAX 的選擇權對未來幾天的看法：預計價格會走多遠，以及人們為保護付了多少錢。為「預期波動」面板提供資料，只讀取公開數字，不需要金鑰。"
       }
     },
     "families": {
@@ -4340,6 +4429,20 @@
       "riskOfCap": "已用 {{used}}%，上限 {{cap}}%",
       "leftAfter": "下單後剩餘",
       "stoppedTitle": "被你自己的限額擋下了。",
+      "takeProfit": "停利",
+      "stopLoss": "停損",
+      "entry": "進場",
+      "atTarget": "到達目標時",
+      "atStop": "到達停損時",
+      "exitsNotHereTitle": "這裡不能搭配限價單。",
+      "exitsNotHere": "在 {{venue}}，停利和停損只能跟隨市價單。",
+      "buyAtMarket": "以市價買進",
+      "sellAtMarket": "以市價賣出",
+      "leaveExitsOut": "拿掉",
+      "leaveOut": "拿掉",
+      "exitAbove": "{{exit}}必須高於委託價格。",
+      "exitBelow": "{{exit}}必須低於委託價格。",
+      "stopRoom": "在 {{venue}}，停損最多在其價格之外 5% 以內成交。行情走得更快時，它會停在那裡等待。",
       "lowerTo": "降到 {{amount}}",
       "riskSettings": "風險管理",
       "largePosition": "大部位：佔投資組合的 {{ratioPct}}%（上限 {{maxPositionSize}}%）",
@@ -4682,6 +4785,7 @@
       "removeAsk": "要從商店移除 {{name}} 嗎？",
       "removeMeans_one": "別人將無法再複製它。已經複製的 1 份仍可繼續使用。",
       "removeMeans_other": "別人將無法再複製它。已經複製的 {{count}} 份仍可繼續使用。",
+      "removeMeans_zero": "還沒有人複製過。",
       "removeYes": "移除",
       "keep": "保留",
       "looksLike": "它在商店裡是這個樣子。",
@@ -4704,8 +4808,7 @@
       "sharedByToo_other": "由 {{name}} 分享，這個和你的其他 {{count}} 個都是。",
       "changeName": "變更名字",
       "choose": "選擇…",
-      "makeOne": "從商店複製一個，或儲存你自己的，它就會出現在這裡。",
-      "removeMeans_zero": "還沒有人複製過。"
+      "makeOne": "從商店複製一個，或儲存你自己的，它就會出現在這裡。"
     },
     "anyTrader": "任何類型的交易者",
     "communitySub": "由其他交易者分享",
@@ -5173,7 +5276,12 @@
     },
     "stepTypes": {
       "price-alert": {
-        "label": "價格提醒"
+        "label": "價格提醒",
+        "fields": {
+          "direction": {
+            "options": {}
+          }
+        }
       },
       "order-executed": {
         "label": "訂單成交",
@@ -5226,6 +5334,9 @@
       },
       "percent-move": {
         "label": "價格波動"
+      },
+      "line-touch": {
+        "label": "圖表上的線"
       }
     },
     "messages": {
@@ -5256,7 +5367,14 @@
         "up": "{{pair}} 在 {{window}}內上漲 {{percent}}%",
         "down": "{{pair}} 在 {{window}}內下跌 {{percent}}%"
       },
-      "priceNow": "現在的價格是 {{price}}。"
+      "priceNow": "現在的價格是 {{price}}。",
+      "lineTouch": {
+        "named": "{{pair}} 已到達「{{name}}」",
+        "price": "{{pair}} 已到達 {{price}}",
+        "level": "{{pair}} 已到達你的費波那契 {{level}} 價位",
+        "channel": "{{pair}} 已到達你的通道邊緣",
+        "line": "{{pair}} 已到達你畫的線"
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5355,7 +5473,9 @@
       "address": "地址",
       "method": "方法",
       "withMessage": "送出事件資料",
-      "noSound": "無音效"
+      "noSound": "無音效",
+      "lineNote": "在圖表上移動它，提醒會跟著走。",
+      "lineGone": "這條線已不在圖表上。"
     },
     "testTitle": "測試：{{title}}",
     "write": {
@@ -5432,7 +5552,12 @@
       "silence": "在這裡靜音",
       "unsilence": "在這裡取消靜音",
       "stopWatching": "停止盯盤",
-      "deleteBody": "它會立即停止盯盤，而且無法復原。"
+      "deleteBody": "它會立即停止盯盤，而且無法復原。",
+      "reachesNamed": "到達「{{name}}」",
+      "reachesPrice": "到達 {{price}}",
+      "reachesLevel": "到達費波那契價位",
+      "reachesChannel": "到達通道邊緣",
+      "reachesLine": "到達你畫的線"
     },
     "errors": {
       "blocked": "系統通知已被封鎖。請為 Pairlens 允許通知，然後再試一次。",
@@ -6519,6 +6644,10 @@
         "label": "清算",
         "description": "部位被強制平倉的位置"
       },
+      "options": {
+        "label": "選擇權",
+        "description": "選擇權預計一個幣會走多遠"
+      },
       "bridge": {
         "label": "跨鏈橋報價",
         "description": "跨鏈轉移代幣的成本"
@@ -6530,10 +6659,6 @@
       "launchpad": {
         "label": "Launchpad 代幣",
         "description": "新代幣以及它們離畢業還有多遠"
-      },
-      "options": {
-        "label": "選擇權",
-        "description": "選擇權預計一個幣會走多遠"
       }
     },
     "domains": {
@@ -6824,14 +6949,10 @@
       "pinned": "已釘選",
       "moreLongPress": "更多．長按以釘選",
       "drawingTools": "繪圖工具",
-      "clearConfirm": "要清除這張圖表上的所有繪圖嗎？",
       "crosshairMode": "十字游標：{{mode}}",
       "indicatorsActive_one": "指標，使用中 {{count}} 個",
       "indicatorsActive_other": "指標，使用中 {{count}} 個",
-      "sections": {
-        "channelsFib": "通道與費波那契",
-        "annotate": "標註"
-      },
+      "drawingsOnChart": "這張圖表上的繪圖：{{count}}",
       "inspect": {
         "label": "K 線詳情",
         "close": "隱藏十字游標",
@@ -6850,16 +6971,23 @@
       "setPoint": "設定點位",
       "cancel": "取消",
       "done": "完成",
-      "dragHint": "拖曳以定位",
-      "textLabel": "標籤文字",
-      "textPlaceholder": "新增標籤",
+      "dragHint": "在圖表上拖曳來瞄準",
       "at": {
         "open": "{{when}} 的開盤價",
         "high": "{{when}} 的最高價",
         "low": "{{when}} 的最低價",
         "close": "{{when}} 的收盤價"
       },
-      "toolStep": "{{tool}}，第 {{current}} 點，共 {{total}} 點"
+      "toolStep": "{{tool}}，第 {{current}} 點，共 {{total}} 點",
+      "setLast": "設定最後一點",
+      "finish": "完成",
+      "back": "上一步",
+      "openStep": "{{tool}}，第 {{current}} 點",
+      "byHand": "用手指繪製",
+      "keep": "保留",
+      "alert": "提醒",
+      "copy": "複製",
+      "usedLast": "最近使用"
     },
     "settings": {
       "accountsHeader": "帳戶與連線",
@@ -7887,6 +8015,7 @@
   "nftCollections": {
     "searchPlaceholder": "搜尋系列",
     "countMetric_one": "{{count}} 個系列",
+    "countMetric_other": "{{count}} 個系列",
     "loadingLabel": "正在讀取系列排行",
     "verified": "已驗證系列",
     "emptyTitle": "沒有系列",
@@ -7902,7 +8031,6 @@
       "listed": "掛售",
       "holders": "持有者"
     },
-    "countMetric_other": "{{count}} 個系列",
     "asCards": "以卡片顯示",
     "asTable": "以表格顯示",
     "salesToday_one": "今天成交 {{value}} 筆",

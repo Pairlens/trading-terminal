@@ -128,6 +128,23 @@ export type OrderBracket = {
 }
 
 /**
+ * A stop loss and a take profit that go along with the order that opens.
+ *
+ * The exchange keeps them and places them itself once the order has filled,
+ * for what was bought, and one of them filling cancels the other. So they hold
+ * also when an order rests for a day and nobody is there. One of the two may be
+ * missing. Both close at market when their price is reached.
+ *
+ * Only connectors with `exitsOnOrder` in their MarketAdapterInfo accept it;
+ * others must reject the order. Never with `trigger`, `bracket` or
+ * `reduceOnly`: those are orders that close.
+ */
+export type OrderExits = {
+  stopPrice?: string
+  targetPrice?: string
+}
+
+/**
  * Which lane a Solana swap lands through.
  *
  * - `off`: the wallet's RPC, public mempool. Cheapest, and sandwichable.
@@ -174,6 +191,7 @@ export type OrderParams = {
   price?: string
   trigger?: OrderTrigger
   bracket?: OrderBracket
+  exits?: OrderExits
   mode: 'paper' | 'live'
   /**
    * What `size` counts. Every order that reaches a connector through
