@@ -1,0 +1,370 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer page {
+  /* ── The first screen: which one is for whom ── */
+  .vs-hero {
+    padding: 14px var(--space-gutter) 56px;
+  }
+  .vs-half {
+    display: inline-block;
+  }
+  .vs-hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    margin-top: 34px;
+  }
+  .vs-hero-foot > p {
+    flex: 0 1 720px;
+    margin: 0;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .vs-pick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(28px, 4.4vw, 64px);
+    margin-top: 56px;
+  }
+  .vs-pick h2 {
+    margin: 0 0 18px;
+    font: 700 clamp(30px, 3.2vw, 46px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .vs-pick ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vs-pick li {
+    padding: 13px 0 15px;
+    border-top: var(--rule) solid currentColor;
+    font: 500 19px / 1.35 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* ── What would it cost me? ── */
+  .vs-needs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px 44px;
+    margin-top: 30px;
+  }
+  .vs-needs p {
+    margin: 0 0 9px;
+    font: 700 19px / 1.2 var(--font-text);
+  }
+  .vs-needs .pds-chip {
+    justify-content: center;
+    min-width: 52px;
+    font-weight: 600;
+  }
+  .vs-prices {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 0 clamp(28px, 4.4vw, 64px);
+    margin-top: 46px;
+  }
+  .vs-prices > div {
+    padding-top: 18px;
+    border-top: var(--rule) solid currentColor;
+  }
+  .vs-who {
+    margin: 0;
+    font: 700 clamp(24px, 2.4vw, 34px) / 1.1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+  .vs-price {
+    margin: 26px 0 22px;
+    /* "$199.95" is the widest, in three fifths of the row. */
+    font: 700 clamp(84px, 14vw, 200px) / 0.8 var(--font-display);
+    letter-spacing: -0.07em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    animation: vs-land 0.4s var(--ease-drop);
+  }
+  .vs-small {
+    max-width: 480px;
+    /* The two lines a price can need, so nothing below moves. */
+    min-height: 2.8em;
+    margin: 0;
+    font: 500 19px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* ── All of them, on /compare ── */
+  .vs-list {
+    display: grid;
+    gap: 10px;
+    margin: 44px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vs-list a {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 0.95fr)
+      auto;
+    align-items: center;
+    gap: 8px clamp(20px, 3vw, 48px);
+    padding: clamp(24px, 2.6vw, 40px) clamp(18px, 2.2vw, 34px);
+    border-radius: var(--radius-tile);
+    background: var(--hue);
+    color: var(--ink);
+    font: 500 19px / 1.35 var(--font-text);
+    text-decoration: none;
+    text-wrap: pretty;
+  }
+  .vs-list b {
+    font: 700 clamp(38px, 5vw, 76px) / 1 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+  .vs-list-answer {
+    font: 700 clamp(24px, 2.2vw, 32px) / 1.1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+  .vs-list svg {
+    transition: translate var(--time-move) var(--ease-settle);
+  }
+  .vs-list a:is(:hover, :focus-visible) svg {
+    translate: 6px -6px;
+  }
+
+  /* ── Line by line ── */
+  .vs-legend {
+    margin: 30px 0 0;
+    font: 500 19px / 1.4 var(--font-text);
+    color: var(--ground-quiet);
+  }
+  .vs-lines {
+    width: 100%;
+    margin-top: 22px;
+    border-spacing: 10px 6px;
+    border-collapse: separate;
+    text-align: left;
+    /* The table keeps the left edge of everything else. */
+    margin-inline: -10px;
+    width: calc(100% + 20px);
+  }
+  .vs-lines :is(th, td) {
+    padding: 14px 18px 16px;
+    vertical-align: top;
+    font: 500 18px / 1.35 var(--font-text);
+    text-wrap: pretty;
+  }
+  .vs-lines :is(thead, tbody) :is(tr > :first-child) {
+    padding-left: 0;
+  }
+  .vs-lines thead th {
+    width: 36%;
+    font: 700 clamp(26px, 2.8vw, 40px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .vs-lines tbody th {
+    font-weight: 700;
+  }
+  .vs-lines .vs-group > th {
+    padding-top: 34px;
+    font: 700 clamp(26px, 2.8vw, 40px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .vs-lines td {
+    border-radius: var(--radius-tile);
+  }
+  .vs-lines .vs-better {
+    background: var(--hue);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .vs-check {
+    display: inline-block;
+    margin-right: 8px;
+  }
+  .vs-sources {
+    max-width: 900px;
+    margin-top: 34px;
+  }
+
+  /* ── Where one of the two is better ── */
+  .vs-facts {
+    margin: 0;
+  }
+  .vs-facts > div {
+    padding: 20px 0 24px;
+    border-top: var(--rule) solid currentColor;
+  }
+  .vs-facts dt {
+    font: 700 clamp(28px, 2.9vw, 42px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .vs-facts dd {
+    max-width: 560px;
+    margin: 10px 0 0;
+    font: 500 19px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+  .vs-facts-wide {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(28px, 4.4vw, 64px);
+    margin-top: 44px;
+  }
+  .vs-ours {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: 34px clamp(28px, 4.4vw, 64px);
+    margin-top: 44px;
+  }
+  .vs-film .site-clip {
+    aspect-ratio: 1600 / 1002;
+  }
+  .vs-both {
+    max-width: 720px;
+    margin: 34px 0 36px;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .vs-mark {
+    margin-top: 40px;
+  }
+
+  @media (max-width: 860px) {
+    .vs-hero {
+      padding-bottom: 40px;
+    }
+    .vs-hero-foot {
+      margin-top: 24px;
+    }
+    .vs-hero-foot > p {
+      font-size: 19px;
+    }
+    .vs-pick,
+    .vs-facts-wide,
+    .vs-ours {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .vs-pick {
+      gap: 40px;
+      margin-top: 44px;
+    }
+    .vs-ours {
+      margin-top: 34px;
+    }
+
+    .vs-list {
+      margin-top: 30px;
+    }
+    .vs-list a {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: 20px 18px 22px;
+      font-size: 17px;
+    }
+    .vs-list a > span {
+      grid-column: 1 / -1;
+    }
+    .vs-list svg {
+      grid-row: 1;
+      grid-column: 2;
+      width: 28px;
+      height: auto;
+    }
+
+    /* Name and choices in one row, so the price is on the same screen. */
+    .vs-needs {
+      display: grid;
+      gap: 8px;
+      margin-top: 22px;
+    }
+    .vs-needs > div {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+    .vs-needs-one > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .vs-needs p {
+      margin: 0;
+      font-size: 16px;
+    }
+    .vs-needs .pds-chips {
+      gap: 4px;
+    }
+    .vs-needs .pds-chip {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 2px;
+    }
+    .vs-prices {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 0 18px;
+      margin-top: 26px;
+    }
+    .vs-prices > div {
+      padding-top: 12px;
+    }
+    .vs-who {
+      font-size: 20px;
+    }
+    .vs-price {
+      margin: 14px 0 12px;
+      font-size: min(13.4vw, 100px);
+    }
+    .vs-small {
+      min-height: 5.6em;
+      font-size: 16px;
+    }
+
+    .vs-lines,
+    .vs-lines :is(tbody, tr, th, td) {
+      display: block;
+    }
+    .vs-lines {
+      width: 100%;
+      margin: 0;
+    }
+    .vs-lines thead {
+      display: none;
+    }
+    .vs-lines .vs-group > th {
+      padding: 40px 0 10px;
+      font-size: 34px;
+    }
+    .vs-lines tbody th {
+      padding: 14px 0 8px;
+      font-size: 19px;
+    }
+    .vs-lines tbody td {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      padding: 11px 14px 12px;
+      font-size: 17px;
+    }
+    .vs-lines tbody td::before {
+      content: attr(data-name);
+      font-weight: 700;
+    }
+    .vs-lines .vs-check {
+      display: none;
+    }
+  }
+}
+@keyframes vs-land {
+  from {
+    transform: translateY(12%) rotate(-2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-price {
+    animation: none;
+  }
+  .vs-list svg {
+    transition: none;
+  }
+}

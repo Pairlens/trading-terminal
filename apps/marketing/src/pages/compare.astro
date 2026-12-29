@@ -1,0 +1,109 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// The way to every page under /compare, and why a comparison we wrote ourselves
+// can be believed.
+import '@/styles/pages/compare.css'
+import { Answer, ArrowOutIcon, Ground } from '@pairlens/design-system'
+import { hue, type } from '@pairlens/design-system/classes'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import { halves } from '@/components/compare/page'
+import { COMPARISONS } from '@/components/compare/pages'
+import { SITE } from '@/lib/site'
+
+const names = COMPARISONS.map(({ name }) => name)
+const title = 'Pairlens compared | TradingView and other trading tools'
+const description = `Pairlens next to ${names.slice(0, -1).join(', ')} and ${names.at(-1)}: prices, markets, AI and limits, line by line, with the places where the others are better.`
+
+const RULES = [
+  {
+    name: 'Their words',
+    text: 'Prices, limits and features come from the other product\'s own pages, and each comparison links to them.',
+  },
+  {
+    name: 'With a date',
+    text: 'Every page says on which day we read them. Prices change.',
+  },
+  {
+    name: 'They win some',
+    text: 'Each page says where the other one is better, and when to pick it.',
+  },
+]
+---
+
+<SiteLayout
+  title={title}
+  description={description}
+  image="/og/compare.png"
+  themeColor="#929bf5"
+>
+  <main>
+    <Ground on="iris" className="vs-top">
+      <SiteHeader />
+      <div class="vs-hero">
+        <Answer as="h1" question="Is Pairlens the right one for me?">
+          Depends what you trade.
+        </Answer>
+        <div class="vs-hero-foot">
+          <p>
+            Pairlens is a free trading terminal for crypto, US stocks,
+            prediction markets and NFTs, with your own AI in it. Here it stands
+            next to the tools people ask about, line by line.
+          </p>
+        </div>
+      </div>
+    </Ground>
+
+    <Ground on="page" band aria-labelledby="which">
+      <Answer id="which" question="Which one do you use now?">
+        Pick yours.
+      </Answer>
+      <ul class="vs-list">
+        {
+          COMPARISONS.map((page) => (
+            <li>
+              <a class={hue(page.on)} href={`/compare/${page.slug}`}>
+                <b>{page.name}</b>
+                <span class="vs-list-answer">
+                  {halves(page.answer).map((half) => <><span class="vs-half">{half}</span>{' '}</>)}
+                </span>
+                <span>{page.short}</span>
+                <ArrowOutIcon size={40} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Ground>
+
+    <Ground on="cream" band aria-labelledby="trust">
+      <Answer id="trust" question="You wrote these yourself, right?">
+        Check every line.
+      </Answer>
+      <dl class="vs-facts vs-facts-wide">
+        {
+          RULES.map((fact) => (
+            <div>
+              <dt>{fact.name}</dt>
+              <dd>{fact.text}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>Something wrong?</dt>
+          <dd>
+            Write to <a class={type.link} href={`mailto:${SITE.contactEmail}`}
+              >{SITE.contactEmail}</a
+            > and we correct it.
+          </dd>
+        </div>
+      </dl>
+    </Ground>
+
+    <LaunchBlock />
+  </main>
+  <SiteFooter />
+</SiteLayout>

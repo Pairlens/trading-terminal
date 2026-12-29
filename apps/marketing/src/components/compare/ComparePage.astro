@@ -1,0 +1,222 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Pairlens next to one other product: which one is for whom, what it costs, line
+// by line, and where each of the two is better.
+import { existsSync } from 'node:fs'
+import '@/styles/pages/compare.css'
+import {
+  Answer,
+  ArrowUpIcon,
+  Button,
+  CheckIcon,
+  Faq,
+  Ground,
+  Title,
+} from '@pairlens/design-system'
+import { cx, hue, type } from '@pairlens/design-system/classes'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import { LaunchButton } from '@/components/LaunchButton'
+import PlayingClip from '@/components/PlayingClip'
+import PriceFinder from './PriceFinder'
+import { dayInWords, halves } from './page'
+import { HEX } from '@/components/plugin/page'
+import { breadcrumbJsonLd, faqJsonLd } from '@/lib/seo'
+import type { Comparison, Side } from './page'
+
+interface Props {
+  page: Comparison
+}
+
+const { page } = Astro.props
+const { name, hues, lines, theirs, ours, both } = page
+
+/** The picture of a shared link (scripts/page-cards.ts). It is taken from the
+ * built page, so a new one is built once without. */
+const own = `/og/compare/${page.slug}.png`
+const card = existsSync(`public${own}`) ? own : '/og.png'
+
+const SIDES = [
+  { side: 'us', name: 'Pairlens', wears: hue('gold') },
+  { side: 'them', name, wears: hue('iris') },
+] as const satisfies ReadonlyArray<{ side: Side; name: string; wears: string }>
+---
+
+<SiteLayout
+  title={page.title}
+  description={page.description}
+  image={card}
+  jsonLd={[
+    faqJsonLd(page.faq),
+    breadcrumbJsonLd([
+      { name: 'Compare', path: '/compare' },
+      { name: `Pairlens vs ${name}`, path: `/compare/${page.slug}` },
+    ]),
+  ]}
+  themeColor={HEX[page.on]}
+>
+  <main data-page={`Pairlens vs ${name}`} data-page-on={page.on}>
+    <Ground on={page.on} className="vs-top">
+      <SiteHeader />
+      <div class="vs-hero">
+        <a class="site-back" href="/compare" data-back>
+          <ArrowUpIcon size={22} />
+          All comparisons
+        </a>
+        <Answer as="h1" question={page.ask}>
+          {halves(page.answer).map((half) => <><span class="vs-half">{half}</span>{' '}</>)}
+        </Answer>
+        <div class="vs-hero-foot">
+          <p>{page.lead}</p>
+          <div class="pds-row">
+            <LaunchButton surface={`compare-${page.slug}`} />
+            <Button variant="second" href="#lines">Line by line</Button>
+          </div>
+        </div>
+        <div class="vs-pick">
+          <div>
+            <h2>Pick Pairlens if</h2>
+            <ul>{page.pick.us.map((it) => <li>{it}</li>)}</ul>
+          </div>
+          <div>
+            <h2>Pick {name} if</h2>
+            <ul>{page.pick.them.map((it) => <li>{it}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </Ground>
+
+    {
+      page.cost && hues.cost && (
+        <PriceFinder
+          client:visible
+          slug={page.slug}
+          name={name}
+          cost={page.cost}
+          on={hues.cost}
+        />
+      )
+    }
+
+    <Ground on="page" band id="lines" aria-labelledby="who-does-what">
+      <Answer id="who-does-what" question="Which one does what?">
+        {lines.answer}
+      </Answer>
+      <p class="vs-legend">A block of color marks the side that does more.</p>
+      <table class="vs-lines">
+        <thead>
+          <tr>
+            <td></td>
+            {SIDES.map((it) => <th scope="col">{it.name}</th>)}
+          </tr>
+        </thead>
+        {
+          lines.groups.map((group) => (
+            <tbody>
+              <tr class="vs-group">
+                <th scope="colgroup" colspan="3">
+                  {group.name}
+                </th>
+              </tr>
+              {group.lines.map((line) => (
+                <tr>
+                  <th scope="row">{line.about}</th>
+                  {SIDES.map(({ side, name: whose, wears }) => (
+                    <td
+                      data-name={whose}
+                      class={line.better === side ? cx('vs-better', wears) : undefined}
+                    >
+                      {line.better === side && (
+                        <span class="vs-check">
+                          <CheckIcon size={15} />
+                          <span class="pds-hidden">Does more: </span>
+                        </span>
+                      )}
+                      {line[side]}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          ))
+        }
+      </table>
+      <p class="site-note vs-sources">
+        Read on {name}'s own pages on {dayInWords(page.checked)}:{' '}
+        {
+          page.sources.map(({ label, href }, at) => (
+            <Fragment>
+              {at > 0 && ', '}
+              <a class={type.link} href={href} rel="nofollow">{label}</a>
+            </Fragment>
+          ))
+        }.
+      </p>
+    </Ground>
+
+    <Ground on="cream" band aria-labelledby="theirs">
+      <Answer id="theirs" question={`Where is ${name} better?`}>
+        {theirs.answer}
+      </Answer>
+      <dl class="vs-facts vs-facts-wide">
+        {
+          theirs.facts.map((fact) => (
+            <div>
+              <dt>{fact.name}</dt>
+              <dd>{fact.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </Ground>
+
+    <Ground on={hues.ours} band aria-labelledby="ours">
+      <Answer id="ours" question="Where is Pairlens better?">
+        {ours.answer}
+      </Answer>
+      <div class="vs-ours">
+        <dl class="vs-facts">
+          {
+            ours.facts.map((fact) => (
+              <div>
+                <dt>{fact.name}</dt>
+                <dd>{fact.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="vs-film">
+          <PlayingClip client:visible {...ours.film} />
+        </div>
+      </div>
+    </Ground>
+
+    {
+      both && hues.both && (
+        <Ground on={hues.both} band aria-labelledby="both">
+          <Answer id="both" question="Can I use both?">
+            {both.answer}
+          </Answer>
+          <p class="vs-both">{both.text}</p>
+          <div class="vs-film vs-film-wide">
+            <PlayingClip client:visible {...both.film} />
+          </div>
+        </Ground>
+      )
+    }
+
+    <Ground on="page" band className="site-faq" aria-labelledby="answers">
+      <Title id="answers" className="site-answers">Straight answers.</Title>
+      <Faq items={page.faq} />
+      <p class="site-note vs-mark">
+        {`${name} is a trademark of its owner. Pairlens is not affiliated with ${name}, and nobody paid for this page.`}
+      </p>
+    </Ground>
+
+    <LaunchBlock />
+  </main>
+  <SiteFooter />
+</SiteLayout>

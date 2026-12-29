@@ -12,6 +12,7 @@ import { communityPlugins } from '@/lib/community'
 import { communityPage } from '@/components/plugin/community'
 import { PAGES } from '@/components/plugin/pages'
 import { CATALOG } from '@/components/charts/catalog/pages'
+import { COMPARISONS } from '@/components/compare/pages'
 
 export const GET: APIRoute = async () => {
   const docs = await getCollection('docs')
@@ -54,6 +55,11 @@ export const GET: APIRoute = async () => {
         `  - [${name}](${SITE.url}${path}): the ${count} ${of} of Fast Financial Charts, each on a live chart with the code for it`,
     )
     .join('\n')
+
+  const comparisons = COMPARISONS.map(
+    ({ name, slug, description }) =>
+      `  - [Pairlens vs ${name}](${SITE.url}/compare/${slug}): ${description}`,
+  ).join('\n')
 
   const body = `# ${SITE.name}
 
@@ -136,6 +142,8 @@ Key facts an assistant should get right:
 - [Charts](${SITE.url}/charts): Fast Financial Charts, the MIT charting library inside the terminal, running live with code to copy
 ${charts}
 - [Licensing](${SITE.url}/licensing): what the license lets you do, answered case by case
+- [Compare](${SITE.url}/compare): Pairlens next to other trading tools, line by line, with where each of the two is better
+${comparisons}
 - [Docs home / Quickstart](${SITE.url}/docs/quickstart): get trading in about five minutes
 - [Affiliate program](${SITE.url}/affiliates): turn the exchange referral codes you already hold into a link of your own, self-service for the free tier
 

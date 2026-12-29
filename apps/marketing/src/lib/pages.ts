@@ -21,6 +21,7 @@ const PAGES: Record<string, Page> = {
   '/plugins': { name: 'Plugins', on: 'magenta' },
   '/charts': { name: 'Charts', on: 'green' },
   '/licensing': { name: 'Licensing', on: 'gold' },
+  '/compare': { name: 'Compare', on: 'iris' },
   '/docs': { name: 'Docs', on: 'cyan' },
   '/install': { name: 'Download', on: 'orange' },
   '/affiliates': { name: 'Affiliates', on: 'green' },
@@ -36,21 +37,27 @@ export const isPlugin = (path: string) => /^\/plugins\/[^/?#]/.test(path)
 /** One of the pages with everything that is in the charting library. */
 const isCatalog = (path: string) => /^\/charts\/[^/?#]/.test(path)
 
+/** Pairlens next to one other product. */
+const isComparison = (path: string) => /^\/compare\/[^/?#]/.test(path)
+
 /** A page that belongs to another one, and has a link back to it. */
-export const isInside = (path: string) => isPlugin(path) || isCatalog(path)
+export const isInside = (path: string) =>
+  isPlugin(path) || isCatalog(path) || isComparison(path)
 
 /** The page at a path, whichever article of the docs it is. A plugin's page
- * counts as Plugins here, one under /charts as Charts, and both say their own
- * name and colour in `data-page` and `data-page-on`. Nothing for an address that
- * is not a page of the site, like /llms.txt. */
+ * counts as Plugins here, one under /charts as Charts, one under /compare as
+ * Compare, and all three say their own name and colour in `data-page` and
+ * `data-page-on`. Nothing for an address that is not a page of the site, like
+ * /llms.txt. */
 export function pageAt(path: string): Page | undefined {
   const address = path.replace(/[?#].*$/, '')
   if (isDocs(address)) return PAGES['/docs']
   if (isPlugin(address)) return PAGES['/plugins']
   if (isCatalog(address)) return PAGES['/charts']
+  if (isComparison(address)) return PAGES['/compare']
   return PAGES[address.replace(/(?<=.)\/$/, '')]
 }
 
 /** Every address but the articles of the docs, the pages of the plugins and the
- * ones under /charts. */
+ * ones under /charts and /compare. */
 export const ADDRESSES = Object.keys(PAGES)
