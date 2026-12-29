@@ -197,8 +197,20 @@ describe('what it lists', () => {
     const { net, exchange } = start({ guess: (base) => market(base) })
     exchange.watchTicker({ base: 'NEW', quote: 'USD' }, () => {})
     await until(() => net.sockets.length > 0 && net.socket.sent.length > 0)
-    expect(net.asked).toHaveLength(0)
     expect(net.socket.asked).toEqual(['+ticker:NEWUSD'])
+    exchange.close()
+  })
+
+  it('asks for the list behind a chart that did not wait for it', async () => {
+    let isKept = false
+    const { net, exchange } = start(
+      { guess: (base) => market(base) },
+      { onMarkets: () => (isKept = true) },
+    )
+    net.answer('/markets', [market('BTC')])
+    exchange.watchTicker({ base: 'BTC', quote: 'USD' }, () => {})
+    await until(() => isKept)
+    expect(await exchange.markets()).toHaveLength(1)
     exchange.close()
   })
 

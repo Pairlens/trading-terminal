@@ -180,11 +180,13 @@ describe('OKX', () => {
 
   it('shows the candles of a coin in spot before it knows its markets', async () => {
     const { exchange, net } = start()
-    await exchange.candles(BTC, '1h', { limit: 3 })
-    expect(net.asked).toHaveLength(1)
+    const no = () => new Response('', { status: 500 })
+    net.answer('instruments?instType=SPOT', no)
+    net.answer('instruments?instType=SWAP', no)
+    expect(await exchange.candles(BTC, '1h', { limit: 3 })).not.toHaveLength(0)
     // How many coins a contract is has to be known first.
-    await exchange.candles(BTC_PERP, '1h', { limit: 3 })
-    expect(net.asked).toHaveLength(4)
+    const perp = exchange.candles(BTC_PERP, '1h', { limit: 3 })
+    expect(await perp.catch(({ kind }) => kind)).toBe('network')
   })
 
   it('keeps the very book that OKX has', async () => {

@@ -273,10 +273,15 @@ export function createExchange(
   const find = async (which: MarketLike): Promise<Market> =>
     'id' in which ? which : market(which)
 
-  /** Good enough to look at: a chart does not wait for the list. */
+  /**
+   * Good enough to look at: a chart does not wait for the list. The list is on
+   * its way all the same, for whatever is asked next.
+   */
   const guess = ({ base, quote, settle }: MarketName): Market | null => {
     const guessed = list ? null : file.guess?.(base, quote, settle)
-    return guessed && kinds.includes(guessed.kind) ? guessed : null
+    if (!guessed || !kinds.includes(guessed.kind)) return null
+    void markets().catch(() => {})
+    return guessed
   }
 
   const findToRead = async (which: MarketLike): Promise<Market> => {
