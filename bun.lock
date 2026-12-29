@@ -5,7 +5,7 @@
     "": {
       "name": "pairlens",
       "dependencies": {
-        "@pairlens/fast-financial-charts": "3.0.0",
+        "@pairlens/fast-financial-charts": "3.1.0",
       },
       "devDependencies": {
         "@tanstack/eslint-config": "^0.5.0",
@@ -37,7 +37,7 @@
     },
     "apps/desktop": {
       "name": "@pairlens/desktop",
-      "version": "0.12.0",
+      "version": "0.14.0",
       "dependencies": {
         "@tauri-apps/api": "^2.13.0",
         "@tauri-apps/plugin-opener": "^2.7.3",
@@ -62,8 +62,8 @@
         "@fontsource/press-start-2p": "^6.0.0",
         "@fontsource/rye": "^6.0.0",
         "@pairlens/design-system": "workspace:*",
-        "@pairlens/fast-financial-charts": "3.0.0",
-        "@pairlens/fast-financial-charts-react": "3.0.0",
+        "@pairlens/fast-financial-charts": "3.1.0",
+        "@pairlens/fast-financial-charts-react": "3.1.0",
         "@pairlens/shared": "workspace:*",
         "@tailwindcss/vite": "^4.3.5",
         "@vercel/analytics": "^2.0.1",
@@ -118,8 +118,8 @@
         "@lezer/highlight": "^1.2.5",
         "@pairlens/bot-engine": "workspace:*",
         "@pairlens/design-system": "workspace:*",
-        "@pairlens/fast-financial-charts": "3.0.0",
-        "@pairlens/fast-financial-charts-react": "3.0.0",
+        "@pairlens/fast-financial-charts": "3.1.0",
+        "@pairlens/fast-financial-charts-react": "3.1.0",
         "@pairlens/market-engine": "workspace:*",
         "@pairlens/notification-engine": "workspace:*",
         "@pairlens/persistence": "workspace:*",
@@ -869,9 +869,9 @@
 
     "@pairlens/desktop": ["@pairlens/desktop@workspace:apps/desktop"],
 
-    "@pairlens/fast-financial-charts": ["@pairlens/fast-financial-charts@3.0.0", "", {}, "sha512-/WcczxEtedhUiUfvUG8LVFF6GrBZIHsDxznOSXrEvzpQz5zhqCS2fA1v+jnXhG/yBepdJRFlHmnFDLQn2kSgZg=="],
+    "@pairlens/fast-financial-charts": ["@pairlens/fast-financial-charts@3.1.0", "", {}, "sha512-f7tJhJO6hGXVS9do+n/jmCkP7LGDrPJZutofmZdk6z65p9Mwspe6XWNOFwrBxGf6v1C+/R17lMKk0WUUXm+5jw=="],
 
-    "@pairlens/fast-financial-charts-react": ["@pairlens/fast-financial-charts-react@3.0.0", "", { "peerDependencies": { "@pairlens/fast-financial-charts": "^3.0.0", "@types/react": "^19.0.0", "react": "^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-s2WEIfot4FaA4s7itUxIVL+eDjoHoQvVkItUkUNwg0q41KXjcUBGekCWlq9Ik7EvtqA6UlSnj2yjjN46JlbP4Q=="],
+    "@pairlens/fast-financial-charts-react": ["@pairlens/fast-financial-charts-react@3.1.0", "", { "peerDependencies": { "@pairlens/fast-financial-charts": "^3.1.0", "@types/react": "^19.0.0", "react": "^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-r9XhqXErTnIs/CXPDlrnQ1D6CFMqGiJV/7ymaYidCNblvj21XIN/4SQFNJq7IANGddVPQFZ2eOT/lP0H+Tz3bg=="],
 
     "@pairlens/market-engine": ["@pairlens/market-engine@workspace:packages/market-engine"],
 
