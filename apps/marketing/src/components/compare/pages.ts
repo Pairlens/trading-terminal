@@ -5,6 +5,7 @@ import { AXIOM } from './axiom'
 import { GOCHARTING } from './gocharting'
 import { TEALSTREET } from './tealstreet'
 import { TRADINGVIEW } from './tradingview'
+import { TRADOOR } from './tradoor'
 import type { Comparison } from './page'
 
 /** Every page under /compare, in the order /compare lists them. */
@@ -14,4 +15,5 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
   ALTRADY,
   AXIOM,
   GOCHARTING,
+  TRADOOR,
 ]

@@ -113,7 +113,6 @@ for (const page of COMPARISONS)
     test('reads like the rest of the site', () => {
       const text = JSON.stringify(page)
       expect(text).not.toMatch(/[\u2013\u2014]/)
-      expect(text).not.toMatch(/(?<!library of our own that is )open source/i)
       expect(page.answer.split(' ').length).toBeLessThanOrEqual(7)
       expect(page.title.length).toBeLessThanOrEqual(60)
       expect(page.title).toStartWith(`Pairlens vs ${page.name}`)
@@ -123,6 +122,20 @@ for (const page of COMPARISONS)
       expect(both).not.toBe(ours)
       // Cream is the ground of "Where is the other one better?".
       expect([page.on, cost, ours, both]).not.toContain('cream')
+    })
+
+    test('never calls the terminal open source', () => {
+      // Its code is public, which is not the same. The charts library is open
+      // source, and the other product may be.
+      const { short: _short, theirs: _theirs, pick, ...rest } = page
+      const ours = JSON.stringify({
+        ...rest,
+        pick: pick.us,
+        lines: lines.map(({ about, us }) => [about, us]),
+      })
+      for (const sentence of ours.split(/[.?!]\s|"/))
+        if (/(?<!library of our own that is )open.source/i.test(sentence))
+          expect(sentence).toContain(page.name)
     })
 
     test('has a picture for a shared link, and films that are there', () => {
