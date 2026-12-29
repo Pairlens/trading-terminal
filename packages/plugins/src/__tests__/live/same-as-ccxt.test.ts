@@ -12,6 +12,16 @@
  * nightly run (`scripts/nightly/live.ts`, part `exchanges`).
  */
 import { describe, expect, it } from 'bun:test'
+import { createCcxtConnectorPlugin } from '../../ccxt-connector'
+import {
+  binanceCcxtVenue,
+  binanceMarketConnectorManifest as binanceOnCcxt,
+} from '../../ccxt-connector/venues/binance'
+import { createCcxtFuturesConnectorPlugin } from '../../ccxt-futures-connector'
+import {
+  binanceFuturesCcxtVenue,
+  binanceFuturesMarketConnectorManifest as binanceFuturesOnCcxt,
+} from '../../ccxt-futures-connector/venues/binance-futures'
 import {
   createOkxFuturesMarketConnectorPlugin as createOkxFuturesOnCcxt,
   okxFuturesMarketConnectorManifest as okxFuturesOnCcxt,
@@ -21,12 +31,18 @@ import {
   okxMarketConnectorManifest as okxOnCcxt,
 } from '../../ccxt-connector/venues/okx'
 import {
+  binanceFuturesMarketConnectorManifest,
+  binanceMarketConnectorManifest,
+  createBinanceFuturesMarketConnectorPlugin,
+  createBinanceMarketConnectorPlugin,
+} from '../../exchange-connector/binance'
+import {
   createOkxFuturesMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
   okxFuturesMarketConnectorManifest,
   okxMarketConnectorManifest,
 } from '../../exchange-connector/okx'
-import { SELECTED_DRIVERS } from './drivers'
+import { FRESH, FROM_US, SELECTED_DRIVERS, TO_BINANCE } from './drivers'
 import type {
   Candle,
   OrderbookUpdate,
@@ -53,25 +69,68 @@ type Moved = {
   ccxt: () => PluginInstance
 }
 
-// A list of markets of last night is no list of tonight's.
-const storage = { read: async () => null, write: async () => {} }
+// ccxt to where Binance answers everybody, as `TO_BINANCE` does for ours.
+
+const binanceVenue: typeof binanceCcxtVenue = {
+  ...binanceCcxtVenue,
+  applyUrls: (exchange, country, ctx) => {
+    binanceCcxtVenue.applyUrls?.(exchange, country, ctx)
+    if (!FROM_US) return
+    const api = exchange.urls['api'] as Record<string, unknown>
+    api['public'] = 'https://data-api.binance.vision/api/v3'
+    const ws = api['ws'] as Record<string, unknown>
+    ws['spot'] = 'wss://data-stream.binance.vision/ws'
+  },
+}
+const binanceFuturesVenue: typeof binanceFuturesCcxtVenue = {
+  ...binanceFuturesCcxtVenue,
+  applyUrls: (exchange, country, ctx) => {
+    binanceFuturesCcxtVenue.applyUrls?.(exchange, country, ctx)
+    if (FROM_US) exchange.urls['api'] = exchange.urls['test']
+  },
+}
 
 const MOVED: Array<Moved> = [
   {
     name: 'okx',
     pair: 'ETH-USDT',
     ours: () =>
-      createOkxMarketConnectorPlugin(okxMarketConnectorManifest, { storage }),
+      createOkxMarketConnectorPlugin(okxMarketConnectorManifest, FRESH),
     ccxt: () => createOkxOnCcxt(okxOnCcxt),
   },
   {
     name: 'okx-futures',
     pair: 'ETH-USDT-USDT',
     ours: () =>
-      createOkxFuturesMarketConnectorPlugin(okxFuturesMarketConnectorManifest, {
-        storage,
-      }),
+      createOkxFuturesMarketConnectorPlugin(
+        okxFuturesMarketConnectorManifest,
+        FRESH,
+      ),
     ccxt: () => createOkxFuturesOnCcxt(okxFuturesOnCcxt),
+  },
+  {
+    name: 'binance',
+    pair: 'ETH-USDT',
+    ours: () =>
+      createBinanceMarketConnectorPlugin(
+        binanceMarketConnectorManifest,
+        TO_BINANCE,
+      ),
+    ccxt: () => createCcxtConnectorPlugin(binanceVenue, binanceOnCcxt),
+  },
+  {
+    name: 'binance-futures',
+    pair: 'ETH-USDT-USDT',
+    ours: () =>
+      createBinanceFuturesMarketConnectorPlugin(
+        binanceFuturesMarketConnectorManifest,
+        TO_BINANCE,
+      ),
+    ccxt: () =>
+      createCcxtFuturesConnectorPlugin(
+        binanceFuturesVenue,
+        binanceFuturesOnCcxt,
+      ),
   },
 ]
 
