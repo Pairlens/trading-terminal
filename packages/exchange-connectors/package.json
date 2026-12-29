@@ -1,6 +1,6 @@
 {
   "name": "@pairlens/fast-exchange-connectors",
-  "description": "One way to talk to every exchange: live prices, order books, trades and candles, with one small file per exchange.",
+  "description": "One way to talk to every exchange: live prices, order books, candles, accounts and orders, with one small file per exchange.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -24,6 +24,10 @@
     "./core/wake": "./src/core/wake.ts",
     "./core/limiter": "./src/core/limiter.ts",
     "./core/candle-buffer": "./src/core/candle-buffer.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.5.1",
+    "@noble/hashes": "^2.5.1"
   },
   "devDependencies": {
     "typescript": "^7.1.2"

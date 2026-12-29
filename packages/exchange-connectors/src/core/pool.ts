@@ -27,8 +27,11 @@ const READY_TIMEOUT_MS = 10_000
 export type LineState =
   /** Connected, and the topic has been asked for. */
   | { is: 'asked' }
-  /** No connection. The next try is after this long. */
-  | { is: 'waiting'; retryInMs: number; error: unknown }
+  /**
+   * No connection. The next try is after this long, and `since` is when the
+   * last word came in on the old one. 0 when there never was one.
+   */
+  | { is: 'waiting'; retryInMs: number; error: unknown; since: number }
 
 export type Listener = {
   hear: (news: Exclude<News, string | { lost: string }>) => void
@@ -199,6 +202,7 @@ export class TopicPool {
               is: 'waiting',
               retryInMs,
               error: wire.lastError,
+              since: wire.session.heardAt,
             }),
           )
         },

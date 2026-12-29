@@ -1,6 +1,6 @@
 # Adding an exchange
 
-An exchange is one file in `src/exchanges/`. It describes the exchange and does nothing: no connection, no timer, no memory. The core does all of that, for every exchange in the same way. `src/format.ts` is the whole of what a file can say, and `src/exchanges/hyperliquid.ts` is a complete one to read next to this page.
+An exchange is one file in `src/exchanges/`, with a second one for accounts and orders. It describes the exchange and does nothing: no connection, no timer, no memory. The core does all of that, for every exchange in the same way. `src/format.ts` is the whole of what a file can say, and `src/exchanges/hyperliquid.ts` is a complete one to read next to this page.
 
 If you catch yourself keeping something in a variable of your file, stop. Either the core does it already, or the format is missing something, and then the format is what should grow.
 
@@ -82,11 +82,36 @@ Books go wrong quietly: a change gets lost, and from then on everybody looks at 
 
 When a number is missing, the core asks for the book again and keeps the last good one on screen until it has it.
 
-## 5. Things you do not have to do
+## 5. Accounts and orders
 
-Turn contracts into coins: give the market a `contractSize`. Sort anything. Drop what came twice. Fill quiet minutes: set `writesQuiet` when the exchange's own history has them. Reconnect. Count requests.
+This is the part where a mistake costs somebody money, so the core reads and checks an order before your file sees it. `place` gets an `OrderOut`: the market is found, the size is counted the way the exchange counts it, prices and sizes are text in steps the exchange takes. Write down what is there. When something seems to be missing, never fill it in: the core refuses, or the format grows.
 
-## 6. Test it on what the exchange really said
+| The exchange                                         | You write                                               |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| has keys made of other parts than a key and a secret | `keyFields`, and `keyTrouble` for one that looks wrong  |
+| says what a key may do                               | `checkKey`, which reads a sentence when it cannot trade |
+| takes our order id only in a form of its own         | `ownId`. The same id has to give the same answer        |
+| has no market orders, only limits that fill at once  | `worstPrice`, and the core works the price out          |
+| takes a size in money for some orders                | `takesMoney`                                            |
+| only takes a stop that closes something              | `triggersClose`                                         |
+| takes a stop and a target along with the order       | `takesExits`, and `butNot` when it refuses only those   |
+| tells of an order without the price it filled at     | `fills`                                                 |
+| needs several answers to say how much money there is | several `asks` in `balances`                            |
+
+`sign` puts the signature on a request that has `signed: true`. It gets a time that is never the same twice, so it does for a number that may be used once.
+
+Four rules, for every exchange:
+
+- **Nothing of ours goes into an order.** No broker code, no referral, no fee. If the exchange has a field for it, a test says that it is empty.
+- **A no is a no in the exchange's own words.** People can do something with "Insufficient margin" and nothing with "error 3".
+- **An empty answer means that there is nothing.** When you cannot tell, throw.
+- **Test the signature against the exchange's own library**, run apart from ours, on orders of every kind. A signature that is almost right is refused, and one over the wrong words is worse.
+
+## 6. Things you do not have to do
+
+Turn contracts into coins: give the market a `contractSize`. Sort anything. Drop what came twice. Fill quiet minutes: set `writesQuiet` when the exchange's own history has them. Reconnect. Count requests. Look for an order whose answer got lost. Say that the account's messages stopped, or came back.
+
+## 7. Test it on what the exchange really said
 
 Record a minute of real frames into `src/__tests__/frames/`, without anything that names an account. Then test two things.
 

@@ -133,6 +133,16 @@ describe('what it lists', () => {
     expect(net.asked).toHaveLength(1)
   })
 
+  it('may still be on its way out of a storage', async () => {
+    const kept = { list: [market('OLD')], at: Date.now() }
+    const { net, exchange } = start({}, { markets: wait(5).then(() => kept) })
+    expect((await exchange.market({ ...name, base: 'OLD' })).id).toBe('OLDUSD')
+    expect(await exchange.markets()).toHaveLength(1)
+    expect(net.asked).toHaveLength(0)
+    const none = start({}, { markets: Promise.reject(new Error('locked')) })
+    expect((await none.exchange.market(name)).id).toBe('AUSD')
+  })
+
   it('is asked for again when a new coin is not in an old list', async () => {
     const at = Date.now() - 120_000
     const saved: Array<number> = []

@@ -138,3 +138,119 @@ export type Timeframe =
 
 /** One value for a stream: all of it, or what changed since the last one. */
 export type CandleNews = { whole: boolean; candles: Array<Candle> }
+
+// Accounts and orders
+
+/** What a key consists of, under the names the exchange's file gives them. */
+export type Key = Readonly<Record<string, string>>
+
+/**
+ * How much, and of what. One of the three, because the same number means a
+ * different order in each: 1,000 DOGE and 1,000 contracts of 1,000 DOGE.
+ */
+export type OrderSize =
+  | { coins: string }
+  | { contracts: string }
+  /** In the quote currency. Only where an exchange takes it that way. */
+  | { money: string }
+
+export type TriggerKind = 'stop' | 'target'
+
+/** An order that closes what another one opened, once its price is reached. */
+export type Exits = { stop?: string; target?: string }
+
+/**
+ * An order. Prices and sizes are text, and what is written is what leaves: one
+ * that the exchange does not take as it stands is refused, never rounded.
+ */
+export type Order = {
+  /** Yours, and another one for every order. An answer that got lost is found by it. */
+  id: string
+  /** Has to be what the account is. */
+  mode: 'live' | 'paper'
+  market: Market | { base: string; quote: string; settle?: string }
+  side: Side
+  size: OrderSize
+  /** Waits until the market gets there. */
+  trigger?: { price: string; kind: TriggerKind }
+  /** Go along with it, and are placed by the exchange once it has filled. */
+  exits?: Exits
+  /** May only make a position smaller. */
+  reduceOnly?: boolean
+} & (
+  | {
+      type: 'limit'
+      price: string
+      /** Is refused when it would trade right away. */
+      postOnly?: boolean
+    }
+  | {
+      type: 'market'
+      /** The worst price it may fill at, where that has to be said. */
+      worstPrice?: string
+    }
+)
+
+export type OrderState =
+  /** Waits in the book, or for its trigger. */
+  | 'open'
+  | 'filled'
+  /** Over, by whoever's doing. Part of it may have filled. */
+  | 'cancelled'
+  /** The exchange never took it. */
+  | 'refused'
+
+/** An order as the exchange has it. Sizes are in the asset itself. */
+export type AccountOrder = {
+  /** The exchange's number for it. */
+  id: string
+  /** Yours, the way this exchange writes it. */
+  ownId: string | null
+  market: Market
+  side: Side
+  type: 'market' | 'limit'
+  /** Null for one that takes any price. */
+  price: string | null
+  trigger: { price: string; kind: TriggerKind } | null
+  reduceOnly: boolean
+  /** Closes whatever the position is by then. Its size may be 0. */
+  wholePosition: boolean
+  size: string
+  filled: string
+  /** What it filled at. Null while nothing has, or while that is not known. */
+  averagePrice: string | null
+  /** Less than zero is money back. */
+  fee: { amount: string; currency: string } | null
+  state: OrderState
+  /** The exchange's own word for why it is over. */
+  why: string | null
+  createdAt: number
+  updatedAt: number
+}
+
+export type Balance = {
+  currency: string
+  total: string
+  /** What can be used for something new. */
+  available: string
+}
+
+export type Position = {
+  market: Market
+  side: 'long' | 'short'
+  /** In the asset itself, always above zero. */
+  size: number
+  entry: number | null
+  mark: number | null
+  liquidation: number | null
+  leverage: number | null
+  /** Has money of its own set aside, instead of all that the account has. */
+  isolated: boolean
+  /** Not cashed in yet, in the currency it is settled in. */
+  profit: number | null
+  worth: number | null
+  margin: number | null
+  maintenance: number | null
+}
+
+export type Leverage = { times: number; isolated: boolean }

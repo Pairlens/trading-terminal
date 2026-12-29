@@ -8,7 +8,7 @@
 import { ExchangeError } from '../errors'
 import { readJson } from './json'
 import { createRequestLimiter } from './limiter'
-import type { Ask, ExchangeFile, Where } from '../format'
+import type { Ask, ExchangeFile, Signature, Where } from '../format'
 import type { Network } from '../network'
 import type { TroubleKind } from '../errors'
 
@@ -16,7 +16,9 @@ const TIMEOUT_MS = 15_000
 /** How long to stay away after a "too many requests" that did not say. */
 const COOL_OFF_MS = 10_000
 
-export type Asker = <T>(ask: Ask<T>) => Promise<T>
+export type Signer = (ask: Ask<unknown>) => Promise<Signature>
+
+export type Asker = <T>(ask: Ask<T>, sign?: Signer) => Promise<T>
 
 export type AskerOptions = {
   file: ExchangeFile
@@ -40,12 +42,21 @@ export function createAsker(options: AskerOptions): Asker {
     more?: ConstructorParameters<typeof ExchangeError>[3],
   ) => new ExchangeError(kind, file.id, message, more)
 
+  const home = (): string => {
+    const found = file.rest(where())
+    if (found !== null) return found
+    throw trouble('refused', `${file.name} has no test network`)
+  }
+
   const fetchAnswer = async (
-    url: string,
-    init: RequestInit,
-    weight: number,
+    ask: Ask<unknown>,
+    sign?: Signer,
   ): Promise<unknown> => {
-    await budget.acquire(weight)
+    if (ask.urgent) budget.spend(ask.weight)
+    else await budget.acquire(ask.weight)
+    // Signed now and not before the wait: a signature has a moment in it.
+    const { to, headers, body } = sign ? { ...ask, ...(await sign(ask)) } : ask
+    const url = to.startsWith('/') ? home() + to : to
     const stop = new AbortController()
     const timer = setTimeout(
       () => stop.abort(),
@@ -54,7 +65,12 @@ export function createAsker(options: AskerOptions): Asker {
     let response: Response
     let text: string
     try {
-      response = await network.fetch(url, { ...init, signal: stop.signal })
+      response = await network.fetch(url, {
+        method: ask.method ?? 'GET',
+        headers,
+        body,
+        signal: stop.signal,
+      })
       text = await response.text()
     } catch (cause) {
       throw trouble(
@@ -91,31 +107,24 @@ export function createAsker(options: AskerOptions): Asker {
       (kind === 'busy' ? COOL_OFF_MS : undefined)
     if (kind === 'busy' && retryAfterMs) budget.cooldown(retryAfterMs)
     throw trouble(kind, sentence(file.name, kind), {
-      said: no?.said,
+      said: no?.said ?? wordsIn(answer),
       status: response.status,
       retryAfterMs,
     })
   }
 
-  return async <T>(ask: Ask<T>): Promise<T> => {
-    const method = ask.method ?? 'GET'
-    let url = ask.to
-    if (url.startsWith('/')) {
-      const home = file.rest(where())
-      if (home === null) {
-        throw trouble('refused', `${file.name} has no test network`)
-      }
-      url = home + url
-    }
-    const key = `${method} ${url} ${ask.body ?? ''}`
-    let answer = underway.get(key)
+  return async <T>(ask: Ask<T>, sign?: Signer): Promise<T> => {
+    // The answer depends on where somebody is, so a new country asks anew.
+    const from = ask.to.startsWith('/') ? home() : ''
+    const key = `${ask.method} ${from}${ask.to} ${ask.body ?? ''}`
+    // What is signed is never shared: two orders alike are two orders.
+    let answer = sign ? undefined : underway.get(key)
     if (!answer) {
-      answer = fetchAnswer(
-        url,
-        { method, headers: ask.headers, body: ask.body },
-        ask.weight ?? 1,
-      ).finally(() => underway.delete(key))
-      underway.set(key, answer)
+      answer = fetchAnswer(ask, sign)
+      if (!sign) {
+        answer = answer.finally(() => underway.delete(key))
+        underway.set(key, answer)
+      }
     }
     const said = await answer
     try {
@@ -129,6 +138,15 @@ export function createAsker(options: AskerOptions): Asker {
       )
     }
   }
+}
+
+/** A short answer that is not data is what the exchange has to say. */
+function wordsIn(answer: unknown): string | undefined {
+  if (typeof answer !== 'string') return undefined
+  const words = answer.trim()
+  return words && words.length < 200 && !words.startsWith('<')
+    ? words
+    : undefined
 }
 
 function kindOf(status: number): TroubleKind {

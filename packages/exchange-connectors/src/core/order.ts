@@ -1,0 +1,223 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: MIT
+/**
+ * Reads an order before it goes anywhere. Whatever is missing, unclear or not
+ * what the exchange takes is a refusal with a sentence. Nothing is filled in
+ * and nothing is rounded: an order that is almost right is another order.
+ */
+
+import {
+  compare,
+  decimal,
+  divide,
+  fitPrice,
+  isMultiple,
+  isPrice,
+  minus,
+  multiply,
+  plus,
+  readDecimal,
+  writeDecimal,
+} from './decimal'
+import type { AccountFile, OrderOut } from '../format'
+import type { Book, Market, Order, Side } from '../types'
+import type { Decimal } from './decimal'
+
+const ZERO = decimal(0)
+const ONE = decimal(1)
+
+const KNOWN = new Set([
+  'id',
+  'mode',
+  'market',
+  'side',
+  'type',
+  'size',
+  'price',
+  'worstPrice',
+  'postOnly',
+  'reduceOnly',
+  'trigger',
+  'exits',
+])
+
+export class UnclearOrder extends Error {}
+
+const no = (why: string): never => {
+  throw new UnclearOrder(why)
+}
+
+function above0(text: unknown, what: string): Decimal {
+  const read = typeof text === 'string' ? readDecimal(text) : null
+  if (!read || compare(read, ZERO) <= 0) {
+    return no(`${what} has to be a number above zero, as text`)
+  }
+  return read
+}
+
+function priceOf(text: unknown, what: string, market: Market): string {
+  const price = above0(text, what)
+  if (!isPrice(price, market.price)) {
+    const near = writeDecimal(fitPrice(price, market.price, 'near'))
+    no(`${what} of ${text} does not fit ${market.id}, ${near} would`)
+  }
+  return writeDecimal(price)
+}
+
+function sizeOf(
+  size: Order['size'],
+  market: Market,
+): { size: string; isMoney: boolean } {
+  const units = Object.keys(size ?? {})
+  if (units.length !== 1) no('An order says its size in one unit')
+  if ('money' in size) {
+    return {
+      size: writeDecimal(above0(size.money, 'The size')),
+      isMoney: true,
+    }
+  }
+  const step = decimal(market.size.step)
+  const per = decimal(market.contractSize)
+  const inCoins = 'coins' in size
+  if (!inCoins && !('contracts' in size)) no(`No size comes in ${units[0]}`)
+  const asked = above0(inCoins ? size.coins : size.contracts, 'The size')
+  const smallest = inCoins ? multiply(step, per) : step
+  if (!isMultiple(asked, smallest)) {
+    no(
+      `${market.id} takes sizes in steps of ${writeDecimal(smallest)}, and ${writeDecimal(asked)} is none`,
+    )
+  }
+  return {
+    size: writeDecimal(inCoins ? divide(asked, per) : asked),
+    isMoney: false,
+  }
+}
+
+/** So much worse than this price, for whoever is on this side. */
+export function worse(
+  price: Decimal,
+  side: Side,
+  share: number,
+  market: Market,
+): string {
+  const by = decimal(share)
+  const times = side === 'buy' ? plus(ONE, by) : minus(ONE, by)
+  return writeDecimal(fitPrice(multiply(price, times), market.price, 'near'))
+}
+
+const other = (side: Side): Side => (side === 'buy' ? 'sell' : 'buy')
+
+/** What is missing from it is the worst price of a market order. */
+export function readOrder(
+  order: Order,
+  market: Market,
+  account: { mode: Order['mode']; name: string; file: AccountFile },
+): OrderOut {
+  const { file, mode, name } = account
+  for (const field of Object.keys(order)) {
+    if (!KNOWN.has(field)) no(`An order has no field called ${field}`)
+  }
+  if (typeof order.id !== 'string' || order.id === '') {
+    no('An order needs an id of its own')
+  }
+  if (order.mode !== mode) {
+    no(
+      order.mode === 'live' || order.mode === 'paper'
+        ? `This order is for a ${order.mode} account, and this account is ${mode}`
+        : 'An order says whether it is live or paper',
+    )
+  }
+  if (order.side !== 'buy' && order.side !== 'sell') {
+    no('An order buys or sells')
+  }
+  const { side, type, trigger, exits, reduceOnly = false } = order
+  const out: OrderOut = {
+    id: file.ownId(order.id),
+    market,
+    side,
+    type,
+    ...sizeOf(order.size, market),
+    price: null,
+    postOnly: false,
+    reduceOnly,
+    trigger: null,
+    exits: [],
+  }
+  if (out.isMoney && !file.takesMoney?.(side, type)) {
+    no(`${name} takes no size in money for this order`)
+  }
+
+  if (type === 'limit') {
+    if ('worstPrice' in order) no('Only a market order has a worst price')
+    out.price = priceOf(order.price, 'A limit price', market)
+    out.postOnly = order.postOnly ?? false
+  } else if (type === 'market') {
+    if ('price' in order || 'postOnly' in order) {
+      no('A market order has no price of its own')
+    }
+    if (order.worstPrice !== undefined) {
+      if (!file.worstPrice) no(`${name} takes no worst price`)
+      out.price = priceOf(order.worstPrice, 'A worst price', market)
+    }
+  } else no('An order is a market or a limit order')
+
+  if (trigger) {
+    if (trigger.kind !== 'stop' && trigger.kind !== 'target') {
+      no('A trigger is a stop or a target')
+    }
+    if (file.triggersClose && !reduceOnly) {
+      no(
+        `${name} only takes a stop or a target that closes a position. Make it reduce-only`,
+      )
+    }
+    if (out.postOnly) no('An order that waits for a trigger is not post only')
+    out.trigger = {
+      kind: trigger.kind,
+      price: priceOf(trigger.price, 'A trigger price', market),
+    }
+    if (type === 'market' && out.price === null && file.worstPrice) {
+      const at = decimal(out.trigger.price)
+      out.price = worse(at, side, file.worstPrice.trigger, market)
+    }
+  }
+
+  if (exits) {
+    if (trigger || reduceOnly) {
+      no('A stop and a target go along with an order that opens')
+    }
+    if (!file.takesExits?.(type)) {
+      no(`${name} takes no stop or target along with this order`)
+    }
+    for (const kind of ['target', 'stop'] as const) {
+      const at = exits[kind]
+      if (at === undefined) continue
+      const price = priceOf(at, `A ${kind}`, market)
+      out.exits.push({
+        kind,
+        trigger: price,
+        price: file.worstPrice
+          ? worse(decimal(price), other(side), file.worstPrice.trigger, market)
+          : null,
+      })
+    }
+    if (out.exits.length === 0) no('Neither a stop nor a target was given')
+  }
+  return out
+}
+
+/** The worst price for a market order, from the book as it is now. */
+export function worstFromBook(
+  book: Book,
+  side: Side,
+  share: number,
+  market: Market,
+): string {
+  const bid = book.bids.at(0)?.[0]
+  const ask = book.asks.at(0)?.[0]
+  if (side === 'buy' ? ask === undefined : bid === undefined) {
+    no(`Nobody ${side === 'buy' ? 'sells' : 'buys'} ${market.id} right now`)
+  }
+  const best = decimal(bid ?? ask ?? 0)
+  const middle = divide(plus(best, decimal(ask ?? bid ?? 0)), decimal(2))
+  return worse(middle, side, share, market)
+}

@@ -1,8 +1,8 @@
 # Fast Exchange Connectors
 
-One way to talk to every exchange: live prices, order books, trades and candles, in the browser, on a server and in a desktop app. No dependencies.
+One way to talk to every exchange: live prices, order books, trades, candles, accounts and orders, in the browser, on a server and in a desktop app. Its one dependency is [noble](https://paulmillr.com/noble/), for signatures.
 
-Early days. **Hyperliquid** works, OKX is next, and orders follow after prices. It is what [Pairlens](https://pairlens.finance) is moving to, one exchange at a time, and it gets a repository and an npm package of its own once a few more run on it.
+Early days. **Hyperliquid** works, from its prices to its orders, and OKX is next. It is what [Pairlens](https://pairlens.finance) is moving to, one exchange at a time, and it gets a repository and an npm package of its own once a few more run on it.
 
 ## A live order book
 
@@ -37,9 +37,36 @@ exchange.watchCandles(
 
 History and stream are joined for you. After a lost connection the missing minutes are fetched and arrive in order.
 
+## An order
+
+```ts
+const practice = createExchange(hyperliquid, { paper: true })
+const account = practice.connect({
+  key: { address: '0x…', privateKey: '0x…' },
+})
+
+const answer = await account.placeOrder({
+  id: 'my-first-order',
+  mode: 'paper',
+  market: { base: 'BTC', quote: 'USDC' },
+  side: 'buy',
+  type: 'limit',
+  price: '50000',
+  size: { coins: '0.001' },
+  exits: { stop: '48000' },
+})
+```
+
+An answer is one of three. `accepted` has the exchange's number for the order. `refused` says why, in the exchange's own words. `unknown` means that the line went dead and the exchange could not be asked afterwards either, so look before you send it again. Before you get that one, the library has already looked for your order by its id.
+
+`watchOrders` tells you what happens to it from then on.
+
 ## What it promises
 
-- **Nothing will be added to your orders.** They are not in here yet. When they are, they carry no broker code, no referral and no fee of ours, and a test reads what leaves for every exchange.
+- **Nothing is added to your orders.** No broker code, no referral and no fee of ours. A test reads what leaves, and compares the signature with the exchange's own library.
+- **An order says everything, or it does not leave.** Paper or live, coins or contracts or money, market or limit. Nothing is guessed and nothing is rounded. `fitPrice` and `fitSize` round for you when you ask them to, before the order.
+- **Prices and sizes are text.** A computer's 0.1 + 0.2 has no place in an order.
+- **Your key stays with you.** It signs, and it is in no message, no error and no address.
 - **Unknown is `null`, never 0.** An exchange that does not say its 24 hour high does not get one made up.
 - **A read that failed throws.** An empty list means that there is nothing, not that nobody answered. Every error has a `kind` you can act on: `busy`, `region`, `unlisted`, `network` and a few more.
 - **Sizes are in coins**, also where an exchange counts in contracts.
@@ -47,7 +74,7 @@ History and stream are joined for you. After a lost connection the missing minut
 
 ## Small on purpose
 
-Connections, books, candles, budgets and repairs are written once, in `src/core`. An exchange is one file that only describes how its messages are spelled. Hyperliquid's is about 320 lines. So a fix in the core is a fix for all of them, and most of the work of adding an exchange is reading its documentation: [Adding an exchange](docs/adding-an-exchange.md).
+Connections, books, candles, budgets and repairs are written once, in `src/core`. An exchange is one file that only describes how its messages are spelled. Hyperliquid's prices are about 330 lines and its accounts 480. So a fix in the core is a fix for all of them, and most of the work of adding an exchange is reading its documentation: [Adding an exchange](docs/adding-an-exchange.md).
 
 ## License
 

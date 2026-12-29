@@ -18,7 +18,14 @@
 
 import { unpackText } from '../core/inflate'
 import { SPAN_MS } from '../format'
-import type { Ask, ExchangeFile, News } from '../format'
+import {
+  accountNews,
+  accountRefusal,
+  hyperliquidAccount,
+  info,
+  isAboutKey,
+} from './hyperliquid-account'
+import type { ExchangeFile, News } from '../format'
 import type { Candle, Level, Market, Ticker, Trade } from '../types'
 
 type HlLevel = { px: string; sz: string }
@@ -74,19 +81,6 @@ type HlMeta = {
 
 const PERP_DECIMALS = 6
 const HOUR_MS = 3_600_000
-
-const info = <T>(
-  body: object,
-  weight: number,
-  read: (answer: any) => T,
-): Ask<T> => ({
-  to: '/info',
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-  weight,
-  read,
-})
 
 const level = ({ px, sz }: HlLevel): Level => [Number(px), Number(sz)]
 const change = ({ p, s }: HlChange): Level => [Number(p), Number(s)]
@@ -208,15 +202,19 @@ export const hyperliquid: ExchangeFile = {
           case 'activeAssetCtx':
             return [{ on: `ctx:${data.coin}`, ticker: ticker(data.ctx) }]
           default:
-            return []
+            return accountNews(channel, data)
         }
       },
     },
   },
 
-  // It answers a question about a coin it does not have with nothing at all.
-  refusal: (status, answer) =>
-    status === 200 && answer === null ? { kind: 'unlisted' } : null,
+  refusal: (status, answer) => {
+    // Its answer to a question about a coin it does not have.
+    if (status === 200 && answer === null) return { kind: 'unlisted' }
+    const said = accountRefusal(answer)
+    if (said === null) return null
+    return { kind: isAboutKey(said) ? 'key' : 'refused', said }
+  },
 
   markets: () => [info({ type: 'meta' }, 20, markets)],
 
@@ -309,12 +307,15 @@ export const hyperliquid: ExchangeFile = {
         )
       },
     ),
-  pastFundings: ({ id }, limit) =>
-    info(
+  pastFundingsPerAsk: 500,
+  pastFundings: ({ id }, { limit, before }) => {
+    const end = before === null ? Date.now() : before - 1
+    return info(
       {
         type: 'fundingHistory',
         coin: id,
-        startTime: Date.now() - limit * HOUR_MS,
+        startTime: end - limit * HOUR_MS,
+        endTime: end,
       },
       20 + Math.ceil(limit / 20),
       (answer: Array<{ fundingRate: string; time: number }>) =>
@@ -322,5 +323,8 @@ export const hyperliquid: ExchangeFile = {
           rate: Number(fundingRate),
           ts: time,
         })),
-    ),
+    )
+  },
+
+  account: hyperliquidAccount,
 }

@@ -31,8 +31,11 @@ export type StreamState =
   /** Asked for, and nothing has come yet. */
   | { is: 'starting' }
   | { is: 'live' }
-  /** The connection is gone, and the next try is after this long. */
-  | { is: 'waiting'; retryInMs: number; error: unknown }
+  /**
+   * The connection is gone, and the next try is after this long. `since` is
+   * when it was last heard, and 0 when it never was.
+   */
+  | { is: 'waiting'; retryInMs: number; error: unknown; since: number }
   /** The exchange will not send this. It is not asked again. */
   | { is: 'refused'; error: ExchangeError }
 
