@@ -48,11 +48,8 @@ import type { PlacementFrame } from './drawing-placement'
 import type { ChartBar } from '@pairlens/fast-financial-charts/types'
 import type { CSSProperties, RefObject } from 'react'
 import { useChartConfig } from '@/lib/chart-terminal-context'
+import { useChartText } from '@/hooks/use-chart-text'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
-import {
-  formatChartPrice,
-  formatPredictionChartPrice,
-} from '@/lib/format-price'
 import { shortMoment } from '@/lib/format-time'
 
 export type ChartInspectorProps = {
@@ -84,7 +81,7 @@ export const ChartInspector = memo(function ChartInspector({
   const { chartRef, chartTimeframe, crosshairMode } = useChartConfig()
   const { focusedPair, focusedVenue } = useMobileFocus()
   // Low-churn reads only (focus + the directory pin), as in `MobileChart`.
-  const prediction = useIsPredictionPair(focusedPair, focusedVenue)
+  const text = useChartText(useIsPredictionPair(focusedPair, focusedVenue))
 
   const touch = useSyncExternalStore(store.subscribe, store.read, store.read)
   const rect = useFrameRect(frameRef)
@@ -182,7 +179,7 @@ export const ChartInspector = memo(function ChartInspector({
   const cursor = inspectPoint(touch, frame, snapY)
   const barX = (ts == null ? null : chart?.timeToCoordinate(ts)) ?? cursor.x
   const price = chart?.coordinateToPrice(cursor.y) ?? null
-  const formatValue = prediction ? formatPredictionChartPrice : formatChartPrice
+  const formatValue = text.value
   const move = bar ? barMove(bar) : null
   const stamp = (at: number) =>
     showsClock(chartTimeframe)

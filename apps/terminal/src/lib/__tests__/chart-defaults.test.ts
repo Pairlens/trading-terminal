@@ -21,6 +21,7 @@ import {
   chartBucketMs,
   classScopedChartKey,
   defaultChartTypeForAssetClass,
+  defaultChartValueFor,
   defaultCompareModeForAssetClass,
   fillPredictionBars,
   primaryAssetClass,
@@ -193,6 +194,23 @@ describe('fillPredictionBars', () => {
   })
 })
 
+describe('price or market cap', () => {
+  test('only a memecoin opens in market cap', () => {
+    expect(defaultChartValueFor('memecoin')).toBe('marketCap')
+    for (const cls of ['crypto-spot', 'crypto-perp', 'dex', 'stocks'] as const)
+      expect(defaultChartValueFor(cls)).toBe('price')
+  })
+
+  test('a memecoin remembers it apart from the other tokens of its venue', () => {
+    expect(classScopedChartKey('terminal.chartValue', 'memecoin')).toBe(
+      'terminal.chartValue.memecoin',
+    )
+    expect(classScopedChartKey('terminal.chartValue', 'dex', 'pane-2')).toBe(
+      'terminal.chartValue.dex::pane-2',
+    )
+  })
+})
+
 // ── Wiring invariants (see the file header) ──────────────────────────
 
 const hookSource = readFileSync(
@@ -211,6 +229,12 @@ describe('use-chart-terminal-state wiring', () => {
     // The old unscoped keys are gone rather than shimmed (greenfield rules).
     expect(hookSource).not.toContain("scopedKey('terminal.chartType')")
     expect(hookSource).not.toContain("scopedKey('terminal.compareMode')")
+  })
+
+  test('no market cap on one axis of prices, where only one pair has it', () => {
+    expect(hookSource).toContain(
+      "chartSeries.length > 1 && compareScaleMode === 'price'\n      ? null\n      : knownCapScale",
+    )
   })
 
   test('the defaults come from the shared helpers, not inline literals', () => {

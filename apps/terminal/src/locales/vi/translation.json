@@ -1723,7 +1723,14 @@
       "exit": "Thoát phát lại"
     },
     "fullscreenTitle": "Biểu đồ toàn màn hình",
-    "fullscreenHint": "Biểu đồ đang ở chế độ toàn màn hình. Nhấn Escape để thoát."
+    "fullscreenHint": "Biểu đồ đang ở chế độ toàn màn hình. Nhấn Escape để thoát.",
+    "value": {
+      "label": "Giá hoặc vốn hóa",
+      "price": "Giá",
+      "marketCap": "Vốn hóa",
+      "short": "Vốn hóa",
+      "hint": "Giá nhân với nguồn cung hôm nay. Càng về trước thì chỉ là ước tính, vì nguồn cung có thể đã thay đổi từ đó đến nay."
+    }
   },
   "botsPage": {
     "loading": "Đang tải bot…",

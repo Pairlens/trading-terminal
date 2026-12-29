@@ -1723,7 +1723,14 @@
       "exit": "Keluar dari replay"
     },
     "fullscreenTitle": "Grafik layar penuh",
-    "fullscreenHint": "Grafik dalam mode layar penuh. Tekan Escape untuk keluar."
+    "fullscreenHint": "Grafik dalam mode layar penuh. Tekan Escape untuk keluar.",
+    "value": {
+      "label": "Harga atau kapitalisasi pasar",
+      "price": "Harga",
+      "marketCap": "Kapitalisasi pasar",
+      "short": "Kap.",
+      "hint": "Harga dikali suplai hari ini. Untuk masa yang lebih lama ini perkiraan, karena suplainya mungkin sudah berubah sejak itu."
+    }
   },
   "botsPage": {
     "loading": "Memuat bot…",

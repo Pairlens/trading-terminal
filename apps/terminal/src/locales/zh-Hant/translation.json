@@ -1723,7 +1723,14 @@
       "exit": "結束回放"
     },
     "fullscreenTitle": "全螢幕圖表",
-    "fullscreenHint": "圖表處於全螢幕模式。按 Escape 退出。"
+    "fullscreenHint": "圖表處於全螢幕模式。按 Escape 退出。",
+    "value": {
+      "label": "價格或市值",
+      "price": "價格",
+      "marketCap": "市值",
+      "short": "市值",
+      "hint": "價格乘以今天的供應量。越往前越只是估算，因為供應量可能已經改變。"
+    }
   },
   "botsPage": {
     "loading": "正在載入機器人…",

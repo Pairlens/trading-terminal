@@ -158,9 +158,12 @@ export function ChartTypeMenu() {
       }}
     >
       <Tooltip>
-        <TooltipTrigger render={<MenubarTrigger className={PICK} />}>
+        <TooltipTrigger
+          aria-label={t(activeChartOption.labelKey)}
+          render={<MenubarTrigger className={PICK} />}
+        >
           <activeChartOption.icon className="size-4" />
-          <span className="max-w-32 truncate @max-[560px]/pane:hidden">
+          <span className="max-w-32 truncate @max-[860px]/pane:hidden">
             {t(activeChartOption.labelKey)}
           </span>
         </TooltipTrigger>

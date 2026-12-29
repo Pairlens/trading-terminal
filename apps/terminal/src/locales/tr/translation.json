@@ -1723,7 +1723,14 @@
       "exit": "Tekrardan çık"
     },
     "fullscreenTitle": "Tam ekran grafik",
-    "fullscreenHint": "Grafik tam ekran modunda. Çıkmak için Escape tuşuna basın."
+    "fullscreenHint": "Grafik tam ekran modunda. Çıkmak için Escape tuşuna basın.",
+    "value": {
+      "label": "Fiyat veya piyasa değeri",
+      "price": "Fiyat",
+      "marketCap": "Piyasa değeri",
+      "short": "P. değeri",
+      "hint": "Fiyat çarpı bugünkü arz. Geriye gittikçe bu bir tahmindir, çünkü arz o zamandan beri değişmiş olabilir."
+    }
   },
   "botsPage": {
     "loading": "Botlar yükleniyor…",

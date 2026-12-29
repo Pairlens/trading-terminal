@@ -21,6 +21,7 @@ import type {
   ChartType,
   CompareMode,
 } from '@pairlens/fast-financial-charts/types'
+import type { ChartValue } from '@/lib/market-cap/cap-scale'
 
 /**
  * The class a chart falls back to when nothing has declared one yet — the
@@ -75,17 +76,32 @@ export function defaultCompareModeForAssetClass(
   return assetClass === 'prediction' ? 'dual-axis' : 'indexed'
 }
 
+/** What decides price or market cap: a memecoin is not read like a pool. */
+export type ChartValueClass = AssetClass | 'memecoin'
+
+/**
+ * Price or market cap, before anybody chose.
+ *
+ * A memecoin is known by its size. Its price is a row of zeros that says
+ * nothing about the coin beside it, and every list here already leads with the
+ * market cap, so its chart does too.
+ */
+export function defaultChartValueFor(cls: ChartValueClass): ChartValue {
+  return cls === 'memecoin' ? 'marketCap' : 'price'
+}
+
 /**
  * Per-class storage key for a chart preference.
  *
- * Chart type and compare mode are the two settings whose right answer depends
- * on what is being charted, so they persist per class: candles on BTC and a
- * step line on an election outcome, at the same time, without either one
- * overwriting the other. Panes append their own scope on top, as before.
+ * Chart type, compare mode and price or market cap are the settings whose right
+ * answer depends on what is being charted, so they persist per class: candles
+ * on BTC and a step line on an election outcome, at the same time, without
+ * either one overwriting the other. Panes append their own scope on top, as
+ * before.
  */
 export function classScopedChartKey(
   base: string,
-  assetClass: AssetClass,
+  assetClass: ChartValueClass,
   scope?: string,
 ): string {
   const classed = `${base}.${assetClass}`

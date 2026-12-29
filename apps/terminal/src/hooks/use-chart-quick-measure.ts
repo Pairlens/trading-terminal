@@ -32,11 +32,11 @@ import type {
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
 import type { QuickMeasurePoint } from '@/lib/chart-quick-measure'
+import type { ChartText } from '@/lib/market-cap/chart-text'
 
 import { track } from '@/lib/analytics-events'
 import {
   computeQuickMeasureStats,
-  formatQuickMeasureDelta,
   formatQuickMeasureDuration,
   formatQuickMeasurePercent,
   paintQuickMeasure,
@@ -55,7 +55,8 @@ type UseChartQuickMeasureOptions = {
   /** Crosshair magnet on: both ends snap to the nearest OHLC value. */
   magnet: boolean
   timeframe: Timeframe
-  predictionPrices: boolean
+  /** How the chart writes how far a price has moved. */
+  move: ChartText['move']
 }
 
 type Gesture = {
@@ -98,7 +99,7 @@ export function useChartQuickMeasure({
   enabled,
   magnet,
   timeframe,
-  predictionPrices,
+  move,
 }: UseChartQuickMeasureOptions): void {
   const { t, i18n } = useTranslation()
 
@@ -108,7 +109,7 @@ export function useChartQuickMeasure({
     enabled,
     magnet,
     timeframe,
-    predictionPrices,
+    move,
     t,
     locale: i18n.language,
   })
@@ -116,7 +117,7 @@ export function useChartQuickMeasure({
     enabled,
     magnet,
     timeframe,
-    predictionPrices,
+    move,
     t,
     locale: i18n.language,
   }
@@ -191,11 +192,7 @@ export function useChartQuickMeasure({
         context.bars,
         TIMEFRAME_TO_MS[options.timeframe],
       )
-      const delta = formatQuickMeasureDelta(
-        stats.priceDelta,
-        anchor.price,
-        options.predictionPrices,
-      )
+      const delta = options.move(stats.priceDelta, anchor.price)
       const percent = formatQuickMeasurePercent(stats.percentChange)
       const barsLabel = options.t('chart.quickMeasure.bars', {
         count: stats.bars,

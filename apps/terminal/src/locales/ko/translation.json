@@ -1723,7 +1723,14 @@
       "exit": "리플레이 종료"
     },
     "fullscreenTitle": "전체 화면 차트",
-    "fullscreenHint": "차트가 전체 화면입니다. Esc 키를 누르면 종료됩니다."
+    "fullscreenHint": "차트가 전체 화면입니다. Esc 키를 누르면 종료됩니다.",
+    "value": {
+      "label": "가격 또는 시가총액",
+      "price": "가격",
+      "marketCap": "시가총액",
+      "short": "시총",
+      "hint": "가격에 오늘의 공급량을 곱한 값입니다. 과거 값은 그 사이 공급량이 달라졌을 수 있어 추정치입니다."
+    }
   },
   "botsPage": {
     "loading": "봇 불러오는 중…",

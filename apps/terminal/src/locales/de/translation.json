@@ -1723,7 +1723,14 @@
       "exit": "Replay beenden"
     },
     "fullscreenTitle": "Vollbild-Chart",
-    "fullscreenHint": "Chart im Vollbild. Escape drücken zum Verlassen."
+    "fullscreenHint": "Chart im Vollbild. Escape drücken zum Verlassen.",
+    "value": {
+      "label": "Preis oder Marktkapitalisierung",
+      "price": "Preis",
+      "marketCap": "Marktkapitalisierung",
+      "short": "Marktkap.",
+      "hint": "Preis mal heutige Umlaufmenge. Weiter zurück ist es eine Schätzung, weil sich die Menge seitdem geändert haben kann."
+    }
   },
   "botsPage": {
     "loading": "Bots werden geladen…",

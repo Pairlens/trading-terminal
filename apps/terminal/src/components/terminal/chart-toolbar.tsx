@@ -58,6 +58,7 @@ import {
 } from '@/lib/chart-timeframes'
 import { ChartSymbolChip } from '@/components/terminal/chart-symbol-chip'
 import { ChartTypeMenu } from '@/components/terminal/chart-type-menu'
+import { ChartValueSwitch } from '@/components/terminal/chart-value-switch'
 import { ChartExportDataDialog } from '@/components/terminal/chart-export-data-dialog'
 import { ShortcutHint } from '@/components/shortcut-hints'
 import {
@@ -363,6 +364,8 @@ export function ChartToolbar() {
       </Tooltip>
 
       <span className="flex-1" />
+
+      <ChartValueSwitch />
 
       {/* How the chart is drawn, and ways to take it with you. Icons only:
           each is set once and left alone. */}

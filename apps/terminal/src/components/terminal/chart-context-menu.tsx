@@ -15,6 +15,8 @@ import type { ChartContextMenuPayload } from '@pairlens/fast-financial-charts/ty
 
 type ChartContextMenuProps = {
   state: (ChartContextMenuPayload & { clientX: number; clientY: number }) | null
+  /** The way the chart writes a price that stands on its own. */
+  price: (value: number) => string
   onClose: () => void
   onAddIndicator: () => void
   onAddAlert: (price: number) => void
@@ -30,6 +32,7 @@ type ChartContextMenuProps = {
 
 export function ChartContextMenu({
   state,
+  price,
   onClose,
   onAddIndicator,
   onAddAlert,
@@ -78,7 +81,7 @@ export function ChartContextMenu({
           height: 1,
         }}
       />
-      <ContextMenuContent className="w-52">
+      <ContextMenuContent className="w-auto max-w-80 min-w-52">
         <ContextMenuItem
           onClick={() => {
             onAddIndicator()
@@ -99,9 +102,7 @@ export function ChartContextMenu({
             }}
           >
             {t('chart.contextMenu.horizontalLineAt', {
-              price: nearestPrice.toLocaleString(undefined, {
-                maximumFractionDigits: 2,
-              }),
+              price: price(nearestPrice),
             })}
             <ContextMenuShortcut>⌥H</ContextMenuShortcut>
           </ContextMenuItem>
@@ -155,9 +156,7 @@ export function ChartContextMenu({
             }}
           >
             {t('chart.contextMenu.addAlertAt', {
-              price: nearestPrice.toLocaleString(undefined, {
-                maximumFractionDigits: 2,
-              }),
+              price: price(nearestPrice),
             })}
           </ContextMenuItem>
         )}

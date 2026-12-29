@@ -17,8 +17,9 @@ import { fetchTopCoinsWithFallback } from '@/lib/public-market-data'
  * works on the other. Every reader of this snapshot got that wrong; resolving
  * once at the seam is what makes the field safe to hand straight to an image.
  */
-function useTopCoinsQuery() {
+function useTopCoinsQuery(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['top-coins-snapshot'],
     queryFn: async () => {
       const snapshot = await fetchTopCoinsWithFallback((path) =>
@@ -44,8 +45,8 @@ function useTopCoinsQuery() {
  * without opening a socket per row. App Server first, CoinGecko fallback —
  * works signed-out and without any Pairlens backend.
  */
-export function useTopCoinsSnapshot(): Map<string, TopCoin> {
-  const { data } = useTopCoinsQuery()
+export function useTopCoinsSnapshot(enabled = true): Map<string, TopCoin> {
+  const { data } = useTopCoinsQuery(enabled)
 
   return useMemo(() => {
     const map = new Map<string, TopCoin>()

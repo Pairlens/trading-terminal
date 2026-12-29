@@ -24,6 +24,8 @@ import type {
 import type { AssetClass } from '@pairlens/market-engine'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { PluginCandle } from '@/hooks/use-candle-stream'
+import type { ChartValue } from '@/lib/market-cap/cap-scale'
+import { useCapScale } from '@/hooks/use-cap-scale'
 import { track } from '@/lib/analytics-events'
 import { trackDrawingToolUse } from '@/lib/chart-drawing-tools'
 import {
@@ -46,6 +48,7 @@ import {
   chartBucketMs,
   classScopedChartKey,
   defaultChartTypeForAssetClass,
+  defaultChartValueFor,
   defaultCompareModeForAssetClass,
   fillPredictionBars,
   primaryAssetClass,
@@ -470,6 +473,23 @@ export function useChartTerminalState(
       setPersistedChartType(type)
     },
     [assetClass, setPersistedChartType],
+  )
+
+  // Price or market cap. Memecoins remember it apart from other tokens: their
+  // venues are the same, but nobody reads them by their price.
+  const valueClass =
+    options?.instrumentClass === 'memecoin' ? 'memecoin' : assetClass
+  const [chartValue, setPersistedChartValue] =
+    useClassScopedPreference<ChartValue>(
+      classScopedChartKey('terminal.chartValue', valueClass, scope),
+      defaultChartValueFor(valueClass),
+    )
+  const setChartValue = useCallback(
+    (value: ChartValue) => {
+      track('chart_value_changed', { value, asset_class: valueClass })
+      setPersistedChartValue(value)
+    },
+    [valueClass, setPersistedChartValue],
   )
   const [crosshairMode, setCrosshairMode] = usePersistedState<CrosshairMode>(
     'terminal.crosshairMode',
@@ -1603,6 +1623,20 @@ export function useChartTerminalState(
     drawnSeriesRef.current = new Set(chartSeries.map((series) => series.id))
   }, [chartSeries])
 
+  const knownCapScale = useCapScale({
+    market,
+    pairKey,
+    assetClass,
+    chartPrice: seedCandles[seedCandles.length - 1]?.close ?? null,
+    wanted: chartValue === 'marketCap',
+  })
+  // Compared on one axis of prices, the axis belongs to all of the lines, and
+  // the supply is of the first one only.
+  const capScale =
+    chartSeries.length > 1 && compareScaleMode === 'price'
+      ? null
+      : knownCapScale
+
   const chartTimeframe = toChartTimeframe(timeframe)
 
   const runCommand = useCallback((command: ChartCommand) => {
@@ -1869,6 +1903,10 @@ export function useChartTerminalState(
     chartType,
     setChartType,
     previewChartType,
+    chartValue,
+    setChartValue,
+    /** What makes a market cap of a price here. Null where nobody knows it. */
+    capScale,
     crosshairMode,
     setCrosshairMode,
     priceScaleMode,

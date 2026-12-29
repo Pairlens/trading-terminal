@@ -184,6 +184,17 @@ export function useLaunchpadColumn(
 export function useLaunchpadToken(
   address: string | null,
   market: string | undefined,
+  {
+    enabled = true,
+    live = true,
+    known,
+  }: {
+    enabled?: boolean
+    /** Off for who needs it once, like the supply behind a chart. */
+    live?: boolean
+    /** What another read already said about it, until this one has answered. */
+    known?: () => LaunchpadToken | undefined
+  } = {},
 ): {
   token: LaunchpadToken | null
   isLoading: boolean
@@ -194,7 +205,8 @@ export function useLaunchpadToken(
 
   const query = useQuery({
     queryKey: ['launchpad-token', market ?? '', address],
-    enabled: pluginsReady && !!address,
+    enabled: enabled && pluginsReady && !!address,
+    placeholderData: known,
     queryFn: async (): Promise<LaunchpadToken | null> => {
       const result = await pluginManager.execute(
         'market-data:launchpad',
@@ -209,8 +221,8 @@ export function useLaunchpadToken(
     },
     // Slower than a column: these figures back a panel a trader reads before
     // an order, not a list they watch scroll.
-    refetchInterval: 30_000,
-    staleTime: 15_000,
+    refetchInterval: live && 30_000,
+    staleTime: live ? 15_000 : 5 * 60_000,
   })
 
   return {
