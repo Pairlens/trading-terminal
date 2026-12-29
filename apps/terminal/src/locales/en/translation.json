@@ -1500,16 +1500,16 @@
       "bars_other": "{{count}} bars"
     },
     "contextMenu": {
-      "addIndicator": "Add Indicator...",
-      "horizontalLineAt": "Horizontal Line at {{price}}",
-      "trendLine": "Trend Line",
+      "addIndicator": "Add indicator...",
+      "horizontalLineAt": "Horizontal line at {{price}}",
+      "trendLine": "Trend line",
       "ray": "Ray",
       "arrow": "Arrow",
-      "fibonacciRetracement": "Fibonacci Retracement",
-      "addAlertAt": "Add Alert at {{price}}",
-      "fitContent": "Fit Content",
-      "scrollToLatest": "Scroll to Latest",
-      "deleteDrawing": "Delete Drawing"
+      "fibonacciRetracement": "Fibonacci retracement",
+      "addAlertAt": "Add alert at {{price}}",
+      "fitContent": "Fit content",
+      "scrollToLatest": "Scroll to latest",
+      "deleteDrawing": "Delete drawing"
     },
     "drawing": {
       "selectPan": "Pointer",

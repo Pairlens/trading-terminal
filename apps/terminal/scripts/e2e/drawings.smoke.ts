@@ -121,3 +121,63 @@ test('the assistant draws what it adds, and goes home', async ({
   expect(saved[0]).toMatch(/"id":"assistant-[^}]*"label":"Here"/)
   expect(saved[1]).toContain('EMA')
 })
+
+test.describe('on a phone', () => {
+  test.use({
+    viewport: { width: 402, height: 729 },
+    isMobile: true,
+    hasTouch: true,
+  })
+
+  test('a finger sets the points, and the list has what was drawn', async ({
+    page,
+    context,
+  }) => {
+    await fakeOkx(context)
+    await page.goto('/spot/okx/BTC-USDT')
+    const press = (name: string | RegExp) =>
+      page.getByRole('button', { name, exact: true }).first().tap()
+    const saved = () =>
+      page.evaluate(() => {
+        const all = localStorage.getItem('pairlens:terminal.drawings')
+        return Object.values(JSON.parse(all ?? '{}')).flat() as Array<{
+          type: string
+          points: Array<{ ts: number }>
+          color: string
+          visible: boolean
+        }>
+      })
+
+    await press('Trend line')
+    // The cross stands on the chart by itself: one press is a point.
+    await expect(page.getByText('Trend line, point 1 of 2')).toBeVisible()
+    await press('Set point')
+    await expect(page.getByText('Trend line, point 2 of 2')).toBeVisible()
+    await page.mouse.move(150, 300)
+    await page.mouse.down()
+    await page.mouse.move(260, 220, { steps: 8 })
+    await page.mouse.up()
+    await press('Set the last point')
+    // And then it can be restyled, there and then.
+    await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible()
+    await press('Color 1')
+    await expect.poll(saved).toMatchObject([{ type: 'line', visible: true }])
+    const [line] = await saved()
+    expect(line.points[1].ts).toBeGreaterThan(line.points[0].ts)
+    await press('Done')
+
+    await press('Drawing tools')
+    await press('Horizontal ray')
+    await press('Set point')
+    await press('Done')
+    await press('Drawings on this chart: 2')
+    const list = page.getByRole('list', { name: 'Drawings' })
+    await expect(list.getByRole('listitem').first()).toContainText(
+      'Horizontal ray',
+    )
+    await press('Hide all')
+    await expect
+      .poll(async () => (await saved()).map(({ visible }) => visible))
+      .toEqual([false, false])
+  })
+})
