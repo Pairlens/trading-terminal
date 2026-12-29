@@ -133,6 +133,7 @@ servers by region, and some are unavailable in some countries entirely. OKX
 sends US and Australian users to one address and EU users to another, for
 example. Those two addresses let no web page in, so an OKX account from Europe, the
 US or Australia trades from the desktop app. Its charts work in the browser too.
+Binance lets no web page into any account, so the same goes for all of its traders.
 
 If a venue is not available where you are, Pairlens tells you plainly instead of
 failing in a confusing way.

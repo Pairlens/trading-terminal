@@ -416,7 +416,9 @@ export type ExchangeFile = {
   markets: (kinds: Array<MarketKind>) => Array<Ask<Array<Market>>>
   /**
    * The market somebody means before the list is here, for a faster first look.
-   * Never for an order: that waits for the list and its rules.
+   * Never for an order: that waits for the list and its rules. Leave it out
+   * where a number on the chart needs the list first, such as the size of a
+   * contract.
    */
   guess?: (base: string, quote: string, settle?: string) => Market | null
 

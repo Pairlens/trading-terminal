@@ -58,7 +58,7 @@ const EXCHANGES = {
           binanceFuturesMarketConnectorManifest,
         ),
       // Coins. An order takes a hundred dollars at least.
-      contracts: '0.003',
+      contracts: { 'BTC-USDT-USDT': '0.003', 'BTC-USDC-USDC': '0.003' },
     },
   ],
   hyperliquid: [

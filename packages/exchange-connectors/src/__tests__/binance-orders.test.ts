@@ -1099,9 +1099,7 @@ describe('listening to an account in spot', () => {
     expect(us.net.socket.url).toBe('wss://ws-api.binance.us/ws-api/v3')
     us.exchange.close()
     const paper = await listen({ paper: true })
-    expect(paper.net.socket.url).toBe(
-      'wss://demo-ws-api.binance.com/ws-api/v3',
-    )
+    expect(paper.net.socket.url).toBe('wss://demo-ws-api.binance.com/ws-api/v3')
   })
 })
 

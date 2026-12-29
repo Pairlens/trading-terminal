@@ -98,19 +98,21 @@ Inverse futures and futures that end in weeks or months are not supported.
 
 ## Six venues
 
-|               | Binance              | ByBit          | OKX               | Hyperliquid       | KuCoin          | Kraken            |
-| ------------- | -------------------- | -------------- | ----------------- | ----------------- | --------------- | ----------------- |
-| Where it runs | Anywhere             | Anywhere       | Anywhere          | Anywhere          | Desktop app     | Desktop app       |
-| Connects with | Your Binance key     | Your ByBit key | Your OKX key      | An API wallet     | Your KuCoin key | Its own key pair  |
-| Settled in    | USDT                 | USDT           | USDT or USD       | USDC              | USDT            | USD               |
-| Max leverage  | 125x                 | 100x           | 100x              | 40x               | Per contract    | Per contract      |
-| Practice mode | Yes, futures testnet | Yes, testnet   | Yes, demo trading | Yes, test network | No, live only   | Yes, demo futures |
+|               | Binance           | ByBit          | OKX               | Hyperliquid       | KuCoin          | Kraken            |
+| ------------- | ----------------- | -------------- | ----------------- | ----------------- | --------------- | ----------------- |
+| Charts run    | Anywhere          | Anywhere       | Anywhere          | Anywhere          | Desktop app     | Desktop app       |
+| Connects with | Your Binance key  | Your ByBit key | Your OKX key      | An API wallet     | Your KuCoin key | Its own key pair  |
+| Settled in    | USDT              | USDT           | USDT or USD       | USDC              | USDT            | USD               |
+| Max leverage  | 125x              | 100x           | 100x              | 40x               | Per contract    | Per contract      |
+| Practice mode | Yes, demo trading | Yes, testnet   | Yes, demo trading | Yes, test network | No, live only   | Yes, demo futures |
 
 Regional notes: Binance and ByBit do not serve US accounts, ByBit routes EU
 accounts to its Dutch entity, and OKX uses whichever regional entity your account
 was registered on. KuCoin and Kraken futures need the
 [desktop app](/docs/desktop-app), because their APIs refuse connections from web
-pages. With the United States as your country, Hyperliquid shows you prices and
+pages. Binance shows its prices to a web page and lets none into an account, so its
+orders need the desktop app too, as do those of an OKX account from Europe, the US or
+Australia. With the United States as your country, Hyperliquid shows you prices and
 lets you close what is open, but Pairlens opens no position there: its terms rule
 that out. They rule out Ontario in Canada as well, which a country setting cannot
 tell, so that one is on you.

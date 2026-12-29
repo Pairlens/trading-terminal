@@ -61,6 +61,7 @@ How exchanges differ, and what you write for it:
 | The exchange                                        | You write                                                |
 | --------------------------------------------------- | -------------------------------------------------------- |
 | hands out an address and a token first (KuCoin)     | `url` answers with an `Ask`                              |
+| hands out one that runs out (Binance futures)       | the same, with `againEveryMs` in what it reads           |
 | wants you to wait for a hello                       | `waits: true`, and `read` answers `'ready'`              |
 | pings you, and hangs up without an answer (HTX)     | `line.answer(...)` in `read`, and `silenceMs`            |
 | takes only so many topics per connection (MEXC: 30) | `room`                                                   |
@@ -85,6 +86,7 @@ Books go wrong quietly: a change gets lost, and from then on everybody looks at 
 | the first and last number a message covers (Binance) | `from` and `seq`                                       |
 | a checksum (Kraken)                                  | `checksum` on the news and in `watchBook`, with `keep` |
 | levels to drop by their place (Hyperliquid)          | `gone`                                                 |
+| changes behind the end of the book you got (Binance) | `upTo`, how many levels that book had at most          |
 
 When a number is missing, the core asks for the book again and keeps the last good one on screen until it has it.
 
@@ -104,6 +106,9 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | takes a stop and a target as one order (OKX)         | `takesPairs`, and `otherTrigger` in `place`             |
 | keeps orders that wait on a list of their own (OKX)  | several places in `cancel` and `order`                  |
 | gives a stop a new number when it goes off (OKX)     | `nowId`, and `id` stays the first one                   |
+| tells of that only a moment later (Binance futures)  | `linksLater` as well                                    |
+| tells of past orders one market at a time (Binance)  | `pastOrdersOf` and not `pastOrders`                     |
+| takes several requests to change the leverage        | all of them in `setLeverage`, in order                  |
 | sends its open orders again and again                | `streamsOpenOrders`. Without it the core asks for them  |
 | is several companies, and a key belongs to one (OKX) | `where.region` in `sign`, and in the address of sockets |
 | lets no web page read what it answers to a key       | `needsApp`, which may look at the region                |

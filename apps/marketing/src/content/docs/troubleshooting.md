@@ -34,8 +34,9 @@ rather than presenting a dead chart, and on the futures and predictions
 discovery boards the venue's own row says so instead of going blank.
 [Install the desktop app](/docs/desktop-app) or use one of the other fifteen.
 
-OKX is in between. Its charts work in every browser, and it lets no web page into an
-account from Europe, the US or Australia, so those trade from the desktop app.
+OKX and Binance are in between. Their charts work in every browser. Binance lets no
+web page into an account, and OKX none into one from Europe, the US or Australia, so
+those trade from the desktop app.
 
 **Read the signal next to the venue.** Rest on the bars and a card says whether
 data is arriving, how long ago the last update came in, how long a round trip to
