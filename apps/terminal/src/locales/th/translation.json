@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "ตัวเชื่อมต่อตลาด OKX Futures",
-        "description": "สัญญาฟิวเจอร์สถาวรบน OKX Futures สถานะซื้อและขายแบบมีเลเวอเรจ ชำระราคาด้วย USDT"
+        "description": "สัญญาฟิวเจอร์สถาวรบน OKX Futures สถานะซื้อและขายแบบมีเลเวอเรจ ชำระราคาด้วย USDT หรือ USD"
       },
       "kucoin-futures-market-connector": {
         "title": "ตัวเชื่อมต่อตลาด KuCoin Futures",

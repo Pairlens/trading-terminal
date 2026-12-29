@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "Bộ kết nối Thị trường OKX Futures",
-        "description": "Hợp đồng tương lai vĩnh cửu trên OKX Futures: vị thế mua và bán có đòn bẩy, thanh toán bằng USDT"
+        "description": "Hợp đồng tương lai vĩnh cửu trên OKX Futures: vị thế mua và bán có đòn bẩy, thanh toán bằng USDT hoặc USD"
       },
       "kucoin-futures-market-connector": {
         "title": "Bộ kết nối Thị trường KuCoin Futures",

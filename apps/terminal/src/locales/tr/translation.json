@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures Piyasa Bağlayıcısı",
-        "description": "OKX Futures üzerinde süresiz vadeli işlemler: kaldıraçlı uzun ve kısa pozisyonlar, USDT ile takas"
+        "description": "OKX Futures üzerinde süresiz vadeli işlemler: kaldıraçlı uzun ve kısa pozisyonlar, USDT veya USD ile takas"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures Piyasa Bağlayıcısı",

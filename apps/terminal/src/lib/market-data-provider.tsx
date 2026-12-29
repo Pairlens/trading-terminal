@@ -842,6 +842,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                       credentialId: balanceScope,
                       updatedAt: Date.now(),
                       sameAsSpot: b.sameAsSpot,
+                      settles: b.settles,
                     })
                   }
                 },

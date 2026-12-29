@@ -3938,7 +3938,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures Konektor Rynkowy",
-        "description": "Kontrakty wieczyste na OKX Futures: pozycje długie i krótkie z dźwignią, rozliczane w USDT"
+        "description": "Kontrakty wieczyste na OKX Futures: pozycje długie i krótkie z dźwignią, rozliczane w USDT lub USD"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures Konektor Rynkowy",

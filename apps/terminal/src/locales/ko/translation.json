@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures 마켓 커넥터",
-        "description": "OKX Futures의 무기한 선물. 레버리지 롱/숏 포지션, USDT 정산"
+        "description": "OKX Futures의 무기한 선물. 레버리지 롱/숏 포지션, USDT 또는 USD 정산"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures 마켓 커넥터",

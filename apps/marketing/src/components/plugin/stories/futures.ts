@@ -83,7 +83,7 @@ export const FUTURES: Record<string, FuturesStory> = {
     ask: 'Where do I practise with leverage?',
     lead: 'OKX gives you a demo account that trades like the real one. Make your first mistakes there, then switch the same chart to real money.',
     pair: 'ETH-USDT-USDT',
-    settled: 'USDT',
+    settled: 'USDT or dollars',
     practice:
       'The demo account of OKX covers futures too. Open a position, watch the funding come and go, and get liquidated for free.',
     quirk: {
@@ -99,7 +99,7 @@ export const FUTURES: Record<string, FuturesStory> = {
       {
         question: 'Can I trade OKX Futures where I live?',
         answer:
-          'Prices load everywhere. Whether you may trade perpetuals depends on which OKX your account belongs to, and OKX decides that when the order arrives.',
+          'Prices load everywhere. A European account trades the contracts settled in dollars, which OKX calls X-Perps, and not the ones in USDT. Whether you may trade perpetuals at all depends on which OKX your account belongs to, and OKX decides that when the order arrives.',
       },
     ],
     near: [

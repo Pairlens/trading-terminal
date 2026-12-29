@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures Markt-Connector",
-        "description": "Unbefristete Futures auf OKX Futures: gehebelte Long- und Short-Positionen, abgerechnet in USDT"
+        "description": "Unbefristete Futures auf OKX Futures: gehebelte Long- und Short-Positionen, abgerechnet in USDT oder USD"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures Markt-Connector",

@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "Konektor Market OKX Futures",
-        "description": "Futures perpetual di OKX Futures: posisi long dan short dengan leverage, diselesaikan dalam USDT"
+        "description": "Futures perpetual di OKX Futures: posisi long dan short dengan leverage, diselesaikan dalam USDT atau USD"
       },
       "kucoin-futures-market-connector": {
         "title": "Konektor Market KuCoin Futures",

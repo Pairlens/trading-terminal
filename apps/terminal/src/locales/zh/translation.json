@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures 市场连接器",
-        "description": "OKX Futures 的永续合约：可做多做空的杠杆仓位，以 USDT 结算"
+        "description": "OKX Futures 的永续合约：可做多做空的杠杆仓位，以 USDT 或 USD 结算"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures 市场连接器",

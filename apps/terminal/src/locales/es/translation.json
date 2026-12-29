@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "Conector de mercado OKX Futures",
-        "description": "Futuros perpetuos en OKX Futures: posiciones largas y cortas con apalancamiento, liquidadas en USDT"
+        "description": "Futuros perpetuos en OKX Futures: posiciones largas y cortas con apalancamiento, liquidadas en USDT o USD"
       },
       "kucoin-futures-market-connector": {
         "title": "Conector de mercado KuCoin Futures",

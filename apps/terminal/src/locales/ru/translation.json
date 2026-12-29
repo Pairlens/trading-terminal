@@ -3938,7 +3938,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures Рыночный коннектор",
-        "description": "Бессрочные фьючерсы на OKX Futures: длинные и короткие позиции с плечом, расчёт в USDT"
+        "description": "Бессрочные фьючерсы на OKX Futures: длинные и короткие позиции с плечом, расчёт в USDT или USD"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures Рыночный коннектор",

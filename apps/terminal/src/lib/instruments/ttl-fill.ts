@@ -80,11 +80,19 @@ function fillCandidates(
   return out
 }
 
+/**
+ * The server reads these through ccxt, which files some of their contracts
+ * under futures that end: the ones in dollars that Europe trades on OKX.
+ */
+const ON_SERVER_IN_PART = new Set(['okx-futures'])
+
 /** The server's list says what this venue has, so nothing is missing without. */
 const isOnServerList = (market: string): boolean =>
-  getLocalInstrumentIndex()?.entries.some(
+  !ON_SERVER_IN_PART.has(market) &&
+  (getLocalInstrumentIndex()?.entries.some(
     ({ snapshotVenues }) => market in snapshotVenues,
-  ) ?? false
+  ) ??
+    false)
 
 /**
  * One round. `refused` keeps the venues the geo and platform gates turned
@@ -148,7 +156,7 @@ export async function fillInstrumentIndex(
       (await fill(
         FUTURES,
         await readCachedFuturesListings(),
-        1,
+        MAX_VENUES_PER_RUN,
         (market) => !isOnServerList(market),
       )) +
       (await fill(SPOT, await readCachedVenueListings(), MAX_VENUES_PER_RUN))

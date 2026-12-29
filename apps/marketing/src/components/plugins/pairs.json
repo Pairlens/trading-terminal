@@ -183,10 +183,11 @@
       }
     },
     "okx-futures": {
-      "pairs": 557,
+      "pairs": 831,
       "coins": 557,
       "quotes": {
-        "USDT": 557
+        "USDT": 557,
+        "USD": 274
       }
     },
     "upbit": {
