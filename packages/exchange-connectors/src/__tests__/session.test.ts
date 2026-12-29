@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
-// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'bun:test'
 
-import { ReconnectingWsSession } from '../ws-session'
-import type { WsSessionOptions } from '../ws-session'
-import type { WsAdapterEvents, WsConnection } from '../ws-adapter'
+import { SocketSession } from '../core/session'
+import type { SocketSessionOptions } from '../core/session'
+import type { SocketConnection, SocketEvents } from '../network'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -20,10 +20,10 @@ const waitFor = async (cond: () => boolean, timeoutMs = 2000) => {
   while (!cond() && Date.now() < deadline) await sleep(2)
 }
 
-class FakeSocket implements WsConnection {
+class FakeSocket implements SocketConnection {
   sent: Array<string> = []
   closed = false
-  constructor(readonly events: WsAdapterEvents) {}
+  constructor(readonly events: SocketEvents) {}
   send(data: string): void {
     this.sent.push(data)
   }
@@ -42,7 +42,7 @@ class FakeSocket implements WsConnection {
 }
 
 type Harness = {
-  session: ReconnectingWsSession
+  session: SocketSession
   sockets: Array<FakeSocket>
   connectAttempts: () => number
   /** Simulate a host resume / network restoration. */
@@ -50,7 +50,7 @@ type Harness = {
 }
 
 function makeSession(
-  overrides: Partial<WsSessionOptions> & { failConnects?: number } = {},
+  overrides: Partial<SocketSessionOptions> & { failConnects?: number } = {},
 ): Harness {
   const sockets: Array<FakeSocket> = []
   let attempts = 0
@@ -59,7 +59,7 @@ function makeSession(
     (e: { reason: 'resume'; gapMs: number }) => void
   >()
 
-  const session = new ReconnectingWsSession({
+  const session = new SocketSession({
     url: () => 'wss://fake.example/ws',
     onMessage: () => {},
     gracePeriodMs: 10,
@@ -108,7 +108,7 @@ function candleSpec(log: Array<string>, key: string) {
   }
 }
 
-describe('ReconnectingWsSession — subscriptions', () => {
+describe('SocketSession — subscriptions', () => {
   it('sends the wire subscribe once per key and unsubscribes after the last release', async () => {
     const log: Array<string> = []
     const { session } = makeSession()
@@ -187,7 +187,7 @@ describe('ReconnectingWsSession — subscriptions', () => {
   })
 })
 
-describe('ReconnectingWsSession — connection lifecycle', () => {
+describe('SocketSession — connection lifecycle', () => {
   it('opens a single socket for concurrent acquires (connect gate)', async () => {
     const { session, connectAttempts } = makeSession()
 
@@ -355,7 +355,7 @@ describe('ReconnectingWsSession — connection lifecycle', () => {
   })
 })
 
-describe('ReconnectingWsSession — liveness watchdog', () => {
+describe('SocketSession — liveness watchdog', () => {
   it('restarts a socket that goes silent, without waiting on its close event', async () => {
     const { session, sockets } = makeSession({ livenessTimeoutMs: 20 })
 
@@ -429,7 +429,7 @@ describe('ReconnectingWsSession — liveness watchdog', () => {
   })
 })
 
-describe('ReconnectingWsSession — suspend/resume', () => {
+describe('SocketSession — suspend/resume', () => {
   it('reconnects an open-but-suspect socket on resume', async () => {
     const { session, sockets, wake } = makeSession()
 
@@ -502,7 +502,7 @@ describe('ReconnectingWsSession — suspend/resume', () => {
   })
 })
 
-describe('ReconnectingWsSession — release cancels pending work', () => {
+describe('SocketSession — release cancels pending work', () => {
   it('a reconnect queued before the last release never opens a socket', async () => {
     const { session, sockets, connectAttempts } = makeSession({
       baseBackoffMs: 10,
@@ -545,7 +545,7 @@ describe('ReconnectingWsSession — release cancels pending work', () => {
   })
 })
 
-describe('ReconnectingWsSession — authenticate gate', () => {
+describe('SocketSession — authenticate gate', () => {
   it('no subscribe frame goes out until authenticate resolves', async () => {
     const log: Array<string> = []
     let releaseAuth = null as (() => void) | null
@@ -821,7 +821,7 @@ describe('ReconnectingWsSession — authenticate gate', () => {
   })
 })
 
-describe('ReconnectingWsSession — retired sockets', () => {
+describe('SocketSession — retired sockets', () => {
   it('ignores a late close from a socket that restart() already replaced', async () => {
     const { session, sockets, connectAttempts } = makeSession()
 
@@ -845,7 +845,7 @@ describe('ReconnectingWsSession — retired sockets', () => {
   })
 })
 
-describe('ReconnectingWsSession — backoff policy', () => {
+describe('SocketSession — backoff policy', () => {
   // These assert the delay the session ASKS for, never the delay the runtime
   // delivers. Timing the gaps with Date.now() measures the event loop instead
   // of the policy: a loaded machine stretches a 10ms timer to 20ms and reorders
@@ -897,7 +897,7 @@ describe('ReconnectingWsSession — backoff policy', () => {
   })
 })
 
-describe('ReconnectingWsSession — keepalive latency', () => {
+describe('SocketSession — keepalive latency', () => {
   it('reports the round trip between a ping and the client acking its pong', async () => {
     const samples: Array<number> = []
     const { session, sockets } = makeSession({

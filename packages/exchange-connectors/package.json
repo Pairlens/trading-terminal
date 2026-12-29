@@ -1,0 +1,31 @@
+{
+  "name": "@pairlens/fast-exchange-connectors",
+  "description": "One way to talk to every exchange: live prices, order books, trades and candles, with one small file per exchange.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pairlens/trading-terminal.git",
+    "directory": "packages/exchange-connectors"
+  },
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc --project tsconfig.json --noEmit",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test": "bun test"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./format": "./src/format.ts",
+    "./hyperliquid": "./src/exchanges/hyperliquid.ts",
+    "./core/session": "./src/core/session.ts",
+    "./core/wake": "./src/core/wake.ts",
+    "./core/limiter": "./src/core/limiter.ts",
+    "./core/candle-buffer": "./src/core/candle-buffer.ts"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

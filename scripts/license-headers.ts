@@ -10,6 +10,9 @@
  *   bun scripts/license-headers.ts --check [files...]   # exit 1 if any file lacks a header
  *   bun scripts/license-headers.ts --fix   [files...]   # insert missing headers
  *
+ * The exchange library in packages/exchange-connectors is MIT, and its files
+ * say so: this script checks that they do.
+ *
  * With no file arguments, the whole repo (tracked files) is processed.
  * Excluded: generated files, committed build artifacts, vendored tooling, and
  * community-owned plugins under apps/registry/community (their authors keep
@@ -21,6 +24,10 @@ import path from 'node:path'
 
 const COPYRIGHT = 'Copyright (c) 2026 Juan Ignacio Molina Estrada'
 const SPDX_ID = 'FSL-1.1-Apache-2.0'
+const MIT_PATHS = /^packages\/exchange-connectors\//
+
+const licenseOf = (file: string): string =>
+  MIT_PATHS.test(file) ? 'MIT' : SPDX_ID
 
 /** Comment style per extension. Extensions not listed are not required to carry a header. */
 const COMMENT_STYLES: Record<string, 'slash' | 'hash' | 'block' | 'astro'> = {
@@ -65,17 +72,22 @@ function isCandidate(file: string): boolean {
   return !EXCLUDED_PATHS.some((re) => re.test(file))
 }
 
-function headerLines(style: 'slash' | 'hash' | 'block'): string {
+function headerLines(
+  style: 'slash' | 'hash' | 'block',
+  license: string,
+): string {
   if (style === 'slash')
-    return `// ${COPYRIGHT}\n// SPDX-License-Identifier: ${SPDX_ID}\n`
+    return `// ${COPYRIGHT}\n// SPDX-License-Identifier: ${license}\n`
   if (style === 'hash')
-    return `# ${COPYRIGHT}\n# SPDX-License-Identifier: ${SPDX_ID}\n`
-  return `/*\n * ${COPYRIGHT}\n * SPDX-License-Identifier: ${SPDX_ID}\n */\n`
+    return `# ${COPYRIGHT}\n# SPDX-License-Identifier: ${license}\n`
+  return `/*\n * ${COPYRIGHT}\n * SPDX-License-Identifier: ${license}\n */\n`
 }
 
-function hasHeader(content: string): boolean {
+function hasHeader(file: string, content: string): boolean {
   const head = content.split('\n', 8).join('\n')
-  return head.includes('SPDX-License-Identifier:')
+  return MIT_PATHS.test(file)
+    ? head.includes('SPDX-License-Identifier: MIT')
+    : head.includes('SPDX-License-Identifier:')
 }
 
 function insertHeader(file: string, content: string): string {
@@ -83,9 +95,9 @@ function insertHeader(file: string, content: string): string {
   if (style === 'astro') {
     // Astro: the header lives inside the frontmatter fence as JS comments.
     if (content.startsWith('---\n')) {
-      return `---\n${headerLines('slash')}${content.slice(4)}`
+      return `---\n${headerLines('slash', licenseOf(file))}${content.slice(4)}`
     }
-    return `---\n${headerLines('slash')}---\n\n${content}`
+    return `---\n${headerLines('slash', licenseOf(file))}---\n\n${content}`
   }
   // Keep a shebang (and a Python encoding line) on top.
   const lines = content.split('\n')
@@ -93,7 +105,7 @@ function insertHeader(file: string, content: string): string {
   if (lines[0]?.startsWith('#!')) insertAt = 1
   if (style === 'hash' && /^#.*coding[:=]/.test(lines[insertAt] ?? ''))
     insertAt += 1
-  const header = headerLines(style)
+  const header = headerLines(style, licenseOf(file))
   if (insertAt === 0) return header + content
   return (
     lines.slice(0, insertAt).join('\n') +
@@ -127,7 +139,7 @@ for (const file of files) {
     continue // deleted/renamed staged path
   }
   if (content.trim().length === 0) continue
-  if (hasHeader(content)) continue
+  if (hasHeader(file, content)) continue
   missing.push(file)
   if (mode === 'fix') writeFileSync(file, insertHeader(file, content))
 }

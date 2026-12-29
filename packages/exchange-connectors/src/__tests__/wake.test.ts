@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
-// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'bun:test'
 
-import { WakeMonitor } from '../wake-monitor'
-import type { WakeEvent } from '../wake-monitor'
+import { WakeMonitor } from '../core/wake'
+import type { WakeEvent } from '../core/wake'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 

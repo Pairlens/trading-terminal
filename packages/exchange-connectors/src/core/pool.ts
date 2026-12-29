@@ -1,0 +1,345 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: MIT
+/**
+ * Every topic of one of an exchange's sockets, on as many connections as that
+ * takes.
+ *
+ * A topic is asked for once, however many want it, and given back when the last
+ * one leaves. What is asked for in the same moment goes out together, in frames
+ * of the size the exchange takes and no faster than it allows: a board that
+ * opens asks for dozens of things at once, and an exchange that is asked in
+ * dozens of frames hangs up.
+ */
+
+import { ExchangeError } from '../errors'
+import { readJson } from './json'
+import { createRequestLimiter } from './limiter'
+import { SocketSession } from './session'
+import type { Line, News, SocketAddress, SocketRule, Topic } from '../format'
+import type { Network, SocketMessage } from '../network'
+import type { RequestLimiter } from './limiter'
+
+/** How long a join waits for others to go along with it. */
+const GATHER_MS = 10
+const DEFAULT_PING_MS = 20_000
+const READY_TIMEOUT_MS = 10_000
+
+export type LineState =
+  /** Connected, and the topic has been asked for. */
+  | { is: 'asked' }
+  /** No connection. The next try is after this long. */
+  | { is: 'waiting'; retryInMs: number; error: unknown }
+
+export type Listener = {
+  hear: (news: Exclude<News, string | { lost: string }>) => void
+  line: (state: LineState) => void
+}
+
+export type PoolOptions = {
+  exchange: string
+  rule: SocketRule
+  network: Network
+  /** Works out the address, asking the exchange first where that is needed. */
+  address: () => Promise<SocketAddress>
+  /** The time between a ping and its answer. */
+  onLatency?: (ms: number) => void
+  /** Something that nobody waits for went wrong: a frame nobody could read. */
+  onTrouble?: (error: ExchangeError) => void
+}
+
+/** One connection and what is asked of it. */
+type Wire = {
+  session: SocketSession
+  topics: Map<string, Topic>
+  join: Map<string, Topic>
+  leave: Map<string, Topic>
+  gathering: ReturnType<typeof setTimeout> | null
+  /** Counts connections, so a frame meant for the last one is not sent on this one. */
+  turn: number
+  line: Line
+  pingMs: number
+  whenReady: (() => void) | null
+  lastError: unknown
+}
+
+export class TopicPool {
+  private readonly wires: Array<Wire> = []
+  private readonly listeners = new Map<string, Set<Listener>>()
+  private readonly homes = new Map<string, Wire>()
+  private readonly pace: RequestLimiter | null
+  private closed = false
+
+  constructor(private readonly opts: PoolOptions) {
+    const { pace } = opts.rule
+    this.pace = pace
+      ? createRequestLimiter({ capacity: pace.frames, windowMs: pace.perMs })
+      : null
+  }
+
+  listen(topic: Topic, listener: Listener): () => void {
+    if (this.closed) throw this.isClosed()
+    const { name } = topic
+    let listeners = this.listeners.get(name)
+    if (!listeners) {
+      listeners = new Set()
+      this.listeners.set(name, listeners)
+    }
+    listeners.add(listener)
+    const wire = this.homes.get(name) ?? this.home(topic)
+    const release = wire.session.acquire(
+      name,
+      {
+        state: null,
+        subscribe: () => this.want(wire, topic),
+        unsubscribe: () => this.drop(wire, topic),
+      },
+      (news) => listener.hear(news as never),
+    )
+    let left = false
+    return () => {
+      if (left) return
+      left = true
+      listeners.delete(listener)
+      if (listeners.size === 0) this.listeners.delete(name)
+      release()
+    }
+  }
+
+  /** Asks for a topic again, for a book that has a hole in it. */
+  again(topic: Topic): void {
+    const wire = this.homes.get(topic.name)
+    if (!wire?.session.isReady) return
+    wire.leave.set(topic.name, topic)
+    wire.join.set(topic.name, topic)
+    this.gather(wire)
+  }
+
+  /** Connects again everywhere, because the address may be another one now. */
+  restart(): void {
+    for (const wire of this.wires) wire.session.restart()
+  }
+
+  close(): void {
+    this.closed = true
+    for (const wire of this.wires) {
+      if (wire.gathering) clearTimeout(wire.gathering)
+      wire.whenReady?.()
+      wire.session.destroy()
+    }
+    this.wires.length = 0
+    this.homes.clear()
+    this.listeners.clear()
+  }
+
+  // Connections
+
+  private home(topic: Topic): Wire {
+    const room = this.opts.rule.room ?? Infinity
+    let wire = this.wires.find((each) => each.topics.size < room)
+    if (!wire) {
+      wire = this.connect()
+      this.wires.push(wire)
+    }
+    wire.topics.set(topic.name, topic)
+    this.homes.set(topic.name, wire)
+    return wire
+  }
+
+  private connect(): Wire {
+    const { rule, network } = this.opts
+    const newLine = (): Line => ({
+      answer: (frame) => wire.session.send(frame),
+      notes: new Map(),
+    })
+    const wire: Wire = {
+      topics: new Map(),
+      join: new Map(),
+      leave: new Map(),
+      gathering: null,
+      turn: 0,
+      line: { answer: () => {}, notes: new Map() },
+      pingMs: rule.ping?.everyMs ?? DEFAULT_PING_MS,
+      whenReady: null,
+      lastError: null,
+      session: new SocketSession({
+        connect: network.connect,
+        wakeSource: network.wake ?? null,
+        url: async () => {
+          const address = await this.opts.address()
+          if (address.pingEveryMs) wire.pingMs = address.pingEveryMs
+          return address.url
+        },
+        onMessage: (data) => this.read(wire, data),
+        onOpen: () => {
+          wire.turn++
+          wire.line = newLine()
+          wire.join.clear()
+          wire.leave.clear()
+          wire.lastError = null
+        },
+        ...(rule.ping
+          ? {
+              ping: { intervalMs: () => wire.pingMs, frame: rule.ping.frame },
+            }
+          : {}),
+        ...(rule.silenceMs === undefined
+          ? {}
+          : { livenessTimeoutMs: rule.silenceMs }),
+        ...(rule.waits ? { authenticate: () => this.untilReady(wire) } : {}),
+        ...(this.opts.onLatency
+          ? { onLatencySample: this.opts.onLatency }
+          : {}),
+        onConnectError: (error) => {
+          wire.lastError = error
+        },
+        onReconnectScheduled: (retryInMs) => {
+          // The reason is only known a moment later when a connect failed.
+          queueMicrotask(() =>
+            this.tell(wire, {
+              is: 'waiting',
+              retryInMs,
+              error: wire.lastError,
+            }),
+          )
+        },
+      }),
+    }
+    return wire
+  }
+
+  private untilReady(wire: Wire): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        wire.whenReady = null
+        reject(
+          new ExchangeError(
+            'network',
+            this.opts.exchange,
+            'The exchange opened a connection and never said that it was ready',
+          ),
+        )
+      }, READY_TIMEOUT_MS)
+      wire.whenReady = () => {
+        clearTimeout(timer)
+        wire.whenReady = null
+        resolve()
+      }
+    })
+  }
+
+  private tell(wire: Wire, state: LineState): void {
+    if (this.closed) return
+    for (const name of wire.topics.keys()) this.tellOne(name, state)
+  }
+
+  private tellOne(name: string, state: LineState): void {
+    for (const listener of [...(this.listeners.get(name) ?? [])]) {
+      listener.line(state)
+    }
+  }
+
+  // Asking
+
+  private want(wire: Wire, topic: Topic): void {
+    // Nothing is sent before the connection is ready. Once it is, the session
+    // comes by here again for every topic.
+    if (!wire.session.isReady) return
+    // Somebody left and came back before we had said so.
+    if (wire.leave.delete(topic.name)) return
+    wire.join.set(topic.name, topic)
+    this.tellOne(topic.name, { is: 'asked' })
+    this.gather(wire)
+  }
+
+  private drop(wire: Wire, topic: Topic): void {
+    wire.topics.delete(topic.name)
+    this.homes.delete(topic.name)
+    if (!wire.session.isReady) return
+    if (wire.join.delete(topic.name)) return
+    wire.leave.set(topic.name, topic)
+    this.gather(wire)
+  }
+
+  private gather(wire: Wire): void {
+    wire.gathering ??= setTimeout(() => {
+      wire.gathering = null
+      const { rule } = this.opts
+      const leave = [...wire.leave.values()]
+      const join = [...wire.join.values()]
+      wire.leave.clear()
+      wire.join.clear()
+      this.send(wire, leave, rule.leave)
+      this.send(wire, join, rule.join)
+    }, GATHER_MS)
+  }
+
+  private send(
+    wire: Wire,
+    topics: Array<Topic>,
+    spell: (asks: Array<unknown>) => Array<string>,
+  ): void {
+    const perFrame = this.opts.rule.perFrame ?? topics.length
+    const { turn } = wire
+    for (let at = 0; at < topics.length; at += perFrame) {
+      const asks = topics.slice(at, at + perFrame).map((topic) => topic.ask)
+      for (const frame of spell(asks)) {
+        if (!this.pace) {
+          wire.session.send(frame)
+          continue
+        }
+        void this.pace.acquire().then(() => {
+          if (wire.turn === turn) wire.session.send(frame)
+        })
+      }
+    }
+  }
+
+  // Hearing
+
+  private read(wire: Wire, data: SocketMessage): void {
+    let news: Array<News>
+    try {
+      news = this.opts.rule.read(parse(data), wire.line)
+    } catch (cause) {
+      this.opts.onTrouble?.(
+        new ExchangeError(
+          'unreadable',
+          this.opts.exchange,
+          'The exchange sent something that could not be read',
+          { cause },
+        ),
+      )
+      return
+    }
+    for (const each of news) {
+      if (each === 'pong') wire.session.notePong()
+      else if (each === 'ready') wire.whenReady?.()
+      else if ('lost' in each) {
+        wire.lastError = new ExchangeError(
+          'network',
+          this.opts.exchange,
+          'The exchange ended the connection',
+          { said: each.lost },
+        )
+        wire.session.restart()
+        return
+      } else wire.session.emit(each.on, each)
+    }
+  }
+
+  private isClosed(): ExchangeError {
+    return new ExchangeError(
+      'closed',
+      this.opts.exchange,
+      'This connection to the exchange was closed',
+    )
+  }
+}
+
+function parse(data: SocketMessage): unknown {
+  if (typeof data !== 'string') return new Uint8Array(data)
+  const first = data.charCodeAt(0)
+  // { and [. Anything else is a word, like 'pong'.
+  if (first !== 123 && first !== 91) return data
+  return readJson(data)
+}
