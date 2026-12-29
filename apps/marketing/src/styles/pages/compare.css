@@ -8,7 +8,13 @@
     padding: 14px var(--space-gutter) 56px;
   }
   .vs-half {
-    display: inline-block;
+    display: block;
+  }
+  /* An answer here names one of the two, or both, so that it makes sense to
+     whoever reads only the large words. That takes more of them than elsewhere:
+     "Pairlens for more markets." is as wide as a line gets. */
+  .vs .pds-answer {
+    font-size: clamp(50px, 7.5vw, 108px);
   }
   .vs-hero-foot {
     display: flex;

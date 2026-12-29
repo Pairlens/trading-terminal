@@ -86,6 +86,9 @@ export interface Comparison {
   title: string
   description: string
   ask: string
+  /** Two sentences, one about each: "Pairlens for crypto. TradingView for forex."
+   * Many people read only the large words, so every large answer says who it is
+   * about: without its question it still has to make sense. */
   answer: string
   /** What each of the two is, in two sentences that make sense on their own:
    * this is what a search engine or an assistant reads out. */
@@ -96,7 +99,6 @@ export interface Comparison {
   /** Left out when both of the two are free. */
   cost?: Cost
   lines: {
-    answer: string
     groups: ReadonlyArray<{ name: string; lines: ReadonlyArray<Line> }>
   }
   theirs: { answer: string; facts: ReadonlyArray<Fact> }
@@ -123,10 +125,10 @@ export function planFor(cost: PlanCost, picked: ReadonlyArray<number>): Plan {
   return cost.plans[Math.max(0, ...at)]
 }
 
-/** "Crypto? Us. Forex? Them." in its two halves, so a line never ends between a
- * question and its answer. */
+/** "Pairlens for crypto. TradingView for forex." in its two sentences, so each
+ * begins on a line of its own. */
 export function halves(answer: string): Array<string> {
-  return answer.match(/[^?]+\?[^.]+\./g)?.map((half) => half.trim()) ?? [answer]
+  return answer.split(/(?<=\.) /)
 }
 
 /** 2026-12-29 -> 29 December 2026 */

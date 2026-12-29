@@ -17,6 +17,7 @@ The question is what a visitor would ask out loud, with their doubt left in. The
 
 - Two to four words. Up to seven when the joke needs them: "Ask your agent to read it for you."
 - An answer is true on its own. If it needs a footnote, it is the wrong answer.
+- Many people read only the large words, so an answer makes sense without its question. "Pairlens takes no cut of your trades." does. "No cut." and "Them." do not. Naming what it is about may take up to eight words, in letters a size smaller.
 - Never answer a question with a question. A block that lists questions opens with a statement: "Straight answers."
 
 ## Sell the benefit, not the paperwork

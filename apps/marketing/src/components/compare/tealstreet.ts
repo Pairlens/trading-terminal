@@ -13,7 +13,7 @@ export const TEALSTREET: Comparison = {
   description:
     'Two free terminals. Tealstreet is for perps on 25+ exchanges. Pairlens adds US stocks, memecoins, predictions, Python bots and your own AI. Line by line.',
   ask: 'Pairlens vs Tealstreet: which one?',
-  answer: 'Only perps? Them. More? Us.',
+  answer: 'Pairlens for more markets. Tealstreet for perps.',
   lead: 'Pairlens is a free trading terminal for crypto, US stocks, prediction markets and NFTs, with your own AI in it. Tealstreet is a free trading terminal for crypto derivatives, with fast order tools for more than 25 exchanges.',
   short: 'A free terminal for crypto perps, with fast orders on 25+ exchanges.',
   pick: {
@@ -31,7 +31,6 @@ export const TEALSTREET: Comparison = {
     ],
   },
   lines: {
-    answer: 'Wide or fast.',
     groups: [
       {
         name: 'Price',
@@ -180,7 +179,7 @@ export const TEALSTREET: Comparison = {
     ],
   },
   theirs: {
-    answer: 'Fast hands on perps.',
+    answer: 'Tealstreet is built for fast perps.',
     facts: [
       {
         name: 'More places for perps',
@@ -201,7 +200,7 @@ export const TEALSTREET: Comparison = {
     ],
   },
   ours: {
-    answer: 'Everything that is not a perp.',
+    answer: 'Pairlens trades more than perps.',
     facts: [
       {
         name: 'Seven kinds of markets',

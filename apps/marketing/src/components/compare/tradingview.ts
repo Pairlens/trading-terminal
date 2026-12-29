@@ -12,7 +12,7 @@ export const TRADINGVIEW: Comparison = {
   description:
     'TradingView charts almost every market, with plans up to $239.95 a month. Pairlens is free, for crypto, US stocks and predictions. Compared line by line.',
   ask: 'Pairlens vs TradingView: which one?',
-  answer: 'Crypto? Us. Forex? Them.',
+  answer: 'Pairlens for crypto. TradingView for forex.',
   lead: 'Pairlens is a free trading terminal for crypto, US stocks, prediction markets and NFTs. TradingView is a charting platform for almost every market in the world, with a free plan and four paid ones from $14.95 to $239.95 a month.',
   short: 'Charts for every market. Free with limits, or up to $239.95 a month.',
   pick: {
@@ -91,7 +91,6 @@ export const TRADINGVIEW: Comparison = {
     ours: 'All of it, with no plan. Alerts ring while Pairlens is open.',
   },
   lines: {
-    answer: 'Each wins some.',
     groups: [
       {
         name: 'Price',
@@ -246,7 +245,7 @@ export const TRADINGVIEW: Comparison = {
     ],
   },
   theirs: {
-    answer: 'World markets and phone alerts.',
+    answer: 'TradingView has more markets and phone alerts.',
     facts: [
       {
         name: 'Every market',
@@ -267,7 +266,7 @@ export const TRADINGVIEW: Comparison = {
     ],
   },
   ours: {
-    answer: 'Memecoins, bets and bots.',
+    answer: 'Pairlens has memecoins, predictions and bots.',
     facts: [
       {
         name: 'Swaps on-chain',
@@ -293,7 +292,7 @@ export const TRADINGVIEW: Comparison = {
     },
   },
   both: {
-    answer: 'Side by side.',
+    answer: 'Open TradingView inside Pairlens.',
     text: 'The desktop app of Pairlens has a web browser in it. Open TradingView, StockTwits or X next to your chart. Pick another coin, and the page goes there too.',
     film: {
       name: 'browser-wide',

@@ -58,7 +58,7 @@ const SIDES = [
   ]}
   themeColor={HEX[page.on]}
 >
-  <main data-page={`Pairlens vs ${name}`} data-page-on={page.on}>
+  <main class="vs" data-page={`Pairlens vs ${name}`} data-page-on={page.on}>
     <Ground on={page.on} className="vs-top">
       <SiteHeader />
       <div class="vs-hero">
@@ -103,7 +103,7 @@ const SIDES = [
 
     <Ground on="page" band id="lines" aria-labelledby="who-does-what">
       <Answer id="who-does-what" question="Which one does what?">
-        {lines.answer}
+        Pairlens and {name}, line by line.
       </Answer>
       <p class="vs-legend">A block of color marks the side that does more.</p>
       <table class="vs-lines">

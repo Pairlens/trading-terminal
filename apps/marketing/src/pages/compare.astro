@@ -40,12 +40,12 @@ const RULES = [
   image="/og/compare.png"
   themeColor="#929bf5"
 >
-  <main>
+  <main class="vs">
     <Ground on="iris" className="vs-top">
       <SiteHeader />
       <div class="vs-hero">
         <Answer as="h1" question="Is Pairlens the right one for me?">
-          Depends what you trade.
+          Compare Pairlens with the tool you use.
         </Answer>
         <div class="vs-hero-foot">
           <p>
@@ -59,7 +59,7 @@ const RULES = [
 
     <Ground on="page" band aria-labelledby="which">
       <Answer id="which" question="Which one do you use now?">
-        Pick yours.
+        Pick a tool to compare.
       </Answer>
       <ul class="vs-list">
         {
@@ -81,7 +81,7 @@ const RULES = [
 
     <Ground on="cream" band aria-labelledby="trust">
       <Answer id="trust" question="You wrote these yourself, right?">
-        Check every line.
+        Every comparison names its sources.
       </Answer>
       <dl class="vs-facts vs-facts-wide">
         {

@@ -12,7 +12,7 @@ export const ALTRADY: Comparison = {
   description:
     'Altrady runs crypto bots on its servers for €28 to €90 a month. Pairlens is free, with US stocks, memecoins, Python and your own AI. Compared line by line.',
   ask: 'Pairlens vs Altrady: which one?',
-  answer: 'Free? Us. Bots around the clock? Them.',
+  answer: 'Pairlens is free. Altrady runs bots nonstop.',
   lead: 'Pairlens is a free trading terminal for crypto, US stocks, prediction markets and NFTs, with your own AI in it. Altrady is a crypto trading platform for 19 exchanges, with bots that run on its servers, for €28 to €90 a month.',
   short:
     'Crypto on 19 exchanges, with bots on its servers. €28 to €90 a month.',
@@ -80,7 +80,6 @@ export const ALTRADY: Comparison = {
     ours: 'All of it, with no plan. Bots and alerts work while Pairlens is open.',
   },
   lines: {
-    answer: 'Their servers or your computer.',
     groups: [
       {
         name: 'Price',
@@ -235,7 +234,7 @@ export const ALTRADY: Comparison = {
     ],
   },
   theirs: {
-    answer: 'Bots that never sleep.',
+    answer: 'Altrady keeps working while you sleep.',
     facts: [
       {
         name: 'They run without you',
@@ -256,7 +255,7 @@ export const ALTRADY: Comparison = {
     ],
   },
   ours: {
-    answer: 'No plan, more markets.',
+    answer: 'Pairlens is free and trades more markets.',
     facts: [
       {
         name: 'Free, all of it',
