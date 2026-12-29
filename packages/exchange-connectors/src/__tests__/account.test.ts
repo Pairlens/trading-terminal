@@ -21,7 +21,12 @@ import type { AccountOrder, Balance, Market, Order } from '../types'
 let open: Exchange | null = null
 afterEach(() => open?.close())
 
-const A = market('A', { contractSize: 0.01, size: { step: '1' } })
+const A = market('A', {
+  kind: 'perp',
+  settle: 'USD',
+  contractSize: 0.01,
+  size: { step: '1' },
+})
 
 function start(more: Partial<AccountFile> = {}, list: Array<Market> = [A]) {
   const net = new FakeNet().answer('/markets', list)
@@ -81,6 +86,7 @@ describe('an order', () => {
         postOnly: true,
         reduceOnly: false,
         trigger: null,
+        otherTrigger: null,
         exits: [],
       },
     ])
@@ -220,6 +226,49 @@ describe('where a trigger may only close', () => {
   })
 })
 
+describe('a stop and a target as one order', () => {
+  const stop = { kind: 'stop', price: '9' }
+  const target = { kind: 'target', price: '12' }
+  const pair = (more: object = {}) =>
+    atMarket({ side: 'sell', trigger: stop, otherTrigger: target, ...more })
+
+  it('leaves with both prices, whichever is said first', async () => {
+    const { net, account, placed } = start({ takesPairs: true })
+    net.answer('/place', { id: '7' })
+    expect(await why(account, pair())).toBe('accepted')
+    expect(
+      await why(account, pair({ trigger: target, otherTrigger: stop })),
+    ).toBe('accepted')
+    expect(
+      placed().map(({ trigger, otherTrigger }) => [trigger, otherTrigger]),
+    ).toEqual([
+      [stop, target],
+      [target, stop],
+    ])
+  })
+
+  it.each([
+    ['of two stops', { otherTrigger: { ...target, kind: 'stop' } }],
+    ['the wrong way round', { side: 'buy' }],
+    ['with one half', { trigger: undefined }],
+    ['at a limit', { type: 'limit', price: '8' }],
+    [
+      'with a price between two steps',
+      { otherTrigger: { ...target, price: '12.05' } },
+    ],
+  ])('goes nowhere %s', async (_, more) => {
+    const { account, placed } = start({ takesPairs: true })
+    expect(await why(account, pair(more))).not.toBe('accepted')
+    expect(placed()).toEqual([])
+  })
+
+  it('goes nowhere at an exchange that takes only one', async () => {
+    const { account, placed } = start()
+    expect(await why(account, pair())).toContain('as one order')
+    expect(placed()).toEqual([])
+  })
+})
+
 describe('an answer that got lost', () => {
   /** The same account, without the seconds between two looks. */
   function hasty(
@@ -232,6 +281,7 @@ describe('an answer that got lost', () => {
       file: pretendAccount(),
       key: { word: 'secret' },
       mode: 'live',
+      kinds: ['spot', 'perp'],
       sign: async ({ to }) => ({ to }),
       ask: async (ask) => {
         if (ask.to === '/place') {
@@ -437,6 +487,40 @@ describe('listening to an account', () => {
     net.socket.says({ on: 'orders', orders: [order] })
     expect(heard).toHaveLength(1)
     expect(heard[0]).toMatchObject({ size: '0.05', market: { id: 'AUSD' } })
+  })
+
+  it('asks for the list where the exchange does not send one', async () => {
+    const all = start({ streamsOpenOrders: undefined })
+    all.net.answer('/open', [order])
+    const heard: Array<AccountOrder> = []
+    all.account.watchOrders((each) => heard.push(each))
+    const { net } = all
+    await until(() => net.sockets.length > 0 && net.socket.sent.length > 0)
+    // Before that a change could fall between the list and the stream.
+    expect(net.asked.some((url) => url.includes('/open'))).toBe(false)
+    net.socket.says(
+      { on: 'orders', joined: true },
+      { on: 'list', joined: true },
+    )
+    await until(() => net.asked.some((url) => url.includes('/open')))
+    await wait(5)
+    // What was open before is no news.
+    expect(heard).toEqual([])
+
+    // After a cut it asks again, and one that is gone from the list is over.
+    all.net
+      .answer('/open', [])
+      .answer('/order', { order: { ...order, state: 'filled' } })
+    net.socket.drops()
+    await until(() => net.sockets.length > 1 && net.socket.sent.length > 0)
+    net.socket.says(
+      { on: 'orders', joined: true },
+      { on: 'list', joined: true },
+    )
+    await until(() => heard.length > 0)
+    expect(heard.map(({ id, state }) => [id, state])).toEqual([
+      ['77', 'filled'],
+    ])
   })
 
   it('says since when it has heard nothing', async () => {

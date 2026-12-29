@@ -20,7 +20,10 @@ const venue = (rest: Partial<Venue> = {}): Venue => ({
 })
 
 describe('how the exits reach the exchange', () => {
-  const both = (one: Venue) => [exitsWay(one, 'market'), exitsWay(one, 'limit')]
+  const both = (one: Venue, amountIn: 'base' | 'quote' = 'base') => [
+    exitsWay(one, 'market', amountIn),
+    exitsWay(one, 'limit', amountIn),
+  ]
 
   it('with the order where the exchange takes them', () => {
     expect(both(venue({ exitsOnOrder: true }))).toEqual([
@@ -31,6 +34,13 @@ describe('how the exits reach the exchange', () => {
       'after',
       'together',
     ])
+  })
+
+  // OKX takes them along with a purchase for 600 and not with one of 0.01 BTC.
+  it('with a market order for money, where it is only that', () => {
+    const okx = venue({ exitsOnOrder: 'limit-or-money' })
+    expect(both(okx, 'quote')).toEqual(['together', 'together'])
+    expect(both(okx, 'base')).toEqual(['after', 'together'])
   })
 
   it('right after a market order elsewhere, and never after a limit order', () => {

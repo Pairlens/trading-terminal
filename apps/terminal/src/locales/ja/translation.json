@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures マーケットコネクタ",
-        "description": "OKX Futures の無期限先物。レバレッジをかけたロング・ショート建玉、決済通貨は USDT"
+        "description": "OKX Futures の無期限先物。レバレッジをかけたロング・ショート建玉、決済通貨は USDT または USD"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures マーケットコネクタ",

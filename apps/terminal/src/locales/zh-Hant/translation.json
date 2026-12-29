@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures 市場連接器",
-        "description": "OKX Futures 的永續合約：可做多做空的槓桿部位，以 USDT 結算"
+        "description": "OKX Futures 的永續合約：可做多做空的槓桿部位，以 USDT 或 USD 結算"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures 市場連接器",

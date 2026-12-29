@@ -20,6 +20,7 @@
     ".": "./src/index.ts",
     "./format": "./src/format.ts",
     "./hyperliquid": "./src/exchanges/hyperliquid.ts",
+    "./okx": "./src/exchanges/okx.ts",
     "./core/session": "./src/core/session.ts",
     "./core/wake": "./src/core/wake.ts",
     "./core/limiter": "./src/core/limiter.ts",

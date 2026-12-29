@@ -72,6 +72,7 @@ import type { PredictionIdentity } from '../lib/prediction-identity'
 import type { MobileOrderType } from '../lib/order-draft-store'
 import type { RefObject } from 'react'
 import type { TerminalOrder } from '@/lib/orders/terminal-order'
+import type { BalanceRecord } from '@/stores/balances-store'
 import type { OrderReceiptData } from '@/components/terminal/ticket/order-receipt'
 import type { WalletChain } from '@pairlens/market-engine/adapter'
 import { toast } from '@/lib/messages'
@@ -99,6 +100,7 @@ import {
   credentialsForMarket,
 } from '@/lib/venues/credential-alias'
 import { leverageLabel } from '@/lib/futures/leverage-label'
+import { marginMoney } from '@/lib/futures/margin-money'
 import {
   clampLeverage,
   contractsToBase,
@@ -251,18 +253,23 @@ function formatAvailable(value: string): string {
   return '0'
 }
 
-function useBalance(currency: string, scope?: string): string {
+function useBalances(scope?: string): Array<BalanceRecord> {
   const balances = useSyncExternalStore(
     subscribeBalances,
     getBalances,
     getBalances,
   )
-  for (const balance of balances) {
-    if (scope && balance.credentialId !== scope) continue
-    if (balance.currency === currency) return balance.total
-  }
-  return '0'
+  return scope
+    ? balances.filter(({ credentialId }) => credentialId === scope)
+    : balances
 }
+
+const useBalance = (currency: string, scope?: string): string =>
+  useBalances(scope).find((balance) => balance.currency === currency)?.total ??
+  '0'
+
+const useMarginMoney = (settle: string, scope?: string) =>
+  marginMoney(settle, useBalances(scope))
 
 // ── Ticket ────────────────────────────────────────────────────────────
 
@@ -440,6 +447,7 @@ export default memo(function MobileTradePanel() {
       : undefined
   const availableBase = useBalance(baseAsset, balanceScope)
   const availableQuote = useBalance(quoteAsset, balanceScope)
+  const margin = useMarginMoney(quoteAsset, balanceScope)
   // A prediction pair key has no quote leg to read a balance for. Hooks cannot
   // be called in a loop, so every candidate is read and the shared rule picks
   // between them — the desktop ticket's own scan drifted from this list once.
@@ -1151,7 +1159,7 @@ export default memo(function MobileTradePanel() {
     : isPerp
       ? // Margin, not a base balance: a perp position is collateral in the
         // settle currency, and the base asset is never held.
-        `${formatAvailable(availableQuote)} ${quoteAsset}`
+        `${formatAvailable(margin.total)} ${margin.currency}`
       : `${formatAvailable(buying ? availableQuote : availableBase)} ${buying ? quoteAsset : baseLabel}`
 
   // Selling a balance uses up the balance: how much of it stays.

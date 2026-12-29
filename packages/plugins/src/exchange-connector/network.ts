@@ -13,16 +13,41 @@ import {
   TRANSIENT_COOLDOWN_MS,
 } from '@pairlens/market-engine/errors'
 import { restFetch } from '@pairlens/market-engine/http'
+import {
+  isCorsConstrained,
+  isDevProxyAvailable,
+  isTauriRuntime,
+} from '@pairlens/market-engine/platform'
 import { wakeMonitor } from '@pairlens/market-engine/wake-monitor'
 import { connectWs } from '@pairlens/market-engine/ws-adapter'
 import { isExchangeError } from '@pairlens/fast-exchange-connectors'
 import type { Network } from '@pairlens/fast-exchange-connectors'
 
+/**
+ * Hosts that let no web page read them, and what the dev server fetches from
+ * them for a page of ours (`apps/terminal/vite.config.ts`).
+ */
+const DEV_SERVER: Array<[host: string, path: string]> = [
+  ['https://eea.okx.com/', '/__okx-eu/'],
+  ['https://us.okx.com/', '/__okx-us/'],
+  ['https://www.okx.com/', '/__okx-global/'],
+]
+
+function reachable(url: string): string {
+  if (isTauriRuntime() || !isDevProxyAvailable()) return url
+  const found = DEV_SERVER.find(([host]) => url.startsWith(host))
+  return found ? found[1] + url.slice(found[0].length) : url
+}
+
 /** On the desktop through Rust, in a browser as a browser does. */
 export const appNetwork: Network = {
-  fetch: (url, init) => restFetch(url, init),
+  fetch: (url, init) => restFetch(reachable(url), init),
   connect: connectWs,
   wake: wakeMonitor,
+  // Asked every time: the first time may be before there is a page.
+  get isWebPage() {
+    return isCorsConstrained()
+  },
 }
 
 /**
@@ -40,7 +65,10 @@ export function appError(
     case 'region':
       return new GeoRestrictedError(exchange, country, status ?? undefined)
     case 'needs-app':
-      return new PlatformRestrictedError(exchange)
+      return new PlatformRestrictedError(
+        exchange,
+        `${message}. The desktop app has no such limit.`,
+      )
     case 'busy':
       return new ProviderThrottledError(
         exchange,

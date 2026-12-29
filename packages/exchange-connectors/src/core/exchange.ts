@@ -8,7 +8,7 @@ import { ExchangeError, isExchangeError, mayPass } from '../errors'
 import { SPAN_MS } from '../format'
 import { webNetwork } from '../network'
 import { createAccount } from './account'
-import { createAsker } from './asker'
+import { askAll, createAsker } from './asker'
 import { TopicPool } from './pool'
 import {
   Shared,
@@ -29,6 +29,7 @@ import type {
   ExchangeFile,
   Page,
   SocketAddress,
+  SocketRule,
   Topic,
   Where,
 } from '../format'
@@ -40,7 +41,9 @@ import type {
   Funding,
   Key,
   Market,
+  MarketKind,
   PastFunding,
+  PastOpenInterest,
   Ticker,
   Timeframe,
   Trade,
@@ -57,6 +60,8 @@ export type ExchangeOptions = {
   region?: string | null
   /** The exchange's own test network or demo account. */
   paper?: boolean
+  /** Only these kinds of markets. Everything it has when left out. */
+  kinds?: Array<MarketKind>
   /**
    * The list of markets as it was the last time, so nothing waits for a new
    * one. A new one is still fetched when this is older than an hour. It may
@@ -108,6 +113,11 @@ export type Exchange = {
     market: MarketLike,
     limit?: number,
   ) => Promise<Array<PastFunding>>
+  /** One for each of the last hours, oldest first. */
+  pastOpenInterest: (
+    market: MarketLike,
+    hours?: number,
+  ) => Promise<Array<PastOpenInterest>>
 
   watchCandles: (
     market: MarketLike,
@@ -130,8 +140,12 @@ export type Exchange = {
   /**
    * Somebody's account. On the test network when this exchange is `paper`. A
    * `key` error when the key cannot be one, before anything is asked with it.
+   *
+   * `region` is where the account was opened, for an exchange that is several
+   * companies: a key of one is nobody at the others. The exchange's own when
+   * left out.
    */
-  connect: (account: { key: Key }) => Account
+  connect: (account: { key: Key; region?: string }) => Account
 
   /** Somebody declared another country. Connections move when that matters. */
   setRegion: (region: string | null) => void
@@ -149,14 +163,15 @@ export function createExchange(
   options: ExchangeOptions = {},
 ): Exchange {
   const network = options.network ?? webNetwork
+  const kinds = options.kinds ?? file.kinds
   const bookLevels = options.bookLevels ?? 500
   const where: Where = {
     region: options.region ?? null,
     paper: options.paper ?? false,
   }
   const pools = new Map<string, TopicPool>()
-  /** All of them, those of accounts too, by the name of their socket. */
-  const everyPool = new Map<TopicPool, string>()
+  /** All of them, those of accounts too, and what tells where each one is. */
+  const everyPool = new Map<TopicPool, () => string>()
   const accounts = new Set<Account>()
   const watches = new Map<string, Shared<any>>()
   let closed = false
@@ -194,7 +209,7 @@ export function createExchange(
   } else keep(options.markets ?? null)
 
   const fetchMarkets = (): Promise<Array<Market>> => {
-    listing ??= Promise.all(file.markets().map((each) => ask(each)))
+    listing ??= Promise.all(file.markets(kinds).map((each) => ask(each)))
       .then((parts) => {
         list = parts.flat()
         listAt = Date.now()
@@ -223,7 +238,7 @@ export function createExchange(
   const nameOf = ({ base, quote, settle }: MarketName) =>
     settle ? `${base}/${quote}:${settle}` : `${base}/${quote}`
 
-  /** The market in the list we have, or one the file is sure about. */
+  /** The market in the list we have. */
   const known = (name: MarketName): Market | null => {
     const inList = (same: (a: string, b: string) => boolean) =>
       list?.find(
@@ -232,7 +247,6 @@ export function createExchange(
           same(each.quote, name.quote) &&
           (name.settle === undefined || same(each.settle ?? '', name.settle)),
       )
-    if (!list) return file.guess?.(name.base, name.quote, name.settle) ?? null
     return (
       inList((a, b) => a === b) ??
       // kPEPE is KPEPE to an app that writes everything large.
@@ -258,6 +272,30 @@ export function createExchange(
 
   const find = async (which: MarketLike): Promise<Market> =>
     'id' in which ? which : market(which)
+
+  /**
+   * Good enough to look at: a chart does not wait for the list. The list is on
+   * its way all the same, for whatever is asked next.
+   */
+  const guess = ({ base, quote, settle }: MarketName): Market | null => {
+    const guessed = list ? null : file.guess?.(base, quote, settle)
+    if (!guessed || !kinds.includes(guessed.kind)) return null
+    void markets().catch(() => {})
+    return guessed
+  }
+
+  const findToRead = async (which: MarketLike): Promise<Market> => {
+    if ('id' in which) return which
+    if (!list) await keeping
+    return guess(which) ?? market(which)
+  }
+
+  const unreadable = (cause: unknown) =>
+    trouble(
+      'unreadable',
+      `${file.name} answered in a way this version does not know`,
+      { cause },
+    )
 
   // Requests
 
@@ -311,7 +349,7 @@ export function createExchange(
       throw trouble('unlisted', `${file.name} has no ${timeframe} candles`)
     }
     const { limit = DEFAULT_CANDLES, before = null } = range
-    return candlePages(await find(which), timeframe, limit, before, 2)
+    return candlePages(await findToRead(which), timeframe, limit, before, 2)
   }
 
   const cannot = (what: string) =>
@@ -321,7 +359,11 @@ export function createExchange(
 
   /** Finds the connections a topic belongs on, among `among`. */
   const poolIn =
-    (among: Map<string, TopicPool>) =>
+    (
+      among: Map<string, TopicPool>,
+      from: Where = where,
+      signIn?: (rule: SocketRule) => string,
+    ) =>
     (topic: Topic): TopicPool => {
       const name = topic.socket ?? Object.keys(file.sockets)[0]
       const there = among.get(name)
@@ -332,14 +374,15 @@ export function createExchange(
         rule,
         network,
         address: async (): Promise<SocketAddress> => {
-          const address = rule.url(where)
+          const address = rule.url(from)
           return typeof address === 'string' ? { url: address } : ask(address)
         },
+        ...(signIn && rule.signIn ? { signIn: () => signIn(rule) } : {}),
         onLatency: options.onLatency,
         onTrouble: options.onTrouble,
       })
       among.set(name, made)
-      everyPool.set(made, name)
+      everyPool.set(made, () => JSON.stringify(rule.url(from)))
       return made
     }
 
@@ -369,7 +412,7 @@ export function createExchange(
       }
       stop = shared.add(hear, onState)
     }
-    const here = 'id' in which ? which : known(which)
+    const here = 'id' in which ? which : (known(which) ?? guess(which))
     if (here) {
       start(here)
     } else {
@@ -392,7 +435,7 @@ export function createExchange(
 
   // Accounts
 
-  const connect: Exchange['connect'] = ({ key }) => {
+  const connect: Exchange['connect'] = ({ key, region }) => {
     if (closed) throw trouble('closed', `${file.name} was closed`)
     const { account: rules } = file
     if (!rules)
@@ -403,14 +446,32 @@ export function createExchange(
       : rules.keyTrouble?.(key)
     if (wrong) throw trouble('key', wrong)
 
+    /** Its own country does not move when somebody goes on a trip. */
+    const home: Where = region === undefined ? where : { ...where, region }
     let lastMoment = 0
+    const moment = () => (lastMoment = Math.max(Date.now(), lastMoment + 1))
+    // Without the reason, which could have the key in it.
+    const cannotSign = () =>
+      trouble('key', `This key for ${file.name} cannot sign`)
     const sign: Signer = async (question) => {
-      lastMoment = Math.max(Date.now(), lastMoment + 1)
+      const barred = network.isWebPage && rules.needsApp?.(home)
+      if (barred) {
+        throw trouble(
+          'needs-app',
+          `${file.name} lets no web page into ${barred}`,
+        )
+      }
       try {
-        return await rules.sign(question, key, lastMoment, where)
+        return await rules.sign(question, key, moment(), home)
       } catch {
-        // Without the reason, which could have the key in it.
-        throw trouble('key', `This key for ${file.name} cannot sign`)
+        throw cannotSign()
+      }
+    }
+    const signIn = (rule: SocketRule): string => {
+      try {
+        return rule.signIn?.(key, moment(), home) ?? ''
+      } catch {
+        throw cannotSign()
       }
     }
     const own = new Map<string, TopicPool>()
@@ -419,6 +480,7 @@ export function createExchange(
       file: rules,
       key,
       mode: where.paper ? 'paper' : 'live',
+      kinds,
       ask,
       sign,
       trouble,
@@ -426,7 +488,7 @@ export function createExchange(
       find,
       book: async (of) =>
         fullBook(await ask({ ...file.book(of), urgent: true }), of, 1),
-      pool: poolIn(own),
+      pool: poolIn(own, home, signIn),
       onTrouble: options.onTrouble,
       onClose: () => {
         accounts.delete(account)
@@ -450,7 +512,7 @@ export function createExchange(
     market,
     candles,
     ticker: async (which) => {
-      const of = await find(which)
+      const of = await findToRead(which)
       if (!file.ticker) {
         const inAll = (await tickers()).get(of.id)
         if (inAll) return inAll
@@ -462,18 +524,18 @@ export function createExchange(
     },
     tickers: () => tickers(),
     book: async (which) => {
-      const of = await find(which)
+      const of = await findToRead(which)
       return fullBook(await ask(file.book(of)), of, bookLevels)
     },
     trades: async (which) => {
-      const of = await find(which)
+      const of = await findToRead(which)
       if (!file.trades) throw cannot('last trades')
       const all = await ask(file.trades(of))
       return scaleTrades(all, of).sort((a, b) => a.ts - b.ts)
     },
     fundings: async () => {
       if (!file.fundings) throw cannot('funding')
-      return ask(file.fundings())
+      return askAll(ask, file.fundings(), unreadable)
     },
     pastFundings: async (which, limit = 100) => {
       const of = await find(which)
@@ -486,6 +548,17 @@ export function createExchange(
         null,
         0,
       )
+    },
+    pastOpenInterest: async (which, hours = 24) => {
+      const of = await find(which)
+      if (!file.pastOpenInterest) throw cannot('past open interest')
+      const past = await ask(file.pastOpenInterest(of, hours))
+      return past
+        .map(({ openInterest, ts }) => ({
+          openInterest: openInterest * of.contractSize,
+          ts,
+        }))
+        .sort((a, b) => a.ts - b.ts)
     },
     watchCandles: (which, timeframe, hear, onState) => {
       if (!file.timeframes[timeframe]) {
@@ -519,14 +592,12 @@ export function createExchange(
     connect,
     setRegion: (region) => {
       if (region === where.region) return
-      const addressOf = (name: string) =>
-        JSON.stringify(file.sockets[name].url(where))
-      const before = new Map(
-        [...everyPool.values()].map((name) => [name, addressOf(name)]),
+      const before = [...everyPool].map(
+        ([each, address]) => [each, address, address()] as const,
       )
       where.region = region
-      for (const [each, name] of everyPool) {
-        if (addressOf(name) !== before.get(name)) each.restart()
+      for (const [each, address, was] of before) {
+        if (address() !== was) each.restart()
       }
     },
     close: () => {
@@ -543,7 +614,10 @@ export function createExchange(
 
   async function tickers(): Promise<Map<string, Ticker>> {
     if (!file.tickers) throw cannot('prices at once')
-    const [said, all] = await Promise.all([ask(file.tickers()), markets()])
+    const [said, all] = await Promise.all([
+      askAll(ask, file.tickers(kinds), unreadable),
+      markets(),
+    ])
     const byId = new Map(all.map((each) => [each.id, each]))
     const found = new Map<string, Ticker>()
     for (const { id, ticker } of said) {

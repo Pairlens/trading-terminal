@@ -34,6 +34,8 @@ export type Network = {
   connect: SocketConnect
   /** Says when a computer has slept or came back online. Null for none. */
   wake?: WakeSource | null
+  /** True for a web page, which only reads answers it is allowed to read. */
+  isWebPage?: boolean
 }
 
 const OPEN_TIMEOUT_MS = 10_000
@@ -77,4 +79,5 @@ export const webNetwork: Network = {
       socket.onerror = (event) => events.onError?.(event)
     }),
   wake: wakeMonitor,
+  isWebPage: typeof document !== 'undefined',
 }

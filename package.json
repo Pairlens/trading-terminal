@@ -33,6 +33,7 @@
     "conformance": "bun scripts/conformance.ts",
     "test:connectors:live": "PAIRLENS_LIVE_CONNECTORS=1 bun test packages/plugins/src/__tests__/live",
     "test:dex:testnet": "PAIRLENS_LIVE_TESTNET=1 bun test packages/plugins/src/__tests__/live/testnet.test.ts",
+    "rehearse": "bun scripts/rehearse-orders.ts",
     "release": "bun scripts/release.ts",
     "release:check": "bun scripts/release/due.ts",
     "release:patch": "bun scripts/release.ts patch",

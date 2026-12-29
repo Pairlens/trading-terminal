@@ -263,7 +263,7 @@ describe('the list of contracts', () => {
     let kept: KeptMarkets | null = null
     const storage: MarketsStorage = {
       read: async () => kept,
-      write: async (_, value) => {
+      write: async (_, _kind, value) => {
         kept = value
       },
     }

@@ -92,20 +92,24 @@ with a typed error rather than presenting a dead chart. Binance, ByBit and
 OKX futures and Hyperliquid all reach a browser, so four of the six perpetual venues
 trade from the hosted terminal.
 
+One limit is about the account and not the market. OKX is three companies, and only
+the global one lets a web page into an account. OKX charts work in every browser, while
+trading with a European, US or Australian account there takes the desktop app.
+
 Every CEX connector is built from one shared factory,
 `createCexConnectorPlugin`, which is a base class rather than a plugin itself.
 Upbit and MEXC are the exceptions on trigger orders: they have none, so
-stop-loss steps are refused there rather than faked. Binance and Coinbase also
+stop-loss steps are refused there rather than faked. Binance, Coinbase and OKX also
 take a stop loss and a take profit as one order, which is what a
 [workflow](/docs/build-a-workflow) sends them.
 
-Five of the futures connectors ride a sibling factory,
+Four of the futures connectors ride a sibling factory,
 `createCcxtFuturesConnectorPlugin`, which reuses the same shell but forks
 symbol mapping, the market table and order building. A perpetual symbol carries
 a settle currency the spot mapper would drop, and a perpetual order is sized in
 contracts rather than in the base asset.
 
-Hyperliquid is the first on our own exchange library,
+Hyperliquid, OKX and OKX Futures are on our own exchange library,
 [`packages/exchange-connectors`](https://github.com/Pairlens/trading-terminal/tree/main/packages/exchange-connectors),
 MIT licensed. One file there describes what the exchange says and how its orders are
 signed, and a shared core does the rest: connections, order books, budgets and what

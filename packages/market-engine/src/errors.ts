@@ -71,8 +71,9 @@ export class PlatformRestrictedError extends Error {
   /** Where the venue does work, for the UI's call to action. */
   readonly availableOn = 'desktop' as const
 
-  constructor(exchange: string) {
-    super(`${exchange} is only available in the desktop app`)
+  /** `said` for a venue that works here, apart from one thing. */
+  constructor(exchange: string, said?: string) {
+    super(said ?? `${exchange} is only available in the desktop app`)
     this.name = 'PlatformRestrictedError'
     this.exchange = exchange
   }

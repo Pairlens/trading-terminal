@@ -37,8 +37,18 @@ type Venue = Pick<
   'assetClasses' | 'exitsOnOrder' | 'triggerOrders' | 'walletChain'
 >
 
-export function exitsWay(venue: Venue, type: 'market' | 'limit'): ExitsWay {
-  if (venue.exitsOnOrder === true || venue.exitsOnOrder === type) {
+/** `amountIn` is what somebody typed: coins, or the money to spend. */
+export function exitsWay(
+  venue: Venue,
+  type: 'market' | 'limit',
+  amountIn: 'base' | 'quote',
+): ExitsWay {
+  const { exitsOnOrder: takes } = venue
+  if (
+    takes === true ||
+    (takes && type === 'limit') ||
+    (takes === 'limit-or-money' && amountIn === 'quote')
+  ) {
     return 'together'
   }
   // A broker sets the shares aside for the first of the two and refuses the

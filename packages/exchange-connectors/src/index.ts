@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 export { createExchange } from './core/exchange'
 export { webNetwork } from './network'
-export { fitPrice, fitSize } from './fit'
+export { contractsInCoins, fitPrice, fitSize } from './fit'
 export { ExchangeError, isExchangeError, mayPass } from './errors'
 export { SPAN_MS } from './format'
 export type {

@@ -56,13 +56,9 @@ import {
   createPairlensEquitiesPlugin,
   pairlensEquitiesManifest,
 } from '@pairlens/plugins/pairlens-equities'
-// Every CEX venue runs on the CCXT bridge. Same plugin ids, same manifests —
+// Every other CEX venue runs on the CCXT bridge. Same plugin ids, same manifests —
 // only the subpath moved, and the ccxt exchange class behind each one is a
 // dynamic import, so no venue's chunk is in the entry graph.
-import {
-  createOkxMarketConnectorPlugin,
-  okxMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-connector/okx'
 import {
   binanceMarketConnectorManifest,
   createBinanceMarketConnectorPlugin,
@@ -143,10 +139,6 @@ import {
   createBybitFuturesMarketConnectorPlugin,
 } from '@pairlens/plugins/ccxt-futures-connector/bybit-futures'
 import {
-  createOkxFuturesMarketConnectorPlugin,
-  okxFuturesMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-futures-connector/okx-futures'
-import {
   createKucoinFuturesMarketConnectorPlugin,
   kucoinFuturesMarketConnectorManifest,
 } from '@pairlens/plugins/ccxt-futures-connector/kucoin-futures'
@@ -154,10 +146,17 @@ import {
   createKrakenFuturesMarketConnectorPlugin,
   krakenFuturesMarketConnectorManifest,
 } from '@pairlens/plugins/ccxt-futures-connector/kraken-futures'
+// On our own exchange library, which takes over from ccxt one at a time.
 import {
   createHyperliquidMarketConnectorPlugin,
   hyperliquidMarketConnectorManifest,
 } from '@pairlens/plugins/exchange-connector/hyperliquid'
+import {
+  createOkxFuturesMarketConnectorPlugin,
+  createOkxMarketConnectorPlugin,
+  okxFuturesMarketConnectorManifest,
+  okxMarketConnectorManifest,
+} from '@pairlens/plugins/exchange-connector/okx'
 import {
   createDexpaprikaDataProviderPlugin,
   dexpaprikaDataProviderManifest,

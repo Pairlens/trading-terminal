@@ -43,7 +43,8 @@ export async function readyToTrade({
   // "Before you trade" is done. It has its own tests.
   await page.addInitScript(() => {
     const done = {
-      'pairlens:country': 'ES',
+      // OKX lets no web page into the accounts it has in Europe.
+      'pairlens:country': 'AR',
       'pairlens:legal-acknowledged': JSON.stringify({
         version: 1,
         at: '2026-12-25T00:00:00.000Z',

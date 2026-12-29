@@ -151,6 +151,7 @@ import {
   lowerToLimit,
   orderNotionalUsd,
 } from '@/lib/risk/position-size'
+import { marginMoney } from '@/lib/futures/margin-money'
 import { useInPicture } from '@/lib/layout/board-picture'
 import { useComeForward, usePaneWallet } from '@/lib/layout/pane-context'
 import { isRegionExplicitlySet } from '@/lib/region-settings'
@@ -768,11 +769,15 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     if (!Number.isFinite(total) || total <= 0) return ''
     return String(Math.floor(total * 100) / 100)
   })()
+  // A short is paid for with money too, there are no coins to sell.
+  const margin = marginMoney(quoteAsset, balanceMap.values())
   const availableDisplay = isPrediction
     ? `${formatAvailable(collateral.total)} ${collateral.currency}`
-    : side === 'sell'
-      ? `${formatAvailable(availableBase)} ${baseLabel}`
-      : `${formatAvailable(availableQuote)} ${quoteAsset}`
+    : isPerp
+      ? `${formatAvailable(margin.total)} ${margin.currency}`
+      : side === 'sell'
+        ? `${formatAvailable(availableBase)} ${baseLabel}`
+        : `${formatAvailable(availableQuote)} ${quoteAsset}`
 
   // ── Live price sample ──
   // The ref above is written by the stream without waking this component, and
@@ -879,7 +884,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   // A plan has exits of its own, and an order that closes has nothing to lose.
   const exitsGo =
     marketInfo && hasExits(exits) && orderType !== 'workflow' && !reduceOnly
-      ? exitsWay(marketInfo, orderType)
+      ? exitsWay(marketInfo, orderType, sizeCcy)
       : null
   const wrong = exitsGo ? wrongExits(exits, side, referencePrice) : null
   const exitsWait = exitsGo === 'market-only' || exitsGo === 'never'

@@ -25,6 +25,7 @@ const kindOf = async (what: Promise<unknown>) => {
     return [error.kind, error.said, error.retryAfterMs]
   }
 }
+const asIs = (answer: any) => answer
 const no = (status: number, headers = {}, body = '<html>') =>
   new Response(body, { status, headers })
 
@@ -111,6 +112,30 @@ describe('a request', () => {
     expect(net.asked).toHaveLength(3)
   })
 
+  it('does not leave a web page that may not read the answer', async () => {
+    const more: Partial<ExchangeFile> = {
+      book: (of) => ({
+        to: `/${of.id}`,
+        weight: 1,
+        needsApp: true,
+        read: asIs,
+      }),
+    }
+    const inApp = start(more)
+    inApp.net.answer('USD', { bids: [], asks: [] })
+    await inApp.exchange.book(market('A'))
+    const { network } = inApp.net
+    const { exchange } = start(more, {
+      network: { ...network, isWebPage: true },
+    })
+    expect(await kindOf(exchange.book(market('A')))).toEqual([
+      'needs-app',
+      null,
+      null,
+    ])
+    expect(inApp.net.asked).toHaveLength(1)
+  })
+
   it('has no test network where there is none', () => {
     expect(() => start({}, { paper: true })).toThrow('no test network')
   })
@@ -172,8 +197,31 @@ describe('what it lists', () => {
     const { net, exchange } = start({ guess: (base) => market(base) })
     exchange.watchTicker({ base: 'NEW', quote: 'USD' }, () => {})
     await until(() => net.sockets.length > 0 && net.socket.sent.length > 0)
-    expect(net.asked).toHaveLength(0)
     expect(net.socket.asked).toEqual(['+ticker:NEWUSD'])
+    exchange.close()
+  })
+
+  it('asks for the list behind a chart that did not wait for it', async () => {
+    let isKept = false
+    const { net, exchange } = start(
+      { guess: (base) => market(base) },
+      { onMarkets: () => (isKept = true) },
+    )
+    net.answer('/markets', [market('BTC')])
+    exchange.watchTicker({ base: 'BTC', quote: 'USD' }, () => {})
+    await until(() => isKept)
+    expect(await exchange.markets()).toHaveLength(1)
+    exchange.close()
+  })
+
+  it('does not guess at a kind that nobody asked for', async () => {
+    const { net, exchange } = start(
+      { kinds: ['spot', 'perp'], guess: (base) => market(base) },
+      { kinds: ['perp'] },
+    )
+    exchange.watchTicker({ base: 'NEW', quote: 'USD' }, () => {})
+    await until(() => net.asked.length > 0)
+    expect(net.sockets).toHaveLength(0)
     exchange.close()
   })
 

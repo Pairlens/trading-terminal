@@ -61,11 +61,14 @@ const adapters = new Map(
 function codeOf(id: string): string {
   const plugins = 'packages/plugins/src'
   const venue = id.replace(/-market-connector$/, '')
+  // On our own library an exchange and its futures are one file. First, because
+  // the file it had on ccxt stays for a release longer.
+  const exchange = venue.replace(/-futures$/, '')
   const found = [
+    `${plugins}/exchange-connector/${exchange}.ts`,
     `${plugins}/ccxt-connector/venues/${venue}.ts`,
     `${plugins}/ccxt-futures-connector/venues/${venue}.ts`,
     `${plugins}/prediction-connector/venues/${venue}.ts`,
-    `${plugins}/exchange-connector/${venue}.ts`,
     `${plugins}/${id}`,
     `${plugins}/themes/${id}`,
     ...(/-dex-connector$/.test(id) ? [`${plugins}/evm-dex-connector`] : []),
@@ -222,6 +225,26 @@ async function countPairs(): Promise<Pairs> {
   }
   const open = universe.filter(({ isDelisted }) => !isDelisted).length
   venues.hyperliquid = { pairs: open, coins: open, quotes: { USDC: open } }
+  // The list has OKX's perpetuals in USDT, and not the ones in dollars.
+  const futures = await fetch(
+    'https://www.okx.com/api/v5/public/instruments?instType=FUTURES',
+  )
+  if (!futures.ok) throw new Error(`OKX says ${futures.status}`)
+  const { data } = (await futures.json()) as {
+    data: Array<{ instFamily: string; state: string }>
+  }
+  const inDollars = data
+    .filter(
+      ({ instFamily, state }) => /_XPERP$/.test(instFamily) && state === 'live',
+    )
+    .map(({ instFamily }) => instFamily.split('-')[0])
+  const okx = venues['okx-futures']
+  const inTether = pairs
+    .filter((pair: { venues: object }) => 'okx-futures' in pair.venues)
+    .map(({ base: coin }: { base: string }) => coin)
+  okx.pairs += inDollars.length
+  okx.coins = new Set([...inTether, ...inDollars]).size
+  okx.quotes.USD = inDollars.length
   return {
     day: new Date(builtAt).toISOString().slice(0, 10),
     venues: Object.fromEntries(

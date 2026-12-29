@@ -38,6 +38,7 @@ const KNOWN = new Set([
   'postOnly',
   'reduceOnly',
   'trigger',
+  'otherTrigger',
   'exits',
 ])
 
@@ -130,7 +131,8 @@ export function readOrder(
   if (order.side !== 'buy' && order.side !== 'sell') {
     no('An order buys or sells')
   }
-  const { side, type, trigger, exits, reduceOnly = false } = order
+  const { side, type, trigger, otherTrigger, exits } = order
+  const { reduceOnly = false } = order
   const out: OrderOut = {
     id: file.ownId(order.id),
     market,
@@ -141,10 +143,15 @@ export function readOrder(
     postOnly: false,
     reduceOnly,
     trigger: null,
+    otherTrigger: null,
     exits: [],
   }
-  if (out.isMoney && !file.takesMoney?.(side, type)) {
+  const shape = { ...out, hasTrigger: trigger !== undefined }
+  if (out.isMoney && !file.takesMoney?.(shape)) {
     no(`${name} takes no size in money for this order`)
+  }
+  if (reduceOnly && market.kind === 'spot') {
+    no('Only a position can be made smaller, and spot has none')
   }
 
   if (type === 'limit') {
@@ -165,7 +172,7 @@ export function readOrder(
     if (trigger.kind !== 'stop' && trigger.kind !== 'target') {
       no('A trigger is a stop or a target')
     }
-    if (file.triggersClose && !reduceOnly) {
+    if (file.triggersClose && market.kind === 'perp' && !reduceOnly) {
       no(
         `${name} only takes a stop or a target that closes a position. Make it reduce-only`,
       )
@@ -181,11 +188,33 @@ export function readOrder(
     }
   }
 
+  if (otherTrigger) {
+    if (!file.takesPairs) no(`${name} takes no stop and target as one order`)
+    const { kind } = otherTrigger
+    if (!out.trigger || type !== 'market') {
+      return no('A stop and a target as one order both wait, and go at market')
+    }
+    const price = priceOf(otherTrigger.price, 'A trigger price', market)
+    const [stop, target] =
+      kind === 'target'
+        ? [out.trigger.price, price]
+        : [price, out.trigger.price]
+    const isUp = compare(decimal(target), decimal(stop)) > 0
+    if (
+      (kind !== 'stop' && kind !== 'target') ||
+      kind === out.trigger.kind ||
+      isUp !== (side === 'sell')
+    ) {
+      no('A pair is one stop and one target, on both sides of the price')
+    }
+    out.otherTrigger = { kind, price }
+  }
+
   if (exits) {
     if (trigger || reduceOnly) {
       no('A stop and a target go along with an order that opens')
     }
-    if (!file.takesExits?.(type)) {
+    if (!file.takesExits?.(shape)) {
       no(`${name} takes no stop or target along with this order`)
     }
     for (const kind of ['target', 'stop'] as const) {

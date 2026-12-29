@@ -15,8 +15,17 @@ import {
   hyperliquidConnector,
   hyperliquidMarketConnectorManifest,
 } from '../exchange-connector/hyperliquid'
-import { createPerpConnectorPlugin } from '../exchange-connector/perps'
+import {
+  okxConnector,
+  okxFuturesConnector,
+  okxFuturesMarketConnectorManifest,
+  okxMarketConnectorManifest,
+} from '../exchange-connector/okx'
+import { createConnectorPlugin } from '../exchange-connector/connector'
+import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
+import { okxFuturesCcxtVenue } from '../ccxt-futures-connector/venues/okx-futures'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
+import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import {
   READ_NOT_SENT,
   WIRE_CONTRACT,
@@ -26,6 +35,7 @@ import {
   wirePair,
 } from './order-wire'
 import type { Answer } from './fake-hyperliquid'
+import type { OkxAnswer } from './fake-okx'
 import type { WireMessage } from './order-wire'
 import type { CcxtVenueConfig } from '../ccxt-connector/types'
 import type { CcxtFuturesVenueConfig } from '../ccxt-futures-connector/futures-types'
@@ -64,7 +74,7 @@ export type TappedConnector = {
   manifest: PluginManifest
   create: (manifest: PluginManifest) => PluginInstance
   /** What it says to each question, for one on our own library. */
-  answers?: Record<string, Answer>
+  answers?: Record<string, Answer | OkxAnswer>
   /** What it has sent so far, in order. */
   sent: Array<WireMessage>
 }
@@ -134,15 +144,48 @@ function tapHyperliquid(): TappedConnector {
     // Not by the name it is exported under: a test puts this one there instead,
     // and it would call itself for ever.
     create: (manifest) =>
-      createPerpConnectorPlugin(hyperliquidConnector, manifest, { network }),
+      createConnectorPlugin(hyperliquidConnector, manifest, { network }),
     sent,
     answers,
   }
 }
 
+/** Two on one key, and each lists what the other does not. */
+function tapOkx(futures: boolean): TappedConnector {
+  const { sent, network, answers } = fakeOkx()
+  const venue = futures ? okxFuturesCcxtVenue : okxCcxtVenue
+  const connector = futures ? okxFuturesConnector : okxConnector
+  return {
+    market: connector.marketId,
+    futures,
+    exchangeId: 'okx',
+    pair: wirePair(venue, futures),
+    listing: wireMarket(venue, futures),
+    contract: WIRE_CONTRACT,
+    account: OKX_ACCOUNT,
+    manifest: futures
+      ? okxFuturesMarketConnectorManifest
+      : okxMarketConnectorManifest,
+    create: (manifest) =>
+      createConnectorPlugin(connector, manifest, { network }),
+    sent,
+    answers,
+  }
+}
+
+/** Still there for one more release, and not what the app runs. */
+const REPLACED = /\/okx(-futures)?\.ts$/
+
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
-    venueFiles(futures).map((file) => tap(file, futures)),
+    venueFiles(futures)
+      .filter((file) => !REPLACED.test(file))
+      .map((file) => tap(file, futures)),
   )
-  return [...(await Promise.all(onCcxt)), tapHyperliquid()]
+  return [
+    ...(await Promise.all(onCcxt)),
+    tapOkx(false),
+    tapOkx(true),
+    tapHyperliquid(),
+  ]
 }

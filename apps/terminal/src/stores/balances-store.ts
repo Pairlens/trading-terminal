@@ -18,6 +18,8 @@ export type BalanceRecord = {
   updatedAt: number
   /** The spot balance read again, see `NormalizedBalance`. */
   sameAsSpot?: boolean
+  /** What the contracts that are paid in this count in, see there too. */
+  settles?: string
 }
 
 type Listener = () => void

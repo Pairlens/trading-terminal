@@ -27,6 +27,10 @@ book: ({ id }) => ({
 }),
 ```
 
+An exchange with coins and futures says both in `kinds`, and everything that has a list gets told which kinds somebody wants. A list that takes several requests is an `Asks`: `asks` with the requests, and `read` with all of their answers at once.
+
+A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask`, and an exchange that lets no page read anything has it on the file.
+
 The core keeps within `budget`, waits when the exchange says it is busy, gives up after 15 seconds and shares one answer between everybody who asked the same thing.
 
 `read` only sees good answers. Many exchanges say no with a status of 200 and a code in the body. That is what `refusal` is for: it turns the exchange's codes into one of the kinds in `src/errors.ts`.
@@ -64,6 +68,8 @@ How exchanges differ, and what you write for it:
 | speaks in channel numbers (Bitfinex)                | `line.notes`, a map that lives as long as the connection |
 | packs its frames                                    | `inflate` or `unpackText` from `src/core/inflate.ts`     |
 | refuses a topic                                     | `{ on, refused: 'its own words' }`                       |
+| hangs up for maintenance and says so (OKX)          | `{ lost: 'its own words' }`                              |
+| wants a signature before anything else (OKX)        | `signIn`, then `'ready'`, or `{ denied: 'why not' }`     |
 
 ## 4. Order books
 
@@ -95,10 +101,19 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | takes a size in money for some orders                | `takesMoney`                                            |
 | only takes a stop that closes something              | `triggersClose`                                         |
 | takes a stop and a target along with the order       | `takesExits`, and `butNot` when it refuses only those   |
+| takes a stop and a target as one order (OKX)         | `takesPairs`, and `otherTrigger` in `place`             |
+| keeps orders that wait on a list of their own (OKX)  | several places in `cancel` and `order`                  |
+| gives a stop a new number when it goes off (OKX)     | `nowId`, and `id` stays the first one                   |
+| sends its open orders again and again                | `streamsOpenOrders`. Without it the core asks for them  |
+| is several companies, and a key belongs to one (OKX) | `where.region` in `sign`, and in the address of sockets |
+| lets no web page read what it answers to a key       | `needsApp`, which may look at the region                |
+| sets isolated or cross on each order                 | `onlyCross`                                             |
 | tells of an order without the price it filled at     | `fills`                                                 |
 | needs several answers to say how much money there is | several `asks` in `balances`                            |
 
 `sign` puts the signature on a request that has `signed: true`. It gets a time that is never the same twice, so it does for a number that may be used once.
+
+When an order is not where you looked, say `gone` in `refusal`. That is not a no: the core looks in the next place, and what a cancel came too late for is told apart from what went wrong.
 
 Four rules, for every exchange:
 
@@ -120,3 +135,9 @@ Record a minute of real frames into `src/__tests__/frames/`, without anything th
 **The book against the exchange itself.** Record its whole book next to its changes, and compare the two at the same moment, level by level. `hyperliquid.test.ts` does it. A book that merely looks right is not a test.
 
 Then watch it live for a while: the number of messages, whether bid and ask ever cross, and how old the prices are when they arrive.
+
+## 8. Place a real order
+
+Nobody has ever sent the requests you just wrote. Before anybody trades with them, every kind of order goes once to the exchange's test network, with a key of a demo account: placed, found among the open orders, heard of, cancelled, filled, closed again. Believe the exchange and not the answer to your own request.
+
+In the Pairlens repository `bun run rehearse okx --country ES` does all of it and prints what went through. An exchange that has no test network gets the smallest orders it takes, by hand, from somebody who agreed to spend the money.

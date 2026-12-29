@@ -13,13 +13,13 @@
 import { GeoRestrictedError } from '@pairlens/market-engine/errors'
 import { hyperliquid } from '@pairlens/fast-exchange-connectors/hyperliquid'
 import { createCexFuturesConnectorManifest } from '../ccxt-futures-connector/manifest'
-import { createPerpConnectorPlugin } from './perps'
+import { createConnectorPlugin } from './connector'
 import type {
   PluginInstance,
   PluginManifest,
 } from '@pairlens/plugin-system/types'
 import type { Timeframe } from '@pairlens/shared/types'
-import type { PerpConnector, PerpConnectorOptions } from './perps'
+import type { Connector, ConnectorOptions } from './connector'
 
 /** Without the month: Hyperliquid's are blocks of 30 days, counted from 1970. */
 const TIMEFRAMES: Array<Timeframe> = [
@@ -52,8 +52,9 @@ export const hyperliquidMarketConnectorManifest: PluginManifest =
     exitsOnOrder: true,
   })
 
-export const hyperliquidConnector: PerpConnector = {
+export const hyperliquidConnector: Connector = {
   file: hyperliquid,
+  kind: 'perp',
   marketId: 'hyperliquid',
   credentialKeys: [
     { key: 'apiKey', required: true },
@@ -63,8 +64,8 @@ export const hyperliquidConnector: PerpConnector = {
     address: apiKey.trim(),
     privateKey: apiSecret.trim(),
   }),
-  aboutKey:
-    'Make a new API wallet on Hyperliquid and connect it here. One lasts 180 days at most',
+  aboutKey: (words) =>
+    `${words}. Make a new API wallet on Hyperliquid and connect it here. One lasts 180 days at most`,
   defaultMode: 'paper',
   tradeGeoCheck: (slot) => {
     // Its API would take the order. Its terms do not let somebody there trade.
@@ -76,6 +77,6 @@ export const hyperliquidConnector: PerpConnector = {
 
 export const createHyperliquidMarketConnectorPlugin = (
   manifest: PluginManifest,
-  options?: PerpConnectorOptions,
+  options?: ConnectorOptions,
 ): PluginInstance =>
-  createPerpConnectorPlugin(hyperliquidConnector, manifest, options)
+  createConnectorPlugin(hyperliquidConnector, manifest, options)

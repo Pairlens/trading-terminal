@@ -114,7 +114,9 @@ const L = 'limit' as const
 const okx = (counts: 'coins' | 'contracts'): Reader => ({
   paper: header('x-simulated-trading'),
   read: (o) => {
-    const exit = o['ordType'] === 'conditional'
+    // Of a pair the first price that comes ends the other.
+    const isPair = o['ordType'] === 'oco'
+    const exit = isPair || o['ordType'] === 'conditional'
     const waitsFor = o['slTriggerPx'] ?? o['tpTriggerPx']
     const execution = o['slOrdPx'] ?? o['tpOrdPx']
     const [along, ...more] = (o['attachAlgoOrds'] ?? []) as Array<Fields>
@@ -142,6 +144,7 @@ const okx = (counts: 'coins' | 'contracts'): Reader => ({
       ...terms({
         price: type === L ? (o['px'] ?? execution) : undefined,
         waitsFor,
+        target: isPair ? o['tpTriggerPx'] : undefined,
         exits: along && {
           stop: along['slTriggerPx'],
           target: along['tpTriggerPx'],

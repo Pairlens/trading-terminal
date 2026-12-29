@@ -253,7 +253,7 @@ const drawn =
   ): Ask['send'] =>
   async ({ market, pair, manifest, futures, contract }, mode) => {
     const type = typed.limitPrice === undefined ? 'market' : 'limit'
-    const way = exitsWay(getConnectorAdapterInfo({ manifest })!, type)
+    const way = exitsWay(getConnectorAdapterInfo({ manifest })!, type, 'base')
     const amount = futures ? contractsFor(contract) : '0.01'
     if (way === 'together') {
       const order = {
@@ -558,7 +558,7 @@ const WITH_THE_ORDER = {
 
 /** What arrives in another form, and does the same. */
 const INSTEAD: Record<string, Record<string, Array<Said>>> = {
-  okx: WITH_THE_ORDER,
+  okx: EXITS_AS_ONE,
   'okx-futures': WITH_THE_ORDER,
   'bybit-futures': WITH_THE_ORDER,
   hyperliquid: WITH_THE_ORDER,

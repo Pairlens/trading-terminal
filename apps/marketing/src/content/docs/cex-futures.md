@@ -7,7 +7,7 @@ parent: trading
 order: 8
 eyebrow: For traders
 updated: 29 DEC 2026
-readTime: 16 min read
+readTime: 17 min read
 ---
 
 ## Read this part first
@@ -94,7 +94,7 @@ guarded order ticket. What changes is that size is counted in **contracts**, a
 position can be liquidated, and a short is a real position.
 
 All six venues here trade linear perpetuals settled in a stablecoin or dollars.
-Inverse and dated futures are not supported.
+Inverse futures and futures that end in weeks or months are not supported.
 
 ## Six venues
 
@@ -102,7 +102,7 @@ Inverse and dated futures are not supported.
 | ------------- | -------------------- | -------------- | ----------------- | ----------------- | --------------- | ----------------- |
 | Where it runs | Anywhere             | Anywhere       | Anywhere          | Anywhere          | Desktop app     | Desktop app       |
 | Connects with | Your Binance key     | Your ByBit key | Your OKX key      | An API wallet     | Your KuCoin key | Its own key pair  |
-| Settled in    | USDT                 | USDT           | USDT              | USDC              | USDT            | USD               |
+| Settled in    | USDT                 | USDT           | USDT or USD       | USDC              | USDT            | USD               |
 | Max leverage  | 125x                 | 100x           | 100x              | 40x               | Per contract    | Per contract      |
 | Practice mode | Yes, futures testnet | Yes, testnet   | Yes, demo trading | Yes, test network | No, live only   | Yes, demo futures |
 
@@ -123,7 +123,8 @@ refused with a clear message rather than quietly sent to production.
 Four of the six need nothing new. The key you already added for spot Binance,
 ByBit, OKX or KuCoin lights up the futures venue too: one entry in Accounts, two
 venues. Your Binance and KuCoin keys do need Futures permission enabled on the
-exchange's side, or the venue rejects the first request for positions.
+exchange's side, or the venue rejects the first request for positions. An OKX key
+needs the futures ticked under **Markets**, or OKX refuses the first order.
 
 Kraken Futures wants a key of its own, because Kraken issues futures keys
 separately from spot ones. Connect it under
@@ -133,6 +134,33 @@ Hyperliquid has no API keys at all. The next section is about that.
 
 Either way the secret goes into your keychain and never to a Pairlens server.
 See [connect an exchange](/docs/connect-an-exchange).
+
+### OKX in Europe
+
+An OKX account from the European Economic Area trades the contracts settled in
+dollars and none of the ones in USDT. OKX calls them **X-Perps**. In Pairlens they
+are under OKX Futures with everything else, and the pair ends in USD twice: open
+`BTC-USD-USD`, not `BTC-USDT-USDT`.
+
+- **They have an end date, five years out.** Until then they work like any
+  perpetual: funding, leverage, no monthly rollover.
+- **You choose what a dollar is.** In the settings of your OKX account, contracts in
+  dollars can be paid with USD, USDC or USDG. The ticket shows the balance of the one
+  you chose.
+- **OKX asks you some questions first.** European rules want that for futures with
+  leverage. On its site it is under **Trade → Unlock X-Perps**, once your identity is
+  verified, and you do it once.
+- **The API key has to allow them.** An OKX key has a list of the markets it may
+  trade, and X-Perps are under **Expiry** there. Tick it next to **Spot & Margin**
+  when you make the key, or edit the one you have.
+- **Futures have to be on.** In **Spot mode** an OKX account takes no futures. OKX
+  refuses the order until you switch the account mode to **Futures mode** on its own
+  site, and the ticket says so. The same goes for **Hedge mode**, in Europe and
+  elsewhere: Pairlens holds one position per contract, so the position mode has to be
+  **One-way mode**.
+
+Like everything on a European OKX account, orders need the
+[desktop app](/docs/desktop-app). The charts work anywhere.
 
 ### Hyperliquid
 
@@ -168,8 +196,8 @@ neither are the contracts on stocks, gold and indices that others run on it.
 ## Finding a contract
 
 Perpetual keys have three parts rather than two. `BTC-USDT-USDT` is Bitcoin,
-quoted in USDT, settled in USDT. `BTC-USD-USD` is Kraken's dollar-settled
-version, and `BTC-USDC-USDC` is the one on Hyperliquid.
+quoted in USDT, settled in USDT. `BTC-USD-USD` is the one settled in dollars, at
+Kraken and at OKX, and `BTC-USDC-USDC` is the one on Hyperliquid.
 
 That third part is what tells the terminal this is a contract and not the spot
 pair sharing its name, everywhere from the chart address to the risk check. A

@@ -1,0 +1,151 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * Every kind of order once, with a key of a demo account.
+ *
+ *   bun run rehearse okx --country ES
+ *
+ * An exchange moves to our own library after this has gone through. The key is
+ * read from the variables the command line uses (OKX_API_KEY, OKX_API_SECRET,
+ * OKX_PASSPHRASE), from the shell or from `.env.local`. It has to be a key of
+ * the exchange's test network: the orders are marked as paper, so an exchange
+ * refuses them with any other. What is done is in `rehearsal.ts`.
+ *
+ * It takes the first pair the account has the money for. `--pair` and
+ * `--futures-pair` take another, and `--only spot` leaves the futures out.
+ */
+import { parseArgs } from 'node:util'
+import { readKeys } from '../apps/cli/src/keys'
+import {
+  createHyperliquidMarketConnectorPlugin,
+  hyperliquidMarketConnectorManifest,
+} from '../packages/plugins/src/exchange-connector/hyperliquid'
+import {
+  createOkxFuturesMarketConnectorPlugin,
+  createOkxMarketConnectorPlugin,
+  okxFuturesMarketConnectorManifest,
+  okxMarketConnectorManifest,
+} from '../packages/plugins/src/exchange-connector/okx'
+import {
+  REHEARSAL_ACCOUNT,
+  pairFor,
+  rehearse,
+} from '../packages/plugins/src/__tests__/live/rehearsal'
+import type { Step } from '../packages/plugins/src/__tests__/live/rehearsal'
+
+const EXCHANGES = {
+  hyperliquid: [
+    {
+      market: 'hyperliquid',
+      kind: 'perp',
+      pairs: ['BTC-USDC-USDC'],
+      create: () =>
+        createHyperliquidMarketConnectorPlugin(
+          hyperliquidMarketConnectorManifest,
+        ),
+      // One contract is one coin there.
+      contracts: { 'BTC-USDC-USDC': '0.001' },
+      exitsOnOrder: true,
+    },
+  ],
+  okx: [
+    {
+      market: 'okx',
+      kind: 'spot',
+      // An account in Europe has no USDT there.
+      pairs: ['BTC-USDT', 'BTC-USDC', 'BTC-EUR'],
+      create: () => createOkxMarketConnectorPlugin(okxMarketConnectorManifest),
+      brackets: true,
+      exitsOnOrder: true,
+    },
+    {
+      market: 'okx-futures',
+      kind: 'perp',
+      // An account in Europe trades the ones in dollars, and no others.
+      pairs: ['BTC-USDT-USDT', 'BTC-USD-USD'],
+      create: () =>
+        createOkxFuturesMarketConnectorPlugin(
+          okxFuturesMarketConnectorManifest,
+        ),
+      // A hundredth of a bitcoin.
+      contracts: { 'BTC-USDT-USDT': '1', 'BTC-USD-USD': '100' },
+      exitsOnOrder: true,
+    },
+  ],
+} as const
+
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: {
+    country: { type: 'string' },
+    pair: { type: 'string' },
+    'futures-pair': { type: 'string' },
+    only: { type: 'string' },
+  },
+})
+const [exchange = ''] = positionals
+const country = values.country?.toUpperCase()
+
+if (!(exchange in EXCHANGES) || !country) {
+  console.error(
+    `bun run rehearse <${Object.keys(EXCHANGES).join('|')}> --country ES\n` +
+      '  --pair, --futures-pair   a market of your own choice\n' +
+      '  --only spot|perp         one half',
+  )
+  process.exit(2)
+}
+
+const all: Array<Step> = []
+const leftOut: Array<string> = []
+for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
+  if (values.only && values.only !== part.kind) continue
+  const { create, pairs, ...about } = part
+  const contracts: Record<string, string> =
+    'contracts' in part ? part.contracts : {}
+  const chosen = part.kind === 'spot' ? values.pair : values['futures-pair']
+  console.log(`\n${part.market}, on paper`)
+  const plugin = create()
+  await plugin.initialize?.({
+    ...readKeys(part.market, exchange, {}),
+    credentialId: REHEARSAL_ACCOUNT,
+    mode: 'paper',
+    country,
+  })
+  try {
+    const account = { plugin, market: part.market, country }
+    const { pair, has } = await pairFor(account, chosen ? [chosen] : pairs)
+    console.log(`  In the account: ${has}`)
+    if (!pair) {
+      const wanted = (chosen ? [chosen] : pairs).join(', ')
+      console.log(`  Not enough of the money that these are paid in: ${wanted}`)
+      leftOut.push(part.market)
+      continue
+    }
+    console.log(`  With ${pair}`)
+    all.push(
+      ...(await rehearse({
+        ...about,
+        contracts: contracts[pair],
+        plugin,
+        pair,
+        country,
+        say: console.log,
+      })),
+    )
+  } catch (error) {
+    // Mostly a key that is wrong, which the exchange says in a sentence.
+    console.log(`✗ ${error instanceof Error ? error.message : String(error)}`)
+    leftOut.push(part.market)
+  } finally {
+    await plugin.destroy?.()
+  }
+}
+
+const failed = all.filter(({ ok }) => !ok)
+console.log(
+  failed.length === 0
+    ? `\n${all.length} steps went through.`
+    : `\n${failed.length} of ${all.length} steps did not go through.`,
+)
+if (leftOut.length > 0) console.log(`Not tried: ${leftOut.join(', ')}.`)
+process.exit(failed.length + leftOut.length === 0 ? 0 : 1)

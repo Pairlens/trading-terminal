@@ -34,7 +34,9 @@ export type LineState =
   | { is: 'waiting'; retryInMs: number; error: unknown; since: number }
 
 export type Listener = {
-  hear: (news: Exclude<News, string | { lost: string }>) => void
+  hear: (
+    news: Exclude<News, string | { lost: string } | { denied: string }>,
+  ) => void
   line: (state: LineState) => void
 }
 
@@ -44,6 +46,8 @@ export type PoolOptions = {
   network: Network
   /** Works out the address, asking the exchange first where that is needed. */
   address: () => Promise<SocketAddress>
+  /** The frame that says whose connection it is, for an account. */
+  signIn?: () => string
   /** The time between a ping and its answer. */
   onLatency?: (ms: number) => void
   /** Something that nobody waits for went wrong: a frame nobody could read. */
@@ -188,7 +192,16 @@ export class TopicPool {
         ...(rule.silenceMs === undefined
           ? {}
           : { livenessTimeoutMs: rule.silenceMs }),
-        ...(rule.waits ? { authenticate: () => this.untilReady(wire) } : {}),
+        ...(rule.waits || this.opts.signIn
+          ? {
+              authenticate: () => {
+                const ready = this.untilReady(wire)
+                const { signIn } = this.opts
+                if (signIn) wire.session.send(signIn())
+                return ready
+              },
+            }
+          : {}),
         ...(this.opts.onLatency
           ? { onLatencySample: this.opts.onLatency }
           : {}),
@@ -318,7 +331,13 @@ export class TopicPool {
     for (const each of news) {
       if (each === 'pong') wire.session.notePong()
       else if (each === 'ready') wire.whenReady?.()
-      else if ('lost' in each) {
+      else if ('denied' in each) {
+        // The same key is not taken a second later either.
+        for (const on of [...wire.topics.keys()]) {
+          wire.session.emit(on, { on, refused: each.denied })
+        }
+        return
+      } else if ('lost' in each) {
         wire.lastError = new ExchangeError(
           'network',
           this.opts.exchange,

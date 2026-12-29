@@ -54,6 +54,7 @@ export async function loadBalances({
         credentialId: scope,
         updatedAt: Date.now(),
         sameAsSpot: b.sameAsSpot,
+        settles: b.settles,
       })
     }
   } catch (err) {

@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures Connettore di Mercato",
-        "description": "Futures perpetui su OKX Futures: posizioni long e short con leva, regolate in USDT"
+        "description": "Futures perpetui su OKX Futures: posizioni long e short con leva, regolate in USDT o USD"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures Connettore di Mercato",

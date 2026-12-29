@@ -25,12 +25,15 @@ import type {
   Level,
   Leverage,
   Market,
+  MarketKind,
   PastFunding,
+  PastOpenInterest,
   Position,
   Side,
   Ticker,
   Timeframe,
   Trade,
+  Trigger,
   TriggerKind,
 } from './types'
 
@@ -55,8 +58,16 @@ export type Ask<T> = {
   signed?: true
   /** Does not wait for its turn: an order that leaves late is another order. */
   urgent?: true
+  /** No web page may read this answer, though it may read others of theirs. */
+  needsApp?: true
   /** Gets the parsed answer. Throwing means that it could not be read. */
   read: (answer: any) => T
+}
+
+/** Something that takes several requests. `read` gets all the answers, in order. */
+export type Asks<T> = {
+  asks: Array<Ask<any>>
+  read: (answers: any) => T
 }
 
 /** One thing to hear about on a socket. */
@@ -107,8 +118,10 @@ export type News =
   | { on: string; refused: string }
   /** It answered our ping. */
   | 'pong'
-  /** It is ready to be asked. See `SocketRule.waits`. */
+  /** It is ready to be asked. See `SocketRule.waits` and `signIn`. */
   | 'ready'
+  /** It did not take our `signIn`, in its own words. */
+  | { denied: string }
   /** This connection is no good any more and another one is needed. */
   | { lost: string }
 
@@ -135,6 +148,11 @@ export type SocketRule = {
   silenceMs?: number
   /** Nothing may be asked before a frame was read as 'ready'. */
   waits?: boolean
+  /**
+   * The first frame on the connection of an account, for an exchange that wants
+   * to know who is there. It waits for 'ready' after it.
+   */
+  signIn?: (key: Key, at: number, where: Where) => string
   /** How many topics one connection takes. More of them open another one. */
   room?: number
   /** How many topics fit in one frame. All of them when left out. */
@@ -191,6 +209,12 @@ export type OrderNews = {
   id: string
   marketId: string
   side: Side
+  /**
+   * Its number since its trigger went off, at an exchange that gives it another
+   * one then. `id` stays the one it began with. When there is no `state` next
+   * to it, what became of the order is told under this number.
+   */
+  nowId?: string
 } & Partial<Omit<AccountOrder, 'id' | 'market' | 'side'>>
 
 /** One trade of ours. */
@@ -224,7 +248,9 @@ export type OrderOut = {
   price: string | null
   postOnly: boolean
   reduceOnly: boolean
-  trigger: { price: string; kind: TriggerKind } | null
+  trigger: Trigger | null
+  /** The other half of a pair, only where the file has `takesPairs`. */
+  otherTrigger: Trigger | null
   /** Both sell at market. `price` is the worst one again. */
   exits: Array<{ trigger: string; kind: TriggerKind; price: string | null }>
 }
@@ -238,7 +264,14 @@ export type Placed = {
   butNot?: string
 }
 
+/** `size` is counted the way the exchange counts it. */
 export type PositionNews = { marketId: string } & Omit<Position, 'market'>
+
+/** What decides whether an exchange takes an order the way it is written. */
+export type OrderShape = Pick<OrderOut, 'market' | 'side' | 'type'> & {
+  isMoney: boolean
+  hasTrigger: boolean
+}
 
 /** What goes onto a request that is signed. */
 export type Signature = Pick<Ask<unknown>, 'to' | 'headers' | 'body'>
@@ -261,6 +294,12 @@ export type AccountFile = {
     where: Where,
   ) => Signature | Promise<Signature>
 
+  /**
+   * The accounts of this region whose answers it lets no web page read, the way
+   * a sentence ends: 'its European accounts'.
+   */
+  needsApp?: (where: Where) => string | null
+
   /** Our id for an order in the form it takes. The same one every time. */
   ownId: (id: string) => string
   /**
@@ -270,22 +309,33 @@ export type AccountFile = {
    */
   worstPrice?: { market: number; trigger: number }
   /** It takes a size in money, for an order like this one. */
-  takesMoney?: (side: Side, type: 'market' | 'limit') => boolean
+  takesMoney?: (order: OrderShape) => boolean
   /** A stop or a target may only close something there, never open. */
   triggersClose?: true
-  /** It takes a stop and a target along with an order. */
-  takesExits?: (type: 'market' | 'limit') => boolean
+  /** It takes a stop and a target for the same size as one order. */
+  takesPairs?: true
+  /** It takes a stop and a target along with an order like this one. */
+  takesExits?: (order: OrderShape) => boolean
   place: (order: OrderOut, key: Key) => Ask<Placed>
-  cancel: (market: Market, id: string, key: Key) => Ask<void>
-  /** One order, by its number or by ours. Null when the exchange has none. */
+  /**
+   * Every place the order may be in, as many exchanges keep stops apart. The
+   * next one is asked when one says `gone`.
+   */
+  cancel: (market: Market, id: string, key: Key) => Array<Ask<void>>
+  /**
+   * One order, by its number or by ours, in every place it may be in. Null, or
+   * a refusal that says `gone`, when it is not there.
+   */
   order: (
     market: Market,
     which: { id: string } | { ownId: string },
     key: Key,
-  ) => Ask<OrderNews | null>
-  openOrders: (key: Key) => Ask<Array<OrderNews>>
+  ) => Array<Ask<OrderNews | null>>
+  openOrders: (key: Key) => Asks<Array<OrderNews>>
+  /** Its stream sends the whole list of open orders, again and again. */
+  streamsOpenOrders?: true
   /** The last ones that are over. */
-  pastOrders: (key: Key) => Ask<Array<OrderNews>>
+  pastOrders: (key: Key, kinds: Array<MarketKind>) => Asks<Array<OrderNews>>
   /**
    * Its messages about orders do not say what they filled at, so the core works
    * that out from our trades.
@@ -297,12 +347,10 @@ export type AccountFile = {
    */
   watch: (key: Key) => Array<Topic>
 
-  /** Several requests when it takes several, and `read` gets all answers. */
-  balances: (key: Key) => {
-    asks: Array<Ask<any>>
-    read: (answers: Array<any>) => Array<Balance>
-  }
+  balances: (key: Key, kinds: Array<MarketKind>) => Asks<Array<Balance>>
   positions?: (key: Key) => Ask<Array<PositionNews>>
+  /** Every position shares the money of the account, none has its own. */
+  onlyCross?: true
   leverage?: (market: Market, key: Key) => Ask<Leverage>
   setLeverage?: (market: Market, to: Leverage, key: Key) => Ask<void>
 }
@@ -312,8 +360,12 @@ export type ExchangeFile = {
   id: string
   /** For people: 'Hyperliquid'. */
   name: string
+  /** What it has that we know how to read. */
+  kinds: Array<MarketKind>
   /** Where requests go. `null` when it has no such place, such as no test network. */
   rest: (where: Where) => string | null
+  /** What every request carries, such as the mark of a demo account. */
+  headers?: (where: Where) => Record<string, string>
   /** Its API lets no web page read an answer. */
   needsApp?: boolean
   /** How much may be asked in how much time, from one address. */
@@ -325,9 +377,12 @@ export type ExchangeFile = {
    */
   refusal?: (status: number, answer: any) => Refusal | null
 
-  /** Everything it lists. Several requests when it takes several. */
-  markets: () => Array<Ask<Array<Market>>>
-  /** The market somebody means before the list is here, for a faster first look. */
+  /** Everything it lists of these kinds. Several requests when it takes several. */
+  markets: (kinds: Array<MarketKind>) => Array<Ask<Array<Market>>>
+  /**
+   * The market somebody means before the list is here, for a faster first look.
+   * Never for an order: that waits for the list and its rules.
+   */
   guess?: (base: string, quote: string, settle?: string) => Market | null
 
   /** The candles it has, by what it calls them. */
@@ -347,8 +402,10 @@ export type ExchangeFile = {
   watchCandles: (market: Market, timeframe: Timeframe) => Stream<Array<Candle>>
 
   ticker?: (market: Market) => Ask<Partial<Ticker>>
-  /** Every market at once. */
-  tickers?: () => Ask<Array<{ id: string; ticker: Partial<Ticker> }>>
+  /** Every market of these kinds at once. */
+  tickers?: (
+    kinds: Array<MarketKind>,
+  ) => Asks<Array<{ id: string; ticker: Partial<Ticker> }>>
   watchTicker: (market: Market) => Stream<Partial<Ticker>>
 
   trades?: (market: Market) => Ask<Array<Trade>>
@@ -358,10 +415,15 @@ export type ExchangeFile = {
   watchBook: (market: Market) => BookStream
 
   /** What every perpetual pays next. */
-  fundings?: () => Ask<Array<Funding>>
+  fundings?: () => Asks<Array<Funding>>
   /** The most payments one request brings. */
   pastFundingsPerAsk?: number
   pastFundings?: (market: Market, page: Page) => Ask<Array<PastFunding>>
+  /** How much of a contract was held at the end of each of the last hours. */
+  pastOpenInterest?: (
+    market: Market,
+    hours: number,
+  ) => Ask<Array<PastOpenInterest>>
 
   /** Left out where nobody can trade through us. */
   account?: AccountFile

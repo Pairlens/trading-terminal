@@ -50,7 +50,10 @@ beforeEach(async () => {
         base: 'BTC',
         quote: 'USDT',
         settle: 'USDT',
-        venues: { 'okx-futures': 'BTC-USDT-SWAP' },
+        venues: {
+          'binance-futures': 'BTCUSDT',
+          'okx-futures': 'BTC-USDT-SWAP',
+        },
       },
     ],
   })
@@ -59,9 +62,15 @@ beforeEach(async () => {
 
 describe('filling the list of what there is', () => {
   test('a futures exchange the server does not read is asked itself', async () => {
-    const all = managerOf(futures('okx-futures'), futures('hyperliquid'))
+    const all = managerOf(futures('binance-futures'), futures('hyperliquid'))
     await fillInstrumentIndex(all as never, new Set())
     expect(asked).toEqual(['hyperliquid quotes'])
+  })
+
+  test('so is one the server knows half of', async () => {
+    const all = managerOf(futures('binance-futures'), futures('okx-futures'))
+    await fillInstrumentIndex(all as never, new Set())
+    expect(asked).toEqual(['okx-futures quotes'])
   })
 
   test('two spot exchanges at a time, as before', async () => {

@@ -59,7 +59,7 @@ const KEPT_ORDERS = 1_000
 /** How many places the price of several trades together gets. */
 const PRICE_PLACES = 12
 
-const isOver = (state: AccountOrder['state'] | undefined): boolean =>
+export const isOver = (state: AccountOrder['state'] | undefined): boolean =>
   state !== undefined && state !== 'open'
 
 type Sum = { filled: Decimal; averagePrice: string; fee: AccountOrder['fee'] }
@@ -109,6 +109,7 @@ export function wholeOrder(
     type,
     price: type === 'limit' ? (news.price ?? null) : null,
     trigger: news.trigger ?? null,
+    otherTrigger: news.otherTrigger ?? null,
     reduceOnly: news.reduceOnly ?? false,
     wholePosition: news.wholePosition ?? false,
     size,
@@ -150,7 +151,7 @@ export function addNews(known: OrderNews, news: OrderNews): OrderNews {
 const isMore = (a: string, b: string): boolean =>
   compare(decimal(a), decimal(b)) > 0
 
-const coins = (size: string, market: Market): string =>
+export const coins = (size: string, market: Market): string =>
   writeDecimal(multiply(decimal(size), decimal(market.contractSize)))
 
 export class OrderKeeper {

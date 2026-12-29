@@ -3846,7 +3846,7 @@
       },
       "okx-futures-market-connector": {
         "title": "OKX Futures Market Connector",
-        "description": "Perpetual futures on OKX Futures: leveraged long and short positions, settled in USDT"
+        "description": "Perpetual futures on OKX Futures: leveraged long and short positions, settled in USDT or USD"
       },
       "kucoin-futures-market-connector": {
         "title": "KuCoin Futures Market Connector",

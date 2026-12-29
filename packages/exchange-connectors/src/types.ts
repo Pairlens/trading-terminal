@@ -119,6 +119,9 @@ export type Funding = {
 /** A payment that has happened. */
 export type PastFunding = { rate: number; ts: number }
 
+/** How much of a contract was held at a moment, in the asset itself. */
+export type PastOpenInterest = { openInterest: number; ts: number }
+
 export type Timeframe =
   | '1m'
   | '3m'
@@ -155,6 +158,7 @@ export type OrderSize =
   | { money: string }
 
 export type TriggerKind = 'stop' | 'target'
+export type Trigger = { price: string; kind: TriggerKind }
 
 /** An order that closes what another one opened, once its price is reached. */
 export type Exits = { stop?: string; target?: string }
@@ -172,7 +176,12 @@ export type Order = {
   side: Side
   size: OrderSize
   /** Waits until the market gets there. */
-  trigger?: { price: string; kind: TriggerKind }
+  trigger?: Trigger
+  /**
+   * With a stop as `trigger` this is a target, or the other way round. Both are
+   * for the same size and at market, and one of them ends the other.
+   */
+  otherTrigger?: Trigger
   /** Go along with it, and are placed by the exchange once it has filled. */
   exits?: Exits
   /** May only make a position smaller. */
@@ -211,7 +220,9 @@ export type AccountOrder = {
   type: 'market' | 'limit'
   /** Null for one that takes any price. */
   price: string | null
-  trigger: { price: string; kind: TriggerKind } | null
+  trigger: Trigger | null
+  /** Of a pair in one order: whichever price comes first, the other is over. */
+  otherTrigger: Trigger | null
   reduceOnly: boolean
   /** Closes whatever the position is by then. Its size may be 0. */
   wholePosition: boolean
@@ -233,6 +244,11 @@ export type Balance = {
   total: string
   /** What can be used for something new. */
   available: string
+  /**
+   * Futures settled in this currency are paid in this one, where an exchange
+   * lets an account choose: OKX takes USDC for what counts in USD.
+   */
+  settles?: string
 }
 
 export type Position = {

@@ -17,9 +17,10 @@ import type { Failure, Report } from './report'
 const LIVE = 'packages/plugins/src/__tests__/live'
 
 const PARTS: Record<string, { files: Array<string>; flag: string }> = {
-  // Every exchange: history, price, order book and candles.
+  // Every exchange: history, price, order book and candles. And the ones that
+  // left ccxt last, compared with it.
   exchanges: {
-    files: [`${LIVE}/live.test.ts`],
+    files: [`${LIVE}/live.test.ts`, `${LIVE}/same-as-ccxt.test.ts`],
     flag: 'PAIRLENS_LIVE_CONNECTORS',
   },
   // Every exchange again, the way somebody clicks through pairs and timeframes.

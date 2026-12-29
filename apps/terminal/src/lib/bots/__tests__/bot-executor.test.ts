@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import {
   createOkxMarketConnectorPlugin,
   okxMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-connector/okx'
+} from '@pairlens/plugins/exchange-connector/okx'
 
 import {
   executeBotOrder,

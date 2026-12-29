@@ -1,0 +1,188 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * An exchange that has moved to our own library, asked through both.
+ *
+ * ccxt's file for it stays for one release as the way back, and as long as it
+ * is there it is the answer key: the same candles, the same trades, and the
+ * same order book at the same millisecond. When the file goes, its row here
+ * goes with it.
+ *
+ * Network-bound, so only with `PAIRLENS_LIVE_CONNECTORS=1`. Part of the
+ * nightly run (`scripts/nightly/live.ts`, part `exchanges`).
+ */
+import { describe, expect, it } from 'bun:test'
+import {
+  createOkxFuturesMarketConnectorPlugin as createOkxFuturesOnCcxt,
+  okxFuturesMarketConnectorManifest as okxFuturesOnCcxt,
+} from '../../ccxt-futures-connector/venues/okx-futures'
+import {
+  createOkxMarketConnectorPlugin as createOkxOnCcxt,
+  okxMarketConnectorManifest as okxOnCcxt,
+} from '../../ccxt-connector/venues/okx'
+import {
+  createOkxFuturesMarketConnectorPlugin,
+  createOkxMarketConnectorPlugin,
+  okxFuturesMarketConnectorManifest,
+  okxMarketConnectorManifest,
+} from '../../exchange-connector/okx'
+import { SELECTED_DRIVERS } from './drivers'
+import type {
+  Candle,
+  OrderbookUpdate,
+  TradesUpdate,
+} from '@pairlens/market-engine/types'
+import type {
+  CapabilityId,
+  PluginInstance,
+} from '@pairlens/plugin-system/types'
+
+const LIVE = process.env['PAIRLENS_LIVE_CONNECTORS'] === '1'
+const ASKED = new Set(SELECTED_DRIVERS.map((driver) => driver.name))
+
+/** How long both listen. A busy pair has hundreds of books in that time. */
+const LISTEN_MS = 25_000
+/** Fewer than this prove nothing. */
+const ENOUGH_BOOKS = 20
+const LEVELS = 20
+
+type Moved = {
+  name: string
+  pair: string
+  ours: () => PluginInstance
+  ccxt: () => PluginInstance
+}
+
+// A list of markets of last night is no list of tonight's.
+const storage = { read: async () => null, write: async () => {} }
+
+const MOVED: Array<Moved> = [
+  {
+    name: 'okx',
+    pair: 'ETH-USDT',
+    ours: () =>
+      createOkxMarketConnectorPlugin(okxMarketConnectorManifest, { storage }),
+    ccxt: () => createOkxOnCcxt(okxOnCcxt),
+  },
+  {
+    name: 'okx-futures',
+    pair: 'ETH-USDT-USDT',
+    ours: () =>
+      createOkxFuturesMarketConnectorPlugin(okxFuturesMarketConnectorManifest, {
+        storage,
+      }),
+    ccxt: () => createOkxFuturesOnCcxt(okxFuturesOnCcxt),
+  },
+]
+
+/** What a computer adds behind the ninth digit is not a difference. */
+const digits = (value: number) => Number(value.toPrecision(9))
+
+const candleText = ({ ts, open, high, low, close, volume }: Candle) =>
+  [ts, ...[open, high, low, close, volume].map(digits)].join(' ')
+const bookText = ({ bids, asks }: OrderbookUpdate) =>
+  JSON.stringify(
+    [bids, asks].map((side) =>
+      side
+        .slice(0, LEVELS)
+        .map((level) => Object.values(level).map(Number).map(digits)),
+    ),
+  )
+
+describe.skipIf(!LIVE)('the same as through ccxt', () => {
+  for (const { name, pair, ours, ccxt } of MOVED) {
+    if (!ASKED.has(name)) continue
+
+    it(`${name}: candles, trades and order books are the same through both`, async () => {
+      const plugins = [ours(), ccxt()]
+      const about = (
+        capability: CapabilityId,
+        timeframe: '1m' | '1h' | '1d',
+      ) => ({
+        capability,
+        params: { pair, timeframe, limit: 200 },
+        context: {
+          pair,
+          market: name,
+          timeframe,
+          mode: 'live' as const,
+          country: '',
+        },
+      })
+      try {
+        for (const timeframe of ['1m', '1h', '1d'] as const) {
+          const [mine, theirs] = await Promise.all(
+            plugins.map(
+              (plugin) =>
+                plugin.execute(
+                  about('market-data:history', timeframe),
+                ) as Promise<Array<Candle>>,
+            ),
+          )
+          const known = new Set(theirs.map(candleText))
+          // The bar that still moves is another one a moment later, and the
+          // one before it may have closed between the two questions.
+          const closed = mine.slice(0, -2)
+          expect(
+            closed.length,
+            `${name}: ${timeframe} candles`,
+          ).toBeGreaterThan(150)
+          expect(
+            closed.map(candleText).filter((bar) => !known.has(bar)),
+            `${name}: ${timeframe} candles that ccxt does not have`,
+          ).toEqual([])
+        }
+
+        const heard = plugins.map((plugin) => {
+          const books = new Map<number, string>()
+          const trades = new Map<string, string>()
+          const stops = [
+            plugin.subscribe!(about('market-data:orderbook', '1m'), (said) => {
+              const book = said as OrderbookUpdate
+              books.set(book.ts, bookText(book))
+            }),
+            plugin.subscribe!(about('market-data:trades', '1m'), (said) => {
+              for (const trade of (said as TradesUpdate).trades) {
+                const { id, ts, side, price, size } = trade
+                trades.set(
+                  String(id),
+                  [ts, side, digits(price), digits(size)].join(' '),
+                )
+              }
+            }),
+          ]
+          return { books, trades, stops }
+        })
+        await Bun.sleep(LISTEN_MS)
+        for (const { stops } of heard) for (const stop of stops) stop()
+
+        const [mine, theirs] = heard
+        const differ = (
+          one: Map<unknown, string>,
+          two: Map<unknown, string>,
+        ) => {
+          const shared = [...one.keys()].filter((key) => two.has(key))
+          return {
+            shared: shared.length,
+            other: shared
+              .filter((key) => one.get(key) !== two.get(key))
+              .map((key) => `${one.get(key)} and ${two.get(key)}`),
+          }
+        }
+        const books = differ(mine.books, theirs.books)
+        const trades = differ(mine.trades, theirs.trades)
+        console.log(
+          `${name}: ${books.shared} books and ${trades.shared} trades through both`,
+        )
+        expect(
+          books.shared,
+          `${name}: books both had at the same millisecond`,
+        ).toBeGreaterThan(ENOUGH_BOOKS)
+        expect(books.other, `${name}: books that differ`).toEqual([])
+        expect(trades.other, `${name}: trades that differ`).toEqual([])
+      } finally {
+        await Promise.all(plugins.map((plugin) => plugin.destroy?.()))
+      }
+    }, 120_000)
+  }
+})
