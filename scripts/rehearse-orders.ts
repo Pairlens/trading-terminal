@@ -17,6 +17,12 @@
 import { parseArgs } from 'node:util'
 import { readKeys } from '../apps/cli/src/keys'
 import {
+  binanceFuturesMarketConnectorManifest,
+  binanceMarketConnectorManifest,
+  createBinanceFuturesMarketConnectorPlugin,
+  createBinanceMarketConnectorPlugin,
+} from '../packages/plugins/src/exchange-connector/binance'
+import {
   createHyperliquidMarketConnectorPlugin,
   hyperliquidMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/hyperliquid'
@@ -34,6 +40,27 @@ import {
 import type { Step } from '../packages/plugins/src/__tests__/live/rehearsal'
 
 const EXCHANGES = {
+  binance: [
+    {
+      market: 'binance',
+      kind: 'spot',
+      pairs: ['BTC-USDT', 'BTC-USDC', 'BTC-EUR'],
+      create: () =>
+        createBinanceMarketConnectorPlugin(binanceMarketConnectorManifest),
+      brackets: true,
+    },
+    {
+      market: 'binance-futures',
+      kind: 'perp',
+      pairs: ['BTC-USDT-USDT', 'BTC-USDC-USDC'],
+      create: () =>
+        createBinanceFuturesMarketConnectorPlugin(
+          binanceFuturesMarketConnectorManifest,
+        ),
+      // Coins. An order takes a hundred dollars at least.
+      contracts: '0.003',
+    },
+  ],
   hyperliquid: [
     {
       market: 'hyperliquid',
@@ -73,6 +100,45 @@ const EXCHANGES = {
     },
   ],
 } as const
+
+/**
+ * Whether a web page may send a key there. A browser asks that first, without
+ * the key, and so does this: some exchanges only say it to certain countries.
+ */
+const WEB_PAGES: Record<string, { header: string; urls: Array<string> }> = {
+  binance: {
+    header: 'x-mbx-apikey',
+    urls: [
+      'https://api.binance.com/api/v3/order',
+      'https://api.binance.com/api/v3/account',
+      'https://demo-api.binance.com/api/v3/order',
+      'https://fapi.binance.com/fapi/v1/order',
+      'https://fapi.binance.com/fapi/v1/algoOrder',
+      'https://fapi.binance.com/fapi/v1/openOrders',
+      'https://fapi.binance.com/fapi/v3/account',
+      'https://fapi.binance.com/fapi/v1/listenKey',
+      'https://demo-fapi.binance.com/fapi/v1/order',
+    ],
+  },
+}
+
+async function mayWebPagesAsk(url: string, header: string): Promise<string> {
+  const { status, headers } = await fetch(url, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://example.com',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': header,
+    },
+  })
+  const origin = headers.get('access-control-allow-origin')
+  const allowed = headers.get('access-control-allow-headers') ?? ''
+  const lets =
+    status < 300 &&
+    (origin === '*' || origin === 'https://example.com') &&
+    (allowed === '*' || allowed.toLowerCase().includes(header))
+  return `${lets ? 'yes' : 'no'} (${status}, origin ${origin}, headers ${allowed || null})`
+}
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -138,6 +204,15 @@ for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
     leftOut.push(part.market)
   } finally {
     await plugin.destroy?.()
+  }
+}
+
+const pages = WEB_PAGES[exchange]
+if (pages) {
+  console.log('\nMay a web page send a key there?')
+  for (const url of pages.urls) {
+    const said = await mayWebPagesAsk(url, pages.header).catch(String)
+    console.log(`  ${url}\n    ${said}`)
   }
 }
 
