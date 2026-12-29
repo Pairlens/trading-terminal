@@ -5,7 +5,8 @@
  * start does not wait for it, and so search knows what there is.
  *
  * It lies where ccxt's lists lie, in the same shape, with the library's own
- * market next to it. A list ccxt left there has none, and counts as no list.
+ * market next to it and the address it came from. A list ccxt left there has
+ * neither, and counts as no list.
  * The other way round does not work: ccxt cannot place an order with a list of
  * ours. An exchange that goes back to it needs a higher schema version there.
  *
@@ -19,9 +20,7 @@ import {
   writeCcxtKv,
 } from '../ccxt-connector/markets'
 import { futuresMarketsCacheKey } from '../ccxt-futures-connector/listings'
-import type { Market } from '@pairlens/fast-exchange-connectors'
-
-export type KeptMarkets = { list: Array<Market>; at: number }
+import type { KeptMarkets, Market } from '@pairlens/fast-exchange-connectors'
 
 /** What a connector is for. An exchange with both has two of them. */
 export type Kind = 'spot' | 'perp'
@@ -62,14 +61,18 @@ export const deviceStorage: MarketsStorage = {
   read: async (exchange, kind) => {
     const kept = (await readCcxtKv(placeOf(exchange, kind))) as {
       savedAt?: number
+      from?: string
       markets?: Array<{ market?: Market }>
     } | null
     const list = kept?.markets?.flatMap(({ market }) => market ?? [])
-    return list && list.length > 0 ? { list, at: kept?.savedAt ?? 0 } : null
+    return kept?.from && list && list.length > 0
+      ? { list, at: kept.savedAt ?? 0, from: kept.from }
+      : null
   },
-  write: (exchange, kind, { list, at }) =>
+  write: (exchange, kind, { list, at, from }) =>
     writeCcxtKv(placeOf(exchange, kind), {
       savedAt: at,
+      from,
       markets: list.map(row),
     }),
 }

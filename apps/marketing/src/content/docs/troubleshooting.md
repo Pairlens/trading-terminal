@@ -16,8 +16,9 @@ not configured, or a socket went quiet. This page is ordered by symptom.
 
 **Check your country first.** Connectors route to regional endpoints, and the
 wrong country sends requests to a host that will not answer for you. OKX sends
-US and Australian traffic to `us.okx.com` and EU traffic to `eea.okx.com`, and
-several venues refuse some regions entirely. Set it under
+US and Australian traffic to `us.okx.com` and EU traffic to `eea.okx.com`. ByBit
+sends the European Economic Area to `api.bybit.eu`, which only knows keys made at
+bybit.eu. And several venues refuse some regions entirely. Set it under
 [Settings → Country](/docs/settings#country).
 
 **Some venues refuse some regions outright.** When one does, you get a typed
@@ -34,8 +35,9 @@ rather than presenting a dead chart, and on the futures and predictions
 discovery boards the venue's own row says so instead of going blank.
 [Install the desktop app](/docs/desktop-app) or use one of the other fifteen.
 
-OKX is in between. Its charts work in every browser, and it lets no web page into an
-account from Europe, the US or Australia, so those trade from the desktop app.
+OKX and Binance are in between. Their charts work in every browser. Binance lets no
+web page into an account, and OKX none into one from Europe, the US or Australia, so
+those trade from the desktop app.
 
 **Read the signal next to the venue.** Rest on the bars and a card says whether
 data is arriving, how long ago the last update came in, how long a round trip to

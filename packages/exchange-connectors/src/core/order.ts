@@ -19,7 +19,7 @@ import {
   readDecimal,
   writeDecimal,
 } from './decimal'
-import type { AccountFile, OrderOut } from '../format'
+import type { AccountFile, OrderOut, OrderShape } from '../format'
 import type { Book, Market, Order, Side } from '../types'
 import type { Decimal } from './decimal'
 
@@ -107,6 +107,14 @@ export function worse(
 }
 
 const other = (side: Side): Side => (side === 'buy' ? 'sell' : 'buy')
+
+export const shapeOf = (order: OrderOut): OrderShape => ({
+  market: order.market,
+  side: order.side,
+  type: order.type,
+  isMoney: order.isMoney,
+  hasTrigger: order.trigger !== null,
+})
 
 /** What is missing from it is the worst price of a market order. */
 export function readOrder(

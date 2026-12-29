@@ -15,6 +15,8 @@ import type { TroubleKind } from '../errors'
 const TIMEOUT_MS = 15_000
 /** How long to stay away after a "too many requests" that did not say. */
 const COOL_OFF_MS = 10_000
+/** A list this long is an exchange that sends the same page again and again. */
+const MOST_PAGES = 100
 
 export type Signer = (ask: Ask<unknown>) => Promise<Signature>
 
@@ -64,6 +66,7 @@ export function createAsker(options: AskerOptions): Asker {
 
   const fetchAnswer = async (
     ask: Ask<unknown>,
+    from: string,
     sign?: Signer,
   ): Promise<unknown> => {
     if (ask.needsApp && network.isWebPage) {
@@ -73,7 +76,7 @@ export function createAsker(options: AskerOptions): Asker {
     else await budget.acquire(ask.weight)
     // Signed now and not before the wait: a signature has a moment in it.
     const { to, headers, body } = sign ? { ...ask, ...(await sign(ask)) } : ask
-    const url = to.startsWith('/') ? home() + to : to
+    const url = to.startsWith('/') ? from + to : to
     const all = { ...file.headers?.(where()), ...headers }
     const stop = new AbortController()
     const timer = setTimeout(
@@ -131,6 +134,35 @@ export function createAsker(options: AskerOptions): Asker {
     })
   }
 
+  const unreadable = (cause?: unknown) =>
+    trouble(
+      'unreadable',
+      `${file.name} answered in a way this version does not know`,
+      { cause },
+    )
+
+  /** All of a list, or nothing: half of it would look like all of it. */
+  const fetchPages = async (
+    ask: Ask<unknown>,
+    next: NonNullable<Ask<unknown>['next']>,
+    from: string,
+    sign?: Signer,
+  ): Promise<Array<unknown>> => {
+    const pages: Array<unknown> = []
+    let to: string | null = ask.to
+    while (to !== null) {
+      if (pages.length === MOST_PAGES) throw unreadable()
+      const page = await fetchAnswer({ ...ask, to }, from, sign)
+      pages.push(page)
+      try {
+        to = next(page)
+      } catch (cause) {
+        throw unreadable(cause)
+      }
+    }
+    return pages
+  }
+
   return async <T>(ask: Ask<T>, sign?: Signer): Promise<T> => {
     // The answer depends on where somebody is, so a new country asks anew.
     const from = ask.to.startsWith('/') ? home() : ''
@@ -138,7 +170,9 @@ export function createAsker(options: AskerOptions): Asker {
     // What is signed is never shared: two orders alike are two orders.
     let answer = sign ? undefined : underway.get(key)
     if (!answer) {
-      answer = fetchAnswer(ask, sign)
+      answer = ask.next
+        ? fetchPages(ask, ask.next, from, sign)
+        : fetchAnswer(ask, from, sign)
       if (!sign) {
         answer = answer.finally(() => underway.delete(key))
         underway.set(key, answer)
@@ -149,11 +183,7 @@ export function createAsker(options: AskerOptions): Asker {
       return ask.read(said)
     } catch (cause) {
       if (cause instanceof ExchangeError) throw cause
-      throw trouble(
-        'unreadable',
-        `${file.name} answered in a way this version does not know`,
-        { cause },
-      )
+      throw unreadable(cause)
     }
   }
 }
@@ -171,7 +201,8 @@ function kindOf(status: number): TroubleKind {
   if (status === 429 || status === 418) return 'busy'
   if (status === 451) return 'region'
   if (status === 401) return 'key'
-  if (status >= 500) return 'network'
+  // 408 is an exchange that gave up waiting for itself, and may have done it.
+  if (status === 408 || status >= 500) return 'network'
   return 'refused'
 }
 

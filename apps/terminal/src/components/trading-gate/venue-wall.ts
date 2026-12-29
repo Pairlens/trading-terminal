@@ -12,7 +12,7 @@ export type WallTile = {
   /** The plugin whose logo it wears. */
   mark: string
   access: VenueAccess
-  /** Spot is open here, its perpetuals are not. */
+  /** Spot trades here, its perpetuals do not. */
   noPerps: boolean
 }
 
@@ -54,7 +54,7 @@ export function wallTiles(
       noPerps:
         access.kind !== 'refused' &&
         ids.has(perps) &&
-        venueAccess(perps, country).kind === 'refused',
+        !['open', 'regional'].includes(venueAccess(perps, country).kind),
     })
   }
   return [...tiles.values()]

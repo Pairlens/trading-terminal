@@ -391,6 +391,43 @@ describe('a cancel', () => {
   })
 })
 
+describe('an order that some accounts read as another', () => {
+  const careful = (more: Partial<AccountFile> = {}) =>
+    start({
+      checkFirst: ({ type }) => type === 'market',
+      checkKey: () => ({ to: '/key', read: ({ wrong }) => wrong ?? null }),
+      ...more,
+    })
+  const askedKey = (net: FakeNet) =>
+    net.asked.filter((url) => url.endsWith('/key')).length
+
+  it('leaves once the key has been asked about, and that once', async () => {
+    const { net, account, placed } = careful()
+    net.answer('/key', {}).answer('/place', { id: '7' })
+    expect(await why(account, limit())).toBe('accepted')
+    expect(askedKey(net)).toBe(0)
+    expect(await why(account, atMarket())).toBe('accepted')
+    expect(await why(account, atMarket())).toBe('accepted')
+    expect(askedKey(net)).toBe(1)
+    expect(placed()).toHaveLength(3)
+  })
+
+  it('goes nowhere on such an account, or when nobody says', async () => {
+    const { net, account, placed } = careful()
+    const failed = await account.placeOrder(atMarket())
+    expect(failed).toMatchObject({
+      state: 'refused',
+      error: { kind: 'network' },
+    })
+    net.answer('/key', { wrong: 'This is an old account' })
+    expect(await why(account, atMarket())).toBe('This is an old account')
+    expect(placed()).toEqual([])
+    // It may have become another one since.
+    net.answer('/key', {}).answer('/place', { id: '7' })
+    expect(await why(account, atMarket())).toBe('accepted')
+  })
+})
+
 describe('a key', () => {
   it('has to be whole before anything is asked with it', () => {
     const { exchange, net } = start({
@@ -419,13 +456,15 @@ describe('a key', () => {
 describe('leverage', () => {
   const file = (now: object): Partial<AccountFile> => ({
     leverage: () => ({ to: '/leverage', read: () => now as never }),
-    setLeverage: (_, to) => ({
-      to: '/set',
-      method: 'POST',
-      body: JSON.stringify(to),
-      signed: true,
-      read: () => {},
-    }),
+    setLeverage: (_, to) => [
+      {
+        to: '/set',
+        method: 'POST',
+        body: JSON.stringify(to),
+        signed: true,
+        read: () => {},
+      },
+    ],
   })
   const perp = market('A', { kind: 'perp', maxLeverage: 20 })
 
@@ -448,6 +487,48 @@ describe('leverage', () => {
         'from 1 to 20',
       )
     }
+  })
+})
+
+describe('leverage where isolated is a setting of the account', () => {
+  const perp = market('A', { kind: 'perp', maxLeverage: 20 })
+  const asks = [
+    { to: '/account', read: (answer: any) => answer.isolated },
+    { to: '/times', read: (answer: any) => answer.times },
+  ]
+
+  it('is put together from several answers, and changes only itself', async () => {
+    const { net, account } = start(
+      {
+        isolatesAll: true,
+        leverage: () => ({
+          asks,
+          read: ([isolated, times]) => ({ isolated, times }),
+        }),
+        setLeverage: (_, to) => [
+          {
+            to: '/set',
+            method: 'POST',
+            body: JSON.stringify(to),
+            signed: true,
+            read: () => {},
+          },
+        ],
+      },
+      [perp],
+    )
+    net
+      .answer('/account', { isolated: false })
+      .answer('/times', { times: 5 })
+      .answer('/set', {})
+    await expect(
+      account.setLeverage(perp, 10, { isolated: true }),
+    ).rejects.toThrow('a setting of the whole account')
+    expect(net.asked).not.toContain('https://pretend.test/set')
+    expect(await account.setLeverage(perp, 10)).toEqual({
+      times: 10,
+      isolated: false,
+    })
   })
 })
 
@@ -603,6 +684,7 @@ describe('asking for orders', () => {
       fills: () => ({ to: '/fills', read: (answer) => answer }),
     })
     const stop = { kind: 'stop', price: '9' }
+    const of = { marketId: 'AUSD', orderId: '1', fee: null }
     net
       .answer('/past', [
         row('1', { state: 'filled', filled: '5', trigger: null, updatedAt: 3 }),
@@ -611,8 +693,8 @@ describe('asking for orders', () => {
         row('3', { marketId: 'gone', state: 'filled', updatedAt: 4 }),
       ])
       .answer('/fills', [
-        { id: 'a', orderId: '1', size: '2', price: '9', fee: null },
-        { id: 'b', orderId: '1', size: '3', price: '8', fee: null },
+        { ...of, id: 'a', size: '2', price: '9' },
+        { ...of, id: 'b', size: '3', price: '8' },
       ])
     const past = await account.pastOrders()
     expect(past).toHaveLength(1)

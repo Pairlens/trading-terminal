@@ -7,7 +7,7 @@ import { okx } from '../exchanges/okx'
 import bookFrames from './frames/okx-book.json'
 import otherFrames from './frames/okx-other.json'
 import reads from './frames/okx-reads.json'
-import { FakeNet, until } from './pretend'
+import { FakeNet, keptList, until } from './pretend'
 import type { Exchange } from '../core/exchange'
 import type { Book, CandleNews, Market, Ticker, Trade } from '../types'
 
@@ -240,7 +240,7 @@ describe('OKX', () => {
       contractSize: 1,
     }
     const { exchange, on, asked } = start({
-      markets: { list: [thin], at: Date.now() },
+      markets: keptList(okx, [thin]),
     })
     const books: Array<Book> = []
     exchange.watchBook(thin, (book) => books.push(book))

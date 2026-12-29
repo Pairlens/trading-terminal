@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, setSystemTime } from 'bun:test'
 import { createExchange } from '../core/exchange'
 import { hyperliquid } from '../exchanges/hyperliquid'
 import answers from './frames/hyperliquid-orders.json'
-import { FakeNet, until } from './pretend'
+import { FakeNet, keptList, until } from './pretend'
 import type { Exchange } from '../core/exchange'
 import type { AccountOrder, Balance, Market, Order } from '../types'
 
@@ -46,7 +46,7 @@ function start(paper = false) {
   const exchange = createExchange(hyperliquid, {
     network: net.network,
     paper,
-    markets: { list: [btc], at: Date.now() },
+    markets: keptList(hyperliquid, [btc], { paper }),
   })
   open = exchange
   return { net, exchange, account: exchange.connect({ key }) }
@@ -460,6 +460,7 @@ describe('its messages', () => {
         price: null,
         trigger: { kind: 'stop', price: '45000' },
         otherTrigger: null,
+        paired: false,
         reduceOnly: true,
         wholePosition: true,
         size: '0.5',

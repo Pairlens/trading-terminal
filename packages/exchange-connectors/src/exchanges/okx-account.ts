@@ -21,6 +21,7 @@
  */
 
 import { decimal, divide, minus, writeDecimal } from '../core/decimal'
+import { isEuropean } from '../core/europe'
 import { base64, digest, hmacSha256 } from '../core/hmac'
 import type {
   AccountFile,
@@ -112,18 +113,11 @@ type OkxMoney = {
 /** Which of the three companies somebody is a customer of. */
 export type OkxCompany = 'eea' | 'us' | 'global'
 
-const EUROPE = new Set(
-  (
-    'EEA AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO ' +
-    'SK SI ES SE IS LI NO'
-  ).split(' '),
-)
 const AMERICA = new Set(['US', 'AU'])
 
 export function companyOf({ region }: Where): OkxCompany {
-  const said = (region ?? '').toUpperCase()
-  if (EUROPE.has(said)) return 'eea'
-  return AMERICA.has(said) ? 'us' : 'global'
+  if (isEuropean(region)) return 'eea'
+  return AMERICA.has((region ?? '').toUpperCase()) ? 'us' : 'global'
 }
 
 const HOME: Record<OkxCompany, string> = {
@@ -397,7 +391,7 @@ export function refusal(_: number, answer: any): Refusal | null {
   if (code === '50124') {
     return {
       kind: 'refused',
-      said: 'This API key may not trade this kind of market. On OKX, edit the key and tick it under Markets. X-Perps, the futures of European accounts, are under "Expiry" there',
+      said: 'This API key may not trade this kind of market. On OKX, edit the key and tick it under Markets. X-Perps, the futures of European accounts, are under "Expiry" there. A demo key may not offer them',
     }
   }
   // An account in its spot mode takes no futures.
@@ -616,12 +610,13 @@ export const okxAccount: AccountFile = {
       2,
       ([{ lever }]) => ({ times: Number(lever), isolated: false }),
     ),
-  setLeverage: ({ id }, { times }) =>
+  setLeverage: ({ id }, { times }) => [
     act(
       '/account/set-leverage',
       { instId: id, lever: String(times), mgnMode: 'cross' },
       () => {},
     ),
+  ],
 }
 
 /** Where a price would be, for an order that takes any. */

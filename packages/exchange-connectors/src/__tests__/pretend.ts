@@ -13,7 +13,9 @@ import type {
   News,
   SocketRule,
   Topic,
+  Where,
 } from '../format'
+import type { KeptMarkets } from '../core/exchange'
 import type { Network, SocketEvents } from '../network'
 import type { Market } from '../types'
 
@@ -65,9 +67,13 @@ type Answer = unknown | Response | (() => unknown)
 export class FakeNet {
   sockets: Array<FakeSocket> = []
   asked: Array<string> = []
-  sent: Array<{ url: string; body: string; headers: Record<string, string> }> =
-    []
-  /** By a part of the address or of what was sent. The last answer stays. */
+  sent: Array<{
+    method: string
+    url: string
+    body: string
+    headers: Record<string, string>
+  }> = []
+  /** By a part of `GET address body`. The last answer stays. */
   answers = new Map<string, Array<Answer>>()
   refuseSockets = false
 
@@ -84,8 +90,9 @@ export class FakeNet {
 
   network: Network = {
     wake: null,
-    fetch: async (url, { body, headers }) => {
+    fetch: async (url, { method = 'GET', body, headers }) => {
       const sent = {
+        method,
         url,
         body: (body ?? '') as string,
         headers: (headers ?? {}) as Record<string, string>,
@@ -93,7 +100,7 @@ export class FakeNet {
       this.asked.push(url)
       this.sent.push(sent)
       const found = [...this.answers].find(([part]) =>
-        `${url} ${sent.body}`.includes(part),
+        `${method} ${url} ${sent.body}`.includes(part),
       )
       if (!found) throw new TypeError(`fetch failed: ${url}`)
       const [, answers] = found
@@ -147,6 +154,17 @@ export const market = (base: string, more: Partial<Market> = {}): Market => ({
   size: { step: '0.001' },
   contractSize: 1,
   ...more,
+})
+
+/** A list as it would come out of a storage, from where this exchange is. */
+export const keptList = (
+  file: ExchangeFile,
+  list: Array<Market>,
+  more: Partial<KeptMarkets & Where> = {},
+): KeptMarkets => ({
+  list,
+  at: more.at ?? Date.now(),
+  from: file.rest({ region: null, paper: false, ...more }) ?? '',
 })
 
 /** Takes everything, and signs with a word. */

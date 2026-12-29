@@ -59,10 +59,8 @@ import {
   polymarketMarketConnectorManifest,
   upbitMarketConnectorManifest,
 } from '../../index'
-import { createCcxtConnectorPlugin } from '../../ccxt-connector'
-import { binanceCcxtVenue } from '../../ccxt-connector/venues/binance'
-import { createCcxtFuturesConnectorPlugin } from '../../ccxt-futures-connector'
-import { binanceFuturesCcxtVenue } from '../../ccxt-futures-connector/venues/binance-futures'
+import { appNetwork } from '../../exchange-connector/network'
+import type { ConnectorOptions } from '../../exchange-connector/connector'
 import type { LiveDriver, WsClientLike } from './harness'
 import type { PredictionEventsResponse } from '@pairlens/shared/instrument-types'
 import type { Candle } from '@pairlens/shared/types'
@@ -87,36 +85,40 @@ const COUNTRY = ''
  * same data to everybody (below). ByBit has no such place: its rows are named
  * as not checked.
  */
-const FROM_US = process.env.PAIRLENS_LIVE_FROM_US === '1'
+export const FROM_US = process.env.PAIRLENS_LIVE_FROM_US === '1'
 
-/** `data-api.binance.vision`: Binance's own public-data copy of the spot API. */
-const binanceFromUs: MakePlugin = (manifest) =>
-  createCcxtConnectorPlugin(
-    {
-      ...binanceCcxtVenue,
-      applyUrls: (exchange, country, ctx) => {
-        binanceCcxtVenue.applyUrls?.(exchange, country, ctx)
-        const api = exchange.urls['api'] as Record<string, unknown>
-        api['public'] = 'https://data-api.binance.vision/api/v3'
-        const ws = api['ws'] as Record<string, unknown>
-        ws['spot'] = 'wss://data-stream.binance.vision/ws'
-      },
-    },
-    manifest,
-  )
+/**
+ * Where Binance answers everybody: its public copy of the prices of coins, and
+ * the test network of the futures, which have no copy and speak the same way.
+ */
+const BINANCE_FOR_ALL = [
+  ['https://api.binance.com', 'https://data-api.binance.vision'],
+  ['wss://stream.binance.com', 'wss://data-stream.binance.vision'],
+  ['https://fapi.binance.com', 'https://testnet.binancefuture.com'],
+  ['wss://fstream.binance.com', 'wss://demo-fstream.binance.com'],
+] as const
 
-/** Futures have no copy. Their test exchange speaks the same protocol. */
-const binanceFuturesFromUs: MakePlugin = (manifest) =>
-  createCcxtFuturesConnectorPlugin(
-    {
-      ...binanceFuturesCcxtVenue,
-      applyUrls: (exchange, country, ctx) => {
-        binanceFuturesCcxtVenue.applyUrls?.(exchange, country, ctx)
-        exchange.urls['api'] = exchange.urls['test']
+const forAll = (url: string) => {
+  const found = BINANCE_FOR_ALL.find(([usual]) => url.startsWith(usual))
+  return found ? found[1] + url.slice(found[0].length) : url
+}
+
+/** Kept nowhere: a list of markets of last night is no list of tonight's. */
+export const FRESH: ConnectorOptions = {
+  storage: { read: async () => null, write: async () => {} },
+}
+
+/** The way to Binance from here. */
+export const TO_BINANCE: ConnectorOptions = FROM_US
+  ? {
+      ...FRESH,
+      network: {
+        ...appNetwork,
+        fetch: (url, init) => appNetwork.fetch(forAll(url), init),
+        connect: (url, events) => appNetwork.connect(forAll(url), events),
       },
-    },
-    manifest,
-  )
+    }
+  : FRESH
 
 type MakePlugin = (manifest: PluginManifest) => PluginInstance
 
@@ -289,7 +291,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   driver('okx', createOkxMarketConnectorPlugin, okxMarketConnectorManifest),
   driver(
     'binance',
-    FROM_US ? binanceFromUs : createBinanceMarketConnectorPlugin,
+    (manifest) => createBinanceMarketConnectorPlugin(manifest, TO_BINANCE),
     binanceMarketConnectorManifest,
   ),
   // The other Binance: what somebody in the US gets, on its own hosts.
@@ -301,9 +303,16 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'bybit',
-    createBybitMarketConnectorPlugin,
+    (manifest) => createBybitMarketConnectorPlugin(manifest, FRESH),
     bybitMarketConnectorManifest,
     { refusesUs: true },
+  ),
+  // The other ByBit: what somebody in Europe gets. It has nothing in USDT.
+  driver(
+    'bybit-eu',
+    (manifest) => createBybitMarketConnectorPlugin(manifest, FRESH),
+    bybitMarketConnectorManifest,
+    { country: 'ES', pair: 'BTC-USDC', refusesUs: true },
   ),
   driver(
     'bitvavo',
@@ -380,13 +389,14 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'binance-futures',
-    FROM_US ? binanceFuturesFromUs : createBinanceFuturesMarketConnectorPlugin,
+    (manifest) =>
+      createBinanceFuturesMarketConnectorPlugin(manifest, TO_BINANCE),
     binanceFuturesMarketConnectorManifest,
     PERP,
   ),
   driver(
     'bybit-futures',
-    createBybitFuturesMarketConnectorPlugin,
+    (manifest) => createBybitFuturesMarketConnectorPlugin(manifest, FRESH),
     bybitFuturesMarketConnectorManifest,
     { ...PERP, refusesUs: true },
   ),

@@ -8,7 +8,7 @@ import { createHmac } from 'node:crypto'
 import { afterEach, describe, expect, it } from 'bun:test'
 import { createExchange } from '../core/exchange'
 import { okx } from '../exchanges/okx'
-import { FakeNet, until } from './pretend'
+import { FakeNet, keptList, until } from './pretend'
 import type { Exchange } from '../core/exchange'
 import type { AccountOrder, Balance, Market, Order } from '../types'
 
@@ -54,7 +54,7 @@ function start({ paper = false, region = 'AR', isWebPage = false } = {}) {
   const exchange = createExchange(okx, {
     network: { ...net.network, isWebPage },
     paper,
-    markets: { list: [btc, perp, xPerp], at: Date.now() },
+    markets: keptList(okx, [btc, perp, xPerp]),
   })
   open = exchange
   const account = exchange.connect({ key, region })
@@ -588,6 +588,7 @@ describe('reading an order', () => {
       price: '48000',
       trigger: null,
       otherTrigger: null,
+      paired: false,
       reduceOnly: false,
       wholePosition: false,
       size: '0.0123',
@@ -810,7 +811,7 @@ describe('its lists', () => {
     open = createExchange(okx, {
       network: net.network,
       kinds: ['spot'],
-      markets: { list: [btc], at: Date.now() },
+      markets: keptList(okx, [btc]),
     })
     await open.connect({ key }).pastOrders()
     expect(net.asked.filter((url) => /SWAP|FUTURES/.test(url))).toEqual([])

@@ -43,9 +43,10 @@ export type Rehearsal = {
   brackets?: boolean
   /**
    * Whether an order may bring its stop loss and take profit along: a purchase
-   * for money, or the one that opens a position.
+   * for money, or the one that opens a position. `limit`: only a purchase that
+   * names its price may.
    */
-  exitsOnOrder?: boolean
+  exitsOnOrder?: boolean | 'limit'
   say?: (line: string) => void
   /** How long the exchange has to tell of something. */
   patienceMs?: number
@@ -275,7 +276,8 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
     say(`${ok ? '✓' : '✗'} ${name}\n    ${info}`)
   }
 
-  const exits = options.exitsOnOrder
+  const onMarket = options.exitsOnOrder === true
+  const exits = onMarket
     ? () => ({ exits: { stopPrice: at(0.9), targetPrice: at(1.1) } })
     : () => ({})
   /** What an order brought along is there, and goes again. */
@@ -401,7 +403,7 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
     })
 
     await step(
-      options.exitsOnOrder
+      onMarket
         ? 'A purchase for money, with a stop loss and a take profit'
         : 'A purchase for money',
       async () => {
@@ -416,7 +418,7 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
         const spent = Number(fillSize) * Number(avgPrice)
         sure(nearly(spent, SPENT, 0.05), `it spent ${spent} and not ${SPENT}`)
         const filled = `${fillSize} ${base} at ${avgPrice}`
-        if (!options.exitsOnOrder) return filled
+        if (!onMarket) return filled
         await exitsWait()
         return `${filled}, and its exits came and went`
       },
@@ -437,6 +439,26 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
       )
       return `${fillSize} ${base}`
     })
+
+    if (options.exitsOnOrder === 'limit') {
+      await step(
+        'A purchase at a limit, with a stop loss and a take profit',
+        async () => {
+          const orderId = await place({
+            side: 'buy',
+            type: 'limit',
+            size: coinsAt(1),
+            tgtCcy: 'base_ccy',
+            // Above the price, so it is filled at once.
+            price: at(1.005),
+            exits: { stopPrice: at(0.9), targetPrice: at(1.1) },
+          })
+          const { fillSize } = await heard(orderId, 'filled')
+          await exitsWait()
+          return `${fillSize} ${base}, and its exits came and went`
+        },
+      )
+    }
 
     if (options.brackets) {
       await step('A stop loss and a take profit as one order', async () =>
@@ -547,7 +569,7 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
     )
 
     await step(
-      options.exitsOnOrder
+      onMarket
         ? 'A long with leverage, a stop loss and a take profit'
         : 'A long with leverage',
       async () => {
@@ -566,7 +588,7 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
         )
         sure(row.leverage === 3, `its leverage is ${row.leverage} and not 3`)
         const opened = `${row.contracts} contracts at ${row.entryPrice}, 3x`
-        if (!options.exitsOnOrder) return opened
+        if (!onMarket) return opened
         await exitsWait()
         return `${opened}, and its exits came and went`
       },

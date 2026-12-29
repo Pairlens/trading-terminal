@@ -92,7 +92,8 @@ beforeAll(async () => {
         ...keys,
         credentialId: account(mode).id,
         mode,
-        country: 'ES',
+        // Where every exchange takes orders. ByBit has no futures in Europe.
+        country: 'AR',
       })
     }
   }

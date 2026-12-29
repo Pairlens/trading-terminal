@@ -17,6 +17,18 @@
 import { parseArgs } from 'node:util'
 import { readKeys } from '../apps/cli/src/keys'
 import {
+  binanceFuturesMarketConnectorManifest,
+  binanceMarketConnectorManifest,
+  createBinanceFuturesMarketConnectorPlugin,
+  createBinanceMarketConnectorPlugin,
+} from '../packages/plugins/src/exchange-connector/binance'
+import {
+  bybitFuturesMarketConnectorManifest,
+  bybitMarketConnectorManifest,
+  createBybitFuturesMarketConnectorPlugin,
+  createBybitMarketConnectorPlugin,
+} from '../packages/plugins/src/exchange-connector/bybit'
+import {
   createHyperliquidMarketConnectorPlugin,
   hyperliquidMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/hyperliquid'
@@ -34,6 +46,49 @@ import {
 import type { Step } from '../packages/plugins/src/__tests__/live/rehearsal'
 
 const EXCHANGES = {
+  binance: [
+    {
+      market: 'binance',
+      kind: 'spot',
+      pairs: ['BTC-USDT', 'BTC-USDC', 'BTC-EUR'],
+      create: () =>
+        createBinanceMarketConnectorPlugin(binanceMarketConnectorManifest),
+      brackets: true,
+    },
+    {
+      market: 'binance-futures',
+      kind: 'perp',
+      pairs: ['BTC-USDT-USDT', 'BTC-USDC-USDC'],
+      create: () =>
+        createBinanceFuturesMarketConnectorPlugin(
+          binanceFuturesMarketConnectorManifest,
+        ),
+      // Coins. An order takes a hundred dollars at least.
+      contracts: { 'BTC-USDT-USDT': '0.003', 'BTC-USDC-USDC': '0.003' },
+    },
+  ],
+  bybit: [
+    {
+      market: 'bybit',
+      kind: 'spot',
+      pairs: ['BTC-USDT', 'BTC-USDC'],
+      create: () =>
+        createBybitMarketConnectorPlugin(bybitMarketConnectorManifest),
+      exitsOnOrder: 'limit',
+    },
+    {
+      market: 'bybit-futures',
+      kind: 'perp',
+      pairs: ['BTC-USDT-USDT'],
+      create: () =>
+        createBybitFuturesMarketConnectorPlugin(
+          bybitFuturesMarketConnectorManifest,
+        ),
+      // One contract is one coin there.
+      contracts: { 'BTC-USDT-USDT': '0.002' },
+      exitsOnOrder: true,
+    },
+  ],
   hyperliquid: [
     {
       market: 'hyperliquid',
@@ -73,6 +128,69 @@ const EXCHANGES = {
     },
   ],
 } as const
+
+/**
+ * Whether a web page may send a key there. A browser asks that first, without
+ * the key, and so does this: some exchanges only say it to certain countries.
+ */
+const WEB_PAGES: Record<
+  string,
+  { header: string; urls: Array<string>; prices?: string }
+> = {
+  bybit: {
+    header: 'x-bapi-api-key',
+    urls: [
+      'https://api.bybit.com/v5/order/create',
+      'https://api.bybit.com/v5/order/realtime',
+      'https://api.bybit.eu/v5/order/create',
+      'https://api.bybit.eu/v5/order/realtime',
+      'https://api-testnet.bybit.com/v5/order/create',
+    ],
+    prices: 'https://api.bybit.eu/v5/market/time',
+  },
+  binance: {
+    header: 'x-mbx-apikey',
+    urls: [
+      'https://api.binance.com/api/v3/order',
+      'https://api.binance.com/api/v3/account',
+      'https://demo-api.binance.com/api/v3/order',
+      'https://fapi.binance.com/fapi/v1/order',
+      'https://fapi.binance.com/fapi/v1/algoOrder',
+      'https://fapi.binance.com/fapi/v1/openOrders',
+      'https://fapi.binance.com/fapi/v3/account',
+      'https://fapi.binance.com/fapi/v1/listenKey',
+      'https://demo-fapi.binance.com/fapi/v1/order',
+    ],
+  },
+}
+
+async function mayWebPagesAsk(url: string, header: string): Promise<string> {
+  const { status, headers } = await fetch(url, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://example.com',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': header,
+    },
+  })
+  const origin = headers.get('access-control-allow-origin')
+  const allowed = headers.get('access-control-allow-headers') ?? ''
+  const lets =
+    status < 300 &&
+    (origin === '*' || origin === 'https://example.com') &&
+    (allowed === '*' || allowed.toLowerCase().includes(header))
+  return `${lets ? 'yes' : 'no'} (${status}, origin ${origin}, headers ${allowed || null})`
+}
+
+/** A question without a key is not asked for first, only for its answer. */
+async function mayWebPagesRead(url: string): Promise<string> {
+  const { status, headers } = await fetch(url, {
+    headers: { Origin: 'https://example.com' },
+  })
+  const origin = headers.get('access-control-allow-origin')
+  const lets = origin === '*' || origin === 'https://example.com'
+  return `${lets ? 'yes' : 'no'} (${status}, origin ${origin})`
+}
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -138,6 +256,20 @@ for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
     leftOut.push(part.market)
   } finally {
     await plugin.destroy?.()
+  }
+}
+
+const pages = WEB_PAGES[exchange]
+if (pages) {
+  console.log('\nMay a web page send a key there?')
+  for (const url of pages.urls) {
+    const said = await mayWebPagesAsk(url, pages.header).catch(String)
+    console.log(`  ${url}\n    ${said}`)
+  }
+  if (pages.prices) {
+    console.log('\nMay a web page read a price there?')
+    const said = await mayWebPagesRead(pages.prices).catch(String)
+    console.log(`  ${pages.prices}\n    ${said}`)
   }
 }
 

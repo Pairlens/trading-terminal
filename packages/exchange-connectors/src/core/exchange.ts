@@ -50,8 +50,11 @@ import type {
 } from '../types'
 import type { Hear, HearState, Source } from './watch'
 
-/** A list of markets and when it came. */
-export type KeptMarkets = { list: Array<Market>; at: number }
+/**
+ * A list of markets, when it came, and which of the exchange's addresses gave
+ * it: some of them are several exchanges with markets of their own.
+ */
+export type KeptMarkets = { list: Array<Market>; at: number; from: string }
 
 export type ExchangeOptions = {
   /** How to reach the internet. What the platform has built in when left out. */
@@ -69,7 +72,7 @@ export type ExchangeOptions = {
    */
   markets?: KeptMarkets | Promise<KeptMarkets | null>
   /** Hears about every new list, to keep it for the next start. */
-  onMarkets?: (list: Array<Market>, at: number) => void
+  onMarkets?: (kept: KeptMarkets) => void
   /** Levels on each side of a book. 500 when left out. */
   bookLevels?: number
   /** The time between a ping and its answer, in milliseconds. */
@@ -113,6 +116,8 @@ export type Exchange = {
     market: MarketLike,
     limit?: number,
   ) => Promise<Array<PastFunding>>
+  /** How much of one contract is held now. */
+  openInterest: (market: MarketLike) => Promise<PastOpenInterest>
   /** One for each of the last hours, oldest first. */
   pastOpenInterest: (
     market: MarketLike,
@@ -194,14 +199,14 @@ export function createExchange(
 
   // Markets
 
-  let list: Array<Market> | null = null
-  let listAt = 0
-  let listing: Promise<Array<Market>> | null = null
+  /** By where they came from: in another country that may be another one. */
+  const lists = new Map<string, Omit<KeptMarkets, 'from'>>()
+  const listing = new Map<string, Promise<Array<Market>>>()
+  const listHome = () => file.rest(where) ?? ''
+  const listed = () => lists.get(listHome()) ?? null
 
   const keep = (kept: KeptMarkets | null) => {
-    if (!kept || list) return
-    list = kept.list
-    listAt = kept.at
+    if (kept && !lists.has(kept.from)) lists.set(kept.from, kept)
   }
   let keeping: Promise<void> | null = null
   if (options.markets instanceof Promise) {
@@ -209,30 +214,32 @@ export function createExchange(
   } else keep(options.markets ?? null)
 
   const fetchMarkets = (): Promise<Array<Market>> => {
-    listing ??= Promise.all(file.markets(kinds).map((each) => ask(each)))
+    const from = listHome()
+    const there = listing.get(from)
+    if (there) return there
+    const fetching = Promise.all(file.markets(kinds).map((each) => ask(each)))
       .then((parts) => {
-        list = parts.flat()
-        listAt = Date.now()
-        options.onMarkets?.(list, listAt)
-        return list
+        const kept = { list: parts.flat(), at: Date.now(), from }
+        lists.set(from, kept)
+        options.onMarkets?.(kept)
+        return kept.list
       })
-      .finally(() => {
-        listing = null
-      })
-    return listing
+      .finally(() => listing.delete(from))
+    listing.set(from, fetching)
+    return fetching
   }
 
   const markets = async (): Promise<Array<Market>> => {
     await keeping
-    if (!list || Date.now() - listAt > HOUR_MS) {
-      try {
-        return await fetchMarkets()
-      } catch (error) {
-        // An old list beats none.
-        if (!list) throw error
-      }
+    const here = listed()
+    if (here && Date.now() - here.at <= HOUR_MS) return here.list
+    try {
+      return await fetchMarkets()
+    } catch (error) {
+      // An old list beats none.
+      if (here) return here.list
+      throw error
     }
-    return list
   }
 
   const nameOf = ({ base, quote, settle }: MarketName) =>
@@ -241,7 +248,7 @@ export function createExchange(
   /** The market in the list we have. */
   const known = (name: MarketName): Market | null => {
     const inList = (same: (a: string, b: string) => boolean) =>
-      list?.find(
+      listed()?.list.find(
         (each) =>
           same(each.base, name.base) &&
           same(each.quote, name.quote) &&
@@ -256,15 +263,15 @@ export function createExchange(
   }
 
   const market = async (name: MarketName): Promise<Market> => {
-    if (!list) await keeping
+    if (!listed()) await keeping
     const here = known(name)
+    const age = Date.now() - (listed()?.at ?? 0)
     if (here) {
       // Fresh prices do not wait for a fresh list.
-      if (list && Date.now() - listAt > HOUR_MS) void markets().catch(() => {})
+      if (age > HOUR_MS) void markets().catch(() => {})
       return here
     }
-    const age = Date.now() - listAt
-    if (!list || age > LIST_AGAIN_MS) await fetchMarkets()
+    if (age > LIST_AGAIN_MS) await fetchMarkets()
     const found = known(name)
     if (found) return found
     throw trouble('unlisted', `${file.name} does not have ${nameOf(name)}`)
@@ -278,7 +285,7 @@ export function createExchange(
    * its way all the same, for whatever is asked next.
    */
   const guess = ({ base, quote, settle }: MarketName): Market | null => {
-    const guessed = list ? null : file.guess?.(base, quote, settle)
+    const guessed = listed() ? null : file.guess?.(base, quote, settle)
     if (!guessed || !kinds.includes(guessed.kind)) return null
     void markets().catch(() => {})
     return guessed
@@ -286,7 +293,7 @@ export function createExchange(
 
   const findToRead = async (which: MarketLike): Promise<Market> => {
     if ('id' in which) return which
-    if (!list) await keeping
+    if (!listed()) await keeping
     return guess(which) ?? market(which)
   }
 
@@ -362,20 +369,23 @@ export function createExchange(
     (
       among: Map<string, TopicPool>,
       from: Where = where,
-      signIn?: (rule: SocketRule) => string,
+      own: { sign?: Signer; signIn?: (rule: SocketRule) => string } = {},
     ) =>
     (topic: Topic): TopicPool => {
       const name = topic.socket ?? Object.keys(file.sockets)[0]
       const there = among.get(name)
       if (there) return there
       const rule = file.sockets[name]
+      const { sign, signIn } = own
       const made = new TopicPool({
         exchange: file.id,
         rule,
         network,
         address: async (): Promise<SocketAddress> => {
           const address = rule.url(from)
-          return typeof address === 'string' ? { url: address } : ask(address)
+          return typeof address === 'string'
+            ? { url: address }
+            : ask(address, address.signed ? sign : undefined)
         },
         ...(signIn && rule.signIn ? { signIn: () => signIn(rule) } : {}),
         onLatency: options.onLatency,
@@ -488,7 +498,7 @@ export function createExchange(
       find,
       book: async (of) =>
         fullBook(await ask({ ...file.book(of), urgent: true }), of, 1),
-      pool: poolIn(own, home, signIn),
+      pool: poolIn(own, home, { sign, signIn }),
       onTrouble: options.onTrouble,
       onClose: () => {
         accounts.delete(account)
@@ -548,6 +558,12 @@ export function createExchange(
         null,
         0,
       )
+    },
+    openInterest: async (which) => {
+      const of = await find(which)
+      if (!file.openInterest) throw cannot('open interest')
+      const { openInterest, ts } = await ask(file.openInterest(of))
+      return { openInterest: openInterest * of.contractSize, ts }
     },
     pastOpenInterest: async (which, hours = 24) => {
       const of = await find(which)

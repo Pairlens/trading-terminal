@@ -2,7 +2,7 @@
 
 One way to talk to every exchange: live prices, order books, trades, candles, accounts and orders, in the browser, on a server and in a desktop app. Its one dependency is [noble](https://paulmillr.com/noble/), for signatures.
 
-Early days. **Hyperliquid** and **OKX** (spot and perpetual futures) work, from their prices to their orders, and Binance and ByBit are next. It is what [Pairlens](https://pairlens.finance) is moving to, one exchange at a time, and it gets a repository and an npm package of its own once a few more run on it.
+Early days. **Hyperliquid**, **OKX**, **Binance** and **ByBit** (the last three with spot and perpetual futures) work, from their prices to their orders. It is what [Pairlens](https://pairlens.finance) is moving to, one exchange at a time, and it gets a repository and an npm package of its own once a few more run on it.
 
 ## A live order book
 

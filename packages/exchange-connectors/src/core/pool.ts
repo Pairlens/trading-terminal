@@ -11,7 +11,7 @@
  * dozens of frames hangs up.
  */
 
-import { ExchangeError } from '../errors'
+import { ExchangeError, isExchangeError } from '../errors'
 import { readJson } from './json'
 import { createRequestLimiter } from './limiter'
 import { SocketSession } from './session'
@@ -23,6 +23,8 @@ import type { RequestLimiter } from './limiter'
 const GATHER_MS = 10
 const DEFAULT_PING_MS = 20_000
 const READY_TIMEOUT_MS = 10_000
+/** An address that could not be asked for again is asked for after this long. */
+const ADDRESS_RETRY_MS = 60_000
 
 export type LineState =
   /** Connected, and the topic has been asked for. */
@@ -65,6 +67,8 @@ type Wire = {
   turn: number
   line: Line
   pingMs: number
+  /** Asks for the address again, where one runs out. */
+  again: ReturnType<typeof setTimeout> | null
   whenReady: (() => void) | null
   lastError: unknown
 }
@@ -130,6 +134,7 @@ export class TopicPool {
     this.closed = true
     for (const wire of this.wires) {
       if (wire.gathering) clearTimeout(wire.gathering)
+      if (wire.again) clearTimeout(wire.again)
       wire.whenReady?.()
       wire.session.destroy()
     }
@@ -166,14 +171,21 @@ export class TopicPool {
       turn: 0,
       line: { answer: () => {}, notes: new Map() },
       pingMs: rule.ping?.everyMs ?? DEFAULT_PING_MS,
+      again: null,
       whenReady: null,
       lastError: null,
       session: new SocketSession({
         connect: network.connect,
         wakeSource: network.wake ?? null,
         url: async () => {
-          const address = await this.opts.address()
+          const address = await this.opts.address().catch((error: unknown) => {
+            // The same key is not taken a second later either.
+            if (isAboutKey(error))
+              this.refuse(wire, error.said ?? error.message)
+            throw error
+          })
           if (address.pingEveryMs) wire.pingMs = address.pingEveryMs
+          this.keepAddress(wire, address, address.againEveryMs)
           return address.url
         },
         onMessage: (data) => this.read(wire, data),
@@ -222,6 +234,28 @@ export class TopicPool {
       }),
     }
     return wire
+  }
+
+  /** Asks for the address again before it runs out, while we are there. */
+  private keepAddress(
+    wire: Wire,
+    { url }: SocketAddress,
+    inMs: number | undefined,
+  ): void {
+    if (wire.again) clearTimeout(wire.again)
+    wire.again = null
+    if (!inMs || this.closed) return
+    wire.again = setTimeout(() => {
+      wire.again = null
+      if (!wire.session.isOpen) return
+      this.opts.address().then(
+        (now) => {
+          if (now.url === url) this.keepAddress(wire, now, now.againEveryMs)
+          else if (!this.closed) wire.session.restart()
+        },
+        () => this.keepAddress(wire, { url }, ADDRESS_RETRY_MS),
+      )
+    }, inMs)
   }
 
   private untilReady(wire: Wire): Promise<void> {
@@ -332,10 +366,7 @@ export class TopicPool {
       if (each === 'pong') wire.session.notePong()
       else if (each === 'ready') wire.whenReady?.()
       else if ('denied' in each) {
-        // The same key is not taken a second later either.
-        for (const on of [...wire.topics.keys()]) {
-          wire.session.emit(on, { on, refused: each.denied })
-        }
+        this.refuse(wire, each.denied)
         return
       } else if ('lost' in each) {
         wire.lastError = new ExchangeError(
@@ -350,6 +381,13 @@ export class TopicPool {
     }
   }
 
+  /** Nobody gets in here with this key. */
+  private refuse(wire: Wire, said: string): void {
+    for (const on of [...wire.topics.keys()]) {
+      wire.session.emit(on, { on, refused: said })
+    }
+  }
+
   private isClosed(): ExchangeError {
     return new ExchangeError(
       'closed',
@@ -358,6 +396,9 @@ export class TopicPool {
     )
   }
 }
+
+const isAboutKey = (error: unknown): error is ExchangeError =>
+  isExchangeError(error) && (error.kind === 'key' || error.kind === 'needs-app')
 
 function parse(data: SocketMessage): unknown {
   if (typeof data !== 'string') return new Uint8Array(data)

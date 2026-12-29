@@ -163,6 +163,48 @@ describe('a connection', () => {
     expect(net.socket.url).toBe('wss://given.test/two')
   })
 
+  it('asks for its address again before that ends (Binance futures)', async () => {
+    const { net, watch } = start({
+      url: () => ({
+        to: '/token',
+        method: 'POST',
+        read: ({ url }) => ({ url, againEveryMs: 20 }),
+      }),
+    })
+    const [one, two] = [{ url: 'wss://one' }, { url: 'wss://two' }]
+    const asked = () => net.asked.filter((url) => url.endsWith('/token')).length
+    net.answer('/token', one, one, new Response('', { status: 500 }), two)
+    watch('A')
+    await until(() => asked() === 2)
+    await wait(5)
+    // The same one is good for longer, and nothing moves.
+    expect(net.sockets).toHaveLength(1)
+    expect(net.socket.closed).toBe(false)
+    await until(() => asked() === 3)
+    await wait(5)
+    // One try that fails is no reason to leave either.
+    expect(net.socket.closed).toBe(false)
+    expect(net.sockets).toHaveLength(1)
+  })
+
+  it('goes to the new address when it gets another one', async () => {
+    const { net, watch } = start({
+      url: () => ({
+        to: '/token',
+        read: ({ url }) => ({ url, againEveryMs: 20 }),
+      }),
+    })
+    net.answer('/token', { url: 'wss://one' }, { url: 'wss://two' })
+    const { states } = watch('A')
+    await until(() => net.sockets.length > 1)
+    expect(net.sockets.map(({ url }) => url)).toEqual([
+      'wss://one',
+      'wss://two',
+    ])
+    expect(net.sockets[0].closed).toBe(true)
+    await until(() => states.at(-1) === 'live')
+  })
+
   it('answers a server that pings (HTX), and remembers what it was told (Bitfinex)', async () => {
     const { net, watch } = start({
       read: (frame, line) => {

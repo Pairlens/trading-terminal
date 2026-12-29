@@ -14,3 +14,6 @@ export const digest = (text: string): Uint8Array => sha256(bytesOf(text))
 
 export const base64 = (bytes: Uint8Array): string =>
   btoa(String.fromCharCode(...bytes))
+
+export const hex = (bytes: Uint8Array): string =>
+  [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')

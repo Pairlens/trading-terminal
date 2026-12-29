@@ -19,6 +19,7 @@
 import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
 
+import { hasLiveAccounts } from '@pairlens/plugins/venue-access'
 import type { Query, QueryFunctionContext } from '@tanstack/react-query'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type { NormalizedPosition } from '@pairlens/market-engine/types'
@@ -26,7 +27,7 @@ import type { NormalizedPosition } from '@pairlens/market-engine/types'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { useMarketData } from '@/lib/market-data-provider'
 import { useCredentialsStore } from '@/stores/credentials-store'
-import { getCountrySetting } from '@/lib/region-settings'
+import { getCountrySetting, useCountrySetting } from '@/lib/region-settings'
 import { futuresPluginsFor } from '@/lib/venues/venue-plugins'
 import { credentialsForMarket } from '@/lib/venues/credential-alias'
 
@@ -73,6 +74,7 @@ export function useFuturesAccounts(): Array<FuturesAccount> {
   const { pluginManager, pluginStateVersion } = usePairlens()
   const { availableMarkets } = useMarketData()
   const credentials = useCredentialsStore((s) => s.credentials)
+  const country = useCountrySetting()
 
   return useMemo(() => {
     const venues = futuresPluginsFor(
@@ -92,7 +94,9 @@ export function useFuturesAccounts(): Array<FuturesAccount> {
       // one it aliases), and a local version that accepted both listed a
       // Binance Futures account twice the moment a `binance-futures` key
       // existed alongside the spot one.
-      const own = credentialsForMarket(credentials, market)
+      const own = credentialsForMarket(credentials, market).filter(
+        ({ mode }) => mode === 'paper' || hasLiveAccounts(market, country),
+      )
       for (const cred of own) {
         accounts.push({
           market,
@@ -107,7 +111,13 @@ export function useFuturesAccounts(): Array<FuturesAccount> {
     }
     return accounts
     // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
-  }, [pluginManager, pluginStateVersion, availableMarkets, credentials])
+  }, [
+    pluginManager,
+    pluginStateVersion,
+    availableMarkets,
+    credentials,
+    country,
+  ])
 }
 
 /**

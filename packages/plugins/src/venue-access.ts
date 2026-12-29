@@ -9,7 +9,7 @@
  * `__tests__/venue-access.test.ts` compares every venue with its connector
  * for every country, so the two cannot drift apart.
  */
-import { resolveBybitRegion } from './ccxt-connector/venues/bybit-regions'
+import { isEuropean } from '@pairlens/fast-exchange-connectors/core/europe'
 import { kucoinTradingHost } from './ccxt-connector/venues/kucoin-regions'
 import { isMexcBlocked } from './ccxt-connector/venues/mexc-regions'
 import { okxHost } from './ccxt-connector/venues/okx-regions'
@@ -30,6 +30,14 @@ const REFUSED: VenueAccess = { kind: 'refused' }
 const hosted = (host: string, usual: string): VenueAccess =>
   host === usual ? OPEN : { kind: 'regional', host }
 
+/**
+ * Whether somebody from there can have a live account at all. Where not, a key
+ * that is shared with the spot connector is of no use to this one: there is no
+ * money to show and no position. ByBit EU has coins and no futures.
+ */
+export const hasLiveAccounts = (market: string, country: string): boolean =>
+  !(market === 'bybit-futures' && isEuropean(country))
+
 /** `country` is an ISO code. An empty one is "not said", which refuses nothing. */
 export function venueAccess(market: string, country: string): VenueAccess {
   const code = country.toUpperCase()
@@ -45,10 +53,11 @@ export function venueAccess(market: string, country: string): VenueAccess {
     case 'bitvavo':
       return us ? REFUSED : OPEN
     case 'bybit':
-    case 'bybit-futures': {
-      const region = resolveBybitRegion(code)
-      return region ? hosted(region.hostname, 'bybit.com') : REFUSED
-    }
+      if (us) return REFUSED
+      return isEuropean(code) ? { kind: 'regional', host: 'bybit.eu' } : OPEN
+    case 'bybit-futures':
+      if (us) return REFUSED
+      return hasLiveAccounts(market, code) ? OPEN : { kind: 'look' }
     case 'kucoin': {
       const host = kucoinTradingHost(code)
       return host ? hosted(host, 'api.kucoin.com') : REFUSED

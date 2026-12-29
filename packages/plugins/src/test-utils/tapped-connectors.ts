@@ -12,6 +12,18 @@ import { join } from 'node:path'
 import { createCcxtConnectorPlugin } from '../ccxt-connector'
 import { createCcxtFuturesConnectorPlugin } from '../ccxt-futures-connector'
 import {
+  binanceConnector,
+  binanceFuturesConnector,
+  binanceFuturesMarketConnectorManifest,
+  binanceMarketConnectorManifest,
+} from '../exchange-connector/binance'
+import {
+  bybitConnector,
+  bybitFuturesConnector,
+  bybitFuturesMarketConnectorManifest,
+  bybitMarketConnectorManifest,
+} from '../exchange-connector/bybit'
+import {
   hyperliquidConnector,
   hyperliquidMarketConnectorManifest,
 } from '../exchange-connector/hyperliquid'
@@ -22,8 +34,14 @@ import {
   okxMarketConnectorManifest,
 } from '../exchange-connector/okx'
 import { createConnectorPlugin } from '../exchange-connector/connector'
+import { binanceCcxtVenue } from '../ccxt-connector/venues/binance'
+import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
+import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
+import { bybitFuturesCcxtVenue } from '../ccxt-futures-connector/venues/bybit-futures'
 import { okxFuturesCcxtVenue } from '../ccxt-futures-connector/venues/okx-futures'
+import { BINANCE_ACCOUNT, fakeBinance } from './fake-binance'
+import { BYBIT_ACCOUNT, fakeBybit } from './fake-bybit'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import {
@@ -34,8 +52,9 @@ import {
   wireMarket,
   wirePair,
 } from './order-wire'
+import type { Connector } from '../exchange-connector/connector'
 import type { Answer } from './fake-hyperliquid'
-import type { OkxAnswer } from './fake-okx'
+import type { ExchangeAnswer } from './fake-exchange'
 import type { WireMessage } from './order-wire'
 import type { CcxtVenueConfig } from '../ccxt-connector/types'
 import type { CcxtFuturesVenueConfig } from '../ccxt-futures-connector/futures-types'
@@ -62,6 +81,7 @@ export const NOWHERE_TO_PRACTISE = 'environment: switch this credential to live'
 export type TappedConnector = {
   market: string
   futures: boolean
+  /** What its own library calls it: its list of markets lies under this. */
   exchangeId: string
   /** The one pair it lists. */
   pair: string
@@ -74,7 +94,7 @@ export type TappedConnector = {
   manifest: PluginManifest
   create: (manifest: PluginManifest) => PluginInstance
   /** What it says to each question, for one on our own library. */
-  answers?: Record<string, Answer | OkxAnswer>
+  answers?: Record<string, Answer | ExchangeAnswer>
   /** What it has sent so far, in order. */
   sent: Array<WireMessage>
 }
@@ -127,7 +147,7 @@ function tapHyperliquid(): TappedConnector {
   return {
     market: 'hyperliquid',
     futures: true,
-    exchangeId: 'hyperliquid',
+    exchangeId: hyperliquidConnector.file.id,
     pair: 'BTC-USDC-USDC',
     listing: {
       id: 'BTC',
@@ -158,7 +178,7 @@ function tapOkx(futures: boolean): TappedConnector {
   return {
     market: connector.marketId,
     futures,
-    exchangeId: 'okx',
+    exchangeId: connector.file.id,
     pair: wirePair(venue, futures),
     listing: wireMarket(venue, futures),
     contract: WIRE_CONTRACT,
@@ -173,8 +193,69 @@ function tapOkx(futures: boolean): TappedConnector {
   }
 }
 
+/** Two on one key as well, and there a contract is one coin. */
+function tapInCoins(
+  { sent, network, answers }: ReturnType<typeof fakeBinance>,
+  venue: CcxtVenueConfig | CcxtFuturesVenueConfig,
+  connector: Connector,
+  manifest: PluginManifest,
+  account: TappedConnector['account'],
+): TappedConnector {
+  const futures = connector.kind === 'perp'
+  return {
+    market: connector.marketId,
+    futures,
+    exchangeId: connector.file.id,
+    pair: wirePair(venue, futures),
+    listing: {
+      ...wireMarket(venue, futures),
+      ...(futures ? { contractSize: 1 } : {}),
+    },
+    contract: 1,
+    account,
+    manifest,
+    create: (each) => createConnectorPlugin(connector, each, { network }),
+    sent,
+    answers,
+  }
+}
+
+const tapBinance = (futures: boolean): TappedConnector =>
+  futures
+    ? tapInCoins(
+        fakeBinance(),
+        binanceFuturesCcxtVenue,
+        binanceFuturesConnector,
+        binanceFuturesMarketConnectorManifest,
+        BINANCE_ACCOUNT,
+      )
+    : tapInCoins(
+        fakeBinance(),
+        binanceCcxtVenue,
+        binanceConnector,
+        binanceMarketConnectorManifest,
+        BINANCE_ACCOUNT,
+      )
+
+const tapBybit = (futures: boolean): TappedConnector =>
+  futures
+    ? tapInCoins(
+        fakeBybit(),
+        bybitFuturesCcxtVenue,
+        bybitFuturesConnector,
+        bybitFuturesMarketConnectorManifest,
+        BYBIT_ACCOUNT,
+      )
+    : tapInCoins(
+        fakeBybit(),
+        bybitCcxtVenue,
+        bybitConnector,
+        bybitMarketConnectorManifest,
+        BYBIT_ACCOUNT,
+      )
+
 /** Still there for one more release, and not what the app runs. */
-const REPLACED = /\/okx(-futures)?\.ts$/
+const REPLACED = /\/(okx|binance|bybit)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -186,6 +267,10 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     ...(await Promise.all(onCcxt)),
     tapOkx(false),
     tapOkx(true),
+    tapBinance(false),
+    tapBinance(true),
+    tapBybit(false),
+    tapBybit(true),
     tapHyperliquid(),
   ]
 }

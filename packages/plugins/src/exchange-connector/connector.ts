@@ -50,6 +50,8 @@ export type Connector = AccountRules & {
   name?: string
   credentialKeys: CexConnectorSpec<CexCredentials>['credentialKeys']
   defaultMode: 'paper' | 'live'
+  /** Throws for a country the exchange has nothing for, not even prices. */
+  geoCheck?: (country: string) => void
 }
 
 export type ConnectorOptions = {
@@ -93,9 +95,9 @@ export function createConnectorPlugin(
     kinds: [kind],
     // Asked for right away, so a chart does not wait for the list.
     markets: storage.read(file.id, kind).catch(() => null),
-    onMarkets: (list, at) => {
+    onMarkets: (kept) => {
       storage
-        .write(file.id, kind, { list, at })
+        .write(file.id, kind, kept)
         .catch((error: unknown) => warn('list not kept', error))
     },
     onLatency: (ms) => latencyMonitor.record(marketId, ms),
@@ -108,6 +110,7 @@ export function createConnectorPlugin(
     ...connector,
     name,
     marketOf,
+    pastIsPerMarket: file.account?.pastOrdersOf !== undefined,
     exchange: (mode) => {
       if (mode === 'live') return exchange
       testNetwork ??= createExchange(file, {
@@ -150,6 +153,7 @@ export function createConnectorPlugin(
     credentialKeys: connector.credentialKeys,
     defaultMode: connector.defaultMode,
     ...(file.needsApp ? { requiresDesktop: true } : {}),
+    ...(connector.geoCheck ? { geoCheck: connector.geoCheck } : {}),
     createWsClient: () => ({
       subscribeCandles: (pair, timeframe, country, callback) => {
         exchange.setRegion(country || null)
@@ -227,17 +231,26 @@ export function createConnectorPlugin(
 
   const instance = createCexConnectorPlugin(spec, manifest)
   const funding =
-    kind === 'perp' ? createFundingReads(exchange, marketId, marketOf) : null
+    kind === 'perp'
+      ? createFundingReads(
+          exchange,
+          marketId,
+          marketOf,
+          file.openInterest !== undefined,
+        )
+      : null
 
   return {
     ...instance,
     // Not a hook of the shell: no coin can be asked this.
-    execute: (params) =>
-      funding && params.capability === 'market-data:funding'
-        ? from(params.context.country, () =>
-            funding(parseFundingRequest(params.params)),
-          )
-        : instance.execute(params),
+    execute: async (params) => {
+      if (!funding || params.capability !== 'market-data:funding') {
+        return instance.execute(params)
+      }
+      const { country } = params.context
+      connector.geoCheck?.(country)
+      return from(country, () => funding(parseFundingRequest(params.params)))
+    },
     destroy: async () => {
       await instance.destroy?.()
       exchange.close()

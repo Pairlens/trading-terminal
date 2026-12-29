@@ -47,16 +47,6 @@ export {
 // hand-written connectors these replaced, so a saved workspace and a
 // provisioned credential still resolve.
 export {
-  binanceMarketConnectorManifest,
-  createBinanceMarketConnectorPlugin,
-  BINANCE_ADAPTER_INFO,
-} from './ccxt-connector/venues/binance.ts'
-export {
-  bybitMarketConnectorManifest,
-  createBybitMarketConnectorPlugin,
-  BYBIT_ADAPTER_INFO,
-} from './ccxt-connector/venues/bybit.ts'
-export {
   bitvavoMarketConnectorManifest,
   createBitvavoMarketConnectorPlugin,
   BITVAVO_ADAPTER_INFO,
@@ -116,16 +106,6 @@ export {
 // filters and caches under its own namespace, and orders are contract counts —
 // all three of which the spot bridge is written against the opposite of.
 export {
-  binanceFuturesMarketConnectorManifest,
-  createBinanceFuturesMarketConnectorPlugin,
-  BINANCE_FUTURES_ADAPTER_INFO,
-} from './ccxt-futures-connector/venues/binance-futures.ts'
-export {
-  bybitFuturesMarketConnectorManifest,
-  createBybitFuturesMarketConnectorPlugin,
-  BYBIT_FUTURES_ADAPTER_INFO,
-} from './ccxt-futures-connector/venues/bybit-futures.ts'
-export {
   kucoinFuturesMarketConnectorManifest,
   createKucoinFuturesMarketConnectorPlugin,
   KUCOIN_FUTURES_ADAPTER_INFO,
@@ -136,9 +116,10 @@ export {
   KRAKEN_FUTURES_ADAPTER_INFO,
 } from './ccxt-futures-connector/venues/kraken-futures.ts'
 // On our own exchange library (packages/exchange-connectors), which takes over
-// from ccxt one exchange at a time. What OKX was on ccxt is still in
-// ccxt-connector/venues/okx.ts and ccxt-futures-connector/venues/okx-futures.ts
-// for one more release, with its tests: to go back, export those two here.
+// from ccxt one exchange at a time. What OKX, Binance and ByBit were on ccxt is
+// still in ccxt-connector/venues and ccxt-futures-connector/venues for one more
+// release, with its tests: to go back, export those here, under a higher
+// MARKETS_SCHEMA_VERSION.
 export {
   okxMarketConnectorManifest,
   createOkxMarketConnectorPlugin,
@@ -147,6 +128,22 @@ export {
   createOkxFuturesMarketConnectorPlugin,
   OKX_FUTURES_ADAPTER_INFO,
 } from './exchange-connector/okx.ts'
+export {
+  binanceMarketConnectorManifest,
+  createBinanceMarketConnectorPlugin,
+  BINANCE_ADAPTER_INFO,
+  binanceFuturesMarketConnectorManifest,
+  createBinanceFuturesMarketConnectorPlugin,
+  BINANCE_FUTURES_ADAPTER_INFO,
+} from './exchange-connector/binance.ts'
+export {
+  bybitMarketConnectorManifest,
+  createBybitMarketConnectorPlugin,
+  BYBIT_ADAPTER_INFO,
+  bybitFuturesMarketConnectorManifest,
+  createBybitFuturesMarketConnectorPlugin,
+  BYBIT_FUTURES_ADAPTER_INFO,
+} from './exchange-connector/bybit.ts'
 export {
   hyperliquidMarketConnectorManifest,
   createHyperliquidMarketConnectorPlugin,

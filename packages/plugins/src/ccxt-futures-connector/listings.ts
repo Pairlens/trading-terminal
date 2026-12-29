@@ -87,24 +87,23 @@ function isCachedFuturesMarkets(value: unknown): value is CachedFuturesMarkets {
 }
 
 /**
- * Every bundled futures venue, by the id its library knows it by — which is
- * also the cache key prefix. Pairlens market ids differ (`binance-futures`), so the two are
+ * Every bundled futures venue, by the id its library knows it by (ccxt, or our
+ * own) — which is also the cache key prefix. Pairlens market ids differ (`binance-futures`), so the two are
  * mapped rather than assumed equal, unlike the spot fleet.
  */
 export const CCXT_FUTURES_VENUE_IDS: ReadonlyArray<{
-  /** ccxt exchange id, and the cache key prefix. */
+  /** What its library calls it, and the cache key prefix. */
   exchangeId: string
   /** Pairlens market id. */
   marketId: string
 }> = [
-  { exchangeId: 'binanceusdm', marketId: 'binance-futures' },
-  // Same ccxt class as the spot venues — the `:swap:` namespace in the cache
-  // key is what keeps these rows from colliding with spot's `bybit`/`okx`.
-  { exchangeId: 'bybit', marketId: 'bybit-futures' },
+  { exchangeId: 'binance-futures', marketId: 'binance-futures' },
+  { exchangeId: 'bybit-futures', marketId: 'bybit-futures' },
+  // Same id as the spot venue — the `:swap:` namespace in the cache key is what
+  // keeps these rows from colliding with spot's `okx`.
   { exchangeId: 'okx', marketId: 'okx-futures' },
   { exchangeId: 'kucoinfutures', marketId: 'kucoin-futures' },
   { exchangeId: 'krakenfutures', marketId: 'kraken-futures' },
-  // Not on ccxt any more, and its list lies in the same place.
   { exchangeId: 'hyperliquid', marketId: 'hyperliquid' },
 ]
 

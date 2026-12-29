@@ -60,14 +60,6 @@ import {
 // only the subpath moved, and the ccxt exchange class behind each one is a
 // dynamic import, so no venue's chunk is in the entry graph.
 import {
-  binanceMarketConnectorManifest,
-  createBinanceMarketConnectorPlugin,
-} from '@pairlens/plugins/ccxt-connector/binance'
-import {
-  bybitMarketConnectorManifest,
-  createBybitMarketConnectorPlugin,
-} from '@pairlens/plugins/ccxt-connector/bybit'
-import {
   bitvavoMarketConnectorManifest,
   createBitvavoMarketConnectorPlugin,
 } from '@pairlens/plugins/ccxt-connector/bitvavo'
@@ -131,14 +123,6 @@ import {
 // and spot markets throughout. Same `-market-connector` id suffix, so the
 // credential binding and the marketId fallback regex keep working.
 import {
-  binanceFuturesMarketConnectorManifest,
-  createBinanceFuturesMarketConnectorPlugin,
-} from '@pairlens/plugins/ccxt-futures-connector/binance-futures'
-import {
-  bybitFuturesMarketConnectorManifest,
-  createBybitFuturesMarketConnectorPlugin,
-} from '@pairlens/plugins/ccxt-futures-connector/bybit-futures'
-import {
   createKucoinFuturesMarketConnectorPlugin,
   kucoinFuturesMarketConnectorManifest,
 } from '@pairlens/plugins/ccxt-futures-connector/kucoin-futures'
@@ -147,6 +131,18 @@ import {
   krakenFuturesMarketConnectorManifest,
 } from '@pairlens/plugins/ccxt-futures-connector/kraken-futures'
 // On our own exchange library, which takes over from ccxt one at a time.
+import {
+  binanceFuturesMarketConnectorManifest,
+  binanceMarketConnectorManifest,
+  createBinanceFuturesMarketConnectorPlugin,
+  createBinanceMarketConnectorPlugin,
+} from '@pairlens/plugins/exchange-connector/binance'
+import {
+  bybitFuturesMarketConnectorManifest,
+  bybitMarketConnectorManifest,
+  createBybitFuturesMarketConnectorPlugin,
+  createBybitMarketConnectorPlugin,
+} from '@pairlens/plugins/exchange-connector/bybit'
 import {
   createHyperliquidMarketConnectorPlugin,
   hyperliquidMarketConnectorManifest,

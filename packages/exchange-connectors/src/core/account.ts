@@ -14,12 +14,15 @@ import { askAll } from './asker'
 import {
   OrderKeeper,
   addNews,
+  asFirst,
   coins,
+  fillsOf,
   isOver,
+  joinNews,
   sumOf,
   wholeOrder,
 } from './order-keeper'
-import { UnclearOrder, readOrder, worstFromBook } from './order'
+import { UnclearOrder, readOrder, shapeOf, worstFromBook } from './order'
 import { keepAsking } from './watch'
 import type {
   AccountFile,
@@ -95,8 +98,11 @@ export type Account = {
    * is left out, here and everywhere else.
    */
   openOrders: () => Promise<Array<AccountOrder>>
-  /** The last ones that are over, newest first. */
-  pastOrders: () => Promise<Array<AccountOrder>>
+  /**
+   * The last ones that are over, newest first. Some exchanges only say it of
+   * one market at a time, so it has to be named there. The others tell of all.
+   */
+  pastOrders: (market?: MarketLike) => Promise<Array<AccountOrder>>
   balances: () => Promise<Array<Balance>>
   positions: () => Promise<Array<Position>>
   leverage: (market: MarketLike) => Promise<Leverage>
@@ -205,17 +211,21 @@ export function createAccount(deps: AccountDeps): Account {
     if (!found?.nowId || found.state !== undefined) return found
     // Its trigger went off, and it goes on under another number.
     const now = await findOrder(market, { id: found.nowId })
-    return now ? addNews(found, now) : { ...found, state: 'cancelled' }
+    return now
+      ? addNews(found, asFirst(now, found.id))
+      : { ...found, state: 'cancelled' }
   }
 
-  const all = <T>(asks: Asks<T>): Promise<T> =>
-    askAll(ask, asks, (cause) =>
-      trouble(
-        'unreadable',
-        `${name} answered in a way this version does not know`,
-        { cause },
-      ),
-    )
+  const all = <T>(asks: Asks<T> | Ask<T>): Promise<T> =>
+    'asks' in asks
+      ? askAll(ask, asks, (cause) =>
+          trouble(
+            'unreadable',
+            `${name} answered in a way this version does not know`,
+            { cause },
+          ),
+        )
+      : ask(asks)
 
   const byId = async (): Promise<Map<string, Market>> =>
     new Map((await deps.markets()).map((each) => [each.id, each]))
@@ -229,20 +239,15 @@ export function createAccount(deps: AccountDeps): Account {
     const needsFills = known.some(
       ({ filled = '0', averagePrice }) => Number(filled) > 0 && !averagePrice,
     )
-    const fills = new Map<string, Array<Fill>>()
-    if (file.fills && needsFills) {
-      for (const fill of await ask(file.fills(key))) {
-        const there = fills.get(fill.orderId)
-        if (there) there.push(fill)
-        else fills.set(fill.orderId, [fill])
-      }
-    }
+    const tradesOf = fillsOf(
+      file.fills && needsFills ? await ask(file.fills(key)) : [],
+    )
     return known
       .map((each) =>
         wholeOrder(
           each,
           listed.get(each.marketId) as Market,
-          sumOf(fills.get(each.id) ?? []),
+          sumOf(tradesOf(each)),
         ),
       )
       .sort((a, b) => b.updatedAt - a.updatedAt)
@@ -250,12 +255,25 @@ export function createAccount(deps: AccountDeps): Account {
 
   // Orders
 
-  const read = async (order: Order): Promise<OrderOut> =>
-    readOrder(order, await deps.find(order.market), {
+  let isKeyFine = file.checkKey === undefined
+  const check = async (): Promise<string | null> => {
+    const wrong = file.checkKey ? await ask(file.checkKey(key)) : null
+    isKeyFine = wrong === null
+    return wrong
+  }
+
+  const read = async (order: Order): Promise<OrderOut> => {
+    const out = readOrder(order, await deps.find(order.market), {
       mode: deps.mode,
       name,
       file,
     })
+    if (!isKeyFine && file.checkFirst?.(shapeOf(out))) {
+      const wrong = await check()
+      if (wrong) throw new UnclearOrder(wrong)
+    }
+    return out
+  }
 
   const prepare = async (order: Order): Promise<OrderOut> => {
     const out = await read(order)
@@ -373,13 +391,25 @@ export function createAccount(deps: AccountDeps): Account {
   const cannot = (what: string) =>
     trouble('refused', `${name} does not say its ${what}`)
 
+  const pastOf = async (
+    which: MarketLike | undefined,
+  ): Promise<Asks<Array<OrderNews>>> => {
+    if (file.pastOrders) return file.pastOrders(key, deps.kinds)
+    if (!file.pastOrdersOf) throw cannot('past orders')
+    if (which) return file.pastOrdersOf(await deps.find(which), key)
+    throw trouble(
+      'refused',
+      `${name} tells past orders one market at a time, and none was named`,
+    )
+  }
+
   const balances = (): Promise<Array<Balance>> =>
     all(file.balances(key, deps.kinds))
 
   const leverage: Account['leverage'] = async (which) => {
     const market = await deps.find(which)
     if (!file.leverage) throw cannot('leverage')
-    return ask(file.leverage(market, key))
+    return all(file.leverage(market, key))
   }
 
   const setLeverage: Account['setLeverage'] = async (which, times, more) => {
@@ -394,7 +424,7 @@ export function createAccount(deps: AccountDeps): Account {
         `Leverage on ${market.id} is a whole number from 1 to ${maxLeverage}`,
       )
     }
-    const now = file.leverage ? await ask(file.leverage(market, key)) : null
+    const now = file.leverage ? await all(file.leverage(market, key)) : null
     const to = { times, isolated: more?.isolated ?? now?.isolated ?? false }
     if (to.isolated && file.onlyCross) {
       throw trouble(
@@ -402,8 +432,14 @@ export function createAccount(deps: AccountDeps): Account {
         `Positions on ${name} share the money of the account here`,
       )
     }
+    if (file.isolatesAll && now && to.isolated !== now.isolated) {
+      throw trouble(
+        'refused',
+        `Isolated or cross is a setting of the whole account on ${name}, so it is changed there`,
+      )
+    }
     if (now?.times === times && now.isolated === to.isolated) return now
-    await ask(file.setLeverage(market, to, key))
+    for (const step of file.setLeverage(market, to, now)) await ask(step)
     return to
   }
 
@@ -420,7 +456,7 @@ export function createAccount(deps: AccountDeps): Account {
 
   return {
     mode: deps.mode,
-    check: async () => (file.checkKey ? ask(file.checkKey(key)) : null),
+    check,
     objection: (order) => read(order).then(() => null, asTrouble),
     placeOrder,
     cancelOrder,
@@ -432,21 +468,18 @@ export function createAccount(deps: AccountDeps): Account {
       )
       return found && ((await whole([found]))[0] ?? null)
     },
-    openOrders: async () => whole(await all(file.openOrders(key))),
-    pastOrders: async () => {
-      const byOrder = new Map<string, OrderNews>()
-      const rows = await all(file.pastOrders(key, deps.kinds))
-      for (const news of rows.reverse()) {
-        const known = byOrder.get(news.id)
-        byOrder.set(news.id, known ? addNews(known, news) : news)
-      }
-      return whole([...byOrder.values()].filter(({ state }) => isOver(state)))
+    openOrders: async () => whole(joinNews(await all(file.openOrders(key)))),
+    pastOrders: async (which) => {
+      const rows = await all(await pastOf(which))
+      return whole(
+        joinNews(rows.reverse()).filter(({ state }) => isOver(state)),
+      )
     },
     balances,
     positions: async () => {
       if (!file.positions) throw cannot('positions')
       const [held, listed] = await Promise.all([
-        ask(file.positions(key)),
+        all(file.positions(key)),
         byId(),
       ])
       return held.flatMap(({ marketId, size, ...position }) => {
@@ -518,6 +551,7 @@ function createFeed(deps: FeedDeps) {
       market: (id) => listed.get(id) ?? null,
       order: (market, id) => deps.findOrder(market, { id }),
       ...(fills ? { fills } : {}),
+      linksLater: file.linksLater,
       say: (order) => {
         for (const hear of [...orders]) hear(order)
       },
@@ -599,7 +633,7 @@ function createFeed(deps: FeedDeps) {
               } else if ('orders' in news) {
                 if (news.whole) keeper.takeList(news.orders)
                 else {
-                  keeper.takeOrders(news.orders)
+                  keeper.takeOrders(news.orders, news.fills)
                   askForMoney(MONEY_AFTER_MS)
                 }
               } else if ('fills' in news) {

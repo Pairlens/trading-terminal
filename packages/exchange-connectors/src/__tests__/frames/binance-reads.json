@@ -1,0 +1,521 @@
+{
+  "markets": {
+    "timezone": "UTC",
+    "serverTime": 1798577985023,
+    "symbols": [
+      {
+        "symbol": "BTCUSDT",
+        "status": "TRADING",
+        "baseAsset": "BTC",
+        "quoteAsset": "USDT",
+        "orderTypes": [
+          "LIMIT",
+          "LIMIT_MAKER",
+          "MARKET",
+          "STOP_LOSS",
+          "STOP_LOSS_LIMIT",
+          "TAKE_PROFIT",
+          "TAKE_PROFIT_LIMIT"
+        ],
+        "ocoAllowed": true,
+        "quoteOrderQtyMarketAllowed": true,
+        "isSpotTradingAllowed": true,
+        "filters": [
+          {
+            "filterType": "PRICE_FILTER",
+            "minPrice": "0.01000000",
+            "maxPrice": "1000000.00000000",
+            "tickSize": "0.01000000"
+          },
+          {
+            "filterType": "LOT_SIZE",
+            "minQty": "0.00001000",
+            "maxQty": "9000.00000000",
+            "stepSize": "0.00001000"
+          },
+          {
+            "filterType": "MARKET_LOT_SIZE",
+            "minQty": "0.00000000",
+            "maxQty": "197.56833062",
+            "stepSize": "0.00000000"
+          },
+          {
+            "filterType": "NOTIONAL",
+            "minNotional": "5.00000000",
+            "applyMinToMarket": true,
+            "maxNotional": "9000000.00000000",
+            "applyMaxToMarket": false,
+            "avgPriceMins": 5
+          }
+        ]
+      },
+      {
+        "symbol": "PEPEUSDT",
+        "status": "TRADING",
+        "baseAsset": "PEPE",
+        "quoteAsset": "USDT",
+        "orderTypes": [
+          "LIMIT",
+          "LIMIT_MAKER",
+          "MARKET",
+          "STOP_LOSS",
+          "STOP_LOSS_LIMIT",
+          "TAKE_PROFIT",
+          "TAKE_PROFIT_LIMIT"
+        ],
+        "ocoAllowed": true,
+        "quoteOrderQtyMarketAllowed": true,
+        "isSpotTradingAllowed": true,
+        "filters": [
+          {
+            "filterType": "PRICE_FILTER",
+            "minPrice": "0.00000001",
+            "maxPrice": "0.10000000",
+            "tickSize": "0.00000001"
+          },
+          {
+            "filterType": "LOT_SIZE",
+            "minQty": "1.00",
+            "maxQty": "92233720368.00",
+            "stepSize": "1.00"
+          },
+          {
+            "filterType": "MARKET_LOT_SIZE",
+            "minQty": "0.00",
+            "maxQty": "92233720368.00",
+            "stepSize": "0.00"
+          },
+          {
+            "filterType": "NOTIONAL",
+            "minNotional": "1.00000000",
+            "applyMinToMarket": true,
+            "maxNotional": "9000000.00000000",
+            "applyMaxToMarket": false,
+            "avgPriceMins": 5
+          }
+        ]
+      },
+      {
+        "symbol": "币安人生USDT",
+        "status": "TRADING",
+        "baseAsset": "币安人生",
+        "quoteAsset": "USDT",
+        "orderTypes": [
+          "LIMIT",
+          "LIMIT_MAKER",
+          "MARKET",
+          "STOP_LOSS",
+          "STOP_LOSS_LIMIT",
+          "TAKE_PROFIT",
+          "TAKE_PROFIT_LIMIT"
+        ],
+        "ocoAllowed": true,
+        "quoteOrderQtyMarketAllowed": true,
+        "isSpotTradingAllowed": true,
+        "filters": [
+          {
+            "filterType": "PRICE_FILTER",
+            "minPrice": "0.00010000",
+            "maxPrice": "1000.00000000",
+            "tickSize": "0.00010000"
+          },
+          {
+            "filterType": "LOT_SIZE",
+            "minQty": "0.10000000",
+            "maxQty": "92141578.00000000",
+            "stepSize": "0.10000000"
+          },
+          {
+            "filterType": "MARKET_LOT_SIZE",
+            "minQty": "0.00000000",
+            "maxQty": "20537.46861924",
+            "stepSize": "0.00000000"
+          },
+          {
+            "filterType": "NOTIONAL",
+            "minNotional": "1.00000000",
+            "applyMinToMarket": true,
+            "maxNotional": "9000000.00000000",
+            "applyMaxToMarket": false,
+            "avgPriceMins": 5
+          }
+        ]
+      }
+    ]
+  },
+  "halted": {
+    "timezone": "UTC",
+    "serverTime": 1798577985505,
+    "symbols": []
+  },
+  "tickers": [
+    {
+      "symbol": "BTCUSDT",
+      "priceChange": "-729.99000000",
+      "priceChangePercent": "-1.500",
+      "weightedAvgPrice": "48587.71967415",
+      "prevClosePrice": "48668.39000000",
+      "lastPrice": "47938.39000000",
+      "lastQty": "0.00220000",
+      "bidPrice": "47938.38000000",
+      "bidQty": "1.18003000",
+      "askPrice": "47938.39000000",
+      "askQty": "2.85509000",
+      "openPrice": "48668.38000000",
+      "highPrice": "49299.99000000",
+      "lowPrice": "47735.60000000",
+      "volume": "19610.77596000",
+      "quoteVolume": "952842884.93703060",
+      "openTime": 1798491585005,
+      "closeTime": 1798577985005,
+      "firstId": 7087767700,
+      "lastId": 7091031647,
+      "count": 3263948
+    },
+    {
+      "symbol": "PEPEUSDT",
+      "priceChange": "0.00000002",
+      "priceChangePercent": "0.538",
+      "weightedAvgPrice": "0.00000375",
+      "prevClosePrice": "0.00000371",
+      "lastPrice": "0.00000374",
+      "lastQty": "4324261.00",
+      "bidPrice": "0.00000373",
+      "bidQty": "26753073289.00",
+      "askPrice": "0.00000374",
+      "askQty": "23350123470.00",
+      "openPrice": "0.00000372",
+      "highPrice": "0.00000380",
+      "lowPrice": "0.00000369",
+      "volume": "2252663084971.00",
+      "quoteVolume": "8447025.75382799",
+      "openTime": 1798491583927,
+      "closeTime": 1798577983927,
+      "firstId": 574618405,
+      "lastId": 574651835,
+      "count": 33431
+    },
+    {
+      "symbol": "币安人生USDT",
+      "priceChange": "0.03970000",
+      "priceChangePercent": "7.305",
+      "weightedAvgPrice": "0.55910513",
+      "prevClosePrice": "0.54310000",
+      "lastPrice": "0.58320000",
+      "lastQty": "184.90000000",
+      "bidPrice": "0.58330000",
+      "bidQty": "758.50000000",
+      "askPrice": "0.58360000",
+      "askQty": "85.00000000",
+      "openPrice": "0.54350000",
+      "highPrice": "0.58880000",
+      "lowPrice": "0.52270000",
+      "volume": "5359405.40000000",
+      "quoteVolume": "2996471.03542000",
+      "openTime": 1798491567236,
+      "closeTime": 1798577967236,
+      "firstId": 33676016,
+      "lastId": 33705066,
+      "count": 29051
+    }
+  ],
+  "ticker": {
+    "symbol": "BTCUSDT",
+    "priceChange": "-729.99000000",
+    "priceChangePercent": "-1.500",
+    "weightedAvgPrice": "48587.71967415",
+    "prevClosePrice": "48668.39000000",
+    "lastPrice": "47938.39000000",
+    "lastQty": "0.00220000",
+    "bidPrice": "47938.38000000",
+    "bidQty": "1.18003000",
+    "askPrice": "47938.39000000",
+    "askQty": "2.85509000",
+    "openPrice": "48668.38000000",
+    "highPrice": "49299.99000000",
+    "lowPrice": "47735.60000000",
+    "volume": "19610.77596000",
+    "quoteVolume": "952842884.93703060",
+    "openTime": 1798491585005,
+    "closeTime": 1798577985005,
+    "firstId": 7087767700,
+    "lastId": 7091031647,
+    "count": 3263948
+  },
+  "candles": [
+    [
+      1798567200000,
+      "48055.55000000",
+      "48144.00000000",
+      "47792.01000000",
+      "47966.56000000",
+      "731.64031000",
+      1798570799999,
+      "35057478.07517050",
+      140377,
+      "346.18822000",
+      "16586825.21848840",
+      "0"
+    ],
+    [
+      1798570800000,
+      "47966.56000000",
+      "47981.48000000",
+      "47735.60000000",
+      "47849.36000000",
+      "526.03025000",
+      1798574399999,
+      "25165590.17977090",
+      95970,
+      "269.29781000",
+      "12883153.07424440",
+      "0"
+    ],
+    [
+      1798574400000,
+      "47849.37000000",
+      "48000.00000000",
+      "47830.15000000",
+      "47938.39000000",
+      "929.64844000",
+      1798577999999,
+      "44576675.39493120",
+      92096,
+      "413.79589000",
+      "19838113.87494870",
+      "0"
+    ]
+  ],
+  "older": [
+    [
+      1798491600000,
+      "48670.90000000",
+      "48916.79000000",
+      "48608.71000000",
+      "48636.57000000",
+      "738.18760000",
+      1798495199999,
+      "36011834.78188790",
+      134157,
+      "448.91182000",
+      "21900934.52137020",
+      "0"
+    ],
+    [
+      1798495200000,
+      "48636.57000000",
+      "48824.43000000",
+      "48480.45000000",
+      "48712.98000000",
+      "1044.17345000",
+      1798498799999,
+      "50795197.77691840",
+      123878,
+      "587.45236000",
+      "28585063.77546970",
+      "0"
+    ],
+    [
+      1798498800000,
+      "48712.98000000",
+      "49181.06000000",
+      "48576.71000000",
+      "49024.35000000",
+      "1448.80657000",
+      1798502399999,
+      "70846060.94722290",
+      257182,
+      "799.74589000",
+      "39112434.27037300",
+      "0"
+    ]
+  ],
+  "trades": [
+    {
+      "a": 4186160804,
+      "p": "47938.38000000",
+      "q": "0.00056000",
+      "f": 7091031646,
+      "l": 7091031646,
+      "T": 1798577983643,
+      "m": true,
+      "M": true
+    },
+    {
+      "a": 4186160805,
+      "p": "47938.39000000",
+      "q": "0.00220000",
+      "f": 7091031647,
+      "l": 7091031647,
+      "T": 1798577983949,
+      "m": false,
+      "M": true
+    },
+    {
+      "a": 4186160806,
+      "p": "47938.39000000",
+      "q": "0.00012000",
+      "f": 7091031648,
+      "l": 7091031648,
+      "T": 1798577985815,
+      "m": false,
+      "M": true
+    }
+  ],
+  "unknown": {
+    "code": -1121,
+    "msg": "Invalid symbol."
+  },
+  "frames": [
+    {
+      "result": null,
+      "id": 1
+    },
+    {
+      "stream": "btcusdt@aggTrade",
+      "data": {
+        "e": "aggTrade",
+        "E": 1798577987649,
+        "s": "BTCUSDT",
+        "a": 4186160808,
+        "p": "47938.38000000",
+        "q": "0.00342000",
+        "f": 7091031652,
+        "l": 7091031654,
+        "T": 1798577987649,
+        "m": true,
+        "M": true
+      }
+    },
+    {
+      "result": true,
+      "id": 9
+    },
+    {
+      "stream": "btcusdt@ticker",
+      "data": {
+        "e": "24hrTicker",
+        "E": 1798577988016,
+        "s": "BTCUSDT",
+        "p": "-722.57000000",
+        "P": "-1.485",
+        "w": "48587.71782010",
+        "x": "48660.95000000",
+        "c": "47938.38000000",
+        "Q": "0.00342000",
+        "b": "47938.38000000",
+        "B": "7.83340000",
+        "a": "47938.39000000",
+        "A": "2.09808000",
+        "o": "48660.95000000",
+        "h": "49299.99000000",
+        "l": "47735.60000000",
+        "v": "19610.36092000",
+        "q": "952822682.73130970",
+        "O": 1798491588006,
+        "C": 1798577988006,
+        "F": 7087767869,
+        "L": 7091031654,
+        "n": 3263786
+      }
+    },
+    {
+      "stream": "btcusdt@kline_1h",
+      "data": {
+        "e": "kline",
+        "E": 1798577988060,
+        "s": "BTCUSDT",
+        "k": {
+          "t": 1798574400000,
+          "T": 1798577999999,
+          "s": "BTCUSDT",
+          "i": "1h",
+          "f": 7090939553,
+          "L": 7091031654,
+          "o": "47849.37000000",
+          "c": "47938.38000000",
+          "h": "48000.00000000",
+          "l": "47830.15000000",
+          "v": "929.65280000",
+          "n": 92102,
+          "x": false,
+          "q": "44576884.40627740",
+          "V": "413.79683000",
+          "Q": "19838158.93703530",
+          "B": "0"
+        }
+      }
+    },
+    {
+      "stream": "btcusdt@aggTrade",
+      "data": {
+        "e": "aggTrade",
+        "E": 1798577988605,
+        "s": "BTCUSDT",
+        "a": 4186160809,
+        "p": "47938.38000000",
+        "q": "0.00290000",
+        "f": 7091031655,
+        "l": 7091031655,
+        "T": 1798577988605,
+        "m": true,
+        "M": true
+      }
+    },
+    {
+      "stream": "btcusdt@ticker",
+      "data": {
+        "e": "24hrTicker",
+        "E": 1798577989014,
+        "s": "BTCUSDT",
+        "p": "-722.57000000",
+        "P": "-1.485",
+        "w": "48587.71772408",
+        "x": "48660.95000000",
+        "c": "47938.38000000",
+        "Q": "0.00632000",
+        "b": "47938.38000000",
+        "B": "1.11089000",
+        "a": "47938.39000000",
+        "A": "2.11647000",
+        "o": "48660.95000000",
+        "h": "49299.99000000",
+        "l": "47735.60000000",
+        "v": "19610.36382000",
+        "q": "952822821.75261170",
+        "O": 1798491589001,
+        "C": 1798577989001,
+        "F": 7087767869,
+        "L": 7091031655,
+        "n": 3263787
+      }
+    },
+    {
+      "stream": "btcusdt@kline_1h",
+      "data": {
+        "e": "kline",
+        "E": 1798577990014,
+        "s": "BTCUSDT",
+        "k": {
+          "t": 1798574400000,
+          "T": 1798577999999,
+          "s": "BTCUSDT",
+          "i": "1h",
+          "f": 7090939553,
+          "L": 7091031655,
+          "o": "47849.37000000",
+          "c": "47938.38000000",
+          "h": "48000.00000000",
+          "l": "47830.15000000",
+          "v": "929.65570000",
+          "n": 92103,
+          "x": false,
+          "q": "44577023.42757940",
+          "V": "413.79683000",
+          "Q": "19838158.93703530",
+          "B": "0"
+        }
+      }
+    }
+  ]
+}

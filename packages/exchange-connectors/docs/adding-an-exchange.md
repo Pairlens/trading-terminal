@@ -29,6 +29,8 @@ book: ({ id }) => ({
 
 An exchange with coins and futures says both in `kinds`, and everything that has a list gets told which kinds somebody wants. A list that takes several requests is an `Asks`: `asks` with the requests, and `read` with all of their answers at once.
 
+A list that comes in pages has a `next` on its `Ask`, which reads where the next page is, and `read` gets all of them. One page that fails is no list, because half of it would look like all of it.
+
 A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask`, and an exchange that lets no page read anything has it on the file.
 
 The core keeps within `budget`, waits when the exchange says it is busy, gives up after 15 seconds and shares one answer between everybody who asked the same thing.
@@ -61,6 +63,7 @@ How exchanges differ, and what you write for it:
 | The exchange                                        | You write                                                |
 | --------------------------------------------------- | -------------------------------------------------------- |
 | hands out an address and a token first (KuCoin)     | `url` answers with an `Ask`                              |
+| hands out one that runs out (Binance futures)       | the same, with `againEveryMs` in what it reads           |
 | wants you to wait for a hello                       | `waits: true`, and `read` answers `'ready'`              |
 | pings you, and hangs up without an answer (HTX)     | `line.answer(...)` in `read`, and `silenceMs`            |
 | takes only so many topics per connection (MEXC: 30) | `room`                                                   |
@@ -85,6 +88,7 @@ Books go wrong quietly: a change gets lost, and from then on everybody looks at 
 | the first and last number a message covers (Binance) | `from` and `seq`                                       |
 | a checksum (Kraken)                                  | `checksum` on the news and in `watchBook`, with `keep` |
 | levels to drop by their place (Hyperliquid)          | `gone`                                                 |
+| changes behind the end of the book you got (Binance) | `upTo`, how many levels that book had at most          |
 
 When a number is missing, the core asks for the book again and keeps the last good one on screen until it has it.
 
@@ -96,6 +100,7 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | ---------------------------------------------------- | ------------------------------------------------------- |
 | has keys made of other parts than a key and a secret | `keyFields`, and `keyTrouble` for one that looks wrong  |
 | says what a key may do                               | `checkKey`, which reads a sentence when it cannot trade |
+| reads some orders otherwise on old accounts (ByBit)  | `checkFirst`, and `checkKey` is asked before those      |
 | takes our order id only in a form of its own         | `ownId`. The same id has to give the same answer        |
 | has no market orders, only limits that fill at once  | `worstPrice`, and the core works the price out          |
 | takes a size in money for some orders                | `takesMoney`                                            |
@@ -104,12 +109,16 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | takes a stop and a target as one order (OKX)         | `takesPairs`, and `otherTrigger` in `place`             |
 | keeps orders that wait on a list of their own (OKX)  | several places in `cancel` and `order`                  |
 | gives a stop a new number when it goes off (OKX)     | `nowId`, and `id` stays the first one                   |
+| tells of that only a moment later (Binance futures)  | `linksLater` as well                                    |
+| tells of past orders one market at a time (Binance)  | `pastOrdersOf` and not `pastOrders`                     |
+| takes several requests to change the leverage        | all of them in `setLeverage`, in order                  |
 | sends its open orders again and again                | `streamsOpenOrders`. Without it the core asks for them  |
 | is several companies, and a key belongs to one (OKX) | `where.region` in `sign`, and in the address of sockets |
 | lets no web page read what it answers to a key       | `needsApp`, which may look at the region                |
 | sets isolated or cross on each order                 | `onlyCross`                                             |
+| sets isolated or cross for a whole account (ByBit)   | `isolatesAll`                                           |
 | tells of an order without the price it filled at     | `fills`                                                 |
-| needs several answers to say how much money there is | several `asks` in `balances`                            |
+| needs several answers to say how much money there is | several `asks` in `balances`, `positions`, `leverage`   |
 
 `sign` puts the signature on a request that has `signed: true`. It gets a time that is never the same twice, so it does for a number that may be used once.
 

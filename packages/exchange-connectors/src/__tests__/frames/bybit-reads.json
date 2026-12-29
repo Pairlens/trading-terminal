@@ -1,0 +1,216 @@
+{
+  "markets": {
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+      "category": "spot",
+      "list": [
+        {
+          "symbolId": 13,
+          "symbol": "ETHBTC",
+          "baseCoin": "ETH",
+          "quoteCoin": "BTC",
+          "innovation": "0",
+          "status": "Trading",
+          "marginTrading": "none",
+          "stTag": "0",
+          "lotSizeFilter": {
+            "basePrecision": "0.00001",
+            "quotePrecision": "0.0000000001",
+            "minOrderQty": "0.00001",
+            "maxOrderQty": "120",
+            "minOrderAmt": "0.000065",
+            "maxOrderAmt": "10",
+            "maxLimitOrderQty": "120",
+            "maxMarketOrderQty": "40",
+            "postOnlyMaxLimitOrderSize": "600"
+          },
+          "priceFilter": { "tickSize": "0.00001" },
+          "riskParameters": {
+            "priceLimitRatioX": "0.015",
+            "priceLimitRatioY": "0.03"
+          },
+          "symbolType": "",
+          "xstockMultiplier": "1"
+        },
+        {
+          "symbolId": 1302,
+          "symbol": "XRPJPY",
+          "baseCoin": "XRP",
+          "quoteCoin": "JPY",
+          "innovation": "0",
+          "status": "Trading",
+          "marginTrading": "none",
+          "stTag": "0",
+          "lotSizeFilter": {
+            "basePrecision": "0.01",
+            "quotePrecision": "0.0001",
+            "minOrderQty": "0.01",
+            "maxOrderQty": "168394.47",
+            "minOrderAmt": "800",
+            "maxOrderAmt": "32000000",
+            "maxLimitOrderQty": "168394.47",
+            "maxMarketOrderQty": "33678.9",
+            "postOnlyMaxLimitOrderSize": "841972.35"
+          },
+          "priceFilter": { "tickSize": "0.01" },
+          "riskParameters": {
+            "priceLimitRatioX": "0.02",
+            "priceLimitRatioY": "0.05"
+          },
+          "symbolType": "",
+          "xstockMultiplier": "1"
+        }
+      ]
+    },
+    "retExtInfo": {},
+    "time": 1798582658729
+  },
+  "tickers": {
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+      "category": "spot",
+      "list": [
+        {
+          "symbol": "XLMBTC",
+          "bid1Price": "0.000002276",
+          "bid1Size": "2275",
+          "ask1Price": "0.000002284",
+          "ask1Size": "475",
+          "lastPrice": "0.000002286",
+          "prevPrice24h": "0.000002273",
+          "price24hPcnt": "0.0057",
+          "highPrice24h": "0.00000229",
+          "lowPrice24h": "0.000002254",
+          "turnover24h": "0.0495742299",
+          "volume24h": "21678.9"
+        },
+        {
+          "symbol": "LTCBTC",
+          "bid1Price": "0.0008263",
+          "bid1Size": "2.42",
+          "ask1Price": "0.0008279",
+          "ask1Size": "3.084",
+          "lastPrice": "0.0008265",
+          "prevPrice24h": "0.0008126",
+          "price24hPcnt": "0.0171",
+          "highPrice24h": "0.0008393",
+          "lowPrice24h": "0.0008047",
+          "turnover24h": "0.5123154791",
+          "volume24h": "626.918"
+        }
+      ]
+    },
+    "retExtInfo": {},
+    "time": 1798582658661
+  },
+  "unknown": {
+    "retCode": 10001,
+    "retMsg": "Not supported symbols",
+    "result": {},
+    "retExtInfo": {},
+    "time": 1798582660116
+  },
+  "badSymbol": {
+    "retCode": 10001,
+    "retMsg": "params error: symbol invalid",
+    "result": { "category": "", "list": [] },
+    "retExtInfo": {},
+    "time": 1798582659687
+  },
+  "frames": [
+    {
+      "topic": "tickers.BTCUSDT",
+      "ts": 1798582310386,
+      "type": "snapshot",
+      "cs": 123683218499,
+      "data": {
+        "symbol": "BTCUSDT",
+        "lastPrice": "48116.9",
+        "highPrice24h": "49302",
+        "lowPrice24h": "47731.7",
+        "prevPrice24h": "48746.4",
+        "volume24h": "15396.709083",
+        "turnover24h": "746562849.14862792",
+        "price24hPcnt": "-0.0129",
+        "usdIndexPrice": "48070.306625"
+      }
+    },
+    {
+      "topic": "orderbook.1.BTCUSDT",
+      "ts": 1798582311692,
+      "type": "snapshot",
+      "data": {
+        "s": "BTCUSDT",
+        "b": [["48115.8", "0.519809"]],
+        "a": [["48115.9", "1.107205"]],
+        "u": 7326784,
+        "seq": 123683224962
+      },
+      "cts": 1798582311690
+    },
+    {
+      "topic": "orderbook.1.BTCUSDT",
+      "ts": 1798582312032,
+      "type": "snapshot",
+      "data": {
+        "s": "BTCUSDT",
+        "b": [["48115.8", "0.529809"]],
+        "a": [["48115.9", "1.107205"]],
+        "u": 7326785,
+        "seq": 123683225234
+      },
+      "cts": 1798582312030
+    },
+    {
+      "topic": "publicTrade.BTCUSDT",
+      "ts": 1798582328174,
+      "type": "snapshot",
+      "data": [
+        {
+          "i": "2290000001324949208",
+          "T": 1798582328172,
+          "p": "48115.9",
+          "v": "0.041566",
+          "S": "Buy",
+          "seq": 123683240043,
+          "s": "BTCUSDT",
+          "BT": false,
+          "RPI": false
+        },
+        {
+          "i": "2290000001324949209",
+          "T": 1798582328172,
+          "p": "48115.9",
+          "v": "0.000104",
+          "S": "Buy",
+          "seq": 123683240043,
+          "s": "BTCUSDT",
+          "BT": false,
+          "RPI": false
+        }
+      ]
+    },
+    {
+      "type": "snapshot",
+      "topic": "kline.1.BTCUSDT",
+      "data": [
+        {
+          "start": 1798582260000,
+          "end": 1798582319999,
+          "interval": "1",
+          "open": "48128.5",
+          "close": "48116.9",
+          "high": "48141.7",
+          "low": "48115.3",
+          "volume": "5.890967",
+          "turnover": "283528.8103636",
+          "confirm": false,
+          "timestamp": 1798582304740
+        }
+      ],
+      "ts": 1798582304740
+    }
+  ]
+}

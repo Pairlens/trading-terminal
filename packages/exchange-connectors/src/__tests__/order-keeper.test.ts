@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { OrderKeeper } from '../core/order-keeper'
 import { market, until, wait } from './pretend'
 import type { Fill, OrderNews, OrderOut } from '../format'
+import type { OrderKeeperOptions } from '../core/order-keeper'
 import type { AccountOrder } from '../types'
 
 const A = market('A')
@@ -58,7 +59,10 @@ const out = (more: Partial<OrderOut> = {}): OrderOut => ({
 let keeper: OrderKeeper | null = null
 afterEach(() => keeper?.stop())
 
-function start(there: { orders?: Array<OrderNews>; fills?: Array<Fill> } = {}) {
+function start(
+  there: { orders?: Array<OrderNews>; fills?: Array<Fill> } = {},
+  more: Partial<OrderKeeperOptions> = {},
+) {
   const heard: Array<AccountOrder> = []
   const lookedUp: Array<string> = []
   let fillsAsked = 0
@@ -73,6 +77,7 @@ function start(there: { orders?: Array<OrderNews>; fills?: Array<Fill> } = {}) {
       return there.fills ?? []
     },
     say: (order) => heard.push(order),
+    ...more,
   })
   keeper = made
   const states = () => heard.map(({ state, filled }) => `${state} ${filled}`)
@@ -164,6 +169,84 @@ describe('an order of ours', () => {
       createdAt: 100,
       updatedAt: 300,
     })
+  })
+})
+
+describe('an order that goes on under another number', () => {
+  const stop = { kind: 'stop', price: '9' } as const
+  const waits = (more: Partial<OrderNews> = {}) =>
+    news({ type: 'market', price: null, trigger: stop, ...more })
+  const became = (more: Partial<OrderNews> = {}) =>
+    news({ id: '9', type: 'market', price: null, ownId: 'theirs', ...more })
+  const linked: OrderNews = {
+    id: '1',
+    marketId: 'AUSD',
+    side: 'buy',
+    nowId: '9',
+  }
+  const later = { linksLater: true, holdMs: 30, fills: undefined }
+
+  it('stays the one it was, however late that is said (Binance)', () => {
+    const { keeper: at, heard, states } = start({}, later)
+    at.sending(out({ trigger: stop }))
+    at.takeOrders([waits({ ownId: 'own-1' })])
+    at.takeOrders([became()])
+    const filled = became({ state: 'filled', filled: '2', averagePrice: '8.9' })
+    at.takeOrders(
+      [filled],
+      [fill('a', { orderId: '9', size: '2', price: '8.9' })],
+    )
+    expect(states()).toEqual(['open 0'])
+    at.takeOrders([linked])
+    expect(states()).toEqual(['open 0', 'filled 2'])
+    expect(heard[1]).toMatchObject({
+      id: '1',
+      ownId: 'own-1',
+      trigger: stop,
+      averagePrice: '8.9',
+      fee: { amount: '0.01', currency: 'USD' },
+    })
+  })
+
+  it('is told as itself when nobody says where it came from', async () => {
+    const { keeper: at, heard } = start({}, later)
+    at.takeOrders([waits()])
+    at.takeOrders([became()])
+    expect(heard).toHaveLength(1)
+    await until(() => heard.length > 1)
+    expect(heard[1]).toMatchObject({ id: '9', ownId: 'theirs', state: 'open' })
+    // And joins the other one when that comes after all.
+    at.takeOrders([linked, became({ state: 'filled', filled: '2' })])
+    expect(heard.at(-1)).toMatchObject({ id: '1', state: 'filled' })
+  })
+
+  it('is not mixed up with one of another market', () => {
+    const B = { ...A, id: 'BUSD' }
+    const { keeper: at, heard } = start(
+      {},
+      {
+        ...later,
+        market: (id) => (id === 'BUSD' ? B : A),
+      },
+    )
+    at.takeOrders([
+      waits(),
+      became({ marketId: 'BUSD' }),
+      news({ marketId: 'BUSD' }),
+    ])
+    expect(heard.map(({ id, market }) => `${market.id} ${id}`)).toEqual([
+      'AUSD 1',
+      'BUSD 9',
+      'BUSD 1',
+    ])
+  })
+
+  it('does not wait for one of ours that never had a trigger', () => {
+    const { keeper: at, heard } = start({}, later)
+    at.takeOrders([waits({ ownId: 'other' })])
+    at.sending(out())
+    at.takeOrders([became({ ownId: 'own-1' })])
+    expect(heard.map(({ id }) => id)).toEqual(['1', '9'])
   })
 })
 

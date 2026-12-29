@@ -60,6 +60,11 @@ export type Ask<T> = {
   urgent?: true
   /** No web page may read this answer, though it may read others of theirs. */
   needsApp?: true
+  /**
+   * For a list that comes in pages: where the next one is, and null after the
+   * last. `read` gets all of them then, in order, and never only some.
+   */
+  next?: (answer: any) => string | null
   /** Gets the parsed answer. Throwing means that it could not be read. */
   read: (answer: any) => T
 }
@@ -99,6 +104,11 @@ export type BookNews = {
   from?: number
   /** What the exchange says the book adds up to now. See `BookStream`. */
   checksum?: number
+  /**
+   * The most levels a side has in a whole book that was asked for. One that has
+   * as many goes on behind the last of them, and nobody told us how.
+   */
+  upTo?: number
   ts?: number
 }
 
@@ -109,7 +119,13 @@ export type News =
   | { on: string; candles: Array<Candle> }
   | { on: string; book: BookNews }
   /** Orders something happened to, or with `whole` all that are open. */
-  | { on: string; orders: Array<OrderNews>; whole?: boolean }
+  | {
+      on: string
+      orders: Array<OrderNews>
+      whole?: boolean
+      /** The trades it tells of in the same breath, for what each one cost. */
+      fills?: Array<Fill>
+    }
   /** With `whole` some that happened before, for a start. */
   | { on: string; fills: Array<Fill>; whole?: boolean }
   /** The exchange took what we asked for. Only an account waits for this. */
@@ -133,10 +149,21 @@ export type Line = {
   notes: Map<string, unknown>
 }
 
-export type SocketAddress = { url: string; pingEveryMs?: number }
+export type SocketAddress = {
+  url: string
+  pingEveryMs?: number
+  /**
+   * It runs out unless it is asked for again this often. When another one comes
+   * back we go there.
+   */
+  againEveryMs?: number
+}
 
 export type SocketRule = {
-  /** Where it is. An exchange that hands out addresses is asked for one. */
+  /**
+   * Where it is. An exchange that hands out addresses is asked for one, with a
+   * signature when it is the address of somebody's account.
+   */
   url: (where: Where) => string | Ask<SocketAddress>
   /** What keeps it open. An answer to it has to come back, as proof of life. */
   ping?: { everyMs: number; frame: () => string }
@@ -284,6 +311,11 @@ export type AccountFile = {
   /** Asks the exchange what a key may do. Reads a sentence when it may not trade. */
   checkKey?: (key: Key) => Ask<string | null>
   /**
+   * On some of its accounts an order like this one would be another order, so
+   * `checkKey` is asked before the first of them leaves.
+   */
+  checkFirst?: (order: OrderShape) => boolean
+  /**
    * Puts the signature on a request. `at` is this moment, and never the same
    * twice, so it does for a number that may be used once.
    */
@@ -335,7 +367,15 @@ export type AccountFile = {
   /** Its stream sends the whole list of open orders, again and again. */
   streamsOpenOrders?: true
   /** The last ones that are over. */
-  pastOrders: (key: Key, kinds: Array<MarketKind>) => Asks<Array<OrderNews>>
+  pastOrders?: (key: Key, kinds: Array<MarketKind>) => Asks<Array<OrderNews>>
+  /** The same, for an exchange that says it of one market at a time. */
+  pastOrdersOf?: (market: Market, key: Key) => Asks<Array<OrderNews>>
+  /**
+   * What an order becomes when its trigger goes off is told like a new order,
+   * and where it came from in a message of its own, with `nowId`. So the core
+   * waits a moment before it takes one for somebody else's.
+   */
+  linksLater?: true
   /**
    * Its messages about orders do not say what they filled at, so the core works
    * that out from our trades.
@@ -348,11 +388,21 @@ export type AccountFile = {
   watch: (key: Key) => Array<Topic>
 
   balances: (key: Key, kinds: Array<MarketKind>) => Asks<Array<Balance>>
-  positions?: (key: Key) => Ask<Array<PositionNews>>
+  positions?: (key: Key) => Ask<Array<PositionNews>> | Asks<Array<PositionNews>>
   /** Every position shares the money of the account, none has its own. */
   onlyCross?: true
-  leverage?: (market: Market, key: Key) => Ask<Leverage>
-  setLeverage?: (market: Market, to: Leverage, key: Key) => Ask<void>
+  /**
+   * Whether positions have money of their own is one setting for the whole
+   * account. It is told and never changed for the sake of one market.
+   */
+  isolatesAll?: true
+  leverage?: (market: Market, key: Key) => Ask<Leverage> | Asks<Leverage>
+  /** One after the other. `now` is what it is, where the file can tell. */
+  setLeverage?: (
+    market: Market,
+    to: Leverage,
+    now: Leverage | null,
+  ) => Array<Ask<void>>
 }
 
 export type ExchangeFile = {
@@ -381,7 +431,9 @@ export type ExchangeFile = {
   markets: (kinds: Array<MarketKind>) => Array<Ask<Array<Market>>>
   /**
    * The market somebody means before the list is here, for a faster first look.
-   * Never for an order: that waits for the list and its rules.
+   * Never for an order: that waits for the list and its rules. Leave it out
+   * where a number on the chart needs the list first, such as the size of a
+   * contract.
    */
   guess?: (base: string, quote: string, settle?: string) => Market | null
 
@@ -419,6 +471,8 @@ export type ExchangeFile = {
   /** The most payments one request brings. */
   pastFundingsPerAsk?: number
   pastFundings?: (market: Market, page: Page) => Ask<Array<PastFunding>>
+  /** How much of one contract is held, where `tickers` does not say it. */
+  openInterest?: (market: Market) => Ask<PastOpenInterest>
   /** How much of a contract was held at the end of each of the last hours. */
   pastOpenInterest?: (
     market: Market,

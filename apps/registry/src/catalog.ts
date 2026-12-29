@@ -214,7 +214,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     tagline:
       "Market data and spot trading via Binance, the world's largest exchange",
     longDescription:
-      'Stream live candles, order books, and ticker data directly from Binance. Place and manage spot orders with full trading support. Automatically routes to Binance US for US-based users. Paper trading supported via Binance testnet.',
+      'Stream live candles, order books, and ticker data directly from Binance. Place and manage spot orders with full trading support. Automatically routes to Binance US for US-based users. Paper trading supported with a key from its demo trading.',
     bundled: true,
   },
   {
@@ -222,7 +222,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via ByBit exchange',
     longDescription:
-      'Stream live candles, order books, and ticker data directly from ByBit. Place and manage spot orders with full trading support. EU users are routed to bybit.nl. Paper trading supported via ByBit testnet. Not available in the US.',
+      'Stream live candles, order books, and ticker data directly from ByBit. Place and manage spot orders with full trading support. Accounts in Europe are with ByBit EU. Paper trading supported via ByBit testnet. Not available in the US.',
     bundled: true,
   },
   {
