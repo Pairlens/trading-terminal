@@ -8,7 +8,9 @@ import {
 } from '@pairlens/persistence'
 import {
   formatInstrumentRef,
+  isVenueBoundClass,
   parseInstrumentRef,
+  toWatchlistRef,
 } from '@pairlens/shared/market-ref'
 import type {
   PersistenceAdapter,
@@ -32,10 +34,11 @@ import {
  */
 export type WatchlistTarget = InstrumentRef | string
 
+/** Without its exchange, unless that is part of what it is. */
 function asInstrumentRef(target: WatchlistTarget): InstrumentRef {
   return typeof target === 'string'
     ? legacySymbolToInstrumentRef(target)
-    : target
+    : toWatchlistRef(target)
 }
 
 function generateId(): string {
@@ -67,9 +70,15 @@ export const WATCHLISTS_KEY = 'watchlists'
  * (`spot:BTC-USDT`, `dex:base:0x532f…-WETH`); bare symbols left by earlier
  * builds are upgraded on read, exactly as recents does, so no list is ever
  * dropped and the persisted shape (`Array<string>`) never changed.
+ *
+ * Up to 0.14 a coin watched from a research report kept its exchange
+ * (`spot:bitget:ETH-USDT`), which reads as a coin called `BITGET:ETH-USDT`.
  */
 export function readWatchlistEntry(entry: string): InstrumentRef {
-  return parseInstrumentRef(entry) ?? legacySymbolToInstrumentRef(entry)
+  const ref = parseInstrumentRef(entry) ?? legacySymbolToInstrumentRef(entry)
+  if (isVenueBoundClass(ref.cls)) return ref
+  const at = ref.id.lastIndexOf(':')
+  return at < 0 ? ref : { ...ref, id: ref.id.slice(at + 1) }
 }
 
 /**
@@ -132,7 +141,8 @@ type WatchlistsStore = {
   // State
   state: WatchlistsState
   loaded: boolean
-  dialog: { open: boolean; target: InstrumentRef | null }
+  /** The menu of lists, for one instrument, hanging from its star. */
+  menu: { target: InstrumentRef; anchor: Element } | null
 
   // Derived (recomputed in actions, stored for O(1) lookups)
   allSymbolsSet: Set<string>
@@ -156,8 +166,8 @@ type WatchlistsStore = {
   renameList: (listId: string, name: string) => void
   /** The lists of the account, merged with these. False without room. */
   takeFromAccount: (lists: Array<Watchlist>) => boolean
-  openAddDialog: (target: WatchlistTarget) => void
-  closeDialog: () => void
+  openWatchMenu: (target: WatchlistTarget, anchor: Element) => void
+  closeWatchMenu: () => void
 }
 
 /** Something in the lists changed, which the other devices should have too. */
@@ -180,7 +190,7 @@ function save(store: WatchlistsStore) {
 export const useWatchlistsStore = create<WatchlistsStore>((set, get) => ({
   state: createDefaultState(),
   loaded: false,
-  dialog: { open: false, target: null },
+  menu: null,
   allSymbolsSet: new Set(),
   watchedRefs: new Set(),
   _persistence: null,
@@ -395,11 +405,11 @@ export const useWatchlistsStore = create<WatchlistsStore>((set, get) => ({
     persist(get())
   },
 
-  openAddDialog(target) {
-    set({ dialog: { open: true, target: asInstrumentRef(target) } })
+  openWatchMenu(target, anchor) {
+    set({ menu: { target: asInstrumentRef(target), anchor } })
   },
 
-  closeDialog() {
-    set({ dialog: { open: false, target: null } })
+  closeWatchMenu() {
+    set({ menu: null })
   },
 }))

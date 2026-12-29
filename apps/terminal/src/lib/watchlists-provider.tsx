@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 import { usePersistence } from '@/lib/pairlens-provider'
 import { useOptimisticSession } from '@/lib/session'
 import { useWatchlistsStore } from '@/stores/watchlists-store'
-import { AddToWatchlistDialog } from '@/components/watchlist/add-to-watchlist-dialog'
+import { WatchMenu } from '@/components/watchlist/watch-menu'
 
 export function WatchlistsProvider({
   children,
@@ -26,7 +26,7 @@ export function WatchlistsProvider({
   return (
     <>
       {children}
-      <AddToWatchlistDialog />
+      <WatchMenu />
     </>
   )
 }

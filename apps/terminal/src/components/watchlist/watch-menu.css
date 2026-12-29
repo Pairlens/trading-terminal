@@ -1,0 +1,349 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The star, and the menu of lists that hangs from it. */
+
+.watch-star {
+  display: grid;
+  flex: none;
+  width: var(--star, 16px);
+  height: var(--star, 16px);
+}
+.watch-star > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+/* The full one lands on the outline, and goes a little too far. */
+.watch-star > :last-child {
+  fill: currentColor;
+  opacity: 0;
+  transform: scale(0.2) rotate(-72deg);
+  transition:
+    transform 0.2s var(--ease-settle),
+    opacity 0.12s;
+}
+.watch-star[data-on] > :last-child {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.46s cubic-bezier(0.3, 2.1, 0.5, 1),
+    opacity 0.06s;
+}
+
+.watch-place {
+  isolation: isolate;
+  z-index: 50;
+  outline: none;
+}
+.watch-menu {
+  --seat-size: 24px;
+  --seat-step: 15px;
+  --row: 44px;
+  width: 304px;
+  max-width: var(--available-width);
+  padding: 8px;
+  border-radius: calc(var(--radius) * 18 / 12);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.28);
+  font-size: 13.5px;
+  outline: none;
+  transform-origin: var(--transform-origin);
+  animation: watch-open 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.watch-menu[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    transform 0.13s ease-in,
+    opacity 0.13s ease-in;
+}
+@keyframes watch-open {
+  from {
+    transform: scale(0.3, 0.2);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.02, 1.03);
+    opacity: 1;
+  }
+}
+
+.watch-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 8px 12px;
+}
+.watch-name {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.watch-symbol {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.watch-where {
+  overflow: hidden;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Six and a half of them: the half says that there are more. */
+.watch-lists {
+  display: grid;
+  gap: 2px;
+  max-height: min(calc(var(--row) * 6.5 + 12px), 50vh);
+  margin-bottom: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.watch-row {
+  --ground: var(--float);
+  --shift: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--row);
+  padding: 0 11px 0 9px;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 11 / 12);
+  background: var(--ground);
+  font-weight: 500;
+  text-align: left;
+  outline: none;
+  transition: color 0.16s;
+}
+.watch-row > * {
+  position: relative;
+}
+.watch-row:is(:hover, :focus-visible) {
+  --ground: var(--raised);
+}
+.watch-row:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.watch-row > .watch-star {
+  color: var(--quiet);
+}
+.watch-count {
+  color: var(--quiet);
+  /* Digits have nothing under the line, so centred they stand too high. */
+  transform: translateY(1px);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The first coins of the list, the one in front on top. */
+.watch-coins {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: calc(var(--seat-size) + var(--seat-step) * 2);
+  height: var(--seat-size);
+}
+.watch-coins > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--seat-size);
+  height: var(--seat-size);
+  border-radius: 999px;
+}
+.watch-other {
+  z-index: calc(3 - var(--seat));
+  box-shadow: 0 0 0 2px var(--ground);
+  opacity: clamp(0, 3 - var(--seat) - var(--shift), 1);
+  transform: translateX(calc((var(--seat) + var(--shift)) * var(--seat-step)));
+  transition:
+    transform 0.26s var(--ease-settle),
+    opacity 0.16s;
+}
+.watch-seat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: calc(0 - var(--seat));
+  background: color-mix(
+    in srgb,
+    var(--key) calc(100% - var(--seat) * 34%),
+    var(--ground)
+  );
+  box-shadow: 0 0 0 2px var(--ground);
+  transform: translateX(calc(var(--seat) * var(--seat-step)));
+}
+.watch-row:is(:hover, :focus-visible, [data-naming]) .watch-seat {
+  background: color-mix(
+    in srgb,
+    var(--float) calc(100% - var(--seat) * 34%),
+    var(--ground)
+  );
+}
+.watch-seat > svg {
+  width: 14px;
+  height: 14px;
+}
+.watch-coin {
+  z-index: 4;
+  opacity: 0;
+  transform: translateX(-9px) scale(0.7);
+}
+
+/* Pointed at: the others move over, and it is almost there. */
+.watch-row:is(:hover, :focus-visible):not([data-on], [data-still]),
+.watch-row[data-on],
+.watch-row[data-naming] {
+  --shift: 1;
+}
+.watch-row:is(:hover, :focus-visible):not([data-on], [data-still]) .watch-coin,
+.watch-row[data-naming] .watch-coin {
+  opacity: 0.5;
+  transform: scale(0.86);
+  transition:
+    transform 0.24s var(--ease-settle),
+    opacity 0.16s;
+}
+
+/* On the list. The colour starts where the coin has landed. */
+.watch-pour {
+  position: absolute !important;
+  inset: 0;
+  background: var(--class);
+  clip-path: circle(0 at 21px 50%);
+  transition: clip-path 0.24s var(--ease-settle);
+}
+.watch-row[data-landed] {
+  --ground: var(--class);
+  color: var(--ink);
+}
+.watch-row[data-landed] .watch-seat {
+  background: color-mix(
+    in srgb,
+    var(--ink) calc(18% - var(--seat) * 5%),
+    var(--class)
+  );
+}
+.watch-row[data-landed] .watch-pour {
+  clip-path: circle(320px at 21px 50%);
+  transition: clip-path 0.5s var(--ease-pour);
+}
+.watch-row[data-landed] :is(.watch-count, .watch-star) {
+  color: inherit;
+}
+.watch-row[data-landed] .watch-coin {
+  opacity: 1;
+  transform: none;
+}
+.watch-row[data-landed]:focus-visible {
+  box-shadow: none;
+}
+.watch-row[data-landed]:focus-visible::after {
+  position: absolute;
+  inset: 3px;
+  border: 2px solid var(--ink);
+  border-radius: calc(var(--radius) * 8 / 12);
+  content: '';
+}
+
+.watch-new {
+  color: var(--quiet);
+}
+.watch-new:is(:hover, :focus-visible) {
+  color: var(--foreground);
+}
+.watch-new[data-grows] {
+  animation: watch-grow 0.3s var(--ease-settle);
+}
+@keyframes watch-grow {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+}
+.watch-row[data-naming] {
+  --ground: var(--well);
+  padding-right: 8px;
+}
+.watch-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  font-weight: 500;
+  outline: none;
+}
+.watch-input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+.watch-enter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  border-radius: var(--radius-pick);
+  background: var(--solid);
+  color: var(--solid-foreground);
+  outline: none;
+  transition:
+    opacity 0.14s,
+    transform 0.2s var(--ease-drop);
+}
+.watch-enter:disabled {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.watch-enter:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.watch-enter > svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* A sheet is what it opens from there, and those stand higher. */
+html[data-viewport='mobile'] .watch-place {
+  z-index: 70;
+}
+html[data-viewport='mobile'] .watch-menu {
+  --row: 48px;
+}
+/* Smaller, and an iPhone zooms in on it. */
+html[data-viewport='mobile'] .watch-input {
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watch-star > :last-child,
+  .watch-star[data-on] > :last-child,
+  .watch-menu,
+  .watch-menu[data-ending-style],
+  .watch-other,
+  .watch-coin,
+  .watch-pour,
+  .watch-row[data-landed] .watch-pour,
+  .watch-row:is(:hover, :focus-visible) .watch-coin,
+  .watch-new[data-grows],
+  .watch-enter {
+    transition: none;
+    animation: none;
+  }
+}

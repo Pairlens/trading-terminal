@@ -4,7 +4,7 @@ description: A guided walk around the screen. What the left rail does, what a wo
 group: get-started
 order: 3
 eyebrow: Get started
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 8 min read
 ---
 
@@ -122,7 +122,7 @@ Prefer to see only the market you are on? Turn off **Markets as tabs** in
 
 The top of the chart is the loudest thing on the board, on purpose: what you are
 trading, what it costs, and how its day is going. Beside it sit the venue, the
-account you trade from, a star for your watchlist and a bell for alerts.
+account you trade from, a star that opens your watchlists and a bell for alerts.
 
 Next to the venue, four small bars and a time say how well you are connected to
 it. The time is a round trip: how long a message takes to reach the exchange and

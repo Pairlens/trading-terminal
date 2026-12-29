@@ -15,12 +15,12 @@ import {
   MenubarTrigger,
 } from '@pairlens/ui/components/ui/menubar'
 import {
-  Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@pairlens/ui/components/ui/tooltip'
 import type { ChartType } from '@pairlens/fast-financial-charts/types'
 import { PICK } from '@/components/chrome/picks'
+import { ToolbarTooltip } from '@/components/terminal/toolbar-tooltip'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 
@@ -157,7 +157,7 @@ export function ChartTypeMenu() {
         else previewChartType((item?.dataset.chartType as ChartType) ?? null)
       }}
     >
-      <Tooltip>
+      <ToolbarTooltip>
         <TooltipTrigger render={<MenubarTrigger className={PICK} />}>
           <activeChartOption.icon className="size-4" />
           <span className="max-w-32 truncate @max-[560px]/pane:hidden">
@@ -165,7 +165,7 @@ export function ChartTypeMenu() {
           </span>
         </TooltipTrigger>
         <TooltipContent>{t('chart.toolbar.chartType')}</TooltipContent>
-      </Tooltip>
+      </ToolbarTooltip>
       <MenubarContent className="w-48">
         <MenubarGroup>
           <MenubarLabel>

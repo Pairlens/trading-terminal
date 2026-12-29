@@ -26,6 +26,7 @@ import { rowOf, standCard, unmark } from './stand-card'
 import type { ReactNode, RefObject } from 'react'
 
 import type { Stood } from './stand-card'
+import { useWatchlistsStore } from '@/stores/watchlists-store'
 
 /** Long enough that a pointer crossing the board opens nothing. */
 const REST_MS = 240
@@ -100,6 +101,8 @@ export function useRowHover(
       if (event.pointerType === 'touch' || event.buttons !== 0) return
       // Only a hand takes the card from the keyboard, not a list that moved.
       if (event.type === 'pointerover' && shown?.keyboard) return
+      // The lists of the last row are open, and may lie over the next card.
+      if (useWatchlistsStore.getState().menu) return
       setNear(true)
       const id = idAt(event.target)
       if (id === over) return

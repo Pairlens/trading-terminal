@@ -145,3 +145,40 @@ describe('legacy bare symbols keep working', () => {
     expect(useWatchlistsStore.getState().state.lists[0].symbols).toEqual([])
   })
 })
+
+/** A report names a coin together with the exchange it was read on. */
+describe('the exchange is no part of a coin', () => {
+  beforeEach(async () => {
+    await freshStore()
+  })
+
+  it('watched from a report, it is the coin the chart knows', () => {
+    const store = useWatchlistsStore.getState()
+    store.addToWatchlist({ cls: 'spot', market: 'bitget', id: 'ETH-USDT' }, [
+      DEFAULT_WATCHLIST_ID,
+    ])
+    const { state, watchedRefs } = useWatchlistsStore.getState()
+    expect(state.lists[0].symbols).toEqual(['spot:ETH-USDT'])
+    expect(watchedRefs.has('spot:ETH-USDT')).toBe(true)
+  })
+
+  it('an entry that 0.14 wrote with its exchange still names the coin', () => {
+    expect(readWatchlistEntry('spot:bitget:ETH-USDT')).toEqual({
+      cls: 'spot',
+      id: 'ETH-USDT',
+    })
+    expect(readWatchlistEntry(`dex:base:${PEPE_BASE}-WETH`).market).toBe('base')
+  })
+
+  it('the menu of a star asks about the coin, not about the exchange', () => {
+    const { closeWatchMenu, openWatchMenu } = useWatchlistsStore.getState()
+    const anchor = {} as Element
+    openWatchMenu({ cls: 'stocks', market: 'alpaca', id: 'AAPL' }, anchor)
+    expect(useWatchlistsStore.getState().menu).toEqual({
+      target: { cls: 'stocks', id: 'AAPL' },
+      anchor,
+    })
+    closeWatchMenu()
+    expect(useWatchlistsStore.getState().menu).toBeNull()
+  })
+})

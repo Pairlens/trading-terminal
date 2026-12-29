@@ -3412,7 +3412,6 @@
   },
   "watchlist": {
     "addTitle": "Добавить в список наблюдения",
-    "addDescription": "Выберите, в какие списки наблюдения добавить {{symbol}}.",
     "listNamePlaceholder": "Название списка...",
     "newWatchlist": "Новый список наблюдения",
     "addSymbol": "Добавить символ",
@@ -3425,7 +3424,9 @@
     "switchList": "Выбрать список наблюдения",
     "rename": "Переименовать {{name}}",
     "deleteList": "Удалить {{name}}",
-    "remove": "Убрать {{symbol}} из этого списка"
+    "remove": "Убрать {{symbol}} из этого списка",
+    "isNowhere": "Пока ни в одном списке",
+    "isOn": "Уже в: {{lists}}"
   },
   "discovery": {
     "title": "Обзор",
