@@ -101,7 +101,7 @@ function Watch({ target }: { target: InstrumentRef }) {
       )}
       icon={Star}
       label={t(watched ? 'movers.preview.watching' : 'movers.preview.watch')}
-      onClick={toggle}
+      onClick={(event) => toggle(event.currentTarget)}
     />
   )
 }

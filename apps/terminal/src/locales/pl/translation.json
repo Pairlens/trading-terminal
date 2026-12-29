@@ -3412,7 +3412,6 @@
   },
   "watchlist": {
     "addTitle": "Dodaj do listy obserwowanych",
-    "addDescription": "Wybierz, do których list obserwowanych dodać {{symbol}}.",
     "listNamePlaceholder": "Nazwa listy...",
     "newWatchlist": "Nowa lista obserwowanych",
     "addSymbol": "Dodaj symbol",
@@ -3425,7 +3424,9 @@
     "switchList": "Wybierz listę obserwowanych",
     "rename": "Zmień nazwę {{name}}",
     "deleteList": "Usuń {{name}}",
-    "remove": "Usuń {{symbol}} z tej listy"
+    "remove": "Usuń {{symbol}} z tej listy",
+    "isNowhere": "Jeszcze na żadnej liście",
+    "isOn": "Jest w: {{lists}}"
   },
   "discovery": {
     "title": "Odkrywaj",

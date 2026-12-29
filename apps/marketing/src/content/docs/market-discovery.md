@@ -6,7 +6,7 @@ group: traders
 parent: market-data
 order: 5
 eyebrow: For traders
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 12 min read
 ---
 
@@ -112,6 +112,11 @@ reach for a tab.
 The Watchlist panel holds as many named lists as you want. Two ship populated,
 Top Crypto and Top Equities, each with the 30 largest assets of its kind. Rows
 carry live prices and flash on change.
+
+The star beside a price opens your lists, each drawn as the first assets on it.
+Press one to add the pair, press it again to take it off. New watchlist becomes a
+name field in place: type a name, press Enter, and the pair is the first thing on
+the new list. The arrow keys walk the lists and Escape closes them.
 
 **A row saves the asset, not the exchange.** Star BTC-USDT while charting
 Binance and it is starred on OKX too, because you care about Bitcoin rather than

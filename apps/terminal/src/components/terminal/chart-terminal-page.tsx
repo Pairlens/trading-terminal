@@ -382,9 +382,9 @@ function ChartTerminalBody({
   // identity is its address while the header still shows a symbol. The VENUE
   // comes off first for the symbol-shaped arms, because a watchlist entry is
   // an instrument, not a tape: BTC-USDT starred on Binance is starred on OKX.
-  const watchKey = formatInstrumentRef(toWatchlistRef(marketRef))
+  const watchRef = useMemo(() => toWatchlistRef(marketRef), [marketRef])
+  const watchKey = formatInstrumentRef(watchRef)
   const isWatched = useWatchlistsStore((s) => s.watchedRefs.has(watchKey))
-  const openAddDialog = useWatchlistsStore((s) => s.openAddDialog)
 
   const { market, timeframe } = useChartConfig()
   const { setMarket } = useChartActions()
@@ -434,7 +434,7 @@ function ChartTerminalBody({
       marketOptions: markets,
       assetClass: marketRef.cls,
       isWatched,
-      onStarClick: () => openAddDialog(toWatchlistRef(marketRef)),
+      watchRef,
       onMarketChange: setMarket,
       onMarketHover: (m: string) => warmupMarket(m, pairKey, timeframe),
     }),
@@ -444,7 +444,7 @@ function ChartTerminalBody({
       market,
       markets,
       isWatched,
-      openAddDialog,
+      watchRef,
       setMarket,
       warmupMarket,
       timeframe,

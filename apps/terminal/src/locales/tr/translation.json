@@ -3322,7 +3322,6 @@
   },
   "watchlist": {
     "addTitle": "İzleme listesine ekle",
-    "addDescription": "{{symbol}} öğesinin ekleneceği izleme listelerini seç.",
     "listNamePlaceholder": "Liste adı...",
     "newWatchlist": "Yeni izleme listesi",
     "addSymbol": "Sembol ekle",
@@ -3335,7 +3334,9 @@
     "switchList": "Bir izleme listesi seç",
     "rename": "{{name}} adını değiştir",
     "deleteList": "{{name}} listesini sil",
-    "remove": "{{symbol}} sembolünü bu listeden çıkar"
+    "remove": "{{symbol}} sembolünü bu listeden çıkar",
+    "isNowhere": "Henüz hiçbir listede değil",
+    "isOn": "Bulunduğu yer: {{lists}}"
   },
   "discovery": {
     "title": "Keşfet",
