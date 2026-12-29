@@ -78,6 +78,50 @@ test('a trade that was drawn goes out with its stop and target', async ({
   expect(Number(attachAlgoOrds[0].slTriggerPx)).toBe(stop)
 })
 
+test('a short that was drawn sells the perpetual', async ({
+  page,
+  context,
+}) => {
+  const okx = await fakeOkx(context)
+  await page.goto('/perp/okx-futures/BTC-USDT-USDT')
+  await connect(page, 'Paper')
+
+  await pick(page, 'Plan a trade', 'Short position')
+  // Over the price, and down from there.
+  await clickAt(page, 0.4, 0.3)
+  await clickAt(page, 0.6, 0.7)
+  await page.getByRole('button', { name: 'Fill the ticket' }).click()
+
+  const field = (name: string) => page.getByRole('spinbutton', { name })
+  const read = async (name: string) => Number(await field(name).inputValue())
+  await expect(field('Take profit')).toBeVisible()
+  const entry = await read('Limit price')
+  const target = await read('Take profit')
+  const stop = await read('Stop loss')
+  expect(target).toBeLessThan(entry)
+  expect(entry).toBeLessThan(stop)
+  expect(okx.orders).toHaveLength(0)
+
+  await page.getByRole('spinbutton', { name: 'Contracts' }).fill('2')
+  await confirm(page, /^Sell BTC/)
+  await expect.poll(() => okx.orders).toHaveLength(1)
+  expect(okx.orders[0]).toMatchObject({
+    paper: true,
+    body: {
+      instId: 'BTC-USDT-SWAP',
+      side: 'sell',
+      ordType: 'limit',
+      sz: '2',
+    },
+  })
+  const { attachAlgoOrds } = okx.orders[0].body as {
+    attachAlgoOrds: Array<Record<string, string>>
+  }
+  expect(attachAlgoOrds).toHaveLength(1)
+  expect(Number(attachAlgoOrds[0].tpTriggerPx)).toBe(target)
+  expect(Number(attachAlgoOrds[0].slTriggerPx)).toBe(stop)
+})
+
 test('the assistant draws what it adds, and goes home', async ({
   page,
   context,

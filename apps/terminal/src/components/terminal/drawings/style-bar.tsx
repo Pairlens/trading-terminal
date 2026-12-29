@@ -44,6 +44,8 @@ import {
 } from '@/lib/drawings/style-of'
 import { toolOfDrawing } from '@/lib/drawings/tools'
 
+/** The prices of the candle under the pointer stand up there. */
+const READOUT_PX = 36
 /** After the chart has come to rest, a better place is looked for. */
 const REST_MS = 120
 /** A live price moves the scale a little all the time. That is not a move. */
@@ -345,7 +347,12 @@ function usePlaceBeside(
     if (!bar || !box || !chart || place.current?.isHeld) return hide()
     const answer = chart.executeCommand({
       type: 'findDrawingRoom',
-      payload: { id, width: bar.offsetWidth, height: bar.offsetHeight },
+      payload: {
+        id,
+        width: bar.offsetWidth,
+        height: bar.offsetHeight,
+        inset: { top: READOUT_PX },
+      },
     })
     const room = answer.result as DrawingRoom | null | undefined
     if (!room) return hide()
