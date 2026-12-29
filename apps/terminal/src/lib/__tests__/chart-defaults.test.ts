@@ -231,6 +231,16 @@ describe('use-chart-terminal-state wiring', () => {
     expect(hookSource).not.toContain("scopedKey('terminal.compareMode')")
   })
 
+  test('a second chart of the memecoin on the page opens like the first', () => {
+    const paneSource = readFileSync(
+      join(import.meta.dir, '..', 'layout', 'pane-context.tsx'),
+      'utf8',
+    )
+    expect(paneSource).toContain(
+      "instrumentClass={isMemecoin ? 'memecoin' : undefined}",
+    )
+  })
+
   test('no market cap on one axis of prices, where only one pair has it', () => {
     expect(hookSource).toContain(
       "chartSeries.length > 1 && compareScaleMode === 'price'\n      ? null\n      : knownCapScale",

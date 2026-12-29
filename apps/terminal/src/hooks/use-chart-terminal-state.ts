@@ -485,8 +485,8 @@ export function useChartTerminalState(
 
   // Price or market cap. Memecoins remember it apart from other tokens: their
   // venues are the same, but nobody reads them by their price.
-  const valueClass =
-    options?.instrumentClass === 'memecoin' ? 'memecoin' : assetClass
+  const isMemecoin = options?.instrumentClass === 'memecoin'
+  const valueClass = isMemecoin ? 'memecoin' : assetClass
   const [chartValue, setPersistedChartValue] =
     useClassScopedPreference<ChartValue>(
       classScopedChartKey('terminal.chartValue', valueClass, scope),
@@ -1927,6 +1927,7 @@ export function useChartTerminalState(
     chartType,
     setChartType,
     previewChartType,
+    isMemecoin,
     chartValue,
     setChartValue,
     /** What makes a market cap of a price here. Null where nobody knows it. */

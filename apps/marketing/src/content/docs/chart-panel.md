@@ -128,9 +128,9 @@ appears under your finger. See
 price. On a narrow chart it is one button, **MCap**, that you press on and off.
 
 A price only means something next to a supply. PEPE at 0.00000374 says nothing.
-PEPE at $1.55B says how it stands beside every other coin. **Memecoins open this
-way**, everything else opens in price, and your choice is remembered per kind of
-market.
+PEPE at $1.55B says how it stands beside every other coin. **A memecoin opens
+this way** on its own page, everything else opens in price, and your choice is
+remembered per kind of market.
 
 The candles do not change, because market cap is the price times one number. What
 changes is every value the chart writes: the axis, the bar under your pointer,

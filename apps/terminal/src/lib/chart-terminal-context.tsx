@@ -55,6 +55,7 @@ export type ChartConfigValue = Pick<
   | 'timeframe'
   | 'supportedTimeframes'
   | 'chartType'
+  | 'isMemecoin'
   | 'chartValue'
   | 'capScale'
   | 'crosshairMode'
@@ -254,6 +255,7 @@ export function ChartTerminalProvider({
       timeframe: state.timeframe,
       supportedTimeframes: state.supportedTimeframes,
       chartType: state.chartType,
+      isMemecoin: state.isMemecoin,
       chartValue: state.chartValue,
       capScale: state.capScale,
       crosshairMode: state.crosshairMode,
@@ -288,6 +290,7 @@ export function ChartTerminalProvider({
       state.timeframe,
       state.supportedTimeframes,
       state.chartType,
+      state.isMemecoin,
       state.chartValue,
       state.capScale,
       state.crosshairMode,
