@@ -1700,7 +1700,7 @@
   "okx-market-connector": {
     "name": "OKX Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/okx.ts",
+    "code": "packages/plugins/src/exchange-connector/okx.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2270,7 +2270,7 @@
   "okx-futures-market-connector": {
     "name": "OKX Futures Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-futures-connector/venues/okx-futures.ts",
+    "code": "packages/plugins/src/exchange-connector/okx.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
