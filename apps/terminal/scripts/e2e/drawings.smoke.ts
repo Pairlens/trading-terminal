@@ -148,26 +148,32 @@ test('the assistant draws what it adds, and goes home', async ({
   // The word for the AI is there once the AI is.
   await expect(chat.getByText('slow', { exact: true })).toBeVisible()
 
-  // Where the hand is while its pen is on the chart, frame by frame: it is too
-  // quick to be asked from out here.
+  // Every place the hand is put while its pen is on the chart. Told by the
+  // page, because a slow machine draws the whole line in a few frames.
   const drawnAt = await page.evaluateHandle(() => {
     const places: Array<number> = []
-    const look = () => {
-      const hand = document.querySelector<HTMLElement>('.drawing-hand')
-      if (hand?.style.zIndex) places.push(hand.getBoundingClientRect().x)
-      requestAnimationFrame(look)
-    }
-    look()
+    new MutationObserver((changes) => {
+      for (const { target, oldValue } of changes) {
+        if (!(target as Element).matches('.drawing-hand')) continue
+        const x = /translate\(([-\d.]+)px/.exec(oldValue ?? '')
+        if (x && oldValue?.includes('z-index')) places.push(Number(x[1]))
+      }
+    }).observe(document.body, {
+      subtree: true,
+      attributeFilter: ['style'],
+      attributeOldValue: true,
+    })
     return places
   })
   await chat.getByRole('textbox').fill('Mark the level')
   await chat.getByRole('textbox').press('Enter')
 
   await expect(page.getByText('Two things are on your chart')).toBeVisible()
-  // From the left to the right, along the line, and then home.
+  // It goes along with the line, all the way to the price axis, and then home.
+  const chart = (await page.locator('.draw-layer').first().boundingBox())!
   await expect
     .poll(() => drawnAt.evaluate((all) => Math.max(...all) - all[0]))
-    .toBeGreaterThan(300)
+    .toBeGreaterThan(chart.width * 0.75)
   await expect(page.locator('.drawing-hand')).toHaveCount(0, {
     timeout: 15_000,
   })
