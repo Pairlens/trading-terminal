@@ -48,6 +48,7 @@ import {
   assertResponseOk,
   isGeoRestrictedError,
 } from '@pairlens/market-engine/errors'
+import { removeCcxtMarks } from './no-marks'
 import type { CcxtExchangeLike, CcxtVenueConfig } from './types'
 
 /** How long to wait on `close()` before discarding the instance anyway. */
@@ -394,6 +395,8 @@ export class CcxtExchangeHost {
         ...(venue.options?.['options'] ?? {}),
       },
     })
+
+    removeCcxtMarks(exchange)
 
     // Must be assigned before the first request: ccxt memoizes the resolved
     // implementation on the instance the first time it fetches. Assigning

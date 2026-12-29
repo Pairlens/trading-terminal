@@ -45,6 +45,7 @@
 import { pageEndMs } from '@pairlens/market-engine/candle-paging'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
+import { newClientOrderId } from '../no-marks'
 import type {
   CcxtBracket,
   CcxtExchangeCtor,
@@ -292,6 +293,8 @@ async function placeOco(
   { symbol, amount, stopPrice, targetPrice, params }: CcxtBracket,
 ): Promise<Record<string, unknown>> {
   const { clientOrderId, ...rest } = params
+  // Both legs need an id as well. Binance allows 36 characters.
+  const leg = String(clientOrderId ?? newClientOrderId()).slice(0, 34)
   const binance = exchange as CcxtExchangeLike &
     CcxtRounding & {
       privatePostOrderListOco: (
@@ -306,7 +309,9 @@ async function placeOco(
     abovePrice: binance.priceToPrecision(symbol, targetPrice),
     belowType: 'STOP_LOSS',
     belowStopPrice: binance.priceToPrecision(symbol, stopPrice),
-    ...(clientOrderId ? { listClientOrderId: clientOrderId } : {}),
+    listClientOrderId: leg,
+    aboveClientOrderId: `${leg}-t`,
+    belowClientOrderId: `${leg}-s`,
     // The shortest answer does not say which of the two orders is the stop.
     newOrderRespType: 'RESULT',
     ...rest,

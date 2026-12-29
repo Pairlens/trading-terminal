@@ -113,6 +113,7 @@ declare class CryptocomPatchable {
     symbols?: Array<string>,
     params?: Record<string, unknown>,
   ): Promise<Record<string, unknown>>
+  createOrderRequest(...order: Array<unknown>): Record<string, unknown>
 }
 
 type CryptocomPatchableCtor = new (
@@ -132,6 +133,9 @@ type CryptocomPatchableCtor = new (
  * string shape, and it holds on both the cache-hit path (spot-only table, perps
  * fall through `safeMarket` to a raw id that resolves to nothing) and the cold
  * path (full 925-row table).
+ *
+ * It also sends orders without ccxt's `broker_id` (see `no-marks.ts`). The
+ * field is part of what gets signed, so it has to go before that.
  */
 export function patchCryptocom(
   Base: CryptocomPatchableCtor,
@@ -150,6 +154,15 @@ export function patchCryptocom(
         if (market?.['spot'] === true) spotOnly[symbol] = ticker
       }
       return spotOnly
+    }
+
+    override createOrderRequest(
+      ...order: Array<unknown>
+    ): Record<string, unknown> {
+      const { broker_id: _ccxt, ...request } = super.createOrderRequest(
+        ...order,
+      )
+      return request
     }
   }
 }
