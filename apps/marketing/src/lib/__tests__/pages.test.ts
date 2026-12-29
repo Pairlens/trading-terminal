@@ -63,6 +63,13 @@ describe('which page is at an address', () => {
       expect(isInside(path)).toBe(false)
   })
 
+  test('every comparison is Compare', () => {
+    expect(pageAt('/compare/tradingview#lines')).toBe(pageAt('/compare'))
+    expect(isInside('/compare/tradingview')).toBe(true)
+    for (const path of ['/compare', '/compare/', '/compare#which'])
+      expect(isInside(path)).toBe(false)
+  })
+
   test('the logo that goes there', () => {
     expect(travellerTo('/plugins/kraken')).toBe('kraken')
     expect(travellerTo('/plugins/community/jane-colors/')).toBe('jane-colors')

@@ -68,6 +68,7 @@ export const NAV: ReadonlyArray<NavLink | NavGroup> = [
     more: [
       { label: 'Everything it does', href: '/#features' },
       { label: 'On your phone', href: '/#phone' },
+      { label: 'How it compares', href: '/compare' },
       { label: 'Download', href: '/install' },
       { label: "What's new", href: `${SITE.repo}/releases` },
     ],
@@ -109,6 +110,7 @@ export const NAV: ReadonlyArray<NavLink | NavGroup> = [
 /** What has no place in the top bar, in one row above the legal text. */
 export const FOOTER_LINKS = [
   { label: 'Download', href: '/install' },
+  { label: 'Compare', href: '/compare' },
   { label: 'Changelog', href: `${SITE.repo}/releases` },
   { label: 'Affiliates', href: '/affiliates' },
   { label: 'Security', href: `${SITE.repo}/blob/main/SECURITY.md` },

@@ -42,6 +42,7 @@ export type PageArea =
   | 'plugins'
   | 'affiliates'
   | 'licensing'
+  | 'compare'
   | 'docs'
   | 'legal'
   | 'other'
@@ -138,6 +139,12 @@ export interface MarketingAnalyticsEvents {
   theme_previewed: { theme: string; mode: 'dark' | 'light' }
   /** A question was picked under "Can I ...?" on /licensing. */
   license_question_picked: { question: string }
+
+  /** Another need was picked under "What would it cost me?" on a page of
+   * /compare. `need` is our own name for it, `plan` the plan of the other
+   * product that came out, or for one that takes a fee the dollars a month on
+   * the chip: whether people come with needs that cost money. */
+  compare_price_asked: { with: string; need: string; plan: string }
 
   // ── Answers people go looking for ─────────────────────────────────
   /** An FAQ disclosure was opened (never the close). `question` is our own
@@ -244,6 +251,7 @@ export function pageArea(pathname: string): PageArea {
   if (pathname.startsWith('/plugins')) return 'plugins'
   if (pathname.startsWith('/affiliates')) return 'affiliates'
   if (pathname.startsWith('/licensing')) return 'licensing'
+  if (pathname.startsWith('/compare')) return 'compare'
   if (pathname.startsWith('/privacy') || pathname.startsWith('/terms')) {
     return 'legal'
   }

@@ -1,0 +1,15 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Pairlens next to one other product. What each page says is in
+// components/compare.
+import ComparePage from '@/components/compare/ComparePage.astro'
+import { COMPARISONS } from '@/components/compare/pages'
+
+export const getStaticPaths = () =>
+  COMPARISONS.map((page) => ({ params: { slug: page.slug }, props: { page } }))
+
+const { page } = Astro.props
+---
+
+<ComparePage page={page} />

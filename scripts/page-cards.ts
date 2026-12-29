@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 //
 // Takes the picture that a link shows when it is shared, for the main pages, for
-// the page of a plugin and for the pages under /charts: the first screen of that
-// page, cut down to its name and what it is about. Run with:
+// the page of a plugin and for the pages under /charts and /compare: the first
+// screen of that page, cut down to its name and what it is about. Run with:
 //
 //   bun run build:marketing
 //   bun scripts/page-cards.ts [slug ...]
 //
-// It writes apps/marketing/public/og/<page>.png, og/plugins/<slug>.png and
-// og/charts/<slug>.png, committed artifacts. A plugin
+// It writes apps/marketing/public/og/<page>.png, og/plugins/<slug>.png,
+// og/charts/<slug>.png and og/compare/<slug>.png, committed artifacts. A plugin
 // without one is shared with the picture of the site, so nothing
 // breaks when a new plugin arrives before somebody runs this.
 //
@@ -119,6 +119,7 @@ const MAIN = [
   'ai',
   'browser',
   'charts',
+  'compare',
   'install',
   'licensing',
   'plugins',
@@ -130,6 +131,7 @@ const queue = [
   ...pagesIn('plugins'),
   ...pagesIn('plugins/community', 'plugins'),
   ...pagesIn('charts'),
+  ...pagesIn('compare'),
 ].filter(({ slug }) => asked.length === 0 || asked.includes(slug))
 if (queue.length === 0) throw new Error('No such page. Build the site first.')
 
@@ -158,7 +160,7 @@ async function work() {
     await page.goto(new URL(next.path, server.url).href)
     await page.addStyleTag({ content: CARD })
     await page.evaluate(() => document.fonts.ready)
-    if (next.to === '') {
+    if (next.to === '' || next.to === 'compare') {
       await page.addStyleTag({ content: TITLE_CARD })
       await page.evaluate(onlyTheTitle)
     }
