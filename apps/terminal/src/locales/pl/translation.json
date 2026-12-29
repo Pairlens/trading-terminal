@@ -816,12 +816,18 @@
         "workspace": "Obszar roboczy",
         "chart": "Wykres",
         "timeframe": "Interwały",
-        "drawing": "Narzędzia rysowania"
+        "drawing": "Narzędzia rysowania",
+        "trading": "Handel"
       },
       "commands": {
         "workspaceTree": "Pokaż/ukryj drzewo obszarów roboczych",
         "workspaceMenu": "Menu obszarów roboczych",
-        "chartCancel": "Anuluj narzędzie / wyjdź z pełnego ekranu"
+        "chartCancel": "Anuluj narzędzie / wyjdź z pełnego ekranu",
+        "cancelOrders": "Anuluj oczekujące zlecenia",
+        "quickAmount1": "Szybka kwota 1",
+        "quickAmount2": "Szybka kwota 2",
+        "quickAmount3": "Szybka kwota 3",
+        "quickAmount4": "Szybka kwota 4"
       }
     },
     "notifications": {
@@ -10253,5 +10259,31 @@
     "allowed": "Pozwolono",
     "hold": "Przytrzymaj, aby pozwolić",
     "notGiven": "Nie pozwolono i nic nie zostało wysłane. Najpierw „Zanim zaczniesz handlować” i twoje hasło."
+  },
+  "orderKeys": {
+    "askTitle": "Składać zlecenia jednym klawiszem?",
+    "askText": "Jedno naciśnięcie wysyła to, co jest w panelu zlecenia, i nic już nie pyta o potwierdzenie. Na koncie rzeczywistym to prawdziwe pieniądze.",
+    "askLimits": "Twoje limity ryzyka nadal obowiązują. Klawisze zmienisz lub wyłączysz w Ustawieniach, w sekcji Klawiatura.",
+    "quickAmounts": "Szybkie kwoty",
+    "turnOn": "Włącz",
+    "onTitle": "Klawisze zleceń są włączone",
+    "onText": "Nic jeszcze nie wysłano. Od teraz jedno naciśnięcie to zlecenie.",
+    "settingsTitle": "Składaj zlecenia jednym klawiszem",
+    "settingsText": "Jedno naciśnięcie wysyła bez pytania to, co jest w panelu zlecenia na ekranie. Tylko na tym urządzeniu.",
+    "nothingSent": "Nic nie wysłano",
+    "noTicket": "Klawisze zleceń wymagają widocznego panelu zlecenia.",
+    "severalTickets": "Widać kilka paneli zlecenia. Kliknij ten, o który ci chodzi.",
+    "connectFirst": "Najpierw połącz konto dla {{venue}}.",
+    "pickAccount": "Najpierw wybierz konto w panelu zlecenia.",
+    "offline": "Pairlens nie jest teraz połączony z giełdą.",
+    "noAmount": "Najpierw wpisz ilość.",
+    "noPrice": "Najpierw wpisz cenę limitu.",
+    "notReady": "Panel zlecenia pokazuje, czego jeszcze brakuje.",
+    "cancelled_one": "Anulowano {{count}} oczekujące zlecenie",
+    "cancelled_few": "Anulowano {{count}} oczekujące zlecenia",
+    "cancelled_many": "Anulowano {{count}} oczekujących zleceń",
+    "cancelled_other": "Anulowano {{count}} oczekującego zlecenia",
+    "noneWaiting": "Nie ma tu oczekujących zleceń do anulowania",
+    "stopsStay": "Stop lossy i inne zlecenia z ceną aktywacji zostają."
   }
 }

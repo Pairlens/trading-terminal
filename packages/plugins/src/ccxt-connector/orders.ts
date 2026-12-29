@@ -162,6 +162,21 @@ export function normalizeCcxtOrder(
   }
 }
 
+/** The same, with what only the venue knows about its own orders. */
+export function readVenueOrder(
+  venue: Pick<CcxtVenueConfig, 'orderStands'>,
+  raw: CcxtOrderLike,
+  fallbackPair?: string,
+  symbolToPair?: (symbol: string) => string,
+): NormalizedOrderUpdate {
+  const order = normalizeCcxtOrder(raw, fallbackPair, symbolToPair)
+  const stands = venue.orderStands?.(raw)
+  if (stands === 'paired') return { ...order, pairedWithStop: true }
+  if (stands !== 'plain') return order
+  const { triggerOrder: _order, triggerPrice: _price, ...plain } = order
+  return plain
+}
+
 /** The spot symbol→pair mapping: settlement suffixes dropped. */
 function spotPairOf(symbol: string): string {
   return normalizePair(symbol.split(':')[0] ?? symbol)
@@ -645,7 +660,7 @@ export class CcxtTradingRuntime {
       const out: Array<NormalizedOrderUpdate> = []
       for (const raw of [...regular, ...triggers]) {
         if (this.opts.venue.ownsOrder?.(raw) === false) continue
-        const mapped = normalizeCcxtOrder(raw, pair)
+        const mapped = readVenueOrder(this.opts.venue, raw, pair)
         if (mapped.orderId && seen.has(mapped.orderId)) continue
         if (mapped.orderId) seen.add(mapped.orderId)
         out.push(mapped)
@@ -686,7 +701,7 @@ export class CcxtTradingRuntime {
       )
       return rows
         .filter((raw) => this.opts.venue.ownsOrder?.(raw) !== false)
-        .map((raw) => normalizeCcxtOrder(raw, pair))
+        .map((raw) => readVenueOrder(this.opts.venue, raw, pair))
     } catch (error) {
       this.warn('order-history', error, slot)
       return []

@@ -810,12 +810,18 @@
         "workspace": "ワークスペース",
         "chart": "チャート",
         "timeframe": "時間足",
-        "drawing": "描画ツール"
+        "drawing": "描画ツール",
+        "trading": "取引"
       },
       "commands": {
         "workspaceTree": "ワークスペースツリーの表示切り替え",
         "workspaceMenu": "ワークスペースメニュー",
-        "chartCancel": "ツールを解除 / 全画面を終了"
+        "chartCancel": "ツールを解除 / 全画面を終了",
+        "cancelOrders": "待機中の注文をキャンセル",
+        "quickAmount1": "クイック金額 1",
+        "quickAmount2": "クイック金額 2",
+        "quickAmount3": "クイック金額 3",
+        "quickAmount4": "クイック金額 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "許可しました",
     "hold": "長押しで許可",
     "notGiven": "許可されていないため、何も送信していません。先に「取引を始める前に」とパスワードが必要です。"
+  },
+  "orderKeys": {
+    "askTitle": "キーで注文しますか？",
+    "askText": "1回押すだけで、注文チケットの内容がそのまま送信され、確認は表示されません。ライブ口座では実際のお金が動きます。",
+    "askLimits": "リスク上限は引き続き適用されます。キーの変更やオフは、設定の「キーボード」でできます。",
+    "quickAmounts": "クイック金額",
+    "turnOn": "オンにする",
+    "onTitle": "注文キーをオンにしました",
+    "onText": "まだ何も送信されていません。これからは、1回押すと注文になります。",
+    "settingsTitle": "キーで注文する",
+    "settingsText": "1回押すと、画面の注文チケットの内容が確認なしで送信されます。このデバイスのみの設定です。",
+    "nothingSent": "何も送信されていません",
+    "noTicket": "注文キーを使うには、注文チケットが見えている必要があります。",
+    "severalTickets": "注文チケットが複数表示されています。使うものをクリックしてください。",
+    "connectFirst": "先に {{venue}} の口座を接続してください。",
+    "pickAccount": "先に注文チケットで口座を選んでください。",
+    "offline": "現在、Pairlens は取引所に接続されていません。",
+    "noAmount": "先に数量を入力してください。",
+    "noPrice": "先に指値を入力してください。",
+    "notReady": "足りない項目は注文チケットに表示されています。",
+    "cancelled_one": "待機中の注文を{{count}}件キャンセルしました",
+    "cancelled_other": "待機中の注文を{{count}}件キャンセルしました",
+    "noneWaiting": "ここにはキャンセルする待機中の注文がありません",
+    "stopsStay": "損切りなど、トリガー価格のある注文は残ります。"
   }
 }

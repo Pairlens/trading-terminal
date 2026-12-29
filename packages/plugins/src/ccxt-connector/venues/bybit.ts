@@ -43,6 +43,7 @@ import { pageEndMs } from '@pairlens/market-engine/candle-paging'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { ordersOfKind } from '../shared-key'
+import { bybitOrderStands } from '../order-stands'
 import {
   BYBIT_DEFAULT_BOOK_DEPTH,
   applyBybitCcxtUrls,
@@ -136,6 +137,7 @@ export const bybitCcxtVenue: CcxtVenueConfig = {
   // order", and a market order does not.
   exitsOnOrder: 'limit',
   ownsOrder: ordersOfKind('category', 'spot'),
+  orderStands: bybitOrderStands,
   describeTradingError: (message) =>
     message.includes('requires the price argument for market buy')
       ? 'This ByBit account sizes market buys in the quote asset: enter an amount of money, use a limit order, or upgrade to a unified trading account'

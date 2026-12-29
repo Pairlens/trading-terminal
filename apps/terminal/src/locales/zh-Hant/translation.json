@@ -810,12 +810,18 @@
         "workspace": "工作區",
         "chart": "圖表",
         "timeframe": "週期",
-        "drawing": "繪圖工具"
+        "drawing": "繪圖工具",
+        "trading": "交易"
       },
       "commands": {
         "workspaceTree": "顯示/隱藏工作區樹狀圖",
         "workspaceMenu": "工作區選單",
-        "chartCancel": "取消工具 / 離開全螢幕"
+        "chartCancel": "取消工具 / 離開全螢幕",
+        "cancelOrders": "撤銷掛單",
+        "quickAmount1": "快捷金額 1",
+        "quickAmount2": "快捷金額 2",
+        "quickAmount3": "快捷金額 3",
+        "quickAmount4": "快捷金額 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "已允許",
     "hold": "長按以允許",
     "notGiven": "尚未允許，也沒有送出任何內容。請先完成「交易之前」並輸入你的密碼。"
+  },
+  "orderKeys": {
+    "askTitle": "用按鍵下單？",
+    "askText": "按一下就會送出下單面板上的內容，不會再次詢問。在真實帳戶裡，這是真實資金。",
+    "askLimits": "你的風險限額仍然有效。可在設定的「鍵盤」中更改按鍵或將其關閉。",
+    "quickAmounts": "快捷金額",
+    "turnOn": "開啟",
+    "onTitle": "下單按鍵已開啟",
+    "onText": "尚未送出任何內容。從現在起，按一下就是一筆訂單。",
+    "settingsTitle": "用按鍵下單",
+    "settingsText": "按一下即送出螢幕上下單面板的內容，不再詢問。僅限此裝置。",
+    "nothingSent": "沒有送出任何內容",
+    "noTicket": "下單按鍵需要一個可見的下單面板。",
+    "severalTickets": "目前顯示了多個下單面板。請點一下你要用的那個。",
+    "connectFirst": "請先連接 {{venue}} 帳戶。",
+    "pickAccount": "請先在下單面板上選擇帳戶。",
+    "offline": "Pairlens 目前未連線到交易所。",
+    "noAmount": "請先輸入數量。",
+    "noPrice": "請先輸入限價。",
+    "notReady": "下單面板上寫明了還缺什麼。",
+    "cancelled_one": "已撤銷 {{count}} 筆掛單",
+    "cancelled_other": "已撤銷 {{count}} 筆掛單",
+    "noneWaiting": "這裡沒有可撤銷的掛單",
+    "stopsStay": "停損和其他帶觸發價的訂單會保留。"
   }
 }

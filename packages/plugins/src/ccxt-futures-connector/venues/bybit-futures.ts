@@ -50,6 +50,7 @@ import {
   resolveBybitRegion,
 } from '../../ccxt-connector/venues/bybit-regions'
 import { ordersOfKind } from '../../ccxt-connector/shared-key'
+import { bybitOrderStands } from '../../ccxt-connector/order-stands'
 import { createCexFuturesConnectorManifest } from '../manifest'
 import { createCcxtFuturesConnectorPlugin } from '../index'
 import type { CcxtExchangeCtor } from '../../ccxt-connector/types'
@@ -157,6 +158,7 @@ export const bybitFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   // more and have exits of its own.
   exitOrderParams: { tpslMode: 'Partial' },
   ownsOrder: ordersOfKind('category', 'linear'),
+  orderStands: bybitOrderStands,
   // ccxt's linear enum is [1, 50, 200, 1000]; the venue's own channels are
   // 1/50/200/500. 200 is in both and matches the spot venue's tuning.
   orderbookDepth: 200,

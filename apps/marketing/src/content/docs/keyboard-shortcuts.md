@@ -1,12 +1,12 @@
 ---
 title: Keyboard shortcuts
 searchTitle: Keyboard shortcuts for trading
-description: Every shortcut in the terminal, on macOS, Windows and Linux, plus the two alternative keymaps and how to rebind anything you do not like.
+description: Every shortcut in the terminal, the keys that place and cancel orders included, on macOS, Windows and Linux, plus two more keymaps and how to rebind any of it.
 group: reference
 order: 3
 eyebrow: Reference
 updated: 29 DEC 2026
-readTime: 3 min read
+readTime: 4 min read
 ---
 
 macOS uses <kbd>⌘</kbd> and <kbd>⌥</kbd>. Windows and Linux use
@@ -51,6 +51,37 @@ and Firefox spend on their own Downloads panel before the page ever sees it.
 | <kbd>⌥9</kbd> | Workspace Store         |
 | <kbd>⌥0</kbd> | Research                |
 | <kbd>⌥B</kbd> | Bots                    |
+
+## Orders
+
+These work on the [order ticket](/docs/place-an-order) on screen.
+
+| Chord                                                   | Action                                                   |
+| ------------------------------------------------------- | -------------------------------------------------------- |
+| <kbd>⇧B</kbd>                                           | Buy what the ticket says                                 |
+| <kbd>⇧S</kbd>                                           | Sell what the ticket says                                |
+| <kbd>⇧X</kbd>                                           | Cancel the waiting orders of this pair and account       |
+| <kbd>⇧1</kbd> <kbd>⇧2</kbd> <kbd>⇧3</kbd> <kbd>⇧4</kbd> | Pick one of the quick amounts, or share of what you hold |
+
+They are off at first. The first press sends nothing: it asks whether you want
+them. Say yes once and this device remembers. From then on **one press is an
+order**, without a second question, so a live account sends real money. Switch
+them off again in **Settings → Keyboard**, under **Place orders with a key**.
+
+- **The amount is the one in the ticket.** So are the order type, the limit price,
+  the leverage and the exits. It stays there after the order, for the next one.
+- **Your checks stay.** [Risk guardrails](/docs/risk-guardrails) can still block the
+  order, and a [locked terminal](/docs/settings#terminal-lock) still asks for your
+  password.
+- **You have to see the ticket.** Behind a tab or scrolled away, nothing is sent and
+  a message says why. While a dialog is open the keys do nothing. With two tickets on screen, the one you
+  clicked last has the keys, and it shows them on Buy and Sell.
+- **⇧X leaves your stop losses.** It cancels limit orders only. Anything with a
+  trigger price stays, and so does a take profit that goes together with a stop.
+- **Holding a key down is one order.**
+
+The [NFT](/docs/nft-trading) ticket has no order keys, nor has the basket ticket or a
+phone. The desktop app has them from the version after 0.15.
 
 ## Workspace
 
@@ -152,3 +183,7 @@ while your cursor is over the order book.
 
 They are suppressed while you are typing in a field, and while a dialog or menu
 outside the chart is open, so pressing "1" in a search box types a 1.
+
+The order keys make one exception. They work while the cursor is in the amount or the
+price of the ticket, which take digits and no letters, so you can type 500 and press
+<kbd>⇧B</kbd>.

@@ -810,12 +810,18 @@
         "workspace": "Ruang kerja",
         "chart": "Grafik",
         "timeframe": "Rentang waktu",
-        "drawing": "Alat gambar"
+        "drawing": "Alat gambar",
+        "trading": "Trading"
       },
       "commands": {
         "workspaceTree": "Tampilkan/sembunyikan pohon ruang kerja",
         "workspaceMenu": "Menu ruang kerja",
-        "chartCancel": "Batalkan alat / keluar dari layar penuh"
+        "chartCancel": "Batalkan alat / keluar dari layar penuh",
+        "cancelOrders": "Batalkan order tertunda",
+        "quickAmount1": "Jumlah cepat 1",
+        "quickAmount2": "Jumlah cepat 2",
+        "quickAmount3": "Jumlah cepat 3",
+        "quickAmount4": "Jumlah cepat 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "Diizinkan",
     "hold": "Tahan untuk mengizinkan",
     "notGiven": "Tidak diizinkan, dan tidak ada yang dikirim. “Sebelum Anda trading” dan kata sandi Anda lebih dulu."
+  },
+  "orderKeys": {
+    "askTitle": "Pasang order dengan satu tombol?",
+    "askText": "Satu tekanan mengirim apa yang tertulis di tiket, dan tidak ada yang bertanya lagi. Di akun live, itu uang sungguhan.",
+    "askLimits": "Batas risiko Anda tetap berlaku. Ubah tombolnya atau matikan di Pengaturan, Papan ketik.",
+    "quickAmounts": "Jumlah cepat",
+    "turnOn": "Nyalakan",
+    "onTitle": "Tombol order sudah menyala",
+    "onText": "Belum ada yang dikirim. Mulai sekarang, satu tekanan adalah satu order.",
+    "settingsTitle": "Pasang order dengan satu tombol",
+    "settingsText": "Satu tekanan mengirim isi tiket di layar tanpa bertanya. Hanya di perangkat ini.",
+    "nothingSent": "Tidak ada yang dikirim",
+    "noTicket": "Tombol order memerlukan tiket yang terlihat.",
+    "severalTickets": "Ada beberapa tiket yang terlihat. Klik yang Anda maksud.",
+    "connectFirst": "Hubungkan akun {{venue}} terlebih dahulu.",
+    "pickAccount": "Pilih akun di tiket terlebih dahulu.",
+    "offline": "Pairlens sedang tidak terhubung ke bursa.",
+    "noAmount": "Ketik jumlahnya terlebih dahulu.",
+    "noPrice": "Ketik harga limit terlebih dahulu.",
+    "notReady": "Tiket menunjukkan apa yang masih kurang.",
+    "cancelled_one": "{{count}} order tertunda dibatalkan",
+    "cancelled_other": "{{count}} order tertunda dibatalkan",
+    "noneWaiting": "Tidak ada order tertunda untuk dibatalkan di sini",
+    "stopsStay": "Stop loss dan order lain dengan harga pemicu tetap ada."
   }
 }

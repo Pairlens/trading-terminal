@@ -346,6 +346,12 @@ export const SETTINGS_SEARCH_INDEX: ReadonlyArray<SettingsSearchEntry> = [
     descriptionKey: 'settings.keyboard.presetDescription',
     keywords: ['preset', 'shortcuts', 'defaults'],
   },
+  {
+    section: 'keyboard',
+    titleKey: 'orderKeys.settingsTitle',
+    descriptionKey: 'orderKeys.settingsText',
+    keywords: ['order', 'hotkeys', 'keys', 'buy', 'sell', 'cancel', 'trade'],
+  },
   // Notifications
   {
     section: 'notifications',

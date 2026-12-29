@@ -58,6 +58,7 @@ import {
   resolveOkxTradingCountry,
 } from '../../ccxt-connector/venues/okx-regions'
 import { ordersOfKind, patchOkxOrders } from '../../ccxt-connector/shared-key'
+import { okxOrderStands } from '../../ccxt-connector/order-stands'
 import type { CcxtExchangeCtor } from '../../ccxt-connector/types'
 import type {
   CcxtFuturesExchangeLike,
@@ -172,6 +173,7 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   },
   exitsOnOrder: true,
   ownsOrder: ordersOfKind('instType', 'SWAP'),
+  orderStands: okxOrderStands,
   timeframeOverrides: { '3d': '3D' },
   // `books` (400 levels, checksum-validated), as on spot. NOT 50:
   // `books50-l2-tbt` needs VIP4 and an authenticated socket.

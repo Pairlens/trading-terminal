@@ -28,7 +28,7 @@ export const TRADOOR: Comparison = {
     them: [
       'You read footprint charts, volume delta or market profile',
       'You trade on candles of a few seconds',
-      'You place orders with hotkeys, chasers and TWAPs',
+      'You place orders with chasers, TWAPs and typed commands',
       'You want charts of Hyperliquid',
     ],
   },
@@ -243,8 +243,8 @@ export const TRADOOR: Comparison = {
         text: 'See what was bought and sold at each price inside a candle, the volume delta, and where a day spent its time. Candles start at one second. In Pairlens they start at one minute, and there are no footprints.',
       },
       {
-        name: 'Orders from the keyboard',
-        text: 'Type “close btc 50%”, or put an order on a key. Chasers, TWAPs, ladders and baskets are ready on its ticket. In Pairlens you write to the assistant, or draw a plan once and run it with one press.',
+        name: 'Orders as commands',
+        text: 'Type “close btc 50%”, or put an order with its own amount on a key. Chasers, TWAPs, ladders and baskets are ready on its ticket. In Pairlens a key sends what the ticket says.',
       },
       {
         name: 'Alerts with the tab closed',
@@ -273,7 +273,7 @@ export const TRADOOR: Comparison = {
       },
       {
         name: 'One search for everything',
-        text: 'Press ⌘K and type: a coin on any exchange, a page, a panel, an indicator, a theme. Another 54 actions can have a key of their own.',
+        text: 'Press ⌘K and type: a coin on any exchange, a page, a panel, an indicator, a theme. Another 61 actions can have a key of their own.',
       },
     ],
     film: {

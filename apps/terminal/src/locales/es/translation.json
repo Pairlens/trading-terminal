@@ -810,12 +810,18 @@
         "workspace": "Espacio de trabajo",
         "chart": "Gráfico",
         "timeframe": "Temporalidades",
-        "drawing": "Herramientas de dibujo"
+        "drawing": "Herramientas de dibujo",
+        "trading": "Trading"
       },
       "commands": {
         "workspaceTree": "Mostrar u ocultar el árbol de espacios",
         "workspaceMenu": "Menú de espacios de trabajo",
-        "chartCancel": "Cancelar herramienta / salir de pantalla completa"
+        "chartCancel": "Cancelar herramienta / salir de pantalla completa",
+        "cancelOrders": "Cancelar órdenes pendientes",
+        "quickAmount1": "Cantidad rápida 1",
+        "quickAmount2": "Cantidad rápida 2",
+        "quickAmount3": "Cantidad rápida 3",
+        "quickAmount4": "Cantidad rápida 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "Permitido",
     "hold": "Mantén pulsado para permitirlo",
     "notGiven": "No está permitido y no se ha enviado nada. Primero van «Antes de operar» y tu contraseña."
+  },
+  "orderKeys": {
+    "askTitle": "¿Enviar órdenes con una tecla?",
+    "askText": "Con pulsar una vez sale la orden tal como está en el ticket, y nada vuelve a preguntarte. En una cuenta real, es dinero real.",
+    "askLimits": "Tus límites de riesgo siguen contando. Cambia las teclas o apágalas en Configuración, Teclado.",
+    "quickAmounts": "Cantidades rápidas",
+    "turnOn": "Encender",
+    "onTitle": "Las teclas de órdenes están encendidas",
+    "onText": "Todavía no se envió nada. A partir de ahora, pulsar una vez es una orden.",
+    "settingsTitle": "Enviar órdenes con una tecla",
+    "settingsText": "Con pulsar una vez sale la orden tal como está en pantalla, sin preguntar. Solo en este dispositivo.",
+    "nothingSent": "No se ha enviado nada",
+    "noTicket": "Las teclas de órdenes necesitan un ticket a la vista.",
+    "severalTickets": "Hay varios tickets a la vista. Haz clic en el que quieras usar.",
+    "connectFirst": "Primero conecta una cuenta de {{venue}}.",
+    "pickAccount": "Primero elige una cuenta en el ticket.",
+    "offline": "Pairlens no está conectado al exchange en este momento.",
+    "noAmount": "Primero escribe una cantidad.",
+    "noPrice": "Primero escribe un precio límite.",
+    "notReady": "El ticket dice qué falta.",
+    "cancelled_one": "{{count}} orden pendiente cancelada",
+    "cancelled_other": "{{count}} órdenes pendientes canceladas",
+    "noneWaiting": "No hay órdenes pendientes que cancelar aquí",
+    "stopsStay": "Los stop loss y las demás órdenes con precio de activación se quedan."
   }
 }

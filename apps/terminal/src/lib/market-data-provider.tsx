@@ -434,6 +434,7 @@ function recordOrderEvent(
     account,
     ...(order.triggerOrder ? { triggerOrder: true } : {}),
     ...(order.triggerPrice ? { triggerPrice: order.triggerPrice } : {}),
+    ...(order.pairedWithStop ? { pairedWithStop: true } : {}),
   })
 }
 

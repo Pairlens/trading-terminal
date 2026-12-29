@@ -318,6 +318,11 @@ export type NormalizedOrderUpdate = {
   /** Trigger price of a trigger order (display; price may be empty for
    * market-execution triggers). */
   triggerPrice?: string
+  /**
+   * A take profit that waits as a limit order and is one half of a pair with
+   * a stop loss (Binance): cancelling it cancels the stop loss too.
+   */
+  pairedWithStop?: boolean
 }
 
 /**

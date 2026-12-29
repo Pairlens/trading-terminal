@@ -28,14 +28,14 @@ export type OrderButtonMotionOptions = {
   /** How long a hold runs before the order leaves. */
   holdMs: number
   disabled: boolean
-  /** The gesture is complete: send the order now. */
-  onFull: () => void
+  /** The gesture is complete, or a key asked: send the order now. */
+  onFull: (byKey: boolean) => void
   /** The hand is on the button, or has left it. */
   onHold: (holding: boolean) => void
   /** Clicked where a hold is needed. The button is saying so itself. */
   onTip: (showing: boolean) => void
   /** The finish has played; whatever comes next can take the button's place. */
-  onDone: () => void
+  onDone: (byKey: boolean) => void
 }
 
 export type OrderButtonMotion = {
@@ -43,6 +43,13 @@ export type OrderButtonMotion = {
   /** The venue's answer, or our own guard's. */
   settle: (outcome: 'placed' | 'refused') => void
   reset: () => void
+  /** Whether a key may send: nobody's hand is on it and no order is out. */
+  free: () => boolean
+  /**
+   * A key pressed anywhere sends. There is no hold to wait for: whoever has
+   * these keys said once that a press is enough.
+   */
+  press: () => boolean
 }
 
 /** Shorter than this and it was a click, not a hold that changed its mind. */
@@ -68,6 +75,9 @@ export function createOrderButtonMotion(
   let startedAt = 0
   let lastFrame = 0
   let sentAt = 0
+  /** Whether a key sent the order that is out, and whether the venue took it. */
+  let byKey = false
+  let taken = false
   /** Drag: where it began, where it wants to be, how far it ever went. */
   let dragFrom = 0
   let dragGoal = 0
@@ -254,8 +264,10 @@ export function createOrderButtonMotion(
     run()
   }
 
-  const send = () => {
+  const send = (key = false) => {
     if (!el || mode === 'sent') return
+    byKey = key
+    taken = false
     fill = 1
     speed = 0
     mode = 'sent'
@@ -265,7 +277,7 @@ export function createOrderButtonMotion(
     setTouched(false)
     release()
     options().onHold(false)
-    options().onFull()
+    options().onFull(byKey)
     vibrate([14, 50, 28])
     finish()
   }
@@ -375,10 +387,11 @@ export function createOrderButtonMotion(
       })
       return
     }
+    taken = true
     const checkIn = prefersReducedMotion() ? 0 : Math.max(0, 170 - since)
     later(checkIn, drawCheck)
     later(checkIn + (prefersReducedMotion() ? 500 : 650), () =>
-      options().onDone(),
+      options().onDone(byKey),
     )
   }
 
@@ -450,7 +463,7 @@ export function createOrderButtonMotion(
     }
   }
 
-  const press = () => {
+  const hold = () => {
     if (mode === 'tip') endTip()
     measure()
     mode = 'hold'
@@ -480,7 +493,7 @@ export function createOrderButtonMotion(
       window.addEventListener('pointermove', onDrag)
       run()
     } else {
-      press()
+      hold()
       window.addEventListener('pointermove', onStray)
     }
     window.addEventListener('pointerup', onUp)
@@ -494,7 +507,7 @@ export function createOrderButtonMotion(
     if (gesture === 'click') return
     event.preventDefault()
     if (disabled || event.repeat || mode === 'sent' || mode === 'hold') return
-    press()
+    hold()
   }
 
   const onKeyUp = (event: KeyboardEvent) => {
@@ -545,9 +558,28 @@ export function createOrderButtonMotion(
     node.addEventListener('contextmenu', noMenu)
   }
 
+  // The finish of a keyed order is only a picture of what is already done, so
+  // the next key does not wait for it. After a press by hand the ticket clears
+  // itself when the finish ends, and a key in between would send that amount
+  // twice.
+  const free = () =>
+    el !== null &&
+    mode !== 'hold' &&
+    mode !== 'drag' &&
+    (mode !== 'sent' || (byKey && taken))
+
   const api: OrderButtonMotion = {
     attach,
     settle,
+    free,
+    press: () => {
+      if (!free()) return false
+      if (mode === 'tip') endTip()
+      api.reset()
+      measure()
+      send(true)
+      return true
+    },
     reset: () => {
       cancelAnimationFrame(frame)
       clearTimers()

@@ -45,6 +45,7 @@
 import { pageEndMs } from '@pairlens/market-engine/candle-paging'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
+import { binanceOrderStands } from '../order-stands'
 import type {
   CcxtBracket,
   CcxtExchangeCtor,
@@ -240,6 +241,7 @@ export const binanceCcxtVenue: CcxtVenueConfig = {
   historyPageParams: (endTs) => ({ until: pageEndMs(endTs) }),
   livenessTimeoutMs: 120_000,
   placeBracket: placeOco,
+  orderStands: binanceOrderStands,
   applyUrls: (exchange, country) => {
     const us = country.toUpperCase() === 'US'
     const restHost = us ? 'https://api.binance.us' : 'https://api.binance.com'

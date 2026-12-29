@@ -238,6 +238,44 @@ test('a live futures order, and the one that closes it', async ({
   expect(okx.leverage).toHaveLength(1)
 })
 
+// The first press only asks. After that a press is an order: what the ticket
+// says, on the side of the key.
+test('orders from the keyboard', async ({ page, context }) => {
+  const okx = await fakeOkx(context)
+  await page.goto('/spot/okx/BTC-USDT')
+  await connect(page, 'Paper')
+  await expect.poll(okx.listening).toBe(true)
+  const amount = page.getByLabel('Amount', { exact: true })
+  await amount.fill('600')
+  await amount.press('Shift+B')
+  const question = page.getByRole('dialog')
+  await expect(question).toContainText('Place orders with a key?')
+  // Behind the question a key is nothing.
+  await page.keyboard.press('Shift+S')
+  await question.getByRole('button', { name: 'Turn on' }).click()
+  await expect(question).toBeHidden()
+  expect(okx.orders).toHaveLength(0)
+
+  await page.keyboard.press('Shift+B')
+  await expect.poll(() => okx.orders).toHaveLength(1)
+  expect(okx.orders[0]).toMatchObject({
+    paper: true,
+    body: { side: 'buy', ordType: 'market', sz: '600' },
+  })
+
+  // The amount stays, so the next key can follow. This one waits at a price.
+  await expect(amount).toHaveValue('600')
+  await page.getByRole('button', { name: 'Limit', exact: true }).click()
+  await page.getByLabel('Limit price').fill('50000')
+  await page.keyboard.press('Shift+B')
+  await expect.poll(() => okx.orders).toHaveLength(2)
+  expect(okx.orders[1]?.body).toMatchObject({ ordType: 'limit', px: '50000' })
+
+  await page.keyboard.press('Shift+X')
+  await expect.poll(() => okx.orders).toHaveLength(3)
+  expect(okx.orders[2]).toMatchObject({ paper: true, body: { ordId: '2' } })
+})
+
 test.describe('on a phone', () => {
   // An iPhone with the bars of its browser.
   test.use({

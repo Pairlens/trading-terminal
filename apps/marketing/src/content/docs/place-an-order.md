@@ -89,6 +89,12 @@ If the hold is in your way, switch it to a single click in **Settings → Risk
 management**. The line under the button always says which is in force. Your risk
 limits apply identically either way.
 
+**Or press a key.** <kbd>⇧B</kbd> buys and <kbd>⇧S</kbd> sells what the ticket says,
+<kbd>⇧1</kbd> to <kbd>⇧4</kbd> pick a quick amount, and <kbd>⇧X</kbd> cancels the
+limit orders that wait on this pair. The first press only asks whether you want
+that. After your yes, one press is an order. See
+[order keys](/docs/keyboard-shortcuts#orders).
+
 **The receipt.** Once the order is sent, the ticket turns into its receipt: what
 you bought or sold, the price, the venue's fee once it reports the fill, and what
 is left of your balance. **New order** brings the empty ticket back.

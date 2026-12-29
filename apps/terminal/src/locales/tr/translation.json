@@ -810,12 +810,18 @@
         "workspace": "Çalışma alanı",
         "chart": "Grafik",
         "timeframe": "Zaman aralıkları",
-        "drawing": "Çizim araçları"
+        "drawing": "Çizim araçları",
+        "trading": "İşlem"
       },
       "commands": {
         "workspaceTree": "Çalışma alanı ağacını aç/kapat",
         "workspaceMenu": "Çalışma alanı menüsü",
-        "chartCancel": "Aracı iptal et / tam ekrandan çık"
+        "chartCancel": "Aracı iptal et / tam ekrandan çık",
+        "cancelOrders": "Bekleyen emirleri iptal et",
+        "quickAmount1": "Hızlı tutar 1",
+        "quickAmount2": "Hızlı tutar 2",
+        "quickAmount3": "Hızlı tutar 3",
+        "quickAmount4": "Hızlı tutar 4"
       }
     },
     "notifications": {
@@ -9921,5 +9927,29 @@
     "allowed": "İzin verildi",
     "hold": "İzin vermek için basılı tut",
     "notGiven": "İzin verilmedi ve hiçbir şey gönderilmedi. Önce “İşlem yapmadan önce” ve parolan gelir."
+  },
+  "orderKeys": {
+    "askTitle": "Emirleri tek tuşla verelim mi?",
+    "askText": "Bir basış, işlem panelinde ne yazıyorsa onu gönderir ve bir daha onay istenmez. Gerçek hesapta bu gerçek paradır.",
+    "askLimits": "Risk sınırların yine geçerli. Tuşları Ayarlar, Klavye bölümünden değiştirebilir veya kapatabilirsin.",
+    "quickAmounts": "Hızlı tutarlar",
+    "turnOn": "Aç",
+    "onTitle": "Emir tuşları açık",
+    "onText": "Henüz hiçbir şey gönderilmedi. Artık her basış bir emirdir.",
+    "settingsTitle": "Emirleri tek tuşla ver",
+    "settingsText": "Bir basış, ekrandaki işlem panelinde yazanı sormadan gönderir. Yalnızca bu cihazda.",
+    "nothingSent": "Hiçbir şey gönderilmedi",
+    "noTicket": "Emir tuşları için ekranda bir işlem paneli görünmeli.",
+    "severalTickets": "Ekranda birden fazla işlem paneli var. Kullanmak istediğine tıkla.",
+    "connectFirst": "Önce {{venue}} için bir hesap bağla.",
+    "pickAccount": "Önce işlem panelinde bir hesap seç.",
+    "offline": "Pairlens şu anda borsaya bağlı değil.",
+    "noAmount": "Önce bir miktar yaz.",
+    "noPrice": "Önce bir limit fiyatı yaz.",
+    "notReady": "İşlem paneli neyin eksik olduğunu gösteriyor.",
+    "cancelled_one": "{{count}} bekleyen emir iptal edildi",
+    "cancelled_other": "{{count}} bekleyen emir iptal edildi",
+    "noneWaiting": "Burada iptal edilecek bekleyen emir yok",
+    "stopsStay": "Zarar durdur ve tetikleme fiyatı olan diğer emirler kalır."
   }
 }

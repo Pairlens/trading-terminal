@@ -30,6 +30,7 @@ const {
   subscribeKeybindings,
 } = await import('../store')
 const { isApple } = await import('../chord')
+const { KEYMAPS } = await import('../commands')
 
 function keyEvent(
   code: string,
@@ -148,6 +149,19 @@ describe('keymap presets', () => {
 describe('conflicts', () => {
   it('finds nothing in the shipped defaults', () => {
     expect(listConflicts()).toEqual([])
+  })
+
+  // A key that sends an order may do nothing else, whichever set is picked.
+  it('leaves the order keys alone in every set of shortcuts', () => {
+    for (const { id } of KEYMAPS) {
+      setKeymap(id)
+      expect([
+        id,
+        listConflicts().filter(({ commandIds }) =>
+          commandIds.some((command) => command.startsWith('trade.')),
+        ),
+      ]).toEqual([id, []])
+    }
   })
 
   it('reports a chord bound to two commands', () => {

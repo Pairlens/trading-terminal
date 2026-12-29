@@ -12,6 +12,7 @@
 
 import type { CexCredentials, CexSlot } from '../cex-connector'
 import type { OrderTrigger } from './trigger-params'
+import type { OrderStands } from './order-stands'
 import type { WatchChannel } from './watch-driver'
 
 /** A ccxt unified OHLCV row: [ts, open, high, low, close, volume]. */
@@ -692,6 +693,8 @@ export type CcxtVenueConfig = {
    * reports every order to both. Absent: all of them do.
    */
   ownsOrder?: (raw: Record<string, unknown>) => boolean
+  /** What ccxt's reading of an order leaves out. See `order-stands.ts`. */
+  orderStands?: (raw: Record<string, unknown>) => OrderStands
   /**
    * REST poll cadence for the private state ccxt cannot stream on this venue
    * (Coinbase has no `watchBalance`). Default 15 s, and only while a private

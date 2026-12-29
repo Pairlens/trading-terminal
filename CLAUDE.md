@@ -245,6 +245,16 @@ missing or unknown field instead of guessing. The guesses are what went wrong in
 December 2026: a paper order without a mode was live, 1000 DOGE without a unit
 was 1000 contracts.
 
+**A key that sends an order presses the ticket's button** (`lib/orders/order-keys.ts`,
+heard in `components/terminal/order-keys/`). It never carries an order of its own: the
+side aside, what leaves is what the ticket on screen says, through the same
+`handleSubmit`. Off until somebody says yes once on this device (`order-keys`, never
+synced), silent in a field that would take the letter, and refused with a message when
+no ticket is in sight or several are. ⇧X cancels limit orders only
+(`waiting-orders.ts`): a connector marks what goes with a stop loss `pairedWithStop`,
+and `followSent` knows an order before the exchange tells of it. A new ticket joins
+with `useOrderTicket`.
+
 **Silence is not "nothing happened".** `lib/orders/account-orders.ts` follows one
 connected account from connect to disconnect: it asks for its orders, listens,
 and is told in band (`OrderFeedState` in `packages/market-engine/src/types.ts`)

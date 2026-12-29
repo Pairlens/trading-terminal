@@ -11,7 +11,13 @@
  * Three tones. Buy and sell are the two colours that mean money. Paper is
  * cream, the colour of everything that moves none.
  */
-import { useCallback, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@pairlens/ui'
@@ -19,12 +25,20 @@ import { Spinner } from '@pairlens/ui/components/ui/spinner'
 
 import { createOrderButtonMotion } from './order-button-motion'
 import type { OrderButtonMotionOptions } from './order-button-motion'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, Ref } from 'react'
 
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { tradeButtonInk } from '@/lib/trade-button-ink'
 
 export type OrderButtonTone = 'buy' | 'sell' | 'paper'
+
+/** For the keys that place an order. See `lib/orders/order-keys.ts`. */
+export type OrderButtonHandle = {
+  /** False while a hand is on the button or an order is on its way. */
+  free: () => boolean
+  /** Sends, unless the button is disabled or not free. Says whether it did. */
+  press: () => boolean
+}
 
 export type OrderButtonProps = {
   /** What it does, in the button: "Buy BTC". */
@@ -53,9 +67,10 @@ export type OrderButtonProps = {
    * was refused, by the venue or by one of our own guards: the button only
    * ever says "sent" about an order that was.
    */
-  onConfirm: () => Promise<boolean>
+  onConfirm: (byKey: boolean) => Promise<boolean>
   /** The finish has played after a placed order. Show the receipt now. */
-  onDone?: () => void
+  onDone?: (byKey: boolean) => void
+  ref?: Ref<OrderButtonHandle>
 }
 
 /** Letters the way a reader counts them, so an accent never jumps alone. */
@@ -87,6 +102,7 @@ export function OrderButton({
   className,
   onConfirm,
   onDone,
+  ref,
 }: OrderButtonProps) {
   const { t } = useTranslation()
   const [confirmMode] = useTradeConfirmMode()
@@ -114,21 +130,29 @@ export function OrderButton({
     disabled: disabled || sending,
     onHold: setHeld,
     onTip: setTipping,
-    onFull: () => {
+    onFull: (byKey) => {
       setSending(true)
-      void onConfirm()
+      void onConfirm(byKey)
         .catch(() => false)
         .then((placed) => {
           motion.settle(placed ? 'placed' : 'refused')
           if (!placed) setSending(false)
         })
     },
-    onDone: () => {
+    onDone: (byKey) => {
       setSending(false)
       motion.reset()
-      onDone?.()
+      onDone?.(byKey)
     },
   }
+  useImperativeHandle(
+    ref,
+    () => ({
+      free: motion.free,
+      press: () => !disabled && motion.press(),
+    }),
+    [motion, disabled],
+  )
 
   const attach = useCallback(
     (node: HTMLButtonElement | null) => motion.attach(node),

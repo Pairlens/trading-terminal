@@ -22,7 +22,7 @@
  *   than a silent reinterpretation of the number as money.
  * - **Symbols carry a settle leg.** Every pair↔symbol hop goes through
  *   `futures-symbols`, including the ORDER normalizer — the shared
- *   `normalizeCcxtOrder` takes the mapping as a parameter and its spot default
+ *   `readVenueOrder` takes the mapping as a parameter and its spot default
  *   strips `:SETTLE`, so a fill reported as `BTC-USDT` would land in the spot
  *   pair's position-ledger slot.
  * - **Leverage is account state.** It is a separate signed call, applied before
@@ -43,8 +43,8 @@ import {
   callOrThrow,
   noExits,
   normalizeCcxtBalances,
-  normalizeCcxtOrder,
   numberOf,
+  readVenueOrder,
   redactSecrets,
   stringOf,
   takesExits,
@@ -417,7 +417,12 @@ export class CcxtFuturesTradingRuntime {
       const out: Array<NormalizedOrderUpdate> = []
       for (const raw of [...regular, ...triggers]) {
         if (this.opts.venue.ownsOrder?.(raw) === false) continue
-        const mapped = normalizeCcxtOrder(raw, pair, fromFuturesSymbol)
+        const mapped = readVenueOrder(
+          this.opts.venue,
+          raw,
+          pair,
+          fromFuturesSymbol,
+        )
         if (mapped.orderId && seen.has(mapped.orderId)) continue
         if (mapped.orderId) seen.add(mapped.orderId)
         out.push(mapped)
@@ -454,7 +459,9 @@ export class CcxtFuturesTradingRuntime {
       )
       return rows
         .filter((raw) => this.opts.venue.ownsOrder?.(raw) !== false)
-        .map((raw) => normalizeCcxtOrder(raw, pair, fromFuturesSymbol))
+        .map((raw) =>
+          readVenueOrder(this.opts.venue, raw, pair, fromFuturesSymbol),
+        )
     } catch (error) {
       this.warn('order-history', error, slot)
       return []
