@@ -8,7 +8,7 @@
  * sits on a well. These pieces keep the four tickets (spot, perp, prediction,
  * swap) and the phone's drawing the same way.
  */
-import { Repeat2 } from 'lucide-react'
+import { Repeat2, X } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 
 import type { ReactNode, Ref } from 'react'
@@ -236,20 +236,32 @@ export function PriceWell({
   placeholder,
   unit,
   invalid = false,
+  drawn = false,
+  tone,
+  drop,
+  wellRef,
   onChange,
 }: {
   label: string
   value: string
   placeholder: string
-  unit: string
+  unit?: string
   invalid?: boolean
+  /** It came from a drawing on the chart, and nobody has changed it since. */
+  drawn?: boolean
+  tone?: 'up' | 'down'
+  /** For a price the order can do without. */
+  drop?: { label: string; onPress: () => void }
+  wellRef?: Ref<HTMLLabelElement>
   onChange: (value: string) => void
 }) {
   return (
     <label
+      ref={wellRef}
       className={cn(
         WELL,
         'flex h-11 cursor-text items-center gap-2 px-3 text-xs text-muted-foreground',
+        drawn && 'ring-[1.5px] ring-foreground ring-inset',
         invalid && 'ring-2 ring-destructive',
       )}
     >
@@ -266,10 +278,30 @@ export function PriceWell({
         onChange={(e) => onChange(e.target.value)}
         className={cn(
           BARE_NUMBER,
-          'h-full text-right text-[19px] tracking-[-0.03em] text-foreground',
+          'h-full text-right text-[19px] tracking-[-0.03em]',
+          tone === 'up'
+            ? 'text-up-text'
+            : tone === 'down'
+              ? 'text-down-text'
+              : 'text-foreground',
         )}
       />
-      <span className="max-w-[30%] shrink-0 truncate">{unit}</span>
+      {unit && <span className="max-w-[30%] shrink-0 truncate">{unit}</span>}
+      {drop && (
+        <button
+          type="button"
+          aria-label={drop.label}
+          title={drop.label}
+          // Inside the label, so the press must not land on the field too.
+          onClick={(event) => {
+            event.preventDefault()
+            drop.onPress()
+          }}
+          className="-mr-1.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-pick hover:bg-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
     </label>
   )
 }
@@ -290,8 +322,8 @@ export function TicketRow({
       <dd
         className={cn(
           'shrink-0 font-mono font-medium tabular-nums',
-          tone === 'up' && 'text-up',
-          tone === 'down' && 'text-down',
+          tone === 'up' && 'text-up-text',
+          tone === 'down' && 'text-down-text',
         )}
       >
         {children}
@@ -353,6 +385,28 @@ export function StoppedSlip({
   onSettings: () => void
 }) {
   return (
+    <Slip title={title} body={body}>
+      {lowerLabel && onLower && (
+        <SlipButton onClick={onLower}>{lowerLabel}</SlipButton>
+      )}
+      <SlipButton quiet={Boolean(lowerLabel)} onClick={onSettings}>
+        {settingsLabel}
+      </SlipButton>
+    </Slip>
+  )
+}
+
+/** Cream paper where the button would be: why it is not there, and what helps. */
+export function Slip({
+  title,
+  body,
+  children,
+}: {
+  title: string
+  body: string
+  children: ReactNode
+}) {
+  return (
     <div
       role="alert"
       className="rounded-[12px] bg-solid px-3.5 pt-3.5 pb-3 text-solid-foreground"
@@ -361,14 +415,7 @@ export function StoppedSlip({
         {title}
       </h3>
       <p className="mt-2 mb-3 text-[13px] leading-[1.4]">{body}</p>
-      <div className="flex flex-wrap gap-1.5">
-        {lowerLabel && onLower && (
-          <SlipButton onClick={onLower}>{lowerLabel}</SlipButton>
-        )}
-        <SlipButton quiet={Boolean(lowerLabel)} onClick={onSettings}>
-          {settingsLabel}
-        </SlipButton>
-      </div>
+      <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   )
 }

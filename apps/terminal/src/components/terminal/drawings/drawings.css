@@ -404,6 +404,11 @@
   margin: 0 4px;
   background: var(--key);
 }
+/* A rule stands between two groups: never at the start, never twice. */
+.draw-bar-rule:first-child,
+.draw-bar-rule + .draw-bar-rule {
+  display: none;
+}
 .draw-bar-name {
   padding: 0 4px 0 9px;
   color: var(--quiet);

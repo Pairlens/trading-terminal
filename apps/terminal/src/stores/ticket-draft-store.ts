@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * An order somebody worked out in another panel, on its way to the ticket.
+ * An order somebody worked out in another panel or drew on the chart, on its
+ * way to the ticket.
  *
  * It fills the fields and nothing else: whoever put it there still reads it in
  * the ticket, picks the account and presses the button, with every check on
@@ -10,18 +11,33 @@
  */
 import { create } from 'zustand'
 
+import type { TicketExits } from '@/lib/orders/ticket-exits'
 import { normalizePairKey } from '@/lib/pairs'
 
-export type TicketDraft = {
-  market: string
-  pairKey: string
+export type DraftAmount = {
   side: 'buy' | 'sell'
   /** How much, in the quote currency. */
   amount: number
   /** The same in the coin, for a ticket that counts coins or contracts. */
   units: number
+}
+
+/** Where on the page each price of a draft was, to come from there. */
+export type DraftOrigin = Record<
+  'price' | 'target' | 'stop',
+  { x: number; y: number } | null
+>
+
+export type TicketDraft = {
+  market: string
+  pairKey: string
+  side: 'buy' | 'sell'
+  /** Left out where only the prices are known: the ticket keeps its amount. */
+  size?: Pick<DraftAmount, 'amount' | 'units'>
   /** Null for "at the market price". */
   price: number | null
+  exits?: TicketExits
+  from?: DraftOrigin
   at: number
 }
 
@@ -35,7 +51,7 @@ const WAITS_FOR = 2 * 60_000
  * that is what leaves the account. A futures ticket counts contracts.
  */
 export function ticketFields(
-  { side, amount, units }: Pick<TicketDraft, 'side' | 'amount' | 'units'>,
+  { side, amount, units }: DraftAmount,
   contractSize: number | null,
 ): { size: string; unit?: 'base' | 'quote' } {
   if (contractSize !== null) return { size: floorTo(units / contractSize, 3) }

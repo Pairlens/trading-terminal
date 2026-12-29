@@ -54,6 +54,11 @@ export type MarketAdapterInfo = {
    */
   brackets?: boolean
   /**
+   * Takes a stop loss and a take profit along with the order that opens
+   * (`OrderParams.exits`): on every order, or only on a limit order.
+   */
+  exitsOnOrder?: boolean | 'limit'
+  /**
    * The venue's book cannot honour a `type: 'market'` order at all — every
    * order carries a price (Kalshi). The ticket hides the market/limit toggle
    * on the strength of it rather than letting the venue reject the submit.

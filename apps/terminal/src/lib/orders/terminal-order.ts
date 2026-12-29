@@ -14,6 +14,7 @@
  * `@pairlens/market-engine/order-request`).
  */
 import type {
+  OrderExits,
   OrderRequest,
   OrderSide,
   SwapExecution,
@@ -53,6 +54,13 @@ type Typed = {
 /** An amount as typed, and the side of the pair it was typed in. */
 type Amount = { amount: string; amountIn: 'base' | 'quote' }
 
+/**
+ * A stop loss and a take profit that go to the exchange with the order. Only
+ * for an order that opens, and only where the exchange takes them
+ * (`exitsWay` in `ticket-exits.ts`).
+ */
+type Protected = { exits?: OrderExits }
+
 const where = ({ market, pair, side, source }: Where) => ({
   market,
   pair,
@@ -86,13 +94,15 @@ const stopAt = (price: string | undefined) => ({
 export function exchangeOrder(
   order: Where &
     Typed &
-    Amount & { account: OrderAccount; extendedHours?: boolean },
+    Amount &
+    Protected & { account: OrderAccount; extendedHours?: boolean },
 ): TerminalOrder {
   const { type, limitPrice, stopPrice, account } = order
   const common = {
     ...where(order),
     credentialId: account.id,
     mode: account.mode,
+    ...(order.exits ? { exits: order.exits } : {}),
   }
   if (type === 'limit') {
     return {
@@ -127,7 +137,8 @@ export function exchangeOrder(
 /** A perpetual future. The size is a count of contracts. */
 export function perpOrder(
   order: Where &
-    Typed & {
+    Typed &
+    Protected & {
       account: OrderAccount
       contracts: string
       reduceOnly: boolean
@@ -149,6 +160,7 @@ export function perpOrder(
     tgtCcy: 'contracts',
     ...(type === 'stop' ? stopAt(stopPrice) : { type }),
     ...(type === 'limit' ? { price: limitPrice } : {}),
+    ...(order.exits ? { exits: order.exits } : {}),
     // An order that closes leaves the leverage of the position alone.
     ...(reduceOnly
       ? { reduceOnly: true }

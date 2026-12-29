@@ -86,6 +86,8 @@ export type CexFuturesManifestOptions = {
   requiresDesktop?: boolean
   /** Exchange-native trigger (TP/SL) orders via `OrderParams.trigger`. */
   triggerOrders?: boolean
+  /** Both along with the order that opens, via `OrderParams.exits`. */
+  exitsOnOrder?: boolean | 'limit'
   /**
    * The SPOT market id whose credential also unlocks this venue.
    *
@@ -135,6 +137,7 @@ export function createCexFuturesConnectorManifest(
       ...(opts.headerImage ? { headerImage: opts.headerImage } : {}),
       ...(opts.requiresDesktop ? { requiresDesktop: true } : {}),
       ...(opts.triggerOrders ? { triggerOrders: true } : {}),
+      ...(opts.exitsOnOrder ? { exitsOnOrder: opts.exitsOnOrder } : {}),
       ...(opts.credentialAlias
         ? { credentialAlias: opts.credentialAlias }
         : {}),

@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Pin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import type { CSSProperties } from 'react'
 import type {
   DrawingPlacing,
   DrawingToolType,

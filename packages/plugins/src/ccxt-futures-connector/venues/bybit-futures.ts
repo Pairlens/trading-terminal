@@ -95,6 +95,7 @@ export const BYBIT_FUTURES_ADAPTER_INFO: MarketAdapterInfo = {
   supportedTimeframes: [...BYBIT_FUTURES_TIMEFRAMES],
   iconUrl: ICON_URL,
   triggerOrders: true,
+  exitsOnOrder: true,
   maxLeverage: BYBIT_FUTURES_MAX_LEVERAGE,
 }
 
@@ -109,6 +110,7 @@ export const bybitFuturesMarketConnectorManifest: PluginManifest =
     timeframes: [...BYBIT_FUTURES_TIMEFRAMES],
     maxLeverage: BYBIT_FUTURES_MAX_LEVERAGE,
     triggerOrders: true,
+    exitsOnOrder: true,
     // One v5 key signs spot and derivatives alike; without the alias the user
     // would be asked to enter the same credential twice.
     credentialAlias: 'bybit',
@@ -150,6 +152,10 @@ export const bybitFuturesCcxtVenue: CcxtFuturesVenueConfig = {
       fetchMarkets: { types: ['linear'] },
     },
   },
+  exitsOnOrder: true,
+  // For what this order fills and not for the whole position, which may hold
+  // more and have exits of its own.
+  exitOrderParams: { tpslMode: 'Partial' },
   ownsOrder: ordersOfKind('category', 'linear'),
   // ccxt's linear enum is [1, 50, 200, 1000]; the venue's own channels are
   // 1/50/200/500. 200 is in both and matches the spot venue's tuning.

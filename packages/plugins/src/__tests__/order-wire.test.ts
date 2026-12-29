@@ -37,10 +37,34 @@ type VenueCase = {
   sell: Expected
   /** A stop loss and a take profit as one order, where the venue takes it. */
   bracket?: Record<string, unknown>
+  /**
+   * A buy at 60000 that brings both exits, as a limit and as a market order.
+   * Missing where the venue does not take them.
+   */
+  exits?: { limit: Record<string, unknown>; market: object | string }
 }
 
 const NEEDS_LIMIT = 'only accepts trigger orders with a limit price'
 const NO_TRIGGERS = 'does not support trigger (TP/SL) orders'
+const LIMIT_ONLY = 'only along with a limit order'
+
+/** Both close at market, which OKX writes as a price of -1. */
+const OKX_EXITS = {
+  attachAlgoOrds: [
+    {
+      slTriggerPx: '57000',
+      slOrdPx: '-1',
+      tpTriggerPx: '63000',
+      tpOrdPx: '-1',
+    },
+  ],
+}
+/** `Partial`: for what this order buys, not for the whole position. */
+const BYBIT_PERP_EXITS = {
+  stopLoss: '57000',
+  takeProfit: '63000',
+  tpslMode: 'Partial',
+}
 
 /** Gate takes no waiting order without an end. In seconds, thirty days. */
 const MONTH = 2_592_000
@@ -77,6 +101,10 @@ const CASES: Record<string, VenueCase> = {
       tpMarket: { ordType: 'conditional', tpTriggerPx: '63000', tpOrdPx: '-1' },
       tpLimit: { tpTriggerPx: '63000', tpOrdPx: '62900' },
     },
+    exits: {
+      limit: { ordType: 'limit', px: '60000', ...OKX_EXITS },
+      market: { ordType: 'market', ...OKX_EXITS },
+    },
   },
   bybit: {
     paper: host('api-testnet.bybit.com'),
@@ -85,6 +113,17 @@ const CASES: Record<string, VenueCase> = {
       slLimit: { triggerPrice: '57000', triggerDirection: 2, price: '56900' },
       tpMarket: { triggerPrice: '63000', triggerDirection: 1 },
       tpLimit: { triggerPrice: '63000', triggerDirection: 1, price: '62900' },
+    },
+    exits: {
+      limit: {
+        orderType: 'Limit',
+        price: '60000',
+        stopLoss: '57000',
+        slOrderType: 'Market',
+        takeProfit: '63000',
+        tpOrderType: 'Market',
+      },
+      market: LIMIT_ONLY,
     },
   },
   kucoin: {
@@ -265,6 +304,10 @@ const CASES: Record<string, VenueCase> = {
       tpMarket: { triggerPrice: '63000', triggerDirection: 1 },
       tpLimit: { triggerPrice: '63000', triggerDirection: 1 },
     },
+    exits: {
+      limit: { orderType: 'Limit', price: '60000', ...BYBIT_PERP_EXITS },
+      market: { orderType: 'Market', ...BYBIT_PERP_EXITS },
+    },
   },
   'okx-futures': {
     futures: true,
@@ -274,6 +317,10 @@ const CASES: Record<string, VenueCase> = {
       slLimit: { slTriggerPx: '57000', slOrdPx: '56900' },
       tpMarket: { ordType: 'conditional', tpTriggerPx: '63000', tpOrdPx: '-1' },
       tpLimit: { tpTriggerPx: '63000', tpOrdPx: '62900' },
+    },
+    exits: {
+      limit: { ordType: 'limit', px: '60000', ...OKX_EXITS },
+      market: { ordType: 'market', ...OKX_EXITS },
     },
   },
   'kucoin-futures': {
@@ -309,6 +356,12 @@ const EXITS: Record<Shape, Partial<OrderParams>> = {
 const BRACKET: Partial<OrderParams> = {
   type: 'market',
   bracket: { stopPrice: '57000', targetPrice: '63000' },
+}
+const WITH_EXITS: Partial<OrderParams> = {
+  side: 'buy',
+  type: 'limit',
+  price: '60000',
+  exits: { stopPrice: '57000', targetPrice: '63000' },
 }
 const PLAIN: Record<string, Partial<OrderParams>> = {
   'market sell': { type: 'market' },
@@ -561,11 +614,16 @@ describe('orders on the wire', () => {
   })
 
   for (const [name, one] of Object.entries(CASES)) {
-    const { futures = false, paper, sell, bracket } = one
+    const { futures = false, paper, sell, bracket, exits } = one
     describe(name, () => {
       it('marks every paper order, or sends none', async () => {
         const venue = await venueConfig(name)
-        const orders = { ...PLAIN, ...EXITS, ...(bracket ? { BRACKET } : {}) }
+        const orders = {
+          ...PLAIN,
+          ...EXITS,
+          ...(bracket ? { BRACKET } : {}),
+          ...(exits ? { WITH_EXITS } : {}),
+        }
         for (const [label, order] of Object.entries(orders)) {
           if (futures && order.tgtCcy) continue
           const { sent } = await placeOnWire(
@@ -595,6 +653,52 @@ describe('orders on the wire', () => {
         })
       }
 
+      it('sends the exits along with a buy, or says it cannot', async () => {
+        for (const type of ['limit', 'market'] as const) {
+          const { sent, result } = await placeOnWire(
+            await venueConfig(name),
+            {
+              mode: 'live',
+              ...WITH_EXITS,
+              type,
+              ...(type === 'market' ? { price: undefined } : {}),
+            },
+            { futures },
+          )
+          const expected = exits?.[type] ?? 'does not take a stop loss'
+          if (typeof expected === 'string') {
+            expect(sent).toEqual([])
+            expect(result.error).toContain(expected)
+            continue
+          }
+          expect(sent).toHaveLength(1)
+          expect(sent[0]?.via).toBe('rest')
+          expect(sent[0]?.body).toMatchObject(expected)
+        }
+      })
+
+      if (exits) {
+        it('sends one exit without the other', async () => {
+          for (const [one, other] of [
+            ['stopPrice', '63000'],
+            ['targetPrice', '57000'],
+          ] as const) {
+            const { sent } = await placeOnWire(
+              await venueConfig(name),
+              {
+                mode: 'live',
+                ...WITH_EXITS,
+                exits: { [one]: WITH_EXITS.exits?.[one] },
+              },
+              { futures },
+            )
+            const body = JSON.stringify(sent[0]?.body)
+            expect(body).toContain(String(WITH_EXITS.exits?.[one]))
+            expect(body).not.toContain(other)
+          }
+        })
+      }
+
       if (futures) return
       it('sends both exits as one order, or says it cannot', async () => {
         const { sent, result } = await placeOnWire(await venueConfig(name), {
@@ -618,10 +722,16 @@ describe('orders on the wire', () => {
     // that none is refused after the entry has filled.
     const said: Record<string, unknown> = {}
     const found: Record<string, unknown> = {}
-    for (const [name, { futures, sell, bracket }] of Object.entries(CASES)) {
+    for (const [name, one] of Object.entries(CASES)) {
+      const { futures, sell, bracket, exits } = one
       const needsLimit = sell.slMarket === NEEDS_LIMIT
-      if (needsLimit || bracket)
-        found[name] = { needsLimit, brackets: bracket !== undefined }
+      const along = exits
+        ? exits.market === LIMIT_ONLY
+          ? 'limit'
+          : true
+        : undefined
+      if (needsLimit || bracket || along)
+        found[name] = { needsLimit, brackets: bracket !== undefined, along }
       const dir = futures ? FUTURES_VENUES : SPOT_VENUES
       const module = (await import(join(dir, `${name}.ts`))) as Record<
         string,
@@ -633,7 +743,9 @@ describe('orders on the wire', () => {
       expect(manifest).toBeDefined()
       const needs = manifest?.metadata?.['triggerNeedsLimitPrice'] === true
       const brackets = manifest?.metadata?.['brackets'] === true
-      if (needs || brackets) said[name] = { needsLimit: needs, brackets }
+      const taken = manifest?.metadata?.['exitsOnOrder']
+      if (needs || brackets || taken)
+        said[name] = { needsLimit: needs, brackets, along: taken }
     }
     expect(said).toEqual(found)
   })

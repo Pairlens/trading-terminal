@@ -195,7 +195,12 @@ export function DrawingRail({
 
   return (
     <div className="draw-rail-place">
-      <div className="draw-rail">
+      <div
+        className="draw-rail"
+        role="toolbar"
+        aria-orientation="vertical"
+        aria-label={t('settings.keyboard.categories.drawing')}
+      >
         <RailButton
           label={t('chart.drawing.selectPan')}
           keys="Esc"

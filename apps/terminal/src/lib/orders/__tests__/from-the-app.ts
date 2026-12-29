@@ -17,6 +17,7 @@ import { READ_NOT_SENT } from '@pairlens/plugins/test-utils/order-wire'
 import type { OrderResult } from '@pairlens/market-engine/types'
 import type { PluginManager } from '@pairlens/plugin-system'
 import type { PluginManifest } from '@pairlens/plugin-system/types'
+import type { WorkflowDSL } from '@pairlens/workflow-engine/types'
 
 import type { TerminalOrder } from '../terminal-order'
 import type { TicketExecutorOptions } from '@/lib/workflows/ticket-executor'
@@ -156,28 +157,29 @@ export async function botBuys(
   return result.ok ? undefined : result.error
 }
 
-/** A ready-made plan, started from the ticket. */
+/** One of the plans that come with the app. */
+export const readyPlan = (id: string): WorkflowDSL => ({
+  version: 1,
+  id,
+  name: id,
+  createdAt: 0,
+  updatedAt: 0,
+  ...workflowTemplateGraph(WORKFLOW_TEMPLATES.find((one) => one.id === id)!),
+})
+
+/** A plan, started from the ticket. */
 export async function planBuys(
   place: Place,
   { market, pair, price, manifest }: Where & { manifest: PluginManifest },
   {
-    templateId,
+    workflow,
     amount,
     ...ticket
   }: Pick<TicketExecutorOptions, 'account' | 'perp'> & {
-    templateId: string
+    workflow: WorkflowDSL
     amount: { amount: string; tgtCcy: 'base_ccy' | 'quote_ccy' }
   },
 ): Promise<string | undefined> {
-  const template = WORKFLOW_TEMPLATES.find(({ id }) => id === templateId)!
-  const workflow = {
-    version: 1 as const,
-    id: templateId,
-    name: templateId,
-    createdAt: 0,
-    updatedAt: 0,
-    ...workflowTemplateGraph(template),
-  }
   // The ticket asks this before it starts one.
   const { metadata } = manifest
   const triggerOrders = metadata?.['triggerOrders'] === true

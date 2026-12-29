@@ -104,6 +104,7 @@ export const OKX_FUTURES_ADAPTER_INFO: MarketAdapterInfo = {
   supportedTimeframes: [...OKX_FUTURES_TIMEFRAMES],
   iconUrl: ICON_URL,
   triggerOrders: true,
+  exitsOnOrder: true,
   maxLeverage: OKX_FUTURES_MAX_LEVERAGE,
 }
 
@@ -118,6 +119,7 @@ export const okxFuturesMarketConnectorManifest: PluginManifest =
     timeframes: [...OKX_FUTURES_TIMEFRAMES],
     maxLeverage: OKX_FUTURES_MAX_LEVERAGE,
     triggerOrders: true,
+    exitsOnOrder: true,
     // One OKX key signs every instrument type on its home entity; without the
     // alias the user would be asked to enter the same credential twice.
     credentialAlias: 'okx',
@@ -168,6 +170,7 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
       fetchMarkets: { types: ['swap'] },
     },
   },
+  exitsOnOrder: true,
   ownsOrder: ordersOfKind('instType', 'SWAP'),
   timeframeOverrides: { '3d': '3D' },
   // `books` (400 levels, checksum-validated), as on spot. NOT 50:

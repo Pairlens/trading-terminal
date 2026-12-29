@@ -7,114 +7,12 @@
  */
 import { expect, test } from '@playwright/test'
 import { fakeOkx } from './fake-okx'
-import type { Page } from '@playwright/test'
+import { confirm, connect, readyToTrade } from './ready-to-trade'
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   test.setTimeout(60_000)
-  await context.routeWebSocket(/.*/, (socket) => socket.close())
-  await context.route(
-    (url) => url.origin !== baseURL,
-    (route) => route.abort(),
-  )
-  await context.route('/api/**', (route) => route.abort())
-  // The server only lets the page talk to itself. OKX is the one exception
-  // here, and it is answered by the test.
-  await context.route('**/*', async (route) => {
-    if (!route.request().isNavigationRequest()) return route.fallback()
-    const response = await route.fetch()
-    return route.fulfill({
-      response,
-      headers: {
-        ...response.headers(),
-        'content-security-policy':
-          "connect-src 'self' https://*.okx.com wss://*.okx.com:*",
-      },
-    })
-  })
-  // "Before you trade" is done. It has its own tests.
-  await page.addInitScript(() => {
-    const done = {
-      'pairlens:country': 'ES',
-      'pairlens:legal-acknowledged': JSON.stringify({
-        version: 1,
-        at: '2026-12-25T00:00:00.000Z',
-      }),
-      'pairlens:analytics-enabled': 'false',
-      'pairlens:section-tours-disabled': '1',
-      'pairlens:get-started-dismissed': '1',
-    }
-    for (const [key, value] of Object.entries(done)) {
-      localStorage.setItem(key, value)
-    }
-  })
+  await readyToTrade({ context, baseURL, page })
 })
-
-/**
- * Connects a first OKX account from the ticket, and presses the button that
- * goes back to it, or the one that shows the account.
- */
-async function connect(
-  page: Page,
-  mode: 'Paper' | 'Live',
-  then: 'Start trading' | 'See your accounts' = 'Start trading',
-) {
-  const pair = page.url()
-  const phone = page.viewportSize()!.width < 768
-  if (phone) {
-    await page
-      .getByRole('navigation', { name: 'Destinations' })
-      .getByRole('button', { name: 'Trade' })
-      .click()
-  }
-  // The top bar shows the same button until the chart is there, so a press
-  // before the ticket has come up lands where the button no longer is.
-  await expect(
-    page.getByText(/^Connect your OKX.* account to trade/),
-  ).toBeVisible()
-  // The chart's header has the same one, before the ticket's. On a wide screen
-  // it leads to the Accounts page, so there it is a link.
-  await page
-    .getByRole(phone ? 'button' : 'link', { name: 'Connect account' })
-    .last()
-    .click()
-
-  const dialog = page.getByRole('dialog').last()
-  await dialog.getByRole('button', { name: /^Password/ }).click()
-  await dialog.getByLabel('New password').fill('correct horse battery')
-  await dialog.getByLabel('Confirm password').fill('correct horse battery')
-  await dialog.getByRole('button', { name: 'Continue' }).click()
-  await dialog.getByRole('button', { name: 'Done' }).click()
-  await dialog.getByRole('button', { name: /^Yes, I have one/ }).click()
-  await dialog.getByRole('button', { name: new RegExp(`^${mode}`) }).click()
-  for (const field of ['API Key', 'API Secret', 'Passphrase']) {
-    await dialog.getByLabel(field).fill('smoke')
-  }
-  await dialog.getByRole('button', { name: 'Save API Key' }).click()
-  await dialog.getByRole('button', { name: then }).click()
-  await expect(dialog).toBeHidden()
-  // On a wide screen that happened on the Accounts page.
-  if (then === 'Start trading') await expect(page).toHaveURL(pair)
-}
-
-/** Every order is confirmed by holding the button, or by sliding it across. */
-async function confirm(page: Page, name: RegExp) {
-  const button = page.getByRole('button', { name })
-  await expect(button).toBeEnabled()
-  // The phone's tab bar covers what is below the fold.
-  await button.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-  // Waits until nothing is on top of it, such as the notice of an order before.
-  await button.hover()
-  if ((await button.getAttribute('data-gesture')) === 'slide') {
-    const { x, y, width, height } = (await button.boundingBox())!
-    await page.mouse.move(x + height / 2, y + height / 2)
-    await page.mouse.down()
-    await page.mouse.move(x + width, y + height / 2, { steps: 10 })
-  } else {
-    await page.mouse.down()
-    await page.waitForTimeout(1_000)
-  }
-  await page.mouse.up()
-}
 
 test('a paper order in dollars', async ({ page, context }) => {
   const okx = await fakeOkx(context)

@@ -39,8 +39,7 @@ export function WordsField({
   const { t } = useTranslation()
   const isNote = drawing.type === 'text' || drawing.type === 'callout'
   const [before] = useState(
-    () =>
-      (isNote ? !isNew && (drawing.content) : drawing.label) || '',
+    () => (isNote ? !isNew && drawing.content : drawing.label) || '',
   )
   const [words, setWords] = useState(before)
   const fieldRef = useRef<HTMLInputElement>(null)

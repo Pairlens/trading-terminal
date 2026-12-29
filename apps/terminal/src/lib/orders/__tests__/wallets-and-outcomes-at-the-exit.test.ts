@@ -46,6 +46,7 @@ import {
   openTheApp,
   placeWith,
   planBuys,
+  readyPlan,
   refusal,
 } from './from-the-app'
 import type { SentOrder } from '@pairlens/plugins/test-utils/fake-internet'
@@ -192,7 +193,7 @@ describe('alpaca', () => {
         manifest: alpacaMarketConnectorManifest,
       },
       {
-        templateId: 'bracket',
+        workflow: readyPlan('bracket'),
         amount: { amount: '3', tgtCcy: 'base_ccy' },
         account: account(mode),
       },
@@ -453,7 +454,7 @@ describe.each([
         place,
         { market, pair, price: FAKE_PRICE, manifest },
         {
-          templateId: 'ladder-entry',
+          workflow: readyPlan('ladder-entry'),
           amount: { amount: '6', tgtCcy: 'base_ccy' },
           account: { walletId: 'wallet', slippageBps: 50 },
         },

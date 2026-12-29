@@ -389,7 +389,12 @@ export function createCcxtFuturesConnectorPlugin(
     orders: {
       venue: venue.displayName,
       units: contractUnits,
-      options: ['trigger', 'reduceOnly', 'leverage'],
+      options: [
+        'trigger',
+        'reduceOnly',
+        'leverage',
+        ...(venue.exitsOnOrder ? (['exits'] as const) : []),
+      ],
     },
     placeOrder: (order, slot) => runtime.trading.placeOrder(order, slot),
   }

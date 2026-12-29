@@ -141,6 +141,8 @@ export type CcxtFuturesVenueConfig = CcxtVenueConfig & {
    * venue still owns the final refusal.
    */
   maxLeverage: number
+  /** What else an order that brings its exits has to say here. */
+  exitOrderParams?: Record<string, unknown>
   /**
    * For a venue that wants the margin mode on each order, read from the
    * account. When the answer carries `leverage`, that is where the venue takes

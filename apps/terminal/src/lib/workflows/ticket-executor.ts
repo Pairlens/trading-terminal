@@ -17,6 +17,7 @@ import type {
   WorkflowDSL,
 } from '@pairlens/workflow-engine/types'
 
+import type { TradeSource } from '@/lib/analytics-events'
 import type { OrderAccount, TerminalOrder } from '@/lib/orders/terminal-order'
 import { upsertOrderEvent } from '@/stores/order-events-store'
 
@@ -37,6 +38,8 @@ export type TicketExecutorOptions = {
         slippageBps: number
         swap?: SwapExecution
       }
+  /** For product metrics. A plan somebody built, unless said otherwise. */
+  source?: TradeSource
   /** Set on a perpetual: what the ticket's futures controls say. */
   perp?: { reduceOnly: boolean; leverage?: number }
   /**
@@ -124,6 +127,7 @@ export function createTicketExecutor({
   needsLimit = false,
   brackets = false,
   account,
+  source = 'workflow',
   perp,
   heldCoins,
   settleMs = 500,
@@ -134,7 +138,7 @@ export function createTicketExecutor({
     ...('walletId' in account
       ? { walletId: account.walletId, mode: 'live' as const }
       : { credentialId: account.id, mode: account.mode }),
-    analyticsSource: 'workflow' as const,
+    analyticsSource: source,
   }
   // How a swap is executed is a setting of a swap, and not of an order that
   // rests on-chain.

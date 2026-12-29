@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { createContext, useCallback, useContext, useMemo } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef } from 'react'
 
 import { LayoutContext, useLayout } from './context'
+import { findPane } from './moves'
 import { PANE_VIEW_SLOT } from './types'
 import {
   useOptionalWorkspaceVariables,
@@ -414,4 +415,22 @@ export function usePaneContext(): PaneContextValue {
   if (!ctx)
     throw new Error('usePaneContext must be used within a PaneContextProvider')
   return ctx
+}
+
+/** Puts this panel in front where it stands behind another tab. */
+export function useComeForward(): () => void {
+  const paneId = useContext(PaneContext)?.paneId
+  const board = useContext(LayoutContext)
+  const now = useRef(board)
+  now.current = board
+  return useCallback(() => {
+    if (!now.current || !paneId) return
+    const place = findPane(now.current.layout, paneId)
+    if (!place || place.cell.activeTabIndex === place.index) return
+    now.current.dispatch({
+      type: 'SET_ACTIVE_TAB',
+      cellId: place.cell.id,
+      tabIndex: place.index,
+    })
+  }, [paneId])
 }

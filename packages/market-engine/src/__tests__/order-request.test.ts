@@ -157,3 +157,54 @@ describe('a stop loss and a take profit in one order', () => {
     )
   })
 })
+
+describe('exits that go along with the order that opens', () => {
+  const exits = { stopPrice: '57000', targetPrice: 63000 }
+  const takes: Partial<OrderRules> = { options: ['trigger', 'exits'] }
+  const limit = { type: 'limit', price: '60000' }
+
+  it('come through, both or one of them', () => {
+    const both = { stopPrice: '57000', targetPrice: '63000' }
+    expect(read({ exits }, takes)).toMatchObject({ order: { exits: both } })
+    expect(read({ ...limit, exits }, takes)).toMatchObject({
+      order: { exits: both },
+    })
+    const one = read({ exits: { targetPrice: '63000' } }, takes)
+    expect(one).toMatchObject({ order: { exits: { targetPrice: '63000' } } })
+    expect(one).not.toHaveProperty('order.exits.stopPrice')
+  })
+
+  it('stand the other way up for a sell', () => {
+    const short = { stopPrice: '63000', targetPrice: '57000' }
+    const order = { ...limit, side: 'sell', exits: short }
+    expect(read(order, takes)).toMatchObject({ order: { exits: short } })
+  })
+
+  it('are refused rather than left out', () => {
+    const wrong: Array<[Record<string, unknown>, RegExp]> = [
+      [{ exits: null }, /cannot be read/],
+      [{ exits: {} }, /cannot be read/],
+      [{ exits: { stopPrice: '' } }, /cannot be read/],
+      [{ exits: { stopPrice: '57000', targetPrice: '0' } }, /cannot be read/],
+      [{ exits: { stopPrice: 63000, targetPrice: 57000 } }, /below its price/],
+      [{ ...limit, exits: { stopPrice: '60000' } }, /below its price/],
+      [{ ...limit, exits: { targetPrice: '59000' } }, /below its price/],
+      [{ ...limit, side: 'sell', exits }, /above its price/],
+      [
+        { exits, trigger: { triggerPrice: '57000', triggerType: 'sl' } },
+        /closes something/,
+      ],
+      [{ exits, reduceOnly: true }, /closes something/],
+    ]
+    for (const [change, why] of wrong) {
+      const answer = read(change, {
+        options: ['trigger', 'exits', 'reduceOnly'],
+      })
+      expect('refused' in answer && answer.refused.error).toMatch(why)
+    }
+    const elsewhere = read({ exits })
+    expect('refused' in elsewhere && elsewhere.refused.error).toMatch(
+      /cannot act on 'exits'/,
+    )
+  })
+})

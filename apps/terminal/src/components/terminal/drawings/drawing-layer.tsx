@@ -5,11 +5,12 @@
  * bar beside the drawing that is selected, and the field its words are typed
  * in. Only one of the three at a time.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { PlacingChip } from './placing-chip'
 import { StyleBar } from './style-bar'
 import { useDrawings } from './use-drawings'
+import { useFillTicket } from './use-fill-ticket'
 import { useLineBell } from './use-line-bell'
 import { WordsField } from './words-field'
 import type {
@@ -37,6 +38,8 @@ export function DrawingLayer({
   const { runCommand, updateDrawingStyleDefault } = useChartActions()
   const { drawings, selectedId } = useDrawings(chartRef, events)
   const bellOf = useLineBell(pairKey)
+  const layerRef = useRef<HTMLDivElement>(null)
+  const fillTicketOf = useFillTicket(chartRef, layerRef, pairKey)
   const [writing, setWriting] = useState<{ id: string; isNew: boolean } | null>(
     null,
   )
@@ -65,7 +68,7 @@ export function DrawingLayer({
   const selected = byId(selectedId)
 
   return (
-    <div className="draw-layer">
+    <div className="draw-layer" ref={layerRef}>
       <PlacingChip
         events={events}
         keeps={drawingToolMode === 'sticky'}
@@ -91,6 +94,7 @@ export function DrawingLayer({
           onStyle={updateDrawingStyleDefault}
           onWrite={() => setWriting({ id: selected.id, isNew: false })}
           bell={bellOf(selected)}
+          onTicket={fillTicketOf(selected)}
           formatPrice={formatPrice}
         />
       ) : null}

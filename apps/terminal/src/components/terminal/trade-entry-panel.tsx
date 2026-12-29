@@ -42,6 +42,8 @@ import {
   QuickPick,
   QuickRow,
   SideKeys,
+  Slip,
+  SlipButton,
   StoppedSlip,
   TicketRow,
   UseBar,
@@ -51,15 +53,21 @@ import { TradeConnectGate } from './trade-connect-gate'
 import { FundingEntryRow } from './funding-entry-row'
 import { PredictionOrderSummary } from './prediction-payout-card'
 import { CHAIN_NAME, WalletSelector } from './wallet-selector'
-import type { ReactNode, RefObject } from 'react'
+import type { ReactNode, Ref, RefObject } from 'react'
 import type { OrderReceiptData } from './ticket/order-receipt'
 
+import type {
+  WorkflowDSL,
+  WorkflowExecutionResult,
+} from '@pairlens/workflow-engine/types'
 import type { BalanceRecord } from '@/stores/balances-store'
+import type { TicketExits } from '@/lib/orders/ticket-exits'
 import { toast } from '@/lib/messages'
 import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { OutcomeSwitch } from '@/components/predictions/outcome-switch'
 import { track } from '@/lib/analytics-events'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
+import { sendPrices } from '@/lib/motion/send-prices'
 import {
   ticketFields,
   ticketKey,
@@ -117,6 +125,16 @@ import {
   perpOrder,
   swapOrder,
 } from '@/lib/orders/terminal-order'
+import {
+  NO_EXITS,
+  exitsPlan,
+  exitsWay,
+  hasExits,
+  orderExits,
+  resultAt,
+  sentOrder,
+  wrongExits,
+} from '@/lib/orders/ticket-exits'
 import { usePairlens } from '@/lib/pairlens-provider'
 import {
   useOptionalCandleData,
@@ -131,7 +149,7 @@ import {
   orderNotionalUsd,
 } from '@/lib/risk/position-size'
 import { useInPicture } from '@/lib/layout/board-picture'
-import { usePaneWallet } from '@/lib/layout/pane-context'
+import { useComeForward, usePaneWallet } from '@/lib/layout/pane-context'
 import { isRegionExplicitlySet } from '@/lib/region-settings'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useEquitySessionPhase } from '@/hooks/use-equity-session'
@@ -192,6 +210,20 @@ function formatTicketAmount(value: number, decimals = 8): string {
     maximumFractionDigits: decimals,
   })
 }
+
+/** Without the 1e-7 that a number field would show. */
+const plainPrice = (price: number | null): string => {
+  const written = String(price ?? '')
+  return written.includes('e')
+    ? Number(written)
+        .toFixed(14)
+        .replace(/\.?0+$/, '')
+    : written
+}
+
+/** What a trade wins or loses: the sign is the news. */
+const signedAmount = (value: number): string =>
+  `${value < 0 ? '-' : '+'}${formatTicketAmount(Math.abs(value), 2)}`
 
 function formatAvailable(v: string): string {
   const n = Number(v)
@@ -338,6 +370,20 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   const [unlockOpen, setUnlockOpen] = useState(false)
   const [receipt, setReceipt] = useState<OrderReceiptData | null>(null)
   const amountRef = useRef<HTMLInputElement>(null)
+  const entryRef = useRef<HTMLLabelElement>(null)
+  const targetRef = useRef<HTMLLabelElement>(null)
+  const stopRef = useRef<HTMLLabelElement>(null)
+  // The take profit and the stop loss of a trade that was drawn, and what the
+  // drawing said. A field that still says the same wears an outline.
+  const [exits, setExits] = useState<TicketExits>(NO_EXITS)
+  const [drawn, setDrawn] = useState<(TicketExits & { price: string }) | null>(
+    null,
+  )
+  const withoutExits = useCallback(() => {
+    setExits(NO_EXITS)
+    setDrawn(null)
+  }, [])
+  useEffect(withoutExits, [market, pairKey, withoutExits])
 
   const [, setAssetClassMap] = usePersistedState<Record<string, string>>(
     'pair-picker.assetClassMap',
@@ -720,7 +766,8 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   // that takes the market's price. A limit ticket prices off the field the
   // user typed.
   const [priceSample, setPriceSample] = useState<TicketPriceSample | null>(null)
-  const samplingPrice = orderType !== 'limit'
+  // Beside a drawing's entry too, which the price may reach before the press.
+  const samplingPrice = orderType !== 'limit' || drawn !== null
   // Identity-stable when nothing moved, so a quiet book does not re-render the
   // fields being typed into once a second.
   const handlePriceSample = useCallback((sample: TicketPriceSample) => {
@@ -803,11 +850,28 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       })
     : null
 
+  // ── The exits that go with it ──
+  const lastPrice = priceSample?.last ?? pricesRef.current.latestPrice ?? null
+  const referencePrice =
+    orderType === 'limit' && !isPrediction
+      ? Number(limitPrice) || null
+      : lastPrice
+  // A plan has exits of its own, and an order that closes has nothing to lose.
+  const exitsGo =
+    marketInfo && hasExits(exits) && orderType !== 'workflow' && !reduceOnly
+      ? exitsWay(marketInfo, orderType)
+      : null
+  const wrong = exitsGo ? wrongExits(exits, side, referencePrice) : null
+  const exitsWait = exitsGo === 'market-only' || exitsGo === 'never'
+
   const canSubmit =
     (usesWallet ? selectedWallet : selectedCred) &&
     mdStatus === 'connected' &&
     !submitting &&
     Number(size) > 0 &&
+    !exitsWait &&
+    !wrong?.target &&
+    !wrong?.stop &&
     // A prediction amount that buys less than one whole contract is not an
     // order the venue can take, however valid the dollar figure looks.
     (!isPrediction || contracts >= 1) &&
@@ -855,10 +919,6 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   // ── What the amount means ──
   const typedAmount = Number(size)
   const hasAmount = Number.isFinite(typedAmount) && typedAmount > 0
-  const referencePrice =
-    orderType === 'limit' && !isPrediction
-      ? Number(limitPrice) || null
-      : (priceSample?.last ?? pricesRef.current.latestPrice ?? null)
   /** The same amount said in the other leg, under the one being typed. */
   const otherLeg = (() => {
     if (!hasAmount) return null
@@ -950,13 +1010,49 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         ? typedAmount / referencePrice
         : 0
 
+  // What the trade comes to at each end, before fees.
+  const coins = !hasAmount
+    ? 0
+    : isPerp
+      ? contractSizeKnown
+        ? contractsToBase(typedAmount, contractSize)
+        : 0
+      : sizeCcy === 'base'
+        ? typedAmount
+        : referencePrice
+          ? typedAmount / referencePrice
+          : 0
+  const results = exitsGo
+    ? {
+        target: wrong?.target
+          ? null
+          : resultAt(exits.target, side, referencePrice, coins),
+        stop: wrong?.stop
+          ? null
+          : resultAt(exits.stop, side, referencePrice, coins),
+      }
+    : null
+  // A limit order past the price does not wait for it.
+  const fillsAtOnce =
+    orderType === 'limit' &&
+    drawn !== null &&
+    limitPrice !== '' &&
+    limitPrice === drawn.price &&
+    lastPrice !== null &&
+    (side === 'buy'
+      ? Number(limitPrice) > lastPrice * 1.001
+      : Number(limitPrice) < lastPrice * 0.999)
+
   const handleSideChange = (newSide: 'buy' | 'sell') => {
+    // The other way round they are on the wrong side of the price.
+    if (newSide !== side) withoutExits()
     setSide(newSide)
   }
 
-  // ── An order worked out in another panel ──
+  // ── An order worked out in another panel, or drawn ──
   // It fills the fields and stops there. The press, the account and every
   // check are still this ticket's.
+  const comeForward = useComeForward()
   const draft = useTicketDraftStore((s) => s.draft)
   const draftKey = ticketKey(market, pairKey)
   useEffect(() => {
@@ -966,18 +1062,43 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   }, [draftKey, inPicture])
   useEffect(() => {
     if (inPicture) return
+    if (!draft || isPrediction) return
     // Contracts can only be counted once their size is known.
-    if (!draft || isPrediction || (isPerp && !contractSizeKnown)) return
+    if (draft.size && isPerp && !contractSizeKnown) return
     const taken = useTicketDraftStore.getState().take(draftKey)
     if (!taken) return
-    const fields = ticketFields(taken, isPerp ? contractSize : null)
     setReceipt(null)
     setSide(taken.side)
-    if (fields.unit) setSizeCcy(fields.unit)
-    setSize(fields.size)
     const resting = taken.price !== null && (!isDex || dexSupportsLimit)
     setOrderType(resting ? 'limit' : 'market')
-    if (resting) setLimitPrice(String(taken.price))
+    const price = resting ? plainPrice(taken.price) : ''
+    if (resting) setLimitPrice(price)
+    setExits(taken.exits ?? NO_EXITS)
+    setDrawn(taken.exits ? { ...taken.exits, price } : null)
+    if (taken.exits) setReduceOnly(false)
+    comeForward()
+    if (!taken.size) {
+      const { from } = taken
+      requestAnimationFrame(() => {
+        // The one thing a drawing does not say.
+        if (amountRef.current?.value === '') {
+          amountRef.current.focus({ preventScroll: true })
+        }
+        if (!from) return
+        void sendPrices([
+          { from: from.price, to: entryRef.current },
+          { from: from.target, to: targetRef.current },
+          { from: from.stop, to: stopRef.current },
+        ])
+      })
+      return
+    }
+    const fields = ticketFields(
+      { side: taken.side, ...taken.size },
+      isPerp ? contractSize : null,
+    )
+    if (fields.unit) setSizeCcy(fields.unit)
+    setSize(fields.size)
     if (prefersReducedMotion()) return
     amountRef.current?.closest('label')?.animate(
       [
@@ -990,6 +1111,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       { duration: 900, easing: 'ease-out' },
     )
   }, [
+    comeForward,
     contractSize,
     contractSizeKnown,
     dexSupportsLimit,
@@ -1061,6 +1183,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     setReceipt(receiptRef.current)
     receiptRef.current = null
     setSize('')
+    withoutExits()
   }
 
   const handleNewOrder = (from: 'pointer' | 'keyboard') => {
@@ -1072,6 +1195,109 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         amountRef.current?.focus({ preventScroll: true }),
       )
     }
+  }
+
+  /** Runs a plan with the ticket's side and amount. Null when it never began. */
+  const runPlan = async (
+    plan: WorkflowDSL,
+    account: { id: string },
+    source: 'workflow' | 'trade_panel',
+  ): Promise<WorkflowExecutionResult | null> => {
+    // One identity check for the whole run, here, while the user is still
+    // in front of the screen. The steps below deliberately do NOT go
+    // through the gated `placeOrder`: a workflow can hold a `wait` of up
+    // to 24 hours before it places the stop-loss it owes, by which time
+    // the idle trigger has locked the terminal and the gate would cancel
+    // that order outright — leaving a live position unprotected.
+    const allowed = await requireUnlockForTrade()
+    if (!allowed) {
+      toast.error(i18n.t('security.lock.orderCancelled'))
+      return null
+    }
+
+    const orderExecutor = createTicketExecutor({
+      placeOrder: placeUnattendedOrder,
+      latestPrice: () => pricesRef.current.latestPrice,
+      triggerOrders: marketInfo?.triggerOrders === true,
+      needsLimit: marketInfo?.triggerNeedsLimitPrice,
+      brackets: marketInfo?.brackets,
+      source,
+      account: usesWallet
+        ? {
+            walletId: account.id,
+            slippageBps,
+            ...(swapExecution ? { swap: swapExecution } : {}),
+          }
+        : { id: account.id, mode: accountMode },
+      ...(isPerp
+        ? {
+            perp: {
+              reduceOnly,
+              ...(leverage !== null ? { leverage } : {}),
+            },
+          }
+        : {
+            heldCoins: async () => {
+              if (!usesWallet) {
+                return coinsHeld(
+                  await pluginManager.execute(
+                    'trading:balances',
+                    { action: 'fetch', credentialId: account.id },
+                    { market },
+                  ),
+                  baseAsset,
+                )
+              }
+              return tokensHeld(
+                await pluginManager.execute(
+                  'trading:balances',
+                  { walletId: account.id, pair: pairKey },
+                  { market },
+                ),
+                baseAsset,
+                baseLabel,
+              )
+            },
+          }),
+    })
+
+    // Show live toast immediately, feed it progress as steps execute
+    const { onStepComplete, onComplete } = sayWorkflowRun(plan.name)
+
+    const result = await executeWorkflow(
+      plan,
+      {
+        workflowId: plan.id,
+        market,
+        pair: pairKey,
+        side,
+        amount: size,
+        // A perp is sized in contracts whichever currency spot was left on.
+        tgtCcy: isPerp || sizeCcy === 'base' ? 'base_ccy' : 'quote_ccy',
+        mode: accountMode,
+      },
+      orderExecutor,
+      { onStepComplete },
+    )
+
+    onComplete(result)
+    if (source === 'workflow') {
+      track('workflow_run_completed', {
+        status: result.status,
+        step_count: result.results.length,
+      })
+    }
+    useWorkflowRunStore.getState().record({
+      timestamp: Date.now(),
+      pair: pairKey,
+      market,
+      mode: accountMode,
+      result,
+    })
+    if (usesWallet) refreshWalletBalances(market, account.id, pairKey)
+    // The run has its own message with every step in it, so the ticket
+    // prints no receipt: it just goes back to being a ticket.
+    return result
   }
 
   /** Sends the order. Resolves true only when the venue took it. */
@@ -1167,98 +1393,8 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           }
         }
 
-        // One identity check for the whole run, here, while the user is still
-        // in front of the screen. The steps below deliberately do NOT go
-        // through the gated `placeOrder`: a workflow can hold a `wait` of up
-        // to 24 hours before it places the stop-loss it owes, by which time
-        // the idle trigger has locked the terminal and the gate would cancel
-        // that order outright — leaving a live position unprotected.
-        const allowed = await requireUnlockForTrade()
-        if (!allowed) {
-          toast.error(i18n.t('security.lock.orderCancelled'))
-          return false
-        }
-
-        const orderExecutor = createTicketExecutor({
-          placeOrder: placeUnattendedOrder,
-          latestPrice: () => pricesRef.current.latestPrice,
-          triggerOrders: marketInfo?.triggerOrders === true,
-          needsLimit: marketInfo?.triggerNeedsLimitPrice,
-          brackets: marketInfo?.brackets,
-          account: usesWallet
-            ? {
-                walletId: account.id,
-                slippageBps,
-                ...(swapExecution ? { swap: swapExecution } : {}),
-              }
-            : { id: account.id, mode: accountMode },
-          ...(isPerp
-            ? {
-                perp: {
-                  reduceOnly,
-                  ...(leverage !== null ? { leverage } : {}),
-                },
-              }
-            : {
-                heldCoins: async () => {
-                  if (!usesWallet) {
-                    return coinsHeld(
-                      await pluginManager.execute(
-                        'trading:balances',
-                        { action: 'fetch', credentialId: account.id },
-                        { market },
-                      ),
-                      baseAsset,
-                    )
-                  }
-                  return tokensHeld(
-                    await pluginManager.execute(
-                      'trading:balances',
-                      { walletId: account.id, pair: pairKey },
-                      { market },
-                    ),
-                    baseAsset,
-                    baseLabel,
-                  )
-                },
-              }),
-        })
-
-        // Show live toast immediately, feed it progress as steps execute
-        const { onStepComplete, onComplete } = sayWorkflowRun(workflow.name)
-
-        const result = await executeWorkflow(
-          workflow,
-          {
-            workflowId: workflow.id,
-            market,
-            pair: pairKey,
-            side,
-            amount: size,
-            // A perp is sized in contracts whichever currency spot was left on.
-            tgtCcy: isPerp || sizeCcy === 'base' ? 'base_ccy' : 'quote_ccy',
-            mode: accountMode,
-          },
-          orderExecutor,
-          { onStepComplete },
-        )
-
-        onComplete(result)
-        track('workflow_run_completed', {
-          status: result.status,
-          step_count: result.results.length,
-        })
-        useWorkflowRunStore.getState().record({
-          timestamp: Date.now(),
-          pair: pairKey,
-          market,
-          mode: accountMode,
-          result,
-        })
-        if (usesWallet) refreshWalletBalances(market, account.id, pairKey)
-        // The run has its own message with every step in it, so the ticket
-        // prints no receipt: it just goes back to being a ticket.
-        return result.status === 'completed'
+        const run = await runPlan(workflow, account, 'workflow')
+        return run?.status === 'completed'
       } catch (err) {
         orderTrouble(t('terminal.trade.orderFailed'), String(err))
       } finally {
@@ -1462,6 +1598,25 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         }
       }
 
+      if (exitsGo === 'after') {
+        const run = await runPlan(
+          exitsPlan(
+            exits,
+            t(
+              side === 'buy'
+                ? 'terminal.trade.buyAsset'
+                : 'terminal.trade.sellAsset',
+              { asset: buttonAsset },
+            ),
+          ),
+          selectedCred,
+          'trade_panel',
+        )
+        // The order went, even where an exit did not: the message says so and
+        // stays. A ticket still filled in would ask to buy a second time.
+        return run !== null && sentOrder(run)
+      }
+
       // Standard Market/Limit order
       const typed = {
         market,
@@ -1470,6 +1625,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         type: orderType,
         limitPrice,
         account: selectedCred,
+        ...(exitsGo === 'together' ? { exits: orderExits(exits) } : {}),
       }
       const result = await placeOrder(
         isPerp
@@ -1511,6 +1667,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             ? t('terminal.trade.contracts').toLowerCase()
             : baseLabel,
           ...(isPerp ? { contractSize } : {}),
+          ...(exitsGo === 'together' ? { exits } : {}),
           price,
           quote: quoteAsset,
           venue: exchangeLabel,
@@ -1845,7 +2002,70 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             side={side}
             unit={isPrediction ? '¢' : quoteAsset}
             value={limitPrice}
+            drawn={drawn !== null && limitPrice === drawn.price}
+            wellRef={entryRef}
           />
+        )}
+        {fillsAtOnce && (
+          <p className="px-0.5 text-xs leading-snug text-muted-foreground">
+            {t(
+              side === 'buy'
+                ? 'marketRead.positionSize.buysAtOnce'
+                : 'marketRead.positionSize.sellsAtOnce',
+            )}
+          </p>
+        )}
+        {exitsGo !== null &&
+          (['target', 'stop'] as const).map(
+            (exit) =>
+              exits[exit] !== '' && (
+                <PriceWell
+                  key={exit}
+                  drawn={exits[exit] === drawn?.[exit]}
+                  drop={{
+                    label: t('terminal.trade.leaveOut'),
+                    onPress: () => setExits((was) => ({ ...was, [exit]: '' })),
+                  }}
+                  invalid={wrong?.[exit]}
+                  label={t(
+                    exit === 'target'
+                      ? 'terminal.trade.takeProfit'
+                      : 'terminal.trade.stopLoss',
+                  )}
+                  onChange={(price) =>
+                    setExits((was) => ({ ...was, [exit]: price }))
+                  }
+                  placeholder=""
+                  tone={exit === 'target' ? 'up' : 'down'}
+                  value={exits[exit]}
+                  wellRef={exit === 'target' ? targetRef : stopRef}
+                />
+              ),
+          )}
+
+        {(['target', 'stop'] as const).map(
+          (exit) =>
+            wrong?.[exit] &&
+            Number(exits[exit]) > 0 && (
+              <p
+                className="px-0.5 text-xs leading-snug text-muted-foreground"
+                key={exit}
+                role="alert"
+              >
+                {t(
+                  (exit === 'target') === (side === 'buy')
+                    ? 'terminal.trade.exitAbove'
+                    : 'terminal.trade.exitBelow',
+                  {
+                    exit: t(
+                      exit === 'target'
+                        ? 'terminal.trade.takeProfit'
+                        : 'terminal.trade.stopLoss',
+                    ),
+                  },
+                )}
+              </p>
+            ),
         )}
 
         {/* The amount. A prediction ticket takes DOLLARS and says underneath
@@ -2052,6 +2272,28 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           </>
         )}
 
+        {exitsGo === 'after' &&
+          exits.stop !== '' &&
+          marketInfo?.triggerNeedsLimitPrice === true && (
+            <TicketNote>
+              {t('terminal.trade.stopRoom', { venue: exchangeLabel })}
+            </TicketNote>
+          )}
+        {results && (results.target !== null || results.stop !== null) && (
+          <dl className="grid gap-1.5 py-0.5">
+            {results.target !== null && (
+              <TicketRow label={t('terminal.trade.atTarget')} tone="up">
+                {signedAmount(results.target)} {quoteAsset}
+              </TicketRow>
+            )}
+            {results.stop !== null && (
+              <TicketRow label={t('terminal.trade.atStop')} tone="down">
+                {signedAmount(results.stop)} {quoteAsset}
+              </TicketRow>
+            )}
+          </dl>
+        )}
+
         {/* What this order returns and what it can lose. A bought contract
             risks the premium; a sold one risks the rest of the dollar it may
             have to pay out. Both return the whole dollar when they are right. */}
@@ -2085,6 +2327,24 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             settingsLabel={t('terminal.trade.riskSettings')}
             onSettings={() => useSettingsDialogStore.getState().open('risk')}
           />
+        ) : exitsWait ? (
+          <Slip
+            title={t('terminal.trade.exitsNotHereTitle')}
+            body={t('terminal.trade.exitsNotHere', { venue: exchangeLabel })}
+          >
+            {exitsGo === 'market-only' && !outsideRegularHours && (
+              <SlipButton onClick={() => setOrderType('market')}>
+                {t(
+                  side === 'buy'
+                    ? 'terminal.trade.buyAtMarket'
+                    : 'terminal.trade.sellAtMarket',
+                )}
+              </SlipButton>
+            )}
+            <SlipButton quiet onClick={withoutExits}>
+              {t('terminal.trade.leaveExitsOut')}
+            </SlipButton>
+          </Slip>
         ) : (
           <>
             {sellingBalance ? (
@@ -2253,6 +2513,8 @@ function LimitPriceField({
   unit,
   cents = false,
   invalid = false,
+  drawn = false,
+  wellRef,
 }: {
   side: 'buy' | 'sell'
   value: string
@@ -2264,6 +2526,9 @@ function LimitPriceField({
   cents?: boolean
   /** The typed value is not a price this venue can take. */
   invalid?: boolean
+  /** The entry of a trade that was drawn on the chart. */
+  drawn?: boolean
+  wellRef?: Ref<HTMLLabelElement>
 }) {
   const { t } = useTranslation()
   const tickerData = useOptionalTickerData()
@@ -2312,6 +2577,8 @@ function LimitPriceField({
         }
         unit={unit}
         invalid={invalid}
+        drawn={drawn}
+        wellRef={wellRef}
         value={value}
         onChange={(next) => {
           touchedFor.current = pairKey
