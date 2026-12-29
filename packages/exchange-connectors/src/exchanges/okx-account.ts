@@ -346,7 +346,7 @@ const isStopOrTarget = ({ slTriggerPx, tpTriggerPx }: OkxWaiting): boolean =>
 const ABOUT_KEY = new Set(
   (
     '50035 50100 50101 50103 50104 50105 50106 50107 50108 50109 50110 50111 ' +
-    '50112 50113 50114 50119 50120 50121 50123'
+    '50112 50113 50114 50119 50120 50121'
   ).split(' '),
 )
 const NOT_THERE = new Set([
@@ -386,6 +386,19 @@ export function refusal(_: number, answer: any): Refusal | null {
   if (ABOUT_KEY.has(code)) return { kind: 'key', said: `${said} (${code})` }
   if (code === '50102') {
     return { kind: 'refused', said: `${said} The clock of this device is off` }
+  }
+  // A key has a list of coins and one of markets, and starts with neither full.
+  if (code === '50123') {
+    return {
+      kind: 'refused',
+      said: 'This API key may not trade this coin. On OKX, edit the key and add the coin to its list',
+    }
+  }
+  if (code === '50124') {
+    return {
+      kind: 'refused',
+      said: 'This API key may not trade this kind of market. On OKX, edit the key and tick it under Markets. X-Perps, the futures of European accounts, are under "Expiry" there',
+    }
   }
   // An account in its spot mode takes no futures.
   if (code === '51010') {

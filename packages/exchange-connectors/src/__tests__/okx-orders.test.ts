@@ -358,6 +358,23 @@ describe('an order on OKX', () => {
     })
   })
 
+  it('says what to tick when the key may not trade such a market', async () => {
+    const { net, account } = start()
+    net.answer(
+      '/trade/order',
+      no(
+        '50124',
+        'This API Key does not have trading permission for the market',
+      ),
+    )
+    const answer = await account.placeOrder(future)
+    expect(answer).toMatchObject({
+      state: 'refused',
+      error: { kind: 'refused' },
+    })
+    expect(JSON.stringify(answer)).toContain('Expiry')
+  })
+
   it('says which setting is in the way of an account with two sides', async () => {
     const { net, account } = start()
     net.answer('/trade/order', no('51000', 'Parameter posSide error'))

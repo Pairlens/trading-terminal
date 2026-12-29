@@ -123,7 +123,8 @@ refused with a clear message rather than quietly sent to production.
 Four of the six need nothing new. The key you already added for spot Binance,
 ByBit, OKX or KuCoin lights up the futures venue too: one entry in Accounts, two
 venues. Your Binance and KuCoin keys do need Futures permission enabled on the
-exchange's side, or the venue rejects the first request for positions.
+exchange's side, or the venue rejects the first request for positions. An OKX key
+needs the futures ticked under **Markets**, or OKX refuses the first order.
 
 Kraken Futures wants a key of its own, because Kraken issues futures keys
 separately from spot ones. Connect it under
@@ -146,6 +147,12 @@ are under OKX Futures with everything else, and the pair ends in USD twice: open
 - **You choose what a dollar is.** In the settings of your OKX account, contracts in
   dollars can be paid with USD, USDC or USDG. The ticket shows the balance of the one
   you chose.
+- **OKX asks you some questions first.** European rules want that for futures with
+  leverage. On its site it is under **Trade → Unlock X-Perps**, once your identity is
+  verified, and you do it once.
+- **The API key has to allow them.** An OKX key has a list of the markets it may
+  trade, and X-Perps are under **Expiry** there. Tick it next to **Spot & Margin**
+  when you make the key, or edit the one you have.
 - **Futures have to be on.** In **Spot mode** an OKX account takes no futures. OKX
   refuses the order until you switch the account mode to **Futures mode** on its own
   site, and the ticket says so. The same goes for **Hedge mode**, in Europe and
