@@ -296,7 +296,9 @@ export function getConnectorAdapterInfo(
   const brackets = meta?.['brackets'] === true
   const rawExits = meta?.['exitsOnOrder']
   const exitsOnOrder =
-    rawExits === 'limit' || rawExits === true ? rawExits : false
+    rawExits === 'limit' || rawExits === 'limit-or-money' || rawExits === true
+      ? rawExits
+      : false
   // Prediction venues: Kalshi refuses a priceless order outright, so the
   // ticket has to know before the submit rather than after the rejection.
   const rawMarketOrders = meta?.['marketOrders']

@@ -20,6 +20,7 @@ import type {
   PluginInstance,
   PluginManifest,
 } from '@pairlens/plugin-system/types'
+import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type { OrderRules } from '@pairlens/market-engine/order-request'
 import type { OrderParams } from '@pairlens/market-engine/types'
 
@@ -62,7 +63,7 @@ export type CexManifestOptions = {
   /** Takes a stop loss and a take profit as one order. Same test, same rule. */
   brackets?: boolean
   /** Takes both along with the order that opens. Same test, same rule. */
-  exitsOnOrder?: boolean | 'limit'
+  exitsOnOrder?: MarketAdapterInfo['exitsOnOrder']
   /**
    * The venue is unreachable from a browser build (no CORS headers on its
    * public REST, no candle history on its WS) and works only on desktop.

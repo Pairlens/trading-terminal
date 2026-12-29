@@ -45,7 +45,7 @@ export function useFillTicket(
         !venue?.capabilities.includes('trade') ||
         venue.assetClasses.some((of) => of === 'prediction' || of === 'nft') ||
         // Without a stop loss it would not be the trade that was drawn.
-        exitsWay(venue, 'market') === 'never'
+        exitsWay(venue, 'market', 'base') === 'never'
       ) {
         return undefined
       }
@@ -86,7 +86,11 @@ export function useFillTicket(
         track('ticket_filled_from_drawing', {
           side: order.side,
           entry: order.price === null ? 'now' : 'limit',
-          exits: exitsWay(venue, order.price === null ? 'market' : 'limit'),
+          exits: exitsWay(
+            venue,
+            order.price === null ? 'market' : 'limit',
+            'base',
+          ),
         })
         setIsFullscreen(false)
         if (!isHere) {

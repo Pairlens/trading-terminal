@@ -15,7 +15,7 @@ import {
   createHyperliquidMarketConnectorPlugin,
   hyperliquidMarketConnectorManifest,
 } from '../hyperliquid'
-import { createPerpAccounts } from '../accounts'
+import { createAccounts } from '../accounts'
 import {
   HYPERLIQUID_ACCOUNT,
   fakeHyperliquid,
@@ -537,11 +537,12 @@ describe('listening', () => {
 function accountThat(account: Partial<Account>, askAgainMs = 5) {
   let made = 0
   let closed = 0
-  const accounts = createPerpAccounts({
+  const accounts = createAccounts({
     name: 'Pretend',
+    kind: 'perp',
     marketOf: () => ({ base: 'BTC', quote: 'USD', settle: 'USD' }),
     keyOf: () => ({}),
-    aboutKey: 'Make a new one',
+    aboutKey: (words) => `${words}. Make a new one`,
     askAgainMs,
     exchange: () =>
       ({

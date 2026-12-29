@@ -6,7 +6,7 @@ group: traders
 parent: automation
 order: 1
 eyebrow: For traders
-updated: 26 DEC 2026
+updated: 29 DEC 2026
 readTime: 7 min read
 ---
 
@@ -18,9 +18,10 @@ sticking to the plan. That is where most discipline is lost.
 
 A **bracket order** fixes it by deciding both exits at the same moment you
 decide the entry. One action places the buy and arms a take-profit above and a
-stop-loss below. The exchange watches both prices for you. On Binance and
-Coinbase the two are one order, so when one fills the exchange cancels the other.
-Elsewhere, cancel the one that is left yourself: Pairlens does not do that yet.
+stop-loss below. The exchange watches both prices for you. On Binance, Coinbase
+and OKX spot the two are one order, so when one fills the exchange cancels the
+other. Elsewhere, cancel the one that is left yourself: Pairlens does not do that
+yet.
 
 In Pairlens you build that once as a **workflow**, then fire it from the order
 ticket on any pair. Open **Workflows** in the left nav and start from one of the
@@ -157,7 +158,7 @@ to run. You get the entry and both exits from one action, at a 2:1 reward-to-ris
 ratio you can read off the canvas.
 
 One thing to know on a spot account. Some exchanges set your coins aside for the
-first exit and refuse a second one on the same coins. On Binance and Coinbase
+first exit and refuse a second one on the same coins. On Binance, Coinbase and OKX
 Pairlens sends the stop loss and the take profit as one order, so you get both.
 If the exchange turns that order down, for example because the price has already
 run past your target, the stop loss goes out on its own and the run says that the
@@ -176,8 +177,8 @@ left, so 100% works.
 5. Branch two: **Take Profit** at +2%, close 50%
 6. Branch three: **Take Profit** at +5%, close 50%
 
-On Binance and Coinbase this becomes two orders of half the size, each with one
-target and the same stop. When the first target fills, only its half of the stop
+On Binance, Coinbase and OKX spot this becomes two orders of half the size, each
+with one target and the same stop. When the first target fills, only its half of the stop
 goes with it, and the other half still protects what you hold.
 
 ## On futures

@@ -879,7 +879,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   // A plan has exits of its own, and an order that closes has nothing to lose.
   const exitsGo =
     marketInfo && hasExits(exits) && orderType !== 'workflow' && !reduceOnly
-      ? exitsWay(marketInfo, orderType)
+      ? exitsWay(marketInfo, orderType, sizeCcy)
       : null
   const wrong = exitsGo ? wrongExits(exits, side, referencePrice) : null
   const exitsWait = exitsGo === 'market-only' || exitsGo === 'never'

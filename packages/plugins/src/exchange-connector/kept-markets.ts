@@ -2,54 +2,74 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * What the exchanges of our own library list, kept on the device: so the next
- * start does not wait for it, and so search knows which contracts there are.
+ * start does not wait for it, and so search knows what there is.
  *
- * It lies where the lists of the other futures exchanges lie, in the same
- * shape, with the library's own market next to it. Search reads it on the way
- * to the first screen, so nothing here may need code that runs an exchange:
- * `ccxt-futures-connector/__tests__/listings-graph.test.ts` holds that.
+ * It lies where ccxt's lists lie, in the same shape, with the library's own
+ * market next to it. A list ccxt left there has none, and counts as no list.
+ * The other way round does not work: ccxt cannot place an order with a list of
+ * ours. An exchange that goes back to it needs a higher schema version there.
+ *
+ * Search reads this on the way to the first screen, so nothing here may need
+ * code that runs an exchange: `listings-graph.test.ts` holds that.
  */
 
-import { readCcxtKv, writeCcxtKv } from '../ccxt-connector/markets'
+import {
+  readCcxtKv,
+  spotMarketsCacheKey,
+  writeCcxtKv,
+} from '../ccxt-connector/markets'
+import { futuresMarketsCacheKey } from '../ccxt-futures-connector/listings'
 import type { Market } from '@pairlens/fast-exchange-connectors'
 
 export type KeptMarkets = { list: Array<Market>; at: number }
 
+/** What a connector is for. An exchange with both has two of them. */
+export type Kind = 'spot' | 'perp'
+
 export type MarketsStorage = {
-  read: (exchange: string) => Promise<KeptMarkets | null>
-  write: (exchange: string, kept: KeptMarkets) => Promise<void>
+  read: (exchange: string, kind: Kind) => Promise<KeptMarkets | null>
+  write: (exchange: string, kind: Kind, kept: KeptMarkets) => Promise<void>
 }
 
-/** The same address the other futures lists use. */
-export const perpListKey = (exchange: string) => `${exchange}:swap:v1`
+const placeOf = (exchange: string, kind: Kind): string =>
+  kind === 'spot'
+    ? spotMarketsCacheKey(exchange)
+    : futuresMarketsCacheKey(exchange)
 
-/** `BTC-USDC-USDC`: with what it is settled in, or it would be a spot pair. */
-export const perpPair = ({ base, quote, settle }: Market): string =>
-  [base, quote, settle ?? quote].join('-').toUpperCase()
+/**
+ * `BTC-USDT` for coins, and `BTC-USDT-USDT` for a perpetual: with what it is
+ * settled in, or it would be a spot pair.
+ */
+export const pairOf = ({ kind, base, quote, settle }: Market): string =>
+  (kind === 'spot' ? [base, quote] : [base, quote, settle ?? quote])
+    .join('-')
+    .toUpperCase()
 
 const row = (market: Market) => {
-  const [base, quote, settle] = perpPair(market).split('-')
+  const [base, quote, settle] = pairOf(market).split('-')
   return {
     id: market.id,
-    symbol: `${base}/${quote}:${settle}`,
+    symbol: `${base}/${quote}${settle ? `:${settle}` : ''}`,
     base,
     quote,
-    settle,
+    ...(settle ? { settle, contractSize: market.contractSize } : {}),
     active: market.open,
-    contractSize: market.contractSize,
     market,
   }
 }
 
 export const deviceStorage: MarketsStorage = {
-  read: async (exchange) => {
-    const kept = (await readCcxtKv(perpListKey(exchange))) as {
+  read: async (exchange, kind) => {
+    const kept = (await readCcxtKv(placeOf(exchange, kind))) as {
       savedAt?: number
       markets?: Array<{ market?: Market }>
     } | null
     const list = kept?.markets?.flatMap(({ market }) => market ?? [])
     return list && list.length > 0 ? { list, at: kept?.savedAt ?? 0 } : null
   },
-  write: (exchange, { list, at }) =>
-    writeCcxtKv(perpListKey(exchange), { savedAt: at, markets: list.map(row) }),
+  write: (exchange, kind, { list, at }) =>
+    writeCcxtKv(placeOf(exchange, kind), {
+      savedAt: at,
+      markets: list.map(row),
+    }),
 }

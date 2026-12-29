@@ -114,9 +114,15 @@ const filled = ({ side, size, price, perpetual }: Fill, id: string) => ({
   ordType: 'market',
   state: 'filled',
   sz: size,
+  px: '',
   accFillSz: size,
   avgPx: String(price),
   tgtCcy: perpetual ? '' : 'base_ccy',
+  reduceOnly: 'false',
+  clOrdId: '',
+  source: '',
+  fee: '0',
+  feeCcy: 'USDT',
   cTime: String(Date.now()),
   uTime: String(Date.now()),
 })
@@ -173,6 +179,7 @@ export async function fakeOkx(context: BrowserContext) {
   const orders: Array<SentOrder> = []
   const leverage: Array<Record<string, unknown>> = []
   const accounts = new Set<(order: ReturnType<typeof filled>) => void>()
+  let lever = '3'
   let fills = 0
   let refusals = 0
   await context.routeWebSocket(/^wss:\/\/[^/]*okx\.com/, (socket) =>
@@ -186,13 +193,17 @@ export async function fakeOkx(context: BrowserContext) {
     const say = (data: Array<unknown>) =>
       route.fulfill({ headers: cors, json: { code: '0', msg: '', data } })
     const url = new URL(request.url())
+    if (url.pathname.endsWith('/account/leverage-info')) {
+      return say([{ lever, mgnMode: 'cross' }])
+    }
     if (request.method() !== 'POST') return say(answer(url))
 
     const sent = request.postDataJSON()
-    // OKX places a single order through its batch address too.
+    // It cancels the orders that wait for a price as a list.
     const body = Array.isArray(sent) ? sent[0] : sent
     if (url.pathname.includes('leverage')) {
       leverage.push(body)
+      lever = body.lever
       return say([body])
     }
     orders.push({

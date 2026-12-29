@@ -40,6 +40,9 @@ import type { CcxtExchangeLike, CcxtMarketSeed } from './types'
  */
 const MARKETS_SCHEMA_VERSION = 2
 
+export const spotMarketsCacheKey = (exchangeId: string): string =>
+  `${exchangeId}:v${MARKETS_SCHEMA_VERSION}`
+
 /** Refresh a cached table older than this, in the background. */
 export const MARKETS_TTL_MS = 24 * 60 * 60 * 1000
 
@@ -208,7 +211,7 @@ export class CcxtMarketsProvider {
   }
 
   private get key(): string {
-    return `${this.exchangeId}:v${MARKETS_SCHEMA_VERSION}`
+    return spotMarketsCacheKey(this.exchangeId)
   }
 
   /**
@@ -531,9 +534,9 @@ export function defaultMarketsStorage(): MarketsStorage {
 // than leaking `${venue}:v2` knowledge into app code.
 
 /**
- * Every bundled ccxt venue, by marketId. For all fourteen, marketId equals
- * the ccxt exchangeId (asserted by a test against the venue configs), which
- * is also the markets-cache key prefix.
+ * Every bundled spot exchange, by marketId. For all fourteen, marketId equals
+ * the id ccxt and our own library know it by (asserted by a test against the
+ * venue configs), which is also the markets-cache key prefix.
  */
 export const CCXT_VENUE_IDS: ReadonlyArray<string> = [
   'binance',
@@ -583,7 +586,7 @@ export async function readCachedVenueListings(
   await Promise.all(
     venues.map(async (venue) => {
       try {
-        const cached = await storage.get(`${venue}:v${MARKETS_SCHEMA_VERSION}`)
+        const cached = await storage.get(spotMarketsCacheKey(venue))
         if (!cached || cached.markets.length === 0) return
         const listings: Array<VenueListingRow> = []
         for (const seed of cached.markets) {

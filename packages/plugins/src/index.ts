@@ -42,15 +42,10 @@ export {
   pairlensEquitiesManifest,
   createPairlensEquitiesPlugin,
 } from './pairlens-equities/index.ts'
-// Every CEX venue is served by the CCXT bridge (packages/plugins/src/
+// Every other CEX venue is served by the CCXT bridge (packages/plugins/src/
 // ccxt-connector). Same plugin ids, same manifests, same exported triple as the
 // hand-written connectors these replaced, so a saved workspace and a
 // provisioned credential still resolve.
-export {
-  okxMarketConnectorManifest,
-  createOkxMarketConnectorPlugin,
-  OKX_ADAPTER_INFO,
-} from './ccxt-connector/venues/okx.ts'
 export {
   binanceMarketConnectorManifest,
   createBinanceMarketConnectorPlugin,
@@ -131,11 +126,6 @@ export {
   BYBIT_FUTURES_ADAPTER_INFO,
 } from './ccxt-futures-connector/venues/bybit-futures.ts'
 export {
-  okxFuturesMarketConnectorManifest,
-  createOkxFuturesMarketConnectorPlugin,
-  OKX_FUTURES_ADAPTER_INFO,
-} from './ccxt-futures-connector/venues/okx-futures.ts'
-export {
   kucoinFuturesMarketConnectorManifest,
   createKucoinFuturesMarketConnectorPlugin,
   KUCOIN_FUTURES_ADAPTER_INFO,
@@ -146,7 +136,17 @@ export {
   KRAKEN_FUTURES_ADAPTER_INFO,
 } from './ccxt-futures-connector/venues/kraken-futures.ts'
 // On our own exchange library (packages/exchange-connectors), which takes over
-// from ccxt one exchange at a time.
+// from ccxt one exchange at a time. What OKX was on ccxt is still in
+// ccxt-connector/venues/okx.ts and ccxt-futures-connector/venues/okx-futures.ts
+// for one more release, with its tests: to go back, export those two here.
+export {
+  okxMarketConnectorManifest,
+  createOkxMarketConnectorPlugin,
+  OKX_ADAPTER_INFO,
+  okxFuturesMarketConnectorManifest,
+  createOkxFuturesMarketConnectorPlugin,
+  OKX_FUTURES_ADAPTER_INFO,
+} from './exchange-connector/okx.ts'
 export {
   hyperliquidMarketConnectorManifest,
   createHyperliquidMarketConnectorPlugin,

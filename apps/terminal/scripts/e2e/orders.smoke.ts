@@ -147,7 +147,7 @@ test('a loss counts after OKX first refused to say anything', async ({
   context,
 }) => {
   const okx = await fakeOkx(context)
-  // Spot and futures each sign in, and each is turned away twice.
+  // Spot and futures each sign in twice, and all four are turned away.
   okx.refuseSignIns(4)
   await page.goto('/spot/okx/BTC-USDT')
   await connect(page, 'Live')
@@ -216,7 +216,7 @@ test('a live futures order, and the one that closes it', async ({
 
   await expect.poll(() => okx.orders).toHaveLength(1)
   const position = { instId: 'BTC-USDT-SWAP', ordType: 'market', sz: '3' }
-  expect(okx.leverage).toMatchObject([{ lever: 10, mgnMode: 'cross' }])
+  expect(okx.leverage).toMatchObject([{ lever: '10', mgnMode: 'cross' }])
   expect(okx.orders[0]).toMatchObject({
     paper: false,
     body: { ...position, side: 'buy' },
@@ -354,7 +354,7 @@ test.describe('on a phone', () => {
     await confirm(page, /^Slide to buy/)
 
     await expect.poll(() => okx.orders).toHaveLength(1)
-    expect(okx.leverage).toMatchObject([{ lever: 5 }])
+    expect(okx.leverage).toMatchObject([{ lever: '5' }])
     expect(okx.orders[0]).toMatchObject({
       paper: true,
       body: {

@@ -117,8 +117,8 @@ export type OrderTrigger = {
  * them fills, the exchange cancels the other.
  *
  * It sells, `type: 'market'`, with the stop under the market and the target
- * above it. The stop sells at market when its price is reached, and the target
- * waits as a limit order. Only connectors with `brackets` in their
+ * above it. The stop sells at market when its price is reached. The target waits
+ * as a limit order, or sells at market too (OKX). Only connectors with `brackets` in their
  * MarketAdapterInfo accept it; others must reject the order. Never together
  * with `trigger`.
  */

@@ -118,13 +118,15 @@ stands what you win at the one and lose at the other.
 How the two reach the exchange depends on the exchange, and it matters:
 
 - **OKX and ByBit**, spot and perps, take them along with the order. They wait there
-  until it fills, also with Pairlens closed. On ByBit spot that goes for limit orders.
+  until it fills, also with Pairlens closed. On ByBit spot that goes for limit orders,
+  and on OKX spot for limit orders and for a market buy with its amount in money. With
+  an amount in coins, OKX gets the two right after the purchase.
 - **Hyperliquid** takes them along with the order too, and places them once all of it
   has filled. Cancel an order that is partly filled and the two go with it, so set a
   stop for the part you got.
 - **Other exchanges with stop orders** get them right after a market order has gone
-  through. On Binance and Coinbase the two go as one order, and the exchange cancels
-  one when the other fills. Elsewhere, cancel the one that is left yourself.
+  through. On Binance, Coinbase and OKX spot the two go as one order, and the exchange
+  cancels one when the other fills. Elsewhere, cancel the one that is left yourself.
 - **A limit order on those exchanges cannot carry them.** It may fill tomorrow, with
   your computer off, and nobody would be there to place the stop. The ticket says so
   and offers to buy at the market price or to leave the two out, rather than let you

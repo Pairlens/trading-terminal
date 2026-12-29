@@ -28,7 +28,7 @@ import {
 } from '@pairlens/market-engine/errors'
 import { newClientOrderId } from '../ccxt-connector/no-marks'
 import { redactSecrets } from '../ccxt-connector/orders'
-import { perpPair } from './kept-markets'
+import { pairOf } from './kept-markets'
 import { appError } from './network'
 import type {
   Account,
@@ -41,6 +41,7 @@ import type {
   MarketName,
   Order,
   OrderAnswer,
+  OrderSize,
   Position,
   StreamState,
   TroubleKind,
@@ -59,9 +60,11 @@ import type {
   CexPrivateWsClient,
   CexSlot,
 } from '../cex-connector'
+import type { Kind } from './kept-markets'
 
-/** A feed the exchange refused is asked for again after this long. */
-const ASK_AGAIN_MS = 60_000
+/** A feed the exchange refused is asked for again, each time twice as late. */
+const ASK_AGAIN_MS = 2_000
+const ASK_AGAIN_AT_MOST_MS = 60_000
 
 /** Errors the terminal has a name for, and something to do about. */
 const HAS_A_NAME = new Set<TroubleKind>([
@@ -78,20 +81,36 @@ type NotDone = Exclude<
   { state: 'accepted' | 'cancelled' }
 >
 
-export type PerpAccountsOptions = {
+/** What an exchange has to say about its accounts. */
+export type AccountRules = {
+  /** What somebody typed in Pairlens as the key the library wants. */
+  keyOf: (credentials: CexCredentials) => Key
+  /**
+   * Where the account was opened, for an exchange that is several companies.
+   * Left out it is wherever its owner is.
+   */
+  homeOf?: (slot: Slot) => string
+  /** What to tell somebody whose key was refused with these words. */
+  aboutKey: (words: string, slot: Slot) => string
+  /**
+   * Throws where somebody may not trade. Asked before an order that opens, and
+   * never before one that closes or a cancel: getting out always works.
+   */
+  tradeGeoCheck?: (slot: Slot) => void
+  /** Its money is the money of the spot connector, read again. */
+  sameMoneyAsSpot?: true
+}
+
+export type AccountsOptions = AccountRules & {
   name: string
+  kind: Kind
   /** The exchange itself, or its test network. */
   exchange: (mode: Slot['mode']) => Exchange
   marketOf: (pair: string) => MarketName
-  /** What somebody typed in Pairlens as the key the library wants. */
-  keyOf: (credentials: CexCredentials) => Key
-  /** What to do about a key that does not trade, as a sentence. */
-  aboutKey: string
-  tradeGeoCheck?: (slot: Slot) => void
   askAgainMs?: number
 }
 
-export type PerpAccounts = Pick<
+export type Accounts = Pick<
   CexConnectorSpec<CexCredentials>,
   | 'createPrivateWsClient'
   | 'fetchOpenOrders'
@@ -105,9 +124,11 @@ export type PerpAccounts = Pick<
 
 // The library's shapes as the terminal's
 
-/** Coins as contracts. The one is almost always the other here. */
-const inContracts = (coins: string, { contractSize }: Market): string =>
-  contractSize === 1 ? coins : String(Number(coins) / contractSize)
+/** Coins as contracts, without what a computer adds: 0.07 / 0.01 is not 7. */
+const contracts = (coins: number, { contractSize }: Market): number =>
+  Number((coins / contractSize).toPrecision(12))
+const inContracts = (coins: string, market: Market): string =>
+  market.contractSize === 1 ? coins : String(contracts(Number(coins), market))
 
 export function orderUpdate(order: AccountOrder): NormalizedOrderUpdate {
   const { market, trigger, state, fee } = order
@@ -115,7 +136,7 @@ export function orderUpdate(order: AccountOrder): NormalizedOrderUpdate {
   return {
     ...(trigger ? { triggerOrder: true, triggerPrice: trigger.price } : {}),
     orderId: order.id,
-    pair: perpPair(market),
+    pair: pairOf(market),
     side: order.side,
     type: order.type,
     size: inContracts(order.size, market),
@@ -157,9 +178,9 @@ const positionRow = ({
   market,
   ...position
 }: Position): NormalizedPosition => ({
-  pair: perpPair(market),
+  pair: pairOf(market),
   side: position.side,
-  contracts: position.size / market.contractSize,
+  contracts: contracts(position.size, market),
   contractSize: market.contractSize,
   marginMode: position.isolated ? 'isolated' : 'cross',
   ...say('entryPrice', position.entry),
@@ -172,16 +193,31 @@ const positionRow = ({
   ...say('maintenanceMargin', position.maintenance),
 })
 
+/**
+ * The largest size up to this one that the market takes. Money is cut where a
+ * price would be, as ccxt has always done: nobody says what else is fine.
+ */
+function sizeOf({ size, tgtCcy }: OrderParams, market: Market): OrderSize {
+  switch (tgtCcy) {
+    case 'quote_ccy':
+      return { money: fitPrice(market, size, 'down') }
+    case 'base_ccy':
+      return fitSize(market, { coins: size })
+    default:
+      return fitSize(market, { contracts: size })
+  }
+}
+
 /** An order of the terminal as the library takes it, fitted to its market. */
 export function libraryOrder(order: OrderParams, market: Market): Order {
-  const { side, trigger, exits } = order
+  const { side, trigger, bracket, exits } = order
   const near = (price: string) => fitPrice(market, price)
   const common = {
     id: order.clientOrderId ?? newClientOrderId(),
     mode: order.mode,
     market,
     side,
-    size: fitSize(market, { contracts: order.size }),
+    size: sizeOf(order, market),
     ...(order.reduceOnly ? { reduceOnly: true } : {}),
     ...(trigger
       ? {
@@ -191,6 +227,15 @@ export function libraryOrder(order: OrderParams, market: Market): Order {
               trigger.triggerType === 'sl'
                 ? ('stop' as const)
                 : ('target' as const),
+          },
+        }
+      : {}),
+    ...(bracket
+      ? {
+          trigger: { price: near(bracket.stopPrice), kind: 'stop' as const },
+          otherTrigger: {
+            price: near(bracket.targetPrice),
+            kind: 'target' as const,
           },
         }
       : {}),
@@ -213,9 +258,11 @@ export function libraryOrder(order: OrderParams, market: Market): Order {
 
 // The hooks
 
-export function createPerpAccounts(options: PerpAccountsOptions): PerpAccounts {
-  const { name, marketOf } = options
+export function createAccounts(options: AccountsOptions): Accounts {
+  const { name, kind, marketOf } = options
   const accounts = new Map<Slot, Account>()
+  /** What closed, while it is asked for: the shell asks once for each market. */
+  const histories = new Map<Slot, Promise<Array<NormalizedOrderUpdate>>>()
   /** Whose key the exchange has said yes to. */
   const checked = new WeakSet<Account>()
 
@@ -224,7 +271,10 @@ export function createPerpAccounts(options: PerpAccountsOptions): PerpAccounts {
     if (there) return there
     const exchange = options.exchange(slot.mode)
     exchange.setRegion(slot.country || null)
-    const account = exchange.connect({ key: options.keyOf(slot.credentials) })
+    const account = exchange.connect({
+      key: options.keyOf(slot.credentials),
+      ...(options.homeOf ? { region: options.homeOf(slot) } : {}),
+    })
     accounts.set(slot, account)
     return account
   }
@@ -234,8 +284,10 @@ export function createPerpAccounts(options: PerpAccountsOptions): PerpAccounts {
     const said = appError(error, name, slot.country)
     const words = said instanceof Error ? said.message : String(said)
     const isKey = isExchangeError(error) && error.kind === 'key' && error.said
-    return redactSecrets(isKey ? `${words}. ${options.aboutKey}` : words, {
-      key: slot.credentials.apiSecret,
+    const { apiSecret, passphrase = '' } = slot.credentials
+    return redactSecrets(isKey ? options.aboutKey(words, slot) : words, {
+      apiSecret,
+      passphrase,
     })
   }
 
@@ -290,9 +342,30 @@ export function createPerpAccounts(options: PerpAccountsOptions): PerpAccounts {
     )
   }
 
+  const moneyRow = (balance: Balance): NormalizedBalance => ({
+    ...balanceRow(balance),
+    ...(options.sameMoneyAsSpot ? { sameAsSpot: true } : {}),
+  })
+
+  const historyOf = (slot: Slot) => {
+    const underway = histories.get(slot)
+    if (underway) return underway
+    const asked = read(slot, async (account) =>
+      (await account.pastOrders()).map(orderUpdate),
+    ).finally(() => histories.delete(slot))
+    histories.set(slot, asked)
+    return asked
+  }
+
   return {
     placeOrder: async (order, slot) => {
       if (!order.reduceOnly) options.tradeGeoCheck?.(slot)
+      // Coins that are sold leave nothing behind to protect.
+      if (kind === 'spot' && order.exits && order.side === 'sell') {
+        return refuse(
+          'Only a buy can bring a stop loss and a take profit on spot',
+        )
+      }
       try {
         const account = accountOf(slot)
         const market = await options
@@ -333,22 +406,27 @@ export function createPerpAccounts(options: PerpAccountsOptions): PerpAccounts {
     // One list for all markets, whichever was asked for.
     fetchOpenOrders: (slot) =>
       read(slot, async (account) => {
-        await check(account)
+        await check(account, slot)
         return (await account.openOrders()).map(orderUpdate)
       }),
-    fetchOrderHistory: (slot) =>
-      read(slot, async (account) =>
-        (await account.pastOrders()).map(orderUpdate),
-      ),
+    fetchOrderHistory: historyOf,
     fetchBalances: (slot) =>
-      read(slot, async (account) => (await account.balances()).map(balanceRow)),
-    fetchPositions: (slot) =>
-      read(slot, async (account) =>
-        (await account.positions()).map(positionRow),
-      ),
+      read(slot, async (account) => (await account.balances()).map(moneyRow)),
+    ...(kind === 'perp'
+      ? {
+          fetchPositions: (slot) =>
+            read(slot, async (account) =>
+              (await account.positions()).map(positionRow),
+            ),
+        }
+      : {}),
 
     createPrivateWsClient: (slot) =>
-      watchAccount(() => accountOf(slot), options.askAgainMs ?? ASK_AGAIN_MS),
+      watchAccount(
+        () => accountOf(slot),
+        moneyRow,
+        options.askAgainMs ?? ASK_AGAIN_MS,
+      ),
 
     release: (slot) => {
       accounts.get(slot)?.close()
@@ -360,10 +438,10 @@ export function createPerpAccounts(options: PerpAccountsOptions): PerpAccounts {
    * Anybody may read an account whose exchange is a chain, so a key that is
    * wrong or has run out would only show with the first order.
    */
-  async function check(account: Account): Promise<void> {
+  async function check(account: Account, slot: Slot): Promise<void> {
     if (checked.has(account)) return
     const wrong = await account.check()
-    if (wrong) throw new AccountKeyError(`${wrong}. ${options.aboutKey}`)
+    if (wrong) throw new AccountKeyError(options.aboutKey(wrong, slot))
     checked.add(account)
   }
 }
@@ -371,6 +449,7 @@ export function createPerpAccounts(options: PerpAccountsOptions): PerpAccounts {
 /** Orders and money as they change, and how the feed is doing. */
 function watchAccount(
   account: () => Account,
+  moneyRow: (balance: Balance) => NormalizedBalance,
   askAgainMs: number,
 ): CexPrivateWsClient<CexCredentials> {
   const stops: Array<() => void> = []
@@ -385,6 +464,7 @@ function watchAccount(
     /** Since when an order may have gone by unheard. Null while none can. */
     let since: number | null = null
     let wasLive = false
+    let refusals = 0
 
     const feed = (state: OrderFeedState['state'], at: number): void =>
       onOrder({ type: 'feed', state, since: at } satisfies OrderFeedState)
@@ -395,6 +475,7 @@ function watchAccount(
         if (since !== null) feed('up', since)
         since = null
         wasLive = true
+        refusals = 0
         return
       }
       if (since === null) {
@@ -409,7 +490,10 @@ function watchAccount(
       if (state.is === 'refused') {
         const missing = since
         end()
-        again = setTimeout(() => begin(missing), askAgainMs)
+        again = setTimeout(
+          () => begin(missing),
+          Math.min(askAgainMs * 2 ** refusals++, ASK_AGAIN_AT_MOST_MS),
+        )
       }
     }
 
@@ -423,7 +507,7 @@ function watchAccount(
         const mine = account()
         stops.push(
           mine.watchOrders((order) => onOrder(orderUpdate(order)), onState),
-          mine.watchBalances((all) => onBalances(all.map(balanceRow))),
+          mine.watchBalances((all) => onBalances(all.map(moneyRow))),
         )
       } catch {
         // Half a key. Whoever asks for the orders is told what is wrong.

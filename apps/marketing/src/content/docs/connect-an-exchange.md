@@ -131,7 +131,8 @@ Your first connect sets your country, and **Settings → Country** changes it
 later. Exchanges route users to different
 servers by region, and some are unavailable in some countries entirely. OKX
 sends US and Australian users to one address and EU users to another, for
-example.
+example. Those two addresses let no web page in, so an OKX account from Europe, the
+US or Australia trades from the desktop app. Its charts work in the browser too.
 
 If a venue is not available where you are, Pairlens tells you plainly instead of
 failing in a confusing way.

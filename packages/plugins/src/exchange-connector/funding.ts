@@ -1,0 +1,194 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * What everybody pays for holding a perpetual, how much of it is held, and what
+ * they all cost: `market-data:funding`, for an exchange of our own library.
+ */
+
+import { changeOverSeries } from '../ccxt-futures-connector/funding'
+import { SharedReads } from '../lib/shared-reads'
+import { pairOf } from './kept-markets'
+import type {
+  Exchange,
+  Funding,
+  Market,
+  MarketName,
+  PastOpenInterest,
+  Ticker,
+} from '@pairlens/fast-exchange-connectors'
+import type {
+  BulkTickersResponse,
+  FundingHistoryResponse,
+  FundingSnapshotResponse,
+  OpenInterestEntry,
+  OpenInterestResponse,
+} from '@pairlens/shared/instrument-types'
+import type { FundingRequest } from '../ccxt-futures-connector/funding-request'
+
+/** What an exchange pays is worked out once a minute, on every one of them. */
+const RATES_TTL_MS = 45_000
+/** Four panels ask the same at the same moment, and a list is read, not watched. */
+const PRICES_TTL_MS = 25_000
+const HISTORY_TTL_MS = 300_000
+/** A month of payments every hour, and some to spare. */
+const MOST_PAYMENTS = 800
+/** The first of these is a little over a day ago. */
+const HOURS_OF_A_DAY = 25
+
+type FundingAnswer =
+  | FundingSnapshotResponse
+  | OpenInterestResponse
+  | FundingHistoryResponse
+  | BulkTickersResponse
+
+/** A key of the answer, only when there is something to say. */
+const say = <TKey extends string>(
+  key: TKey,
+  value: number | null | undefined,
+) =>
+  (value === null || value === undefined ? {} : { [key]: value }) as {
+    [K in TKey]?: number
+  }
+
+export function createFundingReads(
+  exchange: Exchange,
+  marketId: string,
+  marketOf: (pair: string) => MarketName,
+): (request: FundingRequest) => Promise<FundingAnswer> {
+  const rates = new SharedReads<Array<Funding>>(RATES_TTL_MS)
+  const prices = new SharedReads<Map<string, Ticker>>(PRICES_TTL_MS)
+  const payments = new SharedReads<FundingHistoryResponse>(HISTORY_TTL_MS)
+  const lastDay = new SharedReads<Array<PastOpenInterest>>(HISTORY_TTL_MS)
+
+  /** What was said about each market, for the pairs somebody wants. */
+  const perPair = async <T, TRow>(
+    said: Iterable<[string, T]>,
+    wanted: Array<string> | undefined,
+    toRow: (pair: string, market: Market, value: T) => TRow | null,
+  ): Promise<Array<TRow>> => {
+    const byId = new Map(
+      (await exchange.markets()).map((market) => [market.id, market]),
+    )
+    const only = wanted && new Set(wanted.map((pair) => pair.toUpperCase()))
+    const rows: Array<TRow> = []
+    for (const [id, value] of said) {
+      const market = byId.get(id)
+      if (!market?.open) continue
+      const pair = pairOf(market)
+      if (only && !only.has(pair)) continue
+      const row = toRow(pair, market, value)
+      if (row) rows.push(row)
+    }
+    return rows
+  }
+
+  /** How it went over the last day, where the exchange says so to us. */
+  const withLastDay = async (
+    entry: OpenInterestEntry,
+  ): Promise<OpenInterestEntry> => {
+    const hours = await lastDay
+      .read(entry.pair, () =>
+        exchange.pastOpenInterest(marketOf(entry.pair), HOURS_OF_A_DAY),
+      )
+      .catch(() => [])
+    const hourly = hours.map(({ openInterest }) => openInterest)
+    const change24h = changeOverSeries(hourly)
+    return change24h === null ? entry : { ...entry, change24h, hourly }
+  }
+
+  return async (request) => {
+    const ts = Date.now()
+    switch (request.action) {
+      case 'funding-rates': {
+        const said = await rates.read('*', () => exchange.fundings())
+        const entries = await perPair(
+          said.map((each) => [each.id, each] as [string, Funding]),
+          request.pairs,
+          (pair, { quote }, each) => ({
+            pair,
+            base: pair.split('-')[0],
+            quote,
+            fundingRate: each.rate,
+            intervalHours: each.everyHours,
+            intervalKnown: true,
+            ...say('nextFundingMs', each.nextAt),
+            ...say('markPrice', each.mark),
+            ...say('indexPrice', each.index),
+            ts: each.ts,
+          }),
+        )
+        return {
+          market: marketId,
+          entries: entries.slice(0, request.limit),
+          ts,
+        }
+      }
+      case 'open-interest': {
+        const said = await prices.read('*', () => exchange.tickers())
+        const entries = await perPair<Ticker, OpenInterestEntry>(
+          said,
+          request.pairs,
+          (pair, _, { openInterest, mark, last, ts: saidAt }) =>
+            openInterest === null
+              ? null
+              : {
+                  pair,
+                  base: pair.split('-')[0],
+                  // In coins already, so one "contract" is one coin.
+                  amount: openInterest,
+                  contractSize: 1,
+                  value: openInterest * (mark ?? last),
+                  ts: saidAt,
+                },
+        )
+        return {
+          market: marketId,
+          entries: request.history
+            ? await Promise.all(entries.map(withLastDay))
+            : entries,
+          supported: true,
+          ts,
+        }
+      }
+      case 'quotes': {
+        const said = await prices.read('*', () => exchange.tickers())
+        const tickers = await perPair(
+          said,
+          undefined,
+          (symbol, { maxLeverage }, { last, change24h, worth24h }) =>
+            change24h === null
+              ? null
+              : {
+                  symbol,
+                  price: last,
+                  change24h,
+                  ...say('volume24h', worth24h),
+                  ...say('maxLeverage', maxLeverage),
+                },
+        )
+        return { market: marketId, tickers, ts }
+      }
+      case 'funding-history': {
+        const limit = Math.min(
+          Math.max(1, Math.floor(request.limit ?? 100)),
+          MOST_PAYMENTS,
+        )
+        return payments.read(`${request.pair} ${limit}`, async () => {
+          const market = await exchange.market(marketOf(request.pair))
+          const [points, all] = await Promise.all([
+            exchange.pastFundings(market, limit),
+            rates.read('*', () => exchange.fundings()),
+          ])
+          return {
+            market: marketId,
+            pair: pairOf(market),
+            points,
+            intervalHours:
+              all.find(({ id }) => id === market.id)?.everyHours ?? 8,
+            ts,
+          }
+        })
+      }
+    }
+  }
+}
