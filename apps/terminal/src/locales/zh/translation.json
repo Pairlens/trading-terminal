@@ -2792,7 +2792,7 @@
     "futuresPositions": "未平仓永续合约仓位、标记价格和强平价位",
     "venueLadder": "已连接的每个交易所对该交易对的最优买卖价，按最优成交价排序，最上一行即最划算的成交",
     "pairDossier": "决定仓位大小的关键数据：当日波动区间、成交量、波动率，以及各交易所价差带来的成本",
-    "marketPulse": "一张卡片看懂整个市场：总市值、成交量、BTC 市占率，以及上涨和下跌的交易对数量",
+    "marketPulse": "一张卡片看懂整个加密货币市场：总市值、成交量、BTC 市占率，以及上涨和下跌的交易对数量",
     "movers": "当日涨跌幅最大的品种，连同背后的成交量，让真实行情和影线插针一目了然",
     "sectorTape": "把每个板块做成标签，配上涨跌幅和涨跌比例条，轮动一眼看清",
     "sectorPeers": "这个交易对所属板块中其他品种的今日表现，交易对本身固定置顶",
@@ -2909,7 +2909,7 @@
   "marketPulse": {
     "emptyTitle": "暂无市场数据",
     "emptyBody": "App Server 与公开备用源都没有响应。任一方恢复后，这条概览会立即填充。",
-    "totalCap": "总市值",
+    "totalCap": "加密货币总市值",
     "window24h": "24 小时",
     "volume24h": "24 小时成交额",
     "turnover": "成交额相当于市值的 {{pct}}%",
@@ -2926,7 +2926,7 @@
     "assetsCount_other": "{{count}} 个资产",
     "breadthLabel": "{{up}} 涨，{{down}} 跌，其余持平",
     "ofTotalCap": "占总市值",
-    "totalCap24h": "总市值，24 小时"
+    "totalCap24h": "加密货币总市值，24 小时"
   },
   "movers": {
     "emptyTitle": "暂无市场数据",

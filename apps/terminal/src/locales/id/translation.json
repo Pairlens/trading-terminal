@@ -2792,7 +2792,7 @@
     "futuresPositions": "Posisi perpetual terbuka, harga mark dan level likuidasi",
     "venueLadder": "Bid dan ask terbaik dari setiap bursa yang terhubung untuk pair ini, diperingkat sehingga eksekusi termurah ada di baris teratas",
     "pairDossier": "Angka yang menentukan ukuran posisi: rentang hari ini, volume, volatilitas, dan biaya spread di tiap bursa",
-    "marketPulse": "Seluruh pasar dalam satu kartu: total kapitalisasi, volume, dominasi BTC, serta berapa pair yang naik atau turun",
+    "marketPulse": "Seluruh pasar kripto dalam satu kartu: total kapitalisasi, volume, dominasi BTC, serta berapa pair yang naik atau turun",
     "movers": "Penggerak naik dan turun terbesar hari ini beserta volume di baliknya, sehingga pergerakan sungguhan menonjol dibanding sekadar sumbu candle",
     "sectorTape": "Setiap sektor sebagai chip dengan pergerakannya dan bar keluasan, sehingga rotasi sektor terbaca sekali lihat",
     "sectorPeers": "Bagaimana sisa sektor pair ini diperdagangkan hari ini, dengan pair itu sendiri disematkan di atas",
@@ -2909,7 +2909,7 @@
   "marketPulse": {
     "emptyTitle": "Tidak ada data pasar",
     "emptyBody": "App Server maupun sumber publik cadangan belum menjawab. Strip ini terisi begitu salah satunya menjawab.",
-    "totalCap": "Kapitalisasi total",
+    "totalCap": "Kapitalisasi kripto",
     "window24h": "24j",
     "volume24h": "Volume 24j",
     "turnover": "{{pct}}% dari kapitalisasi diperdagangkan",
@@ -2926,7 +2926,7 @@
     "assetsCount_other": "{{count}} aset",
     "breadthLabel": "{{up}} naik, {{down}} turun, sisanya tidak bergerak",
     "ofTotalCap": "dari total kapitalisasi",
-    "totalCap24h": "total kapitalisasi, 24 jam"
+    "totalCap24h": "total kapitalisasi kripto, 24 jam"
   },
   "movers": {
     "emptyTitle": "Tidak ada data pasar",

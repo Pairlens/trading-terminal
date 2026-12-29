@@ -2852,7 +2852,7 @@
     "futuresPositions": "Otwarte pozycje wieczyste, ich cena mark i poziom likwidacji",
     "venueLadder": "Najlepszy bid i ask każdej podłączonej giełdy dla tej pary, uszeregowane tak, by najtańsza egzekucja była w pierwszym wierszu",
     "pairDossier": "Liczby, które decydują o wielkości pozycji: zakres dnia, wolumen, zmienność i koszt spreadu na każdej giełdzie",
-    "marketPulse": "Cały rynek na jednej karcie: łączna kapitalizacja, wolumen, dominacja BTC oraz ile par rośnie, a ile spada",
+    "marketPulse": "Cały rynek krypto na jednej karcie: łączna kapitalizacja, wolumen, dominacja BTC oraz ile par rośnie, a ile spada",
     "movers": "Największe wzrosty i spadki dnia wraz z wolumenem, który za nimi stoi, więc prawdziwy ruch wyróżnia się na tle cienia świecy",
     "sectorTape": "Każdy sektor jako chip z jego ruchem i paskiem szerokości rynku, więc rotacja czyta się jednym spojrzeniem",
     "sectorPeers": "Jak handlowała reszta sektora tej pary dzisiaj, z samą parą przypiętą na górze",
@@ -2969,7 +2969,7 @@
   "marketPulse": {
     "emptyTitle": "Brak danych rynkowych",
     "emptyBody": "Ani App Server, ani publiczne źródło zapasowe nie odpowiedziały. Pasek wypełni się, gdy odpowie którekolwiek z nich.",
-    "totalCap": "Łączna kapitalizacja",
+    "totalCap": "Kapitalizacja krypto",
     "window24h": "24h",
     "volume24h": "Wolumen 24h",
     "turnover": "obrót {{pct}}% kapitalizacji",
@@ -2990,7 +2990,7 @@
     "assetsCount_other": "{{count}} aktywów",
     "breadthLabel": "{{up}} w górę, {{down}} w dół, reszta bez zmian",
     "ofTotalCap": "łącznej kapitalizacji",
-    "totalCap24h": "łączna kapitalizacja, 24 h"
+    "totalCap24h": "łączna kapitalizacja krypto, 24 h"
   },
   "movers": {
     "emptyTitle": "Brak danych rynkowych",
