@@ -89,18 +89,22 @@ function shapeOf(
     case 'crossline':
       return { type: tool, point: top }
     case 'fibonacci':
-      return { type: tool, points: [low(296, 280), high(210, 190)] }
+      return {
+        type: tool,
+        points: [low(296, 280), high(210, 190)],
+        extend: 'none',
+      }
     case 'fib-extension':
       return {
         type: tool,
         points: [bottom, spot(50, 0.42), spot(47, 0.32)],
-        levels: [0, 0.382, 0.618, 1, 1.618],
+        levels: [0, 0.618, 1, 1.618],
       }
     case 'fib-channel':
       return {
         type: tool,
         points: [bottom, dip, spot(62, 0.42)],
-        levels: [0, 0.382, 0.618, 1],
+        levels: [0, 0.5, 1],
       }
     case 'fib-time-zone':
       return { type: tool, points: [bottom, spot(60, 0)] }
@@ -115,19 +119,27 @@ function shapeOf(
     case 'gann-box':
       return { type: tool, points: [bottom, spot(4, 1)] }
     case 'long-position':
-      return { type: tool, points: [spot(24, 0.8), spot(2, 1.14)] }
+      return {
+        type: tool,
+        points: [spot(38, 0.7), spot(14, 1.06)],
+        stop: spot(38, 0.52).price,
+      }
     case 'short-position':
-      return { type: tool, points: [spot(32, 0.94), spot(8, 0.7)] }
+      return {
+        type: tool,
+        points: [spot(44, 0.76), spot(10, 0.16)],
+        stop: spot(44, 1.06).price,
+      }
     case 'forecast':
       return { type: tool, points: [spot(27, 0.66), spot(9, 0.9)] }
     case 'anchored-vwap':
       return { type: tool, point: bottom }
     case 'measure':
-      return { type: tool, points: [bottom, spot(14, 1)] }
+      return { type: tool, points: [bottom, spot(14, 0.72)] }
     case 'date-range':
       return { type: tool, points: [bottom, top] }
     case 'price-date-range':
-      return { type: tool, points: [bottom, spot(6, 0.96)] }
+      return { type: tool, points: [bottom, spot(6, 0.62)] }
     case 'rectangle':
       return { type: tool, points: [spot(60, 1.02), spot(38, 0.66)] }
     case 'rotated-rectangle':
@@ -173,7 +185,7 @@ function shapeOf(
     case 'callout':
       return {
         type: tool,
-        points: [spot(50, 0.48), spot(24, 0.24)],
+        points: [spot(56, 0.24), spot(42, 0.02)],
         content: 'Somebody woke up',
       }
     case 'channel':

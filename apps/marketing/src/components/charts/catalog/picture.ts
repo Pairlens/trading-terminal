@@ -27,12 +27,18 @@ interface Size {
 export const SIZES: Record<Cells, Size> = {
   1: { width: 320, height: 208 },
   2: { width: 660, height: 208 },
-  4: { width: 660, height: 429 },
+  4: { width: 660, height: 530 },
 }
 /** Lines and letters are a little bigger than on the running chart, because a
  * picture is looked at from further away. */
 const LINES = 1.5
 const LETTERS = 1.25
+/** A drawing grows as a whole, so that its words stay on their ground. */
+const LARGER = 1.25
+/** Room over and under the candles for the letters of a drawing. */
+const ROOM = 27
+/** What the card around the picture is painted in (`--ink`). */
+const PLATE = '#14110d'
 
 const LINE = '#2c2824'
 const THEME = resolveTheme({
@@ -87,8 +93,8 @@ export function symbolOf(scene: Scene): string {
   const { rises, falls } = candlesOf(seen(scene), size)
   return `<symbol id="${nameOf(scene)}" viewBox="0 0 ${size.width} ${size.height}" preserveAspectRatio="none"><path fill="${QUIET.rises}" d="${rises}"/><path fill="${QUIET.falls}" d="${falls}"/></symbol>`
 }
-const candles = (scene: Scene, width: number, height: number) =>
-  `<use href="#${nameOf(scene)}" width="${width}" height="${short(height)}"/>`
+const candles = (scene: Scene, width: number, height: number, y = 0) =>
+  `<use href="#${nameOf(scene)}"${y ? ` y="${short(y)}"` : ''} width="${width}" height="${short(height)}"/>`
 
 const indicators = createDefaultIndicatorRegistry()
 const drawings = createDefaultDrawingRegistry()
@@ -161,25 +167,29 @@ export function drawingPicture(
   scene: Scene,
   cells: Cells,
 ): string {
-  const { width, height } = SIZES[cells]
+  const size = SIZES[cells]
+  const [width, height] = [size.width / LARGER, size.height / LARGER]
+  const tall = size.height - 2 * ROOM
   const bars = seen(scene)
   const { low, high } = rangeOf(bars)
   const definition = drawings.get(drawing.type)
   if (!definition) throw new Error(`The library has no ${drawing.type}`)
-  const paper = new Paper(width, height, LINES, LETTERS)
+  const paper = new Paper(width, height, LINES / LARGER)
   paper.draw((ctx) =>
     definition.render({
       ctx,
+      theme: { ...THEME, background: PLATE, hudBg: PLATE },
       drawing,
       width,
       height,
       bars: BARS,
       toX: (ts) => ((ts - bars[0].ts) / MINUTE + 0.5) * (width / bars.length),
-      toY: (price) => height - ((price - low) / (high - low)) * height,
+      toY: (price) =>
+        (size.height - ROOM - ((price - low) / (high - low)) * tall) / LARGER,
     }),
   )
   return svg(
-    `${candles(scene, width, height)}<g class="catalog-drawn">${paper}</g>`,
+    `${candles(scene, size.width, tall, ROOM)}<g class="catalog-drawn" transform="scale(${LARGER})">${paper}</g>`,
     cells,
   )
 }

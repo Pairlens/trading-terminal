@@ -53,6 +53,9 @@ export interface Look {
   axis: string
   rises: string
   falls: string
+  /** What a target and a stop are drawn in, when it is not those two. */
+  gains?: string
+  losses?: string
   /** A line, an area, a baseline. */
   line: string
   font: string
@@ -89,6 +92,8 @@ export const QUIET: Look = {
   ...HOUSE,
   rises: '#8b857e',
   falls: '#4d4842',
+  gains: HOUSE.rises,
+  losses: HOUSE.falls,
 }
 
 export const OUTFITS: ReadonlyArray<Outfit> = [
@@ -228,6 +233,8 @@ export const themeOf = (look: Look): ChartThemeInput => ({
   axisLabelText: look.ground,
   upCandle: look.rises,
   downCandle: look.falls,
+  drawingUp: look.gains ?? look.rises,
+  drawingDown: look.losses ?? look.falls,
   crosshair: look.axis,
   selection: `${look.grid}66`,
   drawingHandle: look.text,

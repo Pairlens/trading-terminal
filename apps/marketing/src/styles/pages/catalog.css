@@ -210,6 +210,11 @@
     height: 0;
   }
 
+  /* Every letter as wide as the next: that is how the picture measured them. */
+  .catalog-drawn text {
+    font-family: var(--font-mono);
+  }
+
   /* What an indicator or a tool adds to the candles comes in from the left, the
      way it would on a chart: once when the card is there to be seen, and again
      under the pointer. */

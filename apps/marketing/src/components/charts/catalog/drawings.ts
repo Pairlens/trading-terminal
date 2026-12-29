@@ -65,11 +65,11 @@ const WORDS: Record<Tool, readonly [string, string]> = {
 
   'long-position': [
     'Long position',
-    'From the entry up to the target, with what it would make in percent.',
+    'The entry, the target above and the stop below, with what you can win for what you can lose.',
   ],
   'short-position': [
     'Short position',
-    'From the entry down to the target, with what it would make in percent.',
+    'The entry, the target below and the stop above, with what you can win for what you can lose.',
   ],
   forecast: [
     'Forecast',
