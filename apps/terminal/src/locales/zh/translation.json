@@ -1725,7 +1725,14 @@
       "exit": "退出回放"
     },
     "fullscreenTitle": "全屏图表",
-    "fullscreenHint": "图表处于全屏模式。按 Escape 退出。"
+    "fullscreenHint": "图表处于全屏模式。按 Escape 退出。",
+    "value": {
+      "label": "价格或市值",
+      "price": "价格",
+      "marketCap": "市值",
+      "short": "市值",
+      "hint": "价格乘以今天的供应量。越往前越只是估算，因为供应量可能已经变化。"
+    }
   },
   "botsPage": {
     "loading": "正在加载机器人…",

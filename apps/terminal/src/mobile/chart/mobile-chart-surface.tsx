@@ -29,6 +29,7 @@ import {
   DesktopVenueWall,
 } from './chart-notices'
 import { MobileChart } from './mobile-chart'
+import { ChartValueChip } from './chart-value-chip'
 import { TimeframeRow } from './timeframe-popover'
 import { useChartStrip } from './use-chart-strip'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
@@ -196,7 +197,7 @@ const Surface = memo(function Surface({
   venueBound: boolean
   venueChanged: boolean
 }) {
-  const { chartRef, chartTimeframe } = useChartConfig()
+  const { capScale, chartRef, chartTimeframe } = useChartConfig()
   const plotRef = useRef<HTMLDivElement | null>(null)
   const { shift, strip: visible } = useChartStrip({
     on: strip,
@@ -255,6 +256,8 @@ const Surface = memo(function Surface({
             <Suspense fallback={null}>
               <PredictionViewChip onChange={onPredictionView} view="candles" />
             </Suspense>
+          ) : capScale ? (
+            <ChartValueChip />
           ) : null}
         </TimeframeRow>
       )}

@@ -1747,7 +1747,14 @@
       "exit": "Zakończ powtórkę"
     },
     "fullscreenTitle": "Wykres pełnoekranowy",
-    "fullscreenHint": "Wykres w trybie pełnoekranowym. Naciśnij Escape, aby wyjść."
+    "fullscreenHint": "Wykres w trybie pełnoekranowym. Naciśnij Escape, aby wyjść.",
+    "value": {
+      "label": "Cena lub kapitalizacja",
+      "price": "Cena",
+      "marketCap": "Kapitalizacja",
+      "short": "Kap.",
+      "hint": "Cena razy dzisiejsza podaż. Dalej wstecz to szacunek, bo podaż mogła się od tego czasu zmienić."
+    }
   },
   "botsPage": {
     "loading": "Ładowanie botów…",

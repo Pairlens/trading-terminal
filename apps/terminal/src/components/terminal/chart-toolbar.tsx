@@ -58,6 +58,7 @@ import {
 } from '@/lib/chart-timeframes'
 import { ChartSymbolChip } from '@/components/terminal/chart-symbol-chip'
 import { ChartTypeMenu } from '@/components/terminal/chart-type-menu'
+import { ChartValueSwitch } from '@/components/terminal/chart-value-switch'
 import { ToolbarTooltip } from '@/components/terminal/toolbar-tooltip'
 import { useClearCompare } from '@/components/terminal/compare/use-clear-compare'
 import { ChartExportDataDialog } from '@/components/terminal/chart-export-data-dialog'
@@ -257,7 +258,7 @@ export function ChartToolbar() {
           </button>
         ))}
       </div>
-      <Menubar className="flex h-auto gap-0.5 rounded-none border-0 bg-transparent p-0">
+      <Menubar className="flex h-auto min-w-0 gap-0.5 rounded-none border-0 bg-transparent p-0">
         {/* Timeframe */}
         <MenubarMenu>
           <ToolbarTooltip>
@@ -310,6 +311,7 @@ export function ChartToolbar() {
           render={
             <button
               type="button"
+              aria-label={t('chart.toolbar.indicators')}
               aria-expanded={indicatorPaletteOpen}
               className={PICK}
               onClick={() => setIndicatorPaletteOpen((open) => !open)}
@@ -317,7 +319,7 @@ export function ChartToolbar() {
           }
         >
           <SquareFunction className="size-4" />
-          <span className="@max-[560px]/pane:hidden">
+          <span className="@max-[560px]/pane:hidden @min-[640px]/pane:@max-[740px]/pane:hidden">
             {t('chart.toolbar.indicators')}
           </span>
           <ShortcutHint keys={indicatorsShortcut} />
@@ -340,6 +342,7 @@ export function ChartToolbar() {
             render={
               <button
                 type="button"
+                aria-label={t('chart.compare.short')}
                 aria-expanded={comparePanelOpen}
                 className={cn(PICK, comparing && 'pr-1 text-foreground')}
                 onClick={() => setComparePanelOpen((open) => !open)}
@@ -347,7 +350,7 @@ export function ChartToolbar() {
             }
           >
             <GitCompareArrows className="size-4" />
-            <span className="@max-[760px]/pane:hidden">
+            <span className="@max-[900px]/pane:hidden">
               {t('chart.compare.short')}
             </span>
             {comparing ? compareSymbols.length : null}
@@ -381,6 +384,7 @@ export function ChartToolbar() {
           render={
             <button
               type="button"
+              aria-label={t('chart.replay.title')}
               className={cn(PICK, replayActive && PICK_ON)}
               aria-pressed={replayActive}
               onClick={() => (replayActive ? exitReplay() : startReplay())}
@@ -388,7 +392,7 @@ export function ChartToolbar() {
           }
         >
           <History className="size-4" />
-          <span className="@max-[760px]/pane:hidden">
+          <span className="@max-[900px]/pane:hidden">
             {t('chart.replay.title')}
           </span>
         </TooltipTrigger>
@@ -396,6 +400,8 @@ export function ChartToolbar() {
       </ToolbarTooltip>
 
       <span className="flex-1" />
+
+      <ChartValueSwitch />
 
       {/* How the chart is drawn, and ways to take it with you. Icons only:
           each is set once and left alone. */}

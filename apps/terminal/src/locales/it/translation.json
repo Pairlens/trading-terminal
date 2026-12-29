@@ -1725,7 +1725,14 @@
       "exit": "Esci dal replay"
     },
     "fullscreenTitle": "Grafico a schermo intero",
-    "fullscreenHint": "Grafico a schermo intero. Premi Esc per uscire."
+    "fullscreenHint": "Grafico a schermo intero. Premi Esc per uscire.",
+    "value": {
+      "label": "Prezzo o capitalizzazione",
+      "price": "Prezzo",
+      "marketCap": "Capitalizzazione",
+      "short": "Cap.",
+      "hint": "Il prezzo per l'offerta di oggi. Più indietro è una stima, perché da allora l'offerta può essere cambiata."
+    }
   },
   "botsPage": {
     "loading": "Caricamento dei bot…",

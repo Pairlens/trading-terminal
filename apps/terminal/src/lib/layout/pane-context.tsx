@@ -321,6 +321,7 @@ function PaneStreamProvider({
   // every pane wrapper per tick.
   const existingProvider = useOptionalChartConfig()
   const pageActions = useOptionalChartActions()
+  const { activePair } = useActivePair()
   const { markets, defaultMarket } = useAvailableMarkets()
 
   // If there's already a ChartTerminalProvider above us for the global pair,
@@ -342,6 +343,10 @@ function PaneStreamProvider({
   // One that follows the page and only has a timeframe of its own follows it
   // to another venue as well, and takes the page along when it switches.
   const changeMarket = owned ? onMarketChange : pageActions?.setMarket
+  // A pane has a pair and no address, so it cannot tell a memecoin from any
+  // other token. On the board of one, more charts of that coin open like it.
+  const isMemecoin =
+    existingProvider?.isMemecoin && resolvedPair.pairKey === activePair?.pairKey
 
   return (
     <ChartTerminalProvider
@@ -350,6 +355,7 @@ function PaneStreamProvider({
       defaultMarket={resolvedPair.market ?? defaultMarket}
       defaultTimeframe={resolvedTimeframe ?? undefined}
       stateScope={paneId}
+      instrumentClass={isMemecoin ? 'memecoin' : undefined}
       marketOverride={changeMarket ? resolvedPair.market : undefined}
       onMarketChange={changeMarket}
       onTimeframeChange={resolvedTimeframe ? onTimeframeChange : undefined}

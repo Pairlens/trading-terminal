@@ -223,7 +223,8 @@ profit if it falls. Buying an asset outright is a long; shorting needs a
 [perpetual](/docs/cex-futures) or a margin account.
 
 **Market cap.** Price times the supply currently circulating. The number to
-compare two assets by, since price alone says nothing without supply.
+compare two assets by, since price alone says nothing without supply. The
+[chart](/docs/chart-panel#price-or-market-cap) can show it instead of the price.
 
 **Maker / taker.** The maker rests an order; the taker crosses the spread to hit
 it. Most venues charge them differently.

@@ -32,10 +32,6 @@ import type { CopilotMarketContext } from '@/lib/copilot/tool-deps'
 import type { ChartServiceHandle } from '@/lib/assistant-core/chart-service'
 import { toast } from '@/lib/messages'
 import {
-  formatChartPrice,
-  formatPredictionChartPrice,
-} from '@/lib/format-price'
-import {
   useOptionalCandleData,
   useOptionalChartActions,
   useOptionalChartConfig,
@@ -53,6 +49,7 @@ import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-re
 import { DesktopOnlyState } from '@/components/layout/desktop-only-state'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
+import { useChartText } from '@/hooks/use-chart-text'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
 import { useNotificationStore } from '@/stores/notification-store'
 
@@ -119,6 +116,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
   // A probability series reads in cents on both axes; the venue's asset class
   // is the signal, with the directory pin covering a shared link.
   const predictionPrices = useIsPredictionPair(pairKey, chartConfig.market)
+  const text = useChartText(predictionPrices)
   const marketLabel =
     markets.find((m) => m.value === chartConfig.market)?.label ??
     chartConfig.market
@@ -193,13 +191,11 @@ const ChartPaneInner = memo(function ChartPaneInner({
         t('chart.alerts.created', {
           pair: pairKey,
           direction: t(`chart.alerts.${direction}`),
-          price: price.toLocaleString(undefined, {
-            maximumFractionDigits: 2,
-          }),
+          price: text.named(price),
         }),
       )
     },
-    [chartRef, chartConfig.market, createPriceAlertRule, pairKey, t],
+    [chartRef, chartConfig.market, createPriceAlertRule, pairKey, t, text],
   )
 
   const handleUndo = useCallback(
@@ -443,9 +439,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
             activeIndicators={activeIndicators}
             chartRef={chartRef}
             chartKey={`${chartConfig.market}:${pairKey}:${chartConfig.timeframe}`}
-            formatPrice={
-              predictionPrices ? formatPredictionChartPrice : formatChartPrice
-            }
+            formatPrice={text.value}
             onSetup={setSetupId}
           />
           <ComparePanel
@@ -473,7 +467,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
             drawingStyleDefaults={drawingStyleDefaults}
             pairKey={pairKey}
             market={chartConfig.market}
-            predictionPrices={predictionPrices}
+            text={text}
             onContextMenu={setContextMenuState}
             setupId={setupId}
             onSetup={setSetupId}
@@ -504,6 +498,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
       {/* Context menu */}
       <ChartContextMenu
         state={contextMenuState}
+        price={text.named}
         onClose={() => setContextMenuState(null)}
         onAddIndicator={() => setIndicatorPaletteOpen(true)}
         onAddAlert={handleAddAlert}

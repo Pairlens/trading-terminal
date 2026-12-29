@@ -55,6 +55,9 @@ export type ChartConfigValue = Pick<
   | 'timeframe'
   | 'supportedTimeframes'
   | 'chartType'
+  | 'isMemecoin'
+  | 'chartValue'
+  | 'capScale'
   | 'crosshairMode'
   | 'priceScaleMode'
   | 'drawingToolMode'
@@ -91,6 +94,7 @@ export type ChartActionsValue = Pick<
   | 'setTimeframe'
   | 'setChartType'
   | 'previewChartType'
+  | 'setChartValue'
   | 'setCrosshairMode'
   | 'setPriceScaleMode'
   | 'setDrawingToolMode'
@@ -251,6 +255,9 @@ export function ChartTerminalProvider({
       timeframe: state.timeframe,
       supportedTimeframes: state.supportedTimeframes,
       chartType: state.chartType,
+      isMemecoin: state.isMemecoin,
+      chartValue: state.chartValue,
+      capScale: state.capScale,
       crosshairMode: state.crosshairMode,
       priceScaleMode: state.priceScaleMode,
       drawingToolMode: state.drawingToolMode,
@@ -283,6 +290,9 @@ export function ChartTerminalProvider({
       state.timeframe,
       state.supportedTimeframes,
       state.chartType,
+      state.isMemecoin,
+      state.chartValue,
+      state.capScale,
       state.crosshairMode,
       state.priceScaleMode,
       state.drawingToolMode,
@@ -317,6 +327,7 @@ export function ChartTerminalProvider({
       setTimeframe: state.setTimeframe,
       setChartType: state.setChartType,
       previewChartType: state.previewChartType,
+      setChartValue: state.setChartValue,
       setCrosshairMode: state.setCrosshairMode,
       setPriceScaleMode: state.setPriceScaleMode,
       setDrawingToolMode: state.setDrawingToolMode,
@@ -358,6 +369,7 @@ export function ChartTerminalProvider({
       state.setTimeframe,
       state.setChartType,
       state.previewChartType,
+      state.setChartValue,
       state.setCrosshairMode,
       state.setPriceScaleMode,
       state.setDrawingToolMode,

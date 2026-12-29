@@ -18,6 +18,7 @@ import {
   useOptionalChartActions,
   useOptionalChartConfig,
 } from '@/lib/chart-terminal-context'
+import { useChartText } from '@/hooks/use-chart-text'
 import { formatMove } from '@/lib/format-move'
 import {
   formatChartPrice,
@@ -33,6 +34,7 @@ export function useCompareNames(
   const actions = useOptionalChartActions()
   const clear = useClearCompare('chart')
   const lines = useComparedLines()
+  const own = useChartText(false)
   const { moves } = useLineMoves({
     chartRef,
     events,
@@ -48,7 +50,12 @@ export function useCompareNames(
   const names = lines.flatMap(({ id, name, color, kind, chance }) => {
     if (drawn.every((series) => series.id !== id)) return []
     const move = moves.get(id)
-    const price = chance ? formatPredictionChartPrice : formatChartPrice
+    // The axis is the first line's, and so is a market cap.
+    const price = chance
+      ? formatPredictionChartPrice
+      : kind === 'main'
+        ? own.value
+        : formatChartPrice
     return [
       <ChartName
         key={id}

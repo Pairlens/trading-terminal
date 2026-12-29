@@ -69,13 +69,10 @@ import type {
   RefObject,
 } from 'react'
 import { findDrawingTool } from '@/components/terminal/drawing-tool-catalog'
+import { useChartText } from '@/hooks/use-chart-text'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
 import { drawingToolKey } from '@/lib/chart-drawing-tools'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
-import {
-  formatChartPrice,
-  formatPredictionChartPrice,
-} from '@/lib/format-price'
 import { shortMoment } from '@/lib/format-time'
 import { haptic } from '@/lib/haptics'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
@@ -167,7 +164,7 @@ function PlacementLayer({
   } = useChartConfig()
   const { applyTool, runCommand } = useChartActions()
   const { focusedPair, focusedVenue } = useMobileFocus()
-  const prediction = useIsPredictionPair(focusedPair, focusedVenue)
+  const text = useChartText(useIsPredictionPair(focusedPair, focusedVenue))
 
   const rect = useFrameRect(frameRef)
   const [reticle, setReticle] = useState<ReticlePoint | null>(null)
@@ -359,8 +356,7 @@ function PlacementLayer({
 
   const plotWidth = Math.max(0, frame.width - frame.priceAxisWidth)
   const plotHeight = Math.max(0, frame.height - frame.timeAxisHeight)
-  const formatValue = prediction ? formatPredictionChartPrice : formatChartPrice
-  const price = aimed ? formatValue(aimed.point.price) : null
+  const price = aimed ? text.value(aimed.point.price) : null
   const when = aimed
     ? showsClock(chartTimeframe)
       ? shortMoment(aimed.point.ts, i18n.language)

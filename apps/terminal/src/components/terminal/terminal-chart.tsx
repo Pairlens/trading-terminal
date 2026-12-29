@@ -22,11 +22,8 @@ import type {
   PriceScaleMode,
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
+import type { ChartText } from '@/lib/market-cap/chart-text'
 import { PageMark } from '@/components/web-panel/page-mark'
-import {
-  formatChartPrice,
-  formatPredictionChartPrice,
-} from '@/lib/format-price'
 import { axisText } from '@/lib/compare/axis-text'
 import { COMPARED_PALETTE } from '@/lib/compare/line-colors'
 import { isStandalone } from '@/lib/platform'
@@ -54,11 +51,11 @@ type TerminalChartProps = {
   pairKey: string
   market: string
   /**
-   * The series is a probability, so the axis reads in cents. Passed in rather
-   * than derived here: the pane above already holds the venue and the pair,
-   * and this component is memoized precisely so it subscribes to nothing.
+   * How the chart writes its numbers: price, cents or market cap. Passed in
+   * rather than derived here: the pane above already holds the venue and the
+   * pair, and this component is memoized precisely so it subscribes to nothing.
    */
-  predictionPrices?: boolean
+  text: ChartText
   onContextMenu: (
     payload: ChartContextMenuPayload & { clientX: number; clientY: number },
   ) => void
@@ -94,7 +91,7 @@ export const TerminalChart = memo(function TerminalChart({
   drawingStyleDefaults,
   pairKey,
   market,
-  predictionPrices = false,
+  text,
   onContextMenu,
   setupId,
   onSetup,
@@ -126,7 +123,7 @@ export const TerminalChart = memo(function TerminalChart({
     enabled: activeTool === null || activeTool === 'select',
     magnet: crosshairMode === 'magnet',
     timeframe,
-    predictionPrices,
+    move: text.move,
   })
 
   // Compute baseline config from first bar's close price
@@ -180,10 +177,10 @@ export const TerminalChart = memo(function TerminalChart({
         comparing,
         compareMode,
         priceScaleMode,
-        price: predictionPrices ? formatPredictionChartPrice : formatChartPrice,
+        price: text.value,
       }),
     }),
-    [comparing, compareMode, priceScaleMode, predictionPrices],
+    [comparing, compareMode, priceScaleMode, text],
   )
 
   const interaction = useMemo(
@@ -241,15 +238,13 @@ export const TerminalChart = memo(function TerminalChart({
         onActiveToolChange={onActiveToolChange}
         onRequestTextInput={onRequestTextInput}
         onContextMenu={handleContextMenu}
-        renderHud={(hud) => <ChartHud hud={hud} />}
+        renderHud={(hud) => <ChartHud hud={hud} price={text.value} />}
         renderTopBar={(topbar) => (
           <IndicatorNames
             indicators={topbar.indicators}
             chartRef={chartRef}
             events={events}
-            formatPrice={
-              predictionPrices ? formatPredictionChartPrice : formatChartPrice
-            }
+            formatPrice={text.value}
             setupId={setupId}
             onSetup={onSetup}
           />

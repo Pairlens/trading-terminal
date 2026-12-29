@@ -1,12 +1,12 @@
 ---
 title: The chart
 searchTitle: How to read a candlestick chart
-description: 'How to read a candle, what a timeframe really changes, and everything the Pairlens chart panel does: 16 chart types, log and percentage scales, bar replay, symbol comparison, screenshots and CSV export.'
+description: 'How to read a candle, what a timeframe really changes, and everything the Pairlens chart panel does: 16 chart types, price or market cap, log and percentage scales, bar replay, symbol comparison, screenshots and CSV export.'
 group: traders
 order: 1
 eyebrow: For traders
 updated: 29 DEC 2026
-readTime: 10 min read
+readTime: 11 min read
 ---
 
 ## How to read a candle
@@ -121,6 +121,31 @@ screenshot.
 On a phone there is no pointer, so you touch and hold the chart and a crosshair
 appears under your finger. See
 [the mobile terminal](/docs/mobile-terminal#the-chart).
+
+### Price or market cap
+
+**Market cap** in the toolbar puts the size of the coin on the axis instead of its
+price. On a narrow chart it is one button, **MCap**, that you press on and off.
+
+A price only means something next to a supply. PEPE at 0.00000374 says nothing.
+PEPE at $1.55B says how it stands beside every other coin. **A memecoin opens
+this way** on its own page, everything else opens in price, and your choice is
+remembered per kind of market.
+
+The candles do not change, because market cap is the price times one number. What
+changes is every value the chart writes: the axis, the bar under your pointer,
+the indicators on the price, alert lines, and the measurement you get with
+<kbd>Shift</kbd> and a drag. The big price above the chart and your orders stay
+in price, and alerts still wait for a price. The right-click menu shows both.
+
+**It uses today's supply for the whole chart.** On a coin that minted, unlocked or
+burned a lot of its supply, values from last year are an estimate. The labels
+inside Fibonacci and measure drawings stay in price.
+
+You get the button wherever the supply is known: the largest coins, on spot and on
+perps, tokens on a chain, and US stocks with one kind of share. Alphabet, Meta and
+Berkshire have several, so they stay in price. So do prediction markets and NFTs,
+and pairs quoted in another coin, like ETH-BTC.
 
 ### Price scale
 
@@ -258,7 +283,7 @@ how far it moved since. This is the right choice for "which of these outran the
 other", and the one you want almost always.
 
 **Price.** Raw prices on one axis. Only readable when the pairs trade in a
-similar range.
+similar range. The axis belongs to all of them, so there is no market cap here.
 
 **Separate.** Each line keeps its own scale. Good for pairing an asset against
 something on a completely different order of magnitude. The axis belongs to the
@@ -285,10 +310,10 @@ Chart state is saved per pair: chart type, timeframe, scale, indicators and
 their settings, and your drawings. Reopen a pair next week and it looks the way
 you left it. Local by default, synced across devices when you are signed in.
 
-Two things are saved per market type instead of per pair: chart type and compare
-mode. So candles on Bitcoin and a step line on an election contract hold at the
-same time, and choosing Line on a stock does not turn your crypto charts into
-lines.
+Three things are saved per market type instead of per pair: chart type, compare
+mode, and price or market cap. So candles on Bitcoin and a step line on an
+election contract hold at the same time, and choosing Line on a stock does not
+turn your crypto charts into lines.
 
 ## Multiple charts
 

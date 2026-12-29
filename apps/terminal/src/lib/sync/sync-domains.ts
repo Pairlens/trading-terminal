@@ -67,6 +67,7 @@ export function isTier1(key: string): boolean {
   if (key.startsWith('pair-picker.assetClass.')) return true
   // Per-asset-class chart presentation: terminal.chartType.prediction, …
   if (key.startsWith('terminal.chartType.')) return true
+  if (key.startsWith('terminal.chartValue.')) return true
   return false
 }
 
@@ -263,7 +264,8 @@ export function domainForSyncKey(key: string): SyncDomainId | null {
     CHART_KEYS.has(key) ||
     key.startsWith('drawing-last-') ||
     // Per-asset-class chart type: terminal.chartType.prediction, …
-    key.startsWith('terminal.chartType.')
+    key.startsWith('terminal.chartType.') ||
+    key.startsWith('terminal.chartValue.')
   ) {
     return 'charts'
   }

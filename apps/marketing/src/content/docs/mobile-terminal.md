@@ -5,7 +5,7 @@ description: The same web address on a phone opens a chart-first trading termina
 group: get-started
 order: 5
 eyebrow: Get started
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 12 min read
 ---
 
@@ -135,6 +135,10 @@ chart and it coasts when you let go.
 **Timeframes** sit in a row under the price. Four are pinned by default (1m, 1h,
 1D, 1W), the one you are on always has a place in the row, and the arrow at the end
 opens the rest. Long-press any of them there to pin it.
+
+**MCap** at the end of that row puts the market cap on the chart instead of the
+price, where the supply is known. Memecoins open with it on. See
+[price or market cap](/docs/chart-panel#price-or-market-cap).
 
 **The toolbar** above the tabs holds eight buttons: the cursor, two tool slots,
 indicators, the full tool sheet, snapping, undo and clear. The tool sheet shows
@@ -299,7 +303,7 @@ the desktop terminal, connected accounts included. With
 
 - Drawings, per pair. A level you drew on the phone is on the laptop.
 - Indicators, per pair.
-- Timeframe, venue, chart type and price scale.
+- Timeframe, venue, chart type, price scale, and price or market cap.
 - Watchlists, recent pairs, display currency, language and theme.
 - Alerts, and the pairs they watch.
 

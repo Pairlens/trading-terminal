@@ -11,12 +11,9 @@ import { memo } from 'react'
 
 import { useMobileFocus } from '../mobile-focus-context'
 import { IndicatorsPanel } from '@/components/terminal/indicators/indicators-panel'
+import { useChartText } from '@/hooks/use-chart-text'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
 import { useChartConfig } from '@/lib/chart-terminal-context'
-import {
-  formatChartPrice,
-  formatPredictionChartPrice,
-} from '@/lib/format-price'
 
 export default memo(function MobileIndicators({
   open,
@@ -29,13 +26,13 @@ export default memo(function MobileIndicators({
 }) {
   const { activeIndicators, chartRef, chartTimeframe } = useChartConfig()
   const { focusedPair, focusedVenue } = useMobileFocus()
-  const isPrediction = useIsPredictionPair(focusedPair, focusedVenue)
+  const text = useChartText(useIsPredictionPair(focusedPair, focusedVenue))
   return (
     <IndicatorsPanel
       activeIndicators={activeIndicators}
       chartKey={`${focusedVenue}:${focusedPair}:${chartTimeframe}`}
       chartRef={chartRef}
-      formatPrice={isPrediction ? formatPredictionChartPrice : formatChartPrice}
+      formatPrice={text.value}
       onClose={onClose}
       onSetup={onSetup}
       open={open}

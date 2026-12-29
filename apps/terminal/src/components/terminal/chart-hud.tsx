@@ -2,20 +2,16 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import type { ChartHudPayload } from '@pairlens/fast-financial-charts/types'
 
-const fmt = (value: number, digits = 2) =>
-  value.toLocaleString(undefined, {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: Math.max(digits, 4),
-  })
-
 const fmtVol = (value: number) =>
   value.toLocaleString(undefined, { maximumFractionDigits: 2 })
 
 type ChartHudProps = {
   hud: ChartHudPayload
+  /** The way the axis writes it: a price, cents or a market cap. */
+  price: (value: number) => string
 }
 
-export function ChartHud({ hud }: ChartHudProps) {
+export function ChartHud({ hud, price }: ChartHudProps) {
   if (!hud.hoveredBar) return null
 
   const { open, high, low, close, volume } = hud.hoveredBar
@@ -31,19 +27,19 @@ export function ChartHud({ hud }: ChartHudProps) {
     >
       <span>
         <span className="text-muted-foreground mr-1">O</span>
-        {fmt(open)}
+        {price(open)}
       </span>
       <span>
         <span className="text-muted-foreground mr-1">H</span>
-        {fmt(high)}
+        {price(high)}
       </span>
       <span>
         <span className="text-muted-foreground mr-1">L</span>
-        {fmt(low)}
+        {price(low)}
       </span>
       <span className={isUp ? 'text-up' : 'text-down'}>
         <span className="text-muted-foreground mr-1">C</span>
-        {fmt(close)}
+        {price(close)}
       </span>
       <span>
         <span className="text-muted-foreground mr-1">V</span>

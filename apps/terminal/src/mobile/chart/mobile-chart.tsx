@@ -30,13 +30,10 @@ import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 import { useChartEvents } from '@/components/terminal/indicators/chart-readings'
 import { IndicatorNames } from '@/components/terminal/indicators/indicator-names'
 import { LineTags } from '@/components/terminal/compare/line-tags'
+import { useChartText } from '@/hooks/use-chart-text'
 import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
 import { axisText } from '@/lib/compare/axis-text'
 import { COMPARED_PALETTE } from '@/lib/compare/line-colors'
-import {
-  formatChartPrice,
-  formatPredictionChartPrice,
-} from '@/lib/format-price'
 import { lazyChunk } from '@/lib/lazy-chunk'
 import { track } from '@/lib/analytics-events'
 
@@ -97,9 +94,7 @@ export const MobileChart = memo(function MobileChart({
   // Focus, not a stream: the pair and the venue change on navigation, which
   // already repaints this component. Nothing here ticks.
   const { focusedPair, focusedVenue } = useMobileFocus()
-  const formatPrice = isPrediction
-    ? formatPredictionChartPrice
-    : formatChartPrice
+  const formatPrice = useChartText(isPrediction).value
   const comparing = chartSeries.length > 1
   // The highest bar has the longest label. A number, so the theme below only
   // changes when a digit is won or lost.

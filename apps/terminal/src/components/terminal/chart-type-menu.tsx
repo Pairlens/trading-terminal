@@ -4,6 +4,7 @@ import { BarChart3, CandlestickChart, Hash, LineChart } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '@pairlens/ui'
 import {
   MenubarContent,
   MenubarGroup,
@@ -158,9 +159,12 @@ export function ChartTypeMenu() {
       }}
     >
       <ToolbarTooltip>
-        <TooltipTrigger render={<MenubarTrigger className={PICK} />}>
+        <TooltipTrigger
+          aria-label={t(activeChartOption.labelKey)}
+          render={<MenubarTrigger className={cn(PICK, 'min-w-0 shrink')} />}
+        >
           <activeChartOption.icon className="size-4" />
-          <span className="max-w-32 truncate @max-[560px]/pane:hidden">
+          <span className="max-w-32 truncate @max-[1000px]/pane:hidden">
             {t(activeChartOption.labelKey)}
           </span>
         </TooltipTrigger>

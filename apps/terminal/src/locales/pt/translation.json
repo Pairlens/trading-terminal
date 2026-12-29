@@ -1725,7 +1725,14 @@
       "exit": "Sair do replay"
     },
     "fullscreenTitle": "Gráfico em tela cheia",
-    "fullscreenHint": "Gráfico em tela cheia. Pressione Escape para sair."
+    "fullscreenHint": "Gráfico em tela cheia. Pressione Escape para sair.",
+    "value": {
+      "label": "Preço ou capitalização",
+      "price": "Preço",
+      "marketCap": "Capitalização",
+      "short": "Cap.",
+      "hint": "O preço vezes a oferta de hoje. Mais para trás é uma estimativa, porque a oferta pode ter mudado desde então."
+    }
   },
   "botsPage": {
     "loading": "Carregando bots…",

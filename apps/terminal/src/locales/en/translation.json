@@ -1660,6 +1660,13 @@
       "1w": "1 week",
       "1M": "1 month"
     },
+    "value": {
+      "label": "Price or market cap",
+      "price": "Price",
+      "marketCap": "Market cap",
+      "short": "MCap",
+      "hint": "Price times today's supply. Further back it is an estimate, because the supply may have changed since."
+    },
     "chartTypes": {
       "candles": "Candlestick",
       "heikinAshi": "Heikin-Ashi",
