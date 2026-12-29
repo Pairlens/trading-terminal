@@ -1766,7 +1766,7 @@
   "bybit-market-connector": {
     "name": "ByBit Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/bybit.ts",
+    "code": "packages/plugins/src/exchange-connector/bybit.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2234,7 +2234,7 @@
   "bybit-futures-market-connector": {
     "name": "ByBit Futures Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-futures-connector/venues/bybit-futures.ts",
+    "code": "packages/plugins/src/exchange-connector/bybit.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2265,7 +2265,39 @@
       "paper": true,
       "of": "bybit"
     },
-    "refused": ["US"]
+    "refused": ["US"],
+    "look": [
+      "AT",
+      "BE",
+      "BG",
+      "CY",
+      "CZ",
+      "DE",
+      "DK",
+      "EE",
+      "ES",
+      "FI",
+      "FR",
+      "GR",
+      "HR",
+      "HU",
+      "IE",
+      "IS",
+      "IT",
+      "LI",
+      "LT",
+      "LU",
+      "LV",
+      "MT",
+      "NL",
+      "NO",
+      "PL",
+      "PT",
+      "RO",
+      "SE",
+      "SI",
+      "SK"
+    ]
   },
   "okx-futures-market-connector": {
     "name": "OKX Futures Market Connector",

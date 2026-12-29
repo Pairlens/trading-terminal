@@ -69,7 +69,7 @@ export const FUTURES: Record<string, FuturesStory> = {
       {
         question: 'Can I use Bybit Futures from Europe?',
         answer:
-          'Prices load, and orders go to the European Bybit, where your account is. Whether you may trade contracts there is up to Bybit and your country. It is closed to the United States.',
+          'You see the prices and can practise on the testnet. For real money, no: accounts from the European Economic Area are with Bybit EU, which has coins and no futures. The United States gets neither.',
       },
     ],
     near: [

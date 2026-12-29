@@ -61,7 +61,8 @@ const realConfig = process.env[CLI_CONFIG_ENV]
 const dir = mkdtempSync(join(tmpdir(), 'pairlens-cli-exit-'))
 
 const ready: CliSetup = {
-  country: 'ES',
+  // Where every exchange takes orders. ByBit has no futures in Europe.
+  country: 'AR',
   legal: { version: LEGAL_VERSION, at: new Date().toISOString() },
 }
 const allowed = { ...ready, live: { maxOrderUsd: 1e3, maxDayUsd: 1e6 } }

@@ -98,9 +98,9 @@ export const CCXT_FUTURES_VENUE_IDS: ReadonlyArray<{
   marketId: string
 }> = [
   { exchangeId: 'binance-futures', marketId: 'binance-futures' },
-  // Same id as the spot venues — the `:swap:` namespace in the cache
-  // key is what keeps these rows from colliding with spot's `bybit`/`okx`.
-  { exchangeId: 'bybit', marketId: 'bybit-futures' },
+  { exchangeId: 'bybit-futures', marketId: 'bybit-futures' },
+  // Same id as the spot venue — the `:swap:` namespace in the cache key is what
+  // keeps these rows from colliding with spot's `okx`.
   { exchangeId: 'okx', marketId: 'okx-futures' },
   { exchangeId: 'kucoinfutures', marketId: 'kucoin-futures' },
   { exchangeId: 'krakenfutures', marketId: 'kraken-futures' },

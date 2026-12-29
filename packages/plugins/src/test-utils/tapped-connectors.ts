@@ -18,6 +18,12 @@ import {
   binanceMarketConnectorManifest,
 } from '../exchange-connector/binance'
 import {
+  bybitConnector,
+  bybitFuturesConnector,
+  bybitFuturesMarketConnectorManifest,
+  bybitMarketConnectorManifest,
+} from '../exchange-connector/bybit'
+import {
   hyperliquidConnector,
   hyperliquidMarketConnectorManifest,
 } from '../exchange-connector/hyperliquid'
@@ -29,10 +35,13 @@ import {
 } from '../exchange-connector/okx'
 import { createConnectorPlugin } from '../exchange-connector/connector'
 import { binanceCcxtVenue } from '../ccxt-connector/venues/binance'
+import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
 import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
+import { bybitFuturesCcxtVenue } from '../ccxt-futures-connector/venues/bybit-futures'
 import { okxFuturesCcxtVenue } from '../ccxt-futures-connector/venues/okx-futures'
 import { BINANCE_ACCOUNT, fakeBinance } from './fake-binance'
+import { BYBIT_ACCOUNT, fakeBybit } from './fake-bybit'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import {
@@ -43,6 +52,7 @@ import {
   wireMarket,
   wirePair,
 } from './order-wire'
+import type { Connector } from '../exchange-connector/connector'
 import type { Answer } from './fake-hyperliquid'
 import type { ExchangeAnswer } from './fake-exchange'
 import type { WireMessage } from './order-wire'
@@ -183,11 +193,15 @@ function tapOkx(futures: boolean): TappedConnector {
   }
 }
 
-/** Two on one key as well. One contract is one coin. */
-function tapBinance(futures: boolean): TappedConnector {
-  const { sent, network, answers } = fakeBinance()
-  const venue = futures ? binanceFuturesCcxtVenue : binanceCcxtVenue
-  const connector = futures ? binanceFuturesConnector : binanceConnector
+/** Two on one key as well, and there a contract is one coin. */
+function tapInCoins(
+  { sent, network, answers }: ReturnType<typeof fakeBinance>,
+  venue: CcxtVenueConfig | CcxtFuturesVenueConfig,
+  connector: Connector,
+  manifest: PluginManifest,
+  account: TappedConnector['account'],
+): TappedConnector {
+  const futures = connector.kind === 'perp'
   return {
     market: connector.marketId,
     futures,
@@ -198,19 +212,50 @@ function tapBinance(futures: boolean): TappedConnector {
       ...(futures ? { contractSize: 1 } : {}),
     },
     contract: 1,
-    account: BINANCE_ACCOUNT,
-    manifest: futures
-      ? binanceFuturesMarketConnectorManifest
-      : binanceMarketConnectorManifest,
-    create: (manifest) =>
-      createConnectorPlugin(connector, manifest, { network }),
+    account,
+    manifest,
+    create: (each) => createConnectorPlugin(connector, each, { network }),
     sent,
     answers,
   }
 }
 
+const tapBinance = (futures: boolean): TappedConnector =>
+  futures
+    ? tapInCoins(
+        fakeBinance(),
+        binanceFuturesCcxtVenue,
+        binanceFuturesConnector,
+        binanceFuturesMarketConnectorManifest,
+        BINANCE_ACCOUNT,
+      )
+    : tapInCoins(
+        fakeBinance(),
+        binanceCcxtVenue,
+        binanceConnector,
+        binanceMarketConnectorManifest,
+        BINANCE_ACCOUNT,
+      )
+
+const tapBybit = (futures: boolean): TappedConnector =>
+  futures
+    ? tapInCoins(
+        fakeBybit(),
+        bybitFuturesCcxtVenue,
+        bybitFuturesConnector,
+        bybitFuturesMarketConnectorManifest,
+        BYBIT_ACCOUNT,
+      )
+    : tapInCoins(
+        fakeBybit(),
+        bybitCcxtVenue,
+        bybitConnector,
+        bybitMarketConnectorManifest,
+        BYBIT_ACCOUNT,
+      )
+
 /** Still there for one more release, and not what the app runs. */
-const REPLACED = /\/(okx|binance)(-futures)?\.ts$/
+const REPLACED = /\/(okx|binance|bybit)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -224,6 +269,8 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapOkx(true),
     tapBinance(false),
     tapBinance(true),
+    tapBybit(false),
+    tapBybit(true),
     tapHyperliquid(),
   ]
 }

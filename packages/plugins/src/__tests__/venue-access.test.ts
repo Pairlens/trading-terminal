@@ -7,11 +7,9 @@
  */
 import { describe, expect, test } from 'bun:test'
 
-import { binanceCcxtVenue } from '../ccxt-connector/venues/binance'
 import { bitfinexCcxtVenue } from '../ccxt-connector/venues/bitfinex'
 import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
 import { bitvavoCcxtVenue } from '../ccxt-connector/venues/bitvavo'
-import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
 import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
 import { cryptocomCcxtVenue } from '../ccxt-connector/venues/cryptocom'
 import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
@@ -20,43 +18,49 @@ import { krakenCcxtVenue } from '../ccxt-connector/venues/kraken'
 import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
 import { resolveKucoinCcxtUrls } from '../ccxt-connector/venues/kucoin-regions'
 import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
-import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
 import { resolveOkxCcxtUrls } from '../ccxt-connector/venues/okx-regions'
 import { upbitCcxtVenue } from '../ccxt-connector/venues/upbit'
-import { hyperliquidConnector } from '../exchange-connector/hyperliquid'
-import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
-import { bybitFuturesCcxtVenue } from '../ccxt-futures-connector/venues/bybit-futures'
 import { krakenFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kraken-futures'
 import { kucoinFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kucoin-futures'
-import { okxFuturesCcxtVenue } from '../ccxt-futures-connector/venues/okx-futures'
+import {
+  binanceConnector,
+  binanceFuturesConnector,
+} from '../exchange-connector/binance'
+import {
+  bybitConnector,
+  bybitFuturesConnector,
+} from '../exchange-connector/bybit'
+import { hyperliquidConnector } from '../exchange-connector/hyperliquid'
+import { okxConnector, okxFuturesConnector } from '../exchange-connector/okx'
 import { kalshiPredictionVenue } from '../prediction-connector/venues/kalshi'
 import { polymarketPredictionVenue } from '../prediction-connector/venues/polymarket'
-import { venueAccess } from '../venue-access'
+import { hasLiveAccounts, venueAccess } from '../venue-access'
 
 type Checked = {
   geoCheck?: (country: string, capability: string) => void
   tradeGeoCheck?: (slot: never) => void
+  accountGeoCheck?: (slot: never) => void
 }
 
 const VENUES: Record<string, Checked> = {
-  binance: binanceCcxtVenue,
+  binance: binanceConnector,
   bitfinex: bitfinexCcxtVenue,
   bitget: bitgetCcxtVenue,
   bitvavo: bitvavoCcxtVenue,
-  bybit: bybitCcxtVenue,
+  bybit: bybitConnector,
   coinbase: coinbaseCcxtVenue,
   cryptocom: cryptocomCcxtVenue,
   gate: gateCcxtVenue,
   htx: htxCcxtVenue,
   kraken: krakenCcxtVenue,
   mexc: mexcCcxtVenue,
-  okx: okxCcxtVenue,
+  okx: okxConnector,
   upbit: upbitCcxtVenue,
-  'binance-futures': binanceFuturesCcxtVenue,
-  'bybit-futures': bybitFuturesCcxtVenue,
+  'binance-futures': binanceFuturesConnector,
+  'bybit-futures': bybitFuturesConnector,
   'kraken-futures': krakenFuturesCcxtVenue,
   'kucoin-futures': kucoinFuturesCcxtVenue,
-  'okx-futures': okxFuturesCcxtVenue,
+  'okx-futures': okxFuturesConnector,
   hyperliquid: hyperliquidConnector,
   kalshi: kalshiPredictionVenue,
   polymarket: polymarketPredictionVenue,
@@ -74,6 +78,8 @@ const refuses = (check: () => void): boolean => {
   }
 }
 
+const live = (country: string) => ({ mode: 'live', country }) as never
+
 describe('venueAccess says what the connectors do', () => {
   for (const [id, venue] of Object.entries(VENUES)) {
     test(id, () => {
@@ -83,7 +89,11 @@ describe('venueAccess says what the connectors do', () => {
         )
         const orders =
           refuses(() => venue.geoCheck?.(code, 'trading:orders')) ||
-          refuses(() => venue.tradeGeoCheck?.({ country: code } as never))
+          refuses(() => venue.tradeGeoCheck?.(live(code))) ||
+          refuses(() => venue.accountGeoCheck?.(live(code)))
+        expect(`${id}/${code} ${hasLiveAccounts(id, code)}`).toBe(
+          `${id}/${code} ${!refuses(() => venue.accountGeoCheck?.(live(code)))}`,
+        )
         const said = venueAccess(id, code).kind
         expect(`${id}/${code} ${said === 'refused'}`).toBe(
           `${id}/${code} ${prices}`,
@@ -124,7 +134,7 @@ describe('venueAccess says what the connectors do', () => {
     })
     expect(venueAccess('bybit', 'es')).toEqual({
       kind: 'regional',
-      host: 'bybit.nl',
+      host: 'bybit.eu',
     })
     expect(venueAccess('binance', 'US')).toEqual({
       kind: 'regional',
