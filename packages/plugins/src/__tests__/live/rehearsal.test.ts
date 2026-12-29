@@ -236,6 +236,15 @@ describe('a rehearsal', () => {
       pair: 'BTC-USDT',
       has,
     })
+    // Not in that currency, but in what the account pays for it.
+    const paid = [{ currency: 'USDC', available: '999', settles: 'USD' }]
+    const european = { ...account, plugin: { execute: async () => paid } }
+    expect(
+      await pairFor(european as unknown as typeof account, [
+        'BTC-USDT-USDT',
+        'BTC-USD-USD',
+      ]),
+    ).toEqual({ pair: 'BTC-USD-USD', has: '999 USDC' })
     // There is some, and it does not do.
     expect(await pairFor(account, ['ETH-BTC', 'BTC-EUR'])).toEqual({
       pair: null,

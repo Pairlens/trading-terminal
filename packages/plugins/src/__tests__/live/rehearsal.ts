@@ -85,8 +85,14 @@ const balancesOf = (
     context: { pair, market, timeframe: '1m', mode: 'paper', country },
   }) as Promise<Array<NormalizedBalance>>
 
+/** What is free of a currency, or of the one that is paid for it. */
 const freeIn = (rows: Array<NormalizedBalance>, currency: string): number =>
-  Number(rows.find((row) => row.currency === currency)?.available ?? 0)
+  Number(
+    (
+      rows.find((row) => row.settles === currency) ??
+      rows.find((row) => row.currency === currency)
+    )?.available ?? 0,
+  )
 
 /**
  * The first of these pairs that the account has the money for, because not

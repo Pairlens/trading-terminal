@@ -44,7 +44,7 @@ const EXCHANGES = {
           hyperliquidMarketConnectorManifest,
         ),
       // One contract is one coin there.
-      contracts: '0.001',
+      contracts: { 'BTC-USDC-USDC': '0.001' },
       exitsOnOrder: true,
     },
   ],
@@ -61,13 +61,14 @@ const EXCHANGES = {
     {
       market: 'okx-futures',
       kind: 'perp',
-      pairs: ['BTC-USDT-USDT'],
+      // An account in Europe trades the ones in dollars, and no others.
+      pairs: ['BTC-USDT-USDT', 'BTC-USD-USD'],
       create: () =>
         createOkxFuturesMarketConnectorPlugin(
           okxFuturesMarketConnectorManifest,
         ),
       // A hundredth of a bitcoin.
-      contracts: '1',
+      contracts: { 'BTC-USDT-USDT': '1', 'BTC-USD-USD': '100' },
       exitsOnOrder: true,
     },
   ],
@@ -99,6 +100,8 @@ const leftOut: Array<string> = []
 for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
   if (values.only && values.only !== part.kind) continue
   const { create, pairs, ...about } = part
+  const contracts: Record<string, string> =
+    'contracts' in part ? part.contracts : {}
   const chosen = part.kind === 'spot' ? values.pair : values['futures-pair']
   console.log(`\n${part.market}, on paper`)
   const plugin = create()
@@ -122,6 +125,7 @@ for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
     all.push(
       ...(await rehearse({
         ...about,
+        contracts: contracts[pair],
         plugin,
         pair,
         country,

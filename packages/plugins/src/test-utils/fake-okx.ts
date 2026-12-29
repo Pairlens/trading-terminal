@@ -74,31 +74,48 @@ export const OKX_SWAP = {
   maxLmtSz: '100000000',
   lever: '100',
 }
+/** What an account in Europe trades: filed as a future, settled in dollars. */
+export const OKX_X_PERP = {
+  ...OKX_SWAP,
+  instId: 'BTC-USD_UM_XPERP-310404',
+  instType: 'FUTURES',
+  settleCcy: 'USD',
+  instFamily: 'BTC-USD_UM_XPERP',
+  lever: '50',
+}
+const MARKETS = [OKX_SPOT, OKX_SWAP, OKX_X_PERP]
+const marketsOf = ({ query }: OkxQuestion) =>
+  MARKETS.filter(({ instType }) => instType === query['instType'])
 
 const px = String(WIRE_PRICE)
-const ticker = ({ query }: OkxQuestion) =>
-  okxDone({
-    instId: query['instId'] ?? `BTC-USDT${SUFFIX[query['instType']] ?? ''}`,
-    instType: query['instType'] ?? 'SPOT',
-    last: px,
-    bidPx: String(WIRE_PRICE - 1),
-    askPx: String(WIRE_PRICE + 1),
-    open24h: px,
-    high24h: px,
-    low24h: px,
-    vol24h: '10',
-    volCcy24h: '600000',
-    ts: String(Date.now()),
-  })
-const SUFFIX: Record<string, string> = { SWAP: '-SWAP' }
+const ticker = (instId: string, instType: string) => ({
+  instId,
+  instType,
+  last: px,
+  bidPx: String(WIRE_PRICE - 1),
+  askPx: String(WIRE_PRICE + 1),
+  open24h: px,
+  high24h: px,
+  low24h: px,
+  vol24h: '10',
+  volCcy24h: '600000',
+  ts: String(Date.now()),
+})
 
 const ANSWERS: Record<string, OkxAnswer> = {
-  '/public/instruments': ({ query }) =>
-    okxDone(query['instType'] === 'SWAP' ? OKX_SWAP : OKX_SPOT),
-  '/market/ticker': ticker,
-  '/market/tickers': ticker,
-  '/public/open-interest': okxDone({ instId: 'BTC-USDT-SWAP', oi: '5' }),
-  '/public/mark-price': okxDone({ instId: 'BTC-USDT-SWAP', markPx: px }),
+  '/public/instruments': (asked) => okxDone(...marketsOf(asked)),
+  '/market/ticker': ({ query }) =>
+    okxDone(ticker(query['instId'], query['instType'] ?? 'SPOT')),
+  '/market/tickers': (asked) =>
+    okxDone(
+      ...marketsOf(asked).map(({ instId, instType }) =>
+        ticker(instId, instType),
+      ),
+    ),
+  '/public/open-interest': (asked) =>
+    okxDone(...marketsOf(asked).map(({ instId }) => ({ instId, oi: '5' }))),
+  '/public/mark-price': (asked) =>
+    okxDone(...marketsOf(asked).map(({ instId }) => ({ instId, markPx: px }))),
   '/market/books': okxDone({
     bids: [[String(WIRE_PRICE - 1), '100', '0', '1']],
     asks: [[String(WIRE_PRICE + 1), '100', '0', '1']],
@@ -113,6 +130,7 @@ const ANSWERS: Record<string, OkxAnswer> = {
     ]),
   // And nothing before it.
   '/market/history-candles': okxDone(),
+  '/account/config': okxDone({ settleCcy: 'USD' }),
   // What the account has before anybody sets it.
   '/account/leverage-info': okxDone({ lever: '1', mgnMode: 'cross' }),
   '/account/set-leverage': okxDone({}),

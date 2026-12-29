@@ -12,6 +12,10 @@
  * that answer wins. The European and the American one let no web page read what
  * they answer to a key, so an account there needs the desktop app. Prices are
  * the same at all three and come from the one that anybody may read.
+ *
+ * Its perpetuals are settled in USDT, or in dollars, and a European account trades
+ * the ones in dollars alone. All of them are listed for everybody: OKX says who
+ * may trade what when an order arrives.
  */
 
 import { okx } from '@pairlens/fast-exchange-connectors/okx'

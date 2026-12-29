@@ -14,6 +14,7 @@ import {
   toStep,
   writeDecimal,
 } from './core/decimal'
+import { coins } from './core/order-keeper'
 import type { Rounding } from './core/decimal'
 import type { Market, OrderSize } from './types'
 
@@ -29,6 +30,10 @@ export function fitPrice(
   // What is no number stays as it is, for the order to be refused with it.
   return read ? writeDecimal(fit(read, market.price, how)) : price
 }
+
+/** So many contracts of a market, in coins. */
+export const contractsInCoins = (market: Market, contracts: string): string =>
+  coins(contracts, market)
 
 /**
  * The largest size up to this one that the market takes, in the same unit. '0'

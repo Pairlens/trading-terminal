@@ -88,6 +88,7 @@ type OkxWaiting = {
 }
 type OkxPosition = {
   instId: string
+  instType: string
   pos: string
   posSide: 'net' | 'long' | 'short'
   mgnMode: 'cross' | 'isolated'
@@ -386,6 +387,14 @@ export function refusal(_: number, answer: any): Refusal | null {
   if (code === '50102') {
     return { kind: 'refused', said: `${said} The clock of this device is off` }
   }
+  // An account in its spot mode takes no futures.
+  if (code === '51010') {
+    const words = said?.replace(/\.$/, '')
+    return {
+      kind: 'refused',
+      said: `${words}. The mode is a setting on OKX itself, and futures need "Futures mode"`,
+    }
+  }
   return { kind: 'refused', said }
 }
 
@@ -420,7 +429,8 @@ const balance = ({ ccy, eq, availBal, availEq }: OkxMoney): Balance => ({
 const TYPES: Partial<Record<MarketKind, Array<string>>> = {
   // Orders in spot on borrowed money are in the same markets.
   spot: ['SPOT', 'MARGIN'],
-  perp: ['SWAP'],
+  // Those settled in dollars are filed as futures.
+  perp: ['SWAP', 'FUTURES'],
 }
 
 const STOPS = 'ordType=conditional,oco'
@@ -556,14 +566,27 @@ export const okxAccount: AccountFile = {
       socket,
     })),
 
-  balances: () => ({
-    asks: [ask('/account/balance', 4, ([account]) => account?.details ?? [])],
-    read: ([details]: [Array<OkxMoney>]) =>
-      details.filter(({ eq }) => Number(eq) > 0).map(balance),
+  balances: (_, kinds) => ({
+    asks: [
+      ask('/account/balance', 4, ([account]) => account?.details ?? []),
+      ...(kinds.includes('perp')
+        ? [ask('/account/config', 8, ([account]) => account?.settleCcy)]
+        : []),
+    ],
+    read: ([details, dollar]: [Array<OkxMoney>, string?]) =>
+      details
+        .filter(({ eq }) => Number(eq) > 0)
+        .map((raw) => ({
+          ...balance(raw),
+          ...(raw.ccy === dollar && dollar !== 'USD' ? { settles: 'USD' } : {}),
+        })),
   }),
   positions: () =>
-    ask('/account/positions?instType=SWAP', 4, (data) =>
-      data.filter(({ pos }) => Number(pos) !== 0).map(position),
+    ask('/account/positions', 4, (data: Array<OkxPosition>) =>
+      data
+        .filter(({ instType }) => TYPES.perp?.includes(instType))
+        .filter(({ pos }) => Number(pos) !== 0)
+        .map(position),
     ),
   // Whether a position has money of its own is said by each order there.
   onlyCross: true,

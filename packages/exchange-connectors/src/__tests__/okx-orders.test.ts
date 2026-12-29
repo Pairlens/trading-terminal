@@ -35,6 +35,17 @@ const perp: Market = {
   maxLeverage: 100,
 }
 
+/** What a European account trades: filed as a future, settled in dollars. */
+const xPerp: Market = {
+  ...perp,
+  id: 'BTC-USD_UM_XPERP-310404',
+  quote: 'USD',
+  settle: 'USD',
+  size: { step: '1', min: '1' },
+  contractSize: 0.0001,
+  maxLeverage: 50,
+}
+
 let open: Exchange | null = null
 afterEach(() => open?.close())
 
@@ -43,7 +54,7 @@ function start({ paper = false, region = 'AR', isWebPage = false } = {}) {
   const exchange = createExchange(okx, {
     network: { ...net.network, isWebPage },
     paper,
-    markets: { list: [btc, perp], at: Date.now() },
+    markets: { list: [btc, perp, xPerp], at: Date.now() },
   })
   open = exchange
   const account = exchange.connect({ key, region })
@@ -175,6 +186,20 @@ describe('an order on OKX', () => {
         tdMode: 'cross',
         side: 'buy',
         sz: '50',
+        ordType: 'limit',
+        clOrdId: 'mine1',
+        px: '48000',
+      },
+    ],
+    [
+      'a future settled in dollars',
+      { ...future, market: xPerp },
+      'order',
+      {
+        instId: 'BTC-USD_UM_XPERP-310404',
+        tdMode: 'cross',
+        side: 'buy',
+        sz: '5000',
         ordType: 'limit',
         clOrdId: 'mine1',
         px: '48000',
@@ -315,6 +340,20 @@ describe('an order on OKX', () => {
       error: {
         kind: 'refused',
         said: 'Order failed. Insufficient USDT balance in account',
+      },
+    })
+  })
+
+  it('says where an account is set up for futures', async () => {
+    const { net, account } = start()
+    net.answer(
+      '/trade/order',
+      no('51010', 'Request unsupported under current account mode'),
+    )
+    expect(await account.placeOrder(future)).toMatchObject({
+      state: 'refused',
+      error: {
+        said: 'Request unsupported under current account mode. The mode is a setting on OKX itself, and futures need "Futures mode"',
       },
     })
   })
@@ -716,6 +755,7 @@ describe('its lists', () => {
         'orders-history?instType=SWAP',
         done(became({ state: 'filled', accFillSz: '50', avgPx: '44990' })),
       )
+      .answer('orders-history?instType=FUTURES', done())
       .answer(
         'state=canceled',
         done(rawWaiting({ algoId: '89', state: 'canceled' })),
@@ -748,7 +788,7 @@ describe('its lists', () => {
       markets: { list: [btc], at: Date.now() },
     })
     await open.connect({ key }).pastOrders()
-    expect(net.asked.filter((url) => url.includes('SWAP'))).toEqual([])
+    expect(net.asked.filter((url) => /SWAP|FUTURES/.test(url))).toEqual([])
   })
 })
 
@@ -765,9 +805,37 @@ describe('money and positions', () => {
         ],
       }),
     )
+    net.answer('/account/config', done({}))
     expect(await account.balances()).toEqual([
       { currency: 'USDT', total: '1000.5', available: '850.5' },
       { currency: 'BTC', total: '0.25', available: '0.2' },
+    ])
+  })
+
+  it('says which money counts as dollars for futures', async () => {
+    const { net, account } = start({ region: 'ES' })
+    const money = (ccy: string) => ({
+      ccy,
+      eq: '100',
+      availBal: '100',
+      availEq: '',
+    })
+    net
+      .answer(
+        '/account/balance',
+        done({ details: [money('USD'), money('USDC')] }),
+      )
+      .answer('/account/config', done({ settleCcy: 'USDC' }))
+    const settles = async () =>
+      (await account.balances()).map((row) => [row.currency, row.settles])
+    expect(await settles()).toEqual([
+      ['USD', undefined],
+      ['USDC', 'USD'],
+    ])
+    net.answer('/account/config', done({ settleCcy: 'USD' }))
+    expect(await settles()).toEqual([
+      ['USD', undefined],
+      ['USDC', undefined],
     ])
   })
 
@@ -775,6 +843,7 @@ describe('money and positions', () => {
     const { net, account } = start()
     const position = {
       instId: 'BTC-USDT-SWAP',
+      instType: 'SWAP',
       pos: '-50',
       posSide: 'net',
       mgnMode: 'cross',
@@ -790,9 +859,19 @@ describe('money and positions', () => {
     }
     net.answer(
       '/account/positions',
-      done(position, { ...position, pos: '0' }, { ...position, instId: 'X' }),
+      done(
+        position,
+        { ...position, pos: '0' },
+        { ...position, instId: 'X' },
+        // Coins bought on borrowed money are a position to OKX, and not to us.
+        { ...position, instId: 'BTC-USDT', instType: 'MARGIN' },
+        { ...position, instId: xPerp.id, instType: 'FUTURES', pos: '300' },
+      ),
     )
-    expect(await account.positions()).toEqual([
+    const [first, second, ...rest] = await account.positions()
+    expect(rest).toEqual([])
+    expect(second).toMatchObject({ market: xPerp, side: 'long', size: 0.03 })
+    expect([first]).toEqual([
       {
         market: perp,
         side: 'short',
@@ -838,6 +917,7 @@ describe('listening to an account on OKX', () => {
       .answer('/trade/orders-pending', done())
       .answer('/trade/orders-algo-pending', done())
       .answer('/account/balance', done({ details: [] }))
+      .answer('/account/config', done({}))
     const heard: Array<AccountOrder> = []
     const states: Array<string> = []
     const errors: Array<unknown> = []

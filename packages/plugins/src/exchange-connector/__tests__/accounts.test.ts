@@ -23,7 +23,10 @@ import {
 import type { CexCredentials, CexSlot } from '../../cex-connector'
 import type {
   Account,
+  AccountOrder,
   Exchange,
+  Market,
+  Order,
   StreamState,
 } from '@pairlens/fast-exchange-connectors'
 import type { OrderResult } from '@pairlens/market-engine/types'
@@ -629,6 +632,113 @@ describe('a contract of a hundredth', () => {
     const { filled } = await place()
     expect(asked).toEqual({ contracts: '3' })
     expect(filled).toBe(2)
+  })
+})
+
+describe('a test network where a contract is something else', () => {
+  /** A ten thousandth of a coin on the exchange, and a whole one in here. */
+  function start() {
+    const market = (contractSize: number) =>
+      ({
+        id: 'BTC',
+        kind: 'perp',
+        base: 'BTC',
+        quote: 'USD',
+        settle: 'USD',
+        price: { step: '1' },
+        size: { step: contractSize === 1 ? '0.0001' : '1' },
+        contractSize,
+      }) as unknown as Market
+    const sizes: Array<unknown> = []
+    let tell: (order: AccountOrder) => void = () => {}
+    const order = {
+      id: '1',
+      market: market(1),
+      side: 'buy',
+      type: 'market',
+      size: '0.03',
+      filled: '0.01',
+      state: 'open',
+    } as unknown as AccountOrder
+    const account = {
+      placeOrder: async ({ size }: Order) => {
+        sizes.push(size)
+        return { state: 'accepted', id: '1', filled: '0.03', butNot: null }
+      },
+      check: async () => null,
+      openOrders: async () => [order],
+      pastOrders: async () => [order],
+      positions: async () => [{ market: market(1), side: 'long', size: 0.03 }],
+      watchOrders: (hear: typeof tell) => {
+        tell = hear
+        return () => {}
+      },
+      watchBalances: () => () => {},
+    } as unknown as Account
+    const accounts = createAccounts({
+      name: 'Pretend',
+      kind: 'perp',
+      marketOf: () => ({ base: 'BTC', quote: 'USD', settle: 'USD' }),
+      keyOf: () => ({}),
+      aboutKey: (words) => words,
+      exchange: (mode) =>
+        ({
+          setRegion: () => {},
+          market: async () => market(mode === 'paper' ? 1 : 0.0001),
+          markets: async () => [market(mode === 'paper' ? 1 : 0.0001)],
+          connect: () => account,
+        }) as unknown as Exchange,
+    })
+    const slot = {
+      mode: 'paper',
+      credentials: {},
+    } as unknown as CexSlot<CexCredentials>
+    return { accounts, slot, sizes, order, says: () => tell(order) }
+  }
+
+  it('counts contracts the way the screens do', async () => {
+    const { accounts, slot, sizes } = start()
+    const placed = await accounts.placeOrder(
+      {
+        market: 'pretend',
+        pair: 'BTC-USD-USD',
+        side: 'buy',
+        type: 'market',
+        size: '300',
+        tgtCcy: 'contracts',
+        mode: 'paper',
+      } as unknown as Parameters<typeof accounts.placeOrder>[0],
+      slot,
+    )
+    // 300 whole coins would be a hundred thousand times too many.
+    expect(sizes).toEqual([{ coins: '0.03' }])
+    expect(placed).toMatchObject({ success: true, filled: 300 })
+  })
+
+  it('and tells of orders and positions in the same ones', async () => {
+    const { accounts, slot, says } = start()
+    const row = { size: '300', fillSize: '100' }
+    expect(await accounts.fetchOpenOrders(slot)).toMatchObject([row])
+    expect(await accounts.fetchOrderHistory(slot)).toMatchObject([row])
+    expect(await accounts.fetchPositions!(slot)).toMatchObject([
+      { contracts: 300, contractSize: 0.0001 },
+    ])
+    const heard: Array<unknown> = []
+    const feed = accounts.createPrivateWsClient(slot)
+    feed.connect(
+      {},
+      '',
+      '' as never,
+      (said) => heard.push(said),
+      () => {},
+    )
+    says()
+    await Bun.sleep(1)
+    expect(heard).toMatchObject([row])
+    feed.destroy()
+    says()
+    await Bun.sleep(1)
+    expect(heard).toHaveLength(1)
   })
 })
 

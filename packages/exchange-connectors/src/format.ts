@@ -347,7 +347,7 @@ export type AccountFile = {
    */
   watch: (key: Key) => Array<Topic>
 
-  balances: (key: Key) => Asks<Array<Balance>>
+  balances: (key: Key, kinds: Array<MarketKind>) => Asks<Array<Balance>>
   positions?: (key: Key) => Ask<Array<PositionNews>>
   /** Every position shares the money of the account, none has its own. */
   onlyCross?: true

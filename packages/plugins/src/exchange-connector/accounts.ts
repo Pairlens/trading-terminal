@@ -13,11 +13,15 @@
  * - A read that fails throws. An empty list says that there is nothing.
  * - A paper account lives on the exchange's test network, which is an exchange
  *   of its own here, with its own list of markets. No order can change sides.
+ *   Contracts are counted as the exchange itself counts them, because that is
+ *   the list the screens know: one of bitcoin is 0.0001 at OKX, and a whole one
+ *   on its demo.
  * - Prices and sizes are fitted to the market before they go: a limit price
  *   never gets worse than the one asked for, and a size never gets bigger.
  */
 
 import {
+  contractsInCoins,
   fitPrice,
   fitSize,
   isExchangeError,
@@ -197,19 +201,35 @@ const positionRow = ({
  * The largest size up to this one that the market takes. Money is cut where a
  * price would be, as ccxt has always done: nobody says what else is fine.
  */
-function sizeOf({ size, tgtCcy }: OrderParams, market: Market): OrderSize {
+function sizeOf(
+  { size, tgtCcy }: OrderParams,
+  market: Market,
+  shown: Market,
+): OrderSize {
   switch (tgtCcy) {
     case 'quote_ccy':
       return { money: fitPrice(market, size, 'down') }
     case 'base_ccy':
       return fitSize(market, { coins: size })
     default:
-      return fitSize(market, { contracts: size })
+      return fitSize(
+        market,
+        shown.contractSize === market.contractSize
+          ? { contracts: size }
+          : { coins: contractsInCoins(shown, size) },
+      )
   }
 }
 
-/** An order of the terminal as the library takes it, fitted to its market. */
-export function libraryOrder(order: OrderParams, market: Market): Order {
+/**
+ * An order of the terminal as the library takes it, fitted to its market.
+ * `shown` is the one its contracts were counted by.
+ */
+export function libraryOrder(
+  order: OrderParams,
+  market: Market,
+  shown = market,
+): Order {
   const { side, trigger, bracket, exits } = order
   const near = (price: string) => fitPrice(market, price)
   const common = {
@@ -217,7 +237,7 @@ export function libraryOrder(order: OrderParams, market: Market): Order {
     mode: order.mode,
     market,
     side,
-    size: sizeOf(order, market),
+    size: sizeOf(order, market, shown),
     ...(order.reduceOnly ? { reduceOnly: true } : {}),
     ...(trigger
       ? {
@@ -278,6 +298,24 @@ export function createAccounts(options: AccountsOptions): Accounts {
     accounts.set(slot, account)
     return account
   }
+
+  /** What one contract is on the exchange itself, by pair. */
+  const contractSizes = new Map<string, number>()
+  const hasOwnSizes = ({ mode }: Slot) => kind === 'perp' && mode === 'paper'
+  const learnSizes = async (slot: Slot): Promise<void> => {
+    if (!hasOwnSizes(slot)) return
+    for (const market of await options.exchange('live').markets()) {
+      contractSizes.set(pairOf(market), market.contractSize)
+    }
+  }
+  /** A market of the test network, with contracts as the screens count them. */
+  const shown = <T extends { market: Market }>(row: T): T => {
+    const contractSize = contractSizes.get(pairOf(row.market))
+    return contractSize
+      ? { ...row, market: { ...row.market, contractSize } }
+      : row
+  }
+  const orderRow = (order: AccountOrder) => orderUpdate(shown(order))
 
   /** A sentence for a person, and never with a key in it. */
   const sentence = (error: unknown, slot: Slot): string => {
@@ -344,15 +382,17 @@ export function createAccounts(options: AccountsOptions): Accounts {
 
   const moneyRow = (balance: Balance): NormalizedBalance => ({
     ...balanceRow(balance),
+    ...(balance.settles ? { settles: balance.settles } : {}),
     ...(options.sameMoneyAsSpot ? { sameAsSpot: true } : {}),
   })
 
   const historyOf = (slot: Slot) => {
     const underway = histories.get(slot)
     if (underway) return underway
-    const asked = read(slot, async (account) =>
-      (await account.pastOrders()).map(orderUpdate),
-    ).finally(() => histories.delete(slot))
+    const asked = read(slot, async (account) => {
+      await learnSizes(slot)
+      return (await account.pastOrders()).map(orderRow)
+    }).finally(() => histories.delete(slot))
     histories.set(slot, asked)
     return asked
   }
@@ -371,7 +411,9 @@ export function createAccounts(options: AccountsOptions): Accounts {
         const market = await options
           .exchange(slot.mode)
           .market(marketOf(order.pair))
-        const asked = libraryOrder(order, market)
+        await learnSizes(slot)
+        const as = shown({ market }).market
+        const asked = libraryOrder(order, market, as)
         // A position opened with another leverage than the ticket showed is
         // another position, so when it cannot be set there is no order. And an
         // order that cannot leave changes nothing.
@@ -382,7 +424,7 @@ export function createAccounts(options: AccountsOptions): Accounts {
         }
         const answer = await account.placeOrder(asked)
         return answer.state === 'accepted'
-          ? placed(answer, market)
+          ? placed(answer, as)
           : notDone(answer, 'place', slot)
       } catch (error) {
         return refuse(sentence(error, slot))
@@ -407,7 +449,8 @@ export function createAccounts(options: AccountsOptions): Accounts {
     fetchOpenOrders: (slot) =>
       read(slot, async (account) => {
         await check(account, slot)
-        return (await account.openOrders()).map(orderUpdate)
+        await learnSizes(slot)
+        return (await account.openOrders()).map(orderRow)
       }),
     fetchOrderHistory: historyOf,
     fetchBalances: (slot) =>
@@ -415,15 +458,19 @@ export function createAccounts(options: AccountsOptions): Accounts {
     ...(kind === 'perp'
       ? {
           fetchPositions: (slot) =>
-            read(slot, async (account) =>
-              (await account.positions()).map(positionRow),
-            ),
+            read(slot, async (account) => {
+              await learnSizes(slot)
+              return (await account.positions()).map(shown).map(positionRow)
+            }),
         }
       : {}),
 
     createPrivateWsClient: (slot) =>
       watchAccount(
         () => accountOf(slot),
+        // Orders are told as they come, or once their contracts can be counted.
+        hasOwnSizes(slot) ? learnSizes(slot).catch(() => {}) : null,
+        orderRow,
         moneyRow,
         options.askAgainMs ?? ASK_AGAIN_MS,
       ),
@@ -449,6 +496,8 @@ export function createAccounts(options: AccountsOptions): Accounts {
 /** Orders and money as they change, and how the feed is doing. */
 function watchAccount(
   account: () => Account,
+  ready: Promise<void> | null,
+  orderRow: (order: AccountOrder) => NormalizedOrderUpdate,
   moneyRow: (balance: Balance) => NormalizedBalance,
   askAgainMs: number,
 ): CexPrivateWsClient<CexCredentials> {
@@ -506,7 +555,13 @@ function watchAccount(
       try {
         const mine = account()
         stops.push(
-          mine.watchOrders((order) => onOrder(orderUpdate(order)), onState),
+          mine.watchOrders((order) => {
+            const tell = () => {
+              if (!isOver) onOrder(orderRow(order))
+            }
+            if (ready) void ready.then(tell)
+            else tell()
+          }, onState),
           mine.watchBalances((all) => onBalances(all.map(moneyRow))),
         )
       } catch {

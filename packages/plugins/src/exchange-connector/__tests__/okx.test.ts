@@ -16,6 +16,7 @@ import {
   OKX_ACCOUNT,
   OKX_SPOT,
   OKX_SWAP,
+  OKX_X_PERP,
   fakeOkx,
   okxDone,
   okxNo,
@@ -202,6 +203,48 @@ describe('one key in both connectors', () => {
     expect(await perps.ask('trading:balances')).toEqual([
       { ...coins, sameAsSpot: true },
     ])
+  })
+})
+
+describe('the futures of an account in Europe', () => {
+  const PAIR = 'BTC-USD-USD'
+
+  it('are ordered under the name OKX has for them, from its own company', async () => {
+    const { order, sent } = await start('okx-futures', {
+      '/trade/order': okxDone({ sCode: '0', sMsg: '', ordId: '7' }),
+    })
+    expect(await order({ pair: PAIR })).toMatchObject({ success: true })
+    expect(sent).toHaveLength(1)
+    expect(sent[0]).toMatchObject({
+      host: 'eea.okx.com',
+      body: { instId: OKX_X_PERP.instId, tdMode: 'cross', sz: '3' },
+    })
+  })
+
+  it('are positions, and say what they are paid with', async () => {
+    const money = (ccy: string) => ({
+      ccy,
+      eq: '100',
+      availBal: '100',
+      availEq: '100',
+    })
+    const { ask } = await start('okx-futures', {
+      '/account/positions': okxDone({
+        instId: OKX_X_PERP.instId,
+        instType: 'FUTURES',
+        posSide: 'net',
+        mgnMode: 'cross',
+        pos: '-3',
+      }),
+      '/account/balance': okxDone({ details: [money('EUR'), money('USDC')] }),
+      '/account/config': okxDone({ settleCcy: 'USDC' }),
+    })
+    expect(await ask('trading:positions')).toMatchObject([
+      { pair: PAIR, side: 'short', contracts: 3 },
+    ])
+    const [euros, dollars] = await ask('trading:balances')
+    expect(euros.settles).toBeUndefined()
+    expect(dollars).toMatchObject({ currency: 'USDC', settles: 'USD' })
   })
 })
 

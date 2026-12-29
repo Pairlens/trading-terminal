@@ -425,6 +425,11 @@ export type NormalizedBalance = {
    * again: one account serves both, so it is the same money and not more of it.
    */
   sameAsSpot?: boolean
+  /**
+   * Contracts settled in this currency are paid in this one, because the
+   * account chose so: at OKX in Europe, USDC for what counts in USD.
+   */
+  settles?: string
 }
 
 /**

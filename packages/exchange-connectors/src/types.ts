@@ -244,6 +244,11 @@ export type Balance = {
   total: string
   /** What can be used for something new. */
   available: string
+  /**
+   * Futures settled in this currency are paid in this one, where an exchange
+   * lets an account choose: OKX takes USDC for what counts in USD.
+   */
+  settles?: string
 }
 
 export type Position = {

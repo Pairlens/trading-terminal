@@ -373,7 +373,8 @@ export function createAccount(deps: AccountDeps): Account {
   const cannot = (what: string) =>
     trouble('refused', `${name} does not say its ${what}`)
 
-  const balances = (): Promise<Array<Balance>> => all(file.balances(key))
+  const balances = (): Promise<Array<Balance>> =>
+    all(file.balances(key, deps.kinds))
 
   const leverage: Account['leverage'] = async (which) => {
     const market = await deps.find(which)

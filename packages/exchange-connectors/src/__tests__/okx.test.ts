@@ -16,17 +16,23 @@ afterEach(() => open?.close())
 
 const BTC = { base: 'BTC', quote: 'USDT' }
 const BTC_PERP = { ...BTC, settle: 'USDT' }
+const BTC_X_PERP = { base: 'BTC', quote: 'USD', settle: 'USD' }
 
 function start(options = {}) {
   const net = new FakeNet()
     .answer('instruments?instType=SPOT', reads.spot)
     .answer('instruments?instType=SWAP', reads.swap)
+    .answer('instruments?instType=FUTURES', reads.futures)
     .answer('/market/tickers?instType=SPOT', reads.spotTickers)
     .answer('/market/tickers?instType=SWAP', reads.swapTickers)
-    .answer('/public/open-interest', reads.held)
-    .answer('/public/mark-price', reads.marks)
+    .answer('/market/tickers?instType=FUTURES', reads.futuresTickers)
+    .answer('/public/open-interest?instType=SWAP', reads.held)
+    .answer('/public/open-interest?instType=FUTURES', reads.futuresHeld)
+    .answer('/public/mark-price?instType=SWAP', reads.marks)
+    .answer('/public/mark-price?instType=FUTURES', reads.futuresMarks)
     .answer('/public/funding-rate?', reads.rates)
-    .answer('/market/index-tickers', reads.indexes)
+    .answer('/market/index-tickers?quoteCcy=USDT', reads.indexes)
+    .answer('/market/index-tickers?quoteCcy=USD', reads.dollarIndexes)
     .answer('/public/funding-rate-history', reads.pastRates)
     .answer('/market/candles', reads.candles)
     .answer('/market/history-candles', reads.older)
@@ -55,10 +61,12 @@ describe('OKX', () => {
   it('lists its markets with what an order needs to know', async () => {
     const { exchange } = start()
     const all = await exchange.markets()
-    // The one settled in bitcoin itself counts in dollars and is left out.
+    // Left out: those settled in bitcoin itself, which count in dollars, and the
+    // future that ends in January.
     expect(all.map(({ id }) => id).sort()).toEqual([
       'BTC-USDT',
       'BTC-USDT-SWAP',
+      'BTC-USD_UM_XPERP-310404',
       'PEPE-USDT',
       'PEPE-USDT-SWAP',
     ])
@@ -84,6 +92,17 @@ describe('OKX', () => {
       contractSize: 0.01,
       maxLeverage: 100,
     })
+    // What a European account trades. Filed as a future that ends in 2031.
+    expect(await exchange.market(BTC_X_PERP)).toEqual({
+      id: 'BTC-USD_UM_XPERP-310404',
+      kind: 'perp',
+      ...BTC_X_PERP,
+      open: true,
+      price: { step: '0.1' },
+      size: { step: '1', min: '1', max: '100000000' },
+      contractSize: 0.0001,
+      maxLeverage: 50,
+    })
   })
 
   it('asks only for the kinds somebody wants', async () => {
@@ -94,7 +113,7 @@ describe('OKX', () => {
       'BTC-USDT',
       'PEPE-USDT',
     ])
-    expect(net.asked.filter((url) => url.includes('SWAP'))).toEqual([])
+    expect(net.asked.filter((url) => /SWAP|FUTURES/.test(url))).toEqual([])
   })
 
   it('has every price at once, in coins and in money', async () => {
@@ -113,6 +132,15 @@ describe('OKX', () => {
     expect(perp.worth24h! / perp.volume24h!).toBeCloseTo(perp.last, 1)
     expect(perp.mark).toBe(47778.6)
     expect(perp.openInterest).toBeCloseTo(34111.28, 1)
+
+    const inDollars = all.get('BTC-USD_UM_XPERP-310404')!
+    expect(inDollars.last).toBe(47965.3)
+    expect(inDollars.volume24h! * inDollars.last).toBeCloseTo(
+      inDollars.worth24h!,
+      0,
+    )
+    expect(inDollars.mark).toBe(47965)
+    expect(inDollars.openInterest).toBeCloseTo(1845.255, 3)
   })
 
   it('has what is paid next, and what was', async () => {
@@ -130,6 +158,14 @@ describe('OKX', () => {
       mark: 47778.6,
       index: 47803,
       ts: Number(raw.ts),
+    })
+    // Measured against the price in dollars, which is not the one in USDT.
+    const inDollars = all.find(({ id }) => id === 'BTC-USD_UM_XPERP-310404')!
+    expect(inDollars).toMatchObject({
+      rate: 0.0001,
+      everyHours: 8,
+      mark: 47965,
+      index: 47990.4,
     })
     const past = await exchange.pastFundings(BTC_PERP, 3)
     expect(past.map(({ ts }) => ts)).toEqual([
@@ -183,6 +219,7 @@ describe('OKX', () => {
     const no = () => new Response('', { status: 500 })
     net.answer('instruments?instType=SPOT', no)
     net.answer('instruments?instType=SWAP', no)
+    net.answer('instruments?instType=FUTURES', no)
     expect(await exchange.candles(BTC, '1h', { limit: 3 })).not.toHaveLength(0)
     // How many coins a contract is has to be known first.
     const perp = exchange.candles(BTC_PERP, '1h', { limit: 3 })
@@ -325,6 +362,7 @@ describe('OKX', () => {
       const { net, exchange } = start({ region })
       await exchange.markets()
       expect(net.asked.map((url) => new URL(url).host)).toEqual([
+        'www.okx.com',
         'www.okx.com',
         'www.okx.com',
       ])

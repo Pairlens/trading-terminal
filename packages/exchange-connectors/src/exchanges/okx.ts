@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: MIT
 /**
- * OKX: spot, and perpetual futures settled in USDT.
+ * OKX: spot, and perpetual futures settled in USDT or in dollars.
  * Written from https://www.okx.com/docs-v5/en/
  *
  * What is not obvious about it:
@@ -11,6 +11,10 @@
  *   known at one of them only. And only the global address lets a web page read
  *   an answer. So prices come from there for everybody, and what is signed goes
  *   to the company of the account.
+ * - The perpetuals settled in dollars are called X-Perps and are filed as futures
+ *   that end in five years. They pay funding like any other perpetual. A European
+ *   account trades these and none of the ones in USDT. What a dollar is there
+ *   (USD, USDC or USDG) is a setting of the account.
  * - Candles have a socket of their own, `business`.
  * - `candles` ends after the last 1,440 of a kind, with an empty list instead of
  *   an error. `history-candles` has all of them.
@@ -36,7 +40,7 @@ import type { Candle, Level, Market, Ticker, Trade } from '../types'
 
 type OkxMarket = {
   instId: string
-  instType: 'SPOT' | 'SWAP'
+  instType: 'SPOT' | 'SWAP' | 'FUTURES'
   baseCcy: string
   quoteCcy: string
   settleCcy: string
@@ -53,7 +57,7 @@ type OkxMarket = {
 }
 type OkxTicker = {
   instId: string
-  instType: 'SPOT' | 'SWAP'
+  instType: 'SPOT' | 'SWAP' | 'FUTURES'
   last: string
   bidPx: string
   askPx: string
@@ -146,13 +150,18 @@ function ticker(raw: OkxTicker): Partial<Ticker> {
   }
 }
 
+/** How the family of an X-Perp ends: BTC-USD_UM_XPERP. */
+const X_PERP = '_UM_XPERP'
+
 function market(raw: OkxMarket): Array<Market> {
   const isSpot = raw.instType === 'SPOT'
   // Inverse futures are settled in the coin itself, and sizes are in dollars.
   if (!isSpot && raw.ctType !== 'linear') return []
+  // The other futures end in weeks or months.
+  if (raw.instType === 'FUTURES' && !raw.instFamily.endsWith(X_PERP)) return []
   const [base, quote] = isSpot
     ? [raw.baseCcy, raw.quoteCcy]
-    : raw.instFamily.split('-')
+    : raw.instFamily.replace(X_PERP, '').split('-')
   return [
     {
       id: raw.instId,
@@ -273,11 +282,26 @@ const topic = (channel: string, instId: string, on = 'public') => ({
   ],
 })
 
-const TYPES = { spot: 'SPOT', perp: 'SWAP' } as const
-const typesOf = (kinds: Array<string>) =>
-  (['spot', 'perp'] as const)
-    .filter((kind) => kinds.includes(kind))
-    .map((kind) => TYPES[kind])
+const PERPS = ['SWAP', 'FUTURES']
+const typesOf = (kinds: Array<string>) => [
+  ...(kinds.includes('spot') ? ['SPOT'] : []),
+  ...(kinds.includes('perp') ? PERPS : []),
+]
+
+/** A list that comes in one part for each type. */
+const lists = (path: string, weight: number, types: Array<string>) =>
+  types.map((type) => get(`${path}?instType=${type}`, weight, (data) => data))
+
+/** One thing out of several lists, by the name of the market it is about. */
+const valuesOf = (rows: Array<any>, field: string) =>
+  new Map<string, number | null>(
+    rows
+      .filter((row) => row[field] !== undefined)
+      .map((row) => [row.instId, number(row[field])]),
+  )
+
+/** An index is named after the pair, without what kind of future it is for. */
+const indexOf = (instId: string): string => instId.replace(/-SWAP$|_UM.*$/, '')
 
 const TIMEFRAMES: ExchangeFile['timeframes'] = {
   '1m': '1m',
@@ -359,26 +383,20 @@ export const okx: ExchangeFile = {
     get(`/market/ticker?instId=${id}`, 2, ([raw]) => ticker(raw)),
   tickers: (kinds) => ({
     asks: [
-      ...typesOf(kinds).map((type) =>
-        get(`/market/tickers?instType=${type}`, 2, (data) => data),
-      ),
+      ...lists('/market/tickers', 2, typesOf(kinds)),
       ...(kinds.includes('perp')
         ? [
-            get('/public/open-interest?instType=SWAP', 2, (data) => data),
-            get('/public/mark-price?instType=SWAP', 4, (data) => data),
+            ...lists('/public/open-interest', 2, PERPS),
+            ...lists('/public/mark-price', 4, PERPS),
           ]
         : []),
     ],
     read: (answers: Array<Array<any>>) => {
-      const isPerp = kinds.includes('perp')
-      const [held, marks] = isPerp ? answers.slice(-2) : [[], []]
-      const open = new Map(held.map(({ instId, oi }) => [instId, number(oi)]))
-      const mark = new Map(
-        marks.map(({ instId, markPx }) => [instId, number(markPx)]),
-      )
-      return answers
-        .slice(0, isPerp ? -2 : undefined)
-        .flat()
+      const rows = answers.flat()
+      const open = valuesOf(rows, 'oi')
+      const mark = valuesOf(rows, 'markPx')
+      return rows
+        .filter(({ last }) => last !== undefined)
         .map((raw: OkxTicker) => ({
           id: raw.instId,
           ticker: {
@@ -410,12 +428,14 @@ export const okx: ExchangeFile = {
   fundings: () => ({
     asks: [
       get('/public/funding-rate?instId=ANY', 2, (data) => data),
-      get('/public/mark-price?instType=SWAP', 4, (data) => data),
-      get('/market/index-tickers?quoteCcy=USDT', 2, (data) => data),
+      ...lists('/public/mark-price', 4, PERPS),
+      ...['USDT', 'USD'].map((quote) =>
+        get(`/market/index-tickers?quoteCcy=${quote}`, 2, (data) => data),
+      ),
     ],
-    read: ([rates, marks, indexes]: Array<Array<any>>) => {
-      const mark = new Map(marks.map((each) => [each.instId, each.markPx]))
-      const index = new Map(indexes.map((each) => [each.instId, each.idxPx]))
+    read: ([rates, ...others]: Array<Array<any>>) => {
+      const mark = valuesOf(others.flat(), 'markPx')
+      const index = valuesOf(others.flat(), 'idxPx')
       return rates.map((raw: OkxFunding) => {
         const { instId, fundingTime, nextFundingTime } = raw
         return {
@@ -423,9 +443,8 @@ export const okx: ExchangeFile = {
           rate: Number(raw.fundingRate),
           everyHours: (Number(nextFundingTime) - Number(fundingTime)) / HOUR_MS,
           nextAt: number(fundingTime),
-          mark: number(mark.get(instId)),
-          // An index is named after the pair: BTC-USDT for BTC-USDT-SWAP.
-          index: number(index.get(instId.replace(/-SWAP$/, ''))),
+          mark: mark.get(instId) ?? null,
+          index: index.get(indexOf(instId)) ?? null,
           ts: Number(raw.ts),
         }
       })
