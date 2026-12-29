@@ -101,6 +101,9 @@ function Panel({
   const linesRef = useRef<HTMLDivElement>(null)
   const dwelling = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pressedAt = useRef(0)
+  /** What the pointer or the arrow keys were last on. A search lights its first
+   * row up before anybody has been there. */
+  const visited = useRef<string | null>(null)
 
   const { groups, kinds, searching, more } = useCompareOffers({
     pairKey,
@@ -136,6 +139,7 @@ function Panel({
   )
   const show = (offer: CompareOffer | undefined) => {
     stopDwelling()
+    visited.current = offer?.id ?? null
     if (
       !offer ||
       lineOf(offer, compareSymbols) ||
@@ -165,6 +169,7 @@ function Panel({
 
   const press = (offer: CompareOffer) => {
     pressedAt.current = performance.now()
+    visited.current = offer.id
     stopDwelling()
     const line = lineOf(offer, compareSymbols)
     if (line) {
@@ -187,9 +192,14 @@ function Panel({
     })
   }
 
-  const toTop = () => {
+  const leave = () => {
     stopDwelling()
+    visited.current = null
     rest()
+  }
+
+  const toTop = () => {
+    leave()
     if (listRef.current) listRef.current.scrollTop = 0
   }
 
@@ -285,8 +295,7 @@ function Panel({
           if (scrollHeight - scrollTop - clientHeight < NEAR_END_PX) more()
         }}
         onPointerLeave={() => {
-          stopDwelling()
-          rest()
+          leave()
           setAt(-1)
         }}
       >
@@ -314,7 +323,7 @@ function Panel({
                   named={kind === 'all'}
                   price={priceOf(offer.entry)}
                   onPoint={() => {
-                    if (index === at) return
+                    if (index === at && visited.current === offer.id) return
                     if (performance.now() - pressedAt.current < SETTLE_MS) {
                       return
                     }

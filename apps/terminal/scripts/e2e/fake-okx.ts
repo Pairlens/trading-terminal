@@ -61,16 +61,22 @@ function answer({ pathname, searchParams }: URL): Array<unknown> {
   if (pathname.endsWith('/public/instruments')) {
     const listed =
       instrument[searchParams.get('instType') as keyof typeof instrument]
-    return listed
-      ? [{ ...listed, tickSz: '0.1', lever: '100', state: 'live' }]
-      : []
+    if (!listed) return []
+    const bitcoin = { ...listed, tickSz: '0.1', lever: '100', state: 'live' }
+    // A second coin, to hold against the first.
+    return listed.instType === 'SPOT'
+      ? [bitcoin, { ...bitcoin, instId: 'ETH-USDT', baseCcy: 'ETH' }]
+      : [bitcoin]
   }
   if (pathname.endsWith('candles')) {
-    return Array.from({ length: 100 }, (_, i) =>
-      [now - (now % 900_000) - i * 900_000, PRICE, PRICE + 50, PRICE - 50]
-        .concat(PRICE, 10, 600_000, 600_000, 1)
-        .map(String),
-    )
+    // Bitcoin stands still, ether climbs a tenth.
+    const climbs = searchParams.get('instId') === 'ETH-USDT'
+    return Array.from({ length: 100 }, (_, i) => {
+      const price = climbs ? PRICE * (1.1 - i / 990) : PRICE
+      return [now - (now % 900_000) - i * 900_000, price, price + 50]
+        .concat(price - 50, price, 10, 600_000, 600_000, 1)
+        .map(String)
+    })
   }
   if (/\/market\/tickers?$/.test(pathname)) {
     return [quote(searchParams.get('instId') ?? 'BTC-USDT')]
