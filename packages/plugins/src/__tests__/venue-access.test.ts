@@ -23,6 +23,7 @@ import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
 import { resolveOkxCcxtUrls } from '../ccxt-connector/venues/okx-regions'
 import { upbitCcxtVenue } from '../ccxt-connector/venues/upbit'
+import { hyperliquidConnector } from '../exchange-connector/hyperliquid'
 import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
 import { bybitFuturesCcxtVenue } from '../ccxt-futures-connector/venues/bybit-futures'
 import { krakenFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kraken-futures'
@@ -56,6 +57,7 @@ const VENUES: Record<string, Checked> = {
   'kraken-futures': krakenFuturesCcxtVenue,
   'kucoin-futures': kucoinFuturesCcxtVenue,
   'okx-futures': okxFuturesCcxtVenue,
+  hyperliquid: hyperliquidConnector,
   kalshi: kalshiPredictionVenue,
   polymarket: polymarketPredictionVenue,
 }

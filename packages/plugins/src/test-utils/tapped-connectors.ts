@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Every exchange connector on ccxt, whole, with the network taken off.
+ * Every exchange connector, whole, with the network taken off.
  *
  * For a test that sends an order from the app: the plugin is the one that
  * ships, with its manifest, its accounts and its checks, and only the last
@@ -11,7 +11,21 @@ import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { createCcxtConnectorPlugin } from '../ccxt-connector'
 import { createCcxtFuturesConnectorPlugin } from '../ccxt-futures-connector'
-import { READ_NOT_SENT, tapVenue, wireMarket, wirePair } from './order-wire'
+import {
+  hyperliquidConnector,
+  hyperliquidMarketConnectorManifest,
+} from '../exchange-connector/hyperliquid'
+import { createPerpConnectorPlugin } from '../exchange-connector/perps'
+import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
+import {
+  READ_NOT_SENT,
+  WIRE_CONTRACT,
+  WIRE_CREDENTIALS,
+  tapVenue,
+  wireMarket,
+  wirePair,
+} from './order-wire'
+import type { Answer } from './fake-hyperliquid'
 import type { WireMessage } from './order-wire'
 import type { CcxtVenueConfig } from '../ccxt-connector/types'
 import type { CcxtFuturesVenueConfig } from '../ccxt-futures-connector/futures-types'
@@ -42,9 +56,15 @@ export type TappedConnector = {
   /** The one pair it lists. */
   pair: string
   /** That pair as the app's own table of markets has it. */
-  listing: ReturnType<typeof wireMarket>
+  listing: Partial<ReturnType<typeof wireMarket>>
+  /** Coins in one contract of it. */
+  contract: number
+  /** An account there, in the form this exchange takes. */
+  account: { apiKey: string; apiSecret: string; passphrase?: string }
   manifest: PluginManifest
   create: (manifest: PluginManifest) => PluginInstance
+  /** What it says to each question, for one on our own library. */
+  answers?: Record<string, Answer>
   /** What it has sent so far, in order. */
   sent: Array<WireMessage>
 }
@@ -77,6 +97,8 @@ async function tap(file: string, futures: boolean): Promise<TappedConnector> {
     exchangeId: venue.exchangeId,
     pair: wirePair(venue, futures),
     listing: wireMarket(venue, futures),
+    contract: WIRE_CONTRACT,
+    account: WIRE_CREDENTIALS,
     manifest: named('ConnectorManifest') as PluginManifest,
     create: (manifest) =>
       futures
@@ -89,10 +111,38 @@ async function tap(file: string, futures: boolean): Promise<TappedConnector> {
   }
 }
 
-export function tapConnectors(): Promise<Array<TappedConnector>> {
-  return Promise.all(
-    [false, true].flatMap((futures) =>
-      venueFiles(futures).map((file) => tap(file, futures)),
-    ),
+/** The first one on our own library. It counts coins, so a contract is one. */
+function tapHyperliquid(): TappedConnector {
+  const { sent, network, answers } = fakeHyperliquid()
+  return {
+    market: 'hyperliquid',
+    futures: true,
+    exchangeId: 'hyperliquid',
+    pair: 'BTC-USDC-USDC',
+    listing: {
+      id: 'BTC',
+      symbol: 'BTC/USDC:USDC',
+      base: 'BTC',
+      quote: 'USDC',
+      settle: 'USDC',
+      active: true,
+      contractSize: 1,
+    },
+    contract: 1,
+    account: HYPERLIQUID_ACCOUNT,
+    manifest: hyperliquidMarketConnectorManifest,
+    // Not by the name it is exported under: a test puts this one there instead,
+    // and it would call itself for ever.
+    create: (manifest) =>
+      createPerpConnectorPlugin(hyperliquidConnector, manifest, { network }),
+    sent,
+    answers,
+  }
+}
+
+export async function tapConnectors(): Promise<Array<TappedConnector>> {
+  const onCcxt = [false, true].flatMap((futures) =>
+    venueFiles(futures).map((file) => tap(file, futures)),
   )
+  return [...(await Promise.all(onCcxt)), tapHyperliquid()]
 }

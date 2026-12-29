@@ -142,6 +142,29 @@ export function isProviderThrottledError(
   )
 }
 
+/**
+ * The key of an account does not work, and the message says why and what to do.
+ * Whoever reads the account shows that sentence in place of a general one.
+ */
+export class AccountKeyError extends Error {
+  /** Sentinel for the cross-bundle type guard (survives name mangling). */
+  readonly __accountKey = true
+
+  constructor(message: string) {
+    super(message)
+    this.name = 'AccountKeyError'
+  }
+}
+
+/** True when `e` is an AccountKeyError (robust across bundles). */
+export function isAccountKeyError(e: unknown): e is AccountKeyError {
+  return (
+    e instanceof Error &&
+    (e.name === 'AccountKeyError' ||
+      (e as Partial<AccountKeyError>).__accountKey === true)
+  )
+}
+
 /** Cool-off for a 429 that carried no usable `Retry-After`. */
 export const THROTTLE_COOLDOWN_MS = 15_000
 /** Cool-off for a 5xx. Shorter: an overloaded edge usually recovers fast. */

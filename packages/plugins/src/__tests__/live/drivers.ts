@@ -33,6 +33,7 @@ import {
   createCryptocomMarketConnectorPlugin,
   createGateMarketConnectorPlugin,
   createHtxMarketConnectorPlugin,
+  createHyperliquidMarketConnectorPlugin,
   createKalshiMarketConnectorPlugin,
   createKrakenFuturesMarketConnectorPlugin,
   createKrakenMarketConnectorPlugin,
@@ -46,6 +47,7 @@ import {
   cryptocomMarketConnectorManifest,
   gateMarketConnectorManifest,
   htxMarketConnectorManifest,
+  hyperliquidMarketConnectorManifest,
   kalshiMarketConnectorManifest,
   krakenFuturesMarketConnectorManifest,
   krakenMarketConnectorManifest,
@@ -399,6 +401,12 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
     createKrakenFuturesMarketConnectorPlugin,
     krakenFuturesMarketConnectorManifest,
     { pair: 'BTC-USD-USD' },
+  ),
+  driver(
+    'hyperliquid',
+    createHyperliquidMarketConnectorPlugin,
+    hyperliquidMarketConnectorManifest,
+    { pair: 'BTC-USDC-USDC' },
   ),
   predictionDriver(
     'kalshi',

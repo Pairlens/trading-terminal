@@ -87,8 +87,8 @@ function isCachedFuturesMarkets(value: unknown): value is CachedFuturesMarkets {
 }
 
 /**
- * Every bundled futures venue, by ccxt exchange id — which is also the cache
- * key prefix. Pairlens market ids differ (`binance-futures`), so the two are
+ * Every bundled futures venue, by the id its library knows it by — which is
+ * also the cache key prefix. Pairlens market ids differ (`binance-futures`), so the two are
  * mapped rather than assumed equal, unlike the spot fleet.
  */
 export const CCXT_FUTURES_VENUE_IDS: ReadonlyArray<{
@@ -104,6 +104,8 @@ export const CCXT_FUTURES_VENUE_IDS: ReadonlyArray<{
   { exchangeId: 'okx', marketId: 'okx-futures' },
   { exchangeId: 'kucoinfutures', marketId: 'kucoin-futures' },
   { exchangeId: 'krakenfutures', marketId: 'kraken-futures' },
+  // Not on ccxt any more, and its list lies in the same place.
+  { exchangeId: 'hyperliquid', marketId: 'hyperliquid' },
 ]
 
 export type FuturesListingRow = {

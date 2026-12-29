@@ -270,6 +270,16 @@ export type OrderResult = {
    * rests the whole order leaves it unset.
    */
   filled?: number
+  /**
+   * The order is placed, and the stop loss or take profit that was to go along
+   * with it is not. In the exchange's words. Whoever sent it has to be told.
+   */
+  without?: string
+  /**
+   * Nobody could say what became of it, so it may be there all the same. Only
+   * with `success: false`, and `error` says it too. Never send it again blindly.
+   */
+  unsure?: true
 }
 
 export type InstrumentFilter = {
