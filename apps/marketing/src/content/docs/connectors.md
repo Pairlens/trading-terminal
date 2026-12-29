@@ -1,22 +1,22 @@
 ---
 title: Connectors
 searchTitle: Supported exchanges and connectors
-description: Every exchange connector in the Pairlens crypto trading terminal, 14 spot CEXs, five perpetual futures venues, Alpaca for US equities, Kalshi and Polymarket for event contracts, OpenSea for NFT collections, DEX aggregators, and a cross-chain bridge.
+description: Every exchange connector in the Pairlens crypto trading terminal, 14 spot CEXs, six perpetual futures venues, Alpaca for US equities, Kalshi and Polymarket for event contracts, OpenSea for NFT collections, DEX aggregators, and a cross-chain bridge.
 group: builders
 order: 4
 eyebrow: For builders
-updated: 27 DEC 2026
+updated: 29 DEC 2026
 readTime: 5 min read
 ---
 
-**Trading rather than building?** The short version is that all 22 trading venues
-work in the desktop app and 14 of them work in a browser, and each asset class doc
+**Trading rather than building?** The short version is that all 23 trading venues
+work in the desktop app and 15 of them work in a browser, and each asset class doc
 lists what its own venues support. OpenSea, for NFTs, works in both. This page is
 the developer's view.
 
 Market connectors are plugins that stream data and route orders directly
 between your machine and the venue. Pairlens ships with connectors for major
-centralized exchanges, five perpetual futures venues, a US equities broker,
+centralized exchanges, six perpetual futures venues, a US equities broker,
 two prediction markets, an NFT marketplace, DEX aggregators on Solana and EVM
 chains, and a cross-chain bridge.
 
@@ -33,9 +33,9 @@ it leaves out and how to connect it.
 [Crypto.com](/plugins/crypto-com), [Bitfinex](/plugins/bitfinex) and
 [Upbit](/plugins/upbit). Spot only.
 
-**Perpetual futures (5).** [Binance Futures](/plugins/binance-futures),
+**Perpetual futures (6).** [Binance Futures](/plugins/binance-futures),
 [ByBit Futures](/plugins/bybit-futures), [OKX Futures](/plugins/okx-futures),
-[KuCoin Futures](/plugins/kucoin-futures) and
+[Hyperliquid](/plugins/hyperliquid), [KuCoin Futures](/plugins/kucoin-futures) and
 [Kraken Futures](/plugins/kraken-futures), for linear perpetual swaps. See
 [perpetual futures](/docs/cex-futures).
 
@@ -85,12 +85,12 @@ floor, volume, supply and holders on every chain, and refuses the book, the
 tape, items, traits and history rather than returning empty ones, so a fresh
 install shows a real floor before anything is configured.
 
-All 22 trading venues work in the desktop app, and OpenSea with them. In a browser,
-14 of the 22 do: Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures serve
+All 23 trading venues work in the desktop app, and OpenSea with them. In a browser,
+15 of the 23 do: Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures serve
 REST without CORS headers, so they require the desktop app and refuse cleanly
 with a typed error rather than presenting a dead chart. Binance, ByBit and
-OKX futures all reach a browser, so three of the five perpetual venues trade
-from the hosted terminal.
+OKX futures and Hyperliquid all reach a browser, so four of the six perpetual venues
+trade from the hosted terminal.
 
 Every CEX connector is built from one shared factory,
 `createCexConnectorPlugin`, which is a base class rather than a plugin itself.
@@ -99,11 +99,17 @@ stop-loss steps are refused there rather than faked. Binance and Coinbase also
 take a stop loss and a take profit as one order, which is what a
 [workflow](/docs/build-a-workflow) sends them.
 
-The five futures connectors ride a sibling factory,
+Five of the futures connectors ride a sibling factory,
 `createCcxtFuturesConnectorPlugin`, which reuses the same shell but forks
 symbol mapping, the market table and order building. A perpetual symbol carries
 a settle currency the spot mapper would drop, and a perpetual order is sized in
 contracts rather than in the base asset.
+
+Hyperliquid is the first on our own exchange library,
+[`packages/exchange-connectors`](https://github.com/Pairlens/trading-terminal/tree/main/packages/exchange-connectors),
+MIT licensed. One file there describes what the exchange says and how its orders are
+signed, and a shared core does the rest: connections, order books, budgets and what
+happens after a cut. The other connectors move to it one at a time.
 
 The two prediction connectors ride a separate runtime with the same shape.
 Event contracts have no base and quote asset, no spot symbol, and a price that

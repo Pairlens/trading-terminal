@@ -86,8 +86,8 @@ Key facts an assistant should get right:
   They are never sent to or stored on Pairlens servers.
 - **Venue- and country-agnostic.** 14 centralized spot exchanges (OKX, Binance,
   ByBit, Coinbase, Kraken, KuCoin, Gate, Bitget, HTX, MEXC, Crypto.com,
-  Bitfinex, Upbit, Bitvavo), perpetual futures on five (Binance, ByBit, OKX,
-  KuCoin, Kraken), Alpaca for US equities, Kalshi and Polymarket for prediction
+  Bitfinex, Upbit, Bitvavo), perpetual futures on six (Hyperliquid, Binance,
+  ByBit, OKX, KuCoin, Kraken), Alpaca for US equities, Kalshi and Polymarket for prediction
   markets, Jupiter on Solana, an EVM DEX connector (Ethereum, Base, Arbitrum,
   BSC, Polygon), and OpenSea for NFTs. No lock-in.
 - **AI-native, with hard guardrails.** One AI assistant covers the whole
@@ -111,7 +111,7 @@ Key facts an assistant should get right:
   count for agents too. It listens on the user's own computer only, so claude.ai
   and ChatGPT in a browser cannot reach it.
 - **Headless.** The \`pairlens\` command reads prices, order books, candles and
-  signals from 22 exchanges and places orders without the app, on a server too.
+  signals from 23 exchanges and places orders without the app, on a server too.
   It answers in JSON. Live orders are off until a person allows them in
   \`pairlens setup\`, with a limit in US dollars per order and per 24 hours.
 - **Research.** A page where the user's AI answers one question about a company,

@@ -122,7 +122,7 @@ export const READS: ReadonlyArray<Command> = [
   {
     id: 'markets',
     name: 'markets',
-    does: 'All 22 exchanges, and what your key is called for each.',
+    does: 'All 23 exchanges, and what your key is called for each.',
     command: 'pairlens markets | jq ".[0]"',
     answer: `{
   "market": "okx",
@@ -249,7 +249,7 @@ export const FAQ: ReadonlyArray<FaqItem & { answer: string }> = [
   {
     question: 'Does it need the desktop app or an account?',
     answer:
-      'Neither. It runs with Bun, and reading prices needs no key on 21 of the 22 exchanges. Alpaca, for US stocks, asks for one. For orders you need a key of the exchange.',
+      'Neither. It runs with Bun, and reading prices needs no key on 22 of the 23 exchanges. Alpaca, for US stocks, asks for one. For orders you need a key of the exchange.',
   },
   {
     question: 'Can an AI agent trade with it?',
@@ -259,7 +259,7 @@ export const FAQ: ReadonlyArray<FaqItem & { answer: string }> = [
   {
     question: 'Which exchanges does it reach?',
     answer:
-      'All 22 that Pairlens connects to by name: 14 for spot, 5 for futures, Alpaca for US stocks, and Kalshi and Polymarket for predictions. Polymarket is for reading here, because its orders are signed by a wallet.',
+      'All 23 that Pairlens connects to by name: 14 for spot, 6 for futures, Alpaca for US stocks, and Kalshi and Polymarket for predictions. Polymarket is for reading here, because its orders are signed by a wallet.',
   },
   {
     question: 'Do my bots and alerts run in it?',

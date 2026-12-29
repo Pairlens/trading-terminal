@@ -24,7 +24,7 @@ export const TEALSTREET: Comparison = {
       'You want code that anybody can read',
     ],
     them: [
-      'You trade perps on Hyperliquid, Lighter or Paradex',
+      'You trade perps on Lighter, Paradex or AsterDex',
       'You place orders with chasers, TWAPs and clicks on the chart',
       'You send one trade to several accounts at once',
       'You like the charts of TradingView',
@@ -37,9 +37,9 @@ export const TEALSTREET: Comparison = {
         lines: [
           {
             about: 'What it costs',
-            us: 'Nothing',
+            us: 'Nothing, on Hyperliquid too',
             them: 'Nothing, but orders on Hyperliquid carry a fee of usually 0.01%',
-            better: 'even',
+            better: 'us',
           },
           {
             about: 'An account with the maker',
@@ -54,13 +54,13 @@ export const TEALSTREET: Comparison = {
         lines: [
           {
             about: 'Crypto exchanges',
-            us: '14 for spot and 5 for futures',
+            us: '14 for spot and 6 for futures',
             them: 'More than 25, most of them for perps',
             better: 'them',
           },
           {
             about: 'Perps on-chain',
-            us: 'No',
+            us: 'Hyperliquid',
             them: 'Hyperliquid, Lighter, Paradex, AsterDex and others',
             better: 'them',
           },
@@ -189,7 +189,7 @@ export const TEALSTREET: Comparison = {
     facts: [
       {
         name: 'More places for perps',
-        text: 'Hyperliquid, Lighter, Paradex, AsterDex, ApeX and GRVT stand next to Bybit and Binance. Pairlens has perps on Binance, Bybit, OKX, KuCoin and Kraken.',
+        text: 'Lighter, Paradex, AsterDex, ApeX and GRVT stand next to Hyperliquid, Bybit and Binance. Pairlens has perps on Hyperliquid, Binance, Bybit, OKX, KuCoin and Kraken.',
       },
       {
         name: 'Orders that chase',
@@ -245,7 +245,7 @@ export const TEALSTREET: Comparison = {
     {
       question: 'Does Pairlens work with Hyperliquid?',
       answer:
-        'No. In Pairlens you trade perps on Binance, Bybit, OKX, KuCoin and Kraken. For Hyperliquid, Tealstreet is the one of the two to use.',
+        'Yes. You connect an API wallet, which can trade and cannot withdraw. Pairlens adds no fee to the one Hyperliquid takes, where Tealstreet adds usually 0.01% of each order. The contracts on stocks and gold that others run on Hyperliquid are not in Pairlens yet.',
     },
     HOTKEYS,
     KEYS,

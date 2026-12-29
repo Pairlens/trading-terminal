@@ -1,11 +1,11 @@
 ---
 title: CLI reference
 searchTitle: Command line for crypto trading
-description: Prices, candles, order books, signals, balances and orders from the command line, as JSON, on 22 exchanges. Live orders are off until you allow them.
+description: Prices, candles, order books, signals, balances and orders from the command line, as JSON, on 23 exchanges. Live orders are off until you allow them.
 group: builders
 order: 3
 eyebrow: For builders
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 9 min read
 ---
 
@@ -70,7 +70,7 @@ exchange had fewer candles than you asked for.
 
 | Flag        | Meaning                                           | Default                   |
 | ----------- | ------------------------------------------------- | ------------------------- |
-| `--market`  | The exchange. `pairlens markets` lists all 22     | `okx`                     |
+| `--market`  | The exchange. `pairlens markets` lists all 23     | `okx`                     |
 | `--pair`    | What to look at, for example `BTC-USDT`           | required on most commands |
 | `--country` | ISO country code, for exchanges that go by region | the one from `setup`      |
 
@@ -231,7 +231,9 @@ pairlens balances --market kraken --mode live
 
 OKX, KuCoin and Bitget also need a passphrase, such as `OKX_PASSPHRASE`. Futures
 use the key of the spot exchange where one key opens both. `pairlens markets`
-lists the exact names. An OKX account opened in another region than your country
+lists the exact names. For Hyperliquid they are `HYPERLIQUID_ADDRESS`, the address of
+your account, and `HYPERLIQUID_API_WALLET_KEY`, the private key of an
+[API wallet](/docs/cex-futures#hyperliquid). An OKX account opened in another region than your country
 needs `OKX_ENTITY` set to `global`, `eea` or `us`.
 
 `--api-key`, `--api-secret` and `--passphrase` work too. Prefer the variables:

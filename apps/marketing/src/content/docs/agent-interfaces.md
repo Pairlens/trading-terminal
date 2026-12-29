@@ -5,7 +5,7 @@ description: 'Every way an AI agent can work with Pairlens: the MCP server and t
 group: builders
 order: 2
 eyebrow: For builders
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 8 min read
 ---
 
@@ -130,7 +130,7 @@ it does not need Pairlens at all.
 ## The CLI
 
 The CLI is how an agent of your own reaches a market without the terminal open.
-Any agent that can run a command can use it: 22 exchanges, JSON answers, JSON errors with a
+Any agent that can run a command can use it: 23 exchanges, JSON answers, JSON errors with a
 reason, and an exit code. It uses the same connector plugins and the same
 strategy engine as the terminal.
 

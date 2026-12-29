@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// The five exchanges with perpetual futures.
+// The six exchanges with perpetual futures.
 import { PAIRS } from '../../plugins/facts'
 import { FUTURES } from '../stories/futures'
-import { noFee, oneKey, onlyThem } from './account'
+import { apiWallet, noFee, oneKey, onlyThem } from './account'
 import {
   WINDOW,
   capital,
@@ -31,6 +31,7 @@ const CONNECTING: Record<string, string> = {
 export function futures({ plugin, family, slug }: Kin): Drawn {
   const { id, name, desktopOnly = false } = plugin
   const { ask, lead, pair, settled, practice, quirk, faq, near } = FUTURES[id]
+  const shot = FUTURES[id].taken
   const { timeframes = [], leverage, key } = factsOf(id)
   const venue = venueOf(id)
   const { pairs } = PAIRS.venues[venue]
@@ -89,7 +90,7 @@ export function futures({ plugin, family, slug }: Kin): Drawn {
           span: 4,
           hue: 'cyan',
           title: 'Real money only',
-          text: `${name} has no practice mode, so every contract counts. The other four futures exchanges here let you practise first.`,
+          text: `${name} has no practice mode, so every contract counts. The other five futures exchanges here let you practise first.`,
         },
     { span: 5, hue: 'gold', title: quirk.name, text: quirk.text },
     {
@@ -129,7 +130,7 @@ export function futures({ plugin, family, slug }: Kin): Drawn {
           slug,
           `${pair} on ${name} in Pairlens: the chart, the order book and the trades`,
           WINDOW,
-          `The real terminal: ${pair.split('-').slice(0, 2).join('-')} on ${name}, ${taken}.`,
+          `The real terminal: ${pair.split('-').slice(0, 2).join('-')} on ${name}, ${shot ? day(shot) : taken}.`,
         ),
     gives: {
       question: `What can I trade on ${name}?`,
@@ -137,7 +138,7 @@ export function futures({ plugin, family, slug }: Kin): Drawn {
       lead: `Perpetual contracts, settled in ${settled}, counted on ${day(PAIRS.day)}. They follow the price of a coin without you owning it, and you can lose everything you put in.`,
       cards,
     },
-    steps: oneKey({
+    steps: (id === 'hyperliquid-market-connector' ? apiWallet : oneKey)({
       id,
       name: name.replace(key?.of ? ' Futures' : '', ''),
       practice: Boolean(practice),

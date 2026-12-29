@@ -188,7 +188,7 @@ opens the exact market you were looking at.
 
 The venue button lists the exchanges that carry what you are
 looking at, and one more group when there is one. A spot pair carries a
-**Perp** section holding the five futures venues, headed by the contract key
+**Perp** section holding the futures venues, headed by the contract key
 you would land on: pick Binance Futures under BTC-USDT and the address, the
 board and the ticket all become BTC-USDT-USDT. It works in reverse from a
 contract, and it is the same on the phone, where the venue sheet grows an

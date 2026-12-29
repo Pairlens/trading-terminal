@@ -121,7 +121,7 @@ export const PLACES = [
     hue: 'green',
     points: [
       'Open a live chart on your computer or phone without installing anything.',
-      'Connect to 14 of the 22 supported trading venues.',
+      'Connect to 15 of the 23 supported trading venues.',
       'Protect your encrypted keys with a password, passkey or Touch ID.',
     ],
   },
@@ -129,7 +129,7 @@ export const PLACES = [
     title: 'In the desktop app',
     hue: 'iris',
     points: [
-      'Connect to all 22 venues, including Coinbase, KuCoin and Kalshi.',
+      'Connect to all 23 venues, including Coinbase, KuCoin and Kalshi.',
       'Store keys in your operating system’s keychain.',
       'Run bots in the background and move charts to separate windows.',
       'The app checks for updates and verifies each one before installing it.',

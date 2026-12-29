@@ -5,7 +5,7 @@ description: The free desktop app for macOS, Windows and Linux. Why it is the sa
 group: get-started
 order: 4
 eyebrow: Get started
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 4 min read
 ---
 
@@ -33,7 +33,7 @@ when the account is funded. See [connect an exchange](/docs/connect-an-exchange)
 **Eight more venues.** Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin
 Futures and Kraken Futures refuse connections from web pages as a security
 policy of their own. A browser cannot reach them at all. The desktop app can,
-which takes you from 14 venues to all 22. If a venue looks greyed out in the
+which takes you from 15 venues to all 23. If a venue looks greyed out in the
 browser terminal, this is why.
 
 **Websites next to your chart.** X, Reddit, YouTube or any other site as a panel

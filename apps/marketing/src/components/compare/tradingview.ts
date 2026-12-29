@@ -114,7 +114,7 @@ export const TRADINGVIEW: Comparison = {
         lines: [
           {
             about: 'Crypto exchanges',
-            us: 'Trade on 14 for spot and 5 for futures',
+            us: 'Trade on 14 for spot and 6 for futures',
             them: 'Trade on OKX, Binance, Bybit, Kraken and others',
             better: 'even',
           },
@@ -325,7 +325,7 @@ export const TRADINGVIEW: Comparison = {
     {
       question: 'Can I trade from TradingView?',
       answer:
-        'Yes. TradingView connects to more than 100 brokers and exchanges, OKX, Binance, Bybit and Kraken among them, on every plan. Pairlens connects to 14 spot and 5 futures exchanges, Alpaca for US stocks, Kalshi, Polymarket and your own wallet.',
+        'Yes. TradingView connects to more than 100 brokers and exchanges, OKX, Binance, Bybit and Kraken among them, on every plan. Pairlens connects to 14 spot and 6 futures exchanges, Alpaca for US stocks, Kalshi, Polymarket and your own wallet.',
     },
     {
       question: 'Can TradingView trade automatically?',

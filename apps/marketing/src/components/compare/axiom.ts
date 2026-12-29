@@ -25,7 +25,7 @@ export const AXIOM: Comparison = {
     them: [
       'You follow what other wallets buy and sell',
       'You need stops and trailing stops on a memecoin',
-      'You trade perps on Hyperliquid',
+      'You trade stocks and currencies as perps on Hyperliquid',
       'You act on posts the second they appear',
     ],
   },
@@ -110,7 +110,7 @@ export const AXIOM: Comparison = {
         lines: [
           {
             about: 'Crypto exchanges',
-            us: 'Trade on 14 for spot and 5 for futures',
+            us: 'Trade on 14 for spot and 6 for futures',
             them: 'None, it is on-chain only',
             better: 'us',
           },
@@ -122,7 +122,7 @@ export const AXIOM: Comparison = {
           },
           {
             about: 'Perps',
-            us: 'On Binance, Bybit, OKX, KuCoin and Kraken',
+            us: 'On Hyperliquid, Binance, Bybit, OKX, KuCoin and Kraken',
             them: 'On Hyperliquid, with stocks, commodities and currencies',
             better: 'even',
           },

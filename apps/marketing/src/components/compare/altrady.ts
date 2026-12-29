@@ -26,7 +26,7 @@ export const ALTRADY: Comparison = {
     them: [
       'Your bots have to trade while your computer is off',
       'You want grid and DCA bots ready to switch on',
-      'You trade on Hyperliquid, BingX or Poloniex',
+      'You trade on BingX, Poloniex or WOO X',
       'You want an app from the App Store or Google Play',
     ],
   },
@@ -103,7 +103,7 @@ export const ALTRADY: Comparison = {
         lines: [
           {
             about: 'Crypto exchanges',
-            us: '14 for spot and 5 for futures',
+            us: '14 for spot and 6 for futures',
             them: '19, ten of them with futures',
             better: 'them',
           },
@@ -246,7 +246,7 @@ export const ALTRADY: Comparison = {
       },
       {
         name: 'More exchanges',
-        text: '19 of them, with futures on ten. Hyperliquid, BingX, Poloniex and WOO X are there and not in Pairlens.',
+        text: '19 of them, with futures on ten. BingX, Poloniex and WOO X are there and not in Pairlens.',
       },
       {
         name: 'Phone apps and a journal',

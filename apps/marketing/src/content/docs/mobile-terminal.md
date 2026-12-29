@@ -297,7 +297,7 @@ Futures. They block web pages as a policy of their own, and only the
 under **Needs the desktop app** rather than being hidden, so you can see what
 you are missing.
 
-The other fourteen work fine, so perpetual futures and Polymarket event contracts
+The other fifteen work fine, so perpetual futures and Polymarket event contracts
 both trade from a phone.
 
 When you want the rest, open Settings, tap "The full terminal is on your

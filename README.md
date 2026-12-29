@@ -45,7 +45,7 @@ Crypto, perpetual futures, US stocks, prediction markets, on-chain tokens, memec
 
 Three ways in, and none of them asks for an account:
 
-- **In your browser, right now.** [terminal.pairlens.finance](https://terminal.pairlens.finance) runs the full terminal with nothing to install. On a phone, the same URL becomes a chart-centric mobile trading terminal. Eight venues (Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures, Kraken Futures) don't serve browsers and need the desktop app; the other fourteen plus DEXs work everywhere.
+- **In your browser, right now.** [terminal.pairlens.finance](https://terminal.pairlens.finance) runs the full terminal with nothing to install. On a phone, the same URL becomes a chart-centric mobile trading terminal. Eight venues (Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures, Kraken Futures) don't serve browsers and need the desktop app; the other fifteen plus DEXs work everywhere.
 - **On your desktop.** The Tauri app for macOS, Windows, and Linux is the primary distribution: OS-keychain credential storage, background bots, and automatic updates. Builds are published on the [Releases page](https://github.com/Pairlens/trading-terminal/releases) as they ship.
 - **From source, in about two minutes.** The only requirement is [Bun](https://bun.sh) ≥ 1.5 (plus the Rust toolchain for the desktop shell):
 
@@ -75,12 +75,12 @@ Prefer fully offline? `PAIRLENS_STANDALONE=1 bun run dev` turns off every cloud 
 
 ## Connectors
 
-Bundled on a fresh install. All 19 crypto exchanges, spot and futures, support both market data and trading:
+Bundled on a fresh install. All 20 crypto exchanges, spot and futures, support both market data and trading:
 
 | Type               | Connectors                                                                                                                        |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | Crypto exchanges   | OKX, Binance, ByBit, Coinbase, Kraken, KuCoin, Gate, Bitget, MEXC, HTX, Crypto.com, Bitfinex, Upbit, Bitvavo                      |
-| Perpetual futures  | Binance Futures, ByBit Futures, OKX Futures, KuCoin Futures (desktop app only), Kraken Futures (desktop app only)                 |
+| Perpetual futures  | Hyperliquid, Binance Futures, ByBit Futures, OKX Futures, KuCoin Futures (desktop app only), Kraken Futures (desktop app only)    |
 | US equities broker | Alpaca                                                                                                                            |
 | Prediction markets | Kalshi (desktop app only), Polymarket                                                                                             |
 | NFT marketplaces   | OpenSea (reads on 6 chains, orders signed on Ethereum and Base; bring your own free key)                                          |

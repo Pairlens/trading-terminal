@@ -4,7 +4,7 @@ description: 'Fixes for the problems people actually hit: a venue that will not 
 group: reference
 order: 2
 eyebrow: Reference
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 9 min read
 ---
 
@@ -23,8 +23,8 @@ several venues refuse some regions entirely. Set it under
 **Some venues refuse some regions outright.** When one does, you get a typed
 refusal and a dialog that names the region and offers venues that will serve
 you, rather than a timeout with no explanation. ByBit refuses the US. Bitvavo is
-EU only. Polymarket serves market data everywhere but refuses an order from a US
-country setting. Others vary. This is the venue's rule, not ours, and no setting
+EU only. Polymarket and Hyperliquid serve market data everywhere, but an order from a
+US country setting is refused. Others vary. This is the venue's rule, not ours, and no setting
 works around it.
 
 **Eight venues need the desktop app.** Coinbase, Gate, KuCoin, MEXC, Bitfinex,
@@ -32,7 +32,7 @@ Kalshi, KuCoin Futures and Kraken Futures refuse connections coming from a web
 page, as a policy of their own. No browser can reach them. In a browser they refuse with a clear message
 rather than presenting a dead chart, and on the futures and predictions
 discovery boards the venue's own row says so instead of going blank.
-[Install the desktop app](/docs/desktop-app) or use one of the other fourteen.
+[Install the desktop app](/docs/desktop-app) or use one of the other fifteen.
 
 **Read the signal next to the venue.** Rest on the bars and a card says whether
 data is arriving, how long ago the last update came in, how long a round trip to

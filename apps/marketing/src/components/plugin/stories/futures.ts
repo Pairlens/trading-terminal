@@ -11,6 +11,8 @@ export interface FuturesStory {
   /** What the contracts are settled in. */
   settled: string
   practice?: string
+  /** When its photos were taken, where that is not the day of the others. */
+  taken?: string
   quirk: Named
   faq: ReadonlyArray<Question>
   near: ReadonlyArray<string>
@@ -125,7 +127,7 @@ export const FUTURES: Record<string, FuturesStory> = {
       {
         question: 'Can I practise on KuCoin Futures?',
         answer:
-          'No, it has no practice mode. OKX, Binance, Bybit and Kraken do, so learn there and come back.',
+          'No, it has no practice mode. OKX, Binance, Bybit, Kraken and Hyperliquid do, so learn there and come back.',
       },
       {
         question: 'Can I use KuCoin Futures in the United States?',
@@ -168,6 +170,47 @@ export const FUTURES: Record<string, FuturesStory> = {
       'pairlens-cex-futures',
       'okx-futures-market-connector',
       'coinglass-liquidations',
+    ],
+  },
+  'hyperliquid-market-connector': {
+    ask: 'Can I trade perps from my own wallet?',
+    lead: 'On Hyperliquid your account is a wallet address. Pairlens gets a key that can trade with it and cannot take money out of it.',
+    pair: 'BTC-USDC-USDC',
+    settled: 'USDC',
+    practice:
+      'Hyperliquid runs a test network with pretend money and prices of its own. It hands that money to addresses that have deposited on the real one before.',
+    taken: '2026-12-29',
+    quirk: {
+      name: 'No fee on top',
+      text: 'Hyperliquid lets an app add a fee of its own to your orders, and some do. Pairlens does not. You pay what Hyperliquid charges.',
+    },
+    faq: [
+      {
+        question: 'Do I give Pairlens the key of my wallet?',
+        answer:
+          'No. You make an API wallet on Hyperliquid and paste its key, next to the address of your account. It can place and cancel orders and cannot withdraw. Never paste the key of your main wallet or its recovery phrase, here or anywhere.',
+      },
+      {
+        question: 'How long does the key last?',
+        answer:
+          'At most 180 days, which is a rule of Hyperliquid. After that your orders are refused, Pairlens says why, and you connect a new one.',
+      },
+      {
+        question: 'Can I use Hyperliquid in the United States?',
+        answer:
+          'You can look at prices and charts, and close what is open. Pairlens does not open positions there, because the terms of Hyperliquid rule it out. They rule out Ontario in Canada too.',
+      },
+      {
+        question: 'Is all of Hyperliquid in here?',
+        answer:
+          'The perpetuals it lists itself are. Its spot market is not, and neither are the contracts on stocks and gold that others run on it.',
+      },
+    ],
+    near: [
+      'pairlens-cex-futures',
+      'bybit-futures-market-connector',
+      'okx-futures-market-connector',
+      'jupiter-dex-connector',
     ],
   },
 }

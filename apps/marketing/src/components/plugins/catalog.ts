@@ -146,6 +146,11 @@ export const FAMILIES = {
         desktopOnly: true,
       },
       {
+        id: 'hyperliquid-market-connector',
+        name: 'Hyperliquid',
+        logo: '/logos/hyperliquid.webp',
+      },
+      {
         id: 'coinglass-liquidations',
         name: 'Coinglass',
         logo: '/logos/coinglass.webp',
