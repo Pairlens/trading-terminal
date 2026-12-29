@@ -14,7 +14,7 @@ export type SentOrder = {
   body: Record<string, unknown>
 }
 
-const PRICE = 60_000
+export const PRICE = 60_000
 
 const cors = {
   'access-control-allow-origin': '*',

@@ -252,6 +252,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
       // ticker message, which is exactly the invariant the pane exists to keep.
       getMarketContext: () => liveRef.current.marketContextRef.current,
       bringToFront: () => bringToFrontRef.current(),
+      getElement: () => containerRef.current,
     }),
     [],
   )

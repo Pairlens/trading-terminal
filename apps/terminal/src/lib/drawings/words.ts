@@ -49,7 +49,7 @@ const ASSISTANT_IDS = /^(assistant|research)-/
 export const isByAssistant = ({ id }: { id: string }): boolean =>
   ASSISTANT_IDS.test(id)
 
-export const newAssistantDrawingId = (): string =>
+export const newAssistantId = (): string =>
   `assistant-${Math.random().toString(36).slice(2, 10)}`
 
 /** The one it was given, what is written in it, or what it is. */

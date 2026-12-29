@@ -101,6 +101,7 @@ export function MobileChartService() {
       getSnapshot: () =>
         buildChartSnapshot(liveRef.current.chartRef.current ?? null),
       getMarketContext: () => marketContextRef.current,
+      getElement: () => document.querySelector<HTMLElement>('.pl-plot'),
     }),
     [],
   )

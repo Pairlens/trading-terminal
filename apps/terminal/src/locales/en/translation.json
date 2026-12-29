@@ -4442,6 +4442,7 @@
       "stoppedTitle": "Stopped by your own limit.",
       "takeProfit": "Take profit",
       "stopLoss": "Stop loss",
+      "entry": "Entry",
       "atTarget": "At the target",
       "atStop": "At the stop",
       "exitsNotHereTitle": "Not with a limit order here.",

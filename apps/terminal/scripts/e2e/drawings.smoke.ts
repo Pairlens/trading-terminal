@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Drawing on the chart with a real pointer, in the built terminal, and a trade
- * that goes from a drawing to the exchange with its stop and its target on it.
+ * Drawing on the chart in the built terminal: with a real pointer, a trade that
+ * goes from a drawing to the exchange with its stop and its target on it, and
+ * the assistant, which draws in front of you.
  */
 import { expect, test } from '@playwright/test'
-import { fakeOkx } from './fake-okx'
+import { PRICE, fakeOkx } from './fake-okx'
+import { WITH_PRETEND_AI, pretendAi } from './pretend-ai'
 import { confirm, connect, readyToTrade } from './ready-to-trade'
 import type { Page } from '@playwright/test'
 
@@ -74,4 +76,48 @@ test('a trade that was drawn goes out with its stop and target', async ({
   expect(attachAlgoOrds).toHaveLength(1)
   expect(Number(attachAlgoOrds[0].tpTriggerPx)).toBe(target)
   expect(Number(attachAlgoOrds[0].slTriggerPx)).toBe(stop)
+})
+
+test('the assistant draws what it adds, and goes home', async ({
+  page,
+  context,
+}) => {
+  await fakeOkx(context)
+  await context.addInitScript((stored) => {
+    for (const [key, value] of Object.entries(stored))
+      localStorage.setItem(key, value)
+  }, WITH_PRETEND_AI)
+  await pretendAi(context, [
+    { calls: [{ name: 'get_candles', args: { pair: 'BTC-USDT' } }] },
+    {
+      calls: [
+        { name: 'draw_horizontal_line', args: { price: PRICE, label: 'Here' } },
+        { name: 'add_indicator', args: { type: 'EMA', period: 20 } },
+      ],
+    },
+    { text: 'Two things are on your chart now.' },
+  ])
+  await page.goto('/spot/okx/BTC-USDT')
+  await expect(page.locator('.draw-layer').first()).toBeVisible()
+  await page.keyboard.press('Control+/')
+  const question = page.locator('.assistant-window textarea')
+  await question.fill('Mark the level')
+  await question.press('Enter')
+
+  const hand = page.locator('.drawing-hand')
+  await expect(hand).toBeVisible()
+  const from = (await hand.boundingBox())!
+  // On the chart it goes from the left to the right, along the line.
+  await expect
+    .poll(async () => (await hand.boundingBox())?.x ?? 0)
+    .toBeGreaterThan(from.x + 300)
+  await expect(page.getByText('Two things are on your chart')).toBeVisible()
+  await expect(hand).toHaveCount(0, { timeout: 15_000 })
+
+  const saved = await page.evaluate(() => [
+    localStorage.getItem('pairlens:terminal.drawings'),
+    localStorage.getItem('pairlens:terminal.indicators'),
+  ])
+  expect(saved[0]).toMatch(/"id":"assistant-[^}]*"label":"Here"/)
+  expect(saved[1]).toContain('EMA')
 })

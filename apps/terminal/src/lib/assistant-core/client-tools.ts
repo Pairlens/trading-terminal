@@ -11,11 +11,13 @@
 // chart through the ServiceRegistry) run one table rather than two.
 
 import { isCorsConstrained } from '@pairlens/market-engine/platform'
+import { addDrawingsByHand, addIndicatorByHand } from './by-hand'
 import { putScreenshot } from './screenshot-store'
 import type { useNavigate } from '@tanstack/react-router'
 import type {
   Chart,
   ChartSnapshot,
+  DrawingObject,
   IndicatorInstanceInput,
   IndicatorValuePoint,
 } from '@pairlens/fast-financial-charts/types'
@@ -30,12 +32,9 @@ import type { ChartServiceHandle } from './chart-service'
 import { legacySymbolToInstrumentRef } from '@/lib/market-ref/legacy'
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { normalizePair, normalizeTimeframe } from '@/lib/copilot/tool-deps'
-import {
-  ASSISTANT_HUE,
-  DRAWING_DOWN,
-  DRAWING_HUE,
-  DRAWING_UP,
-} from '@/lib/drawing-look'
+import { ASSISTANT_HUE, DRAWING_DOWN, DRAWING_UP } from '@/lib/drawing-look'
+import { newAssistantId } from '@/lib/drawings/words'
+import i18n from '@/lib/i18n'
 import {
   resolveIndicatorRequest,
   unknownIndicator,
@@ -44,102 +43,88 @@ import {
 type MarketData = ReturnType<typeof useMarketData>
 type NavigateFn = ReturnType<typeof useNavigate>
 
-// Map per-type drawing tools to addDrawing command payloads.
-// DrawingBase requires visible, color, and lineWidth — the chart engine
-// does NOT default these, so we must always provide them.
 const DEFAULT_LINE_WIDTH = 1.5
 
+/** What each drawing tool puts on the chart, in the assistant's own colour. */
 const drawingToolMap: Record<
   string,
-  (p: Record<string, unknown>, chart?: Chart) => Record<string, unknown>
+  (p: Record<string, unknown>, chart: Chart) => Record<string, unknown>
 > = {
-  draw_horizontal_line: (p) => ({
-    type: 'hline',
-    price: p.price,
-    visible: true,
-    color: p.color ?? DRAWING_HUE,
-    lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
-  }),
-  draw_vertical_line: (p) => ({
-    type: 'vline',
-    ts: p.ts,
-    visible: true,
-    color: p.color ?? DRAWING_HUE,
-    lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
-  }),
+  draw_horizontal_line: (p) => ({ type: 'hline', price: p.price }),
+  draw_vertical_line: (p) => ({ type: 'vline', ts: p.ts }),
   draw_trendline: (p) => ({
     type: 'line',
     points: [p.start, p.end],
     extend: p.extend,
-    visible: true,
-    color: p.color ?? DRAWING_HUE,
-    lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
   }),
-  draw_rectangle: (p) => ({
-    type: 'rectangle',
-    points: [p.start, p.end],
-    visible: true,
-    color: p.color ?? `${DRAWING_HUE}40`,
-    lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
-  }),
+  draw_rectangle: (p) => ({ type: 'rectangle', points: [p.start, p.end] }),
   draw_circle: (p, chart) => {
     const center = p.center as { ts: number; price: number }
     const radiusBars = (p.radiusBars as number) ?? 3
-    const bars = chart?.data() ?? []
+    const bars = chart.data()
     let barInterval = 60_000
     if (bars.length >= 2) {
       barInterval = bars[1].ts - bars[0].ts
     }
+    // As many bars wide as it was asked for, whatever a bar is worth.
     const edge = {
       ts: center.ts + barInterval * radiusBars,
-      price: center.price * (1 + 0.01 * radiusBars),
+      price: center.price,
     }
-    return {
-      type: 'circle',
-      points: [center, edge],
-      visible: true,
-      color: p.color ?? DRAWING_HUE,
-      lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
-    }
+    return { type: 'circle', points: [center, edge] }
   },
+  // Traders read it from where the move ended.
   draw_fibonacci: (p) => ({
     type: 'fibonacci',
     points: [p.start, p.end],
     levels: p.levels,
-    visible: true,
-    color: p.color ?? DRAWING_HUE,
-    lineWidth: DEFAULT_LINE_WIDTH,
+    zeroAt: 'end',
   }),
   annotate_chart: (p) => ({
     type: 'text',
     point: { ts: p.ts, price: p.price },
     content: p.text,
     fontSize: p.fontSize,
-    visible: true,
-    color: p.color ?? DRAWING_HUE,
-    lineWidth: 1,
   }),
+  // Red and green are money here, so these two are not the assistant's colour.
   draw_stop_loss: (p) => ({
     type: 'hline',
     price: p.price,
-    visible: true,
+    label: i18n.t('terminal.trade.stopLoss'),
     color: DRAWING_DOWN,
     lineWidth: 2,
   }),
   draw_take_profit: (p) => ({
     type: 'hline',
     price: p.price,
-    visible: true,
+    label: i18n.t('terminal.trade.takeProfit'),
     color: DRAWING_UP,
     lineWidth: 2,
   }),
   draw_entry_price: (p) => ({
     type: 'hline',
     price: p.price,
-    visible: true,
-    color: ASSISTANT_HUE,
+    label: i18n.t('terminal.trade.entry'),
     lineWidth: 2,
   }),
+}
+
+/** The drawing a tool asks for, or null when it draws nothing. */
+export function assistantDrawing(
+  toolName: string,
+  p: Record<string, unknown>,
+  chart: Chart,
+): DrawingObject | null {
+  const shape = drawingToolMap[toolName]?.(p, chart)
+  if (!shape) return null
+  return {
+    id: newAssistantId(),
+    visible: true,
+    label: p.label,
+    color: p.color ?? ASSISTANT_HUE,
+    lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
+    ...shape,
+  } as DrawingObject
 }
 
 // Client-executed chart command names → executeCommand type.
@@ -222,7 +207,7 @@ export function executeClientTool(
       // add does not. Adding what is already on the chart would silently take
       // it back off, so an exact match is left alone.
       if (hasMatchingIndicator(handle, resolved)) return
-      handle.addIndicator(resolved as IndicatorInstanceInput)
+      addIndicatorByHand(handle, resolved as IndicatorInstanceInput)
       return
     }
     if (toolName === 'remove_indicator') {
@@ -315,12 +300,9 @@ export function executeClientTool(
     }
 
     // ── Drawings ──
-    const drawingMapper = drawingToolMap[toolName]
-    if (drawingMapper) {
-      chart.executeCommand({
-        type: 'addDrawing',
-        payload: drawingMapper(p, chart),
-      } as Parameters<Chart['executeCommand']>[0])
+    const drawing = assistantDrawing(toolName, p, chart)
+    if (drawing) {
+      if (handle) addDrawingsByHand(handle, [drawing])
       return
     }
 
