@@ -9,7 +9,7 @@
  *
  * Somebody in the US gets Binance.US, which has coins and no futures. So the
  * futures connector is not for them at all, and says so before it asks for
- * anything. Paper accounts live on Binance's test networks, which are one for
+ * anything. Paper accounts live in Binance's demo trading, which is one for
  * everybody.
  */
 
@@ -116,7 +116,11 @@ const COMMON = {
     apiKey: apiKey.trim(),
     secret: apiSecret.trim(),
   }),
-  aboutKey: (words) => words,
+  // Not every key somebody practises with is one of these.
+  aboutKey: (words, { mode }) =>
+    mode === 'paper'
+      ? `${words}. Binance's practice keys are made at demo.binance.com, and one is good for coins and futures`
+      : words,
   defaultMode: 'paper',
 } satisfies Partial<Connector>
 

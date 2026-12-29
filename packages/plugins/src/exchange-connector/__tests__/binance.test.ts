@@ -140,7 +140,19 @@ describe('where it goes', () => {
   it.each(['ES', 'US'])('a paper order from "%s" does not', async (country) => {
     const { order, sent } = await start('binance', {}, { country })
     await order({ mode: 'paper', credentialId: 'paper' })
-    expect(hosts(sent)).toEqual(['testnet.binance.vision'])
+    expect(hosts(sent)).toEqual(['demo-api.binance.com'])
+  })
+
+  it('says where a key to practise with comes from', async () => {
+    const { ask } = await start('binance', {
+      '/api/v3/account': binanceNo(-2015, 'Invalid API-key, IP.', 401),
+    })
+    const said = (credentialId: string) =>
+      ask('trading:balances', { credentialId }).catch(
+        ({ message }: Error) => message,
+      )
+    expect(await said('live')).toEndWith('Invalid API-key, IP. (-2015)')
+    expect(await said('paper')).toContain('demo.binance.com')
   })
 
   it('has no futures for somebody in the US, not even a price', async () => {

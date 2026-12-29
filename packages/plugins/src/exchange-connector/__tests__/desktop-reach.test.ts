@@ -1,0 +1,75 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * The desktop app only reaches the addresses it has on a list: one for its
+ * window (`csp.rs`) and one for the requests that go through Rust
+ * (`capabilities/default.json`). An address that is on neither works in every
+ * test and in a browser, and is dead in the app people install.
+ */
+import { describe, expect, test } from 'bun:test'
+import { binanceConnector, binanceFuturesConnector } from '../binance'
+import { hyperliquidConnector } from '../hyperliquid'
+import { okxConnector, okxFuturesConnector } from '../okx'
+
+const DESKTOP = '../../../../../apps/desktop/src-tauri/'
+const textOf = (path: string) =>
+  Bun.file(new URL(DESKTOP + path, import.meta.url)).text()
+
+const [, forWindow = ''] =
+  /BASELINE_CONNECT_SRC: &str = "([^"]+)"/.exec(await textOf('src/csp.rs')) ??
+  []
+const forRust = await textOf('capabilities/default.json')
+
+/** `https://*.okx.com` as both lists mean it: any host under it, not itself. */
+const lets = (rule: string, { protocol, host }: URL): boolean => {
+  const [scheme, name = ''] = rule.replace(/\/\*$/, '').split('://')
+  if (`${scheme}:` !== protocol) return false
+  return name.startsWith('*.') ? host.endsWith(name.slice(1)) : host === name
+}
+const windowLets = (url: URL) =>
+  forWindow.split(' ').some((rule) => lets(rule, url))
+const rustLets = (url: URL) =>
+  [...forRust.matchAll(/"url": "([^"]+)"/g)].some(([, rule]) => lets(rule, url))
+
+const CONNECTORS = [
+  binanceConnector,
+  binanceFuturesConnector,
+  hyperliquidConnector,
+  okxConnector,
+  okxFuturesConnector,
+]
+
+/** Everywhere it goes for somebody, with a paper account and without. */
+const PLACES = [null, 'US', 'ES', 'AU'].flatMap((region) =>
+  [false, true].map((paper) => ({ region, paper })),
+)
+
+describe.each(CONNECTORS.map((each) => [each.marketId, each.file] as const))(
+  'the desktop app reaches %s',
+  (_, file) => {
+    test('for a question', () => {
+      const urls = PLACES.flatMap((where) => file.rest(where) ?? [])
+      expect(urls.length).toBeGreaterThan(0)
+      for (const url of urls.map((each) => new URL(each))) {
+        expect([url.host, windowLets(url), rustLets(url)]).toEqual([
+          url.host,
+          true,
+          true,
+        ])
+      }
+    })
+
+    test('for what it streams', () => {
+      const urls = PLACES.flatMap((where) =>
+        Object.values(file.sockets).map(({ url }) => {
+          const at = url(where)
+          return typeof at === 'string' ? at : at.read({ listenKey: 'key' }).url
+        }),
+      )
+      expect(urls.length).toBeGreaterThan(0)
+      for (const url of urls.map((each) => new URL(each))) {
+        expect([url.host, windowLets(url)]).toEqual([url.host, true])
+      }
+    })
+  },
+)

@@ -231,7 +231,7 @@ describe('Binance', () => {
 
     const paper = spot({ region: 'US', paper: true })
     await paper.exchange.markets()
-    expect(paper.net.asked[0]).toStartWith('https://testnet.binance.vision/')
+    expect(paper.net.asked[0]).toStartWith('https://demo-api.binance.com/')
   })
 
   it('says it when it has no such market', async () => {

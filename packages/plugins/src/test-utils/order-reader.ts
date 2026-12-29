@@ -246,7 +246,10 @@ const kucoin = (futures: boolean): Reader => ({
   }),
 })
 
-const BINANCE = binanceSpot(host('testnet.binance.vision'))
+// Its demo account, and the test network that ccxt's connector goes to.
+const BINANCE = binanceSpot(
+  host('demo-api.binance.com', 'testnet.binance.vision'),
+)
 
 const READERS: Record<string, Reader> = {
   binance: {

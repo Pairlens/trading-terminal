@@ -225,7 +225,7 @@ function event(raw: { e: string }): Array<News> {
 export const accountSocket: SocketRule = {
   url: ({ paper, region }) =>
     paper
-      ? 'wss://ws-api.testnet.binance.vision/ws-api/v3'
+      ? 'wss://demo-ws-api.binance.com/ws-api/v3'
       : region?.toUpperCase() === 'US'
         ? 'wss://ws-api.binance.us/ws-api/v3'
         : 'wss://ws-api.binance.com/ws-api/v3',

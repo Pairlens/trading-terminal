@@ -558,7 +558,7 @@ describe('a signed request', () => {
     const homes = [
       [{ region: 'US' }, 'https://api.binance.us/'],
       [{ region: 'ES' }, 'https://api.binance.com/'],
-      [{ region: 'US', paper: true }, 'https://testnet.binance.vision/'],
+      [{ region: 'US', paper: true }, 'https://demo-api.binance.com/'],
     ] as const
     for (const [where, home] of homes) {
       const { net, account, exchange } = start(binance, where)
@@ -1100,7 +1100,7 @@ describe('listening to an account in spot', () => {
     us.exchange.close()
     const paper = await listen({ paper: true })
     expect(paper.net.socket.url).toBe(
-      'wss://ws-api.testnet.binance.vision/ws-api/v3',
+      'wss://demo-ws-api.binance.com/ws-api/v3',
     )
   })
 })

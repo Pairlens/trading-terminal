@@ -6,7 +6,10 @@
  *
  * What is not obvious about it:
  * - Somebody in the US gets Binance.US: other markets, other prices, other
- *   accounts. The test network is one for everybody.
+ *   accounts.
+ * - It has two test networks. This is the one called Demo Mode, whose keys come
+ *   from demo.binance.com and are good for futures as well, and whose prices are
+ *   near the real ones. testnet.binance.vision has other keys and other prices.
  * - The whole list of markets is 18 MB, and seven of eight are closed for good.
  *   Asked the right way it is 2.6 MB.
  * - The stream of a book tells of changes at any price. The book itself ends
@@ -95,7 +98,7 @@ export const binance: ExchangeFile = {
   kinds: ['spot'],
   rest: (where) =>
     where.paper
-      ? 'https://testnet.binance.vision'
+      ? 'https://demo-api.binance.com'
       : isUs(where)
         ? 'https://api.binance.us'
         : 'https://api.binance.com',
@@ -105,7 +108,7 @@ export const binance: ExchangeFile = {
     // Port 9443, which its manual names first, is closed in many offices.
     prices: priceSocket((where) =>
       where.paper
-        ? 'wss://stream.testnet.binance.vision/stream'
+        ? 'wss://demo-stream.binance.com/stream'
         : isUs(where)
           ? 'wss://stream.binance.us/stream'
           : 'wss://stream.binance.com/stream',

@@ -139,6 +139,12 @@ const read = ({ host, path, body }: WireMessage) => {
 
 /** What differs. None of it changes an order. */
 function withoutHabits(message: WireMessage): WireMessage {
+  // Its other test network, which does not know the keys of demo.binance.com.
+  // Those are the ones we tell people to make, and futures go by them already.
+  const host = message.host.replace(
+    'testnet.binance.vision',
+    'demo-api.binance.com',
+  )
   const { newOrderRespType: detail, ...body } = message.body
   // How much it wants to hear back. An order that waits has nothing to say.
   if (detail && !('algoType' in body)) body['newOrderRespType'] = 'RESULT'
@@ -152,7 +158,7 @@ function withoutHabits(message: WireMessage): WireMessage {
       belowClientOrderId: id,
     })
   }
-  return { ...message, body }
+  return { ...message, host, body }
 }
 
 type Case = [name: string, order: Record<string, unknown>]
