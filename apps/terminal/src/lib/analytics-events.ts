@@ -574,6 +574,11 @@ export interface AnalyticsEvents {
   /** An indicator was taken off a chart — kept-vs-discarded signal. */
   indicator_removed: { indicator_type: string; source: 'builtin' | 'custom' }
   /**
+   * A pair was put on a chart to compare it with. Its kind, never which one,
+   * and whether people pick from the list or type.
+   */
+  compare_added: { asset_class: string; from: 'list' | 'search' }
+  /**
    * Python workbench script run finished (script content never captured).
    * `from` says whether people find Run, and which of its places they find.
    */

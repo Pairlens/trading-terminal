@@ -1700,17 +1700,19 @@
       "below": "en dessous de"
     },
     "compare": {
-      "title": "Comparer des symboles",
       "tooltip": "Comparer avec un autre symbole",
-      "addSymbol": "Ajouter un symbole...",
-      "searchPlaceholder": "Rechercher des symboles à comparer...",
-      "noResults": "Aucun symbole trouvé.",
-      "added": "Ajouté",
+      "searchPlaceholder": "Comparer avec...",
       "scaleMode": "Échelle",
-      "scaleIndexed": "Pourcentage (indexé)",
-      "scalePrice": "Superposition de prix",
-      "scaleDualAxis": "Double axe",
-      "short": "Comparer"
+      "scaleIndexed": "Pourcentage",
+      "scalePrice": "Prix",
+      "scaleDualAxis": "Séparées",
+      "short": "Comparer",
+      "since": "Depuis le {{time}}",
+      "close": "Fermer la comparaison",
+      "remove": "Ne plus comparer {{name}}",
+      "desktopOnly": "{{venue}} ne marche que dans l’application de bureau",
+      "noCandles": "Pas de bougies sur {{venue}}",
+      "sameQuestion": "Même question"
     },
     "replay": {
       "title": "Replay",

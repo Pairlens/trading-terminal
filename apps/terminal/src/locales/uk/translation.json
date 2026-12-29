@@ -1722,17 +1722,19 @@
       "below": "нижче"
     },
     "compare": {
-      "title": "Порівняти символи",
       "tooltip": "Порівняти з іншим символом",
-      "addSymbol": "Додати символ...",
-      "searchPlaceholder": "Пошук символів для порівняння...",
-      "noResults": "Символів не знайдено.",
-      "added": "Додано",
+      "searchPlaceholder": "Порівняти з...",
       "scaleMode": "Масштаб",
-      "scaleIndexed": "Відсоток (індексовано)",
-      "scalePrice": "Накладення ціни",
-      "scaleDualAxis": "Подвійна вісь",
-      "short": "Порівняти"
+      "scaleIndexed": "Відсотки",
+      "scalePrice": "Ціна",
+      "scaleDualAxis": "Окремо",
+      "short": "Порівняти",
+      "since": "З {{time}}",
+      "close": "Закрити порівняння",
+      "remove": "Прибрати {{name}} з порівняння",
+      "desktopOnly": "{{venue}} працює лише в застосунку для комп’ютера",
+      "noCandles": "На {{venue}} немає свічок",
+      "sameQuestion": "Те саме питання"
     },
     "replay": {
       "title": "Відтворення",

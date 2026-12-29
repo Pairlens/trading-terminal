@@ -1700,17 +1700,19 @@
       "below": "ต่ำกว่า"
     },
     "compare": {
-      "title": "เปรียบเทียบสัญลักษณ์",
       "tooltip": "เปรียบเทียบกับสัญลักษณ์อื่น",
-      "addSymbol": "เพิ่มสัญลักษณ์...",
-      "searchPlaceholder": "ค้นหาสัญลักษณ์ที่จะเปรียบเทียบ...",
-      "noResults": "ไม่พบสัญลักษณ์",
-      "added": "เพิ่มแล้ว",
+      "searchPlaceholder": "เทียบกับ...",
       "scaleMode": "สเกล",
-      "scaleIndexed": "เปอร์เซ็นต์ (ดัชนี)",
-      "scalePrice": "ซ้อนทับราคา",
-      "scaleDualAxis": "แกนคู่",
-      "short": "เปรียบเทียบ"
+      "scaleIndexed": "เปอร์เซ็นต์",
+      "scalePrice": "ราคา",
+      "scaleDualAxis": "แยกกัน",
+      "short": "เปรียบเทียบ",
+      "since": "ตั้งแต่ {{time}}",
+      "close": "ปิดการเปรียบเทียบ",
+      "remove": "เลิกเทียบ {{name}}",
+      "desktopOnly": "{{venue}} ใช้ได้เฉพาะในแอปเดสก์ท็อป",
+      "noCandles": "ไม่มีแท่งเทียนบน {{venue}}",
+      "sameQuestion": "คำถามเดียวกัน"
     },
     "replay": {
       "title": "เล่นย้อนหลัง",

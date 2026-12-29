@@ -1700,17 +1700,19 @@
       "below": "altında"
     },
     "compare": {
-      "title": "Sembolleri Karşılaştır",
       "tooltip": "Başka bir sembolle karşılaştır",
-      "addSymbol": "Sembol ekle...",
-      "searchPlaceholder": "Karşılaştırılacak sembolleri ara...",
-      "noResults": "Sembol bulunamadı.",
-      "added": "Eklendi",
+      "searchPlaceholder": "Şununla karşılaştır...",
       "scaleMode": "Ölçek",
-      "scaleIndexed": "Yüzde (endeksli)",
-      "scalePrice": "Fiyat bindirmesi",
-      "scaleDualAxis": "Çift eksen",
-      "short": "Karşılaştır"
+      "scaleIndexed": "Yüzde",
+      "scalePrice": "Fiyat",
+      "scaleDualAxis": "Ayrı",
+      "short": "Karşılaştır",
+      "since": "{{time}} tarihinden beri",
+      "close": "Karşılaştırmayı kapat",
+      "remove": "{{name}} karşılaştırmasını bırak",
+      "desktopOnly": "{{venue}} yalnızca masaüstü uygulamasında çalışır",
+      "noCandles": "{{venue}} üzerinde mum yok",
+      "sameQuestion": "Aynı soru"
     },
     "replay": {
       "title": "Tekrar",

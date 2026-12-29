@@ -374,6 +374,12 @@ export function stockName(symbol: string): string | null {
   return STOCK_ASSETS.find((s) => s.symbol === upper)?.name ?? null
 }
 
+/** What people call the coin, for a ticker of the catalog. */
+export function coinName(symbol: string): string | null {
+  const upper = symbol.toUpperCase()
+  return BASE_ASSETS.find((coin) => coin.base === upper)?.name ?? null
+}
+
 // ── Query engine (shared by pairlens-core + basic-symbols) ─────────
 
 export function toInstruments(market: string): Array<Instrument> {

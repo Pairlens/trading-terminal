@@ -4,8 +4,9 @@ import { memo, useCallback, useMemo, useRef } from 'react'
 import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 import { ChartHud } from './chart-hud'
 import { IndicatorNames } from './indicators/indicator-names'
-import { useChartEvents } from './indicators/chart-readings'
+import { LineTags } from './compare/line-tags'
 import type { RefObject } from 'react'
+import type { ChartEvents } from './indicators/chart-readings'
 
 import type {
   Chart,
@@ -26,6 +27,8 @@ import {
   formatChartPrice,
   formatPredictionChartPrice,
 } from '@/lib/format-price'
+import { axisText } from '@/lib/compare/axis-text'
+import { COMPARED_PALETTE } from '@/lib/compare/line-colors'
 import { isStandalone } from '@/lib/platform'
 import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
 import { useChartQuickMeasure } from '@/hooks/use-chart-quick-measure'
@@ -36,6 +39,8 @@ const NO_BARS: ChartSeriesInput['bars'] = []
 
 type TerminalChartProps = {
   chartRef: RefObject<Chart | null>
+  /** What happens on the chart, for whoever stands on it or beside it. */
+  events: ChartEvents
   series: Array<ChartSeriesInput>
   timeframe: Timeframe
   chartType: ChartType
@@ -76,6 +81,7 @@ type TerminalChartProps = {
 // reach it when its own props are unchanged.
 export const TerminalChart = memo(function TerminalChart({
   chartRef,
+  events,
   series,
   timeframe,
   chartType,
@@ -99,13 +105,17 @@ export const TerminalChart = memo(function TerminalChart({
   onChartReady,
 }: TerminalChartProps) {
   const board = usePairlensChartTheme()
+  const comparing = series.length > 1
   // The names of the indicators are drawn here, hanging where each one is, so
   // the engine keeps its own titles to itself.
   const theme = useMemo(
-    () => ({ ...board, layout: { ...board.layout, indicatorTitles: false } }),
-    [board],
+    () => ({
+      ...board,
+      ...(comparing ? COMPARED_PALETTE : {}),
+      layout: { ...board.layout, indicatorTitles: false },
+    }),
+    [board, comparing],
   )
-  const events = useChartEvents()
 
   // Shift+drag measures without arming the Measure tool, and leaves nothing
   // behind on release. Off while a drawing tool is in hand.
@@ -166,11 +176,14 @@ export const TerminalChart = memo(function TerminalChart({
 
   const localization = useMemo(
     () => ({
-      priceFormatter: predictionPrices
-        ? formatPredictionChartPrice
-        : formatChartPrice,
+      priceFormatter: axisText({
+        comparing,
+        compareMode,
+        priceScaleMode,
+        price: predictionPrices ? formatPredictionChartPrice : formatChartPrice,
+      }),
     }),
-    [predictionPrices],
+    [comparing, compareMode, priceScaleMode, predictionPrices],
   )
 
   const interaction = useMemo(
@@ -242,6 +255,7 @@ export const TerminalChart = memo(function TerminalChart({
           />
         )}
       />
+      <LineTags chartRef={chartRef} />
       {/* When the post open in a Web panel was written. */}
       {isStandalone && (
         <PageMark

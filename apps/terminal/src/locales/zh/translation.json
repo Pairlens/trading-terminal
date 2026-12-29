@@ -1700,17 +1700,19 @@
       "below": "低于"
     },
     "compare": {
-      "title": "对比标的",
       "tooltip": "与其他标的对比",
-      "addSymbol": "添加标的……",
-      "searchPlaceholder": "搜索要对比的标的……",
-      "noResults": "未找到标的。",
-      "added": "已添加",
+      "searchPlaceholder": "对比标的...",
       "scaleMode": "缩放方式",
-      "scaleIndexed": "百分比(指数化)",
-      "scalePrice": "价格叠加",
-      "scaleDualAxis": "双坐标轴",
-      "short": "对比"
+      "scaleIndexed": "百分比",
+      "scalePrice": "价格",
+      "scaleDualAxis": "各自",
+      "short": "对比",
+      "since": "自 {{time}} 起",
+      "close": "关闭对比",
+      "remove": "不再对比 {{name}}",
+      "desktopOnly": "{{venue}} 只能在桌面应用中使用",
+      "noCandles": "{{venue}} 没有 K 线",
+      "sameQuestion": "同一问题"
     },
     "replay": {
       "title": "回放",

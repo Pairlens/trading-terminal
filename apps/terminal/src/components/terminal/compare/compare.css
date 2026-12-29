@@ -1,0 +1,398 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Compare: the list of pairs in the panel beside the chart, and the blocks of
+   the ones that are on it. The panel itself is `chart-side.css`. */
+
+.compare-kinds {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 0 8px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.compare-kind {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: calc(var(--radius) * 9 / 12);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+.compare-kind:hover {
+  color: var(--foreground);
+}
+.compare-kind[aria-pressed='true'] {
+  color: var(--ink);
+}
+.compare-kind.bg-solid[aria-pressed='true'] {
+  color: var(--solid-foreground, var(--background));
+}
+
+.compare-list {
+  flex: 1 1 0;
+  min-height: 120px;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.compare-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 6px;
+  padding: 8px 12px 8px 8px;
+  border-radius: calc(var(--radius) * 11 / 12);
+  background: var(--raised);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+.compare-account:hover {
+  background: var(--key);
+}
+.compare-group {
+  padding: 8px 8px 4px;
+  color: var(--quiet);
+  font-size: 12px;
+}
+:first-child > .compare-group {
+  padding-top: 2px;
+}
+
+.compare-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  margin-bottom: 2px;
+  padding: 0 10px 0 8px;
+  border-radius: calc(var(--radius) * 11 / 12);
+  content-visibility: auto;
+  contain-intrinsic-height: 46px;
+  cursor: pointer;
+}
+.compare-row-logo {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+/* The logo turns over into the colour the line is going to have. */
+.compare-row-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--ink);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.12s,
+    transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.compare-row-mark svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.6;
+}
+.compare-row-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.compare-row-name i {
+  color: var(--quiet);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.compare-row-name em {
+  flex: none;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.compare-row-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.compare-row-price {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+.compare-row:hover,
+.compare-row[data-at] {
+  background: var(--raised);
+}
+.compare-row:is(:hover, [data-at], [data-on]) .compare-row-mark {
+  opacity: 1;
+  transform: none;
+}
+/* On the chart: solid, in the colour of its line. */
+.compare-row[data-on] {
+  background: var(--line);
+  color: var(--ink);
+}
+.compare-row[data-on] :is(.compare-row-name i, .compare-row-note) {
+  color: var(--ink);
+}
+.compare-row[data-on] .compare-row-mark {
+  background: var(--ink);
+  color: var(--line);
+}
+
+.compare-lines {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 8px 8px;
+}
+.compare-since {
+  padding: 0 4px 7px;
+  color: var(--quiet);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.compare-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  /* Three rows and the top of a fourth, which says that there is more. */
+  max-height: 214px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.compare-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 8px 10px 9px;
+  border-radius: var(--radius);
+  background: var(--line);
+  color: var(--ink);
+}
+/* Nobody beside the last one: it takes the whole row. */
+.compare-block:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.compare-block-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compare-block-move {
+  min-height: 24px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.compare-block-move[data-waiting] {
+  width: 60px;
+  min-height: 12px;
+  margin-bottom: 6px;
+  border-radius: calc(var(--radius) * 4 / 12);
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  animation: compare-waiting 1.1s ease-in-out infinite alternate;
+}
+@keyframes compare-waiting {
+  to {
+    opacity: 0.35;
+  }
+}
+.compare-block-why {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+}
+:is(a, button).compare-block-why {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.compare-block-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pick);
+  background: var(--line);
+  cursor: pointer;
+  opacity: 0;
+  outline: none;
+}
+.compare-block-remove svg {
+  width: 14px;
+  height: 14px;
+}
+.compare-block:hover .compare-block-remove,
+.compare-block-remove:focus-visible {
+  opacity: 1;
+}
+.compare-block-remove:hover,
+.compare-block-remove:focus-visible {
+  background: var(--ink);
+  color: var(--line);
+}
+@media (pointer: coarse) {
+  .compare-block-remove {
+    opacity: 1;
+  }
+}
+
+.compare-scales {
+  display: flex;
+  gap: 2px;
+  margin-top: 8px;
+}
+.compare-scales button {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 9 / 12);
+  color: var(--quiet);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+.compare-scales button:hover {
+  color: var(--foreground);
+}
+.compare-scales button[aria-checked='true'] {
+  background: var(--key);
+  color: var(--foreground);
+}
+:is(
+  .compare-kind,
+  .compare-scales button,
+  .compare-block-why,
+  .compare-account
+):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+/* A low chart: one line per block, or the list would have no room left. */
+@container side (max-height: 560px) {
+  .compare-blocks {
+    max-height: 134px;
+  }
+  .compare-block {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: var(--radius-chip);
+  }
+  .compare-block-name {
+    flex: 0 1 auto;
+  }
+  .compare-block-move {
+    font-size: 16px;
+  }
+  .compare-block-move[data-waiting] {
+    width: 48px;
+    margin: 0;
+  }
+  .compare-block-why {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .compare-block:has(.compare-block-remove):is(:hover, :focus-within)
+    > :nth-child(2) {
+    margin-right: 20px;
+  }
+}
+
+/* As good as no room: the names on the chart say what the blocks do. */
+@container side (max-height: 340px) {
+  .compare-list {
+    min-height: 0;
+  }
+  .compare-lines {
+    flex: none;
+    padding-top: 6px;
+  }
+  .compare-since,
+  .compare-blocks {
+    display: none;
+  }
+  .compare-scales {
+    margin-top: 0;
+  }
+}
+
+@container pane (max-width: 560px) {
+  .compare-block-move {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-row-mark {
+    transition: none;
+  }
+  .compare-block-move[data-waiting] {
+    animation: none;
+  }
+}

@@ -17,6 +17,8 @@ import { ChartDrawingToolbar } from './chart-drawing-toolbar'
 import { ChartToolbar } from './chart-toolbar'
 import { PriceHeader } from './price-header'
 import { ReplayControls } from './replay-controls'
+import { ComparePanel } from './compare/compare-panel'
+import { useChartEvents } from './indicators/chart-readings'
 import { IndicatorsPanel } from './indicators/indicators-panel'
 import { IntelligenceStrip } from './intelligence-strip'
 import { TerminalChart } from './terminal-chart'
@@ -139,6 +141,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
     contextMenuState,
     textInputDialog,
     indicatorPaletteOpen,
+    comparePanelOpen,
     activeIndicators,
     drawingHistory,
     drawingStyleDefaults,
@@ -155,6 +158,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
     setTextInputDialog,
     setIsFullscreen,
     setIndicatorPaletteOpen,
+    setComparePanelOpen,
     setTimeframe,
     setMarket,
     handleActiveToolChange,
@@ -164,6 +168,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
   } = chartActions
 
   const { t } = useTranslation()
+  const events = useChartEvents()
   /** The indicator being set up, on the chart or from the list beside it. */
   const [setupId, setSetupId] = useState<string | null>(null)
   const createPriceAlertRule = useNotificationStore(
@@ -312,6 +317,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
         // full screen is what all of it stands on.
         if (setupId) setSetupId(null)
         else if (indicatorPaletteOpen) setIndicatorPaletteOpen(false)
+        else if (comparePanelOpen) setComparePanelOpen(false)
         else if (isFullscreen) setIsFullscreen(false)
         else applyTool(null)
       } else if (commandId === 'chart.deleteDrawing') {
@@ -335,10 +341,12 @@ const ChartPaneInner = memo(function ChartPaneInner({
       runCommand,
       setIsFullscreen,
       setIndicatorPaletteOpen,
+      setComparePanelOpen,
       setTimeframe,
       supportedTimeframes,
       isFullscreen,
       indicatorPaletteOpen,
+      comparePanelOpen,
       setupId,
       chartRef,
     ],
@@ -426,8 +434,19 @@ const ChartPaneInner = memo(function ChartPaneInner({
             }
             onSetup={setSetupId}
           />
+          <ComparePanel
+            open={comparePanelOpen}
+            onClose={() => {
+              setComparePanelOpen(false)
+              containerRef.current?.focus({ preventScroll: true })
+            }}
+            pairKey={pairKey}
+            chartRef={chartRef}
+            events={events}
+          />
           <TerminalChart
             chartRef={chartRef}
+            events={events}
             series={chartSeries}
             timeframe={chartTimeframe}
             chartType={chartType}

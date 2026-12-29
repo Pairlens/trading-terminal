@@ -1700,17 +1700,19 @@
       "below": "以下"
     },
     "compare": {
-      "title": "銘柄を比較",
       "tooltip": "別の銘柄と比較",
-      "addSymbol": "銘柄を追加...",
-      "searchPlaceholder": "比較する銘柄を検索...",
-      "noResults": "銘柄が見つかりません。",
-      "added": "追加済み",
+      "searchPlaceholder": "比較する銘柄...",
       "scaleMode": "スケール",
-      "scaleIndexed": "パーセンテージ（指数化）",
-      "scalePrice": "価格オーバーレイ",
-      "scaleDualAxis": "デュアル軸",
-      "short": "比較"
+      "scaleIndexed": "変化率",
+      "scalePrice": "価格",
+      "scaleDualAxis": "個別",
+      "short": "比較",
+      "since": "{{time}} から",
+      "close": "比較を閉じる",
+      "remove": "{{name}} の比較をやめる",
+      "desktopOnly": "{{venue}} はデスクトップアプリでのみ使えます",
+      "noCandles": "{{venue}} にローソク足がありません",
+      "sameQuestion": "同じ質問"
     },
     "replay": {
       "title": "リプレイ",

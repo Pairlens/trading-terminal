@@ -4,14 +4,14 @@
  * The names on the chart: a dot in the line's own colour, what it is, and what
  * it says under the pointer.
  *
+ * Compared pairs come first, with how far each has moved since the left edge.
+ *
  * The ones drawn on the candles sit in a row at the top. One that has a strip
  * of its own is named in that strip, so nobody has to match a colour to know
  * which line is the RSI. Pressing a name opens its settings, hanging from it.
  */
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@pairlens/ui'
 
 import { useChartReadings } from './chart-readings'
 import { IndicatorSetup } from './indicator-setup'
@@ -22,6 +22,8 @@ import type {
   IndicatorInstanceInput,
 } from '@pairlens/fast-financial-charts/types'
 import type { ChartEvents } from './chart-readings'
+import { ChartName } from '@/components/terminal/chart-name'
+import { useCompareNames } from '@/components/terminal/compare/compare-names'
 import {
   formatIndicatorNumber,
   indicatorChipLabel,
@@ -123,6 +125,8 @@ export const IndicatorNames = memo(function IndicatorNames({
   const room = useRoom(ref)
   useHudUnderNames(rowRef, room.width)
   const readings = useChartReadings(chartRef, events)
+  const { t } = useTranslation()
+  const compared = useCompareNames(chartRef, events)
   const actions = useOptionalChartActions()
   const config = useOptionalChartConfig()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -150,11 +154,13 @@ export const IndicatorNames = memo(function IndicatorNames({
 
   const name = (entry: IndicatorInstance, style?: CSSProperties) => {
     const mine = yours.has(entry.id)
+    const label = indicatorChipLabel(entry.type, entry.params)
     const value = readings.get(entry.id) ?? null
     return (
-      <Name
+      <ChartName
         key={entry.id}
-        entry={entry}
+        label={label}
+        color={entry.color}
         value={
           value === null
             ? ''
@@ -165,13 +171,22 @@ export const IndicatorNames = memo(function IndicatorNames({
         style={style}
         solid={setupId === entry.id || (!mine && !wholeSet)}
         anchorRef={setupId === entry.id ? setAnchor : undefined}
-        onOpen={
+        open={
           mine && actions
-            ? () => onSetup(setupId === entry.id ? null : entry.id)
+            ? {
+                label: t('indicators.settings.edit', { type: label }),
+                run: () => onSetup(setupId === entry.id ? null : entry.id),
+              }
             : undefined
         }
-        onRemove={
-          mine && actions ? () => actions.removeIndicator(entry.id) : undefined
+        // A finger has no hover. It presses the name, and removes it there.
+        remove={
+          mine && actions
+            ? {
+                label: t('indicators.settings.remove', { name: label }),
+                run: () => actions.removeIndicator(entry.id),
+              }
+            : undefined
         }
       />
     )
@@ -188,6 +203,7 @@ export const IndicatorNames = memo(function IndicatorNames({
         className="pointer-events-none absolute top-[-3px] left-0 flex flex-wrap gap-x-1 gap-y-[3px]"
         style={{ width: Math.max(0, room.width - INSET - AXIS) }}
       >
+        {compared}
         {row.map((entry) => name(entry))}
       </div>
       {placed.map((entry, index) =>
@@ -211,91 +227,3 @@ export const IndicatorNames = memo(function IndicatorNames({
     </div>
   )
 })
-
-function Name({
-  entry,
-  value,
-  style,
-  solid,
-  anchorRef,
-  onOpen,
-  onRemove,
-}: {
-  entry: IndicatorInstance
-  value: string
-  style?: CSSProperties
-  /** A block in its own colour: being set up, or only being tried on. */
-  solid: boolean
-  anchorRef?: (node: HTMLElement | null) => void
-  onOpen?: () => void
-  onRemove?: () => void
-}) {
-  const { t } = useTranslation()
-  const label = indicatorChipLabel(entry.type, entry.params)
-  const face = (
-    <>
-      <span
-        className="size-[9px] shrink-0 rounded-full"
-        style={{ backgroundColor: solid ? 'var(--ink)' : entry.color }}
-      />
-      {label}
-      <span
-        className={cn(
-          'font-mono text-[11.5px] tabular-nums',
-          solid ? 'text-ink' : 'text-muted-foreground',
-        )}
-      >
-        {value}
-      </span>
-    </>
-  )
-  const box =
-    'flex h-6 items-center gap-1.5 rounded-[7px] px-1.5 text-[12.5px] font-medium whitespace-nowrap pointer-coarse:h-7 pointer-coarse:px-2 pointer-coarse:text-[13px]'
-
-  return (
-    <span
-      ref={anchorRef}
-      style={{ ...style, ...(solid ? { backgroundColor: entry.color } : {}) }}
-      className={cn(
-        'group/name pointer-events-auto flex h-6 items-center rounded-[7px] pointer-coarse:h-7',
-        solid
-          ? 'text-ink'
-          : 'bg-card/82 text-foreground hover:bg-raised focus-within:bg-raised',
-      )}
-    >
-      {onOpen ? (
-        <button
-          type="button"
-          className={cn(
-            box,
-            'cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
-          )}
-          aria-expanded={solid}
-          aria-label={t('indicators.settings.edit', { type: label })}
-          onClick={(event) => {
-            event.stopPropagation()
-            onOpen()
-          }}
-        >
-          {face}
-        </button>
-      ) : (
-        <span className={box}>{face}</span>
-      )}
-      {/* A finger has no hover. It presses the name, and removes it there. */}
-      {onRemove ? (
-        <button
-          type="button"
-          className="hidden h-6 w-[22px] cursor-pointer items-center justify-center rounded-[7px] opacity-70 group-focus-within/name:flex group-hover/name:flex hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
-          aria-label={t('indicators.settings.remove', { name: label })}
-          onClick={(event) => {
-            event.stopPropagation()
-            onRemove()
-          }}
-        >
-          <X className="size-3" />
-        </button>
-      ) : null}
-    </span>
-  )
-}

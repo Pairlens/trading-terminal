@@ -1722,17 +1722,19 @@
       "below": "ниже"
     },
     "compare": {
-      "title": "Сравнить символы",
       "tooltip": "Сравнить с другим символом",
-      "addSymbol": "Добавить символ...",
-      "searchPlaceholder": "Поиск символов для сравнения...",
-      "noResults": "Символы не найдены.",
-      "added": "Добавлено",
+      "searchPlaceholder": "Сравнить с...",
       "scaleMode": "Масштаб",
-      "scaleIndexed": "Процентная (индексирована)",
-      "scalePrice": "Наложение цены",
-      "scaleDualAxis": "Двойная ось",
-      "short": "Сравнить"
+      "scaleIndexed": "Проценты",
+      "scalePrice": "Цена",
+      "scaleDualAxis": "Раздельно",
+      "short": "Сравнить",
+      "since": "С {{time}}",
+      "close": "Закрыть сравнение",
+      "remove": "Убрать {{name}} из сравнения",
+      "desktopOnly": "{{venue}} работает только в приложении для компьютера",
+      "noCandles": "На {{venue}} нет свечей",
+      "sameQuestion": "Тот же вопрос"
     },
     "replay": {
       "title": "Реплей",

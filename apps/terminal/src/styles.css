@@ -32,7 +32,9 @@
 @import './components/layout/board/board.css';
 @import './components/messages/messages.css';
 @import './components/omni-search/omni-search.css';
+@import './components/terminal/chart-side/chart-side.css';
 @import './components/terminal/indicators/indicators.css';
+@import './components/terminal/compare/compare.css';
 @import './components/builders/builders.css';
 @source "./**/*.{ts,tsx}";
 

@@ -62,6 +62,10 @@ export type ChartConfigValue = Pick<
   | 'invertedScale'
   | 'compareSymbols'
   | 'compareScaleMode'
+  | 'comparePreview'
+  | 'compareStates'
+  | 'comparePanelOpen'
+  | 'chartEpoch'
   | 'replayActive'
   | 'replayCursor'
   | 'replayTotal'
@@ -95,6 +99,8 @@ export type ChartActionsValue = Pick<
   | 'setCompareScaleMode'
   | 'addCompareSymbol'
   | 'removeCompareSymbol'
+  | 'previewCompareSymbol'
+  | 'setComparePanelOpen'
   | 'handleChartViewportChange'
   | 'handleDrawingsChange'
   | 'handleChartReady'
@@ -247,6 +253,10 @@ export function ChartTerminalProvider({
       invertedScale: state.invertedScale,
       compareSymbols: state.compareSymbols,
       compareScaleMode: state.compareScaleMode,
+      comparePreview: state.comparePreview,
+      compareStates: state.compareStates,
+      comparePanelOpen: state.comparePanelOpen,
+      chartEpoch: state.chartEpoch,
       replayActive: state.replayActive,
       replayCursor: state.replayCursor,
       replayTotal: state.replayTotal,
@@ -275,6 +285,10 @@ export function ChartTerminalProvider({
       state.invertedScale,
       state.compareSymbols,
       state.compareScaleMode,
+      state.comparePreview,
+      state.compareStates,
+      state.comparePanelOpen,
+      state.chartEpoch,
       state.replayActive,
       state.replayCursor,
       state.replayTotal,
@@ -306,6 +320,8 @@ export function ChartTerminalProvider({
       setCompareScaleMode: state.setCompareScaleMode,
       addCompareSymbol: state.addCompareSymbol,
       removeCompareSymbol: state.removeCompareSymbol,
+      previewCompareSymbol: state.previewCompareSymbol,
+      setComparePanelOpen: state.setComparePanelOpen,
       handleChartViewportChange: state.handleChartViewportChange,
       handleDrawingsChange: state.handleDrawingsChange,
       handleChartReady: state.handleChartReady,
@@ -344,6 +360,8 @@ export function ChartTerminalProvider({
       state.setCompareScaleMode,
       state.addCompareSymbol,
       state.removeCompareSymbol,
+      state.previewCompareSymbol,
+      state.setComparePanelOpen,
       state.handleChartViewportChange,
       state.handleDrawingsChange,
       state.handleChartReady,
@@ -378,10 +396,11 @@ export function ChartTerminalProvider({
           <OrderbookStreamContext value={orderbookStream}>
             <CandleStreamContext value={candleStream}>
               <CompareFeeds
-                compareSymbols={state.compareSymbols}
+                entries={state.compareFeeds}
                 timeframe={state.timeframe}
                 onSnapshot={state.handleCompareSnapshot}
                 onCandle={state.handleCompareCandle}
+                onState={state.handleCompareState}
               />
               {children}
             </CandleStreamContext>

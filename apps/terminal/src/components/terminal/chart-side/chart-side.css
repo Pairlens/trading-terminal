@@ -1,0 +1,77 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* What stands beside the chart: indicators, and pairs to compare it with. It
+   pushes the chart aside instead of covering it, so what is pointed at in the
+   list can be seen on the candles. */
+
+.chart-side {
+  --panel: 434px;
+  flex: none;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition:
+    width 0.3s cubic-bezier(0.25, 0.9, 0.3, 1),
+    visibility 0s 0.3s;
+}
+.chart-side[data-slim] {
+  --panel: 320px;
+}
+.chart-side[data-open] {
+  width: calc(var(--panel) + 12px);
+  visibility: visible;
+  transition: width 0.3s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+/* What is in the slim one asks how high it is. */
+.chart-side[data-slim] .chart-side-panel {
+  container: side / size;
+}
+.chart-side-panel {
+  display: flex;
+  flex-direction: column;
+  width: var(--panel);
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-board);
+  background: var(--well);
+}
+
+/* A narrow chart keeps more of its width. */
+@container pane (max-width: 900px) {
+  .chart-side,
+  .chart-side[data-slim] {
+    --panel: 288px;
+  }
+}
+@container pane (max-width: 560px) {
+  .chart-side,
+  .chart-side[data-slim] {
+    --panel: 232px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-side,
+  .chart-side[data-open] {
+    transition: none;
+  }
+}
+
+/* On the phone it fills a sheet. */
+.chart-side[data-phone] {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: auto;
+  visibility: visible;
+  transition: none;
+}
+.chart-side[data-phone] .chart-side-panel {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  border-radius: 0;
+  background: none;
+}

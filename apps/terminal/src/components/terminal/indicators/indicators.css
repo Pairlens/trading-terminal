@@ -2,34 +2,9 @@
  * Copyright (c) 2026 Juan Ignacio Molina Estrada
  * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  */
-/* Indicators: the panel beside the chart, and the block that hangs from a
-   name on it. The panel pushes the chart aside instead of covering it, so
-   what is pointed at in the list can be seen on the candles. */
+/* Indicators: what is in the panel beside the chart, and the block that hangs
+   from a name on it. The panel itself is `chart-side.css`. */
 
-.indicators-slot {
-  --panel: 434px;
-  flex: none;
-  width: 0;
-  overflow: hidden;
-  visibility: hidden;
-  transition:
-    width 0.3s cubic-bezier(0.25, 0.9, 0.3, 1),
-    visibility 0s 0.3s;
-}
-.indicators-slot[data-open] {
-  width: calc(var(--panel) + 12px);
-  visibility: visible;
-  transition: width 0.3s cubic-bezier(0.25, 0.9, 0.3, 1);
-}
-.indicators-panel {
-  display: flex;
-  flex-direction: column;
-  width: var(--panel);
-  height: 100%;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--well);
-}
 .indicators-body {
   display: grid;
   flex: 1;
@@ -53,7 +28,7 @@
   gap: 6px;
   height: 30px;
   padding: 0 8px;
-  border-radius: 9px;
+  border-radius: calc(var(--radius) * 9 / 12);
   color: var(--quiet);
   font-size: 12.5px;
   font-weight: 500;
@@ -96,7 +71,7 @@
   height: 38px;
   margin-bottom: 2px;
   padding: 0 9px 0 11px;
-  border-radius: 10px;
+  border-radius: var(--radius-chip);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -151,7 +126,7 @@
 }
 .indicators-row-tools button {
   padding: 6px;
-  border-radius: 7px;
+  border-radius: calc(var(--radius) * 7 / 12);
   cursor: pointer;
 }
 .indicators-row-tools button:hover {
@@ -199,7 +174,7 @@
   display: block;
   width: 100%;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--raised);
   text-align: left;
   cursor: pointer;
@@ -224,7 +199,7 @@
 }
 .indicators-template-face i {
   padding: 4px 7px;
-  border-radius: 7px;
+  border-radius: calc(var(--radius) * 7 / 12);
   color: var(--ink);
   font-size: 11.5px;
   font-style: normal;
@@ -255,7 +230,7 @@
   gap: 7px;
   height: 30px;
   padding: 0 8px;
-  border-radius: 9px;
+  border-radius: calc(var(--radius) * 9 / 12);
   color: var(--foreground);
   font-size: 13px;
   font-weight: 500;
@@ -269,9 +244,6 @@
 
 /* A narrow chart keeps more of its width: the kinds lie down above the list. */
 @container pane (max-width: 900px) {
-  .indicators-slot {
-    --panel: 288px;
-  }
   .indicators-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
@@ -293,9 +265,6 @@
   }
 }
 @container pane (max-width: 560px) {
-  .indicators-slot {
-    --panel: 232px;
-  }
   .indicators-foot {
     flex-wrap: wrap;
     padding-block: 6px;
@@ -308,7 +277,7 @@
   max-height: var(--available-height);
   padding: 14px 14px 12px;
   overflow-y: auto;
-  border-radius: 18px;
+  border-radius: calc(var(--radius) * 18 / 12);
   background: var(--line);
   color: var(--ink);
   outline: none;
@@ -344,7 +313,7 @@
 .indicator-setup-bar > i {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--ink) 20%, transparent);
 }
 .indicator-setup-bar > b {
@@ -372,7 +341,7 @@
 .indicator-setup-hue {
   flex: 1;
   height: 20px;
-  border-radius: 6px;
+  border-radius: calc(var(--radius) * 6 / 12);
   cursor: pointer;
   outline: none;
   transition: transform 0.12s;
@@ -389,8 +358,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .indicators-slot,
-  .indicators-slot[data-open],
   .indicator-setup,
   .indicator-setup-bar > b,
   .indicator-setup-hue {
@@ -401,103 +368,88 @@
 
 /* On the phone it fills a sheet: the kinds lie down above the list, a row is
    as high as a thumb, and what a pointer would uncover is simply there. */
-.indicators-slot[data-phone] {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  width: auto;
-  visibility: visible;
-  transition: none;
-}
-.indicators-slot[data-phone] .indicators-panel {
-  flex: 1;
-  min-width: 0;
-  width: auto;
-  border-radius: 0;
-  background: none;
-}
-.indicators-slot[data-phone] header {
+.chart-side[data-phone] header {
   height: 58px;
   padding: 0 14px 0 16px;
 }
-.indicators-slot[data-phone] header input {
+.chart-side[data-phone] header input {
   font-size: 25px;
 }
-.indicators-slot[data-phone] header button {
+.chart-side[data-phone] header button {
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--well);
   color: var(--foreground);
 }
-.indicators-slot[data-phone] .indicators-body {
+.chart-side[data-phone] .indicators-body {
   display: flex;
   flex-direction: column;
 }
-.indicators-slot[data-phone] .indicators-kinds {
+.chart-side[data-phone] .indicators-kinds {
   flex: none;
   flex-direction: row;
   gap: 6px;
   padding: 0 16px 10px;
   overflow: auto hidden;
 }
-.indicators-slot[data-phone] .indicators-kind {
+.chart-side[data-phone] .indicators-kind {
   height: 42px;
   margin: 0;
   padding: 0 13px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--well);
   font-size: 14px;
   font-weight: 600;
 }
-.indicators-slot[data-phone] .indicators-kind[aria-pressed='true'] {
+.chart-side[data-phone] .indicators-kind[aria-pressed='true'] {
   background: var(--foreground);
   color: var(--background);
 }
-.indicators-slot[data-phone] .indicators-list {
+.chart-side[data-phone] .indicators-list {
   flex: 1;
   min-height: 0;
   padding: 0 16px 10px;
 }
-.indicators-slot[data-phone] .indicators-row {
+.chart-side[data-phone] .indicators-row {
   gap: 4px;
   height: 52px;
   margin-bottom: 4px;
   padding: 0 6px 0 14px;
-  border-radius: 14px;
+  border-radius: var(--radius-board);
 }
-.indicators-slot[data-phone] .indicators-row:not([data-on]) {
+.chart-side[data-phone] .indicators-row:not([data-on]) {
   background: none;
 }
-.indicators-slot[data-phone] .indicators-row-name {
+.chart-side[data-phone] .indicators-row-name {
   font-size: 17px;
 }
-.indicators-slot[data-phone] .indicators-row-value {
+.chart-side[data-phone] .indicators-row-value {
   opacity: 1;
   font-size: 13px;
 }
-.indicators-slot[data-phone] .indicators-row-mark {
+.chart-side[data-phone] .indicators-row-mark {
   position: static;
   display: flex;
   justify-content: center;
   width: 34px;
   opacity: 1;
 }
-.indicators-slot[data-phone] .indicators-row-mark svg,
-.indicators-slot[data-phone] .indicators-row-tools svg {
+.chart-side[data-phone] .indicators-row-mark svg,
+.chart-side[data-phone] .indicators-row-tools svg {
   width: 19px;
   height: 19px;
 }
-.indicators-slot[data-phone] .indicators-row[data-on] .indicators-row-tools {
+.chart-side[data-phone] .indicators-row[data-on] .indicators-row-tools {
   display: flex;
   margin: 0;
 }
-.indicators-slot[data-phone] .indicators-row[data-on] .indicators-row-value {
+.chart-side[data-phone] .indicators-row[data-on] .indicators-row-value {
   display: none;
 }
-.indicators-slot[data-phone] .indicators-row-tools button {
+.chart-side[data-phone] .indicators-row-tools button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -505,29 +457,29 @@
   height: 44px;
   padding: 0;
 }
-.indicators-slot[data-phone] .indicators-template-face {
+.chart-side[data-phone] .indicators-template-face {
   padding: 15px;
-  border-radius: 16px;
+  border-radius: calc(var(--radius) * 16 / 12);
   background: var(--well);
 }
-.indicators-slot[data-phone] .indicators-template-face b {
+.chart-side[data-phone] .indicators-template-face b {
   font-size: 25px;
 }
-.indicators-slot[data-phone] .indicators-template-face i {
+.chart-side[data-phone] .indicators-template-face i {
   padding: 6px 8px;
   font-size: 13px;
 }
-.indicators-slot[data-phone] .indicators-foot {
+.chart-side[data-phone] .indicators-foot {
   min-height: 58px;
   padding: 0 14px 8px;
 }
-.indicators-slot[data-phone] .indicators-foot :is(button, input) {
+.chart-side[data-phone] .indicators-foot :is(button, input) {
   height: 44px;
   padding: 0 13px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   font-size: 14px;
 }
 /* iOS zooms the page into any field under 16px. */
-.indicators-slot[data-phone] .indicators-foot input {
+.chart-side[data-phone] .indicators-foot input {
   font-size: 16px;
 }

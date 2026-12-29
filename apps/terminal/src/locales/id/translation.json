@@ -1700,17 +1700,19 @@
       "below": "di bawah"
     },
     "compare": {
-      "title": "Bandingkan Simbol",
       "tooltip": "Bandingkan dengan simbol lain",
-      "addSymbol": "Tambah simbol...",
-      "searchPlaceholder": "Cari simbol untuk dibandingkan...",
-      "noResults": "Tidak ada simbol ditemukan.",
-      "added": "Ditambahkan",
+      "searchPlaceholder": "Bandingkan dengan...",
       "scaleMode": "Skala",
-      "scaleIndexed": "Persentase (diindeks)",
-      "scalePrice": "Overlay harga",
-      "scaleDualAxis": "Sumbu ganda",
-      "short": "Bandingkan"
+      "scaleIndexed": "Persen",
+      "scalePrice": "Harga",
+      "scaleDualAxis": "Terpisah",
+      "short": "Bandingkan",
+      "since": "Sejak {{time}}",
+      "close": "Tutup perbandingan",
+      "remove": "Berhenti membandingkan {{name}}",
+      "desktopOnly": "{{venue}} hanya ada di aplikasi desktop",
+      "noCandles": "Tidak ada candle di {{venue}}",
+      "sameQuestion": "Pertanyaan yang sama"
     },
     "replay": {
       "title": "Replay",
