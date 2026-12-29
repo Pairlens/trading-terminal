@@ -69,5 +69,15 @@ test('a pair goes on a list, off it and on a new one', async ({
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
   await expect(star).toHaveAttribute('aria-pressed', 'true')
+
+  // The words of the toolbar stand over the star. A pointer that comes from
+  // there goes through them.
+  await page.getByText('Lin', { exact: true }).hover()
+  await expect(page.locator('[data-slot=tooltip-content]')).toBeVisible()
+  const { x, y, width, height } = (await star.boundingBox())!
+  await page.mouse.move(x + width / 2, y + height / 2, { steps: 12 })
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(menu).toBeVisible()
   expect(errors).toEqual([])
 })
