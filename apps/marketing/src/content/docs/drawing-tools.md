@@ -48,7 +48,8 @@ and a stop before you have any money on the line. Then it can
 [fill the order ticket](#fill-the-ticket) for you.
 
 **Measure.** From one point to another: the move in price and percent, and how
-much time it took.
+much time it took. It is there for a look and goes once you click somewhere else.
+To keep one, use **Date and price range**.
 
 For a quick reading you do not need the tool at all. Hold <kbd>Shift</kbd> and
 drag across the chart: you get the move in price and percent, the number of bars
