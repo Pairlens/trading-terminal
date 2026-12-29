@@ -1733,7 +1733,7 @@
   "binance-market-connector": {
     "name": "Binance Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/binance.ts",
+    "code": "packages/plugins/src/exchange-connector/binance.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2197,7 +2197,7 @@
   "binance-futures-market-connector": {
     "name": "Binance Futures Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-futures-connector/venues/binance-futures.ts",
+    "code": "packages/plugins/src/exchange-connector/binance.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",

@@ -138,20 +138,6 @@ export const binanceFutures: ExchangeFile = {
   markets: () => [
     get('/fapi/v1/exchangeInfo', 1, ({ symbols }) => symbols.flatMap(market)),
   ],
-  guess: (base, quote, settle) =>
-    settle
-      ? {
-          id: `${base}${quote}`,
-          kind: 'perp',
-          base,
-          quote,
-          settle,
-          open: true,
-          price: {},
-          size: { step: '1' },
-          contractSize: 1,
-        }
-      : null,
 
   timeframes: TIMEFRAMES,
   candlesPerAsk: 1_500,

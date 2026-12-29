@@ -7,7 +7,7 @@
  * have repeated the mistake and passed.
  */
 import { describe, expect, it } from 'bun:test'
-import { binanceMarketConnectorManifest } from '@pairlens/plugins/ccxt-connector/binance'
+import { binanceMarketConnectorManifest } from '@pairlens/plugins/exchange-connector/binance'
 import { krakenMarketConnectorManifest } from '@pairlens/plugins/ccxt-connector/kraken'
 import { okxMarketConnectorManifest } from '@pairlens/plugins/exchange-connector/okx'
 

@@ -12,6 +12,12 @@ import { join } from 'node:path'
 import { createCcxtConnectorPlugin } from '../ccxt-connector'
 import { createCcxtFuturesConnectorPlugin } from '../ccxt-futures-connector'
 import {
+  binanceConnector,
+  binanceFuturesConnector,
+  binanceFuturesMarketConnectorManifest,
+  binanceMarketConnectorManifest,
+} from '../exchange-connector/binance'
+import {
   hyperliquidConnector,
   hyperliquidMarketConnectorManifest,
 } from '../exchange-connector/hyperliquid'
@@ -22,8 +28,11 @@ import {
   okxMarketConnectorManifest,
 } from '../exchange-connector/okx'
 import { createConnectorPlugin } from '../exchange-connector/connector'
+import { binanceCcxtVenue } from '../ccxt-connector/venues/binance'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
+import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
 import { okxFuturesCcxtVenue } from '../ccxt-futures-connector/venues/okx-futures'
+import { BINANCE_ACCOUNT, fakeBinance } from './fake-binance'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import {
@@ -35,7 +44,7 @@ import {
   wirePair,
 } from './order-wire'
 import type { Answer } from './fake-hyperliquid'
-import type { OkxAnswer } from './fake-okx'
+import type { ExchangeAnswer } from './fake-exchange'
 import type { WireMessage } from './order-wire'
 import type { CcxtVenueConfig } from '../ccxt-connector/types'
 import type { CcxtFuturesVenueConfig } from '../ccxt-futures-connector/futures-types'
@@ -62,6 +71,7 @@ export const NOWHERE_TO_PRACTISE = 'environment: switch this credential to live'
 export type TappedConnector = {
   market: string
   futures: boolean
+  /** What its own library calls it: its list of markets lies under this. */
   exchangeId: string
   /** The one pair it lists. */
   pair: string
@@ -74,7 +84,7 @@ export type TappedConnector = {
   manifest: PluginManifest
   create: (manifest: PluginManifest) => PluginInstance
   /** What it says to each question, for one on our own library. */
-  answers?: Record<string, Answer | OkxAnswer>
+  answers?: Record<string, Answer | ExchangeAnswer>
   /** What it has sent so far, in order. */
   sent: Array<WireMessage>
 }
@@ -127,7 +137,7 @@ function tapHyperliquid(): TappedConnector {
   return {
     market: 'hyperliquid',
     futures: true,
-    exchangeId: 'hyperliquid',
+    exchangeId: hyperliquidConnector.file.id,
     pair: 'BTC-USDC-USDC',
     listing: {
       id: 'BTC',
@@ -158,7 +168,7 @@ function tapOkx(futures: boolean): TappedConnector {
   return {
     market: connector.marketId,
     futures,
-    exchangeId: 'okx',
+    exchangeId: connector.file.id,
     pair: wirePair(venue, futures),
     listing: wireMarket(venue, futures),
     contract: WIRE_CONTRACT,
@@ -173,8 +183,34 @@ function tapOkx(futures: boolean): TappedConnector {
   }
 }
 
+/** Two on one key as well. One contract is one coin. */
+function tapBinance(futures: boolean): TappedConnector {
+  const { sent, network, answers } = fakeBinance()
+  const venue = futures ? binanceFuturesCcxtVenue : binanceCcxtVenue
+  const connector = futures ? binanceFuturesConnector : binanceConnector
+  return {
+    market: connector.marketId,
+    futures,
+    exchangeId: connector.file.id,
+    pair: wirePair(venue, futures),
+    listing: {
+      ...wireMarket(venue, futures),
+      ...(futures ? { contractSize: 1 } : {}),
+    },
+    contract: 1,
+    account: BINANCE_ACCOUNT,
+    manifest: futures
+      ? binanceFuturesMarketConnectorManifest
+      : binanceMarketConnectorManifest,
+    create: (manifest) =>
+      createConnectorPlugin(connector, manifest, { network }),
+    sent,
+    answers,
+  }
+}
+
 /** Still there for one more release, and not what the app runs. */
-const REPLACED = /\/okx(-futures)?\.ts$/
+const REPLACED = /\/(okx|binance)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -186,6 +222,8 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     ...(await Promise.all(onCcxt)),
     tapOkx(false),
     tapOkx(true),
+    tapBinance(false),
+    tapBinance(true),
     tapHyperliquid(),
   ]
 }
