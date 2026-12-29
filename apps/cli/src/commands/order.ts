@@ -36,7 +36,7 @@ export type OrderAnswer = {
 
 const dollars = (usd: number) => `$${usd.toFixed(2)}`
 
-/** No answer is not a no: the order may be at the exchange. */
+/** No answer is not a no: the order may be at the exchange. How ccxt says it. */
 const NO_ANSWER = /timed? ?out|timeout|network|fetch failed|socket|ECONN/i
 
 export async function order(ask: OrderAsk): Promise<OrderAnswer> {
@@ -116,10 +116,10 @@ export async function order(ask: OrderAsk): Promise<OrderAnswer> {
 
   if (!result.success) {
     const reason = result.error ?? 'The exchange gave no reason.'
-    if (NO_ANSWER.test(reason)) {
+    if (result.unsure || NO_ANSWER.test(reason)) {
       throw new CliError(
         'unknown',
-        `${reason} The order may have arrived: look at \`orders\` before you send it again.`,
+        `${reason.replace(/\.?$/, '.')} The order may have arrived: look at \`orders\` before you send it again.`,
       )
     }
     takeBack()

@@ -17,6 +17,7 @@ import {
   describe,
   expect,
   mock,
+  spyOn,
   test,
 } from 'bun:test'
 import * as all from '@pairlens/plugins/all'
@@ -24,7 +25,6 @@ import { fakeInternet } from '@pairlens/plugins/test-utils/fake-internet'
 import { readArrived } from '@pairlens/plugins/test-utils/order-reader'
 import {
   READ_NOT_SENT,
-  WIRE_CONTRACT,
   WIRE_CREDENTIALS,
   WIRE_PRICE,
 } from '@pairlens/plugins/test-utils/order-wire'
@@ -102,10 +102,11 @@ const modes: Array<Flags['mode']> = ['paper', 'live']
 
 describe.each(connectors.map((venue) => [venue.market, venue] as const))(
   '%s',
-  (market, { pair, futures, sent }) => {
+  (market, { pair, futures, sent, contract, account }) => {
     test.each(modes)('%s', async (mode) => {
-      const size = futures ? '10' : '0.01'
+      const size = futures ? String(0.01 / contract) : '0.01'
       const refused = await run({
+        keys: account,
         market,
         pair,
         side: 'sell',
@@ -135,7 +136,7 @@ describe.each(connectors.map((venue) => [venue.market, venue] as const))(
     })
 
     test('a live order over the limit stays here', async () => {
-      const coins = futures ? WIRE_CONTRACT : 1
+      const coins = futures ? contract : 1
       const over = String(Math.ceil((1000 / WIRE_PRICE / coins) * 100) / 50)
       const refused = await run({
         market,
@@ -166,13 +167,13 @@ describe.each(connectors.map((venue) => [venue.market, venue] as const))(
 
     test('the variables it names are the ones it needs', async () => {
       const { keys, orders } = factsOf(market)
-      const { passphrase, ...pairOfKeys } = WIRE_CREDENTIALS
+      const { passphrase, ...pairOfKeys } = account
       const refused = await run({
         market,
         pair,
         side: 'buy',
         type: 'limit',
-        size: futures ? '1' : '0.001',
+        size: futures ? String(0.001 / contract) : '0.001',
         price: '60000',
         mode: orders[0],
         keys: pairOfKeys,
@@ -210,6 +211,42 @@ test('an order the exchange refused does not count towards the day', async () =>
   // The tapped exchange answers every order with an error.
   expect(readFileSync(tallyPath(), 'utf8')).toContain('"usd":600')
   expect(spentToday()).toBe(before)
+})
+
+test('an order nobody can account for is no refusal, and it counts', async () => {
+  const before = spentToday()
+  const [venue] = connectors.filter(({ market }) => market === 'hyperliquid')
+  const answers = venue.answers!
+  const lose = () => {
+    throw new TypeError('gone')
+  }
+  Object.assign(answers, { order: lose, orderStatus: lose })
+  // It is looked for three times, seconds apart.
+  const later = globalThis.setTimeout
+  const hurry = spyOn(globalThis, 'setTimeout').mockImplementation(((
+    then: () => void,
+  ) => later(then, 0)) as typeof setTimeout)
+  try {
+    const refused = await run({
+      keys: venue.account,
+      market: venue.market,
+      pair: venue.pair,
+      side: 'buy',
+      type: 'limit',
+      size: '0.01',
+      price: '60000',
+      mode: 'live',
+    })
+    expect(refused?.status).toBe('unknown')
+    expect(refused?.message).toContain('`orders`')
+    expect(venue.sent).toHaveLength(1)
+    // Counted at the price of the market, which is above its limit.
+    expect(spentToday()).toBeGreaterThanOrEqual(before + 600)
+  } finally {
+    hurry.mockRestore()
+    delete answers['order']
+    delete answers['orderStatus']
+  }
 })
 
 test('alpaca counts shares and kalshi counts contracts', async () => {

@@ -28,6 +28,7 @@ import {
   createCryptocomMarketConnectorPlugin,
   createGateMarketConnectorPlugin,
   createHtxMarketConnectorPlugin,
+  createHyperliquidMarketConnectorPlugin,
   createKalshiMarketConnectorPlugin,
   createKrakenFuturesMarketConnectorPlugin,
   createKrakenMarketConnectorPlugin,
@@ -41,6 +42,7 @@ import {
   cryptocomMarketConnectorManifest,
   gateMarketConnectorManifest,
   htxMarketConnectorManifest,
+  hyperliquidMarketConnectorManifest,
   kalshiMarketConnectorManifest,
   krakenFuturesMarketConnectorManifest,
   krakenMarketConnectorManifest,
@@ -148,6 +150,10 @@ const CONNECTORS = [
   {
     manifest: krakenFuturesMarketConnectorManifest,
     factory: createKrakenFuturesMarketConnectorPlugin,
+  },
+  {
+    manifest: hyperliquidMarketConnectorManifest,
+    factory: createHyperliquidMarketConnectorPlugin,
   },
 ]
 
