@@ -12,7 +12,7 @@ export const AXIOM: Comparison = {
   description:
     'Axiom takes 1% of a memecoin trade and follows wallets for you. Pairlens adds no fee, keeps your key on your device and has exchanges and US stocks too.',
   ask: 'Pairlens vs Axiom: which one?',
-  answer: 'No fee? Us. Wallet tracking? Them.',
+  answer: 'Pairlens takes no fee. Axiom tracks wallets.',
   lead: 'Pairlens is a free trading terminal for crypto, memecoins, US stocks, prediction markets and NFTs, and adds no fee to a trade. Axiom is an on-chain terminal for memecoins, perps on Hyperliquid and Polymarket, and takes 1% of a spot trade before cashback.',
   short: 'On-chain memecoins, perps and Polymarket. 1% of each spot trade.',
   pick: {
@@ -40,7 +40,6 @@ export const AXIOM: Comparison = {
     ours: 'No fee of ours. Pools, routers and networks take theirs from both.',
   },
   lines: {
-    answer: 'One lives on-chain.',
     groups: [
       {
         name: 'Price',
@@ -190,7 +189,7 @@ export const AXIOM: Comparison = {
     ],
   },
   theirs: {
-    answer: 'Made for the trenches.',
+    answer: 'Axiom is made for memecoin hunters.',
     facts: [
       {
         name: 'It follows wallets',
@@ -211,7 +210,7 @@ export const AXIOM: Comparison = {
     ],
   },
   ours: {
-    answer: 'No cut of your trades.',
+    answer: 'Pairlens takes no cut of your trades.',
     facts: [
       {
         name: 'No fee of ours',

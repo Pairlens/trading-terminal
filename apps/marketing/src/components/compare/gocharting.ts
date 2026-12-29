@@ -12,7 +12,7 @@ export const GOCHARTING: Comparison = {
   description:
     'GoCharting shows order flow for futures, forex, stocks and crypto, from $20 a month. Pairlens is free and trades on 14 crypto exchanges. Line by line.',
   ask: 'Pairlens vs GoCharting: which one?',
-  answer: 'Crypto? Us. Order flow? Them.',
+  answer: 'Pairlens for crypto. GoCharting for order flow.',
   lead: 'Pairlens is a free trading terminal for crypto, US stocks, prediction markets and NFTs. GoCharting is a charting platform known for order flow, for futures, forex, stocks and crypto, with a free plan and a Premium one at $20 a month for crypto and forex.',
   short: 'Order flow charts. Free with limits, or from $20 a month.',
   pick: {
@@ -79,7 +79,6 @@ export const GOCHARTING: Comparison = {
     ours: 'All of it, with no plan. Alerts ring while Pairlens is open.',
   },
   lines: {
-    answer: 'Deeper charts, more exchanges.',
     groups: [
       {
         name: 'Price',
@@ -234,7 +233,7 @@ export const GOCHARTING: Comparison = {
     ],
   },
   theirs: {
-    answer: 'It looks inside the candle.',
+    answer: 'GoCharting looks inside the candle.',
     facts: [
       {
         name: 'Order flow',
@@ -255,7 +254,7 @@ export const GOCHARTING: Comparison = {
     ],
   },
   ours: {
-    answer: 'More places to trade.',
+    answer: 'Pairlens trades on more crypto exchanges.',
     facts: [
       {
         name: 'All your exchanges',

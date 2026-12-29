@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
-import { money, planFor } from '../page'
+import { halves, money, planFor } from '../page'
 import { COMPARISONS } from '../pages'
 import { FAMILIES } from '@/components/plugins/catalog'
 import { CATALOG } from '@/components/charts/catalog/pages'
@@ -113,7 +113,6 @@ for (const page of COMPARISONS)
     test('reads like the rest of the site', () => {
       const text = JSON.stringify(page)
       expect(text).not.toMatch(/[\u2013\u2014]/)
-      expect(page.answer.split(' ').length).toBeLessThanOrEqual(7)
       expect(page.title.length).toBeLessThanOrEqual(60)
       expect(page.title).toStartWith(`Pairlens vs ${page.name}`)
       expect(page.description.length).toBeLessThanOrEqual(160)
@@ -124,9 +123,22 @@ for (const page of COMPARISONS)
       expect([page.on, cost, ours, both]).not.toContain('cream')
     })
 
-    test('never calls the terminal open source', () => {
-      // Its code is public, which is not the same. The charts library is open
-      // source, and the other product may be.
+    test('makes sense to whoever reads only the large words', () => {
+      const [ours, theirs, ...more] = halves(page.answer)
+      expect(ours).toStartWith('Pairlens ')
+      expect(theirs).toStartWith(`${page.name} `)
+      expect(more).toEqual([])
+      expect(page.theirs.answer).toStartWith(`${page.name} `)
+      expect(page.ours.answer).toStartWith('Pairlens ')
+      if (page.both) expect(page.both.answer).toContain('Pairlens')
+      const said = [page.theirs, page.ours, page.both]
+      for (const answer of [page.answer, ...said.map((it) => it?.answer)])
+        expect(answer?.split(' ').length ?? 0).toBeLessThanOrEqual(8)
+    })
+
+    test('calls the terminal open source only after its two years', () => {
+      // Until then its code is public, which is not the same. The charts library
+      // is open source, and the other product may be.
       const { short: _short, theirs: _theirs, pick, ...rest } = page
       const ours = JSON.stringify({
         ...rest,
@@ -135,7 +147,12 @@ for (const page of COMPARISONS)
       })
       for (const sentence of ours.split(/[.?!]\s|"/))
         if (/(?<!library of our own that is )open.source/i.test(sentence))
-          expect(sentence).toContain(page.name)
+          expect(sentence).toMatch(
+            new RegExp(
+              `${page.name}|two years.*becomes|becomes.*two years`,
+              'i',
+            ),
+          )
     })
 
     test('has a picture for a shared link, and films that are there', () => {

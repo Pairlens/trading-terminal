@@ -13,10 +13,10 @@ export const TRADOOR: Comparison = {
   hues: { ours: 'gold' },
   title: 'Pairlens vs Tradoor: markets, order flow, AI and bots',
   description:
-    'Two free terminals. Tradoor is open source and made for crypto order flow. Pairlens trades on more exchanges, and adds stocks, memecoins, bots and your own AI.',
+    'Two free terminals with public code. Tradoor is made for crypto order flow. Pairlens trades on more exchanges, and adds stocks, memecoins, bots and your own AI.',
   ask: 'Pairlens vs Tradoor: which one?',
-  answer: 'Footprint charts? Them. More markets? Us.',
-  lead: 'Pairlens is a free trading terminal for crypto, US stocks, prediction markets and NFTs, with your own AI in it. Tradoor Terminal is a free, open source trading terminal for crypto that runs in the browser, with footprint charts, market profile and an order book heatmap.',
+  answer: 'Pairlens for more markets. Tradoor for order flow.',
+  lead: 'Pairlens is a free, source-available trading terminal for crypto, US stocks, prediction markets and NFTs, with your own AI in it. Tradoor Terminal is a free, open source trading terminal for crypto that runs in the browser, with footprint charts, market profile and an order book heatmap.',
   short: 'An open source terminal for crypto order flow, in the browser. Free.',
   pick: {
     us: [
@@ -29,11 +29,10 @@ export const TRADOOR: Comparison = {
       'You read footprint charts, volume delta or market profile',
       'You trade on candles of a few seconds',
       'You place orders with hotkeys, chasers and TWAPs',
-      'You want a terminal that is open source',
+      'You want charts of Hyperliquid',
     ],
   },
   lines: {
-    answer: 'Deep charts, or many markets.',
     groups: [
       {
         name: 'Price',
@@ -190,16 +189,16 @@ export const TRADOOR: Comparison = {
           },
           {
             about: 'Source code',
-            us: 'Public on GitHub',
-            them: 'Open source, under the AGPL-3.0',
-            better: 'them',
+            us: 'Public on GitHub. Each version becomes open source after two years',
+            them: 'Public on GitHub. Open source, under the AGPL-3.0',
+            better: 'even',
           },
         ],
       },
     ],
   },
   theirs: {
-    answer: 'Order flow, down to the second.',
+    answer: 'Tradoor shows order flow by the second.',
     facts: [
       {
         name: 'Footprints and market profile',
@@ -214,13 +213,13 @@ export const TRADOOR: Comparison = {
         text: 'Its server watches indicator alerts from 15 minutes up on six exchanges, and writes to you on Telegram or Discord. Pairlens has to be open.',
       },
       {
-        name: 'Open source',
-        text: 'The license is the AGPL-3.0, and one Docker image runs all of it on a server of your own. There it trades on Hyperliquid and Lighter too.',
+        name: 'Charts from 26 exchanges',
+        text: 'Hyperliquid is one of them. On a server of your own, Tradoor also places orders on Hyperliquid and Lighter. Pairlens has neither of the two.',
       },
     ],
   },
   ours: {
-    answer: 'More to trade, and an AI.',
+    answer: 'Pairlens has more markets and an AI.',
     facts: [
       {
         name: 'Seven kinds of markets',
@@ -264,7 +263,7 @@ export const TRADOOR: Comparison = {
     {
       question: 'Is Tradoor open source, and is Pairlens?',
       answer:
-        'Tradoor is open source, under the AGPL-3.0. The code of Pairlens is public on GitHub: you can read it, change it and run it yourself, but not sell a competing product made from it. Two years after a version comes out, it moves to the Apache 2.0 license.',
+        'The code of both is public on GitHub, to read, change and run yourself. Tradoor is open source, under the AGPL-3.0. Pairlens is source-available: you may not make a competing product from it. Two years after it comes out, each version becomes open source, under Apache 2.0.',
     },
     {
       question: 'Does Pairlens have footprint charts?',
