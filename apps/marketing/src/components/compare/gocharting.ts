@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { FREE, KEYS } from './answers'
+import { ALERTS, FREE, KEYS, PHONE, PLUGINS, PYTHON } from './answers'
 import type { Comparison } from './page'
 
 export const GOCHARTING: Comparison = {
@@ -167,7 +167,7 @@ export const GOCHARTING: Comparison = {
           },
           {
             about: 'Your own indicators and backtests',
-            us: 'In Python, as many as you want',
+            us: PYTHON,
             them: 'In Lipi, a language of its own. One script on the free plan',
             better: 'us',
           },
@@ -184,7 +184,7 @@ export const GOCHARTING: Comparison = {
           },
           {
             about: 'Alerts',
-            us: 'No limit, while Pairlens is open',
+            us: ALERTS,
             them: '5 or 100 by plan, with a push to your phone',
             better: 'them',
           },
@@ -205,6 +205,12 @@ export const GOCHARTING: Comparison = {
             them: 'A ChatGPT assistant in the help menu',
             better: 'us',
           },
+          {
+            about: 'Research',
+            us: 'Reports with sources and charts, to keep as PDF, Word or Excel',
+            them: 'Not named on its pages',
+            better: 'us',
+          },
         ],
       },
       {
@@ -217,8 +223,14 @@ export const GOCHARTING: Comparison = {
             better: 'us',
           },
           {
+            about: 'What you can add',
+            us: PLUGINS,
+            them: 'Indicators and strategies, in Lipi',
+            better: 'us',
+          },
+          {
             about: 'On a phone',
-            us: 'A web app for your Home Screen',
+            us: PHONE,
             them: 'Apps for iPhone and Android',
             better: 'them',
           },
@@ -266,7 +278,7 @@ export const GOCHARTING: Comparison = {
       },
       {
         name: 'From test to trade',
-        text: 'Run a Python strategy over past candles, then let the same script trade on paper. Going live is a switch only you can press.',
+        text: 'Write a strategy in Python with any of hundreds of packages, or let your AI write it. Test it on past candles, then the same script trades on paper. Going live is a switch only you can press.',
       },
       {
         name: 'An AI with hands',
