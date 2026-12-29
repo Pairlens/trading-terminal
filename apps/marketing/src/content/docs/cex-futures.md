@@ -106,9 +106,10 @@ Inverse futures and futures that end in weeks or months are not supported.
 | Max leverage  | 125x              | 100x           | 100x              | 40x               | Per contract    | Per contract      |
 | Practice mode | Yes, demo trading | Yes, testnet   | Yes, demo trading | Yes, test network | No, live only   | Yes, demo futures |
 
-Regional notes: Binance and ByBit do not serve US accounts, ByBit routes EU
-accounts to its Dutch entity, and OKX uses whichever regional entity your account
-was registered on. KuCoin and Kraken futures need the
+Regional notes: Binance and ByBit do not serve US accounts, and OKX uses whichever
+regional entity your account was registered on. An account in the European Economic
+Area is with ByBit EU, which has coins and no futures. ByBit Futures shows you its
+prices there, and you can trade them on paper. KuCoin and Kraken futures need the
 [desktop app](/docs/desktop-app), because their APIs refuse connections from web
 pages. Binance shows its prices to a web page and lets none into an account, so its
 orders need the desktop app too, as do those of an OKX account from Europe, the US or

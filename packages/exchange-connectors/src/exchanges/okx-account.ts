@@ -391,7 +391,7 @@ export function refusal(_: number, answer: any): Refusal | null {
   if (code === '50124') {
     return {
       kind: 'refused',
-      said: 'This API key may not trade this kind of market. On OKX, edit the key and tick it under Markets. X-Perps, the futures of European accounts, are under "Expiry" there',
+      said: 'This API key may not trade this kind of market. On OKX, edit the key and tick it under Markets. X-Perps, the futures of European accounts, are under "Expiry" there. A demo key may not offer them',
     }
   }
   // An account in its spot mode takes no futures.

@@ -131,7 +131,8 @@ is closer in shape to the DEX connectors than to any CEX.
 Several venues serve different endpoints by region, and some are unavailable in
 some countries. Connectors read the user's country setting and route
 accordingly. OKX, for example, sends US and Australian users to `us.okx.com`
-and EU users to `eea.okx.com`. Where a venue is blocked in the user's region,
+and EU users to `eea.okx.com`. ByBit has a company of its own for Europe, at
+`api.bybit.eu`, for coins only. Where a venue is blocked in the user's region,
 the terminal says so explicitly rather than failing opaquely.
 
 ## Build your own
