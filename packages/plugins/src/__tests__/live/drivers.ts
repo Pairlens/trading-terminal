@@ -303,9 +303,16 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'bybit',
-    createBybitMarketConnectorPlugin,
+    (manifest) => createBybitMarketConnectorPlugin(manifest, FRESH),
     bybitMarketConnectorManifest,
     { refusesUs: true },
+  ),
+  // The other ByBit: what somebody in Europe gets. It has nothing in USDT.
+  driver(
+    'bybit-eu',
+    (manifest) => createBybitMarketConnectorPlugin(manifest, FRESH),
+    bybitMarketConnectorManifest,
+    { country: 'ES', pair: 'BTC-USDC', refusesUs: true },
   ),
   driver(
     'bitvavo',
@@ -389,7 +396,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'bybit-futures',
-    createBybitFuturesMarketConnectorPlugin,
+    (manifest) => createBybitFuturesMarketConnectorPlugin(manifest, FRESH),
     bybitFuturesMarketConnectorManifest,
     { ...PERP, refusesUs: true },
   ),

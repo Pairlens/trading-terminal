@@ -17,11 +17,19 @@ import {
   binanceCcxtVenue,
   binanceMarketConnectorManifest as binanceOnCcxt,
 } from '../../ccxt-connector/venues/binance'
+import {
+  bybitMarketConnectorManifest as bybitOnCcxt,
+  createBybitMarketConnectorPlugin as createBybitOnCcxt,
+} from '../../ccxt-connector/venues/bybit'
 import { createCcxtFuturesConnectorPlugin } from '../../ccxt-futures-connector'
 import {
   binanceFuturesCcxtVenue,
   binanceFuturesMarketConnectorManifest as binanceFuturesOnCcxt,
 } from '../../ccxt-futures-connector/venues/binance-futures'
+import {
+  bybitFuturesMarketConnectorManifest as bybitFuturesOnCcxt,
+  createBybitFuturesMarketConnectorPlugin as createBybitFuturesOnCcxt,
+} from '../../ccxt-futures-connector/venues/bybit-futures'
 import {
   createOkxFuturesMarketConnectorPlugin as createOkxFuturesOnCcxt,
   okxFuturesMarketConnectorManifest as okxFuturesOnCcxt,
@@ -36,6 +44,12 @@ import {
   createBinanceFuturesMarketConnectorPlugin,
   createBinanceMarketConnectorPlugin,
 } from '../../exchange-connector/binance'
+import {
+  bybitFuturesMarketConnectorManifest,
+  bybitMarketConnectorManifest,
+  createBybitFuturesMarketConnectorPlugin,
+  createBybitMarketConnectorPlugin,
+} from '../../exchange-connector/bybit'
 import {
   createOkxFuturesMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
@@ -131,6 +145,23 @@ const MOVED: Array<Moved> = [
         binanceFuturesVenue,
         binanceFuturesOnCcxt,
       ),
+  },
+  {
+    name: 'bybit',
+    pair: 'ETH-USDT',
+    ours: () =>
+      createBybitMarketConnectorPlugin(bybitMarketConnectorManifest, FRESH),
+    ccxt: () => createBybitOnCcxt(bybitOnCcxt),
+  },
+  {
+    name: 'bybit-futures',
+    pair: 'ETH-USDT-USDT',
+    ours: () =>
+      createBybitFuturesMarketConnectorPlugin(
+        bybitFuturesMarketConnectorManifest,
+        FRESH,
+      ),
+    ccxt: () => createBybitFuturesOnCcxt(bybitFuturesOnCcxt),
   },
 ]
 
