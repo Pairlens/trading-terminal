@@ -186,11 +186,35 @@
   min-height: 0;
   padding: 10px 8px 8px;
 }
+.compare-lines-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 5px 4px;
+}
 .compare-since {
-  padding: 0 4px 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--quiet);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+.compare-clear {
+  flex: none;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-pick);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+.compare-clear:hover {
+  background: var(--raised);
 }
 .compare-blocks {
   display: grid;
@@ -324,6 +348,7 @@
 :is(
   .compare-kind,
   .compare-scales button,
+  .compare-clear,
   .compare-block-why,
   .compare-account
 ):focus-visible {
@@ -373,7 +398,7 @@
     flex: none;
     padding-top: 6px;
   }
-  .compare-since,
+  .compare-lines-head,
   .compare-blocks {
     display: none;
   }

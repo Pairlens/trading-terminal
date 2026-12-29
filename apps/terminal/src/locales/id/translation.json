@@ -1710,6 +1710,8 @@
       "since": "Sejak {{time}}",
       "close": "Tutup perbandingan",
       "remove": "Berhenti membandingkan {{name}}",
+      "clear": "Hapus semua perbandingan",
+      "cleared": "Perbandingan dihapus",
       "desktopOnly": "{{venue}} hanya ada di aplikasi desktop",
       "noCandles": "Tidak ada candle di {{venue}}",
       "sameQuestion": "Pertanyaan yang sama"

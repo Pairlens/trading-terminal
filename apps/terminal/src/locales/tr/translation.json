@@ -1710,6 +1710,8 @@
       "since": "{{time}} tarihinden beri",
       "close": "Karşılaştırmayı kapat",
       "remove": "{{name}} karşılaştırmasını bırak",
+      "clear": "Tüm karşılaştırmaları kaldır",
+      "cleared": "Karşılaştırmalar kaldırıldı",
       "desktopOnly": "{{venue}} yalnızca masaüstü uygulamasında çalışır",
       "noCandles": "{{venue}} üzerinde mum yok",
       "sameQuestion": "Aynı soru"

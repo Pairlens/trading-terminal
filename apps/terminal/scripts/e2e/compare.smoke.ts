@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * A pair is held against the one on the chart: pointing at it draws its line,
- * a press keeps it, and a second press takes it off again.
+ * a press keeps it, and a second press takes it off again. One button clears
+ * them all.
  */
 import { expect, test } from '@playwright/test'
 import { fakeOkx } from './fake-okx'
@@ -74,6 +75,22 @@ test('a pair is compared by pointing, kept by a press', async ({
   await expect(ether).toHaveAttribute('aria-selected', 'false')
   await expect.poll(kept).toBe(0)
 
+  // Everything off with one press, and back with another.
+  await ether.click()
+  await expect.poll(kept).toBe(1)
+  await page.getByRole('button', { name: 'Clear all comparisons' }).click()
+  await expect.poll(kept).toBe(0)
+  await page
+    .getByRole('region', { name: 'Messages' })
+    .getByRole('button', { name: 'Undo' })
+    .click()
+  await expect.poll(kept).toBe(1)
+  // Once on the chart, once in the panel.
+  await expect(line).toHaveCount(2)
+  await page.getByRole('button', { name: 'Clear all', exact: true }).click()
+  await expect.poll(kept).toBe(0)
+
+  await search.focus()
   await page.keyboard.press('Escape')
   await expect(search).toHaveCount(0)
   await expect(line).toHaveCount(0)

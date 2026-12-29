@@ -1710,6 +1710,8 @@
       "since": "{{time}}부터",
       "close": "비교 닫기",
       "remove": "{{name}} 비교 그만하기",
+      "clear": "비교 모두 해제",
+      "cleared": "비교를 모두 해제했습니다",
       "desktopOnly": "{{venue}}은(는) 데스크톱 앱에서만 됩니다",
       "noCandles": "{{venue}}에 캔들이 없습니다",
       "sameQuestion": "같은 질문"
