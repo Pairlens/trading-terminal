@@ -358,6 +358,14 @@ describe('an order on OKX', () => {
     })
   })
 
+  it('says which setting is in the way of an account with two sides', async () => {
+    const { net, account } = start()
+    net.answer('/trade/order', no('51000', 'Parameter posSide error'))
+    const answer = await account.placeOrder(future)
+    expect(answer).toMatchObject({ state: 'refused' })
+    expect(JSON.stringify(answer)).toContain('One-way mode')
+  })
+
   it('is looked for when OKX does not say whether it took it', async () => {
     const { net, account } = start()
     net

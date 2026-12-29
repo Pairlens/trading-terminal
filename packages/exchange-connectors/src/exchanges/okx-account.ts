@@ -395,6 +395,13 @@ export function refusal(_: number, answer: any): Refusal | null {
       said: `${words}. The mode is a setting on OKX itself, and futures need "Futures mode"`,
     }
   }
+  // It wants to hear whether an order is for the long or for the short one.
+  if (code === '51000' && said?.includes('posSide')) {
+    return {
+      kind: 'refused',
+      said: 'This account holds a long and a short of the same contract apart. The position mode is a setting on OKX itself, and orders from here need "One-way mode"',
+    }
+  }
   return { kind: 'refused', said }
 }
 

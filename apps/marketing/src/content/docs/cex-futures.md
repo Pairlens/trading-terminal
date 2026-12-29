@@ -148,7 +148,9 @@ are under OKX Futures with everything else, and the pair ends in USD twice: open
   you chose.
 - **Futures have to be on.** In **Spot mode** an OKX account takes no futures. OKX
   refuses the order until you switch the account mode to **Futures mode** on its own
-  site, and the ticket says so.
+  site, and the ticket says so. The same goes for **Hedge mode**, in Europe and
+  elsewhere: Pairlens holds one position per contract, so the position mode has to be
+  **One-way mode**.
 
 Like everything on a European OKX account, orders need the
 [desktop app](/docs/desktop-app). The charts work anywhere.
