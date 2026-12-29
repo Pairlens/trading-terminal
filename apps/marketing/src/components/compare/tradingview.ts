@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { FREE, KEYS } from './answers'
+import { ALERTS, FREE, KEYS, PHONE, PLUGINS, PYTHON } from './answers'
 import type { Comparison } from './page'
 
 export const TRADINGVIEW: Comparison = {
@@ -20,7 +20,7 @@ export const TRADINGVIEW: Comparison = {
       'You trade crypto, on exchanges or on-chain',
       'You want many charts, indicators and alerts without a plan',
       'You want your own AI at the chart, or a bot that trades your script',
-      'You write Python',
+      'You write Python, or want your AI to write it',
     ],
     them: [
       'You trade forex, futures or stocks outside the US',
@@ -173,9 +173,9 @@ export const TRADINGVIEW: Comparison = {
           },
           {
             about: 'Your own indicators and backtests',
-            us: 'In Python, with NumPy and pandas',
-            them: 'In Pine Script',
-            better: 'even',
+            us: PYTHON,
+            them: 'In Pine Script, a language made for TradingView',
+            better: 'us',
           },
         ],
       },
@@ -190,7 +190,7 @@ export const TRADINGVIEW: Comparison = {
           },
           {
             about: 'Alerts',
-            us: 'No limit, while Pairlens is open',
+            us: ALERTS,
             them: '3 to 1,000 by plan, from their servers, day and night',
             better: 'them',
           },
@@ -224,9 +224,15 @@ export const TRADINGVIEW: Comparison = {
           },
           {
             about: 'On a phone',
-            us: 'A web app for your Home Screen',
+            us: PHONE,
             them: 'Apps for iPhone and Android, with push alerts',
             better: 'them',
+          },
+          {
+            about: 'What you can add',
+            us: PLUGINS,
+            them: 'Indicators and strategies, in Pine Script',
+            better: 'us',
           },
           {
             about: 'Other traders',
@@ -278,7 +284,7 @@ export const TRADINGVIEW: Comparison = {
       },
       {
         name: 'Bots from your script',
-        text: 'Test a Python strategy on past candles, then let the same script trade on paper. Going live is a switch only you can press.',
+        text: 'Write it in Python with any of hundreds of packages, or let your AI write it. Test it on past candles, then the same script trades on paper. Going live is a switch only you can press.',
       },
       {
         name: 'The AI you already pay for',
@@ -310,6 +316,11 @@ export const TRADINGVIEW: Comparison = {
       question: 'Can I use my Pine Script indicators in Pairlens?',
       answer:
         'Not directly: Pairlens runs Python. Paste your script into the assistant and ask for a Python version, then compare the two on the same chart before you trust it. RSI, MACD, Bollinger Bands and 88 more are built in.',
+    },
+    {
+      question: 'Do my TradingView shortcuts work in Pairlens?',
+      answer:
+        'The ones for drawing do. Pick the TradingView set in the settings, under Keyboard. There are 55 actions you can put on a key, and one search, ⌘K, for coins, exchanges, pages, panels and indicators.',
     },
     {
       question: 'Can I trade from TradingView?',

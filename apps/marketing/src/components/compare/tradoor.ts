@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // Tradoor Terminal, tradoorterminal.com. The exchange at tradoor.io, the one with
 // the TRADOOR token, is another product.
-import { KEYS } from './answers'
+import { ALERTS, HOTKEYS, KEYBOARD, KEYS, PLUGINS, PYTHON } from './answers'
 import type { Comparison } from './page'
 
 export const TRADOOR: Comparison = {
@@ -13,7 +13,7 @@ export const TRADOOR: Comparison = {
   hues: { ours: 'gold' },
   title: 'Pairlens vs Tradoor: markets, order flow, AI and bots',
   description:
-    'Two free terminals with public code. Tradoor is made for crypto order flow. Pairlens trades on more exchanges, and adds stocks, memecoins, bots and your own AI.',
+    'Two free terminals with public code. Tradoor is made for crypto order flow. Pairlens has more exchanges, stocks, memecoins, Python bots and your own AI.',
   ask: 'Pairlens vs Tradoor: which one?',
   answer: 'Pairlens for more markets. Tradoor for order flow.',
   lead: 'Pairlens is a free, source-available trading terminal for crypto, US stocks, prediction markets and NFTs, with your own AI in it. Tradoor Terminal is a free, open source trading terminal for crypto that runs in the browser, with footprint charts, market profile and an order book heatmap.',
@@ -22,7 +22,7 @@ export const TRADOOR: Comparison = {
     us: [
       'You trade on Binance, OKX, Coinbase or Kraken',
       'You also trade US stocks, memecoins, predictions or NFTs',
-      'You want an AI that sees your chart',
+      'You want an AI that sees your chart and writes your Python',
       'You want a bot that trades the strategy you tested',
     ],
     them: [
@@ -109,9 +109,21 @@ export const TRADOOR: Comparison = {
           },
           {
             about: 'Your own indicators',
-            us: 'In Python',
-            them: 'In Frost Script, a language of its own, with scripts to share',
-            better: 'even',
+            us: PYTHON,
+            them: 'In Frost Script, a language made for Tradoor',
+            better: 'us',
+          },
+          {
+            about: 'Who writes the code',
+            us: 'You, or your AI: it writes the script, runs it and fixes its own mistakes',
+            them: 'You, or an AI chat elsewhere, once you give it the rules of the language',
+            better: 'us',
+          },
+          {
+            about: 'What you can add',
+            us: PLUGINS,
+            them: 'Indicators, your own or the ones other users share',
+            better: 'us',
           },
         ],
       },
@@ -119,22 +131,34 @@ export const TRADOOR: Comparison = {
         name: 'Orders',
         lines: [
           {
-            about: 'Kinds of orders',
-            us: 'Market, limit, stop loss, take profit, and plans you draw step by step',
-            them: 'The usual ones, and chasers, TWAPs, scaled orders and baskets',
+            about: 'Ready-made orders',
+            us: 'Market, limit, stop loss and take profit',
+            them: 'The same, and chasers, TWAPs, ladders and baskets',
             better: 'them',
           },
           {
-            about: 'Hotkeys for orders',
-            us: 'No',
-            them: 'Yes, and orders you type',
-            better: 'them',
+            about: 'Orders you design',
+            us: 'Plans on a canvas, with ladders, splits, waits and conditions, run with one press',
+            them: 'None in its docs',
+            better: 'us',
           },
           {
-            about: 'Risk limits',
-            us: 'A daily loss, a position size and a number of trades',
-            them: 'A size per order, a price range, and a guard against liquidation',
+            about: 'The keyboard',
+            us: KEYBOARD,
+            them: 'Commands, keys you choose, and keys that send an order',
             better: 'even',
+          },
+          {
+            about: 'Orders in writing',
+            us: 'In your own words, to the assistant. You approve them on a card',
+            them: 'As a command, such as “buy $500 btc”. Enter sends it',
+            better: 'even',
+          },
+          {
+            about: 'Limits on your losses',
+            us: 'A daily loss, a position size and a number of trades. Each can block orders',
+            them: 'Guards against typing mistakes and liquidation, and none on what you lose',
+            better: 'us',
           },
         ],
       },
@@ -149,7 +173,7 @@ export const TRADOOR: Comparison = {
           },
           {
             about: 'Alerts',
-            us: 'No limit, while Pairlens is open',
+            us: ALERTS,
             them: 'With the tab closed too, on six exchanges and from 15 minutes up',
             better: 'them',
           },
@@ -168,6 +192,12 @@ export const TRADOOR: Comparison = {
             about: 'Claude and other agents',
             us: 'Through MCP: read, draw, build, and place orders you approve',
             them: 'No MCP server in its docs, but instructions for an AI to write its scripts',
+            better: 'us',
+          },
+          {
+            about: 'Research',
+            us: 'Reports with sources and charts, to keep as PDF, Word or Excel',
+            them: 'None in its docs',
             better: 'us',
           },
         ],
@@ -214,7 +244,7 @@ export const TRADOOR: Comparison = {
       },
       {
         name: 'Orders from the keyboard',
-        text: 'Type “close btc 50%”, or put an order on a key. It has chasers, TWAPs, scaled orders and baskets too. Pairlens has none of these.',
+        text: 'Type “close btc 50%”, or put an order on a key. Chasers, TWAPs, ladders and baskets are ready on its ticket. In Pairlens you write to the assistant, or draw a plan once and run it with one press.',
       },
       {
         name: 'Alerts with the tab closed',
@@ -227,7 +257,7 @@ export const TRADOOR: Comparison = {
     ],
   },
   ours: {
-    answer: 'Pairlens has more markets and an AI.',
+    answer: 'Pairlens has more markets, AI and Python.',
     facts: [
       {
         name: 'Seven kinds of markets',
@@ -238,12 +268,12 @@ export const TRADOOR: Comparison = {
         text: 'It reads what is on your screen, draws levels, writes indicators and prepares orders for you to approve. You choose the AI.',
       },
       {
-        name: 'From a backtest to a bot',
-        text: 'Write a strategy in Python or ask the AI for one, run it over past candles, then let it trade on paper. Going live is a switch only you can press.',
+        name: 'Real Python, up to a bot',
+        text: 'Use pandas, scikit-learn and hundreds of other packages, or let the AI write the code. Test a strategy on past candles, then the same script trades on paper. Going live is a switch only you can press.',
       },
       {
-        name: 'An app on your computer',
-        text: 'For Mac, Windows and Linux. Your keys stay in the keychain of your system, and there is nothing to sign up for.',
+        name: 'One search for everything',
+        text: 'Press ⌘K and type: a coin on any exchange, a page, a panel, an indicator, a theme. Another 54 actions can have a key of their own.',
       },
     ],
     film: {
@@ -278,6 +308,12 @@ export const TRADOOR: Comparison = {
       answer:
         'Yes, both. The license of Pairlens names internal use, and you can change the code and keep your changes to yourself. Tradoor can be used as it is, too. If you change it and people use it over a network, the AGPL-3.0 has you offer them your code. For closed commercial use, Tradoor has a Business License.',
     },
+    {
+      question: 'What is the difference between Python and Frost Script?',
+      answer:
+        'Python is a complete language that millions of people use, with packages for almost everything, and AI models write it well. What you learn is yours to use anywhere. Frost Script works in Tradoor only. It is small and made for charts, and a script somebody shares cannot reach your account.',
+    },
+    HOTKEYS,
     {
       question: 'Does Pairlens have footprint charts?',
       answer:

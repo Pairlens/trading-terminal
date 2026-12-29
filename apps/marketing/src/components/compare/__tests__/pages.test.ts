@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 import { halves, money, planFor } from '../page'
 import { COMPARISONS } from '../pages'
+import { KEYBINDING_COMMANDS } from '../../../../../terminal/src/lib/keybindings/commands'
 import { FAMILIES } from '@/components/plugins/catalog'
 import { CATALOG } from '@/components/charts/catalog/pages'
 import { SITE } from '@/lib/site'
@@ -57,6 +58,13 @@ describe('what Pairlens has', () => {
     const said = each(/"about":"Drawing tools","us":"(\d+)"/g)
     expect(said.length).toBeGreaterThan(0)
     for (const [has] of said) expect(has).toBe(count)
+  })
+  test('actions that can have a key', () => {
+    const said = each(/(\d+) actions/g)
+    expect(said.length).toBeGreaterThan(2)
+    // One of them is the search, where the text has named it already.
+    const all = KEYBINDING_COMMANDS.length
+    for (const [count] of said) expect([all, all - 1]).toContain(count)
   })
 })
 

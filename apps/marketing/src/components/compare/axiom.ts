@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { FREE } from './answers'
+import { FREE, PHONE } from './answers'
 import type { Comparison } from './page'
 
 export const AXIOM: Comparison = {
@@ -87,7 +87,7 @@ export const AXIOM: Comparison = {
           },
           {
             about: 'Kinds of orders',
-            us: 'Market and limit. No stop loss on-chain',
+            us: 'Market, limit, and plans with a ladder and a take profit. No stop loss on-chain',
             them: 'Also stops, trailing stops, DCA, TWAP and orders at graduation',
             better: 'them',
           },
@@ -162,7 +162,7 @@ export const AXIOM: Comparison = {
           },
           {
             about: 'Bots and backtests',
-            us: 'For Python strategies on exchanges',
+            us: 'For Python strategies on exchanges, which your AI can write',
             them: 'None in its docs',
             better: 'us',
           },
@@ -180,7 +180,7 @@ export const AXIOM: Comparison = {
           },
           {
             about: 'On a phone',
-            us: 'A web app for your Home Screen',
+            us: PHONE,
             them: 'A web app for your Home Screen',
             better: 'even',
           },

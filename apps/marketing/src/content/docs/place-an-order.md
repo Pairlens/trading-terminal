@@ -149,7 +149,8 @@ immediately at completely the wrong price.
 
 ### On-chain swaps
 
-No Workflow tab, and a **Slippage** row with 0.1%, 0.5%, 1% and 3% presets.
+**Limit** and **Workflow** appear where the chain can keep an order waiting. There is
+a **Slippage** row with 0.1%, 0.5%, 1% and 3% presets.
 Slippage tolerance is the worst price you will accept: on-chain your trade takes
 time to confirm, and the price can move in between. Too tight and the swap
 fails; too loose and you can be sandwiched by a bot. Limit orders, where the

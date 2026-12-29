@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { FREE, KEYS } from './answers'
+import { ALERTS, FREE, KEYS, PHONE, PYTHON } from './answers'
 import type { Comparison } from './page'
 
 export const ALTRADY: Comparison = {
@@ -20,7 +20,7 @@ export const ALTRADY: Comparison = {
     us: [
       'You do not want another subscription',
       'You also trade US stocks, memecoins or predictions',
-      'You write strategies in Python',
+      'You write strategies in Python, or want your AI to',
       'You want your keys on your own device',
     ],
     them: [
@@ -138,7 +138,7 @@ export const ALTRADY: Comparison = {
           },
           {
             about: 'Kinds of bots',
-            us: 'Any strategy you can write in Python',
+            us: 'Strategies of your own in Python, which your AI can write',
             them: 'Six ready to use: grid, DCA, HODL, TradingView, signals and webhook',
             better: 'them',
           },
@@ -150,7 +150,7 @@ export const ALTRADY: Comparison = {
           },
           {
             about: 'Alerts',
-            us: 'No limit, while Pairlens is open',
+            us: ALERTS,
             them: '50 to 1,000 by plan, sent to your phone',
             better: 'them',
           },
@@ -179,9 +179,9 @@ export const ALTRADY: Comparison = {
           },
           {
             about: 'Your own scripts',
-            us: 'In Python',
-            them: 'In TypeScript, with an import for Pine Script',
-            better: 'even',
+            us: PYTHON,
+            them: 'In TypeScript, with 55 functions for charts and an import for Pine Script',
+            better: 'us',
           },
         ],
       },
@@ -207,7 +207,7 @@ export const ALTRADY: Comparison = {
         lines: [
           {
             about: 'On a phone',
-            us: 'A web app for your Home Screen',
+            us: PHONE,
             them: 'Apps for iPhone and Android',
             better: 'them',
           },
@@ -299,7 +299,7 @@ export const ALTRADY: Comparison = {
     {
       question: 'Can I run a grid or DCA bot in Pairlens?',
       answer:
-        'Only as a strategy in Python, which you write yourself or ask the assistant for. There is no ready-made grid bot. Every bot starts on paper, and going live is a switch only you can press.',
+        'Not as a bot: a bot in Pairlens holds one position at a time and does not add to it. To buy in steps, draw a plan with a ladder of orders and run it from the ticket. For a grid that works day and night, Altrady is the one to use.',
     },
     {
       question: 'Can Claude or ChatGPT trade in both?',

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { KEYS } from './answers'
+import { HOTKEYS, KEYBOARD, KEYS, PHONE } from './answers'
 import type { Comparison } from './page'
 
 export const TEALSTREET: Comparison = {
@@ -88,16 +88,22 @@ export const TEALSTREET: Comparison = {
         name: 'Orders',
         lines: [
           {
-            about: 'Kinds of orders',
-            us: 'Market, limit, stop loss, take profit, and plans you draw step by step',
-            them: 'The usual ones, and chasers, TWAPs and up to 100 orders over a range',
+            about: 'Ready-made orders',
+            us: 'Market, limit, stop loss and take profit',
+            them: 'The same, and chasers, TWAPs and up to 100 orders over a range',
             better: 'them',
           },
           {
-            about: 'Hotkeys for orders',
-            us: 'No',
-            them: 'Yes',
-            better: 'them',
+            about: 'Orders you design',
+            us: 'Plans on a canvas, with ladders, splits, waits and conditions, run with one press',
+            them: 'Hotkey scripts, written as code',
+            better: 'us',
+          },
+          {
+            about: 'The keyboard',
+            us: KEYBOARD,
+            them: 'Keys that place, move and cancel orders, and a command bar',
+            better: 'even',
           },
           {
             about: 'Several accounts at once',
@@ -123,8 +129,8 @@ export const TEALSTREET: Comparison = {
             better: 'even',
           },
           {
-            about: 'Your own indicators',
-            us: 'In Python',
+            about: 'Indicators and panels of your own',
+            us: 'Indicators in Python, with hundreds of packages, and panels as plugins',
             them: 'Panels in React, and chart studies',
             better: 'even',
           },
@@ -158,8 +164,8 @@ export const TEALSTREET: Comparison = {
         lines: [
           {
             about: 'On a phone',
-            us: 'A web app for your Home Screen',
-            them: 'The same, and an app for iPhone and Android by invitation',
+            us: PHONE,
+            them: 'A web app too, and an app for iPhone and Android by invitation',
             better: 'them',
           },
           {
@@ -187,11 +193,11 @@ export const TEALSTREET: Comparison = {
       },
       {
         name: 'Orders that chase',
-        text: 'A chaser follows the best price until your order is filled. A TWAP spreads it over time. Pairlens has neither.',
+        text: 'A chaser follows the best price until your order is filled. A TWAP spreads it over time. In Pairlens you spread an order with a plan you draw, and nothing chases the price.',
       },
       {
         name: 'Orders by hotkey',
-        text: 'Hold a key and click a price on the chart. In Pairlens you press and hold the button on the ticket, or click it once.',
+        text: 'Hold a key and click a price on the chart. In Pairlens you press the button on the ticket, or write the order to the assistant.',
       },
       {
         name: 'Many accounts, one trade',
@@ -212,7 +218,7 @@ export const TEALSTREET: Comparison = {
       },
       {
         name: 'Python, tested first',
-        text: 'Write a strategy or ask the AI for one, run it over past candles, then let it trade on paper. Going live is a switch only you can press.',
+        text: 'Use pandas, scikit-learn and hundreds of other packages, or let the AI write the code. Test a strategy on past candles, then the same script trades on paper. Going live is a switch only you can press.',
       },
       {
         name: 'Nothing to sign up for',
@@ -241,6 +247,7 @@ export const TEALSTREET: Comparison = {
       answer:
         'No. In Pairlens you trade perps on Binance, Bybit, OKX, KuCoin and Kraken. For Hyperliquid, Tealstreet is the one of the two to use.',
     },
+    HOTKEYS,
     KEYS,
     {
       question: 'Can I use both?',
