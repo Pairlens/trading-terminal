@@ -8,6 +8,7 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { binanceConnector, binanceFuturesConnector } from '../binance'
+import { bybitConnector, bybitFuturesConnector } from '../bybit'
 import { hyperliquidConnector } from '../hyperliquid'
 import { okxConnector, okxFuturesConnector } from '../okx'
 
@@ -34,6 +35,8 @@ const rustLets = (url: URL) =>
 const CONNECTORS = [
   binanceConnector,
   binanceFuturesConnector,
+  bybitConnector,
+  bybitFuturesConnector,
   hyperliquidConnector,
   okxConnector,
   okxFuturesConnector,

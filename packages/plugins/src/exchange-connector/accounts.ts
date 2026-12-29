@@ -29,6 +29,7 @@ import {
 import {
   AccountKeyError,
   isAccountKeyError,
+  isGeoRestrictedError,
 } from '@pairlens/market-engine/errors'
 import { newClientOrderId } from '../ccxt-connector/no-marks'
 import { redactSecrets } from '../ccxt-connector/orders'
@@ -102,6 +103,11 @@ export type AccountRules = {
    * never before one that closes or a cancel: getting out always works.
    */
   tradeGeoCheck?: (slot: Slot) => void
+  /**
+   * Throws where the exchange has no accounts at all. Then there is nothing to
+   * read and nothing to close either, and its prices are all there is.
+   */
+  accountGeoCheck?: (slot: Slot) => void
   /** Its money is the money of the spot connector, read again. */
   sameMoneyAsSpot?: true
 }
@@ -297,6 +303,7 @@ export function createAccounts(options: AccountsOptions): Accounts {
   const accountOf = (slot: Slot): Account => {
     const there = accounts.get(slot)
     if (there) return there
+    options.accountGeoCheck?.(slot)
     const exchange = options.exchange(slot.mode)
     exchange.setRegion(slot.country || null)
     const account = exchange.connect({
@@ -344,6 +351,7 @@ export function createAccounts(options: AccountsOptions): Accounts {
     try {
       return await ask(accountOf(slot))
     } catch (error) {
+      if (isGeoRestrictedError(error)) throw error
       const kind = isExchangeError(error) ? error.kind : null
       if (kind && HAS_A_NAME.has(kind)) {
         throw appError(error, name, slot.country)
