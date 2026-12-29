@@ -690,6 +690,8 @@ The canvas in `components/flow/` is the one well at page scale, and its steps ar
 
 **Saved boards.** A user's layout is theirs. When a shipped preset changes, add the old one to `lib/layout/retired-defaults.ts` so an untouched copy of it moves to the new one and an edited copy stays.
 
+**Drawing on the chart is the library's, everything around it is ours.** The charts library draws the tools, places their points, keeps their order and says where there is room beside one. The terminal has the toolbar, the bar, the list and the words (`components/terminal/drawings/`, sums in `lib/drawings/`), and the phone has its own hands on the same drawings (`mobile/chart/drawing-desk.tsx`). A new tool is a line in `lib/drawings/tools.ts`, which both read. Three rules: every tool is placed the same way (a click for each point, or pull), one bar serves them all, and green and red are for a target and a stop only. What the assistant adds is on the chart from the start, and `lib/motion/drawing-hand.ts` only lets the picture wait for its pen. "Fill the ticket" (`use-fill-ticket.ts`) fills fields and never sends. How a stop and a target then travel is `exitsWay` in `lib/orders/ticket-exits.ts`: with the order where the manifest says `exitsOnOrder` (OKX, ByBit), placed by Pairlens after a market order elsewhere, and not at all where there is no such thing. Try it with a mouse in `scripts/e2e/drawings.smoke.ts`.
+
 **The chart is part of the surface it sits on.** `usePairlensChartTheme(surface)` (`hooks/use-chart-theme.ts`) resolves the plot and axis background from the live token, `card` on a board and `background` on the phone, so a WebGL plot never reads as a rectangle inset into its column.
 
 ### The Web panel
