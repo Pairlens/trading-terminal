@@ -44,6 +44,10 @@ class FakeCryptocom {
       'WAL/USD:USD': { last: 0.4, percentage: 2 },
     }
   }
+
+  createOrderRequest(): Record<string, unknown> {
+    return {}
+  }
 }
 
 describe('cryptocom manifest', () => {

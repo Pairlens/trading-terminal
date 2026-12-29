@@ -43,7 +43,7 @@ import { isDevProxyAvailable } from '@pairlens/market-engine/platform'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { withDerivedCandles } from '../derived-candle-plugin'
-import { placeCoinbaseBracket, withCoinbaseBrackets } from './coinbase-exchange'
+import { placeCoinbaseBracket, withCoinbaseQuirks } from './coinbase-exchange'
 import type { LiveCandleSource } from '../derived-candle-plugin'
 import type { CcxtExchangeCtor, CcxtVenueConfig } from '../types'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
@@ -154,7 +154,7 @@ export const coinbaseCcxtVenue: CcxtVenueConfig = {
   loadExchangeClass: async () => {
     const module = await import('ccxt/pro/coinbase.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
-    return withCoinbaseBrackets(Base)
+    return withCoinbaseQuirks(Base)
   },
   options: {
     // No app-level ping and no pong handler, so ccxt's keepalive degrades to

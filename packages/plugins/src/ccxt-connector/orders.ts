@@ -38,6 +38,7 @@
 
 import { normalizePair, toCcxtSymbol } from './parser'
 import { CcxtExchangeHost, toCcxtCredentials } from './exchange-host'
+import { newClientOrderId } from './no-marks'
 import { exitParams, explicitTriggerParams } from './trigger-params'
 import type { CcxtCredentialSet } from './exchange-host'
 import type { CcxtBracket, CcxtExchangeLike, CcxtVenueConfig } from './types'
@@ -523,7 +524,15 @@ export class CcxtTradingRuntime {
       const paperGuard = this.checkPaper(order.mode, host)
       if (paperGuard) return paperGuard
 
-      const call = buildCcxtOrderCall(order, exchange.has, this.opts.venue)
+      const call = buildCcxtOrderCall(
+        {
+          ...order,
+          // Never without: ccxt would make one that starts with its own code.
+          clientOrderId: order.clientOrderId ?? newClientOrderId(),
+        },
+        exchange.has,
+        this.opts.venue,
+      )
       if (call.kind === 'reject') return { success: false, error: call.error }
 
       // The venue computes a base-denominated market buy's cost as

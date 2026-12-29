@@ -12,6 +12,11 @@
  * the list without a size or a price. Its own configuration goes through
  * `createOrder` as it is, and on the way back it is read as the stop limit it
  * resembles, with the target as the limit price.
+ *
+ * And an order keeps its own id. ccxt drops the `clientOrderId` it is given and
+ * makes one that starts with `ccxt-`, which put ccxt's name on every order here
+ * and left nothing to stop one from being placed twice: Coinbase answers a
+ * second order with the same id with the first one. A preview takes no id.
  */
 
 import type {
@@ -49,11 +54,27 @@ export async function placeCoinbaseBracket(
 
 type Parses = { parseOrder: (order: Row, market?: unknown) => Row }
 
-export function withCoinbaseBrackets(Base: CcxtExchangeCtor): CcxtExchangeCtor {
+export function withCoinbaseQuirks(Base: CcxtExchangeCtor): CcxtExchangeCtor {
   class CoinbaseBridge extends (Base as new (
     config: Record<string, unknown>,
   ) => CcxtExchangeLike & Parses) {
     // A field, like every override here: ccxt's surface is typed as properties.
+    override createOrder: NonNullable<CcxtExchangeLike['createOrder']> = async (
+      symbol,
+      type,
+      side,
+      amount,
+      price,
+      params = {},
+    ) => {
+      const { clientOrderId, ...rest } = params
+      const named = clientOrderId !== undefined && rest['preview'] !== true
+      return await super.createOrder!(symbol, type, side, amount, price, {
+        ...rest,
+        ...(named ? { client_order_id: clientOrderId } : {}),
+      })
+    }
+
     override parseOrder = (order: Row, market?: unknown): Row => {
       const bracket = bracketOf(order)
       if (!bracket) return super.parseOrder(order, market)
