@@ -10,6 +10,7 @@
  * start, for everybody who asks, and `show(1)` always comes in the end.
  */
 import { middleOf } from './light-up'
+import { framesIn, holdPen } from './pen'
 import { prefersReducedMotion } from './reduced-motion'
 import { kick } from './travel'
 import type { Point } from './light-up'
@@ -36,8 +37,6 @@ const PATIENCE_MS = 10 * 60_000
 const LOOK_AGAIN_MS = 350
 /** A tab that has just come up is still moving. */
 const SETTLE_MS = 450
-/** Further than this in one frame, and the pen was lifted. */
-const LIFTED = 28
 
 /** The assistant while an answer is on its way. */
 const AT_WORK = '.assistant-window .assistant-mark[data-busy]'
@@ -63,21 +62,22 @@ const inHurry = (ms: number): number =>
 const swing = (t: number): number => (1 - Math.cos(Math.PI * t)) / 2
 
 /**
- * Calls `draw` with 0 to 1, frame by frame. It may answer how much faster than
- * usual the next frame may come.
+ * Calls `draw` with 0 to 1 and the time since the last frame, frame by frame.
+ * It may answer how much faster than usual the next frame may come.
  */
 const during = (
   ms: number,
-  draw: (t: number) => number | void,
+  draw: (t: number, passed: number) => number | void,
 ): Promise<void> =>
   new Promise((resolve) => {
     let last = performance.now()
     let t = 0
     let rate = 1
     const frame = (now: number) => {
-      t = Math.min(1, t + (Math.max(0, now - last) / ms) * rate)
+      const passed = Math.max(0, now - last)
+      t = Math.min(1, t + (passed / ms) * rate)
       last = now
-      rate = draw(t) ?? 1
+      rate = draw(t, passed) ?? 1
       if (t < 1) requestAnimationFrame(frame)
       else resolve()
     }
@@ -174,22 +174,23 @@ function takeHand(from: Point) {
     },
     where: () => at,
     draw: async ({ show, ms, writes }: HandJob): Promise<void> => {
-      let slip = { x: 0, y: 0 }
+      const hold = holdPen(at)
       let last: Point | null = null
-      await during(ms, (t) => {
-        const nib = show(swing(t))
+      await during(ms, (t, passed) => {
+        const share = swing(t)
+        const nib = show(share)
         if (!nib) return 1
-        // From the end of one line to the start of the next it is lifted.
-        if (last && Math.hypot(nib.x - last.x, nib.y - last.y) > LIFTED) {
-          slip = { x: at.x - nib.x, y: at.y - nib.y }
-        } else {
-          slip = { x: slip.x * 0.78, y: slip.y * 0.78 }
-        }
-        const speed = last ? nib.x - last.x : 0
+        const hand = hold(nib, share, passed)
+        const above = Math.min(
+          12,
+          Math.hypot(hand.x - nib.x, hand.y - nib.y) * 0.3,
+        )
+        at = { x: hand.x, y: hand.y - above }
+        const frames = framesIn(passed)
+        const speed = last && frames > 0 ? (nib.x - last.x) / frames : 0
         last = nib
-        const above = Math.min(12, Math.hypot(slip.x, slip.y) * 0.3)
-        at = { x: nib.x + slip.x, y: nib.y + slip.y - above }
-        lean += (Math.max(-16, Math.min(16, speed * 1.4)) - lean) * 0.2
+        const wants = Math.max(-16, Math.min(16, speed * 1.4))
+        lean += (wants - lean) * (1 - 0.8 ** frames)
         place(lean + (writes ? Math.sin(t * ms * 0.045) * 7 : 0))
         // Nobody has to wait for what nobody sees.
         return isCovered(nib) ? 3 : 1
