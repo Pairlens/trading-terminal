@@ -6,7 +6,13 @@
  * happened and not like some exchange's manual.
  */
 
-import type { ExchangeFile, News, SocketRule, Topic } from '../format'
+import type {
+  AccountFile,
+  ExchangeFile,
+  News,
+  SocketRule,
+  Topic,
+} from '../format'
 import type { Network, SocketEvents } from '../network'
 import type { Market } from '../types'
 
@@ -58,7 +64,9 @@ type Answer = unknown | Response | (() => unknown)
 export class FakeNet {
   sockets: Array<FakeSocket> = []
   asked: Array<string> = []
-  /** By a part of the address. The last answer stays. */
+  sent: Array<{ url: string; body: string; headers: Record<string, string> }> =
+    []
+  /** By a part of the address or of what was sent. The last answer stays. */
   answers = new Map<string, Array<Answer>>()
   refuseSockets = false
 
@@ -75,9 +83,17 @@ export class FakeNet {
 
   network: Network = {
     wake: null,
-    fetch: async (url) => {
+    fetch: async (url, { body, headers }) => {
+      const sent = {
+        url,
+        body: (body ?? '') as string,
+        headers: (headers ?? {}) as Record<string, string>,
+      }
       this.asked.push(url)
-      const found = [...this.answers].find(([part]) => url.includes(part))
+      this.sent.push(sent)
+      const found = [...this.answers].find(([part]) =>
+        `${url} ${sent.body}`.includes(part),
+      )
       if (!found) throw new TypeError(`fetch failed: ${url}`)
       const [, answers] = found
       const next = answers.length > 1 ? answers.shift() : answers[0]
@@ -124,6 +140,49 @@ export const market = (base: string, more: Partial<Market> = {}): Market => ({
   price: { step: '0.1' },
   size: { step: '0.001' },
   contractSize: 1,
+  ...more,
+})
+
+/** Takes everything, and signs with a word. */
+export const pretendAccount = (
+  more: Partial<AccountFile> = {},
+): AccountFile => ({
+  keyFields: ['word'],
+  sign: ({ to, body }, { word }, at) => ({
+    to,
+    body,
+    headers: { Signed: `${word} at ${at}` },
+  }),
+  ownId: (id) => `own-${id}`,
+  takesExits: () => true,
+  place: ({ market: of, ...order }) => ({
+    to: '/place',
+    method: 'POST',
+    body: JSON.stringify({ ...order, market: of.id }),
+    signed: true,
+    urgent: true,
+    read: (answer) => {
+      if (!answer.id) throw new Error('What is this')
+      return answer
+    },
+  }),
+  cancel: (of, id) => ({
+    to: `/cancel?${of.id}&${id}`,
+    method: 'POST',
+    signed: true,
+    read: () => {},
+  }),
+  order: (of, which) => ({
+    to: `/order?${of.id}&${'id' in which ? which.id : which.ownId}`,
+    read: (answer) => answer.order,
+  }),
+  openOrders: () => ({ to: '/open', read: (answer) => answer }),
+  pastOrders: () => ({ to: '/past', read: (answer) => answer }),
+  watch: () => [topic('orders'), topic('list')],
+  balances: () => ({
+    asks: [{ to: '/money', read: (answer) => answer }],
+    read: ([answer]) => answer,
+  }),
   ...more,
 })
 

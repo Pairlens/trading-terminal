@@ -92,7 +92,7 @@ describe('CLI', () => {
 
   it('lists available markets and what each one needs', async () => {
     const markets = JSON.parse(await $`bun ${CLI} markets`.text())
-    expect(markets).toHaveLength(22)
+    expect(markets).toHaveLength(23)
     expect(markets).toContainEqual({
       market: 'okx-futures',
       name: 'OKX Futures',

@@ -505,6 +505,49 @@ const READERS: Record<string, Reader> = {
       }),
     }),
   },
+  hyperliquid: {
+    paper: host('api.hyperliquid-testnet.xyz'),
+    read: ({ action }) => {
+      const { type, orders, grouping, ...more } = action as Fields
+      if (type !== 'order') throw new Error(`no order but '${type}'`)
+      // Such as `builder`, which would earn somebody else a fee.
+      if (Object.keys(more).length > 0) {
+        throw new Error(`an order with ${Object.keys(more).join(', ')}`)
+      }
+      const [order, ...along] = orders as Array<Fields>
+      const { trigger, limit } = order['t'] as Fields
+      const isMarket = trigger ? trigger.isMarket : limit.tif === 'Ioc'
+      const exits: { stop?: unknown; target?: unknown } = {}
+      for (const exit of along) {
+        const { isMarket: atMarket, triggerPx, tpsl } = exit['t'].trigger
+        const closes =
+          exit['r'] === true &&
+          exit['b'] !== order['b'] &&
+          exit['s'] === order['s'] &&
+          atMarket
+        if (!closes || grouping !== 'normalTpsl') {
+          throw new Error('an exit that does not close what the order opens')
+        }
+        exits[tpsl === 'sl' ? 'stop' : 'target'] = triggerPx
+      }
+      return {
+        side: order['b'] ? 'buy' : 'sell',
+        type: isMarket ? M : L,
+        size: Number(order['s']),
+        counts: 'contracts',
+        ...terms({
+          // On a market order it is the worst one, and not somebody's.
+          price: isMarket ? undefined : order['p'],
+          waitsFor: trigger?.triggerPx,
+          exits:
+            along.length > 0
+              ? { stop: exits.stop, target: exits.target }
+              : undefined,
+          reduceOnly: order['r'],
+        }),
+      }
+    },
+  },
   alpaca: {
     paper: host('paper-api.alpaca.markets'),
     read: (o) => ({
@@ -546,6 +589,8 @@ export function readArrived(
  * call of its own before the order.
  */
 export function readLeverage(message: WireMessage): number | undefined {
+  const action = message.body['action'] as Fields | undefined
+  if (action?.['type'] === 'updateLeverage') return action['leverage']
   if (!/leverage/i.test(message.path)) return undefined
   const { body } = message
   const said = ['leverage', 'buyLeverage', 'lever', 'maxLeverage'].filter(

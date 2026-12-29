@@ -145,6 +145,12 @@ export {
   createKrakenFuturesMarketConnectorPlugin,
   KRAKEN_FUTURES_ADAPTER_INFO,
 } from './ccxt-futures-connector/venues/kraken-futures.ts'
+// On our own exchange library (packages/exchange-connectors), which takes over
+// from ccxt one exchange at a time.
+export {
+  hyperliquidMarketConnectorManifest,
+  createHyperliquidMarketConnectorPlugin,
+} from './exchange-connector/hyperliquid.ts'
 export {
   alpacaMarketConnectorManifest,
   createAlpacaMarketConnectorPlugin,

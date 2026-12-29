@@ -51,7 +51,8 @@ import { createCcxtPrivateStream } from '../ccxt-connector/private-stream'
 import { fetchCcxtHistory } from '../ccxt-connector/rest'
 import { mapTimeframeToCcxt } from '../ccxt-connector/parser'
 import { CcxtStreamHub } from '../ccxt-connector/watch-driver'
-import { CcxtFundingProvider, parseFundingRequest } from './funding'
+import { CcxtFundingProvider } from './funding'
+import { parseFundingRequest } from './funding-request'
 import { CcxtFuturesMarketsProvider } from './futures-markets'
 import { CcxtFuturesTradingRuntime } from './futures-orders'
 import { fromFuturesSymbol, toFuturesSymbol } from './futures-symbols'
@@ -113,11 +114,10 @@ export {
 export {
   CcxtFundingProvider,
   changeOverSeries,
-  parseFundingRequest,
   parseIntervalHours,
   resolveBaseSymbols,
 } from './funding'
-export type { FundingRequest } from './funding'
+export { parseFundingRequest, type FundingRequest } from './funding-request'
 
 export type CreateCcxtFuturesConnectorOptions = {
   /** Injectable markets cache — the CLI and tests run on an in-memory map. */

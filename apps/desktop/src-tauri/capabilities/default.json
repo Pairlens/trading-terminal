@@ -49,6 +49,8 @@
         { "url": "https://*.3ona.co/*" },
         { "url": "https://*.bitfinex.com/*" },
         { "url": "https://*.upbit.com/*" },
+        { "url": "https://*.hyperliquid.xyz/*" },
+        { "url": "https://*.hyperliquid-testnet.xyz/*" },
         { "url": "https://*.alpaca.markets/*" },
         { "url": "https://*.kalshi.com/*" },
         { "url": "https://*.kalshi.co/*" },

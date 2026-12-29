@@ -535,14 +535,29 @@ function Fields({ flow, schema }: { flow: ConnectFlow; schema: Schema }) {
 
       {schema.fields.map((field) => (
         <div key={field.key} className="grid gap-[7px]">
-          <Label htmlFor={`connect-${field.key}`}>{field.label}</Label>
-          <SecretInput
-            id={`connect-${field.key}`}
-            value={formFields[field.key] ?? ''}
-            required={field.required}
-            disabled={isBusy}
-            onChange={(event) => set(field.key, event.target.value)}
-          />
+          <Label htmlFor={`connect-${field.key}`}>
+            {field.labelKey ? t(field.labelKey) : field.label}
+          </Label>
+          {field.isPublic ? (
+            <Input
+              id={`connect-${field.key}`}
+              className={cn(FIELD, 'font-mono')}
+              value={formFields[field.key] ?? ''}
+              required={field.required}
+              disabled={isBusy}
+              onChange={(event) => set(field.key, event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          ) : (
+            <SecretInput
+              id={`connect-${field.key}`}
+              value={formFields[field.key] ?? ''}
+              required={field.required}
+              disabled={isBusy}
+              onChange={(event) => set(field.key, event.target.value)}
+            />
+          )}
         </div>
       ))}
 
@@ -599,7 +614,35 @@ function Notes({
           })}
         </p>
       )}
-      {(paper || country) && (
+      {schema.apiWallet && (
+        <>
+          <p className="flex gap-[9px]">
+            <KeyRound className="size-[18px] shrink-0" aria-hidden />
+            <span>
+              {t('accounts.apiWalletHelp', {
+                venue: label,
+                days: schema.apiWallet.days,
+              })}{' '}
+              <a
+                href={schema.apiWallet.makeAt[paper ? 'paper' : 'live']}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 font-medium text-foreground underline decoration-(--quiet)/50 underline-offset-2 hover:decoration-foreground"
+              >
+                {t('accounts.apiWalletLink')}
+                <ArrowUpRight className="size-3" aria-hidden />
+              </a>
+            </span>
+          </p>
+          {paper && (
+            <p className="flex gap-[9px]">
+              <Info className="size-[18px] shrink-0" aria-hidden />
+              {t('accounts.apiWalletPaper', { venue: label })}
+            </p>
+          )}
+        </>
+      )}
+      {!schema.apiWallet && (paper || country) && (
         <p className="flex gap-[9px]">
           <Info className="size-[18px] shrink-0" aria-hidden />
           {!paper

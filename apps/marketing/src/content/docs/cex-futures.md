@@ -1,13 +1,13 @@
 ---
 title: Perpetual futures
 searchTitle: Perpetual futures, leverage and funding
-description: Leverage, funding and liquidation explained with real numbers, then how to trade perps in Pairlens across five venues, with the funding scanners, the ticket, and the liquidation map.
+description: Leverage, funding and liquidation explained with real numbers, then how to trade perps in Pairlens across six venues, with the funding scanners, the ticket, and the liquidation map.
 group: traders
 parent: trading
 order: 8
 eyebrow: For traders
-updated: 28 DEC 2026
-readTime: 15 min read
+updated: 29 DEC 2026
+readTime: 16 min read
 ---
 
 ## Read this part first
@@ -85,7 +85,7 @@ sliders on every exchange go far past anything sensible.
 If you trade them: use low leverage (2x to 5x is plenty), know your liquidation
 price before entering, and set your
 [risk guardrails](/docs/risk-guardrails) first. Practise on a testnet, which
-four of the five venues below provide free.
+five of the six venues below provide free.
 
 ## In Pairlens
 
@@ -93,46 +93,83 @@ A perpetual behaves like any other market: chart, order book, tape, and the same
 guarded order ticket. What changes is that size is counted in **contracts**, a
 position can be liquidated, and a short is a real position.
 
-All five venues here trade linear perpetuals settled in a stablecoin or dollars.
+All six venues here trade linear perpetuals settled in a stablecoin or dollars.
 Inverse and dated futures are not supported.
 
-## Five venues
+## Six venues
 
-|               | Binance              | ByBit          | OKX               | KuCoin          | Kraken            |
-| ------------- | -------------------- | -------------- | ----------------- | --------------- | ----------------- |
-| Where it runs | Anywhere             | Anywhere       | Anywhere          | Desktop app     | Desktop app       |
-| Connects with | Your Binance key     | Your ByBit key | Your OKX key      | Your KuCoin key | Its own key pair  |
-| Settled in    | USDT                 | USDT           | USDT              | USDT            | USD               |
-| Max leverage  | 125x                 | 100x           | 100x              | Per contract    | Per contract      |
-| Practice mode | Yes, futures testnet | Yes, testnet   | Yes, demo trading | No, live only   | Yes, demo futures |
+|               | Binance              | ByBit          | OKX               | Hyperliquid       | KuCoin          | Kraken            |
+| ------------- | -------------------- | -------------- | ----------------- | ----------------- | --------------- | ----------------- |
+| Where it runs | Anywhere             | Anywhere       | Anywhere          | Anywhere          | Desktop app     | Desktop app       |
+| Connects with | Your Binance key     | Your ByBit key | Your OKX key      | An API wallet     | Your KuCoin key | Its own key pair  |
+| Settled in    | USDT                 | USDT           | USDT              | USDC              | USDT            | USD               |
+| Max leverage  | 125x                 | 100x           | 100x              | 40x               | Per contract    | Per contract      |
+| Practice mode | Yes, futures testnet | Yes, testnet   | Yes, demo trading | Yes, test network | No, live only   | Yes, demo futures |
 
 Regional notes: Binance and ByBit do not serve US accounts, ByBit routes EU
 accounts to its Dutch entity, and OKX uses whichever regional entity your account
 was registered on. KuCoin and Kraken futures need the
 [desktop app](/docs/desktop-app), because their APIs refuse connections from web
-pages.
+pages. With the United States as your country, Hyperliquid shows you prices and
+lets you close what is open, but Pairlens opens no position there: its terms rule
+that out. They rule out Ontario in Canada as well, which a country setting cannot
+tell, so that one is on you.
 
 KuCoin runs no futures practice environment, so a paper credential there is
 refused with a clear message rather than quietly sent to production.
 
 ## Connecting
 
-Four of the five need nothing new. The key you already added for spot Binance,
+Four of the six need nothing new. The key you already added for spot Binance,
 ByBit, OKX or KuCoin lights up the futures venue too: one entry in Accounts, two
 venues. Your Binance and KuCoin keys do need Futures permission enabled on the
 exchange's side, or the venue rejects the first request for positions.
 
-Kraken Futures is the exception, because Kraken issues futures keys separately
-from spot ones. Connect it under **Accounts → Connect Account → Kraken Futures**.
+Kraken Futures wants a key of its own, because Kraken issues futures keys
+separately from spot ones. Connect it under
+**Accounts → Connect Account → Kraken Futures**.
+
+Hyperliquid has no API keys at all. The next section is about that.
 
 Either way the secret goes into your keychain and never to a Pairlens server.
 See [connect an exchange](/docs/connect-an-exchange).
+
+### Hyperliquid
+
+Hyperliquid is an exchange on a chain of its own, and your account there is a
+wallet address. What you connect is an **API wallet**: a second address that you
+allow to trade for the first one. It can place and cancel orders. It cannot
+withdraw.
+
+1. Open [app.hyperliquid.xyz/API](https://app.hyperliquid.xyz/API), give the API
+   wallet a name, choose how long it lasts and approve it with your wallet. Its
+   private key is shown to you once.
+2. In Pairlens, go to **Accounts → Connect Account → Hyperliquid**.
+3. Paste the address of your account, the one that holds the money, and the
+   private key of the API wallet.
+
+Never paste the private key of your main wallet or its recovery phrase. Pairlens
+does not need them, and nobody else does either.
+
+**An API wallet runs out.** Hyperliquid allows 180 days at most. After that your
+orders are refused and Pairlens tells you to connect a new one.
+
+**No fee on top.** Hyperliquid lets an app add a fee of its own to your orders.
+Pairlens does not, so you pay what Hyperliquid charges and nothing else.
+
+**Paper is its test network**, with prices of its own that can be far from the real
+ones. The chart shows the real market. Make a separate API wallet for it at
+[app.hyperliquid-testnet.xyz/API](https://app.hyperliquid-testnet.xyz/API). The
+pretend money goes to addresses that have made a deposit on the real network.
+
+The contracts that Hyperliquid lists itself are here. Its spot market is not, and
+neither are the contracts on stocks, gold and indices that others run on it.
 
 ## Finding a contract
 
 Perpetual keys have three parts rather than two. `BTC-USDT-USDT` is Bitcoin,
 quoted in USDT, settled in USDT. `BTC-USD-USD` is Kraken's dollar-settled
-version.
+version, and `BTC-USDC-USDC` is the one on Hyperliquid.
 
 That third part is what tells the terminal this is a contract and not the spot
 pair sharing its name, everywhere from the chart address to the risk check. A
@@ -142,7 +179,7 @@ The pair picker has a **Perps** tab. Contract lists come from each exchange's ow
 table, so the tab fills in as you connect venues.
 
 You can also arrive from spot. Open the exchange beside the price, and under the
-spot list sits a **Perp** group headed by BTC-USDT-USDT, holding all five futures
+spot list sits a **Perp** group headed by BTC-USDT-USDT, holding the futures
 venues. Or open the pair in its tab at the top, and an **Also as Perp** row sits
 under your recents with the contract itself. Either one adds the settle leg,
 swaps the board for the perps one, and opens the contract. Both are on the phone
@@ -151,8 +188,8 @@ too, and both work in reverse from a contract back to the spot pair.
 
 ## The funding scanners
 
-A perpetual desk does not shop by price. The same contract exists on five
-exchanges at effectively the same price and costs five different amounts to
+A perpetual desk does not shop by price. The same contract exists on six
+exchanges at effectively the same price and costs six different amounts to
 hold. That difference is the trade.
 
 So the **Perps** tab in Discovery opens on carry rather than on a price scanner,
@@ -160,8 +197,8 @@ with four panels:
 
 **Funding matrix.** Every asset against every connected exchange, one cell per
 contract. Rates are shown annualised, because exchanges settle on different
-clocks (Kraken hourly, most others every eight hours) and their raw per-interval
-numbers are not comparable. Click a cell to open exactly the contract that quoted
+clocks (Kraken and Hyperliquid hourly, most others every eight hours) and their raw
+per-interval numbers are not comparable. Click a cell to open exactly the contract that quoted
 it. A wide panel stands several lists side by side, ranked across, so the top row
 is always the largest assets.
 
@@ -181,7 +218,7 @@ a weaker move.
 
 It is deliberately not summed across exchanges. Pairlens only sees the venues you
 connected, so a "total" would mean one exchange's worth on a fresh install and
-five on a full one, under the same label. In the browser OKX does not share its
+six on a full one, under the same label. In the browser OKX does not share its
 history, so with OKX alone the 24h change is left out. The desktop app has it.
 
 **Funding extremes.** The dearest and cheapest carry, with each rate ranked
@@ -260,7 +297,8 @@ balance, the exchange's maintenance rules at your size, and funding paid since
 entry, none of which exist before the position does. Treat it as "roughly how
 close is this to the chart", not as a level to plan against.
 
-All five venues use cross margin. Isolated margin is not exposed yet.
+All six venues use cross margin, except for the few contracts that Hyperliquid only
+offers isolated. Choosing isolated margin yourself is not possible yet.
 
 ## Positions
 
@@ -308,7 +346,7 @@ once, it reports one. Bybit publishes everything. The two are labelled
 differently and should never be added into one number. Compare by dollar value,
 which survives the difference; do not compare counts, which do not.
 
-**Coverage is not universal.** OKX, KuCoin and Kraken are not collected, so the
+**Coverage is not universal.** OKX, Hyperliquid, KuCoin and Kraken are not collected, so the
 panel reports them as uncovered and offers the collected venues as an explicit
 alternative rather than silently substituting one. History runs 72 hours, with
 chips for 1h, 6h, 24h and 72h.
@@ -371,8 +409,8 @@ do on spot.
 
 Funding and mark price are panels rather than chart overlays. The liquidation map
 hosts its own chart rather than painting onto the main one, and hovering a cell
-gives no per-cell readout. Also missing: collected liquidations from OKX, KuCoin
-and Kraken without a vendor key, funding history as a series, isolated margin,
+gives no per-cell readout. Also missing: collected liquidations from OKX,
+KuCoin and Kraken without a vendor key, any from Hyperliquid, funding history as a series, isolated margin,
 per-position margin adjustment, inverse (coin-margined) contracts, dated futures,
 and running a bot on a perpetual. Bots refuse leverage by construction, so a
 strategy cannot be pointed at a futures venue in this release.

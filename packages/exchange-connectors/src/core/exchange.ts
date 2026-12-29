@@ -7,8 +7,8 @@
 import { ExchangeError, isExchangeError, mayPass } from '../errors'
 import { SPAN_MS } from '../format'
 import { webNetwork } from '../network'
+import { createAccount } from './account'
 import { createAsker } from './asker'
-import { sortCandlesAscending } from './candle-buffer'
 import { TopicPool } from './pool'
 import {
   Shared,
@@ -22,14 +22,23 @@ import {
   tickerSource,
   tradeSource,
 } from './watch'
-import type { Asker } from './asker'
-import type { ExchangeFile, SocketAddress, Topic, Where } from '../format'
+import type { Account } from './account'
+import type { Asker, Signer } from './asker'
+import type {
+  Ask,
+  ExchangeFile,
+  Page,
+  SocketAddress,
+  Topic,
+  Where,
+} from '../format'
 import type { Network } from '../network'
 import type {
   Book,
   Candle,
   CandleNews,
   Funding,
+  Key,
   Market,
   PastFunding,
   Ticker,
@@ -37,6 +46,9 @@ import type {
   Trade,
 } from '../types'
 import type { Hear, HearState, Source } from './watch'
+
+/** A list of markets and when it came. */
+export type KeptMarkets = { list: Array<Market>; at: number }
 
 export type ExchangeOptions = {
   /** How to reach the internet. What the platform has built in when left out. */
@@ -47,9 +59,10 @@ export type ExchangeOptions = {
   paper?: boolean
   /**
    * The list of markets as it was the last time, so nothing waits for a new
-   * one. A new one is still fetched when this is older than an hour.
+   * one. A new one is still fetched when this is older than an hour. It may
+   * still be on its way, out of a file or a browser's storage.
    */
-  markets?: { list: Array<Market>; at: number }
+  markets?: KeptMarkets | Promise<KeptMarkets | null>
   /** Hears about every new list, to keep it for the next start. */
   onMarkets?: (list: Array<Market>, at: number) => void
   /** Levels on each side of a book. 500 when left out. */
@@ -114,6 +127,12 @@ export type Exchange = {
   ) => Stop
   watchBook: (market: MarketLike, hear: Hear<Book>, onState?: HearState) => Stop
 
+  /**
+   * Somebody's account. On the test network when this exchange is `paper`. A
+   * `key` error when the key cannot be one, before anything is asked with it.
+   */
+  connect: (account: { key: Key }) => Account
+
   /** Somebody declared another country. Connections move when that matters. */
   setRegion: (region: string | null) => void
   /** Closes everything. Nothing can be asked of this one afterwards. */
@@ -136,20 +155,23 @@ export function createExchange(
     paper: options.paper ?? false,
   }
   const pools = new Map<string, TopicPool>()
+  /** All of them, those of accounts too, by the name of their socket. */
+  const everyPool = new Map<TopicPool, string>()
+  const accounts = new Set<Account>()
   const watches = new Map<string, Shared<any>>()
   let closed = false
 
   const trouble = (
     kind: ConstructorParameters<typeof ExchangeError>[0],
     message: string,
-    said?: string,
-  ) => new ExchangeError(kind, file.id, message, { said })
+    more?: ConstructorParameters<typeof ExchangeError>[3],
+  ) => new ExchangeError(kind, file.id, message, more)
 
   const request = createAsker({ file, network, where: () => where })
-  const ask: Asker = (question) =>
+  const ask: Asker = (question, sign) =>
     closed
       ? Promise.reject(trouble('closed', `${file.name} was closed`))
-      : request(question)
+      : request(question, sign)
 
   if (options.paper && file.rest(where) === null) {
     throw trouble('refused', `${file.name} has no test network`)
@@ -157,9 +179,19 @@ export function createExchange(
 
   // Markets
 
-  let list = options.markets?.list ?? null
-  let listAt = options.markets?.at ?? 0
+  let list: Array<Market> | null = null
+  let listAt = 0
   let listing: Promise<Array<Market>> | null = null
+
+  const keep = (kept: KeptMarkets | null) => {
+    if (!kept || list) return
+    list = kept.list
+    listAt = kept.at
+  }
+  let keeping: Promise<void> | null = null
+  if (options.markets instanceof Promise) {
+    keeping = options.markets.then(keep, () => {})
+  } else keep(options.markets ?? null)
 
   const fetchMarkets = (): Promise<Array<Market>> => {
     listing ??= Promise.all(file.markets().map((each) => ask(each)))
@@ -176,6 +208,7 @@ export function createExchange(
   }
 
   const markets = async (): Promise<Array<Market>> => {
+    await keeping
     if (!list || Date.now() - listAt > HOUR_MS) {
       try {
         return await fetchMarkets()
@@ -209,6 +242,7 @@ export function createExchange(
   }
 
   const market = async (name: MarketName): Promise<Market> => {
+    if (!list) await keeping
     const here = known(name)
     if (here) {
       // Fresh prices do not wait for a fresh list.
@@ -228,30 +262,49 @@ export function createExchange(
   // Requests
 
   /**
-   * A page can be short for a market that was quiet, so only an empty one is
-   * the beginning. `more` is how many are asked for beyond what should do.
+   * Goes back page by page, oldest first. A page can be short for a market that
+   * was quiet, so only an empty one is the beginning. `more` is how many are
+   * asked for beyond what should do.
    */
+  const pagesBack = async <T extends { ts: number }>(
+    page: (page: Page) => Ask<Array<T>>,
+    perAsk: number,
+    limit: number,
+    until: number | null,
+    more: number,
+  ): Promise<Array<T>> => {
+    let before = until
+    let all: Array<T> = []
+    const pages = Math.ceil(limit / perAsk) + more
+    for (let asked = 0; asked < pages && all.length < limit; asked++) {
+      const wanted = Math.min(limit - all.length, perAsk)
+      const older = (await ask(page({ limit: wanted, before })))
+        .filter(({ ts }) => before === null || ts < before)
+        .sort((a, b) => a.ts - b.ts)
+      if (older.length === 0) break
+      all = [...older, ...all]
+      before = older[0].ts
+    }
+    return all.slice(-limit)
+  }
+
   const candlePages = async (
     of: Market,
     timeframe: Timeframe,
     limit: number,
     until: number | null,
     more: number,
-  ): Promise<Array<Candle>> => {
-    let before = until
-    let all: Array<Candle> = []
-    const pages = Math.ceil(limit / file.candlesPerAsk) + more
-    for (let page = 0; page < pages && all.length < limit; page++) {
-      const wanted = Math.min(limit - all.length, file.candlesPerAsk)
-      const older = sortCandlesAscending(
-        await ask(file.candles(of, timeframe, { limit: wanted, before })),
-      ).filter((candle) => before === null || candle.ts < before)
-      if (older.length === 0) break
-      all = [...older, ...all]
-      before = older[0].ts
-    }
-    return scaleCandles(all.slice(-limit), of)
-  }
+  ): Promise<Array<Candle>> =>
+    scaleCandles(
+      await pagesBack(
+        (range) => file.candles(of, timeframe, range),
+        file.candlesPerAsk,
+        limit,
+        until,
+        more,
+      ),
+      of,
+    )
 
   const candles: Exchange['candles'] = async (which, timeframe, range = {}) => {
     if (!file.timeframes[timeframe]) {
@@ -266,12 +319,15 @@ export function createExchange(
 
   // Watching
 
-  const pool = (topic: Topic): TopicPool => {
-    const name = topic.socket ?? Object.keys(file.sockets)[0]
-    let found = pools.get(name)
-    if (!found) {
+  /** Finds the connections a topic belongs on, among `among`. */
+  const poolIn =
+    (among: Map<string, TopicPool>) =>
+    (topic: Topic): TopicPool => {
+      const name = topic.socket ?? Object.keys(file.sockets)[0]
+      const there = among.get(name)
+      if (there) return there
       const rule = file.sockets[name]
-      found = new TopicPool({
+      const made = new TopicPool({
         exchange: file.id,
         rule,
         network,
@@ -282,17 +338,17 @@ export function createExchange(
         onLatency: options.onLatency,
         onTrouble: options.onTrouble,
       })
-      pools.set(name, found)
+      among.set(name, made)
+      everyPool.set(made, name)
+      return made
     }
-    return found
-  }
 
   const deps = {
     file,
     ask,
-    pool,
+    pool: poolIn(pools),
     refused: (said: string) =>
-      trouble('refused', `${file.name} will not send this`, said),
+      trouble('refused', `${file.name} will not send this`, { said }),
   }
 
   const watch = <T>(
@@ -323,7 +379,7 @@ export function createExchange(
         got: start,
         failed: (error, retryInMs) => {
           if (mayPass(error) || !isExchangeError(error)) {
-            onState?.({ is: 'waiting', retryInMs, error })
+            onState?.({ is: 'waiting', retryInMs, error, since: 0 })
           } else onState?.({ is: 'refused', error })
         },
       })
@@ -332,6 +388,56 @@ export function createExchange(
       stop?.()
       stop = null
     }
+  }
+
+  // Accounts
+
+  const connect: Exchange['connect'] = ({ key }) => {
+    if (closed) throw trouble('closed', `${file.name} was closed`)
+    const { account: rules } = file
+    if (!rules)
+      throw trouble('refused', `${file.name} takes no orders from here`)
+    const missing = rules.keyFields.find((field) => !key[field])
+    const wrong = missing
+      ? `A key for ${file.name} needs its ${missing}`
+      : rules.keyTrouble?.(key)
+    if (wrong) throw trouble('key', wrong)
+
+    let lastMoment = 0
+    const sign: Signer = async (question) => {
+      lastMoment = Math.max(Date.now(), lastMoment + 1)
+      try {
+        return await rules.sign(question, key, lastMoment, where)
+      } catch {
+        // Without the reason, which could have the key in it.
+        throw trouble('key', `This key for ${file.name} cannot sign`)
+      }
+    }
+    const own = new Map<string, TopicPool>()
+    const account = createAccount({
+      name: file.name,
+      file: rules,
+      key,
+      mode: where.paper ? 'paper' : 'live',
+      ask,
+      sign,
+      trouble,
+      markets,
+      find,
+      book: async (of) =>
+        fullBook(await ask({ ...file.book(of), urgent: true }), of, 1),
+      pool: poolIn(own),
+      onTrouble: options.onTrouble,
+      onClose: () => {
+        accounts.delete(account)
+        for (const each of own.values()) {
+          each.close()
+          everyPool.delete(each)
+        }
+      },
+    })
+    accounts.add(account)
+    return account
   }
 
   return {
@@ -372,8 +478,14 @@ export function createExchange(
     pastFundings: async (which, limit = 100) => {
       const of = await find(which)
       if (!file.pastFundings) throw cannot('past funding')
-      const all = await ask(file.pastFundings(of, limit))
-      return all.sort((a, b) => a.ts - b.ts).slice(-limit)
+      const page = file.pastFundings
+      return pagesBack(
+        (range) => page(of, range),
+        file.pastFundingsPerAsk ?? limit,
+        limit,
+        null,
+        0,
+      )
     },
     watchCandles: (which, timeframe, hear, onState) => {
       if (!file.timeframes[timeframe]) {
@@ -404,24 +516,27 @@ export function createExchange(
         hear,
         onState,
       ),
+    connect,
     setRegion: (region) => {
       if (region === where.region) return
       const addressOf = (name: string) =>
         JSON.stringify(file.sockets[name].url(where))
       const before = new Map(
-        [...pools.keys()].map((name) => [name, addressOf(name)]),
+        [...everyPool.values()].map((name) => [name, addressOf(name)]),
       )
       where.region = region
-      for (const [name, each] of pools) {
+      for (const [each, name] of everyPool) {
         if (addressOf(name) !== before.get(name)) each.restart()
       }
     },
     close: () => {
       if (closed) return
       closed = true
+      for (const each of [...accounts]) each.close()
       for (const each of watches.values()) each.end()
       watches.clear()
-      for (const each of pools.values()) each.close()
+      for (const each of everyPool.keys()) each.close()
+      everyPool.clear()
       pools.clear()
     },
   }

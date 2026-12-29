@@ -3856,6 +3856,10 @@
         "title": "Kraken Futures Market Connector",
         "description": "Perpetual futures on Kraken Futures: leveraged long and short positions, settled in USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Hyperliquid Market Connector",
+        "description": "Perpetual futures on Hyperliquid: leveraged long and short positions, settled in USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Futures",
         "description": "Perpetual futures surfaces: open positions, funding and basis scanners, liquidation and margin panels"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "Your vault is locked",
     "sealedBody": "Your accounts are still here. Unlock to see and use them.",
     "unreadableTitle": "Your accounts could not be read",
-    "unreadableBody": "Nothing was lost. Try again, or restart Pairlens."
+    "unreadableBody": "Nothing was lost. Try again, or restart Pairlens.",
+    "walletAddress": "Wallet address",
+    "apiWalletKey": "Private key of an API wallet",
+    "fieldHex": "{{field}}: 0x and then {{digits}} letters and digits",
+    "apiWalletHelp": "Enter the address your money is on, and the key of an API wallet you make on {{venue}}. An API wallet can trade and never withdraw, and it ends after {{days}} days at most.",
+    "apiWalletPaper": "Paper orders go to {{venue}}'s test network, which needs an address and an API wallet of its own.",
+    "apiWalletLink": "Make an API wallet"
   },
   "workspaceStore": {
     "searchPlaceholder": "Search workspaces…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "{{pane}} added",
     "boardOpened": "{{board}} opened",
     "boardChanged": "Board changed",
-    "boardsReplaced": "Boards from your account replaced the ones on this device"
+    "boardsReplaced": "Boards from your account replaced the ones on this device",
+    "exitsMissing": {
+      "title": "Your order is in, without its stop loss or take profit",
+      "detail": "{{venue}} took the {{pair}} order and refused what was to go with it: {{reason}}. If you want it, place it yourself."
+    }
   },
   "aiSwitch": {
     "title": "Who answers",

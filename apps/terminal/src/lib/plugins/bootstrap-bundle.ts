@@ -155,6 +155,10 @@ import {
   krakenFuturesMarketConnectorManifest,
 } from '@pairlens/plugins/ccxt-futures-connector/kraken-futures'
 import {
+  createHyperliquidMarketConnectorPlugin,
+  hyperliquidMarketConnectorManifest,
+} from '@pairlens/plugins/exchange-connector/hyperliquid'
+import {
   createDexpaprikaDataProviderPlugin,
   dexpaprikaDataProviderManifest,
 } from '@pairlens/plugins/dexpaprika-data-provider'
@@ -524,6 +528,11 @@ export const BOOTSTRAP_MARKET_CONNECTOR_PLUGINS: Array<BootstrapPlugin> = [
   {
     manifest: krakenFuturesMarketConnectorManifest,
     factory: createKrakenFuturesMarketConnectorPlugin,
+  },
+  // The first exchange on our own library instead of ccxt.
+  {
+    manifest: hyperliquidMarketConnectorManifest,
+    factory: createHyperliquidMarketConnectorPlugin,
   },
   // Not a connector: it streams nothing and charts nothing, it answers
   // `market-data:liquidations` for the perpetual venues the App Server does

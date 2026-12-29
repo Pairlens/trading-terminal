@@ -104,6 +104,10 @@ const fiatSource = (market: string, fiat: string): PriceSource => ({
   perDollar: true,
 })
 
+/** No coin has a price there, only contracts on it. */
+const isFuturesOnly = (venue: string): boolean =>
+  venue.endsWith('-futures') || venue === 'hyperliquid'
+
 /**
  * Where the price of something an account holds comes from: its own venue, or
  * `reference` when the account has none that quotes coins (a wallet, a key
@@ -121,7 +125,7 @@ export function priceSource(
     const coin = CHAIN_COINS[name]
     return coin ? { market: reference, pair: `${coin}-USDT` } : null
   }
-  const market = account.venue.endsWith('-futures') ? reference : account.venue
+  const market = isFuturesOnly(account.venue) ? reference : account.venue
   if (FIAT.has(name)) return fiatSource(market, name)
   const quote = QUOTE[market] ?? 'USDT'
   return FIAT.has(quote)

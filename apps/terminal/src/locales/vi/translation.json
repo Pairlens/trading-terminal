@@ -3856,6 +3856,10 @@
         "title": "Bộ kết nối Thị trường Kraken Futures",
         "description": "Hợp đồng tương lai vĩnh cửu trên Kraken Futures: vị thế mua và bán có đòn bẩy, thanh toán bằng USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Bộ kết nối Thị trường Hyperliquid",
+        "description": "Hợp đồng tương lai vĩnh cửu trên Hyperliquid: vị thế mua và bán có đòn bẩy, thanh toán bằng USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Futures",
         "description": "Bề mặt hợp đồng tương lai vĩnh cửu: vị thế đang mở, bộ quét funding và basis, các panel thanh lý và ký quỹ"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "Kho của bạn đang khóa",
     "sealedBody": "Tài khoản của bạn vẫn ở đây. Mở khóa để xem và dùng.",
     "unreadableTitle": "Không đọc được tài khoản của bạn",
-    "unreadableBody": "Không mất gì cả. Hãy thử lại, hoặc khởi động lại Pairlens."
+    "unreadableBody": "Không mất gì cả. Hãy thử lại, hoặc khởi động lại Pairlens.",
+    "walletAddress": "Địa chỉ ví",
+    "apiWalletKey": "Khóa riêng của một ví API",
+    "fieldHex": "{{field}}: 0x rồi đến {{digits}} chữ và số",
+    "apiWalletHelp": "Nhập địa chỉ đang giữ tiền của bạn và khóa của ví API mà bạn tạo trên {{venue}}. Ví API chỉ giao dịch, không bao giờ rút tiền được, và hết hạn sau tối đa {{days}} ngày.",
+    "apiWalletPaper": "Lệnh mô phỏng được gửi đến mạng thử nghiệm của {{venue}}, nơi cần địa chỉ và ví API riêng.",
+    "apiWalletLink": "Tạo ví API"
   },
   "workspaceStore": {
     "searchPlaceholder": "Tìm không gian làm việc…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "Đã thêm {{pane}}",
     "boardOpened": "Đã mở {{board}}",
     "boardChanged": "Đã đổi bảng",
-    "boardsReplaced": "Các bảng từ tài khoản của bạn đã thay thế các bảng trên thiết bị này"
+    "boardsReplaced": "Các bảng từ tài khoản của bạn đã thay thế các bảng trên thiết bị này",
+    "exitsMissing": {
+      "title": "Lệnh của bạn đã vào, nhưng thiếu lệnh cắt lỗ hoặc chốt lời",
+      "detail": "{{venue}} đã nhận lệnh {{pair}} và từ chối lệnh đi kèm: {{reason}}. Nếu bạn cần, hãy tự đặt lệnh đó."
+    }
   },
   "aiSwitch": {
     "title": "Ai trả lời",

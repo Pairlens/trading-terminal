@@ -11,6 +11,7 @@ import {
   spyOn,
 } from 'bun:test'
 
+import { AccountKeyError } from '@pairlens/market-engine/errors'
 import { loadBalances, tellAccountNews } from '../account-balances'
 import { nextReadMs } from '@/hooks/use-futures-positions'
 import { hush, toast, useMessagesStore } from '@/lib/messages'
@@ -64,6 +65,16 @@ describe('loadBalances', () => {
     expect(notice).toHaveBeenCalledTimes(1)
     expect(notice.mock.calls[0]?.[1]).toMatchObject({
       id: 'account-unread:binance',
+    })
+  })
+
+  it('says what is wrong with the key when the connector knows', async () => {
+    await load(async () => {
+      throw new AccountKeyError('This key has run out. Make a new one')
+    })
+    expect(notice.mock.calls[0]?.[1]).toMatchObject({
+      id: 'account-unread:binance',
+      description: 'This key has run out. Make a new one',
     })
   })
 

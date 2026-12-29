@@ -3856,6 +3856,10 @@
         "title": "Connecteur de marché Kraken Futures",
         "description": "Futures perpétuels sur Kraken Futures : positions longues et courtes avec levier, réglées en USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Connecteur de marché Hyperliquid",
+        "description": "Futures perpétuels sur Hyperliquid : positions longues et courtes avec levier, réglées en USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Futures",
         "description": "Surfaces de futures perpétuels : positions ouvertes, scanners de financement et de base, panneaux de liquidation et de marge"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "Votre coffre est verrouillé",
     "sealedBody": "Vos comptes sont toujours là. Déverrouillez pour les voir et les utiliser.",
     "unreadableTitle": "Impossible de lire vos comptes",
-    "unreadableBody": "Rien n’est perdu. Réessayez ou redémarrez Pairlens."
+    "unreadableBody": "Rien n’est perdu. Réessayez ou redémarrez Pairlens.",
+    "walletAddress": "Adresse du wallet",
+    "apiWalletKey": "Clé privée d’un API wallet",
+    "fieldHex": "{{field}} : 0x puis {{digits}} lettres et chiffres",
+    "apiWalletHelp": "Saisissez l’adresse où se trouve votre argent et la clé d’un API wallet que vous créez sur {{venue}}. Un API wallet peut trader, jamais retirer, et il expire au bout de {{days}} jours au plus.",
+    "apiWalletPaper": "Les ordres paper vont sur le réseau de test de {{venue}}, qui demande sa propre adresse et son propre API wallet.",
+    "apiWalletLink": "Créer un API wallet"
   },
   "workspaceStore": {
     "searchPlaceholder": "Rechercher des espaces de travail…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "Panneau ajouté : {{pane}}",
     "boardOpened": "{{board}} ouvert",
     "boardChanged": "Tableau modifié",
-    "boardsReplaced": "Les tableaux de votre compte ont remplacé ceux de cet appareil"
+    "boardsReplaced": "Les tableaux de votre compte ont remplacé ceux de cet appareil",
+    "exitsMissing": {
+      "title": "Votre ordre est passé, sans son stop loss ou son take profit",
+      "detail": "{{venue}} a accepté l’ordre {{pair}} et refusé ce qui devait l’accompagner : {{reason}}. Si vous y tenez, placez-le vous-même."
+    }
   },
   "aiSwitch": {
     "title": "Qui répond",

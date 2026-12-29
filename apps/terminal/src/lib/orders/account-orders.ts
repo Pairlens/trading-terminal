@@ -67,7 +67,8 @@ export type Account = {
   count?: (order: NormalizedOrderUpdate, at: number) => void
   /** Orders moved while nobody heard it, so the balances did too. */
   onCaughtUp?: () => void
-  tell?: (news: AccountNews) => void
+  /** `why`: the error behind an account that is `unread`. */
+  tell?: (news: AccountNews, why?: unknown) => void
   /**
    * One key also signs in at the exchange's futures side, where most people
    * never opened an account. No answer is normal there until it gave one.
@@ -133,10 +134,10 @@ export function followAccount(account: Account): FollowedAccount {
   let placed = false
   let said: AccountNews = 'fine'
 
-  function tell(news: AccountNews) {
+  function tell(news: AccountNews, why?: unknown) {
     if (news === said) return
     said = news
-    account.tell?.(news)
+    account.tell?.(news, why)
   }
 
   function missedSince(at: number | null) {
@@ -194,7 +195,7 @@ export function followAccount(account: Account): FollowedAccount {
       if (stopped) return
       console.warn('[orders] An account did not answer:', error)
       if (fails === 0) failingFrom = Date.now()
-      if (isNews() && !isOffline()) tell('unread')
+      if (isNews() && !isOffline()) tell('unread', error)
       next = isForGood(error)
         ? null
         : Math.min(RETRY_MS * 2 ** fails++, LONGEST_RETRY_MS)

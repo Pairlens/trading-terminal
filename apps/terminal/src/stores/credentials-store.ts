@@ -32,6 +32,18 @@ export type InactivityExpiryPolicy = {
   days: number
 }
 
+export type CredentialField = {
+  key: string
+  label: string
+  /** Where the label is a plain word and not a name the exchange gives it. */
+  labelKey?: string
+  required: boolean
+  /** Everybody may know it, so it is shown as it is typed. */
+  isPublic?: boolean
+  /** So many hex digits, with or without 0x in front. */
+  hexDigits?: number
+}
+
 /** Static credential schema registry — per-market field requirements. */
 export const CREDENTIAL_SCHEMAS: Record<
   string,
@@ -42,8 +54,14 @@ export const CREDENTIAL_SCHEMAS: Record<
      * section it appears under. Defaults to 'exchange' (crypto CEX).
      */
     kind?: 'exchange' | 'broker'
-    fields: Array<{ key: string; label: string; required: boolean }>
+    fields: Array<CredentialField>
     modes: Array<'paper' | 'live'>
+    /**
+     * An exchange on a chain has no API keys. It is traded with an API wallet:
+     * a second key the account allows to trade, and nothing else. Where to make
+     * one, and how long it lasts at most.
+     */
+    apiWallet?: { days: number; makeAt: Record<'paper' | 'live', string> }
     /** If set, the exchange expires API keys after N days of inactivity. */
     inactivityExpiry?: InactivityExpiryPolicy
     /**
@@ -216,6 +234,36 @@ export const CREDENTIAL_SCHEMAS: Record<
     ],
     modes: ['paper', 'live'],
   },
+  // The address the money is on, which signs nothing here, and the key of an
+  // API wallet. Paper is their test network, with an address of its own.
+  hyperliquid: {
+    label: 'Hyperliquid',
+    fields: [
+      {
+        key: 'apiKey',
+        label: 'Wallet address',
+        labelKey: 'accounts.walletAddress',
+        required: true,
+        isPublic: true,
+        hexDigits: 40,
+      },
+      {
+        key: 'apiSecret',
+        label: 'Private key of an API wallet',
+        labelKey: 'accounts.apiWalletKey',
+        required: true,
+        hexDigits: 64,
+      },
+    ],
+    modes: ['paper', 'live'],
+    apiWallet: {
+      days: 180,
+      makeAt: {
+        live: 'https://app.hyperliquid.xyz/API',
+        paper: 'https://app.hyperliquid-testnet.xyz/API',
+      },
+    },
+  },
   alpaca: {
     label: 'Alpaca',
     kind: 'broker',
@@ -226,6 +274,11 @@ export const CREDENTIAL_SCHEMAS: Record<
     modes: ['paper', 'live'],
   },
 }
+
+/** Whether what was typed can be what the field asks for. */
+export const fitsField = (field: CredentialField, typed: string): boolean =>
+  field.hexDigits === undefined ||
+  new RegExp(`^(0x)?[0-9a-f]{${field.hexDigits}}$`, 'i').test(typed.trim())
 
 /** True when a market's credentials belong to a stock broker. */
 export function isBrokerMarket(market: string): boolean {

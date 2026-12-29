@@ -35,6 +35,7 @@ import {
 } from '@/stores/wallets-store'
 import {
   CREDENTIAL_SCHEMAS,
+  fitsField,
   isBrokerMarket,
   useCredentialsStore,
 } from '@/stores/credentials-store'
@@ -342,11 +343,16 @@ export function useConnectWizardState({
 
       // Validate required fields
       for (const field of schema.fields) {
-        if (field.required && !formFields[field.key]?.trim()) {
-          setFeedback({
-            type: 'error',
-            message: t('accounts.fieldRequired', { field: field.label }),
-          })
+        const typed = formFields[field.key]?.trim() ?? ''
+        const name = field.labelKey ? t(field.labelKey) : field.label
+        const message =
+          field.required && !typed
+            ? t('accounts.fieldRequired', { field: name })
+            : typed && !fitsField(field, typed)
+              ? t('accounts.fieldHex', { field: name, digits: field.hexDigits })
+              : null
+        if (message) {
+          setFeedback({ type: 'error', message })
           return false
         }
       }

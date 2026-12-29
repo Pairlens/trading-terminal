@@ -36,6 +36,7 @@ export const BUNDLED_POSTERS: Record<string, string> = {
   'groq-inference': '/posters/groq-inference.png',
   'helius-rpc-provider': '/posters/helius-rpc-provider.png',
   'htx-market-connector': '/posters/htx-market-connector.png',
+  'hyperliquid-market-connector': '/posters/hyperliquid-market-connector.png',
   'jupiter-dex-connector': '/posters/jupiter-dex-connector.png',
   'kalshi-market-connector': '/posters/kalshi-market-connector.png',
   'kraken-futures-market-connector': '/posters/kraken-market-connector.png',

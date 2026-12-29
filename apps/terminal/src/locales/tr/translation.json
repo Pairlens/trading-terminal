@@ -3856,6 +3856,10 @@
         "title": "Kraken Futures Piyasa Bağlayıcısı",
         "description": "Kraken Futures üzerinde süresiz vadeli işlemler: kaldıraçlı uzun ve kısa pozisyonlar, USD ile takas"
       },
+      "hyperliquid-market-connector": {
+        "title": "Hyperliquid Piyasa Bağlayıcısı",
+        "description": "Hyperliquid üzerinde süresiz vadeli işlemler: kaldıraçlı uzun ve kısa pozisyonlar, USDC ile takas"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Vadeli",
         "description": "Süresiz vadeli işlem yüzeyleri: açık pozisyonlar, fonlama ve bazis tarayıcıları, likidasyon ve marjin panoları"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "Kasan kilitli",
     "sealedBody": "Hesapların hâlâ burada. Görmek ve kullanmak için kilidi aç.",
     "unreadableTitle": "Hesapların okunamadı",
-    "unreadableBody": "Hiçbir şey kaybolmadı. Yeniden dene veya Pairlens’i yeniden başlat."
+    "unreadableBody": "Hiçbir şey kaybolmadı. Yeniden dene veya Pairlens’i yeniden başlat.",
+    "walletAddress": "Cüzdan adresi",
+    "apiWalletKey": "Bir API cüzdanının özel anahtarı",
+    "fieldHex": "{{field}}: 0x ve ardından {{digits}} harf ve rakam",
+    "apiWalletHelp": "Paranın bulunduğu adresi ve {{venue}} üzerinde oluşturduğun API cüzdanının anahtarını gir. API cüzdanı işlem yapabilir, asla para çekemez ve en geç {{days}} gün sonra sona erer.",
+    "apiWalletPaper": "Paper emirler {{venue}} test ağına gider. Orada ayrı bir adres ve ayrı bir API cüzdanı gerekir.",
+    "apiWalletLink": "API cüzdanı oluştur"
   },
   "workspaceStore": {
     "searchPlaceholder": "Çalışma alanı ara…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "{{pane}} eklendi",
     "boardOpened": "{{board}} açıldı",
     "boardChanged": "Pano değişti",
-    "boardsReplaced": "Hesabındaki panolar bu cihazdakilerin yerini aldı"
+    "boardsReplaced": "Hesabındaki panolar bu cihazdakilerin yerini aldı",
+    "exitsMissing": {
+      "title": "Emrin alındı, ama zarar durdur veya kâr al emri yok",
+      "detail": "{{venue}}, {{pair}} emrini aldı ama onunla gidecek emri reddetti: {{reason}}. İstiyorsan kendin ver."
+    }
   },
   "aiSwitch": {
     "title": "Kim yanıtlıyor",

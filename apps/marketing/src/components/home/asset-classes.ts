@@ -91,7 +91,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
   {
     asset: 'perp',
     name: 'Perps',
-    text: 'Compare funding rates for perpetual futures across five exchanges.',
+    text: 'Compare funding rates for perpetual futures across six exchanges.',
     groups: [
       {
         kind: 'names',
@@ -102,6 +102,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
           ['okx', 'OKX'],
           ['kucoin', 'KuCoin'],
           ['kraken', 'Kraken'],
+          ['hyperliquid', 'Hyperliquid'],
         ],
       },
       {

@@ -8,6 +8,7 @@
  * size limit, a share of the portfolio, stopped applying to a portfolio of
  * zero. So a read either replaces the records or leaves them alone.
  */
+import { isAccountKeyError } from '@pairlens/market-engine/errors'
 import type { NormalizedBalance } from '@pairlens/market-engine/types'
 import type { AccountNews } from '@/lib/orders/account-orders'
 
@@ -58,7 +59,7 @@ export async function loadBalances({
   } catch (err) {
     console.warn(`[market-data] Balance fetch failed for ${market}:`, err)
     // The last answer is still on screen. Only an empty one misleads.
-    if (venue && !hasBalancesFor(scope)) tellAccountUnread(market, venue)
+    if (venue && !hasBalancesFor(scope)) tellAccountUnread(market, venue, err)
   }
 }
 
@@ -66,10 +67,16 @@ export async function loadBalances({
  * One notice per venue, whichever of its reads failed: orders and balances
  * usually fail together, and for the same reason.
  */
-export function tellAccountUnread(market: string, venue: string): void {
+export function tellAccountUnread(
+  market: string,
+  venue: string,
+  why?: unknown,
+): void {
   toast.error(i18n.t('common.accountUnread', { venue }), {
     id: noticeOf(market),
-    description: i18n.t('common.accountUnreadBody'),
+    description: isAccountKeyError(why)
+      ? why.message
+      : i18n.t('common.accountUnreadBody'),
   })
 }
 
@@ -85,6 +92,7 @@ const troubled = new Map<string, Set<string>>()
 export function tellAccountNews(
   news: AccountNews,
   { market, venue, scope }: { market: string; venue: string; scope: string },
+  why?: unknown,
 ): void {
   const accounts = troubled.get(market) ?? new Set()
   troubled.set(market, accounts)
@@ -92,7 +100,7 @@ export function tellAccountNews(
   else accounts.delete(scope)
 
   const id = noticeOf(market)
-  if (news === 'unread') tellAccountUnread(market, venue)
+  if (news === 'unread') tellAccountUnread(market, venue, why)
   else if (news === 'unheard') {
     // It is true until it is over, and then the same notice says so.
     toast.warning(i18n.t('common.accountUnheard', { venue }), {

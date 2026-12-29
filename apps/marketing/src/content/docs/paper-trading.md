@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 4
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 29 DEC 2026
 readTime: 4 min read
 ---
 
@@ -42,9 +42,10 @@ you find out whether your key permissions, minimum order sizes and decimal
 precision are right before real money is involved.
 
 Alpaca is the easiest place to start: free practice keys in minutes. Kalshi has
-a practice environment too, and so do Binance, ByBit, OKX and Kraken for
-[perpetual futures](/docs/cex-futures). For Binance, create the practice keys in
-its demo trading, at [demo.binance.com](https://demo.binance.com).
+a practice environment too, and so do Binance, ByBit, OKX, Hyperliquid and Kraken
+for [perpetual futures](/docs/cex-futures). For Binance, create the practice keys in
+its demo trading, at [demo.binance.com](https://demo.binance.com). For Hyperliquid,
+[make an API wallet on its test network](/docs/cex-futures#hyperliquid).
 
 Not every venue offers one. On-chain wallets and Polymarket are live only,
 because the contracts being signed against are the real ones. Bitfinex, Bitvavo,

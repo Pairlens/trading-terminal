@@ -80,7 +80,7 @@ things there. Only one of them is a plain list of pairs:
 | --------------- | -------------------------------------------------- |
 | **Spot**        | The market's pulse, the movers and your watchlist  |
 | **Stocks**      | Movers, the session and the earnings calendar      |
-| **Perps**       | Funding rates and basis across all five venues     |
+| **Perps**       | Funding rates and basis across all six venues      |
 | **On-chain**    | Chains and pools, ranked by turnover               |
 | **Predictions** | The event board, by category and time to resolve   |
 | **Memecoins**   | Four launchpad columns by curve progress           |

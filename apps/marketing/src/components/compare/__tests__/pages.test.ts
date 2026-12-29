@@ -29,7 +29,7 @@ describe('what Pairlens has', () => {
   const spot = FAMILIES.exchanges.plugins.length
   // The family has the panels and boards for futures too.
   const futures = FAMILIES.futures.plugins.filter(({ id }) =>
-    id.endsWith('-futures-market-connector'),
+    id.endsWith('-market-connector'),
   ).length
 
   test('exchanges', () => {

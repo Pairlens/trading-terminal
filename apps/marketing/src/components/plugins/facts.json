@@ -2351,6 +2351,41 @@
       "paper": true
     }
   },
+  "hyperliquid-market-connector": {
+    "name": "Hyperliquid Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/exchange-connector/hyperliquid.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:trades",
+      "market-data:history",
+      "market-data:funding",
+      "trading:orders",
+      "trading:balances",
+      "trading:positions"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "3d",
+      "1w"
+    ],
+    "stops": true,
+    "leverage": 40,
+    "key": {
+      "fields": ["Wallet address", "Private key of an API wallet"],
+      "paper": true
+    },
+    "look": ["US"]
+  },
   "coinglass-liquidations": {
     "name": "Coinglass Liquidations",
     "version": "0.1.0",
@@ -2487,7 +2522,9 @@
       "market-data:ticker",
       "market-data:discovery:search",
       "trading:orders"
-    ]
+    ],
+    "timeframes": ["1m", "5m", "15m", "1h", "1d"],
+    "stops": false
   },
   "coingecko-nft-provider": {
     "name": "CoinGecko NFT",

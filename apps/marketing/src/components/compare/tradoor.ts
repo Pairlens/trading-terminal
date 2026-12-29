@@ -20,7 +20,7 @@ export const TRADOOR: Comparison = {
   short: 'An open source terminal for crypto order flow, in the browser. Free.',
   pick: {
     us: [
-      'You trade on Binance, OKX, Coinbase or Kraken',
+      'You trade on Binance, OKX, Hyperliquid or Kraken',
       'You also trade US stocks, memecoins, predictions or NFTs',
       'You want an AI that sees your chart and writes your Python',
       'You want a bot that trades the strategy you tested',
@@ -29,7 +29,7 @@ export const TRADOOR: Comparison = {
       'You read footprint charts, volume delta or market profile',
       'You trade on candles of a few seconds',
       'You place orders with chasers, TWAPs and typed commands',
-      'You want charts of Hyperliquid',
+      'You want charts from exchanges that Pairlens does not have',
     ],
   },
   lines: {
@@ -56,14 +56,14 @@ export const TRADOOR: Comparison = {
         lines: [
           {
             about: 'Exchanges to trade on',
-            us: '14 for spot and 5 for futures',
+            us: '14 for spot and 6 for futures',
             them: 'Bybit, Gate and Bitget, spot and perps',
             better: 'us',
           },
           {
             about: 'Exchanges on the charts',
             us: 'The same ones',
-            them: '26, Hyperliquid among them',
+            them: '26 of them',
             better: 'them',
           },
           {
@@ -252,7 +252,7 @@ export const TRADOOR: Comparison = {
       },
       {
         name: 'Charts from 26 exchanges',
-        text: 'Hyperliquid is one of them. On a server of your own, Tradoor also places orders on Hyperliquid and Lighter. Pairlens has neither of the two.',
+        text: 'Lighter is one of them, and on a server of your own, Tradoor also places orders there. Pairlens has charts of the 23 exchanges it trades on.',
       },
     ],
   },
@@ -296,7 +296,7 @@ export const TRADOOR: Comparison = {
     {
       question: 'Which exchanges can I trade on?',
       answer:
-        'With Tradoor, on Bybit, Gate and Bitget. With Pairlens, on 14 spot and 5 futures exchanges, Binance, Bybit, OKX, Coinbase and Kraken among them, and on Alpaca, Kalshi, Polymarket and OpenSea.',
+        'With Tradoor, on Bybit, Gate and Bitget. With Pairlens, on 14 spot and 6 futures exchanges, Binance, Bybit, OKX, Hyperliquid and Kraken among them, and on Alpaca, Kalshi, Polymarket and OpenSea.',
     },
     {
       question: 'Is Tradoor open source, and is Pairlens?',

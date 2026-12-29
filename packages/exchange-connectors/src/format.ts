@@ -17,14 +17,21 @@
 
 import type { TroubleKind } from './errors'
 import type {
+  AccountOrder,
+  Balance,
   Candle,
   Funding,
+  Key,
   Level,
+  Leverage,
   Market,
   PastFunding,
+  Position,
+  Side,
   Ticker,
   Timeframe,
   Trade,
+  TriggerKind,
 } from './types'
 
 /** What an address can depend on. */
@@ -44,6 +51,10 @@ export type Ask<T> = {
   body?: string
   /** What it takes out of the exchange's budget. 1 when left out. */
   weight?: number
+  /** Goes through the account's `sign` before it leaves. */
+  signed?: true
+  /** Does not wait for its turn: an order that leaves late is another order. */
+  urgent?: true
   /** Gets the parsed answer. Throwing means that it could not be read. */
   read: (answer: any) => T
 }
@@ -86,6 +97,12 @@ export type News =
   | { on: string; trades: Array<Trade> }
   | { on: string; candles: Array<Candle> }
   | { on: string; book: BookNews }
+  /** Orders something happened to, or with `whole` all that are open. */
+  | { on: string; orders: Array<OrderNews>; whole?: boolean }
+  /** With `whole` some that happened before, for a start. */
+  | { on: string; fills: Array<Fill>; whole?: boolean }
+  /** The exchange took what we asked for. Only an account waits for this. */
+  | { on: string; joined: true }
   /** The exchange will not send this topic, in its own words. */
   | { on: string; refused: string }
   /** It answered our ping. */
@@ -157,10 +174,137 @@ export type Refusal = {
   retryAfterMs?: number
 }
 
-export type CandleRange = {
+/** One page of the past. */
+export type Page = {
   limit: number
-  /** Only candles that opened before this moment, in milliseconds. */
+  /** Only what is older than this moment, in milliseconds. */
   before: number | null
+}
+
+// Accounts
+
+/**
+ * An order as a message tells it. What it does not say is left out: a field
+ * that is null says that there is none.
+ */
+export type OrderNews = {
+  id: string
+  marketId: string
+  side: Side
+} & Partial<Omit<AccountOrder, 'id' | 'market' | 'side'>>
+
+/** One trade of ours. */
+export type Fill = {
+  id: string
+  orderId: string
+  ownId: string | null
+  marketId: string
+  side: Side
+  price: string
+  size: string
+  fee: { amount: string; currency: string } | null
+  ts: number
+}
+
+/** An order the core has read and checked, on its way out. */
+export type OrderOut = {
+  /** After `ownId`. */
+  id: string
+  market: Market
+  side: Side
+  type: 'market' | 'limit'
+  /** The way the exchange counts it: contracts where it has them. */
+  size: string
+  /** `size` is an amount of the quote currency. */
+  isMoney: boolean
+  /**
+   * Of a limit order. Of a market order it is the worst price it may fill at,
+   * and only there when the file has `worstPrice`.
+   */
+  price: string | null
+  postOnly: boolean
+  reduceOnly: boolean
+  trigger: { price: string; kind: TriggerKind } | null
+  /** Both sell at market. `price` is the worst one again. */
+  exits: Array<{ trigger: string; kind: TriggerKind; price: string | null }>
+}
+
+/** What an exchange says to an order it took. */
+export type Placed = {
+  id: string
+  filled?: string
+  averagePrice?: string
+  /** It took the order and not what came along with it, in its own words. */
+  butNot?: string
+}
+
+export type PositionNews = { marketId: string } & Omit<Position, 'market'>
+
+/** What goes onto a request that is signed. */
+export type Signature = Pick<Ask<unknown>, 'to' | 'headers' | 'body'>
+
+export type AccountFile = {
+  /** What a key is made of, in the exchange's own words. */
+  keyFields: Array<string>
+  /** What is wrong with a key by the look of it, as a sentence. */
+  keyTrouble?: (key: Key) => string | null
+  /** Asks the exchange what a key may do. Reads a sentence when it may not trade. */
+  checkKey?: (key: Key) => Ask<string | null>
+  /**
+   * Puts the signature on a request. `at` is this moment, and never the same
+   * twice, so it does for a number that may be used once.
+   */
+  sign: (
+    ask: Ask<unknown>,
+    key: Key,
+    at: number,
+    where: Where,
+  ) => Signature | Promise<Signature>
+
+  /** Our id for an order in the form it takes. The same one every time. */
+  ownId: (id: string) => string
+  /**
+   * Its market orders are limit orders with the worst price somebody accepts.
+   * How far that is from the middle of the book, and from the price of a
+   * trigger, as a fraction.
+   */
+  worstPrice?: { market: number; trigger: number }
+  /** It takes a size in money, for an order like this one. */
+  takesMoney?: (side: Side, type: 'market' | 'limit') => boolean
+  /** A stop or a target may only close something there, never open. */
+  triggersClose?: true
+  /** It takes a stop and a target along with an order. */
+  takesExits?: (type: 'market' | 'limit') => boolean
+  place: (order: OrderOut, key: Key) => Ask<Placed>
+  cancel: (market: Market, id: string, key: Key) => Ask<void>
+  /** One order, by its number or by ours. Null when the exchange has none. */
+  order: (
+    market: Market,
+    which: { id: string } | { ownId: string },
+    key: Key,
+  ) => Ask<OrderNews | null>
+  openOrders: (key: Key) => Ask<Array<OrderNews>>
+  /** The last ones that are over. */
+  pastOrders: (key: Key) => Ask<Array<OrderNews>>
+  /**
+   * Its messages about orders do not say what they filled at, so the core works
+   * that out from our trades.
+   */
+  fills?: (key: Key) => Ask<Array<Fill>>
+  /**
+   * Where to hear about orders and fills, on a connection of the account's own.
+   * The core asks what the money is whenever something happened to an order.
+   */
+  watch: (key: Key) => Array<Topic>
+
+  /** Several requests when it takes several, and `read` gets all answers. */
+  balances: (key: Key) => {
+    asks: Array<Ask<any>>
+    read: (answers: Array<any>) => Array<Balance>
+  }
+  positions?: (key: Key) => Ask<Array<PositionNews>>
+  leverage?: (market: Market, key: Key) => Ask<Leverage>
+  setLeverage?: (market: Market, to: Leverage, key: Key) => Ask<void>
 }
 
 export type ExchangeFile = {
@@ -198,7 +342,7 @@ export type ExchangeFile = {
   candles: (
     market: Market,
     timeframe: Timeframe,
-    range: CandleRange,
+    page: Page,
   ) => Ask<Array<Candle>>
   watchCandles: (market: Market, timeframe: Timeframe) => Stream<Array<Candle>>
 
@@ -215,7 +359,12 @@ export type ExchangeFile = {
 
   /** What every perpetual pays next. */
   fundings?: () => Ask<Array<Funding>>
-  pastFundings?: (market: Market, limit: number) => Ask<Array<PastFunding>>
+  /** The most payments one request brings. */
+  pastFundingsPerAsk?: number
+  pastFundings?: (market: Market, page: Page) => Ask<Array<PastFunding>>
+
+  /** Left out where nobody can trade through us. */
+  account?: AccountFile
 }
 
 /** How long one candle is. A month is counted as 30 days. */

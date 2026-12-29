@@ -1,6 +1,6 @@
 # Pairlens CLI
 
-Prices, candles, order books, signals, balances and orders from your shell, on 22 exchanges. It talks to them directly, with the same connector plugins and strategy engine as the [Pairlens terminal](../../README.md), so there is no server in between and no account to make.
+Prices, candles, order books, signals, balances and orders from your shell, on 23 exchanges. It talks to them directly, with the same connector plugins and strategy engine as the [Pairlens terminal](../../README.md), so there is no server in between and no account to make.
 
 It is made for scripts and AI agents as much as for people. Answers are JSON on stdout, errors are JSON on stderr, and a flag it does not know is refused instead of skipped.
 

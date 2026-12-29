@@ -139,6 +139,7 @@ describe('listings module graph', () => {
       'okx-futures',
       'kucoin-futures',
       'kraken-futures',
+      'hyperliquid',
     ])
   })
 })

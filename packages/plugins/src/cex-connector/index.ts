@@ -232,7 +232,11 @@ export type CexConnectorSpec<TCredentials extends CexCredentials> = {
   credentialKeys: Array<{ key: keyof TCredentials & string; required: boolean }>
   defaultMode: 'paper' | 'live'
   createWsClient: () => CexPublicWsClient
-  createPrivateWsClient: () => CexPrivateWsClient<TCredentials>
+  createPrivateWsClient: (
+    slot: CexSlot<TCredentials>,
+  ) => CexPrivateWsClient<TCredentials>
+  /** This slot is gone, or has another key now. */
+  release?: (slot: CexSlot<TCredentials>) => void
   /**
    * Geo restriction check — throw GeoRestrictedError to block. Called at the
    * top of every execute() and subscribe() with the caller's country and the
@@ -527,7 +531,7 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
       const slot = getSlot(params)
       if (!slot) return () => {}
       if (!slot.privateWsClient) {
-        slot.privateWsClient = spec.createPrivateWsClient()
+        slot.privateWsClient = spec.createPrivateWsClient(slot)
       }
       slot.orderCallback = callback
       slot.privateWsClient.connect(
@@ -578,6 +582,11 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
     return credentials as TCredentials
   }
 
+  function letGo(slot: CexSlot<TCredentials>): void {
+    slot.privateWsClient?.destroy()
+    spec.release?.(slot)
+  }
+
   function buildSlot(
     id: string,
     credentials: TCredentials,
@@ -606,6 +615,7 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
       const id = first.done ? '__default__' : first.value.id
       const credentials = buildCredentials(config)
       if (credentials) {
+        if (!first.done) letGo(first.value)
         slots.set(id, buildSlot(id, credentials, config))
       }
       return
@@ -615,7 +625,7 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
     if (!credentials) return
 
     const existing = slots.get(credentialId)
-    if (existing) existing.privateWsClient?.destroy()
+    if (existing) letGo(existing)
 
     slots.set(credentialId, buildSlot(credentialId, credentials, config))
   }
@@ -623,9 +633,7 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
   async function destroy(): Promise<void> {
     wsClient?.destroy()
     wsClient = null
-    for (const slot of slots.values()) {
-      slot.privateWsClient?.destroy()
-    }
+    for (const slot of slots.values()) letGo(slot)
     slots.clear()
   }
 

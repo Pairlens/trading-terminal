@@ -3856,6 +3856,10 @@
         "title": "Konektor Market Kraken Futures",
         "description": "Futures perpetual di Kraken Futures: posisi long dan short dengan leverage, diselesaikan dalam USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Konektor Market Hyperliquid",
+        "description": "Futures perpetual di Hyperliquid: posisi long dan short dengan leverage, diselesaikan dalam USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Futures",
         "description": "Permukaan perpetual futures: posisi terbuka, scanner funding dan basis, panel likuidasi dan margin"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "Brankas Anda terkunci",
     "sealedBody": "Akun Anda masih di sini. Buka kuncinya untuk melihat dan memakainya.",
     "unreadableTitle": "Akun Anda tidak bisa dibaca",
-    "unreadableBody": "Tidak ada yang hilang. Coba lagi, atau mulai ulang Pairlens."
+    "unreadableBody": "Tidak ada yang hilang. Coba lagi, atau mulai ulang Pairlens.",
+    "walletAddress": "Alamat wallet",
+    "apiWalletKey": "Kunci privat sebuah API wallet",
+    "fieldHex": "{{field}}: 0x lalu {{digits}} huruf dan angka",
+    "apiWalletHelp": "Masukkan alamat tempat uang Anda berada dan kunci API wallet yang Anda buat di {{venue}}. API wallet bisa trading, tidak pernah bisa menarik dana, dan berakhir paling lama setelah {{days}} hari.",
+    "apiWalletPaper": "Order paper dikirim ke jaringan uji {{venue}}, yang memerlukan alamat dan API wallet tersendiri.",
+    "apiWalletLink": "Buat API wallet"
   },
   "workspaceStore": {
     "searchPlaceholder": "Cari ruang kerja…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "{{pane}} ditambahkan",
     "boardOpened": "{{board}} dibuka",
     "boardChanged": "Papan diubah",
-    "boardsReplaced": "Papan dari akunmu menggantikan papan di perangkat ini"
+    "boardsReplaced": "Papan dari akunmu menggantikan papan di perangkat ini",
+    "exitsMissing": {
+      "title": "Order Anda sudah masuk, tanpa stop loss atau take profit-nya",
+      "detail": "{{venue}} menerima order {{pair}} dan menolak yang seharusnya menyertainya: {{reason}}. Jika Anda menginginkannya, pasang sendiri."
+    }
   },
   "aiSwitch": {
     "title": "Siapa yang menjawab",

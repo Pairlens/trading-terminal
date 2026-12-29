@@ -3856,6 +3856,10 @@
         "title": "Kraken Futures マーケットコネクタ",
         "description": "Kraken Futures の無期限先物。レバレッジをかけたロング・ショート建玉、決済通貨は USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Hyperliquid マーケットコネクタ",
+        "description": "Hyperliquid の無期限先物。レバレッジをかけたロング・ショート建玉、決済通貨は USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens 先物",
         "description": "無期限先物の機能：保有ポジション、ファンディング・ベーシススキャナー、清算・証拠金ペイン"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "保管庫はロックされています",
     "sealedBody": "アカウントはそのまま残っています。ロックを解除すると表示・利用できます。",
     "unreadableTitle": "アカウントを読み込めませんでした",
-    "unreadableBody": "何も失われていません。もう一度試すか、Pairlensを再起動してください。"
+    "unreadableBody": "何も失われていません。もう一度試すか、Pairlensを再起動してください。",
+    "walletAddress": "ウォレットアドレス",
+    "apiWalletKey": "APIウォレットの秘密鍵",
+    "fieldHex": "{{field}}：0xに続けて{{digits}}文字の英数字",
+    "apiWalletHelp": "資金があるアドレスと、{{venue}}で作成したAPIウォレットの秘密鍵を入力してください。APIウォレットは取引だけができ、出金はできません。有効期間は最長{{days}}日です。",
+    "apiWalletPaper": "ペーパー注文は{{venue}}のテストネットワークに送られます。専用のアドレスとAPIウォレットが必要です。",
+    "apiWalletLink": "APIウォレットを作成"
   },
   "workspaceStore": {
     "searchPlaceholder": "ワークスペースを検索…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "{{pane}} を追加しました",
     "boardOpened": "{{board}}を開きました",
     "boardChanged": "ボードを変更しました",
-    "boardsReplaced": "この端末のボードをアカウントのものに置き換えました"
+    "boardsReplaced": "この端末のボードをアカウントのものに置き換えました",
+    "exitsMissing": {
+      "title": "注文は通りましたが、損切りまたは利確が付いていません",
+      "detail": "{{venue}}は{{pair}}の注文を受け付けましたが、一緒に出すはずの注文は拒否しました：{{reason}}。必要な場合はご自身で出してください。"
+    }
   },
   "aiSwitch": {
     "title": "回答する AI",

@@ -96,7 +96,7 @@ export const GOCHARTING: Comparison = {
         lines: [
           {
             about: 'Crypto exchanges to trade on',
-            us: '14 for spot and 5 for futures',
+            us: '14 for spot and 6 for futures',
             them: 'Bybit, and three forex brokers that have crypto',
             better: 'us',
           },
@@ -305,7 +305,7 @@ export const GOCHARTING: Comparison = {
     {
       question: 'Can I trade crypto from GoCharting?',
       answer:
-        'Yes, on Bybit. The brokers Exness, Pepperstone and XChief offer some crypto too. GoCharting also shows data from Binance and Coinbase. In Pairlens you trade on 14 spot and 5 futures exchanges, and on-chain from your own wallet.',
+        'Yes, on Bybit. The brokers Exness, Pepperstone and XChief offer some crypto too. GoCharting also shows data from Binance and Coinbase. In Pairlens you trade on 14 spot and 6 futures exchanges, and on-chain from your own wallet.',
     },
     {
       question: 'What does GoCharting cost?',

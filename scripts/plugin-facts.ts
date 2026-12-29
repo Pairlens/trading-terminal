@@ -65,6 +65,7 @@ function codeOf(id: string): string {
     `${plugins}/ccxt-connector/venues/${venue}.ts`,
     `${plugins}/ccxt-futures-connector/venues/${venue}.ts`,
     `${plugins}/prediction-connector/venues/${venue}.ts`,
+    `${plugins}/exchange-connector/${venue}.ts`,
     `${plugins}/${id}`,
     `${plugins}/themes/${id}`,
     ...(/-dex-connector$/.test(id) ? [`${plugins}/evm-dex-connector`] : []),
@@ -137,10 +138,14 @@ function factsOf(manifest: PluginManifest): Facts {
     version,
     code: codeOf(id),
     can: capabilities.map((it) => it.id),
-    ...(adapter && {
-      timeframes: [...adapter.supportedTimeframes],
+    // Those on our own exchange library say it in the manifest alone.
+    ...((adapter || metadata['timeframes']) && {
+      timeframes: [
+        ...(adapter?.supportedTimeframes ??
+          (metadata['timeframes'] as MarketAdapterInfo['supportedTimeframes'])),
+      ],
       stops:
-        adapter.triggerOrders === true || metadata['triggerOrders'] === true,
+        adapter?.triggerOrders === true || metadata['triggerOrders'] === true,
     }),
     ...(metadata['maxLeverage'] !== undefined && {
       leverage: metadata['maxLeverage'] as number,
@@ -205,6 +210,18 @@ async function countPairs(): Promise<Pairs> {
       }),
     ),
   )
+  // Hyperliquid is not on the list, so it is asked itself.
+  const asked = await fetch('https://api.hyperliquid.xyz/info', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'meta' }),
+  })
+  if (!asked.ok) throw new Error(`Hyperliquid says ${asked.status}`)
+  const { universe } = (await asked.json()) as {
+    universe: Array<{ isDelisted?: boolean }>
+  }
+  const open = universe.filter(({ isDelisted }) => !isDelisted).length
+  venues.hyperliquid = { pairs: open, coins: open, quotes: { USDC: open } }
   return {
     day: new Date(builtAt).toISOString().slice(0, 10),
     venues: Object.fromEntries(

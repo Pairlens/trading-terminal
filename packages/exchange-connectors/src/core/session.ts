@@ -280,6 +280,11 @@ export class SocketSession {
     return this.ready
   }
 
+  /** When the last frame came in, on this connection or the one before. */
+  get heardAt(): number {
+    return this.lastInboundAt
+  }
+
   /**
    * The venue answered our keepalive. Closes the round trip opened by the last
    * ping and reports it through `onLatencySample`.

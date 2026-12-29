@@ -57,6 +57,7 @@ export function venueAccess(market: string, country: string): VenueAccess {
       return isMexcBlocked(code) ? REFUSED : OPEN
     case 'upbit':
       return hosted(resolveUpbitHost(code), resolveUpbitHost(''))
+    case 'hyperliquid':
     case 'polymarket':
       return us ? { kind: 'look' } : OPEN
     default:

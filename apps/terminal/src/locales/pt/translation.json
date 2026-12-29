@@ -3856,6 +3856,10 @@
         "title": "Kraken Futures Conector de Mercado",
         "description": "Futuros perpétuos na Kraken Futures: posições longas e curtas com alavancagem, liquidadas em USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Hyperliquid Conector de Mercado",
+        "description": "Futuros perpétuos na Hyperliquid: posições longas e curtas com alavancagem, liquidadas em USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Futuros",
         "description": "Funcionalidades de futuros perpétuos: posições abertas, scanners de financiamento e base, painéis de liquidação e margem"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "Seu cofre está bloqueado",
     "sealedBody": "Suas contas continuam aqui. Desbloqueie para vê-las e usá-las.",
     "unreadableTitle": "Não foi possível ler suas contas",
-    "unreadableBody": "Nada se perdeu. Tente de novo ou reinicie o Pairlens."
+    "unreadableBody": "Nada se perdeu. Tente de novo ou reinicie o Pairlens.",
+    "walletAddress": "Endereço da carteira",
+    "apiWalletKey": "Chave privada de uma API wallet",
+    "fieldHex": "{{field}}: 0x e depois {{digits}} letras e números",
+    "apiWalletHelp": "Informe o endereço onde está seu dinheiro e a chave de uma API wallet que você cria na {{venue}}. Uma API wallet pode operar, nunca sacar, e expira em no máximo {{days}} dias.",
+    "apiWalletPaper": "As ordens paper vão para a rede de testes da {{venue}}, que precisa de endereço e API wallet próprios.",
+    "apiWalletLink": "Criar uma API wallet"
   },
   "workspaceStore": {
     "searchPlaceholder": "Pesquisar workspaces…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "Painel adicionado: {{pane}}",
     "boardOpened": "{{board}} aberto",
     "boardChanged": "O painel mudou",
-    "boardsReplaced": "Os painéis da sua conta substituíram os deste dispositivo"
+    "boardsReplaced": "Os painéis da sua conta substituíram os deste dispositivo",
+    "exitsMissing": {
+      "title": "Sua ordem entrou, mas sem o stop loss ou o take profit",
+      "detail": "A {{venue}} aceitou a ordem de {{pair}} e recusou o que ia junto com ela: {{reason}}. Se quiser, envie você mesmo."
+    }
   },
   "aiSwitch": {
     "title": "Quem responde",

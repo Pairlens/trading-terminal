@@ -897,12 +897,16 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           })
         },
         onCaughtUp: readBalances,
-        tell: (news) =>
-          tellAccountNews(news, {
-            market: venueMarket,
-            venue: venueNameOf(pluginManager.getActivePlugins(), venueMarket),
-            scope: balanceScope,
-          }),
+        tell: (news, why) =>
+          tellAccountNews(
+            news,
+            {
+              market: venueMarket,
+              venue: venueNameOf(pluginManager.getActivePlugins(), venueMarket),
+              scope: balanceScope,
+            },
+            why,
+          ),
         // The futures side of a spot key: there the positions panel names the
         // account.
         mayBeClosed: venueMarket !== cred.market,

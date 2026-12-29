@@ -81,6 +81,7 @@ import { useTradeElsewhere } from '@/hooks/use-trade-elsewhere'
 import { track } from '@/lib/analytics-events'
 import { haptic } from '@/lib/haptics'
 import { binarySideOf } from '@/lib/predictions/event-labels'
+import { contractDecimals } from '@/lib/risk/position-size'
 import { fitTitle } from '@/lib/fit-title'
 import { splitPairAssets } from '@/lib/pairs'
 import { tokenTicker } from '@/lib/dex/token-label'
@@ -1534,8 +1535,13 @@ export default memo(function MobileTradePanel() {
     <TradeRiskStop
       {...riskInput}
       amount={sizeNumber}
-      // Venues count contracts whole; money and coins divide.
-      decimals={isPerp ? 0 : isPrediction || sizeCcy === 'quote' ? 2 : 6}
+      decimals={
+        isPerp
+          ? contractDecimals(contractSizeKnown ? contractSize : null)
+          : isPrediction || sizeCcy === 'quote'
+            ? 2
+            : 6
+      }
       onLower={setAmount}
       onSettings={openRiskSettings}
       unit={

@@ -3,6 +3,7 @@
 /** What stands between an order and the exchange, whoever placed it. */
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 
+import type { OrderResult } from '@pairlens/market-engine/types'
 import type { TerminalOrder } from '../terminal-order'
 import { installBrowserGlobals } from '@/lib/security/vault/__tests__/test-globals'
 
@@ -14,6 +15,7 @@ const { LEGAL_ACK_KEY, LEGAL_VERSION } = await import('@/lib/onboarding-state')
 const { balanceScopeFor, setCredentialAliases } =
   await import('@/lib/venues/credential-alias')
 const { clearBalances, upsertBalance } = await import('@/stores/balances-store')
+const { hush, useMessagesStore } = await import('@/lib/messages')
 const { useRiskConfigStore } = await import('@/stores/risk-config-store')
 const { __resetVaultSessionForTests: forgetTheVault } =
   await import('@/lib/security/vault/vault-session')
@@ -23,12 +25,13 @@ const pair = 'BTC-USDT-USDT'
 const PRICE = 60_000
 
 let sent: Array<Record<string, unknown>> = []
+let answer: OrderResult = { success: true, orderId: '1' }
 let lossesCounted = Promise.resolve()
 const place = createGuardedOrder(
   {
     execute: async (_, params) => {
       sent.push(params)
-      return { success: true, orderId: '1' }
+      return answer
     },
   },
   () =>
@@ -56,6 +59,7 @@ const risk = useRiskConfigStore.getState()
 
 beforeEach(() => {
   sent = []
+  answer = { success: true, orderId: '1' }
   lossesCounted = Promise.resolve()
   localStorage.setItem(COUNTRY_KEY, 'ES')
   localStorage.setItem(
@@ -94,6 +98,17 @@ describe('before "Before you trade" is done', () => {
 test('a locked terminal sends nothing', async () => {
   useRiskConfigStore.getState().lock()
   await refused(order())
+})
+
+test('an order that went in without its stop loss says so, and stays', async () => {
+  const waiting = () =>
+    useMessagesStore.getState().messages.filter((m) => !m.leaving)
+  await place(order())
+  expect(waiting()).toEqual([])
+  answer = { ...answer, without: 'Invalid TP/SL price.' }
+  await place(order())
+  expect(waiting()).toMatchObject([{ look: 'need', stays: true }])
+  hush()
 })
 
 describe('while a loss is still being measured', () => {

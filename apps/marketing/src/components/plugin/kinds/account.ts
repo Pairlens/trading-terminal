@@ -56,6 +56,32 @@ export function oneKey({
   }
 }
 
+/** Hyperliquid has no API keys. An address of its own trades for the account. */
+export const apiWallet = ({
+  name,
+  photo,
+  guide,
+}: Pick<Parameters<typeof oneKey>[0], 'name' | 'photo' | 'guide'>): Steps => ({
+  question: 'How do I connect my account?',
+  answer: 'Add an API wallet.',
+  steps: [
+    {
+      title: `Make an API wallet on ${name}`,
+      text: `Open the API page there, give it a name and approve it with your wallet. ${name} shows you its private key once. It can trade for you and cannot withdraw.`,
+    },
+    {
+      title: 'Paste it in Accounts',
+      text: 'Fill in the address of your account and the private key of the API wallet. Choose a live or practice account and give it a name.',
+    },
+    {
+      title: 'Trade from the chart',
+      text: `Your balance loads and the order ticket opens. Remove the API wallet whenever you like, here or on ${name}.`,
+    },
+  ],
+  photo,
+  guide,
+})
+
 export const onlyThem = (
   name: string,
   on: Promises['on'],

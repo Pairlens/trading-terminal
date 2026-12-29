@@ -1,0 +1,259 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: MIT
+/** One order out of the pieces an exchange tells it in. */
+import { afterEach, describe, expect, it } from 'bun:test'
+import { OrderKeeper } from '../core/order-keeper'
+import { market, until, wait } from './pretend'
+import type { Fill, OrderNews, OrderOut } from '../format'
+import type { AccountOrder } from '../types'
+
+const A = market('A')
+
+const news = (more: Partial<OrderNews> = {}): OrderNews => ({
+  id: '1',
+  marketId: 'AUSD',
+  side: 'buy',
+  type: 'limit',
+  price: '10',
+  size: '2',
+  filled: '0',
+  state: 'open',
+  createdAt: 100,
+  updatedAt: 100,
+  ...more,
+})
+/** The way a message says it, without what kind of order it is. */
+const short = (more: Partial<OrderNews> = {}): OrderNews => {
+  const { type: _, ...rest } = news(more)
+  return rest
+}
+const fill = (id: string, more: Partial<Fill> = {}): Fill => ({
+  id,
+  orderId: '1',
+  ownId: null,
+  marketId: 'AUSD',
+  side: 'buy',
+  price: '10',
+  size: '1',
+  fee: { amount: '0.01', currency: 'USD' },
+  ts: 200,
+  ...more,
+})
+const out = (more: Partial<OrderOut> = {}): OrderOut => ({
+  id: 'own-1',
+  market: A,
+  side: 'buy',
+  type: 'market',
+  size: '2',
+  isMoney: false,
+  price: '10.5',
+  postOnly: false,
+  reduceOnly: false,
+  trigger: null,
+  exits: [],
+  ...more,
+})
+
+let keeper: OrderKeeper | null = null
+afterEach(() => keeper?.stop())
+
+function start(there: { orders?: Array<OrderNews>; fills?: Array<Fill> } = {}) {
+  const heard: Array<AccountOrder> = []
+  const lookedUp: Array<string> = []
+  let fillsAsked = 0
+  const made = new OrderKeeper({
+    market: (id) => (id === 'AUSD' ? A : null),
+    order: async (_, id) => {
+      lookedUp.push(id)
+      return there.orders?.find((each) => each.id === id) ?? null
+    },
+    fills: async () => {
+      fillsAsked++
+      return there.fills ?? []
+    },
+    say: (order) => heard.push(order),
+  })
+  keeper = made
+  const states = () => heard.map(({ state, filled }) => `${state} ${filled}`)
+  return { keeper: made, heard, lookedUp, states, asked: () => fillsAsked }
+}
+
+describe('an order', () => {
+  it('is told once for each thing that happens to it', () => {
+    const { keeper: at, states, heard } = start()
+    at.takeOrders([news()])
+    at.takeOrders([news({ updatedAt: 105 })])
+    at.takeFills([fill('a')])
+    at.takeFills([fill('a')])
+    at.takeOrders([news({ state: 'cancelled', filled: '1' })])
+    expect(states()).toEqual(['open 0', 'open 1', 'cancelled 1'])
+    expect(heard[2].averagePrice).toBe('10')
+  })
+
+  it('is filled when its trades add up, whichever word comes first', () => {
+    const { keeper: at, heard, states } = start()
+    at.takeOrders([news()])
+    at.takeFills([fill('a', { price: '9' }), fill('b', { price: '10' })])
+    at.takeOrders([news({ state: 'filled', filled: '2', updatedAt: 210 })])
+    expect(states()).toEqual(['open 0', 'filled 2'])
+    expect(heard[1]).toMatchObject({
+      averagePrice: '9.5',
+      fee: { amount: '0.02', currency: 'USD' },
+    })
+  })
+
+  it('is not told as filled before its price is known', () => {
+    const { keeper: at, states } = start()
+    at.takeOrders([news({ state: 'filled', filled: '2' })])
+    at.takeFills([fill('a')])
+    expect(states()).toEqual([])
+    at.takeFills([fill('b')])
+    expect(states()).toEqual(['filled 2'])
+  })
+
+  it('gets its trades by request when they do not come', async () => {
+    const old = [fill('a'), fill('b'), fill('c', { orderId: '2' })]
+    const { keeper: at, heard, asked } = start({ fills: old })
+    at.takeOrders([news({ state: 'filled', filled: '2' })])
+    await until(() => heard.length > 0, 3000)
+    expect(asked()).toBe(1)
+    expect(heard[0]).toMatchObject({ state: 'filled', averagePrice: '10' })
+  })
+
+  it('stays over when an older word comes late', () => {
+    const { keeper: at, states } = start()
+    at.takeOrders([news({ state: 'cancelled' }), news()])
+    expect(states()).toEqual(['cancelled 0'])
+  })
+
+  it('that never waited may be over with a part of it', () => {
+    const { keeper: at, states } = start()
+    at.takeFills([fill('a', { ownId: 'own-1' })])
+    at.takeOrders([news({ type: 'market', state: 'cancelled', filled: '1' })])
+    expect(states()).toEqual(['cancelled 1'])
+  })
+})
+
+describe('an order of ours', () => {
+  it('is known by our id, also when its trade is the first word', () => {
+    const { keeper: at, heard, lookedUp } = start()
+    at.sending(out({ trigger: { kind: 'stop', price: '9' }, reduceOnly: true }))
+    at.takeFills([fill('a', { ownId: 'own-1' }), fill('b', { ownId: 'own-1' })])
+    expect(lookedUp).toEqual([])
+    expect(heard).toHaveLength(1)
+    expect(heard[0]).toMatchObject({
+      id: '1',
+      ownId: 'own-1',
+      type: 'market',
+      // The worst price somebody would take is not what it was placed at.
+      price: null,
+      trigger: { kind: 'stop', price: '9' },
+      reduceOnly: true,
+      state: 'filled',
+    })
+  })
+
+  it('keeps its trigger after it went off', () => {
+    const { keeper: at, heard } = start()
+    at.takeOrders([news({ trigger: { kind: 'target', price: '12' } })])
+    at.takeOrders([news({ trigger: null, createdAt: 300, updatedAt: 300 })])
+    at.takeOrders([news({ trigger: null, state: 'cancelled' })])
+    expect(heard.at(-1)).toMatchObject({
+      trigger: { kind: 'target', price: '12' },
+      createdAt: 100,
+      updatedAt: 300,
+    })
+  })
+})
+
+describe('an order placed somewhere else', () => {
+  it('is looked up before it is told', async () => {
+    const {
+      keeper: at,
+      heard,
+      lookedUp,
+    } = start({
+      orders: [news({ trigger: { kind: 'stop', price: '9' } })],
+    })
+    at.takeOrders([short()])
+    expect(heard).toEqual([])
+    await until(() => heard.length > 0)
+    expect(lookedUp).toEqual(['1'])
+    expect(heard[0].trigger).toEqual({ kind: 'stop', price: '9' })
+  })
+
+  it('is told all the same when the exchange does not know it', async () => {
+    const { keeper: at, heard, lookedUp } = start()
+    at.takeOrders([short()])
+    await until(() => heard.length > 0, 3000)
+    expect(lookedUp).toEqual(['1', '1', '1'])
+    expect(heard[0].type).toBe('limit')
+  })
+
+  it('on a market that is not in the list is left out', async () => {
+    const { keeper: at, heard, lookedUp } = start()
+    at.takeOrders([short({ marketId: 'other' })])
+    at.takeFills([fill('a', { marketId: 'other' })])
+    await wait(20)
+    expect([heard, lookedUp]).toEqual([[], []])
+  })
+})
+
+describe('the list of open orders', () => {
+  it('is no news the first time, and tells what is new after that', () => {
+    const { keeper: at, heard } = start()
+    at.takeList([news()])
+    at.takeList([news(), news({ id: '2' })])
+    expect(heard.map(({ id }) => id)).toEqual(['2'])
+  })
+
+  it('misses an order twice before it is asked about', async () => {
+    const {
+      keeper: at,
+      lookedUp,
+      states,
+    } = start({
+      orders: [news({ state: 'cancelled' })],
+    })
+    at.takeList([news()])
+    at.takeList([])
+    await wait(10)
+    expect(lookedUp).toEqual([])
+    at.takeList([])
+    await until(() => states().length > 0)
+    expect(states()).toEqual(['cancelled 0'])
+  })
+
+  it('is believed at once after a time without a connection', async () => {
+    const { keeper: at, states } = start({
+      orders: [news({ state: 'filled', filled: '2' })],
+    })
+    at.takeList([news()])
+    at.back()
+    at.takeFills([fill('a'), fill('b')], true)
+    at.takeList([])
+    await until(() => states().length > 0)
+    expect(states()).toEqual(['filled 2'])
+  })
+
+  it('finds an order of ours whose first word was lost', async () => {
+    const { keeper: at, heard } = start({
+      orders: [news({ state: 'cancelled' })],
+    })
+    at.takeList([])
+    at.sending(out())
+    at.sent('1', out())
+    at.back()
+    at.takeList([])
+    await until(() => heard.length > 0)
+    expect(heard[0]).toMatchObject({ id: '1', state: 'cancelled' })
+  })
+
+  it('does not take back a trade it is too old to know of', () => {
+    const { keeper: at, states } = start()
+    at.takeOrders([news()])
+    at.takeFills([fill('a')])
+    at.takeList([news()])
+    expect(states()).toEqual(['open 0', 'open 1'])
+  })
+})

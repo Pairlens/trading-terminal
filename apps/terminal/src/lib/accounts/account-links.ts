@@ -44,6 +44,8 @@ export function tradeRefFor(
       return null
     case 'kraken-futures':
       return { cls: 'perp', market: account.venue, id: 'BTC-USD-USD' }
+    case 'hyperliquid':
+      return { cls: 'perp', market: account.venue, id: 'BTC-USDC-USDC' }
     case 'bitvavo':
       return { cls: 'spot', market: account.venue, id: 'BTC-EUR' }
     default:

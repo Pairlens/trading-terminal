@@ -29,6 +29,11 @@ export type RequestLimiter = {
    * takes out of the capacity, 1 when left out.
    */
   acquire: (weight?: number) => Promise<void>
+  /**
+   * Counts one that goes out no matter what, such as an order. Whoever waits
+   * then waits for it too.
+   */
+  spend: (weight?: number) => void
   /** Hold every caller back until `Date.now() + ms`. Extends, never shortens. */
   cooldown: (ms: number) => void
   /** Callers currently waiting for a slot. Test/diagnostic seam. */
@@ -113,6 +118,10 @@ export function createRequestLimiter(
       return admitted.finally(() => {
         waiting -= 1
       })
+    },
+    spend(weight = 1) {
+      issued.push({ at: now(), weight })
+      spent += weight
     },
     cooldown(ms) {
       const until = now() + Math.max(ms, 0)

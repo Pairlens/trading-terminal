@@ -14,9 +14,9 @@ import { describe, expect, it } from 'bun:test'
 import {
   CcxtFundingProvider,
   changeOverSeries,
-  parseFundingRequest,
   parseIntervalHours,
 } from '../funding'
+import { parseFundingRequest } from '../funding-request'
 import { okxFuturesCcxtVenue } from '../venues/okx-futures'
 import type {
   BulkTickersResponse,

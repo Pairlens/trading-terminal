@@ -3856,6 +3856,10 @@
         "title": "Kraken Futures Markt-Connector",
         "description": "Unbefristete Futures auf Kraken Futures: gehebelte Long- und Short-Positionen, abgerechnet in USD"
       },
+      "hyperliquid-market-connector": {
+        "title": "Hyperliquid Markt-Connector",
+        "description": "Unbefristete Futures auf Hyperliquid: gehebelte Long- und Short-Positionen, abgerechnet in USDC"
+      },
       "pairlens-cex-futures": {
         "title": "Pairlens Futures",
         "description": "Perpetual-Futures-Oberflächen: offene Positionen, Funding- und Basis-Scanner, Liquidations- und Margin-Panels"
@@ -4708,7 +4712,13 @@
     "sealedTitle": "Dein Tresor ist gesperrt",
     "sealedBody": "Deine Konten sind noch da. Entsperre, um sie zu sehen und zu nutzen.",
     "unreadableTitle": "Deine Konten konnten nicht gelesen werden",
-    "unreadableBody": "Es ist nichts verloren gegangen. Versuch es noch einmal oder starte Pairlens neu."
+    "unreadableBody": "Es ist nichts verloren gegangen. Versuch es noch einmal oder starte Pairlens neu.",
+    "walletAddress": "Wallet-Adresse",
+    "apiWalletKey": "Privater Schlüssel einer API-Wallet",
+    "fieldHex": "{{field}}: 0x und danach {{digits}} Buchstaben und Ziffern",
+    "apiWalletHelp": "Gib die Adresse ein, auf der dein Geld liegt, und den Schlüssel einer API-Wallet, die du auf {{venue}} erstellst. Eine API-Wallet kann handeln, aber nie auszahlen, und läuft nach höchstens {{days}} Tagen ab.",
+    "apiWalletPaper": "Paper-Orders gehen an das Testnetz von {{venue}}. Es braucht eine eigene Adresse und eine eigene API-Wallet.",
+    "apiWalletLink": "API-Wallet erstellen"
   },
   "workspaceStore": {
     "searchPlaceholder": "Workspaces suchen…",
@@ -8647,7 +8657,11 @@
     "paneAdded": "{{pane}} hinzugefügt",
     "boardOpened": "{{board}} geöffnet",
     "boardChanged": "Board geändert",
-    "boardsReplaced": "Boards aus deinem Konto haben die auf diesem Gerät ersetzt"
+    "boardsReplaced": "Boards aus deinem Konto haben die auf diesem Gerät ersetzt",
+    "exitsMissing": {
+      "title": "Deine Order ist drin, aber ohne Stop-Loss oder Take-Profit",
+      "detail": "{{venue}} hat die {{pair}}-Order angenommen und abgelehnt, was mitgehen sollte: {{reason}}. Wenn du es willst, platziere es selbst."
+    }
   },
   "aiSwitch": {
     "title": "Wer antwortet",

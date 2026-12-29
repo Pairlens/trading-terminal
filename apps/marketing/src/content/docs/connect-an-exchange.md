@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 1
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 29 DEC 2026
 readTime: 6 min read
 ---
 
@@ -26,7 +26,9 @@ Pairlens uses your key to sign requests to that one exchange, and nothing else.
 ## Four kinds of account
 
 **Crypto exchange.** A centralized venue like Binance, OKX or Kraken, connected
-with an API key. Your funds stay on the exchange. Fourteen ship in the box.
+with an API key. Your funds stay on the exchange. Fourteen ship in the box, and
+Hyperliquid next to them, which takes [an API wallet](/docs/cex-futures#hyperliquid)
+in place of a key.
 
 **Crypto wallet.** A private key you import so Pairlens can swap directly
 on-chain. Covers Solana and five other chains. This is a different security
