@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { tool } from 'ai'
 import { z } from 'zod'
+import { useLookingAtStore } from '../../stores/looking-at-store'
 import { useTradeConsentStore } from '../../stores/trade-consent-store'
 import { tradesFromWallet } from './order-account'
 import { AUTO_APPROVAL_PAUSED } from './outside-text'
@@ -25,6 +26,26 @@ import type { CopilotToolDeps } from './tool-deps'
 // ---------------------------------------------------------------------------
 
 export const TRADING_TOOL_NAMES = ['place_order', 'cancel_order'] as const
+
+/**
+ * With several charts on a board, the one in use is the one the pointer was on
+ * last. That is good enough for a drawing and not for an order: what is bought
+ * may not depend on where somebody clicked while the model was writing.
+ */
+function severalOpen({
+  pair,
+  market,
+}: {
+  pair?: string
+  market?: string
+}): string | null {
+  const charts = useLookingAtStore.getState().charts.map(({ chart }) => chart)
+  const many = (key: 'pair' | 'market') =>
+    new Set(charts.map((chart) => chart[key].toLowerCase())).size > 1
+  if ((pair || !many('pair')) && (market || !many('market'))) return null
+  const open = charts.map((chart) => `${chart.pair} on ${chart.market}`)
+  return `Several charts are open (${open.join('; ')}), so the order has to say which market it is for. Give both pair and market.`
+}
 
 export function buildTradingTools(deps: CopilotToolDeps) {
   return {
@@ -57,6 +78,8 @@ export function buildTradingTools(deps: CopilotToolDeps) {
           ),
       }),
       execute: async (args) => {
+        const several = severalOpen(args)
+        if (several) return { status: 'invalid', error: several }
         const target = resolveTarget(deps, {
           market: args.market,
           pair: args.pair,
@@ -131,6 +154,8 @@ export function buildTradingTools(deps: CopilotToolDeps) {
         market: z.string().optional(),
       }),
       execute: async (args) => {
+        const several = severalOpen(args)
+        if (several) return { status: 'invalid', error: several }
         const target = resolveTarget(deps, {
           market: args.market,
           pair: args.pair,

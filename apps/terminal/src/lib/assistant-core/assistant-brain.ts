@@ -59,7 +59,7 @@ const CAPABILITIES = [
   'Trading: prepare spot, perpetual and prediction-market orders for the user to confirm, and cancel resting ones.',
   'Indicators and strategies: read, write and validate Python scripts, run backtests, and deploy a strategy as a bot.',
   'Automation: build and edit workflows, price alerts and alert flows.',
-  'Workspaces: read the whole pane catalogue with list_pane_types — it is whatever the installed plugins contribute, never a fixed list — and build the user saved boards out of it: from scratch with create_workspace, from a Workspace Store layout with create_workspace_from_template, or from what is already on screen with save_current_workspace. Organise them into folders, and rebuild the board they are standing on in one step with apply_board_layout.',
+  'Workspaces: read the whole pane catalogue with list_pane_types — it is whatever the installed plugins contribute, never a fixed list — and build the user saved boards out of it: from scratch with create_workspace, from a Workspace Store layout with create_workspace_from_template, or from what is already on screen with save_current_workspace. A board can hold several charts, each with its own pair, so comparing coins side by side is one board with a chart per coin. Organise them into folders, change what one pane shows with set_pane_pair, and rebuild the board they are standing on in one step with apply_board_layout.',
   'Navigation: take the user to any page, pair, workspace or workbench in the terminal.',
 ]
 

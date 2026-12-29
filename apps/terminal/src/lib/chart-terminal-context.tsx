@@ -158,6 +158,8 @@ type ChartTerminalProviderProps = {
    */
   instrumentClass?: InstrumentClass
   onMarketChange?: (market: string) => void
+  /** Whoever decides the timeframe hears of a change instead of the chart. */
+  onTimeframeChange?: (timeframe: string) => void
   children: ReactNode
 }
 
@@ -170,6 +172,7 @@ export function ChartTerminalProvider({
   marketOverride,
   instrumentClass,
   onMarketChange,
+  onTimeframeChange,
   children,
 }: ChartTerminalProviderProps) {
   const state = useChartTerminalState(pairKey, {
@@ -180,6 +183,7 @@ export function ChartTerminalProvider({
     marketOverride,
     instrumentClass,
     onMarketChange,
+    onTimeframeChange,
   })
   useLearnTokenName(state.market, pairKey)
 

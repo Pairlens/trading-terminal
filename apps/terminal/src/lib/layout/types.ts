@@ -23,7 +23,7 @@ export type PaneDefinition = {
   descriptionKey?: string // i18n translation key for pane description
   category?: PaneCategory
   minHeight?: number // px
-  singleton?: boolean // only one instance allowed
+  singleton?: boolean // one per board, see `isOnePerBoard` for where that holds
   compact?: boolean // skip pane header when solo in a cell
   fitContent?: boolean // size to content height instead of filling available space
   requires?: Array<string> // 'workspace:*' for context, CapabilityId for data
@@ -98,8 +98,16 @@ export type LayoutAction =
       paneType: PaneType
       targetCellId: string
       overrides?: Record<string, unknown>
+      /** Its name, chosen by whoever has to find it afterwards. */
+      paneId?: string
     }
-  | { type: 'ADD_PANE_NEW_COLUMN'; paneType: PaneType; columnIndex: number }
+  | {
+      type: 'ADD_PANE_NEW_COLUMN'
+      paneType: PaneType
+      columnIndex: number
+      overrides?: Record<string, unknown>
+      paneId?: string
+    }
   | { type: 'REMOVE_PANE'; paneId: string }
   | {
       // Undo of a close. `before` is the board as it was with the pane on it.

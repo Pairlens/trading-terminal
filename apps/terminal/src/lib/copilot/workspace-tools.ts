@@ -206,7 +206,7 @@ export function buildWorkspaceTools(deps: CopilotToolDeps) {
     }),
     switch_pair: tool({
       description:
-        'Open a different trading pair in the active chart, e.g. "show me ETH-USDT".',
+        'Open a different trading pair on its own chart page, e.g. "show me ETH-USDT". To change what one chart of a board shows and stay on that board, use set_pane_pair.',
       inputSchema: z.object({
         pair: z.string().describe('Pair to open, e.g. ETH-USDT'),
         market: z.string().optional(),

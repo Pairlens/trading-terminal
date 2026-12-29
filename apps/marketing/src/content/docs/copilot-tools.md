@@ -5,7 +5,7 @@ group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 15 min read
 ---
 
@@ -434,14 +434,25 @@ every one of them the moment you navigate away:
 
 | Tool                     | What it does                                       |
 | ------------------------ | -------------------------------------------------- |
-| `list_workspace_panes`   | The panes on this board, and their ids             |
+| `list_workspace_panes`   | The panes on this board, their ids and their pairs |
 | `add_pane`               | Add one pane, in a new column on the right         |
+| `set_pane_pair`          | Give one pane a pair or a timeframe of its own     |
 | `remove_pane`            | Take one pane off the board                        |
 | `apply_board_layout`     | Rebuild the whole board in one call                |
 | `save_current_workspace` | Save what you assembled as a workspace of your own |
 
 "Put a depth chart and a tape next to this" is executed by the board that owns
 the layout rather than by a global tool that would have to find one.
+
+`add_pane` and `apply_board_layout` take a pair, an exchange and a timeframe for
+each pane, so four charts of four coins is one call. A coin is enough: "PEPE"
+becomes the pair an exchange you can use lists. A pane without a pair follows
+the board.
+
+With two or more charts on the board there is one more, `use_chart`. The chart
+tools draw on the chart in use, which is the one you pointed at last, and this
+one moves them to another. An order never goes by the chart in use: with several
+markets open, the assistant has to name the pair and the exchange.
 
 A published action can also require approval, in which case the call parks and
 the chat renders a card, the same mechanism the order proposals use.
@@ -478,7 +489,9 @@ have to be standing on.
 assistant, which is why a pane a plugin you installed this morning contributes
 is offered the same afternoon. It also reports what each pane needs, so panes
 that follow a pair or an account are bound to the new workspace's `$pair` and
-`$wallet` variables automatically, seeded with whatever you had on screen.
+`$wallet` variables automatically. `$pair` starts on the first pair the layout
+names, or on what you had on screen when it names none. Panes with a different
+pair keep their own.
 
 `delete_workspace` parks on a card and waits for you. `update_workspace`
 refuses to rewrite the layout of the board you are currently looking at, and

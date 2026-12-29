@@ -73,6 +73,24 @@ export function findPane(layout: TerminalLayout, paneId: string) {
 const isPlaceholder = (cell: LayoutCell) =>
   cell.panes.every((pane) => pane.type === 'empty')
 
+const onlyCharts = (panes: ReadonlyArray<PaneInstance>) =>
+  panes.length > 0 && panes.every((pane) => pane.type === 'chart')
+
+/**
+ * What a new column asks for. A chart goes beside a chart to be compared with
+ * it, so it is as wide as that one.
+ */
+export function newColumnShare(
+  beside: LayoutColumn | undefined,
+  panes: ReadonlyArray<PaneInstance>,
+): number {
+  return beside &&
+    onlyCharts(panes) &&
+    beside.cells.every((cell) => onlyCharts(cell.panes))
+    ? beside.widthPercent
+    : NEW_SHARE
+}
+
 /** Lift panes off the board. What they leave empty closes behind them. */
 export function takePanes(
   layout: TerminalLayout,
@@ -143,7 +161,11 @@ export function putPanes(
           ? columns.length
           : at + 1,
       0,
-      { id: ids.columnId, widthPercent: NEW_SHARE, cells: [cell] },
+      {
+        id: ids.columnId,
+        widthPercent: newColumnShare(left.columns.at(at), panes),
+        cells: [cell],
+      },
     )
     return normalizeLayout({ ...left, columns })
   }

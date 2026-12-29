@@ -12,16 +12,18 @@
 // takes its dependencies as getters. This file is the wiring: it is
 // where the live pane registry, the ranked focus and the router are.
 
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { useAssistantSurface } from './use-assistant-surface'
 import { useAssistantSurfaceRegistry } from './surface-registry'
 import { buildWorkspaceAuthoringActions } from './workspace-authoring-tools'
+import { toMarketDataHandle } from './client-tools'
 import type { AssistantAction } from './types'
 import type { WorkspaceTemplate } from '@/lib/workspace-store/types'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
+import { useMarketData } from '@/lib/market-data-provider'
 import { builtinProvider } from '@/lib/workspace-store/providers'
 import { workspaceTemplateRegistry } from '@/lib/workspace-store/workspace-template-registry'
 
@@ -30,6 +32,8 @@ export function WorkspaceAuthoringSurface() {
   const surfaces = useAssistantSurfaceRegistry()
   const navigate = useNavigate()
   const { t } = useTranslation()
+  const marketData = useRef<ReturnType<typeof useMarketData> | null>(null)
+  marketData.current = useMarketData()
 
   const actions = useMemo<Array<AssistantAction>>(
     () =>
@@ -38,6 +42,7 @@ export function WorkspaceAuthoringSurface() {
         getPluginForPane: (paneType) => registry.getPluginForPane(paneType),
         translate: (key) => t(key),
         getFocus: () => surfaces.getFocus(),
+        getMarketData: () => toMarketDataHandle(marketData.current),
         openWorkspace: (workspaceId) => {
           void navigate({
             to: '/workspace/$workspaceId',

@@ -67,8 +67,8 @@ assembled from a curated catalog, cached venue tables, and an optional cloud
 snapshot of listings metadata.
 
 **Pane / panel.** A panel is a kind of view (Chart, Order book, Watchlist). A pane
-is one instance of it in a workspace layout. Some panels are singletons: one per
-workspace. See [panels](/docs/panels).
+is one instance of it in a workspace layout. A board can hold several charts, and
+some panels are singletons: one per workspace. See [panels](/docs/panels).
 
 **Paper trading.** Three different things depending on where you are: a venue's
 own demo environment, a bot's paper mode, or an assistant paper trade. They

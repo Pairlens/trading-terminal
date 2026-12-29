@@ -56,7 +56,6 @@ export const pairlensCoreManifest: PluginManifest = {
         preview: 'chart',
         category: 'charting',
         minHeight: 200,
-        singleton: true,
         requires: ['workspace:active-pair'],
       },
       {

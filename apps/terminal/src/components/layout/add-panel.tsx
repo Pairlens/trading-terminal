@@ -37,7 +37,7 @@ import { OS_ICON } from '@/components/feedback/os-icons'
 import { SiteLogo } from '@/components/web-panel/site-logo'
 import { useWebsitesToAdd } from '@/components/web-panel/websites-to-add'
 import { PANE_CATEGORIES } from '@/lib/layout/pane-categories'
-import { canAddPane } from '@/lib/layout/reducer'
+import { canAddPane, isOnePerBoard } from '@/lib/layout/reducer'
 import { detectOs } from '@/lib/desktop-download'
 import { getPaneIcon } from '@/lib/layout/pane-icons'
 import { isStandalone } from '@/lib/platform'
@@ -443,7 +443,11 @@ function PanelCard({
   blocked: Blocked
 }) {
   const { t } = useTranslation()
-  const needs = useMemo(() => paneRequirements(entry.def), [entry.def])
+  const workspace = useWorkspace()
+  const needs = useMemo(
+    () => paneRequirements(entry.def, isOnePerBoard(entry.def, workspace)),
+    [entry.def, workspace],
+  )
   return (
     <div className="w-[300px] rounded-2xl bg-popover p-3 shadow-xl max-[860px]:hidden">
       <PanePreview

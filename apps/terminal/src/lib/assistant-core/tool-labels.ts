@@ -43,6 +43,7 @@ const WORKSPACE_TOOL_LABELS = {
   list_pane_types: ['list', 'the panes available'],
   list_workspace_panes: ['list', 'the panes on this board'],
   add_pane: ['add', 'the pane'],
+  set_pane_pair: ['set', 'what the pane shows'],
   remove_pane: ['remove', 'the pane'],
   apply_board_layout: ['set', 'the board layout'],
   save_current_workspace: ['create', 'a workspace from this board'],
@@ -55,6 +56,7 @@ const WORKSPACE_TOOL_LABELS = {
   create_workspace_folder: ['create', 'the folder'],
   list_workspace_templates: ['list', 'the workspace templates'],
   create_workspace_from_template: ['create', 'the workspace from a template'],
+  use_chart: ['open', 'the chart'],
   read_web_page: ['read', 'the page'],
 } as const satisfies ToolLabelMap
 

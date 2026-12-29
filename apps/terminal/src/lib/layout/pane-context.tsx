@@ -14,6 +14,7 @@ import { useActivePair } from '@/lib/active-pair-context'
 import { useActiveWallet } from '@/lib/active-wallet-context'
 import {
   ChartTerminalProvider,
+  useOptionalChartActions,
   useOptionalChartConfig,
 } from '@/lib/chart-terminal-context'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -87,9 +88,7 @@ export function PaneContextProvider({
   const pane = findPaneInstance(layout, paneId)
   const paneOverrides = pane ? pane.overrides : overrides
 
-  // Read override from layout state
-  const override = pane?.overrides?.['active-pair'] as
-    ActivePairState | undefined
+  const override = paneOverrides?.['active-pair'] as ActivePairState | undefined
 
   // Read variable binding from layout state, then resolve from Zustand store
   const boundVarName = pane?.bindings?.['active-pair']
@@ -146,7 +145,7 @@ export function PaneContextProvider({
   }, [walletOverride, walletVarValue, activeWallet])
 
   // ── Timeframe resolution ────────────────────────────────────────────
-  const timeframeOverride = pane?.overrides?.['active-timeframe'] as
+  const timeframeOverride = paneOverrides?.['active-timeframe'] as
     string | undefined
   const boundTimeframeVarName = pane?.bindings?.['active-timeframe']
   const timeframeVarValue = useWorkspaceVarValue(boundTimeframeVarName) as
@@ -217,6 +216,26 @@ export function PaneContextProvider({
     [resolvedPair, pairSource, setVariableValue, dispatch, paneId],
   )
 
+  // The same for its timeframe: what the toolbar of a panel with a timeframe
+  // of its own changes is that timeframe.
+  const setPaneTimeframe = useCallback(
+    (timeframe: string) => {
+      if (!timeframeOverride && boundTimeframeVarName && varCtx) {
+        varCtx.store
+          .getState()
+          .setVariableValue(boundTimeframeVarName, timeframe)
+      } else {
+        dispatch({
+          type: 'SET_PANE_OVERRIDE',
+          paneId,
+          slot: 'active-timeframe',
+          value: timeframe,
+        })
+      }
+    },
+    [timeframeOverride, boundTimeframeVarName, varCtx, dispatch, paneId],
+  )
+
   const value = useMemo<PaneContextValue>(
     () => ({
       paneId,
@@ -264,6 +283,7 @@ export function PaneContextProvider({
         pairSource={pairSource}
         resolvedTimeframe={resolvedTimeframe}
         onMarketChange={setPaneMarket}
+        onTimeframeChange={setPaneTimeframe}
       >
         {children}
       </PaneStreamProvider>
@@ -285,6 +305,7 @@ function PaneStreamProvider({
   pairSource,
   resolvedTimeframe,
   onMarketChange,
+  onTimeframeChange,
   children,
 }: {
   paneId: string
@@ -292,12 +313,14 @@ function PaneStreamProvider({
   pairSource: 'override' | 'variable' | 'global' | null
   resolvedTimeframe: string | null
   onMarketChange: (market: string) => void
+  onTimeframeChange: (timeframe: string) => void
   children: ReactNode
 }) {
   // Presence check only — chart config changes on user interaction, unlike
   // the stream contexts which change on every WS message and would re-render
   // every pane wrapper per tick.
   const existingProvider = useOptionalChartConfig()
+  const pageActions = useOptionalChartActions()
   const { markets, defaultMarket } = useAvailableMarkets()
 
   // If there's already a ChartTerminalProvider above us for the global pair,
@@ -316,6 +339,9 @@ function PaneStreamProvider({
   // persisted preference: the pin is the instrument, and the two disagreeing
   // is how a pane ends up charting a venue nothing on it names.
   const owned = pairSource === 'override' || pairSource === 'variable'
+  // One that follows the page and only has a timeframe of its own follows it
+  // to another venue as well, and takes the page along when it switches.
+  const changeMarket = owned ? onMarketChange : pageActions?.setMarket
 
   return (
     <ChartTerminalProvider
@@ -324,8 +350,9 @@ function PaneStreamProvider({
       defaultMarket={resolvedPair.market ?? defaultMarket}
       defaultTimeframe={resolvedTimeframe ?? undefined}
       stateScope={paneId}
-      marketOverride={owned ? resolvedPair.market : undefined}
-      onMarketChange={owned ? onMarketChange : undefined}
+      marketOverride={changeMarket ? resolvedPair.market : undefined}
+      onMarketChange={changeMarket}
+      onTimeframeChange={resolvedTimeframe ? onTimeframeChange : undefined}
     >
       {children}
     </ChartTerminalProvider>

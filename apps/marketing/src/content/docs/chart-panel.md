@@ -52,8 +52,9 @@ market in the top bar, and pressing that tab moves everything, book and ticket
 included.
 
 Add a second chart and each one starts its toolbar with a chip that names what it
-is showing. Clicking it points **this chart** somewhere else, leaving the rest of
-the board where it is. A chart holding its own symbol is badged **Pinned**, so on
+is showing. The list behind it opens by itself on a chart you just added: type a
+coin and press <kbd>Enter</kbd>. Later, clicking the chip points **this chart**
+somewhere else, leaving the rest of the board where it is. A chart holding its own symbol is badged **Pinned**, so on
 a four-chart board you can see at a glance which panels still follow the top bar.
 **Follow the board** at the bottom of the picker hands one back.
 
@@ -316,8 +317,11 @@ turn your crypto charts into lines.
 
 ## Multiple charts
 
-Add more than one chart panel and each keeps its own symbol, exchange,
-timeframe, type and indicators.
+Add as many chart panels as you like, on a pair page or on a
+[workspace of your own](/docs/workspaces#several-charts-one-board). Each keeps
+its own symbol, exchange, timeframe, type and indicators. A new one starts on
+the timeframe of the chart you used last, so two coins are comparable from the
+first look.
 
 **Two charts** and **Four charts** in the Workspaces menu are the ready-made
 versions. The first panel follows the pair you were already on, the rest arrive

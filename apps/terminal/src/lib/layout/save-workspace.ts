@@ -133,7 +133,7 @@ function labelFor(spec: SlotSpec, input: SaveWorkspaceInput): string {
  * a pane that already declares a binding keeps it, so a workspace saved from
  * another workspace never has its own wiring overwritten.
  */
-function bindPanes(
+export function bindPanes(
   layout: TerminalLayout,
   paneDefinitions: Record<string, PaneDefinition>,
   variables: ReadonlyArray<WorkspaceVariableDefinition>,

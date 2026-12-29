@@ -132,7 +132,11 @@ export type PaneRequirement =
   | { kind: 'access'; level: string }
   | { kind: 'capability'; capability: string }
 
-export function paneRequirements(def: PaneDefinition): Array<PaneRequirement> {
+export function paneRequirements(
+  def: PaneDefinition,
+  /** A panel can be one of a kind on a page and not on a workspace. */
+  onePerBoard = def.singleton ?? false,
+): Array<PaneRequirement> {
   const out: Array<PaneRequirement> = []
 
   for (const need of def.requires ?? []) {
@@ -142,7 +146,7 @@ export function paneRequirements(def: PaneDefinition): Array<PaneRequirement> {
   }
 
   if (def.requiresDesktop) out.push({ kind: 'desktop' })
-  if (def.singleton) out.push({ kind: 'singleton' })
+  if (onePerBoard) out.push({ kind: 'singleton' })
   if (def.requiredAccessLevel) {
     out.push({ kind: 'access', level: def.requiredAccessLevel })
   }

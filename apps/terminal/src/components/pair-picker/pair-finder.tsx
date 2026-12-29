@@ -8,7 +8,7 @@
  * venue sat above the list as twenty-two chips in a scrolling box; it is one
  * choice, so it is one menu.
  */
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, ChevronDown, Search } from 'lucide-react'
 
@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@pairlens/ui/components/ui/dropdown-menu'
 
+import type { KeyboardEvent } from 'react'
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
 import { PairSearchResults } from '@/components/pair-picker/pair-search-results'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -67,6 +68,15 @@ export function PairFinder({
     [market, onPick, setAssetClassMap],
   )
 
+  // Typed a symbol, pressed Enter: the first row is what was meant.
+  const rows = useRef<HTMLDivElement>(null)
+  const takeFirst = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+    if (!searchValue.trim()) return
+    event.preventDefault()
+    rows.current?.querySelector('button')?.click()
+  }
+
   return (
     <div className={cn('flex min-h-0 flex-col', className)}>
       <div className="flex shrink-0 items-center gap-1 rounded-chip bg-well pr-1 pl-2.5">
@@ -76,12 +86,13 @@ export function PairFinder({
           aria-label={t('layout.searchPairs')}
           className="h-9 min-w-0 flex-1 bg-transparent px-1 text-[13px] outline-none placeholder:text-muted-foreground"
           onChange={(event) => setSearchValue(event.target.value)}
+          onKeyDown={takeFirst}
           placeholder={t('layout.searchPairs')}
           value={searchValue}
         />
         <VenueMenu onChange={setMarket} value={market} />
       </div>
-      <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto">
+      <div ref={rows} className="mt-1.5 min-h-0 flex-1 overflow-y-auto">
         <PairSearchResults
           maxResults={maxResults}
           onSelect={select}

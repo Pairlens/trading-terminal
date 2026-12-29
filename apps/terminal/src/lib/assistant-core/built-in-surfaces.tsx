@@ -28,16 +28,25 @@
 
 import { useSyncExternalStore } from 'react'
 import { useLocation } from '@tanstack/react-router'
+import { z } from 'zod'
 
 import { parseMarketRefPath } from '@pairlens/shared/market-ref'
 
 import { useAssistantSurface } from './use-assistant-surface'
 import { WorkspaceAuthoringSurface } from './workspace-authoring-surface'
+import { CHART_SERVICE_NAME } from './chart-service'
 import type { MarketRef } from '@pairlens/shared/market-ref'
-import type { AssistantSuggestion, AssistantSurfaceFocus } from './types'
+import type { ChartServiceHandle } from './chart-service'
+import type {
+  AssistantAction,
+  AssistantSuggestion,
+  AssistantSurfaceFocus,
+} from './types'
 import { useChartService } from '@/hooks/use-chart-service'
 import { customIndicatorRegistry } from '@/lib/indicators/custom-indicator-registry'
+import { normalizePair, normalizeTimeframe } from '@/lib/copilot/tool-deps'
 import { TERMINAL_PAGES, pageForPath } from '@/lib/routing/pages'
+import { useServiceRegistry } from '@/lib/service-registry-context'
 
 // ── The page ─────────────────────────────────────────────────────────
 
@@ -147,8 +156,49 @@ const subscribeToCustomIndicators = (onChange: () => void) =>
   customIndicatorRegistry.subscribe(onChange)
 const getCustomIndicatorsVersion = () => customIndicatorRegistry.getVersion()
 
+const chartName = ({ pair, market, timeframe }: ChartServiceHandle) =>
+  `${pair} on ${market}, ${timeframe}`
+
+/** On a board with several charts, the chart tools work on one of them. */
+function chartAction(all: () => Array<ChartServiceHandle>): AssistantAction {
+  return {
+    name: 'use_chart',
+    description:
+      'Choose which of the open charts the chart tools work on, on a board with more than one. Every tool that reads or changes a chart (indicators, drawings, timeframe, chart type) acts on the chart in use. To do the same on several charts, call this before each one.',
+    inputSchema: z.object({
+      pair: z.string().describe('The pair of an open chart, e.g. ETH-USDT'),
+      timeframe: z
+        .string()
+        .optional()
+        .describe('Only needed when two open charts show the same pair.'),
+    }),
+    execute: ({ pair, timeframe }: { pair: string; timeframe?: string }) => {
+      const open = all()
+      const wanted = normalizePair(pair)
+      const interval = timeframe && (normalizeTimeframe(timeframe) ?? timeframe)
+      const chart = open.find(
+        (one) =>
+          normalizePair(one.pair) === wanted &&
+          (!interval || one.timeframe === interval),
+      )
+      if (!chart?.bringToFront) {
+        return {
+          error: `No open chart shows that. The open charts are: ${open.map(chartName).join('; ')}.`,
+        }
+      }
+      chart.bringToFront()
+      return { inUse: chartName(chart) }
+    },
+  }
+}
+
 function ChartSurface() {
   const chart = useChartService()
+  const services = useServiceRegistry()
+  const all = () => services.getAll<ChartServiceHandle>(CHART_SERVICE_NAME)
+  // Read when asked: one of the others can close without this hearing of it.
+  const others = () => all().filter((one) => one !== chart)
+  const useChart = chartAction(all)
   // The user's Python indicators are addable by name, but `custom:<provider>:
   // <scriptId>` is a machine string nothing else hands the assistant. Publish
   // the titles with the types so it can name one it just wrote. Folded into
@@ -173,8 +223,13 @@ function ChartSurface() {
       if (!chart) return null
       const snapshot = chart.getSnapshot?.()
       const custom = customIndicatorEntries()
+      const rest = others()
       return {
-        summary: `A chart is open showing ${chart.pair} on ${chart.market}, ${chart.timeframe} candles.`,
+        summary: `A chart is open showing ${chart.pair} on ${chart.market}, ${chart.timeframe} candles.${
+          rest.length > 0
+            ? ` It is the one in use of ${rest.length + 1} on this board: the chart tools work on it, and use_chart changes to another. The others: ${rest.map(chartName).join('; ')}.`
+            : ''
+        }`,
         detail: snapshot
           ? {
               chartType: snapshot.chartType,
@@ -191,6 +246,7 @@ function ChartSurface() {
           : undefined,
       }
     },
+    getActions: () => (others().length > 0 ? [useChart] : []),
     // A mounted candle chart IS the instrument, so it outranks the address
     // it sits on: the address of a prediction event names the question,
     // and only the chart knows which leg is being streamed.

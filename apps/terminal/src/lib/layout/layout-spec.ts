@@ -15,6 +15,8 @@
 // installed plugins contribute, and a board built out of type ids that
 // do not exist renders as a wall of empty placeholders.
 
+import { isOnePerBoard } from './reducer'
+import { PAIR_SLOT, TIMEFRAME_SLOT } from './several-charts'
 import { layoutId, normalizeLayout } from './utils'
 import type {
   LayoutCell,
@@ -22,6 +24,7 @@ import type {
   PaneDefinition,
   PaneInstance,
   TerminalLayout,
+  WorkspaceConfig,
 } from './types'
 
 /**
@@ -36,9 +39,13 @@ export const LAYOUT_SPEC_LIMITS = {
   totalPanes: 40,
 } as const
 
+/** A pane type id, and what this one shows when it is not the board's pair. */
+export type LayoutSpecPane =
+  string | { type: string; pair?: string; market?: string; timeframe?: string }
+
 export type LayoutSpecCell = {
-  /** Pane type ids. More than one renders the cell as tabs. */
-  panes: Array<string>
+  /** More than one renders the cell as tabs. */
+  panes: Array<LayoutSpecPane>
   /** Share of the column's height. Omit for an even split. */
   height?: number
 }
@@ -52,6 +59,20 @@ export type LayoutSpecColumn = {
 export type LayoutSpec = { columns: Array<LayoutSpecColumn> }
 
 export type LayoutSpecResult = { layout: TerminalLayout } | { error: string }
+
+/** What a pane keeps on itself, or why it cannot be told to show that. */
+export type PaneReading =
+  { overrides: Record<string, unknown> } | { error: string }
+
+export type LayoutSpecOptions = {
+  /** The workspace the board is for. A page has room for one of some panels. */
+  workspace?: WorkspaceConfig
+  /** Finds a pair by the way it was written, on an exchange that lists it. */
+  read?: (pane: Exclude<LayoutSpecPane, string>) => PaneReading
+}
+
+const typeOf = (pane: LayoutSpecPane) =>
+  typeof pane === 'string' ? pane : pane.type
 
 /** Even split, to two decimals, summing close enough for normalizeLayout. */
 function evenShare(count: number): number {
@@ -74,6 +95,7 @@ function positive(value: number | undefined, fallback: number): number {
 export function layoutFromSpec(
   spec: LayoutSpec,
   definitions: Record<string, PaneDefinition>,
+  { workspace, read }: LayoutSpecOptions = {},
 ): LayoutSpecResult {
   const specColumns = spec.columns ?? []
   if (specColumns.length === 0)
@@ -86,6 +108,9 @@ export function layoutFromSpec(
 
   const unknown = new Set<string>()
   const seen = new Map<string, number>()
+  const showsNoPair = new Set<string>()
+  const misread = new Set<string>()
+  const overridesOf = new Map<LayoutSpecPane, Record<string, unknown>>()
   let total = 0
 
   for (const column of specColumns) {
@@ -106,10 +131,21 @@ export function layoutFromSpec(
           error: `A cell can hold at most ${LAYOUT_SPEC_LIMITS.panesPerCell} tabbed panes.`,
         }
       }
-      for (const type of panes) {
+      for (const pane of panes) {
+        const type = typeOf(pane)
         total++
-        if (!definitions[type]) unknown.add(type)
         seen.set(type, (seen.get(type) ?? 0) + 1)
+        if (!definitions[type]) unknown.add(type)
+        else if (typeof pane !== 'string' && (pane.pair || pane.timeframe)) {
+          if (!definitions[type].requires?.includes('workspace:active-pair')) {
+            showsNoPair.add(type)
+            continue
+          }
+          const reading = read?.(pane)
+          if (!reading) continue
+          if ('error' in reading) misread.add(reading.error)
+          else overridesOf.set(pane, reading.overrides)
+        }
       }
     }
   }
@@ -126,7 +162,10 @@ export function layoutFromSpec(
   }
 
   const duplicated = [...seen.entries()]
-    .filter(([type, count]) => count > 1 && definitions[type]?.singleton)
+    .filter(
+      ([type, count]) =>
+        count > 1 && isOnePerBoard(definitions[type], workspace),
+    )
     .map(([type]) => type)
   if (duplicated.length > 0) {
     return {
@@ -134,13 +173,29 @@ export function layoutFromSpec(
     }
   }
 
+  if (showsNoPair.size > 0) {
+    return {
+      error: `These panes are not about one market, so they take no pair and no timeframe: ${[...showsNoPair].join(', ')}.`,
+    }
+  }
+  if (misread.size > 0) return { error: [...misread].join(' ') }
+
   const columnWidth = evenShare(specColumns.length)
   const columns: Array<LayoutColumn> = specColumns.map((column) => {
     const specCells = column.cells
     const cellHeight = evenShare(specCells.length)
     const cells: Array<LayoutCell> = specCells.map((cell) => ({
       id: layoutId(),
-      panes: cell.panes.map((type): PaneInstance => ({ id: layoutId(), type })),
+      panes: cell.panes.map((pane): PaneInstance => {
+        const overrides = overridesOf.get(pane)
+        return {
+          id: layoutId(),
+          type: typeOf(pane),
+          ...(overrides && Object.keys(overrides).length > 0
+            ? { overrides }
+            : {}),
+        }
+      }),
       activeTabIndex: 0,
       heightPercent: positive(cell.height, cellHeight),
     }))
@@ -154,14 +209,50 @@ export function layoutFromSpec(
   return { layout: normalizeLayout({ version: 1, columns }) }
 }
 
+/** What a variable of the workspace stands for right now. */
+export type ReadVariable = (name: string) => unknown
+
+/**
+ * What one pane shows, when that is not simply the board's pair. A pane that
+ * follows a second variable is written with the pair in it, so a board that is
+ * read, changed and written back keeps its charts apart.
+ */
+export function paneToSpec(
+  pane: PaneInstance,
+  valueOf: ReadVariable = () => undefined,
+  boardVariable?: string,
+): LayoutSpecPane {
+  const read = (slot: string): unknown => {
+    const variable = pane.bindings?.[slot]
+    const followed =
+      variable && variable !== boardVariable ? valueOf(variable) : undefined
+    return pane.overrides?.[slot] ?? followed
+  }
+  const place = read(PAIR_SLOT) as
+    { pairKey?: string; market?: string } | undefined
+  const timeframe = read(TIMEFRAME_SLOT)
+  if (!place?.pairKey && !timeframe) return pane.type
+  return {
+    type: pane.type,
+    ...(place?.pairKey ? { pair: place.pairKey, market: place.market } : {}),
+    ...(typeof timeframe === 'string' ? { timeframe } : {}),
+  }
+}
+
 /** The inverse, for reading a saved board back to the model. */
-export function layoutToSpec(layout: TerminalLayout): LayoutSpec {
+export function layoutToSpec(
+  layout: TerminalLayout,
+  valueOf?: ReadVariable,
+  boardVariable?: string,
+): LayoutSpec {
   return {
     columns: (layout.columns ?? []).map((column) => ({
       width: Math.round(column.widthPercent),
       cells: (column.cells ?? []).map((cell) => ({
         height: Math.round(cell.heightPercent),
-        panes: (cell.panes ?? []).map((pane) => pane.type),
+        panes: (cell.panes ?? []).map((pane) =>
+          paneToSpec(pane, valueOf, boardVariable),
+        ),
       })),
     })),
   }
