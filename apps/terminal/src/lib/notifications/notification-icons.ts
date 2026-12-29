@@ -6,6 +6,7 @@ import {
   CandlestickChart,
   Clock,
   MessageSquare,
+  PencilLine,
   Percent,
   Puzzle,
   Send,
@@ -20,6 +21,7 @@ import type { LucideIcon } from 'lucide-react'
 const NOTIFICATION_STEP_ICONS: Record<string, LucideIcon> = {
   // Events
   TrendingUp,
+  PencilLine,
   TrendingUpDown,
   ShoppingCart,
   Zap,

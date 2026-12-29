@@ -52,6 +52,11 @@ export type NotificationStepTypeDefinition = {
   ) => Promise<void>
   /** True for steps that use pass/fail branching (condition steps) */
   branching?: boolean
+  /**
+   * True for a step that is about something on a chart. Nobody can add one by
+   * hand, so no palette offers it.
+   */
+  onlyFromChart?: boolean
 }
 
 // ── Registry ─────────────────────────────────────────────────────────

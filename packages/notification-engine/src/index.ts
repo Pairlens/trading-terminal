@@ -38,10 +38,13 @@ export {
   DEFAULT_SIMPLE_ALERT_CHANNELS,
   PRICE_LEVEL_COOLDOWN_SECONDS,
   SIMPLE_ALERT_CHANNEL_TYPES,
+  buildLineAlertGraph,
   buildSimpleAlertGraph,
   isPercentWindow,
   isSimpleAlert,
+  lineAlertName,
   percentMoveCooldownSeconds,
+  readLineAlert,
   readSimpleAlert,
   simpleAlertCooldownSeconds,
   simpleAlertName,
@@ -50,6 +53,17 @@ export {
   type SimpleAlertKind,
   type SimpleAlertSpec,
 } from './simple-alerts'
+
+export {
+  levelPriceOf,
+  linePriceAt,
+  lineTouched,
+  readLineTouch,
+  touchedBy,
+  type LineTouch,
+  type LineTouchData,
+  type WatchedLine,
+} from './line-touch'
 
 export {
   validateRule,

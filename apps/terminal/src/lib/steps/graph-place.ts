@@ -19,6 +19,7 @@ const HEIGHTS: Partial<Record<string, number>> = {
   'take-profit': 196,
   'stop-loss': 196,
   'price-alert': 178,
+  'line-touch': 152,
   'percent-move': 228,
   'order-executed': 152,
   'signal-generated': 152,

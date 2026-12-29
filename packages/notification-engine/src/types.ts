@@ -78,6 +78,7 @@ export type NotificationEventPayload = {
    * tick after a subscription starts.
    */
   prevPrice?: number
+  /** For a line that rises or falls, `prevAt` says when that price was. */
   data: Record<string, unknown>
 }
 

@@ -34,6 +34,7 @@ import { validateRule } from '@pairlens/notification-engine/validator'
 import {
   PERCENT_WINDOWS,
   isSimpleAlert,
+  readLineAlert,
   readSimpleAlert,
 } from '@pairlens/notification-engine/simple-alerts'
 
@@ -47,6 +48,7 @@ import type { WorkflowStepTypeDefinition } from '@pairlens/workflow-engine/step-
 import type { NotificationStepTypeDefinition } from '@pairlens/notification-engine/step-registry'
 import type { DesiredEdge, DesiredStep, GraphDraftAccess } from './graph-apply'
 import type { SimpleAlertSpec } from '@pairlens/notification-engine/simple-alerts'
+import type { NotificationRuleDSL } from '@pairlens/notification-engine/types'
 import type { AssistantMarketDataHandle } from './assistant-tools'
 import { normalizePairKey } from '@/lib/pairs'
 import { useNotificationStore } from '@/stores/notification-store'
@@ -456,6 +458,27 @@ function openRuleDraft(ruleId: string): void {
   store.startEditing(ruleId)
 }
 
+/** One that only a chart can make is not offered to whoever builds a flow. */
+const canBeAdded = ({ onlyFromChart }: { onlyFromChart?: boolean }) =>
+  !onlyFromChart
+
+function kindOfAlert(rule: NotificationRuleDSL) {
+  const line = readLineAlert(rule)
+  return line
+    ? {
+        kind: 'line' as const,
+        line: {
+          drawing: line.drawing,
+          name: line.name,
+          drawingId: line.drawingId,
+        },
+      }
+    : {
+        kind: isSimpleAlert(rule) ? ('simple' as const) : ('flow' as const),
+        spec: readSimpleAlert(rule),
+      }
+}
+
 function currentRule(ruleId?: string) {
   const store = useNotificationStore.getState()
   const id = ruleId ?? store.draft?.ruleId ?? store.activeRuleId
@@ -521,7 +544,7 @@ export function buildNotificationTools(deps: AutomationToolDeps) {
   return {
     list_alerts: tool({
       description:
-        "List the user's alerts: which are the two-field simple kind, which are custom flows, what each is bound to, and whether it is switched on.",
+        "List the user's alerts: which are the two-field simple kind, which wait for a line the user drew on a chart, which are custom flows, what each is bound to, and whether it is switched on.",
       inputSchema: z.object({}),
       execute: async () => {
         useNotificationStore.getState().load()
@@ -530,8 +553,7 @@ export function buildNotificationTools(deps: AutomationToolDeps) {
           alerts: state.rules.map((rule) => ({
             id: rule.id,
             name: rule.name,
-            kind: isSimpleAlert(rule) ? 'simple' : 'flow',
-            spec: readSimpleAlert(rule),
+            ...kindOfAlert(rule),
             enabled: rule.enabled !== false,
             cooldownSeconds: rule.cooldown,
             boundTo: state.bindings
@@ -558,8 +580,7 @@ export function buildNotificationTools(deps: AutomationToolDeps) {
         return {
           id: found.rule.id,
           name: found.rule.name,
-          kind: isSimpleAlert(found.rule) ? 'simple' : 'flow',
-          spec: readSimpleAlert(found.rule),
+          ...kindOfAlert(found.rule),
           enabled: found.rule.enabled !== false,
           cooldownSeconds: found.rule.cooldown,
           uncommittedChanges: draft ? store.pendingCount() : 0,
@@ -586,7 +607,7 @@ export function buildNotificationTools(deps: AutomationToolDeps) {
         'List every alert step type available: the events that can fire a rule, the conditions that filter them, and the channels that deliver, each with a complete `defaults` data object and its exact config keys. Call it before writing a flow and copy `defaults` for each step, changing only what you mean to change. What is installed decides what exists, and a display label is not a key.',
       inputSchema: z.object({}),
       execute: async () => {
-        const types = getNotificationStepTypes()
+        const types = getNotificationStepTypes().filter(canBeAdded)
         if (types.length === 0) {
           return {
             error:
@@ -822,7 +843,7 @@ export function collectAutomationPromptContext(
     })),
     stepTypes: (deps.surface === 'workflows'
       ? getWorkflowStepTypes()
-      : getNotificationStepTypes()
+      : getNotificationStepTypes().filter(canBeAdded)
     ).map((def) => def.type),
     venues: deps.getMarketData()?.availableMarkets.map((m) => m.marketId) ?? [],
   }

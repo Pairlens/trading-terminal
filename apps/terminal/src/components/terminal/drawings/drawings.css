@@ -1,0 +1,901 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Drawing on a chart: the toolbar, the tools of a family, the words at the
+   pointer, the bar beside a drawing and the list of all of them. */
+
+/* The colour of one drawing. `hueVars` sets --draw and --draw-ink on the element,
+   and --draw-text where it is no colour at all. */
+.draw-hue {
+  --draw-text: oklch(from var(--draw) min(l, 0.5) c h);
+}
+.dark .draw-hue {
+  --draw-text: var(--draw);
+}
+
+/* ── The toolbar ── */
+
+.draw-rail {
+  --step: 34px;
+  --small-step: 30px;
+  --gap: 2px;
+
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap);
+  height: 100%;
+  padding: 4px 0 8px;
+}
+.draw-rail-tools {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap);
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.draw-rail-more {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--gap);
+  padding-top: 14px;
+}
+.draw-rail-rule {
+  flex: none;
+  width: 20px;
+  height: 1px;
+  margin: 5px 7px;
+  background: var(--border);
+}
+.draw-rail-button {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: var(--step);
+  border-radius: calc(var(--radius) * 10 / 12);
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+}
+.draw-rail-button > svg {
+  width: 20px;
+  height: 20px;
+}
+.draw-rail-button:not(.draw-hue) > svg {
+  width: 18px;
+  height: 18px;
+}
+.draw-rail-button:hover,
+.draw-rail-button[data-open] {
+  background: var(--well);
+}
+.draw-rail-button[aria-pressed='true'] {
+  background: var(--raised);
+}
+.draw-rail-button[data-active] {
+  border-radius: calc(var(--radius) * 10 / 12) calc(var(--radius) * 10 / 12)
+    calc(var(--radius) * 10 / 12) 3px;
+  background: var(--draw);
+  color: var(--draw-ink);
+}
+.draw-rail-button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.draw-rail-button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.draw-rail-small {
+  height: var(--small-step);
+}
+.draw-rail-small[aria-pressed='false'],
+.draw-rail-small:not([aria-pressed]) {
+  color: var(--quiet);
+}
+.draw-rail-small:not(.draw-hue) > svg {
+  width: 17px;
+  height: 17px;
+}
+.draw-rail-pin {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--card);
+}
+.draw-rail-pin svg {
+  width: 9px;
+  height: 9px;
+  stroke-width: 2.5;
+}
+.draw-rail-count {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--foreground);
+  font-size: 9.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  text-align: center;
+}
+
+/* A chart is often no higher than four hundred pixels. The rows come closer
+   before anything has to be scrolled for. */
+.draw-rail-place {
+  flex: none;
+  width: 40px;
+  container: rail / size;
+}
+@container rail (max-height: 540px) {
+  .draw-rail {
+    --step: 31px;
+    --small-step: 27px;
+    --gap: 1px;
+  }
+  .draw-rail-more {
+    padding-top: 6px;
+  }
+}
+@container rail (max-height: 470px) {
+  .draw-rail {
+    --step: 27px;
+    --small-step: 23px;
+    --gap: 0px;
+
+    padding: 2px 0;
+  }
+  .draw-rail-more {
+    padding-top: 3px;
+  }
+  .draw-rail-rule {
+    margin: 3px 7px;
+  }
+}
+
+/* ── The tools of a family ── */
+
+.draw-tray {
+  padding: 13px 12px 11px;
+  border-radius: 4px calc(var(--radius) * 16 / 12) calc(var(--radius) * 16 / 12)
+    calc(var(--radius) * 16 / 12);
+  background: var(--float);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.28);
+  color: var(--foreground);
+  outline: none;
+  animation: draw-tray-in 0.22s var(--ease-settle);
+}
+.draw-tray[data-ending-style] {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+@keyframes draw-tray-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+.draw-tray-title {
+  margin: 0 4px 9px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.draw-tray-tiles {
+  display: grid;
+  gap: 4px;
+}
+.draw-tile {
+  position: relative;
+}
+.draw-tile > [data-tile] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  height: 80px;
+  padding: 0 4px 9px;
+  border-radius: calc(var(--radius) * 11 / 12);
+  background: var(--well);
+  color: var(--draw-text);
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.12s;
+}
+.draw-tile > [data-tile] > span {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.draw-tile[data-on] > [data-tile] {
+  box-shadow: inset 0 0 0 2px var(--draw);
+}
+.draw-tile:hover > [data-tile],
+.draw-tile > [data-tile]:focus-visible {
+  background: var(--draw);
+  color: var(--draw-ink);
+}
+.draw-tile:hover > [data-tile] > span,
+.draw-tile > [data-tile]:focus-visible > span {
+  color: var(--draw-ink);
+}
+/* Out of the way until the pointer is on the tool. A full one stays. */
+.draw-tile-star {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  padding: 6px;
+  color: var(--draw-text);
+  cursor: pointer;
+  opacity: 0;
+  outline: none;
+}
+.draw-tile-star svg {
+  width: 13px;
+  height: 13px;
+}
+.draw-tile-star[data-on] svg {
+  fill: currentColor;
+}
+.draw-tile-star[data-on],
+.draw-tile:hover .draw-tile-star {
+  opacity: 1;
+}
+.draw-tile:hover .draw-tile-star,
+.draw-tile > [data-tile]:focus-visible + .draw-tile-star {
+  color: var(--draw-ink);
+}
+.draw-tray-how {
+  max-width: 272px;
+  min-height: 18px;
+  margin: 10px 4px 0;
+  color: var(--quiet);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-tray {
+    animation: none;
+  }
+}
+
+/* ── On the chart ── */
+
+/* Above the names of the indicators, below what hangs from the page. */
+.draw-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* At the pointer: which point comes next. */
+.draw-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  white-space: nowrap;
+}
+.draw-chip[data-side='left'] {
+  align-items: flex-end;
+}
+.draw-chip > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 3px 9px 9px;
+  background: var(--draw);
+  color: var(--draw-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+.draw-chip[data-side='left'] > b {
+  border-radius: 9px 3px 9px 9px;
+}
+.draw-chip > b svg {
+  width: 13px;
+  height: 13px;
+}
+.draw-chip > span {
+  padding: 0 7px;
+  border-radius: 7px;
+  background: var(--float);
+  color: var(--foreground);
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+.draw-chip-dots {
+  display: flex;
+  gap: 4px;
+}
+.draw-chip-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.draw-chip-dots [data-state='done'] {
+  background: currentColor;
+}
+.draw-chip-dots [data-state='next'] {
+  background: currentColor;
+  box-shadow: none;
+  opacity: 0.45;
+}
+
+/* Beside the drawing that is selected. */
+.draw-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 5px;
+  border-radius: calc(var(--radius) * 13 / 12) calc(var(--radius) * 13 / 12)
+    calc(var(--radius) * 13 / 12) 4px;
+  background: var(--float);
+  color: var(--foreground);
+  opacity: 0;
+  visibility: hidden;
+  white-space: nowrap;
+}
+.draw-bar[data-side='below'] {
+  border-radius: 4px calc(var(--radius) * 13 / 12) calc(var(--radius) * 13 / 12)
+    calc(var(--radius) * 13 / 12);
+}
+.draw-bar[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transition: opacity 0.12s;
+}
+.draw-bar-rule {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--key);
+}
+.draw-bar-name {
+  padding: 0 4px 0 9px;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 500;
+}
+.draw-bar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 30px;
+  border-radius: calc(var(--radius) * 9 / 12);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+.draw-bar-button > svg:not([width]),
+.draw-bar-button > svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.draw-bar-button[data-wide] {
+  padding: 0 10px;
+}
+.draw-bar-button:hover,
+.draw-bar-button[data-popup-open] {
+  background: var(--key);
+}
+.draw-bar-button[aria-pressed='true'] {
+  background: var(--draw);
+  color: var(--draw-ink);
+}
+.draw-bar-button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.draw-bar-color {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--draw);
+}
+
+/* What hangs from the bar. */
+.draw-menu {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-radius: calc(var(--radius) * 13 / 12);
+  background: var(--float);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.28);
+  color: var(--foreground);
+  outline: none;
+}
+.draw-menu[data-layout='swatches'] {
+  grid-template-columns: repeat(6, 30px);
+}
+.draw-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+}
+.draw-swatch i {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--draw);
+  transition: transform 0.15s var(--ease-settle);
+}
+.draw-swatch:hover i {
+  transform: scale(1.18);
+}
+.draw-swatch[aria-pressed='true'],
+.draw-swatch:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--foreground);
+}
+.draw-menu-row,
+.draw-menu-level {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 11px 0 9px;
+  border-radius: calc(var(--radius) * 9 / 12);
+  color: var(--draw-text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+.draw-menu-row > span,
+.draw-menu-level > span,
+.draw-menu-level > b {
+  color: var(--foreground);
+}
+.draw-menu-row:hover,
+.draw-menu-row:focus-visible,
+.draw-menu-row[aria-pressed='true'],
+.draw-menu-level:hover,
+.draw-menu-level:focus-visible {
+  background: var(--key);
+}
+.draw-menu-level {
+  min-width: 212px;
+  height: 29px;
+}
+.draw-menu-level i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: calc(var(--radius) * 6 / 12);
+  background: var(--key);
+}
+.draw-menu-level[aria-pressed='true'] i {
+  background: var(--draw);
+  color: var(--draw-ink);
+}
+.draw-menu-level svg {
+  width: 12px;
+  height: 12px;
+}
+.draw-menu-level b {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.draw-menu-level em {
+  margin-left: auto;
+  color: var(--quiet);
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Typed where it is going to be. The words behind it give it its width. */
+.draw-words {
+  position: absolute;
+  display: inline-grid;
+  min-height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  font-weight: 600;
+  line-height: 22px;
+  pointer-events: auto;
+  transform: translate(-7px, -50%);
+}
+.draw-words[data-align='center'] {
+  transform: translate(-50%, -50%);
+}
+.draw-words[data-align='right'] {
+  transform: translate(calc(-100% + 7px), -50%);
+}
+.draw-words::after {
+  grid-area: 1 / 1;
+  min-width: 2ch;
+  content: attr(data-words);
+  visibility: hidden;
+  white-space: pre;
+}
+.draw-words > input {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.draw-words > input::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+/* ── The list of all of them ── */
+
+.draw-list-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 10px 0 16px;
+}
+.draw-list-head h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.draw-list-head button {
+  display: flex;
+  padding: 6px 0;
+  border-radius: var(--radius-pick);
+  cursor: pointer;
+  outline: none;
+}
+.draw-list-head button:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.draw-list-none {
+  padding: 10px 16px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+/* The row of the candles lies over the ones behind it: they are narrower,
+   darker, and come out from under it. */
+.draw-list {
+  --under: color-mix(in oklab, var(--foreground) 13%, var(--card));
+  --under-lit: color-mix(in oklab, var(--foreground) 19%, var(--card));
+  --under-icon: var(--card);
+  --over: var(--card);
+  --over-icon: var(--well);
+  --lip: 7px;
+
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0 6px 8px 4px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.dark .draw-list {
+  --under: color-mix(in oklab, var(--card) 70%, var(--background));
+  --under-lit: var(--raised);
+  --under-icon: var(--well);
+  --over: color-mix(in oklab, var(--foreground) 11%, var(--card));
+  --over-icon: var(--card);
+}
+.draw-row {
+  --icon: var(--card);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 54px;
+  padding-right: 5px;
+  border-radius: calc(var(--radius) * 11 / 12);
+  transition: margin 0.16s var(--ease-settle);
+}
+.draw-row:hover,
+.draw-row[data-selected] {
+  background: var(--raised);
+}
+.draw-row-face {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 100%;
+  padding-left: 16px;
+  border-radius: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+.draw-row-face:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.draw-row-face > span {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.draw-row-face b,
+.draw-row-face em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.draw-row-face b {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.draw-row-face em {
+  color: var(--quiet);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.15;
+}
+.draw-row-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: calc(var(--radius) * 10 / 12) calc(var(--radius) * 10 / 12)
+    calc(var(--radius) * 10 / 12) 3px;
+  background: var(--icon);
+  color: var(--draw-text, var(--foreground));
+}
+.draw-row-icon > svg {
+  width: 20px;
+  height: 20px;
+}
+.draw-hue .draw-row-icon > svg {
+  width: 22px;
+  height: 22px;
+}
+.draw-row[data-selected] .draw-row-icon,
+.draw-row.draw-hue[data-held] .draw-row-icon {
+  background: var(--draw);
+  color: var(--draw-ink);
+}
+.draw-row-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  display: flex;
+  align-items: center;
+  color: var(--quiet);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+}
+.draw-row-grip svg {
+  width: 14px;
+  height: 14px;
+}
+.draw-row:hover .draw-row-grip,
+.draw-row[data-selected] .draw-row-grip,
+.draw-row[data-held] .draw-row-grip {
+  opacity: 1;
+}
+.draw-row-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 30px;
+  border-radius: calc(var(--radius) * 8 / 12);
+  color: var(--quiet);
+  cursor: pointer;
+  opacity: 0;
+  outline: none;
+}
+.draw-row-button svg {
+  width: 15px;
+  height: 15px;
+}
+.draw-row:hover .draw-row-button,
+.draw-row[data-selected] .draw-row-button,
+.draw-row-button[data-on],
+.draw-row-button:focus-visible {
+  opacity: 1;
+}
+.draw-row-button:hover,
+.draw-row-button[data-on] {
+  color: var(--foreground);
+}
+.draw-row-button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.draw-row[data-hidden] .draw-row-face {
+  opacity: 0.45;
+}
+
+.draw-row[data-row='candles'] {
+  --icon: var(--over-icon);
+
+  z-index: 1;
+  background: var(--over);
+}
+.draw-row[data-row='candles'] .draw-row-face {
+  cursor: grab;
+}
+/* Nothing behind them yet, and still the place for it can be seen. */
+.draw-row[data-row='candles']::after {
+  position: absolute;
+  right: var(--lip);
+  bottom: -6px;
+  left: var(--lip);
+  z-index: -1;
+  height: 6px;
+  border-radius: 0 0 calc(var(--radius) * 8 / 12) calc(var(--radius) * 8 / 12);
+  background: var(--under);
+  content: '';
+}
+.draw-row[data-under] {
+  --icon: var(--under-icon);
+
+  margin: 0 var(--lip);
+  padding-right: 0;
+  border-radius: 0;
+  background: var(--under);
+}
+.draw-row[data-under]:hover,
+.draw-row[data-under][data-selected] {
+  background: var(--under-lit);
+}
+.draw-row[data-under] .draw-row-face {
+  padding-left: 9px;
+}
+.draw-row[data-under] .draw-row-grip {
+  left: -3px;
+}
+.draw-row[data-under]:nth-last-child(2) {
+  border-radius: 0 0 calc(var(--radius) * 10 / 12) calc(var(--radius) * 10 / 12);
+}
+
+/* One of them is in somebody's hand. */
+.draw-list[data-sorting],
+.draw-list[data-sorting] * {
+  cursor: grabbing;
+}
+.draw-list[data-sorting] .draw-row {
+  transition:
+    transform 0.2s var(--ease-settle),
+    margin 0.16s var(--ease-settle);
+}
+.draw-list[data-sorting]
+  .draw-row:not([data-held], [data-under], [data-row='candles']) {
+  background: none;
+}
+.draw-list[data-sorting] .draw-row[data-under]:not([data-held]) {
+  background: var(--under);
+}
+.draw-list[data-sorting] .draw-row:not([data-held]) .draw-row-grip,
+.draw-list[data-sorting]
+  .draw-row:not([data-held])
+  .draw-row-button:not([data-on]) {
+  opacity: 0;
+}
+.draw-list[data-sorting] .draw-row[data-held] {
+  z-index: 2;
+  border-radius: calc(var(--radius) * 11 / 12);
+  background: var(--key);
+  transition: margin 0.16s var(--ease-settle);
+}
+.draw-list-slot {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  left: 4px;
+  display: none;
+  height: 54px;
+  border-radius: calc(var(--radius) * 11 / 12);
+  background: var(--slot-color);
+  opacity: 0.2;
+  pointer-events: none;
+  transform: translateY(var(--slot));
+  transition: transform 0.2s var(--ease-settle);
+}
+.draw-list[data-sorting] .draw-list-slot {
+  display: block;
+}
+
+.draw-list-foot {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 10px 12px 12px;
+}
+.draw-list-foot button {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: calc(var(--radius) * 10 / 12);
+  background: var(--raised);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+.draw-list-foot button:hover {
+  background: var(--key);
+}
+.draw-list-foot button:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-row,
+  .draw-list[data-sorting] .draw-row,
+  .draw-list-slot {
+    transition: none;
+  }
+}

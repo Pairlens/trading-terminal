@@ -8,6 +8,7 @@
  * nothing in here decides when an alert rings.
  */
 import { useTranslation } from 'react-i18next'
+import { readLineTouch } from '@pairlens/notification-engine/line-touch'
 import { PERCENT_WINDOWS } from '@pairlens/notification-engine/simple-alerts'
 
 import type { NodeProps } from '@xyflow/react'
@@ -31,6 +32,7 @@ import {
   moveText,
   timeframeMark,
 } from '@/lib/notifications/step-text'
+import { sayLine } from '@/lib/notifications/say-alert'
 import { readNumber } from '@/lib/read-number'
 import { priceStep } from '@/lib/workflows/step-modes'
 import { plainNumber } from '@/lib/workflows/step-text'
@@ -135,6 +137,20 @@ export function PriceAlertStep(node: NodeProps) {
   return (
     <FlowNode node={node}>
       <PriceLevel node={node} />
+    </FlowNode>
+  )
+}
+
+/** Something drawn on a chart. There is where it is moved, and not here. */
+export function LineTouchStep(node: NodeProps) {
+  const { t } = useTranslation()
+  const line = readLineTouch(node.data)
+  return (
+    <FlowNode node={node}>
+      <b className="block font-display text-[17px] leading-tight font-semibold tracking-[-0.03em] wrap-anywhere">
+        {line ? sayLine(t, line) : t('notifications.node.lineGone')}
+      </b>
+      {line ? <NodeNote>{t('notifications.node.lineNote')}</NodeNote> : null}
     </FlowNode>
   )
 }

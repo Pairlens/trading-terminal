@@ -1,5 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import {
+  linePriceAt,
+  readLineTouch,
+} from '@pairlens/notification-engine/line-touch'
 import type {
   NotificationEventPayload,
   NotificationStepDSL,
@@ -27,6 +31,20 @@ export function testPayload(
         price: near(0.001),
         prevPrice: near(-0.001),
         data: { percentChange: above ? 1 : -1 },
+      }
+    }
+    case 'line-touch': {
+      const line = readLineTouch(data)
+      const at = base.timestamp
+      const level =
+        line?.lines
+          .map((one) => linePriceAt(one, at, line.isLog))
+          .find((one) => one !== null) ?? price
+      return {
+        ...base,
+        price: level,
+        prevPrice: Number((level * 0.999).toPrecision(8)),
+        data: { percentChange: 1, prevAt: at },
       }
     }
     case 'percent-move': {

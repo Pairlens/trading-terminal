@@ -3,7 +3,11 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { CORE_NOTIFICATION_STEPS } from '@pairlens/notification-engine/core-steps'
-import { buildSimpleAlertGraph } from '@pairlens/notification-engine/simple-alerts'
+import { matchesEventFilter } from '@pairlens/notification-engine/evaluator'
+import {
+  buildLineAlertGraph,
+  buildSimpleAlertGraph,
+} from '@pairlens/notification-engine/simple-alerts'
 import { registerStepTypes } from '@pairlens/notification-engine/step-registry'
 import { barMs, rehearsalPlan, rehearse } from '../rehearsal'
 import { testPayload } from '../test-payload'
@@ -89,6 +93,47 @@ describe('a price level', () => {
     expect(rehearse(graph, bars, ON)?.rings).toHaveLength(3)
     const slow = { ...graph, cooldown: 3 * 3600 }
     expect(rehearse(slow, bars, ON)?.rings).toHaveLength(2)
+  })
+})
+
+describe('a line somebody drew', () => {
+  const HOUR = barMs('1h')
+  const line = (from: number, to: number) =>
+    buildLineAlertGraph(
+      {
+        drawingId: 'd',
+        drawing: 'line',
+        lines: [
+          {
+            points: [
+              { ts: START, price: from },
+              { ts: START + 10 * HOUR, price: to },
+            ],
+          },
+        ],
+      },
+      CHANNELS,
+    )
+
+  test('counts from both sides', () => {
+    const bars = candles([90, 95, 105, 110, 95])
+    const said = rehearse(line(100, 100), bars, ON)
+    expect(said?.rings.map((ring) => ring.index)).toEqual([1, 3])
+  })
+
+  test('a line that rises is met where it is by then', () => {
+    // The price stands still at 104.5, the line gets there from 100.
+    const flat = Array.from({ length: 9 }, () => 104.5)
+    const said = rehearse(line(100, 110), candles(flat), ON)
+    expect(said?.rings).toHaveLength(1)
+    expect(said?.rings[0].index).toBe(4)
+    expect(said?.rings[0].payload.price).toBeCloseTo(104.5, 6)
+  })
+
+  test('sends a test that it lets through itself', () => {
+    const [event] = line(100, 110).steps
+    const sent = testPayload(event, ON.pair, ON.market)
+    expect(matchesEventFilter(event, sent)).toBe(true)
   })
 })
 

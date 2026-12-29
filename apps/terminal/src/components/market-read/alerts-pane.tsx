@@ -10,7 +10,11 @@ import { useMemo, useState } from 'react'
 import { Bell, BellRing, Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { readSimpleAlert } from '@pairlens/notification-engine/simple-alerts'
+import { levelPriceOf } from '@pairlens/notification-engine/line-touch'
+import {
+  readLineAlert,
+  readSimpleAlert,
+} from '@pairlens/notification-engine/simple-alerts'
 import { cn } from '@pairlens/ui/lib/utils'
 import {
   Foot,
@@ -22,6 +26,7 @@ import {
   useCoinName,
   useHeight,
 } from './kit'
+import type { NotificationRuleDSL } from '@pairlens/notification-engine/types'
 import type { FormEvent } from 'react'
 import type { OnPair } from './kit'
 import { PICK } from '@/components/chrome/picks'
@@ -269,6 +274,14 @@ function Ladder({
   )
 }
 
+/** The one price an alert waits for, set by hand or by a horizontal line. */
+function levelOf(rule: NotificationRuleDSL): number | null {
+  const spec = readSimpleAlert(rule)
+  if (spec) return spec.kind === 'price-level' ? spec.price : null
+  const line = readLineAlert(rule)
+  return line && levelPriceOf(line)
+}
+
 /** The price alerts that watch this pair on this venue. */
 function usePairAlerts(market: string, pairKey: string): Array<PairAlert> {
   const rules = useNotificationStore((s) => s.rules)
@@ -283,8 +296,8 @@ function usePairAlerts(market: string, pairKey: string): Array<PairAlert> {
     return here.flatMap((binding) => {
       const rule = rules.find(({ id }) => id === binding.ruleId)
       if (!rule) return []
-      const spec = readSimpleAlert(rule)
-      if (spec?.kind !== 'price-level') return []
+      const price = levelOf(rule)
+      if (price === null) return []
       const last = entries.find(
         (entry) =>
           entry.ruleId === rule.id &&
@@ -301,7 +314,7 @@ function usePairAlerts(market: string, pairKey: string): Array<PairAlert> {
               store.removeBinding(binding.id)
             } else store.deleteRule(rule.id)
           },
-          price: spec.price,
+          price,
           off: rule.enabled === false || !binding.enabled,
           rang: last?.timestamp ?? null,
         },

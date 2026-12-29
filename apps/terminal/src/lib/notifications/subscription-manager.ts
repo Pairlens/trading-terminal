@@ -23,6 +23,8 @@ type SubscriptionSpec = {
   capability: string
   params: Record<string, unknown>
   eventType: string
+  /** Somebody watches a line here too, which is asked at every price. */
+  hasLines?: boolean
   market: string
   /**
    * `indicator` values from the indicator-alert rules this candle subscription
@@ -55,7 +57,7 @@ export class NotificationSubscriptionManager {
   private storeUnsub: (() => void) | null = null
   /** Last observed ticker price per subscription key — lets price alerts
    * fire on threshold crossing instead of on every tick past the level. */
-  private lastPrices = new Map<string, number>()
+  private lastPrices = new Map<string, { price: number; at: number }>()
   /** Rolling candle window per subscription key, oldest first. Signals are
    * computed from this, so the notification path evaluates the same history
    * the chart does instead of the single bar an update carries. */
@@ -115,18 +117,18 @@ export class NotificationSubscriptionManager {
       if (!rule || rule.enabled === false) continue
 
       for (const step of rule.steps) {
-        if (step.type === 'price-alert') {
+        if (step.type === 'price-alert' || step.type === 'line-touch') {
           const key = `ticker:${binding.pair}:${binding.market}`
-          if (!needed.has(key)) {
-            needed.set(key, {
-              capability: 'market-data:ticker',
-              params: { pair: binding.pair },
-              eventType: 'price-alert',
-              market: binding.market,
-              indicatorFilters: [],
-              moveWindows: [],
-            })
+          const spec = needed.get(key) ?? {
+            capability: 'market-data:ticker',
+            params: { pair: binding.pair },
+            eventType: 'price-alert',
+            market: binding.market,
+            indicatorFilters: [],
+            moveWindows: [],
           }
+          if (step.type === 'line-touch') spec.hasLines = true
+          needed.set(key, spec)
         }
         if (step.type === 'percent-move') {
           // The window says which candle stream measures it; several windows
@@ -235,21 +237,29 @@ export class NotificationSubscriptionManager {
       }
       if (!update?.ticker?.last) return
 
-      const prevPrice = this.lastPrices.get(key)
-      this.lastPrices.set(key, update.ticker.last)
+      const at = Date.now()
+      const before = this.lastPrices.get(key)
+      this.lastPrices.set(key, { price: update.ticker.last, at })
 
       const payload: NotificationEventPayload = {
         eventType: 'price-alert',
-        timestamp: Date.now(),
+        timestamp: at,
         pair,
         market,
         price: update.ticker.last,
-        prevPrice,
+        prevPrice: before?.price,
         data: {
           percentChange: update.ticker.change24h ?? 0,
         },
       }
       notificationRuntime.handleEvent(payload)
+      if (spec.hasLines && before) {
+        notificationRuntime.handleEvent({
+          ...payload,
+          eventType: 'line-touch',
+          data: { ...payload.data, prevAt: before.at },
+        })
+      }
     }
 
     if (spec.capability === 'market-data:candles') {

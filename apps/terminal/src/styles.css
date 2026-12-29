@@ -35,6 +35,7 @@
 @import './components/terminal/chart-side/chart-side.css';
 @import './components/terminal/indicators/indicators.css';
 @import './components/terminal/compare/compare.css';
+@import './components/terminal/drawings/drawings.css';
 @import './components/watchlist/watch-menu.css';
 @import './components/builders/builders.css';
 @source "./**/*.{ts,tsx}";

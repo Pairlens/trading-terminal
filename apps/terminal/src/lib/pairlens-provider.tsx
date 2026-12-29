@@ -687,6 +687,7 @@ const FIRST_PARTY_NOTIFICATION_COMPONENTS: Record<
 > = {
   'pairlens-core': {
     'price-alert': notificationStep((m) => m.PriceAlertStep),
+    'line-touch': notificationStep((m) => m.LineTouchStep),
     'percent-move': notificationStep((m) => m.PercentMoveStep),
     'order-executed': notificationStep((m) => m.OrderExecutedStep),
     'signal-generated': notificationStep((m) => m.SignalGeneratedStep),

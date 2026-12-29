@@ -63,6 +63,39 @@ describe('translated notification messages', () => {
     }
   })
 
+  test.each([
+    [{ name: 'Morning high' }, 'BTC-USDT reached “Morning high”'],
+    [{}, 'BTC-USDT reached 100'],
+    [{ lines: 'levels' }, 'BTC-USDT reached level 0.618 of your Fibonacci'],
+    [{ lines: 'slanted' }, 'BTC-USDT reached the line you drew'],
+    [
+      { lines: 'slanted', drawing: 'channel' },
+      'BTC-USDT reached the edge of your channel',
+    ],
+  ])('a line is called what it is: %p', (what, title) => {
+    const { lines, ...more } = what as Record<string, string>
+    const line = (from: number, to: number, label?: string) => ({
+      points: [
+        { ts: 0, price: from },
+        { ts: 1000, price: to },
+      ],
+      ...(label && { label }),
+    })
+    const msg = getStepType('line-touch')!.formatMessage!(
+      {
+        drawingId: 'd',
+        drawing: 'line',
+        lines:
+          lines === 'levels'
+            ? [line(50, 50, '1'), line(100, 100, '0.618')]
+            : [lines === 'slanted' ? line(100, 101) : line(100, 100)],
+        ...more,
+      },
+      payload({ price: 100.5, prevPrice: 99, timestamp: 0 }),
+    )
+    expect(msg).toMatchObject({ title, body: 'The price now is 100.5.' })
+  })
+
   test('without a price it says nothing about one', () => {
     const def = getStepType('price-alert')
     const msg = def!.formatMessage!(

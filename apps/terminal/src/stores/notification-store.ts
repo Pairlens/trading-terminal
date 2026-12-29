@@ -4,12 +4,17 @@ import { create } from 'zustand'
 
 import {
   DEFAULT_SIMPLE_ALERT_CHANNELS,
+  PRICE_LEVEL_COOLDOWN_SECONDS,
+  buildLineAlertGraph,
   buildSimpleAlertGraph,
+  lineAlertName,
+  readLineAlert,
   readSimpleAlert,
   simpleAlertCooldownSeconds,
   simpleAlertName,
 } from '@pairlens/notification-engine/simple-alerts'
 
+import type { LineTouchData } from '@pairlens/notification-engine/line-touch'
 import type { SimpleAlertSpec } from '@pairlens/notification-engine/simple-alerts'
 import type {
   NotificationBinding,
@@ -148,6 +153,30 @@ function editedAlertGraph(
   }
 }
 
+/** Steps about a drawing that has just been changed, moved or renamed. */
+function withLine(
+  steps: Array<NotificationStepDSL>,
+  line: LineTouchData,
+): Array<NotificationStepDSL> {
+  return steps.map((step) =>
+    isAboutDrawing(step, line.drawingId)
+      ? { ...step, data: { ...line } }
+      : step,
+  )
+}
+
+const isAboutDrawing = (step: NotificationStepDSL, drawingId: string) =>
+  step.type === 'line-touch' && step.data.drawingId === drawingId
+
+const watchesDrawing = (rule: NotificationRuleDSL, drawingId: string) =>
+  rule.steps.some((step) => isAboutDrawing(step, drawingId))
+
+/** Alerts that went with their drawing, to bring back when it comes back. */
+export type RemovedAlerts = {
+  rules: Array<NotificationRuleDSL>
+  bindings: Array<NotificationBinding>
+}
+
 // ── Store ────────────────────────────────────────────────────────────
 
 type NotificationStore = {
@@ -197,6 +226,20 @@ type NotificationStore = {
     price: number
     direction: 'above' | 'below'
   }) => string
+  /** Tell me when the price comes to a line somebody drew. */
+  createLineAlert: (input: {
+    pair: string
+    market: string
+    line: LineTouchData
+  }) => string
+  /** The drawing was moved, or changed: whatever watches it goes along. */
+  followLine: (line: LineTouchData) => void
+  /**
+   * The drawing is gone, and with it the alerts that were only about it. A flow
+   * with more in it stays, and says on the canvas that its line is missing.
+   */
+  forgetLine: (drawingId: string) => RemovedAlerts
+  bringBackAlerts: (removed: RemovedAlerts) => void
   deleteRule: (id: string) => void
   renameRule: (id: string, name: string) => void
   toggleRule: (id: string) => void
@@ -406,6 +449,105 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
         channels: DEFAULT_SIMPLE_ALERT_CHANNELS,
       },
     })
+  },
+
+  createLineAlert({ pair, market, line }) {
+    const now = Date.now()
+    const id = crypto.randomUUID()
+    get().bringBackAlerts({
+      rules: [
+        {
+          version: 1,
+          id,
+          name: lineAlertName(line, pair),
+          ...buildLineAlertGraph(line, DEFAULT_SIMPLE_ALERT_CHANNELS),
+          cooldown: PRICE_LEVEL_COOLDOWN_SECONDS,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      bindings: [
+        {
+          id: crypto.randomUUID(),
+          ruleId: id,
+          pair,
+          market,
+          enabled: true,
+          createdAt: now,
+        },
+      ],
+    })
+    track('alert_created', { kind: 'line-touch' })
+    return id
+  },
+
+  followLine(line) {
+    const { rules, bindings, draft } = get()
+    const { drawingId } = line
+    if (!rules.some((rule) => watchesDrawing(rule, drawingId))) return
+    const next = rules.map((rule) => {
+      if (!watchesDrawing(rule, drawingId)) return rule
+      const before = readLineAlert(rule)
+      const pair = bindings.find((b) => b.ruleId === rule.id)?.pair ?? ''
+      return {
+        ...rule,
+        steps: withLine(rule.steps, line),
+        name:
+          before && rule.name === lineAlertName(before, pair)
+            ? lineAlertName(line, pair)
+            : rule.name,
+        updatedAt: Date.now(),
+      }
+    })
+    set({ rules: next })
+    saveRules(next)
+    if (draft && watchesDrawing(draft.baseSnapshot, drawingId)) {
+      const { baseSnapshot, currentSteps } = draft
+      const updated: NotificationDraft = {
+        ...draft,
+        baseSnapshot: {
+          ...baseSnapshot,
+          steps: withLine(baseSnapshot.steps, line),
+        },
+        currentSteps: withLine(currentSteps, line),
+      }
+      set({ draft: updated })
+      saveDraft(updated)
+    }
+  },
+
+  forgetLine(drawingId) {
+    const { rules, bindings, followLine, deleteRule } = get()
+    const about = rules.filter((rule) => watchesDrawing(rule, drawingId))
+    const gone = about.filter((rule) => readLineAlert(rule) !== null)
+    const ids = new Set(gone.map(({ id }) => id))
+    for (const { id } of gone) deleteRule(id)
+    if (about.length > gone.length) {
+      followLine({ drawingId, drawing: 'line', lines: [] })
+    }
+    return {
+      rules: gone,
+      bindings: bindings.filter(({ ruleId }) => ids.has(ruleId)),
+    }
+  },
+
+  bringBackAlerts(removed) {
+    if (removed.rules.length === 0) return
+    const { rules, bindings } = get()
+    // Another device may have brought them back already.
+    const nextRules = [
+      ...rules,
+      ...removed.rules.filter(({ id }) => !rules.some((r) => r.id === id)),
+    ]
+    const nextBindings = [
+      ...bindings,
+      ...removed.bindings.filter(
+        ({ id }) => !bindings.some((b) => b.id === id),
+      ),
+    ]
+    set({ rules: nextRules, bindings: nextBindings })
+    saveRules(nextRules)
+    saveBindings(nextBindings)
   },
 
   deleteRule(id: string) {

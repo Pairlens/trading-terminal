@@ -162,6 +162,8 @@ type Harness = {
   manager: InstanceType<typeof NotificationSubscriptionManager>
   /** Push a stream message to the subscription opened for `timeframe`. */
   emit: (timeframe: string, update: unknown) => void
+  /** One more price. */
+  price: (last: number) => void
   log: Array<NotificationLogEntry>
   /** Let the runtime's async dispatch + log append settle. */
   settle: () => Promise<void>
@@ -201,6 +203,11 @@ function start(rules: Array<NotificationRuleDSL>): Harness {
       const cb = callbacks.get(`market-data:candles:${timeframe}`)
       if (!cb) throw new Error(`no subscription opened for ${timeframe}`)
       cb(update)
+    },
+    price: (last) => {
+      const cb = callbacks.get('market-data:ticker:')
+      if (!cb) throw new Error('nobody follows the price')
+      cb({ type: 'update', ticker: { last } })
     },
     settle: async () => {
       for (let i = 0; i < 5; i++) await Promise.resolve()
@@ -561,5 +568,56 @@ describe('percent-move windows', () => {
 
     // -5%: past the 5m rule's 3%, nowhere near the 15m rule's 20%.
     expect(harness.log.map((e) => e.ruleName)).toEqual(['rule-fast'])
+  })
+})
+
+// ── Lines somebody drew ──────────────────────────────────────────────
+
+describe('a line on a chart', () => {
+  const lineRule = (id: string, from: number, to = from) =>
+    ruleWith(id, 'line-touch', {
+      drawingId: 'd',
+      drawing: 'line',
+      lines: [
+        {
+          points: [
+            { ts: Date.now(), price: from },
+            { ts: Date.now() + 60 * MINUTE, price: to },
+          ],
+        },
+      ],
+    })
+
+  it('rings when the price comes to it, and only then', async () => {
+    harness = start([lineRule('ln', 100)])
+    for (const price of [98, 99, 99.9]) harness.price(price)
+    await harness.settle()
+    expect(harness.log).toHaveLength(0)
+
+    harness.price(100.2)
+    await harness.settle()
+    expect(harness.log).toHaveLength(1)
+    expect(harness.log[0].title).toContain('BTC-USDT reached')
+  })
+
+  it('says nothing about where the price was when the app opened', async () => {
+    harness = start([lineRule('ln', 100)])
+    harness.price(120)
+    await harness.settle()
+    expect(harness.log).toHaveLength(0)
+  })
+
+  it('shares the prices of an alert on a number, and neither rings for the other', async () => {
+    harness = start([
+      ruleWith('px', 'price-alert', { direction: 'above', price: 110 }),
+      lineRule('ln', 100),
+    ])
+    harness.price(99)
+    harness.price(101)
+    await harness.settle()
+    expect(harness.log.map((entry) => entry.ruleId)).toEqual(['ln'])
+    harness.price(111)
+    await harness.settle()
+    expect(harness.log.map((entry) => entry.ruleId)).toEqual(['ln', 'px'])
   })
 })

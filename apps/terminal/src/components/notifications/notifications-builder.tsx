@@ -384,6 +384,7 @@ function OpenFlow({ shownId }: { shownId: string | null }) {
 
   const palette = registry
     .getAllDefinitions()
+    .filter(({ onlyFromChart }) => !onlyFromChart)
     .sort((a, b) => KINDS.indexOf(a.category) - KINDS.indexOf(b.category))
     .map((definition): PaletteItem => {
       const { type, category } = definition

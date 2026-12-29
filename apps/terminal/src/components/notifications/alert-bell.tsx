@@ -27,6 +27,7 @@ import { Switch } from '@pairlens/ui/components/ui/switch'
 
 import {
   isSimpleAlert,
+  readLineAlert,
   readSimpleAlert,
 } from '@pairlens/notification-engine/simple-alerts'
 
@@ -103,9 +104,12 @@ export function AlertBell({ pairKey, market }: AlertBellProps) {
       available: rules.filter((rule) => {
         if (here.has(rule.id)) return false
         // A level is about one coin: 58 says nothing about another. It can
-        // still be watched on a second exchange.
+        // still be watched on a second exchange. So can a line.
+        const isAboutOne =
+          readSimpleAlert(rule)?.kind === 'price-level' ||
+          readLineAlert(rule) !== null
         return (
-          readSimpleAlert(rule)?.kind !== 'price-level' ||
+          !isAboutOne ||
           bindings.some((b) => b.ruleId === rule.id && b.pair === pairKey)
         )
       }),
@@ -251,7 +255,7 @@ function useSays() {
   const { t } = useTranslation()
   const bindings = useNotificationStore((s) => s.bindings)
   return (rule: NotificationRuleDSL) => ({
-    icon: isSimpleAlert(rule) ? Bell : Workflow,
+    icon: isSimpleAlert(rule) || readLineAlert(rule) ? Bell : Workflow,
     text: ruleTitle(
       t,
       rule,

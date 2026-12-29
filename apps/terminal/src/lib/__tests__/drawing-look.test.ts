@@ -1,7 +1,5 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 
 import {
@@ -12,22 +10,13 @@ import {
   nextCompareHue,
   withCompareHues,
 } from '../drawing-look'
-import type { DrawingToolType } from '@pairlens/fast-financial-charts/types'
+import { DRAWING_FAMILIES } from '../drawings/tools'
 
 describe('drawings', () => {
   test('every tool in the toolbar has a colour, or it gets the engine’s own', () => {
-    const catalog = readFileSync(
-      join(
-        import.meta.dir,
-        '../../components/terminal/drawing-tool-catalog.tsx',
-      ),
-      'utf8',
+    const tools = DRAWING_FAMILIES.flatMap((family) =>
+      family.tools.map(({ tool }) => tool),
     )
-    const tools = Array.from(
-      catalog.matchAll(/\btool: '([\w-]+)'/g),
-      (match) => match[1] as DrawingToolType,
-    )
-    expect(tools.length).toBeGreaterThan(30)
     const styles = drawingStyles({})
     expect(tools.filter((tool) => !styles[tool]?.color)).toEqual([])
   })

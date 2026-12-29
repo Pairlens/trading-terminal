@@ -21,6 +21,7 @@ import {
   GitBranch,
   Globe,
   Monitor,
+  PencilLine,
   Percent,
   Play,
   Puzzle,
@@ -47,6 +48,7 @@ const LOOKS: Partial<Record<string, StepLook>> = {
   // What starts a workflow or an alert
   trigger: { icon: Play, tone: 'start' },
   'price-alert': { icon: TrendingUp, tone: 'start' },
+  'line-touch': { icon: PencilLine, tone: 'start' },
   'percent-move': { icon: TrendingUpDown, tone: 'start' },
   'order-executed': { icon: Check, tone: 'start' },
   'signal-generated': { icon: Zap, tone: 'start' },

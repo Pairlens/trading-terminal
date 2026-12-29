@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { memo, useCallback, useMemo, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FastFinancialChart } from '@pairlens/fast-financial-charts-react'
 import { ChartHud } from './chart-hud'
 import { IndicatorNames } from './indicators/indicator-names'
 import { LineTags } from './compare/line-tags'
+import { DrawingLayer } from './drawings/drawing-layer'
 import type { RefObject } from 'react'
 import type { ChartEvents } from './indicators/chart-readings'
 
@@ -23,9 +25,11 @@ import type {
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
 import type { ChartText } from '@/lib/market-cap/chart-text'
+import { useDrawingMarks } from '@/components/terminal/drawings/use-line-bell'
 import { PageMark } from '@/components/web-panel/page-mark'
 import { axisText } from '@/lib/compare/axis-text'
 import { COMPARED_PALETTE } from '@/lib/compare/line-colors'
+import { drawingWords } from '@/lib/drawings/words'
 import { isStandalone } from '@/lib/platform'
 import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
 import { useChartQuickMeasure } from '@/hooks/use-chart-quick-measure'
@@ -63,7 +67,6 @@ type TerminalChartProps = {
   setupId: string | null
   onSetup: (id: string | null) => void
   onActiveToolChange?: (tool: DrawingToolType | null) => void
-  onRequestTextInput?: (drawingId: string, currentText: string) => void
   onViewportChange?: (viewport: {
     startIndex: number
     endIndex: number
@@ -96,7 +99,6 @@ export const TerminalChart = memo(function TerminalChart({
   setupId,
   onSetup,
   onActiveToolChange,
-  onRequestTextInput,
   onViewportChange,
   onDrawingsChange,
   onChartReady,
@@ -132,6 +134,8 @@ export const TerminalChart = memo(function TerminalChart({
     if (!firstBar) return undefined
     return { baseValue: firstBar.close }
   }, [series])
+
+  const drawingMarks = useDrawingMarks()
 
   const crosshairConfig = useMemo(
     () => ({ mode: crosshairMode }),
@@ -171,8 +175,11 @@ export const TerminalChart = memo(function TerminalChart({
     [],
   )
 
+  const { t, i18n } = useTranslation()
+  const { language } = i18n
   const localization = useMemo(
     () => ({
+      drawingWords: drawingWords(t, language),
       priceFormatter: axisText({
         comparing,
         compareMode,
@@ -180,7 +187,7 @@ export const TerminalChart = memo(function TerminalChart({
         price: text.value,
       }),
     }),
-    [comparing, compareMode, priceScaleMode, text],
+    [comparing, compareMode, priceScaleMode, text, t, language],
   )
 
   const interaction = useMemo(
@@ -220,6 +227,7 @@ export const TerminalChart = memo(function TerminalChart({
         priceScale={priceScale}
         activeTool={activeTool}
         drawingStyleDefaults={drawingStyleDefaults}
+        drawingMarks={drawingMarks}
         theme={theme}
         className="h-full w-full"
         compareMode={compareMode}
@@ -236,7 +244,6 @@ export const TerminalChart = memo(function TerminalChart({
         onEvent={events.emit}
         onViewportChange={onViewportChange}
         onActiveToolChange={onActiveToolChange}
-        onRequestTextInput={onRequestTextInput}
         onContextMenu={handleContextMenu}
         renderHud={(hud) => <ChartHud hud={hud} price={text.value} />}
         renderTopBar={(topbar) => (
@@ -251,6 +258,12 @@ export const TerminalChart = memo(function TerminalChart({
         )}
       />
       <LineTags chartRef={chartRef} />
+      <DrawingLayer
+        chartRef={chartRef}
+        events={events}
+        pairKey={pairKey}
+        formatPrice={text.value}
+      />
       {/* When the post open in a Web panel was written. */}
       {isStandalone && (
         <PageMark

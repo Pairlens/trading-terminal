@@ -12,17 +12,16 @@ import {
 import { usePanePair, useServiceRegistry } from '@pairlens/plugin-sdk'
 import { ChartContextMenu } from './chart-context-menu'
 
-import { ChartDrawingProperties } from './chart-drawing-properties'
-import { ChartDrawingToolbar } from './chart-drawing-toolbar'
 import { ChartToolbar } from './chart-toolbar'
 import { PriceHeader } from './price-header'
 import { ReplayControls } from './replay-controls'
 import { ComparePanel } from './compare/compare-panel'
+import { DrawingRail } from './drawings/drawing-rail'
+import { DrawingsPanel } from './drawings/drawings-panel'
 import { useChartEvents } from './indicators/chart-readings'
 import { IndicatorsPanel } from './indicators/indicators-panel'
 import { IntelligenceStrip } from './intelligence-strip'
 import { TerminalChart } from './terminal-chart'
-import { TextInputDialog } from './text-input-dialog'
 import type { SignalScan } from '@pairlens/strategy-engine'
 import type {
   ChartCommand,
@@ -137,9 +136,9 @@ const ChartPaneInner = memo(function ChartPaneInner({
     compareScaleMode,
     isFullscreen,
     contextMenuState,
-    textInputDialog,
     indicatorPaletteOpen,
     comparePanelOpen,
+    drawingsPanelOpen,
     activeIndicators,
     drawingHistory,
     drawingStyleDefaults,
@@ -147,16 +146,13 @@ const ChartPaneInner = memo(function ChartPaneInner({
   const {
     applyTool,
     setDrawingToolMode,
-    clearAll,
-    clearAllDrawings,
-    updateDrawingStyleDefault,
+    setCrosshairMode,
     runCommand,
     setContextMenuState,
-    removeAllIndicators,
-    setTextInputDialog,
     setIsFullscreen,
     setIndicatorPaletteOpen,
     setComparePanelOpen,
+    setDrawingsPanelOpen,
     setTimeframe,
     setMarket,
     handleActiveToolChange,
@@ -205,12 +201,6 @@ const ChartPaneInner = memo(function ChartPaneInner({
   const handleRedo = useCallback(
     () => runCommand({ type: 'redo', payload: {} }),
     [runCommand],
-  )
-  const handleRequestTextInput = useCallback(
-    (drawingId: string, currentText: string) => {
-      setTextInputDialog({ drawingId, currentText })
-    },
-    [setTextInputDialog],
   )
 
   // Register chart actions via the shared service registry so cross-plugin
@@ -326,6 +316,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
         if (setupId) setSetupId(null)
         else if (indicatorPaletteOpen) setIndicatorPaletteOpen(false)
         else if (comparePanelOpen) setComparePanelOpen(false)
+        else if (drawingsPanelOpen) setDrawingsPanelOpen(false)
         else if (isFullscreen) setIsFullscreen(false)
         else applyTool(null)
       } else if (commandId === 'chart.deleteDrawing') {
@@ -350,11 +341,13 @@ const ChartPaneInner = memo(function ChartPaneInner({
       setIsFullscreen,
       setIndicatorPaletteOpen,
       setComparePanelOpen,
+      setDrawingsPanelOpen,
       setTimeframe,
       supportedTimeframes,
       isFullscreen,
       indicatorPaletteOpen,
       comparePanelOpen,
+      drawingsPanelOpen,
       setupId,
       chartRef,
     ],
@@ -416,15 +409,21 @@ const ChartPaneInner = memo(function ChartPaneInner({
           phase={hasSnapshot ? 'live' : 'switching'}
           marketLabel={marketLabel}
         >
-          <ChartDrawingToolbar
+          <DrawingRail
+            chartRef={chartRef}
+            events={events}
             activeTool={activeTool}
             activeToolMeta={activeToolMeta}
-            toolMode={drawingToolMode}
-            onToolChange={applyTool}
-            onToolModeChange={setDrawingToolMode}
-            onClearAll={clearAll}
-            onClearDrawings={clearAllDrawings}
-            onClearIndicators={removeAllIndicators}
+            styles={drawingStyleDefaults}
+            onTool={applyTool}
+            keeps={drawingToolMode === 'sticky'}
+            onKeeps={(keeps) =>
+              setDrawingToolMode(keeps ? 'sticky' : 'single-use')
+            }
+            magnet={crosshairMode === 'magnet'}
+            onMagnet={(on) => setCrosshairMode(on ? 'magnet' : 'normal')}
+            listOpen={drawingsPanelOpen}
+            onList={() => setDrawingsPanelOpen((open) => !open)}
             canUndo={drawingHistory.canUndo}
             canRedo={drawingHistory.canRedo}
             onUndo={handleUndo}
@@ -452,6 +451,16 @@ const ChartPaneInner = memo(function ChartPaneInner({
             chartRef={chartRef}
             events={events}
           />
+          <DrawingsPanel
+            open={drawingsPanelOpen}
+            onClose={() => {
+              setDrawingsPanelOpen(false)
+              containerRef.current?.focus({ preventScroll: true })
+            }}
+            chartRef={chartRef}
+            events={events}
+            formatPrice={text.value}
+          />
           <TerminalChart
             chartRef={chartRef}
             events={events}
@@ -472,15 +481,9 @@ const ChartPaneInner = memo(function ChartPaneInner({
             setupId={setupId}
             onSetup={setSetupId}
             onActiveToolChange={handleActiveToolChange}
-            onRequestTextInput={handleRequestTextInput}
             onViewportChange={handleChartViewportChange}
             onDrawingsChange={handleDrawingsChange}
             onChartReady={handleChartReady}
-          />
-          <ChartDrawingProperties
-            chartRef={chartRef}
-            runCommand={runCommand}
-            onStyleChange={updateDrawingStyleDefault}
           />
           <ReplayControls />
         </PaneTransition>
@@ -525,36 +528,6 @@ const ChartPaneInner = memo(function ChartPaneInner({
         onDeleteDrawing={(id) =>
           runCommand({ type: 'removeDrawing', payload: { id } })
         }
-      />
-
-      {/* Text input dialog */}
-      <TextInputDialog
-        open={textInputDialog !== null}
-        onOpenChange={(open) => {
-          if (!open) setTextInputDialog(null)
-        }}
-        defaultText={textInputDialog?.currentText ?? ''}
-        onSubmit={(text) => {
-          if (textInputDialog) {
-            runCommand({
-              type: 'updateDrawing',
-              payload: {
-                id: textInputDialog.drawingId,
-                patch: { content: text },
-              },
-            })
-            setTextInputDialog(null)
-          }
-        }}
-        onDelete={() => {
-          if (textInputDialog) {
-            runCommand({
-              type: 'removeDrawing',
-              payload: { id: textInputDialog.drawingId },
-            })
-            setTextInputDialog(null)
-          }
-        }}
       />
     </>
   )

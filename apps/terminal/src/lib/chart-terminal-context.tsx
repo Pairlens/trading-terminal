@@ -55,6 +55,7 @@ export type ChartConfigValue = Pick<
   | 'timeframe'
   | 'supportedTimeframes'
   | 'chartType'
+  | 'isTradedAllDay'
   | 'isMemecoin'
   | 'chartValue'
   | 'capScale'
@@ -68,6 +69,7 @@ export type ChartConfigValue = Pick<
   | 'comparePreview'
   | 'compareStates'
   | 'comparePanelOpen'
+  | 'drawingsPanelOpen'
   | 'chartEpoch'
   | 'replayActive'
   | 'replayCursor'
@@ -80,7 +82,6 @@ export type ChartConfigValue = Pick<
   | 'indicatorPaletteOpen'
   | 'isFullscreen'
   | 'contextMenuState'
-  | 'textInputDialog'
   | 'chartRef'
   | 'chartSeries'
   | 'chartTimeframe'
@@ -106,6 +107,7 @@ export type ChartActionsValue = Pick<
   | 'clearCompareSymbols'
   | 'previewCompareSymbol'
   | 'setComparePanelOpen'
+  | 'setDrawingsPanelOpen'
   | 'handleChartViewportChange'
   | 'handleDrawingsChange'
   | 'handleChartReady'
@@ -122,13 +124,10 @@ export type ChartActionsValue = Pick<
   | 'replaceIndicators'
   | 'removeIndicator'
   | 'removeAllIndicators'
-  | 'clearAll'
-  | 'clearAllDrawings'
   | 'updateDrawingStyleDefault'
   | 'setIndicatorPaletteOpen'
   | 'setIsFullscreen'
   | 'setContextMenuState'
-  | 'setTextInputDialog'
   | 'runCommand'
 >
 
@@ -255,6 +254,7 @@ export function ChartTerminalProvider({
       timeframe: state.timeframe,
       supportedTimeframes: state.supportedTimeframes,
       chartType: state.chartType,
+      isTradedAllDay: state.isTradedAllDay,
       isMemecoin: state.isMemecoin,
       chartValue: state.chartValue,
       capScale: state.capScale,
@@ -268,6 +268,7 @@ export function ChartTerminalProvider({
       comparePreview: state.comparePreview,
       compareStates: state.compareStates,
       comparePanelOpen: state.comparePanelOpen,
+      drawingsPanelOpen: state.drawingsPanelOpen,
       chartEpoch: state.chartEpoch,
       replayActive: state.replayActive,
       replayCursor: state.replayCursor,
@@ -280,7 +281,6 @@ export function ChartTerminalProvider({
       indicatorPaletteOpen: state.indicatorPaletteOpen,
       isFullscreen: state.isFullscreen,
       contextMenuState: state.contextMenuState,
-      textInputDialog: state.textInputDialog,
       chartRef: state.chartRef,
       chartSeries: state.chartSeries,
       chartTimeframe: state.chartTimeframe,
@@ -290,6 +290,7 @@ export function ChartTerminalProvider({
       state.timeframe,
       state.supportedTimeframes,
       state.chartType,
+      state.isTradedAllDay,
       state.isMemecoin,
       state.chartValue,
       state.capScale,
@@ -303,6 +304,7 @@ export function ChartTerminalProvider({
       state.comparePreview,
       state.compareStates,
       state.comparePanelOpen,
+      state.drawingsPanelOpen,
       state.chartEpoch,
       state.replayActive,
       state.replayCursor,
@@ -315,7 +317,6 @@ export function ChartTerminalProvider({
       state.indicatorPaletteOpen,
       state.isFullscreen,
       state.contextMenuState,
-      state.textInputDialog,
       state.chartSeries,
       state.chartTimeframe,
     ],
@@ -339,6 +340,7 @@ export function ChartTerminalProvider({
       clearCompareSymbols: state.clearCompareSymbols,
       previewCompareSymbol: state.previewCompareSymbol,
       setComparePanelOpen: state.setComparePanelOpen,
+      setDrawingsPanelOpen: state.setDrawingsPanelOpen,
       handleChartViewportChange: state.handleChartViewportChange,
       handleDrawingsChange: state.handleDrawingsChange,
       handleChartReady: state.handleChartReady,
@@ -355,13 +357,10 @@ export function ChartTerminalProvider({
       replaceIndicators: state.replaceIndicators,
       removeIndicator: state.removeIndicator,
       removeAllIndicators: state.removeAllIndicators,
-      clearAll: state.clearAll,
-      clearAllDrawings: state.clearAllDrawings,
       updateDrawingStyleDefault: state.updateDrawingStyleDefault,
       setIndicatorPaletteOpen: state.setIndicatorPaletteOpen,
       setIsFullscreen: state.setIsFullscreen,
       setContextMenuState: state.setContextMenuState,
-      setTextInputDialog: state.setTextInputDialog,
       runCommand: state.runCommand,
     }),
     [
@@ -381,6 +380,7 @@ export function ChartTerminalProvider({
       state.clearCompareSymbols,
       state.previewCompareSymbol,
       state.setComparePanelOpen,
+      state.setDrawingsPanelOpen,
       state.handleChartViewportChange,
       state.handleDrawingsChange,
       state.handleChartReady,
@@ -397,13 +397,10 @@ export function ChartTerminalProvider({
       state.replaceIndicators,
       state.removeIndicator,
       state.removeAllIndicators,
-      state.clearAll,
-      state.clearAllDrawings,
       state.updateDrawingStyleDefault,
       state.setIndicatorPaletteOpen,
       state.setIsFullscreen,
       state.setContextMenuState,
-      state.setTextInputDialog,
       state.runCommand,
     ],
   )
