@@ -35,6 +35,7 @@ import {
   CcxtExchangeHost,
   toCcxtCredentials,
 } from '../ccxt-connector/exchange-host'
+import { newClientOrderId } from '../ccxt-connector/no-marks'
 import {
   exitParams,
   explicitTriggerParams,
@@ -309,7 +310,11 @@ export class CcxtFuturesTradingRuntime {
       if (paperGuard) return paperGuard
 
       const call = buildCcxtFuturesOrderCall(
-        order,
+        {
+          ...order,
+          // Never without: ccxt would make one that starts with its own code.
+          clientOrderId: order.clientOrderId ?? newClientOrderId(),
+        },
         exchange.has,
         this.opts.venue,
       )

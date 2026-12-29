@@ -25,6 +25,7 @@ import {
   withGeoClassification,
   wrapInboundEntry,
 } from '../ccxt-connector/exchange-host'
+import { removeCcxtMarks } from '../ccxt-connector/no-marks'
 import type {
   PredictionCredentialSet,
   PredictionExchangeLike,
@@ -251,6 +252,7 @@ export class PredictionExchangeHost {
       },
     })
 
+    removeCcxtMarks(exchange)
     rememberShortSlugs(exchange)
     refuseWhatIsNoAnswer(exchange)
 

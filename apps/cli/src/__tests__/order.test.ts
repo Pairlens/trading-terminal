@@ -92,6 +92,8 @@ describe('order', () => {
         ord_type: 'limit',
         price: '1000',
         volume: '0.01',
+        // Ours. Without one ccxt would make its own, with its code in it.
+        identifier: expect.stringMatching(/^[0-9a-f]{32}$/),
       },
     ])
     expect(JSON.parse(result.stdout)).toEqual({
