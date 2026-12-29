@@ -1,0 +1,243 @@
+[
+  {
+    "event": "subscribe",
+    "arg": { "channel": "trades", "instId": "BTC-USDT-SWAP" },
+    "connId": "5c11989f"
+  },
+  {
+    "event": "subscribe",
+    "arg": { "channel": "tickers", "instId": "BTC-USDT-SWAP" },
+    "connId": "5c11989f"
+  },
+  {
+    "event": "error",
+    "msg": "Subscribe failed, wrong URL or channel:trades,instId:NOPE-USDT doesn't exist. Please use the correct URL, channel and parameters referring to API document.",
+    "code": "60018",
+    "connId": "5c11989f"
+  },
+  {
+    "arg": { "channel": "tickers", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      {
+        "instType": "SWAP",
+        "instId": "BTC-USDT-SWAP",
+        "last": "47744.2",
+        "lastSz": "8.92",
+        "askPx": "47744.3",
+        "askSz": "1652.39",
+        "bidPx": "47744.2",
+        "bidSz": "527.61",
+        "open24h": "48505.3",
+        "high24h": "49300",
+        "low24h": "47711.8",
+        "sodUtc0": "48991",
+        "sodUtc8": "48257.3",
+        "volCcy24h": "114175.9886",
+        "vol24h": "11417598.86",
+        "ts": "1798573797367"
+      }
+    ]
+  },
+  {
+    "arg": { "channel": "trades", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      {
+        "instId": "BTC-USDT-SWAP",
+        "tradeId": "3367752331",
+        "px": "47744.3",
+        "sz": "10.81",
+        "side": "buy",
+        "ts": "1798573797632",
+        "count": "3",
+        "source": "0",
+        "seqId": 370699513494
+      }
+    ]
+  },
+  {
+    "arg": { "channel": "tickers", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      {
+        "instType": "SWAP",
+        "instId": "BTC-USDT-SWAP",
+        "last": "47744.2",
+        "lastSz": "16.78",
+        "askPx": "47744.3",
+        "askSz": "1652.97",
+        "bidPx": "47744.2",
+        "bidSz": "336.78",
+        "open24h": "48505.3",
+        "high24h": "49300",
+        "low24h": "47711.8",
+        "sodUtc0": "48991",
+        "sodUtc8": "48257.3",
+        "volCcy24h": "114175.9886",
+        "vol24h": "11417598.86",
+        "ts": "1798573797565"
+      }
+    ]
+  },
+  {
+    "arg": { "channel": "tickers", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      {
+        "instType": "SWAP",
+        "instId": "BTC-USDT-SWAP",
+        "last": "47744.3",
+        "lastSz": "1.2",
+        "askPx": "47744.3",
+        "askSz": "1642.16",
+        "bidPx": "47744.2",
+        "bidSz": "663.5",
+        "open24h": "48505.3",
+        "high24h": "49300",
+        "low24h": "47711.8",
+        "sodUtc0": "48991",
+        "sodUtc8": "48257.3",
+        "volCcy24h": "114175.9886",
+        "vol24h": "11417598.86",
+        "ts": "1798573797765"
+      }
+    ]
+  },
+  {
+    "arg": { "channel": "trades", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      {
+        "instId": "BTC-USDT-SWAP",
+        "tradeId": "3367752332",
+        "px": "47744.3",
+        "sz": "3.14",
+        "side": "buy",
+        "ts": "1798573797851",
+        "count": "1",
+        "source": "0",
+        "seqId": 370699513738
+      }
+    ]
+  },
+  {
+    "arg": { "channel": "trades", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      {
+        "instId": "BTC-USDT-SWAP",
+        "tradeId": "3367752333",
+        "px": "47744.3",
+        "sz": "0.55",
+        "side": "buy",
+        "ts": "1798573797865",
+        "count": "1",
+        "source": "0",
+        "seqId": 370699513757
+      }
+    ]
+  },
+  {
+    "arg": { "channel": "tickers", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      {
+        "instType": "SWAP",
+        "instId": "BTC-USDT-SWAP",
+        "last": "47744.3",
+        "lastSz": "0.55",
+        "askPx": "47744.3",
+        "askSz": "865.42",
+        "bidPx": "47744.2",
+        "bidSz": "714.85",
+        "open24h": "48505.3",
+        "high24h": "49300",
+        "low24h": "47711.8",
+        "sodUtc0": "48991",
+        "sodUtc8": "48257.3",
+        "volCcy24h": "114175.9886",
+        "vol24h": "11417598.86",
+        "ts": "1798573797929"
+      }
+    ]
+  },
+  {
+    "arg": { "channel": "trades", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      {
+        "instId": "BTC-USDT-SWAP",
+        "tradeId": "3367752334",
+        "px": "47744.2",
+        "sz": "0.23",
+        "side": "sell",
+        "ts": "1798573797952",
+        "count": "1",
+        "source": "0",
+        "seqId": 370699513823
+      }
+    ]
+  },
+  {
+    "arg": { "channel": "candle1m", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      [
+        "1798573740000",
+        "47779.6",
+        "47786.5",
+        "47744.2",
+        "47744.2",
+        "4011.08",
+        "40.1108",
+        "1915722.09858000",
+        "0"
+      ]
+    ]
+  },
+  {
+    "event": "subscribe",
+    "arg": { "channel": "candle1m", "instId": "BTC-USDT-SWAP" },
+    "connId": "1a8a8f48"
+  },
+  {
+    "arg": { "channel": "candle1m", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      [
+        "1798573740000",
+        "47779.6",
+        "47786.5",
+        "47744.2",
+        "47744.2",
+        "4042.59",
+        "40.4259",
+        "1930766.31050000",
+        "0"
+      ]
+    ]
+  },
+  {
+    "arg": { "channel": "candle1m", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      [
+        "1798573740000",
+        "47779.6",
+        "47786.5",
+        "47742.3",
+        "47742.3",
+        "4178.03",
+        "41.7803",
+        "1995431.10987000",
+        "0"
+      ]
+    ]
+  },
+  {
+    "arg": { "channel": "candle1m", "instId": "BTC-USDT-SWAP" },
+    "data": [
+      [
+        "1798573740000",
+        "47779.6",
+        "47786.5",
+        "47742.3",
+        "47742.3",
+        "4178.03",
+        "41.7803",
+        "1995431.10987000",
+        "1"
+      ]
+    ]
+  }
+]

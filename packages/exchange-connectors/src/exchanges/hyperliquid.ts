@@ -153,6 +153,7 @@ const spell = (method: string) => (asks: Array<object>) =>
 export const hyperliquid: ExchangeFile = {
   id: 'hyperliquid',
   name: 'Hyperliquid',
+  kinds: ['perp'],
   rest: ({ paper }) =>
     paper
       ? 'https://api.hyperliquid-testnet.xyz'
@@ -213,6 +214,9 @@ export const hyperliquid: ExchangeFile = {
     if (status === 200 && answer === null) return { kind: 'unlisted' }
     const said = accountRefusal(answer)
     if (said === null) return null
+    if (/never placed, already canceled, or filled/i.test(said)) {
+      return { kind: 'gone', said }
+    }
     return { kind: isAboutKey(said) ? 'key' : 'refused', said }
   },
 
@@ -260,17 +264,13 @@ export const hyperliquid: ExchangeFile = {
       interval: every,
     }),
 
-  tickers: () =>
-    info(
-      { type: 'metaAndAssetCtxs' },
-      20,
-      ([{ universe }, contexts]: [HlMeta, Array<HlContext>]) =>
-        universe.flatMap((raw, at) =>
-          raw.isDelisted
-            ? []
-            : [{ id: raw.name, ticker: ticker(contexts[at]) }],
-        ),
-    ),
+  tickers: () => ({
+    asks: [info({ type: 'metaAndAssetCtxs' }, 20, (answer) => answer)],
+    read: ([[{ universe }, contexts]]: [[HlMeta, Array<HlContext>]]) =>
+      universe.flatMap((raw, at) =>
+        raw.isDelisted ? [] : [{ id: raw.name, ticker: ticker(contexts[at]) }],
+      ),
+  }),
   watchTicker: ({ id }) =>
     topic(`ctx:${id}`, { type: 'activeAssetCtx', coin: id }),
 
@@ -283,30 +283,28 @@ export const hyperliquid: ExchangeFile = {
   book: ({ id }) => info({ type: 'l2Book', coin: id }, 2, wholeBook),
   watchBook: ({ id }) => topic(`l2:${id}`, { type: 'l2', c: id }),
 
-  fundings: () =>
-    info(
-      { type: 'metaAndAssetCtxs' },
-      20,
-      ([{ universe }, contexts]: [HlMeta, Array<HlContext>]) => {
-        const now = Date.now()
-        const nextAt = (Math.floor(now / HOUR_MS) + 1) * HOUR_MS
-        return universe.flatMap((raw, at) =>
-          raw.isDelisted
-            ? []
-            : [
-                {
-                  id: raw.name,
-                  rate: Number(contexts[at].funding),
-                  everyHours: 1,
-                  nextAt,
-                  mark: Number(contexts[at].markPx),
-                  index: Number(contexts[at].oraclePx),
-                  ts: now,
-                },
-              ],
-        )
-      },
-    ),
+  fundings: () => ({
+    asks: [info({ type: 'metaAndAssetCtxs' }, 20, (answer) => answer)],
+    read: ([[{ universe }, contexts]]: [[HlMeta, Array<HlContext>]]) => {
+      const now = Date.now()
+      const nextAt = (Math.floor(now / HOUR_MS) + 1) * HOUR_MS
+      return universe.flatMap((raw, at) =>
+        raw.isDelisted
+          ? []
+          : [
+              {
+                id: raw.name,
+                rate: Number(contexts[at].funding),
+                everyHours: 1,
+                nextAt,
+                mark: Number(contexts[at].markPx),
+                index: Number(contexts[at].oraclePx),
+                ts: now,
+              },
+            ],
+      )
+    },
+  }),
   pastFundingsPerAsk: 500,
   pastFundings: ({ id }, { limit, before }) => {
     const end = before === null ? Date.now() : before - 1

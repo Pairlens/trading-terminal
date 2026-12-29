@@ -50,6 +50,7 @@ const out = (more: Partial<OrderOut> = {}): OrderOut => ({
   postOnly: false,
   reduceOnly: false,
   trigger: null,
+  otherTrigger: null,
   exits: [],
   ...more,
 })

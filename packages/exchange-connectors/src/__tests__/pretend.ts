@@ -8,6 +8,7 @@
 
 import type {
   AccountFile,
+  Asks,
   ExchangeFile,
   News,
   SocketRule,
@@ -124,6 +125,11 @@ export const topic = (name: string, socket?: string): Topic => ({
   socket,
 })
 
+const asIs = (to: string): Asks<any> => ({
+  asks: [{ to, read: (answer) => answer }],
+  read: ([answer]) => answer,
+})
+
 export const plainSocket: SocketRule = {
   url: () => 'wss://pretend.test',
   join: (names) => [JSON.stringify({ join: names })],
@@ -166,29 +172,32 @@ export const pretendAccount = (
       return answer
     },
   }),
-  cancel: (of, id) => ({
-    to: `/cancel?${of.id}&${id}`,
-    method: 'POST',
-    signed: true,
-    read: () => {},
-  }),
-  order: (of, which) => ({
-    to: `/order?${of.id}&${'id' in which ? which.id : which.ownId}`,
-    read: (answer) => answer.order,
-  }),
-  openOrders: () => ({ to: '/open', read: (answer) => answer }),
-  pastOrders: () => ({ to: '/past', read: (answer) => answer }),
+  cancel: (of, id) => [
+    {
+      to: `/cancel?${of.id}&${id}`,
+      method: 'POST',
+      signed: true,
+      read: () => {},
+    },
+  ],
+  order: (of, which) => [
+    {
+      to: `/order?${of.id}&${'id' in which ? which.id : which.ownId}`,
+      read: (answer) => answer.order,
+    },
+  ],
+  openOrders: () => asIs('/open'),
+  streamsOpenOrders: true,
+  pastOrders: () => asIs('/past'),
   watch: () => [topic('orders'), topic('list')],
-  balances: () => ({
-    asks: [{ to: '/money', read: (answer) => answer }],
-    read: ([answer]) => answer,
-  }),
+  balances: () => asIs('/money'),
   ...more,
 })
 
 export const pretend = (more: Partial<ExchangeFile> = {}): ExchangeFile => ({
   id: 'pretend',
   name: 'Pretend',
+  kinds: ['spot', 'perp'],
   rest: ({ paper }) => (paper ? null : 'https://pretend.test'),
   budget: { weight: 1000, perMs: 1000 },
   sockets: { public: plainSocket },

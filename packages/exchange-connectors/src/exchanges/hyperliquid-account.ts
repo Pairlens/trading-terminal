@@ -408,12 +408,13 @@ export const hyperliquidAccount: AccountFile = {
       (answer) => placed(statuses(answer)),
     )
   },
-  cancel: (market, id) =>
+  cancel: (market, id) => [
     act(
       { type: 'cancel', cancels: [{ a: assetOf(market), o: Number(id) }] },
       () => {},
     ),
-  order: (_, which, { address }) =>
+  ],
+  order: (_, which, { address }) => [
     info(
       {
         type: 'orderStatus',
@@ -424,19 +425,21 @@ export const hyperliquidAccount: AccountFile = {
       (answer: { status: string; order?: HlOrderRow }) =>
         answer.order ? orderNews(answer.order) : null,
     ),
-  openOrders: ({ address }) =>
-    info(
-      { type: 'frontendOpenOrders', user: address },
-      20,
-      (answer: Array<HlOrder>) => answer.map(openOrder),
-    ),
+  ],
+  openOrders: ({ address }) => ({
+    asks: [
+      info({ type: 'frontendOpenOrders', user: address }, 20, (all) => all),
+    ],
+    read: ([all]: [Array<HlOrder>]) => all.map(openOrder),
+  }),
+  streamsOpenOrders: true,
   // One row for each thing that happened to an order, the last 2,000.
-  pastOrders: ({ address }) =>
-    info(
-      { type: 'historicalOrders', user: address },
-      120,
-      (answer: Array<HlOrderRow>) => answer.map(orderNews),
-    ),
+  pastOrders: ({ address }) => ({
+    asks: [
+      info({ type: 'historicalOrders', user: address }, 120, (all) => all),
+    ],
+    read: ([all]: [Array<HlOrderRow>]) => all.map(orderNews),
+  }),
   fills: ({ address }) =>
     info({ type: 'userFills', user: address }, 120, (answer: Array<HlFill>) =>
       answer.map(fill),
@@ -448,7 +451,7 @@ export const hyperliquidAccount: AccountFile = {
     asks: ['spotClearinghouseState', 'clearinghouseState'].map((type) =>
       info({ type, user: address }, 2, (answer) => answer),
     ),
-    read: (answers) => balances(answers as [HlSpotState, HlPerpState]),
+    read: balances,
   }),
   positions: ({ address }) =>
     info({ type: 'clearinghouseState', user: address }, 2, positions),

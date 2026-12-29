@@ -2,7 +2,7 @@
 
 One way to talk to every exchange: live prices, order books, trades, candles, accounts and orders, in the browser, on a server and in a desktop app. Its one dependency is [noble](https://paulmillr.com/noble/), for signatures.
 
-Early days. **Hyperliquid** works, from its prices to its orders, and OKX is next. It is what [Pairlens](https://pairlens.finance) is moving to, one exchange at a time, and it gets a repository and an npm package of its own once a few more run on it.
+Early days. **Hyperliquid** and **OKX** (spot and perpetual futures) work, from their prices to their orders, and Binance and ByBit are next. It is what [Pairlens](https://pairlens.finance) is moving to, one exchange at a time, and it gets a repository and an npm package of its own once a few more run on it.
 
 ## A live order book
 
@@ -74,7 +74,7 @@ An answer is one of three. `accepted` has the exchange's number for the order. `
 
 ## Small on purpose
 
-Connections, books, candles, budgets and repairs are written once, in `src/core`. An exchange is one file that only describes how its messages are spelled. Hyperliquid's prices are about 330 lines and its accounts 480. So a fix in the core is a fix for all of them, and most of the work of adding an exchange is reading its documentation: [Adding an exchange](docs/adding-an-exchange.md).
+Connections, books, candles, budgets and repairs are written once, in `src/core`. An exchange is one file that only describes how its messages are spelled. Hyperliquid's prices are about 330 lines and its accounts 480, OKX's are 460 and 580. So a fix in the core is a fix for all of them, and most of the work of adding an exchange is reading its documentation: [Adding an exchange](docs/adding-an-exchange.md).
 
 ## License
 

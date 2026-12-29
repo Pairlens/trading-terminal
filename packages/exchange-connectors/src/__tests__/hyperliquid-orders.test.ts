@@ -459,6 +459,7 @@ describe('its messages', () => {
         type: 'market',
         price: null,
         trigger: { kind: 'stop', price: '45000' },
+        otherTrigger: null,
         reduceOnly: true,
         wholePosition: true,
         size: '0.5',

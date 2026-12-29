@@ -8,7 +8,7 @@
 import { ExchangeError } from '../errors'
 import { readJson } from './json'
 import { createRequestLimiter } from './limiter'
-import type { Ask, ExchangeFile, Signature, Where } from '../format'
+import type { Ask, Asks, ExchangeFile, Signature, Where } from '../format'
 import type { Network } from '../network'
 import type { TroubleKind } from '../errors'
 
@@ -19,6 +19,20 @@ const COOL_OFF_MS = 10_000
 export type Signer = (ask: Ask<unknown>) => Promise<Signature>
 
 export type Asker = <T>(ask: Ask<T>, sign?: Signer) => Promise<T>
+
+/** Several requests that make one answer. */
+export async function askAll<T>(
+  ask: Asker,
+  { asks, read }: Asks<T>,
+  unreadable: (cause: unknown) => ExchangeError,
+): Promise<T> {
+  const answers = await Promise.all(asks.map((each) => ask(each)))
+  try {
+    return read(answers)
+  } catch (cause) {
+    throw unreadable(cause)
+  }
+}
 
 export type AskerOptions = {
   file: ExchangeFile
@@ -52,11 +66,15 @@ export function createAsker(options: AskerOptions): Asker {
     ask: Ask<unknown>,
     sign?: Signer,
   ): Promise<unknown> => {
+    if (ask.needsApp && network.isWebPage) {
+      throw trouble('needs-app', `${file.name} lets no web page read this`)
+    }
     if (ask.urgent) budget.spend(ask.weight)
     else await budget.acquire(ask.weight)
     // Signed now and not before the wait: a signature has a moment in it.
     const { to, headers, body } = sign ? { ...ask, ...(await sign(ask)) } : ask
     const url = to.startsWith('/') ? home() + to : to
+    const all = { ...file.headers?.(where()), ...headers }
     const stop = new AbortController()
     const timer = setTimeout(
       () => stop.abort(),
@@ -67,7 +85,7 @@ export function createAsker(options: AskerOptions): Asker {
     try {
       response = await network.fetch(url, {
         method: ask.method ?? 'GET',
-        headers,
+        headers: all,
         body,
         signal: stop.signal,
       })
@@ -169,6 +187,8 @@ function sentence(name: string, kind: TroubleKind): string {
       return `${name} has trouble of its own right now`
     case 'unlisted':
       return `${name} does not have this market`
+    case 'gone':
+      return `${name} has no such open order`
     default:
       return `${name} said no`
   }

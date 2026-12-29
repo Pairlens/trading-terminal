@@ -13,6 +13,8 @@ export type TroubleKind =
   | 'unlisted'
   /** It understood and said no. `said` holds its words. */
   | 'refused'
+  /** It has no such order, or it is over already. */
+  | 'gone'
   /** The key is wrong, expired, or may not do this. */
   | 'key'
   /** Nothing came back, or its server failed. Trying again may help. */
