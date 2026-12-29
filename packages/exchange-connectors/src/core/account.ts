@@ -22,7 +22,7 @@ import {
   sumOf,
   wholeOrder,
 } from './order-keeper'
-import { UnclearOrder, readOrder, worstFromBook } from './order'
+import { UnclearOrder, readOrder, shapeOf, worstFromBook } from './order'
 import { keepAsking } from './watch'
 import type {
   AccountFile,
@@ -216,14 +216,16 @@ export function createAccount(deps: AccountDeps): Account {
       : { ...found, state: 'cancelled' }
   }
 
-  const all = <T>(asks: Asks<T>): Promise<T> =>
-    askAll(ask, asks, (cause) =>
-      trouble(
-        'unreadable',
-        `${name} answered in a way this version does not know`,
-        { cause },
-      ),
-    )
+  const all = <T>(asks: Asks<T> | Ask<T>): Promise<T> =>
+    'asks' in asks
+      ? askAll(ask, asks, (cause) =>
+          trouble(
+            'unreadable',
+            `${name} answered in a way this version does not know`,
+            { cause },
+          ),
+        )
+      : ask(asks)
 
   const byId = async (): Promise<Map<string, Market>> =>
     new Map((await deps.markets()).map((each) => [each.id, each]))
@@ -253,12 +255,25 @@ export function createAccount(deps: AccountDeps): Account {
 
   // Orders
 
-  const read = async (order: Order): Promise<OrderOut> =>
-    readOrder(order, await deps.find(order.market), {
+  let isKeyFine = file.checkKey === undefined
+  const check = async (): Promise<string | null> => {
+    const wrong = file.checkKey ? await ask(file.checkKey(key)) : null
+    isKeyFine = wrong === null
+    return wrong
+  }
+
+  const read = async (order: Order): Promise<OrderOut> => {
+    const out = readOrder(order, await deps.find(order.market), {
       mode: deps.mode,
       name,
       file,
     })
+    if (!isKeyFine && file.checkFirst?.(shapeOf(out))) {
+      const wrong = await check()
+      if (wrong) throw new UnclearOrder(wrong)
+    }
+    return out
+  }
 
   const prepare = async (order: Order): Promise<OrderOut> => {
     const out = await read(order)
@@ -394,7 +409,7 @@ export function createAccount(deps: AccountDeps): Account {
   const leverage: Account['leverage'] = async (which) => {
     const market = await deps.find(which)
     if (!file.leverage) throw cannot('leverage')
-    return ask(file.leverage(market, key))
+    return all(file.leverage(market, key))
   }
 
   const setLeverage: Account['setLeverage'] = async (which, times, more) => {
@@ -409,12 +424,18 @@ export function createAccount(deps: AccountDeps): Account {
         `Leverage on ${market.id} is a whole number from 1 to ${maxLeverage}`,
       )
     }
-    const now = file.leverage ? await ask(file.leverage(market, key)) : null
+    const now = file.leverage ? await all(file.leverage(market, key)) : null
     const to = { times, isolated: more?.isolated ?? now?.isolated ?? false }
     if (to.isolated && file.onlyCross) {
       throw trouble(
         'refused',
         `Positions on ${name} share the money of the account here`,
+      )
+    }
+    if (file.isolatesAll && now && to.isolated !== now.isolated) {
+      throw trouble(
+        'refused',
+        `Isolated or cross is a setting of the whole account on ${name}, so it is changed there`,
       )
     }
     if (now?.times === times && now.isolated === to.isolated) return now
@@ -435,7 +456,7 @@ export function createAccount(deps: AccountDeps): Account {
 
   return {
     mode: deps.mode,
-    check: async () => (file.checkKey ? ask(file.checkKey(key)) : null),
+    check,
     objection: (order) => read(order).then(() => null, asTrouble),
     placeOrder,
     cancelOrder,
@@ -458,7 +479,7 @@ export function createAccount(deps: AccountDeps): Account {
     positions: async () => {
       if (!file.positions) throw cannot('positions')
       const [held, listed] = await Promise.all([
-        ask(file.positions(key)),
+        all(file.positions(key)),
         byId(),
       ])
       return held.flatMap(({ marketId, size, ...position }) => {

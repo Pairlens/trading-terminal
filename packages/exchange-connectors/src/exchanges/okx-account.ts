@@ -21,6 +21,7 @@
  */
 
 import { decimal, divide, minus, writeDecimal } from '../core/decimal'
+import { isEuropean } from '../core/europe'
 import { base64, digest, hmacSha256 } from '../core/hmac'
 import type {
   AccountFile,
@@ -112,18 +113,11 @@ type OkxMoney = {
 /** Which of the three companies somebody is a customer of. */
 export type OkxCompany = 'eea' | 'us' | 'global'
 
-const EUROPE = new Set(
-  (
-    'EEA AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO ' +
-    'SK SI ES SE IS LI NO'
-  ).split(' '),
-)
 const AMERICA = new Set(['US', 'AU'])
 
 export function companyOf({ region }: Where): OkxCompany {
-  const said = (region ?? '').toUpperCase()
-  if (EUROPE.has(said)) return 'eea'
-  return AMERICA.has(said) ? 'us' : 'global'
+  if (isEuropean(region)) return 'eea'
+  return AMERICA.has((region ?? '').toUpperCase()) ? 'us' : 'global'
 }
 
 const HOME: Record<OkxCompany, string> = {

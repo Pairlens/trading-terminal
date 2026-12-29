@@ -89,6 +89,47 @@ describe('a no', () => {
   })
 })
 
+describe('a list in pages', () => {
+  const paged = (): Partial<ExchangeFile> => ({
+    markets: () => [
+      {
+        to: '/pages',
+        next: ({ then }) => (then ? `/pages?${then}` : null),
+        read: (all) => all.flatMap(({ list }: { list: unknown }) => list),
+      },
+    ],
+  })
+
+  it('is all of them, in order', async () => {
+    const { net, exchange } = start(paged())
+    net
+      .answer('/pages?2', { list: [market('B')], then: '3' })
+      .answer('/pages?3', { list: [market('C')] })
+      .answer('/pages', { list: [market('A')], then: '2' })
+    const all = await exchange.markets()
+    expect(all.map(({ base }) => base)).toEqual(['A', 'B', 'C'])
+    expect(net.asked).toHaveLength(3)
+  })
+
+  it('is none of them when one is missing', async () => {
+    const { net, exchange } = start(paged())
+    net
+      .answer('/pages?2', no(451))
+      .answer('/pages', { list: [market('A')], then: '2' })
+    expect(await kindOf(exchange.markets())).toEqual(['region', null, null])
+  })
+
+  it('that never ends is not a list', async () => {
+    const { net, exchange } = start({
+      ...paged(),
+      budget: { weight: 10_000, perMs: 1_000 },
+    })
+    net.answer('/pages', { list: [market('A')], then: '2' })
+    expect(await kindOf(exchange.markets())).toEqual(['unreadable', null, null])
+    expect(net.asked).toHaveLength(100)
+  })
+})
+
 describe('a request', () => {
   it('goes out once when it is asked twice at the same time', async () => {
     const { net, exchange } = start()

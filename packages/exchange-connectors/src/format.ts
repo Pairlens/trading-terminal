@@ -60,6 +60,11 @@ export type Ask<T> = {
   urgent?: true
   /** No web page may read this answer, though it may read others of theirs. */
   needsApp?: true
+  /**
+   * For a list that comes in pages: where the next one is, and null after the
+   * last. `read` gets all of them then, in order, and never only some.
+   */
+  next?: (answer: any) => string | null
   /** Gets the parsed answer. Throwing means that it could not be read. */
   read: (answer: any) => T
 }
@@ -306,6 +311,11 @@ export type AccountFile = {
   /** Asks the exchange what a key may do. Reads a sentence when it may not trade. */
   checkKey?: (key: Key) => Ask<string | null>
   /**
+   * On some of its accounts an order like this one would be another order, so
+   * `checkKey` is asked before the first of them leaves.
+   */
+  checkFirst?: (order: OrderShape) => boolean
+  /**
    * Puts the signature on a request. `at` is this moment, and never the same
    * twice, so it does for a number that may be used once.
    */
@@ -378,10 +388,15 @@ export type AccountFile = {
   watch: (key: Key) => Array<Topic>
 
   balances: (key: Key, kinds: Array<MarketKind>) => Asks<Array<Balance>>
-  positions?: (key: Key) => Ask<Array<PositionNews>>
+  positions?: (key: Key) => Ask<Array<PositionNews>> | Asks<Array<PositionNews>>
   /** Every position shares the money of the account, none has its own. */
   onlyCross?: true
-  leverage?: (market: Market, key: Key) => Ask<Leverage>
+  /**
+   * Whether positions have money of their own is one setting for the whole
+   * account. It is told and never changed for the sake of one market.
+   */
+  isolatesAll?: true
+  leverage?: (market: Market, key: Key) => Ask<Leverage> | Asks<Leverage>
   /** One after the other. `now` is what it is, where the file can tell. */
   setLeverage?: (
     market: Market,
