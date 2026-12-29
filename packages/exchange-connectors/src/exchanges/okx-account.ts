@@ -616,12 +616,13 @@ export const okxAccount: AccountFile = {
       2,
       ([{ lever }]) => ({ times: Number(lever), isolated: false }),
     ),
-  setLeverage: ({ id }, { times }) =>
+  setLeverage: ({ id }, { times }) => [
     act(
       '/account/set-leverage',
       { instId: id, lever: String(times), mgnMode: 'cross' },
       () => {},
     ),
+  ],
 }
 
 /** Where a price would be, for an order that takes any. */

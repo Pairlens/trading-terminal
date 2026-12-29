@@ -21,7 +21,7 @@ export type Taken =
   | 'in'
   /** There is no whole book yet that it could change. */
   | 'early'
-  /** Something is missing. The book has to be asked for again. */
+  /** Something is missing, or about to be. The book has to be asked for again. */
   | 'gap'
 
 /** The place of a price, or where it would go, in levels with the best first. */
@@ -50,6 +50,25 @@ function change(
   }
 }
 
+/**
+ * The last price of a side somebody told us all of. What changes behind it is
+ * no use: we never knew what else is there, and a book with holes in it looks
+ * like one where nobody wants to trade.
+ */
+type Edge = number | null
+
+const edgeOf = (side: Array<Level>, upTo: number | undefined): Edge =>
+  upTo !== undefined && side.length >= upTo ? side[side.length - 1][0] : null
+
+const within = (
+  changes: Array<Level>,
+  edge: Edge,
+  falling: boolean,
+): Array<Level> =>
+  edge === null
+    ? changes
+    : changes.filter(([price]) => (falling ? price >= edge : price <= edge))
+
 function drop(levels: Array<Level>, places: Array<number>): void {
   // From the back, so that the places before it still count.
   for (const place of [...places].sort((a, b) => b - a)) levels.splice(place, 1)
@@ -64,6 +83,10 @@ export class BookKeeper {
   /** The whole book was asked for, so the first change may overlap with it. */
   private overlaps = false
   private crossed = 0
+  private lastBid: Edge = null
+  private lastAsk: Edge = null
+  /** With fewer levels than this on a side that goes on, we need to look again. */
+  private enough = 0
 
   constructor(
     private readonly rule: Pick<BookStream, 'keep' | 'checksum' | 'whole'> = {},
@@ -80,6 +103,9 @@ export class BookKeeper {
     this.seq = null
     this.overlaps = false
     this.crossed = 0
+    this.lastBid = null
+    this.lastAsk = null
+    this.enough = 0
   }
 
   take(news: BookNews): Taken {
@@ -90,6 +116,9 @@ export class BookKeeper {
       this.loaded = true
       this.seq = news.seq ?? null
       this.overlaps = this.rule.whole !== undefined
+      this.lastBid = edgeOf(this.bids, news.upTo)
+      this.lastAsk = edgeOf(this.asks, news.upTo)
+      this.enough = (news.upTo ?? 0) / 2
       return this.settle(news)
     }
     if (!this.loaded) return 'early'
@@ -120,9 +149,13 @@ export class BookKeeper {
       drop(this.bids, bids)
       drop(this.asks, asks)
     }
-    change(this.bids, news.bids, true)
-    change(this.asks, news.asks, false)
-    return this.settle(news)
+    change(this.bids, within(news.bids, this.lastBid, true), true)
+    change(this.asks, within(news.asks, this.lastAsk, false), false)
+    // The price has walked most of the way to where our knowledge ends.
+    const isThin =
+      (this.lastBid !== null && this.bids.length < this.enough) ||
+      (this.lastAsk !== null && this.asks.length < this.enough)
+    return isThin ? 'gap' : this.settle(news)
   }
 
   /**

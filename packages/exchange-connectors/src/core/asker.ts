@@ -64,6 +64,7 @@ export function createAsker(options: AskerOptions): Asker {
 
   const fetchAnswer = async (
     ask: Ask<unknown>,
+    from: string,
     sign?: Signer,
   ): Promise<unknown> => {
     if (ask.needsApp && network.isWebPage) {
@@ -73,7 +74,7 @@ export function createAsker(options: AskerOptions): Asker {
     else await budget.acquire(ask.weight)
     // Signed now and not before the wait: a signature has a moment in it.
     const { to, headers, body } = sign ? { ...ask, ...(await sign(ask)) } : ask
-    const url = to.startsWith('/') ? home() + to : to
+    const url = to.startsWith('/') ? from + to : to
     const all = { ...file.headers?.(where()), ...headers }
     const stop = new AbortController()
     const timer = setTimeout(
@@ -138,7 +139,7 @@ export function createAsker(options: AskerOptions): Asker {
     // What is signed is never shared: two orders alike are two orders.
     let answer = sign ? undefined : underway.get(key)
     if (!answer) {
-      answer = fetchAnswer(ask, sign)
+      answer = fetchAnswer(ask, from, sign)
       if (!sign) {
         answer = answer.finally(() => underway.delete(key))
         underway.set(key, answer)
@@ -171,7 +172,8 @@ function kindOf(status: number): TroubleKind {
   if (status === 429 || status === 418) return 'busy'
   if (status === 451) return 'region'
   if (status === 401) return 'key'
-  if (status >= 500) return 'network'
+  // 408 is an exchange that gave up waiting for itself, and may have done it.
+  if (status === 408 || status >= 500) return 'network'
   return 'refused'
 }
 

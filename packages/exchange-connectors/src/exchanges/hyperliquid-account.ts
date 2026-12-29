@@ -465,7 +465,7 @@ export const hyperliquidAccount: AccountFile = {
           isolated: leverage.type === 'isolated',
         }) satisfies Leverage,
     ),
-  setLeverage: (market, { times, isolated }) =>
+  setLeverage: (market, { times, isolated }) => [
     act(
       {
         type: 'updateLeverage',
@@ -475,4 +475,5 @@ export const hyperliquidAccount: AccountFile = {
       },
       () => {},
     ),
+  ],
 }

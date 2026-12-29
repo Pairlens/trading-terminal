@@ -223,6 +223,11 @@ export type AccountOrder = {
   trigger: Trigger | null
   /** Of a pair in one order: whichever price comes first, the other is over. */
   otherTrigger: Trigger | null
+  /**
+   * One of a pair in two orders: when the other one is over so is this, and
+   * cancelling it cancels both.
+   */
+  paired: boolean
   reduceOnly: boolean
   /** Closes whatever the position is by then. Its size may be 0. */
   wholePosition: boolean

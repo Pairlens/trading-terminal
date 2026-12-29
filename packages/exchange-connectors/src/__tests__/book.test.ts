@@ -129,6 +129,20 @@ describe('a book', () => {
     expect(keeper.take(bid(99.9, 1, { checksum: 1 }))).toBe('gap')
   })
 
+  it('knows nothing of what is behind the last level it was given (Binance)', () => {
+    const keeper = new BookKeeper()
+    keeper.take({ ...whole(), upTo: 3 })
+    // Three bids of three: there are more, and nobody said which.
+    expect(keeper.take(bid(97, 5))).toBe('in')
+    expect(prices(keeper)[0]).toEqual([100, 99, 98])
+    // Two asks of three are all there are.
+    keeper.take({ bids: [], asks: [[150, 1]] })
+    expect(prices(keeper)[1]).toEqual([101, 102, 150])
+    // What went away up there does not bring back what we did not see.
+    expect(keeper.take(bid(100, 0))).toBe('in')
+    expect(keeper.take(bid(99, 0))).toBe('gap')
+  })
+
   it('does not trust itself when bid and ask stay crossed', () => {
     const keeper = new BookKeeper()
     keeper.take(whole())

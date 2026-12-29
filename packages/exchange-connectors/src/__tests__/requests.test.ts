@@ -4,10 +4,14 @@
 import { describe, expect, it } from 'bun:test'
 import { createExchange } from '../core/exchange'
 import { isExchangeError } from '../errors'
-import { FakeNet, market, pretend, until, wait } from './pretend'
+import { FakeNet, keptList, market, pretend, until, wait } from './pretend'
+import type { ExchangeOptions, KeptMarkets } from '../core/exchange'
 import type { ExchangeFile } from '../format'
 
-function start(more: Partial<ExchangeFile> = {}, options = {}) {
+function start(
+  more: Partial<ExchangeFile> = {},
+  options: ExchangeOptions = {},
+) {
   const net = new FakeNet().answer('/markets', [market('A'), market('kPEPE')])
   const exchange = createExchange(pretend(more), {
     network: net.network,
@@ -159,7 +163,7 @@ describe('what it lists', () => {
   })
 
   it('may still be on its way out of a storage', async () => {
-    const kept = { list: [market('OLD')], at: Date.now() }
+    const kept = keptList(pretend(), [market('OLD')])
     const { net, exchange } = start({}, { markets: wait(5).then(() => kept) })
     expect((await exchange.market({ ...name, base: 'OLD' })).id).toBe('OLDUSD')
     expect(await exchange.markets()).toHaveLength(1)
@@ -174,8 +178,8 @@ describe('what it lists', () => {
     const { net, exchange } = start(
       {},
       {
-        markets: { list: [market('OLD')], at },
-        onMarkets: (list: Array<unknown>) => saved.push(list.length),
+        markets: keptList(pretend(), [market('OLD')], { at }),
+        onMarkets: ({ list }) => saved.push(list.length),
       },
     )
     expect((await exchange.market({ ...name, base: 'OLD' })).id).toBe('OLDUSD')
@@ -184,10 +188,66 @@ describe('what it lists', () => {
     expect(saved).toEqual([2])
   })
 
+  it('is another one where the exchange is another one (Binance.US)', async () => {
+    const saved: Array<KeptMarkets> = []
+    const { net, exchange } = start(
+      {
+        rest: ({ region }) =>
+          region === 'US' ? 'https://us.test' : 'https://pretend.test',
+      },
+      {
+        markets: Promise.resolve({
+          list: [market('YANKEE')],
+          at: Date.now(),
+          from: 'https://us.test',
+        }),
+        onMarkets: (kept) => saved.push(kept),
+      },
+    )
+    // What was kept there is not listed here.
+    expect(await kindOf(exchange.market({ ...name, base: 'YANKEE' }))).toEqual([
+      'unlisted',
+      null,
+      null,
+    ])
+    expect(saved).toMatchObject([{ from: 'https://pretend.test' }])
+    exchange.setRegion('US')
+    expect((await exchange.markets()).map(({ id }) => id)).toEqual([
+      'YANKEEUSD',
+    ])
+    expect(await kindOf(exchange.market(name))).toEqual([
+      'unlisted',
+      null,
+      null,
+    ])
+    exchange.setRegion(null)
+    expect((await exchange.market(name)).id).toBe('AUSD')
+    expect(net.asked).toEqual(['https://pretend.test/markets'])
+  })
+
+  it('goes to where it was asked, when somebody moves meanwhile', async () => {
+    const saved: Array<KeptMarkets> = []
+    const { net, exchange } = start(
+      { rest: ({ region }) => `https://${region ?? 'home'}.test` },
+      { onMarkets: (kept) => saved.push(kept) },
+    )
+    net.answer('/markets', [market('A'), market('kPEPE')], [market('YANKEE')])
+    const here = exchange.markets()
+    await until(() => net.asked.length > 0)
+    exchange.setRegion('US')
+    const there = exchange.markets()
+    expect(await here).toHaveLength(2)
+    expect(await there).toHaveLength(1)
+    expect(saved.map(({ from, list }) => [from, list.length])).toEqual([
+      ['https://home.test', 2],
+      ['https://US.test', 1],
+    ])
+  })
+
   it('stays as it was when a new one cannot be had', async () => {
     const { net, exchange } = start(
       {},
-      { markets: { list: [market('OLD')], at: 1 } },
+      { markets: keptList(pretend(), [market('OLD')], { at: 1 }) },
     )
     net.answer('/markets', no(500))
     expect(await exchange.markets()).toHaveLength(1)

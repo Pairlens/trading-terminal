@@ -419,13 +419,15 @@ describe('a key', () => {
 describe('leverage', () => {
   const file = (now: object): Partial<AccountFile> => ({
     leverage: () => ({ to: '/leverage', read: () => now as never }),
-    setLeverage: (_, to) => ({
-      to: '/set',
-      method: 'POST',
-      body: JSON.stringify(to),
-      signed: true,
-      read: () => {},
-    }),
+    setLeverage: (_, to) => [
+      {
+        to: '/set',
+        method: 'POST',
+        body: JSON.stringify(to),
+        signed: true,
+        read: () => {},
+      },
+    ],
   })
   const perp = market('A', { kind: 'perp', maxLeverage: 20 })
 
@@ -603,6 +605,7 @@ describe('asking for orders', () => {
       fills: () => ({ to: '/fills', read: (answer) => answer }),
     })
     const stop = { kind: 'stop', price: '9' }
+    const of = { marketId: 'AUSD', orderId: '1', fee: null }
     net
       .answer('/past', [
         row('1', { state: 'filled', filled: '5', trigger: null, updatedAt: 3 }),
@@ -611,8 +614,8 @@ describe('asking for orders', () => {
         row('3', { marketId: 'gone', state: 'filled', updatedAt: 4 }),
       ])
       .answer('/fills', [
-        { id: 'a', orderId: '1', size: '2', price: '9', fee: null },
-        { id: 'b', orderId: '1', size: '3', price: '8', fee: null },
+        { ...of, id: 'a', size: '2', price: '9' },
+        { ...of, id: 'b', size: '3', price: '8' },
       ])
     const past = await account.pastOrders()
     expect(past).toHaveLength(1)

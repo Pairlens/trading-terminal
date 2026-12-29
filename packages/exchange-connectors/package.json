@@ -19,6 +19,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./format": "./src/format.ts",
+    "./binance": "./src/exchanges/binance.ts",
+    "./binance-futures": "./src/exchanges/binance-futures.ts",
     "./hyperliquid": "./src/exchanges/hyperliquid.ts",
     "./okx": "./src/exchanges/okx.ts",
     "./core/session": "./src/core/session.ts",
