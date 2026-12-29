@@ -134,13 +134,12 @@ remembered per kind of market.
 
 The candles do not change, because market cap is the price times one number. What
 changes is every value the chart writes: the axis, the bar under your pointer,
-the indicators on the price, alert lines, and the measurement you get with
-<kbd>Shift</kbd> and a drag. The big price above the chart and your orders stay
+the indicators on the price, alert lines, the prices in your drawings, and the
+measurement you get with <kbd>Shift</kbd> and a drag. The big price above the chart and your orders stay
 in price, and alerts still wait for a price. The right-click menu shows both.
 
 **It uses today's supply for the whole chart.** On a coin that minted, unlocked or
-burned a lot of its supply, values from last year are an estimate. The labels
-inside Fibonacci and measure drawings stay in price.
+burned a lot of its supply, values from last year are an estimate.
 
 You get the button wherever the supply is known: the largest coins, on spot and on
 perps, tokens on a chain, and US stocks with one kind of share. Alphabet, Meta and
@@ -298,7 +297,8 @@ The fast path to what you do most:
 
 - Add indicator
 - Horizontal line at the clicked price
-- Trend line, ray, arrow, Fibonacci retracement
+- Trend line, ray, arrow, Fibonacci retracement, and
+  [all the other tools](/docs/drawing-tools) in the toolbar on the left
 - Add alert at the clicked price, which creates a real
   [notification rule](/docs/alerts-notifications) with the level filled in
 - Fit content, scroll to latest

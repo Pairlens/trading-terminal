@@ -6,7 +6,7 @@ group: traders
 parent: automation
 order: 2
 eyebrow: For traders
-updated: 28 DEC 2026
+updated: 29 DEC 2026
 readTime: 8 min read
 ---
 
@@ -74,6 +74,14 @@ since yesterday, the number is too tight, and you found out before your phone di
 There is a third way in that is faster than both: right-click the chart at the
 price you care about and choose **Add alert at ...**. Same alert, level already
 filled in.
+
+### On a line you drew
+
+Select a level, a trend line, a channel or a Fibonacci on the chart and press the
+bell in its bar. You hear when the price gets there, and the alert goes where the
+line goes: move the line and the alert moves, delete it and the alert is gone. In
+the list it stands under the name of the drawing. See
+[drawing tools](/docs/drawing-tools#tell-me-when-the-price-gets-here).
 
 ### On the board
 

@@ -6,8 +6,8 @@ group: traders
 parent: trading
 order: 2
 eyebrow: For traders
-updated: 27 DEC 2026
-readTime: 9 min read
+updated: 29 DEC 2026
+readTime: 10 min read
 ---
 
 ## The two orders that matter
@@ -100,6 +100,30 @@ only changes the amount. Placing the order is still up to you.
 The limit price field prefills with the best available price and updates live,
 so an aggressive limit is one keystroke away from a patient one.
 
+## Take profit and stop loss
+
+An order can bring its exits with it: a price where you take the profit, and one
+where you accept that you were wrong. The easiest way to set them is to draw the
+trade. Put a [long position](/docs/drawing-tools#fill-the-ticket) on the chart, press
+**Fill the ticket**, and the entry, the take profit and the stop loss fly over to
+the ticket. Change any of them there, or take one out with its cross. Under them
+stands what you win at the one and lose at the other.
+
+How the two reach the exchange depends on the exchange, and it matters:
+
+- **OKX and ByBit**, spot and perps, take them along with the order. They wait there
+  until it fills, also with Pairlens closed. On ByBit spot that goes for limit orders.
+- **Other exchanges with stop orders** get them right after a market order has gone
+  through. On Binance and Coinbase the two go as one order, and the exchange cancels
+  one when the other fills. Elsewhere, cancel the one that is left yourself.
+- **A limit order on those exchanges cannot carry them.** It may fill tomorrow, with
+  your computer off, and nobody would be there to place the stop. The ticket says so
+  and offers to buy at the market price or to leave the two out, rather than let you
+  believe that you are protected.
+
+A take profit on the wrong side of the price, or a stop loss, stops the order before
+it leaves.
+
 ## Bracket orders
 
 A bracket is an entry with a take-profit and a stop-loss attached to it. Get in
@@ -107,7 +131,8 @@ here, get out at either of these two prices, whichever comes first. It is the
 single most useful order structure in trading, because it decides your exit
 while you are still calm.
 
-In Pairlens the third order type, **Workflow**, is how you place one. Build the
+For one trade, [draw it](#take-profit-and-stop-loss). For the same structure every
+time, use the third order type, **Workflow**. Build the
 chain once on the [Workflows](/docs/build-a-workflow) canvas, then select it in
 the ticket and run it. A market order step opens the trade, and the take-profit
 and stop-loss steps after it go to the exchange right away. On Binance and

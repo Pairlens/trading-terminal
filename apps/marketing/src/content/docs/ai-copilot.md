@@ -184,7 +184,8 @@ or not it is on your chart. It can search for instruments it does not know.
 **Charts.** Add and configure indicators, draw lines, trendlines, rectangles and
 Fibonacci levels, mark entry, stop and target, change chart type and scale, add a
 comparison symbol, run replay, and read back what is on the chart right now,
-including the levels you drew yourself.
+including the levels you drew yourself. What it adds to a chart on screen is drawn in
+front of you, by its own small bubble, so you see where it went and who put it there.
 
 **Your account.** Balances, open orders, your risk limits and what today has used
 of them, your trade journal, your watchlists, and which venues are connected. It

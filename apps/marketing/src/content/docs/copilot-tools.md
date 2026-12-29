@@ -242,7 +242,8 @@ result.
 ## Chart control
 
 Thirty tools, split four ways. This is the same surface a user drives by hand, so
-anything the assistant draws is a real drawing you can edit or delete.
+anything the assistant draws is a real drawing you can edit or delete. You see it
+happen: its bubble comes over to the chart and pulls each line, one after the other.
 
 **Indicators (4).** `add_indicator`, `remove_indicator`, `remove_all_indicators`,
 `update_indicator`. `add_indicator` reaches your own Python indicators as well as
