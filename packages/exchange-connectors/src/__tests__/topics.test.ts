@@ -108,6 +108,34 @@ describe('topics', () => {
     expect(net.socket.asked).toHaveLength(6)
   })
 
+  it('take the place of all others where a frame does that (Upbit)', async () => {
+    const { net, watch } = start({
+      replaces: true,
+      pace: { frames: 1, perMs: 60 },
+      leave: () => {
+        throw new Error('Nobody asks for this')
+      },
+    })
+    const [a, b] = [watch('A'), watch('B')]
+    await until(() => net.sockets.length > 0 && net.socket.sent.length > 0)
+    expect(net.socket.sent).toEqual(['{"join":["ticker:AUSD","ticker:BUSD"]}'])
+    // While it waits for its turn, more comes and goes. One frame says it all.
+    a.stop()
+    await wait(20)
+    watch('C')
+    await until(() => net.socket.sent.length > 1)
+    await wait(80)
+    expect(net.socket.sent.slice(1)).toEqual([
+      '{"join":["ticker:BUSD","ticker:CUSD"]}',
+    ])
+    net.socket.says(price('B', 3))
+    expect(b.heard).toEqual([3])
+
+    net.socket.drops()
+    await until(() => net.sockets.length === 2 && net.socket.sent.length > 0)
+    expect(net.socket.sent).toEqual(['{"join":["ticker:BUSD","ticker:CUSD"]}'])
+  })
+
   it('are all asked for again on a new connection', async () => {
     const { net, watch } = start()
     const a = watch('A')

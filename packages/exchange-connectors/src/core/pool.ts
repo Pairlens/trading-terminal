@@ -77,6 +77,8 @@ type Wire = {
   join: Map<string, Topic>
   leave: Map<string, Topic>
   gathering: ReturnType<typeof setTimeout> | null
+  /** All that is asked for goes out in a moment. See `SocketRule.replaces`. */
+  replacing: boolean
   /** Counts connections, so a frame meant for the last one is not sent on this one. */
   turn: number
   line: Line
@@ -260,6 +262,7 @@ export class TopicPool {
       join: new Map(),
       leave: new Map(),
       gathering: null,
+      replacing: false,
       turn: 0,
       line: { answer: () => {}, notes: new Map() },
       pingMs: rule.ping?.everyMs ?? DEFAULT_PING_MS,
@@ -450,6 +453,10 @@ export class TopicPool {
     wire.gathering ??= setTimeout(() => {
       wire.gathering = null
       const { rule } = this.opts
+      if (rule.replaces) {
+        void this.replace(wire)
+        return
+      }
       const leave = [...wire.leave.values()]
       const join = [...wire.join.values()]
       wire.leave.clear()
@@ -457,6 +464,24 @@ export class TopicPool {
       this.send(wire, leave, rule.leave)
       this.send(wire, join, rule.join)
     }, GATHER_MS)
+  }
+
+  /**
+   * All of it in one frame, as it is when that frame may go: what comes or
+   * leaves while it waits is in it.
+   */
+  private async replace(wire: Wire): Promise<void> {
+    if (wire.replacing) return
+    wire.replacing = true
+    await this.pace?.acquire()
+    wire.replacing = false
+    if (!wire.session.isReady || wire.topics.size === 0) return
+    wire.join.clear()
+    wire.leave.clear()
+    const asks = [...wire.topics.values()].map((topic) => topic.ask)
+    for (const frame of this.opts.rule.join(asks, wire.badge, wire.line)) {
+      wire.session.send(frame)
+    }
   }
 
   private send(

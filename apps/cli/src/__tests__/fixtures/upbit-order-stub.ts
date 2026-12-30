@@ -4,12 +4,15 @@
  * Upbit REST for the CLI's order tests, preloaded into the CLI's own process
  * the way `okx-rest-stub.ts` is.
  *
- * Upbit because it has no demo account: a paper order that is not stopped
- * goes to the real one. It also needs little before an order, so the fixture
- * stays small: the list of markets, and a last price of 50,000 for the limit.
+ * Upbit because it has no demo account: a paper order goes to the real one, to
+ * be looked over, at an address of its own. It also needs little before an
+ * order, so the fixture stays small: the list of markets, and a last price of
+ * 50,000 for the limit.
  *
- * Every order request is written to stderr as `[order-sent] <body>` and
- * answered as accepted, or not answered with `UPBIT_STUB_ANSWER=nothing`. Sockets are off, and an unknown URL throws.
+ * Every order is written to stderr as `[order-sent] <body>` and answered as
+ * accepted, or not answered with `UPBIT_STUB_ANSWER=nothing`, and then nobody
+ * says what became of it either. One that is only to be looked over is written as
+ * `[looked-at] <body>`. Sockets are off, and an unknown URL throws.
  */
 import { installOfflineSocketGuard } from '../../../../../packages/plugins/src/test-utils/offline'
 
@@ -43,6 +46,13 @@ globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
         candle_acc_trade_volume: 1,
       },
     ])
+  }
+  if (method === 'POST' && url.endsWith('/v1/orders/test')) {
+    console.error(`[looked-at] ${String(init?.body)}`)
+    return json({ uuid: 'nothing', market: 'USDT-BTC', state: 'wait' }, 201)
+  }
+  if (method === 'GET' && url.includes('/v1/order?identifier=')) {
+    return Promise.reject(new Error('fetch failed'))
   }
   if (method === 'POST' && url.endsWith('/v1/orders')) {
     console.error(`[order-sent] ${String(init?.body)}`)

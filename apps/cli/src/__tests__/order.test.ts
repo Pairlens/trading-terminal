@@ -72,14 +72,17 @@ async function order(
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
   ])
-  const sent = [...stderr.matchAll(/\[order-sent\] (.+)/g)].map(
-    ([, body]) => JSON.parse(body) as Record<string, unknown>,
-  )
+  const bodies = (what: RegExp) =>
+    [...stderr.matchAll(what)].map(
+      ([, body]) => JSON.parse(body) as Record<string, unknown>,
+    )
+  const sent = bodies(/\[order-sent\] (.+)/g)
+  const lookedAt = bodies(/\[looked-at\] (.+)/g)
   const said = stderr
     .split('\n')
     .filter((line) => line.startsWith('{'))
     .map((line) => JSON.parse(line) as Record<string, unknown>)
-  return { code, stdout, error: said[0], sent }
+  return { code, stdout, error: said[0], sent, lookedAt }
 }
 
 describe('order', () => {
@@ -92,7 +95,7 @@ describe('order', () => {
         ord_type: 'limit',
         price: '1000',
         volume: '0.01',
-        // Ours. Without one ccxt would make its own, with its code in it.
+        // Ours, so that an order whose answer got lost can be found again.
         identifier: expect.stringMatching(/^[0-9a-f]{32}$/),
       },
     ])
@@ -106,11 +109,23 @@ describe('order', () => {
     expect(result.code).toBe(0)
   })
 
-  it('never sends a paper order to an exchange without a demo account', async () => {
+  it('has a paper order looked over where there is no demo account', async () => {
     const result = await order({ mode: 'paper' })
     expect(result.sent).toEqual([])
-    expect(result.error.error).toContain('no paper trading environment')
-    expect(result.code).toBe(1)
+    expect(result.lookedAt).toEqual([
+      {
+        market: 'USDT-BTC',
+        side: 'bid',
+        ord_type: 'limit',
+        price: '1000',
+        volume: '0.01',
+      },
+    ])
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      status: 'checked',
+      mode: 'paper',
+    })
+    expect(result.code).toBe(0)
   })
 
   it('refuses a word it does not know instead of guessing', async () => {
@@ -175,7 +190,8 @@ describe('order', () => {
     expect(result.error.status).toBe('unknown')
     expect(result.error.error).toContain('`orders`')
     expect(spentToday(tallyPath(config))).toBe(10)
-  })
+    // It is looked for three times first, seconds apart.
+  }, 20_000)
 
   it('never takes the key of another exchange', async () => {
     const result = await order(

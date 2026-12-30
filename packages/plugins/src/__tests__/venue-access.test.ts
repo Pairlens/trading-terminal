@@ -11,7 +11,6 @@ import { describe, expect, test } from 'bun:test'
 
 import { bitvavoCcxtVenue } from '../ccxt-connector/venues/bitvavo'
 import { resolveOkxCcxtUrls } from '../ccxt-connector/venues/okx-regions'
-import { upbitCcxtVenue } from '../ccxt-connector/venues/upbit'
 import {
   binanceConnector,
   binanceFuturesConnector,
@@ -37,6 +36,7 @@ import {
 } from '../exchange-connector/kucoin'
 import { mexcConnector } from '../exchange-connector/mexc'
 import { okxConnector, okxFuturesConnector } from '../exchange-connector/okx'
+import { upbitConnector } from '../exchange-connector/upbit'
 import { kalshiPredictionVenue } from '../prediction-connector/venues/kalshi'
 import { polymarketPredictionVenue } from '../prediction-connector/venues/polymarket'
 import { hasLiveAccounts, venueAccess } from '../venue-access'
@@ -62,7 +62,7 @@ const VENUES: Record<string, Checked> = {
   kucoin: kucoinConnector,
   mexc: mexcConnector,
   okx: okxConnector,
-  upbit: upbitCcxtVenue,
+  upbit: upbitConnector,
   'binance-futures': binanceFuturesConnector,
   'bybit-futures': bybitFuturesConnector,
   'kraken-futures': krakenFuturesConnector,

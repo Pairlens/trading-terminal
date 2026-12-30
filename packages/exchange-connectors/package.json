@@ -36,6 +36,8 @@
     "./kucoin-futures": "./src/exchanges/kucoin-futures.ts",
     "./mexc": "./src/exchanges/mexc.ts",
     "./okx": "./src/exchanges/okx.ts",
+    "./upbit": "./src/exchanges/upbit.ts",
+    "./upbit-hosts": "./src/exchanges/upbit-hosts.ts",
     "./core/europe": "./src/core/europe.ts",
     "./core/session": "./src/core/session.ts",
     "./core/wake": "./src/core/wake.ts",

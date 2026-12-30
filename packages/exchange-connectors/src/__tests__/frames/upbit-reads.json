@@ -1,0 +1,408 @@
+{
+  "markets": [
+    {
+      "market": "USDT-MEME2",
+      "english_name": "Memecoin"
+    },
+    {
+      "market": "USDT-MET2",
+      "english_name": "Meteora"
+    },
+    {
+      "market": "BTC-ETH",
+      "english_name": "Ethereum"
+    },
+    {
+      "market": "USDT-ETH",
+      "english_name": "Ethereum"
+    },
+    {
+      "market": "IDR-USDT",
+      "english_name": "Tether"
+    },
+    {
+      "market": "USDT-BTC",
+      "english_name": "Bitcoin"
+    },
+    {
+      "market": "BTC-YB",
+      "english_name": "YieldBasis"
+    }
+  ],
+  "tickers": [
+    {
+      "market": "IDR-USDT",
+      "trade_date": "20261230",
+      "trade_time": "031240",
+      "trade_timestamp": 1798600360176,
+      "opening_price": 18527,
+      "high_price": 18550,
+      "low_price": 18521,
+      "trade_price": 18550,
+      "prev_closing_price": 18538,
+      "change": "RISE",
+      "change_price": 12,
+      "change_rate": 0.000647319,
+      "signed_change_price": 12,
+      "signed_change_rate": 0.000647319,
+      "trade_volume": 3141,
+      "acc_trade_price": 107496918,
+      "acc_trade_price_24h": 112072757,
+      "acc_trade_volume": 5798,
+      "acc_trade_volume_24h": 6045,
+      "highest_52_week_price": 18881,
+      "highest_52_week_date": "2026-12-05",
+      "lowest_52_week_price": 16684,
+      "lowest_52_week_date": "2026-01-28",
+      "timestamp": 1798615001315
+    },
+    {
+      "market": "BTC-ETH",
+      "trade_date": "20261230",
+      "trade_time": "070133",
+      "trade_timestamp": 1798614093139,
+      "opening_price": 0.03188648,
+      "high_price": 0.03247207,
+      "low_price": 0.03187267,
+      "trade_price": 0.03247207,
+      "prev_closing_price": 0.03188644,
+      "change": "RISE",
+      "change_price": 0.00058563,
+      "change_rate": 0.0183661142,
+      "signed_change_price": 0.00058563,
+      "signed_change_rate": 0.0183661142,
+      "trade_volume": 0.0329,
+      "acc_trade_price": 0.198435869356379,
+      "acc_trade_price_24h": 0.27803694,
+      "acc_trade_volume": 6.16663056,
+      "acc_trade_volume_24h": 8.658451,
+      "highest_52_week_price": 0.035544,
+      "highest_52_week_date": "2026-01-08",
+      "lowest_52_week_price": 0.02525792,
+      "lowest_52_week_date": "2026-06-06",
+      "timestamp": 1798614093406
+    },
+    {
+      "market": "USDT-BTC",
+      "trade_date": "20261230",
+      "trade_time": "071536",
+      "trade_timestamp": 1798614936157,
+      "opening_price": 48163,
+      "high_price": 48754.6,
+      "low_price": 47800,
+      "trade_price": 48399.87,
+      "prev_closing_price": 48162.58,
+      "change": "RISE",
+      "change_price": 237.29,
+      "change_rate": 0.004926854,
+      "signed_change_price": 237.29,
+      "signed_change_rate": 0.004926854,
+      "trade_volume": 0.00066154,
+      "acc_trade_price": 50336.2356947169,
+      "acc_trade_price_24h": 99030.16807225,
+      "acc_trade_volume": 1.0456735,
+      "acc_trade_volume_24h": 2.05725344,
+      "highest_52_week_price": 97887.49,
+      "highest_52_week_date": "2026-01-14",
+      "lowest_52_week_price": 41163.44,
+      "lowest_52_week_date": "2026-12-05",
+      "timestamp": 1798614936392
+    },
+    {
+      "market": "USDT-ETH",
+      "trade_date": "20261230",
+      "trade_time": "061618",
+      "trade_timestamp": 1798611378423,
+      "opening_price": 1541.56,
+      "high_price": 1573.49,
+      "low_price": 1534.43,
+      "trade_price": 1573.49,
+      "prev_closing_price": 1541.56,
+      "change": "RISE",
+      "change_price": 31.93,
+      "change_rate": 0.0207127845,
+      "signed_change_price": 31.93,
+      "signed_change_rate": 0.0207127845,
+      "trade_volume": 8.825e-5,
+      "acc_trade_price": 7032.2964299523,
+      "acc_trade_price_24h": 19036.65984729,
+      "acc_trade_volume": 4.55935353,
+      "acc_trade_volume_24h": 12.2883244,
+      "highest_52_week_price": 3400,
+      "highest_52_week_date": "2026-01-15",
+      "lowest_52_week_price": 1266.78,
+      "lowest_52_week_date": "2026-12-05",
+      "timestamp": 1798611709655
+    },
+    {
+      "market": "USDT-MEME2",
+      "trade_date": "20261230",
+      "trade_time": "012739",
+      "trade_timestamp": 1798594059279,
+      "opening_price": 0.0004014,
+      "high_price": 0.0004014,
+      "low_price": 0.0003908,
+      "trade_price": 0.0003908,
+      "prev_closing_price": 0.0004014,
+      "change": "FALL",
+      "change_price": 1.06e-5,
+      "change_rate": 0.0264075735,
+      "signed_change_price": -1.06e-5,
+      "signed_change_rate": -0.0264075735,
+      "trade_volume": 45415.62963292,
+      "acc_trade_price": 82.56491437535513,
+      "acc_trade_price_24h": 96.48951894,
+      "acc_trade_volume": 206903.47340977,
+      "acc_trade_volume_24h": 241593.56950753,
+      "highest_52_week_price": 0.002889,
+      "highest_52_week_date": "2026-12-02",
+      "lowest_52_week_price": 0.0003138,
+      "lowest_52_week_date": "2026-12-14",
+      "timestamp": 1798594059603
+    },
+    {
+      "market": "USDT-MET2",
+      "trade_date": "20261203",
+      "trade_time": "103534",
+      "trade_timestamp": 1796294134561,
+      "opening_price": 0.1526,
+      "high_price": 0.1526,
+      "low_price": 0.1526,
+      "trade_price": 0.1526,
+      "prev_closing_price": 0.1543,
+      "change": "FALL",
+      "change_price": 0.0017,
+      "change_rate": 0.0110174984,
+      "signed_change_price": -0.0017,
+      "signed_change_rate": -0.0110174984,
+      "trade_volume": 0.06415091,
+      "acc_trade_price": 0,
+      "acc_trade_price_24h": 0,
+      "acc_trade_volume": 0,
+      "acc_trade_volume_24h": 0,
+      "highest_52_week_price": 0.8799,
+      "highest_52_week_date": "2026-02-10",
+      "lowest_52_week_price": 0.1003,
+      "lowest_52_week_date": "2026-06-06",
+      "timestamp": 1798445519619
+    }
+  ],
+  "ticker": [
+    {
+      "market": "USDT-BTC",
+      "trade_date": "20261230",
+      "trade_time": "071536",
+      "trade_timestamp": 1798614936157,
+      "opening_price": 48163,
+      "high_price": 48754.6,
+      "low_price": 47800,
+      "trade_price": 48399.87,
+      "prev_closing_price": 48162.58,
+      "change": "RISE",
+      "change_price": 237.29,
+      "change_rate": 0.004926854,
+      "signed_change_price": 237.29,
+      "signed_change_rate": 0.004926854,
+      "trade_volume": 0.00066154,
+      "acc_trade_price": 50336.2356947169,
+      "acc_trade_price_24h": 99030.16807225,
+      "acc_trade_volume": 1.0456735,
+      "acc_trade_volume_24h": 2.05725344,
+      "highest_52_week_price": 97887.49,
+      "highest_52_week_date": "2026-01-14",
+      "lowest_52_week_price": 41163.44,
+      "lowest_52_week_date": "2026-12-05",
+      "timestamp": 1798614936392
+    }
+  ],
+  "candles": [
+    {
+      "market": "USDT-BTC",
+      "candle_date_time_utc": "2026-12-30T07:00:00",
+      "opening_price": 48585.36,
+      "high_price": 48615.41,
+      "low_price": 48399.87,
+      "trade_price": 48399.87,
+      "timestamp": 1798614936198,
+      "candle_acc_trade_price": 1325.86908967,
+      "candle_acc_trade_volume": 0.0272777,
+      "unit": 60
+    },
+    {
+      "market": "USDT-BTC",
+      "candle_date_time_utc": "2026-12-30T06:00:00",
+      "opening_price": 48710.19,
+      "high_price": 48754.6,
+      "low_price": 48551.76,
+      "trade_price": 48674.16,
+      "timestamp": 1798613865037,
+      "candle_acc_trade_price": 2849.1454645,
+      "candle_acc_trade_volume": 0.05849313,
+      "unit": 60
+    },
+    {
+      "market": "USDT-BTC",
+      "candle_date_time_utc": "2026-12-30T05:00:00",
+      "opening_price": 48016.97,
+      "high_price": 48618.53,
+      "low_price": 47920,
+      "trade_price": 48608.35,
+      "timestamp": 1798609285425,
+      "candle_acc_trade_price": 8439.89584233,
+      "candle_acc_trade_volume": 0.17576476,
+      "unit": 60
+    },
+    {
+      "market": "USDT-BTC",
+      "candle_date_time_utc": "2026-12-30T04:00:00",
+      "opening_price": 47890.05,
+      "high_price": 48053.28,
+      "low_price": 47800,
+      "trade_price": 47929.75,
+      "timestamp": 1798606782127,
+      "candle_acc_trade_price": 539.40525038,
+      "candle_acc_trade_volume": 0.01126688,
+      "unit": 60
+    }
+  ],
+  "days": [
+    {
+      "market": "USDT-BTC",
+      "candle_date_time_utc": "2026-12-30T00:00:00",
+      "opening_price": 48163,
+      "high_price": 48754.6,
+      "low_price": 47800,
+      "trade_price": 48399.87,
+      "timestamp": 1798614936198,
+      "candle_acc_trade_price": 50336.23569472,
+      "candle_acc_trade_volume": 1.0456735,
+      "prev_closing_price": 48162.58,
+      "change_price": 237.29,
+      "change_rate": 0.004926854
+    },
+    {
+      "market": "USDT-BTC",
+      "candle_date_time_utc": "2026-12-29T00:00:00",
+      "opening_price": 49084.33,
+      "high_price": 49449.95,
+      "low_price": 47900,
+      "trade_price": 48162.58,
+      "timestamp": 1798588744210,
+      "candle_acc_trade_price": 110379.21208733,
+      "candle_acc_trade_volume": 2.2691608,
+      "prev_closing_price": 49022.98,
+      "change_price": -860.4,
+      "change_rate": -0.0175509526
+    },
+    {
+      "market": "USDT-BTC",
+      "candle_date_time_utc": "2026-12-28T00:00:00",
+      "opening_price": 49048.93,
+      "high_price": 49266.92,
+      "low_price": 47570.05,
+      "trade_price": 49022.98,
+      "timestamp": 1798502317623,
+      "candle_acc_trade_price": 104862.26030829,
+      "candle_acc_trade_volume": 2.16787534,
+      "prev_closing_price": 49217.41,
+      "change_price": -194.43,
+      "change_rate": -0.0039504314
+    }
+  ],
+  "trades": [
+    {
+      "market": "USDT-BTC",
+      "trade_date_utc": "2026-12-30",
+      "trade_time_utc": "07:15:36",
+      "timestamp": 1798614936157,
+      "trade_price": 48399.87,
+      "trade_volume": 0.00066154,
+      "prev_closing_price": 48162.58,
+      "change_price": 237.29,
+      "ask_bid": "ASK",
+      "sequential_id": 17986149361570002
+    },
+    {
+      "market": "USDT-BTC",
+      "trade_date_utc": "2026-12-30",
+      "trade_time_utc": "07:15:36",
+      "timestamp": 1798614936157,
+      "trade_price": 48614.64,
+      "trade_volume": 0.0205675,
+      "prev_closing_price": 48162.58,
+      "change_price": 452.06,
+      "ask_bid": "ASK",
+      "sequential_id": 17986149361570000
+    },
+    {
+      "market": "USDT-BTC",
+      "trade_date_utc": "2026-12-30",
+      "trade_time_utc": "07:15:36",
+      "timestamp": 1798614936157,
+      "trade_price": 48615.41,
+      "trade_volume": 0.00308512,
+      "prev_closing_price": 48162.58,
+      "change_price": 452.83,
+      "ask_bid": "ASK",
+      "sequential_id": 17986149361570000
+    },
+    {
+      "market": "USDT-BTC",
+      "trade_date_utc": "2026-12-30",
+      "trade_time_utc": "07:01:33",
+      "timestamp": 1798614093494,
+      "trade_price": 48585.36,
+      "trade_volume": 0.00296354,
+      "prev_closing_price": 48162.58,
+      "change_price": 422.78,
+      "ask_bid": "ASK",
+      "sequential_id": 17986140934940000
+    }
+  ],
+  "book": [
+    {
+      "market": "USDT-BTC",
+      "timestamp": 1798615122417,
+      "total_ask_size": 5.68641487,
+      "total_bid_size": 1.84744185,
+      "orderbook_units": [
+        {
+          "ask_price": 48580.04,
+          "bid_price": 48570.08,
+          "ask_size": 0.003088,
+          "bid_size": 0.003088
+        },
+        {
+          "ask_price": 48580.83,
+          "bid_price": 48569.3,
+          "ask_size": 0.02058669,
+          "bid_size": 0.02058669
+        },
+        {
+          "ask_price": 48797.73,
+          "bid_price": 48361.87,
+          "ask_size": 0.093,
+          "bid_size": 0.017
+        },
+        {
+          "ask_price": 48801.8,
+          "bid_price": 48335.24,
+          "ask_size": 0.00825726,
+          "bid_size": 0.15
+        },
+        {
+          "ask_price": 48802.81,
+          "bid_price": 48331.75,
+          "ask_size": 0.06000663,
+          "bid_size": 0.01042951
+        }
+      ]
+    }
+  ],
+  "unknown": {
+    "error": {
+      "name": 404,
+      "message": "Code not found"
+    }
+  }
+}

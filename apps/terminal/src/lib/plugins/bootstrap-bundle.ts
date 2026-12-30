@@ -100,7 +100,7 @@ import {
 import {
   createUpbitMarketConnectorPlugin,
   upbitMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-connector/upbit'
+} from '@pairlens/plugins/exchange-connector/upbit'
 import {
   alpacaMarketConnectorManifest,
   createAlpacaMarketConnectorPlugin,

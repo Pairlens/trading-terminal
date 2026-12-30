@@ -14,8 +14,9 @@
  * It takes the first pair the account has the money for. `--pair` and
  * `--futures-pair` take another, and `--only spot` leaves the futures out.
  *
- * Kraken, KuCoin, Coinbase and MEXC have no test network, so there it is a key
- * of a real account. The orders go there to be looked over, and none of them is placed.
+ * Kraken, KuCoin, Coinbase, MEXC and Upbit have no test network, so there it is a
+ * key of a real account. The orders go there to be looked over, and none of them is
+ * placed.
  * Bitfinex takes a key of a paper trading sub-account, which is made on its site.
  * Crypto.com gives a key of its test network to companies it invites, and to nobody else.
  */
@@ -83,6 +84,10 @@ import {
   okxFuturesMarketConnectorManifest,
   okxMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/okx'
+import {
+  createUpbitMarketConnectorPlugin,
+  upbitMarketConnectorManifest,
+} from '../packages/plugins/src/exchange-connector/upbit'
 import {
   REHEARSAL_ACCOUNT,
   haveLookedOver,
@@ -254,6 +259,17 @@ const EXCHANGES = {
       pairs: ['BTC-USDC', 'BTC-USDT'],
       create: () =>
         createMexcMarketConnectorPlugin(mexcMarketConnectorManifest),
+      onlyLooksOver: true,
+      noTriggers: true,
+    },
+  ],
+  upbit: [
+    {
+      market: 'upbit',
+      kind: 'spot',
+      pairs: ['BTC-USDT', 'USDT-IDR', 'USDT-THB', 'USDT-SGD'],
+      create: () =>
+        createUpbitMarketConnectorPlugin(upbitMarketConnectorManifest),
       onlyLooksOver: true,
       noTriggers: true,
     },

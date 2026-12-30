@@ -68,6 +68,10 @@ import {
   mexcMarketConnectorManifest,
 } from '../exchange-connector/mexc'
 import {
+  upbitConnector,
+  upbitMarketConnectorManifest,
+} from '../exchange-connector/upbit'
+import {
   okxConnector,
   okxFuturesConnector,
   okxFuturesMarketConnectorManifest,
@@ -86,6 +90,7 @@ import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
 import { htxCcxtVenue } from '../ccxt-connector/venues/htx'
 import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
+import { upbitCcxtVenue } from '../ccxt-connector/venues/upbit'
 import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
 import { bybitFuturesCcxtVenue } from '../ccxt-futures-connector/venues/bybit-futures'
 import { krakenFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kraken-futures'
@@ -104,6 +109,7 @@ import { CRYPTOCOM_ACCOUNT, fakeCryptocom } from './fake-cryptocom'
 import { HTX_ACCOUNT, fakeHtx } from './fake-htx'
 import { MEXC_ACCOUNT, fakeMexc } from './fake-mexc'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
+import { UPBIT_ACCOUNT, fakeUpbit } from './fake-upbit'
 import {
   READ_NOT_SENT,
   WIRE_CONTRACT,
@@ -126,7 +132,7 @@ import type {
 const SRC = join(import.meta.dir, '..')
 
 /** A paper order goes nowhere here, and never to the real market. */
-export const NO_PAPER = new Set(['bitvavo', 'upbit'])
+export const NO_PAPER = new Set(['bitvavo'])
 
 /** What each of them says to one. */
 export const NOWHERE_TO_PRACTISE = 'environment: switch this credential to live'
@@ -142,6 +148,7 @@ export const ONLY_LOOKED_AT = new Set([
   'kucoin',
   'kucoin-futures',
   'mexc',
+  'upbit',
 ])
 
 export type TappedConnector = {
@@ -421,9 +428,18 @@ const tapBitfinex = (): TappedConnector =>
     BITFINEX_ACCOUNT,
   )
 
+const tapUpbit = (): TappedConnector =>
+  tapOurs(
+    fakeUpbit(),
+    upbitCcxtVenue,
+    upbitConnector,
+    upbitMarketConnectorManifest,
+    UPBIT_ACCOUNT,
+  )
+
 /** Still there for one more release, and not what the app runs. */
 const REPLACED =
-  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx|cryptocom|bitfinex)(-futures)?\.ts$/
+  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx|cryptocom|bitfinex|upbit)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -450,6 +466,7 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapHtx(),
     tapCryptocom(),
     tapBitfinex(),
+    tapUpbit(),
     tapHyperliquid(),
   ]
 }

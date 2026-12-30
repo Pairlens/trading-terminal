@@ -457,6 +457,8 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
     lead: 'Upbit runs a separate exchange in each, with its own coins and its own money. Pairlens opens the one that belongs to your country.',
     pair: 'BTC-USDT',
     money: 'Local money, or USDT',
+    practice:
+      'Switch to paper and Upbit checks every order without carrying it out. You find out if the key, the size and the price are right, and nothing is bought.',
     quirk: {
       name: 'Not the one in Seoul',
       text: 'The Korean Upbit is a fourth exchange, for people who live in Korea. This plugin talks to Upbit in Singapore, Indonesia and Thailand.',
@@ -466,6 +468,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
         question: 'Can I trade Korean won pairs?',
         answer:
           'No. Those are on the Korean Upbit, which only serves residents of Korea. This plugin works with Upbit Singapore, Upbit Indonesia and Upbit Thailand.',
+      },
+      {
+        question: 'Which Upbit do I get outside those three countries?',
+        answer:
+          'The one in Indonesia, because it lists the most pairs. Its Bitcoin and USDT markets are also far busier than the ones in Singapore.',
       },
       {
         question: 'Can I trade on Upbit from Europe?',

@@ -252,6 +252,12 @@ export type SocketRule = {
   /** How many frames it takes in how much time. */
   pace?: { frames: number; perMs: number }
   /**
+   * What a frame asks for takes the place of everything that was asked before.
+   * So `join` gets all topics of the connection each time one comes or goes, and
+   * `leave` is never called.
+   */
+  replaces?: true
+  /**
    * The frames that ask for these topics. `line` is the one that `read` gets,
    * for an exchange that calls a topic by a number it has told us.
    */
@@ -561,6 +567,12 @@ export type AccountFile = {
    * The core asks what the money is whenever something happened to an order.
    */
   watch: (key: Key) => Array<Topic>
+  /**
+   * For an exchange that tells this only to a program that puts its key in the
+   * header of the connection, which no web page can: `watch` is empty then, and
+   * the core asks for the open orders this often. In milliseconds.
+   */
+  asksEveryMs?: number
 
   balances: (
     key: Key,

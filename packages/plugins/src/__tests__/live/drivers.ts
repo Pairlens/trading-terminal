@@ -336,17 +336,13 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
     (manifest) => createHtxMarketConnectorPlugin(manifest, FRESH),
     htxMarketConnectorManifest,
   ),
-  // Upbit stays on the default host and pair on purpose. Its forming bar
-  // reads IDLE most nights, and no other choice fixes that: every Upbit
-  // Global market is thin (measured 2026-12-17: Singapore lists 13 markets
-  // and its BTC-USDT had not traded in eight days; the busiest market in any
-  // of the three regions, Indonesia's USDT-IDR, traded in 14 of the last 120
-  // minutes). Unlike Kraken below, there is no liquid pair to move to, so the
-  // row tests what a user gets by default and lets the idle probe say why
-  // nothing formed.
+  // What somebody gets there who is in none of its three countries: Indonesia,
+  // whose BTC-USDT is one of the books that Korea trades in too. Until 30
+  // December 2026 it was Singapore, whose own had not traded in days, and the
+  // forming bar read IDLE most nights.
   driver(
     'upbit',
-    createUpbitMarketConnectorPlugin,
+    (manifest) => createUpbitMarketConnectorPlugin(manifest, FRESH),
     upbitMarketConnectorManifest,
   ),
   driver(

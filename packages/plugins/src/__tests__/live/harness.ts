@@ -371,11 +371,9 @@ export async function checkCandles(
  * anything the stream delivered, or traded more in the newest one, the stream
  * missed it. If not, there was nothing to miss.
  *
- * That distinction is the whole of Upbit's row. Every Upbit Global market is
- * too thin for a 40 s window (measured 2026-12-17: Singapore's BTC-USDT had
- * not traded in eight days, and the busiest market across all three regions
- * traded in 14 of the last 120 minutes), so a check that demanded a moving
- * bar failed every night on a connector that was working.
+ * It was made for Upbit's exchange in Singapore, whose BTC-USDT had not traded in
+ * eight days (17 December 2026): a check that demanded a moving bar failed every
+ * night on a connector that was working.
  */
 async function explainNoFormingBar(
   d: LiveDriver,

@@ -177,7 +177,7 @@ const KINDS: Record<string, MarketFacts['kind']> = {
 }
 
 /** Exchanges without a demo account or an order check. */
-const NO_PAPER = new Set(['bitvavo', 'polymarket', 'upbit'])
+const NO_PAPER = new Set(['bitvavo', 'polymarket'])
 
 export type MarketFacts = {
   market: string
