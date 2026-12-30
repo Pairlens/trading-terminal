@@ -6,7 +6,7 @@ export const FAQ: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: 'Is it ready for real money?',
     answer:
-      'Start on paper. Prices run in the Pairlens terminal every day, and every night a check asks each exchange for real. Orders are younger. OKX’s demo account has taken every kind of order from it, for coins. What the other exchanges get is tested against their documentation, and we have not placed a real order with them ourselves yet. After paper, go on with an amount you can lose.',
+      'Start on paper. Prices run in the Pairlens terminal every day, and every night a check asks 16 of the 17 for real (ByBit turns away the American computers it runs on). Orders are younger. OKX’s demo account has taken every kind of order from it, for coins. What the other exchanges get is tested against their documentation, and we have not placed a real order with them ourselves yet. After paper, go on with an amount you can lose.',
   },
   {
     question: 'Can I use it from Python?',
