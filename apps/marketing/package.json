@@ -33,7 +33,7 @@
     "@fontsource/press-start-2p": "^6.0.0",
     "@fontsource/rye": "^6.0.0",
     "@pairlens/design-system": "workspace:*",
-    "@pairlens/fast-exchange-connectors": "0.2.2",
+    "@pairlens/fast-exchange-connectors": "0.2.3",
     "@pairlens/fast-financial-charts": "3.1.0",
     "@pairlens/fast-financial-charts-react": "3.1.0",
     "@pairlens/shared": "workspace:*",

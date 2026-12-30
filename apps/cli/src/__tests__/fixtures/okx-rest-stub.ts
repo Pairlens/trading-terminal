@@ -45,7 +45,9 @@ const NEWEST_TS = 1_785_920_400_000
  */
 function candleRows(count: number, olderThan = Infinity): Array<Array<string>> {
   const rows: Array<Array<string>> = []
-  const newest = Math.min(NEWEST_TS, olderThan - DAY_MS)
+  // Whole days, wherever between two of them it is asked from.
+  const tooNew = Math.floor((NEWEST_TS - olderThan) / DAY_MS) + 1
+  const newest = NEWEST_TS - Math.max(0, tooNew) * DAY_MS
   for (let i = 0; i < count; i++) {
     // OKX returns newest first; index 0 is the newest bar.
     const stepsFromOldest = count - 1 - i

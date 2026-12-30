@@ -199,12 +199,15 @@ export function createOutcomeNames({
   /** The other way round, for lists that come again every minute. */
   const keys = new Map<string, string>()
   const kept = new Set<string>()
+  /** Kept by this device, and not heard of since it started. */
+  const unsure = new Set<string>()
   const searching = new Map<string, Promise<string | null>>()
   const missing = new Map<string, number>()
 
   const learn = (key: string, answer: Named): void => {
     known.set(key, answer)
     keys.set(answer.name, key)
+    unsure.delete(key)
   }
 
   let isRead = false
@@ -214,6 +217,7 @@ export function createOutcomeNames({
     for (const [key, answer] of readKept(storage, placeOf(marketId), isNamed)) {
       learn(key, answer)
       kept.add(key)
+      unsure.add(key)
     }
   }
 
@@ -239,6 +243,7 @@ export function createOutcomeNames({
     readAll()
     const there = keys.get(name)
     if (there) {
+      unsure.delete(there)
       // The same answer. Its number can have changed since.
       if (known.get(there)?.id !== id) {
         kept.delete(there)
@@ -285,6 +290,20 @@ export function createOutcomeNames({
     return null
   }
 
+  /**
+   * The number this device kept, when its exchange still has it. The versions
+   * 0.16.0 and 0.16.1 kept some at Polymarket that lead nowhere. Whoever asks
+   * goes on to the same question, whose answer the library has by then.
+   */
+  const findKept = async (key: string, id: string): Promise<string | null> => {
+    const there = await lookUp(id).catch(() => undefined)
+    if (there === undefined) return id
+    unsure.delete(key)
+    if (there) return id
+    kept.delete(key)
+    return find(key)
+  }
+
   return {
     keyOf,
     idOf: (asked) => {
@@ -293,14 +312,14 @@ export function createOutcomeNames({
       // A number is what its exchange calls it.
       if (/^\d+$/.test(key)) return key
       const there = known.get(key)
-      if (there) {
+      if (there && !unsure.has(key)) {
         keep(key, there)
         return there.id
       }
       if ((missing.get(key) ?? 0) > Date.now()) return null
       const underway = searching.get(key)
       if (underway) return underway
-      const search = find(key)
+      const search = (there ? findKept(key, there.id) : find(key))
         .then((id) => {
           const answer = known.get(key)
           if (answer) keep(key, answer)
