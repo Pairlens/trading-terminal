@@ -218,7 +218,7 @@ test('an order the exchange refused does not count towards the day', async () =>
 test('an order nobody can account for is no refusal, and it counts', async () => {
   const before = spentToday()
   const [venue] = connectors.filter(({ market }) => market === 'hyperliquid')
-  const answers = venue.answers!
+  const answers = venue.answers
   const lose = () => {
     throw new TypeError('gone')
   }
