@@ -98,6 +98,10 @@
 
   /* ── Numbered headings, for something that really happens in order ── */
   .pds-step {
+    /* Handed down under names that inherit by themselves. With an "inherit"
+     * on the number, Safari's engine gives each number the colour of the first. */
+    --step-hue: var(--hue);
+    --step-text: var(--hue-text);
     display: flex;
     align-items: center;
     gap: 20px;
@@ -106,8 +110,6 @@
     letter-spacing: -0.055em;
   }
   .pds-step-number {
-    --hue: inherit;
-    --hue-text: inherit;
     flex: none;
     display: flex;
     align-items: center;
@@ -115,8 +117,8 @@
     width: 76px;
     height: 76px;
     border-radius: 22px 22px 22px 6px;
-    background: var(--hue, var(--field-cyan));
-    color: var(--hue-text, var(--ink));
+    background: var(--step-hue, var(--field-cyan));
+    color: var(--step-text, var(--ink));
     font-size: 44px;
     letter-spacing: -0.04em;
   }

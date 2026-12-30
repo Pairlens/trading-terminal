@@ -119,6 +119,7 @@ const MAIN = [
   'ai',
   'browser',
   'charts',
+  'connectors',
   'compare',
   'install',
   'licensing',

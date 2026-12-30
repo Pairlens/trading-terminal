@@ -37,7 +37,7 @@
     },
     "apps/desktop": {
       "name": "@pairlens/desktop",
-      "version": "0.15.0",
+      "version": "0.16.0",
       "dependencies": {
         "@tauri-apps/api": "^2.13.0",
         "@tauri-apps/plugin-opener": "^2.7.3",
@@ -62,6 +62,7 @@
         "@fontsource/press-start-2p": "^6.0.0",
         "@fontsource/rye": "^6.0.0",
         "@pairlens/design-system": "workspace:*",
+        "@pairlens/fast-exchange-connectors": "0.2.0",
         "@pairlens/fast-financial-charts": "3.1.0",
         "@pairlens/fast-financial-charts-react": "3.1.0",
         "@pairlens/shared": "workspace:*",
@@ -2538,6 +2539,8 @@
     "@keyv/bigmap/hookified": ["hookified@1.15.1", "", {}, "sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg=="],
 
     "@noble/post-quantum/@noble/hashes": ["@noble/hashes@1.8.0", "", {}, "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="],
+
+    "@pairlens/marketing/@pairlens/fast-exchange-connectors": ["@pairlens/fast-exchange-connectors@0.2.0", "", { "dependencies": { "@noble/curves": "^2.5.1", "@noble/hashes": "^2.5.1" } }, "sha512-CCE36cdpP86fxBQEnN7dvckT6o12BvxDRX/PkuBsqgfCCI4MEnc9Syyn+Up8/yeCISfQS4K14QZ6JTo/NkQBgg=="],
 
     "@posthog/browser-common/fflate": ["fflate@0.4.9", "", {}, "sha512-zdxgIEddhfsyCaWpJ2SdXEP8ZMrKJ6+5jl4OupODcywU0IhRk6gdXuVGcPICyfx2H97hVK7xmJtRLPjkxAX8Vw=="],
 

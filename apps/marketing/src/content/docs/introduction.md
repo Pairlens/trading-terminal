@@ -138,8 +138,9 @@ set your [risk guardrails](/docs/risk-guardrails), and build the
 
 **If you write code.** The [Plugin SDK](/docs/plugin-sdk) adds venues, AI
 providers and panels. The [CLI](/docs/cli-reference) gives you the same
-connectors headless, and [Fast Financial Charts](/docs/charts) is the chart
-engine as a standalone MIT library.
+connectors headless. Two of its parts are MIT libraries of their own:
+[Fast Financial Charts](/docs/charts) draws the charts, and
+[Fast Exchange Connectors](/connectors) talks to the exchanges.
 
 **If you are evaluating this for a firm.** See
 [self-hosting](/docs/self-hosting) and the

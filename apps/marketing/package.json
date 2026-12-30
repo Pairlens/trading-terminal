@@ -16,6 +16,7 @@
     "preview": "bun ../../scripts/env/with-worktree-env.ts -- astro preview",
     "typecheck": "bun ../../scripts/env/with-worktree-env.ts -- astro check",
     "test": "bun test src",
+    "connectors": "bun scripts/connector-facts.ts",
     "facts": "bun --cwd=../terminal ../../scripts/plugin-facts.ts"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
     "@fontsource/press-start-2p": "^6.0.0",
     "@fontsource/rye": "^6.0.0",
     "@pairlens/design-system": "workspace:*",
+    "@pairlens/fast-exchange-connectors": "0.2.0",
     "@pairlens/fast-financial-charts": "3.1.0",
     "@pairlens/fast-financial-charts-react": "3.1.0",
     "@pairlens/shared": "workspace:*",
