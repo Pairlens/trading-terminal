@@ -201,7 +201,7 @@ export const pretendAccount = (
   order: (of, which) => [
     {
       to: `/order?${of.id}&${'id' in which ? which.id : which.ownId}`,
-      read: (answer) => answer.order,
+      read: (answer: any) => answer.order,
     },
   ],
   openOrders: () => asIs('/open'),

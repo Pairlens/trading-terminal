@@ -1,0 +1,225 @@
+{
+  "markets": {
+    "error": [],
+    "result": {
+      "BTC/USD": {
+        "altname": "XBTUSD",
+        "wsname": "XBT/USD",
+        "aclass_base": "currency",
+        "base": "BTC",
+        "aclass_quote": "currency",
+        "quote": "USD",
+        "lot": "unit",
+        "cost_decimals": 5,
+        "pair_decimals": 1,
+        "lot_decimals": 8,
+        "lot_multiplier": 1,
+        "leverage_buy": [2, 3, 4, 5, 6, 7, 8, 9, 10],
+        "leverage_sell": [2, 3, 4, 5, 6, 7, 8, 9, 10],
+        "fees": [],
+        "fees_maker": [],
+        "fee_volume_currency": "USD",
+        "margin_call": 80,
+        "margin_stop": 40,
+        "ordermin": "0.00006",
+        "costmin": "0.5",
+        "tick_size": "0.1",
+        "status": "online",
+        "execution_venue": "international",
+        "long_position_limit": 350,
+        "short_position_limit": 250
+      },
+      "PEPE/USD": {
+        "altname": "PEPEUSD",
+        "wsname": "PEPE/USD",
+        "aclass_base": "currency",
+        "base": "PEPE",
+        "aclass_quote": "currency",
+        "quote": "USD",
+        "lot": "unit5",
+        "cost_decimals": 5,
+        "pair_decimals": 9,
+        "lot_decimals": 5,
+        "lot_multiplier": 1,
+        "leverage_buy": [2, 3, 4, 5],
+        "leverage_sell": [2, 3, 4, 5],
+        "fees": [],
+        "fees_maker": [],
+        "fee_volume_currency": "USD",
+        "margin_call": 80,
+        "margin_stop": 40,
+        "ordermin": "1100000",
+        "costmin": "0.5",
+        "tick_size": "0.000000001",
+        "status": "online",
+        "execution_venue": "international",
+        "long_position_limit": 140000000000,
+        "short_position_limit": 79000000000
+      },
+      "ACA/EUR": {
+        "altname": "ACAEUR",
+        "wsname": "ACA/EUR",
+        "aclass_base": "currency",
+        "base": "ACA",
+        "aclass_quote": "currency",
+        "quote": "EUR",
+        "lot": "unit",
+        "cost_decimals": 5,
+        "pair_decimals": 5,
+        "lot_decimals": 8,
+        "lot_multiplier": 1,
+        "leverage_buy": [],
+        "leverage_sell": [],
+        "fees": [],
+        "fees_maker": [],
+        "fee_volume_currency": "USD",
+        "margin_call": 80,
+        "margin_stop": 40,
+        "ordermin": "12000",
+        "costmin": "0.45",
+        "tick_size": "0.00001",
+        "status": "cancel_only",
+        "execution_venue": "international"
+      }
+    }
+  },
+  "candles": {
+    "error": [],
+    "result": {
+      "BTC/USD": [
+        [
+          1798567200,
+          "48004.2",
+          "48089.2",
+          "47729.6",
+          "47915.8",
+          "47854.3",
+          "270.84829462",
+          7414
+        ],
+        [
+          1798570800,
+          "47919.8",
+          "47928.8",
+          "47684.0",
+          "47791.4",
+          "47784.5",
+          "202.24362494",
+          6532
+        ],
+        [
+          1798574400,
+          "47791.4",
+          "47938.1",
+          "47774.5",
+          "47906.3",
+          "47870.6",
+          "96.45455172",
+          5749
+        ],
+        [
+          1798578000,
+          "47906.2",
+          "48111.0",
+          "47888.7",
+          "48086.9",
+          "47994.4",
+          "82.94067443",
+          4942
+        ],
+        [
+          1798581600,
+          "48086.9",
+          "48229.6",
+          "47936.3",
+          "48110.1",
+          "48114.0",
+          "130.52701920",
+          4825
+        ],
+        [
+          1798585200,
+          "48110.1",
+          "48166.3",
+          "48099.0",
+          "48161.1",
+          "48140.2",
+          "3.44577855",
+          408
+        ]
+      ],
+      "last": 1798581600
+    }
+  },
+  "book": {
+    "error": [],
+    "result": {
+      "BTC/USD": {
+        "asks": [
+          ["48161.10000", "6.859", 1798585492],
+          ["48161.70000", "0.586", 1798585491],
+          ["48161.80000", "0.561", 1798585491]
+        ],
+        "bids": [
+          ["48161.00000", "0.001", 1798585490],
+          ["48160.90000", "0.001", 1798585492],
+          ["48160.20000", "0.001", 1798585492]
+        ]
+      }
+    }
+  },
+  "trades": {
+    "error": [],
+    "result": {
+      "BTC/USD": [
+        [
+          "48161.90000",
+          "0.00000201",
+          1798585490.7226527,
+          "s",
+          "l",
+          "",
+          124018391
+        ],
+        [
+          "48161.90000",
+          "0.00052500",
+          1798585490.7226527,
+          "s",
+          "l",
+          "",
+          124018392
+        ],
+        [
+          "48161.80000",
+          "0.00010000",
+          1798585490.7226527,
+          "s",
+          "l",
+          "",
+          124018393
+        ],
+        [
+          "48161.10000",
+          "0.01662333",
+          1798585491.2170513,
+          "b",
+          "l",
+          "",
+          124018394
+        ],
+        [
+          "48161.10000",
+          "0.04500883",
+          1798585491.3739605,
+          "b",
+          "m",
+          "",
+          124018395
+        ]
+      ],
+      "last": "1798585491373960570"
+    }
+  },
+  "unlisted": { "error": ["EQuery:Unknown asset pair"] }
+}

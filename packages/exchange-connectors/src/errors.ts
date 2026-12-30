@@ -29,6 +29,7 @@ export type Trouble = {
   said?: string
   status?: number
   retryAfterMs?: number
+  unsent?: boolean
   cause?: unknown
 }
 
@@ -39,6 +40,8 @@ export class ExchangeError extends Error {
   readonly said: string | null
   readonly status: number | null
   readonly retryAfterMs: number | null
+  /** It never left, so the exchange cannot have done it. */
+  readonly unsent: boolean
 
   constructor(
     kind: TroubleKind,
@@ -56,6 +59,7 @@ export class ExchangeError extends Error {
     this.said = trouble.said ?? null
     this.status = trouble.status ?? null
     this.retryAfterMs = trouble.retryAfterMs ?? null
+    this.unsent = trouble.unsent ?? false
   }
 }
 

@@ -177,12 +177,9 @@ export class BookKeeper {
       this.asks.length = Math.min(this.asks.length, keep)
     }
     this.ts = news.ts ?? Date.now()
-    if (
-      checksum &&
-      news.checksum !== undefined &&
-      checksum({ bids: this.bids, asks: this.asks }) !== news.checksum
-    ) {
-      return 'gap'
+    if (checksum && news.checksum !== undefined) {
+      const sum = checksum({ bids: this.bids, asks: this.asks })
+      if (sum !== null && sum !== news.checksum) return 'gap'
     }
     const isCrossed =
       this.bids.length > 0 &&

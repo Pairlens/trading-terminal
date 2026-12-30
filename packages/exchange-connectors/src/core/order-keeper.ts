@@ -31,6 +31,8 @@ export type OrderKeeperOptions = {
   fills?: () => Promise<Array<Fill>>
   /** See `AccountFile.linksLater`. */
   linksLater?: boolean
+  /** See `AccountFile.forgets`. */
+  forgets?: boolean
   /** How long an order nobody knows may turn out to be one we do. */
   holdMs?: number
   say: (order: AccountOrder) => void
@@ -136,7 +138,12 @@ export function wholeOrder(
     size,
     filled: writeDecimal(filled),
     averagePrice: trades?.averagePrice ?? news.averagePrice ?? null,
-    fee: trades?.fee ?? news.fee ?? null,
+    fee:
+      trades?.fee ??
+      news.fee ??
+      (news.quoteFee
+        ? { amount: news.quoteFee, currency: market.quote }
+        : null),
     // Its trades say so a moment before the exchange does.
     state: state === 'open' && isFull ? 'filled' : state,
     why: news.why ?? null,
@@ -521,11 +528,20 @@ export class OrderKeeper {
       if (!kept || !market) continue
       try {
         const found = await this.opts.order(market, kept.news.id)
+        const wasMissing = kept.missing > 0
         failed = 0
         kept.missing = 0
         if (found) this.take(found)
         else {
           kept.unknown++
+          // It was open, is not any more, and did not trade lately.
+          if (this.opts.forgets && wasMissing) {
+            kept.news = addNews(kept.news, {
+              ...kept.news,
+              state: 'cancelled',
+              updatedAt: Date.now(),
+            })
+          }
           this.review(place)
         }
       } catch {

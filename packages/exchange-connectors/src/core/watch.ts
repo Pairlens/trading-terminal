@@ -250,6 +250,41 @@ export function scaleCandles(
   }))
 }
 
+/** Weeks begin on a Monday, and the first day of 1970 was a Thursday. */
+const FIRST_MONDAY = 4 * SPAN_MS['1d']
+
+/** When the candle began that this moment is in. Not for months. */
+function startOf(ts: number, timeframe: Timeframe): number {
+  const span = SPAN_MS[timeframe]
+  const first = timeframe === '1w' ? FIRST_MONDAY : 0
+  return Math.floor((ts - first) / span) * span + first
+}
+
+/**
+ * Longer candles made of short ones, oldest first. The first is left out when
+ * the short ones begin in the middle of it, unless it is all there is.
+ */
+export function foldCandles(
+  parts: Array<Candle>,
+  timeframe: Timeframe,
+): Array<Candle> {
+  const folded: Array<Candle> = []
+  for (const part of parts) {
+    const ts = startOf(part.ts, timeframe)
+    const last = folded.at(-1)
+    if (last?.ts !== ts) {
+      folded.push({ ...part, ts })
+      continue
+    }
+    last.high = Math.max(last.high, part.high)
+    last.low = Math.min(last.low, part.low)
+    last.close = part.close
+    last.volume = Number((last.volume + part.volume).toPrecision(14))
+  }
+  const isCut = folded.length > 1 && folded[0].ts !== parts[0].ts
+  return isCut ? folded.slice(1) : folded
+}
+
 /** The candles of a quiet time, for an exchange that writes them down too. */
 function quietBetween(last: Candle, next: Candle, span: number): Array<Candle> {
   const candles: Array<Candle> = []
@@ -276,6 +311,7 @@ export function candleSource(
   market: Market,
   timeframe: Timeframe,
   history: (limit: number) => Promise<Array<Candle>>,
+  wanted = HISTORY,
 ): Source<CandleNews> {
   const buffer = new CandleBuffer(KEPT_CANDLES)
   const span = SPAN_MS[timeframe]
@@ -362,7 +398,7 @@ export function candleSource(
               held = candles
               fresh = false
               const missed = Math.ceil((Date.now() - last.ts) / span) + 2
-              load(Math.min(HISTORY, Math.max(2, missed)), last.ts)
+              load(Math.min(wanted, Math.max(2, missed)), last.ts)
               return
             }
             fresh = false
@@ -380,9 +416,41 @@ export function candleSource(
         stopAsking()
         leave()
       }
-      load(HISTORY, null)
+      load(wanted, null)
       return stop
     },
+  }
+}
+
+/** Candles an exchange does not have, made of shorter ones that it does. */
+export function foldedSource(
+  deps: Deps,
+  market: Market,
+  { timeframe, source }: Record<'timeframe' | 'source', Timeframe>,
+  history: (limit: number) => Promise<Array<Candle>>,
+): Source<CandleNews> {
+  const each = SPAN_MS[timeframe] / SPAN_MS[source]
+  const parts = candleSource(deps, market, source, history, HISTORY * each)
+  /** Those from this moment on. */
+  const since = (ts: number): Array<Candle> => {
+    const from = startOf(ts, timeframe)
+    const all = parts.now()?.candles ?? []
+    return foldCandles(
+      all.filter((part) => part.ts >= from),
+      timeframe,
+    )
+  }
+  return {
+    now: () => (parts.now() ? { whole: true, candles: since(0) } : null),
+    start: (out) =>
+      parts.start({
+        state: out.state,
+        say: ({ whole, candles }) => {
+          // Without the ones before it a part would look like the whole.
+          if (candles.length === 0 || !parts.now()) return
+          out.say({ whole, candles: since(whole ? 0 : candles[0].ts) })
+        },
+      }),
   }
 }
 
@@ -452,6 +520,61 @@ export function tickerSource(deps: Deps, market: Market): Source<Ticker> {
       }
     },
   }
+}
+
+/** Prices come within a moment, and some markets have none to tell. */
+const NO_MORE_MS = 500
+const PRICES_MS = 10_000
+
+/** Listens until every market has said its price, or no more of them do. */
+export function hearPrices(
+  deps: Deps,
+  markets: Array<Market>,
+): Promise<Map<string, Ticker>> {
+  return new Promise((resolve, reject) => {
+    const found = new Map<string, Ticker>()
+    const waiting = new Set(markets.map(({ id }) => id))
+    const leave: Array<() => void> = []
+    let quiet: ReturnType<typeof setTimeout> | null = null
+    const over = (then: () => void): void => {
+      clearTimeout(late)
+      if (quiet) clearTimeout(quiet)
+      for (const each of leave) each()
+      leave.length = 0
+      then()
+    }
+    const enough = () => over(() => resolve(found))
+    const late = setTimeout(enough, PRICES_MS)
+    const done = (id: string): void => {
+      if (!waiting.delete(id)) return
+      if (waiting.size === 0) {
+        enough()
+        return
+      }
+      if (quiet) clearTimeout(quiet)
+      quiet = setTimeout(enough, NO_MORE_MS)
+    }
+    for (const market of markets) {
+      let said: Partial<Ticker> = {}
+      const hear: Listener['hear'] = (news) => {
+        if ('refused' in news) done(market.id)
+        if (!('ticker' in news)) return
+        said = { ...said, ...news.ticker }
+        const ticker = fullTicker(said, market)
+        if (ticker) found.set(market.id, ticker)
+        done(market.id)
+      }
+      const line: Listener['line'] = (state) => {
+        if (state.is === 'waiting') over(() => reject(state.error))
+      }
+      for (const topic of deps.file.watchTicker(market).topics) {
+        leave.push(
+          deps.pool(topic).listen({ ...topic, anew: true }, { hear, line }),
+        )
+      }
+    }
+    if (markets.length === 0) enough()
+  })
 }
 
 /** Shows something by request while the stream has nothing to say yet. */

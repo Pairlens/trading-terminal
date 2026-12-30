@@ -75,6 +75,30 @@ export type Asks<T> = {
   read: (answers: any) => T
 }
 
+/**
+ * Something said on the account's own connection and not by request, for an
+ * exchange that takes its orders there. The answer comes back as news that
+ * names the number it was asked under, and goes through `refusal` like any
+ * other.
+ */
+export type Say<T> = {
+  /** Which of the file's sockets. */
+  socket: string
+  frame: (number: number, badge: Badge) => string
+  read: (answer: any) => T
+}
+
+/**
+ * Something an exchange tells and cannot be asked. The core listens until
+ * `read` finds it, and leaves. Its topic is for this alone: whoever is there
+ * already has heard the first word, and nobody hears it twice.
+ */
+export type Look<T> = {
+  topic: Topic
+  /** Undefined while this was not it. */
+  read: (news: News) => T | undefined
+}
+
 /** One thing to hear about on a socket. */
 export type Topic = {
   /** Unique on its socket, and what `read` gives back as `on`. */
@@ -83,6 +107,11 @@ export type Topic = {
   ask: unknown
   /** Which of the file's sockets. Its only one when left out. */
   socket?: string
+  /**
+   * The first word is what counts, so it is asked for anew even when somebody
+   * left a moment ago.
+   */
+  anew?: true
 }
 
 export type BookNews = {
@@ -130,8 +159,13 @@ export type News =
   | { on: string; fills: Array<Fill>; whole?: boolean }
   /** The exchange took what we asked for. Only an account waits for this. */
   | { on: string; joined: true }
+  /** What there is of money or positions, all of it. */
+  | { on: string; balances: Array<Balance> }
+  | { on: string; positions: Array<PositionNews> }
   /** The exchange will not send this topic, in its own words. */
-  | { on: string; refused: string }
+  | { on: string; refused: string; kind?: TroubleKind }
+  /** What it has to say to a `Say`. */
+  | { answers: number; said: unknown }
   /** It answered our ping. */
   | 'pong'
   /** It is ready to be asked. See `SocketRule.waits` and `signIn`. */
@@ -157,6 +191,14 @@ export type SocketAddress = {
    * back we go there.
    */
   againEveryMs?: number
+  /** Something that comes with it, for the frames that have to show it. */
+  token?: string
+}
+
+/** What a frame may have to show, on the connection of an account. */
+export type Badge = {
+  /** What came with the address. Empty when nothing did. */
+  token: string
 }
 
 export type SocketRule = {
@@ -187,8 +229,8 @@ export type SocketRule = {
   /** How many frames it takes in how much time. */
   pace?: { frames: number; perMs: number }
   /** The frames that ask for these topics. */
-  join: (asks: Array<any>) => Array<string>
-  leave: (asks: Array<any>) => Array<string>
+  join: (asks: Array<any>, badge: Badge) => Array<string>
+  leave: (asks: Array<any>, badge: Badge) => Array<string>
   /**
    * Reads one frame: parsed when it was JSON, else its text, or its bytes when
    * it was not text.
@@ -208,15 +250,27 @@ export type BookStream = Stream<BookNews> & {
   whole?: Ask<BookNews>
   /** How many levels a side has. What falls out of it is dropped. */
   keep?: number
-  /** Adds the book up the way the exchange does, to compare the two. */
-  checksum?: (book: { bids: Array<Level>; asks: Array<Level> }) => number
+  /**
+   * Adds the book up the way the exchange does, to compare the two. Null when
+   * that cannot be done with these numbers.
+   */
+  checksum?: (book: { bids: Array<Level>; asks: Array<Level> }) => number | null
 }
 
 export type Refusal = {
   kind: TroubleKind
   /** The exchange's own words. */
   said?: string
+  /**
+   * For a wrong key: the account asks nothing with it until then and gives the
+   * same answer by itself. Some lock everybody out who goes on trying one.
+   */
   retryAfterMs?: number
+  /**
+   * It was sent back unread because of its signature, such as a number that
+   * another request had overtaken. The core signs it anew and sends it again.
+   */
+  again?: true
 }
 
 /** One page of the past. */
@@ -242,6 +296,8 @@ export type OrderNews = {
    * to it, what became of the order is told under this number.
    */
   nowId?: string
+  /** What it cost, for an exchange that means the quote currency and says so nowhere. */
+  quoteFee?: string
 } & Partial<Omit<AccountOrder, 'id' | 'market' | 'side'>>
 
 /** One trade of ours. */
@@ -332,6 +388,14 @@ export type AccountFile = {
    */
   needsApp?: (where: Where) => string | null
 
+  /**
+   * What is signed carries a number that has to be higher every time, so what
+   * only reads goes out one after the other. An order never waits for that.
+   */
+  inTurn?: true
+  /** Other names its answers have for a market, next to `id`. */
+  marketNames?: (market: Market) => Array<string>
+
   /** Our id for an order in the form it takes. The same one every time. */
   ownId: (id: string) => string
   /**
@@ -348,12 +412,19 @@ export type AccountFile = {
   takesPairs?: true
   /** It takes a stop and a target along with an order like this one. */
   takesExits?: (order: OrderShape) => boolean
-  place: (order: OrderOut, key: Key) => Ask<Placed>
+  place: (order: OrderOut, key: Key) => Ask<Placed> | Say<Placed>
+  /**
+   * For an exchange without a test network that looks an order over when asked,
+   * and does not take it. On a paper account this goes out instead of `place`.
+   * Nothing is left of it: a paper account has no orders and no positions then,
+   * and the money it tells of is the real one.
+   */
+  tryOut?: (order: OrderOut, key: Key) => Ask<void> | Say<void>
   /**
    * Every place the order may be in, as many exchanges keep stops apart. The
    * next one is asked when one says `gone`.
    */
-  cancel: (market: Market, id: string, key: Key) => Array<Ask<void>>
+  cancel: (market: Market, id: string, key: Key) => Array<Ask<void> | Say<void>>
   /**
    * One order, by its number or by ours, in every place it may be in. Null, or
    * a refusal that says `gone`, when it is not there.
@@ -362,12 +433,20 @@ export type AccountFile = {
     market: Market,
     which: { id: string } | { ownId: string },
     key: Key,
-  ) => Array<Ask<OrderNews | null>>
-  openOrders: (key: Key) => Asks<Array<OrderNews>>
+  ) => Array<Ask<OrderNews | null> | Look<OrderNews | null>>
+  /**
+   * An order that is over may be in none of those places, so one that is not
+   * found may have been there.
+   */
+  forgets?: true
+  openOrders: (key: Key) => Asks<Array<OrderNews>> | Look<Array<OrderNews>>
   /** Its stream sends the whole list of open orders, again and again. */
   streamsOpenOrders?: true
   /** The last ones that are over. */
-  pastOrders?: (key: Key, kinds: Array<MarketKind>) => Asks<Array<OrderNews>>
+  pastOrders?: (
+    key: Key,
+    kinds: Array<MarketKind>,
+  ) => Asks<Array<OrderNews>> | Look<Array<OrderNews>>
   /** The same, for an exchange that says it of one market at a time. */
   pastOrdersOf?: (market: Market, key: Key) => Asks<Array<OrderNews>>
   /**
@@ -387,8 +466,16 @@ export type AccountFile = {
    */
   watch: (key: Key) => Array<Topic>
 
-  balances: (key: Key, kinds: Array<MarketKind>) => Asks<Array<Balance>>
-  positions?: (key: Key) => Ask<Array<PositionNews>> | Asks<Array<PositionNews>>
+  balances: (
+    key: Key,
+    kinds: Array<MarketKind>,
+  ) => Asks<Array<Balance>> | Look<Array<Balance>>
+  positions?: (
+    key: Key,
+  ) =>
+    | Ask<Array<PositionNews>>
+    | Asks<Array<PositionNews>>
+    | Look<Array<PositionNews>>
   /** Every position shares the money of the account, none has its own. */
   onlyCross?: true
   /**
@@ -396,13 +483,18 @@ export type AccountFile = {
    * account. It is told and never changed for the sake of one market.
    */
   isolatesAll?: true
+  /**
+   * Only a position with money of its own has leverage of its own there, so
+   * setting one takes it out of what the account shares.
+   */
+  leverageIsolates?: true
   leverage?: (market: Market, key: Key) => Ask<Leverage> | Asks<Leverage>
   /** One after the other. `now` is what it is, where the file can tell. */
   setLeverage?: (
     market: Market,
     to: Leverage,
     now: Leverage | null,
-  ) => Array<Ask<void>>
+  ) => Array<Ask<void> | Say<void>>
 }
 
 export type ExchangeFile = {
@@ -439,6 +531,8 @@ export type ExchangeFile = {
 
   /** The candles it has, by what it calls them. */
   timeframes: Partial<Record<Timeframe, string>>
+  /** Candles it does not have, and the ones the core makes them of. */
+  folds?: Partial<Record<Timeframe, Timeframe>>
   /** The most candles one request brings. The core asks again for more. */
   candlesPerAsk: number
   /**
@@ -459,6 +553,12 @@ export type ExchangeFile = {
     kinds: Array<MarketKind>,
   ) => Asks<Array<{ id: string; ticker: Partial<Ticker> }>>
   watchTicker: (market: Market) => Stream<Partial<Ticker>>
+  /**
+   * What it answers to a request is not what its stream says, so a price that
+   * is asked for is one the core listens for a moment to. For `ticker` and
+   * `tickers`, which are left out then.
+   */
+  hearsTickers?: true
 
   trades?: (market: Market) => Ask<Array<Trade>>
   watchTrades: (market: Market) => Stream<Array<Trade>>

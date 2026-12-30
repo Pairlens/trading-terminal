@@ -17,6 +17,11 @@ const TIMEOUT_MS = 15_000
 const COOL_OFF_MS = 10_000
 /** A list this long is an exchange that sends the same page again and again. */
 const MOST_PAGES = 100
+/** How long before what was sent back unread is sent again, each time. */
+const SEND_AGAIN_MS = [20, 100, 400]
+
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 export type Signer = (ask: Ask<unknown>) => Promise<Signature>
 
@@ -68,8 +73,9 @@ export function createAsker(options: AskerOptions): Asker {
     ask: Ask<unknown>,
     from: string,
     sign?: Signer,
+    sentBack = 0,
   ): Promise<unknown> => {
-    if (ask.needsApp && network.isWebPage) {
+    if ((ask.needsApp || file.needsApp) && network.isWebPage) {
       throw trouble('needs-app', `${file.name} lets no web page read this`)
     }
     if (ask.urgent) budget.spend(ask.weight)
@@ -121,6 +127,10 @@ export function createAsker(options: AskerOptions): Asker {
 
     const no = file.refusal?.(response.status, answer) ?? null
     if (!no && response.ok) return answer
+    if (no?.again && sign && sentBack < SEND_AGAIN_MS.length) {
+      await wait(SEND_AGAIN_MS[sentBack])
+      return fetchAnswer(ask, from, sign, sentBack + 1)
+    }
     const kind = no?.kind ?? kindOf(response.status)
     const retryAfterMs =
       no?.retryAfterMs ??
@@ -206,7 +216,7 @@ function kindOf(status: number): TroubleKind {
   return 'refused'
 }
 
-function sentence(name: string, kind: TroubleKind): string {
+export function sentence(name: string, kind: TroubleKind): string {
   switch (kind) {
     case 'busy':
       return `${name} was asked too often and wants a break`
@@ -232,4 +242,28 @@ function waitOf(header: string | null): number | undefined {
   if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000)
   const moment = Date.parse(header)
   return Number.isNaN(moment) ? undefined : Math.max(0, moment - Date.now())
+}
+
+/**
+ * Lets what only reads go out one after the other, for an exchange whose
+ * signatures count up: of two that leave together the second may arrive first,
+ * and then the other one is refused. An order waits for none of that.
+ */
+export function inTurn(ask: Asker): Asker {
+  const orders = new Set<Promise<unknown>>()
+  let reads: Promise<unknown> = Promise.resolve()
+  return <T>(question: Ask<T>, sign?: Signer): Promise<T> => {
+    if (!sign) return ask(question)
+    if (question.urgent) {
+      const order = ask(question, sign)
+      const over = order.catch(() => {}).finally(() => orders.delete(over))
+      orders.add(over)
+      return order
+    }
+    const read = reads
+      .then(() => Promise.all(orders))
+      .then(() => ask(question, sign))
+    reads = read.catch(() => {})
+    return read
+  }
 }

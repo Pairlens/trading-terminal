@@ -15,7 +15,15 @@ import { ExchangeError, isExchangeError } from '../errors'
 import { readJson } from './json'
 import { createRequestLimiter } from './limiter'
 import { SocketSession } from './session'
-import type { Line, News, SocketAddress, SocketRule, Topic } from '../format'
+import type {
+  Badge,
+  Line,
+  News,
+  SocketAddress,
+  SocketRule,
+  Topic,
+} from '../format'
+import type { TroubleKind } from '../errors'
 import type { Network, SocketMessage } from '../network'
 import type { RequestLimiter } from './limiter'
 
@@ -25,6 +33,8 @@ const DEFAULT_PING_MS = 20_000
 const READY_TIMEOUT_MS = 10_000
 /** An address that could not be asked for again is asked for after this long. */
 const ADDRESS_RETRY_MS = 60_000
+/** The numbers below are for the files, which may give their topics some. */
+const FIRST_NUMBER = 1_001
 
 export type LineState =
   /** Connected, and the topic has been asked for. */
@@ -35,10 +45,11 @@ export type LineState =
    */
   | { is: 'waiting'; retryInMs: number; error: unknown; since: number }
 
+/** News about a topic. */
+export type Heard = Extract<News, { on: string }>
+
 export type Listener = {
-  hear: (
-    news: Exclude<News, string | { lost: string } | { denied: string }>,
-  ) => void
+  hear: (news: Heard) => void
   line: (state: LineState) => void
 }
 
@@ -71,6 +82,14 @@ type Wire = {
   again: ReturnType<typeof setTimeout> | null
   whenReady: (() => void) | null
   lastError: unknown
+  badge: Badge
+}
+
+/** Something said that has no answer yet. */
+type Said = {
+  sent: boolean
+  answer: (said: unknown) => void
+  fail: (error: ExchangeError) => void
 }
 
 export class TopicPool {
@@ -78,6 +97,8 @@ export class TopicPool {
   private readonly listeners = new Map<string, Set<Listener>>()
   private readonly homes = new Map<string, Wire>()
   private readonly pace: RequestLimiter | null
+  private readonly said = new Map<number, Said>()
+  private nextNumber = FIRST_NUMBER
   private closed = false
 
   constructor(private readonly opts: PoolOptions) {
@@ -116,6 +137,64 @@ export class TopicPool {
     }
   }
 
+  /**
+   * Says one thing on whichever connection there is, and waits for the answer.
+   * It is said once: when the connection breaks before the answer came, nobody
+   * here knows what became of it.
+   */
+  say(
+    frame: (number: number, badge: Badge) => string,
+    withinMs: number,
+  ): Promise<unknown> {
+    if (this.closed) return Promise.reject(this.isClosed())
+    const wire = this.wires.at(0) ?? this.open()
+    const number = this.nextNumber++
+    return new Promise((resolve, reject) => {
+      const over = () => {
+        clearTimeout(timer)
+        this.said.delete(number)
+        release()
+      }
+      const said: Said = {
+        sent: false,
+        answer: (answer) => {
+          over()
+          resolve(answer)
+        },
+        fail: (error) => {
+          over()
+          reject(said.sent ? error : unsent(error))
+        },
+      }
+      this.said.set(number, said)
+      const timer = setTimeout(
+        () =>
+          said.fail(
+            new ExchangeError(
+              'network',
+              this.opts.exchange,
+              'The exchange did not answer in time',
+            ),
+          ),
+        withinMs,
+      )
+      // Holds the connection for as long as it takes, and hears it is ready.
+      const release = wire.session.acquire(
+        `say ${number}`,
+        {
+          state: null,
+          subscribe: () => {
+            if (said.sent || !wire.session.isReady) return
+            said.sent = true
+            wire.session.send(frame(number, wire.badge))
+          },
+          unsubscribe: () => {},
+        },
+        () => {},
+      )
+    })
+  }
+
   /** Asks for a topic again, for a book that has a hole in it. */
   again(topic: Topic): void {
     const wire = this.homes.get(topic.name)
@@ -132,6 +211,7 @@ export class TopicPool {
 
   close(): void {
     this.closed = true
+    this.failAll(this.isClosed())
     for (const wire of this.wires) {
       if (wire.gathering) clearTimeout(wire.gathering)
       if (wire.again) clearTimeout(wire.again)
@@ -147,13 +227,16 @@ export class TopicPool {
 
   private home(topic: Topic): Wire {
     const room = this.opts.rule.room ?? Infinity
-    let wire = this.wires.find((each) => each.topics.size < room)
-    if (!wire) {
-      wire = this.connect()
-      this.wires.push(wire)
-    }
+    const wire =
+      this.wires.find((each) => each.topics.size < room) ?? this.open()
     wire.topics.set(topic.name, topic)
     this.homes.set(topic.name, wire)
+    return wire
+  }
+
+  private open(): Wire {
+    const wire = this.connect()
+    this.wires.push(wire)
     return wire
   }
 
@@ -174,16 +257,19 @@ export class TopicPool {
       again: null,
       whenReady: null,
       lastError: null,
+      badge: { token: '' },
       session: new SocketSession({
         connect: network.connect,
         wakeSource: network.wake ?? null,
         url: async () => {
           const address = await this.opts.address().catch((error: unknown) => {
             // The same key is not taken a second later either.
-            if (isAboutKey(error))
-              this.refuse(wire, error.said ?? error.message)
+            if (isAboutKey(error)) {
+              this.refuse(wire, error.said ?? error.message, error.kind)
+            }
             throw error
           })
+          wire.badge = { token: address.token ?? '' }
           if (address.pingEveryMs) wire.pingMs = address.pingEveryMs
           this.keepAddress(wire, address, address.againEveryMs)
           return address.url
@@ -222,14 +308,15 @@ export class TopicPool {
         },
         onReconnectScheduled: (retryInMs) => {
           // The reason is only known a moment later when a connect failed.
-          queueMicrotask(() =>
+          queueMicrotask(() => {
+            this.failAll(wire.lastError)
             this.tell(wire, {
               is: 'waiting',
               retryInMs,
               error: wire.lastError,
               since: wire.session.heardAt,
-            }),
-          )
+            })
+          })
         },
       }),
     }
@@ -250,8 +337,12 @@ export class TopicPool {
       if (!wire.session.isOpen) return
       this.opts.address().then(
         (now) => {
-          if (now.url === url) this.keepAddress(wire, now, now.againEveryMs)
-          else if (!this.closed) wire.session.restart()
+          if (now.url !== url) {
+            if (!this.closed) wire.session.restart()
+            return
+          }
+          wire.badge = { token: now.token ?? '' }
+          this.keepAddress(wire, now, now.againEveryMs)
         },
         () => this.keepAddress(wire, { url }, ADDRESS_RETRY_MS),
       )
@@ -296,7 +387,7 @@ export class TopicPool {
     // comes by here again for every topic.
     if (!wire.session.isReady) return
     // Somebody left and came back before we had said so.
-    if (wire.leave.delete(topic.name)) return
+    if (!topic.anew && wire.leave.delete(topic.name)) return
     wire.join.set(topic.name, topic)
     this.tellOne(topic.name, { is: 'asked' })
     this.gather(wire)
@@ -327,13 +418,13 @@ export class TopicPool {
   private send(
     wire: Wire,
     topics: Array<Topic>,
-    spell: (asks: Array<unknown>) => Array<string>,
+    spell: (asks: Array<unknown>, badge: Badge) => Array<string>,
   ): void {
     const perFrame = this.opts.rule.perFrame ?? topics.length
     const { turn } = wire
     for (let at = 0; at < topics.length; at += perFrame) {
       const asks = topics.slice(at, at + perFrame).map((topic) => topic.ask)
-      for (const frame of spell(asks)) {
+      for (const frame of spell(asks, wire.badge)) {
         if (!this.pace) {
           wire.session.send(frame)
           continue
@@ -365,8 +456,10 @@ export class TopicPool {
     for (const each of news) {
       if (each === 'pong') wire.session.notePong()
       else if (each === 'ready') wire.whenReady?.()
-      else if ('denied' in each) {
-        this.refuse(wire, each.denied)
+      else if ('answers' in each) {
+        this.said.get(each.answers)?.answer(each.said)
+      } else if ('denied' in each) {
+        this.refuse(wire, each.denied, 'key')
         return
       } else if ('lost' in each) {
         wire.lastError = new ExchangeError(
@@ -382,10 +475,22 @@ export class TopicPool {
   }
 
   /** Nobody gets in here with this key. */
-  private refuse(wire: Wire, said: string): void {
+  private refuse(wire: Wire, said: string, kind: TroubleKind): void {
     for (const on of [...wire.topics.keys()]) {
-      wire.session.emit(on, { on, refused: said })
+      wire.session.emit(on, { on, refused: said, kind })
     }
+  }
+
+  private failAll(error: unknown): void {
+    const why = isExchangeError(error)
+      ? error
+      : new ExchangeError(
+          'network',
+          this.opts.exchange,
+          'The connection to the exchange broke',
+          { cause: error },
+        )
+    for (const said of [...this.said.values()]) said.fail(why)
   }
 
   private isClosed(): ExchangeError {
@@ -399,6 +504,13 @@ export class TopicPool {
 
 const isAboutKey = (error: unknown): error is ExchangeError =>
   isExchangeError(error) && (error.kind === 'key' || error.kind === 'needs-app')
+
+const unsent = (error: ExchangeError): ExchangeError =>
+  new ExchangeError(error.kind, error.exchange, error.message, {
+    said: error.said ?? undefined,
+    cause: error,
+    unsent: true,
+  })
 
 function parse(data: SocketMessage): unknown {
   if (typeof data !== 'string') return new Uint8Array(data)

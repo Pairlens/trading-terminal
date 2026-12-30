@@ -1,0 +1,449 @@
+{
+  "markets": {
+    "result": "success",
+    "instruments": [
+      {
+        "symbol": "PF_XBTUSD",
+        "type": "flexible_futures",
+        "tickSize": 1,
+        "contractSize": 1,
+        "tradeable": true,
+        "impactMidSize": 0.17,
+        "maxPositionSize": 1600.0,
+        "openingDate": "2022-03-22T13:15:36Z",
+        "marginLevels": [
+          {
+            "numNonContractUnits": 0.0,
+            "initialMargin": 0.01,
+            "maintenanceMargin": 0.005
+          }
+        ],
+        "fundingRateCoefficient": 8,
+        "maxRelativeFundingRate": 0.005,
+        "isin": "GB00BQ84JX13",
+        "contractValueTradePrecision": 4,
+        "postOnly": false,
+        "suspended": false,
+        "mtf": true,
+        "platformsPermitted": [
+          "beaufort_fiduciaries",
+          "dlt",
+          "dlt_onboarding",
+          "europa",
+          "europa_crypto",
+          "mtf",
+          "payward_digital_solutions"
+        ],
+        "countriesBanned": [],
+        "base": "BTC",
+        "quote": "USD",
+        "pair": "BTC:USD",
+        "retailMarginLevels": [
+          {
+            "numNonContractUnits": 0.0,
+            "initialMargin": 0.01,
+            "maintenanceMargin": 0.005
+          },
+          {
+            "numNonContractUnits": 1000000.0,
+            "initialMargin": 0.02,
+            "maintenanceMargin": 0.01
+          }
+        ],
+        "category": "Layer 1",
+        "tags": [],
+        "rebateLevels": {},
+        "tradfi": false,
+        "isExpired": false
+      },
+      {
+        "symbol": "PF_PEPEUSD",
+        "type": "flexible_futures",
+        "tickSize": 1e-10,
+        "contractSize": 1,
+        "tradeable": true,
+        "impactMidSize": 1150000000.0,
+        "maxPositionSize": 1000000000000.0,
+        "openingDate": "2023-05-25T10:52:25Z",
+        "marginLevels": [
+          {
+            "numNonContractUnits": 0.0,
+            "initialMargin": 0.02,
+            "maintenanceMargin": 0.01
+          }
+        ],
+        "fundingRateCoefficient": 8,
+        "maxRelativeFundingRate": 0.005,
+        "isin": "GB00BQSB1140",
+        "contractValueTradePrecision": -3,
+        "postOnly": false,
+        "suspended": false,
+        "mtf": true,
+        "platformsPermitted": [
+          "beaufort_fiduciaries",
+          "dlt",
+          "dlt_onboarding",
+          "europa",
+          "europa_crypto",
+          "mtf",
+          "payward_digital_solutions"
+        ],
+        "countriesBanned": [],
+        "base": "PEPE",
+        "quote": "USD",
+        "pair": "PEPE:USD",
+        "retailMarginLevels": [
+          {
+            "numNonContractUnits": 0.0,
+            "initialMargin": 0.02,
+            "maintenanceMargin": 0.01
+          },
+          {
+            "numNonContractUnits": 2000000.0,
+            "initialMargin": 0.04,
+            "maintenanceMargin": 0.02
+          }
+        ],
+        "category": "Community",
+        "tags": [],
+        "rebateLevels": {},
+        "tradfi": false,
+        "isExpired": false
+      },
+      {
+        "symbol": "PF_GLDXUSD",
+        "type": "flexible_futures",
+        "tickSize": 0.1,
+        "contractSize": 1,
+        "tradeable": true,
+        "impactMidSize": 8.0,
+        "maxPositionSize": 20000.0,
+        "maxOpenInterestUsd": 40000000.0,
+        "openingDate": "2025-12-17T13:50:31Z",
+        "marginLevels": [
+          {
+            "numNonContractUnits": 0.0,
+            "initialMargin": 0.05,
+            "maintenanceMargin": 0.025
+          }
+        ],
+        "fundingRateCoefficient": 8,
+        "maxRelativeFundingRate": 0.005,
+        "isin": "GB00BW60FT13",
+        "contractValueTradePrecision": 3,
+        "postOnly": false,
+        "suspended": false,
+        "mtf": true,
+        "platformsPermitted": [
+          "europa",
+          "europa_crypto",
+          "mtf",
+          "payward_digital_solutions"
+        ],
+        "countriesBanned": [],
+        "base": "GLDx",
+        "quote": "USD",
+        "pair": "GLDx:USD",
+        "retailMarginLevels": [
+          {
+            "numNonContractUnits": 0.0,
+            "initialMargin": 0.05,
+            "maintenanceMargin": 0.025
+          },
+          {
+            "numNonContractUnits": 25000.0,
+            "initialMargin": 0.1,
+            "maintenanceMargin": 0.05
+          }
+        ],
+        "category": "xStocks",
+        "makerProtectionMillis": 20,
+        "tags": [],
+        "rebateLevels": {},
+        "tradfi": false,
+        "isExpired": false
+      },
+      {
+        "symbol": "FF_ETHUSD_270326",
+        "type": "flexible_futures",
+        "lastTradingTime": "2027-03-26T08:00:00Z",
+        "tickSize": 0.1,
+        "contractSize": 1,
+        "tradeable": true,
+        "impactMidSize": 1.75,
+        "maxPositionSize": 8000.0,
+        "openingDate": "2026-09-17T07:06:44Z",
+        "marginLevels": [
+          {
+            "numNonContractUnits": 0.0,
+            "initialMargin": 0.02,
+            "maintenanceMargin": 0.01
+          }
+        ],
+        "isin": "GB00LS6P6D96",
+        "contractValueTradePrecision": 3,
+        "postOnly": false,
+        "suspended": false,
+        "mtf": true,
+        "platformsPermitted": [
+          "beaufort_fiduciaries",
+          "dlt",
+          "dlt_onboarding",
+          "europa",
+          "europa_crypto",
+          "mtf",
+          "payward_digital_solutions"
+        ],
+        "countriesBanned": [],
+        "base": "ETH",
+        "quote": "USD",
+        "pair": "ETH:USD",
+        "retailMarginLevels": [
+          {
+            "numNonContractUnits": 0.0,
+            "initialMargin": 0.02,
+            "maintenanceMargin": 0.01
+          },
+          {
+            "numNonContractUnits": 2000000.0,
+            "initialMargin": 0.04,
+            "maintenanceMargin": 0.02
+          }
+        ],
+        "category": "Layer 1",
+        "tags": [],
+        "rebateLevels": {},
+        "tradfi": false,
+        "isExpired": false
+      }
+    ],
+    "serverTime": "2026-12-29T23:13:52.239Z"
+  },
+  "tickers": {
+    "result": "success",
+    "serverTime": "2026-12-29T23:13:53.07Z",
+    "tickers": [
+      {
+        "symbol": "FF_ETHUSD_270326",
+        "last": 1545.8,
+        "lastTime": "2026-12-29T22:35:11.646445187Z",
+        "tag": "quarter",
+        "pair": "ETH:USD",
+        "markPrice": 1548.40121275491,
+        "bid": 1547.2,
+        "bidSize": 0.946,
+        "ask": 1549.9,
+        "askSize": 0.946,
+        "vol24h": 33.378,
+        "volumeQuote": 52189.6849,
+        "openInterest": 227.627,
+        "open24h": 1578.5,
+        "high24h": 1589.6,
+        "low24h": 1532.1,
+        "vwap24h": 1563.5953292587933,
+        "lastSize": 0.946,
+        "suspended": false,
+        "indexPrice": 1538.15,
+        "postOnly": false,
+        "change24h": -2.07
+      },
+      {
+        "symbol": "PF_XBTUSD",
+        "last": 48123,
+        "lastTime": "2026-12-29T23:13:52.610965762Z",
+        "tag": "perpetual",
+        "pair": "XBT:USD",
+        "markPrice": 48124.70973349345,
+        "bid": 48123,
+        "bidSize": 0.0444,
+        "ask": 48124,
+        "askSize": 0.0601,
+        "vol24h": 6147.6472,
+        "volumeQuote": 297557607.5388,
+        "openInterest": 2772.0756,
+        "open24h": 48702,
+        "high24h": 49253,
+        "low24h": 47683,
+        "vwap24h": 48401.86787862518,
+        "lastSize": 0.0273,
+        "fundingRate": 0.025580819984358964,
+        "fundingRatePrediction": 0.096167852025,
+        "relativeFundingRate": 5.31770833333e-7,
+        "relativeFundingRatePrediction": 1.9995e-6,
+        "suspended": false,
+        "indexPrice": 48122.04,
+        "postOnly": false,
+        "change24h": -1.19
+      },
+      {
+        "symbol": "PF_PEPEUSD",
+        "last": 3.7671e-6,
+        "lastTime": "2026-12-29T23:10:53.748295652Z",
+        "tag": "perpetual",
+        "pair": "PEPE:USD",
+        "markPrice": 3.76427e-6,
+        "bid": 3.7631e-6,
+        "bidSize": 65824000,
+        "ask": 3.7657e-6,
+        "askSize": 92877000,
+        "vol24h": 332731679000,
+        "volumeQuote": 1246755.1481904,
+        "openInterest": 444996369000.0,
+        "open24h": 3.7216e-6,
+        "high24h": 3.7955e-6,
+        "low24h": 3.6946e-6,
+        "vwap24h": 3.7470286927e-6,
+        "lastSize": 28018000,
+        "fundingRate": 2.23813878e-10,
+        "fundingRatePrediction": 2.93779581e-10,
+        "relativeFundingRate": 5.9357e-5,
+        "relativeFundingRatePrediction": 7.8102125e-5,
+        "suspended": false,
+        "indexPrice": 3.7622e-6,
+        "postOnly": false,
+        "change24h": 1.22
+      },
+      {
+        "symbol": "PF_GLDXUSD",
+        "last": 324.1,
+        "lastTime": "2026-12-29T22:47:16.988201187Z",
+        "tag": "perpetual",
+        "pair": "GLDx:USD",
+        "markPrice": 324.30723022376,
+        "bid": 323.9,
+        "bidSize": 94.2,
+        "ask": 324.5,
+        "askSize": 1.891,
+        "vol24h": 89.165,
+        "volumeQuote": 29428.2208,
+        "openInterest": 370.851,
+        "open24h": 329.6,
+        "high24h": 331.3,
+        "low24h": 323.9,
+        "vwap24h": 330.0422901362642,
+        "lastSize": 0.033,
+        "fundingRate": 0.018648421224166774,
+        "fundingRatePrediction": -0.00374848255,
+        "relativeFundingRate": 5.7459316666667e-5,
+        "relativeFundingRatePrediction": -1.1555125e-5,
+        "suspended": false,
+        "indexPrice": 324.4,
+        "postOnly": false,
+        "change24h": -1.67
+      }
+    ]
+  },
+  "book": {
+    "result": "success",
+    "orderBook": {
+      "bids": [
+        [48121, 0.0774],
+        [48122, 0.0002],
+        [48123, 0.0778]
+      ],
+      "asks": [
+        [48124, 0.0601],
+        [48125, 0.0923],
+        [48126, 0.1193]
+      ]
+    },
+    "serverTime": "2026-12-29T23:13:53.997Z"
+  },
+  "trades": {
+    "result": "success",
+    "history": [
+      {
+        "time": "2026-12-29T23:13:36.000885621Z",
+        "trade_id": 100,
+        "price": 48106,
+        "size": 0.0449,
+        "side": "sell",
+        "type": "fill",
+        "uid": "b3afcfe4-9d95-499c-a656-ea9951b26df0",
+        "sequence_id": "119894915"
+      },
+      {
+        "time": "2026-12-29T23:13:36.000885621Z",
+        "trade_id": 99,
+        "price": 48106,
+        "size": 0.0439,
+        "side": "sell",
+        "type": "fill",
+        "uid": "5c56eb10-fc71-4e67-8667-19772491920d",
+        "sequence_id": "119894914"
+      },
+      {
+        "time": "2026-12-29T23:13:36.000885621Z",
+        "trade_id": 98,
+        "price": 48107,
+        "size": 0.0001,
+        "side": "sell",
+        "type": "fill",
+        "uid": "0729ff98-8576-45f0-9141-cb28e7dede52",
+        "sequence_id": "119894913"
+      }
+    ],
+    "serverTime": "2026-12-29T23:13:54.554Z"
+  },
+  "rates": {
+    "result": "success",
+    "serverTime": "2026-12-29T23:13:53.679Z",
+    "rates": [
+      {
+        "timestamp": "2026-12-29T19:00:00Z",
+        "fundingRate": 0.10837875660075,
+        "relativeFundingRate": 2.261925e-6
+      },
+      {
+        "timestamp": "2026-12-29T20:00:00Z",
+        "fundingRate": 0.10700944391165074,
+        "relativeFundingRate": 2.238883333333e-6
+      },
+      {
+        "timestamp": "2026-12-29T21:00:00Z",
+        "fundingRate": 0.207734470046125,
+        "relativeFundingRate": 4.3367125e-6
+      },
+      {
+        "timestamp": "2026-12-29T22:00:00Z",
+        "fundingRate": 0.3772531301334423,
+        "relativeFundingRate": 7.846070833333e-6
+      },
+      {
+        "timestamp": "2026-12-29T23:00:00Z",
+        "fundingRate": 0.025580819984358964,
+        "relativeFundingRate": 5.31770833333e-7
+      }
+    ]
+  },
+  "candles": {
+    "candles": [
+      {
+        "time": 1798585860000,
+        "open": "48133",
+        "high": "48152",
+        "low": "48120",
+        "close": "48124",
+        "volume": "0.71260000"
+      },
+      {
+        "time": 1798585920000,
+        "open": "48124",
+        "high": "48129",
+        "low": "48095",
+        "close": "48096",
+        "volume": "0.55690000"
+      },
+      {
+        "time": 1798585980000,
+        "open": "48096",
+        "high": "48131",
+        "low": "48088",
+        "close": "48123",
+        "volume": "13.01150000"
+      }
+    ],
+    "more_candles": false
+  },
+  "unlisted": { "result": "error", "error": "invalidArgument: symbol" }
+}

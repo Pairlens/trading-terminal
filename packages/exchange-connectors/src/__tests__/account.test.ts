@@ -274,11 +274,12 @@ describe('an answer that got lost', () => {
   function hasty(
     order: Array<unknown>,
     place: unknown = new TypeError('gone'),
+    more: Partial<AccountFile> = {},
   ) {
     const net = new FakeNet().answer('/order', ...order)
     const deps: AccountDeps = {
       name: 'Pretend',
-      file: pretendAccount(),
+      file: pretendAccount(more),
       key: { word: 'secret' },
       mode: 'live',
       kinds: ['spot', 'perp'],
@@ -295,6 +296,7 @@ describe('an answer that got lost', () => {
       },
       trouble: (kind, message, more) =>
         new ExchangeError(kind, 'pretend', message, more),
+      refusal: () => null,
       markets: async () => [A],
       find: async () => A,
       book: async () => ({ bids: [], asks: [], ts: 0 }),
@@ -341,6 +343,13 @@ describe('an answer that got lost', () => {
       error: { kind: 'network' },
     })
     expect(net.asked).toHaveLength(3)
+  })
+
+  it('stays unknown where one that ended may be forgotten', async () => {
+    const { account } = hasty([{ order: null }], undefined, { forgets: true })
+    expect(await account.placeOrder(limit())).toMatchObject({
+      state: 'unknown',
+    })
   })
 
   it('stays unknown while nobody can say', async () => {
