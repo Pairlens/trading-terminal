@@ -225,6 +225,27 @@ describe('a ticker', () => {
     await wait(5)
     expect(other).toEqual([3])
   })
+
+  it('gets the rest from a late answer when the stream said only a part', async () => {
+    let answer: (said: object) => void = () => {}
+    const { net, exchange, connected } = start({
+      watchTicker: (of) => ({
+        topics: [topic(`ticker:${of.id}`)],
+        first: { to: '/first', read: (said) => said },
+      }),
+    })
+    net.answer('/first', () => new Promise((resolve) => (answer = resolve)))
+    const heard: Array<object> = []
+    exchange.watchTicker(market('A'), ({ last, bid }) =>
+      heard.push({ last, bid }),
+    )
+    await connected()
+    await wait(20)
+    net.socket.says({ on: 'ticker:AUSD', ticker: { bid: 9 } })
+    answer({ last: 10, bid: 8 })
+    await until(() => heard.length > 0)
+    expect(heard).toEqual([{ last: 10, bid: 9 }])
+  })
 })
 
 describe('trades', () => {

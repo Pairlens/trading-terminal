@@ -146,6 +146,12 @@ A Kraken key needs the permission for the WebSocket API next to the ones for fun
 orders. The [list is here](/docs/cex-futures#kraken), and one key does for coins and
 futures.
 
+A KuCoin account in the European Economic Area is with KuCoin EU, so make the key at
+[kucoin.eu](https://www.kucoin.eu). It lists fewer pairs than the big
+one, refuses an order for the others, and has no futures. For everybody else one KuCoin key does for both, and it needs **General**, **Spot** and
+**Futures** among [its permissions](/docs/cex-futures#kucoin). KuCoin does not serve the
+United States.
+
 If a venue is not available where you are, Pairlens tells you plainly instead of
 failing in a confusing way.
 

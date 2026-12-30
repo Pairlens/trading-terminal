@@ -254,6 +254,7 @@ export function libraryOrder(
     side,
     size: sizeOf(order, market, shown),
     ...(order.reduceOnly ? { reduceOnly: true } : {}),
+    ...(order.leverage === undefined ? {} : { leverage: order.leverage }),
     ...(trigger
       ? {
           trigger: {
@@ -400,7 +401,9 @@ export function createAccounts(options: AccountsOptions): Accounts {
   const moneyRow = (balance: Balance): NormalizedBalance => ({
     ...balanceRow(balance),
     ...(balance.settles ? { settles: balance.settles } : {}),
-    ...(options.sameMoneyAsSpot ? { sameAsSpot: true } : {}),
+    ...(options.sameMoneyAsSpot || balance.isShared
+      ? { sameAsSpot: true }
+      : {}),
   })
 
   /**
@@ -456,16 +459,7 @@ export function createAccounts(options: AccountsOptions): Accounts {
           .market(marketOf(order.pair))
         await learnSizes(slot)
         const as = shown({ market }).market
-        const asked = libraryOrder(order, market, as)
-        // A position opened with another leverage than the ticket showed is
-        // another position, so when it cannot be set there is no order. And an
-        // order that cannot leave changes nothing.
-        if (order.leverage !== undefined) {
-          const objection = await account.objection(asked)
-          if (objection) return refuse(sentence(objection, slot))
-          await account.setLeverage(market, order.leverage)
-        }
-        const answer = await account.placeOrder(asked)
+        const answer = await account.placeOrder(libraryOrder(order, market, as))
         switch (answer.state) {
           case 'accepted':
             return placed(answer, as)

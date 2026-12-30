@@ -1,0 +1,249 @@
+{
+  "markets": {
+    "code": "200000",
+    "data": {
+      "tradeType": "SPOT",
+      "list": [
+        {
+          "symbol": "BTC-USDT",
+          "name": "BTC-USDT",
+          "baseCurrency": "BTC",
+          "quoteCurrency": "USDT",
+          "market": "USDS",
+          "minBaseOrderSize": "0.00001",
+          "minQuoteOrderSize": "0.1",
+          "maxBaseOrderSize": "10000000000",
+          "maxQuoteOrderSize": "99999999",
+          "baseOrderStep": "0.00000001",
+          "quoteOrderStep": "0.000001",
+          "tickSize": "0.1",
+          "feeCurrency": "USDT",
+          "tradingStatus": "TradingEnabled",
+          "priceLimitRatio": "0.01",
+          "feeCategory": "classA",
+          "makerFeeCoefficient": "1.00",
+          "takerFeeCoefficient": "1.00",
+          "st": false,
+          "minFunds": "0.1",
+          "callauctionIsEnabled": false,
+          "callauctionPriceFloor": null,
+          "callauctionPriceCeiling": null,
+          "callauctionFirstStageStartTime": null,
+          "callauctionSecondStageStartTime": null,
+          "callauctionThirdStageStartTime": null,
+          "tradingStartTime": null,
+          "expiryTime": null
+        },
+        {
+          "symbol": "PEPE-USDT",
+          "name": "PEPE-USDT",
+          "baseCurrency": "PEPE",
+          "quoteCurrency": "USDT",
+          "market": "USDS",
+          "minBaseOrderSize": "100000",
+          "minQuoteOrderSize": "0.1",
+          "maxBaseOrderSize": "60000000000",
+          "maxQuoteOrderSize": "99999999",
+          "baseOrderStep": "1",
+          "quoteOrderStep": "0.000000001",
+          "tickSize": "0.000000001",
+          "feeCurrency": "USDT",
+          "tradingStatus": "TradingEnabled",
+          "priceLimitRatio": "0.03",
+          "feeCategory": "classA",
+          "makerFeeCoefficient": "1.00",
+          "takerFeeCoefficient": "1.00",
+          "st": false,
+          "minFunds": "0.1",
+          "callauctionIsEnabled": false,
+          "callauctionPriceFloor": null,
+          "callauctionPriceCeiling": null,
+          "callauctionFirstStageStartTime": null,
+          "callauctionSecondStageStartTime": null,
+          "callauctionThirdStageStartTime": null,
+          "tradingStartTime": 1683291000000,
+          "expiryTime": null
+        }
+      ]
+    }
+  },
+  "candles": {
+    "code": "200000",
+    "data": [
+      [
+        "1798592400",
+        "48170.7",
+        "48052.1",
+        "48170.7",
+        "48052",
+        "0.31698573",
+        "15248.979316055"
+      ],
+      [
+        "1798588800",
+        "48056.9",
+        "48170.6",
+        "48200",
+        "47981.8",
+        "26.41396046",
+        "1269831.274787217"
+      ],
+      [
+        "1798585200",
+        "48141.7",
+        "48056.9",
+        "48195.9",
+        "48031.1",
+        "39.35082104",
+        "1892803.059672309"
+      ]
+    ]
+  },
+  "ticker": {
+    "code": "200000",
+    "data": {
+      "tradeType": "SPOT",
+      "ts": 1798592497600000000,
+      "list": [
+        {
+          "symbol": "BTC-USDT",
+          "name": "BTC-USDT",
+          "bestBidSize": "0.00381181",
+          "bestBidPrice": "48051.7",
+          "bestAskSize": "0.01116238",
+          "bestAskPrice": "48051.8",
+          "lastPrice": "48052.1",
+          "size": "0.0000905",
+          "open": "48935.1",
+          "high": "49295",
+          "low": "47717.6",
+          "baseVolume": "3317.2822544189583641974",
+          "quoteVolume": "160517605.60498294188525498236",
+          "priceChange": "-883",
+          "priceChangePercent": "-0.018",
+          "buyLimit": "48534.177808403361344538",
+          "sellLimit": "47572.704208403361344538",
+          "x": "0.01",
+          "y": "0.02"
+        }
+      ]
+    }
+  },
+  "tickers": {
+    "code": "200000",
+    "data": {
+      "tradeType": "SPOT",
+      "ts": 1798592497804000000,
+      "list": [
+        {
+          "symbol": "BTC-USDT",
+          "name": "BTC-USDT",
+          "bestBidSize": "0.00381181",
+          "bestBidPrice": "48051.7",
+          "bestAskSize": "0.01116238",
+          "bestAskPrice": "48051.8",
+          "lastPrice": "48052.1",
+          "size": "0.0000905",
+          "open": "48935.1",
+          "high": "49295",
+          "low": "47717.6",
+          "baseVolume": "3317.2822544189583641974",
+          "quoteVolume": "160517605.60498294188525498236",
+          "priceChange": "-883",
+          "priceChangePercent": "-0.018",
+          "buyLimit": "48534.177808403361344538",
+          "sellLimit": "47572.704208403361344538",
+          "x": "0.01",
+          "y": "0.02"
+        },
+        {
+          "symbol": "PEPE-USDT",
+          "name": "PEPE-USDT",
+          "bestBidSize": "155783293",
+          "bestBidPrice": "0.000003775",
+          "bestAskSize": "16444327",
+          "bestAskPrice": "0.000003776",
+          "lastPrice": "0.000003776",
+          "size": "53163469",
+          "open": "0.000003733",
+          "high": "0.000003797",
+          "low": "0.000003699",
+          "baseVolume": "2328272084633.22967576",
+          "quoteVolume": "8741039.46174243526988488",
+          "priceChange": "0.000000043",
+          "priceChangePercent": "0.0115",
+          "buyLimit": "0.000003852318134454",
+          "sellLimit": "0.000003701154134454",
+          "x": "0.02",
+          "y": "0.05"
+        }
+      ]
+    }
+  },
+  "trades": {
+    "code": "200000",
+    "data": {
+      "tradeType": "SPOT",
+      "list": [
+        {
+          "sequence": 25977661341319170,
+          "tradeId": "25977661341319169",
+          "price": "48163.9",
+          "size": "0.00039924",
+          "side": "SELL",
+          "ts": 1798592415637000000
+        },
+        {
+          "sequence": 25977661367795710,
+          "tradeId": "25977661367795712",
+          "price": "48163.9",
+          "size": "0.00007002",
+          "side": "SELL",
+          "ts": 1798592415734000000
+        },
+        {
+          "sequence": 25977661367795710,
+          "tradeId": "25977661367795713",
+          "price": "48162.6",
+          "size": "0.00046926",
+          "side": "SELL",
+          "ts": 1798592415734000000
+        }
+      ]
+    }
+  },
+  "book": {
+    "code": "200000",
+    "data": {
+      "tradeType": "SPOT",
+      "symbol": "BTC-USDT",
+      "sequence": 43163099983,
+      "bids": [
+        ["48051.7", "0.00381181"],
+        ["48050.7", "0.00023216"],
+        ["48050", "0.00001384"]
+      ],
+      "asks": [
+        ["48051.8", "0.01116238"],
+        ["48051.9", "0.00084214"],
+        ["48052", "0.13980244"]
+      ]
+    }
+  },
+  "unlisted": { "msg": "Unsupported trading pair.", "code": "400100" },
+  "door": {
+    "code": "200000",
+    "data": {
+      "token": "public+token",
+      "instanceServers": [
+        {
+          "endpoint": "wss://ws-api-spot.kucoin.com/",
+          "encrypt": true,
+          "protocol": "websocket",
+          "pingInterval": 18000,
+          "pingTimeout": 10000
+        }
+      ]
+    }
+  }
+}

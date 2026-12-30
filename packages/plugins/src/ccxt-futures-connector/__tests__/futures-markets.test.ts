@@ -328,7 +328,7 @@ describe('refresh retries after a load that throws before it awaits', () => {
 describe('readCachedFuturesListings', () => {
   it('emits three-segment symbols and the contract size, per Pairlens market id', async () => {
     const storage = memoryFuturesMarketsStorage()
-    await storage.set(futuresMarketsCacheKey('kucoinfutures'), {
+    await storage.set(futuresMarketsCacheKey('kucoin-futures'), {
       savedAt: 1_700_000_000_000,
       markets: [
         seedOf(
@@ -342,7 +342,7 @@ describe('readCachedFuturesListings', () => {
     })
 
     const listings = await readCachedFuturesListings(
-      [{ exchangeId: 'kucoinfutures', marketId: 'kucoin-futures' }],
+      [{ exchangeId: 'kucoin-futures', marketId: 'kucoin-futures' }],
       storage,
     )
     expect(listings).toHaveLength(1)

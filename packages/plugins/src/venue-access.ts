@@ -10,7 +10,6 @@
  * for every country, so the two cannot drift apart.
  */
 import { isEuropean } from '@pairlens/fast-exchange-connectors/core/europe'
-import { kucoinTradingHost } from './ccxt-connector/venues/kucoin-regions'
 import { isMexcBlocked } from './ccxt-connector/venues/mexc-regions'
 import { okxHost } from './ccxt-connector/venues/okx-regions'
 import { resolveUpbitHost } from './ccxt-connector/venues/upbit-regions'
@@ -58,10 +57,11 @@ export function venueAccess(market: string, country: string): VenueAccess {
     case 'bybit-futures':
       if (us) return REFUSED
       return hasLiveAccounts(market, code) ? OPEN : { kind: 'look' }
-    case 'kucoin': {
-      const host = kucoinTradingHost(code)
-      return host ? hosted(host, 'api.kucoin.com') : REFUSED
-    }
+    case 'kucoin':
+      if (us) return REFUSED
+      return isEuropean(code)
+        ? { kind: 'regional', host: 'api.kucoin.eu' }
+        : OPEN
     case 'mexc':
       return isMexcBlocked(code) ? REFUSED : OPEN
     case 'upbit':

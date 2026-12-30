@@ -30,10 +30,13 @@ export type Asker = <T>(ask: Ask<T>, sign?: Signer) => Promise<T>
 /** Several requests that make one answer. */
 export async function askAll<T>(
   ask: Asker,
-  { asks, read }: Asks<T>,
+  { asks, more, read }: Asks<T>,
   unreadable: (cause: unknown) => ExchangeError,
 ): Promise<T> {
-  const answers = await Promise.all(asks.map((each) => ask(each)))
+  const all = (each: Asks<T>['asks']) =>
+    Promise.all(each.map((one) => ask(one)))
+  const answers = await all(asks)
+  if (more) answers.push(...(await all(more(answers))))
   try {
     return read(answers)
   } catch (cause) {

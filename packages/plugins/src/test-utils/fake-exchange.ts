@@ -42,6 +42,7 @@ export function fakeExchange({
   notSent,
   prefix = '',
   isRead = ({ method }) => method === 'GET',
+  greets,
   hears,
 }: {
   answers: Record<string, ExchangeAnswer>
@@ -51,6 +52,8 @@ export function fakeExchange({
   prefix?: string
   /** Whether it is only asked, for one that is also asked with a POST. */
   isRead?: (question: Question) => boolean
+  /** What it does when somebody connects, for one that speaks first. */
+  greets?: (socket: FakeSocket) => void
   /**
    * What it does with something said on a connection. True for something that
    * changes an account, which is then in `sent` like any other.
@@ -115,6 +118,7 @@ export function fakeExchange({
       }
       sockets.push(socket)
       events.onOpen?.()
+      if (greets) queueMicrotask(() => greets(socket))
       return {
         send: (text) => {
           const frame = readFrame(String(text))

@@ -181,7 +181,6 @@ const NO_PAPER = new Set([
   'bitfinex',
   'bitvavo',
   'htx',
-  'kucoin-futures',
   'mexc',
   'polymarket',
   'upbit',

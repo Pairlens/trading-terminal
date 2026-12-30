@@ -16,8 +16,8 @@
  *
  * Paper is written into it. There is no switch for a real account.
  *
- * Kraken has no test network. On paper it looks an order over and throws it
- * away, and `haveLookedOver` is what can be found out that way.
+ * Kraken and KuCoin have no test network. On paper they look an order over and
+ * throw it away, and `haveLookedOver` is what can be found out that way.
  */
 import type {
   Candle,
@@ -133,7 +133,10 @@ export async function haveLookedOver(
   options: Pick<
     Rehearsal,
     'plugin' | 'market' | 'kind' | 'pair' | 'country' | 'contracts' | 'say'
-  >,
+  > & {
+    /** It looks at no order that waits for a price. */
+    noTriggers?: boolean
+  },
 ): Promise<Array<Step>> {
   const { plugin, market, kind, pair, country, contracts, say } = options
   const isPerp = kind === 'perp'
@@ -212,6 +215,7 @@ export async function haveLookedOver(
     ],
   ]
   for (const [name, order] of orders) {
+    if (order.trigger && options.noTriggers) continue
     await step(name, async () => {
       const { success, orderId, error } = await ask<OrderResult>(
         'trading:orders',

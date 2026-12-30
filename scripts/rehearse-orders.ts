@@ -14,8 +14,8 @@
  * It takes the first pair the account has the money for. `--pair` and
  * `--futures-pair` take another, and `--only spot` leaves the futures out.
  *
- * Kraken has no test network, so that key is one of a real account. Its orders
- * go there to be looked over, marked so that Kraken places none of them.
+ * Kraken and KuCoin have no test network, so there it is a key of a real
+ * account. The orders go there to be looked over, and none of them is placed.
  */
 import { parseArgs } from 'node:util'
 import { readKeys } from '../apps/cli/src/keys'
@@ -41,6 +41,12 @@ import {
   krakenFuturesMarketConnectorManifest,
   krakenMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/kraken'
+import {
+  createKucoinFuturesMarketConnectorPlugin,
+  createKucoinMarketConnectorPlugin,
+  kucoinFuturesMarketConnectorManifest,
+  kucoinMarketConnectorManifest,
+} from '../packages/plugins/src/exchange-connector/kucoin'
 import {
   createOkxFuturesMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
@@ -132,6 +138,27 @@ const EXCHANGES = {
         ),
       // One contract is one coin there.
       contracts: { 'BTC-USD-USD': '0.001' },
+      onlyLooksOver: true,
+    },
+  ],
+  kucoin: [
+    {
+      market: 'kucoin',
+      kind: 'spot',
+      pairs: ['BTC-USDC', 'BTC-USDT', 'BTC-EUR'],
+      create: () =>
+        createKucoinMarketConnectorPlugin(kucoinMarketConnectorManifest),
+      onlyLooksOver: true,
+      noTriggers: true,
+    },
+    {
+      market: 'kucoin-futures',
+      kind: 'perp',
+      pairs: ['BTC-USDT-USDT'],
+      create: () =>
+        createKucoinFuturesMarketConnectorPlugin(
+          kucoinFuturesMarketConnectorManifest,
+        ),
       onlyLooksOver: true,
     },
   ],

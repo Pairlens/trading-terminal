@@ -186,6 +186,12 @@ export type Order = {
   exits?: Exits
   /** May only make a position smaller. */
   reduceOnly?: boolean
+  /**
+   * What a position is opened with. Where it is a setting of the market it is
+   * set first, and when that does not work the order does not leave. Left out
+   * it is what is set.
+   */
+  leverage?: number
 } & (
   | {
       type: 'limit'
@@ -254,6 +260,11 @@ export type Balance = {
    * lets an account choose: OKX takes USDC for what counts in USD.
    */
   settles?: string
+  /**
+   * This money pays for coins and for futures. Told of futures, where some
+   * accounts have money of their own for them, so nobody counts it twice.
+   */
+  isShared?: true
 }
 
 export type Position = {

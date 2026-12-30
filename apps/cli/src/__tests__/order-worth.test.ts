@@ -31,7 +31,7 @@ const worth = (
   )
 
 const storage = defaultFuturesMarketsStorage()
-const table = futuresMarketsCacheKey('kucoinfutures')
+const table = futuresMarketsCacheKey('kucoin-futures')
 
 // The tables are kept for the whole process, so the next file would read ours.
 afterAll(() => storage.set(table, { savedAt: 0, markets: [] }))

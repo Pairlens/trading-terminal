@@ -72,6 +72,11 @@ export type Ask<T> = {
 /** Something that takes several requests. `read` gets all the answers, in order. */
 export type Asks<T> = {
   asks: Array<Ask<any>>
+  /**
+   * What to ask once these are answered, such as each market that has something.
+   * `read` gets those answers after the first ones.
+   */
+  more?: (answers: any) => Array<Ask<any>>
   read: (answers: any) => T
 }
 
@@ -293,7 +298,8 @@ export type OrderNews = {
   /**
    * Its number since its trigger went off, at an exchange that gives it another
    * one then. `id` stays the one it began with. When there is no `state` next
-   * to it, what became of the order is told under this number.
+   * to it, what became of the order is told under this number. An exchange that
+   * does not say the number leaves both out, see `AccountFile.became`.
    */
   nowId?: string
   /** What it cost, for an exchange that means the quote currency and says so nowhere. */
@@ -336,6 +342,11 @@ export type OrderOut = {
   otherTrigger: Trigger | null
   /** Both sell at market. `price` is the worst one again. */
   exits: Array<{ trigger: string; kind: TriggerKind; price: string | null }>
+  /**
+   * The leverage it was asked for with, or with `leverageOnOrder` what is set
+   * for its market. Null where neither is so.
+   */
+  leverage: Leverage | null
 }
 
 /** What an exchange says to an order it took. */
@@ -360,6 +371,16 @@ export type OrderShape = Pick<OrderOut, 'market' | 'side' | 'type'> & {
 export type Signature = Pick<Ask<unknown>, 'to' | 'headers' | 'body'>
 
 export type AccountFile = {
+  /**
+   * For an exchange with two kinds of account under one kind of key, each with
+   * requests of its own. `is` asks whether this one is of the other kind, once,
+   * and is null where there is only the first. The key, its signature and its
+   * fields are those of the first.
+   */
+  otherKind?: {
+    is: (where: Where) => Ask<boolean> | null
+    file: AccountFile
+  }
   /** What a key is made of, in the exchange's own words. */
   keyFields: Array<string>
   /** What is wrong with a key by the look of it, as a sentence. */
@@ -417,9 +438,10 @@ export type AccountFile = {
    * For an exchange without a test network that looks an order over when asked,
    * and does not take it. On a paper account this goes out instead of `place`.
    * Nothing is left of it: a paper account has no orders and no positions then,
-   * and the money it tells of is the real one.
+   * and the money it tells of is the real one. Of its `otherKind` it may be a
+   * sentence that says why not.
    */
-  tryOut?: (order: OrderOut, key: Key) => Ask<void> | Say<void>
+  tryOut?: ((order: OrderOut, key: Key) => Ask<void> | Say<void>) | string
   /**
    * Every place the order may be in, as many exchanges keep stops apart. The
    * next one is asked when one says `gone`.
@@ -435,10 +457,17 @@ export type AccountFile = {
     key: Key,
   ) => Array<Ask<OrderNews | null> | Look<OrderNews | null>>
   /**
-   * An order that is over may be in none of those places, so one that is not
-   * found may have been there.
+   * What an order went on as after its trigger, for an exchange that gives it
+   * another number and does not say which one. Asked of an order that was told
+   * without a `state` and without `nowId`, one place after the other.
    */
-  forgets?: true
+  became?: (order: OrderNews, key: Key) => Array<Ask<OrderNews | null>>
+  /**
+   * An order that is over may be in none of those places, so one that is not
+   * found may have been there. With 'waiting' that is only so of one that
+   * waited for a trigger until somebody cancelled it.
+   */
+  forgets?: true | 'waiting'
   openOrders: (key: Key) => Asks<Array<OrderNews>> | Look<Array<OrderNews>>
   /** Its stream sends the whole list of open orders, again and again. */
   streamsOpenOrders?: true
@@ -460,6 +489,11 @@ export type AccountFile = {
    * that out from our trades.
    */
   fills?: (key: Key) => Ask<Array<Fill>>
+  /**
+   * All trades of one order, for an exchange whose messages leave out what they
+   * cost. The core asks when an order is over.
+   */
+  fillsOf?: (market: Market, id: string, key: Key) => Ask<Array<Fill>>
   /**
    * Where to hear about orders and fills, on a connection of the account's own.
    * The core asks what the money is whenever something happened to an order.
@@ -488,6 +522,12 @@ export type AccountFile = {
    * setting one takes it out of what the account shares.
    */
   leverageIsolates?: true
+  /**
+   * Its orders say what leverage they open with, or whether their position has
+   * money of its own, and one that says it wrong is refused. So what is set is
+   * asked for before an order leaves.
+   */
+  leverageOnOrder?: true
   leverage?: (market: Market, key: Key) => Ask<Leverage> | Asks<Leverage>
   /** One after the other. `now` is what it is, where the file can tell. */
   setLeverage?: (
@@ -559,6 +599,11 @@ export type ExchangeFile = {
    * `tickers`, which are left out then.
    */
   hearsTickers?: true
+  /**
+   * `volume24h` comes in coins where every other size is in contracts, so the
+   * core leaves it as it is.
+   */
+  dayInCoins?: true
 
   trades?: (market: Market) => Ask<Array<Trade>>
   watchTrades: (market: Market) => Stream<Array<Trade>>

@@ -99,7 +99,7 @@ describe('listings module graph', () => {
     // The terminal imports exactly these; a missing one sends it back to the
     // barrel and undoes the split.
     const storage = memoryFuturesMarketsStorage()
-    await storage.set(futuresMarketsCacheKey('kucoinfutures'), {
+    await storage.set(futuresMarketsCacheKey('kucoin-futures'), {
       savedAt: 1_700_000_000_000,
       markets: [
         {
@@ -125,7 +125,7 @@ describe('listings module graph', () => {
     })
 
     const [table] = await readCachedFuturesListings(
-      [{ exchangeId: 'kucoinfutures', marketId: 'kucoin-futures' }],
+      [{ exchangeId: 'kucoin-futures', marketId: 'kucoin-futures' }],
       storage,
     )
     expect(table?.venue).toBe('kucoin-futures')

@@ -104,13 +104,12 @@ stop-loss steps are refused there rather than faked. Binance, Coinbase and OKX a
 take a stop loss and a take profit as one order, which is what a
 [workflow](/docs/build-a-workflow) sends them.
 
-Three of the futures connectors ride a sibling factory,
-`createCcxtFuturesConnectorPlugin`, which reuses the same shell but forks
-symbol mapping, the market table and order building. A perpetual symbol carries
-a settle currency the spot mapper would drop, and a perpetual order is sized in
-contracts rather than in the base asset.
+A perpetual symbol carries a settle currency that a spot symbol does not have, and
+a perpetual order is sized in contracts rather than in the base asset. So the futures
+connectors have a manifest and a market table of their own.
 
-Hyperliquid, OKX, Binance and the futures of both are on our own exchange library,
+All six of them are on our own exchange library, with the spot connectors of OKX,
+Binance, ByBit, Kraken and KuCoin:
 [`packages/exchange-connectors`](https://github.com/Pairlens/trading-terminal/tree/main/packages/exchange-connectors),
 MIT licensed. One file there describes what the exchange says and how its orders are
 signed, and a shared core does the rest: connections, order books, budgets and what

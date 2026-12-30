@@ -1,0 +1,257 @@
+{
+  "spot": {
+    "welcome": {
+      "sessionId": "39d2b9bd-7b15-49d9-8998-c9690e5e2d2d",
+      "connId": "f224b13f-f774-3ab7-91f1-6d40a614757c",
+      "message": "welcome",
+      "pingInterval": 18000
+    },
+    "ticker": {
+      "T": "ticker.SPOT",
+      "P": 1798590662472542527,
+      "d": {
+        "A": "0.23285363",
+        "B": "0.28279411",
+        "E": 43162839756,
+        "M": 1798590662466000000,
+        "S": "BUY",
+        "a": "48065.9",
+        "b": "48065.8",
+        "l": "48065.9",
+        "q": "0.00002369",
+        "s": "BTC-USDT"
+      }
+    },
+    "trade": {
+      "T": "trade.SPOT",
+      "P": 1798590666780088465,
+      "d": {
+        "E": 25977512042053632,
+        "M": 1798590666779000000,
+        "S": "sell",
+        "p": "48066.8",
+        "q": "0.00100917",
+        "s": "BTC-USDT",
+        "ti": "25977512042053632"
+      }
+    },
+    "best": {
+      "T": "obu.SPOT",
+      "dp": "5",
+      "t": "snapshot",
+      "P": 1798590662016589284,
+      "d": {
+        "C": 43162839735,
+        "M": 1798590661882000000,
+        "O": 43162839735,
+        "a": [
+          ["48065.9", "0.23701456"],
+          ["48066.8", "0.00112145"],
+          ["48066.9", "0.00152147"],
+          ["48067.2", "0.00152147"],
+          ["48067.3", "0.07412918"]
+        ],
+        "b": [
+          ["48065.8", "0.28279411"],
+          ["48065.1", "0.0004563"],
+          ["48064.7", "0.0004563"],
+          ["48064.6", "0.01680116"],
+          ["48064.5", "0.00175588"]
+        ],
+        "s": "BTC-USDT"
+      }
+    }
+  },
+  "futures": {
+    "welcome": {
+      "sessionId": "90e72827-ba08-41da-bcb6-bdd258026917",
+      "connId": "1e6daff4-fbae-3093-ae02-97f4f476bb95",
+      "message": "welcome",
+      "pingInterval": 18000
+    },
+    "ticker": {
+      "T": "ticker.FUTURES",
+      "P": 1798590675357733621,
+      "d": {
+        "a": "48080.3",
+        "A": "188",
+        "q": "7",
+        "b": "48080.2",
+        "B": "392",
+        "s": "XBTUSDTM",
+        "S": "sell",
+        "E": 1963640744999,
+        "l": "48080.2",
+        "M": 1798590675357000000
+      }
+    },
+    "trade": {
+      "T": "trade.FUTURES",
+      "P": 1798590675357808085,
+      "d": {
+        "p": "48080.2",
+        "q": "7",
+        "s": "XBTUSDTM",
+        "S": "sell",
+        "E": 1963640744999,
+        "ti": "1963640744999",
+        "rpi": false,
+        "M": 1798590675357000000
+      }
+    },
+    "best": {
+      "T": "obu.FUTURES",
+      "dp": "5",
+      "t": "snapshot",
+      "P": 1798590662598799115,
+      "d": {
+        "a": [
+          ["48072.6", "23"],
+          ["48074.7", "18"],
+          ["48077.1", "39"],
+          ["48077.6", "27"],
+          ["48078.6", "21"]
+        ],
+        "b": [
+          ["48072.5", "457"],
+          ["48071", "54"],
+          ["48070.9", "180"],
+          ["48069.2", "12"],
+          ["48064.8", "18"]
+        ],
+        "s": "XBTUSDTM",
+        "C": 1752070353806,
+        "M": 1798590662491000000,
+        "O": 1752070353806
+      }
+    },
+    "mark": {
+      "T": "mark-price",
+      "P": 1798590663142481101,
+      "d": {
+        "s": "XBTUSDTM",
+        "mp": "48072.99",
+        "ip": "48090.84",
+        "oi": "11742327",
+        "ts": 1798590663000
+      }
+    }
+  },
+  "classic": {
+    "day": {
+      "topic": "/market/snapshot:BTC-USDT",
+      "type": "message",
+      "subject": "trade.snapshot",
+      "data": {
+        "sequence": "43162840153",
+        "data": {
+          "symbol": "BTC-USDT",
+          "symbolCode": "BTC-USDT",
+          "buy": 48066.8,
+          "bidSize": 0.37172753,
+          "sell": 48066.9,
+          "askSize": 0.00152147,
+          "low": 47717.6,
+          "high": 49295,
+          "open": 48951.6,
+          "lastTradedPrice": 48065.9,
+          "marketChange24h": {
+            "low": 47717.6,
+            "high": 49295,
+            "open": 48951.6,
+            "changeRate": -0.018,
+            "changePrice": -885.7,
+            "vol": 3382.661352818958,
+            "volValue": 163738225.50564694
+          },
+          "changeRate": -0.018,
+          "changePrice": -885.7,
+          "datetime": 1798590662827,
+          "vol": 3382.661352818958,
+          "volValue": 163738225.50564694,
+          "close": 48065.9,
+          "lastSize": 2.369e-5,
+          "baseCurrency": "BTC",
+          "quoteCurrency": "USDT",
+          "trading": true,
+          "sort": 100,
+          "board": 1,
+          "mark": 0,
+          "market": "USDS",
+          "markets": ["USDS", "Majors", "PoW", "Layer1"],
+          "averagePrice": 48635.62827188,
+          "takerFeeRate": 0.001,
+          "makerFeeRate": 0.001,
+          "takerCoefficient": 1.0,
+          "makerCoefficient": 1.0,
+          "siteTypes": ["global"],
+          "sequence": "43162840153",
+          "marginTrade": true
+        }
+      }
+    },
+    "candle": {
+      "topic": "/market/candles:BTC-USDT_1min",
+      "type": "message",
+      "subject": "trade.candles.update",
+      "data": {
+        "symbol": "BTC-USDT",
+        "candles": [
+          "1798592520",
+          "48044.2",
+          "48053.3",
+          "48053.3",
+          "48044.2",
+          "0.07781992",
+          "3739.425175406"
+        ],
+        "time": 1798592527735319300
+      }
+    },
+    "unknown": {
+      "id": "c27",
+      "type": "error",
+      "code": 404,
+      "data": "topic does not exist"
+    }
+  },
+  "classicFutures": {
+    "day": {
+      "topic": "/contractMarket/snapshot:XBTUSDTM",
+      "type": "message",
+      "subject": "snapshot.24h",
+      "id": "6b3450c9e898be0001aba129",
+      "data": {
+        "fundingRate": 6.6e-5,
+        "highPrice": 49344.6,
+        "lastPrice": 48063.8,
+        "lowPrice": 47705.1,
+        "price24HoursBefore": 48931.0,
+        "priceChg": -867.2,
+        "priceChgPct": -0.0177,
+        "symbol": "XBTUSDTM",
+        "ts": 1798590665004476094,
+        "turnover": 115606499.8059,
+        "volume": 2388.73
+      }
+    },
+    "candle": {
+      "topic": "/contractMarket/limitCandle:XBTUSDTM_1min",
+      "type": "message",
+      "data": {
+        "symbol": "XBTUSDTM",
+        "candles": [
+          "1798592520",
+          "48062.3",
+          "48047.6",
+          "48062.3",
+          "48047.6",
+          "4084.5102",
+          "85"
+        ],
+        "time": 1798592533414
+      },
+      "subject": "candle.stick"
+    }
+  }
+}

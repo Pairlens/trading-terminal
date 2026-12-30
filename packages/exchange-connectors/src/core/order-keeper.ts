@@ -29,6 +29,8 @@ export type OrderKeeperOptions = {
   order: (market: Market, id: string) => Promise<OrderNews | null>
   /** Our last trades. Left out when an order says itself what it filled at. */
   fills?: () => Promise<Array<Fill>>
+  /** All trades of one order. See `AccountFile.fillsOf`. */
+  fillsOf?: (market: Market, id: string) => Promise<Array<Fill>>
   /** See `AccountFile.linksLater`. */
   linksLater?: boolean
   /** See `AccountFile.forgets`. */
@@ -352,6 +354,12 @@ export class OrderKeeper {
       this.hold(place, [news, fills])
       return
     }
+    const waited = this.withOwnIdOf(place, news)
+    if (waited) {
+      this.link(waited, news.id)
+      this.take(news, fills)
+      return
+    }
     const kept = this.keep(news)
     for (const fill of fills) addFill(kept, fill)
     if (news.nowId && news.nowId !== news.id) this.link(news, news.nowId)
@@ -411,6 +419,25 @@ export class OrderKeeper {
     return false
   }
 
+  /**
+   * One that waits for a trigger under this very id of ours. An id is one
+   * order's alone, so this is what became of it.
+   */
+  private withOwnIdOf(place: string, news: OrderNews): OrderNews | null {
+    if (!news.ownId || news.trigger || this.kept.has(place)) return null
+    for (const { news: other } of this.kept.values()) {
+      if (
+        other.trigger &&
+        other.ownId === news.ownId &&
+        other.marketId === news.marketId &&
+        !isOver(other.state)
+      ) {
+        return other
+      }
+    }
+    return null
+  }
+
   private hold(place: string, first: Held['news'][number]): void {
     const timer = setTimeout(() => {
       const held = this.held.get(place)
@@ -463,9 +490,35 @@ export class OrderKeeper {
     if (!order) return
     if (this.waitsForFills(place, kept, order)) return
     const words = wordsOf(order)
-    if (words === kept.told) return
-    kept.told = words
-    this.opts.say(order)
+    if (words !== kept.told) {
+      kept.told = words
+      this.opts.say(order)
+    }
+    this.askWhatItCost(place, kept, order)
+  }
+
+  /** An order that is over, and nobody said the fee. Told again with it. */
+  private askWhatItCost(place: string, kept: Kept, order: AccountOrder): void {
+    const { fillsOf } = this.opts
+    if (!fillsOf || !isOver(order.state) || order.fee || kept.timer) return
+    if (compare(decimal(order.filled), ZERO) === 0) return
+    const pause = FILLS_AFTER_MS.at(kept.asked)
+    if (pause === undefined) return
+    const { id, nowId = id } = kept.news
+    kept.timer = setTimeout(() => {
+      kept.asked++
+      const then = (all: Array<Fill>): void => {
+        kept.timer = null
+        const [sum, known] = [sumOf(all), sumOf(kept.fills.values())]
+        // The whole of it, and not next to what is there: a trade may go by one
+        // number in a message and by another in a list.
+        if (sum && (!known || compare(sum.filled, known.filled) >= 0)) {
+          kept.fills = new Map(all.map((fill) => [fill.id, fill]))
+        }
+        this.review(place)
+      }
+      fillsOf(order.market, nowId).then(then, () => then([]))
+    }, pause)
   }
 
   /** Whether trades are still to come that say what it filled at. */

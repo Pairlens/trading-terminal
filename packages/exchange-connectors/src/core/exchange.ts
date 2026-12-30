@@ -10,6 +10,7 @@ import { webNetwork } from '../network'
 import { createAccount } from './account'
 import { askAll, createAsker, inTurn } from './asker'
 import { TopicPool } from './pool'
+import { createTwoKinds } from './two-kinds'
 import {
   Shared,
   bookSource,
@@ -23,11 +24,13 @@ import {
   scaleCandles,
   scaleTrades,
   tickerSource,
+  times,
   tradeSource,
 } from './watch'
 import type { Account } from './account'
 import type { Asker, Signer } from './asker'
 import type {
+  AccountFile,
   Ask,
   ExchangeFile,
   Page,
@@ -538,30 +541,52 @@ export function createExchange(
     }
     const own = new Map<string, TopicPool>()
     const asks = rules.inTurn ? inTurn(askWithKey) : askWithKey
-    const account = createAccount({
-      name: file.name,
-      file: rules,
-      key,
-      mode: where.paper ? 'paper' : 'live',
-      kinds,
-      ask: asks,
-      refusal: (answer) => file.refusal?.(200, answer) ?? null,
-      sign,
-      trouble,
-      markets,
-      find,
-      book: async (of) =>
-        fullBook(await ask({ ...file.book(of), urgent: true }), of, 1),
-      pool: poolIn(own, home, { ask: asks, sign, signIn }),
-      onTrouble: options.onTrouble,
-      onClose: () => {
-        accounts.delete(account)
-        for (const each of own.values()) {
-          each.close()
-          everyPool.delete(each)
-        }
-      },
-    })
+    const mode = where.paper ? 'paper' : 'live'
+    const onClose = (): void => {
+      accounts.delete(account)
+      for (const each of own.values()) {
+        each.close()
+        everyPool.delete(each)
+      }
+    }
+    const open = (of: AccountFile) => {
+      if (where.paper && rules.tryOut && !of.tryOut) {
+        // It would be a real one.
+        throw trouble('refused', `${file.name} takes no paper order from here`)
+      }
+      return createAccount({
+        name: file.name,
+        file: of,
+        key,
+        mode,
+        kinds,
+        ask: asks,
+        refusal: (answer) => file.refusal?.(200, answer) ?? null,
+        sign,
+        trouble,
+        markets,
+        find,
+        book: async (of) =>
+          fullBook(await ask({ ...file.book(of), urgent: true }), of, 1),
+        pool: poolIn(own, home, { ask: asks, sign, signIn }),
+        onTrouble: options.onTrouble,
+        onClose,
+      })
+    }
+    const { otherKind } = rules
+    const isOther = otherKind?.is(home)
+    const account =
+      otherKind && isOther
+        ? createTwoKinds({
+            mode,
+            open: async () =>
+              open((await asks(isOther, sign)) ? otherKind.file : rules),
+            closed: () => trouble('closed', 'This account was closed'),
+            odd: (cause) =>
+              trouble('refused', `${file.name} was not asked`, { cause }),
+            onClose,
+          })
+        : open(rules)
     accounts.add(account)
     return account
   }
@@ -587,7 +612,7 @@ export function createExchange(
         if (inAll) return inAll
         throw trouble('unlisted', `${file.name} has no price for ${of.id}`)
       }
-      const ticker = fullTicker(await ask(file.ticker(of)), of)
+      const ticker = fullTicker(file, await ask(file.ticker(of)), of)
       if (ticker) return ticker
       throw trouble('unlisted', `${file.name} has no price for ${of.id}`)
     },
@@ -622,7 +647,7 @@ export function createExchange(
       const of = await find(which)
       if (!file.openInterest) throw cannot('open interest')
       const { openInterest, ts } = await ask(file.openInterest(of))
-      return { openInterest: openInterest * of.contractSize, ts }
+      return { openInterest: times(openInterest, of.contractSize), ts }
     },
     pastOpenInterest: async (which, hours = 24) => {
       const of = await find(which)
@@ -630,7 +655,7 @@ export function createExchange(
       const past = await ask(file.pastOpenInterest(of, hours))
       return past
         .map(({ openInterest, ts }) => ({
-          openInterest: openInterest * of.contractSize,
+          openInterest: times(openInterest, of.contractSize),
           ts,
         }))
         .sort((a, b) => a.ts - b.ts)
@@ -700,7 +725,7 @@ export function createExchange(
     const byId = new Map(all.map((each) => [each.id, each]))
     const found = new Map<string, Ticker>()
     for (const { id, ticker } of said) {
-      const full = fullTicker(ticker, byId.get(id) ?? null)
+      const full = fullTicker(file, ticker, byId.get(id) ?? null)
       if (full) found.set(id, full)
     }
     return found

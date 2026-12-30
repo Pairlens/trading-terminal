@@ -238,7 +238,8 @@ const binancePair = (o: Fields): ReturnType<Reader['read']> => {
 }
 
 const kucoin = (futures: boolean): Reader => ({
-  paper: futures ? null : (m) => m.path.endsWith('/orders/test'),
+  // The one ccxt does for coins, and ours for futures as well.
+  paper: (m) => m.path.endsWith('/orders/test'),
   read: (o) => ({
     side: sideOf(o['side']),
     type: typeOf(o['type'], { market: M, limit: L }),

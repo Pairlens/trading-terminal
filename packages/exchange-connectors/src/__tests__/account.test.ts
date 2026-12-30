@@ -88,6 +88,7 @@ describe('an order', () => {
         trigger: null,
         otherTrigger: null,
         exits: [],
+        leverage: null,
       },
     ])
     expect(net.sent.at(-1)?.headers.Signed).toMatch(/^secret at \d{13}$/)
@@ -206,14 +207,6 @@ describe('where a trigger may only close', () => {
     const { account, placed } = start({ triggersClose: true })
     expect(await why(account, limit(stop))).toContain('Make it reduce-only')
     expect(placed()).toEqual([])
-  })
-
-  it('can be asked before anything is sent', async () => {
-    const { account, net } = start({ triggersClose: true })
-    const no = await account.objection(limit(stop))
-    expect(no?.message).toContain('Make it reduce-only')
-    expect(await account.objection(limit())).toBeNull()
-    expect(net.asked).toEqual([])
   })
 
   it('one that closes goes out', async () => {
@@ -499,6 +492,92 @@ describe('leverage', () => {
   })
 })
 
+describe('leverage on an order', () => {
+  const perp = market('A', {
+    kind: 'perp',
+    settle: 'USD',
+    contractSize: 0.01,
+    size: { step: '1' },
+    maxLeverage: 20,
+  })
+  const step = (body: unknown) => ({
+    to: '/set',
+    method: 'POST' as const,
+    body: JSON.stringify(body),
+    signed: true as const,
+    read: () => {},
+  })
+  const file = (more: Partial<AccountFile> = {}): Partial<AccountFile> => ({
+    leverage: () => ({ to: '/leverage', read: (now) => now as never }),
+    setLeverage: (_, to) => [step(to)],
+    ...more,
+  })
+  const begin = (more: Partial<AccountFile> = {}, isolated = false) => {
+    const all = start(file(more), [perp])
+    all.net
+      .answer('/leverage', { times: 5, isolated })
+      .answer('/set', {})
+      .answer('/place', { id: '7' })
+    return all
+  }
+  const paths = (net: FakeNet) =>
+    net.sent.map(({ url }) => url.replace('https://pretend.test', ''))
+
+  it('is set before it leaves, and only when it is another', async () => {
+    const { net, account, placed } = begin()
+    expect(await why(account, limit({ leverage: 10 }))).toBe('accepted')
+    expect(paths(net)).toEqual(['/leverage', '/set', '/place'])
+    expect(placed()[0].leverage).toEqual({ times: 10, isolated: false })
+    await account.placeOrder(limit({ leverage: 5 }))
+    expect(paths(net).slice(3)).toEqual(['/leverage', '/place'])
+  })
+
+  it('keeps the order here when it cannot be set', async () => {
+    const { net, account, placed } = begin()
+    net.answer('/set', () => {
+      throw new TypeError('no route')
+    })
+    expect(await why(account, limit({ leverage: 10 }))).toContain('reached')
+    expect(await why(account, limit({ leverage: 50, market: perp }))).toContain(
+      'from 1 to 20',
+    )
+    expect(placed()).toEqual([])
+  })
+
+  it('changes nothing for an order that cannot leave', async () => {
+    const { net, account } = begin()
+    const odd = limit({ leverage: 10, price: '10.15' })
+    expect(await why(account, odd)).toContain('10.2 would')
+    expect(paths(net)).toEqual([])
+  })
+
+  it('is nothing for coins', async () => {
+    const { account } = start(file(), [market('A')])
+    const order = limit({ leverage: 2, market: { base: 'A', quote: 'USD' } })
+    expect(await why(account, order)).toContain('spot has none')
+  })
+
+  it('is asked for where every order has to say it', async () => {
+    const { net, account, placed } = begin({ leverageOnOrder: true })
+    await account.placeOrder(limit())
+    expect(paths(net)).toEqual(['/leverage', '/place'])
+    expect(placed()[0].leverage).toEqual({ times: 5, isolated: false })
+  })
+
+  it('goes on the order alone where there is nothing to set', async () => {
+    const { net, account, placed } = begin(
+      { leverageOnOrder: true, setLeverage: () => [] },
+      true,
+    )
+    await account.placeOrder(limit({ leverage: 10 }))
+    expect(paths(net)).not.toContain('/set')
+    expect(placed()[0].leverage).toEqual({ times: 10, isolated: true })
+    await expect(account.setLeverage(perp, 10)).rejects.toThrow(
+      'from the order that opens it',
+    )
+  })
+})
+
 describe('leverage where isolated is a setting of the account', () => {
   const perp = market('A', { kind: 'perp', maxLeverage: 20 })
   const asks = [
@@ -538,6 +617,107 @@ describe('leverage where isolated is a setting of the account', () => {
       times: 10,
       isolated: false,
     })
+  })
+})
+
+describe('an answer that says what to ask next', () => {
+  it('is followed, and read together with what came of it', async () => {
+    const list = (of: string) => ({
+      to: `/open?${of}`,
+      read: (all: any) => all,
+    })
+    const { net, account } = start({
+      openOrders: () => ({
+        asks: [{ to: '/where', read: (names) => names }, list('stops')],
+        more: ([names]) => names.map(list),
+        read: ([, ...all]: Array<Array<any>>) => all.flat(),
+      }),
+    })
+    const one = (id: string, updatedAt: number) => ({
+      id,
+      marketId: 'AUSD',
+      side: 'buy',
+      type: 'limit',
+      size: '5',
+      state: 'open',
+      updatedAt,
+    })
+    net
+      .answer('/where', ['x', 'y'])
+      .answer('/open?stops', [one('1', 3)])
+      .answer('/open?x', [one('2', 2)])
+      .answer('/open?y', [one('3', 1)])
+    const all = await account.openOrders()
+    expect(all.map(({ id }) => id)).toEqual(['1', '2', '3'])
+  })
+})
+
+describe('an order that went on under a number nobody said', () => {
+  const stop = {
+    id: '1',
+    ownId: 'own-1',
+    marketId: 'AUSD',
+    side: 'sell',
+    type: 'market',
+    size: '5',
+    trigger: { kind: 'stop', price: '9' },
+    why: 'Its trigger went off',
+    updatedAt: 1,
+  }
+  const after = {
+    ...stop,
+    id: '9',
+    trigger: null,
+    why: null,
+    state: 'filled',
+    filled: '5',
+    averagePrice: '8.9',
+    updatedAt: 2,
+  }
+  const became: AccountFile['became'] = ({ ownId }) => [
+    { to: `/after?${ownId}`, read: (answer: any) => answer.order },
+  ]
+
+  it('is found by asking, and stays the one it was', async () => {
+    const { net, account } = start({ became })
+    net.answer('/order?', { order: stop }).answer('/after?', { order: after })
+    expect(await account.order(A, { id: '1' })).toMatchObject({
+      id: '1',
+      ownId: 'own-1',
+      trigger: { kind: 'stop', price: '9' },
+      state: 'filled',
+      averagePrice: '8.9',
+    })
+  })
+
+  it('is over when nothing came of it', async () => {
+    const { net, account } = start({ became })
+    net.answer('/order?', { order: stop }).answer('/after?', { order: null })
+    expect(await account.order(A, { id: '1' })).toMatchObject({
+      state: 'cancelled',
+      why: 'Its trigger went off',
+    })
+  })
+
+  it('is cancelled under the number it has now', async () => {
+    const { net, account } = start({
+      became,
+      cancel: (_, id) => [
+        {
+          to: `/cancel?${id}`,
+          method: 'POST',
+          signed: true,
+          // Null is a place that does not know it.
+          read: ({ ok }: any) => (ok ? undefined : null) as never,
+        },
+      ],
+    })
+    net
+      .answer('/order?', { order: stop })
+      .answer('/after?', { order: { ...after, state: 'open', filled: '0' } })
+      .answer('/cancel?1', { ok: false })
+      .answer('/cancel?9', { ok: true })
+    expect(await account.cancelOrder(A, '1')).toEqual({ state: 'cancelled' })
   })
 })
 

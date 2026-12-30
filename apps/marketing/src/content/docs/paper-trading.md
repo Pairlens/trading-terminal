@@ -34,8 +34,8 @@ they simulate different amounts of reality.
 
 When you connect an exchange, you choose **Paper** or **Live**. **Paper**
 points at that exchange's own practice environment, using demo keys you generate
-on the venue's own site. Kraken is the one that works differently, and it is
-[further down](#kraken-looks-orders-over).
+on the venue's own site. Kraken and KuCoin work differently, and they are
+[further down](#kraken-and-kucoin-look-orders-over).
 
 This is the most faithful rehearsal available, because it is barely a
 simulation. Orders are really submitted, the exchange really matches them, and
@@ -52,20 +52,24 @@ which has accounts of its own, and one does for both as well. For Hyperliquid,
 
 Not every venue offers one. On-chain wallets and Polymarket are live only,
 because the contracts being signed against are the real ones. Bitfinex, Bitvavo,
-HTX, KuCoin Futures, MEXC and Upbit have no practice environment either. Asking
-for a paper credential there is refused with a message rather than quietly sent
-to production.
+HTX, MEXC and Upbit have no practice environment either. Asking for a paper
+credential there is refused with a message rather than quietly sent to
+production.
 
-### Kraken looks orders over
+### Kraken and KuCoin look orders over
 
-Kraken has no practice site. Its demo for futures closed in July 2026. What it does
-have is a check: it reads an order, says whether it would take it, and then does
-nothing with it. A paper account at Kraken uses that, for coins and for futures.
+Neither has a practice site. Kraken's demo for futures closed in July 2026. What both
+have is a check: they read an order, say whether they would take it, and then do
+nothing with it. A paper account there uses that, for coins and for futures.
 
-So you connect it with the same kind of key as a live account. Kraken tells you when
-the key, the pair, the size or the price is wrong, or when you do not have the money.
-What you do not get is a fill: no order shows up in your list and no position opens.
-The balance you see is your real one, and nothing touches it.
+So you connect it with the same kind of key as a live account. The exchange tells you
+when the key, the pair, the size or the price is wrong, or when you do not have the
+money. What you do not get is a fill: no order shows up in your list and no position
+opens. The balance you see is your real one, and nothing touches it.
+
+KuCoin checks less than Kraken. It looks at no stop loss and no take profit on coins,
+and at nothing at all for a unified account. A paper order it cannot check is refused
+with a message that says so.
 
 ### Which one am I using?
 

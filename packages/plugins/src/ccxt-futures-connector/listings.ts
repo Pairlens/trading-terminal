@@ -27,11 +27,8 @@ const FUTURES_MARKETS_SCHEMA_VERSION = 1
 /**
  * Namespaced away from the spot table's `${exchangeId}:v2`.
  *
- * The spot key is the exchange id ALONE. Binance spot and Binance USD-M are
- * different ccxt ids (`binance` / `binanceusdm`) so they happen not to collide
- * today, but KuCoin's futures class answers to `kucoinfutures` while sharing
- * every REST helper with `kucoin`, and one venue whose ids converge would
- * overwrite a 3 680-row spot table with a perp one.
+ * The spot key is the exchange id ALONE, and OKX has one id for both. Without
+ * this its perpetuals would overwrite a spot table of thousands of rows.
  */
 export function futuresMarketsCacheKey(exchangeId: string): string {
   return `${exchangeId}:swap:v${FUTURES_MARKETS_SCHEMA_VERSION}`
@@ -102,7 +99,7 @@ export const CCXT_FUTURES_VENUE_IDS: ReadonlyArray<{
   // Same id as the spot venue — the `:swap:` namespace in the cache key is what
   // keeps these rows from colliding with spot's `okx`.
   { exchangeId: 'okx', marketId: 'okx-futures' },
-  { exchangeId: 'kucoinfutures', marketId: 'kucoin-futures' },
+  { exchangeId: 'kucoin-futures', marketId: 'kucoin-futures' },
   { exchangeId: 'kraken-futures', marketId: 'kraken-futures' },
   { exchangeId: 'hyperliquid', marketId: 'hyperliquid' },
 ]
