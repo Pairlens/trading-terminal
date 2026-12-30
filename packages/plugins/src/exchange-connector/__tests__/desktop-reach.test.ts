@@ -82,7 +82,7 @@ const DOOR = {
 
 /** Everywhere it goes for somebody, with a paper account and without. */
 const PLACES = [null, 'US', 'ES', 'AU', 'SG', 'TH'].flatMap((region) =>
-  [false, true].map((paper) => ({ region, paper })),
+  [false, true].map((paper) => ({ region, paper, broker: null })),
 )
 
 describe.each(CONNECTORS.map((each) => [each.marketId, each.file] as const))(

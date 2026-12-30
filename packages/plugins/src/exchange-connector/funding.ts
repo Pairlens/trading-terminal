@@ -9,7 +9,7 @@ import { SharedReads } from '../lib/shared-reads'
 import { pairOf } from './kept-markets'
 import type {
   Exchange,
-  Funding,
+  FundingRate,
   Market,
   MarketName,
   PastOpenInterest,
@@ -58,7 +58,7 @@ export function createFundingReads(
   /** It tells what is held of one contract at a time. */
   interestIsAskedEach: boolean,
 ): (request: FundingRequest) => Promise<FundingAnswer> {
-  const rates = new SharedReads<Array<Funding>>(RATES_TTL_MS)
+  const rates = new SharedReads<Array<FundingRate>>(RATES_TTL_MS)
   const prices = new SharedReads<Map<string, Ticker>>(PRICES_TTL_MS)
   const interest = new SharedReads<PastOpenInterest>(PRICES_TTL_MS)
   const payments = new SharedReads<FundingHistoryResponse>(HISTORY_TTL_MS)
@@ -154,9 +154,9 @@ export function createFundingReads(
     const ts = Date.now()
     switch (request.action) {
       case 'funding-rates': {
-        const said = await rates.read('*', () => exchange.fundings())
+        const said = await rates.read('*', () => exchange.fundingRates())
         const entries = await perPair(
-          said.map((each) => [each.id, each] as [string, Funding]),
+          said.map((each) => [each.id, each] as [string, FundingRate]),
           request.pairs,
           (pair, { quote }, each) => ({
             pair,
@@ -195,14 +195,14 @@ export function createFundingReads(
         const tickers = await perPair(
           said,
           undefined,
-          (symbol, { maxLeverage }, { last, change24h, worth24h }) =>
+          (symbol, { maxLeverage }, { last, change24h, quoteVolume24h }) =>
             change24h === null
               ? null
               : {
                   symbol,
                   price: last,
                   change24h,
-                  ...say('volume24h', worth24h),
+                  ...say('volume24h', quoteVolume24h),
                   ...say('maxLeverage', maxLeverage),
                 },
         )
@@ -216,8 +216,8 @@ export function createFundingReads(
         return payments.read(`${request.pair} ${limit}`, async () => {
           const market = await exchange.market(marketOf(request.pair))
           const [points, all] = await Promise.all([
-            exchange.pastFundings(market, limit),
-            rates.read('*', () => exchange.fundings()),
+            exchange.pastFundingRates(market, limit),
+            rates.read('*', () => exchange.fundingRates()),
           ])
           return {
             market: marketId,

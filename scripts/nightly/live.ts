@@ -17,7 +17,10 @@ import type { Failure, Report } from './report'
 const LIVE = 'packages/plugins/src/__tests__/live'
 
 const PARTS: Record<string, { files: Array<string>; flag: string }> = {
-  // Every exchange: history, price, order book and candles.
+  // Every exchange through our plugins: history, price, order book and candles.
+  // This one and the next are not part of the night. The library looks at the
+  // exchanges in its own repository. Run them by hand after taking a new version
+  // of it.
   exchanges: {
     files: [`${LIVE}/live.test.ts`],
     flag: 'PAIRLENS_LIVE_CONNECTORS',

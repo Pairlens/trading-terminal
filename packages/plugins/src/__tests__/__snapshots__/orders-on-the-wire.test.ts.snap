@@ -560,18 +560,18 @@ exports[`gate live 1`] = `
     "api.gateio.ws/api/v4/spot/orders/77 {"currency_pair":"BTC_USDT"}",
   ],
   "a limit": [
-    "api.gateio.ws/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"limit","side":"buy","amount":"3","price":"59000","time_in_force":"gtc"}",
+    "api.gateio.ws/api/v4/spot/orders {"text":"t-3eb1bd439947eb762998e566ccc2","currency_pair":"BTC_USDT","type":"limit","side":"buy","amount":"3","price":"59000","time_in_force":"gtc"}",
   ],
   "a limit with a stop and a target": "Gate takes no stop or target along with this order",
   "a purchase": [
-    "api.gateio.ws/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"limit","side":"buy","amount":"3","price":"63000","time_in_force":"ioc"}",
+    "api.gateio.ws/api/v4/spot/orders {"text":"t-3eb1bd439947eb762998e566ccc2","currency_pair":"BTC_USDT","type":"limit","side":"buy","amount":"3","price":"63000","time_in_force":"ioc"}",
   ],
   "a purchase for money": [
-    "api.gateio.ws/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"market","side":"buy","amount":"250","time_in_force":"ioc"}",
+    "api.gateio.ws/api/v4/spot/orders {"text":"t-3eb1bd439947eb762998e566ccc2","currency_pair":"BTC_USDT","type":"market","side":"buy","amount":"250","time_in_force":"ioc"}",
   ],
   "a purchase with a stop and a target": "Gate takes no stop or target along with this order",
   "a sale": [
-    "api.gateio.ws/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"market","side":"sell","amount":"3","time_in_force":"ioc"}",
+    "api.gateio.ws/api/v4/spot/orders {"text":"t-3eb1bd439947eb762998e566ccc2","currency_pair":"BTC_USDT","type":"market","side":"sell","amount":"3","time_in_force":"ioc"}",
   ],
   "a sale for money": "Gate takes no size in money for this order",
   "a stop": [
@@ -592,7 +592,7 @@ exports[`gate live 1`] = `
 
 exports[`gate paper 1`] = `
 [
-  "api-testnet.gateapi.io/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"limit","side":"buy","amount":"3","price":"59000","time_in_force":"gtc"}",
+  "api-testnet.gateapi.io/api/v4/spot/orders {"text":"t-3eb1bd439947eb762998e566ccc2","currency_pair":"BTC_USDT","type":"limit","side":"buy","amount":"3","price":"59000","time_in_force":"gtc"}",
 ]
 `;
 

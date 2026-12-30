@@ -42,6 +42,7 @@ import type {
   AccountOrder,
   Balance,
   CancelAnswer,
+  ErrorKind,
   Exchange,
   Key,
   Market,
@@ -52,8 +53,8 @@ import type {
   OrderSize,
   OutcomeName,
   Position,
+  StopAndTarget,
   StreamState,
-  TroubleKind,
 } from '@pairlens/fast-exchange-connectors'
 import type {
   NormalizedBalance,
@@ -76,7 +77,7 @@ const ASK_AGAIN_MS = 2_000
 const ASK_AGAIN_AT_MOST_MS = 60_000
 
 /** Errors the terminal has a name for, and something to do about. */
-const HAS_A_NAME = new Set<TroubleKind>([
+const HAS_A_NAME = new Set<ErrorKind>([
   'region',
   'needs-app',
   'busy',
@@ -164,7 +165,10 @@ export function orderUpdate(
   const isFilling = state === 'open' && Number(order.filled) > 0
   return {
     ...(trigger
-      ? { triggerOrder: true, triggerPrice: trigger.price }
+      ? {
+          triggerOrder: true,
+          triggerPrice: trigger.stop ?? trigger.target ?? '',
+        }
       : // The other half has the trigger, and goes when this one goes.
         order.paired
         ? { pairedWithStop: true }
@@ -214,7 +218,7 @@ const positionRow = ({
 }: Position): NormalizedPosition => ({
   pair: pairByList(market),
   side: position.side,
-  contracts: contracts(position.size, market),
+  contracts: contracts(Number(position.size), market),
   contractSize: market.contractSize,
   marginMode: position.isolated ? 'isolated' : 'cross',
   ...say('entryPrice', position.entry),
@@ -238,7 +242,7 @@ export function outcomeRow(
     endsAt: null,
     paid: null,
   }
-  const count = contracts(size, market)
+  const count = contracts(Number(size), market)
   return {
     pairKey: pairOf(market),
     outcomeLabel: label,
@@ -280,6 +284,19 @@ function sizeOf(
   }
 }
 
+/** Prices to wait for, in the steps of the market. Null when there are none. */
+function waitsFor(
+  market: Market,
+  stop: string | undefined,
+  target: string | undefined,
+): StopAndTarget | null {
+  const near = (price: string) => fitPrice(market, price)
+  if (stop) {
+    return { stop: near(stop), ...(target ? { target: near(target) } : {}) }
+  }
+  return target ? { target: near(target) } : null
+}
+
 /**
  * An order of the terminal as the library takes it, fitted to its market.
  * `shown` is the one its contracts were counted by.
@@ -289,44 +306,31 @@ export function libraryOrder(
   market: Market,
   shown = market,
 ): Order {
-  const { side, trigger, bracket, exits } = order
-  const near = (price: string) => fitPrice(market, price)
+  const { side, bracket } = order
+  const single = order.trigger
+  const isStop = single?.triggerType === 'sl'
+  const trigger = bracket
+    ? waitsFor(market, bracket.stopPrice, bracket.targetPrice)
+    : waitsFor(
+        market,
+        isStop ? single.triggerPrice : undefined,
+        isStop ? undefined : single?.triggerPrice,
+      )
+  const exits = waitsFor(
+    market,
+    order.exits?.stopPrice,
+    order.exits?.targetPrice,
+  )
   const common = {
-    id: order.clientOrderId ?? newClientOrderId(),
+    clientOrderId: order.clientOrderId ?? newClientOrderId(),
     mode: order.mode,
     market,
     side,
     size: sizeOf(order, market, shown),
     ...(order.reduceOnly ? { reduceOnly: true } : {}),
     ...(order.leverage === undefined ? {} : { leverage: order.leverage }),
-    ...(trigger
-      ? {
-          trigger: {
-            price: near(trigger.triggerPrice),
-            kind:
-              trigger.triggerType === 'sl'
-                ? ('stop' as const)
-                : ('target' as const),
-          },
-        }
-      : {}),
-    ...(bracket
-      ? {
-          trigger: { price: near(bracket.stopPrice), kind: 'stop' as const },
-          otherTrigger: {
-            price: near(bracket.targetPrice),
-            kind: 'target' as const,
-          },
-        }
-      : {}),
-    ...(exits
-      ? {
-          exits: {
-            ...(exits.stopPrice ? { stop: near(exits.stopPrice) } : {}),
-            ...(exits.targetPrice ? { target: near(exits.targetPrice) } : {}),
-          },
-        }
-      : {}),
+    ...(trigger ? { trigger } : {}),
+    ...(exits ? { exits } : {}),
   }
   if (order.type === 'market') return { ...common, type: 'market' }
   return {
@@ -435,13 +439,13 @@ export function createAccounts(options: AccountsOptions): Accounts {
   const refuse = (error: string): OrderResult => ({ success: false, error })
 
   const placed = (
-    { id, filled, butNot }: Accepted,
+    { id, filled, exitsRefused }: Accepted,
     market: Market,
   ): OrderResult => ({
     success: true,
     orderId: id,
     ...(filled === null ? {} : { filled: Number(inContracts(filled, market)) }),
-    ...(butNot === null ? {} : { without: butNot }),
+    ...(exitsRefused === null ? {} : { without: exitsRefused }),
   })
 
   const notDone = (
@@ -544,10 +548,9 @@ export function createAccounts(options: AccountsOptions): Accounts {
 
     cancelOrder: async (orderId, pair, slot) => {
       try {
-        const answer = await accountOf(slot).cancelOrder(
-          marketOf(pair),
-          orderId,
-        )
+        const answer = await accountOf(slot).cancelOrder(marketOf(pair), {
+          id: orderId,
+        })
         return answer.state === 'cancelled'
           ? { success: true, orderId }
           : notDone(answer, 'cancel', slot)

@@ -269,10 +269,12 @@ change to the ticket or to the connect flow that breaks either fails there.
 
 ### The nightly run
 
-`.github/workflows/nightly.yml` is the half CI cannot be: every exchange, on-chain
-source and prediction venue asked live, a chart of each exchange opened in the real
-desktop app on a Windows runner, and the published release installed and opened on
-Windows and macOS. What fails is asked again five minutes later; what fails twice
+`.github/workflows/nightly.yml` is the half CI cannot be: every on-chain source and
+prediction venue asked live, a chart of each exchange opened in the real desktop app on
+a Windows runner, and the published release installed and opened on Windows and macOS.
+Whether the exchanges still speak the way our library expects is looked at in the
+library's repository, every night too (its `scripts/nightly/`, Juani chose that split on
+30 December 2026). What fails is asked again five minutes later; what fails twice
 is one push to a phone (`ALERT_PUSH_URL` secret) and one rolling issue (label
 `nightly`). It never gates a merge. On a PR that touches its own files it is a
 rehearsal: red only when a part did not finish.
@@ -280,9 +282,11 @@ rehearsal: red only when a part did not finish.
 - **A new connector or data source must be in it.** `__tests__/live/every-exchange.test.ts`
   runs in CI and fails until the plugin is in `drivers.ts`, in `sources.ts`, or in
   `NOT_CHECKED` with the reason.
-- **Try a part locally:** `PAIRLENS_LIVE_FROM_US=1 bun scripts/nightly/live.ts exchanges out`
-  (leave the variable out from a non-US address: it reads Binance where Americans
-  can and skips ByBit). `PAIRLENS_LIVE_MARKETS=okx,kalshi` narrows it.
+- **After taking a new version of the library**, look at the exchanges through our own
+  plugins by hand: `PAIRLENS_LIVE_FROM_US=1 bun scripts/nightly/live.ts exchanges out`, and
+  `switching` in its place for leaving a pair and coming back (leave the variable out
+  from a non-US address: it reads Binance where Americans can and skips ByBit).
+  `PAIRLENS_LIVE_MARKETS=okx,kalshi` narrows it. The other parts run the same way.
 - The desktop part reads `data-phase` (`pane-transition.tsx`, and the order book's
   loading state): a panel that waits for market data without it is invisible there.
 - It places no order and holds no key.
