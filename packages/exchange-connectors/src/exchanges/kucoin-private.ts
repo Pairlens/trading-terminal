@@ -89,9 +89,9 @@ export const own = <T>(
 })
 
 /** Everybody at its European company has a classic account. */
-export const isUnified = ({ region }: Where): Ask<boolean> | null =>
+export const isUnified = ({ region }: Where): Ask<boolean> | boolean =>
   isEuropean(region)
-    ? null
+    ? false
     : own(
         `${HOST}/api/ua/v2/account/mode`,
         {},

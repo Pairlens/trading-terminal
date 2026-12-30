@@ -287,7 +287,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via HTX (formerly Huobi)',
     longDescription:
-      'Stream live candles, order books, and ticker data from HTX. Place and manage spot orders with full trading support. Uses HMAC-SHA256 authentication with SignatureVersion 2.',
+      'Stream live candles, order books, and ticker data from HTX. Place and manage spot orders with full trading support. Practise with a key from its Demo Trading. A stop loss and paper accounts need the desktop app.',
     bundled: true,
   },
   {

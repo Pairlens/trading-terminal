@@ -160,6 +160,12 @@ A MEXC key is made at mexc.com under **API Management**. Allow it to read the ac
 to trade spot, and leave withdrawals off. A key without an IP address runs out after 90
 days. MEXC works in the desktop app only.
 
+An HTX key is made at htx.com under **API Management**. Allow it to read and to trade, and
+leave withdrawals off. A key without an IP address runs out after 90 days. For a paper
+account, switch to **Demo Trading** at HTX first and make another key there. A real account
+works in a browser too, except for an order that waits for a price, such as a stop loss.
+That takes the desktop app, and so does a paper account.
+
 A ByBit account in the European Economic Area is with ByBit EU, so make the key at
 [bybit.eu](https://www.bybit.eu), with **API Transaction** as what it is for and
 **Spot Trading** among its permissions. A key without an IP address runs out there

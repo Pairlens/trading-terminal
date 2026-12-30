@@ -311,11 +311,43 @@ describe('what an order cost, where no message says it', () => {
     })
   })
 
+  it('may be said by a second word about the same trade', () => {
+    const { keeper: at, heard } = start()
+    at.takeOrders(
+      [news({ state: 'filled', filled: '2' })],
+      [free('a', { size: '2' })],
+    )
+    expect(heard.at(-1)).toMatchObject({ state: 'filled', fee: null })
+    at.takeFills([fill('a', { size: '2' })])
+    const cost = { amount: '0.01', currency: 'USD' }
+    expect(heard.at(-1)).toMatchObject({ filled: '2', fee: cost })
+    // One that says less than what is known is no news.
+    at.takeFills([free('a', { size: '2' })])
+    expect(heard).toHaveLength(2)
+    expect(heard.at(-1)?.fee).toEqual(cost)
+  })
+
   it('is not asked for an order that bought nothing', async () => {
     const { keeper: at, of } = asks([])
     at.takeOrders([news({ state: 'cancelled' })])
     await wait(1_600)
     expect(of).toEqual([])
+  })
+})
+
+describe('an order for so much money', () => {
+  it('is as big as what it bought', () => {
+    const { keeper: at, heard } = start()
+    const order = { type: 'market', price: null, size: '0' } as const
+    at.takeOrders([news({ ...order, state: 'open' })])
+    at.takeOrders(
+      [news({ ...order, state: 'filled' })],
+      [fill('a', { size: '3' })],
+    )
+    expect(heard.map(({ size, state }) => [size, state])).toEqual([
+      ['0', 'open'],
+      ['3', 'filled'],
+    ])
   })
 })
 

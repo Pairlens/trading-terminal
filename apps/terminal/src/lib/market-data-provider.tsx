@@ -64,6 +64,7 @@ import {
 import { followAccount } from '@/lib/orders/account-orders'
 import { cancelAtVenue, createGuardedOrder } from '@/lib/orders/guarded-order'
 import { priceUsdFor } from '@/lib/risk/position-size'
+import { isStandalone } from '@/lib/platform'
 import { resolveSolanaRpcEndpoint } from '@/lib/dex/solana-rpc'
 import {
   credentialAliasEntries,
@@ -264,6 +265,7 @@ function venueNameOf(plugins: Array<PluginInstance>, market: string): string {
 /** Exported for the tests that walk manifests; not part of the provider's API. */
 export function getConnectorAdapterInfo(
   plugin: Pick<PluginInstance, 'manifest'>,
+  isDesktop = isStandalone,
 ): MarketAdapterInfo | null {
   // A market venue plugin declares at least one market-specific (non-wildcard)
   // candles or discovery capability. Wildcard providers are data sources, not venues.
@@ -290,7 +292,10 @@ export function getConnectorAdapterInfo(
   // but an array must not be castable into a string field if one ever does.
   const walletChain = manifestWalletChains(meta)[0] as WalletChain | undefined
   const dexLimitOrders = meta?.['dexLimitOrders'] === true
-  const triggerOrders = meta?.['triggerOrders'] === true
+  // HTX lets a web page into an account and not at what waits there.
+  const rawTriggers = meta?.['triggerOrders']
+  const triggerOrders =
+    rawTriggers === true || (rawTriggers === 'desktop' && isDesktop)
   const rawNeedsLimit = meta?.['triggerNeedsLimitPrice']
   const triggerNeedsLimitPrice =
     rawNeedsLimit === 'buy' || rawNeedsLimit === true ? rawNeedsLimit : false

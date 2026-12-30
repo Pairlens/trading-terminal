@@ -49,12 +49,13 @@ its demo trading, at [demo.binance.com](https://demo.binance.com). One key does 
 coins and futures. ByBit's come from [testnet.bybit.com](https://testnet.bybit.com),
 which has accounts of its own, and one does for both as well. For Gate, make an API v4 key
 at gate.com and choose **Testnet** as its account. For Bitget, switch to **Demo** mode at
-bitget.com and make a **Demo API key** there. For Hyperliquid,
+bitget.com and make a **Demo API key** there. For HTX, switch to **Demo Trading** at htx.com
+and make a key there, which works in the desktop app. For Hyperliquid,
 [make an API wallet on its test network](/docs/cex-futures#hyperliquid).
 
 Not every venue offers one. On-chain wallets and Polymarket are live only,
-because the contracts being signed against are the real ones. Bitfinex, Bitvavo,
-HTX and Upbit have no practice environment either. Asking for a paper
+because the contracts being signed against are the real ones. Bitfinex, Bitvavo
+and Upbit have no practice environment either. Asking for a paper
 credential there is refused with a message rather than quietly sent to
 production. An exchange that is
 [closed where you live](/docs/connect-an-exchange#closed-where-you-live) takes no

@@ -2024,7 +2024,7 @@
   "htx-market-connector": {
     "name": "HTX Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/htx.ts",
+    "code": "packages/plugins/src/exchange-connector/htx.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2044,13 +2044,14 @@
       "2h",
       "4h",
       "1d",
+      "3d",
       "1w",
       "1M"
     ],
     "stops": true,
     "key": {
       "fields": ["API Key", "API Secret"],
-      "paper": false
+      "paper": true
     },
     "look": "AT BE BG CN CU CY CZ DE DK EE ES FI FR GB GR HK HR HU IE IR IS IT KP LI LT LU LV MM MT NL NO PL PT RO RU SD SE SG SI SK SY US VE"
   },

@@ -39,7 +39,9 @@ When the last candles come in bigger pages than the past, or long ones in smalle
 
 An exchange whose past is asked for by the clock and leaves out every candle without a trade (Coinbase) has `pagesAreTime`. Without it the core takes an empty page for the end of all history, and there it may only be a quiet night. One without a stream of candles leaves `watchCandles` out, and the core makes them of the trades. The history has the last word on each of them.
 
-A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask`, and an exchange that lets no page read anything has it on the file. Where a page may only read another list of the markets (Coinbase), the second thing `markets` gets says whether one is asking.
+A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask` (or what a page should get in its place, when the rest is worth having without it), and an exchange that lets no page read anything has it on the file. Where a page may only read another list of the markets (Coinbase), the second thing `markets` gets says whether one is asking.
+
+A practice site that takes other questions than the real one (HTX) has them in `atPractice`. Whatever is not in there is as it is everywhere.
 
 Some rules are written nowhere, such as how long an order at Gate may wait. `orElse` on an `Ask` gets the words of the no and says what to ask in its place, or what to take for the answer. It is only for a no: what may have been done is never asked twice. And where an exchange tells nothing from before some day, `candles` is null for such a page.
 
@@ -70,24 +72,24 @@ sockets: {
 
 How exchanges differ, and what you write for it:
 
-| The exchange                                        | You write                                                                |
-| --------------------------------------------------- | ------------------------------------------------------------------------ |
-| hands out an address and a token first (KuCoin)     | `url` answers with an `Ask`                                              |
-| hands out one that runs out (Binance futures)       | the same, with `againEveryMs` in what it reads                           |
-| gives a new one each time you ask (MEXC)            | `keep` next to it, the request to go on with the one there is            |
-| wants you to wait for a hello                       | `waits: true`, and `read` answers `'ready'`                              |
-| pings you, and hangs up without an answer (HTX)     | `line.answer(...)` in `read`, and `silenceMs`                            |
-| takes only so many topics per connection (MEXC: 30) | `room`                                                                   |
-| takes only so many messages a second (Binance)      | `pace`, and `perFrame` if topics share one                               |
-| speaks in channel numbers (Bitfinex)                | `line.notes`, a map that lives as long as the connection                 |
-| packs its frames                                    | `inflate` or `unpackText` from `src/core/inflate.ts`                     |
-| sends Protocol Buffers and not JSON (MEXC)          | `Packed` from `src/core/protobuf.ts`, which reads a field by its number  |
-| refuses a topic                                     | `{ on, refused: 'its own words' }`                                       |
-| hangs up for maintenance and says so (OKX)          | `{ lost: 'its own words' }`                                              |
-| counts its messages, and one is missing (Coinbase)  | `{ lost: ... }` too, with the last number in `line.notes`                |
-| wants a signature before anything else (OKX)        | `signIn`, then `'ready'`, or `{ denied: 'why not' }`                     |
-| wants a token in every message (Kraken)             | `token` next to `url`. `join`, `leave` and `frame` get it in their badge |
-| takes one topic of a kind for each pair (Kraken)    | a socket by itself for each, with the same address                       |
+| The exchange                                        | You write                                                                                       |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| hands out an address and a token first (KuCoin)     | `url` answers with an `Ask`                                                                     |
+| hands out one that runs out (Binance futures)       | the same, with `againEveryMs` in what it reads                                                  |
+| gives a new one each time you ask (MEXC)            | `keep` next to it, the request to go on with the one there is                                   |
+| wants you to wait for a hello                       | `waits: true`, and `read` answers `'ready'`                                                     |
+| pings you, and hangs up without an answer (HTX)     | `line.answer(...)` in `read`, and `silenceMs`                                                   |
+| takes only so many topics per connection (MEXC: 30) | `room`                                                                                          |
+| takes only so many messages a second (Binance)      | `pace`, and `perFrame` if topics share one                                                      |
+| speaks in channel numbers (Bitfinex)                | `line.notes`, a map that lives as long as the connection                                        |
+| packs its frames                                    | `inflate` or `unpackText` from `src/core/inflate.ts`. A gzip file is unpacked before you see it |
+| sends Protocol Buffers and not JSON (MEXC)          | `Packed` from `src/core/protobuf.ts`, which reads a field by its number                         |
+| refuses a topic                                     | `{ on, refused: 'its own words' }`                                                              |
+| hangs up for maintenance and says so (OKX)          | `{ lost: 'its own words' }`                                                                     |
+| counts its messages, and one is missing (Coinbase)  | `{ lost: ... }` too, with the last number in `line.notes`                                       |
+| wants a signature before anything else (OKX)        | `signIn`, then `'ready'`, or `{ denied: 'why not' }`                                            |
+| wants a token in every message (Kraken)             | `token` next to `url`. `join`, `leave` and `frame` get it in their badge                        |
+| takes one topic of a kind for each pair (Kraken)    | a socket by itself for each, with the same address                                              |
 
 ## 4. Order books
 
@@ -137,6 +139,8 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | says that number in a list of its own (Bitget)                  | `became` as well. An answer without a `state` is only the number, and the core looks it up  |
 | tells of an order only with something else next to it (Bitget)  | an `Asks` in place of an `Ask` in `order`                                                   |
 | has two kinds of account under one kind of key (KuCoin, Gate)   | `otherKind`: how to tell, and a second account file for it                                  |
+| wants the number of the account in its requests (HTX)           | `about`. What it reads is in `key` from then on                                             |
+| tells of a trade first and of its fee later (HTX)               | the fill twice under one `id`, the first time with `fee: null`                              |
 | tells of past orders one market at a time (Binance)             | `pastOrdersOf` and not `pastOrders`                                                         |
 | takes several requests to change the leverage                   | all of them in `setLeverage`, in order                                                      |
 | takes an order over its connection (Kraken Futures)             | a `Say` in place of an `Ask`, in `place`, `cancel` and `setLeverage`                        |
@@ -147,6 +151,7 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | calls a market by another name in its answers (Kraken)          | `marketNames`                                                                               |
 | says a fee without its currency (Kraken)                        | `quoteFee`, when it is in what the pair is priced in                                        |
 | forgets orders that ended without a trade (Kraken Futures)      | `forgets`, or `'waiting'` when it is only stops that never went off                         |
+| forgets orders some time after they ended (HTX)                 | `forgets: 'later'`                                                                          |
 | isolates every position whose leverage was set (Kraken Futures) | `leverageIsolates`                                                                          |
 | sends its open orders again and again                           | `streamsOpenOrders`. Without it the core asks for them                                      |
 | is several companies, and a key belongs to one (OKX)            | `where.region` in `sign`, and in the address of sockets                                     |

@@ -188,7 +188,7 @@ export async function planBuys(
 ): Promise<string | undefined> {
   // The ticket asks this before it starts one.
   const { metadata } = manifest
-  const triggerOrders = metadata?.['triggerOrders'] === true
+  const triggerOrders = Boolean(metadata?.['triggerOrders'])
   const [issue] = checkWorkflowMarketCompat(workflow, {
     marketId: market,
     triggerOrders,

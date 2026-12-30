@@ -52,6 +52,10 @@ import {
   bitgetMarketConnectorManifest,
 } from '../exchange-connector/bitget'
 import {
+  htxConnector,
+  htxMarketConnectorManifest,
+} from '../exchange-connector/htx'
+import {
   mexcConnector,
   mexcMarketConnectorManifest,
 } from '../exchange-connector/mexc'
@@ -69,6 +73,7 @@ import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
 import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
 import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
+import { htxCcxtVenue } from '../ccxt-connector/venues/htx'
 import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
 import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
@@ -84,6 +89,7 @@ import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { KRAKEN_ACCOUNT, fakeKraken } from './fake-kraken'
 import { KUCOIN_ACCOUNT, fakeKucoin } from './fake-kucoin'
 import { BITGET_ACCOUNT, fakeBitget } from './fake-bitget'
+import { HTX_ACCOUNT, fakeHtx } from './fake-htx'
 import { MEXC_ACCOUNT, fakeMexc } from './fake-mexc'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import {
@@ -108,7 +114,7 @@ import type {
 const SRC = join(import.meta.dir, '..')
 
 /** A paper order goes nowhere here, and never to the real market. */
-export const NO_PAPER = new Set(['bitfinex', 'bitvavo', 'htx', 'upbit'])
+export const NO_PAPER = new Set(['bitfinex', 'bitvavo', 'upbit'])
 
 /** What each of them says to one. */
 export const NOWHERE_TO_PRACTISE = 'environment: switch this credential to live'
@@ -376,9 +382,18 @@ const tapBitget = (): TappedConnector =>
     BITGET_ACCOUNT,
   )
 
+const tapHtx = (): TappedConnector =>
+  tapOurs(
+    fakeHtx(),
+    htxCcxtVenue,
+    htxConnector,
+    htxMarketConnectorManifest,
+    HTX_ACCOUNT,
+  )
+
 /** Still there for one more release, and not what the app runs. */
 const REPLACED =
-  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget)(-futures)?\.ts$/
+  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -402,6 +417,7 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapGate(),
     tapMexc(),
     tapBitget(),
+    tapHtx(),
     tapHyperliquid(),
   ]
 }

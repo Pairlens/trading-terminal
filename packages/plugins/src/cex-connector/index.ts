@@ -52,8 +52,10 @@ export type CexManifestOptions = {
    * The connector places exchange-native trigger (TP/SL) orders when
    * OrderParams.trigger is set. Surfaces as MarketAdapterInfo.triggerOrders
    * in the terminal, which gates workflow stop-loss/take-profit routing.
+   * 'desktop' where the venue lets no web page place one: a browser build then
+   * offers none, as at a venue that has none.
    */
-  triggerOrders?: boolean
+  triggerOrders?: boolean | 'desktop'
   /**
    * Those trigger orders need a limit price, always or on a buy. Rides the
    * manifest so a workflow gives its exits one. `order-wire.test.ts` keeps it
@@ -146,7 +148,7 @@ export function createCexConnectorManifest(
       abbr: opts.abbr,
       logoUrl: opts.icon,
       ...(opts.headerImage ? { headerImage: opts.headerImage } : {}),
-      ...(opts.triggerOrders ? { triggerOrders: true } : {}),
+      ...(opts.triggerOrders ? { triggerOrders: opts.triggerOrders } : {}),
       ...(opts.triggerNeedsLimitPrice
         ? { triggerNeedsLimitPrice: opts.triggerNeedsLimitPrice }
         : {}),

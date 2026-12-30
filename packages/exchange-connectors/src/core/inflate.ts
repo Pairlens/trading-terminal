@@ -167,6 +167,26 @@ export function inflate(packed: Uint8Array, most = 32 << 20): Uint8Array {
 
 const text = new TextDecoder()
 
+export const isGzip = (bytes: Uint8Array): boolean =>
+  bytes[0] === 0x1f && bytes[1] === 0x8b
+
+/** What may stand between the head of a gzip file (RFC 1952) and its bytes. */
+const HAS_EXTRA = 4
+const HAS_NAME = 8
+const HAS_COMMENT = 16
+const HAS_CHECK = 2
+
+export function gunzip(file: Uint8Array): Uint8Array {
+  const flags = file[3]
+  let at = 10
+  if (flags & HAS_EXTRA) at += 2 + (file[at] | (file[at + 1] << 8))
+  for (const words of [HAS_NAME, HAS_COMMENT]) {
+    if (flags & words) at = file.indexOf(0, at) + 1
+  }
+  if (flags & HAS_CHECK) at += 2
+  return inflate(file.subarray(at))
+}
+
 /** Text that was packed and then written as base64, the way it travels in JSON. */
 export function unpackText(base64: string): string {
   const raw = atob(base64)

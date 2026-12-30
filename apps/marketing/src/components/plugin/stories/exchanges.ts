@@ -349,6 +349,8 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
     lead: 'It changed its name in September 2023, and your account came along. Everything you had on Huobi is here, with better charts on top.',
     pair: 'TRX-USDT',
     money: 'Nearly everything in USDT',
+    practice:
+      'HTX has Demo Trading with pretend money. Connect a demo key in the desktop app and practise the whole trade, from the first click to the fill.',
     quirk: {
       name: 'Your old key still counts',
       text: 'An API key made in the Huobi days is an HTX key. If it still works on the site, it works here.',
@@ -362,7 +364,7 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
       {
         question: 'Can I practise on HTX first?',
         answer:
-          'Not on HTX, it has no practice mode for spot. Practise on OKX, Binance or Bybit with pretend money, and come back when you are ready.',
+          'Yes, since November 2026. Switch to Demo Trading at HTX, make an API key there, and connect it as a paper account in the desktop app. It comes with pretend USDT, BTC and ETH.',
       },
       {
         question: 'Where can I trade on HTX?',
