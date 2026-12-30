@@ -12,7 +12,6 @@
  * for every country, so the two cannot drift apart.
  */
 import { isEuropean } from '@pairlens/fast-exchange-connectors/core/europe'
-import { isMexcBlocked } from './ccxt-connector/venues/mexc-regions'
 import { okxHost } from './ccxt-connector/venues/okx-regions'
 import { resolveUpbitHost } from './ccxt-connector/venues/upbit-regions'
 import { whyNot } from './venue-countries'
@@ -51,8 +50,6 @@ const isTurnedAway = (market: string, code: string): boolean => {
     case 'kucoin':
     case 'kucoin-futures':
       return code === 'US'
-    case 'mexc':
-      return isMexcBlocked(code)
     default:
       return false
   }

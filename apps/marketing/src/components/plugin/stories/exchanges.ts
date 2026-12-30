@@ -319,6 +319,8 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
     lead: 'Often here first, long before the big names. Chart it, see how much is really on offer, and trade it from your own MEXC account.',
     pair: 'SUI-USDT',
     money: 'USDT, and some USDC',
+    practice:
+      'Switch to paper and MEXC checks every order without carrying it out. You find out if the key, the size and the price are right, and nothing is bought.',
     quirk: {
       name: 'Watch the depth, not the tape',
       text: 'MEXC shares its prices and its whole order book, and that is what you get. The list of single trades stays empty for MEXC, so the depth chart takes its place.',
@@ -327,7 +329,7 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
       {
         question: 'Which countries can use MEXC in Pairlens?',
         answer:
-          'Those where MEXC does business. That leaves out the United States, the United Kingdom, Canada, Japan and Singapore, and the European Economic Area, where it has no licence. Pairlens tells you when yours is one of them.',
+          'To look at its prices, all of them. To trade, those where MEXC does business. That leaves out the United States, the United Kingdom, Canada, Japan and Singapore, and the European Economic Area, where it has no licence. Pairlens tells you when yours is one of them.',
       },
       {
         question: 'Can I set a stop-loss on MEXC?',

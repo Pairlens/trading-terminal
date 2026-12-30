@@ -34,12 +34,12 @@ import { topOfBookState, wantsFallbackBook } from '@/lib/venue-top-of-book'
  * Top of book is the one field a ticker channel cannot be trusted for. Two of
  * the venues that published none were connector bugs and are fixed where they
  * belong (HTX was on ccxt's `market.<id>.detail`, Binance's batched ticker on
- * `miniTicker`; both venue specs now name the channel that quotes). Three are
- * the venue's own design and no channel choice fixes them: ByBit and Upbit
- * send 24h statistics with no quote in them, and MEXC's `miniTicker` is
- * statistics by construction because its book rides a second channel.
+ * `miniTicker`; both venue specs now name the channel that quotes). ByBit and
+ * MEXC quote on a second channel, which our own library listens to as well.
+ * Upbit is the one left whose own design it is: it sends 24h statistics with
+ * no quote in them, and no channel choice fixes that.
  *
- * A pane that ranks on bid/ask read those three as bookless venues, while the
+ * A pane that ranks on bid/ask read such a venue as bookless, while the
  * depth pane one column over streamed the same exchange's spread. `topOfBook`
  * closes that: a venue that keeps ticking WITHOUT quoting gets its own order
  * book opened, and level 0 fills the gap. Demand-driven and self-limiting — a

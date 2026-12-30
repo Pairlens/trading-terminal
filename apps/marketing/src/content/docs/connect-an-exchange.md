@@ -149,6 +149,10 @@ key read that too, or your balance stays empty here. A key without an IP address
 after 90 days. Gate EU and Gate US are exchanges of their own, with other pairs and other
 keys, and Pairlens does not connect to them.
 
+A MEXC key is made at mexc.com under **API Management**. Allow it to read the account and
+to trade spot, and leave withdrawals off. A key without an IP address runs out after 90
+days. MEXC works in the desktop app only.
+
 A ByBit account in the European Economic Area is with ByBit EU, so make the key at
 [bybit.eu](https://www.bybit.eu), with **API Transaction** as what it is for and
 **Spot Trading** among its permissions. A key without an IP address runs out there

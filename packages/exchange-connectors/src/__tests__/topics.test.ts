@@ -205,6 +205,65 @@ describe('a connection', () => {
     await until(() => states.at(-1) === 'live')
   })
 
+  describe('at an address that can go on (MEXC)', () => {
+    const begin = (againEveryMs: number) => {
+      const made = start({
+        url: () => ({
+          to: '/token',
+          method: 'POST',
+          read: ({ url }) => ({
+            url,
+            againEveryMs,
+            keep: { to: `/keep?${url}`, method: 'PUT', read: () => null },
+          }),
+        }),
+      })
+      made.net.answer('/token', { url: 'wss://one' }, { url: 'wss://two' })
+      const asked = (part: string) =>
+        made.net.asked.filter((url) => url.includes(part)).length
+      return { ...made, asked }
+    }
+    const urls = ({ sockets }: FakeNet) => sockets.map(({ url }) => url)
+    const gone = () => new Response('{"code":1}', { status: 400 })
+    const busy = () => new Response('', { status: 500 })
+
+    it('asks for more time, and stays when nobody answers', async () => {
+      const { net, watch, asked } = begin(20)
+      net.answer('/keep', {}, busy, {})
+      watch('A')
+      await until(() => asked('/keep?wss://one') >= 2)
+      await wait(5)
+      expect(urls(net)).toEqual(['wss://one'])
+      expect(net.socket.closed).toBe(false)
+      expect(asked('/token')).toBe(1)
+    })
+
+    it('goes to another one when this one is over', async () => {
+      const { net, watch, asked } = begin(20)
+      net.answer('/keep', gone)
+      watch('A')
+      await until(() => net.sockets.length > 1)
+      expect(urls(net)).toEqual(['wss://one', 'wss://two'])
+      expect(asked('/token')).toBe(2)
+    })
+
+    it('comes back to it after a break, when it had let us in', async () => {
+      const { net, watch, asked } = begin(60_000)
+      net.answer('/keep', {})
+      watch('A')
+      await until(() => net.sockets.length > 0 && net.socket.sent.length > 0)
+      net.socket.says({ on: 'ticker:AUSD', ticker: { last: 1 } })
+      net.socket.drops()
+      await until(() => net.sockets.length > 1)
+      expect(urls(net)).toEqual(['wss://one', 'wss://one'])
+      // It has not said a word this time, so it is not tried a third time.
+      net.socket.drops()
+      await until(() => net.sockets.length > 2, 5_000)
+      expect(urls(net).at(-1)).toBe('wss://two')
+      expect([asked('/token'), asked('/keep')]).toEqual([2, 1])
+    }, 10_000)
+  })
+
   it('answers a server that pings (HTX), and remembers what it was told (Bitfinex)', async () => {
     const { net, watch } = start({
       read: (frame, line) => {

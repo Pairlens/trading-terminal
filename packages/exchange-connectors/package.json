@@ -30,6 +30,7 @@
     "./kraken-futures": "./src/exchanges/kraken-futures.ts",
     "./kucoin": "./src/exchanges/kucoin.ts",
     "./kucoin-futures": "./src/exchanges/kucoin-futures.ts",
+    "./mexc": "./src/exchanges/mexc.ts",
     "./okx": "./src/exchanges/okx.ts",
     "./core/europe": "./src/core/europe.ts",
     "./core/session": "./src/core/session.ts",

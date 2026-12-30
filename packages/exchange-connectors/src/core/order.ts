@@ -190,6 +190,7 @@ export function readOrder(
   } else no('An order is a market or a limit order')
 
   if (trigger) {
+    if (file.noTriggers) no(`${name} takes no stop or target`)
     if (trigger.kind !== 'stop' && trigger.kind !== 'target') {
       no('A trigger is a stop or a target')
     }

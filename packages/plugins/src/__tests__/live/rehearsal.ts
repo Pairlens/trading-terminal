@@ -16,8 +16,8 @@
  *
  * Paper is written into it. There is no switch for a real account.
  *
- * Kraken, KuCoin and Coinbase have no test network. On paper they look an order
- * over and throw it away, and `haveLookedOver` is what can be found out that
+ * Kraken, KuCoin, Coinbase and MEXC have no test network. On paper they look an
+ * order over and throw it away, and `haveLookedOver` is what can be found out that
  * way.
  */
 import type {

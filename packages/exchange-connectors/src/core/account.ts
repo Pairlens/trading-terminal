@@ -399,7 +399,7 @@ export function createAccount(deps: AccountDeps): Account {
       out.price = worstFromBook(
         await deps.book(market),
         out.side,
-        share,
+        typeof share === 'number' ? share : share(market),
         market,
       )
     }

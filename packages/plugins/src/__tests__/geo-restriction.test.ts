@@ -10,8 +10,6 @@ import {
 import {
   bybitMarketConnectorManifest,
   createBybitMarketConnectorPlugin,
-  createMexcMarketConnectorPlugin,
-  mexcMarketConnectorManifest,
 } from '../index'
 import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
 import type { GeoRestrictedError } from '@pairlens/market-engine/errors'
@@ -182,31 +180,5 @@ describe('ByBit proactive geo block', () => {
     expect(() =>
       bybitCcxtVenue.geoCheck?.('DE', 'market-data:candles'),
     ).not.toThrow()
-  })
-})
-
-describe('MEXC proactive geo block', () => {
-  const plugin = createMexcMarketConnectorPlugin(mexcMarketConnectorManifest)
-
-  it('throws GeoRestrictedError for a region MEXC does not serve', () => {
-    let thrown: unknown
-    try {
-      plugin.subscribe!(
-        {
-          capability: 'market-data:candles',
-          params: { pair: 'BTC-USDT', timeframe: '15m' },
-          context: { ...ctx('US'), market: 'mexc' },
-        },
-        () => {},
-      )
-    } catch (e) {
-      thrown = e
-    }
-    // MEXC blocks the US region; if its region map ever changes this asserts the
-    // block is still surfaced as a typed geo error rather than a generic one.
-    if (thrown !== undefined) {
-      expect(isGeoRestrictedError(thrown)).toBe(true)
-      expect((thrown as GeoRestrictedError).exchange).toBe('MEXC')
-    }
   })
 })

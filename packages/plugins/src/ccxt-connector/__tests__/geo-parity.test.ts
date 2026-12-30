@@ -57,7 +57,11 @@ import { htxCcxtVenue } from '../venues/htx'
 import { krakenCcxtVenue } from '../venues/kraken'
 import { kucoinCcxtVenue } from '../venues/kucoin'
 import { KUCOIN_US_ERROR } from '../venues/kucoin-regions'
-import { mexcCcxtVenue } from '../venues/mexc'
+import {
+  createMexcMarketConnectorPlugin,
+  mexcCcxtVenue,
+  mexcMarketConnectorManifest,
+} from '../venues/mexc'
 import { okxCcxtVenue } from '../venues/okx'
 import { upbitCcxtVenue } from '../venues/upbit'
 import {
@@ -69,9 +73,7 @@ import { okxFuturesCcxtVenue } from '../../ccxt-futures-connector/venues/okx-fut
 import {
   bybitMarketConnectorManifest,
   createBybitMarketConnectorPlugin,
-  createMexcMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
-  mexcMarketConnectorManifest,
   okxMarketConnectorManifest,
 } from '../../index'
 import { statedOrder } from '../../test-utils/order'

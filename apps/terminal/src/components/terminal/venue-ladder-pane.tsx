@@ -15,9 +15,9 @@
  * already quotes venues costs nothing at all.
  *
  * It is the one consumer that asks for `topOfBook`, because it is the one that
- * RANKS on bid and ask. ByBit, MEXC and Upbit quote no book on their ticker
- * channel at all, so without it those three sat blank here while the header
- * two panes over showed the very same venue's spread off the depth stream.
+ * RANKS on bid and ask. Upbit quotes no book on its ticker channel at all, so
+ * without it that one sat blank here while the header two panes over showed
+ * the very same venue's spread off the depth stream.
  * The option opens a book only for a venue proven to tick without quoting
  * one, which for the charted venue is a stream the terminal already holds.
  *

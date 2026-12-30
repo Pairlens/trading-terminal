@@ -1,0 +1,21 @@
+{
+  "joined": {
+    "id": 0,
+    "code": 0,
+    "msg": "spot@public.aggre.depth.v3.api.pb@100ms@ZENUSDT,spot@public.limit.depth.v3.api.pb@ZENUSDT@20"
+  },
+  "some": {
+    "id": 0,
+    "code": 0,
+    "msg": "Subscribed successful! [spot@public.kline.v3.api.pb@BTCUSDT@Min1,spot@public.miniTicker.v3.api.pb@BTCUSDT@24H,spot@public.aggre.bookTicker.v3.api.pb@100ms@BTCUSDT]. Not Subscribed successfully! [spot@public.miniTicker.v3.api.pb@NOPEUSDT@24H].  Reason： Blocked! "
+  },
+  "none": {
+    "id": 0,
+    "code": 0,
+    "msg": "Not Subscribed successfully! [spot@public.limit.depth.v3.api.pb@DASHUSDT@20,spot@public.aggre.depth.v3.api.pb@100ms@DASHUSDT].  Reason： Blocked! "
+  },
+  "pong": { "id": 0, "code": 0, "msg": "PONG" },
+  "day": "CixzcG90QHB1YmxpYy5taW5pVGlja2VyLnYzLmFwaS5wYkBCVENVU0RUQDI0SBoHQlRDVVNEVDDNyYmnrDSqE3wKB0JUQ1VTRFQSCDQ4MjUzLjQ4GgctMC4wMDA1IgctMC4wMTIzKgg0OTI5NC44MjIINDc3NDMuNjU6DDE3Nzc0NzI0MS4yM0INMzY3NS4xMzcwNTE2M0oHLTAuMDAwNVIHLTAuMDEyM1oINDkyOTQuODJiCDQ3NzQzLjY1",
+  "best": "CjRzcG90QHB1YmxpYy5hZ2dyZS5ib29rVGlja2VyLnYzLmFwaS5wYkAxMDBtc0BCVENVU0RUGgdCVENVU0RUMP3LiaesNNoTQgoINDgyNDkuMjMSCzE2LjA5MDk5ODg5Ggg0ODI0OS4yNCILMTIuNDU2MzM4NDgqCzkwNjA1MTY2NjM4MOPLiaesNA==",
+  "candle": "CihzcG90QHB1YmxpYy5rbGluZS52My5hcGkucGJAQlRDVVNEVEBNaW4xGgdCVENVU0RUIiAyZmI5NDIxNTRlZjQ0YTRhYjJlZjk4YzhhZmI2YTRhNyinxImnrDSiE00KBE1pbjEQuObR2QYaCDQ4MjQwLjI5Igg0ODI1My40OCoFNDgyNjEyCDQ4MjQwLjI4OgowLjQ3NzM4ODI5QggyMzAzNS41Nkj05tHZBg=="
+}

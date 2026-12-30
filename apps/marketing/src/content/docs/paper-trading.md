@@ -34,8 +34,8 @@ they simulate different amounts of reality.
 
 When you connect an exchange, you choose **Paper** or **Live**. **Paper**
 points at that exchange's own practice environment, using demo keys you generate
-on the venue's own site. Coinbase, Kraken and KuCoin work differently, and they
-are [further down](#exchanges-that-only-look-orders-over).
+on the venue's own site. Coinbase, Kraken, KuCoin and MEXC work differently, and
+they are [further down](#exchanges-that-only-look-orders-over).
 
 This is the most faithful rehearsal available, because it is barely a
 simulation. Orders are really submitted, the exchange really matches them, and
@@ -53,7 +53,7 @@ at gate.com and choose **Testnet** as its account. For Hyperliquid,
 
 Not every venue offers one. On-chain wallets and Polymarket are live only,
 because the contracts being signed against are the real ones. Bitfinex, Bitvavo,
-HTX, MEXC and Upbit have no practice environment either. Asking for a paper
+HTX and Upbit have no practice environment either. Asking for a paper
 credential there is refused with a message rather than quietly sent to
 production. An exchange that is
 [closed where you live](/docs/connect-an-exchange#closed-where-you-live) takes no
@@ -61,9 +61,9 @@ practice account from you either.
 
 ### Exchanges that only look orders over
 
-Coinbase, Kraken and KuCoin have no practice site you can trade on. Kraken's demo for
+Coinbase, Kraken, KuCoin and MEXC have no practice site you can trade on. Kraken's demo for
 futures closed in July 2026, and Coinbase's sandbox answers with made-up orders. What all
-three have is a check: they read an order, say whether they would take it, and then do
+four have is a check: they read an order, say whether they would take it, and then do
 nothing with it. A paper account there uses that, for coins and for futures.
 
 So you connect it with the same kind of key as a live account. The exchange tells you
@@ -71,7 +71,7 @@ when the key, the pair, the size or the price is wrong, or when you do not have 
 money. What you do not get is a fill: no order shows up in your list and no position
 opens. The balance you see is your real one, and nothing touches it.
 
-KuCoin checks less than the other two. It looks at no stop loss and no take profit on coins,
+KuCoin checks less than the others. It looks at no stop loss and no take profit on coins,
 and at nothing at all for a unified account. A paper order it cannot check is refused
 with a message that says so.
 

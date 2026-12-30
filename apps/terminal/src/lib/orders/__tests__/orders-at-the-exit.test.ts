@@ -535,7 +535,11 @@ const REFUSALS: Record<string, Record<string, string>> = {
   gate: NO_MONEY_ON_SALE,
   htx: NO_MONEY_SELL,
   kraken: NO_MONEY_ON_SALE,
-  mexc: NO_STOP,
+  mexc: {
+    ...NO_STOP,
+    ...NO_MONEY_ON_SALE,
+    ...refuses('takes no stop or target', STOP),
+  },
   upbit: { ...NO_MONEY_SELL, ...NO_STOP },
   ...Object.fromEntries(PERPS.map(({ market }) => [market, NO_BOTS])),
 }

@@ -14,6 +14,7 @@ import { gateConnector } from '../gate'
 import { hyperliquidConnector } from '../hyperliquid'
 import { krakenConnector, krakenFuturesConnector } from '../kraken'
 import { kucoinConnector, kucoinFuturesConnector } from '../kucoin'
+import { mexcConnector } from '../mexc'
 import { okxConnector, okxFuturesConnector } from '../okx'
 
 const DESKTOP = '../../../../../apps/desktop/src-tauri/'
@@ -48,6 +49,7 @@ const CONNECTORS = [
   krakenFuturesConnector,
   kucoinConnector,
   kucoinFuturesConnector,
+  mexcConnector,
   okxConnector,
   okxFuturesConnector,
 ]

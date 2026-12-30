@@ -29,6 +29,10 @@ import {
   createGateMarketConnectorPlugin as createGateOnCcxt,
   gateMarketConnectorManifest as gateOnCcxt,
 } from '../../ccxt-connector/venues/gate'
+import {
+  createMexcMarketConnectorPlugin as createMexcOnCcxt,
+  mexcMarketConnectorManifest as mexcOnCcxt,
+} from '../../ccxt-connector/venues/mexc'
 import { createCcxtFuturesConnectorPlugin } from '../../ccxt-futures-connector'
 import {
   binanceFuturesCcxtVenue,
@@ -83,6 +87,10 @@ import {
   gateMarketConnectorManifest,
 } from '../../exchange-connector/gate'
 import {
+  createMexcMarketConnectorPlugin,
+  mexcMarketConnectorManifest,
+} from '../../exchange-connector/mexc'
+import {
   createKrakenFuturesMarketConnectorPlugin,
   createKrakenMarketConnectorPlugin,
   krakenFuturesMarketConnectorManifest,
@@ -128,6 +136,8 @@ type Moved = {
   pair: string
   ours: () => PluginInstance
   ccxt: () => PluginInstance
+  /** It has none that are worth showing, so neither connector does. */
+  noTape?: true
   /**
    * ccxt hears the same market on another connection, which has other numbers
    * for the trades and brings the changes of a book in other parcels. So a book
@@ -295,6 +305,14 @@ const MOVED: Array<Moved> = [
     // hundred ten times. By Gate's own numbers 6 of 84 were not the same book.
     twiceInOneMs: 20,
   },
+  {
+    name: 'mexc',
+    pair: 'BTC-USDT',
+    ours: () =>
+      createMexcMarketConnectorPlugin(mexcMarketConnectorManifest, FRESH),
+    ccxt: () => createMexcOnCcxt(mexcOnCcxt),
+    noTape: true,
+  },
 ]
 
 /** What a computer adds behind the ninth digit is not a difference. */
@@ -321,6 +339,7 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
       feed,
       contractsPerCoin,
       twiceInOneMs,
+      noTape,
       levels = 20,
     } = moved
     if (!ASKED.has(name)) continue
@@ -384,14 +403,18 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
               const text = bookText(book, levels)
               books.set(feed ? text : book.ts, text)
             }),
-            plugin.subscribe!(about('market-data:trades', '1m'), (said) => {
-              for (const trade of (said as TradesUpdate).trades) {
-                const { id, ts, side, price, size } = trade
-                const text = [ts, side, digits(price), digits(size)].join(' ')
-                trades.set(feed ? text : String(id), text)
-              }
-            }),
           ]
+          if (!noTape) {
+            stops.push(
+              plugin.subscribe!(about('market-data:trades', '1m'), (said) => {
+                for (const trade of (said as TradesUpdate).trades) {
+                  const { id, ts, side, price, size } = trade
+                  const text = [ts, side, digits(price), digits(size)].join(' ')
+                  trades.set(feed ? text : String(id), text)
+                }
+              }),
+            )
+          }
           return { books, trades, stops }
         })
         await Bun.sleep(LISTEN_MS)

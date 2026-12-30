@@ -204,6 +204,12 @@ export type SocketAddress = {
    * back we go there.
    */
   againEveryMs?: number
+  /**
+   * What to ask then to go on with this one, for an exchange that would hand out
+   * a new one each time. When the connection broke it is asked too, before
+   * another address is.
+   */
+  keep?: Ask<unknown>
   /** Something that comes with it, for the frames that have to show it. */
   token?: string
 }
@@ -433,12 +439,14 @@ export type AccountFile = {
    * trigger, as a fraction. With `for` that is only so of some of them.
    */
   worstPrice?: {
-    market: number
+    market: number | ((market: Market) => number)
     trigger: number
     for?: (order: OrderShape) => boolean
   }
   /** It takes a size in money, for an order like this one. */
   takesMoney?: (order: OrderShape) => boolean
+  /** It takes nothing that waits for a trigger. */
+  noTriggers?: true
   /** A stop or a target may only close something there, never open. */
   triggersClose?: true
   /**
@@ -646,7 +654,12 @@ export type ExchangeFile = {
   dayInCoins?: true
 
   trades?: (market: Market) => Ask<Array<Trade>>
-  watchTrades: (market: Market) => Stream<Array<Trade>>
+  /**
+   * Left out, and `trades` too, where the side an exchange gives them means
+   * nothing: a list of trades in the wrong colours is worse than none. Then
+   * `watchCandles` has to be there.
+   */
+  watchTrades?: (market: Market) => Stream<Array<Trade>>
 
   book: (market: Market) => Ask<BookNews>
   watchBook: (market: Market) => BookStream
