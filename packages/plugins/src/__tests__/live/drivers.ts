@@ -326,7 +326,11 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
     coinbaseMarketConnectorManifest,
     { pair: 'BTC-USD' },
   ),
-  driver('gate', createGateMarketConnectorPlugin, gateMarketConnectorManifest),
+  driver(
+    'gate',
+    (manifest) => createGateMarketConnectorPlugin(manifest, FRESH),
+    gateMarketConnectorManifest,
+  ),
   driver('htx', createHtxMarketConnectorPlugin, htxMarketConnectorManifest),
   // Upbit stays on the default host and pair on purpose. Its forming bar
   // reads IDLE most nights, and no other choice fixes that: every Upbit

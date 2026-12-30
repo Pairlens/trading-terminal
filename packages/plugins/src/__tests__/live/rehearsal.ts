@@ -16,8 +16,9 @@
  *
  * Paper is written into it. There is no switch for a real account.
  *
- * Kraken and KuCoin have no test network. On paper they look an order over and
- * throw it away, and `haveLookedOver` is what can be found out that way.
+ * Kraken, KuCoin and Coinbase have no test network. On paper they look an order
+ * over and throw it away, and `haveLookedOver` is what can be found out that
+ * way.
  */
 import type {
   Candle,

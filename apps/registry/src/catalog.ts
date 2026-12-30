@@ -255,7 +255,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via Gate.io exchange',
     longDescription:
-      'Stream live candles, order books, and ticker data from Gate.io. Place and manage spot orders with full trading support. Paper trading supported via Gate.io testnet.',
+      'Stream live candles, order books, and ticker data from Gate.io. Place and manage spot orders with full trading support. Paper orders go to the test network of Gate.io, with a key made for it.',
     bundled: true,
   },
   {

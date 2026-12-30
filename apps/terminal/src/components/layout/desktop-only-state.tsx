@@ -3,11 +3,11 @@
 /**
  * Shown when the selected venue cannot be reached from a browser build.
  *
- * Gate, KuCoin and MEXC serve their public REST without an
+ * KuCoin, MEXC and Bitfinex serve their public REST without an
  * `Access-Control-Allow-Origin` header and stream no candle history, so a
- * browser tab has no way in. Desktop fetches from Rust
- * and is unaffected, which is why this is a platform statement and not a
- * "no data for this pair" one (that is `PaneDataUnavailable`).
+ * browser tab has no way in. Desktop fetches from Rust and is unaffected, which
+ * is why this is a platform statement and not a "no data for this pair" one
+ * (that is `PaneDataUnavailable`).
  *
  * It replaces the WHOLE workspace rather than sitting in the chart alone: the
  * chart is not the only pane bound to the venue, and the others have no

@@ -80,8 +80,7 @@ export function isDevProxyAvailable(): boolean {
  * no workaround available to the client: WebSockets are exempt from CORS, but
  * REST is not, and several exchange hosts send no `Access-Control-Allow-Origin`
  * at all (measured 2026-08: eea.okx.com, us.okx.com, api.coinbase.com,
- * api.kucoin.com, api.kucoin.eu, api.gateio.ws, api-pub.bitfinex.com,
- * api.mexc.com). Calls to those hosts are blocked outright, which killed the
+ * api.kucoin.com, api.kucoin.eu, api-pub.bitfinex.com, api.mexc.com). Calls to those hosts are blocked outright, which killed the
  * REST candle backfill while the CORS-exempt WS feeds kept streaming — a chart
  * stuck on "Switching to OKX…" that resolved to a single live candle.
  *
@@ -91,8 +90,10 @@ export function isDevProxyAvailable(): boolean {
  *    matching engine behind separate legal entities).
  *  - Coinbase's prices come from Coinbase Exchange, which answers web pages,
  *    and its accounts only from the desktop app.
- *  - Bitfinex, Gate, KuCoin and MEXC have no public host that a page may read,
- *    so they declare themselves desktop-only here.
+ *  - Gate sent no such header until 2026-12, and does now for its prices. A key
+ *    is not let through, so its accounts are for the desktop app as well.
+ *  - Bitfinex, KuCoin and MEXC have no public host that a page may read, so
+ *    they declare themselves desktop-only here.
  *
  * There is deliberately no same-origin proxy in production: it would put
  * Pairlens in the middle of the market-data path, which the product's

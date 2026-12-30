@@ -52,10 +52,10 @@ export function isGeoRestrictedError(e: unknown): e is GeoRestrictedError {
  *
  * A browser tab can only make REST calls to hosts that send
  * `Access-Control-Allow-Origin`, and some exchanges send none: api.kucoin.com,
- * api.gateio.ws, api.mexc.com and api-pub.bitfinex.com. WebSockets are exempt
- * from CORS, but their sockets carry no history to start a chart with. Where an
- * exchange has another address with the same prices we use that instead (OKX's
- * global host, Coinbase Exchange).
+ * api.mexc.com and api-pub.bitfinex.com. WebSockets are exempt from CORS, but
+ * their sockets carry no history to start a chart with. Where an exchange has
+ * another address with the same prices we use that instead (OKX's global host,
+ * Coinbase Exchange).
  *
  * Rather than let that surface as a chart that hangs and then shows one candle,
  * connectors declare it up front and the terminal offers the desktop app, which
