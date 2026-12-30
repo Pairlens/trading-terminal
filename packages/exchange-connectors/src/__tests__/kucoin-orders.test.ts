@@ -1246,7 +1246,7 @@ describe('a unified account', () => {
     expect(states.at(-1)).toBe('live')
     const word = (more: object) => ({
       T: 'orderAll.UNIFIED',
-      P: 1_776_153_224_036_666_053,
+      P: 1_776_153_224_036_666_000,
       d: {
         tT: 'SPOT',
         oi: '9',
@@ -1268,8 +1268,8 @@ describe('a unified account', () => {
         tP: '45000',
         toi: '',
         rO: false,
-        O: 1_776_153_224_034_091_350,
-        U: 1_776_153_224_036_325_316,
+        O: 1_776_153_224_034_091_000,
+        U: 1_776_153_224_036_325_000,
         ...more,
       },
     })

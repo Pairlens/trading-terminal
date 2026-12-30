@@ -37,7 +37,7 @@ const money = (to: string) => () => ({
 
 function start(
   more: Partial<AccountFile> = {},
-  { paper = false, other = {} as Partial<AccountFile> } = {},
+  { paper = false, other = {} } = {},
 ) {
   const net = new FakeNet().answer('/markets', [A])
   const exchange = createExchange(

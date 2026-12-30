@@ -192,6 +192,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
           'You chose it when you made the key. It is not your login password and not your trading password. If it is lost, delete the key on KuCoin and make a new one.',
       },
       {
+        question: 'Can I use KuCoin in Europe?',
+        answer:
+          'Yes, with an account at KuCoin EU. Make the key at kucoin.eu, because Pairlens sends your orders there. It has fewer pairs than the big one, and no futures.',
+      },
+      {
         question: 'Can I use KuCoin in the United States?',
         answer:
           'No. KuCoin does not serve the United States, so Pairlens does not open it there.',

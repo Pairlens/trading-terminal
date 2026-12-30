@@ -17,6 +17,7 @@
  * - Its European company has none of these. Prices are the same for everybody.
  */
 
+import { SPAN_MS } from '../format'
 import {
   kucoinFuturesAccount,
   kucoinFuturesAccountSocket,
@@ -44,7 +45,6 @@ import {
   topic,
   watchBook,
 } from './kucoin-shared'
-import { SPAN_MS } from '../format'
 import type { OlderCandle, OlderFrame } from './kucoin-shared'
 import type { ExchangeFile, News } from '../format'
 import type { Candle, Funding, Market, Ticker, Timeframe } from '../types'

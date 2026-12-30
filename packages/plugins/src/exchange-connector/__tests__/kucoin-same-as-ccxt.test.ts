@@ -262,11 +262,7 @@ describe('kucoin-futures', () => {
       ...order,
     } as const
     const sent = await ours('kucoin-futures', 'live', asked)
-    const key = await theirs(
-      'kucoin-futures',
-      asked as Partial<OrderParams> & { mode: Mode },
-      margin,
-    )
+    const key = await theirs('kucoin-futures', asked, margin)
     for (const message of sent) {
       expect(message).toMatchObject({
         host: 'api-futures.kucoin.com',

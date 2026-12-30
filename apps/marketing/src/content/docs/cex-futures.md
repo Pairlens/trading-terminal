@@ -104,12 +104,13 @@ Inverse futures and futures that end in weeks or months are not supported.
 | Connects with | Your Binance key  | Your ByBit key | Your OKX key      | An API wallet     | Your KuCoin key | Your Kraken key |
 | Settled in    | USDT              | USDT           | USDT or USD       | USDC              | USDT            | USD             |
 | Max leverage  | 125x              | 100x           | 100x              | 40x               | Per contract    | Per contract    |
-| Practice mode | Yes, demo trading | Yes, testnet   | Yes, demo trading | Yes, test network | No, live only   | Checks orders   |
+| Practice mode | Yes, demo trading | Yes, testnet   | Yes, demo trading | Yes, test network | Checks orders   | Checks orders   |
 
 Regional notes: Binance and ByBit do not serve US accounts, and OKX uses whichever
 regional entity your account was registered on. An account in the European Economic
 Area is with ByBit EU, which has coins and no futures. ByBit Futures shows you its
-prices there, and you can trade them on paper. KuCoin and Kraken futures need the
+prices there, and you can trade them on paper. KuCoin EU has no futures either, and
+KuCoin does not serve US accounts. KuCoin and Kraken futures need the
 [desktop app](/docs/desktop-app), because their APIs refuse connections from web
 pages. Binance shows its prices to a web page and lets none into an account, so its
 orders need the desktop app too, as do those of an OKX account from Europe, the US or
@@ -118,10 +119,9 @@ lets you close what is open, but Pairlens opens no position there: its terms rul
 that out. They rule out Ontario in Canada as well, which a country setting cannot
 tell, so that one is on you.
 
-KuCoin runs no futures practice environment, so a paper credential there is
-refused with a clear message rather than quietly sent to production. Kraken closed
-its own in July 2026. On paper it looks your order over and says whether it would take
-it, and [no position opens](/docs/paper-trading#kraken-looks-orders-over).
+Kraken and KuCoin have no practice site. On paper they look your order over and say
+whether they would take it, and
+[no position opens](/docs/paper-trading#kraken-and-kucoin-look-orders-over).
 
 ## Connecting
 
@@ -132,7 +132,7 @@ exchange's side, or the venue rejects the first request for positions. An OKX ke
 needs the futures ticked under **Markets**, or OKX refuses the first order.
 
 Hyperliquid has no API keys at all. It has [a section of its own](#hyperliquid), and
-so do [Kraken](#kraken) and [OKX in Europe](#okx-in-europe).
+so do [Kraken](#kraken), [KuCoin](#kucoin) and [OKX in Europe](#okx-in-europe).
 
 Either way the secret goes into your keychain and never to a Pairlens server.
 See [connect an exchange](/docs/connect-an-exchange).
@@ -192,6 +192,23 @@ futures on Kraken's own site.
 **Leverage makes the position isolated.** When you pick a leverage in the ticket,
 Kraken gives that contract margin of its own, and at worst you lose that part. When you
 leave the row alone, the contract stays the way you set it at Kraken.
+
+### KuCoin
+
+Your KuCoin key opens both halves here too, once it is allowed to trade futures. Make it
+at KuCoin under **API Management** with **General**, **Spot** and **Futures**, and leave
+the permissions for withdrawing and transferring off.
+
+KuCoin has two kinds of account, and Pairlens finds out by itself which one is yours.
+
+- A **classic account** keeps the money for futures apart from the money for coins. If
+  the ticket shows nothing to trade with, transfer some to futures on KuCoin's own site.
+  The money for coins has to be in the trading account, not in the funding one.
+- A **unified account** has one lot of money for everything. The Accounts page counts it
+  once.
+
+Whether a contract shares your money or has margin of its own is what you set at KuCoin,
+contract by contract, and every order goes by it.
 
 ### Hyperliquid
 
@@ -358,7 +375,8 @@ close is this to the chart", not as a level to plan against.
 
 The venues use cross margin, with two exceptions: a few contracts that Hyperliquid
 only offers isolated, and Kraken, where a contract
-[you pick a leverage for](#kraken) is isolated. Choosing it yourself is not possible yet.
+[you pick a leverage for](#kraken) is isolated. KuCoin goes by what you set there.
+Choosing it in Pairlens is not possible yet.
 
 ## Positions
 

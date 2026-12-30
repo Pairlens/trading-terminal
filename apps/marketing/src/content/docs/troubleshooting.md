@@ -18,13 +18,13 @@ not configured, or a socket went quiet. This page is ordered by symptom.
 wrong country sends requests to a host that will not answer for you. OKX sends
 US and Australian traffic to `us.okx.com` and EU traffic to `eea.okx.com`. ByBit
 sends the European Economic Area to `api.bybit.eu`, which only knows keys made at
-bybit.eu. And several venues refuse some regions entirely. Set it under
+bybit.eu, and KuCoin does the same with `api.kucoin.eu`. And several venues refuse some regions entirely. Set it under
 [Settings → Country](/docs/settings#country).
 
 **Some venues refuse some regions outright.** When one does, you get a typed
 refusal and a dialog that names the region and offers venues that will serve
-you, rather than a timeout with no explanation. ByBit refuses the US. Bitvavo is
-EU only. Polymarket and Hyperliquid serve market data everywhere, but an order from a
+you, rather than a timeout with no explanation. ByBit and KuCoin refuse the
+US. Bitvavo is EU only. Polymarket and Hyperliquid serve market data everywhere, but an order from a
 US country setting is refused. Others vary. This is the venue's rule, not ours, and no setting
 works around it.
 

@@ -16,6 +16,7 @@
  * - No web page may read what it answers.
  */
 
+import { SPAN_MS } from '../format'
 import { kucoinAccount, kucoinAccountSocket } from './kucoin-account'
 import { kucoinUnifiedSocket } from './kucoin-unified'
 import {
@@ -42,7 +43,6 @@ import {
   topic,
   watchBook,
 } from './kucoin-shared'
-import { SPAN_MS } from '../format'
 import type { KucoinPrice, OlderCandle, OlderFrame } from './kucoin-shared'
 import type { ExchangeFile, News } from '../format'
 import type { Market } from '../types'

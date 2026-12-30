@@ -1863,7 +1863,7 @@
   "kucoin-market-connector": {
     "name": "KuCoin Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/kucoin.ts",
+    "code": "packages/plugins/src/exchange-connector/kucoin.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2338,7 +2338,7 @@
   "kucoin-futures-market-connector": {
     "name": "KuCoin Futures Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-futures-connector/venues/kucoin-futures.ts",
+    "code": "packages/plugins/src/exchange-connector/kucoin.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2355,7 +2355,7 @@
     "leverage": 125,
     "key": {
       "fields": ["API Key", "API Secret", "Passphrase"],
-      "paper": false,
+      "paper": true,
       "of": "kucoin"
     },
     "refused": ["US"]

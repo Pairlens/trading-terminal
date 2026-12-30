@@ -114,6 +114,8 @@ export const FUTURES: Record<string, FuturesStory> = {
     lead: 'KuCoin has contracts on hundreds of coins the big exchanges skip. Pairlens ranks them by what they cost to hold, which on small coins is a lot.',
     pair: 'SOL-USDT-USDT',
     settled: 'USDT',
+    practice:
+      'Switch to paper and KuCoin checks every order without carrying it out. You find out if the key, the size and the price are right, and no position opens.',
     quirk: {
       name: 'Counted in contracts',
       text: 'One contract is a different amount for every coin: 0.001 BTC here, 1,000 of something else there. The ticket shows what your order is worth before it goes out.',
@@ -127,12 +129,12 @@ export const FUTURES: Record<string, FuturesStory> = {
       {
         question: 'Can I practise on KuCoin Futures?',
         answer:
-          'No, it has no practice mode. OKX, Binance, Bybit and Hyperliquid do, so learn there and come back.',
+          'Only that an order is right. KuCoin checks it and opens nothing, and it does that for its classic accounts. To see a position win or lose, practise on OKX, Binance, Bybit or Hyperliquid and come back.',
       },
       {
         question: 'Can I use KuCoin Futures in the United States?',
         answer:
-          'No. KuCoin does not serve the United States, so Pairlens does not open it there.',
+          'No. KuCoin does not serve the United States, so Pairlens does not open it there. KuCoin EU, the one for Europe, has no futures.',
       },
     ],
     near: [

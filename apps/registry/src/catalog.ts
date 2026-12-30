@@ -247,7 +247,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via KuCoin exchange',
     longDescription:
-      'Stream live candles, order books, and ticker data from KuCoin. Place and manage spot orders with full trading support. EU users are routed to kucoin.eu. Paper trading supported via KuCoin sandbox. Not available in the US.',
+      'Stream live candles, order books, and ticker data from KuCoin. Place and manage spot orders with full trading support. One key is for coins and futures. Accounts in Europe are with KuCoin EU. On paper KuCoin checks an order and does not carry it out. Not available in the US.',
     bundled: true,
   },
   {
