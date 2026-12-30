@@ -231,7 +231,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     tagline:
       'Market data and spot trading via Bitvavo, the EU exchange built around the euro',
     longDescription:
-      'Stream live candles, order books, and ticker data directly from Bitvavo, the Amsterdam-based, DNB-registered exchange with deep EUR liquidity. Place and manage spot orders with full trading support. Uses HMAC-SHA256 authentication. Not available in the US.',
+      'Stream live candles, order books, and ticker data directly from Bitvavo, the Amsterdam-based, DNB-registered exchange with deep EUR liquidity. Place and manage spot orders with full trading support, in a browser too. Accounts are for people in the European Economic Area.',
     bundled: true,
   },
   {

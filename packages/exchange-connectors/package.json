@@ -22,6 +22,7 @@
     "./binance": "./src/exchanges/binance.ts",
     "./binance-futures": "./src/exchanges/binance-futures.ts",
     "./bitget": "./src/exchanges/bitget.ts",
+    "./bitvavo": "./src/exchanges/bitvavo.ts",
     "./bybit": "./src/exchanges/bybit.ts",
     "./bybit-futures": "./src/exchanges/bybit-futures.ts",
     "./htx": "./src/exchanges/htx.ts",

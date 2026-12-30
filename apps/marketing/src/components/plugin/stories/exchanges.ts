@@ -440,9 +440,19 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
           'No, Bitvavo has no practice mode: every order is real. Practise somewhere with pretend money, like OKX, or start with a very small order.',
       },
       {
+        question: 'Does it work without the desktop app?',
+        answer:
+          'Yes. Charts, your balances and your orders all work in a browser, a stop loss too.',
+      },
+      {
+        question: 'What does my key need?',
+        answer:
+          'Two permissions: "View access" and "Trade digital assets". Leave withdrawals off. Bitvavo sends you an email when you make the key, and the key works once you have confirmed it there.',
+      },
+      {
         question: 'Who can use Bitvavo?',
         answer:
-          'People in most of the European Economic Area. Everywhere else Pairlens shows you its charts and takes no orders, except in the United States, where it does not open at all.',
+          'People in most of the European Economic Area. Everywhere else, the United States included, Pairlens shows you its charts and takes no orders.',
       },
     ],
     near: [

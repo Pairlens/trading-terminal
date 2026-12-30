@@ -42,6 +42,10 @@ import {
   upbitMarketConnectorManifest as upbitOnCcxt,
 } from '../../ccxt-connector/venues/upbit'
 import {
+  bitvavoMarketConnectorManifest as bitvavoOnCcxt,
+  createBitvavoMarketConnectorPlugin as createBitvavoOnCcxt,
+} from '../../ccxt-connector/venues/bitvavo'
+import {
   createCryptocomMarketConnectorPlugin as createCryptocomOnCcxt,
   cryptocomMarketConnectorManifest as cryptocomOnCcxt,
 } from '../../ccxt-connector/venues/cryptocom'
@@ -115,6 +119,10 @@ import {
   upbitMarketConnectorManifest,
 } from '../../exchange-connector/upbit'
 import {
+  bitvavoMarketConnectorManifest,
+  createBitvavoMarketConnectorPlugin,
+} from '../../exchange-connector/bitvavo'
+import {
   bitgetMarketConnectorManifest,
   createBitgetMarketConnectorPlugin,
 } from '../../exchange-connector/bitget'
@@ -183,6 +191,11 @@ type Moved = {
   tradesLate?: true
   /** It has none that are worth showing, so neither connector does. */
   noTape?: true
+  /**
+   * ccxt does not say when a book was. Both get the same changes in the same
+   * steps, so nearly every book of ours has to be one of ccxt's.
+   */
+  noTimes?: true
   /**
    * ccxt hears the same market on another connection, which has other numbers
    * for the trades and brings the changes of a book in other parcels. So a book
@@ -424,6 +437,14 @@ const MOVED: Array<Moved> = [
     levels: 15,
     tradesLate: true,
   },
+  {
+    name: 'bitvavo',
+    pair: 'BTC-EUR',
+    ours: () =>
+      createBitvavoMarketConnectorPlugin(bitvavoMarketConnectorManifest, FRESH),
+    ccxt: () => createBitvavoOnCcxt(bitvavoOnCcxt),
+    noTimes: true,
+  },
 ]
 
 /** What a computer adds behind the ninth digit is not a difference. */
@@ -453,6 +474,7 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
       noTape,
       booksStandStill,
       tradesLate,
+      noTimes,
       levels = 20,
     } = moved
     if (!ASKED.has(name)) continue
@@ -514,7 +536,7 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
             plugin.subscribe!(about('market-data:orderbook', '1m'), (said) => {
               const book = said as OrderbookUpdate
               const text = bookText(book, levels)
-              books.set(feed ? text : book.ts, text)
+              books.set(feed || noTimes ? text : book.ts, text)
             }),
           ]
           if (!noTape) {
@@ -554,7 +576,7 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
         const books = differ(mine.books, theirs.books)
         const trades = differ(mine.trades, theirs.trades)
         console.log(
-          `${name}: ${books.shared} books and ${trades.shared} trades through both`,
+          `${name}: ${books.shared} books and ${trades.shared} trades through both, of ${mine.books.size} and ${theirs.books.size} books`,
         )
         expect(
           booksStandStill ? mine.books.size : books.shared,
@@ -570,6 +592,12 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
             books.shared / all[feed],
             `${name}: how many of these books the other had`,
           ).toBeGreaterThan(feed === 'parcels' ? HALF : MOST)
+        }
+        if (noTimes) {
+          expect(
+            books.shared / mine.books.size,
+            `${name}: how many of our books ccxt had`,
+          ).toBeGreaterThan(MOST)
         }
         const mayDiffer = Math.floor((books.shared * (twiceInOneMs ?? 0)) / 100)
         expect(

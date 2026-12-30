@@ -316,7 +316,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'bitvavo',
-    createBitvavoMarketConnectorPlugin,
+    (manifest) => createBitvavoMarketConnectorPlugin(manifest, FRESH),
     bitvavoMarketConnectorManifest,
     { pair: 'BTC-EUR' },
   ),

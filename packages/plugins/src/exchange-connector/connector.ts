@@ -113,6 +113,11 @@ export function createConnectorPlugin(
     pastIsPerMarket: file.account?.pastOrdersOf !== undefined,
     exchange: (mode) => {
       if (mode === 'live') return exchange
+      if (file.rest({ region: null, paper: true }) === null) {
+        throw new Error(
+          `${name} has no paper trading environment: switch this credential to live or paper-trade on another venue`,
+        )
+      }
       testNetwork ??= createExchange(file, {
         network,
         kinds: [kind],

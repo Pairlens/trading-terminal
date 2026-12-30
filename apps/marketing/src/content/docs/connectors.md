@@ -110,13 +110,11 @@ A perpetual symbol carries a settle currency that a spot symbol does not have, a
 a perpetual order is sized in contracts rather than in the base asset. So the futures
 connectors have a manifest and a market table of their own.
 
-All six of them are on our own exchange library, with the spot connectors of OKX,
-Binance, ByBit, Kraken, KuCoin, Coinbase, Gate, MEXC, Bitget, HTX, Crypto.com, Bitfinex
-and Upbit:
+All six of them are on our own exchange library, with the fourteen spot connectors:
 [`packages/exchange-connectors`](https://github.com/Pairlens/trading-terminal/tree/main/packages/exchange-connectors),
 MIT licensed. One file there describes what the exchange says and how its orders are
 signed, and a shared core does the rest: connections, order books, budgets and what
-happens after a cut. The other connectors move to it one at a time.
+happens after a cut. The two prediction connectors move to it next.
 
 The two prediction connectors ride a separate runtime with the same shape.
 Event contracts have no base and quote asset, no spot symbol, and a price that

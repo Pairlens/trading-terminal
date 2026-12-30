@@ -1,0 +1,397 @@
+{
+  "markets": [
+    {
+      "market": "FUN-EUR",
+      "status": "trading",
+      "base": "FUN",
+      "quote": "EUR",
+      "pricePrecision": null,
+      "minOrderInBaseAsset": "621.16962",
+      "minOrderInQuoteAsset": "5.00",
+      "maxOrderInBaseAsset": "1242339245.51093",
+      "maxOrderInQuoteAsset": "10000000.00",
+      "quantityDecimals": 5,
+      "notionalDecimals": 2,
+      "tickSize": "0.0000001",
+      "maxOpenOrders": 100,
+      "feeCategory": "A",
+      "orderTypes": [
+        "market",
+        "limit",
+        "stopLoss",
+        "stopLossLimit",
+        "takeProfit",
+        "takeProfitLimit"
+      ]
+    },
+    {
+      "market": "PNUT-EUR",
+      "status": "halted",
+      "base": "PNUT",
+      "quote": "EUR",
+      "pricePrecision": null,
+      "minOrderInBaseAsset": "526.844116",
+      "minOrderInQuoteAsset": "5.00",
+      "maxOrderInBaseAsset": "105368823212.854936",
+      "maxOrderInQuoteAsset": "1000000000.00",
+      "quantityDecimals": 6,
+      "notionalDecimals": 2,
+      "tickSize": "0.0000010",
+      "maxOpenOrders": 100,
+      "feeCategory": "A",
+      "orderTypes": [
+        "market",
+        "limit",
+        "stopLoss",
+        "stopLossLimit",
+        "takeProfit",
+        "takeProfitLimit"
+      ]
+    },
+    {
+      "market": "BTC-EUR",
+      "status": "trading",
+      "base": "BTC",
+      "quote": "EUR",
+      "pricePrecision": null,
+      "minOrderInBaseAsset": "0.00011192",
+      "minOrderInQuoteAsset": "5.00",
+      "maxOrderInBaseAsset": "22383.02874217",
+      "maxOrderInQuoteAsset": "1000000000.00",
+      "quantityDecimals": 8,
+      "notionalDecimals": 2,
+      "tickSize": "1.00",
+      "maxOpenOrders": 400,
+      "feeCategory": "A",
+      "orderTypes": [
+        "market",
+        "limit",
+        "stopLoss",
+        "stopLossLimit",
+        "takeProfit",
+        "takeProfitLimit"
+      ]
+    },
+    {
+      "market": "PEPE-EUR",
+      "status": "trading",
+      "base": "PEPE",
+      "quote": "EUR",
+      "pricePrecision": null,
+      "minOrderInBaseAsset": "1383153",
+      "minOrderInQuoteAsset": "5.00",
+      "maxOrderInBaseAsset": "276630522170736",
+      "maxOrderInQuoteAsset": "1000000000.00",
+      "quantityDecimals": 0,
+      "notionalDecimals": 2,
+      "tickSize": "0.000000000100",
+      "maxOpenOrders": 100,
+      "feeCategory": "A",
+      "orderTypes": [
+        "market",
+        "limit",
+        "stopLoss",
+        "stopLossLimit",
+        "takeProfit",
+        "takeProfitLimit"
+      ]
+    },
+    {
+      "market": "ETH-EUR",
+      "status": "trading",
+      "base": "ETH",
+      "quote": "EUR",
+      "pricePrecision": null,
+      "minOrderInBaseAsset": "0.00347989",
+      "minOrderInQuoteAsset": "5.00",
+      "maxOrderInBaseAsset": "695978.70078138",
+      "maxOrderInQuoteAsset": "1000000000.00",
+      "quantityDecimals": 8,
+      "notionalDecimals": 2,
+      "tickSize": "0.010",
+      "maxOpenOrders": 100,
+      "feeCategory": "A",
+      "orderTypes": [
+        "market",
+        "limit",
+        "stopLoss",
+        "stopLossLimit",
+        "takeProfit",
+        "takeProfitLimit"
+      ]
+    },
+    {
+      "market": "BTC-USDC",
+      "status": "trading",
+      "base": "BTC",
+      "quote": "USDC",
+      "pricePrecision": null,
+      "minOrderInBaseAsset": "0.00010393",
+      "minOrderInQuoteAsset": "5.000000",
+      "maxOrderInBaseAsset": "20785.47509592",
+      "maxOrderInQuoteAsset": "1000000000.000000",
+      "quantityDecimals": 8,
+      "notionalDecimals": 6,
+      "tickSize": "1.00",
+      "maxOpenOrders": 100,
+      "feeCategory": "B",
+      "orderTypes": [
+        "market",
+        "limit",
+        "stopLoss",
+        "stopLossLimit",
+        "takeProfit",
+        "takeProfitLimit"
+      ]
+    }
+  ],
+  "tickers": [
+    {
+      "market": "BTC-EUR",
+      "startTimestamp": 1798531183455,
+      "timestamp": 1798617583455,
+      "open": "45457",
+      "openTimestamp": 1798531188857,
+      "high": "45955",
+      "low": "44861",
+      "last": "45699",
+      "closeTimestamp": 1798617564425,
+      "bid": "45718",
+      "bidSize": "0.21053052",
+      "ask": "45719",
+      "askSize": "0.46069356",
+      "volume": "902.46749951",
+      "volumeQuote": "40870878.49247125"
+    },
+    {
+      "market": "BTC-USDC",
+      "startTimestamp": 1798531182877,
+      "timestamp": 1798617582877,
+      "open": "4.846E+4",
+      "openTimestamp": 1798531200531,
+      "high": "48849",
+      "low": "47675",
+      "last": "48563",
+      "closeTimestamp": 1798617564479,
+      "bid": "48574",
+      "bidSize": "0.00090000",
+      "ask": "48586",
+      "askSize": "0.00102911",
+      "volume": "18.83201612",
+      "volumeQuote": "908866.73617123"
+    },
+    {
+      "market": "ETH-EUR",
+      "startTimestamp": 1798531181117,
+      "timestamp": 1798617581117,
+      "open": "1458.31",
+      "openTimestamp": 1798531185891,
+      "high": "1487.11",
+      "low": "1433.77",
+      "last": "1480.96",
+      "closeTimestamp": 1798617566266,
+      "bid": "1480.740",
+      "bidSize": "4.43412844",
+      "ask": "1480.750",
+      "askSize": "0.06750872",
+      "volume": "6899.61087137",
+      "volumeQuote": "10026522.6321450372"
+    },
+    {
+      "market": "FUN-EUR",
+      "startTimestamp": 1798531182877,
+      "timestamp": 1798617582877,
+      "open": "0.0078745",
+      "openTimestamp": 1798534777869,
+      "high": "0.0084809",
+      "low": "0.0077259",
+      "last": "0.0080338",
+      "closeTimestamp": 1798614923574,
+      "bid": "0.0080726",
+      "bidSize": "13502.42314",
+      "ask": "0.0080912",
+      "askSize": "47786.68360",
+      "volume": "16116504.85441",
+      "volumeQuote": "130313.761443735247"
+    },
+    {
+      "market": "PEPE-EUR",
+      "startTimestamp": 1798531185692,
+      "timestamp": 1798617585692,
+      "open": "0.0000035034",
+      "openTimestamp": 1798531270198,
+      "high": "0.0000036168",
+      "low": "0.0000034748",
+      "last": "0.0000036098",
+      "closeTimestamp": 1798617156289,
+      "bid": "0.000003604700",
+      "bidSize": "287935695",
+      "ask": "0.000003606900",
+      "askSize": "260836893",
+      "volume": "351596195683",
+      "volumeQuote": "1244978.8388541459"
+    },
+    {
+      "market": "PNUT-EUR",
+      "startTimestamp": 1798531181158,
+      "timestamp": 1798617581158,
+      "open": null,
+      "openTimestamp": null,
+      "high": null,
+      "low": null,
+      "last": "0.0064660",
+      "closeTimestamp": null,
+      "bid": "0.0064400",
+      "bidSize": "6310.559006",
+      "ask": "0.0064980",
+      "askSize": "20612.306760",
+      "volume": null,
+      "volumeQuote": null
+    }
+  ],
+  "ticker": {
+    "market": "BTC-EUR",
+    "startTimestamp": 1798531183455,
+    "timestamp": 1798617583455,
+    "open": "45457",
+    "openTimestamp": 1798531188857,
+    "high": "45955",
+    "low": "44861",
+    "last": "45699",
+    "closeTimestamp": 1798617564425,
+    "bid": "45718",
+    "bidSize": "0.21053052",
+    "ask": "45719",
+    "askSize": "0.46069356",
+    "volume": "902.46749951",
+    "volumeQuote": "40870878.49247125"
+  },
+  "candles": [
+    [1798614000000, "45761", "45808", "45586", "45699", "28.02447324"],
+    [1798610400000, "45778", "45955", "45653", "45766", "27.45174378"],
+    [1798606800000, "45106", "45891", "45106", "45768", "62.50234659"],
+    [1798603200000, "45071", "45243", "44872", "45076", "47.49124595"]
+  ],
+  "days": [
+    [1798588800000, "45204", "45955", "44872", "45717", "212.37007376"],
+    [1798502400000, "45893", "46161", "44861", "45201", "910.03008046"],
+    [1798416000000, "46038", "46198", "44616", "45889", "1458.08573009"],
+    [1798329600000, "46079", "47121", "45712", "46047", "869.70479328"],
+    [1798243200000, "46626", "46864", "45472", "46085", "618.68288609"],
+    [1798156800000, "45973", "47369", "45865", "46626", "1583.61556763"],
+    [1798070400000, "44056", "46643", "43914", "45968", "1997.51797772"],
+    [1797984000000, "44860", "44930", "43195", "44057", "1241.0916941"],
+    [1797897600000, "42024", "46311", "41763", "44825", "2244.96300072"],
+    [1797811200000, "43463", "43484", "41537", "42043", "1178.5328482"],
+    [1797724800000, "44108", "44466", "42828", "43446", "897.4828943"],
+    [1797638400000, "42837", "44490", "42813", "44109", "772.56618704"],
+    [1797552000000, "41725", "43291", "40927", "42845", "1745.37388845"],
+    [1797465600000, "41232", "43365", "41061", "41739", "1722.86428722"],
+    [1797379200000, "41127", "42062", "39822", "41220", "2025.06245067"],
+    [1797292800000, "42541", "42986", "40682", "41132", "2320.65066865"],
+    [1797206400000, "44119", "44515", "41931", "42550", "1056.79250793"],
+    [1797120000000, "44192", "45200", "44006", "44130", "655.2766423"],
+    [1797033600000, "43549", "44817", "43527", "44186", "792.65435213"],
+    [1796947200000, "43581", "44070", "42282", "43552", "1317.00084279"],
+    [1796860800000, "46316", "46317", "43372", "43562", "1614.9592384"],
+    [1796774400000, "43527", "46982", "43076", "46324", "2936.29761891"],
+    [1796688000000, "43607", "44445", "42488", "43538", "1902.86862028"],
+    [1796601600000, "42900", "45000", "42356", "43634", "2383.65839186"],
+    [1796515200000, "39893", "43881", "39769", "42923", "3269.95658967"],
+    [1796428800000, "42069", "42747", "37794", "39900", "6366.7973941"],
+    [1796342400000, "48807", "49555", "38500", "42063", "6148.44637461"],
+    [1796256000000, "54314", "54989", "46899", "48805", "9054.73222902"],
+    [1796169600000, "54935", "55860", "54171", "54313", "671.31447274"],
+    [1796083200000, "54713", "56263", "54359", "54927", "936.41480529"]
+  ],
+  "quiet": [
+    [
+      1798614900000,
+      "0.0080338",
+      "0.0080338",
+      "0.0080338",
+      "0.0080338",
+      "1244.74096"
+    ],
+    [
+      1798597680000,
+      "0.0080113",
+      "0.0080113",
+      "0.0080083",
+      "0.0080083",
+      "225890.21761"
+    ],
+    [
+      1798597620000,
+      "0.008016",
+      "0.008016",
+      "0.0080141",
+      "0.0080141",
+      "28088.04766"
+    ]
+  ],
+  "trades": [
+    {
+      "id": "00000000-0000-0431-0000-000003c68482",
+      "timestamp": 1798617564425,
+      "amount": "0.00421079",
+      "price": "45699",
+      "side": "buy"
+    },
+    {
+      "id": "00000000-0000-0431-0000-000003c68481",
+      "timestamp": 1798617561547,
+      "amount": "0.02188471",
+      "price": "45694",
+      "side": "buy"
+    },
+    {
+      "id": "00000000-0000-0431-0000-000003c68480",
+      "timestamp": 1798617558209,
+      "amount": "0.00103917",
+      "price": "45693",
+      "side": "sell"
+    },
+    {
+      "id": "00000000-0000-0431-0000-000003c6847f",
+      "timestamp": 1798617558209,
+      "amount": "0.10972588",
+      "price": "45693",
+      "side": "sell"
+    },
+    {
+      "id": "00000000-0000-0431-0000-000003c6847e",
+      "timestamp": 1798617558209,
+      "amount": "0.05460752",
+      "price": "45693",
+      "side": "sell"
+    }
+  ],
+  "book": {
+    "market": "BTC-EUR",
+    "nonce": 497631286,
+    "bids": [
+      ["45718", "0.29862564"],
+      ["45717", "0.11398106"],
+      ["45716", "0.08236901"],
+      ["45714", "0.23754481"],
+      ["45712", "0.01638555"]
+    ],
+    "asks": [
+      ["45719", "0.37612066"],
+      ["45721", "0.04240425"],
+      ["45722", "0.30324356"],
+      ["45723", "0.48398999"],
+      ["45724", "0.01618729"]
+    ],
+    "timestamp": 1798617586291289900
+  },
+  "unknown": {
+    "errorCode": 205,
+    "error": "market parameter is invalid."
+  },
+  "badBook": {
+    "errorCode": 205,
+    "error": "market parameter NOPE-EUR is invalid."
+  }
+}

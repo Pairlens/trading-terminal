@@ -59,7 +59,7 @@
     "./evm-dex-connector/lp-math": "./src/evm-dex-connector/lp-math.ts",
     "./all": "./src/index.ts",
     "./ccxt-connector": "./src/ccxt-connector/index.ts",
-    "./ccxt-connector/bitvavo": "./src/ccxt-connector/venues/bitvavo.ts",
+    "./exchange-connector/bitvavo": "./src/exchange-connector/bitvavo.ts",
     "./ccxt-futures-connector": "./src/ccxt-futures-connector/index.ts",
     "./ccxt-futures-connector/listings": "./src/ccxt-futures-connector/listings.ts",
     "./exchange-connector/hyperliquid": "./src/exchange-connector/hyperliquid.ts",

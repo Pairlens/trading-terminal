@@ -27,9 +27,8 @@ you can still sell, close and cancel what you have there. **Settings → Country
 lists every venue that is closed to you.
 [What decides it](/docs/connect-an-exchange#closed-where-you-live).
 
-**A few send no prices to some countries either.** ByBit and KuCoin do not in the US,
-and Bitvavo serves Europe only. Their charts say so and offer venues that will
-serve you.
+**A few send no prices to some countries either.** ByBit and KuCoin do not in the US.
+Their charts say so and offer venues that will serve you.
 
 **Six venues need the desktop app.** KuCoin, MEXC, Bitfinex, Kalshi, KuCoin
 Futures and Kraken Futures refuse connections coming from a web

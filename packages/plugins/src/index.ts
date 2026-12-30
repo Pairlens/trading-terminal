@@ -42,21 +42,12 @@ export {
   pairlensEquitiesManifest,
   createPairlensEquitiesPlugin,
 } from './pairlens-equities/index.ts'
-// Bitvavo is the last one on the CCXT bridge (packages/plugins/src/
-// ccxt-connector). Every exchange keeps its plugin id, its manifest and the three
-// names it exports when it moves, so a saved workspace and a provisioned
-// credential still resolve.
-export {
-  bitvavoMarketConnectorManifest,
-  createBitvavoMarketConnectorPlugin,
-  BITVAVO_ADAPTER_INFO,
-} from './ccxt-connector/venues/bitvavo.ts'
-// On our own exchange library (packages/exchange-connectors), which takes over
-// from ccxt one exchange at a time. What OKX, Binance, ByBit, Kraken, KuCoin,
-// Coinbase, Gate, MEXC, Bitget, HTX, Crypto.com, Bitfinex and Upbit were on ccxt
-// is still in ccxt-connector/venues and in ccxt-futures-connector/venues for
-// one more release, with its tests: to go back, export those here, under a higher
-// MARKETS_SCHEMA_VERSION.
+// Every exchange is on our own library (packages/exchange-connectors). Each kept
+// its plugin id, its manifest and the three names it exports when it left ccxt,
+// so a saved workspace and a provisioned credential still resolve. What they were
+// on ccxt is still in ccxt-connector/venues and in ccxt-futures-connector/venues
+// for one more release, with its tests: to go back, export those here, under a
+// higher MARKETS_SCHEMA_VERSION.
 export {
   okxMarketConnectorManifest,
   createOkxMarketConnectorPlugin,
@@ -137,6 +128,11 @@ export {
   createUpbitMarketConnectorPlugin,
   UPBIT_ADAPTER_INFO,
 } from './exchange-connector/upbit.ts'
+export {
+  bitvavoMarketConnectorManifest,
+  createBitvavoMarketConnectorPlugin,
+  BITVAVO_ADAPTER_INFO,
+} from './exchange-connector/bitvavo.ts'
 export {
   hyperliquidMarketConnectorManifest,
   createHyperliquidMarketConnectorPlugin,

@@ -113,7 +113,7 @@ pairlens pairs --market kraken --search SOL
 pairlens pairs --market kalshi --search bitcoin
 ```
 
-`--limit` defaults to `50`. Bitvavo has no such list.
+`--limit` defaults to `50`.
 
 ### ticker
 

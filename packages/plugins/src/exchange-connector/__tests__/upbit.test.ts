@@ -125,10 +125,9 @@ describe('in a web page', () => {
 
 describe('a stop or a target', () => {
   it('is not offered, and is refused before anything is sent', async () => {
-    const orders = upbitMarketConnectorManifest.capabilities.find(
-      ({ id }) => id === 'trading:orders',
+    expect(upbitMarketConnectorManifest.metadata).not.toHaveProperty(
+      'triggerOrders',
     )
-    expect(JSON.stringify(orders)).not.toContain('trigger')
     const { order, sent } = await start()
     const { success, error } = await order({
       side: 'sell',

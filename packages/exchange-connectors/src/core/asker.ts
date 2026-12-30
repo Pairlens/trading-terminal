@@ -28,13 +28,12 @@ export type Signer = (ask: Ask<unknown>) => Promise<Signature>
 export type Asker = <T>(ask: Ask<T>, sign?: Signer) => Promise<T>
 
 /** Several requests that make one answer. */
-export async function askAll<T>(
-  ask: Asker,
-  { asks, more, read }: Asks<T>,
+export async function askAll<T, TAsk>(
+  ask: (one: TAsk) => Promise<unknown>,
+  { asks, more, read }: Asks<T, TAsk>,
   unreadable: (cause: unknown) => ExchangeError,
 ): Promise<T> {
-  const all = (each: Asks<T>['asks']) =>
-    Promise.all(each.map((one) => ask(one)))
+  const all = (each: Array<TAsk>) => Promise.all(each.map((one) => ask(one)))
   const answers = await all(asks)
   if (more) answers.push(...(await all(more(answers))))
   try {
