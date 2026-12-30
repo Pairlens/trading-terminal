@@ -6,9 +6,12 @@
 import { describe, expect, test } from 'bun:test'
 import { EXCHANGES } from '../exchanges'
 import { FAQ } from '../faq'
-import { FILES } from '../files'
 import written from '../facts.json'
-import { makeOrders, makeSizes } from '../../../../scripts/connector-facts'
+import {
+  fileOf,
+  makeOrders,
+  makeSizes,
+} from '../../../../scripts/connector-facts'
 import type { ConnectorFacts } from '../facts'
 
 const facts = written as unknown as ConnectorFacts
@@ -44,7 +47,7 @@ describe('a code of your own', () => {
 
   test('is shown where the library takes one, and nowhere else', async () => {
     for (const { id } of EXCHANGES) {
-      const { account } = await FILES[id]()
+      const { account } = await fileOf(id)
       const fields = account?.broker ? [...account.broker.fields].sort() : null
       const { broker } = facts.orders[id]
       expect([id, broker ? Object.keys(broker.write).sort() : null]).toEqual([

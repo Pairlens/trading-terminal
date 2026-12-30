@@ -13,8 +13,7 @@ import { join } from 'node:path'
 import { brotliCompressSync } from 'node:zlib'
 import { createExchange } from '@pairlens/fast-exchange-connectors'
 import { EXCHANGES, PACKAGE } from '../src/components/connectors/exchanges'
-import { FILES } from '../src/components/connectors/files'
-import type { Network } from '@pairlens/fast-exchange-connectors'
+import type { ExchangeFile, Network } from '@pairlens/fast-exchange-connectors'
 import type { WireMessage } from '../../../packages/plugins/src/test-utils/order-wire'
 import type {
   ConnectorFacts,
@@ -177,6 +176,10 @@ interface Pretend {
 }
 type Account = { apiKey: string; apiSecret: string; passphrase?: string }
 
+/** With accounts and orders, which the page itself does without. */
+export const fileOf = async (id: string): Promise<ExchangeFile> =>
+  (await import(`${PACKAGE}/${id}`))[id]
+
 /** A made-up order, sent to the pretend exchange through the real library. */
 async function send(id: string, broker?: Record<string, string>) {
   const pretend = await import(join(PRETEND, `fake-${id}.ts`))
@@ -187,7 +190,7 @@ async function send(id: string, broker?: Record<string, string>) {
     pretend.KALSHI_NEW_KEY ??
     Object.entries(pretend).find(([name]) => name.endsWith('_ACCOUNT'))?.[1]
   const { network, sent } = start()
-  const exchange = createExchange(await FILES[id](), { network, broker })
+  const exchange = createExchange(await fileOf(id), { network, broker })
   const asks = !EXCHANGES.find((one) => one.id === id)?.quote
   const quote = QUOTES[id] ?? 'USDT'
   const market = asks
@@ -261,7 +264,7 @@ function markOf(plain: WireMessage, marked: WireMessage): Array<MarkLine> {
 async function whatLeaves(id: string): Promise<Leaves> {
   const { market, size, price, message } = await send(id)
   const { host, path, via, body, headers } = message
-  const write = (await FILES[id]()).account?.broker && {
+  const write = (await fileOf(id)).account?.broker && {
     ...(BROKERS[id] ?? { code: CODE }),
   }
   return {

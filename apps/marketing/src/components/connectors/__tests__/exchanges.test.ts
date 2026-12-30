@@ -8,6 +8,7 @@ import { describe, expect, test } from 'bun:test'
 import { EXCHANGES, PACKAGE, logoOf } from '../exchanges'
 import { FAQ } from '../faq'
 import { FILES } from '../files'
+import { fileOf } from '../../../../scripts/connector-facts'
 import type { ExchangeFile } from '@pairlens/fast-exchange-connectors'
 
 const root = join(import.meta.dir, '../../../..')
@@ -36,7 +37,8 @@ const STREAMS = ['bitfinex', 'kucoin', 'mexc']
 describe('what the table says of', () => {
   for (const { id, name, trades, futures, web, paper } of EXCHANGES)
     test(name, async () => {
-      const file = await FILES[id]()
+      const file = await fileOf(id)
+      expect((await FILES[id]()).id).toBe(id)
       const swap: Record<string, ExchangeFile> = futures
         ? await import(`${PACKAGE}/${futures}`)
         : {}
