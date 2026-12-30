@@ -275,6 +275,35 @@ describe('a page in its panel', () => {
     expect(zoom).toBeLessThan(0.75)
     expect(zoom).toBeGreaterThanOrEqual(0.6)
   })
+
+  test('hears of its size one call at a time, and the newest last', async () => {
+    let answer = () => {}
+    const slow = bridge()
+    slow.zoom = (id, zoom) => {
+      asked.push(`zoom ${id} ${zoom}`)
+      return new Promise<void>((done) => (answer = done))
+    }
+    pages = new WebPages({
+      bridge: slow,
+      now: () => now,
+      dark: () => true,
+      ground: () => [0, 0, 0],
+      zoomOf: () => 1,
+    })
+    const leave = pages.attach('a', panel())
+    void pages.open('a', X)
+    await draw()
+    for (const width of [387, 344, 301]) {
+      leave()
+      pages.attach('a', panel(width))
+      await draw()
+    }
+    // The first one has not come back yet, so nothing may overtake it.
+    expect(heard('zoom')).toEqual(['zoom a 0.9'])
+    answer()
+    await draw()
+    expect(heard('zoom')).toEqual(['zoom a 0.9', 'zoom a 0.7'])
+  })
 })
 
 describe('a page whose panel is not on screen', () => {
