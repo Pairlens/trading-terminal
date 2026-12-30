@@ -323,6 +323,8 @@ export type NftCollectionsResult = {
   collections: Array<NftCollectionSummary>
   /** Opaque continuation token; absent means the provider served the tail. */
   cursor?: string
+  /** Figures of some rows were too slow to wait for. Worth asking again soon. */
+  incomplete?: true
 }
 
 export type NftListingsResult = {

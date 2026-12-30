@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 28 DEC 2026
+updated: 30 DEC 2026
 readTime: 11 min read
 ---
 
@@ -338,9 +338,13 @@ set by what actually moves:
 
 Panels only fetch while they are open, so a tab you are not looking at costs
 nothing. That matters because a free OpenSea key allows roughly 600 reads an hour
-and one board can have eight panels on one collection. Pairlens paces itself
-inside that, with room for a burst when you open a board cold so nothing waits on
-the first paint.
+and one board can have eight panels on one collection. Pairlens counts the hour,
+not the seconds, so everything on a page you open is asked for at once. Panels
+that only keep themselves up to date get part of the hour and wait when it is
+gone, which leaves the rest for what you open next.
+
+One collection that answers late does not hold up the others: the list comes
+without its figures, and they follow a few seconds later.
 
 A rate limit is reported as a rate limit, all the way to the panel. It is never
 shown as an empty collection.

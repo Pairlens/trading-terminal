@@ -18,10 +18,11 @@
  * worse, a partial answer from a second source would put two venues' prices on
  * one axis and invite a comparison that is not real.
  *
- * **How fast.** Runners share a slot limit, so a 8-line chart opens 3 requests
- * at a time instead of 8. A prediction chart is read, not scalped: the extra
- * few hundred milliseconds to the last line costs nothing, and a 429 costs the
- * whole pane.
+ * **How fast.** All of them at once. They used to go three at a time, and the
+ * last line of eight came more than a second after the first. How much a venue
+ * takes is known where it is asked: our exchange library counts for all of
+ * Pairlens, not for this chart alone, and makes one request of several lines
+ * where a venue answers that way.
  *
  * Each runner is its own query, so one outcome the venue cannot chart (a
  * market listed minutes ago, a strike with no prints) leaves a gap in the
@@ -50,26 +51,6 @@ import { normalizePairKey } from '@/lib/pairs'
  * that survives 128 rows in a way a chart never does.
  */
 export const MAX_CHARTED_RUNNERS = 8
-
-/** Concurrent history requests across every prediction chart on screen. */
-const MAX_IN_FLIGHT = 3
-
-let inFlight = 0
-const waiting: Array<() => void> = []
-
-function acquireSlot(): Promise<void> {
-  if (inFlight < MAX_IN_FLIGHT) {
-    inFlight++
-    return Promise.resolve()
-  }
-  return new Promise((resolve) => waiting.push(resolve))
-}
-
-function releaseSlot(): void {
-  const next = waiting.shift()
-  if (next) next()
-  else inFlight--
-}
 
 /** One selectable span of the chart, and the candles it is drawn from. */
 export type PredictionChartWindow = {
@@ -214,21 +195,14 @@ export function usePredictionSeries(
         win.timeframe,
         win.limit,
       ],
-      queryFn: async ({ signal }: { signal: AbortSignal }) => {
-        await acquireSlot()
-        try {
-          if (signal.aborted) throw new Error('prediction-series: cancelled')
-          const request = probeVenueHistory(
-            market,
-            runner.yes.pairKey,
-            win.timeframe,
-            win.limit,
-          )
-          if (!request) return [] as Array<Candle>
-          return await request
-        } finally {
-          releaseSlot()
-        }
+      queryFn: async () => {
+        const request = probeVenueHistory(
+          market,
+          runner.yes.pairKey,
+          win.timeframe,
+          win.limit,
+        )
+        return request ?? ([] as Array<Candle>)
       },
       enabled: enabled && Boolean(market) && Boolean(runner.yes.pairKey),
       staleTime: 60_000,
