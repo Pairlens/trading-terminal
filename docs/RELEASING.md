@@ -235,10 +235,14 @@ apps pick it up on their next check (on launch + every 4 h, or App menu →
 - The **leader window** checks 15 s after launch and every 4 hours
   (`apps/terminal/src/lib/updater.ts`).
 - **Recommended (every release).** An available update shows one message that
-  waits; clicking **Restart & update** downloads (with progress), verifies the
-  signature, installs, and relaunches. On Windows the NSIS installer runs in
-  passive mode and restarts the app itself. Closing the message snoozes it for
-  24 hours on that device. "Check for Updates…" always answers.
+  waits; clicking **Restart & update** asks the feed once more, so a release
+  that came out while the message waited is the one that gets installed (and one
+  that was taken back is not). It downloads (with progress), verifies the
+  signature, installs, and relaunches. When the feed does not answer within ten
+  seconds it installs the version the message was for. On Windows the NSIS
+  installer runs in passive mode and restarts the app itself. Closing the
+  message snoozes it for 24 hours on that device. "Check for Updates…" always
+  answers.
 - **Mandatory.** The App Server can refuse accounts to versions older than its
   `MIN_APP_VERSION`. Those terminals get a 426 `UPDATE_REQUIRED` on account
   routes, the sign-in page becomes "Update to sign in", and somebody signed in

@@ -53,6 +53,19 @@ function openMessage() {
 
 const putAway = (how: MessageEnd) => how === 'closed' || how === 'swiped'
 
+/**
+ * Finding the newest version takes a moment. The message stays, busy, until
+ * the updater says how that went. Closing it now is not "not today": they
+ * already said yes.
+ */
+export function sayLooking(): void {
+  change(UPDATE_MESSAGE, {
+    icon: LoaderCircle,
+    actions: [],
+    onGone: undefined,
+  })
+}
+
 // ── Recommended ──────────────────────────────────────────────────────
 
 function isSnoozed(): boolean {
@@ -136,9 +149,7 @@ function sayMandatory(): void {
       {
         label: i18n.t(updateButtonKey),
         onPress: () => {
-          // Finding the new version takes a moment. The message stays, busy,
-          // until the updater says how that went.
-          change(UPDATE_MESSAGE, { icon: LoaderCircle, actions: [] })
+          sayLooking()
           acceptMandatoryUpdate()
         },
         below: true,

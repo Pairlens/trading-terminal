@@ -12,6 +12,8 @@
  *     (multi-window sessions must not double-toast or race two installs)
  *   - an update surfaces as a persistent message with a "Restart & update"
  *     action; installing shows download progress, then relaunches
+ *   - that message can wait for days, so its button asks for the newest
+ *     version again and installs that one, not the one it was written for
  *   - `checkForUpdates({ manual: true })` backs the macOS menu entry and
  *     gives explicit "you're up to date" feedback
  *
@@ -30,6 +32,7 @@ import {
   UPDATE_MESSAGE,
   recommendUpdate,
   sayCheckFailed,
+  sayLooking,
   sayUpToDate,
   sayUpdateFailed,
   sayUpdateNotReady,
@@ -40,10 +43,13 @@ import { setUpdateRun, useUpdateStore } from '@/stores/update-store'
 
 const FIRST_CHECK_DELAY_MS = 15_000
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000
+/** How long a pressed button may look for the newest version. */
+const LOOK_AGAIN_MS = 10_000
 
 const t = (key: string): string => i18n.t(`updater.${key}`)
 
 let initialized = false
+/** From the press on "Restart & update" until it restarts or gives up. */
 let installing = false
 
 /**
@@ -65,9 +71,9 @@ export function initUpdater(): void {
   })
 }
 
-async function findUpdate(): Promise<Update | null> {
+async function findUpdate(timeout?: number): Promise<Update | null> {
   const { check } = await import('@tauri-apps/plugin-updater')
-  return check()
+  return check(timeout === undefined ? undefined : { timeout })
 }
 
 /**
@@ -97,7 +103,10 @@ export async function checkForUpdates(
       if (installing) return
       recommendUpdate({
         version: update.version,
-        accept: () => void install(update),
+        accept: () => {
+          sayLooking()
+          void installNewest(update)
+        },
         asked: opts.manual,
       })
     })
@@ -107,24 +116,46 @@ export async function checkForUpdates(
   }
 }
 
-/** For a button that already said "Restart & update". */
-export async function installNewest(): Promise<void> {
+/**
+ * For a button that already said "Restart & update": installs the newest
+ * version there is now. `found` is the one the button was offered for. It is
+ * only installed when nobody can say whether there is a newer one.
+ */
+export async function installNewest(found?: Update): Promise<void> {
   if (!isStandalone || installing) return
+  installing = true
   setUpdateRun({ step: 'checking' })
   try {
-    const update = await findUpdate()
-    if (update) await install(update)
-    else sayUpdateNotReady()
+    const update = await findNewest(found)
+    if (update) {
+      await install(update)
+      return
+    }
+    if (found && !useUpdateStore.getState().required) {
+      // The release was taken back, so this version is the newest again.
+      setUpdateRun({ step: 'idle' })
+      sayUpToDate()
+    } else {
+      sayUpdateNotReady()
+    }
   } catch (err) {
-    console.error('[updater] check failed:', err)
+    console.error('[updater] install failed:', err)
     sayUpdateFailed(err)
+  }
+  installing = false
+}
+
+async function findNewest(found?: Update): Promise<Update | null> {
+  try {
+    return await findUpdate(LOOK_AGAIN_MS)
+  } catch (err) {
+    if (!found) throw err
+    console.warn('[updater] no answer, installing the one found before:', err)
+    return found
   }
 }
 
 async function install(update: Update): Promise<void> {
-  if (installing) return
-  installing = true
-
   const showProgress = (percent: number | null) => {
     setUpdateRun({ step: 'downloading', percent })
     toast.loading(t('downloading'), {
@@ -138,47 +169,41 @@ async function install(update: Update): Promise<void> {
     })
   }
 
-  try {
-    showProgress(null)
-    let total: number | undefined
-    let downloaded = 0
-    let lastShown = -1
-    await update.downloadAndInstall((event) => {
-      switch (event.event) {
-        case 'Started':
-          total = event.data.contentLength
-          break
-        case 'Progress': {
-          downloaded += event.data.chunkLength
-          if (!total) break
-          const percent = Math.min(100, Math.round((downloaded / total) * 100))
-          // Re-render the toast at most once per percent step.
-          if (percent !== lastShown) {
-            lastShown = percent
-            showProgress(percent)
-          }
-          break
+  showProgress(null)
+  let total: number | undefined
+  let downloaded = 0
+  let lastShown = -1
+  await update.downloadAndInstall((event) => {
+    switch (event.event) {
+      case 'Started':
+        total = event.data.contentLength
+        break
+      case 'Progress': {
+        downloaded += event.data.chunkLength
+        if (!total) break
+        const percent = Math.min(100, Math.round((downloaded / total) * 100))
+        // Re-render the toast at most once per percent step.
+        if (percent !== lastShown) {
+          lastShown = percent
+          showProgress(percent)
         }
-        case 'Finished':
-          setUpdateRun({ step: 'installing' })
-          toast.loading(t('installing'), {
-            id: UPDATE_MESSAGE,
-            color: UPDATE_COLOR,
-            description: undefined,
-            duration: Infinity,
-          })
-          break
+        break
       }
-    })
+      case 'Finished':
+        setUpdateRun({ step: 'installing' })
+        toast.loading(t('installing'), {
+          id: UPDATE_MESSAGE,
+          color: UPDATE_COLOR,
+          description: undefined,
+          duration: Infinity,
+        })
+        break
+    }
+  })
 
-    // On Windows the installer exits the app itself; on macOS/Linux the new
-    // bundle is staged and takes effect on relaunch.
-    toast.success(t('restarting'), { id: UPDATE_MESSAGE })
-    const { relaunch } = await import('@tauri-apps/plugin-process')
-    await relaunch()
-  } catch (err) {
-    installing = false
-    console.error('[updater] install failed:', err)
-    sayUpdateFailed(err)
-  }
+  // On Windows the installer exits the app itself; on macOS/Linux the new
+  // bundle is staged and takes effect on relaunch.
+  toast.success(t('restarting'), { id: UPDATE_MESSAGE })
+  const { relaunch } = await import('@tauri-apps/plugin-process')
+  await relaunch()
 }

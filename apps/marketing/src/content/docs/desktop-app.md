@@ -70,7 +70,9 @@ anything, so a tampered update cannot get in. You can also check by hand from
 the app menu. There are two kinds of update.
 
 **Recommended.** This is nearly every release. A message in the corner offers
-**Restart & update**. Close it and it stays away for a day.
+**Restart & update**, which installs the newest version there is when you press
+it, however long the message has been waiting. Close it and it stays away for a
+day.
 
 **Mandatory.** Now and then a version becomes too old for Pairlens accounts, for
 example when sign-in gets a new security check that the old version cannot run.
