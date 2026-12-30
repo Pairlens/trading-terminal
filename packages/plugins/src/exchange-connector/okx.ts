@@ -3,9 +3,8 @@
 /**
  * OKX, spot and perpetual futures: two connectors on one key.
  *
- * What OKX says and means is in
- * `packages/exchange-connectors/src/exchanges/okx.ts`. Here is what Pairlens
- * wants to know about it.
+ * What OKX says and means is in `src/exchanges/okx.ts` of our exchange library.
+ * Here is what Pairlens wants to know about it.
  *
  * It is three companies, and a key is known at one of them. The country somebody
  * lives in is only a guess at which, so the account's card asks (`entity`), and

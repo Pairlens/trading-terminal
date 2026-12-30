@@ -3,9 +3,9 @@
 /**
  * KuCoin, spot and perpetual futures: two connectors on one key.
  *
- * What KuCoin says and means is in
- * `packages/exchange-connectors/src/exchanges/kucoin.ts` and the files next to
- * it. Here is what Pairlens wants to know about it.
+ * What KuCoin says and means is in `src/exchanges/kucoin.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * There is nowhere to practise, so a paper order goes to KuCoin to be looked
  * over, and is never carried out. It does that for its classic accounts only.

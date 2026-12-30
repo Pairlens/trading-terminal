@@ -3,9 +3,9 @@
 /**
  * Bitget, for coins.
  *
- * What Bitget says and means is in
- * `packages/exchange-connectors/src/exchanges/bitget.ts` and the files next to
- * it. Here is what Pairlens wants to know about it.
+ * What Bitget says and means is in `src/exchanges/bitget.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * It lets a web page read its prices, and none into an account. It has a demo
  * mode with keys and money of its own, and that is what paper is.

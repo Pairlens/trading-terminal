@@ -3,9 +3,9 @@
 /**
  * Coinbase, for coins.
  *
- * What Coinbase says and means is in
- * `packages/exchange-connectors/src/exchanges/coinbase.ts` and the file of its
- * accounts next to it. Here is what Pairlens wants to know about it.
+ * What Coinbase says and means is in `src/exchanges/coinbase.ts` of our
+ * exchange library and the file of its accounts next to it. Here is what
+ * Pairlens wants to know about it.
  *
  * Its prices come from an address that answers web pages too, which the one we
  * used before never did. Its accounts still answer the desktop app only. There

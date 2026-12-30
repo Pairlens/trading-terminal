@@ -3,9 +3,9 @@
 /**
  * Upbit, for coins.
  *
- * What Upbit says and means is in
- * `packages/exchange-connectors/src/exchanges/upbit.ts` and the files next to
- * it. Here is what Pairlens wants to know about it.
+ * What Upbit says and means is in `src/exchanges/upbit.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * It runs an exchange of its own in Singapore, Indonesia and Thailand, with
  * other pairs and other keys. The country somebody declared says which one it
@@ -26,6 +26,9 @@ import type {
   PluginManifest,
 } from '@pairlens/plugin-system/types'
 import type { Connector, ConnectorOptions } from './connector'
+
+/** Which of its three exchanges a country gets. */
+export { upbitHost } from '@pairlens/fast-exchange-connectors/upbit-hosts'
 
 const ICON_URL = '/posters/upbit-market-connector.png'
 

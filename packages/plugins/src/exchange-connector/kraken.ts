@@ -3,9 +3,9 @@
 /**
  * Kraken, spot and perpetual futures: two connectors on one key.
  *
- * What Kraken says and means is in
- * `packages/exchange-connectors/src/exchanges/kraken.ts` and the files next to
- * it. Here is what Pairlens wants to know about it.
+ * What Kraken says and means is in `src/exchanges/kraken.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * The futures used to be an exchange of their own, with keys of their own from
  * futures.kraken.com and a practice site. Both belong to the connection Kraken
