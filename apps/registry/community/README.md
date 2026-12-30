@@ -5,6 +5,7 @@ Publish a Pairlens plugin by opening a **pull request against [Pairlens/trading-
 The public docs carry the full guide, and this file is the short version of it:
 
 - [Submit a community plugin](https://pairlens.finance/docs/submit-a-community-plugin): the folder, `store.json`, the checks on your PR, updates and delisting.
+- [Community plugin guidelines](https://pairlens.finance/docs/community-plugin-guidelines): usefulness, user experience, data integrity, performance, CLA and security review.
 - [Build a plugin pane](https://pairlens.finance/docs/build-a-plugin-pane): components, hooks and budgets for a plugin with its own pane.
 - [Community plugin security](https://pairlens.finance/docs/community-plugin-security): every check between your PR and a user's screen, and what each one means for your code.
 - [How plugin panes are sandboxed](https://pairlens.finance/docs/plugin-pane-security): the Remote DOM design from a security point of view, message by message.
@@ -85,7 +86,7 @@ bunx eslint apps/registry/community/<your-plugin-id>
 
 ## What review does (and doesn't) promise
 
-Maintainer review is a light skim for obvious problems. It is **not a security audit**. The real protections are structural: the sandbox, the network allowlist, the capability policy, the closed list of components a pane is drawn from, and the fact that the registry only serves code built from the source in this folder. Users see a "Community" badge, the plugin's GitHub user, and everything it can see and reach before installing. An update that asks for more runs inside the old grant until the user approves the rest.
+Before merge, submissions and updates must meet the [community plugin guidelines](https://pairlens.finance/docs/community-plugin-guidelines), pass the CLA and applicable automated checks, and receive AI-agent-assisted security code review followed by a maintainer's acceptance decision. This is **not a formal independent security audit** or a guarantee of safety. The enforced protections are structural: the sandbox, the network allowlist, the capability policy, the closed list of components a pane is drawn from, and the fact that the registry only serves code built from the source in this folder. Users see a "Community" badge, the plugin's GitHub user, and everything it can see and reach before installing. An update that asks for more runs inside the old grant until the user approves the rest.
 
 Found a plugin that misbehaves inside the sandbox (misleading data, a listing that lies)? [Open an issue](https://github.com/Pairlens/trading-terminal/issues): delisting is a revert away. Found one that gets out of the sandbox (reads something it should not, reaches a host nobody approved, runs code on the page)? That is a vulnerability in Pairlens: report it privately through [GitHub Security Advisories](https://github.com/Pairlens/trading-terminal/security/advisories/new), not in a public issue.
 

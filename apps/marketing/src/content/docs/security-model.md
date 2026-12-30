@@ -5,7 +5,7 @@ description: Nine security guarantees, each with the mechanism that enforces it 
 group: institutions
 order: 2
 eyebrow: For institutions
-updated: 28 DEC 2026
+updated: 30 DEC 2026
 readTime: 10 min read
 ---
 
@@ -134,8 +134,9 @@ registry refuses any bundle that still imports something at run time. See
 it does with what it is given: the pair a pane follows and the plugin's own
 settings can go to any host the user approved for it. Delisting a plugin stops
 new installs and updates, but copies already installed keep running in their
-sandbox until the user removes them. Maintainer review of a submission is a
-skim, not an audit, and none of the guarantees above depend on it.
+sandbox until the user removes them. Submissions require AI-agent-assisted security code review and a maintainer
+acceptance decision under the [community plugin guidelines](/docs/community-plugin-guidelines).
+This does not certify the plugin or replace the enforced boundaries.
 [Community plugin security](/docs/community-plugin-security) walks the whole
 path from pull request to pane.
 

@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 5
 eyebrow: For builders
-updated: 27 DEC 2026
+updated: 30 DEC 2026
 readTime: 9 min read
 ---
 
@@ -18,7 +18,9 @@ The PR is the submission and the merge is the release. There is no account to
 create, no package to upload and no key to manage.
 
 Your source stays in the open, so anyone deciding whether to install your
-plugin can read exactly what ships.
+plugin can read exactly what ships. Before submitting, read the
+[Community plugin guidelines](/docs/community-plugin-guidelines): they define
+the quality, transparency, performance and review requirements for acceptance.
 
 ## Community or self-published
 
@@ -188,12 +190,14 @@ The full list of capability ids is on the [Plugin SDK](/docs/plugin-sdk) page.
    On a first contribution, GitHub may hold the checks until a maintainer
    approves the run.
 
-6. **Review.** A maintainer skims the source for obvious problems: a listing
-   that misdescribes the plugin, hosts that have nothing to do with what it
-   claims to do, code plainly trying to get around the rules. It is not a
-   security audit, and nothing depends on it being one. The protections are
-   structural, and [community plugin security](/docs/community-plugin-security)
-   walks through each one.
+6. **Review.** The final submission must pass AI-agent-assisted security code
+   review and the maintainer's acceptance decision against the
+   [community plugin guidelines](/docs/community-plugin-guidelines). Include
+   evidence covering usefulness, error states, data sources and permissions,
+   functionality, and performance. Address blocking findings before merge.
+   This is not a formal independent security audit; the enforced protections
+   remain structural, as described in
+   [community plugin security](/docs/community-plugin-security).
 7. **Merge.** That is the release. The next time the official registry deploys,
    it builds your folder from source, signs the result with the community key,
    and lists it in the Plugin Store with a **Community** badge, your GitHub
@@ -270,6 +274,7 @@ the rest of the repo carries.
 
 ## Related
 
+- [Community plugin guidelines](/docs/community-plugin-guidelines)
 - [Build a plugin pane](/docs/build-a-plugin-pane)
 - [Community plugin security](/docs/community-plugin-security)
 - [Registry](/docs/registry)

@@ -19,8 +19,9 @@
  *
  * Security posture: community plugins are validated against a capability
  * denylist (no trading), and terminals treat community-key signatures as
- * permanently sandbox-only. Review of a community PR is a skim, not an audit —
- * the sandbox and this lint are the real enforcement.
+ * permanently sandbox-only. The publishing review (including AI-assisted
+ * security code review) is not an independent audit; the sandbox and this
+ * lint remain the enforced security boundary.
  *
  * Building is the registry's own exposure: `bun build` can run code from the
  * source it bundles (macros) and copy files it can read into the output. The
