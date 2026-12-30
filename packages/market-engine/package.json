@@ -21,7 +21,6 @@
     "./order-request": "./src/order-request.ts",
     "./candle-buffer": "./src/candle-buffer.ts",
     "./candle-aggregator": "./src/candle-aggregator.ts",
-    "./candle-backfill": "./src/candle-backfill.ts",
     "./candle-paging": "./src/candle-paging.ts",
     "./beat": "./src/beat.ts",
     "./throttle": "./src/throttle.ts",

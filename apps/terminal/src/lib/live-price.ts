@@ -14,8 +14,8 @@
  * `price_changes` rather than as one snapshot, so for the first frames after
  * every subscribe and every reconnect the book is half there. A connector
  * that computes mid = (bestBid + bestAsk) / 2 and, when only one side exists,
- * falls back to that side (ccxt's did, and one from the store may) publishes a
- * lone resting 1-cent bid as the price of a contract whose real book is
+ * falls back to that side (one from the store may) publishes a lone
+ * resting 1-cent bid as the price of a contract whose real book is
  * 0.203 / 0.231.
  *
  * That number reached everything downstream: the header's live probability,

@@ -1607,9 +1607,8 @@ export function useChartTerminalState(
       volume: c.volume,
     }))
     // Presentation-layer forward fill, predictions only. The connector's own
-    // aggregator refuses to synthesise bars and it is right to (its
-    // `rollIfExpired` note: "a flat bar invented from the last close is a lie
-    // the chart would draw") — that refusal protects the candle buffer, the
+    // candles are never made up and that is right (a flat bar invented from the
+    // last close is a lie the chart would draw): it protects the candle buffer, the
     // signal scan, the CSV export and every consumer downstream of it. None of
     // those see this array. What the chart draws is a probability, and an
     // outcome that last traded at 34¢ is still worth 34¢ in a way a spot price

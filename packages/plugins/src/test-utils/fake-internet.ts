@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The places that trade and are not a ccxt exchange: a broker, the prediction
- * markets, and the swap services a wallet signs for.
+ * The places that trade and are not an exchange with a list of pairs: a broker,
+ * the prediction markets, and the swap services a wallet signs for.
  *
- * `order-wire.ts` taps a ccxt class. These have none, or one that needs a
- * market looked up first, so here the whole internet is replaced: `answer`
+ * `tapped-connectors.ts` hands a connector its network. These take none, or
+ * need a market looked up first, so here the whole internet is replaced: `answer`
  * goes in as `fetch`, replies to the lookups, and keeps every order in `sent`
  * the way the place it went to reads it. An order gets no further than that,
  * so nothing here is ever signed for a chain or filled.

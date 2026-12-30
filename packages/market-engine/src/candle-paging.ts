@@ -29,11 +29,6 @@ export function pageEndMs(endTs: number): number {
   return Math.floor(endTs) - 1
 }
 
-/** Exclusive upper bound in epoch SECONDS, for venues that page in seconds. */
-export function pageEndSec(endTs: number): number {
-  return Math.floor(endTs / 1000) - 1
-}
-
 /**
  * Drop anything at or newer than the cursor. Safe to call with no cursor (the
  * first, unpaged load), where it passes the batch through untouched.

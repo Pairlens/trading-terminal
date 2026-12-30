@@ -111,12 +111,9 @@ const candleSub = (market: string): PluginExecuteParams => ({
  * nothing is gated outside a browser. A `subscribe` that does not throw has
  * started a real stream hub, and the hub dials the venue over a WebSocket.
  *
- * Left running, that outlives the test. ccxt arms a ten-second connection
- * timeout as it opens a socket, and the callback dereferences a connection that
- * does not exist if the socket never came up, so it throws inside whichever
- * test file happens to be running ten seconds later. That is how this file took
- * `geckoterminal-data-provider` down in CI while passing here: the whole suite
- * finishes in twelve seconds locally, so the timer never gets to fire.
+ * Left running, that outlives the test: it dials again and again, inside
+ * whichever test file happens to be running by then. That is how this file once
+ * took `geckoterminal-data-provider` down in CI while passing here.
  */
 async function subscribeError(
   plugin: PluginInstance,
@@ -240,11 +237,9 @@ describe('a venue that needs desktop says so in its manifest', () => {
   })
 
   it('marks exactly the three venues a browser cannot reach', () => {
-    // Bitfinex joined the list with the ccxt bridge: api-pub.bitfinex.com
-    // sends no Access-Control-Allow-Origin (measured 2026-08), and ccxt's
-    // mandatory loadMarkets is a REST call, so a production browser cannot
-    // reach the venue at all. The native connector papered over it by seeding
-    // history from a WS snapshot; the honest answer is requiresDesktop.
+    // Bitfinex too: api-pub.bitfinex.com sends no Access-Control-Allow-Origin
+    // (measured 2026-08), and its list of markets is a REST call, so a web page
+    // cannot reach the venue at all.
     const marked = CONNECTORS.filter(([, m]) => declared(m)).map(([v]) => v)
     expect(marked.sort()).toEqual(['bitfinex', 'kucoin', 'mexc'])
   })

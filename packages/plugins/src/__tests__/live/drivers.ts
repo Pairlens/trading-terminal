@@ -125,9 +125,9 @@ type MakePlugin = (manifest: PluginManifest) => PluginInstance
 /**
  * Adapts a plugin instance to the harness's client shape.
  *
- * One plugin per client so a check tears its venue all the way down: the ccxt
- * exchange, its market table and its sockets all hang off the instance, and a
- * shared one would leak state between checks.
+ * One plugin per client so a check tears its venue all the way down: the
+ * connections and the list of markets hang off the instance, and a shared one
+ * would leak state between checks.
  */
 function pluginClient(
   plugin: PluginInstance,
@@ -157,8 +157,7 @@ function pluginClient(
     subscribeOrderbook: (pair, country, cb) =>
       subscribe('market-data:orderbook', pair, country, cb),
     // The harness tears down between checks; the plugin's own destroy closes
-    // the ccxt client and every socket under it, and it is awaited so that
-    // work lands inside this venue's test rather than the next one's.
+    // every socket under it, and it is awaited so that work lands inside this venue's test rather than the next one's.
     destroy: async () => {
       await plugin.destroy?.()
     },

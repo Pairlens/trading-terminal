@@ -3,10 +3,9 @@
 /**
  * Every kind of order once, on the test network of an exchange.
  *
- * The tests read an order as it leaves and compare it with ccxt's. What they
- * cannot know is what the exchange makes of it, because nobody but us has ever
- * sent these requests. This is run by hand before an exchange moves to our own
- * library, with a key of a demo account:
+ * The tests read an order as it leaves. What they cannot know is what the
+ * exchange makes of it. This is run by hand, before a new exchange ships and
+ * after a change to the orders of one, with a key of a demo account:
  *
  *   bun run rehearse okx
  *

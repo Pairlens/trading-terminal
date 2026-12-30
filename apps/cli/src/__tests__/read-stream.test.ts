@@ -79,12 +79,12 @@ describe('firstAnswer', () => {
   it('gives up, and says what the connector said', async () => {
     const stream = streamOf()
     const answer = read(stream)
-    console.warn('[ccxt:mexc] ticker: the socket closed')
+    console.warn('[mexc] ticker: the socket closed')
     const error = await answer.catch((thrown: unknown) => thrown)
     expect(error).toMatchObject({
       status: 'error',
       message: 'No price for BTC-USDT on mexc after 0.08 seconds.',
-      details: { reason: '[ccxt:mexc] ticker: the socket closed' },
+      details: { reason: '[mexc] ticker: the socket closed' },
     })
     expect(stream.wasStopped()).toBe(true)
   })

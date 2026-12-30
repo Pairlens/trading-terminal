@@ -1,0 +1,921 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`okx live 1`] = `
+{
+  "a cancel": [
+    "www.okx.com/api/v5/trade/cancel-order {"instId":"BTC-USDT","ordId":"77"}",
+  ],
+  "a limit": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT","tdMode":"cash","side":"buy","sz":"3","ordType":"limit","clOrdId":"0123456789abcdef0123456789abcdef","px":"59000"}",
+  ],
+  "a limit with a stop and a target": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT","tdMode":"cash","side":"buy","sz":"3","ordType":"limit","clOrdId":"0123456789abcdef0123456789abcdef","px":"59000","attachAlgoOrds":[{"tpTriggerPx":"70000","tpOrdPx":"-1","slTriggerPx":"55000","slOrdPx":"-1"}]}",
+  ],
+  "a purchase": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT","tdMode":"cash","side":"buy","sz":"3","tgtCcy":"base_ccy","ordType":"market","clOrdId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase for money": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT","tdMode":"cash","side":"buy","sz":"250","tgtCcy":"quote_ccy","ordType":"market","clOrdId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase with a stop and a target": "OKX takes no stop or target along with this order",
+  "a sale": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT","tdMode":"cash","side":"sell","sz":"3","tgtCcy":"base_ccy","ordType":"market","clOrdId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a sale for money": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT","tdMode":"cash","side":"sell","sz":"250","tgtCcy":"quote_ccy","ordType":"market","clOrdId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a stop": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT","tdMode":"cash","side":"sell","sz":"3","ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","slTriggerPx":"55000","slOrdPx":"-1"}",
+  ],
+  "a stop and a target as one": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT","tdMode":"cash","side":"sell","sz":"3","ordType":"oco","algoClOrdId":"0123456789abcdef0123456789abcdef","slTriggerPx":"55000","slOrdPx":"-1","tpTriggerPx":"70000","tpOrdPx":"-1"}",
+  ],
+  "a stop at a limit": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT","tdMode":"cash","side":"sell","sz":"3","ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","slTriggerPx":"55000","slOrdPx":"54900"}",
+  ],
+  "a target": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT","tdMode":"cash","side":"sell","sz":"3","ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","tpTriggerPx":"70000","tpOrdPx":"-1"}",
+  ],
+  "a target at a limit": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT","tdMode":"cash","side":"sell","sz":"3","ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","tpTriggerPx":"70000","tpOrdPx":"69000"}",
+  ],
+}
+`;
+
+exports[`okx paper 1`] = `
+[
+  "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT","tdMode":"cash","side":"buy","sz":"3","ordType":"limit","clOrdId":"0123456789abcdef0123456789abcdef","px":"59000"}",
+]
+`;
+
+exports[`okx-futures live 1`] = `
+{
+  "a cancel": [
+    "www.okx.com/api/v5/trade/cancel-order {"instId":"BTC-USDT-SWAP","ordId":"77"}",
+  ],
+  "a limit": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"buy","sz":"3","ordType":"limit","clOrdId":"0123456789abcdef0123456789abcdef","px":"59000"}",
+  ],
+  "a limit with a stop and a target": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"buy","sz":"3","ordType":"limit","clOrdId":"0123456789abcdef0123456789abcdef","px":"59000","attachAlgoOrds":[{"tpTriggerPx":"70000","tpOrdPx":"-1","slTriggerPx":"55000","slOrdPx":"-1"}]}",
+  ],
+  "a purchase": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"buy","sz":"3","ordType":"market","clOrdId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase with a stop and a target": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"buy","sz":"3","ordType":"market","clOrdId":"0123456789abcdef0123456789abcdef","attachAlgoOrds":[{"tpTriggerPx":"70000","tpOrdPx":"-1","slTriggerPx":"55000","slOrdPx":"-1"}]}",
+  ],
+  "a sale": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","ordType":"market","clOrdId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a stop": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","slTriggerPx":"55000","slOrdPx":"-1"}",
+  ],
+  "a stop at a limit": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","slTriggerPx":"55000","slOrdPx":"54900"}",
+  ],
+  "a stop at a limit that closes": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","reduceOnly":true,"ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","slTriggerPx":"55000","slOrdPx":"54900"}",
+  ],
+  "a stop that closes": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","reduceOnly":true,"ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","slTriggerPx":"55000","slOrdPx":"-1"}",
+  ],
+  "a target": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","tpTriggerPx":"70000","tpOrdPx":"-1"}",
+  ],
+  "a target at a limit": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","tpTriggerPx":"70000","tpOrdPx":"69000"}",
+  ],
+  "a target at a limit that closes": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","reduceOnly":true,"ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","tpTriggerPx":"70000","tpOrdPx":"69000"}",
+  ],
+  "a target that closes": [
+    "www.okx.com/api/v5/trade/order-algo {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","reduceOnly":true,"ordType":"conditional","algoClOrdId":"0123456789abcdef0123456789abcdef","tpTriggerPx":"70000","tpOrdPx":"-1"}",
+  ],
+  "one that closes": [
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"sell","sz":"3","reduceOnly":true,"ordType":"market","clOrdId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "one with leverage": [
+    "www.okx.com/api/v5/account/set-leverage {"instId":"BTC-USDT-SWAP","lever":"7","mgnMode":"cross"}",
+    "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"buy","sz":"3","ordType":"limit","clOrdId":"0123456789abcdef0123456789abcdef","px":"59000"}",
+  ],
+}
+`;
+
+exports[`okx-futures paper 1`] = `
+[
+  "www.okx.com/api/v5/trade/order {"instId":"BTC-USDT-SWAP","tdMode":"cross","side":"buy","sz":"3","ordType":"limit","clOrdId":"0123456789abcdef0123456789abcdef","px":"59000"}",
+]
+`;
+
+exports[`binance live 1`] = `
+{
+  "a cancel": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","orderId":"77","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a limit": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"BUY","type":"LIMIT","timeInForce":"GTC","quantity":"3","price":"59000","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a limit with a stop and a target": "Binance takes no stop or target along with this order",
+  "a purchase": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"BUY","type":"MARKET","quantity":"3","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a purchase for money": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"BUY","type":"MARKET","quoteOrderQty":"250","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a purchase with a stop and a target": "Binance takes no stop or target along with this order",
+  "a sale": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"SELL","type":"MARKET","quantity":"3","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a sale for money": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"SELL","type":"MARKET","quoteOrderQty":"250","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a stop": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"SELL","type":"STOP_LOSS","quantity":"3","stopPrice":"55000","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a stop and a target as one": [
+    "api.binance.com/api/v3/orderList/oco {"symbol":"BTCUSDT","side":"SELL","quantity":"3","listClientOrderId":"0123456789abcdef0123456789abcdef-p","aboveType":"LIMIT_MAKER","abovePrice":"70000","aboveClientOrderId":"0123456789abcdef0123456789abcdef-t","belowType":"STOP_LOSS","belowStopPrice":"55000","belowClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a stop at a limit": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"SELL","type":"STOP_LOSS_LIMIT","timeInForce":"GTC","quantity":"3","price":"54900","stopPrice":"55000","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a target": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"SELL","type":"TAKE_PROFIT","quantity":"3","stopPrice":"70000","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a target at a limit": [
+    "api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"SELL","type":"TAKE_PROFIT_LIMIT","timeInForce":"GTC","quantity":"3","price":"69000","stopPrice":"70000","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+}
+`;
+
+exports[`binance paper 1`] = `
+[
+  "demo-api.binance.com/api/v3/order {"symbol":"BTCUSDT","side":"BUY","type":"LIMIT","timeInForce":"GTC","quantity":"3","price":"59000","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+]
+`;
+
+exports[`binance-futures live 1`] = `
+{
+  "a cancel": [
+    "fapi.binance.com/fapi/v1/order {"symbol":"BTCUSDT","orderId":"77","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a limit": [
+    "fapi.binance.com/fapi/v1/order {"symbol":"BTCUSDT","side":"BUY","quantity":"3","price":"59000","timeInForce":"GTC","type":"LIMIT","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a limit with a stop and a target": "Binance Futures takes no stop or target along with this order",
+  "a purchase": [
+    "fapi.binance.com/fapi/v1/order {"symbol":"BTCUSDT","side":"BUY","quantity":"3","type":"MARKET","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a purchase with a stop and a target": "Binance Futures takes no stop or target along with this order",
+  "a sale": [
+    "fapi.binance.com/fapi/v1/order {"symbol":"BTCUSDT","side":"SELL","quantity":"3","type":"MARKET","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a stop": [
+    "fapi.binance.com/fapi/v1/algoOrder {"symbol":"BTCUSDT","side":"SELL","quantity":"3","algoType":"CONDITIONAL","type":"STOP_MARKET","triggerPrice":"55000","clientAlgoId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a stop at a limit": [
+    "fapi.binance.com/fapi/v1/algoOrder {"symbol":"BTCUSDT","side":"SELL","quantity":"3","price":"54900","timeInForce":"GTC","algoType":"CONDITIONAL","type":"STOP","triggerPrice":"55000","clientAlgoId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a stop at a limit that closes": [
+    "fapi.binance.com/fapi/v1/algoOrder {"symbol":"BTCUSDT","side":"SELL","quantity":"3","price":"54900","timeInForce":"GTC","reduceOnly":"true","algoType":"CONDITIONAL","type":"STOP","triggerPrice":"55000","clientAlgoId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a stop that closes": [
+    "fapi.binance.com/fapi/v1/algoOrder {"symbol":"BTCUSDT","side":"SELL","quantity":"3","reduceOnly":"true","algoType":"CONDITIONAL","type":"STOP_MARKET","triggerPrice":"55000","clientAlgoId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a target": [
+    "fapi.binance.com/fapi/v1/algoOrder {"symbol":"BTCUSDT","side":"SELL","quantity":"3","algoType":"CONDITIONAL","type":"TAKE_PROFIT_MARKET","triggerPrice":"70000","clientAlgoId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a target at a limit": [
+    "fapi.binance.com/fapi/v1/algoOrder {"symbol":"BTCUSDT","side":"SELL","quantity":"3","price":"69000","timeInForce":"GTC","algoType":"CONDITIONAL","type":"TAKE_PROFIT","triggerPrice":"70000","clientAlgoId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a target at a limit that closes": [
+    "fapi.binance.com/fapi/v1/algoOrder {"symbol":"BTCUSDT","side":"SELL","quantity":"3","price":"69000","timeInForce":"GTC","reduceOnly":"true","algoType":"CONDITIONAL","type":"TAKE_PROFIT","triggerPrice":"70000","clientAlgoId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a target that closes": [
+    "fapi.binance.com/fapi/v1/algoOrder {"symbol":"BTCUSDT","side":"SELL","quantity":"3","reduceOnly":"true","algoType":"CONDITIONAL","type":"TAKE_PROFIT_MARKET","triggerPrice":"70000","clientAlgoId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "one that closes": [
+    "fapi.binance.com/fapi/v1/order {"symbol":"BTCUSDT","side":"SELL","quantity":"3","reduceOnly":"true","type":"MARKET","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "one with leverage": [
+    "fapi.binance.com/fapi/v1/leverage {"symbol":"BTCUSDT","leverage":"7","recvWindow":"5000","timestamp":"~","signature":"~"}",
+    "fapi.binance.com/fapi/v1/order {"symbol":"BTCUSDT","side":"BUY","quantity":"3","price":"59000","timeInForce":"GTC","type":"LIMIT","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+}
+`;
+
+exports[`binance-futures paper 1`] = `
+[
+  "demo-fapi.binance.com/fapi/v1/order {"symbol":"BTCUSDT","side":"BUY","quantity":"3","price":"59000","timeInForce":"GTC","type":"LIMIT","newClientOrderId":"0123456789abcdef0123456789abcdef","newOrderRespType":"RESULT","recvWindow":"5000","timestamp":"~","signature":"~"}",
+]
+`;
+
+exports[`bybit live 1`] = `
+{
+  "a cancel": [
+    "api.bybit.com/v5/order/cancel {"category":"spot","symbol":"BTCUSDT","orderId":"77","orderFilter":"Order"}",
+  ],
+  "a limit": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"3","price":"59000","timeInForce":"GTC","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a limit with a stop and a target": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"3","price":"59000","timeInForce":"GTC","takeProfit":"70000","tpOrderType":"Market","stopLoss":"55000","slOrderType":"Market","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Market","qty":"3","marketUnit":"baseCoin","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase for money": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Market","qty":"250","marketUnit":"quoteCoin","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase with a stop and a target": "ByBit takes no stop or target along with this order",
+  "a sale": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"3","marketUnit":"baseCoin","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a sale for money": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"250","marketUnit":"quoteCoin","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a stop": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"3","marketUnit":"baseCoin","triggerPrice":"55000","triggerDirection":2,"orderFilter":"tpslOrder","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a stop and a target as one": "ByBit cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Sell","orderType":"Limit","qty":"3","price":"54900","timeInForce":"GTC","triggerPrice":"55000","triggerDirection":2,"orderFilter":"tpslOrder","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a target": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"3","marketUnit":"baseCoin","triggerPrice":"70000","triggerDirection":1,"orderFilter":"tpslOrder","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a target at a limit": [
+    "api.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Sell","orderType":"Limit","qty":"3","price":"69000","timeInForce":"GTC","triggerPrice":"70000","triggerDirection":1,"orderFilter":"tpslOrder","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+}
+`;
+
+exports[`bybit paper 1`] = `
+[
+  "api-testnet.bybit.com/v5/order/create {"category":"spot","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"3","price":"59000","timeInForce":"GTC","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+]
+`;
+
+exports[`bybit-futures live 1`] = `
+{
+  "a cancel": [
+    "api.bybit.com/v5/order/cancel {"category":"linear","symbol":"BTCUSDT","orderId":"77"}",
+  ],
+  "a limit": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"3","price":"59000","timeInForce":"GTC","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a limit with a stop and a target": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"3","price":"59000","timeInForce":"GTC","takeProfit":"70000","tpOrderType":"Market","stopLoss":"55000","slOrderType":"Market","tpslMode":"Partial","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Buy","orderType":"Market","qty":"3","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase with a stop and a target": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Buy","orderType":"Market","qty":"3","takeProfit":"70000","tpOrderType":"Market","stopLoss":"55000","slOrderType":"Market","tpslMode":"Partial","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a sale": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"3","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a stop": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"3","triggerPrice":"55000","triggerDirection":2,"orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a stop at a limit": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Limit","qty":"3","price":"54900","timeInForce":"GTC","triggerPrice":"55000","triggerDirection":2,"orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a stop at a limit that closes": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Limit","qty":"3","price":"54900","timeInForce":"GTC","reduceOnly":true,"triggerPrice":"55000","triggerDirection":2,"orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a stop that closes": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"3","reduceOnly":true,"triggerPrice":"55000","triggerDirection":2,"orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a target": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"3","triggerPrice":"70000","triggerDirection":1,"orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a target at a limit": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Limit","qty":"3","price":"69000","timeInForce":"GTC","triggerPrice":"70000","triggerDirection":1,"orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a target at a limit that closes": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Limit","qty":"3","price":"69000","timeInForce":"GTC","reduceOnly":true,"triggerPrice":"70000","triggerDirection":1,"orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a target that closes": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"3","reduceOnly":true,"triggerPrice":"70000","triggerDirection":1,"orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "one that closes": [
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Sell","orderType":"Market","qty":"3","reduceOnly":true,"orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "one with leverage": [
+    "api.bybit.com/v5/position/set-leverage {"category":"linear","symbol":"BTCUSDT","buyLeverage":"7","sellLeverage":"7"}",
+    "api.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"3","price":"59000","timeInForce":"GTC","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+  ],
+}
+`;
+
+exports[`bybit-futures paper 1`] = `
+[
+  "api-testnet.bybit.com/v5/order/create {"category":"linear","symbol":"BTCUSDT","side":"Buy","orderType":"Limit","qty":"3","price":"59000","timeInForce":"GTC","orderLinkId":"0123456789abcdef0123456789abcdef"}",
+]
+`;
+
+exports[`kraken live 1`] = `
+{
+  "a cancel": [
+    "api.kraken.com/0/private/CancelOrder {"nonce":"~","txid":"77"}",
+  ],
+  "a limit": [
+    "api.kraken.com/0/private/AddOrder {"nonce":"~","ordertype":"limit","type":"buy","volume":"3","pair":"BTC/USDT","price":"59000","cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099"}",
+  ],
+  "a limit with a stop and a target": "Kraken takes no stop or target along with this order",
+  "a purchase": [
+    "api.kraken.com/0/private/AddOrder {"nonce":"~","ordertype":"market","type":"buy","volume":"3","pair":"BTC/USDT","cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099"}",
+  ],
+  "a purchase for money": [
+    "api.kraken.com/0/private/AddOrder {"nonce":"~","ordertype":"market","type":"buy","volume":"250","pair":"BTC/USDT","oflags":"viqc","cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099"}",
+  ],
+  "a purchase with a stop and a target": "Kraken takes no stop or target along with this order",
+  "a sale": [
+    "api.kraken.com/0/private/AddOrder {"nonce":"~","ordertype":"market","type":"sell","volume":"3","pair":"BTC/USDT","cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099"}",
+  ],
+  "a sale for money": "Kraken takes no size in money for this order",
+  "a stop": [
+    "api.kraken.com/0/private/AddOrder {"nonce":"~","ordertype":"stop-loss","type":"sell","volume":"3","pair":"BTC/USDT","price":"55000","trigger":"last","cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099"}",
+  ],
+  "a stop and a target as one": "Kraken cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": [
+    "api.kraken.com/0/private/AddOrder {"nonce":"~","ordertype":"stop-loss-limit","type":"sell","volume":"3","pair":"BTC/USDT","price":"55000","price2":"54900","trigger":"last","cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099"}",
+  ],
+  "a target": [
+    "api.kraken.com/0/private/AddOrder {"nonce":"~","ordertype":"take-profit","type":"sell","volume":"3","pair":"BTC/USDT","price":"70000","trigger":"last","cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099"}",
+  ],
+  "a target at a limit": [
+    "api.kraken.com/0/private/AddOrder {"nonce":"~","ordertype":"take-profit-limit","type":"sell","volume":"3","pair":"BTC/USDT","price":"70000","price2":"69000","trigger":"last","cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099"}",
+  ],
+}
+`;
+
+exports[`kraken paper 1`] = `
+[
+  "api.kraken.com/0/private/AddOrder {"nonce":"~","ordertype":"limit","type":"buy","volume":"3","pair":"BTC/USDT","price":"59000","cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","validate":"true"}",
+]
+`;
+
+exports[`kraken-futures live 1`] = `
+{
+  "a cancel": [
+    "uws.kraken.com/v2/private {"method":"cancel_order","params":{"asset_class":"derivatives","order_id":["77"],"token":"door"},"req_id":1015}",
+  ],
+  "a limit": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"limit","side":"buy","order_qty":3,"symbol":"PF_XBTUSD","limit_price":59000,"time_in_force":"gtc","reduce_only":false,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1001}",
+  ],
+  "a limit with a stop and a target": "Kraken Futures takes no stop or target along with this order",
+  "a purchase": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"market","side":"buy","order_qty":3,"symbol":"PF_XBTUSD","reduce_only":false,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1002}",
+  ],
+  "a purchase with a stop and a target": "Kraken Futures takes no stop or target along with this order",
+  "a sale": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"market","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","reduce_only":false,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1003}",
+  ],
+  "a stop": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"stop-loss","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","triggers":{"reference":"last","price":55000,"price_type":"static"},"reduce_only":false,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1004}",
+  ],
+  "a stop at a limit": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"stop-loss-limit","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","limit_price":54900,"time_in_force":"gtc","triggers":{"reference":"last","price":55000,"price_type":"static"},"reduce_only":false,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1005}",
+  ],
+  "a stop at a limit that closes": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"stop-loss-limit","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","limit_price":54900,"time_in_force":"gtc","triggers":{"reference":"last","price":55000,"price_type":"static"},"reduce_only":true,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1009}",
+  ],
+  "a stop that closes": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"stop-loss","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","triggers":{"reference":"last","price":55000,"price_type":"static"},"reduce_only":true,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1008}",
+  ],
+  "a target": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"take-profit","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","triggers":{"reference":"last","price":70000,"price_type":"static"},"reduce_only":false,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1006}",
+  ],
+  "a target at a limit": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"take-profit-limit","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","limit_price":69000,"time_in_force":"gtc","triggers":{"reference":"last","price":70000,"price_type":"static"},"reduce_only":false,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1007}",
+  ],
+  "a target at a limit that closes": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"take-profit-limit","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","limit_price":69000,"time_in_force":"gtc","triggers":{"reference":"last","price":70000,"price_type":"static"},"reduce_only":true,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1011}",
+  ],
+  "a target that closes": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"take-profit","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","triggers":{"reference":"last","price":70000,"price_type":"static"},"reduce_only":true,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1010}",
+  ],
+  "one that closes": [
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"market","side":"sell","order_qty":3,"symbol":"PF_XBTUSD","reduce_only":true,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1012}",
+  ],
+  "one with leverage": [
+    "uws.kraken.com/v2/private {"method":"set_preference","params":{"asset_class":"derivatives","leverage_mode":{"symbol":"PF_XBTUSD","max_leverage":7},"token":"door"},"req_id":1013}",
+    "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"limit","side":"buy","order_qty":3,"symbol":"PF_XBTUSD","limit_price":59000,"time_in_force":"gtc","reduce_only":false,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","token":"door"},"req_id":1014}",
+  ],
+}
+`;
+
+exports[`kraken-futures paper 1`] = `
+[
+  "uws.kraken.com/v2/private {"method":"add_order","params":{"asset_class":"derivatives","order_type":"limit","side":"buy","order_qty":3,"symbol":"PF_XBTUSD","limit_price":59000,"time_in_force":"gtc","reduce_only":false,"cl_ord_id":"3eb1bd43-9947-4b76-a998-e566ccc2e099","validate":true,"token":"door"},"req_id":1001}",
+]
+`;
+
+exports[`kucoin live 1`] = `
+{
+  "a cancel": [
+    "api.kucoin.com/api/v1/hf/orders/77 {"symbol":"BTC-USDT"}",
+  ],
+  "a limit": [
+    "api.kucoin.com/api/v1/hf/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"buy","type":"limit","size":"3","price":"59000"}",
+  ],
+  "a limit with a stop and a target": "KuCoin takes no stop or target along with this order",
+  "a purchase": [
+    "api.kucoin.com/api/v1/hf/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"buy","type":"market","size":"3"}",
+  ],
+  "a purchase for money": [
+    "api.kucoin.com/api/v1/hf/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"buy","type":"market","funds":"250"}",
+  ],
+  "a purchase with a stop and a target": "KuCoin takes no stop or target along with this order",
+  "a sale": [
+    "api.kucoin.com/api/v1/hf/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"sell","type":"market","size":"3"}",
+  ],
+  "a sale for money": [
+    "api.kucoin.com/api/v1/hf/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"sell","type":"market","funds":"250"}",
+  ],
+  "a stop": [
+    "api.kucoin.com/api/v1/stop-order {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"sell","type":"market","size":"3","stop":"loss","stopPrice":"55000"}",
+  ],
+  "a stop and a target as one": "KuCoin cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": [
+    "api.kucoin.com/api/v1/stop-order {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"sell","type":"limit","size":"3","price":"54900","stop":"loss","stopPrice":"55000"}",
+  ],
+  "a target": [
+    "api.kucoin.com/api/v1/stop-order {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"sell","type":"market","size":"3","stop":"entry","stopPrice":"70000"}",
+  ],
+  "a target at a limit": [
+    "api.kucoin.com/api/v1/stop-order {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"sell","type":"limit","size":"3","price":"69000","stop":"entry","stopPrice":"70000"}",
+  ],
+}
+`;
+
+exports[`kucoin paper 1`] = `
+[
+  "api.kucoin.com/api/v1/hf/orders/test {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"BTC-USDT","side":"buy","type":"limit","size":"3","price":"59000"}",
+]
+`;
+
+exports[`kucoin-futures live 1`] = `
+{
+  "a cancel": [
+    "api-futures.kucoin.com/api/v1/orders/77 {}",
+  ],
+  "a limit": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"buy","type":"limit","size":3,"marginMode":"CROSS","price":"59000"}",
+  ],
+  "a limit with a stop and a target": "KuCoin Futures takes no stop or target along with this order",
+  "a purchase": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"buy","type":"market","size":3,"marginMode":"CROSS"}",
+  ],
+  "a purchase with a stop and a target": "KuCoin Futures takes no stop or target along with this order",
+  "a sale": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"market","size":3,"marginMode":"CROSS"}",
+  ],
+  "a stop": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"market","size":3,"marginMode":"CROSS","stop":"down","stopPrice":"55000","stopPriceType":"TP"}",
+  ],
+  "a stop at a limit": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"limit","size":3,"marginMode":"CROSS","price":"54900","stop":"down","stopPrice":"55000","stopPriceType":"TP"}",
+  ],
+  "a stop at a limit that closes": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"limit","size":3,"marginMode":"CROSS","price":"54900","reduceOnly":true,"stop":"down","stopPrice":"55000","stopPriceType":"TP"}",
+  ],
+  "a stop that closes": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"market","size":3,"marginMode":"CROSS","reduceOnly":true,"stop":"down","stopPrice":"55000","stopPriceType":"TP"}",
+  ],
+  "a target": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"market","size":3,"marginMode":"CROSS","stop":"up","stopPrice":"70000","stopPriceType":"TP"}",
+  ],
+  "a target at a limit": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"limit","size":3,"marginMode":"CROSS","price":"69000","stop":"up","stopPrice":"70000","stopPriceType":"TP"}",
+  ],
+  "a target at a limit that closes": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"limit","size":3,"marginMode":"CROSS","price":"69000","reduceOnly":true,"stop":"up","stopPrice":"70000","stopPriceType":"TP"}",
+  ],
+  "a target that closes": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"market","size":3,"marginMode":"CROSS","reduceOnly":true,"stop":"up","stopPrice":"70000","stopPriceType":"TP"}",
+  ],
+  "one that closes": [
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"sell","type":"market","size":3,"marginMode":"CROSS","reduceOnly":true}",
+  ],
+  "one with leverage": [
+    "api-futures.kucoin.com/api/v2/changeCrossUserLeverage {"symbol":"XBTUSDTM","leverage":"7"}",
+    "api-futures.kucoin.com/api/v1/orders {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"buy","type":"limit","size":3,"marginMode":"CROSS","price":"59000"}",
+  ],
+}
+`;
+
+exports[`kucoin-futures paper 1`] = `
+[
+  "api-futures.kucoin.com/api/v1/orders/test {"clientOid":"0123456789abcdef0123456789abcdef","symbol":"XBTUSDTM","side":"buy","type":"limit","size":3,"marginMode":"CROSS","price":"59000"}",
+]
+`;
+
+exports[`coinbase live 1`] = `
+{
+  "a cancel": [
+    "api.coinbase.com/api/v3/brokerage/orders/batch_cancel {"order_ids":["77"]}",
+  ],
+  "a limit": [
+    "api.coinbase.com/api/v3/brokerage/orders {"client_order_id":"0123456789abcdef0123456789abcdef","product_id":"BTC-USD","side":"BUY","order_configuration":{"limit_limit_gtc":{"base_size":"3","limit_price":"59000","post_only":false}}}",
+  ],
+  "a limit with a stop and a target": "Coinbase takes no stop or target along with this order",
+  "a purchase": [
+    "api.coinbase.com/api/v3/brokerage/orders {"client_order_id":"0123456789abcdef0123456789abcdef","product_id":"BTC-USD","side":"BUY","order_configuration":{"market_market_ioc":{"base_size":"3"}}}",
+  ],
+  "a purchase for money": [
+    "api.coinbase.com/api/v3/brokerage/orders {"client_order_id":"0123456789abcdef0123456789abcdef","product_id":"BTC-USD","side":"BUY","order_configuration":{"market_market_ioc":{"quote_size":"250"}}}",
+  ],
+  "a purchase with a stop and a target": "Coinbase takes no stop or target along with this order",
+  "a sale": [
+    "api.coinbase.com/api/v3/brokerage/orders {"client_order_id":"0123456789abcdef0123456789abcdef","product_id":"BTC-USD","side":"SELL","order_configuration":{"market_market_ioc":{"base_size":"3"}}}",
+  ],
+  "a sale for money": "Coinbase takes no size in money for this order",
+  "a stop": "Coinbase takes no stop or target that goes at market. Give it a limit price",
+  "a stop and a target as one": [
+    "api.coinbase.com/api/v3/brokerage/orders {"client_order_id":"0123456789abcdef0123456789abcdef","product_id":"BTC-USD","side":"SELL","order_configuration":{"trigger_bracket_gtc":{"base_size":"3","limit_price":"70000","stop_trigger_price":"55000"}}}",
+  ],
+  "a stop at a limit": [
+    "api.coinbase.com/api/v3/brokerage/orders {"client_order_id":"0123456789abcdef0123456789abcdef","product_id":"BTC-USD","side":"SELL","order_configuration":{"stop_limit_stop_limit_gtc":{"base_size":"3","limit_price":"54900","stop_price":"55000","stop_direction":"STOP_DIRECTION_STOP_DOWN"}}}",
+  ],
+  "a target": "Coinbase takes no stop or target that goes at market. Give it a limit price",
+  "a target at a limit": [
+    "api.coinbase.com/api/v3/brokerage/orders {"client_order_id":"0123456789abcdef0123456789abcdef","product_id":"BTC-USD","side":"SELL","order_configuration":{"stop_limit_stop_limit_gtc":{"base_size":"3","limit_price":"69000","stop_price":"70000","stop_direction":"STOP_DIRECTION_STOP_UP"}}}",
+  ],
+}
+`;
+
+exports[`coinbase paper 1`] = `
+[
+  "api.coinbase.com/api/v3/brokerage/orders/preview {"product_id":"BTC-USD","side":"BUY","order_configuration":{"limit_limit_gtc":{"base_size":"3","limit_price":"59000","post_only":false}}}",
+]
+`;
+
+exports[`gate live 1`] = `
+{
+  "a cancel": [
+    "api.gateio.ws/api/v4/spot/orders/77 {"currency_pair":"BTC_USDT"}",
+  ],
+  "a limit": [
+    "api.gateio.ws/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"limit","side":"buy","amount":"3","price":"59000","time_in_force":"gtc"}",
+  ],
+  "a limit with a stop and a target": "Gate takes no stop or target along with this order",
+  "a purchase": [
+    "api.gateio.ws/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"limit","side":"buy","amount":"3","price":"63000","time_in_force":"ioc"}",
+  ],
+  "a purchase for money": [
+    "api.gateio.ws/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"market","side":"buy","amount":"250","time_in_force":"ioc"}",
+  ],
+  "a purchase with a stop and a target": "Gate takes no stop or target along with this order",
+  "a sale": [
+    "api.gateio.ws/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"market","side":"sell","amount":"3","time_in_force":"ioc"}",
+  ],
+  "a sale for money": "Gate takes no size in money for this order",
+  "a stop": [
+    "api.gateio.ws/api/v4/spot/price_orders {"trigger":{"price":"55000","rule":"<=","expiration":2592000},"put":{"type":"market","side":"sell","price":"52250","amount":"3","account":"normal","time_in_force":"ioc"},"market":"BTC_USDT"}",
+  ],
+  "a stop and a target as one": "Gate cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": [
+    "api.gateio.ws/api/v4/spot/price_orders {"trigger":{"price":"55000","rule":"<=","expiration":2592000},"put":{"type":"limit","side":"sell","price":"54900","amount":"3","account":"normal","time_in_force":"gtc"},"market":"BTC_USDT"}",
+  ],
+  "a target": [
+    "api.gateio.ws/api/v4/spot/price_orders {"trigger":{"price":"70000","rule":">=","expiration":2592000},"put":{"type":"market","side":"sell","price":"66500","amount":"3","account":"normal","time_in_force":"ioc"},"market":"BTC_USDT"}",
+  ],
+  "a target at a limit": [
+    "api.gateio.ws/api/v4/spot/price_orders {"trigger":{"price":"70000","rule":">=","expiration":2592000},"put":{"type":"limit","side":"sell","price":"69000","amount":"3","account":"normal","time_in_force":"gtc"},"market":"BTC_USDT"}",
+  ],
+}
+`;
+
+exports[`gate paper 1`] = `
+[
+  "api-testnet.gateapi.io/api/v4/spot/orders {"text":"t-0123456789abcdef0123456789ab","currency_pair":"BTC_USDT","type":"limit","side":"buy","amount":"3","price":"59000","time_in_force":"gtc"}",
+]
+`;
+
+exports[`mexc live 1`] = `
+{
+  "a cancel": [
+    "api.mexc.com/api/v3/order {"symbol":"BTCUSDT","orderId":"77","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a limit": [
+    "api.mexc.com/api/v3/order {"symbol":"BTCUSDT","side":"BUY","type":"LIMIT","quantity":"3","price":"59000","newClientOrderId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a limit with a stop and a target": "MEXC takes no stop or target along with this order",
+  "a purchase": [
+    "api.mexc.com/api/v3/order {"symbol":"BTCUSDT","side":"BUY","type":"IMMEDIATE_OR_CANCEL","quantity":"3","price":"63000","newClientOrderId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a purchase for money": [
+    "api.mexc.com/api/v3/order {"symbol":"BTCUSDT","side":"BUY","type":"MARKET","quoteOrderQty":"250","newClientOrderId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a purchase with a stop and a target": "MEXC takes no stop or target along with this order",
+  "a sale": [
+    "api.mexc.com/api/v3/order {"symbol":"BTCUSDT","side":"SELL","type":"MARKET","quantity":"3","newClientOrderId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+  ],
+  "a sale for money": "MEXC takes no size in money for this order",
+  "a stop": "MEXC takes no stop or target",
+  "a stop and a target as one": "MEXC cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": "MEXC takes no stop or target",
+  "a target": "MEXC takes no stop or target",
+  "a target at a limit": "MEXC takes no stop or target",
+}
+`;
+
+exports[`mexc paper 1`] = `
+[
+  "api.mexc.com/api/v3/order/test {"symbol":"BTCUSDT","side":"BUY","type":"LIMIT","quantity":"3","price":"59000","newClientOrderId":"0123456789abcdef0123456789abcdef","recvWindow":"5000","timestamp":"~","signature":"~"}",
+]
+`;
+
+exports[`bitget live 1`] = `
+{
+  "a cancel": [
+    "api.bitget.com/api/v2/spot/trade/cancel-order {"symbol":"BTCUSDT","orderId":"77"}",
+  ],
+  "a limit": [
+    "api.bitget.com/api/v2/spot/trade/place-order {"symbol":"BTCUSDT","side":"buy","clientOid":"0123456789abcdef0123456789abcdef","size":"3","orderType":"limit","force":"gtc","price":"59000"}",
+  ],
+  "a limit with a stop and a target": "Bitget takes no stop or target along with this order",
+  "a purchase": [
+    "api.bitget.com/api/v2/spot/trade/place-order {"symbol":"BTCUSDT","side":"buy","clientOid":"0123456789abcdef0123456789abcdef","size":"3","orderType":"limit","force":"ioc","price":"63000"}",
+  ],
+  "a purchase for money": [
+    "api.bitget.com/api/v2/spot/trade/place-order {"symbol":"BTCUSDT","side":"buy","clientOid":"0123456789abcdef0123456789abcdef","size":"250","orderType":"market","force":"gtc"}",
+  ],
+  "a purchase with a stop and a target": "Bitget takes no stop or target along with this order",
+  "a sale": [
+    "api.bitget.com/api/v2/spot/trade/place-order {"symbol":"BTCUSDT","side":"sell","clientOid":"0123456789abcdef0123456789abcdef","size":"3","orderType":"market","force":"gtc"}",
+  ],
+  "a sale for money": "Bitget takes no size in money for this order",
+  "a stop": [
+    "api.bitget.com/api/v2/spot/trade/place-plan-order {"symbol":"BTCUSDT","side":"sell","clientOid":"0123456789abcdef0123456789abcdef","size":"3","triggerPrice":"55000","triggerType":"fill_price","orderType":"market","planType":"amount"}",
+  ],
+  "a stop and a target as one": "Bitget cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": [
+    "api.bitget.com/api/v2/spot/trade/place-plan-order {"symbol":"BTCUSDT","side":"sell","clientOid":"0123456789abcdef0123456789abcdef","size":"3","triggerPrice":"55000","triggerType":"fill_price","orderType":"limit","planType":"amount","executePrice":"54900"}",
+  ],
+  "a target": [
+    "api.bitget.com/api/v2/spot/trade/place-plan-order {"symbol":"BTCUSDT","side":"sell","clientOid":"0123456789abcdef0123456789abcdef","size":"3","triggerPrice":"70000","triggerType":"fill_price","orderType":"market","planType":"amount"}",
+  ],
+  "a target at a limit": [
+    "api.bitget.com/api/v2/spot/trade/place-plan-order {"symbol":"BTCUSDT","side":"sell","clientOid":"0123456789abcdef0123456789abcdef","size":"3","triggerPrice":"70000","triggerType":"fill_price","orderType":"limit","planType":"amount","executePrice":"69000"}",
+  ],
+}
+`;
+
+exports[`bitget paper 1`] = `
+[
+  "api.bitget.com/api/v2/spot/trade/place-order {"symbol":"BTCUSDT","side":"buy","clientOid":"0123456789abcdef0123456789abcdef","size":"3","orderType":"limit","force":"gtc","price":"59000"}",
+]
+`;
+
+exports[`htx live 1`] = `
+{
+  "a cancel": [
+    "api.htx.com/v1/order/orders/77/submitcancel {}",
+  ],
+  "a limit": [
+    "api.htx.com/v1/order/orders/place {"account-id":"7","symbol":"btcusdt","type":"buy-limit","amount":"3","price":"59000","source":"spot-api","client-order-id":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a limit with a stop and a target": "HTX takes no stop or target along with this order",
+  "a purchase": [
+    "api.htx.com/v1/order/orders/place {"account-id":"7","symbol":"btcusdt","type":"buy-ioc","amount":"3","price":"63000","source":"spot-api","client-order-id":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase for money": [
+    "api.htx.com/v1/order/orders/place {"account-id":"7","symbol":"btcusdt","type":"buy-market","amount":"250","source":"spot-api","client-order-id":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase with a stop and a target": "HTX takes no stop or target along with this order",
+  "a sale": [
+    "api.htx.com/v1/order/orders/place {"account-id":"7","symbol":"btcusdt","type":"sell-market","amount":"3","source":"spot-api","client-order-id":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a sale for money": "HTX takes no size in money for this order",
+  "a stop": [
+    "api.htx.com/v2/algo-orders {"accountId":7,"symbol":"btcusdt","clientOrderId":"0123456789abcdef0123456789abcdef","orderSide":"sell","orderType":"market","timeInForce":"ioc","stopPrice":"55000","orderSize":"3"}",
+  ],
+  "a stop and a target as one": "HTX cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": [
+    "api.htx.com/v2/algo-orders {"accountId":7,"symbol":"btcusdt","clientOrderId":"0123456789abcdef0123456789abcdef","orderSide":"sell","orderType":"limit","timeInForce":"gtc","stopPrice":"55000","orderPrice":"54900","orderSize":"3"}",
+  ],
+  "a target": [
+    "api.htx.com/v2/algo-orders {"accountId":7,"symbol":"btcusdt","clientOrderId":"0123456789abcdef0123456789abcdef","orderSide":"sell","orderType":"market","timeInForce":"ioc","stopPrice":"70000","orderSize":"3"}",
+  ],
+  "a target at a limit": [
+    "api.htx.com/v2/algo-orders {"accountId":7,"symbol":"btcusdt","clientOrderId":"0123456789abcdef0123456789abcdef","orderSide":"sell","orderType":"limit","timeInForce":"gtc","stopPrice":"70000","orderPrice":"69000","orderSize":"3"}",
+  ],
+}
+`;
+
+exports[`htx paper 1`] = `
+[
+  "testnet-api.htx.com/api/v6/trade/order {"instId":"BTC-USDT","tdMode":"cross","side":"buy","sz":"3","ordType":"limit","clOrdId":"0123456789abcdef0123456789abcdef","px":"59000"}",
+]
+`;
+
+exports[`cryptocom live 1`] = `
+{
+  "a cancel": [
+    "stream.crypto.com/exchange/v1/user {"id":1009,"method":"private/cancel-order","params":{"order_id":"77"},"nonce":"~"}",
+  ],
+  "a limit": [
+    "stream.crypto.com/exchange/v1/user {"id":1001,"method":"private/create-order","params":{"instrument_name":"BTC_USD","side":"BUY","type":"LIMIT","quantity":"3","price":"59000","client_oid":"0123456789abcdef0123456789abcdef","time_in_force":"GOOD_TILL_CANCEL","spot_margin":"SPOT"},"nonce":"~"}",
+  ],
+  "a limit with a stop and a target": "Crypto.com takes no stop or target along with this order",
+  "a purchase": [
+    "stream.crypto.com/exchange/v1/user {"id":1002,"method":"private/create-order","params":{"instrument_name":"BTC_USD","side":"BUY","type":"MARKET","quantity":"3","client_oid":"0123456789abcdef0123456789abcdef","spot_margin":"SPOT"},"nonce":"~"}",
+  ],
+  "a purchase for money": [
+    "stream.crypto.com/exchange/v1/user {"id":1008,"method":"private/create-order","params":{"instrument_name":"BTC_USD","side":"BUY","type":"MARKET","notional":"250","client_oid":"0123456789abcdef0123456789abcdef","spot_margin":"SPOT"},"nonce":"~"}",
+  ],
+  "a purchase with a stop and a target": "Crypto.com takes no stop or target along with this order",
+  "a sale": [
+    "stream.crypto.com/exchange/v1/user {"id":1003,"method":"private/create-order","params":{"instrument_name":"BTC_USD","side":"SELL","type":"MARKET","quantity":"3","client_oid":"0123456789abcdef0123456789abcdef","spot_margin":"SPOT"},"nonce":"~"}",
+  ],
+  "a sale for money": "Crypto.com takes no size in money for this order",
+  "a stop": [
+    "stream.crypto.com/exchange/v1/user {"id":1004,"method":"private/advanced/create-order","params":{"instrument_name":"BTC_USD","side":"SELL","type":"STOP_LOSS","quantity":"3","client_oid":"0123456789abcdef0123456789abcdef","ref_price":"55000","ref_price_type":"LAST_PRICE"},"nonce":"~"}",
+  ],
+  "a stop and a target as one": "Crypto.com cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": [
+    "stream.crypto.com/exchange/v1/user {"id":1005,"method":"private/advanced/create-order","params":{"instrument_name":"BTC_USD","side":"SELL","type":"STOP_LIMIT","quantity":"3","price":"54900","client_oid":"0123456789abcdef0123456789abcdef","time_in_force":"GOOD_TILL_CANCEL","ref_price":"55000","ref_price_type":"LAST_PRICE"},"nonce":"~"}",
+  ],
+  "a target": [
+    "stream.crypto.com/exchange/v1/user {"id":1006,"method":"private/advanced/create-order","params":{"instrument_name":"BTC_USD","side":"SELL","type":"TAKE_PROFIT","quantity":"3","client_oid":"0123456789abcdef0123456789abcdef","ref_price":"70000","ref_price_type":"LAST_PRICE"},"nonce":"~"}",
+  ],
+  "a target at a limit": [
+    "stream.crypto.com/exchange/v1/user {"id":1007,"method":"private/advanced/create-order","params":{"instrument_name":"BTC_USD","side":"SELL","type":"TAKE_PROFIT_LIMIT","quantity":"3","price":"69000","client_oid":"0123456789abcdef0123456789abcdef","time_in_force":"GOOD_TILL_CANCEL","ref_price":"70000","ref_price_type":"LAST_PRICE"},"nonce":"~"}",
+  ],
+}
+`;
+
+exports[`cryptocom paper 1`] = `
+[
+  "uat-stream.3ona.co/exchange/v1/user {"id":1001,"method":"private/create-order","params":{"instrument_name":"BTC_USD","side":"BUY","type":"LIMIT","quantity":"3","price":"59000","client_oid":"0123456789abcdef0123456789abcdef","time_in_force":"GOOD_TILL_CANCEL","spot_margin":"SPOT"},"nonce":"~"}",
+]
+`;
+
+exports[`bitfinex live 1`] = `
+{
+  "a cancel": [
+    "api.bitfinex.com/v2/auth/w/order/cancel {"id":77}",
+  ],
+  "a limit": [
+    "api.bitfinex.com/v2/auth/w/order/submit {"type":"EXCHANGE LIMIT","symbol":"tBTCUST","amount":"3","price":"59000","cid":32176171770116}",
+  ],
+  "a limit with a stop and a target": "Bitfinex takes no stop or target along with this order",
+  "a purchase": [
+    "api.bitfinex.com/v2/auth/w/order/submit {"type":"EXCHANGE MARKET","symbol":"tBTCUST","amount":"3","cid":32176171770116}",
+  ],
+  "a purchase for money": "Bitfinex takes no size in money for this order",
+  "a purchase with a stop and a target": "Bitfinex takes no stop or target along with this order",
+  "a sale": [
+    "api.bitfinex.com/v2/auth/w/order/submit {"type":"EXCHANGE MARKET","symbol":"tBTCUST","amount":"-3","cid":32176171770116}",
+  ],
+  "a sale for money": "Bitfinex takes no size in money for this order",
+  "a stop": [
+    "api.bitfinex.com/v2/auth/w/order/submit {"type":"EXCHANGE STOP","symbol":"tBTCUST","amount":"-3","price":"55000","cid":32176171770116}",
+  ],
+  "a stop and a target as one": "Bitfinex cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": [
+    "api.bitfinex.com/v2/auth/w/order/submit {"type":"EXCHANGE STOP LIMIT","symbol":"tBTCUST","amount":"-3","price":"55000","price_aux_limit":"54900","cid":32176171770116}",
+  ],
+  "a target": [
+    "api.bitfinex.com/v2/auth/w/order/submit {"type":"EXCHANGE LIMIT","symbol":"tBTCUST","amount":"-3","price":"70000","cid":32176171770116}",
+  ],
+  "a target at a limit": [
+    "api.bitfinex.com/v2/auth/w/order/submit {"type":"EXCHANGE LIMIT","symbol":"tBTCUST","amount":"-3","price":"70000","cid":32176171770116}",
+  ],
+}
+`;
+
+exports[`bitfinex paper 1`] = `
+[
+  "api.bitfinex.com/v2/auth/w/order/submit {"type":"EXCHANGE LIMIT","symbol":"tTESTBTC:TESTUSDT","amount":"3","price":"59000","cid":32176171770116}",
+]
+`;
+
+exports[`upbit live 1`] = `
+{
+  "a cancel": [
+    "api.upbit.co.id/v1/order {"uuid":"77"}",
+  ],
+  "a limit": [
+    "api.upbit.co.id/v1/orders {"market":"USDT-BTC","side":"bid","volume":"3","price":"59000","ord_type":"limit","identifier":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a limit with a stop and a target": "Upbit takes no stop or target along with this order",
+  "a purchase": [
+    "api.upbit.co.id/v1/orders {"market":"USDT-BTC","side":"bid","volume":"3","price":"63000","ord_type":"limit","time_in_force":"ioc","identifier":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase for money": [
+    "api.upbit.co.id/v1/orders {"market":"USDT-BTC","side":"bid","price":"250","ord_type":"price","identifier":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a purchase with a stop and a target": "Upbit takes no stop or target along with this order",
+  "a sale": [
+    "api.upbit.co.id/v1/orders {"market":"USDT-BTC","side":"ask","volume":"3","ord_type":"market","identifier":"0123456789abcdef0123456789abcdef"}",
+  ],
+  "a sale for money": "Upbit takes no size in money for this order",
+  "a stop": "Upbit takes no stop or target",
+  "a stop and a target as one": "Upbit cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": "Upbit takes no stop or target",
+  "a target": "Upbit takes no stop or target",
+  "a target at a limit": "Upbit takes no stop or target",
+}
+`;
+
+exports[`upbit paper 1`] = `
+[
+  "api.upbit.co.id/v1/orders/test {"market":"USDT-BTC","side":"bid","volume":"3","price":"59000","ord_type":"limit"}",
+]
+`;
+
+exports[`bitvavo live 1`] = `
+{
+  "a cancel": [
+    "ws.bitvavo.com/v2/ {"action":"privateCancelOrder","requestId":1010,"market":"BTC-EUR","orderId":"77","operatorId":1}",
+  ],
+  "a limit": [
+    "ws.bitvavo.com/v2/ {"action":"privateCreateOrder","requestId":1001,"market":"BTC-EUR","side":"buy","orderType":"limit","clientOrderId":"01234567-89ab-cdef-0123-456789abcdef","operatorId":1,"amount":"3","price":"59000","timeInForce":"GTC"}",
+  ],
+  "a limit with a stop and a target": "Bitvavo takes no stop or target along with this order",
+  "a purchase": [
+    "ws.bitvavo.com/v2/ {"action":"privateCreateOrder","requestId":1002,"market":"BTC-EUR","side":"buy","orderType":"market","clientOrderId":"01234567-89ab-cdef-0123-456789abcdef","operatorId":1,"amount":"3"}",
+  ],
+  "a purchase for money": [
+    "ws.bitvavo.com/v2/ {"action":"privateCreateOrder","requestId":1008,"market":"BTC-EUR","side":"buy","orderType":"market","clientOrderId":"01234567-89ab-cdef-0123-456789abcdef","operatorId":1,"amountQuote":"250"}",
+  ],
+  "a purchase with a stop and a target": "Bitvavo takes no stop or target along with this order",
+  "a sale": [
+    "ws.bitvavo.com/v2/ {"action":"privateCreateOrder","requestId":1003,"market":"BTC-EUR","side":"sell","orderType":"market","clientOrderId":"01234567-89ab-cdef-0123-456789abcdef","operatorId":1,"amount":"3"}",
+  ],
+  "a sale for money": [
+    "ws.bitvavo.com/v2/ {"action":"privateCreateOrder","requestId":1009,"market":"BTC-EUR","side":"sell","orderType":"market","clientOrderId":"01234567-89ab-cdef-0123-456789abcdef","operatorId":1,"amountQuote":"250"}",
+  ],
+  "a stop": [
+    "ws.bitvavo.com/v2/ {"action":"privateCreateOrder","requestId":1004,"market":"BTC-EUR","side":"sell","orderType":"stopLoss","clientOrderId":"01234567-89ab-cdef-0123-456789abcdef","operatorId":1,"amount":"3","triggerAmount":"55000","triggerType":"price","triggerReference":"lastTrade"}",
+  ],
+  "a stop and a target as one": "Bitvavo cannot act on 'bracket', which this order sets. Nothing was sent.",
+  "a stop at a limit": [
+    "ws.bitvavo.com/v2/ {"action":"privateCreateOrder","requestId":1005,"market":"BTC-EUR","side":"sell","orderType":"stopLossLimit","clientOrderId":"01234567-89ab-cdef-0123-456789abcdef","operatorId":1,"amount":"3","price":"54900","timeInForce":"GTC","triggerAmount":"55000","triggerType":"price","triggerReference":"lastTrade"}",
+  ],
+  "a target": [
+    "ws.bitvavo.com/v2/ {"action":"privateCreateOrder","requestId":1006,"market":"BTC-EUR","side":"sell","orderType":"takeProfit","clientOrderId":"01234567-89ab-cdef-0123-456789abcdef","operatorId":1,"amount":"3","triggerAmount":"70000","triggerType":"price","triggerReference":"lastTrade"}",
+  ],
+  "a target at a limit": [
+    "ws.bitvavo.com/v2/ {"action":"privateCreateOrder","requestId":1007,"market":"BTC-EUR","side":"sell","orderType":"takeProfitLimit","clientOrderId":"01234567-89ab-cdef-0123-456789abcdef","operatorId":1,"amount":"3","price":"69000","timeInForce":"GTC","triggerAmount":"70000","triggerType":"price","triggerReference":"lastTrade"}",
+  ],
+}
+`;
+
+exports[`hyperliquid live 1`] = `
+{
+  "a cancel": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"cancel","cancels":[{"a":0,"o":77}]},"nonce":"~","signature":"~"}",
+  ],
+  "a limit": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":true,"p":"59000","s":"3","r":false,"t":{"limit":{"tif":"Gtc"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+  ],
+  "a limit with a stop and a target": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":true,"p":"59000","s":"3","r":false,"t":{"limit":{"tif":"Gtc"}},"c":"0x0123456789abcdef0123456789abcdef"},{"a":0,"b":false,"p":"63000","s":"3","r":true,"t":{"trigger":{"isMarket":true,"triggerPx":"70000","tpsl":"tp"}}},{"a":0,"b":false,"p":"49500","s":"3","r":true,"t":{"trigger":{"isMarket":true,"triggerPx":"55000","tpsl":"sl"}}}],"grouping":"normalTpsl"},"nonce":"~","signature":"~"}",
+  ],
+  "a purchase": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":true,"p":"63000","s":"3","r":false,"t":{"limit":{"tif":"Ioc"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+  ],
+  "a purchase with a stop and a target": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":true,"p":"63000","s":"3","r":false,"t":{"limit":{"tif":"Ioc"}},"c":"0x0123456789abcdef0123456789abcdef"},{"a":0,"b":false,"p":"63000","s":"3","r":true,"t":{"trigger":{"isMarket":true,"triggerPx":"70000","tpsl":"tp"}}},{"a":0,"b":false,"p":"49500","s":"3","r":true,"t":{"trigger":{"isMarket":true,"triggerPx":"55000","tpsl":"sl"}}}],"grouping":"normalTpsl"},"nonce":"~","signature":"~"}",
+  ],
+  "a sale": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":false,"p":"57000","s":"3","r":false,"t":{"limit":{"tif":"Ioc"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+  ],
+  "a stop": "Hyperliquid only takes a stop or a target that closes a position. Make it reduce-only",
+  "a stop at a limit": "Hyperliquid only takes a stop or a target that closes a position. Make it reduce-only",
+  "a stop at a limit that closes": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":false,"p":"54900","s":"3","r":true,"t":{"trigger":{"isMarket":false,"triggerPx":"55000","tpsl":"sl"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+  ],
+  "a stop that closes": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":false,"p":"49500","s":"3","r":true,"t":{"trigger":{"isMarket":true,"triggerPx":"55000","tpsl":"sl"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+  ],
+  "a target": "Hyperliquid only takes a stop or a target that closes a position. Make it reduce-only",
+  "a target at a limit": "Hyperliquid only takes a stop or a target that closes a position. Make it reduce-only",
+  "a target at a limit that closes": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":false,"p":"69000","s":"3","r":true,"t":{"trigger":{"isMarket":false,"triggerPx":"70000","tpsl":"tp"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+  ],
+  "a target that closes": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":false,"p":"63000","s":"3","r":true,"t":{"trigger":{"isMarket":true,"triggerPx":"70000","tpsl":"tp"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+  ],
+  "one that closes": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":false,"p":"57000","s":"3","r":true,"t":{"limit":{"tif":"Ioc"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+  ],
+  "one with leverage": [
+    "api.hyperliquid.xyz/exchange {"action":{"type":"updateLeverage","asset":0,"isCross":true,"leverage":7},"nonce":"~","signature":"~"}",
+    "api.hyperliquid.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":true,"p":"59000","s":"3","r":false,"t":{"limit":{"tif":"Gtc"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+  ],
+}
+`;
+
+exports[`hyperliquid paper 1`] = `
+[
+  "api.hyperliquid-testnet.xyz/exchange {"action":{"type":"order","orders":[{"a":0,"b":true,"p":"59000","s":"3","r":false,"t":{"limit":{"tif":"Gtc"}},"c":"0x0123456789abcdef0123456789abcdef"}],"grouping":"na"},"nonce":"~","signature":"~"}",
+]
+`;

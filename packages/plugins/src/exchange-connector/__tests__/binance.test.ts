@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * Binance through its two connectors, on one key. What an order looks like is
- * in `binance-same-as-ccxt.test.ts`; here is everything around it.
+ * in `orders-on-the-wire.test.ts`; here is everything around it.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import {

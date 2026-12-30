@@ -3,12 +3,13 @@
 /**
  * Why a venue refused an order, in the venue's own words.
  *
- * ccxt hands a refusal over as the exchange's id and the whole answer behind
- * it: `okx {"code":"1","data":[{"sCode":"51008","sMsg":"Insufficient USDT
- * balance in account"}],"msg":"All operations failed"}`. The sentence a trader
- * needs is in there somewhere, one venue's spelling away. This finds it and
- * keeps the venue's code, which is what its help pages are searched by. An
- * answer it cannot read is shown as it came: an ugly reason beats none.
+ * Our own exchanges say a sentence. A connector from the store may hand over
+ * the exchange's name and the whole answer behind it: `okx {"code":"1",
+ * "data":[{"sCode":"51008","sMsg":"Insufficient USDT balance in account"}],
+ * "msg":"All operations failed"}`. The sentence a trader needs is in there
+ * somewhere, one venue's spelling away. This finds it and keeps the venue's
+ * code, which is what its help pages are searched by. An answer it cannot read
+ * is shown as it came: an ugly reason beats none.
  */
 
 type Found = { text: string; code: string }
@@ -107,7 +108,7 @@ export function refusalReason(detail: string): string {
   const said = text.charAt(0).toUpperCase() + text.slice(1)
   const code =
     found.code && !text.includes(found.code) ? ` (${found.code})` : ''
-  // ccxt sometimes adds advice after the answer. That part is already prose.
+  // Some add advice after the answer. That part is already prose.
   const rest = detail.slice(end).replace(/^[;,.\s]+/, '')
   return rest ? `${said}${code}. ${rest}` : `${said}${code}`
 }

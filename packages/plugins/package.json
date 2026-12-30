@@ -97,7 +97,6 @@
   },
   "devDependencies": {
     "bun-types": "~1.5.0",
-    "ccxt": "4.5.99",
     "tweetnacl": "^1.0.3",
     "typescript": "^6.0.3"
   }

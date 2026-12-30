@@ -131,12 +131,11 @@ export const PREDICTION_FILL_MAX_BARS = 5000
 /**
  * Carry the last known probability across buckets that never traded.
  *
- * The trade aggregator deliberately refuses to do this. Its `rollIfExpired`
- * doc comment (`packages/plugins/src/ccxt-connector/trade-candle-aggregator.ts`)
- * spells it out: "a flat bar invented from the last close is a lie the chart
- * would draw", because everything downstream of the candle buffer (signals,
- * backtests, the CSV export, an assistant reading candles) would take the
- * invention as a print. That rule is right and it stays.
+ * A connector that makes candles of trades deliberately refuses to do this: a
+ * flat bar invented from the last close is a lie the chart would draw, because
+ * everything downstream of the candle buffer (signals, backtests, the CSV
+ * export, an assistant reading candles) would take the invention as a print.
+ * That rule is right and it stays.
  *
  * This is a different claim at a different layer. Nothing here reaches the
  * candle buffer, the strategy engine or the export; it produces bars for one

@@ -43,7 +43,10 @@ export type OrderAnswer = {
 
 const dollars = (usd: number) => `$${usd.toFixed(2)}`
 
-/** No answer is not a no: the order may be at the exchange. How ccxt says it. */
+/**
+ * No answer is not a no: the order may be at the exchange. How it reads where a
+ * connector does not say `unsure` itself.
+ */
 const NO_ANSWER = /timed? ?out|timeout|network|fetch failed|socket|ECONN/i
 
 export async function order(ask: OrderAsk): Promise<OrderAnswer> {

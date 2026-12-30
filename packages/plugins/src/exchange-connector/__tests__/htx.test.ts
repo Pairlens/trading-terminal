@@ -2,19 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * HTX through its connector. What an order looks like is in
- * `htx-same-as-ccxt.test.ts`; here is everything around it.
+ * `orders-on-the-wire.test.ts`; here is everything around it.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
 import {
-  HTX_ADAPTER_INFO,
   createHtxMarketConnectorPlugin,
   htxMarketConnectorManifest,
 } from '../htx'
-import {
-  HTX_ADAPTER_INFO as infoBefore,
-  htxMarketConnectorManifest as manifestBefore,
-} from '../../ccxt-connector/venues/htx'
 import {
   HTX_ACCOUNT,
   fakeHtx,
@@ -89,21 +84,6 @@ const refusal = (promise: Promise<unknown>): Promise<Error> =>
     },
     (error: Error) => error,
   )
-
-describe('its manifest', () => {
-  it('is the one people have, and says where a stop is taken', () => {
-    expect(htxMarketConnectorManifest).toEqual({
-      ...manifestBefore,
-      metadata: { ...manifestBefore.metadata, triggerOrders: 'desktop' },
-    })
-    const { supportedTimeframes, ...info } = HTX_ADAPTER_INFO
-    expect(infoBefore).toMatchObject(info)
-    // Its own candles of three days, which were made of others before.
-    expect(supportedTimeframes.filter((each) => each !== '3d')).toEqual(
-      infoBefore.supportedTimeframes,
-    )
-  })
-})
 
 describe('in a web page', () => {
   it('has prices, the money and orders', async () => {

@@ -47,10 +47,9 @@ export type CexPairInstrument = InstrumentCommon & {
 }
 
 /**
- * A centralized-exchange derivative. Maps directly onto ccxt's unified
- * `BTC/USDT:USDT` scheme: on one venue "BTC-USDT" can be a spot pair, a
- * linear perp and several dated futures — distinct instruments sharing a
- * ticker. No bundled connector serves these yet; the arm exists so the
+ * A centralized-exchange derivative. On one venue "BTC-USDT" can be a spot
+ * pair, a linear perp and several dated futures — distinct instruments sharing
+ * a ticker. No bundled connector serves these yet; the arm exists so the
  * contract never needs a breaking change to admit them.
  */
 export type CexDerivativeInstrument = InstrumentCommon & {
@@ -413,15 +412,15 @@ export type PredictionEventsResponse = {
 // comment is the only thing preventing drift against the client's
 // trimMarkets):
 //
-// - `symbol` is dash-canonical `BASE-QUOTE`, uppercase, derived from ccxt's
-//   unified symbol with '/' → '-'. Active markets only: spot rows, plus the
+// - `symbol` is dash-canonical `BASE-QUOTE`, uppercase, derived from the
+//   sweeper's unified symbol (ccxt) with '/' → '-'. Active markets only: spot rows, plus the
 //   linear-perp rows schema v2 added, which carry `settle` and a
 //   three-segment `BASE-QUOTE-SETTLE` symbol (the settle REPEATS the quote,
 //   matching the client's futures pair keys — the segments cannot collide
 //   with a spot symbol).
 // - Venue ids are the client's marketIds ('binance', 'okx', and
 //   'binance-futures'-style ids on perp rows), and the per-venue value is
-//   the VENUE-NATIVE market id (ccxt `market.id`), so a row resolves against
+//   the VENUE-NATIVE market id, so a row resolves against
 //   the client's own tables without symbol parsing.
 // - Region-neutral semantics: a row asserts "venue lists this pair", never
 //   "you can reach it". The client's geo gate stays authoritative, which is
@@ -483,8 +482,9 @@ export type InstrumentsIndexSnapshot = {
   /** Epoch ms the blob was compiled. */
   builtAt: number
   /**
-   * Expected ccxt package version for this sweep. The App Server stamps it
-   * at compile time. Retained listings may come from an earlier sweep.
+   * The version of ccxt behind this sweep: the Market Data Collector, a
+   * service of its own, still reads the lists with it. The App Server stamps
+   * it at compile time. Retained listings may come from an earlier sweep.
    * Clients check schemaVersion for compatibility.
    */
   ccxtVersion: string
@@ -914,7 +914,7 @@ export type MarketSessionCalendar = {
 }
 
 // ── Perpetual futures: funding and open interest ────────────────────────
-// Wire shapes for `market-data:funding`, served by the ccxt futures bridge and
+// Wire shapes for `market-data:funding`, served by the futures connectors and
 // read by the funding matrix, basis monitor, OI leaders, extremes rail and the
 // funding belt. Public data: no credential ever travels with these calls.
 
@@ -997,8 +997,7 @@ export type OpenInterestResponse = {
   market: string
   entries: Array<OpenInterestEntry>
   /**
-   * False when the venue publishes no open interest at all (Kraken Futures
-   * through ccxt), so a pane can say that rather than render an empty list
+   * False when the venue publishes no open interest at all, so a pane can say that rather than render an empty list
    * that reads as "no positions anywhere".
    */
   supported: boolean

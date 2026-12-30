@@ -24,7 +24,7 @@ export const futuresMarketsCacheKey = (exchange: string): string =>
   `${exchange}:swap:v1`
 
 /**
- * The name is from the days of ccxt and stays: with another one every device
+ * The name is from the days when our exchanges came from ccxt, and stays: with another one every device
  * would begin without its lists. The number stays too, because going up waits
  * for every other tab to close.
  */

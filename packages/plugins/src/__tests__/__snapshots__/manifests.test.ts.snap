@@ -1,0 +1,3202 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`each exchange binanceFuturesMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "binance-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "binance-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "binance-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "binance-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "binance-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:funding",
+      "markets": [
+        "binance-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "binance-futures",
+      ],
+      "priority": 1,
+      "sideEffect": true,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "binance-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:positions",
+      "markets": [
+        "binance-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+  ],
+  "config": {},
+  "description": "Perpetual futures market data and trading via Binance Futures",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/binance-market-connector.png",
+  "id": "binance-futures-market-connector",
+  "metadata": {
+    "abbr": "BNF",
+    "assetClass": "crypto-perp",
+    "credentialAlias": "binance",
+    "family": "cex-futures",
+    "headerImage": "https://public.bnbstatic.com/image/cms/blog/20240531/6422bedf-f72e-44e8-be9e-bf77d329bdbd.png",
+    "logoUrl": "/posters/binance-market-connector.png",
+    "maxLeverage": 125,
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "3d",
+      "1w",
+      "1M",
+    ],
+    "triggerOrders": true,
+  },
+  "name": "Binance Futures Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange binanceMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "binance",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "binance",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "binance",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "binance",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "binance",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "binance",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "binance",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via Binance exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/binance-market-connector.png",
+  "id": "binance-market-connector",
+  "metadata": {
+    "abbr": "BN",
+    "assetClass": "crypto-spot",
+    "brackets": true,
+    "family": "cex-spot",
+    "headerImage": "https://public.bnbstatic.com/image/cms/blog/20240531/6422bedf-f72e-44e8-be9e-bf77d329bdbd.png",
+    "logoUrl": "/posters/binance-market-connector.png",
+    "triggerOrders": true,
+  },
+  "name": "Binance Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange bitfinexMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "bitfinex",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "bitfinex",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "bitfinex",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "bitfinex",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "bitfinex",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "bitfinex",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "bitfinex",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via Bitfinex exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/bitfinex-market-connector.png",
+  "id": "bitfinex-market-connector",
+  "metadata": {
+    "abbr": "BFX",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&q=80",
+    "logoUrl": "/posters/bitfinex-market-connector.png",
+    "requiresDesktop": true,
+    "triggerOrders": true,
+  },
+  "name": "Bitfinex Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange bitgetMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "bitget",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "bitget",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "bitget",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "bitget",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "bitget",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "bitget",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "bitget",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via Bitget exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/bitget-market-connector.png",
+  "id": "bitget-market-connector",
+  "metadata": {
+    "abbr": "BG",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1639322537228-f710d846310a?w=600&q=80",
+    "logoUrl": "/posters/bitget-market-connector.png",
+    "triggerOrders": true,
+  },
+  "name": "Bitget Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange bitvavoMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "bitvavo",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "bitvavo",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "bitvavo",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "bitvavo",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "bitvavo",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "bitvavo",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "bitvavo",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via Bitvavo exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/bitvavo-market-connector.png",
+  "id": "bitvavo-market-connector",
+  "metadata": {
+    "abbr": "BV",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?w=600&q=80",
+    "logoUrl": "/posters/bitvavo-market-connector.png",
+    "triggerOrders": true,
+  },
+  "name": "Bitvavo Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange bybitFuturesMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "bybit-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "bybit-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "bybit-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "bybit-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "bybit-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:funding",
+      "markets": [
+        "bybit-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "bybit-futures",
+      ],
+      "priority": 1,
+      "sideEffect": true,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "bybit-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:positions",
+      "markets": [
+        "bybit-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+  ],
+  "config": {},
+  "description": "Perpetual futures market data and trading via ByBit Futures",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/bybit-market-connector.png",
+  "id": "bybit-futures-market-connector",
+  "metadata": {
+    "abbr": "BBF",
+    "assetClass": "crypto-perp",
+    "credentialAlias": "bybit",
+    "exitsOnOrder": true,
+    "family": "cex-futures",
+    "headerImage": "https://cdn.prod.website-files.com/67ed326db9d26b1dc1df7929/680180233aeb270c28777c41_67b3e61a44517e3aa323445d_bybit%2520supported%2520and%2520restricted%2520countries.webp",
+    "logoUrl": "/posters/bybit-market-connector.png",
+    "maxLeverage": 100,
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+      "1M",
+    ],
+    "triggerOrders": true,
+  },
+  "name": "ByBit Futures Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange bybitMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "bybit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "bybit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "bybit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "bybit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "bybit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "bybit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "bybit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via ByBit exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/bybit-market-connector.png",
+  "id": "bybit-market-connector",
+  "metadata": {
+    "abbr": "BB",
+    "assetClass": "crypto-spot",
+    "exitsOnOrder": "limit",
+    "family": "cex-spot",
+    "headerImage": "https://cdn.prod.website-files.com/67ed326db9d26b1dc1df7929/680180233aeb270c28777c41_67b3e61a44517e3aa323445d_bybit%2520supported%2520and%2520restricted%2520countries.webp",
+    "logoUrl": "/posters/bybit-market-connector.png",
+    "triggerOrders": true,
+  },
+  "name": "ByBit Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange coinbaseMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "coinbase",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "coinbase",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "coinbase",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "coinbase",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "coinbase",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "coinbase",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "coinbase",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via Coinbase Advanced Trade APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/coinbase-market-connector.png",
+  "id": "coinbase-market-connector",
+  "metadata": {
+    "abbr": "CB",
+    "assetClass": "crypto-spot",
+    "brackets": true,
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=600&q=80",
+    "logoUrl": "/posters/coinbase-market-connector.png",
+    "triggerNeedsLimitPrice": true,
+    "triggerOrders": true,
+  },
+  "name": "Coinbase Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange cryptocomMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "cryptocom",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "cryptocom",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "cryptocom",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "cryptocom",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "cryptocom",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "cryptocom",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "cryptocom",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via Crypto.com exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/cryptocom-market-connector.png",
+  "id": "cryptocom-market-connector",
+  "metadata": {
+    "abbr": "CDC",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&q=80",
+    "logoUrl": "/posters/cryptocom-market-connector.png",
+    "triggerOrders": true,
+  },
+  "name": "Crypto.com Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange gateMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "gate",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "gate",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "gate",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "gate",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "gate",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "gate",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "gate",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via Gate.io exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/gate-market-connector.png",
+  "id": "gate-market-connector",
+  "metadata": {
+    "abbr": "GT",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=600&q=80",
+    "logoUrl": "/posters/gate-market-connector.png",
+    "triggerNeedsLimitPrice": "buy",
+    "triggerOrders": true,
+  },
+  "name": "Gate.io Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange htxMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "htx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "htx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "htx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "htx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "htx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "htx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "htx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via HTX (formerly Huobi) exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/htx-market-connector.png",
+  "id": "htx-market-connector",
+  "metadata": {
+    "abbr": "HTX",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1642790551116-18e150f248e5?w=600&q=80",
+    "logoUrl": "/posters/htx-market-connector.png",
+    "triggerOrders": "desktop",
+  },
+  "name": "HTX Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange hyperliquidMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "hyperliquid",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "hyperliquid",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "hyperliquid",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "hyperliquid",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "hyperliquid",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:funding",
+      "markets": [
+        "hyperliquid",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "hyperliquid",
+      ],
+      "priority": 1,
+      "sideEffect": true,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "hyperliquid",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:positions",
+      "markets": [
+        "hyperliquid",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+  ],
+  "config": {},
+  "description": "Perpetual futures market data and trading via Hyperliquid",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/hyperliquid-market-connector.png",
+  "id": "hyperliquid-market-connector",
+  "metadata": {
+    "abbr": "HL",
+    "assetClass": "crypto-perp",
+    "exitsOnOrder": true,
+    "family": "cex-futures",
+    "logoUrl": "/posters/hyperliquid-market-connector.png",
+    "maxLeverage": 40,
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "3d",
+      "1w",
+    ],
+    "triggerOrders": true,
+  },
+  "name": "Hyperliquid Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange kalshiMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:discovery:search",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:events",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "sideEffect": true,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:positions",
+      "markets": [
+        "kalshi",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+  ],
+  "config": {},
+  "description": "Event contracts on Kalshi, the CFTC-regulated prediction exchange",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/kalshi-market-connector.png",
+  "id": "kalshi-market-connector",
+  "metadata": {
+    "abbr": "KA",
+    "assetClass": "prediction",
+    "family": "predictions",
+    "limitOnly": true,
+    "logoUrl": "/posters/kalshi-market-connector.png",
+    "marketOrders": "none",
+    "requiresDesktop": true,
+    "timeframes": [
+      "1m",
+      "1h",
+      "1d",
+    ],
+  },
+  "name": "Kalshi Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange krakenFuturesMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "kraken-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "kraken-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "kraken-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "kraken-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "kraken-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:funding",
+      "markets": [
+        "kraken-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "kraken-futures",
+      ],
+      "priority": 1,
+      "sideEffect": true,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "kraken-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:positions",
+      "markets": [
+        "kraken-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+  ],
+  "config": {},
+  "description": "Perpetual futures market data and trading via Kraken Futures",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/kraken-market-connector.png",
+  "id": "kraken-futures-market-connector",
+  "metadata": {
+    "abbr": "KRF",
+    "assetClass": "crypto-perp",
+    "credentialAlias": "kraken",
+    "family": "cex-futures",
+    "headerImage": "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&q=80",
+    "logoUrl": "/posters/kraken-market-connector.png",
+    "maxLeverage": 100,
+    "requiresDesktop": true,
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+    ],
+    "triggerOrders": true,
+  },
+  "name": "Kraken Futures Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange krakenMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "kraken",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "kraken",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "kraken",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "kraken",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "kraken",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "kraken",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "kraken",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via Kraken exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/kraken-market-connector.png",
+  "id": "kraken-market-connector",
+  "metadata": {
+    "abbr": "KR",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&q=80",
+    "logoUrl": "/posters/kraken-market-connector.png",
+    "triggerOrders": true,
+  },
+  "name": "Kraken Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange kucoinFuturesMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "kucoin-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "kucoin-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "kucoin-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "kucoin-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "kucoin-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:funding",
+      "markets": [
+        "kucoin-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "kucoin-futures",
+      ],
+      "priority": 1,
+      "sideEffect": true,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "kucoin-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:positions",
+      "markets": [
+        "kucoin-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+  ],
+  "config": {},
+  "description": "Perpetual futures market data and trading via KuCoin Futures",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/kucoin-market-connector.png",
+  "id": "kucoin-futures-market-connector",
+  "metadata": {
+    "abbr": "KCF",
+    "assetClass": "crypto-perp",
+    "credentialAlias": "kucoin",
+    "family": "cex-futures",
+    "headerImage": "https://assets.staticimg.com/cms/media/7feiEEHmJE61RECXMyp8rTcA5Qcsl0zSv6rz9NVjg.png",
+    "leverageOnOrder": true,
+    "logoUrl": "/posters/kucoin-market-connector.png",
+    "maxLeverage": 125,
+    "requiresDesktop": true,
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+    ],
+    "triggerOrders": true,
+  },
+  "name": "KuCoin Futures Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange kucoinMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "kucoin",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "kucoin",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "kucoin",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "kucoin",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "kucoin",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "kucoin",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "kucoin",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via KuCoin exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/kucoin-market-connector.png",
+  "id": "kucoin-market-connector",
+  "metadata": {
+    "abbr": "KC",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://assets.staticimg.com/cms/media/7feiEEHmJE61RECXMyp8rTcA5Qcsl0zSv6rz9NVjg.png",
+    "logoUrl": "/posters/kucoin-market-connector.png",
+    "requiresDesktop": true,
+    "triggerOrders": true,
+  },
+  "name": "KuCoin Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange mexcMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "mexc",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "mexc",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "mexc",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "mexc",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "mexc",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "mexc",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via MEXC exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/mexc-market-connector.png",
+  "id": "mexc-market-connector",
+  "metadata": {
+    "abbr": "MX",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&q=80",
+    "logoUrl": "/posters/mexc-market-connector.png",
+    "requiresDesktop": true,
+  },
+  "name": "MEXC Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange okxFuturesMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "okx-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "okx-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "okx-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "okx-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "okx-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:funding",
+      "markets": [
+        "okx-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "okx-futures",
+      ],
+      "priority": 1,
+      "sideEffect": true,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "okx-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:positions",
+      "markets": [
+        "okx-futures",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+  ],
+  "config": {},
+  "description": "Perpetual futures market data and trading via OKX Futures",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/okx-market-connector.png",
+  "id": "okx-futures-market-connector",
+  "metadata": {
+    "abbr": "OKF",
+    "assetClass": "crypto-perp",
+    "credentialAlias": "okx",
+    "exitsOnOrder": true,
+    "family": "cex-futures",
+    "headerImage": "https://s.yimg.com/ny/api/res/1.2/YcL1Jo0JCQlMJdZnj6SkYg--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTY0MTtjZj13ZWJw/https://media.zenfs.com/en/reuters-finance.com/852f3f6259d5f775f388a1786a9f4a17",
+    "logoUrl": "/posters/okx-market-connector.png",
+    "maxLeverage": 100,
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "3d",
+      "1w",
+      "1M",
+    ],
+    "triggerOrders": true,
+  },
+  "name": "OKX Futures Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange okxMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "okx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "okx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "okx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "okx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "okx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "okx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "okx",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via OKX exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/okx-market-connector.png",
+  "id": "okx-market-connector",
+  "metadata": {
+    "abbr": "OKX",
+    "assetClass": "crypto-spot",
+    "brackets": true,
+    "exitsOnOrder": "limit-or-money",
+    "family": "cex-spot",
+    "headerImage": "https://s.yimg.com/ny/api/res/1.2/YcL1Jo0JCQlMJdZnj6SkYg--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTY0MTtjZj13ZWJw/https://media.zenfs.com/en/reuters-finance.com/852f3f6259d5f775f388a1786a9f4a17",
+    "logoUrl": "/posters/okx-market-connector.png",
+    "triggerOrders": true,
+  },
+  "name": "OKX Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange polymarketMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:discovery:search",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:events",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "sideEffect": true,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:positions",
+      "markets": [
+        "polymarket",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+  ],
+  "config": {},
+  "description": "Event contracts on the Polymarket CLOB, settled in USDC",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/polymarket-market-connector.png",
+  "id": "polymarket-market-connector",
+  "metadata": {
+    "abbr": "PM",
+    "assetClass": "prediction",
+    "family": "predictions",
+    "logoUrl": "/posters/polymarket-market-connector.png",
+    "marketOrders": "native",
+    "timeframes": [
+      "1m",
+      "5m",
+      "1h",
+      "1d",
+    ],
+    "walletChain": "ethereum",
+  },
+  "name": "Polymarket Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`each exchange upbitMarketConnectorManifest 1`] = `
+{
+  "author": "Pairlens",
+  "capabilities": [
+    {
+      "id": "market-data:candles",
+      "markets": [
+        "upbit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker",
+      "markets": [
+        "upbit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:orderbook",
+      "markets": [
+        "upbit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:history",
+      "markets": [
+        "upbit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "trading:orders",
+      "markets": [
+        "upbit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "trading:balances",
+      "markets": [
+        "upbit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+    {
+      "id": "market-data:ticker-snapshot",
+      "markets": [
+        "*",
+      ],
+      "priority": 20,
+      "singleton": false,
+      "streaming": false,
+    },
+    {
+      "id": "market-data:trades",
+      "markets": [
+        "upbit",
+      ],
+      "priority": 1,
+      "singleton": false,
+      "streaming": true,
+    },
+  ],
+  "config": {},
+  "description": "Direct market data and trading via Upbit Global exchange APIs",
+  "homepage": "https://pairlens.finance",
+  "icon": "/posters/upbit-market-connector.png",
+  "id": "upbit-market-connector",
+  "metadata": {
+    "abbr": "UPB",
+    "assetClass": "crypto-spot",
+    "family": "cex-spot",
+    "headerImage": "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&q=80",
+    "logoUrl": "/posters/upbit-market-connector.png",
+  },
+  "name": "Upbit Market Connector",
+  "version": "0.1.0",
+}
+`;
+
+exports[`what the app knows of it BINANCE_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "brackets": true,
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Binance",
+  "iconUrl": "/posters/binance-market-connector.png",
+  "marketId": "binance",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it BINANCE_FUTURES_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-perp",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Binance Futures",
+  "iconUrl": "/posters/binance-market-connector.png",
+  "marketId": "binance-futures",
+  "maxLeverage": 125,
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it BITFINEX_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Bitfinex",
+  "iconUrl": "/posters/bitfinex-market-connector.png",
+  "marketId": "bitfinex",
+  "requiresDesktop": true,
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it BITGET_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+    {
+      "key": "passphrase",
+      "label": "Passphrase",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Bitget",
+  "iconUrl": "/posters/bitget-market-connector.png",
+  "marketId": "bitget",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "6h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it BITVAVO_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Bitvavo",
+  "iconUrl": "/posters/bitvavo-market-connector.png",
+  "marketId": "bitvavo",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it BYBIT_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "ByBit",
+  "exitsOnOrder": "limit",
+  "iconUrl": "/posters/bybit-market-connector.png",
+  "marketId": "bybit",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it BYBIT_FUTURES_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-perp",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "ByBit Futures",
+  "exitsOnOrder": true,
+  "iconUrl": "/posters/bybit-market-connector.png",
+  "marketId": "bybit-futures",
+  "maxLeverage": 100,
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it COINBASE_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "brackets": true,
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Coinbase",
+  "iconUrl": "/posters/coinbase-market-connector.png",
+  "marketId": "coinbase",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "6h",
+    "1d",
+    "1w",
+  ],
+  "triggerNeedsLimitPrice": true,
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it CRYPTOCOM_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Crypto.com",
+  "iconUrl": "/posters/cryptocom-market-connector.png",
+  "marketId": "cryptocom",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it GATE_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Gate.io",
+  "iconUrl": "/posters/gate-market-connector.png",
+  "marketId": "gate",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerNeedsLimitPrice": "buy",
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it HTX_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "HTX",
+  "iconUrl": "/posters/htx-market-connector.png",
+  "marketId": "htx",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it KALSHI_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "prediction",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key ID",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "Private Key (PEM)",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Kalshi",
+  "iconUrl": "/posters/kalshi-market-connector.png",
+  "marketId": "kalshi",
+  "supportedTimeframes": [
+    "1m",
+    "1h",
+    "1d",
+  ],
+  "triggerOrders": false,
+}
+`;
+
+exports[`what the app knows of it KRAKEN_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Kraken",
+  "iconUrl": "/posters/kraken-market-connector.png",
+  "marketId": "kraken",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "1w",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it KRAKEN_FUTURES_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-perp",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Kraken Futures",
+  "iconUrl": "/posters/kraken-market-connector.png",
+  "marketId": "kraken-futures",
+  "maxLeverage": 100,
+  "requiresDesktop": true,
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "1w",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it KUCOIN_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+    {
+      "key": "passphrase",
+      "label": "Passphrase",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "KuCoin",
+  "iconUrl": "/posters/kucoin-market-connector.png",
+  "marketId": "kucoin",
+  "requiresDesktop": true,
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it KUCOIN_FUTURES_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-perp",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+    {
+      "key": "passphrase",
+      "label": "Passphrase",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "KuCoin Futures",
+  "iconUrl": "/posters/kucoin-market-connector.png",
+  "leverageOnOrder": true,
+  "marketId": "kucoin-futures",
+  "maxLeverage": 125,
+  "requiresDesktop": true,
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "1w",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it MEXC_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "MEXC",
+  "iconUrl": "/posters/mexc-market-connector.png",
+  "marketId": "mexc",
+  "requiresDesktop": true,
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "1w",
+    "1M",
+  ],
+}
+`;
+
+exports[`what the app knows of it OKX_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "brackets": true,
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+    {
+      "key": "passphrase",
+      "label": "Passphrase",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "OKX",
+  "exitsOnOrder": "limit-or-money",
+  "iconUrl": "/posters/okx-market-connector.png",
+  "marketId": "okx",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it OKX_FUTURES_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-perp",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+    {
+      "key": "passphrase",
+      "label": "Passphrase",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "OKX Futures",
+  "exitsOnOrder": true,
+  "iconUrl": "/posters/okx-market-connector.png",
+  "marketId": "okx-futures",
+  "maxLeverage": 100,
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+  "triggerOrders": true,
+}
+`;
+
+exports[`what the app knows of it POLYMARKET_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "prediction",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [],
+  "displayName": "Polymarket",
+  "iconUrl": "/posters/polymarket-market-connector.png",
+  "marketId": "polymarket",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "1h",
+    "1d",
+  ],
+  "triggerOrders": false,
+  "walletChain": "ethereum",
+}
+`;
+
+exports[`what the app knows of it UPBIT_ADAPTER_INFO 1`] = `
+{
+  "assetClasses": [
+    "crypto-spot",
+  ],
+  "capabilities": [
+    "read",
+    "trade",
+  ],
+  "credentialSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "required": true,
+      "type": "text",
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "required": true,
+      "type": "secret",
+    },
+  ],
+  "displayName": "Upbit",
+  "iconUrl": "/posters/upbit-market-connector.png",
+  "marketId": "upbit",
+  "supportedTimeframes": [
+    "1m",
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "1d",
+    "3d",
+    "1w",
+    "1M",
+  ],
+}
+`;

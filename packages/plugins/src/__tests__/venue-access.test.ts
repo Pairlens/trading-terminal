@@ -9,7 +9,6 @@
  */
 import { describe, expect, test } from 'bun:test'
 
-import { resolveOkxCcxtUrls } from '../ccxt-connector/venues/okx-regions'
 import {
   binanceConnector,
   binanceFuturesConnector,
@@ -39,6 +38,7 @@ import { mexcConnector } from '../exchange-connector/mexc'
 import { okxConnector, okxFuturesConnector } from '../exchange-connector/okx'
 import { polymarketConnector } from '../exchange-connector/polymarket'
 import { upbitConnector } from '../exchange-connector/upbit'
+import { tapConnectors } from '../test-utils/tapped-connectors'
 import { hasLiveAccounts, venueAccess } from '../venue-access'
 import { whyNot } from '../venue-countries'
 
@@ -117,14 +117,31 @@ describe('venueAccess says what the connectors do', () => {
     })
   }
 
-  test('the address it names is the one orders are signed for', () => {
+  test('the address it names is the one an account is asked at', async () => {
+    const okx = tapConnectors().find(({ market }) => market === 'okx')!
+    const plugin = okx.create(okx.manifest)
     for (const code of CODES) {
-      const { hostname } = resolveOkxCcxtUrls(code, { authed: true })
       const said = venueAccess('okx', code)
       if (said.kind === 'look') continue
-      if (said.kind === 'regional') expect(said.host).toBe(hostname)
-      else expect(hostname).toBe('www.okx.com')
+      const mine = { credentialId: `from ${code}`, mode: 'live', country: code }
+      await plugin.initialize?.({ ...okx.account, ...mine })
+      okx.sent.length = 0
+      await plugin.execute({
+        capability: 'trading:orders',
+        params: {
+          ...{ ...mine, market: 'okx', pair: okx.pair, action: 'cancel' },
+          orderId: '77',
+        },
+        context: {
+          ...{ market: 'okx', pair: okx.pair, timeframe: '1m' },
+          ...{ mode: 'live', country: code },
+        },
+      })
+      expect(`${code} ${okx.sent.at(-1)?.host}`).toBe(
+        `${code} ${said.kind === 'regional' ? said.host : 'www.okx.com'}`,
+      )
     }
+    await plugin.destroy?.()
     expect(venueAccess('okx', 'ES')).toEqual({
       kind: 'regional',
       host: 'eea.okx.com',

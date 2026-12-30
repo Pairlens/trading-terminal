@@ -2,19 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * Bitfinex through its connector. What an order looks like is in
- * `bitfinex-same-as-ccxt.test.ts`; here is everything around it.
+ * `orders-on-the-wire.test.ts`; here is everything around it.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
 import {
-  BITFINEX_ADAPTER_INFO,
   bitfinexMarketConnectorManifest,
   createBitfinexMarketConnectorPlugin,
 } from '../bitfinex'
-import {
-  BITFINEX_ADAPTER_INFO as infoBefore,
-  bitfinexMarketConnectorManifest as manifestBefore,
-} from '../../ccxt-connector/venues/bitfinex'
 import {
   BITFINEX_ACCOUNT,
   bitfinexNo,
@@ -88,18 +83,6 @@ const refusal = (promise: Promise<unknown>): Promise<Error> =>
     },
     (error: Error) => error,
   )
-
-describe('its manifest', () => {
-  it('is the one people have', () => {
-    expect(bitfinexMarketConnectorManifest).toEqual(manifestBefore)
-    const { supportedTimeframes, ...info } = BITFINEX_ADAPTER_INFO
-    expect(infoBefore).toMatchObject(info)
-    // And the three days that are made of single ones.
-    expect(supportedTimeframes.filter((each) => each !== '3d')).toEqual(
-      infoBefore.supportedTimeframes,
-    )
-  })
-})
 
 describe('in a web page', () => {
   it('is refused before anything is asked', async () => {

@@ -258,7 +258,7 @@ export function outcomeRow(
 
 /**
  * The largest size up to this one that the market takes. Money is cut where a
- * price would be, as ccxt has always done: nobody says what else is fine.
+ * price would be: nobody says what else is fine.
  */
 function sizeOf(
   { size, tgtCcy }: OrderParams,

@@ -11,7 +11,7 @@ import {
   bybitMarketConnectorManifest,
   createBybitMarketConnectorPlugin,
 } from '../index'
-import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
+import { bybitConnector } from '../exchange-connector/bybit'
 import type { GeoRestrictedError } from '@pairlens/market-engine/errors'
 import type { PluginExecuteParams } from '@pairlens/plugin-system/types'
 
@@ -171,14 +171,11 @@ describe('ByBit proactive geo block', () => {
   })
 
   it('does not throw a geo error for a supported region', () => {
-    // Asserted against the gate rather than by driving a real subscribe: under
-    // the ccxt bridge a permitted subscribe starts loadMarkets and a reconnect
-    // loop that outlives the test, and that stray traffic lands in whichever
-    // file's fetch stub is installed by the time it resolves. The refusal case
-    // above still goes through the plugin because the gate runs ahead of any
-    // I/O, which is the half that has to be proven end to end.
-    expect(() =>
-      bybitCcxtVenue.geoCheck?.('DE', 'market-data:candles'),
-    ).not.toThrow()
+    // Asserted against the gate rather than by driving a real subscribe: one
+    // that is allowed asks for the list of markets and dials, and here there is
+    // nobody to answer. The refusal above goes through the plugin because the
+    // gate runs ahead of any I/O, which is the half that has to be proven end
+    // to end.
+    expect(() => bybitConnector.geoCheck?.('DE')).not.toThrow()
   })
 })
