@@ -324,7 +324,7 @@ export function createExchange(
    * for beyond what should do.
    */
   const pagesBack = async <T extends { ts: number }>(
-    page: (page: Page) => Ask<Array<T>>,
+    page: (page: Page) => Ask<Array<T>> | null,
     perAsk: number,
     limit: number,
     until: number | null,
@@ -337,7 +337,9 @@ export function createExchange(
     let quiet = 0
     for (let asked = 0; asked < pages && all.length < limit; asked++) {
       const wanted = Math.min(limit - all.length, perAsk)
-      const older = (await ask(page({ limit: wanted, before })))
+      const question = page({ limit: wanted, before })
+      if (!question) break
+      const older = (await ask(question))
         .filter(({ ts }) => before === null || ts < before)
         .sort((a, b) => a.ts - b.ts)
       if (older.length === 0) {

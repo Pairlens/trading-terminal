@@ -5,7 +5,7 @@
  * and with one kind of answer when it says no.
  */
 
-import { ExchangeError } from '../errors'
+import { ExchangeError, isExchangeError, mayPass } from '../errors'
 import { readJson } from './json'
 import { createRequestLimiter } from './limiter'
 import type { Ask, Asks, ExchangeFile, Signature, Where } from '../format'
@@ -168,7 +168,7 @@ export function createAsker(options: AskerOptions): Asker {
       const page = await fetchAnswer({ ...ask, to }, from, sign)
       pages.push(page)
       try {
-        to = next(page)
+        to = next(page, to)
       } catch (cause) {
         throw unreadable(cause)
       }
@@ -176,7 +176,7 @@ export function createAsker(options: AskerOptions): Asker {
     return pages
   }
 
-  return async <T>(ask: Ask<T>, sign?: Signer): Promise<T> => {
+  const askOnce = async <T>(ask: Ask<T>, sign?: Signer): Promise<T> => {
     // The answer depends on where somebody is, so a new country asks anew.
     const from = ask.to.startsWith('/') ? home() : ''
     const key = `${ask.method} ${from}${ask.to} ${ask.body ?? ''}`
@@ -197,6 +197,23 @@ export function createAsker(options: AskerOptions): Asker {
     } catch (cause) {
       if (cause instanceof ExchangeError) throw cause
       throw unreadable(cause)
+    }
+  }
+
+  return async <T>(first: Ask<T>, sign?: Signer): Promise<T> => {
+    let ask = first
+    for (;;) {
+      try {
+        return await askOnce(ask, sign)
+      } catch (error) {
+        const other =
+          isExchangeError(error) && error.said !== null && !mayPass(error)
+            ? ask.orElse?.(error.said)
+            : null
+        if (!other) throw error
+        if ('answer' in other) return other.answer
+        ask = other
+      }
     }
   }
 }

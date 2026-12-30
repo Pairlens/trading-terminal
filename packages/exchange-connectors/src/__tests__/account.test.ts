@@ -133,6 +133,25 @@ describe('an order', () => {
     expect(placed().map(({ price }) => price)).toEqual(['10.5', '9.5', '8.1'])
   })
 
+  it('has a worst price only where its file needs one', async () => {
+    const { net, account, placed } = start({
+      worstPrice: {
+        market: 0.05,
+        trigger: 0.1,
+        for: ({ side }) => side === 'buy',
+      },
+    })
+    net
+      .answer('/place', { id: '77' })
+      .answer('/book', { bids: [[9.9, 1]], asks: [[10.1, 1]] })
+    await account.placeOrder(atMarket())
+    await account.placeOrder(atMarket({ side: 'sell' }))
+    expect(placed().map(({ price }) => price)).toEqual(['10.5', null])
+    expect(
+      await why(account, atMarket({ side: 'sell', worstPrice: '9' })),
+    ).toContain('takes no worst price')
+  })
+
   it('at market needs somebody on the other side', async () => {
     const { net, account, placed } = start({
       worstPrice: { market: 0.05, trigger: 0.1 },

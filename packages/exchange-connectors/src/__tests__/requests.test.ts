@@ -89,6 +89,47 @@ describe('a no', () => {
   })
 })
 
+describe('a no with something behind it', () => {
+  type Ask = ReturnType<ExchangeFile['markets']>[number]
+  const waits = ([days, ...shorter]: Array<number>): Ask => ({
+    to: `/wait?${days}`,
+    read: asIs,
+    orElse: (said) =>
+      said !== 'too long'
+        ? null
+        : shorter.length > 0
+          ? waits(shorter)
+          : { answer: [market('NONE')] },
+  })
+  const asked = (days: Array<number>, ...answers: Array<unknown>) => {
+    const { net, exchange } = start({ markets: () => [waits(days)] })
+    net.answer('/wait', ...answers)
+    return { net, all: exchange.markets() }
+  }
+  const tooLong = () => no(400, {}, 'too long')
+
+  it('is asked again the way its file says', async () => {
+    const { net, all } = asked([30, 7, 1], tooLong, tooLong, [market('A')])
+    expect((await all).map(({ base }) => base)).toEqual(['A'])
+    expect(net.asked.map((url) => url.split('?')[1])).toEqual(['30', '7', '1'])
+  })
+
+  it('may be an answer after all', async () => {
+    const { net, all } = asked([30], tooLong)
+    expect((await all).map(({ base }) => base)).toEqual(['NONE'])
+    expect(net.asked).toHaveLength(1)
+  })
+
+  it('is a no for any other reason, and never asked twice for trouble', async () => {
+    const other = asked([30, 7], no(400, {}, 'not you'))
+    expect(await kindOf(other.all)).toEqual(['refused', 'not you', null])
+    expect(other.net.asked).toHaveLength(1)
+    const trouble = asked([30, 7], no(502, {}, 'too long'))
+    expect(await kindOf(trouble.all)).toEqual(['network', 'too long', null])
+    expect(trouble.net.asked).toHaveLength(1)
+  })
+})
+
 describe('a list in pages', () => {
   const paged = (): Partial<ExchangeFile> => ({
     markets: () => [
@@ -109,6 +150,27 @@ describe('a list in pages', () => {
     const all = await exchange.markets()
     expect(all.map(({ base }) => base)).toEqual(['A', 'B', 'C'])
     expect(net.asked).toHaveLength(3)
+  })
+
+  it('may be told where a page came from, when its answer does not say', async () => {
+    const { net, exchange } = start({
+      markets: () => [
+        {
+          to: '/pages?1',
+          next: (all: Array<unknown>, to) =>
+            all.length > 0 ? `/pages?${Number(to.split('?')[1]) + 1}` : null,
+          read: (all: Array<Array<any>>) => all.flat(),
+        },
+      ],
+    })
+    net
+      .answer('/pages?1', [market('A')])
+      .answer('/pages?2', [market('B')])
+      .answer('/pages?3', [])
+    expect((await exchange.markets()).map(({ base }) => base)).toEqual([
+      'A',
+      'B',
+    ])
   })
 
   it('is none of them when one is missing', async () => {

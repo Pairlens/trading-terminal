@@ -62,9 +62,17 @@ export type Ask<T> = {
   needsApp?: true
   /**
    * For a list that comes in pages: where the next one is, and null after the
-   * last. `read` gets all of them then, in order, and never only some.
+   * last. `to` is where this one came from, for an exchange that does not say
+   * which page it is. `read` gets all of them, in order, and never only some.
    */
-  next?: (answer: any) => string | null
+  next?: (answer: any, to: string) => string | null
+  /**
+   * What to ask in its place when the exchange said no to it, in these words, or
+   * what to take for the answer. Null when that no is the answer. For a rule
+   * nobody can look up, such as how long a stop may wait: what was refused
+   * changed nothing.
+   */
+  orElse?: (said: string) => Ask<T> | { answer: T } | null
   /** Gets the parsed answer. Throwing means that it could not be read. */
   read: (answer: any) => T
 }
@@ -332,7 +340,7 @@ export type OrderOut = {
   isMoney: boolean
   /**
    * Of a limit order. Of a market order it is the worst price it may fill at,
-   * and only there when the file has `worstPrice`.
+   * and only there when the file has `worstPrice` for an order like this one.
    */
   price: string | null
   postOnly: boolean
@@ -422,18 +430,27 @@ export type AccountFile = {
   /**
    * Its market orders are limit orders with the worst price somebody accepts.
    * How far that is from the middle of the book, and from the price of a
-   * trigger, as a fraction.
+   * trigger, as a fraction. With `for` that is only so of some of them.
    */
-  worstPrice?: { market: number; trigger: number }
+  worstPrice?: {
+    market: number
+    trigger: number
+    for?: (order: OrderShape) => boolean
+  }
   /** It takes a size in money, for an order like this one. */
   takesMoney?: (order: OrderShape) => boolean
   /** A stop or a target may only close something there, never open. */
   triggersClose?: true
   /**
-   * What waits for a trigger goes as a limit order there and never at market.
-   * A pair is one order and may.
+   * What waits for a trigger goes as a limit order there and never at market,
+   * or with 'buy' only what buys. A pair is one order and may.
    */
-  triggersAreLimits?: true
+  triggersAreLimits?: true | 'buy'
+  /**
+   * An order that waits for a trigger keeps no id of ours. So when the answer
+   * to one got lost, nobody can say whether it is there.
+   */
+  triggersAreNameless?: true
   /** It takes a stop and a target for the same size as one order. */
   takesPairs?: true
   /** It takes a stop and a target along with an order like this one. */
@@ -598,11 +615,12 @@ export type ExchangeFile = {
    * before it takes one for the beginning.
    */
   pagesAreTime?: true
+  /** Null for a page from before anything it tells. */
   candles: (
     market: Market,
     timeframe: Timeframe,
     page: Page,
-  ) => Ask<Array<Candle>>
+  ) => Ask<Array<Candle>> | null
   /**
    * Left out where no stream has candles of every length. The core makes them
    * out of the trades then, on top of what `candles` says.

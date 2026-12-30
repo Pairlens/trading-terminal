@@ -22,6 +22,7 @@
 
 import { decimal, plus, writeDecimal } from '../core/decimal'
 import { UnclearOrder } from '../core/order'
+import { rises } from '../core/trigger'
 import {
   act,
   averageOf,
@@ -33,7 +34,6 @@ import {
   own,
   ownPages,
   priceIf,
-  rises,
   triggerOf,
 } from './kucoin-private'
 import { HOST, above0, momentOf, plain, sideOf } from './kucoin-shared'

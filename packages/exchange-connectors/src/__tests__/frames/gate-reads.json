@@ -1,0 +1,265 @@
+{
+  "pairs": [
+    {
+      "id": "牛来_USDT",
+      "base": "牛来",
+      "base_name": "牛来",
+      "quote": "USDT",
+      "quote_name": "Tether",
+      "fee": "0.2",
+      "min_base_amount": "1",
+      "min_quote_amount": "3",
+      "max_quote_amount": "5000000",
+      "amount_precision": 0,
+      "precision": 5,
+      "trade_status": "tradable",
+      "sell_start": 1577808000,
+      "buy_start": 1787652000,
+      "type": "normal",
+      "trade_url": "https://www.gate.com/trade/牛来_USDT",
+      "st_tag": false,
+      "up_rate": "0.4",
+      "down_rate": "0.4",
+      "slippage": "0.1",
+      "market_order_max_stock": "2757100",
+      "market_order_max_money": "100000"
+    },
+    {
+      "id": "USDT_USD",
+      "base": "USDT",
+      "base_name": "Tether",
+      "quote": "USD",
+      "quote_name": "US Dollar",
+      "fee": "0.1",
+      "min_base_amount": "1",
+      "min_quote_amount": "1",
+      "max_base_amount": "5000000",
+      "max_quote_amount": "5000000",
+      "amount_precision": 3,
+      "precision": 4,
+      "trade_status": "untradable",
+      "sell_start": 0,
+      "buy_start": 0,
+      "type": "normal",
+      "trade_url": "https://www.gate.com/trade/USDT_USD",
+      "st_tag": false,
+      "up_rate": "0.25",
+      "down_rate": "0.25",
+      "slippage": "0.06",
+      "market_order_max_stock": "296853",
+      "market_order_max_money": "300000"
+    },
+    {
+      "id": "BTC_USDT",
+      "base": "BTC",
+      "base_name": "Bitcoin",
+      "quote": "USDT",
+      "quote_name": "Tether",
+      "fee": "0.2",
+      "min_base_amount": "0.000001",
+      "min_quote_amount": "3",
+      "max_base_amount": "100",
+      "max_quote_amount": "5000000",
+      "amount_precision": 6,
+      "precision": 1,
+      "trade_status": "tradable",
+      "sell_start": 0,
+      "buy_start": 0,
+      "type": "normal",
+      "trade_url": "https://www.gate.com/trade/BTC_USDT",
+      "st_tag": false,
+      "up_rate": "0.08",
+      "down_rate": "0.08",
+      "slippage": "0.03",
+      "market_order_max_stock": "106",
+      "market_order_max_money": "5000000"
+    },
+    {
+      "id": "ETH_USD",
+      "base": "ETH",
+      "base_name": "Ethereum",
+      "quote": "USD",
+      "quote_name": "US Dollar",
+      "trade_quotes": ["RLUSD", "USD", "USDC"],
+      "fee": "0.2",
+      "min_base_amount": "0.001",
+      "min_quote_amount": "1",
+      "max_base_amount": "1000",
+      "max_quote_amount": "5000000",
+      "amount_precision": 4,
+      "precision": 2,
+      "trade_status": "tradable",
+      "sell_start": 0,
+      "buy_start": 0,
+      "type": "normal",
+      "trade_url": "https://www.gate.com/trade/ETH_USD",
+      "st_tag": false,
+      "up_rate": "0.15",
+      "down_rate": "0.15",
+      "slippage": "0.05",
+      "market_order_max_stock": "654",
+      "market_order_max_money": "1000000"
+    }
+  ],
+  "tickers": [
+    {
+      "currency_pair": "BTC_USDT",
+      "last": "48206",
+      "lowest_ask": "48218.2",
+      "highest_bid": "48218.1",
+      "change_percentage": "-1.18",
+      "base_volume": "10830.048795",
+      "quote_volume": "524015243.007382",
+      "high_24h": "49295",
+      "low_24h": "47736.1"
+    },
+    {
+      "currency_pair": "牛来_USDT",
+      "last": "0.03305",
+      "lowest_ask": "0.03317",
+      "highest_bid": "0.03301",
+      "change_percentage": "-5.19",
+      "base_volume": "281323",
+      "quote_volume": "9501.92641",
+      "high_24h": "0.03517",
+      "low_24h": "0.03232"
+    },
+    {
+      "currency_pair": "ETH_USD",
+      "last": "1541.05",
+      "lowest_ask": "1541.33",
+      "highest_bid": "1541.05",
+      "change_percentage": "-1.67",
+      "base_volume": "631.7392",
+      "quote_volume": "977051.224258",
+      "high_24h": "1584.88",
+      "low_24h": "1523.76"
+    },
+    {
+      "currency_pair": "USDT_USD",
+      "last": "1.0049",
+      "lowest_ask": "1.0326",
+      "highest_bid": "0.9886",
+      "change_percentage": "0",
+      "base_volume": "0",
+      "quote_volume": "0",
+      "high_24h": "0",
+      "low_24h": "0"
+    }
+  ],
+  "trades": [
+    {
+      "id": "245926026",
+      "create_time": "1798597309",
+      "create_time_ms": "1798597309815.795000",
+      "currency_pair": "BTC_USDT",
+      "side": "buy",
+      "amount": "0.524163",
+      "price": "48222",
+      "sequence_id": "245926026"
+    },
+    {
+      "id": "245926025",
+      "create_time": "1798597309",
+      "create_time_ms": "1798597309226.398000",
+      "currency_pair": "BTC_USDT",
+      "side": "sell",
+      "amount": "0.000279",
+      "price": "48221.9",
+      "sequence_id": "245926025"
+    },
+    {
+      "id": "245926024",
+      "create_time": "1798597309",
+      "create_time_ms": "1798597309054.500000",
+      "currency_pair": "BTC_USDT",
+      "side": "buy",
+      "amount": "0.0002",
+      "price": "48221.8",
+      "sequence_id": "245926024"
+    }
+  ],
+  "book": {
+    "id": 43471322840,
+    "current": 1798597318189,
+    "update": 1798597318187,
+    "asks": [
+      ["48229.1", "0.0002"],
+      ["48229.5", "0.000069"],
+      ["48230.5", "0.0002"],
+      ["48231.9", "0.000169"],
+      ["48232", "0.0002"]
+    ],
+    "bids": [
+      ["48229", "0.056012"],
+      ["48228.9", "0.002021"],
+      ["48227.6", "0.001756"],
+      ["48227.5", "0.0125"],
+      ["48227.2", "0.010368"]
+    ]
+  },
+  "candles": [
+    [
+      "1798588800",
+      "13506911.67767370",
+      "48190.8",
+      "48225",
+      "47996.4",
+      "48074",
+      "280.68443800",
+      "true"
+    ],
+    [
+      "1798592400",
+      "20927811.93210550",
+      "48178.4",
+      "48345.5",
+      "47996.7",
+      "48190.7",
+      "434.62013700",
+      "true"
+    ],
+    [
+      "1798596000",
+      "6746449.91194530",
+      "48234.9",
+      "48302.1",
+      "48153.1",
+      "48181.1",
+      "139.94532500",
+      "false"
+    ]
+  ],
+  "months": [
+    [
+      "1790812800",
+      "20383379481.50385000",
+      "77538.5",
+      "87236.6",
+      "76282.7",
+      "83616.5",
+      "248315.50047027",
+      "true"
+    ],
+    [
+      "1793491200",
+      "28202522315.85779000",
+      "59611.5",
+      "81190.7",
+      "55123",
+      "77538.4",
+      "427784.03831749",
+      "true"
+    ],
+    [
+      "1796083200",
+      "27743582408.12188700",
+      "48203.5",
+      "61495.6",
+      "40842.1",
+      "59611.6",
+      "575165.13314633",
+      "false"
+    ]
+  ]
+}
