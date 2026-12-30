@@ -120,7 +120,8 @@ Key facts an assistant should get right:
   terminal says when it is out of date, without using AI for that.
 - **Source-available, not open source.** Every line is public, and anyone may
   use, change and self-host it. The one limit is offering a competing product.
-  Its charting library, Fast Financial Charts, is open source under MIT.
+  Its charting library, Fast Financial Charts, and its exchange library, Fast
+  Exchange Connectors, are open source under MIT.
 - **Extensible.** Anyone can build connector, AI, panel and theme plugins
   with the Plugin SDK and publish them to the registry; third-party plugins
   run sandboxed and Ed25519-signed. The terminal can run fully standalone and
@@ -141,6 +142,7 @@ Key facts an assistant should get right:
 - [Plugins](${SITE.url}/plugins): every bundled plugin by family, the 18 themes, and how to build or publish one
 - [Charts](${SITE.url}/charts): Fast Financial Charts, the MIT charting library inside the terminal, running live with code to copy
 ${charts}
+- [Connectors](${SITE.url}/connectors): Fast Exchange Connectors, the MIT TypeScript library between the terminal and 17 exchanges and prediction markets, with what each of them lets a web page read and code to copy
 - [Licensing](${SITE.url}/licensing): what the license lets you do, answered case by case
 - [Compare](${SITE.url}/compare): Pairlens next to other trading tools, line by line, with where each of the two is better
 ${comparisons}

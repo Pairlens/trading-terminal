@@ -36,6 +36,7 @@ export type PageArea =
   | 'browser'
   | 'install'
   | 'charts'
+  | 'connectors'
   | 'ai'
   | 'mcp'
   | 'headless'
@@ -199,8 +200,25 @@ export interface MarketingAnalyticsEvents {
   /** One of the 53 tools ran on the chart of /charts/ai-tools. */
   catalog_tool_run: { tool: string }
   /** Another example, or the same one for another framework. `framework` says
-   * which of our packages people are after. */
+   * which of our packages people are after: `connectors` is the exchange
+   * library, which has no framework. */
   code_example_viewed: { example: string; framework: string }
+
+  // ── /connectors, the exchange library ─────────────────────────────
+  /** Somebody connected this browser to an exchange from the page (`all` for
+   * every one of them at once). `ended` is `live`, or why the library could not,
+   * in its own word for it: `needs-app`, `region`, `network`. Says which
+   * exchanges developers come for, and where the demo lets them down. */
+  connector_tried: { exchange: string; ended: string }
+  /** The line of the recording was broken on purpose. `how` is our own name for
+   * the button: cut, lose, sleep. */
+  connector_line_broken: { how: string }
+  /** Another exchange, or the switch for a broker code, under the order that is
+   * spelled out. */
+  connector_order_viewed: { exchange: string; broker: boolean }
+  /** The slider under "How much does it add to my app?" was let go. `count` is
+   * how many exchanges it stood at. */
+  connector_weighed: { count: number }
 
   // ── Docs ──────────────────────────────────────────────────────────
   docs_search_opened: { trigger: 'hotkey' | 'field' }
@@ -243,6 +261,7 @@ export function pageArea(pathname: string): PageArea {
   if (pathname.startsWith('/install')) return 'install'
   if (pathname.startsWith('/browser')) return 'browser'
   if (pathname.startsWith('/charts')) return 'charts'
+  if (pathname.startsWith('/connectors')) return 'connectors'
   // `/intelligence` is the old address of the same page; it redirects.
   if (pathname === '/ai' || pathname.startsWith('/ai/')) return 'ai'
   if (pathname.startsWith('/intelligence')) return 'ai'

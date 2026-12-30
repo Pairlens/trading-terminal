@@ -20,6 +20,7 @@ const PAGES: Record<string, Page> = {
   '/headless': { name: 'Headless', on: 'page' },
   '/plugins': { name: 'Plugins', on: 'magenta' },
   '/charts': { name: 'Charts', on: 'green' },
+  '/connectors': { name: 'Connectors', on: 'gold' },
   '/licensing': { name: 'Licensing', on: 'gold' },
   '/compare': { name: 'Compare', on: 'iris' },
   '/docs': { name: 'Docs', on: 'cyan' },

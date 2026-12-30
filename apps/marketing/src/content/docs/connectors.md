@@ -112,8 +112,9 @@ connectors have a manifest and a market table of their own.
 
 All six of them are on our own exchange library, with the fourteen spot connectors and
 the two prediction markets:
-[Fast Exchange Connectors](https://github.com/Pairlens/fast-exchange-connectors),
-MIT licensed and on npm, so you can build on it without Pairlens. One file there
+[Fast Exchange Connectors](/connectors), MIT licensed and
+[on GitHub](https://github.com/Pairlens/fast-exchange-connectors) and npm, so you can
+build on it without Pairlens. One file there
 describes what the exchange says and how its orders are signed, and a shared core does
 the rest: connections, order books, budgets and what happens after a cut. It adds
 nothing to an order, no broker code and no referral.

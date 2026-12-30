@@ -1,0 +1,1035 @@
+{
+  "version": "0.1.1",
+  "sizes": {
+    "core": 25008,
+    "upTo": [
+      32855,
+      35969,
+      39365,
+      59042,
+      63475,
+      69479,
+      73671,
+      76705,
+      81713,
+      84461,
+      87017,
+      91793,
+      94111,
+      96716,
+      100251,
+      108672,
+      113289
+    ]
+  },
+  "orders": {
+    "okx": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "www.okx.com/api/v5/trade/order",
+      "via": "rest",
+      "headers": [
+        "content-type",
+        "ok-access-key",
+        "ok-access-sign",
+        "ok-access-timestamp",
+        "ok-access-passphrase"
+      ],
+      "lines": [
+        {
+          "name": "instId",
+          "value": "BTC-USDT",
+          "of": "market"
+        },
+        {
+          "name": "tdMode",
+          "value": "cash",
+          "why": "Paid in full, nothing borrowed"
+        },
+        {
+          "name": "side",
+          "value": "buy",
+          "of": "side"
+        },
+        {
+          "name": "sz",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "ordType",
+          "value": "limit",
+          "of": "type"
+        },
+        {
+          "name": "clOrdId",
+          "value": "order1",
+          "of": "id"
+        },
+        {
+          "name": "px",
+          "value": "48000",
+          "of": "price"
+        }
+      ]
+    },
+    "binance": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.binance.com/api/v3/order",
+      "via": "rest",
+      "headers": [
+        "x-mbx-apikey"
+      ],
+      "lines": [
+        {
+          "name": "symbol",
+          "value": "BTCUSDT",
+          "of": "market"
+        },
+        {
+          "name": "side",
+          "value": "BUY",
+          "of": "side"
+        },
+        {
+          "name": "type",
+          "value": "LIMIT",
+          "of": "type"
+        },
+        {
+          "name": "timeInForce",
+          "value": "GTC",
+          "why": "It waits until it fills"
+        },
+        {
+          "name": "quantity",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "newClientOrderId",
+          "value": "order1",
+          "of": "id"
+        },
+        {
+          "name": "newOrderRespType",
+          "value": "RESULT",
+          "why": "How much it answers"
+        },
+        {
+          "name": "recvWindow",
+          "value": "5000",
+          "why": "Too old after 5 seconds"
+        },
+        {
+          "name": "timestamp",
+          "value": "…",
+          "why": "When it was signed"
+        },
+        {
+          "name": "signature",
+          "value": "…",
+          "why": "Signed with your key"
+        }
+      ]
+    },
+    "bybit": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.bybit.com/v5/order/create",
+      "via": "rest",
+      "headers": [
+        "content-type",
+        "x-bapi-api-key",
+        "x-bapi-timestamp",
+        "x-bapi-recv-window",
+        "x-bapi-sign"
+      ],
+      "lines": [
+        {
+          "name": "category",
+          "value": "spot",
+          "why": "Coins, not futures"
+        },
+        {
+          "name": "symbol",
+          "value": "BTCUSDT",
+          "of": "market"
+        },
+        {
+          "name": "side",
+          "value": "Buy",
+          "of": "side"
+        },
+        {
+          "name": "orderType",
+          "value": "Limit",
+          "of": "type"
+        },
+        {
+          "name": "qty",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "timeInForce",
+          "value": "GTC",
+          "why": "It waits until it fills"
+        },
+        {
+          "name": "orderLinkId",
+          "value": "order1",
+          "of": "id"
+        }
+      ]
+    },
+    "coinbase": {
+      "market": {
+        "base": "BTC",
+        "quote": "USD"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.coinbase.com/api/v3/brokerage/orders",
+      "via": "rest",
+      "headers": [
+        "content-type",
+        "authorization"
+      ],
+      "lines": [
+        {
+          "name": "client_order_id",
+          "value": "order1",
+          "of": "id"
+        },
+        {
+          "name": "product_id",
+          "value": "BTC-USD",
+          "of": "market"
+        },
+        {
+          "name": "side",
+          "value": "BUY",
+          "of": "side"
+        },
+        {
+          "name": "order_configuration",
+          "value": "limit_limit_gtc",
+          "of": "type"
+        },
+        {
+          "name": "base_size",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "limit_price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "post_only",
+          "value": "false",
+          "why": "It may fill right away"
+        }
+      ]
+    },
+    "kraken": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.kraken.com/0/private/AddOrder",
+      "via": "rest",
+      "headers": [
+        "content-type",
+        "api-key",
+        "api-sign"
+      ],
+      "lines": [
+        {
+          "name": "nonce",
+          "value": "…",
+          "why": "A number used once"
+        },
+        {
+          "name": "ordertype",
+          "value": "limit",
+          "of": "type"
+        },
+        {
+          "name": "type",
+          "value": "buy",
+          "of": "side"
+        },
+        {
+          "name": "volume",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "pair",
+          "value": "BTC/USDT",
+          "of": "market"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "cl_ord_id",
+          "value": "ffb0e4fd-0a24-428d-ad0d-3140aa2a1586",
+          "of": "id"
+        }
+      ]
+    },
+    "hyperliquid": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDC",
+        "settle": "USDC"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.hyperliquid.xyz/exchange",
+      "via": "rest",
+      "headers": [
+        "content-type"
+      ],
+      "lines": [
+        {
+          "name": "type",
+          "value": "order",
+          "why": "What to do"
+        },
+        {
+          "name": "a",
+          "value": "0",
+          "of": "market",
+          "why": "Its number for BTC"
+        },
+        {
+          "name": "b",
+          "value": "true",
+          "of": "side"
+        },
+        {
+          "name": "p",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "s",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "r",
+          "value": "false",
+          "why": "It may open a position"
+        },
+        {
+          "name": "t",
+          "value": "limit",
+          "of": "type"
+        },
+        {
+          "name": "tif",
+          "value": "Gtc",
+          "why": "It waits until it fills"
+        },
+        {
+          "name": "c",
+          "value": "0x0fa02951c11868988799251b742c1dc7",
+          "of": "id"
+        },
+        {
+          "name": "grouping",
+          "value": "na",
+          "why": "One order on its own"
+        },
+        {
+          "name": "nonce",
+          "value": "…",
+          "why": "A number used once"
+        },
+        {
+          "name": "signature",
+          "value": "…",
+          "why": "Signed with your key"
+        }
+      ]
+    },
+    "bitget": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.bitget.com/api/v2/spot/trade/place-order",
+      "via": "rest",
+      "headers": [
+        "access-key",
+        "access-sign",
+        "access-timestamp",
+        "access-passphrase",
+        "content-type",
+        "locale"
+      ],
+      "lines": [
+        {
+          "name": "symbol",
+          "value": "BTCUSDT",
+          "of": "market"
+        },
+        {
+          "name": "side",
+          "value": "buy",
+          "of": "side"
+        },
+        {
+          "name": "clientOid",
+          "value": "order1",
+          "of": "id"
+        },
+        {
+          "name": "size",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "orderType",
+          "value": "limit",
+          "of": "type"
+        },
+        {
+          "name": "force",
+          "value": "gtc",
+          "why": "It waits until it fills"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        }
+      ]
+    },
+    "gate": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.gateio.ws/api/v4/spot/orders",
+      "via": "rest",
+      "headers": [
+        "key",
+        "timestamp",
+        "sign",
+        "content-type"
+      ],
+      "lines": [
+        {
+          "name": "text",
+          "value": "t-order1",
+          "of": "id"
+        },
+        {
+          "name": "currency_pair",
+          "value": "BTC_USDT",
+          "of": "market"
+        },
+        {
+          "name": "type",
+          "value": "limit",
+          "of": "type"
+        },
+        {
+          "name": "side",
+          "value": "buy",
+          "of": "side"
+        },
+        {
+          "name": "amount",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "time_in_force",
+          "value": "gtc",
+          "why": "It waits until it fills"
+        }
+      ]
+    },
+    "kucoin": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.kucoin.com/api/v1/hf/orders",
+      "via": "rest",
+      "headers": [
+        "kc-api-key",
+        "kc-api-sign",
+        "kc-api-timestamp",
+        "kc-api-passphrase",
+        "kc-api-key-version",
+        "content-type"
+      ],
+      "lines": [
+        {
+          "name": "clientOid",
+          "value": "order1",
+          "of": "id"
+        },
+        {
+          "name": "symbol",
+          "value": "BTC-USDT",
+          "of": "market"
+        },
+        {
+          "name": "side",
+          "value": "buy",
+          "of": "side"
+        },
+        {
+          "name": "type",
+          "value": "limit",
+          "of": "type"
+        },
+        {
+          "name": "size",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        }
+      ]
+    },
+    "cryptocom": {
+      "market": {
+        "base": "BTC",
+        "quote": "USD"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "stream.crypto.com/exchange/v1/user",
+      "via": "socket",
+      "headers": [],
+      "lines": [
+        {
+          "name": "id",
+          "value": "1001",
+          "why": "Which message this is"
+        },
+        {
+          "name": "method",
+          "value": "private/create-order",
+          "why": "What to do"
+        },
+        {
+          "name": "instrument_name",
+          "value": "BTC_USD",
+          "of": "market"
+        },
+        {
+          "name": "side",
+          "value": "BUY",
+          "of": "side"
+        },
+        {
+          "name": "type",
+          "value": "LIMIT",
+          "of": "type"
+        },
+        {
+          "name": "quantity",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "client_oid",
+          "value": "order1",
+          "of": "id"
+        },
+        {
+          "name": "time_in_force",
+          "value": "GOOD_TILL_CANCEL",
+          "why": "It waits until it fills"
+        },
+        {
+          "name": "spot_margin",
+          "value": "SPOT",
+          "why": "Paid in full, nothing borrowed"
+        },
+        {
+          "name": "nonce",
+          "value": "…",
+          "why": "A number used once"
+        }
+      ]
+    },
+    "bitvavo": {
+      "market": {
+        "base": "BTC",
+        "quote": "EUR"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "ws.bitvavo.com/v2",
+      "via": "socket",
+      "headers": [],
+      "lines": [
+        {
+          "name": "action",
+          "value": "privateCreateOrder",
+          "why": "What to do"
+        },
+        {
+          "name": "requestId",
+          "value": "1001",
+          "why": "Which message this is"
+        },
+        {
+          "name": "market",
+          "value": "BTC-EUR",
+          "of": "market"
+        },
+        {
+          "name": "side",
+          "value": "buy",
+          "of": "side"
+        },
+        {
+          "name": "orderType",
+          "value": "limit",
+          "of": "type"
+        },
+        {
+          "name": "clientOrderId",
+          "value": "ffb0e4fd-0a24-d28d-ed0d-3140aa2a1586",
+          "of": "id"
+        },
+        {
+          "name": "operatorId",
+          "value": "1",
+          "why": "It wants a number here, always 1"
+        },
+        {
+          "name": "amount",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "timeInForce",
+          "value": "GTC",
+          "why": "It waits until it fills"
+        }
+      ]
+    },
+    "htx": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.htx.com/v1/order/orders/place",
+      "via": "rest",
+      "headers": [
+        "content-type"
+      ],
+      "lines": [
+        {
+          "name": "account-id",
+          "value": "7",
+          "why": "Your account there"
+        },
+        {
+          "name": "symbol",
+          "value": "btcusdt",
+          "of": "market"
+        },
+        {
+          "name": "type",
+          "value": "buy-limit",
+          "of": "side",
+          "also": "type"
+        },
+        {
+          "name": "amount",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "source",
+          "value": "spot-api",
+          "why": "It comes from a program"
+        },
+        {
+          "name": "client-order-id",
+          "value": "order1",
+          "of": "id"
+        }
+      ]
+    },
+    "upbit": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.upbit.co.id/v1/orders",
+      "via": "rest",
+      "headers": [
+        "content-type",
+        "authorization"
+      ],
+      "lines": [
+        {
+          "name": "market",
+          "value": "USDT-BTC",
+          "of": "market"
+        },
+        {
+          "name": "side",
+          "value": "bid",
+          "of": "side"
+        },
+        {
+          "name": "volume",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "ord_type",
+          "value": "limit",
+          "of": "type"
+        },
+        {
+          "name": "identifier",
+          "value": "order1",
+          "of": "id"
+        }
+      ]
+    },
+    "mexc": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.mexc.com/api/v3/order",
+      "via": "rest",
+      "headers": [
+        "x-mexc-apikey",
+        "content-type"
+      ],
+      "lines": [
+        {
+          "name": "symbol",
+          "value": "BTCUSDT",
+          "of": "market"
+        },
+        {
+          "name": "side",
+          "value": "BUY",
+          "of": "side"
+        },
+        {
+          "name": "type",
+          "value": "LIMIT",
+          "of": "type"
+        },
+        {
+          "name": "quantity",
+          "value": "0.01",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "newClientOrderId",
+          "value": "order1",
+          "of": "id"
+        },
+        {
+          "name": "recvWindow",
+          "value": "5000",
+          "why": "Too old after 5 seconds"
+        },
+        {
+          "name": "timestamp",
+          "value": "…",
+          "why": "When it was signed"
+        },
+        {
+          "name": "signature",
+          "value": "…",
+          "why": "Signed with your key"
+        }
+      ]
+    },
+    "bitfinex": {
+      "market": {
+        "base": "BTC",
+        "quote": "USDT"
+      },
+      "size": "0.01",
+      "price": "48000",
+      "to": "api.bitfinex.com/v2/auth/w/order/submit",
+      "via": "rest",
+      "headers": [
+        "content-type",
+        "bfx-nonce",
+        "bfx-apikey",
+        "bfx-signature"
+      ],
+      "lines": [
+        {
+          "name": "type",
+          "value": "EXCHANGE LIMIT",
+          "of": "type"
+        },
+        {
+          "name": "symbol",
+          "value": "tBTCUST",
+          "of": "market"
+        },
+        {
+          "name": "amount",
+          "value": "0.01",
+          "of": "size",
+          "why": "Above zero it buys, below it sells"
+        },
+        {
+          "name": "price",
+          "value": "48000",
+          "of": "price"
+        },
+        {
+          "name": "cid",
+          "value": "5484843946005",
+          "of": "id"
+        }
+      ]
+    },
+    "polymarket": {
+      "market": {
+        "outcome": "70000000000000000000000000000000000000000000000000000000000000000000000100001"
+      },
+      "size": "10",
+      "price": "0.4",
+      "to": "clob.polymarket.com/order",
+      "via": "rest",
+      "headers": [
+        "content-type",
+        "poly_address",
+        "poly_signature",
+        "poly_timestamp",
+        "poly_api_key",
+        "poly_passphrase"
+      ],
+      "lines": [
+        {
+          "name": "deferExec",
+          "value": "false",
+          "why": "It is matched right away"
+        },
+        {
+          "name": "builder",
+          "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "why": "Whose code it carries: nobody’s"
+        },
+        {
+          "name": "expiration",
+          "value": "0",
+          "why": "It never runs out"
+        },
+        {
+          "name": "maker",
+          "value": "0x8154deDBDAAA46c07453E47b5b6C0Ff60B8542b9",
+          "why": "Your account there"
+        },
+        {
+          "name": "makerAmount",
+          "value": "4000000",
+          "of": "price",
+          "why": "Price times size, in millionths of a dollar"
+        },
+        {
+          "name": "metadata",
+          "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "why": "Empty"
+        },
+        {
+          "name": "salt",
+          "value": "…",
+          "why": "A number used once"
+        },
+        {
+          "name": "side",
+          "value": "BUY",
+          "of": "side"
+        },
+        {
+          "name": "signature",
+          "value": "…",
+          "why": "Signed with your key"
+        },
+        {
+          "name": "signatureType",
+          "value": "3",
+          "why": "What kind of wallet signs"
+        },
+        {
+          "name": "signer",
+          "value": "0x8154deDBDAAA46c07453E47b5b6C0Ff60B8542b9",
+          "why": "Your account there"
+        },
+        {
+          "name": "takerAmount",
+          "value": "10000000",
+          "of": "size",
+          "why": "In millionths of a contract"
+        },
+        {
+          "name": "timestamp",
+          "value": "…",
+          "why": "When it was signed"
+        },
+        {
+          "name": "tokenId",
+          "value": "70000000000000000000000000000000000000000000000000000000000000000000000100001",
+          "of": "market"
+        },
+        {
+          "name": "orderType",
+          "value": "GTC",
+          "of": "type",
+          "why": "A limit that waits until it fills"
+        },
+        {
+          "name": "owner",
+          "value": "9180014b-33c8-9240-a14b-bdca11c0a465",
+          "why": "Your key there"
+        }
+      ]
+    },
+    "kalshi": {
+      "market": {
+        "outcome": "KXFED-27JAN-HOLD"
+      },
+      "size": "10",
+      "price": "0.4",
+      "to": "external-api.kalshi.com/trade-api/v2/portfolio/events/orders",
+      "via": "rest",
+      "headers": [
+        "content-type",
+        "kalshi-access-key",
+        "kalshi-access-timestamp",
+        "kalshi-access-signature"
+      ],
+      "lines": [
+        {
+          "name": "ticker",
+          "value": "KXFED-27JAN-HOLD",
+          "of": "market"
+        },
+        {
+          "name": "client_order_id",
+          "value": "order1:yes",
+          "of": "id"
+        },
+        {
+          "name": "side",
+          "value": "bid",
+          "of": "side"
+        },
+        {
+          "name": "count",
+          "value": "10",
+          "of": "size"
+        },
+        {
+          "name": "price",
+          "value": "0.4",
+          "of": "price"
+        },
+        {
+          "name": "time_in_force",
+          "value": "good_till_canceled",
+          "why": "It waits until it fills"
+        },
+        {
+          "name": "self_trade_prevention_type",
+          "value": "taker_at_cross",
+          "why": "It never trades with yourself"
+        }
+      ]
+    }
+  }
+}

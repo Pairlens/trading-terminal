@@ -37,7 +37,7 @@
     },
     "apps/desktop": {
       "name": "@pairlens/desktop",
-      "version": "0.15.0",
+      "version": "0.16.0",
       "dependencies": {
         "@tauri-apps/api": "^2.13.0",
         "@tauri-apps/plugin-opener": "^2.7.3",
@@ -62,6 +62,7 @@
         "@fontsource/press-start-2p": "^6.0.0",
         "@fontsource/rye": "^6.0.0",
         "@pairlens/design-system": "workspace:*",
+        "@pairlens/fast-exchange-connectors": "0.1.1",
         "@pairlens/fast-financial-charts": "3.1.0",
         "@pairlens/fast-financial-charts-react": "3.1.0",
         "@pairlens/shared": "workspace:*",
