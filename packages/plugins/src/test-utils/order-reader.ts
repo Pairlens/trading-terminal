@@ -278,13 +278,15 @@ const READERS: Record<string, Reader> = {
     read: (o) => {
       // A waiting order wraps the one it will place.
       const put: Fields = o['put'] ?? o
-      const type = typeOf(put['type'], { market: M, limit: L })
+      const said = typeOf(put['type'], { market: M, limit: L })
+      // So many coins at market are a limit order that waits for nobody.
+      const type = put['time_in_force'] === 'ioc' ? M : said
       const side = sideOf(put['side'])
       return {
         side,
         type,
         size: Number(put['amount']),
-        counts: type === M && side === 'buy' ? 'money' : 'coins',
+        counts: said === M && side === 'buy' ? 'money' : 'coins',
         ...terms({
           // Required on a waiting order at market, and read on none.
           price: type === L ? put['price'] : undefined,

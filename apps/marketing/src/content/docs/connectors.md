@@ -10,7 +10,7 @@ readTime: 5 min read
 ---
 
 **Trading rather than building?** The short version is that all 23 trading venues
-work in the desktop app and 16 of them work in a browser, and each asset class doc
+work in the desktop app and 17 of them work in a browser, and each asset class doc
 lists what its own venues support. OpenSea, for NFTs, works in both. This page is
 the developer's view.
 
@@ -86,16 +86,17 @@ tape, items, traits and history rather than returning empty ones, so a fresh
 install shows a real floor before anything is configured.
 
 All 23 trading venues work in the desktop app, and OpenSea with them. In a browser,
-16 of the 23 do: Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures serve
+17 of the 23 do: KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures serve
 REST without CORS headers, so they require the desktop app and refuse cleanly
 with a typed error rather than presenting a dead chart. Binance, ByBit and
 OKX futures and Hyperliquid all reach a browser, so four of the six perpetual venues
 have their charts in the hosted terminal.
 
-One limit is about the account and not the market. The charts of Binance, Coinbase, Kraken and OKX
-work in every browser, and trading there may take the desktop app. Binance, Binance
-Futures, Coinbase and Kraken let no web page into an account. OKX is three companies, and only the global one does, so
-a European, US or Australian account trades from the desktop app.
+One limit is about the account and not the market. The charts of Binance, Coinbase, Gate, Kraken and
+OKX work in every browser, and trading there may take the desktop app. Binance, Binance
+Futures, Coinbase, Gate and Kraken let no web page into an account. OKX is three
+companies, and only the global one does, so a European, US or Australian account trades
+from the desktop app.
 
 Every CEX connector is built from one shared factory,
 `createCexConnectorPlugin`, which is a base class rather than a plugin itself.
@@ -109,7 +110,7 @@ a perpetual order is sized in contracts rather than in the base asset. So the fu
 connectors have a manifest and a market table of their own.
 
 All six of them are on our own exchange library, with the spot connectors of OKX,
-Binance, ByBit, Kraken, KuCoin and Coinbase:
+Binance, ByBit, Kraken, KuCoin, Coinbase and Gate:
 [`packages/exchange-connectors`](https://github.com/Pairlens/trading-terminal/tree/main/packages/exchange-connectors),
 MIT licensed. One file there describes what the exchange says and how its orders are
 signed, and a shared core does the rest: connections, order books, budgets and what

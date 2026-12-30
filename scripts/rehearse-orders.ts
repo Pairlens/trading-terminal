@@ -14,8 +14,8 @@
  * It takes the first pair the account has the money for. `--pair` and
  * `--futures-pair` take another, and `--only spot` leaves the futures out.
  *
- * Kraken and KuCoin have no test network, so there it is a key of a real
- * account. The orders go there to be looked over, and none of them is placed.
+ * Kraken, KuCoin and Coinbase have no test network, so there it is a key of a
+ * real account. The orders go there to be looked over, and none of them is placed.
  */
 import { parseArgs } from 'node:util'
 import { readKeys } from '../apps/cli/src/keys'
@@ -51,6 +51,10 @@ import {
   coinbaseMarketConnectorManifest,
   createCoinbaseMarketConnectorPlugin,
 } from '../packages/plugins/src/exchange-connector/coinbase'
+import {
+  createGateMarketConnectorPlugin,
+  gateMarketConnectorManifest,
+} from '../packages/plugins/src/exchange-connector/gate'
 import {
   createOkxFuturesMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
@@ -175,6 +179,15 @@ const EXCHANGES = {
         createCoinbaseMarketConnectorPlugin(coinbaseMarketConnectorManifest),
       onlyLooksOver: true,
       stopsAtLimit: true,
+    },
+  ],
+  gate: [
+    {
+      market: 'gate',
+      kind: 'spot',
+      pairs: ['BTC-USDT'],
+      create: () =>
+        createGateMarketConnectorPlugin(gateMarketConnectorManifest),
     },
   ],
   okx: [

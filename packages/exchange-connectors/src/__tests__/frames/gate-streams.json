@@ -1,0 +1,88 @@
+{
+  "joined": {
+    "time": 1798597283,
+    "time_ms": 1798597283425,
+    "conn_id": "baa6290d84bb77f5",
+    "trace_id": "99e015d00dac02599d140bfc274659d8",
+    "channel": "spot.tickers",
+    "event": "subscribe",
+    "payload": ["BTC_USDT"],
+    "result": { "status": "success" },
+    "requestId": "99e015d00dac02599d140bfc274659d8"
+  },
+  "ticker": {
+    "time": 1798597284,
+    "time_ms": 1798597284958,
+    "channel": "spot.tickers",
+    "event": "update",
+    "result": {
+      "currency_pair": "BTC_USDT",
+      "last": "48206.6",
+      "lowest_ask": "48215.9",
+      "highest_bid": "48215.8",
+      "change_percentage": "-1.1639",
+      "base_volume": "10829.624865",
+      "quote_volume": "523994830.2290495",
+      "high_24h": "49295",
+      "low_24h": "47736.1"
+    }
+  },
+  "trade": {
+    "time": 1798597284,
+    "time_ms": 1798597284113,
+    "channel": "spot.trades",
+    "event": "update",
+    "result": {
+      "id": 245925999,
+      "id_market": 245925999,
+      "create_time": 1798597284,
+      "create_time_ms": "1798597284113.013000",
+      "side": "buy",
+      "currency_pair": "BTC_USDT",
+      "amount": "0.025002",
+      "price": "48203.5",
+      "range": "245925999-245925999",
+      "stock": "BTC",
+      "money": "USDT",
+      "trade_mode": 0
+    }
+  },
+  "candles": {
+    "time": 1798597283,
+    "time_ms": 1798597283471,
+    "channel": "spot.candlesticks",
+    "event": "update",
+    "result": {
+      "t": "1798597260",
+      "v": "106321.8201818",
+      "c": "48203.5",
+      "h": "48225.2",
+      "l": "48203.4",
+      "o": "48225.2",
+      "n": "1m_BTC_USDT",
+      "a": "2.205162",
+      "w": false
+    }
+  },
+  "refused": {
+    "time": 1798597283,
+    "time_ms": 1798597283425,
+    "conn_id": "baa6290d84bb77f5",
+    "trace_id": "99e015d00dac02599d140bfc274659d8",
+    "channel": "spot.tickers",
+    "event": "subscribe",
+    "payload": ["NOPE_USDT"],
+    "error": { "code": 2, "message": "unknown currency pair: NOPE_USDT" },
+    "result": { "status": "fail" },
+    "requestId": "99e015d00dac02599d140bfc274659d8"
+  },
+  "pong": {
+    "time": 1798597283,
+    "time_ms": 1798597283425,
+    "conn_id": "baa6290d84bb77f5",
+    "channel": "spot.pong",
+    "event": "",
+    "result": null,
+    "requestId": "99e015d00dac02599d140bfc274659d8"
+  }
+}

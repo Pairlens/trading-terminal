@@ -133,8 +133,8 @@ servers by region, and some are unavailable in some countries entirely. OKX
 sends US and Australian users to one address and EU users to another, for
 example. Those two addresses let no web page in, so an OKX account from Europe, the
 US or Australia trades from the desktop app. Its charts work in the browser too.
-Binance, Coinbase and Kraken let no web page into any account, so the same goes for all
-of their traders.
+Binance, Coinbase, Gate and Kraken let no web page into any account, so the same goes for
+all of their traders.
 
 A Coinbase key is made at
 [portal.cdp.coinbase.com](https://portal.cdp.coinbase.com/api-keys/secret), under
@@ -142,6 +142,12 @@ A Coinbase key is made at
 to trade, and leave transfers off. Its name or number goes in the first field and the
 secret in the second. Both kinds of secret work: one long line that ends in `==`, and the
 longer one between `BEGIN` and `END`, which you paste whole.
+
+A Gate key is an **API v4 key**, made at gate.com under **API Management**. Allow it to read
+and to trade spot, and leave withdrawals off. If your Gate account is a unified one, let the
+key read that too, or your balance stays empty here. A key without an IP address runs out
+after 90 days. Gate EU and Gate US are exchanges of their own, with other pairs and other
+keys, and Pairlens does not connect to them.
 
 A ByBit account in the European Economic Area is with ByBit EU, so make the key at
 [bybit.eu](https://www.bybit.eu), with **API Transaction** as what it is for and

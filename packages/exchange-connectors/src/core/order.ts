@@ -117,6 +117,13 @@ export const shapeOf = (order: OrderOut): OrderShape => ({
   hasTrigger: order.trigger !== null,
 })
 
+/** How far off the worst price is, for an order that has to say one. */
+export const worstShareOf = (
+  { worstPrice }: AccountFile,
+  shape: OrderShape,
+): AccountFile['worstPrice'] =>
+  worstPrice?.for && !worstPrice.for(shape) ? undefined : worstPrice
+
 /** What is missing from it is the worst price of a market order. */
 export function readOrder(
   order: Order,
@@ -157,6 +164,7 @@ export function readOrder(
     leverage: null,
   }
   const shape = { ...out, hasTrigger: trigger !== undefined }
+  const worst = worstShareOf(file, shape)
   if (out.isMoney && !file.takesMoney?.(shape)) {
     no(`${name} takes no size in money for this order`)
   }
@@ -176,7 +184,7 @@ export function readOrder(
       no('A market order has no price of its own')
     }
     if (order.worstPrice !== undefined) {
-      if (!file.worstPrice) no(`${name} takes no worst price`)
+      if (!worst) no(`${name} takes no worst price`)
       out.price = priceOf(order.worstPrice, 'A worst price', market)
     }
   } else no('An order is a market or a limit order')
@@ -191,18 +199,23 @@ export function readOrder(
       )
     }
     if (out.postOnly) no('An order that waits for a trigger is not post only')
-    if (file.triggersAreLimits && type === 'market' && !otherTrigger) {
+    const { triggersAreLimits: areLimits } = file
+    if (
+      (areLimits === true || areLimits === side) &&
+      type === 'market' &&
+      !otherTrigger
+    ) {
       no(
-        `${name} takes no stop or target that goes at market. Give it a limit price`,
+        `${name} takes no stop or target that ${areLimits === true ? 'goes' : 'buys'} at market. Give it a limit price`,
       )
     }
     out.trigger = {
       kind: trigger.kind,
       price: priceOf(trigger.price, 'A trigger price', market),
     }
-    if (type === 'market' && out.price === null && file.worstPrice) {
+    if (type === 'market' && out.price === null && worst) {
       const at = decimal(out.trigger.price)
-      out.price = worse(at, side, file.worstPrice.trigger, market)
+      out.price = worse(at, side, worst.trigger, market)
     }
   }
 
@@ -242,8 +255,8 @@ export function readOrder(
       out.exits.push({
         kind,
         trigger: price,
-        price: file.worstPrice
-          ? worse(decimal(price), other(side), file.worstPrice.trigger, market)
+        price: worst
+          ? worse(decimal(price), other(side), worst.trigger, market)
           : null,
       })
     }

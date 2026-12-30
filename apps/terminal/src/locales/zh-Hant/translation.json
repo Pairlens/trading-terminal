@@ -7050,7 +7050,7 @@
       },
       "venues": {
         "title": "另外八個市場",
-        "body": "Gate、KuCoin、MEXC、Bitfinex、Kalshi、KuCoin Futures 和 Kraken Futures 不回應瀏覽器。桌面應用程式可以連接全部這些市場。"
+        "body": "KuCoin、MEXC、Bitfinex、Kalshi、KuCoin Futures 和 Kraken Futures 不回應瀏覽器。桌面應用程式可以連接全部這些市場。"
       },
       "background": {
         "title": "關掉也繼續執行",

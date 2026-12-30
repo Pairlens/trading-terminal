@@ -261,6 +261,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
         answer:
           'No, spot only. For perpetual futures there are plugins for Binance, Bybit, OKX, KuCoin and Kraken.',
       },
+      {
+        question: 'Does it work with Gate EU or Gate US?',
+        answer:
+          'No. Those are exchanges of their own, with other pairs and other keys. This plugin connects to the one at gate.com.',
+      },
     ],
     near: [
       'mexc-market-connector',

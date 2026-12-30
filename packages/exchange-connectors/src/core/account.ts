@@ -22,7 +22,13 @@ import {
   sumOf,
   wholeOrder,
 } from './order-keeper'
-import { UnclearOrder, readOrder, shapeOf, worstFromBook } from './order'
+import {
+  UnclearOrder,
+  readOrder,
+  shapeOf,
+  worstFromBook,
+  worstShareOf,
+} from './order'
 import { keepAsking } from './watch'
 import type {
   AccountFile,
@@ -387,8 +393,9 @@ export function createAccount(deps: AccountDeps): Account {
     } else if (file.leverageOnOrder && market.kind === 'perp') {
       out.leverage = await leverage(market)
     }
-    if (out.type === 'market' && out.price === null && file.worstPrice) {
-      const share = file.worstPrice.market
+    const worst = worstShareOf(file, shapeOf(out))
+    if (out.type === 'market' && out.price === null && worst) {
+      const share = worst.market
       out.price = worstFromBook(
         await deps.book(market),
         out.side,
@@ -404,6 +411,9 @@ export function createAccount(deps: AccountDeps): Account {
     out: OrderOut,
     lost: ExchangeError,
   ): Promise<OrderAnswer> => {
+    if (out.trigger && file.triggersAreNameless) {
+      return { state: 'unknown', error: lost }
+    }
     let isThere: boolean | null = null
     for (const pause of deps.lookAfterMs ?? LOOK_AFTER_MS) {
       await wait(pause)

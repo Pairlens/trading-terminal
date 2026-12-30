@@ -29,7 +29,7 @@ book: ({ id }) => ({
 
 An exchange with coins and futures says both in `kinds`, and everything that has a list gets told which kinds somebody wants. A list that takes several requests is an `Asks`: `asks` with the requests, and `read` with all of their answers at once.
 
-A list that comes in pages has a `next` on its `Ask`, which reads where the next page is, and `read` gets all of them. One page that fails is no list, because half of it would look like all of it. When the first answer says what else there is to ask, such as the pairs that have open orders at KuCoin, that is `more` on the `Asks`.
+A list that comes in pages has a `next` on its `Ask`, which reads where the next page is, and `read` gets all of them. It is told where the page came from too, for an exchange whose answers do not say which page they are (Gate). One page that fails is no list, because half of it would look like all of it. When the first answer says what else there is to ask, such as the pairs that have open orders at KuCoin, that is `more` on the `Asks`.
 
 Its names are not always everybody's. An exchange may have given a name to one coin years ago that belongs to another one today, and then the chart of the one stands under the name of the other. Hold your list next to the one of another library: the pairs that only one of them has are the ones to look at. Kraken's `LUNA` was found that way. It goes the other way too: a name that was once taken may be free by now.
 
@@ -38,6 +38,8 @@ Candles it does not have go into `folds`, with the ones they are made of: `{ '2h
 An exchange whose past is asked for by the clock and leaves out every candle without a trade (Coinbase) has `pagesAreTime`. Without it the core takes an empty page for the end of all history, and there it may only be a quiet night. One without a stream of candles leaves `watchCandles` out, and the core makes them of the trades. The history has the last word on each of them.
 
 A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask`, and an exchange that lets no page read anything has it on the file. Where a page may only read another list of the markets (Coinbase), the second thing `markets` gets says whether one is asking.
+
+Some rules are written nowhere, such as how long an order at Gate may wait. `orElse` on an `Ask` gets the words of the no and says what to ask in its place, or what to take for the answer. It is only for a no: what may have been done is never asked twice. And where an exchange tells nothing from before some day, `candles` is null for such a page.
 
 The core keeps within `budget`, waits when the exchange says it is busy, gives up after 15 seconds and shares one answer between everybody who asked the same thing.
 
@@ -113,16 +115,19 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | reads some orders otherwise on old accounts (ByBit)             | `checkFirst`, and `checkKey` is asked before those                                          |
 | takes our order id only in a form of its own                    | `ownId`. The same id has to give the same answer                                            |
 | has no market orders, only limits that fill at once             | `worstPrice`, and the core works the price out                                              |
+| has no market order for some of them (Gate)                     | `for` in `worstPrice`, which says for which                                                 |
 | takes a size in money for some orders                           | `takesMoney`                                                                                |
 | only takes a stop that closes something                         | `triggersClose`                                                                             |
 | has no stop that goes at market (Coinbase)                      | `triggersAreLimits`, and the core asks for a limit price                                    |
+| has one that sells and none that buys (Gate)                    | `triggersAreLimits: 'buy'`                                                                  |
+| gives a stop no id of ours (Gate)                               | `triggersAreNameless`. One whose answer got lost may be there, and nobody can tell          |
 | takes a stop and a target along with the order                  | `takesExits`, and `butNot` when it refuses only those                                       |
 | takes a stop and a target as one order (OKX, Coinbase)          | `takesPairs`, and `otherTrigger` in `place`                                                 |
 | keeps orders that wait on a list of their own (OKX)             | several places in `cancel` and `order`                                                      |
-| gives a stop a new number when it goes off (OKX)                | `nowId`, and `id` stays the first one                                                       |
+| gives a stop a new number when it goes off (OKX, Gate)          | `nowId`, and `id` stays the first one                                                       |
 | tells of that only a moment later (Binance futures)             | `linksLater` as well                                                                        |
 | gives it a new number and never says which (KuCoin)             | `became`, the places where our own id may have gone on                                      |
-| has two kinds of account under one kind of key (KuCoin)         | `otherKind`: how to tell, and a second account file for it                                  |
+| has two kinds of account under one kind of key (KuCoin, Gate)   | `otherKind`: how to tell, and a second account file for it                                  |
 | tells of past orders one market at a time (Binance)             | `pastOrdersOf` and not `pastOrders`                                                         |
 | takes several requests to change the leverage                   | all of them in `setLeverage`, in order                                                      |
 | takes an order over its connection (Kraken Futures)             | a `Say` in place of an `Ask`, in `place`, `cancel` and `setLeverage`                        |

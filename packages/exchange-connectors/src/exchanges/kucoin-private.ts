@@ -15,6 +15,7 @@
 import { decimal, divide, writeDecimal } from '../core/decimal'
 import { isEuropean } from '../core/europe'
 import { base64, hmacSha256 } from '../core/hmac'
+import { kindOf } from '../core/trigger'
 import {
   HOST,
   above0,
@@ -32,7 +33,7 @@ import type {
   Topic,
   Where,
 } from '../format'
-import type { Key, OrderState, Side, Trigger } from '../types'
+import type { Key, OrderState, Trigger } from '../types'
 import type { Fields, OlderFrame } from './kucoin-shared'
 
 const HOST_EUROPE = 'https://api.kucoin.eu'
@@ -152,16 +153,12 @@ export const averageOf = (
 export const priceIf = (type: string, price: string | null | undefined) =>
   type.toLowerCase() === 'limit' && price && above0(price) ? plain(price) : null
 
-/** Whether it waits for the price to rise. */
-export const rises = (side: Side, { kind }: Trigger): boolean =>
-  (kind === 'target') === (side === 'sell')
-
 export const triggerOf = (
   side: string,
   isUp: boolean,
   at: string | number,
 ): Trigger => ({
-  kind: isUp === (sideOf(side) === 'sell') ? 'target' : 'stop',
+  kind: kindOf(sideOf(side), isUp),
   price: plain(at),
 })
 

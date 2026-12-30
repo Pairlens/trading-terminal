@@ -76,7 +76,7 @@ import {
 import {
   createGateMarketConnectorPlugin,
   gateMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-connector/gate'
+} from '@pairlens/plugins/exchange-connector/gate'
 import {
   coinbaseMarketConnectorManifest,
   createCoinbaseMarketConnectorPlugin,

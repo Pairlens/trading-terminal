@@ -18,6 +18,7 @@
  * - It has no test network. It looks orders over when asked.
  */
 
+import { rises } from '../core/trigger'
 import {
   act,
   classicSocket,
@@ -28,7 +29,6 @@ import {
   own,
   ownPages,
   priceIf,
-  rises,
   triggerOf,
 } from './kucoin-private'
 import { above0, momentOf, plain, sideOf } from './kucoin-shared'

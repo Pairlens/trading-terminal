@@ -47,7 +47,8 @@ a practice environment too, and so do Binance, ByBit, OKX and Hyperliquid
 for [perpetual futures](/docs/cex-futures). For Binance, create the practice keys in
 its demo trading, at [demo.binance.com](https://demo.binance.com). One key does for
 coins and futures. ByBit's come from [testnet.bybit.com](https://testnet.bybit.com),
-which has accounts of its own, and one does for both as well. For Hyperliquid,
+which has accounts of its own, and one does for both as well. For Gate, make an API v4 key
+at gate.com and choose **Testnet** as its account. For Hyperliquid,
 [make an API wallet on its test network](/docs/cex-futures#hyperliquid).
 
 Not every venue offers one. On-chain wallets and Polymarket are live only,

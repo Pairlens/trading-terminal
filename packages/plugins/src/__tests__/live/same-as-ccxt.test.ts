@@ -25,6 +25,10 @@ import {
   coinbaseMarketConnectorManifest as coinbaseOnCcxt,
   createCoinbaseMarketConnectorPlugin as createCoinbaseOnCcxt,
 } from '../../ccxt-connector/venues/coinbase'
+import {
+  createGateMarketConnectorPlugin as createGateOnCcxt,
+  gateMarketConnectorManifest as gateOnCcxt,
+} from '../../ccxt-connector/venues/gate'
 import { createCcxtFuturesConnectorPlugin } from '../../ccxt-futures-connector'
 import {
   binanceFuturesCcxtVenue,
@@ -74,6 +78,10 @@ import {
   coinbaseMarketConnectorManifest,
   createCoinbaseMarketConnectorPlugin,
 } from '../../exchange-connector/coinbase'
+import {
+  createGateMarketConnectorPlugin,
+  gateMarketConnectorManifest,
+} from '../../exchange-connector/gate'
 import {
   createKrakenFuturesMarketConnectorPlugin,
   createKrakenMarketConnectorPlugin,
@@ -133,6 +141,12 @@ type Moved = {
    * the book of one of them, and from there on none would be.
    */
   feed?: 'older' | 'slower' | 'parcels'
+  /**
+   * So many of a hundred books of one millisecond may differ, where a market
+   * changes twice in one and the two feeds each have another of them. With a
+   * change that got lost it would be nearly all of them.
+   */
+  twiceInOneMs?: number
   /** What ccxt counts a candle in, where that is not the coin. */
   contractsPerCoin?: number
   /** How far down ccxt's book is whole. 20 unless it says something else. */
@@ -271,6 +285,16 @@ const MOVED: Array<Moved> = [
     ccxt: () => createCoinbaseOnCcxt(coinbaseOnCcxt),
     feed: 'parcels',
   },
+  {
+    name: 'gate',
+    pair: 'BTC-USDT',
+    ours: () =>
+      createGateMarketConnectorPlugin(gateMarketConnectorManifest, FRESH),
+    ccxt: () => createGateOnCcxt(gateOnCcxt),
+    // ccxt's of fifty levels comes fifty times a second and ours of four
+    // hundred ten times. By Gate's own numbers 6 of 84 were not the same book.
+    twiceInOneMs: 20,
+  },
 ]
 
 /** What a computer adds behind the ninth digit is not a difference. */
@@ -296,6 +320,7 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
       ccxt,
       feed,
       contractsPerCoin,
+      twiceInOneMs,
       levels = 20,
     } = moved
     if (!ASKED.has(name)) continue
@@ -401,7 +426,11 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
             `${name}: how many of these books the other had`,
           ).toBeGreaterThan(feed === 'parcels' ? HALF : MOST)
         }
-        expect(books.other, `${name}: books that differ`).toEqual([])
+        const mayDiffer = Math.floor((books.shared * (twiceInOneMs ?? 0)) / 100)
+        expect(
+          books.other.slice(mayDiffer),
+          `${name}: books that differ`,
+        ).toEqual([])
         expect(trades.other, `${name}: trades that differ`).toEqual([])
       } finally {
         await Promise.all(plugins.map((plugin) => plugin.destroy?.()))

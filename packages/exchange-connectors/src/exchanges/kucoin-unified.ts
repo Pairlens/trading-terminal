@@ -17,6 +17,7 @@
  * - It does not look orders over. Only a classic account can ask for that.
  */
 
+import { rises } from '../core/trigger'
 import {
   act,
   common,
@@ -24,13 +25,12 @@ import {
   own,
   ownPages,
   priceIf,
-  rises,
   triggerOf,
   unifiedSocket,
   unifiedTopic,
 } from './kucoin-private'
 import { HOST, above0, momentOf, plain, sideOf } from './kucoin-shared'
-import type { AccountFile, Fill, OrderNews, PositionNews } from '../format'
+import type { AccountFile, Ask, Fill, OrderNews, PositionNews } from '../format'
 import type { Balance, Leverage, OrderState } from '../types'
 import type { TradeType } from './kucoin-shared'
 
@@ -312,13 +312,16 @@ function unified(tradeType: TradeType): AccountFile {
       ),
     ],
     became: ({ id, marketId: symbol }) => {
-      const itsOwn = (all: Array<OrderNews>) =>
-        all.find((each) => each.id === id && each.nowId) ?? null
-      const waiting = open({ symbol, orderFilter: 'NORMAL' })
-      const over = history(symbol, 'NORMAL')
+      const itsOwn = (list: Ask<Array<OrderNews>>): Ask<OrderNews | null> => ({
+        ...list,
+        orElse: undefined,
+        read: (answer) =>
+          list.read(answer).find((each) => each.id === id && each.nowId) ??
+          null,
+      })
       return [
-        { ...over, read: (answer) => itsOwn(over.read(answer)) },
-        { ...waiting, read: (answer) => itsOwn(waiting.read(answer)) },
+        itsOwn(history(symbol, 'NORMAL')),
+        itsOwn(open({ symbol, orderFilter: 'NORMAL' })),
       ]
     },
     forgets: true,

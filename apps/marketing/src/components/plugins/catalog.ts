@@ -84,7 +84,7 @@ export const FAMILIES = {
         id: 'gate-market-connector',
         name: 'Gate.io',
         logo: '/logos/gate.webp',
-        desktopOnly: true,
+        tradesOnDesktop: true,
       },
       {
         id: 'cryptocom-market-connector',

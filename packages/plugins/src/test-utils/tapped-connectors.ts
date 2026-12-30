@@ -38,6 +38,10 @@ import {
   coinbaseMarketConnectorManifest,
 } from '../exchange-connector/coinbase'
 import {
+  gateConnector,
+  gateMarketConnectorManifest,
+} from '../exchange-connector/gate'
+import {
   kucoinConnector,
   kucoinFuturesConnector,
   kucoinFuturesMarketConnectorManifest,
@@ -54,6 +58,7 @@ import { binanceCcxtVenue } from '../ccxt-connector/venues/binance'
 import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
 import { krakenCcxtVenue } from '../ccxt-connector/venues/kraken'
 import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
+import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
 import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
@@ -64,6 +69,7 @@ import { okxFuturesCcxtVenue } from '../ccxt-futures-connector/venues/okx-future
 import { BINANCE_ACCOUNT, fakeBinance } from './fake-binance'
 import { BYBIT_ACCOUNT, fakeBybit } from './fake-bybit'
 import { COINBASE_ACCOUNT, fakeCoinbase } from './fake-coinbase'
+import { GATE_ACCOUNT, fakeGate } from './fake-gate'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { KRAKEN_ACCOUNT, fakeKraken } from './fake-kraken'
 import { KUCOIN_ACCOUNT, fakeKucoin } from './fake-kucoin'
@@ -330,8 +336,18 @@ const tapCoinbase = (): TappedConnector =>
     COINBASE_ACCOUNT,
   )
 
+const tapGate = (): TappedConnector =>
+  tapOurs(
+    fakeGate(),
+    gateCcxtVenue,
+    gateConnector,
+    gateMarketConnectorManifest,
+    GATE_ACCOUNT,
+  )
+
 /** Still there for one more release, and not what the app runs. */
-const REPLACED = /\/(okx|binance|bybit|kraken|kucoin|coinbase)(-futures)?\.ts$/
+const REPLACED =
+  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -352,6 +368,7 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapKucoin(false),
     tapKucoin(true),
     tapCoinbase(),
+    tapGate(),
     tapHyperliquid(),
   ]
 }

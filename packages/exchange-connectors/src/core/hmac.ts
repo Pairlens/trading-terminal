@@ -17,6 +17,8 @@ export const hmacSha512 = (secret: Uint8Array, said: Uint8Array): Uint8Array =>
 
 export const digest = (text: string): Uint8Array => sha256(bytesOf(text))
 
+export const digest512 = (text: string): Uint8Array => sha512(bytesOf(text))
+
 export const base64 = (bytes: Uint8Array): string =>
   btoa(String.fromCharCode(...bytes))
 

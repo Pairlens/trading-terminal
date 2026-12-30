@@ -25,6 +25,7 @@
     "./bybit-futures": "./src/exchanges/bybit-futures.ts",
     "./hyperliquid": "./src/exchanges/hyperliquid.ts",
     "./coinbase": "./src/exchanges/coinbase.ts",
+    "./gate": "./src/exchanges/gate.ts",
     "./kraken": "./src/exchanges/kraken.ts",
     "./kraken-futures": "./src/exchanges/kraken-futures.ts",
     "./kucoin": "./src/exchanges/kucoin.ts",

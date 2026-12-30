@@ -10,6 +10,7 @@ import { describe, expect, test } from 'bun:test'
 import { binanceConnector, binanceFuturesConnector } from '../binance'
 import { bybitConnector, bybitFuturesConnector } from '../bybit'
 import { coinbaseConnector } from '../coinbase'
+import { gateConnector } from '../gate'
 import { hyperliquidConnector } from '../hyperliquid'
 import { krakenConnector, krakenFuturesConnector } from '../kraken'
 import { kucoinConnector, kucoinFuturesConnector } from '../kucoin'
@@ -41,6 +42,7 @@ const CONNECTORS = [
   bybitConnector,
   bybitFuturesConnector,
   coinbaseConnector,
+  gateConnector,
   hyperliquidConnector,
   krakenConnector,
   krakenFuturesConnector,

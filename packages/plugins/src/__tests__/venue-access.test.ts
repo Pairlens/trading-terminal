@@ -11,7 +11,6 @@ import { bitfinexCcxtVenue } from '../ccxt-connector/venues/bitfinex'
 import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
 import { bitvavoCcxtVenue } from '../ccxt-connector/venues/bitvavo'
 import { cryptocomCcxtVenue } from '../ccxt-connector/venues/cryptocom'
-import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { htxCcxtVenue } from '../ccxt-connector/venues/htx'
 import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
 import { resolveOkxCcxtUrls } from '../ccxt-connector/venues/okx-regions'
@@ -25,6 +24,7 @@ import {
   bybitFuturesConnector,
 } from '../exchange-connector/bybit'
 import { coinbaseConnector } from '../exchange-connector/coinbase'
+import { gateConnector } from '../exchange-connector/gate'
 import { hyperliquidConnector } from '../exchange-connector/hyperliquid'
 import {
   krakenConnector,
@@ -53,7 +53,7 @@ const VENUES: Record<string, Checked> = {
   bybit: bybitConnector,
   coinbase: coinbaseConnector,
   cryptocom: cryptocomCcxtVenue,
-  gate: gateCcxtVenue,
+  gate: gateConnector,
   htx: htxCcxtVenue,
   kraken: krakenConnector,
   kucoin: kucoinConnector,

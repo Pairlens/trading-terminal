@@ -57,11 +57,6 @@ export {
   MEXC_ADAPTER_INFO,
 } from './ccxt-connector/venues/mexc.ts'
 export {
-  gateMarketConnectorManifest,
-  createGateMarketConnectorPlugin,
-  GATE_ADAPTER_INFO,
-} from './ccxt-connector/venues/gate.ts'
-export {
   bitgetMarketConnectorManifest,
   createBitgetMarketConnectorPlugin,
   BITGET_ADAPTER_INFO,
@@ -87,8 +82,8 @@ export {
   UPBIT_ADAPTER_INFO,
 } from './ccxt-connector/venues/upbit.ts'
 // On our own exchange library (packages/exchange-connectors), which takes over
-// from ccxt one exchange at a time. What OKX, Binance, ByBit, Kraken, KuCoin and
-// Coinbase were on ccxt is still in ccxt-connector/venues and in
+// from ccxt one exchange at a time. What OKX, Binance, ByBit, Kraken, KuCoin,
+// Coinbase and Gate were on ccxt is still in ccxt-connector/venues and in
 // ccxt-futures-connector/venues for one more release, with its tests: to go
 // back, export those here, under a higher MARKETS_SCHEMA_VERSION.
 export {
@@ -136,6 +131,11 @@ export {
   createCoinbaseMarketConnectorPlugin,
   COINBASE_ADAPTER_INFO,
 } from './exchange-connector/coinbase.ts'
+export {
+  gateMarketConnectorManifest,
+  createGateMarketConnectorPlugin,
+  GATE_ADAPTER_INFO,
+} from './exchange-connector/gate.ts'
 export {
   hyperliquidMarketConnectorManifest,
   createHyperliquidMarketConnectorPlugin,

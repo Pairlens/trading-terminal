@@ -113,7 +113,7 @@ live in an encrypted vault inside your browser.
 
 **On your desktop.** A free app for macOS, Windows and Linux. It stores your
 exchange keys in your operating system's own keychain, keeps bots running in
-the background, and reaches seven venues the browser cannot. This is the
+the background, and reaches six venues the browser cannot. This is the
 strongest place to keep live-trading keys. See
 [the desktop app](/docs/desktop-app).
 
