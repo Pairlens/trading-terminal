@@ -54,7 +54,51 @@ export const coingeckoLimiter = createRequestLimiter({
 })
 
 /**
- * `restFetch` with a budget in front of it and 429/5xx classified.
+ * How long a host may take over one answer, body included.
+ *
+ * The desktop app has no limit of its own: a request that is lost while a
+ * laptop changes networks stays open there for good, where a browser gives up.
+ * New, Graduating and Graduated share one request, and nobody asks again while
+ * it is open, so one that never ended stopped all three until a restart.
+ *
+ * CoinGecko gets longer, because its list of contracts is over a megabyte.
+ */
+const JUPITER_TIME_LIMIT_MS = 20_000
+const COINGECKO_TIME_LIMIT_MS = 60_000
+
+/**
+ * Runs a read and gives up on it when the time is over.
+ *
+ * It aborts the request AND stops waiting. The abort alone is not enough: it
+ * only ends a request that whoever carries it still listens for.
+ */
+async function withinTime<T>(
+  limitMs: number,
+  provider: string,
+  read: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+  const abort = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const tooLate = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(
+        new Error(
+          `${provider} did not answer within ${limitMs / 1000} seconds`,
+        ),
+      )
+      abort.abort()
+    }, limitMs)
+  })
+  try {
+    return await Promise.race([read(abort.signal), tooLate])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/**
+ * `restFetch` with a budget in front of it, a time limit on it and 429/5xx
+ * classified.
  *
  * Throwing rather than returning the response, exactly as in the DEX
  * providers: past this point there is no status a caller both can and should
@@ -66,22 +110,37 @@ export const coingeckoLimiter = createRequestLimiter({
 export function createLimitedFetch(
   limiter: RequestLimiter,
   provider: string,
-): (url: string, init?: RequestInit) => Promise<Response> {
+  timeLimitMs: number,
+): (url: string, init?: Omit<RequestInit, 'signal'>) => Promise<Response> {
   return async (url, init) => {
+    // The wait for a place in the budget is ours and does not count.
     await limiter.acquire()
-    const res = await restFetch(url, init)
-    const throttled = providerThrottleFromResponse(res, provider)
-    if (throttled) {
-      limiter.cooldown(throttled.retryAfterMs)
-      noteProviderThrottled(provider, throttled.retryAfterMs)
-      throw throttled
-    }
-    return res
+    return withinTime(timeLimitMs, provider, async (signal) => {
+      const res = await restFetch(url, { ...init, signal })
+      const throttled = providerThrottleFromResponse(res, provider)
+      if (throttled) {
+        limiter.cooldown(throttled.retryAfterMs)
+        noteProviderThrottled(provider, throttled.retryAfterMs)
+        throw throttled
+      }
+      // The whole body is read in here, because an answer can also stop halfway.
+      const body = await res.arrayBuffer()
+      return new Response(body.byteLength > 0 ? body : null, {
+        status: res.status,
+        statusText: res.statusText,
+        headers: res.headers,
+      })
+    })
   }
 }
 
-export const jupiterFetch = createLimitedFetch(jupiterLimiter, JUPITER_PROVIDER)
+export const jupiterFetch = createLimitedFetch(
+  jupiterLimiter,
+  JUPITER_PROVIDER,
+  JUPITER_TIME_LIMIT_MS,
+)
 export const coingeckoFetch = createLimitedFetch(
   coingeckoLimiter,
   COINGECKO_PROVIDER,
+  COINGECKO_TIME_LIMIT_MS,
 )

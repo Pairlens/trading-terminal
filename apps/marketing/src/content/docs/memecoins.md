@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 15 min read
 ---
 
@@ -73,6 +73,9 @@ trade, and the age column counts in seconds while that matters.
 **Graduating** ranks everything currently climbing a curve by how close it is. The
 row itself is the bar: its colour fills from left to right as the curve does, with
 the percentage under the name. Tokens enter this column a third of the way up.
+A coin is only listed while people trade it: at least ten holders and $100 traded in
+the last hour. Without that rule the top of the column belongs to coins that one
+wallet bought to 99% and left. They never graduate, and they never move.
 
 **Graduated** is everything that completed a curve in the last seven days and now
 trades on a real pool.
@@ -357,7 +360,11 @@ there. It is also Solana's backstop, for a mint Jupiter has never indexed.
 The launchpads' own APIs are not usable from a browser at all, so a client-side
 board cannot read them.
 
-Both columns cache their last answer locally, so re-opening the board paints
+New, Graduating and Graduated are read together every 20 seconds, and Legendary every
+five minutes. A request that gets no answer is given up after 20 seconds, so a lost
+connection cannot stop the lists.
+
+Every column caches its last answer locally, so re-opening the board paints
 immediately and then refreshes, and a throttled feed leaves the previous list on
 screen rather than emptying the column.
 
