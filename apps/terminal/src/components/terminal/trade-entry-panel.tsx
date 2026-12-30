@@ -2415,30 +2415,40 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             entry, none of which exist before the position does. */}
         {isPerp && (
           <>
-            {perpLiquidation !== null && perpReferencePrice !== null && (
+            {/* These rows stand from the moment somebody has chosen what they
+                are about, with or without a price. The first price used to
+                bring them, and it pushed the button out from under a finger
+                on its way down. */}
+            {leverage !== null && leverage > 1 && (
               <LiquidationBar
                 label={t('terminal.trade.estLiquidation')}
-                value={t('terminal.trade.liquidationAway', {
-                  price: formatPrice(perpLiquidation),
-                  percent: liquidationDistance(
-                    perpReferencePrice,
-                    perpLiquidation,
-                  ),
-                })}
+                value={
+                  perpLiquidation === null || perpReferencePrice === null
+                    ? '--'
+                    : t('terminal.trade.liquidationAway', {
+                        price: formatPrice(perpLiquidation),
+                        percent: liquidationDistance(
+                          perpReferencePrice,
+                          perpLiquidation,
+                        ),
+                      })
+                }
                 price={perpReferencePrice}
                 liquidation={perpLiquidation}
               />
             )}
             <dl className="grid gap-1.5 py-0.5">
-              {perpNotionalValue !== null && (
+              {perpContracts > 0 && (
                 <>
                   <TicketRow label={t('terminal.trade.notional')}>
-                    {formatTicketAmount(perpNotionalValue, 2)} {quoteAsset}
+                    {perpNotionalValue === null
+                      ? '--'
+                      : `${formatTicketAmount(perpNotionalValue, 2)} ${quoteAsset}`}
                   </TicketRow>
                   <TicketRow label={t('terminal.trade.margin')}>
                     {/* The account's own leverage is not the ticket's to
                         guess, and neither is the margin it leaves. */}
-                    {leverage === null
+                    {leverage === null || perpNotionalValue === null
                       ? '--'
                       : `${formatTicketAmount(perpNotionalValue / leverage, 2)} ${quoteAsset}`}
                   </TicketRow>
@@ -2878,12 +2888,16 @@ function LiquidationBar({
 }: {
   label: string
   value: string
-  price: number
-  liquidation: number
+  /** Nothing before the first price. */
+  price: number | null
+  liquidation: number | null
 }) {
   // A tenth of the price either way fills the bar; a 100x position sits right
   // against the red, a 2x one at the far end.
-  const room = Math.min(1, Math.abs(price - liquidation) / price / 0.125)
+  const room =
+    price === null || liquidation === null
+      ? null
+      : Math.min(1, Math.abs(price - liquidation) / price / 0.125)
   return (
     <div>
       <div className="mb-2.5 flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
@@ -2894,10 +2908,12 @@ function LiquidationBar({
       </div>
       <div className="relative mb-1.5 h-1.5 rounded-full bg-raised" aria-hidden>
         <span className="absolute inset-y-0 left-0 w-[18%] rounded-full bg-down" />
-        <span
-          className="absolute -top-1 h-3.5 w-[3px] rounded-full bg-foreground transition-[left] duration-300 motion-reduce:transition-none"
-          style={{ left: `calc(${18 + room * 80}% - 1.5px)` }}
-        />
+        {room !== null && (
+          <span
+            className="absolute -top-1 h-3.5 w-[3px] rounded-full bg-foreground transition-[left] duration-300 motion-reduce:transition-none"
+            style={{ left: `calc(${18 + room * 80}% - 1.5px)` }}
+          />
+        )}
       </div>
     </div>
   )

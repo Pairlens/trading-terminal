@@ -135,9 +135,11 @@ function answerSocket(
   socket: WebSocketRoute,
   accounts: Set<(order: ReturnType<typeof filled>) => void>,
   letIn: () => boolean,
+  open: () => boolean,
 ) {
   const priced = new Map<string, { channel: string; instId: string }>()
   const ticks = setInterval(() => {
+    if (!open()) return
     for (const arg of priced.values()) {
       socket.send(JSON.stringify({ arg, data: [quote(arg.instId)] }))
     }
@@ -174,8 +176,15 @@ function answerSocket(
   })
 }
 
-/** Puts it on the other end of okx.com. Hands back what is sent there. */
-export async function fakeOkx(context: BrowserContext) {
+/**
+ * Puts it on the other end of okx.com. Hands back what is sent there. With
+ * `priced` off nobody hears a price until `startPrices`.
+ */
+export async function fakeOkx(
+  context: BrowserContext,
+  { priced = true }: { priced?: boolean } = {},
+) {
+  let open = priced
   const orders: Array<SentOrder> = []
   const leverage: Array<Record<string, unknown>> = []
   const accounts = new Set<(order: ReturnType<typeof filled>) => void>()
@@ -183,7 +192,12 @@ export async function fakeOkx(context: BrowserContext) {
   let fills = 0
   let refusals = 0
   await context.routeWebSocket(/^wss:\/\/[^/]*okx\.com/, (socket) =>
-    answerSocket(socket, accounts, () => refusals-- <= 0),
+    answerSocket(
+      socket,
+      accounts,
+      () => refusals-- <= 0,
+      () => open,
+    ),
   )
   await context.route(/^https:\/\/[^/]*okx\.com\//, (route) => {
     const request = route.request()
@@ -196,6 +210,7 @@ export async function fakeOkx(context: BrowserContext) {
     if (url.pathname.endsWith('/account/leverage-info')) {
       return say([{ lever, mgnMode: 'cross' }])
     }
+    if (!open && url.pathname.includes('/market/')) return say([])
     if (request.method() !== 'POST') return say(answer(url))
 
     const sent = request.postDataJSON()
@@ -215,6 +230,9 @@ export async function fakeOkx(context: BrowserContext) {
   return {
     orders,
     leverage,
+    startPrices: () => {
+      open = true
+    },
     /** Whether the terminal listens to what happens to its orders. */
     listening: () => accounts.size > 0,
     /** How many times over, with more than one window open. */
