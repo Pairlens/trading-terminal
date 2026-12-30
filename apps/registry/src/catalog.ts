@@ -239,7 +239,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via MEXC exchange',
     longDescription:
-      'Stream live candles, order books, and ticker data from MEXC. Place and manage spot orders with full trading support. Zero spot trading fees. Not available in the US, UK, or Canada.',
+      'Stream live candles, order books, and ticker data from MEXC. Place and manage spot orders with full trading support. On paper MEXC checks an order and does not carry it out. Desktop app only. No new business in the US, the UK, Canada or the European Economic Area.',
     bundled: true,
   },
   {

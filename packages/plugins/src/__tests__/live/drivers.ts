@@ -369,7 +369,11 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
     (manifest) => createKucoinMarketConnectorPlugin(manifest, FRESH),
     kucoinMarketConnectorManifest,
   ),
-  driver('mexc', createMexcMarketConnectorPlugin, mexcMarketConnectorManifest),
+  driver(
+    'mexc',
+    (manifest) => createMexcMarketConnectorPlugin(manifest, FRESH),
+    mexcMarketConnectorManifest,
+  ),
   driver(
     'bitget',
     createBitgetMarketConnectorPlugin,

@@ -124,9 +124,9 @@ there, exactly as on the big board.
 
 ## A note on where the quotes come from
 
-Most exchanges publish their best bid and ask alongside the last price. Three do
-not (ByBit, MEXC and Upbit send 24-hour statistics with no quote in them), so for
-those the panel opens their order book and reads the top of it. A row that still
+Most exchanges publish their best bid and ask alongside the last price. Upbit does
+not: it sends 24-hour statistics with no quote in them, so for that one the panel
+opens the order book and reads the top of it. A row that still
 has nothing to quote after that says `no book quoted` rather than shimmering
 forever.
 

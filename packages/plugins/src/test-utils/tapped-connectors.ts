@@ -48,6 +48,10 @@ import {
   kucoinMarketConnectorManifest,
 } from '../exchange-connector/kucoin'
 import {
+  mexcConnector,
+  mexcMarketConnectorManifest,
+} from '../exchange-connector/mexc'
+import {
   okxConnector,
   okxFuturesConnector,
   okxFuturesMarketConnectorManifest,
@@ -60,6 +64,7 @@ import { krakenCcxtVenue } from '../ccxt-connector/venues/kraken'
 import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
 import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
+import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
 import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
 import { bybitFuturesCcxtVenue } from '../ccxt-futures-connector/venues/bybit-futures'
@@ -73,6 +78,7 @@ import { GATE_ACCOUNT, fakeGate } from './fake-gate'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { KRAKEN_ACCOUNT, fakeKraken } from './fake-kraken'
 import { KUCOIN_ACCOUNT, fakeKucoin } from './fake-kucoin'
+import { MEXC_ACCOUNT, fakeMexc } from './fake-mexc'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import {
   READ_NOT_SENT,
@@ -96,7 +102,7 @@ import type {
 const SRC = join(import.meta.dir, '..')
 
 /** A paper order goes nowhere here, and never to the real market. */
-export const NO_PAPER = new Set(['bitfinex', 'bitvavo', 'htx', 'mexc', 'upbit'])
+export const NO_PAPER = new Set(['bitfinex', 'bitvavo', 'htx', 'upbit'])
 
 /** What each of them says to one. */
 export const NOWHERE_TO_PRACTISE = 'environment: switch this credential to live'
@@ -111,6 +117,7 @@ export const ONLY_LOOKED_AT = new Set([
   'kraken-futures',
   'kucoin',
   'kucoin-futures',
+  'mexc',
 ])
 
 export type TappedConnector = {
@@ -345,9 +352,18 @@ const tapGate = (): TappedConnector =>
     GATE_ACCOUNT,
   )
 
+const tapMexc = (): TappedConnector =>
+  tapOurs(
+    fakeMexc(),
+    mexcCcxtVenue,
+    mexcConnector,
+    mexcMarketConnectorManifest,
+    MEXC_ACCOUNT,
+  )
+
 /** Still there for one more release, and not what the app runs. */
 const REPLACED =
-  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate)(-futures)?\.ts$/
+  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -369,6 +385,7 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapKucoin(true),
     tapCoinbase(),
     tapGate(),
+    tapMexc(),
     tapHyperliquid(),
   ]
 }

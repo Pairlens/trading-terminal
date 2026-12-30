@@ -66,7 +66,7 @@ import {
 import {
   createMexcMarketConnectorPlugin,
   mexcMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-connector/mexc'
+} from '@pairlens/plugins/exchange-connector/mexc'
 import {
   createKucoinFuturesMarketConnectorPlugin,
   createKucoinMarketConnectorPlugin,

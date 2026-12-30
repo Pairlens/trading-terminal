@@ -612,13 +612,16 @@ export function scaleTrades(
   }))
 }
 
-export function tradeSource(deps: Deps, market: Market): Source<Array<Trade>> {
+export function tradeSource(
+  deps: Deps,
+  market: Market,
+  stream: Stream<Array<Trade>>,
+): Source<Array<Trade>> {
   const known = new Set<string>()
   let recent: Array<Trade> = []
   return {
     now: () => (recent.length > 0 ? recent : null),
     start(out) {
-      const stream = deps.file.watchTrades(market)
       const add = (news: Array<Trade>): void => {
         const trades = scaleTrades(
           news.filter((trade) => !known.has(trade.id)),

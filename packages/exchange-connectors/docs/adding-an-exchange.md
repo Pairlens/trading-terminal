@@ -72,12 +72,14 @@ How exchanges differ, and what you write for it:
 | --------------------------------------------------- | ------------------------------------------------------------------------ |
 | hands out an address and a token first (KuCoin)     | `url` answers with an `Ask`                                              |
 | hands out one that runs out (Binance futures)       | the same, with `againEveryMs` in what it reads                           |
+| gives a new one each time you ask (MEXC)            | `keep` next to it, the request to go on with the one there is            |
 | wants you to wait for a hello                       | `waits: true`, and `read` answers `'ready'`                              |
 | pings you, and hangs up without an answer (HTX)     | `line.answer(...)` in `read`, and `silenceMs`                            |
 | takes only so many topics per connection (MEXC: 30) | `room`                                                                   |
 | takes only so many messages a second (Binance)      | `pace`, and `perFrame` if topics share one                               |
 | speaks in channel numbers (Bitfinex)                | `line.notes`, a map that lives as long as the connection                 |
 | packs its frames                                    | `inflate` or `unpackText` from `src/core/inflate.ts`                     |
+| sends Protocol Buffers and not JSON (MEXC)          | `Packed` from `src/core/protobuf.ts`, which reads a field by its number  |
 | refuses a topic                                     | `{ on, refused: 'its own words' }`                                       |
 | hangs up for maintenance and says so (OKX)          | `{ lost: 'its own words' }`                                              |
 | counts its messages, and one is missing (Coinbase)  | `{ lost: ... }` too, with the last number in `line.notes`                |
@@ -116,8 +118,10 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | takes our order id only in a form of its own                    | `ownId`. The same id has to give the same answer                                            |
 | has no market orders, only limits that fill at once             | `worstPrice`, and the core works the price out                                              |
 | has no market order for some of them (Gate)                     | `for` in `worstPrice`, which says for which                                                 |
+| takes a price only so far from the last one (MEXC)              | `market` in `worstPrice` as a function of the market                                        |
 | takes a size in money for some orders                           | `takesMoney`                                                                                |
 | only takes a stop that closes something                         | `triggersClose`                                                                             |
+| takes no stop and no target at all (MEXC)                       | `noTriggers`                                                                                |
 | has no stop that goes at market (Coinbase)                      | `triggersAreLimits`, and the core asks for a limit price                                    |
 | has one that sells and none that buys (Gate)                    | `triggersAreLimits: 'buy'`                                                                  |
 | gives a stop no id of ours (Gate)                               | `triggersAreNameless`. One whose answer got lost may be there, and nobody can tell          |

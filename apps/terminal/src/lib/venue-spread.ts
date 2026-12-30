@@ -65,7 +65,7 @@ const SYNTHETIC_EPSILON = 1e-6
 /**
  * A quote whose bid/ask can be traded against rather than inferred.
  *
- * Connectors with no book to report either leave bid/ask at zero (MEXC) or
+ * Connectors with no book to report either leave bid/ask at zero (Upbit) or
  * fabricate one by nudging `last` — GeckoTerminal and DexPaprika both publish
  * `last * 0.999` / `last * 1.001`, which is an AMM mid dressed as a book.
  *

@@ -426,6 +426,9 @@ export function createExchange(
             ? { url: address }
             : asks(address, address.signed ? sign : undefined)
         },
+        keep: async ({ keep }) => {
+          if (keep) await asks(keep, keep.signed ? sign : undefined)
+        },
         ...(signIn && rule.signIn ? { signIn: () => signIn(rule) } : {}),
         onLatency: options.onLatency,
         onTrouble: options.onTrouble,
@@ -701,8 +704,12 @@ export function createExchange(
     },
     watchTicker: (which, hear, onState) =>
       watch(which, 'ticker', (of) => tickerSource(deps, of), hear, onState),
-    watchTrades: (which, hear, onState) =>
-      watch(which, 'trades', (of) => tradeSource(deps, of), hear, onState),
+    watchTrades: (which, hear, onState) => {
+      const { watchTrades } = file
+      if (!watchTrades) throw cannot('trades')
+      const source = (of: Market) => tradeSource(deps, of, watchTrades(of))
+      return watch(which, 'trades', source, hear, onState)
+    },
     watchBook: (which, hear, onState) =>
       watch(
         which,

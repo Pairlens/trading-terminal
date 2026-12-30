@@ -1835,7 +1835,7 @@
   "mexc-market-connector": {
     "name": "MEXC Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/mexc.ts",
+    "code": "packages/plugins/src/exchange-connector/mexc.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -1860,10 +1860,9 @@
     "stops": false,
     "key": {
       "fields": ["API Key", "API Secret"],
-      "paper": false
+      "paper": true
     },
-    "refused": "CA CN GB HK SG US",
-    "look": "AT BE BG BY CU CY CZ DE DK EE ES FI FR GR HR HU IE IR IS IT JP KP KZ LI LT LU LV MT MY NL NO PL PT RO RU SD SE SI SK"
+    "look": "AT BE BG BY CA CN CU CY CZ DE DK EE ES FI FR GB GR HK HR HU IE IR IS IT JP KP KZ LI LT LU LV MT MY NL NO PL PT RO RU SD SE SG SI SK US"
   },
   "kucoin-market-connector": {
     "name": "KuCoin Market Connector",

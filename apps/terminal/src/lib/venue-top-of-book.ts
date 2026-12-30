@@ -3,13 +3,13 @@
 /**
  * Does this venue's ticker carry a book, and if not, is one still coming?
  *
- * A ticker channel is supposed to report top of book, and most do. Four of the
- * bundled venues do not: ByBit and Upbit send 24h statistics with no quote at
- * all, MEXC's `miniTicker` is statistics by construction (its book rides a
- * second channel the bridge does not subscribe), and HTX only started carrying
- * one when its venue spec moved off ccxt's default `market.<id>.detail`. Every
- * consumer that ranks on bid and ask therefore saw those venues as bookless,
- * while the depth pane one column over streamed their spread happily.
+ * A ticker channel is supposed to report top of book, and most do. Upbit's does
+ * not: it sends 24h statistics with no quote at all. ByBit and MEXC were like
+ * that until our own library listened to the second channel their quotes are
+ * on, and HTX until its venue spec moved off ccxt's default
+ * `market.<id>.detail`. Every consumer that ranks on bid and ask therefore saw
+ * such a venue as bookless, while the depth pane one column over streamed its
+ * spread happily.
  *
  * `useVenueQuotes` closes that by opening the venue's own order book and taking
  * level 0 — but only for a venue that has PROVEN it will not quote, which is

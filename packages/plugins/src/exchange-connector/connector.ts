@@ -181,14 +181,18 @@ export function createConnectorPlugin(
           states('book', pair),
         )
       },
-      subscribeTrades: (pair, country, callback) => {
-        exchange.setRegion(country || null)
-        return exchange.watchTrades(
-          marketOf(pair),
-          (trades) => callback({ type: 'update', trades }),
-          states('trades', pair),
-        )
-      },
+      ...(file.watchTrades
+        ? {
+            subscribeTrades: (pair, country, callback) => {
+              exchange.setRegion(country || null)
+              return exchange.watchTrades(
+                marketOf(pair),
+                (trades) => callback({ type: 'update', trades }),
+                states('trades', pair),
+              )
+            },
+          }
+        : {}),
       // The exchange is one for the whole plugin and ends with it.
       destroy: () => {},
     }),

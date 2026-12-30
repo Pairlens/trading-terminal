@@ -11,7 +11,7 @@
  * dozens of frames hangs up.
  */
 
-import { ExchangeError, isExchangeError } from '../errors'
+import { ExchangeError, isExchangeError, mayPass } from '../errors'
 import { readJson } from './json'
 import { createRequestLimiter } from './limiter'
 import { SocketSession } from './session'
@@ -59,6 +59,8 @@ export type PoolOptions = {
   network: Network
   /** Works out the address, asking the exchange first where that is needed. */
   address: () => Promise<SocketAddress>
+  /** Goes on with the address there is. See `SocketAddress.keep`. */
+  keep?: (address: SocketAddress) => Promise<void>
   /** The frame that says whose connection it is, for an account. */
   signIn?: () => string
   /** The time between a ping and its answer. */
@@ -80,6 +82,9 @@ type Wire = {
   pingMs: number
   /** Asks for the address again, where one runs out. */
   again: ReturnType<typeof setTimeout> | null
+  address: SocketAddress | null
+  /** The last one that worked, where the exchange lets one go on. */
+  kept: SocketAddress | null
   whenReady: (() => void) | null
   lastError: unknown
   badge: Badge
@@ -206,7 +211,10 @@ export class TopicPool {
 
   /** Connects again everywhere, because the address may be another one now. */
   restart(): void {
-    for (const wire of this.wires) wire.session.restart()
+    for (const wire of this.wires) {
+      wire.kept = null
+      wire.session.restart()
+    }
   }
 
   close(): void {
@@ -255,6 +263,8 @@ export class TopicPool {
       line: { answer: () => {}, notes: new Map() },
       pingMs: rule.ping?.everyMs ?? DEFAULT_PING_MS,
       again: null,
+      address: null,
+      kept: null,
       whenReady: null,
       lastError: null,
       badge: { token: '' },
@@ -262,19 +272,23 @@ export class TopicPool {
         connect: network.connect,
         wakeSource: network.wake ?? null,
         url: async () => {
-          const address = await this.opts.address().catch((error: unknown) => {
+          const address = await this.addressOf(wire).catch((error: unknown) => {
             // The same key is not taken a second later either.
             if (isAboutKey(error)) {
               this.refuse(wire, error.said ?? error.message, error.kind)
             }
             throw error
           })
+          wire.address = address
           wire.badge = { token: address.token ?? '' }
           if (address.pingEveryMs) wire.pingMs = address.pingEveryMs
-          this.keepAddress(wire, address, address.againEveryMs)
+          this.keepAddress(wire, address)
           return address.url
         },
-        onMessage: (data) => this.read(wire, data),
+        onMessage: (data) => {
+          if (wire.address?.keep) wire.kept = wire.address
+          this.read(wire, data)
+        },
         onOpen: () => {
           wire.turn++
           wire.line = newLine()
@@ -323,28 +337,57 @@ export class TopicPool {
     return wire
   }
 
+  /**
+   * The address it had, when that goes on, or another one. One that did not get
+   * us in is not tried twice.
+   */
+  private async addressOf(wire: Wire): Promise<SocketAddress> {
+    const { kept } = wire
+    const { address, keep } = this.opts
+    if (kept && keep) {
+      try {
+        await keep(kept)
+        wire.kept = null
+        return kept
+      } catch (error) {
+        if (mayPass(error)) throw error
+        wire.kept = null
+      }
+    }
+    return address()
+  }
+
   /** Asks for the address again before it runs out, while we are there. */
   private keepAddress(
     wire: Wire,
-    { url }: SocketAddress,
-    inMs: number | undefined,
+    address: SocketAddress,
+    inMs = address.againEveryMs,
   ): void {
     if (wire.again) clearTimeout(wire.again)
     wire.again = null
     if (!inMs || this.closed) return
+    const { keep } = this.opts
+    const another = (): void => {
+      if (!this.closed) wire.session.restart()
+    }
     wire.again = setTimeout(() => {
       wire.again = null
       if (!wire.session.isOpen) return
-      this.opts.address().then(
+      const same = address.keep && keep?.(address).then(() => address)
+      ;(same ?? this.opts.address()).then(
         (now) => {
-          if (now.url !== url) {
-            if (!this.closed) wire.session.restart()
+          if (now.url !== address.url) {
+            another()
             return
           }
           wire.badge = { token: now.token ?? '' }
-          this.keepAddress(wire, now, now.againEveryMs)
+          this.keepAddress(wire, now)
         },
-        () => this.keepAddress(wire, { url }, ADDRESS_RETRY_MS),
+        (error: unknown) => {
+          // It is over, and the way back asks for a new one.
+          if (same && !mayPass(error)) another()
+          else this.keepAddress(wire, address, ADDRESS_RETRY_MS)
+        },
       )
     }, inMs)
   }

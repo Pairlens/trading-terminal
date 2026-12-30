@@ -197,28 +197,33 @@ export function tradedSource(
       }
 
       let stopped = false
-      const leave = listen(deps, deps.file.watchTrades(market).topics, out, {
-        asked: () => {
-          // What traded until now is in no message, so history has to say it.
-          if (whole) load(missing(), buffer.last()?.ts ?? null)
+      const leave = listen(
+        deps,
+        deps.file.watchTrades?.(market).topics ?? [],
+        out,
+        {
+          asked: () => {
+            // What traded until now is in no message, so history has to say it.
+            if (whole) load(missing(), buffer.last()?.ts ?? null)
+          },
+          news: (news) => {
+            if (!('trades' in news)) return
+            const trades = scaleTrades(news.trades, market)
+            if (held) {
+              held.push(...trades)
+              return
+            }
+            const last = buffer.last()
+            const candles = count(trades)
+            if (candles.length === 0) return
+            out.state({ is: 'live' })
+            out.say({ whole: false, candles })
+            if (last && whole && candles[candles.length - 1].ts > last.ts) {
+              timers.after(SETTLE_MS, settle)
+            }
+          },
         },
-        news: (news) => {
-          if (!('trades' in news)) return
-          const trades = scaleTrades(news.trades, market)
-          if (held) {
-            held.push(...trades)
-            return
-          }
-          const last = buffer.last()
-          const candles = count(trades)
-          if (candles.length === 0) return
-          out.state({ is: 'live' })
-          out.say({ whole: false, candles })
-          if (last && whole && candles[candles.length - 1].ts > last.ts) {
-            timers.after(SETTLE_MS, settle)
-          }
-        },
-      })
+      )
       const stop = () => {
         stopped = true
         stopAsking()

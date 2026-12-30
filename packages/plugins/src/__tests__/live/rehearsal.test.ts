@@ -23,6 +23,10 @@ import {
   createCoinbaseMarketConnectorPlugin,
 } from '../../exchange-connector/coinbase'
 import {
+  createMexcMarketConnectorPlugin,
+  mexcMarketConnectorManifest,
+} from '../../exchange-connector/mexc'
+import {
   KRAKEN_ACCOUNT,
   fakeKraken,
   krakenNo,
@@ -35,6 +39,7 @@ import {
   kucoinSays,
 } from '../../test-utils/fake-kucoin'
 import { COINBASE_ACCOUNT, fakeCoinbase } from '../../test-utils/fake-coinbase'
+import { MEXC_ACCOUNT, fakeMexc } from '../../test-utils/fake-mexc'
 import { readArrived } from '../../test-utils/order-reader'
 import {
   REHEARSAL_ACCOUNT,
@@ -317,6 +322,13 @@ describe('an exchange that only looks orders over', () => {
       manifest: coinbaseMarketConnectorManifest,
       stopsAtLimit: true,
     },
+    mexc: {
+      kind: 'spot',
+      pair: 'BTC-USDT',
+      create: createMexcMarketConnectorPlugin,
+      manifest: mexcMarketConnectorManifest,
+      noTriggers: true,
+    },
     'kucoin-futures': {
       kind: 'perp',
       pair: 'BTC-USDT-USDT',
@@ -329,6 +341,7 @@ describe('an exchange that only looks orders over', () => {
     kraken: [fakeKraken, KRAKEN_ACCOUNT],
     kucoin: [fakeKucoin, KUCOIN_ACCOUNT],
     coinbase: [fakeCoinbase, COINBASE_ACCOUNT],
+    mexc: [fakeMexc, MEXC_ACCOUNT],
   } as const
 
   async function lookOver(
@@ -360,6 +373,7 @@ describe('an exchange that only looks orders over', () => {
     '/api/v1/hf/orders/test': kucoinSays({ orderId: 'x' }),
     '/api/v1/orders/test': kucoinSays({ orderId: 'x' }),
     '/orders/preview': { errs: [] },
+    '/order/test': {},
   }
 
   it.each([
@@ -368,6 +382,7 @@ describe('an exchange that only looks orders over', () => {
     ['kucoin', 3],
     ['kucoin-futures', 5],
     ['coinbase', 6],
+    ['mexc', 3],
   ] as const)('is asked about each: %s', async (market, orders) => {
     const { steps, sent } = await lookOver(market, yes)
     expect(steps.filter(({ ok }) => !ok)).toEqual([])

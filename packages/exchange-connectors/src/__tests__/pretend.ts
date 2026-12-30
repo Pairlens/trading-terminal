@@ -38,9 +38,8 @@ export class FakeSocket {
   /** The exchange says something. */
   says(...frames: Array<unknown>): void {
     for (const frame of frames) {
-      this.events.onMessage(
-        typeof frame === 'string' ? frame : JSON.stringify(frame),
-      )
+      const isAsItIs = typeof frame === 'string' || frame instanceof ArrayBuffer
+      this.events.onMessage(isAsItIs ? frame : JSON.stringify(frame))
     }
   }
   drops(): void {

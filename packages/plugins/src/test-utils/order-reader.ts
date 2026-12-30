@@ -261,12 +261,21 @@ const BINANCE = binanceSpot(
   host('demo-api.binance.com', 'testnet.binance.vision'),
 )
 
+const MEXC = binanceSpot((m) => m.path.endsWith('/order/test'))
+
 const READERS: Record<string, Reader> = {
   binance: {
     ...BINANCE,
     read: (o) => ('aboveType' in o ? binancePair(o) : BINANCE.read(o)),
   },
-  mexc: binanceSpot(null),
+  mexc: {
+    ...MEXC,
+    // So many coins at market are a limit order that waits for nobody.
+    read: ({ price, ...o }) =>
+      o['type'] === 'IMMEDIATE_OR_CANCEL'
+        ? MEXC.read({ ...o, type: 'MARKET' })
+        : MEXC.read({ ...o, price }),
+  },
   okx: okx('coins'),
   'okx-futures': okx('contracts'),
   bybit: bybit('spot'),
