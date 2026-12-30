@@ -31,7 +31,7 @@ export interface NavLink {
  * its colour comes from `lib/pages.ts`. */
 export interface NavPage extends NavLink {
   text: string
-  /** Of the twelve columns of the panel. */
+  /** How wide its box is. Those of a panel come to twelve. */
   span: number
 }
 
@@ -81,25 +81,26 @@ export const NAV: ReadonlyArray<NavLink | NavGroup> = [
         label: 'MCP',
         href: '/mcp',
         text: 'Claude Code, Codex or your own agent works in the window on your screen.',
-        span: 4,
+        span: 3.4,
       },
       {
         label: 'Headless',
         href: '/headless',
         text: 'Pairlens without a window, for scripts and servers.',
-        span: 3,
+        span: 2.7,
+      },
+      {
+        label: 'Charts',
+        href: '/charts',
+        text: 'Our charts, free in your app.',
+        span: 3.3,
       },
       {
         label: 'Connectors',
         href: '/connectors',
         text: 'One free API for 17 exchanges.',
-        span: 3,
-      },
-      {
-        label: 'Charts',
-        href: '/charts',
-        text: 'Free in your app.',
-        span: 2,
+        // No less, or the box cuts the end of its name off.
+        span: 2.6,
       },
     ],
     more: [
