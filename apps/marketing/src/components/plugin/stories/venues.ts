@@ -229,7 +229,7 @@ export const VENUES: Record<string, Written> = {
           span: 5,
           hue: 'green',
           title: 'Practise first',
-          text: 'Kalshi has a separate practice exchange. Use its demo key, and every order is real except for the money.',
+          text: 'Kalshi has a separate practice exchange. Use a key from there, and every order is real except for the money.',
         },
         {
           span: 4,
@@ -257,11 +257,11 @@ export const VENUES: Record<string, Written> = {
       steps: [
         {
           title: 'Make it on Kalshi',
-          text: 'In your account settings on Kalshi, create an API key. It gives you an ID and a private key file, and the file only once, so keep it.',
+          text: 'In your account settings on Kalshi, create an API key that may read and write. You get an ID and a private key. It shows you the private key only once, so keep it.',
         },
         {
           title: 'Paste both in Accounts',
-          text: 'The ID goes in the first field, and everything inside the file in the second. Say if it is a real account or a practice one.',
+          text: 'The ID goes in the first field and the whole private key in the second. Say if it is a real account or a practice one.',
         },
         {
           title: 'Trade from the question',

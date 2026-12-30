@@ -119,8 +119,8 @@ const CONNECTORS = [
     manifest: alpacaMarketConnectorManifest,
     factory: createAlpacaMarketConnectorPlugin,
   },
-  // Prediction venues. Both are reachable headlessly: bun sends no Origin, so
-  // Kalshi's browser-only 403 does not apply here.
+  // Prediction venues. Both answer the command line: Kalshi turns away web
+  // pages only.
   {
     manifest: kalshiMarketConnectorManifest,
     factory: createKalshiMarketConnectorPlugin,

@@ -13,48 +13,59 @@
  * which is exactly why this file can reach it and a browser build cannot.
  */
 
-import { describe, expect, it } from 'bun:test'
-import { PredictionExchangeHost } from '../exchange-host'
-import { fetchPredictionEvents } from '../events'
-import { OutcomeKeyMap } from '../outcome-keys'
-import { OutcomeResolver } from '../outcomes'
+import { afterAll, describe, expect, it } from 'bun:test'
 import {
+  createKalshiMarketConnectorPlugin,
+  kalshiConnector,
   kalshiMarketConnectorManifest,
-  kalshiPredictionVenue,
-} from '../venues/kalshi'
+} from '../../exchange-connector/kalshi'
 import {
+  createPolymarketMarketConnectorPlugin,
   polymarketMarketConnectorManifest,
   polymarketPredictionVenue,
 } from '../venues/polymarket'
 import { createPredictionConnectorPlugin } from '../index'
+import { onceFree } from '../../test-utils/async'
 import { memoryStorage } from './fake-exchange'
-import type { PredictionVenueConfig } from '../types'
-import type { PredictionEventsResponse } from '@pairlens/shared/instrument-types'
+import type { PluginInstance } from '@pairlens/plugin-system/types'
+import type {
+  PredictionEventsQuery,
+  PredictionEventsResponse,
+} from '@pairlens/shared/instrument-types'
 
 const LIVE = process.env['PAIRLENS_LIVE_TESTS'] === '1'
 
-async function browseEvents(
-  venue: PredictionVenueConfig,
-  limit = 5,
-): Promise<unknown> {
-  const host = new PredictionExchangeHost({ venue })
-  try {
-    const { exchange } = await host.acquire()
-    return await fetchPredictionEvents(
-      exchange,
-      {
-        venue,
-        resolver: new OutcomeResolver(
-          venue,
-          new OutcomeKeyMap(venue.marketId, memoryStorage()),
-        ),
-      },
-      { limit },
-    )
-  } finally {
-    await host.destroy()
-  }
+/** One of each for all of them, as in the app: it knows what it may still ask. */
+const VENUES = {
+  kalshi: createKalshiMarketConnectorPlugin(kalshiMarketConnectorManifest),
+  polymarket: createPolymarketMarketConnectorPlugin(
+    polymarketMarketConnectorManifest,
+  ),
 }
+type Venue = keyof typeof VENUES
+afterAll(async () => {
+  for (const plugin of Object.values(VENUES)) await plugin.destroy?.()
+})
+
+const eventsOf = (
+  plugin: PluginInstance,
+  market: Venue,
+  params: PredictionEventsQuery,
+) =>
+  plugin.execute({
+    capability: 'market-data:events',
+    params,
+    context: {
+      pair: '',
+      market,
+      timeframe: '1m',
+      mode: 'paper',
+      country: 'DE',
+    },
+  }) as Promise<PredictionEventsResponse>
+
+const browseEvents = (market: Venue, limit = 5): Promise<unknown> =>
+  eventsOf(VENUES[market], market, { limit })
 
 type BrowseResult = {
   market: string
@@ -100,7 +111,7 @@ function assertBrowsable(response: BrowseResult, market: string): void {
 
 describe.skipIf(!LIVE)('live prediction venues', () => {
   it('kalshi: the default browse returns questions and ticker-form keys', async () => {
-    const response = (await browseEvents(kalshiPredictionVenue)) as BrowseResult
+    const response = (await browseEvents('kalshi')) as BrowseResult
     assertBrowsable(response, 'kalshi')
     // Passthrough addressing: the key IS the venue's ticker, so it has to be
     // ticker-shaped rather than a sanitized handle.
@@ -112,9 +123,7 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
     // Regression: this threw ArgumentsRequired on every unsearched open of the
     // Events pane, because no combination of status/sort/limit is a scope
     // selector on a venue that declares no eventScopeParams.
-    const response = (await browseEvents(
-      polymarketPredictionVenue,
-    )) as BrowseResult
+    const response = (await browseEvents('polymarket')) as BrowseResult
     assertBrowsable(response, 'polymarket')
   }, 60_000)
 
@@ -125,49 +134,50 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
    * slot is empty — has to work from cold, and none of it can be observed from
    * a mock.
    */
-  for (const [label, venue, timeframes] of [
-    ['kalshi', kalshiPredictionVenue, ['1h', '1d']],
-    ['polymarket', polymarketPredictionVenue, ['5m', '1h']],
+  for (const [label, timeframes] of [
+    ['kalshi', ['1h', '1d']],
+    ['polymarket', ['5m', '1h']],
   ] as const) {
     it(`${label}: a cold-start pair key serves history and live candles`, async () => {
       // Warm run only to obtain a REAL key, exactly as the pair picker would.
-      const browsed = (await browseEvents(venue)) as BrowseResult
+      const browsed = (await browseEvents(label)) as BrowseResult
       const key = browsed.events[0].markets[0].outcomes[0].pairKey
 
       // Everything below runs on a runtime with NO persisted map.
-      const plugin = createPredictionConnectorPlugin(
-        venue,
-        venue.marketId === 'kalshi'
-          ? kalshiMarketConnectorManifest
-          : polymarketMarketConnectorManifest,
-        { outcomeStorage: { getItem: () => null, setItem: () => {} } },
-      )
+      const plugin =
+        label === 'kalshi'
+          ? VENUES.kalshi
+          : createPredictionConnectorPlugin(
+              polymarketPredictionVenue,
+              polymarketMarketConnectorManifest,
+              { outcomeStorage: { getItem: () => null, setItem: () => {} } },
+            )
       try {
         for (const timeframe of timeframes) {
           const context = {
             pair: key,
-            market: venue.marketId,
+            market: label,
             timeframe,
             mode: 'paper' as const,
             country: 'DE',
           }
           // The terminal's availability probe. A zero-length answer here is
           // what marks the whole pair unavailable and hides the book and tape.
-          const probed = (await plugin.execute({
-            capability: 'market-data:history',
-            params: { pair: key, timeframe, limit: 1 },
-            context,
-          })) as Array<unknown>
+          const historyOf = (limit: number) =>
+            onceFree(() =>
+              plugin.execute({
+                capability: 'market-data:history',
+                params: { pair: key, timeframe, limit },
+                context,
+              }),
+            ) as Promise<Array<unknown>>
+          const probed = await historyOf(1)
           expect(
             probed.length,
             `${label} ${timeframe} availability probe (${key})`,
           ).toBeGreaterThan(0)
 
-          const backfill = (await plugin.execute({
-            capability: 'market-data:history',
-            params: { pair: key, timeframe, limit: 300 },
-            context,
-          })) as Array<unknown>
+          const backfill = await historyOf(300)
           expect(
             backfill.length,
             `${label} ${timeframe} backfill (${key})`,
@@ -205,10 +215,27 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
           expect(snapshot!.length).toBeGreaterThan(0)
         }
       } finally {
-        await plugin.destroy?.()
+        if (plugin !== VENUES.kalshi) await plugin.destroy?.()
       }
     }, 180_000)
   }
+
+  it('kalshi: the crypto windows still settle where we say', async () => {
+    const settledOn = kalshiConnector.upDown!.map((series) => [
+      series.asset,
+      series.settlementSource.replace(' RTI', ''),
+    ])
+    const { events } = await eventsOf(VENUES.kalshi, 'kalshi', {
+      preset: 'crypto-updown',
+    })
+    // Between two windows a coin has none for a moment, and never all five.
+    expect(events.length).toBeGreaterThan(0)
+    for (const { upDown, markets } of events) {
+      const [, source] = settledOn.find(([coin]) => coin === upDown!.asset)!
+      expect(markets[0].rules, upDown!.asset).toContain(source)
+      expect(upDown!.referencePrice, upDown!.asset).toBeGreaterThan(0)
+    }
+  }, 60_000)
 
   it('polymarket: every up/down series still settles where we say', async () => {
     // Regression: the venue moved all eight from Binance candles to a Chainlink
@@ -219,17 +246,9 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
       { outcomeStorage: memoryStorage() },
     )
     try {
-      const { events } = (await plugin.execute({
-        capability: 'market-data:events',
-        params: { preset: 'crypto-updown' },
-        context: {
-          pair: '',
-          market: 'polymarket',
-          timeframe: '',
-          mode: 'paper',
-          country: 'DE',
-        },
-      })) as PredictionEventsResponse
+      const { events } = await eventsOf(plugin, 'polymarket', {
+        preset: 'crypto-updown',
+      })
       for (const spec of polymarketPredictionVenue.cryptoUpDown!.series) {
         const label = `${spec.asset} ${spec.horizon}`
         // Soonest first, so this is the window that is trading.
@@ -292,8 +311,8 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
     }
   }, 60_000)
 
-  for (const venue of [kalshiPredictionVenue, polymarketPredictionVenue]) {
-    it(`${venue.marketId}: a full board lists each event once, and open`, async () => {
+  for (const venue of ['kalshi', 'polymarket'] as const) {
+    it(`${venue}: a full board lists each event once, and open`, async () => {
       const { events } = (await browseEvents(
         venue,
         100,

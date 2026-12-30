@@ -142,7 +142,13 @@ export type AccountDeps = {
   ask: Asker
   sign: Signer
   trouble: (kind: TroubleKind, message: string, more?: Trouble) => ExchangeError
-  markets: () => Promise<Array<Market>>
+  /**
+   * The markets of these names, and as many others as it knows. One that nobody
+   * lists is missing.
+   */
+  named: (ids: Array<string>) => Promise<Array<Market>>
+  /** It knows only those it was asked for, so any order may be of a new one. */
+  isAskedEach?: boolean
   find: (which: MarketLike) => Promise<Market>
   book: (market: Market) => Promise<Book>
   /** Whether an answer is a no. */
@@ -345,8 +351,8 @@ export function createAccount(deps: AccountDeps): Account {
       : { ...found, state: 'cancelled' }
   }
 
-  const byId = async (): Promise<Map<string, Market>> => {
-    const markets = await deps.markets()
+  const byId = async (ids: Array<string>): Promise<Map<string, Market>> => {
+    const markets = await deps.named(ids)
     const { marketNames } = file
     return new Map([
       ...(marketNames
@@ -363,7 +369,7 @@ export function createAccount(deps: AccountDeps): Account {
   const whole = async (
     news: Array<OrderNews>,
   ): Promise<Array<AccountOrder>> => {
-    const listed = await byId()
+    const listed = await byId(news.map(({ marketId }) => marketId))
     const known = news.filter(({ marketId }) => listed.has(marketId))
     const needsFills = known.some(
       ({ filled = '0', averagePrice, fee, quoteFee }) =>
@@ -470,7 +476,7 @@ export function createAccount(deps: AccountDeps): Account {
       }
     }
     // Asked, answered, and not there: it never arrived.
-    const isSure = isThere === false && file.forgets !== true
+    const isSure = isThere === false && file.forgets !== true && !file.tellsLate
     return { state: isSure ? 'refused' : 'unknown', error: lost }
   }
 
@@ -674,10 +680,12 @@ export function createAccount(deps: AccountDeps): Account {
     positions: async () => {
       if (!file.positions) throw cannot('positions')
       if (tryOut) return []
-      const [held, listed] = await Promise.all([
-        all(file.positions(key)),
-        byId(),
-      ])
+      // A list that has to come first is on its way meanwhile.
+      const listing = byId([])
+      listing.catch(() => {})
+      const held = await all(file.positions(key))
+      await listing
+      const listed = await byId(held.map(({ marketId }) => marketId))
       return held.flatMap(({ marketId, size, ...position }) => {
         const market = listed.get(marketId)
         if (!market) return []
@@ -703,7 +711,7 @@ type FeedDeps = AccountDeps & {
   /** None where nothing ever happens to an order, or where it is not told. */
   topics: Array<Topic>
   balances: () => Promise<Array<Balance>>
-  byId: () => Promise<Map<string, Market>>
+  byId: (ids: Array<string>) => Promise<Map<string, Market>>
   findOrder: (
     market: Market,
     which: { id: string },
@@ -794,12 +802,44 @@ function createFeed(deps: FeedDeps) {
     let listing: ReturnType<typeof setTimeout> | null = null
     /** How often in a row nobody answered. */
     let misses = 0
+    const learn = async (news: Array<{ marketId: string }>): Promise<void> => {
+      const ids = news.map(({ marketId }) => marketId)
+      if (!deps.isAskedEach || ids.every((id) => listed.has(id))) return
+      for (const [id, market] of await deps.byId(ids)) listed.set(id, market)
+    }
+
+    /** What came in while a market was looked up, one after the other. */
+    let learning: Promise<void> | null = null
+    const knowing = (
+      news: Array<{ marketId: string }>,
+      then: () => void,
+    ): void => {
+      const isKnown = news.every(({ marketId }) => listed.has(marketId))
+      if (!deps.isAskedEach || (isKnown && !learning)) {
+        then()
+        return
+      }
+      const mine: Promise<void> = (learning ?? Promise.resolve())
+        .then(() => learn(news))
+        // The next list of open orders asks for it again.
+        .catch(() => {})
+        .then(() => {
+          if (learning === mine) learning = null
+          if (!stopped) then()
+        })
+      learning = mine
+    }
+
     /** What is open now, for what no message said. */
     const askForList = (after: number): void => {
       if (!deps.openOrders || stopped) return
       if (listing) clearTimeout(listing)
       const mine = setTimeout(() => {
-        const ask = deps.openOrders as () => Promise<Array<OrderNews>>
+        const ask = async (): Promise<Array<OrderNews>> => {
+          const open = (await deps.openOrders?.()) ?? []
+          await learn(open)
+          return open
+        }
         ask()
           .then(
             (open) => {
@@ -858,14 +898,18 @@ function createFeed(deps: FeedDeps) {
                   askForList(0)
                 }
               } else if ('orders' in news) {
-                if (news.whole) keeper.takeList(news.orders)
-                else {
-                  keeper.takeOrders(news.orders, news.fills)
-                  askForMoney(MONEY_AFTER_MS)
-                }
+                knowing(news.orders, () => {
+                  if (news.whole) keeper.takeList(news.orders)
+                  else {
+                    keeper.takeOrders(news.orders, news.fills)
+                    askForMoney(MONEY_AFTER_MS)
+                  }
+                })
               } else if ('fills' in news) {
-                keeper.takeFills(news.fills, news.whole)
-                if (!news.whole) askForMoney(MONEY_AFTER_MS)
+                knowing(news.fills, () => {
+                  keeper.takeFills(news.fills, news.whole)
+                  if (!news.whole) askForMoney(MONEY_AFTER_MS)
+                })
               }
             },
             line: (line) => {
@@ -897,7 +941,7 @@ function createFeed(deps: FeedDeps) {
 
     // An order says its market by name only, so the list comes first.
     leave.push(
-      keepAsking(deps.byId, {
+      keepAsking(() => deps.byId([]), {
         got: (all) => {
           listed = all
           listen()

@@ -14,6 +14,7 @@
  * should be read here, not let through.
  */
 import { EVM_CHAINS } from '../evm-dex-connector/chains'
+import { kalshiNo, kalshiSays } from './fake-kalshi'
 import { readArrived } from './order-reader'
 import { READ_NOT_SENT } from './order-wire'
 import type { ArrivedOrder } from './order-reader'
@@ -151,14 +152,11 @@ export function fakeInternet() {
     }
 
     if (host.includes('kalshi')) {
-      if (!at.endsWith('/portfolio/events/orders')) {
-        const ticker = pathname.split('/markets/')[1]
-        return ticker
-          ? { market: { ticker, event_ticker: ticker, status: 'active' } }
-          : {}
-      }
+      if (method === 'GET') return kalshiSays(pathname)
+      const no = kalshiNo(400, 'invalid_order', READ_NOT_SENT)
+      if (at !== 'POST /trade-api/v2/portfolio/events/orders') return no
       // Kalshi has one book per market. A NO is bought by selling the YES.
-      return order({
+      sent.push({
         market: 'kalshi',
         outcome: body.ticker,
         paper: host.includes('demo'),
@@ -168,6 +166,7 @@ export function fakeInternet() {
         counts: 'contracts',
         price: Number(body.price),
       })
+      return no
     }
 
     if (host === 'gamma-api.polymarket.com') {
@@ -294,13 +293,12 @@ export function fakeInternet() {
   ): Promise<Response> => {
     const request = new Request(input, init)
     const text = await request.text()
-    return Response.json(
-      reply(
-        new URL(request.url),
-        request.method,
-        text ? JSON.parse(text) : undefined,
-      ),
+    const said = reply(
+      new URL(request.url),
+      request.method,
+      text ? JSON.parse(text) : undefined,
     )
+    return said instanceof Response ? said : Response.json(said)
   }
 
   return { sent, answer }

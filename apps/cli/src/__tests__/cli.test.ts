@@ -204,7 +204,7 @@ describe('candles command', () => {
     )
     expect(answer).toEqual({
       status: 'error',
-      error: 'Unsupported timeframe: 7m',
+      error: expect.stringMatching(/^OKX has no candles of 7m. It has 1m, 3m/),
     })
   })
 

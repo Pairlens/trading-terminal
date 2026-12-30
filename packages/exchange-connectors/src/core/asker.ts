@@ -17,6 +17,10 @@ const TIMEOUT_MS = 15_000
 const COOL_OFF_MS = 10_000
 /** A list this long is an exchange that sends the same page again and again. */
 const MOST_PAGES = 100
+/** An exchange that says it is asked too often, and that this is over soon. */
+const SOON_MS = 3_000
+/** How often a question waits for that, before whoever asked hears of it. */
+const WAITS = 3
 /** How long before what was sent back unread is sent again, each time. */
 const SEND_AGAIN_MS = [20, 100, 400]
 
@@ -30,10 +34,13 @@ export type Asker = <T>(ask: Ask<T>, sign?: Signer) => Promise<T>
 /** Several requests that make one answer. */
 export async function askAll<T, TAsk>(
   ask: (one: TAsk) => Promise<unknown>,
-  { asks, more, read }: Asks<T, TAsk>,
+  { asks, more, evenSome, read }: Asks<T, TAsk>,
   unreadable: (cause: unknown) => ExchangeError,
 ): Promise<T> {
-  const all = (each: Array<TAsk>) => Promise.all(each.map((one) => ask(one)))
+  const all = (each: Array<TAsk>): Promise<Array<unknown>> => {
+    const answers = each.map((one) => ask(one))
+    return evenSome ? those(answers) : Promise.all(answers)
+  }
   const answers = await all(asks)
   if (more) answers.push(...(await all(more(answers))))
   try {
@@ -41,6 +48,18 @@ export async function askAll<T, TAsk>(
   } catch (cause) {
     throw unreadable(cause)
   }
+}
+
+/** The answers that came, and null for each that did not. */
+async function those(
+  answers: Array<Promise<unknown>>,
+): Promise<Array<unknown>> {
+  const all = await Promise.allSettled(answers)
+  const failed = all.find((each) => each.status === 'rejected')
+  if (failed && all.every((each) => each.status === 'rejected')) {
+    throw failed.reason
+  }
+  return all.map((each) => (each.status === 'fulfilled' ? each.value : null))
 }
 
 export type AskerOptions = {
@@ -142,7 +161,15 @@ export function createAsker(options: AskerOptions): Asker {
       no?.retryAfterMs ??
       waitOf(response.headers.get('Retry-After')) ??
       (kind === 'busy' ? COOL_OFF_MS : undefined)
-    if (kind === 'busy' && retryAfterMs) budget.cooldown(retryAfterMs)
+    if (kind === 'busy' && retryAfterMs) {
+      budget.cooldown(retryAfterMs)
+      const isQuestion = (ask.method ?? 'GET') === 'GET' && !ask.urgent
+      // Only where its file knows how long that is. Anything else is a guess.
+      const isSoon = (no?.retryAfterMs ?? Infinity) <= SOON_MS
+      if (isQuestion && isSoon && sentBack < WAITS) {
+        return fetchAnswer(ask, from, sign, sentBack + 1)
+      }
+    }
     throw trouble(kind, sentence(file.name, kind), {
       said: no?.said ?? wordsIn(answer),
       status: response.status,

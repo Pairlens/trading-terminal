@@ -341,7 +341,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     tagline:
       'Event contracts on Kalshi, the CFTC-regulated prediction exchange',
     longDescription:
-      "Trade the outcome instead of the asset. Kalshi lists regulated event contracts on rates, inflation, elections, weather and more, each settling at $1 or $0. Streams prices, books and the tape, places limit orders on either side of a market, and reports open positions with their resolution dates. Needs the desktop app: Kalshi's API refuses browser origins. API keys stay on your device.",
+      "Trade the outcome instead of the asset. Kalshi lists regulated event contracts on rates, inflation, elections, weather and more, each settling at $1 or $0. Streams prices, books and the tape, places limit orders on either side of a market, and reports open positions with their resolution dates. A key from Kalshi's practice site lets you try all of it with pretend money. Needs the desktop app: Kalshi turns web pages away. API keys stay on your device.",
     featured: true,
     featuredTitle: 'Trade what happens next',
     featuredText:

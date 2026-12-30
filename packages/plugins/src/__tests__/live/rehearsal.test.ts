@@ -73,8 +73,13 @@ type Wrong = {
   twice?: boolean
 }
 
-function pretendExchange(kind: 'spot' | 'perp', wrong: Wrong = {}) {
-  const money = { USDT: 5_000, BTC: 1 }
+type Kind = 'spot' | 'perp' | 'outcome'
+/** What an answer goes for there. Nobody pays 1 for something that pays 1. */
+const ODDS = 0.4
+
+function pretendExchange(kind: Kind, wrong: Wrong = {}) {
+  const money: Record<string, number> =
+    kind === 'outcome' ? { USD: 5_000 } : { USDT: 5_000, BTC: 1 }
   let size = 0
   let leverage = 1
   let open: Array<NormalizedOrderUpdate> = []
@@ -102,6 +107,9 @@ function pretendExchange(kind: 'spot' | 'perp', wrong: Wrong = {}) {
     if (side === 'buy' && kind === 'spot' && coins * at > money.USDT) {
       return no('Insufficient USDT balance')
     }
+    if (kind === 'outcome' && amount * at > money.USD) {
+      return no('Insufficient balance')
+    }
     const row: NormalizedOrderUpdate = {
       orderId: String(++count),
       pair: order.pair,
@@ -123,7 +131,8 @@ function pretendExchange(kind: 'spot' | 'perp', wrong: Wrong = {}) {
       says(row)
       return { success: true, orderId: row.orderId }
     }
-    if (type === 'limit') {
+    const waits = kind !== 'outcome' || (side === 'buy') === at < ODDS
+    if (type === 'limit' && waits) {
       open.push(row)
       says(row)
       return { success: true, orderId: row.orderId }
@@ -133,7 +142,7 @@ function pretendExchange(kind: 'spot' | 'perp', wrong: Wrong = {}) {
     }
     const signed = side === 'buy' ? coins : -coins
     if (order.leverage && !wrong.leverage) leverage = order.leverage
-    if (kind === 'perp') size += signed
+    if (kind !== 'spot') size += signed
     else {
       money.BTC += signed
       money.USDT -= signed * PRICE
@@ -150,7 +159,7 @@ function pretendExchange(kind: 'spot' | 'perp', wrong: Wrong = {}) {
       ...row,
       status: 'filled' as const,
       fillSize: row.size,
-      avgPrice: String(PRICE),
+      avgPrice: String(kind === 'outcome' ? ODDS : PRICE),
     }
     history.push(filled)
     says(filled)
@@ -171,6 +180,10 @@ function pretendExchange(kind: 'spot' | 'perp', wrong: Wrong = {}) {
             frozen: '0',
           }))
         case 'trading:positions':
+          if (kind === 'outcome') {
+            const row = { pairKey: pairs[kind], contracts: String(size) }
+            return { positions: size === 0 ? [] : [row] }
+          }
           return size === 0
             ? []
             : [
@@ -208,9 +221,13 @@ function pretendExchange(kind: 'spot' | 'perp', wrong: Wrong = {}) {
   }
 }
 
-const pairs = { spot: 'BTC-USDT', perp: 'BTC-USDT-USDT' }
+const pairs = {
+  spot: 'BTC-USDT',
+  perp: 'BTC-USDT-USDT',
+  outcome: 'KXFED-27JAN-HOLD',
+}
 
-async function run(kind: 'spot' | 'perp', wrong?: Wrong) {
+async function run(kind: Kind, wrong?: Wrong) {
   const exchange = pretendExchange(kind, wrong)
   exchange.waits({ orderId: 'from before', side: 'buy' })
   const steps = await rehearse({
@@ -228,12 +245,12 @@ async function run(kind: 'spot' | 'perp', wrong?: Wrong) {
 }
 
 describe('a rehearsal', () => {
-  it.each(['spot', 'perp'] as const)(
+  it.each(['spot', 'perp', 'outcome'] as const)(
     'goes through on %s, on paper, and leaves nothing behind',
     async (kind) => {
       const { steps, placed, after } = await run(kind)
       expect(steps.filter(({ ok }) => !ok)).toEqual([])
-      expect(steps.length).toBeGreaterThan(7)
+      expect(steps.length).toBeGreaterThan(6)
       expect(new Set(placed.map(({ mode }) => mode))).toEqual(
         new Set(['paper']),
       )
@@ -241,7 +258,7 @@ describe('a rehearsal', () => {
       // What was there before is nobody's business.
       expect(open.map(({ orderId }) => orderId)).toEqual(['from before'])
       expect(size).toBe(0)
-      expect(coins).toBeCloseTo(1, 5)
+      if (kind !== 'outcome') expect(coins).toBeCloseTo(1, 5)
     },
   )
 
@@ -254,6 +271,8 @@ describe('a rehearsal', () => {
     ['perp', { exits: true }, 'neither the stop loss nor'],
     ['perp', { leverage: true }, 'its leverage is 1 and not 3'],
     ['perp', { reduceOnly: true }, 'it opened a short'],
+    ['outcome', { keeps: true }, 'is still among the open orders'],
+    ['outcome', { silent: true }, 'no news that it is cancelled'],
   ] as const)('on %s notices %o', async (kind, wrong, said) => {
     const { steps } = await run(kind, wrong)
     const [first] = steps.filter(({ ok }) => !ok)

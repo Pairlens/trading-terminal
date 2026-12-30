@@ -29,6 +29,7 @@
     "./cryptocom": "./src/exchanges/cryptocom.ts",
     "./bitfinex": "./src/exchanges/bitfinex.ts",
     "./hyperliquid": "./src/exchanges/hyperliquid.ts",
+    "./kalshi": "./src/exchanges/kalshi.ts",
     "./coinbase": "./src/exchanges/coinbase.ts",
     "./gate": "./src/exchanges/gate.ts",
     "./kraken": "./src/exchanges/kraken.ts",

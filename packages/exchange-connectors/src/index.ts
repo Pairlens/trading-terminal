@@ -11,6 +11,7 @@ export type {
   KeptMarkets,
   MarketLike,
   MarketName,
+  OutcomeName,
   Stop,
 } from './core/exchange'
 export type { Account, CancelAnswer, OrderAnswer } from './core/account'

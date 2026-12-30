@@ -1,0 +1,762 @@
+{
+  "event": {
+    "event": {
+      "event_ticker": "KXFEDFUNDSYEAR-28JAN01",
+      "series_ticker": "KXFEDFUNDSYEAR",
+      "title": "Fed funds rate at end of 2027",
+      "sub_title": "December 31, 2027",
+      "category": "Economics",
+      "mutually_exclusive": false,
+      "markets": [
+        {
+          "ticker": "KXFEDFUNDSYEAR-28JAN01-T1.00",
+          "event_ticker": "KXFEDFUNDSYEAR-28JAN01",
+          "title": "Will the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027 be above 1.00%?",
+          "yes_sub_title": "Above 1.00%",
+          "status": "active",
+          "open_time": "2026-07-29T18:00:00Z",
+          "close_time": "2028-01-01T04:59:00Z",
+          "result": "",
+          "floor_strike": 1,
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "last_price_dollars": "0.9200",
+          "previous_price_dollars": "0.9200",
+          "yes_bid_dollars": "0.9200",
+          "yes_ask_dollars": "0.9500",
+          "volume_fp": "3851.61",
+          "volume_24h_fp": "473.82",
+          "open_interest_fp": "2843.59",
+          "rules_primary": "If the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027, as published on the Federal Reserve’s official website, is above 1.00%, then the market resolves to Yes.",
+          "rules_secondary": "If the Federal Reserve specifies a single target rate rather than a target range, that target rate will be used."
+        },
+        {
+          "ticker": "KXFEDFUNDSYEAR-28JAN01-T1.25",
+          "event_ticker": "KXFEDFUNDSYEAR-28JAN01",
+          "title": "Will the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027 be above 1.25%?",
+          "yes_sub_title": "Above 1.25%",
+          "status": "active",
+          "open_time": "2026-07-29T18:00:00Z",
+          "close_time": "2028-01-01T04:59:00Z",
+          "result": "",
+          "floor_strike": 1.25,
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "last_price_dollars": "0.9100",
+          "previous_price_dollars": "0.9100",
+          "yes_bid_dollars": "0.9100",
+          "yes_ask_dollars": "0.9200",
+          "volume_fp": "5457.69",
+          "volume_24h_fp": "0.00",
+          "open_interest_fp": "2974.15",
+          "rules_primary": "If the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027, as published on the Federal Reserve’s official website, is above 1.25%, then the market resolves to Yes.",
+          "rules_secondary": "If the Federal Reserve specifies a single target rate rather than a target range, that target rate will be used."
+        },
+        {
+          "ticker": "KXFEDFUNDSYEAR-28JAN01-T1.50",
+          "event_ticker": "KXFEDFUNDSYEAR-28JAN01",
+          "title": "Will the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027 be above 1.50%?",
+          "yes_sub_title": "Above 1.50%",
+          "status": "active",
+          "open_time": "2026-07-29T18:00:00Z",
+          "close_time": "2028-01-01T04:59:00Z",
+          "result": "",
+          "floor_strike": 1.5,
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "last_price_dollars": "0.9100",
+          "previous_price_dollars": "0.9200",
+          "yes_bid_dollars": "0.9100",
+          "yes_ask_dollars": "0.9200",
+          "volume_fp": "5023.19",
+          "volume_24h_fp": "106.04",
+          "open_interest_fp": "2855.54",
+          "rules_primary": "If the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027, as published on the Federal Reserve’s official website, is above 1.50%, then the market resolves to Yes.",
+          "rules_secondary": "If the Federal Reserve specifies a single target rate rather than a target range, that target rate will be used."
+        }
+      ]
+    },
+    "markets": []
+  },
+  "updown": {
+    "events": [
+      {
+        "event_ticker": "KXBTC15M-26DEC300330",
+        "series_ticker": "KXBTC15M",
+        "title": "BTC 15 min · $48,539.68 target",
+        "sub_title": "Dec 30 - 3:15AM EST to 3:30AM EST",
+        "category": "Crypto",
+        "mutually_exclusive": false,
+        "markets": [
+          {
+            "ticker": "KXBTC15M-26DEC300330-30",
+            "event_ticker": "KXBTC15M-26DEC300330",
+            "title": "BTC price up in next 15 mins?",
+            "yes_sub_title": "Target Price: $48,539.68",
+            "status": "active",
+            "open_time": "2026-12-30T08:15:00Z",
+            "close_time": "2026-12-30T08:30:00Z",
+            "result": "",
+            "floor_strike": 48539.68,
+            "price_ranges": [
+              {
+                "end": "0.1000",
+                "start": "0.0000",
+                "step": "0.0010"
+              },
+              {
+                "end": "0.9000",
+                "start": "0.1000",
+                "step": "0.0100"
+              },
+              {
+                "end": "1.0000",
+                "start": "0.9000",
+                "step": "0.0010"
+              }
+            ],
+            "last_price_dollars": "0.9990",
+            "previous_price_dollars": "0.0000",
+            "yes_bid_dollars": "0.9990",
+            "yes_ask_dollars": "1.0000",
+            "volume_fp": "3814554.85",
+            "volume_24h_fp": "1078293.01",
+            "open_interest_fp": "1334777.26",
+            "rules_primary": "If the simple average of the sixty seconds of CF Benchmarks' BRTI before 3:30 AM EST on Dec 30, 2026 is at least the simple average of the sixty seconds of CF Benchmarks' BRTI before 3:15 AM EST on December 30, 2026, then the market resolves to Yes.",
+            "rules_secondary": "Not all cryptocurrency price data is the same. While checking a source like Google or Coinbase may help guide your decision, the price used to determine this market is based on CF Benchmarks' corresponding Real Time Index (RTI). At the last minute before expiration, 60 RTI prices are collected. The official and final value is the average of these prices, rounded to the nearest 2 decimal places."
+          }
+        ]
+      }
+    ],
+    "cursor": ""
+  },
+  "search": {
+    "current_page": [
+      {
+        "event_ticker": "KXFEDDECISION-27JAN",
+        "event_title": "Fed decision in January?",
+        "event_subtitle": "On Jan 27, 2027",
+        "series_ticker": "KXFEDDECISION",
+        "category": "Economics",
+        "recent_volume": 394078,
+        "total_volume": 7325758,
+        "markets": [
+          {
+            "ticker": "KXFEDDECISION-27JAN-H25",
+            "title": "Will the Federal Reserve Hike rates by 25bps at their January 2027 meeting?",
+            "yes_subtitle": "Hike 25bps",
+            "result": "",
+            "open_ts": "2025-09-29T14:00:00Z",
+            "close_ts": "2027-01-27T18:59:00Z",
+            "volume": 5742397,
+            "last_price_dollars": "0.8700",
+            "previous_price_dollars": "0.8800",
+            "yes_bid_dollars": "0.8600",
+            "yes_ask_dollars": "0.8700"
+          },
+          {
+            "ticker": "KXFEDDECISION-27JAN-H0",
+            "title": "Will the Federal Reserve Hike rates by 0bps at their January 2027 meeting?",
+            "yes_subtitle": "Fed maintains rate",
+            "result": "",
+            "open_ts": "2025-09-29T14:00:00Z",
+            "close_ts": "2027-01-27T18:59:00Z",
+            "volume": 4261662,
+            "last_price_dollars": "0.1400",
+            "previous_price_dollars": "0.1100",
+            "yes_bid_dollars": "0.1300",
+            "yes_ask_dollars": "0.1400"
+          }
+        ]
+      },
+      {
+        "event_ticker": "KXCBDECISIONCANADA-27JAN27",
+        "event_title": "Bank of Canada rate decision in January",
+        "event_subtitle": "Jan 27, 2027 meeting",
+        "series_ticker": "KXCBDECISIONCANADA",
+        "category": "Economics",
+        "recent_volume": 7120,
+        "total_volume": 96224,
+        "markets": [
+          {
+            "ticker": "KXCBDECISIONCANADA-27JAN27-HOLD",
+            "title": "Will the Bank of Canada maintain the current rate at the January monetary policy meeting?",
+            "yes_subtitle": "Maintain current rate",
+            "result": "",
+            "open_ts": "2026-12-09T16:00:00Z",
+            "close_ts": "2027-01-27T14:44:00Z",
+            "volume": 78721,
+            "last_price_dollars": "0.9400",
+            "previous_price_dollars": "0.9000",
+            "yes_bid_dollars": "0.9300",
+            "yes_ask_dollars": "0.9400"
+          },
+          {
+            "ticker": "KXCBDECISIONCANADA-27JAN27-H25",
+            "title": "Will the Bank of Canada hike 1-25bps at the January monetary policy meeting?",
+            "yes_subtitle": "Hike 1-25bps",
+            "result": "",
+            "open_ts": "2026-12-09T16:00:00Z",
+            "close_ts": "2027-01-27T14:44:00Z",
+            "volume": 92278,
+            "last_price_dollars": "0.0500",
+            "previous_price_dollars": "0.1200",
+            "yes_bid_dollars": "0.0400",
+            "yes_ask_dollars": "0.0600"
+          }
+        ]
+      },
+      {
+        "event_ticker": "KXCBDECISIONEU-27FEB04",
+        "event_title": "European Central Bank rate decision in February",
+        "event_subtitle": "Feb 4, 2027 meeting",
+        "series_ticker": "KXCBDECISIONEU",
+        "category": "Economics",
+        "recent_volume": 55,
+        "total_volume": 104277,
+        "markets": [
+          {
+            "ticker": "KXCBDECISIONEU-27FEB04-HOLD",
+            "title": "Will the European Central Bank maintain the current rate at the February ECB Governing Council monetary policy meeting?",
+            "yes_subtitle": "Maintain current rate",
+            "result": "",
+            "open_ts": "2026-12-16T17:00:00Z",
+            "close_ts": "2027-02-04T13:14:00Z",
+            "volume": 66537,
+            "last_price_dollars": "0.9500",
+            "previous_price_dollars": "0.9400",
+            "yes_bid_dollars": "0.9400",
+            "yes_ask_dollars": "0.9600"
+          },
+          {
+            "ticker": "KXCBDECISIONEU-27FEB04-H25",
+            "title": "Will the European Central Bank hike 1-25bps at the February ECB Governing Council monetary policy meeting?",
+            "yes_subtitle": "Hike 1-25bps",
+            "result": "",
+            "open_ts": "2026-12-16T17:00:00Z",
+            "close_ts": "2027-02-04T13:14:00Z",
+            "volume": 74257,
+            "last_price_dollars": "0.0500",
+            "previous_price_dollars": "0.0500",
+            "yes_bid_dollars": "0.0400",
+            "yes_ask_dollars": "0.0600"
+          }
+        ]
+      }
+    ]
+  },
+  "category": {
+    "current_page": [
+      {
+        "event_ticker": "KXFEDFUNDSYEAR-28JAN01",
+        "event_title": "Fed funds rate at end of 2027",
+        "event_subtitle": "December 31, 2027",
+        "series_ticker": "KXFEDFUNDSYEAR",
+        "category": "Economics",
+        "recent_volume": 5707,
+        "total_volume": 581321,
+        "markets": [
+          {
+            "ticker": "KXFEDFUNDSYEAR-28JAN01-T4.50",
+            "title": "Will the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027 be above 4.50%?",
+            "yes_subtitle": "Above 4.50%",
+            "result": "",
+            "open_ts": "2026-07-29T18:00:00Z",
+            "close_ts": "2028-01-01T04:59:00Z",
+            "volume": 152556,
+            "last_price_dollars": "0.6400",
+            "previous_price_dollars": "0.6600",
+            "yes_bid_dollars": "0.6300",
+            "yes_ask_dollars": "0.6400"
+          },
+          {
+            "ticker": "KXFEDFUNDSYEAR-28JAN01-T4.75",
+            "title": "Will the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027 be above 4.75%?",
+            "yes_subtitle": "Above 4.75%",
+            "result": "",
+            "open_ts": "2026-07-29T18:00:00Z",
+            "close_ts": "2028-01-01T04:59:00Z",
+            "volume": 37184,
+            "last_price_dollars": "0.3300",
+            "previous_price_dollars": "0.3200",
+            "yes_bid_dollars": "0.3300",
+            "yes_ask_dollars": "0.3400"
+          }
+        ]
+      },
+      {
+        "event_ticker": "KXFEDDECISION-27JAN",
+        "event_title": "Fed decision in January?",
+        "event_subtitle": "On Jan 27, 2027",
+        "series_ticker": "KXFEDDECISION",
+        "category": "Economics",
+        "recent_volume": 394078,
+        "total_volume": 7326258,
+        "markets": [
+          {
+            "ticker": "KXFEDDECISION-27JAN-H25",
+            "title": "Will the Federal Reserve Hike rates by 25bps at their January 2027 meeting?",
+            "yes_subtitle": "Hike 25bps",
+            "result": "",
+            "open_ts": "2025-09-29T14:00:00Z",
+            "close_ts": "2027-01-27T18:59:00Z",
+            "volume": 5742397,
+            "last_price_dollars": "0.8700",
+            "previous_price_dollars": "0.8800",
+            "yes_bid_dollars": "0.8600",
+            "yes_ask_dollars": "0.8700"
+          },
+          {
+            "ticker": "KXFEDDECISION-27JAN-H0",
+            "title": "Will the Federal Reserve Hike rates by 0bps at their January 2027 meeting?",
+            "yes_subtitle": "Fed maintains rate",
+            "result": "",
+            "open_ts": "2025-09-29T14:00:00Z",
+            "close_ts": "2027-01-27T18:59:00Z",
+            "volume": 4261662,
+            "last_price_dollars": "0.1400",
+            "previous_price_dollars": "0.1100",
+            "yes_bid_dollars": "0.1300",
+            "yes_ask_dollars": "0.1400"
+          }
+        ]
+      }
+    ]
+  },
+  "markets": {
+    "markets": [
+      {
+        "ticker": "KXFEDFUNDSYEAR-28JAN01-T4.50",
+        "event_ticker": "KXFEDFUNDSYEAR-28JAN01",
+        "title": "Will the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027 be above 4.50%?",
+        "yes_sub_title": "Above 4.50%",
+        "status": "active",
+        "open_time": "2026-07-29T18:00:00Z",
+        "close_time": "2028-01-01T04:59:00Z",
+        "result": "",
+        "floor_strike": 4.5,
+        "price_ranges": [
+          {
+            "end": "1.0000",
+            "start": "0.0000",
+            "step": "0.0100"
+          }
+        ],
+        "last_price_dollars": "0.6400",
+        "previous_price_dollars": "0.6600",
+        "yes_bid_dollars": "0.6300",
+        "yes_ask_dollars": "0.6400",
+        "volume_fp": "76278.00",
+        "volume_24h_fp": "793.91",
+        "open_interest_fp": "22209.13",
+        "rules_primary": "If the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027, as published on the Federal Reserve’s official website, is above 4.50%, then the market resolves to Yes.",
+        "rules_secondary": "If the Federal Reserve specifies a single target rate rather than a target range, that target rate will be used."
+      },
+      {
+        "ticker": "KXFEDFUNDSYEAR-28JAN01-T4.75",
+        "event_ticker": "KXFEDFUNDSYEAR-28JAN01",
+        "title": "Will the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027 be above 4.75%?",
+        "yes_sub_title": "Above 4.75%",
+        "status": "active",
+        "open_time": "2026-07-29T18:00:00Z",
+        "close_time": "2028-01-01T04:59:00Z",
+        "result": "",
+        "floor_strike": 4.75,
+        "price_ranges": [
+          {
+            "end": "1.0000",
+            "start": "0.0000",
+            "step": "0.0100"
+          }
+        ],
+        "last_price_dollars": "0.3300",
+        "previous_price_dollars": "0.3200",
+        "yes_bid_dollars": "0.3300",
+        "yes_ask_dollars": "0.3400",
+        "volume_fp": "18592.27",
+        "volume_24h_fp": "376.82",
+        "open_interest_fp": "5509.63",
+        "rules_primary": "If the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027, as published on the Federal Reserve’s official website, is above 4.75%, then the market resolves to Yes.",
+        "rules_secondary": "If the Federal Reserve specifies a single target rate rather than a target range, that target rate will be used."
+      },
+      {
+        "ticker": "KXFEDFUNDSYEAR-28JAN01-T4.25",
+        "event_ticker": "KXFEDFUNDSYEAR-28JAN01",
+        "title": "Will the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027 be above 4.25%?",
+        "yes_sub_title": "Above 4.25%",
+        "status": "active",
+        "open_time": "2026-07-29T18:00:00Z",
+        "close_time": "2028-01-01T04:59:00Z",
+        "result": "",
+        "floor_strike": 4.25,
+        "price_ranges": [
+          {
+            "end": "1.0000",
+            "start": "0.0000",
+            "step": "0.0100"
+          }
+        ],
+        "last_price_dollars": "0.7200",
+        "previous_price_dollars": "0.7000",
+        "yes_bid_dollars": "0.7200",
+        "yes_ask_dollars": "0.7300",
+        "volume_fp": "185290.56",
+        "volume_24h_fp": "1172.35",
+        "open_interest_fp": "55368.43",
+        "rules_primary": "If the upper bound of the target range for the federal funds rate in effect at 11:59 PM ET on December 31, 2027, as published on the Federal Reserve’s official website, is above 4.25%, then the market resolves to Yes.",
+        "rules_secondary": "If the Federal Reserve specifies a single target rate rather than a target range, that target rate will be used."
+      }
+    ],
+    "cursor": ""
+  },
+  "candles": {
+    "markets": [
+      {
+        "candlesticks": [
+          {
+            "end_period_ts": 1798570800,
+            "price": {
+              "close_dollars": "0.6300",
+              "high_dollars": "0.6500",
+              "low_dollars": "0.6300",
+              "mean_dollars": "0.6378",
+              "open_dollars": "0.6400",
+              "previous_dollars": "0.6400"
+            },
+            "volume_fp": "65.52",
+            "open_interest_fp": "22168.12"
+          },
+          {
+            "end_period_ts": 1798574400,
+            "price": {
+              "previous_dollars": "0.6300"
+            },
+            "volume_fp": "0.00",
+            "open_interest_fp": "22168.12"
+          },
+          {
+            "end_period_ts": 1798578000,
+            "price": {
+              "close_dollars": "0.6400",
+              "high_dollars": "0.6400",
+              "low_dollars": "0.6400",
+              "mean_dollars": "0.6400",
+              "open_dollars": "0.6400",
+              "previous_dollars": "0.6300"
+            },
+            "volume_fp": "3.04",
+            "open_interest_fp": "22168.12"
+          },
+          {
+            "end_period_ts": 1798581600,
+            "price": {
+              "close_dollars": "0.6300",
+              "high_dollars": "0.6400",
+              "low_dollars": "0.6300",
+              "mean_dollars": "0.6370",
+              "open_dollars": "0.6400",
+              "previous_dollars": "0.6400"
+            },
+            "volume_fp": "6.57",
+            "open_interest_fp": "22170.12"
+          },
+          {
+            "end_period_ts": 1798585200,
+            "price": {
+              "previous_dollars": "0.6300"
+            },
+            "volume_fp": "0.00",
+            "open_interest_fp": "22170.12"
+          },
+          {
+            "end_period_ts": 1798588800,
+            "price": {
+              "close_dollars": "0.6300",
+              "high_dollars": "0.6700",
+              "low_dollars": "0.6200",
+              "mean_dollars": "0.6464",
+              "open_dollars": "0.6400",
+              "previous_dollars": "0.6300"
+            },
+            "volume_fp": "219.98",
+            "open_interest_fp": "22166.04"
+          },
+          {
+            "end_period_ts": 1798592400,
+            "price": {
+              "previous_dollars": "0.6300"
+            },
+            "volume_fp": "0.00",
+            "open_interest_fp": "22166.04"
+          },
+          {
+            "end_period_ts": 1798596000,
+            "price": {
+              "close_dollars": "0.6700",
+              "high_dollars": "0.6700",
+              "low_dollars": "0.6400",
+              "mean_dollars": "0.6479",
+              "open_dollars": "0.6400",
+              "previous_dollars": "0.6300"
+            },
+            "volume_fp": "75.30",
+            "open_interest_fp": "22224.95"
+          }
+        ],
+        "market_ticker": "KXFEDFUNDSYEAR-28JAN01-T4.50"
+      }
+    ]
+  },
+  "quiet": {
+    "markets": [
+      {
+        "candlesticks": [
+          {
+            "end_period_ts": 1798617240,
+            "price": {
+              "previous_dollars": "0.9100"
+            },
+            "volume_fp": "0.00",
+            "open_interest_fp": "2974.15"
+          }
+        ],
+        "market_ticker": "KXFEDFUNDSYEAR-28JAN01-T1.25"
+      }
+    ]
+  },
+  "trades": {
+    "trades": [
+      {
+        "count_fp": "1.52",
+        "created_time": "2026-12-30T07:35:07.792157Z",
+        "is_block_trade": false,
+        "no_price_dollars": "0.3600",
+        "taker_book_side": "bid",
+        "taker_outcome_side": "yes",
+        "taker_side": "yes",
+        "ticker": "KXFEDFUNDSYEAR-28JAN01-T4.50",
+        "trade_id": "0729d2c4-9959-bcea-e50e-a02e285c0eef",
+        "yes_price_dollars": "0.6400"
+      },
+      {
+        "count_fp": "2.50",
+        "created_time": "2026-12-30T06:56:13.515478Z",
+        "is_block_trade": false,
+        "no_price_dollars": "0.3800",
+        "taker_book_side": "ask",
+        "taker_outcome_side": "no",
+        "taker_side": "no",
+        "ticker": "KXFEDFUNDSYEAR-28JAN01-T4.50",
+        "trade_id": "0729d56c-9791-ae7a-6cdd-2793c4ba80aa",
+        "yes_price_dollars": "0.6200"
+      },
+      {
+        "count_fp": "20.00",
+        "created_time": "2026-12-30T06:56:13.515478Z",
+        "is_block_trade": false,
+        "no_price_dollars": "0.3600",
+        "taker_book_side": "ask",
+        "taker_outcome_side": "no",
+        "taker_side": "no",
+        "ticker": "KXFEDFUNDSYEAR-28JAN01-T4.50",
+        "trade_id": "0729d4d9-dd99-a015-4b9e-0a756cc10ace",
+        "yes_price_dollars": "0.6400"
+      },
+      {
+        "count_fp": "1.23",
+        "created_time": "2026-12-30T06:56:13.515478Z",
+        "is_block_trade": false,
+        "no_price_dollars": "0.3800",
+        "taker_book_side": "ask",
+        "taker_outcome_side": "no",
+        "taker_side": "no",
+        "ticker": "KXFEDFUNDSYEAR-28JAN01-T4.50",
+        "trade_id": "0729d444-f249-a224-66d0-1e4f4675caae",
+        "yes_price_dollars": "0.6200"
+      }
+    ],
+    "cursor": ""
+  },
+  "book": {
+    "orderbook_fp": {
+      "no_dollars": [
+        ["0.3200", "464.86"],
+        ["0.3300", "71.05"],
+        ["0.3400", "12.50"],
+        ["0.3500", "10.00"],
+        ["0.3600", "20.00"]
+      ],
+      "yes_dollars": [
+        ["0.5800", "5.00"],
+        ["0.6000", "12.00"],
+        ["0.6100", "100.00"],
+        ["0.6200", "4.00"],
+        ["0.6300", "11.25"]
+      ]
+    }
+  },
+  "old": {
+    "markets": [
+      {
+        "ticker": "KXFEDDECISION-26OCT-H26",
+        "event_ticker": "KXFEDDECISION-26OCT",
+        "title": "Will the Federal Reserve Hike rates by >25bps at their October 2026 meeting?",
+        "yes_sub_title": "Hike >25bps",
+        "status": "finalized",
+        "open_time": "2025-09-29T14:00:00Z",
+        "close_time": "2026-10-28T17:59:00Z",
+        "result": "no",
+        "settlement_value_dollars": "0.0000",
+        "price_ranges": [
+          {
+            "end": "1.0000",
+            "start": "0.0000",
+            "step": "0.0100"
+          }
+        ],
+        "last_price_dollars": "0.0100",
+        "previous_price_dollars": "0.0100",
+        "yes_bid_dollars": "0.0000",
+        "yes_ask_dollars": "1.0000",
+        "volume_fp": "1173687.60",
+        "volume_24h_fp": "0.00",
+        "open_interest_fp": "0.00",
+        "rules_primary": "If the Federal Reserve does a Hike of   25bps on October 28, 2026, then the market resolves to Yes.",
+        "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes. For example, a 50-basis-point hike resolves “Hike   25 bps” to Yes and “Hike 25 bps” to No.\n\nIf the scheduled FOMC meeting is canceled and does not occur on its scheduled date, “Fed maintains rate” resolves to Yes and all other outcomes resolve to No."
+      },
+      {
+        "ticker": "KXFEDDECISION-26OCT-H25",
+        "event_ticker": "KXFEDDECISION-26OCT",
+        "title": "Will the Federal Reserve Hike rates by 25bps at their October 2026 meeting?",
+        "yes_sub_title": "Hike 25bps",
+        "status": "finalized",
+        "open_time": "2025-09-29T14:00:00Z",
+        "close_time": "2026-10-28T17:59:00Z",
+        "result": "no",
+        "settlement_value_dollars": "0.0000",
+        "price_ranges": [
+          {
+            "end": "1.0000",
+            "start": "0.0000",
+            "step": "0.0100"
+          }
+        ],
+        "last_price_dollars": "0.0300",
+        "previous_price_dollars": "0.0300",
+        "yes_bid_dollars": "0.0000",
+        "yes_ask_dollars": "1.0000",
+        "volume_fp": "7901854.18",
+        "volume_24h_fp": "0.00",
+        "open_interest_fp": "0.00",
+        "rules_primary": "If the Federal Reserve does a Hike of 25bps on October 28, 2026, then the market resolves to Yes.",
+        "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes. For example, a 50-basis-point hike resolves “Hike   25 bps” to Yes and “Hike 25 bps” to No.\n\nIf the scheduled FOMC meeting is canceled and does not occur on its scheduled date, “Fed maintains rate” resolves to Yes and all other outcomes resolve to No."
+      }
+    ],
+    "cursor": ""
+  },
+  "oldEvent": {
+    "event": {
+      "event_ticker": "KXFEDDECISION-26OCT",
+      "series_ticker": "KXFEDDECISION",
+      "title": "Fed decision in Oct 2026?",
+      "sub_title": "On Oct 28, 2026",
+      "category": "Economics",
+      "mutually_exclusive": true
+    },
+    "markets": []
+  },
+  "oldCandles": {
+    "candlesticks": [
+      {
+        "end_period_ts": 1793203200,
+        "price": {
+          "close": "0.0100",
+          "high": "0.0100",
+          "low": "0.0100",
+          "mean": "0.0100",
+          "open": "0.0100",
+          "previous": "0.0100"
+        },
+        "volume": "1338.00",
+        "open_interest": "1005109.81"
+      },
+      {
+        "end_period_ts": 1793206800,
+        "price": {
+          "close": "0.0100",
+          "high": "0.0100",
+          "low": "0.0100",
+          "mean": "0.0100",
+          "open": "0.0100",
+          "previous": "0.0100"
+        },
+        "volume": "1520.36",
+        "open_interest": "1006630.17"
+      },
+      {
+        "end_period_ts": 1793210400,
+        "price": {
+          "close": "0.0100",
+          "high": "0.0100",
+          "low": "0.0100",
+          "mean": "0.0100",
+          "open": "0.0100",
+          "previous": "0.0100"
+        },
+        "volume": "4856.35",
+        "open_interest": "1011486.52"
+      }
+    ],
+    "ticker": "KXFEDDECISION-26OCT-H26"
+  },
+  "oldTrades": {
+    "trades": [
+      {
+        "count_fp": "93.51",
+        "created_time": "2026-10-28T17:55:51.428961Z",
+        "is_block_trade": false,
+        "no_price_dollars": "0.9900",
+        "taker_book_side": "bid",
+        "taker_outcome_side": "yes",
+        "taker_side": "yes",
+        "ticker": "KXFEDDECISION-26OCT-H26",
+        "trade_id": "07273f80-cc11-ba7b-3b23-cd63665a3040",
+        "yes_price_dollars": "0.0100"
+      },
+      {
+        "count_fp": "467.59",
+        "created_time": "2026-10-28T17:51:47.570485Z",
+        "is_block_trade": false,
+        "no_price_dollars": "0.9900",
+        "taker_book_side": "bid",
+        "taker_outcome_side": "yes",
+        "taker_side": "yes",
+        "ticker": "KXFEDDECISION-26OCT-H26",
+        "trade_id": "07273f93-d191-bf47-675b-00e9c62d5620",
+        "yes_price_dollars": "0.0100"
+      }
+    ],
+    "cursor": ""
+  },
+  "unknown": {
+    "error": {
+      "code": "not_found",
+      "message": "not found"
+    }
+  }
+}

@@ -20,7 +20,9 @@ import {
   validateOrderbookSide,
   validateTicker,
 } from '@pairlens/market-engine/validation'
+import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 import { timeframeToMs } from '@pairlens/shared'
+import { onceFree, waitFor } from '../../test-utils/async'
 import type {
   Candle,
   CandleUpdate,
@@ -74,6 +76,11 @@ export type LiveDriver = {
   eventId?: string
   /** Refuses an American address, whoever asks. */
   refusesUs?: boolean
+  /**
+   * It counts what an address asks, and a cloud machine shares its address with
+   * strangers. Being told to wait all the time says nothing about us there.
+   */
+  sharesItsTurns?: boolean
   /** Bars a hundred asked for must bring back. */
   minHistory?: number
   makeClient: () => WsClientLike
@@ -119,6 +126,7 @@ const BOOK_TIMEOUT = 20_000
 // Forming-bar detection needs a couple of same-bucket ticks. BTC on 1m is
 // liquid enough that this lands within seconds; the ceiling guards a stall.
 const CANDLE_TIMEOUT = 40_000
+const BEHIND_MS = 30_000
 // How far the runner's clock may disagree with the venue's before a bar is
 // misread. A bar only counts as forming while it has more than this left to
 // run, so a close-only connector delivering the bar that just ended cannot
@@ -133,6 +141,12 @@ const VOLUME_ROUNDING = 0.001
 const pass = (info: string): CheckResult => ({ ok: true, info })
 const failed = (info: string): CheckResult => ({ ok: false, info })
 const idle = (info: string): CheckResult => ({ ok: true, idle: true, info })
+
+/** Somebody else took all the turns there were. */
+const NO_TURN = idle('the venue had no time for this address, so nobody knows')
+
+const hadNoTurn = (d: LiveDriver, e: unknown): boolean =>
+  d.sharesItsTurns === true && isProviderThrottledError(e) && e.status === 429
 
 function errMsg(e: unknown): string {
   if (e instanceof Error) return e.message
@@ -180,9 +194,31 @@ function collect<TUpdate>(
   })
 }
 
+/** Subscribes, and says how to stop. One that cannot start hears nothing. */
+function listen<TUpdate>(
+  subscribe: (cb: (u: TUpdate) => void) => () => void,
+  hear: (u: TUpdate) => void,
+): () => void {
+  let stop = () => {}
+  try {
+    stop = subscribe(hear)
+  } catch {
+    // What nobody hears is judged like silence.
+  }
+  return () => {
+    try {
+      stop()
+    } catch {
+      // ignore teardown errors
+    }
+  }
+}
+
 async function checkRestHistory(d: LiveDriver): Promise<CheckResult> {
   try {
-    const candles = await d.fetchHistory(d.pair, d.timeframe, 100, d.country)
+    const candles = await onceFree(() =>
+      d.fetchHistory(d.pair, d.timeframe, 100, d.country),
+    )
     const enough = d.minHistory ?? HISTORY_MIN
     if (!candles || candles.length < enough) {
       return failed(`only ${candles?.length ?? 0} candles (need ≥${enough})`)
@@ -198,7 +234,7 @@ async function checkRestHistory(d: LiveDriver): Promise<CheckResult> {
     }
     return pass(`${candles.length} candles`)
   } catch (e) {
-    return failed(errMsg(e))
+    return hadNoTurn(d, e) ? NO_TURN : failed(errMsg(e))
   }
 }
 
@@ -242,6 +278,10 @@ async function checkOrderbook(
 export type CandleCheckOptions = {
   /** How long to wait for the snapshot and a forming bar. */
   timeoutMs?: number
+  /** How long a stream may be behind what the venue says when it is asked. */
+  behindMs?: number
+  /** How long to go on asking a venue that has no time for us. */
+  patienceMs?: number
   /** The clock bars are judged open or closed against. */
   now?: () => number
 }
@@ -307,10 +347,10 @@ export async function checkCandles(
     }
   }
 
-  await collect<CandleUpdate>(
+  const stop = listen(
     (cb) => client.subscribeCandles(d.pair, d.timeframe, d.country, cb),
-    (u) => {
-      if (!u?.candles?.length) return false
+    (u: CandleUpdate) => {
+      if (!u?.candles?.length) return
       const now = clock()
       const last = u.candles[u.candles.length - 1]
       noteStreamed(u.candles)
@@ -331,10 +371,26 @@ export async function checkCandles(
           if (n >= 2 && formingCandle === null) formingCandle = last
         }
       }
-      return snapshotCandle !== null && formingCandle !== null
     },
-    timeoutMs,
   )
+  let quiet: CheckResult | null = null
+  try {
+    await waitFor(
+      () => snapshotCandle !== null && formingCandle !== null,
+      timeoutMs,
+    )
+    if (!formingCandle && !futureCandle) {
+      quiet = await explainNoFormingBar(d, {
+        updates: () => updates,
+        newestStreamed: () => newestStreamed,
+        windowMs: timeoutMs,
+        behindMs: opts.behindMs ?? BEHIND_MS,
+        patienceMs: opts.patienceMs,
+      })
+    }
+  } finally {
+    stop()
+  }
 
   const snapshot: CheckResult = snapshotCandle
     ? validateCandle(snapshotCandle).ok
@@ -342,7 +398,9 @@ export async function checkCandles(
       : failed(
           `invalid snapshot candle: ${validateCandle(snapshotCandle).errors[0]}`,
         )
-    : failed(`no snapshot within ${timeoutMs / 1000}s`)
+    : quiet === NO_TURN
+      ? NO_TURN
+      : failed(`no snapshot within ${timeoutMs / 1000}s`)
 
   let forming: CheckResult
   if (futureCandle) {
@@ -358,7 +416,7 @@ export async function checkCandles(
           `invalid forming candle: ${validateCandle(formingCandle).errors[0]}`,
         )
   } else {
-    forming = await explainNoFormingBar(d, updates, newestStreamed, timeoutMs)
+    forming = quiet ?? failed('no forming bar')
   }
 
   return { snapshot, forming }
@@ -371,20 +429,32 @@ export async function checkCandles(
  * anything the stream delivered, or traded more in the newest one, the stream
  * missed it. If not, there was nothing to miss.
  *
+ * The stream goes on while they are read, and gets a moment to catch up: a
+ * venue without one is asked every few seconds, and Kalshi says no to a cloud
+ * machine about every second time.
+ *
  * It was made for Upbit's exchange in Singapore, whose BTC-USDT had not traded in
  * eight days (17 December 2026): a check that demanded a moving bar failed every
  * night on a connector that was working.
  */
 async function explainNoFormingBar(
   d: LiveDriver,
-  updates: number,
-  newestStreamed: Candle | null,
-  windowMs: number,
+  stream: {
+    updates: () => number
+    newestStreamed: () => Candle | null
+    windowMs: number
+    behindMs: number
+    patienceMs?: number
+  },
 ): Promise<CheckResult> {
   let bars: Array<Candle>
   try {
-    bars = await d.fetchHistory(d.pair, d.timeframe, IDLE_PROBE_BARS, d.country)
+    bars = await onceFree(
+      () => d.fetchHistory(d.pair, d.timeframe, IDLE_PROBE_BARS, d.country),
+      stream.patienceMs,
+    )
   } catch (e) {
+    if (hadNoTurn(d, e)) return NO_TURN
     return failed(
       `no forming bar, and REST could not be read to tell an idle market ` +
         `from a dead stream: ${errMsg(e)}`,
@@ -398,15 +468,20 @@ async function explainNoFormingBar(
     }
   }
 
-  if (
-    newestTraded !== null &&
-    (newestStreamed === null ||
-      newestTraded.ts > newestStreamed.ts ||
-      (newestTraded.ts === newestStreamed.ts &&
-        newestTraded.volume > newestStreamed.volume * (1 + VOLUME_ROUNDING)))
-  ) {
+  const has = (traded: Candle): boolean => {
+    const streamed = stream.newestStreamed()
+    if (streamed === null || traded.ts > streamed.ts) return false
+    return (
+      traded.ts < streamed.ts ||
+      traded.volume <= streamed.volume * (1 + VOLUME_ROUNDING)
+    )
+  }
+  const traded = newestTraded
+  if (traded) await waitFor(() => has(traded), stream.behindMs)
+  const updates = stream.updates()
+  if (traded && !has(traded)) {
     return failed(
-      `the venue traded in the ${barTime(newestTraded.ts)} bar but the stream ` +
+      `the venue traded in the ${barTime(traded.ts)} bar but the stream ` +
         `never delivered it` +
         (updates > 0
           ? ' (updates arrived: close-only or mis-aligned ts?)'
@@ -420,7 +495,7 @@ async function explainNoFormingBar(
       : `newest traded bar ${barTime(newestTraded.ts)}`
   if (updates === 0) {
     return idle(
-      `no trades in ${windowMs / 1000}s (${level}), so no bar could form`,
+      `no trades in ${stream.windowMs / 1000}s (${level}), so no bar could form`,
     )
   }
   return idle(

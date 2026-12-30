@@ -331,7 +331,7 @@ describe('an answer that got lost', () => {
       trouble: (kind, message, more) =>
         new ExchangeError(kind, 'pretend', message, more),
       refusal: () => null,
-      markets: async () => [A],
+      named: async () => [A],
       find: async () => A,
       book: async () => ({ bids: [], asks: [], ts: 0 }),
       pool: () => {
@@ -392,6 +392,13 @@ describe('an answer that got lost', () => {
     })
     expect(await account.placeOrder(limit())).toMatchObject({
       state: 'refused',
+    })
+  })
+
+  it('stays unknown where orders are told a while later (Kalshi)', async () => {
+    const { account } = hasty([{ order: null }], undefined, { tellsLate: true })
+    expect(await account.placeOrder(limit())).toMatchObject({
+      state: 'unknown',
     })
   })
 

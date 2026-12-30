@@ -18,6 +18,8 @@
  * key of a real account. The orders go there to be looked over, and none of them is
  * placed.
  * Bitfinex takes a key of a paper trading sub-account, which is made on its site.
+ * Kalshi takes a key made on demo.kalshi.co. `--pair` is an answer there, such as
+ * KXFED-27JAN-T5.00, and without one it is the question about bitcoin that is open.
  * Crypto.com gives a key of its test network to companies it invites, and to nobody else.
  */
 import { parseArgs } from 'node:util'
@@ -63,6 +65,10 @@ import {
   gateMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/gate'
 import {
+  createKalshiMarketConnectorPlugin,
+  kalshiMarketConnectorManifest,
+} from '../packages/plugins/src/exchange-connector/kalshi'
+import {
   bitfinexMarketConnectorManifest,
   createBitfinexMarketConnectorPlugin,
 } from '../packages/plugins/src/exchange-connector/bitfinex'
@@ -91,6 +97,7 @@ import {
 import {
   REHEARSAL_ACCOUNT,
   haveLookedOver,
+  openQuestion,
   pairFor,
   rehearse,
 } from '../packages/plugins/src/__tests__/live/rehearsal'
@@ -187,6 +194,16 @@ const EXCHANGES = {
       // One contract is one coin there.
       contracts: { 'BTC-USDC-USDC': '0.001' },
       exitsOnOrder: true,
+    },
+  ],
+  kalshi: [
+    {
+      market: 'kalshi',
+      kind: 'outcome',
+      pairs: [],
+      create: () =>
+        createKalshiMarketConnectorPlugin(kalshiMarketConnectorManifest),
+      contracts: {},
     },
   ],
   kraken: [
@@ -391,7 +408,7 @@ for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
   const { create, pairs, ...about } = part
   const contracts: Record<string, string> =
     'contracts' in part ? part.contracts : {}
-  const chosen = part.kind === 'spot' ? values.pair : values['futures-pair']
+  const chosen = part.kind === 'perp' ? values['futures-pair'] : values.pair
   console.log(`\n${part.market}, on paper`)
   const plugin = create()
   await plugin.initialize?.({
@@ -415,6 +432,13 @@ for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
       continue
     }
     const account = { plugin, market: part.market, country }
+    if (part.kind === 'outcome') {
+      const pair = chosen ?? (await openQuestion(account))
+      console.log(`  With ${pair}`)
+      const say = console.log
+      all.push(...(await rehearse({ ...about, plugin, pair, country, say })))
+      continue
+    }
     const { pair, has } = await pairFor(account, chosen ? [chosen] : pairs)
     console.log(`  In the account: ${has}`)
     if (!pair) {

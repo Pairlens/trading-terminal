@@ -47,7 +47,7 @@ A practice site that takes other questions than the real one (HTX), or has other
 
 Some rules are written nowhere, such as how long an order at Gate may wait. `orElse` on an `Ask` gets the words of the no and says what to ask in its place, or what to take for the answer. It is only for a no: what may have been done is never asked twice. And where an exchange tells nothing from before some day, `candles` is null for such a page.
 
-The core keeps within `budget`, waits when the exchange says it is busy, gives up after 15 seconds and shares one answer between everybody who asked the same thing.
+The core keeps within `budget`, waits when the exchange says it is busy (and asks again by itself when that is over within three seconds, orders never), gives up after 15 seconds and shares one answer between everybody who asked the same thing.
 
 `read` only sees good answers. Many exchanges say no with a status of 200 and a code in the body. That is what `refusal` is for: it turns the exchange's codes into one of the kinds in `src/errors.ts`.
 
@@ -182,11 +182,26 @@ Four rules, for every exchange:
 - **An empty answer means that there is nothing.** When you cannot tell, throw.
 - **Test the signature against the exchange's own library**, run apart from ours, on orders of every kind. A signature that is almost right is refused, and one over the wrong words is worse.
 
-## 6. Things you do not have to do
+## 6. Where people trade on questions
+
+A prediction market (Kalshi, Polymarket) is an exchange like the others with one thing turned around: there are far too many markets to list. So its file has `outcomes` in place of `markets`, and `kinds: ['outcome']`.
+
+- **Each answer is a market.** "Will it rain?" has two, Yes and No, each with an `id` you make out of the exchange's own names. `outcome` on the market says what it is the answer to, when it ends and what it paid. A price is between 0 and 1, so its rule says `below: '1'`.
+- **`outcomes.named` finds them by those names.** It is a list of places, asked one after the other, because some exchanges put what is over somewhere else. What comes along in an answer is kept, so put everything in it that you have.
+- **`outcomes.events` finds what there is**: what is busy, a word, a category, one event. When it takes several requests and some answers are better than none, say `evenSome: true`.
+- **Where only one side has a book** (Kalshi), the other side is worked out from it: a purchase of No at 0.40 is a sale of Yes at 0.60.
+
+| The exchange                                                    | You write                                                                                                            |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| streams nothing to somebody without a key (Kalshi)              | `asksEveryMs`, and none of the `watch...`. The core asks, tells what changed and waits longer when it gets no answer |
+| takes limit orders and nothing else (Kalshi)                    | `onlyLimits`                                                                                                         |
+| shows an order in its lists only a while after it came (Kalshi) | `tellsLate`. An answer that got lost is `unknown` then, and never "it did not arrive"                                |
+
+## 7. Things you do not have to do
 
 Turn contracts into coins: give the market a `contractSize`, and say `dayInCoins` when the volume of a day comes in coins already. Sort anything. Drop what came twice. Fill quiet minutes: set `writesQuiet` when the exchange's own history has them, or a function when that depends on the market. Reconnect. Count requests. Look for an order whose answer got lost. Say that the account's messages stopped, or came back.
 
-## 7. Test it on what the exchange really said
+## 8. Test it on what the exchange really said
 
 Record a minute of real frames into `src/__tests__/frames/`, without anything that names an account. Then test two things.
 
@@ -196,7 +211,7 @@ Record a minute of real frames into `src/__tests__/frames/`, without anything th
 
 Then watch it live for a while: the number of messages, whether bid and ask ever cross, and how old the prices are when they arrive.
 
-## 8. Place a real order
+## 9. Place a real order
 
 Nobody has ever sent the requests you just wrote. Before anybody trades with them, every kind of order goes once to the exchange's test network, with a key of a demo account: placed, found among the open orders, heard of, cancelled, filled, closed again. Believe the exchange and not the answer to your own request.
 

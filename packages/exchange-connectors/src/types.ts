@@ -28,6 +28,8 @@ export type PriceRule = {
    * and the last one begins at 0.
    */
   ladder?: ReadonlyArray<{ from: string; step: string }>
+  /** Has to stay under this, as an outcome that pays 1 never costs 1. */
+  below?: string
 }
 
 /** What an order's size has to be, in the unit the exchange counts orders in. */
@@ -38,6 +40,19 @@ export type SizeRule = {
   max?: string
   /** The order has to be worth at least this much of the quote currency. */
   minWorth?: string
+}
+
+/** What an outcome is the answer to, and what became of it. */
+export type Outcome = {
+  /** The answer: 'Yes', or the name of a team. */
+  label: string
+  question: string
+  /** The exchange's own name for what the question belongs to. */
+  event: string | null
+  /** When the trading ends, in milliseconds. It may end sooner. */
+  endsAt: number | null
+  /** What one contract paid, between 0 and 1. Null until it is settled. */
+  paid: number | null
 }
 
 export type Market = {
@@ -55,6 +70,8 @@ export type Market = {
   /** How much of the asset one unit of an order's size is. 1 when it counts coins. */
   contractSize: number
   maxLeverage?: number
+  /** Only of an outcome, which costs between 0 and 1 and pays 1 or nothing. */
+  outcome?: Outcome
   /** What only this exchange needs to know about it, such as a number for orders. */
   own?: Readonly<Record<string, string | number | boolean>>
 }
@@ -149,6 +166,77 @@ export type Timeframe =
 /** One value for a stream: all of it, or what changed since the last one. */
 export type CandleNews = { whole: boolean; candles: Array<Candle> }
 
+// Questions people bet on
+
+/** An outcome as a list shows it. `outcome` of an exchange says the rest. */
+export type PredictionPrice = {
+  /** The exchange's own name for it, as in `Market`. */
+  id: string
+  label: string
+  /** What it traded at last, and what it paid once it is settled. */
+  price: number | null
+  bid: number | null
+  ask: number | null
+  /** How far the price is from where it was a day ago: 0.03 is three cents. */
+  change24h: number | null
+}
+
+export type PredictionMarket = {
+  id: string
+  question: string
+  /** Tells it from the others of its event: 'Above $100,000'. */
+  shortName: string | null
+  picture: string | null
+  /** What decides it, in the exchange's own words. */
+  rules: string | null
+  /** The number it is about, such as a price to beat. */
+  strike: number | null
+  outcomes: Array<PredictionPrice>
+  /** 'closed' takes no orders any more, and nobody knows yet what it pays. */
+  state: 'open' | 'closed' | 'settled'
+  opensAt: number | null
+  endsAt: number | null
+  /** When the game it is about begins. */
+  startsAt: number | null
+  /** Contracts traded so far, and what they came to, whichever it says. */
+  volume: number | null
+  worth: number | null
+  volume24h: number | null
+  worth24h: number | null
+  /** What waits in its books, in the quote currency. */
+  liquidity: number | null
+  /** In contracts. */
+  openInterest: number | null
+}
+
+/** Something that will be decided, and all that is asked about it. */
+export type PredictionEvent = {
+  id: string
+  title: string
+  /** The exchange's own word for what it is about. */
+  category: string | null
+  /** More such words, where it has several. */
+  tags: Array<string>
+  picture: string | null
+  markets: Array<PredictionMarket>
+  /** At most one of the questions ends in a yes. */
+  oneWinner: boolean
+  endsAt: number | null
+  volume: number | null
+  worth: number | null
+  liquidity: number | null
+}
+
+/** Which events, in one of these ways. */
+export type EventsWanted =
+  | { busy: true }
+  | { text: string }
+  /** One of the exchange's own words. */
+  | { category: string }
+  | { id: string }
+  /** Those that come again and again, such as every 15 minutes. */
+  | { series: string }
+
 // Accounts and orders
 
 /** What a key consists of, under the names the exchange's file gives them. */
@@ -179,7 +267,10 @@ export type Order = {
   id: string
   /** Has to be what the account is. */
   mode: 'live' | 'paper'
-  market: Market | { base: string; quote: string; settle?: string }
+  market:
+    | Market
+    | { base: string; quote: string; settle?: string }
+    | { outcome: string }
   side: Side
   size: OrderSize
   /** Waits until the market gets there. */

@@ -17,6 +17,7 @@ import { cryptocomConnector } from '../cryptocom'
 import { gateConnector } from '../gate'
 import { htxConnector } from '../htx'
 import { hyperliquidConnector } from '../hyperliquid'
+import { kalshiConnector } from '../kalshi'
 import { krakenConnector, krakenFuturesConnector } from '../kraken'
 import { kucoinConnector, kucoinFuturesConnector } from '../kucoin'
 import { mexcConnector } from '../mexc'
@@ -56,6 +57,7 @@ const CONNECTORS = [
   gateConnector,
   htxConnector,
   hyperliquidConnector,
+  kalshiConnector,
   krakenConnector,
   krakenFuturesConnector,
   kucoinConnector,
@@ -103,7 +105,8 @@ describe.each(CONNECTORS.map((each) => [each.marketId, each.file] as const))(
           return typeof at === 'string' ? at : at.read(DOOR).url
         }),
       )
-      expect(urls.length).toBeGreaterThan(0)
+      // Kalshi has a connection too, which a window cannot open.
+      if (!file.asksEveryMs) expect(urls.length).toBeGreaterThan(0)
       for (const url of urls.map((each) => new URL(each))) {
         expect([url.host, windowLets(url)]).toEqual([url.host, true])
       }

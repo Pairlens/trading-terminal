@@ -37,6 +37,23 @@ describe('a price', () => {
     expect(fitPrice(steps, '0.001', 'up')).toBe('0.01')
   })
 
+  it('stays under what an outcome pays (Kalshi)', () => {
+    const cent = market('A', { price: { step: '0.01', below: '1' } })
+    expect(fitPrice(cent, '0.996')).toBe('0.99')
+    // Not a price there, or a worse one: the order is refused with it.
+    expect(fitPrice(cent, '1.2')).toBe('1.2')
+    expect(fitPrice(cent, '53')).toBe('53')
+    expect(fitPrice(cent, '0.995', 'up')).toBe('0.995')
+    expect(fitPrice(cent, '0.995', 'down')).toBe('0.99')
+    expect(fitPrice(cent, '0.42')).toBe('0.42')
+    const ladder = [
+      { from: '0.9', step: '0.001' },
+      { from: '0', step: '0.01' },
+    ]
+    const finer = market('A', { price: { ladder, below: '1' } })
+    expect(fitPrice(finer, '0.99999')).toBe('0.999')
+  })
+
   it('that is none is left for the order to be refused with', () => {
     for (const text of ['', 'market', '1,5', '61 000']) {
       expect(fitPrice(btc, text)).toBe(text)

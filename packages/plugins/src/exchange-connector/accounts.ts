@@ -44,10 +44,12 @@ import type {
   Exchange,
   Key,
   Market,
+  MarketKind,
   MarketName,
   Order,
   OrderAnswer,
   OrderSize,
+  OutcomeName,
   Position,
   StreamState,
   TroubleKind,
@@ -66,7 +68,7 @@ import type {
   CexPrivateWsClient,
   CexSlot,
 } from '../cex-connector'
-import type { Kind } from './kept-markets'
+import type { NormalizedPredictionPosition } from '../prediction-connector/orders'
 
 /** A feed the exchange refused is asked for again, each time twice as late. */
 const ASK_AGAIN_MS = 2_000
@@ -115,12 +117,12 @@ export type AccountRules = {
 
 export type AccountsOptions = AccountRules & {
   name: string
-  kind: Kind
+  kind: MarketKind
   /** It tells what closed one market at a time. */
   pastIsPerMarket: boolean
   /** The exchange itself, or its test network. */
   exchange: (mode: Slot['mode']) => Exchange
-  marketOf: (pair: string) => MarketName
+  marketOf: (pair: string) => MarketName | OutcomeName
   askAgainMs?: number
 }
 
@@ -211,6 +213,37 @@ const positionRow = ({
   ...say('collateral', position.margin),
   ...say('maintenanceMargin', position.maintenance),
 })
+
+/** What somebody holds of an answer, and what it has paid. */
+export function outcomeRow({
+  market,
+  side,
+  size,
+  entry,
+}: Position): NormalizedPredictionPosition {
+  const { label, question, endsAt, paid } = market.outcome ?? {
+    label: market.id,
+    question: market.id,
+    endsAt: null,
+    paid: null,
+  }
+  const count = contracts(size, market)
+  return {
+    pairKey: pairOf(market),
+    outcomeLabel: label,
+    contracts: String(count),
+    side,
+    marketTitle: question,
+    ...(entry === null ? {} : { avgPrice: String(entry) }),
+    ...say('endMs', endsAt),
+    ...(paid === null
+      ? {}
+      : {
+          resolved: true,
+          payout: String(Number((count * paid).toPrecision(12))),
+        }),
+  }
+}
 
 /**
  * The largest size up to this one that the market takes. Money is cut where a
@@ -504,6 +537,14 @@ export function createAccounts(options: AccountsOptions): Accounts {
               await learnSizes(slot)
               return (await account.positions()).map(shown).map(positionRow)
             }),
+        }
+      : {}),
+    ...(kind === 'outcome'
+      ? {
+          fetchPositions: (slot) =>
+            read(slot, async (account) => ({
+              positions: (await account.positions()).map(outcomeRow),
+            })),
         }
       : {}),
 

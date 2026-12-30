@@ -32,8 +32,9 @@
 import { ed25519 } from '@noble/curves/ed25519.js'
 import { p256 } from '@noble/curves/nist.js'
 
-import { base64, bytesOf, fromBase64, hex } from '../core/hmac'
+import { base64, bytesOf, hex } from '../core/hmac'
 import { decimal, plus, writeDecimal } from '../core/decimal'
+import { BEFORE_ED25519, bytesAfter, readPem } from '../core/pem'
 import type { TroubleKind } from '../errors'
 import type {
   AccountFile,
@@ -54,21 +55,9 @@ export const BROKERAGE = 'https://api.coinbase.com/api/v3/brokerage'
 
 type Signs = { alg: 'ES256' | 'EdDSA'; sign: (text: string) => Uint8Array }
 
-/** What comes right before the 32 bytes of the key, in a PEM of each kind. */
-const BEFORE_KEY = {
-  ES256: [0x02, 0x01, 0x01, 0x04, 0x20],
-  EdDSA: [0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20],
-}
+/** What comes right before the 32 bytes of an ECDSA key, in a PEM. */
+const BEFORE_ES256 = [0x02, 0x01, 0x01, 0x04, 0x20]
 const KEY_BYTES = 32
-
-function keyIn(bytes: Uint8Array, before: Array<number>): Uint8Array | null {
-  const at = bytes.findIndex((_, from) =>
-    before.every((byte, i) => bytes[from + i] === byte),
-  )
-  const from = at + before.length
-  const key = bytes.slice(from, from + KEY_BYTES)
-  return at >= 0 && key.length === KEY_BYTES ? key : null
-}
 
 /** The key, and as a rule its public half behind it, which has to fit. */
 function plainKey(bytes: Uint8Array): Uint8Array | null {
@@ -79,25 +68,17 @@ function plainKey(bytes: Uint8Array): Uint8Array | null {
   return open.every((byte, i) => bytes[KEY_BYTES + i] === byte) ? seed : null
 }
 
-/**
- * Reads the secret as it was pasted: with its line breaks, without them, or
- * with "\n" spelled out, as it is in the file Coinbase lets people download.
- */
 function readSecret(secret: string): Signs | null {
   const isPem = secret.includes('-----BEGIN')
-  let bytes: Uint8Array
-  try {
-    bytes = fromBase64(
-      secret.replace(/-----[^-]+-----/g, '').replace(/\\[nr]|[\s"',]/g, ''),
-    )
-  } catch {
-    return null
-  }
-  const seed = isPem ? keyIn(bytes, BEFORE_KEY.EdDSA) : plainKey(bytes)
+  const bytes = readPem(secret)
+  if (!bytes) return null
+  const seed = isPem
+    ? bytesAfter(bytes, BEFORE_ED25519, KEY_BYTES)
+    : plainKey(bytes)
   if (seed) {
     return { alg: 'EdDSA', sign: (text) => ed25519.sign(bytesOf(text), seed) }
   }
-  const key = isPem ? keyIn(bytes, BEFORE_KEY.ES256) : null
+  const key = isPem ? bytesAfter(bytes, BEFORE_ES256, KEY_BYTES) : null
   if (!key || !p256.utils.isValidSecretKey(key)) return null
   return { alg: 'ES256', sign: (text) => p256.sign(bytesOf(text), key) }
 }

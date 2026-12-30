@@ -20,6 +20,7 @@ import type {
   AccountOrder,
   Balance,
   Candle,
+  EventsWanted,
   Funding,
   Key,
   Level,
@@ -29,6 +30,7 @@ import type {
   PastFunding,
   PastOpenInterest,
   Position,
+  PredictionEvent,
   Side,
   Ticker,
   Timeframe,
@@ -89,6 +91,11 @@ export type Asks<T, TAsk = Ask<any>> = {
    * `read` gets those answers after the first ones.
    */
   more?: (answers: any) => Array<TAsk>
+  /**
+   * One of them that fails is no reason to have none: `read` gets null in its
+   * place. Only when nobody answered that is an error.
+   */
+  evenSome?: true
   read: (answers: any) => T
 }
 
@@ -469,6 +476,8 @@ export type AccountFile = {
 
   /** Our id for an order in the form it takes. The same one every time. */
   ownId: (id: string) => string
+  /** It takes limit orders and nothing else. */
+  onlyLimits?: true
   /**
    * Its market orders are limit orders with the worst price somebody accepts.
    * How far that is from the middle of the book, and from the price of a
@@ -547,6 +556,12 @@ export type AccountFile = {
    * after a while: one that was sent a moment ago would still be there.
    */
   forgets?: true | 'waiting' | 'later'
+  /**
+   * What it says about orders comes a while after they were placed, and it does
+   * not say how long that is. So one whose answer got lost and that is not found
+   * may be there all the same.
+   */
+  tellsLate?: true
   openOrders: (key: Key) => Questions<Array<OrderNews>> | Look<Array<OrderNews>>
   /** Its stream sends the whole list of open orders, again and again. */
   streamsOpenOrders?: true
@@ -647,12 +662,30 @@ export type ExchangeFile = {
   /**
    * Everything it lists of these kinds. Several requests when it takes several.
    * `inPage` is for an exchange whose own list no web page may read, and that
-   * has another one it may.
+   * has another one it may. Left out where `outcomes` is there.
    */
-  markets: (
+  markets?: (
     kinds: Array<MarketKind>,
     inPage: boolean,
   ) => Array<Ask<Array<Market>>>
+  /**
+   * For an exchange where people bet on questions. It has more of them than
+   * anybody would load, so each outcome is looked up by the exchange's own name
+   * for it, and what there is to bet on is searched for.
+   */
+  outcomes?: {
+    /**
+     * Where to look for outcomes with these names, one place after the other.
+     * The next one is asked for those that are still missing. An answer may
+     * have others in it, which are kept for later.
+     */
+    named: Array<(ids: Array<string>) => Asks<Array<Market>>>
+    /** The best ones first. */
+    events: (
+      wanted: EventsWanted,
+      limit: number,
+    ) => Asks<Array<PredictionEvent>>
+  }
   /**
    * The market somebody means before the list is here, for a faster first look.
    * Never for an order: that waits for the list and its rules. Leave it out
@@ -703,12 +736,25 @@ export type ExchangeFile = {
    */
   watchCandles?: (market: Market, timeframe: Timeframe) => Stream<Array<Candle>>
 
+  /**
+   * For an exchange that streams nothing to somebody without an account, or
+   * nothing we could listen to. The core asks again and again then, this often,
+   * and there is no `watchCandles` and none of the others. In milliseconds.
+   */
+  asksEveryMs?: {
+    candles: number
+    ticker: number
+    trades: number
+    book: number
+  }
+
   ticker?: (market: Market) => Ask<Partial<Ticker>>
   /** Every market of these kinds at once. */
   tickers?: (
     kinds: Array<MarketKind>,
   ) => Asks<Array<{ id: string; ticker: Partial<Ticker> }>>
-  watchTicker: (market: Market) => Stream<Partial<Ticker>>
+  /** This and `watchBook` are there unless `asksEveryMs` is. */
+  watchTicker?: (market: Market) => Stream<Partial<Ticker>>
   /**
    * What it answers to a request is not what its stream says, so a price that
    * is asked for is one the core listens for a moment to. For `ticker` and
@@ -730,7 +776,7 @@ export type ExchangeFile = {
   watchTrades?: (market: Market) => Stream<Array<Trade>>
 
   book: (market: Market) => Ask<BookNews>
-  watchBook: (market: Market) => BookStream
+  watchBook?: (market: Market) => BookStream
 
   /** What every perpetual pays next. */
   fundings?: () => Asks<Array<Funding>>

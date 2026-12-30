@@ -11,6 +11,7 @@
 
 import { describe, expect, it } from 'bun:test'
 
+import { ProviderThrottledError } from '@pairlens/market-engine/errors'
 import { checkCandles, formatMatrix, isOpenBar } from './harness'
 import type { ConnectorResults, LiveDriver, WsClientLike } from './harness'
 import type { Candle, CandleUpdate } from '@pairlens/market-engine/types'
@@ -20,6 +21,7 @@ const MINUTE = 60_000
 const OPEN = Date.UTC(2026, 11, 17, 12, 0, 0)
 const NOW = OPEN + 10_000
 const TIMEOUT = 60
+const BEHIND = 60
 
 function bar(ts: number, volume = 1): Candle {
   return { ts, open: 100, high: 101, low: 99, close: 100.5, volume }
@@ -70,6 +72,7 @@ function driver(rest: Array<Candle> | Error): LiveDriver {
 const run = (emissions: Array<Emission>, rest: Array<Candle> | Error = []) =>
   checkCandles(fakeClient(emissions), driver(rest), {
     timeoutMs: TIMEOUT,
+    behindMs: BEHIND,
     now: () => NOW,
   })
 
@@ -117,6 +120,19 @@ describe('live candle check', () => {
     expect(result.forming.info).toContain('never delivered')
   })
 
+  it('gives a stream a moment to catch up with the venue', async () => {
+    // Kalshi's shape: it is asked every few seconds, and the trade the check
+    // read about reaches the chart with the next answer.
+    const result = await run(
+      [
+        snapshot(1, [bar(OPEN - MINUTE)]),
+        update(TIMEOUT + BEHIND / 3, [bar(OPEN)]),
+      ],
+      [bar(OPEN - MINUTE), bar(OPEN)],
+    )
+    expect(result.forming).toMatchObject({ ok: true, idle: true })
+  })
+
   it('fails a close-only stream on a venue that is trading', async () => {
     // Every update is the bar that already ended; the venue's REST shows the
     // open bar moving.
@@ -160,6 +176,23 @@ describe('live candle check', () => {
     )
     expect(result.forming.ok).toBe(false)
     expect(result.forming.info).toContain('HTTP 503')
+  })
+
+  it('does not blame a venue whose turns strangers have taken', async () => {
+    const busy = new ProviderThrottledError('Kalshi', 429, 1)
+    const check = (more: Partial<LiveDriver>) =>
+      checkCandles(
+        fakeClient([]),
+        { ...driver(busy), ...more },
+        { timeoutMs: 1, patienceMs: 1 },
+      )
+    const shared = await check({ sharesItsTurns: true })
+    expect(shared.snapshot).toMatchObject({ ok: true, idle: true })
+    expect(shared.forming).toMatchObject({ ok: true, idle: true })
+    // Anywhere else it means that we ask too often.
+    const own = await check({})
+    expect(own.snapshot.ok).toBe(false)
+    expect(own.forming.ok).toBe(false)
   })
 
   it('still fails a stream that never sends a snapshot', async () => {

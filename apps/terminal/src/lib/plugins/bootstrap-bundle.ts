@@ -105,13 +105,12 @@ import {
   alpacaMarketConnectorManifest,
   createAlpacaMarketConnectorPlugin,
 } from '@pairlens/plugins/alpaca-market-connector'
-// Prediction venues ride their own runtime (prediction-connector), not the
-// ccxt spot bridge — same `-market-connector` id suffix, so the credential
-// binding and the marketId fallback regex keep working.
+// People bet here on what will happen. Same `-market-connector` id suffix, so the
+// credential binding and the marketId fallback regex keep working.
 import {
   createKalshiMarketConnectorPlugin,
   kalshiMarketConnectorManifest,
-} from '@pairlens/plugins/prediction-connector/kalshi'
+} from '@pairlens/plugins/exchange-connector/kalshi'
 import {
   createPolymarketMarketConnectorPlugin,
   polymarketMarketConnectorManifest,
