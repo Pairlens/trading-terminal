@@ -1781,11 +1781,15 @@
       "1M": "1 miesiąc"
     },
     "value": {
-      "label": "Cena lub kapitalizacja",
+      "label": "Oś pokazuje",
       "price": "Cena",
       "marketCap": "Kapitalizacja",
       "short": "Kap.",
-      "hint": "Cena razy dzisiejsza podaż. Dalej wstecz to szacunek, bo podaż mogła się od tego czasu zmienić."
+      "hint": "Cena razy dzisiejsza podaż. Dalej wstecz to szacunek, bo podaż mogła się od tego czasu zmienić.",
+      "log": "Log",
+      "scale": "Skala",
+      "percentHint": "O ile zmieniła się cena od pierwszej świecy na ekranie.",
+      "logHint": "Każde podwojenie ma tę samą wysokość: z 10 na 20 tak samo jak z 50 000 na 100 000."
     },
     "chartTypes": {
       "candles": "Świece",

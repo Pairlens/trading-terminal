@@ -5,7 +5,7 @@ group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 15 min read
 ---
 
@@ -267,7 +267,8 @@ the risk-reward visible instead of described.
 `scroll_to_latest`, `take_screenshot`, `add_compare_symbol`,
 `remove_compare_symbol`, `start_replay`, `exit_replay`. `take_screenshot`
 puts the captured chart in the conversation, which is how "mark the levels
-and show me" ends with a picture rather than a sentence.
+and show me" ends with a picture rather than a sentence. `set_price_scale` is the
+one to ask for when a chart shows percentages and you want prices, or a log scale.
 
 **Read-back (3).** `get_chart_state`, `get_chart_indicators`,
 `get_chart_drawings`. These are what let it answer questions about what is

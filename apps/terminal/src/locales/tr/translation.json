@@ -1759,11 +1759,15 @@
       "1M": "1 ay"
     },
     "value": {
-      "label": "Fiyat veya piyasa değeri",
+      "label": "Eksende gösterilen",
       "price": "Fiyat",
       "marketCap": "Piyasa değeri",
       "short": "P. değeri",
-      "hint": "Fiyat çarpı bugünkü arz. Geriye gittikçe bu bir tahmindir, çünkü arz o zamandan beri değişmiş olabilir."
+      "hint": "Fiyat çarpı bugünkü arz. Geriye gittikçe bu bir tahmindir, çünkü arz o zamandan beri değişmiş olabilir.",
+      "log": "Log",
+      "scale": "Ölçek",
+      "percentHint": "Ekrandaki ilk mumdan bu yana fiyatın ne kadar değiştiği.",
+      "logHint": "Her ikiye katlanma aynı yükseklikte görünür: 10'dan 20'ye de, 50.000'den 100.000'e de."
     },
     "chartTypes": {
       "candles": "Mum Grafik",

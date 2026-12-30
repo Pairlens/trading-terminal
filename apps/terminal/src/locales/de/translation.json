@@ -1759,11 +1759,15 @@
       "1M": "1 Monat"
     },
     "value": {
-      "label": "Preis oder Marktkapitalisierung",
+      "label": "Die Achse zeigt",
       "price": "Preis",
       "marketCap": "Marktkapitalisierung",
       "short": "Marktkap.",
-      "hint": "Preis mal heutige Umlaufmenge. Weiter zurück ist es eine Schätzung, weil sich die Menge seitdem geändert haben kann."
+      "hint": "Preis mal heutige Umlaufmenge. Weiter zurück ist es eine Schätzung, weil sich die Menge seitdem geändert haben kann.",
+      "log": "Log",
+      "scale": "Skala",
+      "percentHint": "Wie weit sich der Preis seit der ersten sichtbaren Kerze bewegt hat.",
+      "logHint": "Jede Verdopplung ist gleich hoch: von 10 auf 20 sieht aus wie von 50.000 auf 100.000."
     },
     "chartTypes": {
       "candles": "Kerzenchart",

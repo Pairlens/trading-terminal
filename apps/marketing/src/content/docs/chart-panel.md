@@ -1,11 +1,11 @@
 ---
 title: The chart
 searchTitle: How to read a candlestick chart
-description: 'How to read a candle, what a timeframe really changes, and everything the Pairlens chart panel does: 16 chart types, price or market cap, log and percentage scales, bar replay, symbol comparison, screenshots and CSV export.'
+description: 'How to read a candle, what a timeframe really changes, and everything the Pairlens chart panel does: 16 chart types, an axis in prices, market cap or percent, a log scale, bar replay, symbol comparison, screenshots and CSV export.'
 group: traders
 order: 1
 eyebrow: For traders
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 11 min read
 ---
 
@@ -122,10 +122,36 @@ On a phone there is no pointer, so you touch and hold the chart and a crosshair
 appears under your finger. See
 [the mobile terminal](/docs/mobile-terminal#the-chart).
 
+### What the price axis shows
+
+The numbers at the side of a chart can answer different questions. The buttons in
+the toolbar say which one they answer now, and the one that is lit is the one on the
+axis:
+
+| Button         | What the axis says                                       |
+| -------------- | -------------------------------------------------------- |
+| **Price**      | What one coin, share or contract costs                   |
+| **Market cap** | What all of them are worth together                      |
+| **%**          | How far the price moved since the first candle on screen |
+
+The arrow beside them opens the rest: **Indexed to 100**, where the first candle on
+screen counts as 100 (the arrow then says **100**), and **Invert scale**. Each line
+of that menu shows what the axis would say at the last price, so you see an answer
+before you pick it. A right click on the axis opens the same menu.
+
+On a narrow chart there is one button. It is named after what the axis shows, so
+**Price** can read **MCap** or **%**, and it opens the menu.
+
+**Percentages move with you.** They are counted from the first candle on screen, so
+the numbers change when you scroll or zoom. **Price** brings the prices back.
+
+**Invert scale** flips the axis upside down. Traders use it to check whether a
+setup still looks convincing from the other side of the trade, which is a
+surprisingly effective way to catch your own bias.
+
 ### Price or market cap
 
-**Market cap** in the toolbar puts the size of the coin on the axis instead of its
-price. On a narrow chart it is one button, **MCap**, that you press on and off.
+**Market cap** puts the size of the coin on the axis instead of its price.
 
 A price only means something next to a supply. PEPE at 0.00000374 says nothing.
 PEPE at $1.55B says how it stands beside every other coin. **A memecoin opens
@@ -146,26 +172,19 @@ perps, tokens on a chain, and US stocks with one kind of share. Alphabet, Meta a
 Berkshire have several, so they stay in price. So do prediction markets and NFTs,
 and pairs quoted in another coin, like ETH-BTC.
 
-### Price scale
+### Log scale
 
-Four modes, and the second one matters more than people expect:
+**Log** is a button of its own, because it is a different question: not what the axis
+says, but how it is spaced. It works on prices and on market caps.
 
-| Mode               | What it shows                                    |
-| ------------------ | ------------------------------------------------ |
-| **Linear**         | Absolute price, evenly spaced                    |
-| **Logarithmic**    | Equal percentage moves take equal vertical space |
-| **Percentage**     | Everything relative to the first visible bar     |
-| **Indexed to 100** | The first visible bar counts as 100              |
+**Use it on anything with a long history.** On an even scale, a move from $1 to $2
+(a doubling) looks like a tiny wiggle next to a move from $60,000 to $61,000 (under
+2%). A log scale fixes that: the same percentage move is the same distance anywhere
+on the chart, so a trendline drawn across years actually means something.
 
-**Use logarithmic on anything with a long history.** On a linear scale, a move
-from $1 to $2 (a doubling) looks like a tiny wiggle next to a move from $60,000
-to $61,000 (under 2%). Log scale fixes that: the same percentage move is the
-same distance anywhere on the chart, so a trendline drawn across years actually
-means something.
-
-**Invert scale** flips the axis upside down. Traders use it to check whether a
-setup still looks convincing from the other side of the trade, which is a
-surprisingly effective way to catch your own bias.
+Percentages are evenly spaced, so **Log** goes out while **%** is on. It is not
+forgotten: press **Price** or **Market cap** and the log scale is there again.
+Pressing **Log** over percentages brings the prices back with it.
 
 Indicators on the price and your drawings follow the scale you pick, and so do
 overlays you write yourself in [Python](/docs/custom-python-indicators).
@@ -288,6 +307,10 @@ similar range. The axis belongs to all of them, so there is no market cap here.
 something on a completely different order of magnitude. The axis belongs to the
 pair the chart is about.
 
+The buttons above the chart know about it. While the lines are in percent **%** is
+lit, and pressing **Price** goes to Separate, or to Price when that is what you used
+last.
+
 A prediction contract starts on Separate, because a contract priced at 47¢ next
 to Bitcoin at 64,000 would otherwise be a flat line along the bottom.
 
@@ -304,16 +327,22 @@ The fast path to what you do most:
 - Fit content, scroll to latest
 - Delete drawing, when you right-clicked one
 
+On the prices at the side it is another menu:
+[what the axis shows](#what-the-price-axis-shows).
+
 ## What is remembered
 
-Chart state is saved per pair: chart type, timeframe, scale, indicators and
-their settings, and your drawings. Reopen a pair next week and it looks the way
+Chart state is saved per pair: chart type, timeframe, indicators and their
+settings, and your drawings. Reopen a pair next week and it looks the way
 you left it. Local by default, synced across devices when you are signed in.
 
 Three things are saved per market type instead of per pair: chart type, compare
 mode, and price or market cap. So candles on Bitcoin and a step line on an
 election contract hold at the same time, and choosing Line on a stock does not
 turn your crypto charts into lines.
+
+Percentages and the log scale hold for all your charts. Several charts on one board
+each keep their own.
 
 ## Multiple charts
 

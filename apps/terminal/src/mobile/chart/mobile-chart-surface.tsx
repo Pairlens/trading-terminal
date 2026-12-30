@@ -24,12 +24,16 @@ import {
 } from '../lib/chart-switch'
 import { useMobileFocus } from '../mobile-focus-context'
 import {
+  ChartAxisChip,
+  ChartAxisPanel,
+  useUnusualAxis,
+} from './chart-axis-chip'
+import {
   ChartCredentialsRequired,
   ChartUnavailable,
   DesktopVenueWall,
 } from './chart-notices'
 import { MobileChart } from './mobile-chart'
-import { ChartValueChip } from './chart-value-chip'
 import { TimeframeRow } from './timeframe-popover'
 import { useChartStrip } from './use-chart-strip'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
@@ -197,7 +201,9 @@ const Surface = memo(function Surface({
   venueBound: boolean
   venueChanged: boolean
 }) {
-  const { capScale, chartRef, chartTimeframe } = useChartConfig()
+  const { chartRef, chartTimeframe } = useChartConfig()
+  const [axisOpen, setAxisOpen] = useState(false)
+  const unusualAxis = useUnusualAxis()
   const plotRef = useRef<HTMLDivElement | null>(null)
   const { shift, strip: visible } = useChartStrip({
     on: strip,
@@ -248,22 +254,39 @@ const Surface = memo(function Surface({
           </Suspense>
         </div>
       ) : nothing ? null : (
-        <TimeframeRow
-          chip={
-            tab === 'trade' ||
-            toolSheet === 'tools' ||
-            toolSheet === 'indicators'
-          }
-          small={small}
-        >
-          {predictionView ? (
-            <Suspense fallback={null}>
-              <PredictionViewChip onChange={onPredictionView} view="candles" />
-            </Suspense>
-          ) : capScale ? (
-            <ChartValueChip />
+        <>
+          <TimeframeRow
+            chip={
+              tab === 'trade' ||
+              toolSheet === 'tools' ||
+              toolSheet === 'indicators'
+            }
+            small={small}
+          >
+            {predictionView ? (
+              <Suspense fallback={null}>
+                <PredictionViewChip
+                  onChange={onPredictionView}
+                  view="candles"
+                />
+              </Suspense>
+            ) : null}
+            {/* The row of a prediction is full already. What it cannot do
+                without is the way back from percentages. */}
+            {predictionView && !unusualAxis ? null : (
+              <ChartAxisChip
+                onPress={() => setAxisOpen(!axisOpen)}
+                open={axisOpen}
+              />
+            )}
+          </TimeframeRow>
+          {axisOpen && !small ? (
+            <ChartAxisPanel
+              isPrediction={isPrediction}
+              onClose={() => setAxisOpen(false)}
+            />
           ) : null}
-        </TimeframeRow>
+        </>
       )}
 
       <div

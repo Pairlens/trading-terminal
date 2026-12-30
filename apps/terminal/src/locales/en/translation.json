@@ -1696,12 +1696,12 @@
       "chartTypesAll": "All chart types",
       "crosshairMode": "Crosshair Mode",
       "crosshair": "Crosshair",
-      "priceScale": "Price Scale",
+      "priceScale": "Price scale",
       "indicators": "Indicators",
       "addIndicator": "Add Indicator",
       "bidAsk": "Bid/Ask",
       "bidAskTooltip": "Show bid and ask lines",
-      "invertScale": "Invert Scale",
+      "invertScale": "Invert scale",
       "screenshot": "Screenshot",
       "copyImage": "Copy Image",
       "downloadImage": "Download Image",
@@ -1759,11 +1759,15 @@
       "1M": "1 month"
     },
     "value": {
-      "label": "Price or market cap",
+      "label": "The axis shows",
       "price": "Price",
       "marketCap": "Market cap",
       "short": "MCap",
-      "hint": "Price times today's supply. Further back it is an estimate, because the supply may have changed since."
+      "hint": "Price times today's supply. Further back it is an estimate, because the supply may have changed since.",
+      "log": "Log",
+      "scale": "Scale",
+      "percentHint": "How far the price has moved since the first candle on screen.",
+      "logHint": "Every doubling takes the same height: 10 to 20 looks like 50,000 to 100,000."
     },
     "chartTypes": {
       "candles": "Candlestick",

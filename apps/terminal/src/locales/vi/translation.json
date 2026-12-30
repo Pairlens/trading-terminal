@@ -1759,11 +1759,15 @@
       "1M": "1 tháng"
     },
     "value": {
-      "label": "Giá hoặc vốn hóa",
+      "label": "Trục hiển thị",
       "price": "Giá",
       "marketCap": "Vốn hóa",
       "short": "Vốn hóa",
-      "hint": "Giá nhân với nguồn cung hôm nay. Càng về trước thì chỉ là ước tính, vì nguồn cung có thể đã thay đổi từ đó đến nay."
+      "hint": "Giá nhân với nguồn cung hôm nay. Càng về trước thì chỉ là ước tính, vì nguồn cung có thể đã thay đổi từ đó đến nay.",
+      "log": "Log",
+      "scale": "Thang",
+      "percentHint": "Giá đã thay đổi bao nhiêu kể từ nến đầu tiên trên màn hình.",
+      "logHint": "Mỗi lần giá tăng gấp đôi đều cao như nhau: từ 10 lên 20 cũng như từ 50.000 lên 100.000."
     },
     "chartTypes": {
       "candles": "Nến",

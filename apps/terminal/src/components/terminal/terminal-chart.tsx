@@ -24,6 +24,7 @@ import type {
   PriceScaleMode,
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
+import type { ChartContextMenuState } from '@/hooks/use-chart-terminal-state'
 import type { ChartText } from '@/lib/market-cap/chart-text'
 import { useDrawingMarks } from '@/components/terminal/drawings/use-line-bell'
 import { PageMark } from '@/components/web-panel/page-mark'
@@ -36,6 +37,11 @@ import { useChartQuickMeasure } from '@/hooks/use-chart-quick-measure'
 import { usePairDisplayLabel } from '@/hooks/use-prediction-pair'
 
 const noop = () => undefined
+/**
+ * The engine's own default, written down because a right click has to know
+ * whether it was on the prices.
+ */
+const PRICE_AXIS_WIDTH = 74
 const NO_BARS: ChartSeriesInput['bars'] = []
 
 type TerminalChartProps = {
@@ -60,9 +66,7 @@ type TerminalChartProps = {
    * pair, and this component is memoized precisely so it subscribes to nothing.
    */
   text: ChartText
-  onContextMenu: (
-    payload: ChartContextMenuPayload & { clientX: number; clientY: number },
-  ) => void
+  onContextMenu: (state: ChartContextMenuState) => void
   /** The indicator whose settings are open, hanging from its name. */
   setupId: string | null
   onSetup: (id: string | null) => void
@@ -111,7 +115,11 @@ export const TerminalChart = memo(function TerminalChart({
     () => ({
       ...board,
       ...(comparing ? COMPARED_PALETTE : {}),
-      layout: { ...board.layout, indicatorTitles: false },
+      layout: {
+        ...board.layout,
+        indicatorTitles: false,
+        priceAxisWidth: PRICE_AXIS_WIDTH,
+      },
     }),
     [board, comparing],
   )
@@ -208,7 +216,11 @@ export const TerminalChart = memo(function TerminalChart({
     (
       payload: ChartContextMenuPayload & { clientX: number; clientY: number },
     ) => {
-      onContextMenu(payload)
+      const width = containerRef.current?.clientWidth ?? Infinity
+      onContextMenu({
+        ...payload,
+        onAxis: payload.x >= width - PRICE_AXIS_WIDTH,
+      })
     },
     [onContextMenu],
   )

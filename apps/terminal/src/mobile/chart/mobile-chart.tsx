@@ -85,6 +85,7 @@ export const MobileChart = memo(function MobileChart({
     activeTool,
     drawingToolMode,
     drawingStyleDefaults,
+    axisReading,
   } = useChartConfig()
   const {
     handleActiveToolChange,
@@ -102,6 +103,7 @@ export const MobileChart = memo(function MobileChart({
   const { focusedPair, focusedVenue } = useMobileFocus()
   const formatPrice = useChartText(isPrediction).value
   const comparing = chartSeries.length > 1
+  const inPercent = comparing || axisReading === 'percent'
   const { t, i18n } = useTranslation()
   const drawingMarks = useDrawingMarks()
 
@@ -126,8 +128,8 @@ export const MobileChart = memo(function MobileChart({
       if (bar.high > top) top = bar.high
     const room = axisRoom(formatPrice(top))
     // A cheap pair's price is shorter than how far it can have moved.
-    return Math.max(room, axisRoom(comparing ? '+100.00%' : ''))
-  }, [chartSeries, comparing, formatPrice])
+    return Math.max(room, axisRoom(inPercent ? '+100.00%' : ''))
+  }, [chartSeries, inPercent, formatPrice])
 
   // `timeAxisHeight` is the engine's own default, pinned rather than inherited:
   // the limit-line overlay subtracts it to find the bottom of the plot box, and

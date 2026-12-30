@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 15 min read
 ---
 
@@ -245,9 +245,10 @@ the swap ticket at the right edge with your positions under it. Every pane on
 the board is sized to what it holds, so the dossier draws its rows and hands
 the rest of its column to the pool rather than to empty space.
 
-**The chart opens in market cap**, like the rows you came from. **MCap** above it
-switches to price and back. It is the price times today's supply, so on a coin that
-burned or minted a lot since, the older part is an estimate. More in
+**The chart opens in market cap**, like the rows you came from. **Price** above it
+switches to the price of one coin, and on a narrow chart you find it under **MCap**.
+A market cap is the price times today's supply, so on a coin that burned or minted a
+lot since, the older part is an estimate. More in
 [the chart](/docs/chart-panel#price-or-market-cap).
 
 **Token stats** is the dossier. It leads with the four moves (5 minutes, 1 hour,

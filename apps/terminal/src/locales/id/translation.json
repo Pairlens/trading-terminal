@@ -1759,11 +1759,15 @@
       "1M": "1 bulan"
     },
     "value": {
-      "label": "Harga atau kapitalisasi pasar",
+      "label": "Sumbu menampilkan",
       "price": "Harga",
       "marketCap": "Kapitalisasi pasar",
       "short": "Kap.",
-      "hint": "Harga dikali suplai hari ini. Untuk masa yang lebih lama ini perkiraan, karena suplainya mungkin sudah berubah sejak itu."
+      "hint": "Harga dikali suplai hari ini. Untuk masa yang lebih lama ini perkiraan, karena suplainya mungkin sudah berubah sejak itu.",
+      "log": "Log",
+      "scale": "Skala",
+      "percentHint": "Seberapa jauh harga bergerak sejak candle pertama di layar.",
+      "logHint": "Setiap kenaikan dua kali lipat sama tingginya: dari 10 ke 20 sama seperti dari 50.000 ke 100.000."
     },
     "chartTypes": {
       "candles": "Candlestick",

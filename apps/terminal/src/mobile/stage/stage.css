@@ -231,6 +231,32 @@
     background: var(--foreground);
     color: var(--background);
   }
+  /* What the axis shows hangs from the end of the row, and each answer has
+     what it would say under it. */
+  .pl-axis-panel {
+    transform-origin: 90% 0;
+  }
+  .pl-axis-panel section > div {
+    grid-template-columns: none;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+  .pl-axis-panel section button {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: clamp(14px, 4vw, 17px);
+    line-height: 1.1;
+  }
+  .pl-axis-panel small {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+    opacity: 0.7;
+  }
 
   /* ── The chart ──────────────────────────────────────────────────── */
   .pl-chart-zone {

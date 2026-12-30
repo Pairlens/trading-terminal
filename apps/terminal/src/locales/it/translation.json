@@ -1759,11 +1759,15 @@
       "1M": "1 mese"
     },
     "value": {
-      "label": "Prezzo o capitalizzazione",
+      "label": "L'asse mostra",
       "price": "Prezzo",
       "marketCap": "Capitalizzazione",
       "short": "Cap.",
-      "hint": "Il prezzo per l'offerta di oggi. Più indietro è una stima, perché da allora l'offerta può essere cambiata."
+      "hint": "Il prezzo per l'offerta di oggi. Più indietro è una stima, perché da allora l'offerta può essere cambiata.",
+      "log": "Log",
+      "scale": "Scala",
+      "percentHint": "Di quanto si è mosso il prezzo dalla prima candela sullo schermo.",
+      "logHint": "Ogni raddoppio ha la stessa altezza: da 10 a 20 come da 50.000 a 100.000."
     },
     "chartTypes": {
       "candles": "Candele",

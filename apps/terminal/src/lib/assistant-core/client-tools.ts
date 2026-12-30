@@ -295,7 +295,7 @@ export function executeClientTool(
       return
     }
     if (toolName === 'set_price_scale') {
-      actions?.setPriceScaleMode(p.mode as never)
+      actions?.applyPriceScale(p.mode as never)
       return
     }
 
