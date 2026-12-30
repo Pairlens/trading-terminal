@@ -53,6 +53,7 @@ const out = (more: Partial<OrderOut> = {}): OrderOut => ({
   trigger: null,
   otherTrigger: null,
   exits: [],
+  leverage: null,
   ...more,
 })
 
@@ -246,6 +247,78 @@ describe('an order that goes on under another number', () => {
     at.takeOrders([waits({ ownId: 'other' })])
     at.sending(out())
     at.takeOrders([became({ ownId: 'own-1' })])
+    expect(heard.map(({ id }) => id)).toEqual(['1', '9'])
+  })
+})
+
+describe('what an order cost, where no message says it', () => {
+  const free = (id: string, more: Partial<Fill> = {}) =>
+    fill(id, { fee: null, ...more })
+  const asks = (...answers: Array<Array<Fill>>) => {
+    const asked: Array<string> = []
+    const all = start(
+      {},
+      {
+        fills: undefined,
+        fillsOf: async (_, id) => {
+          asked.push(id)
+          return (answers.length > 1 ? answers.shift() : answers[0]) ?? []
+        },
+      },
+    )
+    return { ...all, of: asked }
+  }
+
+  it('is asked for when it is over, and told once more', async () => {
+    const {
+      keeper: at,
+      heard,
+      of,
+    } = asks([fill('x', { size: '1' }), fill('y', { size: '1', price: '11' })])
+    at.takeOrders([news({ state: 'open' })])
+    at.takeOrders(
+      [news({ state: 'filled', filled: '2' })],
+      [free('a'), free('b', { price: '11' })],
+    )
+    expect(heard.at(-1)).toMatchObject({ averagePrice: '10.5', fee: null })
+    await until(() => heard.length > 2, 4_000)
+    expect(of).toEqual(['1'])
+    // The same trades under other numbers, and still counted once.
+    expect(heard).toHaveLength(3)
+    expect(heard[2]).toMatchObject({
+      filled: '2',
+      averagePrice: '10.5',
+      fee: { amount: '0.02', currency: 'USD' },
+    })
+  })
+
+  it('is not asked for an order that bought nothing', async () => {
+    const { keeper: at, of } = asks([])
+    at.takeOrders([news({ state: 'cancelled' })])
+    await wait(1_600)
+    expect(of).toEqual([])
+  })
+})
+
+describe('an order that comes back under the same id of ours', () => {
+  const stop = { kind: 'stop', price: '9' } as const
+
+  it('is what became of the one that waited', () => {
+    const { keeper: at, heard } = start({}, { fills: undefined })
+    at.takeOrders([news({ ownId: 'own-1', trigger: stop })])
+    at.takeOrders([
+      news({ id: '9', ownId: 'own-1', state: 'filled', filled: '2' }),
+    ])
+    expect(heard).toHaveLength(2)
+    expect(heard[1]).toMatchObject({ id: '1', trigger: stop, state: 'filled' })
+  })
+
+  it('is another one when the first is over', () => {
+    const { keeper: at, heard } = start({}, { fills: undefined })
+    at.takeOrders([
+      news({ ownId: 'own-1', trigger: stop, state: 'cancelled' }),
+      news({ id: '9', ownId: 'own-1' }),
+    ])
     expect(heard.map(({ id }) => id)).toEqual(['1', '9'])
   })
 })

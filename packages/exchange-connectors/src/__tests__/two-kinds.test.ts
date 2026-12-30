@@ -1,0 +1,181 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: MIT
+/** One key, two kinds of account, and only the exchange knows which. */
+import { afterEach, describe, expect, it } from 'bun:test'
+import { createExchange } from '../core/exchange'
+import {
+  FakeNet,
+  market,
+  plainSocket,
+  pretend,
+  pretendAccount,
+  until,
+} from './pretend'
+import type { Exchange } from '../core/exchange'
+import type { StreamState } from '../core/watch'
+import type { AccountFile } from '../format'
+import type { Order } from '../types'
+
+let open: Exchange | null = null
+afterEach(() => open?.close())
+
+const A = market('A')
+const order = (mode: Order['mode'] = 'live'): Order => ({
+  id: '1',
+  mode,
+  market: A,
+  side: 'buy',
+  type: 'limit',
+  size: { coins: '1' },
+  price: '10',
+})
+
+const money = (to: string) => () => ({
+  asks: [{ to, read: (all: any) => all }],
+  read: ([all]: Array<any>) => all,
+})
+
+function start(
+  more: Partial<AccountFile> = {},
+  { paper = false, other = {} as Partial<AccountFile> } = {},
+) {
+  const net = new FakeNet().answer('/markets', [A])
+  const exchange = createExchange(
+    pretend({
+      ...(paper ? { rest: () => 'https://pretend.test' } : {}),
+      sockets: { public: plainSocket },
+      account: pretendAccount({
+        balances: money('/first'),
+        otherKind: {
+          is: ({ region }) =>
+            region === 'ES'
+              ? null
+              : { to: '/kind', signed: true, read: ({ is }: any) => is },
+          file: pretendAccount({
+            balances: money('/second'),
+            place: () => ({
+              to: '/other-place',
+              method: 'POST',
+              signed: true,
+              read: ({ id }: any) => ({ id }),
+            }),
+            ...other,
+          }),
+        },
+        ...more,
+      }),
+    }),
+    { network: net.network, paper },
+  )
+  open = exchange
+  net
+    .answer('/first', [{ currency: 'USD', total: '1', available: '1' }])
+    .answer('/second', [{ currency: 'USD', total: '2', available: '2' }])
+  const connect = (region?: string) =>
+    exchange.connect({ key: { word: 'secret' }, region })
+  const asked = (part: string) =>
+    net.asked.filter((url) => url.endsWith(part)).length
+  return { net, connect, asked }
+}
+
+describe('an account of one of two kinds', () => {
+  it('asks once which one it is, signed, and then goes by that', async () => {
+    const { net, connect, asked } = start()
+    net.answer('/kind', { is: true }).answer('/other-place', { id: '5' })
+    const account = connect()
+    const [held, placed] = await Promise.all([
+      account.balances(),
+      account.placeOrder(order()),
+    ])
+    expect(held[0].total).toBe('2')
+    expect(placed).toMatchObject({ state: 'accepted', id: '5' })
+    expect(asked('/kind')).toBe(1)
+    const kind = net.sent.find(({ url }) => url.endsWith('/kind'))
+    expect(kind?.headers.Signed).toStartWith('secret')
+  })
+
+  it('is the first one when the exchange says so', async () => {
+    const { net, connect } = start()
+    net.answer('/kind', { is: false })
+    expect((await connect().balances())[0].total).toBe('1')
+  })
+
+  it('is not asked where there is only one kind', async () => {
+    const { connect, asked } = start()
+    expect((await connect('ES').balances())[0].total).toBe('1')
+    expect(asked('/kind')).toBe(0)
+  })
+
+  it('sends no order while nobody can say, and asks again for the next', async () => {
+    const { net, connect, asked } = start()
+    net.answer('/other-place', { id: '5' })
+    const account = connect()
+    expect(await account.placeOrder(order())).toMatchObject({
+      state: 'refused',
+    })
+    expect(net.asked.some((url) => url.includes('place'))).toBe(false)
+    net.answer('/kind', { is: true })
+    expect(await account.placeOrder(order())).toMatchObject({
+      state: 'accepted',
+    })
+    expect(asked('/other-place')).toBe(1)
+  })
+
+  it('listens on the one it turned out to be', async () => {
+    const { net, connect } = start()
+    net.answer('/kind', { is: true })
+    const states: Array<StreamState['is']> = []
+    const heard: Array<string> = []
+    const stop = connect().watchBalances(
+      ([{ total }]) => heard.push(total),
+      ({ is }) => states.push(is),
+    )
+    await until(() => heard.length > 0)
+    expect(heard[0]).toBe('2')
+    expect(states[0]).toBe('starting')
+    stop()
+  })
+
+  it('answers nothing after it was closed', async () => {
+    const { net, connect } = start()
+    net.answer('/kind', { is: true })
+    const account = connect()
+    account.close()
+    await expect(account.balances()).rejects.toThrow('closed')
+    expect(await account.placeOrder(order())).toMatchObject({
+      state: 'refused',
+    })
+  })
+})
+
+describe('an exchange that only looks orders over', () => {
+  const tryOut: AccountFile['tryOut'] = () => ({
+    to: '/try',
+    method: 'POST',
+    signed: true,
+    read: () => {},
+  })
+
+  it('says why not where it does not do that for one of them', async () => {
+    const { net, connect } = start(
+      { tryOut },
+      { paper: true, other: { tryOut: 'Not for this kind' } },
+    )
+    net.answer('/kind', { is: true }).answer('/try', {})
+    const answer = await connect().placeOrder(order('paper'))
+    expect(answer).toMatchObject({
+      state: 'refused',
+      error: { message: 'Not for this kind' },
+    })
+    expect(net.asked.some((url) => /place|try/.test(url))).toBe(false)
+  })
+
+  it('never places one for real because the other kind cannot be tried', async () => {
+    const { net, connect } = start({ tryOut }, { paper: true })
+    net.answer('/kind', { is: true }).answer('/other-place', { id: '5' })
+    expect(await connect().placeOrder(order('paper'))).toMatchObject({
+      state: 'refused',
+    })
+    expect(net.asked.some((url) => url.includes('place'))).toBe(false)
+  })
+})

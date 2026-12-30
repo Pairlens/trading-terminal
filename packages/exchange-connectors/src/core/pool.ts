@@ -512,10 +512,22 @@ const unsent = (error: ExchangeError): ExchangeError =>
     unsent: true,
   })
 
+const utf8 = new TextDecoder()
+
+/** { and }, or [ and ]. */
+const isJson = (first: number, last: number): boolean =>
+  (first === 123 && last === 125) || (first === 91 && last === 93)
+
 function parse(data: SocketMessage): unknown {
-  if (typeof data !== 'string') return new Uint8Array(data)
+  if (typeof data !== 'string') {
+    const bytes = new Uint8Array(data)
+    // Some send plain JSON that way (KuCoin). Anything else is packed.
+    return isJson(bytes[0], bytes[bytes.length - 1])
+      ? readJson(utf8.decode(bytes))
+      : bytes
+  }
   const first = data.charCodeAt(0)
-  // { and [. Anything else is a word, like 'pong'.
+  // Anything else is a word, like 'pong'.
   if (first !== 123 && first !== 91) return data
   return readJson(data)
 }

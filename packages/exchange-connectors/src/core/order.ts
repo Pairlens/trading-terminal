@@ -40,6 +40,7 @@ const KNOWN = new Set([
   'trigger',
   'otherTrigger',
   'exits',
+  'leverage',
 ])
 
 export class UnclearOrder extends Error {}
@@ -153,6 +154,7 @@ export function readOrder(
     trigger: null,
     otherTrigger: null,
     exits: [],
+    leverage: null,
   }
   const shape = { ...out, hasTrigger: trigger !== undefined }
   if (out.isMoney && !file.takesMoney?.(shape)) {
@@ -160,6 +162,9 @@ export function readOrder(
   }
   if (reduceOnly && market.kind === 'spot') {
     no('Only a position can be made smaller, and spot has none')
+  }
+  if (order.leverage !== undefined && market.kind === 'spot') {
+    no('Only a position has leverage, and spot has none')
   }
 
   if (type === 'limit') {

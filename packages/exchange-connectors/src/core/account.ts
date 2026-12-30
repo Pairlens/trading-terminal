@@ -88,11 +88,6 @@ export type Account = {
   /** A sentence when this key cannot trade, null when it can. */
   check: () => Promise<string | null>
 
-  /**
-   * Why this order would not even leave, or null when it would. For whoever
-   * has something to set first, such as leverage. The exchange may still say no.
-   */
-  objection: (order: Order) => Promise<ExchangeError | null>
   /** Never throws. Every way it can end is an answer. */
   placeOrder: (order: Order) => Promise<OrderAnswer>
   cancelOrder: (market: MarketLike, id: string) => Promise<CancelAnswer>
@@ -166,6 +161,8 @@ const MONEY_EVERY_MS = 30_000
 const LIST_EVERY_MS = 60_000
 
 type Fills = NonNullable<AccountFile['fills']>
+type FillsOf = NonNullable<AccountFile['fillsOf']>
+type Places<T> = Array<Ask<T> | Say<T> | Look<T>>
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -277,9 +274,7 @@ export function createAccount(deps: AccountDeps): Account {
     isExchangeError(error) && error.kind === 'gone'
 
   /** Asks one place after the other, until one knows what this is about. */
-  const askPlaces = async <T>(
-    places: Array<Ask<T> | Say<T> | Look<T>>,
-  ): Promise<T> => {
+  const askPlaces = async <T>(places: Places<T>): Promise<T> => {
     let gone: unknown = null
     for (const place of places) {
       try {
@@ -293,20 +288,29 @@ export function createAccount(deps: AccountDeps): Account {
     throw gone ?? trouble('gone', `${name} has no such order`)
   }
 
-  const findOrder = async (
-    market: Market,
-    which: { id: string } | { ownId: string },
+  const orNothing = async (
+    places: Places<OrderNews | null>,
   ): Promise<OrderNews | null> => {
-    let found: OrderNews | null
     try {
-      found = await askPlaces(file.order(market, which, key))
+      return await askPlaces(places)
     } catch (error) {
       if (isGone(error)) return null
       throw error
     }
-    if (!found?.nowId || found.state !== undefined) return found
+  }
+
+  const findOrder = async (
+    market: Market,
+    which: { id: string } | { ownId: string },
+  ): Promise<OrderNews | null> => {
+    const found = await orNothing(file.order(market, which, key))
+    if (!found || found.state !== undefined) return found
     // Its trigger went off, and it goes on under another number.
-    const now = await findOrder(market, { id: found.nowId })
+    const { nowId } = found
+    if (!nowId && !file.became) return found
+    const now = nowId
+      ? await findOrder(market, { id: nowId })
+      : await orNothing(file.became?.(found, key) ?? [])
     return now
       ? addNews(found, asFirst(now, found.id))
       : { ...found, state: 'cancelled' }
@@ -377,6 +381,12 @@ export function createAccount(deps: AccountDeps): Account {
   const prepare = async (order: Order): Promise<OrderOut> => {
     const out = await read(order)
     const { market } = out
+    // An order that cannot leave has changed nothing until here.
+    if (order.leverage !== undefined) {
+      out.leverage = (await changeLeverage(market, order.leverage)).to
+    } else if (file.leverageOnOrder && market.kind === 'perp') {
+      out.leverage = await leverage(market)
+    }
     if (out.type === 'market' && out.price === null && file.worstPrice) {
       const share = file.worstPrice.market
       out.price = worstFromBook(
@@ -424,7 +434,7 @@ export function createAccount(deps: AccountDeps): Account {
       }
     }
     // Asked, answered, and not there: it never arrived.
-    const isSure = isThere === false && !file.forgets
+    const isSure = isThere === false && file.forgets !== true
     return { state: isSure ? 'refused' : 'unknown', error: lost }
   }
 
@@ -432,6 +442,7 @@ export function createAccount(deps: AccountDeps): Account {
     let question
     let out: OrderOut
     try {
+      if (typeof tryOut === 'string') throw new UnclearOrder(tryOut)
       out = await prepare(order)
       if (tryOut) {
         await ask(tryOut(out, key))
@@ -520,7 +531,12 @@ export function createAccount(deps: AccountDeps): Account {
     return all(file.leverage(market, key))
   }
 
-  const setLeverage: Account['setLeverage'] = async (which, times, more) => {
+  /** What it will be then, and what is left for an order to say. */
+  const changeLeverage = async (
+    which: MarketLike,
+    times: number,
+    more?: { isolated?: boolean },
+  ): Promise<{ to: Leverage; isSet: boolean }> => {
     const market = await deps.find(which)
     if (!file.setLeverage) {
       throw trouble('refused', `${name} takes no leverage`)
@@ -553,11 +569,23 @@ export function createAccount(deps: AccountDeps): Account {
         `Isolated or cross is a setting of the whole account on ${name}, so it is changed there`,
       )
     }
-    if (now?.times === times && now.isolated === to.isolated) return now
+    if (now?.times === times && now.isolated === to.isolated) {
+      return { to, isSet: true }
+    }
     // It is a setting of the real account.
-    if (tryOut) return to
-    for (const step of file.setLeverage(market, to, now)) await ask(step)
-    return to
+    if (tryOut) return { to, isSet: true }
+    const steps = file.setLeverage(market, to, now)
+    for (const step of steps) await ask(step)
+    return { to, isSet: steps.length > 0 }
+  }
+
+  const setLeverage: Account['setLeverage'] = async (...args) => {
+    const { to, isSet } = await changeLeverage(...args)
+    if (isSet) return to
+    throw trouble(
+      'refused',
+      `A position with money of its own gets its leverage from the order that opens it on ${name}, so there is nothing to set before`,
+    )
   }
 
   const feed = createFeed({
@@ -570,12 +598,17 @@ export function createAccount(deps: AccountDeps): Account {
       ? {}
       : { openOrders: () => all(file.openOrders(key)) }),
     ...(file.fills ? { fills: () => ask((file.fills as Fills)(key)) } : {}),
+    ...(file.fillsOf
+      ? {
+          fillsOf: (market: Market, id: string) =>
+            ask((file.fillsOf as FillsOf)(market, id, key)),
+        }
+      : {}),
   })
 
   return {
     mode: deps.mode,
     check,
-    objection: (order) => read(order).then(() => null, asTrouble),
     placeOrder,
     cancelOrder,
     order: async (which, by) => {
@@ -637,11 +670,12 @@ type FeedDeps = AccountDeps & {
   /** Left out where the list comes by itself. */
   openOrders?: () => Promise<Array<OrderNews>>
   fills?: () => Promise<Array<Fill>>
+  fillsOf?: (market: Market, id: string) => Promise<Array<Fill>>
 }
 
 /** Listens to an account for as long as somebody wants to hear about it. */
 function createFeed(deps: FeedDeps) {
-  const { file, topics, fills } = deps
+  const { file, topics, fills, fillsOf } = deps
   const orders = new Set<Hear<AccountOrder>>()
   const money = new Set<Hear<Array<Balance>>>()
   const states = new Set<HearState>()
@@ -674,8 +708,9 @@ function createFeed(deps: FeedDeps) {
       market: (id) => listed.get(id) ?? null,
       order: (market, id) => deps.findOrder(market, { id }),
       ...(fills ? { fills } : {}),
+      ...(fillsOf ? { fillsOf } : {}),
       linksLater: file.linksLater,
-      forgets: file.forgets,
+      forgets: file.forgets !== undefined,
       say: (order) => {
         for (const hear of [...orders]) hear(order)
       },
@@ -742,7 +777,7 @@ function createFeed(deps: FeedDeps) {
               if ('refused' in news) {
                 end()
                 const error = deps.trouble(
-                  'refused',
+                  news.kind ?? 'refused',
                   `${deps.name} will not send what happens to this account`,
                   { said: news.refused },
                 )

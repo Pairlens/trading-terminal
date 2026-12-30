@@ -219,7 +219,7 @@ function listen(
 }
 
 /** Contracts in coins, without the dust that floating point leaves behind. */
-const times = (contracts: number, size: number): number =>
+export const times = (contracts: number, size: number): number =>
   Number((contracts * size).toPrecision(14))
 
 // Candles
@@ -472,6 +472,7 @@ const NO_TICKER: Omit<Ticker, 'last' | 'ts'> = {
 
 /** A whole ticker from what an exchange said, or null while there is no price. */
 export function fullTicker(
+  { dayInCoins }: Pick<ExchangeFile, 'dayInCoins'>,
   said: Partial<Ticker>,
   market: Market | null,
 ): Ticker | null {
@@ -480,7 +481,7 @@ export function fullTicker(
   const units = market?.contractSize ?? 1
   const whole: Ticker = { ...NO_TICKER, ts: Date.now(), ...said, last }
   if (units !== 1) {
-    if (whole.volume24h !== null) {
+    if (whole.volume24h !== null && !dayInCoins) {
       whole.volume24h = times(whole.volume24h, units)
     }
     if (whole.openInterest !== null) {
@@ -493,25 +494,28 @@ export function fullTicker(
 export function tickerSource(deps: Deps, market: Market): Source<Ticker> {
   let said: Partial<Ticker> = {}
   return {
-    now: () => fullTicker(said, market),
+    now: () => fullTicker(deps.file, said, market),
     start(out) {
       const stream = deps.file.watchTicker(market)
       let live = false
-      const add = (news: Partial<Ticker>): void => {
-        said = { ...said, ts: Date.now(), ...news }
-        const ticker = fullTicker(said, market)
+      const tell = (now: Partial<Ticker>): void => {
+        said = now
+        const ticker = fullTicker(deps.file, said, market)
         if (ticker) out.say(ticker)
       }
       const unseed = seed(deps, stream, (news) => {
-        // What the stream has said already is newer.
-        if (!live) add(news)
+        // What the stream has said already is newer, and may be only a part.
+        if (!live) tell({ ...said, ...news })
+        else if (Object.keys(news).some((what) => !(what in said))) {
+          tell({ ...news, ...said })
+        }
       })
       const leave = listen(deps, stream.topics, out, {
         news: (news) => {
           if (!('ticker' in news)) return
           live = true
           out.state({ is: 'live' })
-          add(news.ticker)
+          tell({ ...said, ts: Date.now(), ...news.ticker })
         },
       })
       return () => {
@@ -560,7 +564,7 @@ export function hearPrices(
         if ('refused' in news) done(market.id)
         if (!('ticker' in news)) return
         said = { ...said, ...news.ticker }
-        const ticker = fullTicker(said, market)
+        const ticker = fullTicker(deps.file, said, market)
         if (ticker) found.set(market.id, ticker)
         done(market.id)
       }
