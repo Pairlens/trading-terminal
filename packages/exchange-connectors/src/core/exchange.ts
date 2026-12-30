@@ -11,6 +11,7 @@ import { createAccount } from './account'
 import { askAll, createAsker, inTurn } from './asker'
 import { TopicPool } from './pool'
 import { createTwoKinds } from './two-kinds'
+import { tradedSource } from './traded'
 import {
   Shared,
   bookSource,
@@ -168,6 +169,8 @@ const HOUR_MS = 3_600_000
 /** A market nobody knows makes the list be fetched again, at most this often. */
 const LIST_AGAIN_MS = 60_000
 const DEFAULT_CANDLES = 300
+/** So many pages in a row with nothing in them, and that is where it began. */
+const QUIET_PAGES = 8
 
 export function createExchange(
   file: ExchangeFile,
@@ -223,7 +226,9 @@ export function createExchange(
     const from = listHome()
     const there = listing.get(from)
     if (there) return there
-    const fetching = Promise.all(file.markets(kinds).map((each) => ask(each)))
+    const fetching = Promise.all(
+      file.markets(kinds, !!network.isWebPage).map((each) => ask(each)),
+    )
       .then((parts) => {
         const kept = { list: parts.flat(), at: Date.now(), from }
         lists.set(from, kept)
@@ -314,8 +319,9 @@ export function createExchange(
 
   /**
    * Goes back page by page, oldest first. A page can be short for a market that
-   * was quiet, so only an empty one is the beginning. `more` is how many are
-   * asked for beyond what should do.
+   * was quiet, so only an empty one is the beginning, and where a page is a
+   * stretch of time (`spanMs`) only a few in a row. `more` is how many are asked
+   * for beyond what should do.
    */
   const pagesBack = async <T extends { ts: number }>(
     page: (page: Page) => Ask<Array<T>>,
@@ -323,16 +329,25 @@ export function createExchange(
     limit: number,
     until: number | null,
     more: number,
+    spanMs?: number,
   ): Promise<Array<T>> => {
     let before = until
     let all: Array<T> = []
-    const pages = Math.ceil(limit / perAsk) + more
+    let pages = Math.ceil(limit / perAsk) + more
+    let quiet = 0
     for (let asked = 0; asked < pages && all.length < limit; asked++) {
       const wanted = Math.min(limit - all.length, perAsk)
       const older = (await ask(page({ limit: wanted, before })))
         .filter(({ ts }) => before === null || ts < before)
         .sort((a, b) => a.ts - b.ts)
-      if (older.length === 0) break
+      if (older.length === 0) {
+        if (!spanMs || before === null || quiet === QUIET_PAGES) break
+        quiet++
+        pages++
+        before -= wanted * spanMs
+        continue
+      }
+      quiet = 0
       all = [...older, ...all]
       before = older[0].ts
     }
@@ -353,6 +368,7 @@ export function createExchange(
         limit,
         until,
         more,
+        file.pagesAreTime && SPAN_MS[timeframe],
       ),
       of,
     )
@@ -670,9 +686,12 @@ export function createExchange(
           // another request each time somebody looks at it.
           const past = (limit: number) =>
             candlePages(of, source, limit, null, 0)
+          const bars = file.watchCandles ? candleSource : tradedSource
           return source === timeframe
-            ? candleSource(deps, of, timeframe, past)
-            : foldedSource(deps, of, { timeframe, source }, past)
+            ? bars(deps, of, timeframe, past)
+            : foldedSource({ timeframe, source }, (wanted) =>
+                bars(deps, of, source, past, wanted),
+              )
         },
         hear,
         onState,
