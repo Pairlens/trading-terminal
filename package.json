@@ -25,7 +25,7 @@
     "build:terminal": "bun scripts/env/with-worktree-env.ts -- turbo run build --filter=@pairlens/terminal",
     "build:marketing": "bun scripts/env/with-worktree-env.ts -- turbo run build --filter=@pairlens/marketing",
     "typecheck": "bun scripts/env/with-worktree-env.ts -- turbo run typecheck",
-    "lint": "eslint --max-warnings 0 --cache --cache-location node_modules/.cache/eslint/ .",
+    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint --max-warnings 0 --cache --cache-location node_modules/.cache/eslint/ .",
     "check-look": "bun scripts/check-look.ts",
     "i18n:scan": "bun scripts/i18n-scan.ts",
     "test": "turbo run test && bun test --cwd scripts",
