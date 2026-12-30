@@ -505,16 +505,19 @@ const READERS: Record<string, Reader> = {
     },
   },
   upbit: {
-    paper: null,
+    paper: (m) => m.path.endsWith('/orders/test'),
     read: (o) => {
       // A market buy is the type `price`, and that price is what it spends.
       const spends = o['ord_type'] === 'price'
+      // So many coins at market are a limit order that waits for nobody.
+      const isNow = o['time_in_force'] === 'ioc'
+      const said = typeOf(o['ord_type'], { price: M, market: M, limit: L })
       return {
         side: sideOf(o['side']),
-        type: typeOf(o['ord_type'], { price: M, market: M, limit: L }),
+        type: isNow ? M : said,
         size: Number(spends ? o['price'] : o['volume']),
         counts: spends ? 'money' : 'coins',
-        ...terms({ price: spends ? undefined : o['price'] }),
+        ...terms({ price: spends || isNow ? undefined : o['price'] }),
       }
     },
   },

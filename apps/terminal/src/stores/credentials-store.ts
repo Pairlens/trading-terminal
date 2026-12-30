@@ -216,7 +216,8 @@ export const CREDENTIAL_SCHEMAS: Record<
       { key: 'apiKey', label: 'API Key', required: true },
       { key: 'apiSecret', label: 'API Secret', required: true },
     ],
-    modes: ['live'],
+    // No practice site either: on paper it looks an order over, as Kraken does.
+    modes: ['paper', 'live'],
   },
   // Kalshi is an exchange, not a broker, so it takes the default 'exchange'
   // copy. The PEM rides in `apiSecret` — the same slot Coinbase's does, which

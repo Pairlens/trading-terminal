@@ -2126,7 +2126,7 @@
   "upbit-market-connector": {
     "name": "Upbit Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/upbit.ts",
+    "code": "packages/plugins/src/exchange-connector/upbit.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2146,13 +2146,14 @@
       "2h",
       "4h",
       "1d",
+      "3d",
       "1w",
       "1M"
     ],
     "stops": false,
     "key": {
       "fields": ["API Key", "API Secret"],
-      "paper": false
+      "paper": true
     },
     "look": "AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IS IT LI LT LU LV MT NL NO PL PT RO SE SI SK"
   },

@@ -72,6 +72,7 @@ const MARKET_IDS: Record<string, string> = {
   cryptocom: 'BTC_USD',
   htx: 'btcusdt',
   bitfinex: 'tBTCUST',
+  upbit: 'USDT-BTC',
   'okx-futures': 'BTC-USDT-SWAP',
   'kucoin-futures': 'XBTUSDTM',
   'kraken-futures': 'PF_XBTUSD',

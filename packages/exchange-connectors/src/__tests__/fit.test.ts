@@ -21,6 +21,22 @@ describe('a price', () => {
     expect(fitPrice(btc, '123.456')).toBe('123.5')
   })
 
+  it('has a step that grows with it, where the market says so (Upbit)', () => {
+    const ladder = [
+      { from: '100', step: '1' },
+      { from: '10', step: '0.1' },
+      { from: '0', step: '0.01' },
+    ]
+    const steps = market('A', { price: { ladder } })
+    expect(fitPrice(steps, '123.4')).toBe('123')
+    expect(fitPrice(steps, '100')).toBe('100')
+    expect(fitPrice(steps, '99.96', 'down')).toBe('99.9')
+    // Into the next one, where it is a price too.
+    expect(fitPrice(steps, '99.96')).toBe('100')
+    expect(fitPrice(steps, '9.876')).toBe('9.88')
+    expect(fitPrice(steps, '0.001', 'up')).toBe('0.01')
+  })
+
   it('that is none is left for the order to be refused with', () => {
     for (const text of ['', 'market', '1,5', '61 000']) {
       expect(fitPrice(btc, text)).toBe(text)

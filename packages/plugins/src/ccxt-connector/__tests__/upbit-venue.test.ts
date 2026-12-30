@@ -14,10 +14,7 @@ import {
   upbitLiveSource,
   upbitMarketConnectorManifest,
 } from '../venues/upbit'
-import {
-  resolveUpbitHost,
-  resolveUpbitQuoteCurrencies,
-} from '../venues/upbit-regions'
+import { resolveUpbitHost } from '../venues/upbit-regions'
 import { fromCcxtSymbol, parseCcxtTicker, toCcxtSymbol } from '../parser'
 import { assertTickerConformant } from '../../test-utils/conformance'
 import { PUBLIC_CTX } from './url-context'
@@ -69,11 +66,11 @@ describe('upbit market ids are reversed', () => {
 
 describe('upbit regional routing', () => {
   it('never leaves ccxt on the Korean host', () => {
-    expect(resolveUpbitHost('')).toBe('sg-api.upbit.com')
+    expect(resolveUpbitHost('')).toBe('api.upbit.co.id')
     expect(resolveUpbitHost('sg')).toBe('sg-api.upbit.com')
-    expect(resolveUpbitHost('ID')).toBe('id-api.upbit.com')
+    expect(resolveUpbitHost('ID')).toBe('api.upbit.co.id')
     expect(resolveUpbitHost('th')).toBe('th-api.upbit.com')
-    expect(resolveUpbitHost('KR')).toBe('sg-api.upbit.com')
+    expect(resolveUpbitHost('KR')).toBe('api.upbit.co.id')
   })
 
   it('moves REST and the socket together through `hostname`', () => {
@@ -82,13 +79,7 @@ describe('upbit regional routing', () => {
       urls: { api: {} },
     } as unknown as CcxtExchangeLike
     upbitCcxtVenue.applyUrls?.(exchange, 'ID', PUBLIC_CTX)
-    expect(exchange.hostname).toBe('id-api.upbit.com')
-  })
-
-  it('keeps the region quote contract the native encodes', () => {
-    expect(resolveUpbitQuoteCurrencies('ID')).toEqual(['IDR', 'BTC', 'USDT'])
-    expect(resolveUpbitQuoteCurrencies('TH')).toEqual(['THB', 'BTC', 'USDT'])
-    expect(resolveUpbitQuoteCurrencies('')).toEqual(['SGD', 'BTC', 'USDT'])
+    expect(exchange.hostname).toBe('api.upbit.co.id')
   })
 })
 

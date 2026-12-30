@@ -38,6 +38,10 @@ import {
   createBitgetMarketConnectorPlugin as createBitgetOnCcxt,
 } from '../../ccxt-connector/venues/bitget'
 import {
+  createUpbitMarketConnectorPlugin as createUpbitOnCcxt,
+  upbitMarketConnectorManifest as upbitOnCcxt,
+} from '../../ccxt-connector/venues/upbit'
+import {
   createCryptocomMarketConnectorPlugin as createCryptocomOnCcxt,
   cryptocomMarketConnectorManifest as cryptocomOnCcxt,
 } from '../../ccxt-connector/venues/cryptocom'
@@ -107,6 +111,10 @@ import {
   createBitfinexMarketConnectorPlugin,
 } from '../../exchange-connector/bitfinex'
 import {
+  createUpbitMarketConnectorPlugin,
+  upbitMarketConnectorManifest,
+} from '../../exchange-connector/upbit'
+import {
   bitgetMarketConnectorManifest,
   createBitgetMarketConnectorPlugin,
 } from '../../exchange-connector/bitget'
@@ -168,6 +176,11 @@ type Moved = {
   pair: string
   ours: () => PluginInstance
   ccxt: () => PluginInstance
+  /**
+   * ccxt says when a trade was told of, a few hundredths of a second after it.
+   * Ours has when it was made.
+   */
+  tradesLate?: true
   /** It has none that are worth showing, so neither connector does. */
   noTape?: true
   /**
@@ -401,6 +414,16 @@ const MOVED: Array<Moved> = [
     // when they happened together, so ccxt has books between ours.
     feed: 'older',
   },
+  {
+    name: 'upbit',
+    pair: 'BTC-USDT',
+    ours: () =>
+      createUpbitMarketConnectorPlugin(upbitMarketConnectorManifest, FRESH),
+    ccxt: () => createUpbitOnCcxt(upbitOnCcxt),
+    // ccxt gets this many of a side there. We ask for all 30.
+    levels: 15,
+    tradesLate: true,
+  },
 ]
 
 /** What a computer adds behind the ninth digit is not a difference. */
@@ -429,6 +452,7 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
       twiceInOneMs,
       noTape,
       booksStandStill,
+      tradesLate,
       levels = 20,
     } = moved
     if (!ASKED.has(name)) continue
@@ -498,7 +522,12 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
               plugin.subscribe!(about('market-data:trades', '1m'), (said) => {
                 for (const trade of (said as TradesUpdate).trades) {
                   const { id, ts, side, price, size } = trade
-                  const text = [ts, side, digits(price), digits(size)].join(' ')
+                  const text = [
+                    ...(tradesLate ? [] : [ts]),
+                    side,
+                    digits(price),
+                    digits(size),
+                  ].join(' ')
                   trades.set(feed ? text : String(id), text)
                 }
               }),

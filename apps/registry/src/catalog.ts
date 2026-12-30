@@ -311,7 +311,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via Upbit Global exchange',
     longDescription:
-      'Stream live candles, order books, and ticker data from Upbit Global. Place and manage spot orders with full trading support. Uses JWT HS512 authentication. Regional endpoints for Singapore, Indonesia, and Thailand.',
+      'Stream live candles, order books, and ticker data from Upbit Global. Place and manage spot orders with full trading support. On paper, Upbit looks an order over and places nothing. Connects to its exchanges in Singapore, Indonesia, and Thailand.',
     bundled: true,
   },
   {

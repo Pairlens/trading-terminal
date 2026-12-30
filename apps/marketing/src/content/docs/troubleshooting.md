@@ -67,6 +67,12 @@ Bitfinex does not know the key at all, it says the same to a wrong secret, so pa
 again. A key from a paper trading sub-account works for a paper account only, and a normal
 one for a live account only. [What to do](/docs/connect-an-exchange#regional-endpoints).
 
+**Upbit does not know your key, or not your IP address.** Its exchanges in Singapore,
+Indonesia and Thailand each have keys of their own. Pairlens picks one by the country in
+**Settings → Country**, and takes Indonesia's when yours is none of the three. A key that
+places orders has a list of IP addresses, and the one you are at now has to be on it.
+[What to do](/docs/connect-an-exchange#regional-endpoints).
+
 **Kraken Futures says it does not know your key.** It takes your normal Kraken key now,
 and the ones from futures.kraken.com no longer work.
 [What to do](/docs/cex-futures#kraken).

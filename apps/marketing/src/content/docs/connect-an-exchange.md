@@ -183,6 +183,14 @@ sub-account](https://support.bitfinex.com/hc/en-us/articles/900001525006-Paper-T
 Bitfinex first, sign in to that one and make the key there. Bitfinex works in the desktop
 app only.
 
+Upbit is an exchange of its own in Singapore, in Indonesia and in Thailand, with other pairs
+and other keys. Pairlens goes to the one of your country, and to Indonesia's from everywhere
+else, because that one lists the most pairs. A key works only at the one it was made at. Make
+it on the website and not on your phone, under **My Profile**, then **Open API**, with a
+verified account. Tick **View Account**, **View Orders** and **Make Orders**, and leave
+withdrawals off. Upbit takes orders only from IP addresses that are on the key's list, so add
+the one of your computer there. Upbit works in a browser as well.
+
 A ByBit account in the European Economic Area is with ByBit EU, so make the key at
 [bybit.eu](https://www.bybit.eu), with **API Transaction** as what it is for and
 **Spot Trading** among its permissions. A key without an IP address runs out there

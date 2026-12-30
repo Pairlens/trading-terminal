@@ -1,0 +1,106 @@
+{
+  "ticker": {
+    "type": "ticker",
+    "code": "USDT-BTC",
+    "opening_price": 48163,
+    "high_price": 48754.6,
+    "low_price": 47800,
+    "trade_price": 48399.87,
+    "prev_closing_price": 48162.58,
+    "acc_trade_price": 50336.2356947169,
+    "change": "RISE",
+    "change_price": 237.29,
+    "signed_change_price": 237.29,
+    "change_rate": 0.004926854,
+    "signed_change_rate": 0.004926854,
+    "ask_bid": "ASK",
+    "trade_volume": 0.00066154,
+    "acc_trade_volume": 1.0456735,
+    "trade_date": "20261230",
+    "trade_time": "071536",
+    "trade_timestamp": 1798614936157,
+    "acc_ask_volume": 0.30984353,
+    "acc_bid_volume": 0.73582997,
+    "highest_52_week_price": 97887.49,
+    "highest_52_week_date": "2026-01-14",
+    "lowest_52_week_price": 41163.44,
+    "lowest_52_week_date": "2026-12-05",
+    "market_state": "ACTIVE",
+    "is_trading_suspended": false,
+    "delisting_date": null,
+    "market_warning": "NONE",
+    "timestamp": 1798614936392,
+    "acc_trade_price_24h": 99030.16807225,
+    "acc_trade_volume_24h": 2.05725344,
+    "stream_type": "SNAPSHOT"
+  },
+  "trade": {
+    "type": "trade",
+    "code": "BTC-YB",
+    "timestamp": 1798615217663,
+    "trade_date": "2026-12-30",
+    "trade_time": "07:20:17",
+    "trade_timestamp": 1798615217621,
+    "trade_price": 1.53e-6,
+    "trade_volume": 12122.8,
+    "ask_bid": "ASK",
+    "prev_closing_price": 1.18e-6,
+    "change": "RISE",
+    "change_price": 3.5e-7,
+    "sequential_id": 17986152176210000,
+    "best_ask_price": 1.54e-6,
+    "best_ask_size": 8697.64677765,
+    "best_bid_price": 1.53e-6,
+    "best_bid_size": 11560.40375531,
+    "stream_type": "REALTIME"
+  },
+  "book": {
+    "type": "orderbook",
+    "code": "USDT-BTC",
+    "timestamp": 1798615124218,
+    "total_ask_size": 5.80411488,
+    "total_bid_size": 2.3797683,
+    "orderbook_units": [
+      {
+        "ask_price": 48580.04,
+        "bid_price": 48570.08,
+        "ask_size": 0.003088,
+        "bid_size": 0.003088
+      },
+      {
+        "ask_price": 48580.83,
+        "bid_price": 48569.3,
+        "ask_size": 0.02058669,
+        "bid_size": 0.02058669
+      },
+      {
+        "ask_price": 48797.73,
+        "bid_price": 48361.87,
+        "ask_size": 0.093,
+        "bid_size": 0.017
+      },
+      {
+        "ask_price": 48797.79,
+        "bid_price": 48335.24,
+        "ask_size": 0.075,
+        "bid_size": 0.15
+      },
+      {
+        "ask_price": 48802.81,
+        "bid_price": 48331.75,
+        "ask_size": 0.06000663,
+        "bid_size": 0.01042951
+      }
+    ],
+    "stream_type": "SNAPSHOT"
+  },
+  "status": {
+    "status": "UP"
+  },
+  "error": {
+    "error": {
+      "message": "type nonsense is not supported.",
+      "name": "INVALID_PARAM"
+    }
+  }
+}

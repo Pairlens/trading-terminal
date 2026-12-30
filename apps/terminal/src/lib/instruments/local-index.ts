@@ -23,6 +23,7 @@ import { askCatalog } from './ask-catalog'
 import type {
   Instrument,
   InstrumentsIndexSnapshot,
+  SnapshotPairRow,
 } from '@pairlens/shared/instrument-types'
 import type { CatalogManager } from './ask-catalog'
 
@@ -137,6 +138,16 @@ async function readSnapshot(): Promise<InstrumentsIndexSnapshot | null> {
   }
 }
 
+/**
+ * Where the server says a pair trades. It reads the Upbit in Korea, and ours are
+ * the ones around it, where nothing is priced in won.
+ */
+function placesOf({ quote, venues }: SnapshotPairRow): Record<string, string> {
+  if (quote !== 'KRW' || !('upbit' in venues)) return venues
+  const { upbit: _, ...others } = venues
+  return others
+}
+
 function buildIndex(
   catalog: Array<Instrument>,
   venueTables: Awaited<ReturnType<typeof readCachedVenueListings>>,
@@ -176,6 +187,8 @@ function buildIndex(
   // and a three-segment contract would rank as a spot pair.
   if (snapshot) {
     for (const row of snapshot.pairs) {
+      const venues = placesOf(row)
+      if (Object.keys(venues).length === 0) continue
       let entry = bySymbol.get(row.symbol)
       if (!entry) {
         entry = add(
@@ -196,7 +209,7 @@ function buildIndex(
         )
       }
       if (entry.inst.kind !== 'cex-pair') continue
-      Object.assign(entry.snapshotVenues, row.venues)
+      Object.assign(entry.snapshotVenues, venues)
     }
   }
 

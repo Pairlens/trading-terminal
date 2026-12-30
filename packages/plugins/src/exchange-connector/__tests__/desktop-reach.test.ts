@@ -20,6 +20,7 @@ import { krakenConnector, krakenFuturesConnector } from '../kraken'
 import { kucoinConnector, kucoinFuturesConnector } from '../kucoin'
 import { mexcConnector } from '../mexc'
 import { okxConnector, okxFuturesConnector } from '../okx'
+import { upbitConnector } from '../upbit'
 
 const DESKTOP = '../../../../../apps/desktop/src-tauri/'
 const textOf = (path: string) =>
@@ -60,6 +61,7 @@ const CONNECTORS = [
   mexcConnector,
   okxConnector,
   okxFuturesConnector,
+  upbitConnector,
 ]
 
 /** What an exchange answers that hands out the way to an account. */
@@ -73,7 +75,7 @@ const DOOR = {
 }
 
 /** Everywhere it goes for somebody, with a paper account and without. */
-const PLACES = [null, 'US', 'ES', 'AU'].flatMap((region) =>
+const PLACES = [null, 'US', 'ES', 'AU', 'SG', 'TH'].flatMap((region) =>
   [false, true].map((paper) => ({ region, paper })),
 )
 

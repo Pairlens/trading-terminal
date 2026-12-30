@@ -166,6 +166,10 @@ const MONEY_AFTER_MS = 800
 const MONEY_EVERY_MS = 30_000
 /** A message can go missing, and some exchanges say that some of theirs do. */
 const LIST_EVERY_MS = 60_000
+/** Asked half as often after each time that nobody answered, so many times. */
+const MOST_MISSES = 4
+/** After something was done, for an exchange that has to be asked about it. */
+const LIST_AFTER_MS = 300
 
 type Fills = NonNullable<AccountFile['fills']>
 type FillsOf = NonNullable<AccountFile['fillsOf']>
@@ -500,6 +504,11 @@ export function createAccount(deps: AccountDeps): Account {
     }
   }
 
+  const cancelled = (): CancelAnswer => {
+    feed.cancelled()
+    return { state: 'cancelled' }
+  }
+
   const cancelOrder: Account['cancelOrder'] = async (which, id) => {
     if (tryOut) {
       const error = trouble('gone', `${name} keeps no orders on paper`)
@@ -509,7 +518,7 @@ export function createAccount(deps: AccountDeps): Account {
     try {
       market = await deps.find(which)
       await askPlaces(file.cancel(market, id, key))
-      return { state: 'cancelled' }
+      return cancelled()
     } catch (error) {
       const what = asTrouble(error)
       if (!isLost(what) && !isGone(what)) {
@@ -525,10 +534,10 @@ export function createAccount(deps: AccountDeps): Account {
             return { state: 'refused', error: what }
           }
           await askPlaces(file.cancel(market, nowId, key))
-          return { state: 'cancelled' }
+          return cancelled()
         }
         if (found?.state === 'open') return { state: 'refused', error: what }
-        if (found) return { state: 'cancelled' }
+        if (found) return cancelled()
       } catch {
         // Then nobody knows.
       }
@@ -688,7 +697,7 @@ export function createAccount(deps: AccountDeps): Account {
 }
 
 type FeedDeps = AccountDeps & {
-  /** None where nothing ever happens to an order. */
+  /** None where nothing ever happens to an order, or where it is not told. */
   topics: Array<Topic>
   balances: () => Promise<Array<Balance>>
   byId: () => Promise<Map<string, Market>>
@@ -705,6 +714,9 @@ type FeedDeps = AccountDeps & {
 /** Listens to an account for as long as somebody wants to hear about it. */
 function createFeed(deps: FeedDeps) {
   const { file, topics, fills, fillsOf } = deps
+  /** Its open orders are all there is to go by. */
+  const isAsked = file.asksEveryMs !== undefined && !!deps.openOrders
+  const listEveryMs = deps.listEveryMs ?? file.asksEveryMs ?? LIST_EVERY_MS
   const orders = new Set<Hear<AccountOrder>>()
   const money = new Set<Hear<Array<Balance>>>()
   const states = new Set<HearState>()
@@ -713,6 +725,8 @@ function createFeed(deps: FeedDeps) {
     stop: Stop
     keeper: OrderKeeper
     askForMoney: (after: number) => void
+    /** Something was done just now. */
+    look: () => void
     /** Its market may be younger than our list. */
     know: (market: Market) => void
   } | null = null
@@ -743,6 +757,7 @@ function createFeed(deps: FeedDeps) {
       forgets: file.forgets !== undefined,
       say: (order) => {
         for (const hear of [...orders]) hear(order)
+        if (isAsked) askForMoney(MONEY_AFTER_MS)
       },
     })
 
@@ -774,6 +789,8 @@ function createFeed(deps: FeedDeps) {
     }
 
     let listing: ReturnType<typeof setTimeout> | null = null
+    /** How often in a row nobody answered. */
+    let misses = 0
     /** What is open now, for what no message said. */
     const askForList = (after: number): void => {
       if (!deps.openOrders || stopped) return
@@ -783,22 +800,39 @@ function createFeed(deps: FeedDeps) {
         ask()
           .then(
             (open) => {
-              if (listing === mine) keeper.takeList(open)
+              if (listing !== mine) return
+              misses = 0
+              // Nobody tells of one that is over, so it is looked up at once.
+              if (isAsked) keeper.back()
+              keeper.takeList(open)
+              if (isAsked) tell({ is: 'live' })
             },
-            // An account with a key that is wrong says so elsewhere.
-            () => {},
+            // Where it is told as well, it says so there.
+            (error) => {
+              if (listing === mine && isAsked) missed(error)
+            },
           )
           .finally(() => {
-            if (listing === mine) {
-              askForList(deps.listEveryMs ?? LIST_EVERY_MS)
-            }
+            if (listing === mine) askForList(listEveryMs * 2 ** misses)
           })
       }, after)
       listing = mine
     }
 
+    const missed = (error: unknown): void => {
+      if (isExchangeError(error) && !mayPass(error)) {
+        end()
+        tell({ is: 'refused', error })
+        return
+      }
+      misses = Math.min(misses + 1, MOST_MISSES)
+      const retryInMs = listEveryMs * 2 ** misses
+      tell({ is: 'waiting', retryInMs, error, since: 0 })
+    }
+
     const listen = (): void => {
-      if (topics.length === 0) tell({ is: 'live' })
+      if (isAsked) askForList(0)
+      else if (topics.length === 0) tell({ is: 'live' })
       for (const topic of topics) {
         leave.push(
           deps.pool(topic).listen(topic, {
@@ -878,6 +912,9 @@ function createFeed(deps: FeedDeps) {
       stop: end,
       keeper,
       askForMoney,
+      look: () => {
+        if (isAsked && listing) askForList(LIST_AFTER_MS)
+      },
       know: (market) => listed.set(market.id, market),
     }
   }
@@ -914,7 +951,11 @@ function createFeed(deps: FeedDeps) {
       running?.know(order.market)
       running?.keeper.sending(order)
     },
-    sent: (id: string, order: OrderOut) => running?.keeper.sent(id, order),
+    sent: (id: string, order: OrderOut) => {
+      running?.keeper.sent(id, order)
+      running?.look()
+    },
+    cancelled: () => running?.look(),
     watchOrders: (hear: Hear<AccountOrder>, onState?: HearState) =>
       watch(orders, hear, onState),
     watchBalances: (hear: Hear<Array<Balance>>, onState?: HearState) =>

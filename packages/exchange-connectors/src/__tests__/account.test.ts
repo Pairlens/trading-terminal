@@ -947,6 +947,107 @@ describe('listening to an account', () => {
   })
 })
 
+describe('an account that has to be asked (Upbit)', () => {
+  const row = (id: string, more: object = {}) => ({
+    id,
+    marketId: 'AUSD',
+    side: 'buy',
+    type: 'limit',
+    size: '5',
+    filled: '0',
+    state: 'open',
+    ...more,
+  })
+
+  function listen(open: Array<unknown>, everyMs = 40) {
+    const all = start({
+      streamsOpenOrders: undefined,
+      watch: () => [],
+      asksEveryMs: everyMs,
+    })
+    all.net.answer('/open', ...open)
+    const heard: Array<AccountOrder> = []
+    const states: Array<string> = []
+    const stop = all.account.watchOrders(
+      (each) => heard.push(each),
+      ({ is }) => states.push(is),
+    )
+    const times = (what: string) =>
+      all.net.asked.filter((url) => url.includes(what)).length
+    return { ...all, heard, states, stop, times }
+  }
+
+  it('hears of what is new, what has filled and what is over', async () => {
+    const { net, heard, states, stop, times } = listen([
+      [row('1')],
+      [row('1', { filled: '2' }), row('2')],
+      [row('2')],
+    ])
+    net.answer('/order?AUSD&1', {
+      order: row('1', { filled: '5', state: 'filled' }),
+    })
+    await until(() => heard.length === 3)
+    expect(heard.map(({ id, state, filled }) => [id, state, filled])).toEqual([
+      ['1', 'open', '0.02'],
+      ['2', 'open', '0'],
+      ['1', 'filled', '0.05'],
+    ])
+    expect(states).toEqual(['starting', 'live'])
+    expect(net.sockets).toEqual([])
+    stop()
+    const asked = times('/open')
+    await wait(100)
+    expect(times('/open')).toBe(asked)
+  })
+
+  it('looks at once after an order of ours, and after a cancel', async () => {
+    const { net, account, heard, times } = listen([[]], 60_000)
+    net
+      .answer('/place', { id: '77' })
+      .answer('/cancel', {})
+      .answer('/order?AUSD&77', {
+        order: row('77', { filled: '5', state: 'filled' }),
+      })
+    await until(() => times('/open') === 1)
+    await wait(5)
+    expect(await account.placeOrder(limit())).toMatchObject({ id: '77' })
+    await until(() => heard.some(({ state }) => state === 'filled'))
+    // It was over before anybody could see it in the list.
+    expect(heard.at(-1)).toMatchObject({ id: '77', state: 'filled' })
+    expect(times('/open')).toBe(2)
+    await account.cancelOrder(A, '78')
+    await until(() => times('/open') === 3)
+    expect(times('/open')).toBe(3)
+  })
+
+  it('asks for the money when something happened', async () => {
+    const { net, account, times } = listen([[], [row('1')]])
+    net.answer('/money', [{ currency: 'USD', total: '10', available: '9' }])
+    account.watchBalances(() => {})
+    await until(() => times('/money') === 2)
+    expect(times('/money')).toBe(2)
+  })
+
+  it('says when nobody answers, and asks less often until one does', async () => {
+    const down = () => {
+      throw new TypeError('gone')
+    }
+    const { states, times } = listen([[], down, down, []], 30)
+    await until(() => states.length > 4)
+    expect(states).toEqual(['starting', 'live', 'waiting', 'waiting', 'live'])
+    expect(times('/open')).toBe(4)
+  })
+
+  it('ends when the key is refused', async () => {
+    const no = new Response('{}', { status: 401 })
+    const { states, times } = listen([no])
+    await until(() => states.includes('refused'))
+    await wait(100)
+    expect(states).toEqual(['starting', 'refused'])
+    expect(times('/open')).toBe(1)
+  })
+})
+
 describe('asking for orders', () => {
   const row = (id: string, more: object = {}) => ({
     id,

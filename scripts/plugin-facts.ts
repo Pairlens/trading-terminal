@@ -13,6 +13,7 @@
 // the code, so a changed connector reminds whoever changed it.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { upbitHost } from '../packages/exchange-connectors/src/exchanges/upbit-hosts'
 import * as connectors from '../packages/plugins/src/index'
 import { venueAccess } from '../packages/plugins/src/venue-access'
 import { COUNTRIES } from '../apps/terminal/src/lib/countries'
@@ -204,11 +205,11 @@ async function countPairs(): Promise<Pairs> {
     )
   }
   // The list counts the Korean Upbit, which the plugin does not talk to.
-  const upbit = { Singapore: 'sg', Indonesia: 'id', Thailand: 'th' }
+  const upbit = { Singapore: 'SG', Indonesia: 'ID', Thailand: 'TH' }
   venues.upbit.sites = Object.fromEntries(
     await Promise.all(
       Object.entries(upbit).map(async ([place, code]) => {
-        const site = `https://${code}-api.upbit.com/v1/market/all`
+        const site = `https://${upbitHost(code)}/v1/market/all`
         const markets = (await (await fetch(site)).json()) as Array<unknown>
         return [place, markets.length] as const
       }),

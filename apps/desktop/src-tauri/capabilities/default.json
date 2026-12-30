@@ -50,6 +50,7 @@
         { "url": "https://*.3ona.co/*" },
         { "url": "https://*.bitfinex.com/*" },
         { "url": "https://*.upbit.com/*" },
+        { "url": "https://api.upbit.co.id/*" },
         { "url": "https://*.hyperliquid.xyz/*" },
         { "url": "https://*.hyperliquid-testnet.xyz/*" },
         { "url": "https://*.alpaca.markets/*" },

@@ -79,6 +79,19 @@ const SNAPSHOT: InstrumentsIndexSnapshot = {
       quote: 'USDT',
       venues: { gate: 'TURBO_USDT' },
     },
+    // What the server found at the Upbit in Korea.
+    {
+      symbol: 'BORA-KRW',
+      base: 'BORA',
+      quote: 'KRW',
+      venues: { upbit: 'KRW-BORA' },
+    },
+    {
+      symbol: 'SAND-USDT',
+      base: 'SAND',
+      quote: 'USDT',
+      venues: { upbit: 'USDT-SAND' },
+    },
     // The perp slice (schema v2): a settle-bearing row for a contract whose
     // venue tables have never been loaded locally.
     {
@@ -163,6 +176,13 @@ describe('searchLocalInstruments', () => {
     expect(items.length).toBeGreaterThan(0)
     expect(items[0].symbol).toBe('TURBO-USDT')
     expect(items[0].kind).toBe('cex-pair')
+  })
+
+  // The server reads the Upbit in Korea, and ours are the ones around it.
+  test('what only Korea trades is not found, and not said to be at Upbit', () => {
+    expect(searchLocalInstruments('BORA').items).toEqual([])
+    expect(getSymbolListings('BORA-KRW')).toBeNull()
+    expect(getSymbolListings('SAND-USDT')?.snapshot).toEqual(['upbit'])
   })
 
   test('an unmatched query returns empty, not an error', () => {

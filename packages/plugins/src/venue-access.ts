@@ -12,8 +12,8 @@
  * for every country, so the two cannot drift apart.
  */
 import { isEuropean } from '@pairlens/fast-exchange-connectors/core/europe'
+import { upbitHost } from '@pairlens/fast-exchange-connectors/upbit-hosts'
 import { okxHost } from './ccxt-connector/venues/okx-regions'
-import { resolveUpbitHost } from './ccxt-connector/venues/upbit-regions'
 import { whyNot } from './venue-countries'
 import type { Closed } from './venue-countries'
 
@@ -71,7 +71,7 @@ export function venueAccess(market: string, country: string): VenueAccess {
     case 'bybit':
       return isEuropean(code) ? { kind: 'regional', host: 'bybit.eu' } : OPEN
     case 'upbit':
-      return hosted(resolveUpbitHost(code), resolveUpbitHost(''))
+      return hosted(upbitHost(code), upbitHost(null))
     default:
       return OPEN
   }

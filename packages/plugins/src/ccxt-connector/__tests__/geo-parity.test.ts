@@ -1075,16 +1075,16 @@ const UPBIT: Harness = {
 
 describe('upbit host routing', () => {
   const CASES: Array<[Country, string]> = [
-    ['ID', 'id-api.upbit.com'],
+    ['ID', 'api.upbit.co.id'],
     ['TH', 'th-api.upbit.com'],
     ['SG', 'sg-api.upbit.com'],
     // Upbit Global does not serve Korea from these hosts; KR falls to the
-    // Singapore default rather than to ccxt's `api.upbit.com`, which is the
+    // Indonesian default rather than to ccxt's `api.upbit.com`, which is the
     // Korean exchange with KRW pairs a Pairlens user has never seen.
-    ['KR', 'sg-api.upbit.com'],
-    ['DE', 'sg-api.upbit.com'],
-    ['US', 'sg-api.upbit.com'],
-    ['', 'sg-api.upbit.com'],
+    ['KR', 'api.upbit.co.id'],
+    ['DE', 'api.upbit.co.id'],
+    ['US', 'api.upbit.co.id'],
+    ['', 'api.upbit.co.id'],
   ]
 
   for (const [country, host] of CASES) {

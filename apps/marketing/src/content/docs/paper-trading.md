@@ -57,8 +57,8 @@ sub-account** and a key inside it: it comes with pretend money for a dozen pairs
 sandbox too, but only for companies it invites, so most people cannot get a key for it.
 
 Not every venue offers one. On-chain wallets and Polymarket are live only,
-because the contracts being signed against are the real ones. Bitvavo and Upbit
-have no practice environment either. Asking for a paper
+because the contracts being signed against are the real ones. Bitvavo
+has no practice environment either. Asking for a paper
 credential there is refused with a message rather than quietly sent to
 production. An exchange that is
 [closed where you live](/docs/connect-an-exchange#closed-where-you-live) takes no
@@ -66,9 +66,9 @@ practice account from you either.
 
 ### Exchanges that only look orders over
 
-Coinbase, Kraken, KuCoin and MEXC have no practice site you can trade on. Kraken's demo for
-futures closed in July 2026, and Coinbase's sandbox answers with made-up orders. What all
-four have is a check: they read an order, say whether they would take it, and then do
+Coinbase, Kraken, KuCoin, MEXC and Upbit have no practice site you can trade on. Kraken's
+demo for futures closed in July 2026, and Coinbase's sandbox answers with made-up orders.
+What all five have is a check: they read an order, say whether they would take it, and then do
 nothing with it. A paper account there uses that, for coins and for futures.
 
 So you connect it with the same kind of key as a live account. The exchange tells you

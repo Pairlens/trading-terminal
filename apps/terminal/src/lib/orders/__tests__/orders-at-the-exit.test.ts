@@ -499,17 +499,14 @@ const TAKES_EXITS = new Set([
 const refuses = (reason: string, ...whats: Array<string>) =>
   Object.fromEntries(whats.map((what) => [what, reason]))
 
-const NO_MONEY_SELL = refuses(
-  'does not accept quote-denominated market sells',
-  SELLS_FOR,
-)
-/** The same in the words of our own library. */
 const NO_MONEY_ON_SALE = refuses(
   'takes no size in money for this order',
   SELLS_FOR,
 )
-const NO_STOP = {
-  ...refuses('does not support trigger (TP/SL) orders', STOP),
+/** For one that takes nothing that waits for a price. */
+const NO_WAITING = {
+  ...NO_MONEY_ON_SALE,
+  ...refuses('takes no stop or target', STOP),
   ...refuses('no exchange-native trigger orders', ...PLANS),
   ...refuses('never', DRAWN_NOW, DRAWN_BID),
 }
@@ -535,12 +532,8 @@ const REFUSALS: Record<string, Record<string, string>> = {
   cryptocom: NO_MONEY_ON_SALE,
   gate: NO_MONEY_ON_SALE,
   kraken: NO_MONEY_ON_SALE,
-  mexc: {
-    ...NO_STOP,
-    ...NO_MONEY_ON_SALE,
-    ...refuses('takes no stop or target', STOP),
-  },
-  upbit: { ...NO_MONEY_SELL, ...NO_STOP },
+  mexc: NO_WAITING,
+  upbit: NO_WAITING,
   ...Object.fromEntries(PERPS.map(({ market }) => [market, NO_BOTS])),
 }
 /** Its practice accounts are of a newer kind, which takes this one. */

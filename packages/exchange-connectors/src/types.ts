@@ -23,6 +23,11 @@ export type PriceRule = {
   figures?: number
   /** Not here: with five figures 123456 is no price, and 123460 is. */
   wholeToo?: true
+  /**
+   * Its step grows with the price. From `from` on it is `step`, highest first,
+   * and the last one begins at 0.
+   */
+  ladder?: ReadonlyArray<{ from: string; step: string }>
 }
 
 /** What an order's size has to be, in the unit the exchange counts orders in. */

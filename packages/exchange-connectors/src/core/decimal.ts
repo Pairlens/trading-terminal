@@ -115,9 +115,11 @@ export function fitPrice(
   const short = Number.isFinite(places)
     ? toStep(price, stepOf(places), how)
     : price
-  return rule.step === undefined
-    ? short
-    : toStep(short, decimal(rule.step), how)
+  const rung = rule.ladder?.find(
+    ({ from }) => compare(short, decimal(from)) >= 0,
+  )
+  const { step } = rung ?? rule
+  return step === undefined ? short : toStep(short, decimal(step), how)
 }
 
 export const isPrice = (price: Decimal, rule: PriceRule): boolean =>
