@@ -36,6 +36,7 @@ import type { PredictionRunner } from '@/lib/predictions/race'
 import type { AlignedSeries, SeriesInput } from '@/lib/predictions/series'
 
 import { useMarketData } from '@/lib/market-data-provider'
+import { askSince } from '@/lib/predictions/history'
 import { alignSeries } from '@/lib/predictions/series'
 import { byProbability } from '@/lib/predictions/race'
 import { assignRunnerColors } from '@/lib/predictions/palette'
@@ -183,6 +184,11 @@ export function usePredictionSeries(
     [runners, activePairKey],
   )
 
+  // A question that is over shows the last week it was asked, not this one.
+  const isOver = picked.every(
+    ({ market: { status = 'open' } }) => status !== 'open',
+  )
+
   const results = useQueries({
     queries: picked.map((runner) => ({
       // The window is in the key, not just the timeframe: 1H and 6H share the
@@ -194,13 +200,16 @@ export function usePredictionSeries(
         runner.yes.pairKey,
         win.timeframe,
         win.limit,
+        ...(isOver ? ['over'] : []),
       ],
       queryFn: async () => {
+        const { limit, startTs } = askSince(win)
         const request = probeVenueHistory(
           market,
           runner.yes.pairKey,
           win.timeframe,
-          win.limit,
+          isOver ? win.limit : limit,
+          isOver ? {} : { startTs },
         )
         return request ?? ([] as Array<Candle>)
       },

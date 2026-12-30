@@ -136,6 +136,7 @@ export const binanceFuturesConnector: Connector = {
   file: binanceFutures,
   kind: 'perp',
   marketId: 'binance-futures',
+  interestIsAskedEach: true,
   geoCheck: (country) => {
     if (country.toUpperCase() === 'US') {
       throw new GeoRestrictedError(binanceFutures.name, country)

@@ -37,7 +37,7 @@
     },
     "apps/desktop": {
       "name": "@pairlens/desktop",
-      "version": "0.16.0",
+      "version": "0.16.1",
       "dependencies": {
         "@tauri-apps/api": "^2.13.0",
         "@tauri-apps/plugin-opener": "^2.7.3",
@@ -62,7 +62,7 @@
         "@fontsource/press-start-2p": "^6.0.0",
         "@fontsource/rye": "^6.0.0",
         "@pairlens/design-system": "workspace:*",
-        "@pairlens/fast-exchange-connectors": "0.2.2",
+        "@pairlens/fast-exchange-connectors": "0.2.3",
         "@pairlens/fast-financial-charts": "3.1.0",
         "@pairlens/fast-financial-charts-react": "3.1.0",
         "@pairlens/shared": "workspace:*",
@@ -267,7 +267,7 @@
       "name": "@pairlens/market-engine",
       "version": "0.1.0",
       "dependencies": {
-        "@pairlens/fast-exchange-connectors": "0.2.2",
+        "@pairlens/fast-exchange-connectors": "0.2.3",
         "@pairlens/shared": "workspace:*",
         "@tauri-apps/plugin-http": "^2.10.0",
         "@tauri-apps/plugin-websocket": "^2.5.1",
@@ -341,7 +341,7 @@
         "@ai-sdk/openai": "^4.0.144",
         "@ai-sdk/openai-compatible": "^3.0.112",
         "@ai-sdk/provider": "^4.0.43",
-        "@pairlens/fast-exchange-connectors": "0.2.2",
+        "@pairlens/fast-exchange-connectors": "0.2.3",
         "@pairlens/market-engine": "workspace:*",
         "@pairlens/plugin-system": "workspace:*",
         "@pairlens/shared": "workspace:*",
@@ -868,7 +868,7 @@
 
     "@pairlens/desktop": ["@pairlens/desktop@workspace:apps/desktop"],
 
-    "@pairlens/fast-exchange-connectors": ["@pairlens/fast-exchange-connectors@0.2.2", "", { "dependencies": { "@noble/curves": "^2.5.1", "@noble/hashes": "^2.5.1" } }, "sha512-u4IMb5fLO3Hb67OwR+ErTLTrqwDNjnRtHW7FJ7ljAzXAJ1aY9WN0fflV/0F7Lq6eOu6ypcIbDG24RDvaztnjDQ=="],
+    "@pairlens/fast-exchange-connectors": ["@pairlens/fast-exchange-connectors@0.2.3", "", { "dependencies": { "@noble/curves": "^2.5.1", "@noble/hashes": "^2.5.1" } }, "sha512-0Zlo7ALZuJ7aHblMYCY+oX1Bt5FRKJJLuvPVD3akazcIaDL4volyWCRo0BinTRUjkr6P56KoOGPddf63mFEVUw=="],
 
     "@pairlens/fast-financial-charts": ["@pairlens/fast-financial-charts@3.1.0", "", {}, "sha512-f7tJhJO6hGXVS9do+n/jmCkP7LGDrPJZutofmZdk6z65p9Mwspe6XWNOFwrBxGf6v1C+/R17lMKk0WUUXm+5jw=="],
 

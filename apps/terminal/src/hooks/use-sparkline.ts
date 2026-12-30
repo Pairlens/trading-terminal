@@ -6,6 +6,9 @@ import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 
 import { useMarketData } from '@/lib/market-data-provider'
+import { askSince, closesUntilNow } from '@/lib/predictions/history'
+import { isDexPairKey } from '@/lib/pairs'
+import { createSlots } from '@/lib/slots'
 
 /**
  * The closes behind a discovery row's mini price chart.
@@ -17,7 +20,18 @@ const TIMEFRAME = '1h'
 const LIMIT = 24
 
 /** The window a caller can ask for instead of the default day. */
-export type SparklineWindow = { timeframe: string; limit: number }
+export type SparklineWindow = {
+  timeframe: string
+  limit: number
+  /**
+   * For the answers of a question, and how long each candle is. Such a line
+   * begins that long ago and goes on through the days nobody traded. It does
+   * not queue either: our exchange library knows how much its venue takes, and
+   * makes one request of many lines where that is possible. Four at a time,
+   * the lines of Kalshi's board took twenty seconds.
+   */
+  answerEveryMs?: number
+}
 
 export type SparklineOptions = {
   /**
@@ -40,7 +54,14 @@ export type SparklineOptions = {
  * column of its own, so the line beside it earns its space by showing the arc
  * the day cannot.
  */
-export const MONTH_WINDOW: SparklineWindow = { timeframe: '1d', limit: 30 }
+export const MONTH_WINDOW: SparklineWindow = {
+  timeframe: '1d',
+  limit: 30,
+  answerEveryMs: 86_400_000,
+}
+
+/** The last month of a question that is over, whenever that was. */
+export const LAST_MONTH_WINDOW: SparklineWindow = { timeframe: '1d', limit: 30 }
 
 /** The default: a day of hourly closes. Hoisted so its identity is stable. */
 const DAY_WINDOW: SparklineWindow = { timeframe: TIMEFRAME, limit: LIMIT }
@@ -54,36 +75,31 @@ const DAY_WINDOW: SparklineWindow = { timeframe: TIMEFRAME, limit: LIMIT }
  *     mounted-but-off-screen card asks for nothing,
  *   - a settle delay measured from the moment it becomes visible, so a row
  *     that scrolls by in a flick never asks either,
- *   - a global slot limit, so the rows that do settle queue up instead of
- *     firing thirty parallel requests at one venue and earning a 429.
+ *   - so many at once for each venue, so a list of hundreds queues up here,
+ *     where a row that has scrolled away can still leave. What a venue allows
+ *     is not this one's to know: an exchange's connector keeps to it, and lets
+ *     a chart somebody opens go before these lines (`canWait`). On a chain all
+ *     of them come out of one small allowance, so there it is few.
  *
  * Candles are then cached in memory for five minutes per (venue, pair) and
  * kept for thirty, so scrolling back over a row costs nothing — and one pair
  * on four panes at once is one request, not four.
  */
 const SETTLE_MS = 200
-const MAX_IN_FLIGHT = 4
+const AT_ONCE = 12
+const AT_ONCE_ON_CHAINS = 4
 
-let inFlight = 0
-const waiting: Array<() => void> = []
+const slots = createSlots()
 
-function acquireSlot(): Promise<void> {
-  if (inFlight < MAX_IN_FLIGHT) {
-    inFlight++
-    return Promise.resolve()
-  }
-  return new Promise((resolve) => {
-    waiting.push(resolve)
-  })
-}
-
-function releaseSlot(): void {
-  const next = waiting.shift()
-  // Hand the slot straight over rather than releasing and re-taking it —
-  // `inFlight` is already correct for the waiter that is about to run.
-  if (next) next()
-  else inFlight--
-}
+/** Waits for its turn at the venue, or together with everything on chains. */
+const inTurn = <T>(
+  market: string,
+  pair: string,
+  work: () => Promise<T>,
+): Promise<T> =>
+  isDexPairKey(pair)
+    ? slots.run('chains', AT_ONCE_ON_CHAINS, work)
+    : slots.run(market, AT_ONCE, work)
 
 export type SparklineState = 'loading' | 'ready' | 'unavailable'
 
@@ -105,6 +121,7 @@ function sparklineQuery(
   historyWindow: SparklineWindow,
   options?: SparklineOptions,
 ) {
+  const { timeframe, limit, answerEveryMs } = historyWindow
   return queryOptions({
     // The window is part of the key: two panes asking the same pair for
     // different spans are two answers, and sharing one entry would give
@@ -113,8 +130,9 @@ function sparklineQuery(
       'sparkline',
       market,
       pair,
-      historyWindow.timeframe,
-      historyWindow.limit,
+      timeframe,
+      limit,
+      answerEveryMs ? 'until now' : 'as many',
       // Two callers asking the same pair under different resolution rules can
       // get two different answers — one a line, one nothing — so they are two
       // cache entries rather than whichever landed first.
@@ -122,8 +140,19 @@ function sparklineQuery(
       options?.poolAddress ?? null,
     ],
     queryFn: async ({ signal }): Promise<Array<number>> => {
-      await acquireSlot()
-      try {
+      if (answerEveryMs) {
+        const span = { limit, intervalMs: answerEveryMs }
+        const { limit: most, startTs } = askSince(span)
+        const candles = await probeVenueHistory(
+          market!,
+          pair!,
+          timeframe,
+          most,
+          { startTs },
+        )
+        return candles ? closesUntilNow(candles, span) : NO_VALUES
+      }
+      return inTurn(market!, pair!, async () => {
         // The row may have scrolled away while this was queued.
         if (signal.aborted) throw new Error('sparkline: cancelled')
         // Deliberately the no-fallback probe. The row's price and change come
@@ -132,18 +161,11 @@ function sparklineQuery(
         // venue does not list means a CORS-blocked round trip per row before
         // arriving at the same "no chart". `allowWildcardProvider` widens WHO
         // may answer for the market; it never adds a second attempt.
-        const request = probeVenueHistory(
-          market!,
-          pair!,
-          historyWindow.timeframe,
-          historyWindow.limit,
-          {
-            allowWildcardProvider: options?.allowWildcardProvider ?? false,
-            ...(options?.poolAddress
-              ? { poolAddress: options.poolAddress }
-              : {}),
-          },
-        )
+        const request = probeVenueHistory(market!, pair!, timeframe, limit, {
+          allowWildcardProvider: options?.allowWildcardProvider ?? false,
+          canWait: true,
+          ...(options?.poolAddress ? { poolAddress: options.poolAddress } : {}),
+        })
         if (!request) return NO_VALUES
         const candles = await request
         return candles
@@ -151,9 +173,7 @@ function sparklineQuery(
           .sort((a, b) => a.ts - b.ts)
           .map((c) => c.close)
           .filter((close) => Number.isFinite(close))
-      } finally {
-        releaseSlot()
-      }
+      })
     },
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,

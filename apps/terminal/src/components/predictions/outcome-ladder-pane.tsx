@@ -61,7 +61,7 @@ import {
 } from '@/components/panes/pane-primitives'
 import { usePanePair } from '@/lib/layout/pane-context'
 import { usePredictionEventContext } from '@/hooks/use-prediction-event'
-import { MONTH_WINDOW } from '@/hooks/use-sparkline'
+import { LAST_MONTH_WINDOW, MONTH_WINDOW } from '@/hooks/use-sparkline'
 import { basketEventKey, stageBasketLeg } from '@/lib/predictions/basket-store'
 import { usePredictionSelect } from '@/lib/predictions/navigate'
 import { runnerColorIndex, runnerToken } from '@/lib/predictions/palette'
@@ -543,7 +543,11 @@ const LadderRow = memo(function LadderRow({
       <td className="hidden pr-3 pl-1 @min-[620px]/pane:table-cell">
         <MiniPriceChart
           className="h-5 w-full"
-          historyWindow={MONTH_WINDOW}
+          historyWindow={
+            (runner.market.status ?? 'open') === 'open'
+              ? MONTH_WINDOW
+              : LAST_MONTH_WINDOW
+          }
           market={context.venue}
           pair={runner.yes.pairKey}
         />

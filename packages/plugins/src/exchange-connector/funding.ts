@@ -55,7 +55,7 @@ export function createFundingReads(
   exchange: Exchange,
   marketId: string,
   marketOf: (pair: string) => MarketName,
-  /** It tells what is held of one contract at a time. */
+  /** It tells what is held of one contract at a time (Binance). */
   interestIsAskedEach: boolean,
 ): (request: FundingRequest) => Promise<FundingAnswer> {
   const rates = new SharedReads<Array<FundingRate>>(RATES_TTL_MS)

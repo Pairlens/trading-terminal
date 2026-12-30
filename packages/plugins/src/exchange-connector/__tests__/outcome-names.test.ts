@@ -234,11 +234,34 @@ describe('what a device keeps', () => {
     await idOf(KEY)
     expect(JSON.parse(storage.kept[PLACE])).toEqual({ [KEY]: HOLD })
 
-    const later = names({ storage })
+    const later = names({ storage, listed: [HOLD] })
     expect(await later.idOf(KEY)).toBe(HOLD.id)
-    expect(later.asked).toEqual([])
+    // Its exchange may have given it another number since, so once.
+    expect(await later.idOf(KEY)).toBe(HOLD.id)
+    expect(later.asked).toEqual([`look up ${HOLD.id}`])
     // The other one still cannot take its key.
     expect(later.keyOf(TWIN)).toBe(`${KEY}-123456`)
+  })
+
+  it('is searched for again when its number leads nowhere', async () => {
+    const dead = { ...HOLD, id: '9999' }
+    const storage = memory({ [PLACE]: JSON.stringify({ [KEY]: dead }) })
+    const { idOf } = names({ storage, found: { 'fed decision': [HOLD] } })
+    expect(await idOf(KEY)).toBe(HOLD.id)
+    expect(JSON.parse(storage.kept[PLACE])).toEqual({ [KEY]: HOLD })
+  })
+
+  it('is as good as it was when nobody answers', async () => {
+    const { idOf } = createOutcomeNames({
+      marketId: 'polymarket',
+      storage: memory({ [PLACE]: JSON.stringify({ [KEY]: HOLD }) }),
+      search: async () => [],
+      open: async () => [],
+      lookUp: async () => {
+        throw new Error('no network')
+      },
+    })
+    expect(await idOf(KEY)).toBe(HOLD.id)
   })
 
   it('is what every window opened', async () => {

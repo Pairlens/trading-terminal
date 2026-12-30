@@ -14,6 +14,7 @@ import type { Candle } from '@pairlens/shared/types'
 
 import { useMarketData } from '@/lib/market-data-provider'
 import { isAbout } from '@/lib/movers-preview/stock'
+import { askSince } from '@/lib/predictions/history'
 
 /** Long enough to be reading this one, not on the way to the next. */
 export const READING_MS = 180
@@ -38,12 +39,20 @@ function useCandles(
   timeframe: string,
   limit: number,
   enabled: boolean,
+  /** For an answer of a question: how long each candle is. */
+  answerEveryMs?: number,
 ): Array<Candle> | null | undefined {
   const { probeVenueHistory } = useMarketData()
   const { data, isError } = useQuery({
     queryKey: [...key, market, pair, timeframe, limit],
-    queryFn: async (): Promise<Array<Candle>> =>
-      (await probeVenueHistory(market, pair, timeframe, limit)) ?? [],
+    queryFn: async (): Promise<Array<Candle>> => {
+      const { limit: most, ...since } = answerEveryMs
+        ? askSince({ limit, intervalMs: answerEveryMs })
+        : { limit }
+      return (
+        (await probeVenueHistory(market, pair, timeframe, most, since)) ?? []
+      )
+    },
     enabled: enabled && market !== '' && pair !== '',
     staleTime: 60_000,
     gcTime: 15 * 60_000,
@@ -69,7 +78,15 @@ export const useWeekOfHours = (
 
 /** An outcome's, which the chart of its event may have asked for already. */
 export const useOddsWeek = (market: string, pair: string, enabled: boolean) =>
-  useCandles(['prediction-series'], market, pair, '1h', WEEK_HOURS, enabled)
+  useCandles(
+    ['prediction-series'],
+    market,
+    pair,
+    '1h',
+    WEEK_HOURS,
+    enabled,
+    HOUR_MS,
+  )
 
 /** The last session of a stock in five minutes, and its last six weeks. */
 export function useStockHistory(

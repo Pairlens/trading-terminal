@@ -93,6 +93,14 @@ export type ProbeHistoryOptions = {
   poolAddress?: string
   /** Only candles older than this, in epoch milliseconds. */
   endTs?: number
+  /** A small line in a long list, which lets a chart go first. */
+  canWait?: boolean
+  /**
+   * The moment a chart begins, in epoch milliseconds. Without it an exchange
+   * where little happens is asked further and further back, until there are as
+   * many candles as the limit.
+   */
+  startTs?: number
 }
 
 // How long a speculative warmup (see warmupMarket) holds its streams open
@@ -1622,6 +1630,10 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           limit,
           ...(options?.poolAddress ? { poolAddress: options.poolAddress } : {}),
           ...(options?.endTs !== undefined ? { endTs: options.endTs } : {}),
+          ...(options?.canWait ? { canWait: true } : {}),
+          ...(options?.startTs !== undefined
+            ? { startTs: options.startTs }
+            : {}),
         },
         context: pluginManager.contextFor(aboutPair(market, pair, timeframe)),
       }) as Promise<Array<Candle>>

@@ -415,6 +415,27 @@ describe('prices', () => {
   })
 })
 
+describe('history', () => {
+  it('lets a chart go before the small lines of a list', async () => {
+    const { ask, asked } = await start('okx')
+    const history = (limit: number, canWait?: boolean) =>
+      ask('market-data:history', {
+        pair: 'BTC-USDT',
+        timeframe: '1h',
+        limit,
+        canWait,
+      })
+    await history(10)
+    const lines = [11, 12, 13, 14, 15].map((limit) => history(limit, true))
+    await Promise.all([...lines, history(100)])
+    const limits = asked
+      .filter(({ path }) => path === '/market/candles')
+      .map(({ query }) => Number(query['limit']))
+    expect(limits).toHaveLength(7)
+    expect(limits.indexOf(100)).toBeLessThan(limits.indexOf(12))
+  })
+})
+
 describe('open interest', () => {
   const answers = {
     '/rubik/stat/contracts/open-interest-history': okxDone(
@@ -436,6 +457,17 @@ describe('open interest', () => {
     expect(entries).toHaveLength(1)
     expect(entries[0].change24h).toBeCloseTo(0.5)
     expect(entries[0].hourly).toHaveLength(3)
+  })
+
+  it('is asked for all contracts together', async () => {
+    const { ask, asked } = await start('okx-futures')
+    const { entries } = await ask('market-data:funding', {
+      action: 'open-interest',
+      pairs: ['BTC-USDT-USDT'],
+    })
+    expect(entries).toHaveLength(1)
+    const questions = asked.filter(({ path }) => path.endsWith('open-interest'))
+    expect(questions.map(({ query }) => query['instId'])).toEqual([undefined])
   })
 
   it('comes without it in a web page, which may not read that', async () => {

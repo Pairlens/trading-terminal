@@ -18,6 +18,7 @@ import {
   hyperliquidMarketConnectorManifest,
 } from '../hyperliquid'
 import { appError } from '../network'
+import { deviceStorage } from '../kept-markets'
 import { readCachedFuturesListings } from '../market-lists'
 import { fakeHyperliquid } from '../../test-utils/fake-hyperliquid'
 import type { KeptMarkets } from '@pairlens/fast-exchange-connectors'
@@ -177,6 +178,27 @@ describe('what is asked', () => {
     expect(asked.at(-1)?.req).toMatchObject({ coin: 'BTC', interval: '1h' })
   })
 
+  it('goes back to the moment a chart begins and no further', async () => {
+    const now = Date.now()
+    const { ask, asked } = start({
+      candleSnapshot: [bar(now - 30 * HOUR), bar(now - 5 * HOUR), bar(now)],
+    })
+    const candles = await ask('market-data:history', {
+      pair: PAIR,
+      timeframe: '1h',
+      limit: 20,
+      startTs: now - 10 * HOUR,
+    })
+    // The first says what the price was when it begins.
+    expect(candles.map(({ ts }: { ts: number }) => ts)).toEqual([
+      now - 30 * HOUR,
+      now - 5 * HOUR,
+      now,
+    ])
+    const asks = asked.filter(({ type }) => type === 'candleSnapshot')
+    expect(asks).toHaveLength(1)
+  })
+
   it('says no in words for what is not there', async () => {
     const { ask } = start()
     expect(
@@ -278,7 +300,10 @@ describe('the list of contracts', () => {
   })
 
   it('is where search looks for contracts', async () => {
-    // Bun has no IndexedDB, so this is a map in memory.
+    // Bun has no IndexedDB, so this is a map in memory. Another file may have
+    // left a list in it, which would be as good as a new one.
+    const nothing = { list: [], at: 0, from: '' }
+    await deviceStorage.write('hyperliquid', 'perp', nothing)
     const net = fakeHyperliquid({
       meta: { universe },
       metaAndAssetCtxs: [{ universe }, universe.map(() => context)],

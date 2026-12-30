@@ -69,6 +69,11 @@ export type Connector = AccountRules & {
   defaultMode: 'paper' | 'live'
   /** Throws for a country the exchange has nothing for, not even prices. */
   geoCheck?: (country: string) => void
+  /**
+   * For perpetuals: how much is held is asked for one contract at a time. The
+   * others say it of all of them, together with what they cost.
+   */
+  interestIsAskedEach?: boolean
   /** For outcomes: what a contract pays in. */
   collateral?: string
   /** For outcomes: its crypto windows that open again and again. */
@@ -268,11 +273,15 @@ export function createConnectorPlugin(
       limit,
       country,
       endTs,
+      canWait = false,
+      startTs,
     ): Promise<Array<Candle>> =>
       from(country, () =>
         exchange.candles(named(pair), every(timeframe), {
           limit,
+          canWait,
           ...(endTs !== undefined ? { before: endTs } : {}),
+          ...(startTs !== undefined ? { after: startTs } : {}),
         }),
       ),
     ...accounts,
@@ -315,7 +324,7 @@ export function createConnectorPlugin(
           exchange,
           marketId,
           marketOf,
-          file.openInterest !== undefined,
+          connector.interestIsAskedEach ?? false,
         )
       : null
   const predictions =

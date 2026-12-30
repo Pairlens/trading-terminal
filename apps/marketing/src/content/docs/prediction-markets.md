@@ -349,7 +349,9 @@ where the field is genuinely a set of mutually exclusive answers. A ladder of
 it would draw a quantity that does not exist, and the switch does not appear.
 
 **Five spans**: 1H, 6H, 1D, 1W, 1M. Your choice follows you across contracts and
-devices.
+devices. Each one ends now and begins that long ago, so the move beside a name is
+the move of that week and not of the last time somebody traded. A question that
+is over shows the last stretch it was open.
 
 Between trades the line carries the last price forward rather than breaking: the
 price was 34¢ until it was 41¢. A runner that listed halfway through the window
