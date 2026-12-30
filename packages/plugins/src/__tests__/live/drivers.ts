@@ -390,7 +390,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'bitfinex',
-    createBitfinexMarketConnectorPlugin,
+    (manifest) => createBitfinexMarketConnectorPlugin(manifest, FRESH),
     bitfinexMarketConnectorManifest,
   ),
   driver(

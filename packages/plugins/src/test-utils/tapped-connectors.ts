@@ -52,6 +52,10 @@ import {
   bitgetMarketConnectorManifest,
 } from '../exchange-connector/bitget'
 import {
+  bitfinexConnector,
+  bitfinexMarketConnectorManifest,
+} from '../exchange-connector/bitfinex'
+import {
   cryptocomConnector,
   cryptocomMarketConnectorManifest,
 } from '../exchange-connector/cryptocom'
@@ -77,6 +81,7 @@ import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
 import { cryptocomCcxtVenue } from '../ccxt-connector/venues/cryptocom'
 import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
+import { bitfinexCcxtVenue } from '../ccxt-connector/venues/bitfinex'
 import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
 import { htxCcxtVenue } from '../ccxt-connector/venues/htx'
 import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
@@ -93,6 +98,7 @@ import { GATE_ACCOUNT, fakeGate } from './fake-gate'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { KRAKEN_ACCOUNT, fakeKraken } from './fake-kraken'
 import { KUCOIN_ACCOUNT, fakeKucoin } from './fake-kucoin'
+import { BITFINEX_ACCOUNT, fakeBitfinex } from './fake-bitfinex'
 import { BITGET_ACCOUNT, fakeBitget } from './fake-bitget'
 import { CRYPTOCOM_ACCOUNT, fakeCryptocom } from './fake-cryptocom'
 import { HTX_ACCOUNT, fakeHtx } from './fake-htx'
@@ -120,7 +126,7 @@ import type {
 const SRC = join(import.meta.dir, '..')
 
 /** A paper order goes nowhere here, and never to the real market. */
-export const NO_PAPER = new Set(['bitfinex', 'bitvavo', 'upbit'])
+export const NO_PAPER = new Set(['bitvavo', 'upbit'])
 
 /** What each of them says to one. */
 export const NOWHERE_TO_PRACTISE = 'environment: switch this credential to live'
@@ -406,9 +412,18 @@ const tapCryptocom = (): TappedConnector =>
     CRYPTOCOM_ACCOUNT,
   )
 
+const tapBitfinex = (): TappedConnector =>
+  tapOurs(
+    fakeBitfinex(),
+    bitfinexCcxtVenue,
+    bitfinexConnector,
+    bitfinexMarketConnectorManifest,
+    BITFINEX_ACCOUNT,
+  )
+
 /** Still there for one more release, and not what the app runs. */
 const REPLACED =
-  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx|cryptocom)(-futures)?\.ts$/
+  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx|cryptocom|bitfinex)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -434,6 +449,7 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapBitget(),
     tapHtx(),
     tapCryptocom(),
+    tapBitfinex(),
     tapHyperliquid(),
   ]
 }

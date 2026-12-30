@@ -89,16 +89,21 @@ export function toStep(value: Decimal, step: Decimal, how: Rounding): Decimal {
 export const isMultiple = (value: Decimal, step: Decimal): boolean =>
   compare(toStep(value, step, 'down'), value) === 0
 
-/** How many digits after the point a price of this height may have. */
+/**
+ * How many digits after the point a price of this height may have. Below zero
+ * it is so many zeros before the point.
+ */
 function placesOf(price: Decimal, rule: PriceRule): number {
-  let places = rule.decimals ?? Infinity
-  if (rule.figures !== undefined) {
-    // Digits before the point, or minus the zeros right after it.
-    const height = String(price.digits).length - price.places
-    places = Math.min(places, Math.max(0, rule.figures - height))
-  }
-  return places
+  const places = rule.decimals ?? Infinity
+  if (rule.figures === undefined) return places
+  // Digits before the point, or minus the zeros right after it.
+  const height = String(price.digits).length - price.places
+  const left = rule.figures - height
+  return Math.min(places, rule.wholeToo ? left : Math.max(0, left))
 }
+
+const stepOf = (places: number): Decimal =>
+  places < 0 ? { digits: power(-places), places: 0 } : { digits: 1n, places }
 
 /** The price nearest to this one that an exchange takes. */
 export function fitPrice(
@@ -108,7 +113,7 @@ export function fitPrice(
 ): Decimal {
   const places = placesOf(price, rule)
   const short = Number.isFinite(places)
-    ? toStep(price, { digits: 1n, places }, how)
+    ? toStep(price, stepOf(places), how)
     : price
   return rule.step === undefined
     ? short

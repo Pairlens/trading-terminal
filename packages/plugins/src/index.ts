@@ -52,20 +52,15 @@ export {
   BITVAVO_ADAPTER_INFO,
 } from './ccxt-connector/venues/bitvavo.ts'
 export {
-  bitfinexMarketConnectorManifest,
-  createBitfinexMarketConnectorPlugin,
-  BITFINEX_ADAPTER_INFO,
-} from './ccxt-connector/venues/bitfinex.ts'
-export {
   upbitMarketConnectorManifest,
   createUpbitMarketConnectorPlugin,
   UPBIT_ADAPTER_INFO,
 } from './ccxt-connector/venues/upbit.ts'
 // On our own exchange library (packages/exchange-connectors), which takes over
 // from ccxt one exchange at a time. What OKX, Binance, ByBit, Kraken, KuCoin,
-// Coinbase, Gate, MEXC, Bitget, HTX and Crypto.com were on ccxt is still in
-// ccxt-connector/venues and in ccxt-futures-connector/venues for one more
-// release, with its tests: to go back, export those here, under a higher
+// Coinbase, Gate, MEXC, Bitget, HTX, Crypto.com and Bitfinex were on ccxt
+// is still in ccxt-connector/venues and in ccxt-futures-connector/venues for
+// one more release, with its tests: to go back, export those here, under a higher
 // MARKETS_SCHEMA_VERSION.
 export {
   okxMarketConnectorManifest,
@@ -137,6 +132,11 @@ export {
   createCryptocomMarketConnectorPlugin,
   CRYPTOCOM_ADAPTER_INFO,
 } from './exchange-connector/cryptocom.ts'
+export {
+  bitfinexMarketConnectorManifest,
+  createBitfinexMarketConnectorPlugin,
+  BITFINEX_ADAPTER_INFO,
+} from './exchange-connector/bitfinex.ts'
 export {
   hyperliquidMarketConnectorManifest,
   createHyperliquidMarketConnectorPlugin,

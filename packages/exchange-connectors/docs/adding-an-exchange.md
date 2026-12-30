@@ -33,6 +33,8 @@ A list that comes in pages has a `next` on its `Ask`, which reads where the next
 
 Its names are not always everybody's. An exchange may have given a name to one coin years ago that belongs to another one today, and then the chart of the one stands under the name of the other. Hold your list next to the one of another library: the pairs that only one of them has are the ones to look at. Kraken's `LUNA` was found that way. It goes the other way too: a name that was once taken may be free by now.
 
+How it wants a price written is the market's `price`: a `step`, so many `decimals`, or so many `figures` that count. With figures a whole number is always fine, unless you say `wholeToo` (Bitfinex cuts 123456 down to five figures as well). An exchange that rounds an order without a word is the reason to look twice here.
+
 Candles it does not have go into `folds`, with the ones they are made of: `{ '2h': '1h' }`. Where only some markets are without them, such as the shares at Bitget, that is `foldsOf`. When its days do not begin at midnight UTC say so in `daysBegin`, or a day made of its hours begins at another time than its own days do.
 
 When the last candles come in bigger pages than the past, or long ones in smaller pages than short ones, `candlesPerAsk` is a function (Bitget). When what it answers about a price is not what its stream says, such as a change since midnight in place of one over 24 hours, `hearsTickers` has the core listen for a moment and not ask.
@@ -41,7 +43,7 @@ An exchange whose past is asked for by the clock and leaves out every candle wit
 
 A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask` (or what a page should get in its place, when the rest is worth having without it), and an exchange that lets no page read anything has it on the file. One that a page may read, but not when it says no (Crypto.com), has `hidesNo`, and people get a sentence that says both. Where a page may only read another list of the markets (Coinbase), the second thing `markets` gets says whether one is asking.
 
-A practice site that takes other questions than the real one (HTX) has them in `atPractice`. Whatever is not in there is as it is everywhere.
+A practice site that takes other questions than the real one (HTX), or has other markets at the same address (Bitfinex), has them in `atPractice`. Whatever is not in there is as it is everywhere.
 
 Some rules are written nowhere, such as how long an order at Gate may wait. `orElse` on an `Ask` gets the words of the no and says what to ask in its place, or what to take for the answer. It is only for a no: what may have been done is never asked twice. And where an exchange tells nothing from before some day, `candles` is null for such a page.
 
@@ -81,7 +83,7 @@ How exchanges differ, and what you write for it:
 | pings you, and hangs up without an answer (HTX)     | `line.answer(...)` in `read`, and `silenceMs`                                                   |
 | takes only so many topics per connection (MEXC: 30) | `room`                                                                                          |
 | takes only so many messages a second (Binance)      | `pace`, and `perFrame` if topics share one                                                      |
-| speaks in channel numbers (Bitfinex)                | `line.notes`, a map that lives as long as the connection                                        |
+| speaks in channel numbers (Bitfinex)                | `line.notes`, a map that lives as long as the connection. `join` and `leave` get it too         |
 | packs its frames                                    | `inflate` or `unpackText` from `src/core/inflate.ts`. A gzip file is unpacked before you see it |
 | sends Protocol Buffers and not JSON (MEXC)          | `Packed` from `src/core/protobuf.ts`, which reads a field by its number                         |
 | refuses a topic                                     | `{ on, refused: 'its own words' }`                                                              |
@@ -125,6 +127,7 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | takes a price only so far from the last one (MEXC)              | `market` in `worstPrice` as a function of the market                                        |
 | takes a size in money for some orders                           | `takesMoney`                                                                                |
 | only takes a stop that closes something                         | `triggersClose`                                                                             |
+| has stops and nothing that takes a profit (Bitfinex)            | a limit order at the target. It waits in the book and does the same                         |
 | takes no stop and no target at all (MEXC)                       | `noTriggers`                                                                                |
 | is told a price to wait for and not from which side (Bitget)    | `triggersByPrice`. The core looks where the price is, and refuses one that was passed       |
 | has no stop that goes at market (Coinbase)                      | `triggersAreLimits`, and the core asks for a limit price                                    |

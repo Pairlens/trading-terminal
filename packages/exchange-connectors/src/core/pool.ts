@@ -462,13 +462,13 @@ export class TopicPool {
   private send(
     wire: Wire,
     topics: Array<Topic>,
-    spell: (asks: Array<unknown>, badge: Badge) => Array<string>,
+    spell: SocketRule['join'],
   ): void {
     const perFrame = this.opts.rule.perFrame ?? topics.length
     const { turn } = wire
     for (let at = 0; at < topics.length; at += perFrame) {
       const asks = topics.slice(at, at + perFrame).map((topic) => topic.ask)
-      for (const frame of spell(asks, wire.badge)) {
+      for (const frame of spell(asks, wire.badge, wire.line)) {
         if (!this.pace) {
           wire.session.send(frame)
           continue

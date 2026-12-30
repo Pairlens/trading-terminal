@@ -499,11 +499,6 @@ const TAKES_EXITS = new Set([
 const refuses = (reason: string, ...whats: Array<string>) =>
   Object.fromEntries(whats.map((what) => [what, reason]))
 
-const NO_MONEY_BUY = refuses(
-  'does not accept quote-denominated market buys',
-  BUYS_FOR,
-  PLANS[0],
-)
 const NO_MONEY_SELL = refuses(
   'does not accept quote-denominated market sells',
   SELLS_FOR,
@@ -526,7 +521,12 @@ const NO_BOTS = refuses('takes the size of this order in contracts', PERP_BOT)
  * that is not here has to arrive.
  */
 const REFUSALS: Record<string, Record<string, string>> = {
-  bitfinex: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
+  bitfinex: refuses(
+    'takes no size in money for this order',
+    BUYS_FOR,
+    SELLS_FOR,
+    PLANS[0],
+  ),
   bitget: NO_MONEY_ON_SALE,
   coinbase: {
     ...NO_MONEY_ON_SALE,

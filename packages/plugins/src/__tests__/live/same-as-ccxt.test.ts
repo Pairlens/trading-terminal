@@ -30,6 +30,10 @@ import {
   gateMarketConnectorManifest as gateOnCcxt,
 } from '../../ccxt-connector/venues/gate'
 import {
+  bitfinexMarketConnectorManifest as bitfinexOnCcxt,
+  createBitfinexMarketConnectorPlugin as createBitfinexOnCcxt,
+} from '../../ccxt-connector/venues/bitfinex'
+import {
   bitgetMarketConnectorManifest as bitgetOnCcxt,
   createBitgetMarketConnectorPlugin as createBitgetOnCcxt,
 } from '../../ccxt-connector/venues/bitget'
@@ -98,6 +102,10 @@ import {
   createGateMarketConnectorPlugin,
   gateMarketConnectorManifest,
 } from '../../exchange-connector/gate'
+import {
+  bitfinexMarketConnectorManifest,
+  createBitfinexMarketConnectorPlugin,
+} from '../../exchange-connector/bitfinex'
 import {
   bitgetMarketConnectorManifest,
   createBitgetMarketConnectorPlugin,
@@ -379,6 +387,19 @@ const MOVED: Array<Moved> = [
       ),
     ccxt: () => createCryptocomOnCcxt(cryptocomOnCcxt),
     feed: 'slower',
+  },
+  {
+    name: 'bitfinex',
+    pair: 'BTC-USD',
+    ours: () =>
+      createBitfinexMarketConnectorPlugin(
+        bitfinexMarketConnectorManifest,
+        FRESH,
+      ),
+    ccxt: () => createBitfinexOnCcxt(bitfinexOnCcxt),
+    // ccxt gets each change by itself and without a time. Ours come together
+    // when they happened together, so ccxt has books between ours.
+    feed: 'older',
   },
 ]
 

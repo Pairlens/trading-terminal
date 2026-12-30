@@ -174,6 +174,15 @@ your internet provider gives you another one, orders stop until you add that too
 in a browser as well, and there a wrong key looks the same as a lost connection: Pairlens
 says so, and the desktop app tells you which it is.
 
+A Bitfinex key is made at [setting.bitfinex.com/api](https://setting.bitfinex.com/api).
+Switch on **Create and cancel orders**, **Get wallet balances and addresses** and **Get
+historical balances and trade information**, and leave withdrawals off. Pairlens buys and
+sells out of your exchange wallet, so money in the margin or funding wallet does not show
+here. For a paper account, make a [paper trading
+sub-account](https://support.bitfinex.com/hc/en-us/articles/900001525006-Paper-Trading) at
+Bitfinex first, sign in to that one and make the key there. Bitfinex works in the desktop
+app only.
+
 A ByBit account in the European Economic Area is with ByBit EU, so make the key at
 [bybit.eu](https://www.bybit.eu), with **API Transaction** as what it is for and
 **Spot Trading** among its permissions. A key without an IP address runs out there
