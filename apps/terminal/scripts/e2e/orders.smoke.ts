@@ -238,6 +238,31 @@ test('a live futures order, and the one that closes it', async ({
   expect(okx.leverage).toHaveLength(1)
 })
 
+// The first price brought three rows with it and pushed the button out from
+// under a finger on its way down.
+test('a futures ticket stands still when the first price comes', async ({
+  page,
+  context,
+}) => {
+  const okx = await fakeOkx(context, { priced: false })
+  await page.goto('/perp/okx-futures/BTC-USDT-USDT')
+  await connect(page, 'Live')
+  await page.getByRole('button', { name: '10x', exact: true }).click()
+  await page.getByLabel('Contracts', { exact: true }).fill('3')
+
+  const button = page.getByRole('button', { name: /^Buy BTC/ })
+  const ticket = page.getByRole('region', { name: 'Trade', exact: true })
+  const row = (name: string) => ticket.getByText(name, { exact: true })
+  for (const name of ['Est. liquidation', 'Notional', 'Margin']) {
+    await expect(row(name).locator('..')).toHaveText(`${name}--`)
+  }
+  const height = () => ticket.evaluate((el) => el.scrollHeight)
+  const before = [await height(), await button.boundingBox()]
+  okx.startPrices()
+  await expect(row('Notional').locator('..')).toContainText('1,800.00 USDT')
+  expect([await height(), await button.boundingBox()]).toEqual(before)
+})
+
 // OKX does no business in Japan. Whoever moves there keeps what they have, and
 // the way out of it.
 test('an exchange that is closed where they live only lets them out', async ({
