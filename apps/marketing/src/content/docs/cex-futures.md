@@ -109,8 +109,10 @@ Inverse futures and futures that end in weeks or months are not supported.
 Regional notes: Binance and ByBit do not serve US accounts, and OKX uses whichever
 regional entity your account was registered on. An account in the European Economic
 Area is with ByBit EU, which has coins and no futures. ByBit Futures shows you its
-prices there, and you can trade them on paper. KuCoin EU has no futures either, and
-KuCoin does not serve US accounts. KuCoin and Kraken futures need the
+prices there, and you can trade them on paper. Binance and KuCoin are
+[closed there](/docs/connect-an-exchange#closed-where-you-live), Binance for want of a
+licence and KuCoin because the EU has sanctioned it. KuCoin does not serve US accounts
+either. KuCoin and Kraken futures need the
 [desktop app](/docs/desktop-app), because their APIs refuse connections from web
 pages. Binance shows its prices to a web page and lets none into an account, so its
 orders need the desktop app too, as do those of an OKX account from Europe, the US or

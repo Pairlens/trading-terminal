@@ -4,7 +4,7 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 14 min read
 ---
 
@@ -161,9 +161,16 @@ so this section asks what closing the last window should do: **Quit Pairlens**, 
 
 Pick your country and connectors route API requests to the correct regional
 endpoint. This matters more than it looks: OKX sends US and Australian users to
-`us.okx.com` and EU users to `eea.okx.com`, and some venues are unavailable in
-some regions entirely. Setting it correctly is the difference between a
-connector working and a connector timing out for reasons nobody can see.
+`us.okx.com` and EU users to `eea.okx.com`. Setting it correctly is the difference
+between a connector working and a connector timing out for reasons nobody can see.
+
+**It also decides which exchanges are open to you.** Some may not be used in some
+countries: the law says so, they have no licence there, or their own terms leave the
+country out. Under your country stands the list **Closed where you live**, each with
+its reason. Those exchanges take no new account and no order that buys or opens, on
+paper or live. Their charts keep working, and what you already have there can always
+be sold, closed or cancelled.
+[More about it](/docs/connect-an-exchange#closed-where-you-live).
 
 **Browsing never needs it. Trading does.** With no country set you can use
 every chart, book and board. The first time you connect an account or place an

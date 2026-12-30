@@ -380,9 +380,7 @@
     "wallRegional_other": "{{venues}} nutzen ihre regionale Adresse.",
     "wallUsual": "Jeder nutzt seine übliche Adresse.",
     "wallYourCall": "Ob du ein Konto eröffnen kannst, entscheidet jede Börse selbst.",
-    "wallLook": "Bei {{venues}} kannst du zuschauen, aber nicht handeln.",
-    "refused": "Nicht verfügbar",
-    "lookOnly": "Nur ansehen, nicht handeln",
+    "wallLook": "Bei den grauen kannst du zuschauen, aber nicht handeln.",
     "noPerps": "{{host}}, keine Perps",
     "evmChains": "EVM-Chains"
   },
@@ -5944,6 +5942,34 @@
     "notSet": "Nicht festgelegt",
     "changeRegion": "Region ändern",
     "switchTo": "Zu {{venue}} wechseln"
+  },
+  "venueClosed": {
+    "title": "{{venue}} ist dort, wo du wohnst, geschlossen",
+    "badge": "Geschlossen, wo du wohnst",
+    "stays": "Was du dort hast, kannst du weiterhin verkaufen, schließen oder stornieren.",
+    "charts": "Charts und Kurse funktionieren in Pairlens weiter.",
+    "note": "Dort gibt es keine neuen Konten und keine neuen Orders. Was du schon hast, kannst du weiterhin verkaufen, schließen oder stornieren.",
+    "order": "{{venue}} ist dort, wo du wohnst, geschlossen. {{reason}} Es wurde nichts gesendet. Verkaufen, Schließen und Stornieren geht weiterhin.",
+    "account": "{{venue}} ist dort, wo du wohnst, geschlossen. {{reason}}",
+    "reason": {
+      "sanctionsEu": "Die Europäische Union hat {{venue}} sanktioniert, deshalb darf dort niemand darüber handeln.",
+      "sanctionsUk": "Das Vereinigte Königreich hat {{venue}} sanktioniert, deshalb darf dort niemand darüber handeln.",
+      "licence": "{{venue}} hat keine Lizenz nach MiCA, dem EU-Gesetz für Krypto, und darf dort kein neues Geschäft annehmen.",
+      "elsewhere": "Dort gibt es {{name}}, eine eigene Börse, mit der sich Pairlens noch nicht verbindet.",
+      "blocked": "Die Behörden dort haben {{venue}} gesperrt.",
+      "blockedBy": "Die Behörden dort ({{by}}) haben {{venue}} gesperrt.",
+      "terms": "{{venue}} schließt dein Land in den eigenen Bedingungen aus.",
+      "noFutures": "Konten aus deinem Land handeln dort Coins und keine Futures. Paper-Trading funktioniert weiterhin."
+    },
+    "short": {
+      "sanctionsEu": "Von der EU sanktioniert",
+      "sanctionsUk": "Vom Vereinigten Königreich sanktioniert",
+      "licence": "Keine EU-Lizenz",
+      "elsewhere": "Dort ist es {{name}}",
+      "blocked": "Von den Behörden gesperrt",
+      "terms": "Laut Bedingungen ausgeschlossen",
+      "noFutures": "Dort keine Futures"
+    }
   },
   "pairPicker": {
     "popular": "Beliebt",

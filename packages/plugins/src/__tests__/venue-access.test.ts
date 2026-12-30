@@ -3,7 +3,9 @@
 /**
  * "Before you trade" tells people which venues their country opens. It must
  * say what the connectors then do, so each venue is held against its own
- * connector here, for every two-letter code there could be.
+ * connector here, for every two-letter code there could be. Where a venue may
+ * not be used is a list of ours (`venue-countries.ts`), which goes further
+ * than what a connector refuses by itself, never less far.
  */
 import { describe, expect, test } from 'bun:test'
 
@@ -38,6 +40,7 @@ import { okxConnector, okxFuturesConnector } from '../exchange-connector/okx'
 import { kalshiPredictionVenue } from '../prediction-connector/venues/kalshi'
 import { polymarketPredictionVenue } from '../prediction-connector/venues/polymarket'
 import { hasLiveAccounts, venueAccess } from '../venue-access'
+import { whyNot } from '../venue-countries'
 
 type Checked = {
   geoCheck?: (country: string, capability: string) => void
@@ -102,9 +105,14 @@ describe('venueAccess says what the connectors do', () => {
         expect(`${id}/${code} ${said === 'refused'}`).toBe(
           `${id}/${code} ${prices}`,
         )
+        const isClosed = whyNot(id, code) !== null
         expect(`${id}/${code} ${said === 'look'}`).toBe(
-          `${id}/${code} ${orders && !prices}`,
+          `${id}/${code} ${isClosed && !prices}`,
         )
+        // What a connector refuses has a reason to show.
+        if (orders && code !== 'UK') {
+          expect(`${id}/${code} ${isClosed}`).toBe(`${id}/${code} true`)
+        }
       }
     })
   }
@@ -113,6 +121,7 @@ describe('venueAccess says what the connectors do', () => {
     for (const code of CODES) {
       const { hostname } = resolveOkxCcxtUrls(code, { authed: true })
       const said = venueAccess('okx', code)
+      if (said.kind === 'look') continue
       if (said.kind === 'regional') expect(said.host).toBe(hostname)
       else expect(hostname).toBe('www.okx.com')
     }
@@ -123,10 +132,6 @@ describe('venueAccess says what the connectors do', () => {
     expect(venueAccess('bybit', 'es')).toEqual({
       kind: 'regional',
       host: 'bybit.eu',
-    })
-    expect(venueAccess('kucoin', 'es')).toEqual({
-      kind: 'regional',
-      host: 'api.kucoin.eu',
     })
     expect(venueAccess('binance', 'US')).toEqual({
       kind: 'regional',

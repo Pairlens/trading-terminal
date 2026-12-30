@@ -6,8 +6,10 @@
  *
  * "Connect your OKX account" is one of two ways on. The other is to trade the
  * same pair on another exchange, and for somebody who already has an account
- * there it is the shorter one, so those come first.
+ * there it is the shorter one, so those come first. One that is closed where
+ * they live is no way on.
  */
+import { closedHere } from './closed-here'
 import { hasCredentialForMarket } from './credential-alias'
 import type { MarketOption } from '@/hooks/use-available-markets'
 import { alternativeVenuesFor } from '@/lib/market-ref/resolve'
@@ -23,9 +25,12 @@ export function tradeElsewhere(
   market: string,
   markets: ReadonlyArray<MarketOption>,
   credentials: Array<{ market: string }>,
+  country: string,
 ): TradeElsewhere {
   const current = markets.find((m) => m.value === market)
-  const venues = alternativeVenuesFor(current, markets)
+  const venues = alternativeVenuesFor(current, markets).filter(
+    (v) => closedHere(v.value, { country }) === null,
+  )
   const withAccount = venues.filter((v) =>
     hasCredentialForMarket(credentials, v.value),
   )

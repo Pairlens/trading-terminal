@@ -380,9 +380,7 @@
     "wallRegional_other": "{{venues}} utilisent leur adresse régionale.",
     "wallUsual": "Chacun utilise son adresse habituelle.",
     "wallYourCall": "Pouvoir ouvrir un compte dépend de chaque plateforme.",
-    "wallLook": "Sur {{venues}}, vous pouvez regarder, mais pas trader.",
-    "refused": "Non disponible",
-    "lookOnly": "Regarder, sans trader",
+    "wallLook": "Sur celles en gris, vous pouvez regarder, mais pas trader.",
     "noPerps": "{{host}}, sans perpétuels",
     "evmChains": "Chaînes EVM"
   },
@@ -5944,6 +5942,34 @@
     "notSet": "Non défini",
     "changeRegion": "Changer de région",
     "switchTo": "Passer à {{venue}}"
+  },
+  "venueClosed": {
+    "title": "{{venue}} est fermé là où vous vivez",
+    "badge": "Fermés là où vous vivez",
+    "stays": "Ce que vous y avez peut toujours être vendu, clôturé ou annulé.",
+    "charts": "Ses graphiques et ses prix continuent de fonctionner dans Pairlens.",
+    "note": "Pas de nouveau compte ni de nouvel ordre sur ces plateformes. Ce que vous y avez déjà peut toujours être vendu, clôturé ou annulé.",
+    "order": "{{venue}} est fermé là où vous vivez. {{reason}} Rien n’a été envoyé. Vendre, clôturer et annuler fonctionnent toujours.",
+    "account": "{{venue}} est fermé là où vous vivez. {{reason}}",
+    "reason": {
+      "sanctionsEu": "L’Union européenne a sanctionné {{venue}} : personne ne peut y trader depuis là-bas.",
+      "sanctionsUk": "Le Royaume-Uni a sanctionné {{venue}} : personne ne peut y trader depuis là-bas.",
+      "licence": "{{venue}} n’a pas d’agrément MiCA, la loi européenne sur les cryptos, et ne peut donc pas y accepter de nouvelle activité.",
+      "elsewhere": "Là-bas, c’est {{name}}, une plateforme à part à laquelle Pairlens ne se connecte pas encore.",
+      "blocked": "Les autorités locales ont bloqué {{venue}}.",
+      "blockedBy": "Les autorités locales ({{by}}) ont bloqué {{venue}}.",
+      "terms": "Les conditions de {{venue}} excluent votre pays.",
+      "noFutures": "Les comptes de votre pays y tradent des cryptos, pas des futures. Le paper trading fonctionne toujours."
+    },
+    "short": {
+      "sanctionsEu": "Sanctionné par l’UE",
+      "sanctionsUk": "Sanctionné par le Royaume-Uni",
+      "licence": "Pas d’agrément européen",
+      "elsewhere": "Là-bas, c’est {{name}}",
+      "blocked": "Bloqué par les autorités",
+      "terms": "Exclu par ses conditions",
+      "noFutures": "Pas de futures là-bas"
+    }
   },
   "pairPicker": {
     "popular": "Populaires",

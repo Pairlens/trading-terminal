@@ -382,9 +382,7 @@
     "wallRegional_other": "{{venues}} używają adresów regionalnych.",
     "wallUsual": "Każdy używa swojego zwykłego adresu.",
     "wallYourCall": "To, czy otworzysz konto, zależy od każdej giełdy.",
-    "wallLook": "Na {{venues}} możesz patrzeć, ale nie handlować.",
-    "refused": "Niedostępne",
-    "lookOnly": "Podgląd, bez handlu",
+    "wallLook": "Na szarych możesz patrzeć, ale nie handlować.",
     "noPerps": "{{host}}, bez kontraktów perpetual",
     "evmChains": "Sieci EVM"
   },
@@ -6082,6 +6080,34 @@
     "notSet": "Nie ustawiono",
     "changeRegion": "Zmień region",
     "switchTo": "Przełącz na {{venue}}"
+  },
+  "venueClosed": {
+    "title": "{{venue}}: giełda zamknięta tam, gdzie mieszkasz",
+    "badge": "Zamknięte tam, gdzie mieszkasz",
+    "stays": "To, co tam masz, możesz nadal sprzedać, zamknąć lub anulować.",
+    "charts": "Wykresy i ceny nadal działają w Pairlens.",
+    "note": "Nie podłączysz tam nowych kont ani nie złożysz nowych zleceń. To, co już masz, możesz nadal sprzedać, zamknąć lub anulować.",
+    "order": "{{venue}}: giełda zamknięta tam, gdzie mieszkasz. {{reason}} Nic nie zostało wysłane. Sprzedaż, zamykanie i anulowanie nadal działają.",
+    "account": "{{venue}}: giełda zamknięta tam, gdzie mieszkasz. {{reason}}",
+    "reason": {
+      "sanctionsEu": "Unia Europejska objęła {{venue}} sankcjami, więc nikt stamtąd nie może tam handlować.",
+      "sanctionsUk": "Wielka Brytania objęła {{venue}} sankcjami, więc nikt stamtąd nie może tam handlować.",
+      "licence": "{{venue}} nie ma licencji MiCA, unijnego prawa o kryptoaktywach, więc nie może tam przyjmować nowych zleceń ani klientów.",
+      "elsewhere": "Tam działa {{name}}, osobna giełda, z którą Pairlens jeszcze się nie łączy.",
+      "blocked": "Tamtejsze władze zablokowały {{venue}}.",
+      "blockedBy": "Tamtejsze władze ({{by}}) zablokowały {{venue}}.",
+      "terms": "Regulamin {{venue}} wyklucza twój kraj.",
+      "noFutures": "Konta z twojego kraju handlują tam kryptowalutami, bez futures. Paper trading nadal działa."
+    },
+    "short": {
+      "sanctionsEu": "Objęte sankcjami UE",
+      "sanctionsUk": "Objęte sankcjami brytyjskimi",
+      "licence": "Bez licencji UE",
+      "elsewhere": "Tam to {{name}}",
+      "blocked": "Zablokowane przez władze",
+      "terms": "Wykluczone regulaminem",
+      "noFutures": "Tam bez futures"
+    }
   },
   "pairPicker": {
     "popular": "Popularne",

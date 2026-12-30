@@ -41,6 +41,7 @@ import {
   venueName,
 } from '@/components/accounts/account-look'
 import {
+  AccountClosed,
   CopyAddress,
   KeyDays,
   TakenOver,
@@ -256,6 +257,9 @@ function OneAccount({
           </FactRows>
         </div>
         {credential ? <KeyDays credential={credential} venue={venue} /> : null}
+        {credential ? (
+          <AccountClosed className="py-3 text-sm" credential={credential} />
+        ) : null}
         {takenOver ? (
           <TakenOver
             className="py-3 text-sm"

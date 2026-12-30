@@ -6,7 +6,7 @@ group: traders
 parent: market-data
 order: 4
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 30 DEC 2026
 readTime: 5 min read
 ---
 
@@ -54,10 +54,15 @@ that needs the desktop app.
 
 ## How rows are ranked
 
-Live prices first, cheapest at the top. Then quotes that have gone stale, then
-exchanges still connecting, then the ones that do not list the pair or do not
-serve your country. The
-part of the board you can act on is always at the top.
+Live prices first, cheapest at the top. Then prices at exchanges that are closed
+where you live, then quotes that have gone stale, then exchanges still
+connecting, then the ones that do not list the pair or send no prices to your
+country. The part of the board you can act on is always at the top.
+
+**A price you cannot have is never "Best".** Some exchanges
+[may not be used in your country](/docs/connect-an-exchange#closed-where-you-live).
+You still see what they ask, in grey, and nothing is ranked or measured against it.
+The Venue ladder does the same.
 
 **A stale quote never gets crowned "Best".** A thin exchange that last printed
 ninety seconds ago is worth seeing, and its number is real, but calling it the
@@ -73,15 +78,16 @@ measured against it.
 
 ## The badges
 
-| Badge                  | Meaning                                                   |
-| ---------------------- | --------------------------------------------------------- |
-| **Best**               | Cheapest live price on the board                          |
-| **Stale**              | This exchange has stopped publishing recently enough      |
-| **Delayed**            | The feed is behind                                        |
-| **No answer**          | Connected, and it has not sent a price                    |
-| **Desktop**            | This venue needs the [desktop app](/docs/desktop-app)     |
-| **Not listed**         | This exchange does not carry the pair                     |
-| **Not in your region** | This exchange does not serve the country in your settings |
+| Badge                     | Meaning                                                       |
+| ------------------------- | ------------------------------------------------------------- |
+| **Best**                  | Cheapest live price on the board                              |
+| **Stale**                 | This exchange has stopped publishing recently enough          |
+| **Delayed**               | The feed is behind                                            |
+| **Closed where you live** | You can look and not trade there                              |
+| **No answer**             | Connected, and it has not sent a price                        |
+| **Desktop**               | This venue needs the [desktop app](/docs/desktop-app)         |
+| **Not listed**            | This exchange does not carry the pair                         |
+| **Not in your region**    | This exchange sends no prices to the country in your settings |
 
 Some exchanges refuse connections from web pages entirely, so in the browser
 terminal they show a Desktop badge rather than an empty row. See

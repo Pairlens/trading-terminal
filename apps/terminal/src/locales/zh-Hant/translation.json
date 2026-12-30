@@ -380,9 +380,7 @@
     "wallRegional_other": "{{venues}} 使用當地的專用網址。",
     "wallUsual": "各自使用平時的網址。",
     "wallYourCall": "能否開戶由各家交易所自行決定。",
-    "wallLook": "在 {{venues}} 上你可以看，但不能交易。",
-    "refused": "無法使用",
-    "lookOnly": "只能看，不能交易",
+    "wallLook": "灰色的你可以看，但不能交易。",
     "noPerps": "{{host}}，無永續合約",
     "evmChains": "EVM 鏈"
   },
@@ -5944,6 +5942,34 @@
     "notSet": "未設定",
     "changeRegion": "更改地區",
     "switchTo": "切換到 {{venue}}"
+  },
+  "venueClosed": {
+    "title": "{{venue}} 在你居住的地方不開放",
+    "badge": "在你居住的地方不開放",
+    "stays": "你在那裡已有的資產和委託仍可賣出、平倉或取消。",
+    "charts": "它的圖表和價格在 Pairlens 中照常可用。",
+    "note": "那裡不能連接新帳戶，也不能下新委託。你已有的資產和委託仍可賣出、平倉或取消。",
+    "order": "{{venue}} 在你居住的地方不開放。{{reason}}沒有送出任何委託。賣出、平倉和取消仍然可用。",
+    "account": "{{venue}} 在你居住的地方不開放。{{reason}}",
+    "reason": {
+      "sanctionsEu": "歐盟已制裁 {{venue}}，因此當地任何人都不得在其上交易。",
+      "sanctionsUk": "英國已制裁 {{venue}}，因此當地任何人都不得在其上交易。",
+      "licence": "{{venue}} 沒有歐盟加密貨幣法規 MiCA 的牌照，因此不能在當地承接新業務。",
+      "elsewhere": "當地使用的是 {{name}}，一家獨立的交易所，Pairlens 尚未接入。",
+      "blocked": "當地主管機關已封鎖 {{venue}}。",
+      "blockedBy": "當地主管機關（{{by}}）已封鎖 {{venue}}。",
+      "terms": "{{venue}} 的條款不包括你所在的國家。",
+      "noFutures": "你所在國家的帳戶在那裡只能交易現貨，不能交易合約。模擬交易仍然可用。"
+    },
+    "short": {
+      "sanctionsEu": "受歐盟制裁",
+      "sanctionsUk": "受英國制裁",
+      "licence": "沒有歐盟牌照",
+      "elsewhere": "當地為 {{name}}",
+      "blocked": "被主管機關封鎖",
+      "terms": "條款不包括",
+      "noFutures": "當地沒有合約"
+    }
   },
   "pairPicker": {
     "popular": "熱門",

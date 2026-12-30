@@ -25,6 +25,7 @@ import {
 import { PluginManager } from '@pairlens/plugin-system'
 import { readCcxtKv, writeCcxtKv } from '@pairlens/plugins/ccxt-connector'
 import { futuresMarketsCacheKey } from '@pairlens/plugins/ccxt-futures-connector/listings'
+import { openCountryFor } from '@pairlens/plugins/test-utils/open-country'
 import {
   readArrived,
   readLeverage,
@@ -87,15 +88,14 @@ beforeAll(async () => {
   }
   // The app also keeps the sizes it has read, and does not read them twice.
   await warmContractSizes()
-  for (const { manifest, create, account: keys } of connectors) {
+  for (const { market, manifest, create, account: keys } of connectors) {
     await app.installPlugin(manifest, create)
     for (const mode of ['paper', 'live'] as const) {
       await app.activatePlugin(manifest.id, {
         ...keys,
         credentialId: account(mode).id,
         mode,
-        // Where every exchange takes orders. ByBit has no futures in Europe.
-        country: 'AR',
+        country: openCountryFor(market),
       })
     }
   }

@@ -380,9 +380,7 @@
     "wallRegional_other": "{{venues}} bölgesel adreslerini kullanıyor.",
     "wallUsual": "Her biri her zamanki adresini kullanıyor.",
     "wallYourCall": "Hesap açıp açamayacağına her borsa kendisi karar verir.",
-    "wallLook": "{{venues}}: bakabilirsin ama işlem yapamazsın.",
-    "refused": "Kullanılamıyor",
-    "lookOnly": "Yalnızca bakmak için",
+    "wallLook": "Gri olanlara bakabilirsin ama işlem yapamazsın.",
     "noPerps": "{{host}}, perp yok",
     "evmChains": "EVM zincirleri"
   },
@@ -5944,6 +5942,34 @@
     "notSet": "Ayarlanmadı",
     "changeRegion": "Bölgeyi değiştir",
     "switchTo": "{{venue}}'a geç"
+  },
+  "venueClosed": {
+    "title": "{{venue}} yaşadığın yerde kapalı",
+    "badge": "Yaşadığın yerde kapalı",
+    "stays": "Oradaki varlıklarını satabilir, pozisyonlarını kapatabilir ve emirlerini iptal edebilirsin.",
+    "charts": "Grafikleri ve fiyatları Pairlens’te çalışmaya devam eder.",
+    "note": "Orada yeni hesap ve yeni emir yok. Elindekileri yine de satabilir, kapatabilir veya iptal edebilirsin.",
+    "order": "{{venue}} yaşadığın yerde kapalı. {{reason}} Hiçbir şey gönderilmedi. Satmak, kapatmak ve iptal etmek hâlâ mümkün.",
+    "account": "{{venue}} yaşadığın yerde kapalı. {{reason}}",
+    "reason": {
+      "sanctionsEu": "Avrupa Birliği {{venue}} borsasına yaptırım uyguluyor, bu yüzden oradan kimse işlem yapamaz.",
+      "sanctionsUk": "Birleşik Krallık {{venue}} borsasına yaptırım uyguluyor, bu yüzden oradan kimse işlem yapamaz.",
+      "licence": "{{venue}} borsasının AB’nin kripto yasası MiCA kapsamında lisansı yok, bu yüzden orada yeni işlem kabul edemez.",
+      "elsewhere": "Orada {{name}} var: Pairlens’in henüz bağlanmadığı ayrı bir borsa.",
+      "blocked": "Oradaki yetkililer {{venue}} erişimini engelledi.",
+      "blockedBy": "Oradaki yetkililer ({{by}}) {{venue}} erişimini engelledi.",
+      "terms": "{{venue}} kullanım koşulları ülkeni kapsamıyor.",
+      "noFutures": "Ülkendeki hesaplar orada coin alıp satabilir, vadeli işlem yapamaz. Sanal işlem çalışmaya devam eder."
+    },
+    "short": {
+      "sanctionsEu": "AB yaptırımı altında",
+      "sanctionsUk": "Birleşik Krallık yaptırımı altında",
+      "licence": "AB lisansı yok",
+      "elsewhere": "Orada {{name}}",
+      "blocked": "Yetkililer engelledi",
+      "terms": "Koşullarının dışında",
+      "noFutures": "Orada vadeli işlem yok"
+    }
   },
   "pairPicker": {
     "popular": "Popüler",

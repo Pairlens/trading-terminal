@@ -1,5 +1,11 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import {
+  mayPractise,
+  opensSomething,
+  sayWhyNot,
+  whyNot,
+} from '@pairlens/plugins/venue-countries'
 import { signIn } from '../account'
 import { liveLimits, orderCountry, readCliSetup } from '../cli-config'
 import { factsOf } from '../connector'
@@ -46,6 +52,14 @@ export async function order(ask: OrderAsk): Promise<OrderAnswer> {
   // Same rule as the terminal: no order, paper or live, before `setup`.
   const setup = readCliSetup()
   const country = orderCountry(setup, ask.country)
+  const not = opensSomething(ask) ? whyNot(market, country) : null
+  if (not && !(mode === 'paper' && mayPractise(not))) {
+    throw new CliError(
+      'closed-here',
+      `${sayWhyNot(not)} Nothing was sent. Selling, closing and cancelling still work there.`,
+      { country },
+    )
+  }
   const limits = mode === 'live' ? liveLimits(setup) : null
 
   const { kind } = factsOf(market)

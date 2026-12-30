@@ -125,6 +125,19 @@ describe('buildVenueLadder', () => {
     expect(rows[2].ranked).toBe(false)
   })
 
+  test('a venue that is closed where they live never leads, however cheap', () => {
+    const rows = buildVenueLadder(
+      [
+        quote('htx', 48_490, 48_491, 'closed'),
+        quote('binance', 48_500, 48_501),
+        quote('okx', 48_498, 48_503),
+      ],
+      'buy',
+    )
+    expect(rows.map((r) => r.market)).toEqual(['binance', 'okx', 'htx'])
+    expect(rows.find((r) => r.isBest)!.market).toBe('binance')
+  })
+
   test('a fabricated book is not a book', () => {
     // The AMM data providers publish last × 0.999 / last × 1.001.
     const synthetic: VenueQuote = {

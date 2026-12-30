@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * What a venue does with a country, said without opening a connection.
+ * What somebody can do at a venue from where they live, said without opening a
+ * connection.
  *
- * "Before you trade" shows this while someone picks where they live. It reads
- * the same region tables the connectors route with. The venues whose rule is
- * one line inside the connector repeat it here, and
+ * "Before you trade" shows this while someone picks their country. Where a
+ * venue may not be used at all is in `venue-countries.ts`, with the reasons.
+ * The rest is what the connectors do by themselves: they read the same region
+ * tables, the ones whose rule is one line repeat it here, and
  * `__tests__/venue-access.test.ts` compares every venue with its connector
  * for every country, so the two cannot drift apart.
  */
@@ -13,18 +15,20 @@ import { isEuropean } from '@pairlens/fast-exchange-connectors/core/europe'
 import { isMexcBlocked } from './ccxt-connector/venues/mexc-regions'
 import { okxHost } from './ccxt-connector/venues/okx-regions'
 import { resolveUpbitHost } from './ccxt-connector/venues/upbit-regions'
+import { whyNot } from './venue-countries'
+import type { Closed } from './venue-countries'
 
 export type VenueAccess =
   /** Its usual address. */
   | { kind: 'open' }
   /** An address of its own for this country. */
   | { kind: 'regional'; host: string }
-  /** Prices, but no orders. */
-  | { kind: 'look' }
-  | { kind: 'refused' }
+  /** Prices, and a way out: no new accounts, and no order that opens. */
+  | { kind: 'look'; not: Closed }
+  /** Not even prices. */
+  | { kind: 'refused'; not: Closed }
 
 const OPEN: VenueAccess = { kind: 'open' }
-const REFUSED: VenueAccess = { kind: 'refused' }
 
 const hosted = (host: string, usual: string): VenueAccess =>
   host === usual ? OPEN : { kind: 'regional', host }
@@ -37,38 +41,40 @@ const hosted = (host: string, usual: string): VenueAccess =>
 export const hasLiveAccounts = (market: string, country: string): boolean =>
   !(market === 'bybit-futures' && isEuropean(country))
 
+/** Venues whose own servers send somebody from there away, prices included. */
+const isTurnedAway = (market: string, code: string): boolean => {
+  switch (market) {
+    case 'binance-futures':
+    case 'bitvavo':
+    case 'bybit':
+    case 'bybit-futures':
+    case 'kucoin':
+    case 'kucoin-futures':
+      return code === 'US'
+    case 'mexc':
+      return isMexcBlocked(code)
+    default:
+      return false
+  }
+}
+
 /** `country` is an ISO code. An empty one is "not said", which refuses nothing. */
 export function venueAccess(market: string, country: string): VenueAccess {
   const code = country.toUpperCase()
-  const us = code === 'US'
+  const not = whyNot(market, code)
+  if (not !== null) {
+    return { kind: isTurnedAway(market, code) ? 'refused' : 'look', not }
+  }
   switch (market) {
     case 'okx':
     case 'okx-futures':
       return hosted(okxHost(code), 'www.okx.com')
     case 'binance':
-      return us ? { kind: 'regional', host: 'binance.us' } : OPEN
-    case 'binance-futures':
-    case 'kucoin-futures':
-    case 'bitvavo':
-      return us ? REFUSED : OPEN
+      return code === 'US' ? { kind: 'regional', host: 'binance.us' } : OPEN
     case 'bybit':
-      if (us) return REFUSED
       return isEuropean(code) ? { kind: 'regional', host: 'bybit.eu' } : OPEN
-    case 'bybit-futures':
-      if (us) return REFUSED
-      return hasLiveAccounts(market, code) ? OPEN : { kind: 'look' }
-    case 'kucoin':
-      if (us) return REFUSED
-      return isEuropean(code)
-        ? { kind: 'regional', host: 'api.kucoin.eu' }
-        : OPEN
-    case 'mexc':
-      return isMexcBlocked(code) ? REFUSED : OPEN
     case 'upbit':
       return hosted(resolveUpbitHost(code), resolveUpbitHost(''))
-    case 'hyperliquid':
-    case 'polymarket':
-      return us ? { kind: 'look' } : OPEN
     default:
       return OPEN
   }

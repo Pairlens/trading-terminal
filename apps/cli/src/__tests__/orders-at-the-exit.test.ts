@@ -23,6 +23,7 @@ import {
 import * as all from '@pairlens/plugins/all'
 import { fakeInternet } from '@pairlens/plugins/test-utils/fake-internet'
 import { readArrived } from '@pairlens/plugins/test-utils/order-reader'
+import { openCountryFor } from '@pairlens/plugins/test-utils/open-country'
 import {
   READ_NOT_SENT,
   WIRE_CREDENTIALS,
@@ -33,7 +34,7 @@ import {
   tapConnectors,
 } from '@pairlens/plugins/test-utils/tapped-connectors'
 import { LEGAL_VERSION } from '@pairlens/shared/legal-acknowledgments'
-import { CLI_CONFIG_ENV, writeCliSetup } from '../cli-config'
+import { CLI_CONFIG_ENV, readCliSetup, writeCliSetup } from '../cli-config'
 import { spentToday, tallyPath } from '../live-tally'
 import { CliError } from '../output'
 import type { CliSetup } from '../cli-config'
@@ -61,8 +62,7 @@ const realConfig = process.env[CLI_CONFIG_ENV]
 const dir = mkdtempSync(join(tmpdir(), 'pairlens-cli-exit-'))
 
 const ready: CliSetup = {
-  // Where every exchange takes orders. ByBit has no futures in Europe.
-  country: 'AR',
+  country: 'CL',
   legal: { version: LEGAL_VERSION, at: new Date().toISOString() },
 }
 const allowed = { ...ready, live: { maxOrderUsd: 1e3, maxDayUsd: 1e6 } }
@@ -90,6 +90,7 @@ type Flags = Parameters<typeof order>[0]
 
 /** Answers with why it was refused, or nothing when it got to the exchange. */
 async function run(flags: Flags): Promise<CliError | undefined> {
+  writeCliSetup({ ...readCliSetup(), country: openCountryFor(flags.market) })
   try {
     await order({ keys: WIRE_CREDENTIALS, ...flags })
   } catch (error) {

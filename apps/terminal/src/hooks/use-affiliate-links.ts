@@ -10,11 +10,13 @@ import type {
 import { appServerUrl } from '@/lib/api'
 import { useAffiliate } from '@/hooks/use-affiliate'
 import { isStandalone } from '@/lib/platform'
+import { useCountrySetting } from '@/lib/region-settings'
 import {
   canHandOffSignUp,
   handsOffSignUps,
   signUpHandOffUrl,
 } from '@/lib/referral'
+import { closedHere } from '@/lib/venues/closed-here'
 
 // ---------------------------------------------------------------------------
 // Venue signup links, resolved at runtime by the App Server so referral URLs
@@ -86,11 +88,15 @@ async function fetchAffiliateLinks(
 }
 
 export function useAffiliateLinks(): {
-  /** Resolved signup URL for a venue (always returns something usable). */
+  /**
+   * Resolved signup URL for a venue. Null where nobody may open an account:
+   * a venue that is closed where this person lives.
+   */
   getSignupUrl: (venue: string) => string | null
   links: Record<string, ResolvedAffiliateLink>
 } {
   const ref = useAffiliate()
+  const country = useCountrySetting()
   const { data } = useQuery({
     queryKey: ['affiliate-links', ref],
     queryFn: () => fetchAffiliateLinks(ref),
@@ -118,7 +124,7 @@ export function useAffiliateLinks(): {
     links,
     getSignupUrl: (venue: string) => {
       const link = links[venue]
-      if (!link) return null
+      if (!link || closedHere(venue, { country })) return null
       return asksBrowser && canHandOff ? signUpHandOffUrl(venue) : link.url
     },
   }

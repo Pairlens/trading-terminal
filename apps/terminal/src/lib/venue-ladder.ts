@@ -76,20 +76,22 @@ function unrankedOrder(status: VenueQuoteStatus): number {
   switch (status) {
     case 'live':
       return 0
-    case 'stale':
+    case 'closed':
       return 1
-    case 'stray':
+    case 'stale':
       return 2
-    case 'pending':
+    case 'stray':
       return 3
-    case 'no-data':
+    case 'pending':
       return 4
-    case 'unlisted':
+    case 'no-data':
       return 5
-    case 'refused':
+    case 'unlisted':
       return 6
-    case 'desktop-only':
+    case 'refused':
       return 7
+    case 'desktop-only':
+      return 8
   }
 }
 

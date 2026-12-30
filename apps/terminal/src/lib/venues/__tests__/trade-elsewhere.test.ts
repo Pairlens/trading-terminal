@@ -36,26 +36,37 @@ afterEach(() => setCredentialAliases([]))
 
 describe('where else a pair can be traded', () => {
   test('the exchanges with an account come first', () => {
-    const found = tradeElsewhere('okx', MARKETS, [{ market: 'bybit' }])
+    const found = tradeElsewhere('okx', MARKETS, [{ market: 'bybit' }], 'CL')
     expect(ids(found.withAccount)).toEqual(['bybit'])
     expect(ids(found.all)).toEqual(['bybit', 'binance'])
   })
 
   test('one this browser cannot reach is not a way on', () => {
-    const found = tradeElsewhere('okx', MARKETS, [{ market: 'kucoin' }])
+    const found = tradeElsewhere('okx', MARKETS, [{ market: 'kucoin' }], 'CL')
     expect(found.withAccount).toEqual([])
     expect(ids(found.all)).not.toContain('kucoin')
   })
 
   test('a spot key opens its perps too', () => {
     setCredentialAliases([['bybit-futures', 'bybit']])
-    const found = tradeElsewhere('okx-futures', MARKETS, [{ market: 'bybit' }])
+    const found = tradeElsewhere(
+      'okx-futures',
+      MARKETS,
+      [{ market: 'bybit' }],
+      'CL',
+    )
     expect(ids(found.withAccount)).toEqual(['bybit-futures'])
   })
 
+  test('one that is closed where they live is not a way on either', () => {
+    const inSpain = tradeElsewhere('okx', MARKETS, [], 'ES')
+    expect(ids(inSpain.all)).toEqual(['bybit'])
+    expect(tradeElsewhere('okx-futures', MARKETS, [], 'ES').all).toEqual([])
+  })
+
   test('a token is on its chain, and one broker has nobody beside it', () => {
-    expect(tradeElsewhere('ethereum', MARKETS, []).all).toEqual([])
-    expect(tradeElsewhere('alpaca', MARKETS, []).all).toEqual([])
-    expect(tradeElsewhere('unknown', MARKETS, []).all).toEqual([])
+    expect(tradeElsewhere('ethereum', MARKETS, [], 'CL').all).toEqual([])
+    expect(tradeElsewhere('alpaca', MARKETS, [], 'CL').all).toEqual([])
+    expect(tradeElsewhere('unknown', MARKETS, [], 'CL').all).toEqual([])
   })
 })

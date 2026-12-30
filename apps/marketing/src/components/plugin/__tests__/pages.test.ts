@@ -51,9 +51,9 @@ describe('the pages of the plugins', () => {
 
   test('who cannot trade there reads it first', () => {
     const silent = PAGES.filter(({ id, faq }) => {
-      const { refused = [], look = [] } = FACTS[id]
+      const { refused = '', look = '' } = FACTS[id]
       return (
-        [...refused, ...look].includes('US') &&
+        `${refused} ${look}`.includes('US') &&
         !JSON.stringify(faq).includes('United States')
       )
     })

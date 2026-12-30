@@ -20,6 +20,7 @@ import type { CapabilityId } from '@pairlens/plugin-system'
 
 import { toast } from '@/lib/messages'
 import { pluginQuestion } from '@/lib/plugins/plugin-question'
+import { assertMayOrder } from '@/lib/venues/closed-here'
 
 type PluginHostProviderProps = {
   paneType: string
@@ -69,16 +70,22 @@ export function PluginHostProvider({
   }, [pluginManager, pluginStateVersion])
 
   // Execute a capability through the plugin manager. A plugin's own trading
-  // write meets the same readiness rule as the terminal's: a profile that is
-  // not Trading-ready sends no new order and no bridge, closes excepted.
+  // write meets the same rules as the terminal's: a profile that is not
+  // Trading-ready sends no new order and no bridge, closes excepted, and
+  // nobody buys at a venue that is closed where they live.
   const executeCapability = useCallback(
     (capability: CapabilityId, params: Record<string, unknown>) => {
-      if (isPluginTradingWrite(capability, params)) assertTradingReady()
-      return pluginManager.execute(
-        capability,
-        params,
-        pluginQuestion(params, pair),
-      )
+      const asked = pluginQuestion(params, pair)
+      if (isPluginTradingWrite(capability, params)) {
+        assertTradingReady()
+        assertMayOrder({
+          market: asked.market ?? '',
+          pair: asked.pair ?? '',
+          side: params['side'] === 'sell' ? 'sell' : 'buy',
+          mode: params['mode'] === 'paper' ? 'paper' : 'live',
+        })
+      }
+      return pluginManager.execute(capability, params, asked)
     },
     [pluginManager, pair],
   )

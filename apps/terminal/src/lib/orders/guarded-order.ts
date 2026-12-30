@@ -36,6 +36,7 @@ import {
   assertTradingReady,
   isTradingSetupRequired,
 } from '@/lib/trading-readiness'
+import { assertMayOrder, isVenueClosed } from '@/lib/venues/closed-here'
 import { balanceScopeFor } from '@/lib/venues/credential-alias'
 import { dexBalanceCredentialKey, getBalances } from '@/stores/balances-store'
 import { CREDENTIAL_SCHEMAS } from '@/stores/credentials-store'
@@ -102,6 +103,11 @@ export function createGuardedOrder(
       if (order.reduceOnly !== true) {
         assertTradingReady(i18n.t('tradingGate.required'))
       }
+
+      // ── Country guard ──
+      // Some venues may not be used where this person says they live. Only what
+      // buys or opens is refused, for the same reason as above.
+      assertMayOrder(order)
 
       // ── Vault guard ──
       // Before the risk guards, because this is not a policy decision — the
@@ -270,6 +276,7 @@ export function orderFailReason(err: unknown): TradeFailReason {
   // rejected their key", which is a completely different product problem.
   if (isVaultSealed(err)) return 'vault-sealed'
   if (isTradingSetupRequired(err)) return 'setup-required'
+  if (isVenueClosed(err)) return 'venue-closed'
   const message = err instanceof Error ? err.message : String(err)
   const m = message.toLowerCase()
   if (m.includes('risk limit') || m.includes('locked')) return 'guardrail'

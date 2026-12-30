@@ -380,9 +380,7 @@
     "wallRegional_other": "{{venues}} usam o endereço regional.",
     "wallUsual": "Cada um usa o endereço de sempre.",
     "wallYourCall": "Se você pode abrir uma conta, quem decide é cada corretora.",
-    "wallLook": "Na {{venues}} você pode olhar, mas não operar.",
-    "refused": "Indisponível",
-    "lookOnly": "Só olhar, sem operar",
+    "wallLook": "Nas cinzas você pode olhar, mas não operar.",
     "noPerps": "{{host}}, sem perpétuos",
     "evmChains": "Blockchains EVM"
   },
@@ -5944,6 +5942,34 @@
     "notSet": "Não definido",
     "changeRegion": "Alterar região",
     "switchTo": "Mudar para {{venue}}"
+  },
+  "venueClosed": {
+    "title": "{{venue}} está fechada onde você mora",
+    "badge": "Fechadas onde você mora",
+    "stays": "O que você tem lá ainda pode ser vendido, fechado ou cancelado.",
+    "charts": "Os gráficos e preços dela continuam funcionando no Pairlens.",
+    "note": "Sem novas contas e sem novas ordens lá. O que você já tem ainda pode ser vendido, fechado ou cancelado.",
+    "order": "{{venue}} está fechada onde você mora. {{reason}} Nada foi enviado. Vender, fechar e cancelar continuam funcionando.",
+    "account": "{{venue}} está fechada onde você mora. {{reason}}",
+    "reason": {
+      "sanctionsEu": "A União Europeia sancionou a {{venue}}, então ninguém de lá pode operar nela.",
+      "sanctionsUk": "O Reino Unido sancionou a {{venue}}, então ninguém de lá pode operar nela.",
+      "licence": "A {{venue}} não tem licença MiCA, a lei europeia de cripto, então não pode aceitar novos negócios lá.",
+      "elsewhere": "Lá existe a {{name}}, uma corretora à parte à qual o Pairlens ainda não se conecta.",
+      "blocked": "As autoridades de lá bloquearam a {{venue}}.",
+      "blockedBy": "As autoridades de lá ({{by}}) bloquearam a {{venue}}.",
+      "terms": "Os termos da {{venue}} deixam seu país de fora.",
+      "noFutures": "Contas do seu país operam moedas lá, não futuros. O paper trading continua funcionando."
+    },
+    "short": {
+      "sanctionsEu": "Sancionada pela UE",
+      "sanctionsUk": "Sancionada pelo Reino Unido",
+      "licence": "Sem licença na UE",
+      "elsewhere": "Lá é {{name}}",
+      "blocked": "Bloqueada pelas autoridades",
+      "terms": "Fora dos termos dela",
+      "noFutures": "Sem futuros lá"
+    }
   },
   "pairPicker": {
     "popular": "Populares",

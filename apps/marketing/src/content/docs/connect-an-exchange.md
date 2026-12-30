@@ -7,7 +7,7 @@ parent: trading
 order: 1
 eyebrow: For traders
 updated: 30 DEC 2026
-readTime: 6 min read
+readTime: 7 min read
 ---
 
 ## What you are actually connecting
@@ -129,8 +129,8 @@ at startup.
 
 Your first connect sets your country, and **Settings → Country** changes it
 later. Exchanges route users to different
-servers by region, and some are unavailable in some countries entirely. OKX
-sends US and Australian users to one address and EU users to another, for
+servers by region, and some are [closed in some countries](#closed-where-you-live).
+OKX sends US and Australian users to one address and EU users to another, for
 example. Those two addresses let no web page in, so an OKX account from Europe, the
 US or Australia trades from the desktop app. Its charts work in the browser too.
 Binance, Coinbase, Gate and Kraken let no web page into any account, so the same goes for
@@ -159,14 +159,50 @@ A Kraken key needs the permission for the WebSocket API next to the ones for fun
 orders. The [list is here](/docs/cex-futures#kraken), and one key does for coins and
 futures.
 
-A KuCoin account in the European Economic Area is with KuCoin EU, so make the key at
-[kucoin.eu](https://www.kucoin.eu). It lists fewer pairs than the big
-one, refuses an order for the others, and has no futures. For everybody else one KuCoin key does for both, and it needs **General**, **Spot** and
-**Futures** among [its permissions](/docs/cex-futures#kucoin). KuCoin does not serve the
-United States.
+One KuCoin key does for coins and futures, and it needs **General**, **Spot** and
+**Futures** among [its permissions](/docs/cex-futures#kucoin).
 
-If a venue is not available where you are, Pairlens tells you plainly instead of
-failing in a confusing way.
+## Closed where you live
+
+Pairlens keeps every connector for everybody, because people trade from all over
+the world. Where one of them may not be used is decided by one thing: the country
+you pick in **Before you trade**, or later in **Settings → Country**. An
+exchange is closed there when:
+
+- **the law says so.** The EU has sanctioned KuCoin and HTX, for example, and the
+  authorities in Spain have blocked Polymarket and Kalshi
+- **it has no licence there.** Since July 2026 an exchange without a licence under
+  MiCA, the EU law for crypto, may take no new business in the European Economic
+  Area. That goes for Binance, MEXC, Bitfinex and Upbit today
+- **its own terms leave your country out**
+- **people there have an exchange of its own.** Gate EU, Gate US and Bitget EU take
+  other keys, and Pairlens does not connect to them yet
+
+You see it before you run into it. The country step counts the exchanges that are
+open to you and says why the others are not, and
+[Settings → Country](/docs/settings#country) keeps that list. When you pick a
+closed exchange while you connect an account, or open its ticket, the same reason
+stands where the form would be.
+
+What it changes and what it does not:
+
+|                                   | At a closed exchange |
+| --------------------------------- | -------------------- |
+| Charts, prices and the order book | Keep working         |
+| A new account, paper or live      | Not possible         |
+| An order that buys or opens       | Not sent             |
+| Selling, closing and cancelling   | Always works         |
+
+So an account you already have there is never a trap. Two kinds of exchange go
+a step apart. ByBit has coins and no futures in Europe, so there its futures
+stay open on paper. And a few exchanges turn some
+countries away at their own door, ByBit and KuCoin the US for example. They send no
+prices there and take no order of any kind.
+
+We read these lists in the exchanges' own terms and in what the authorities have
+published, and we update them as things change. They are there to help and are no
+legal advice. If your country is wrong on one of them,
+[tell us](https://github.com/Pairlens/trading-terminal/issues).
 
 ## Checking it worked
 

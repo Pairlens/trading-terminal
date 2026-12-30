@@ -44,6 +44,8 @@ import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { usePasskeySupported } from '@/hooks/use-protector-support'
 import { useMarketData } from '@/lib/market-data-provider'
 import { credentialMarketFor } from '@/lib/venues/credential-alias'
+import { closedHere } from '@/lib/venues/closed-here'
+import { useCountrySetting } from '@/lib/region-settings'
 import { useVaultState } from '@/lib/security/vault/vault-session'
 import {
   isVaultEnrollmentRequired,
@@ -204,8 +206,24 @@ export function useConnectWizardState({
     [allMarketIds],
   )
 
-  const wizardMarkets =
-    formKind === 'broker' ? brokerSchemaMarkets : exchangeSchemaMarkets
+  // Closed where they live. Named with the reason, and never asked a key for.
+  const country = useCountrySetting()
+  const closedMarkets = useMemo(
+    () =>
+      (formKind === 'broker'
+        ? allBrokerSchemaMarkets
+        : allExchangeSchemaMarkets
+      ).filter((m) => closedHere(m, { country }) !== null),
+    [allBrokerSchemaMarkets, allExchangeSchemaMarkets, country, formKind],
+  )
+  const wizardMarkets = useMemo(
+    () =>
+      (formKind === 'broker'
+        ? brokerSchemaMarkets
+        : exchangeSchemaMarkets
+      ).filter((m) => !closedMarkets.includes(m)),
+    [brokerSchemaMarkets, closedMarkets, exchangeSchemaMarkets, formKind],
+  )
   // Named in the wizard so nobody looks for them in vain, and so an account
   // can be opened there now. A key for one is only ever asked for on desktop.
   const desktopOnlyMarkets = useMemo(
@@ -213,10 +231,13 @@ export function useConnectWizardState({
       (formKind === 'broker'
         ? allBrokerSchemaMarkets
         : allExchangeSchemaMarkets
-      ).filter((m) => !reachableMarketIds.includes(m)),
+      ).filter(
+        (m) => !reachableMarketIds.includes(m) && !closedMarkets.includes(m),
+      ),
     [
       allBrokerSchemaMarkets,
       allExchangeSchemaMarkets,
+      closedMarkets,
       formKind,
       reachableMarketIds,
     ],
@@ -557,6 +578,7 @@ export function useConnectWizardState({
     formKind,
     wizardMarkets,
     desktopOnlyMarkets,
+    closedMarkets,
     wizardInitialMarket,
     resolvedMarket,
     schema,

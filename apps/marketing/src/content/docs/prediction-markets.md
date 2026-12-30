@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 6
 eyebrow: For traders
-updated: 28 DEC 2026
+updated: 30 DEC 2026
 readTime: 18 min read
 ---
 
@@ -130,9 +130,14 @@ practise the whole flow.
 
 **Polymarket.** Settled in USDC on the Polygon blockchain, connected with an
 Ethereum wallet rather than an API key. It works in a browser and on a phone.
-Polymarket does not serve US persons for trading: market data stays open
-everywhere, and an order from a US country setting is refused before it is
-signed.
+
+**Neither is open everywhere.** Both leave out a long list of countries, in
+their own terms or because the authorities there have blocked them. Polymarket
+does not take traders from the US, the UK, France, Germany or Spain, and Kalshi none
+from the UK, France, Spain or Canada, to name some. With one of those countries in
+your settings you still see the prices, and you can still sell what you hold. A new
+account and an order that buys are refused, with the reason.
+[How that works](/docs/connect-an-exchange#closed-where-you-live).
 
 |               | Kalshi          | Polymarket       |
 | ------------- | --------------- | ---------------- |

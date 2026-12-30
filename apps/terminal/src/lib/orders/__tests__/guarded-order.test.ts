@@ -61,7 +61,7 @@ beforeEach(() => {
   sent = []
   answer = { success: true, orderId: '1' }
   lossesCounted = Promise.resolve()
-  localStorage.setItem(COUNTRY_KEY, 'ES')
+  localStorage.setItem(COUNTRY_KEY, 'CL')
   localStorage.setItem(
     LEGAL_ACK_KEY,
     JSON.stringify({ version: LEGAL_VERSION, at: '2026-12-25T00:00:00.000Z' }),

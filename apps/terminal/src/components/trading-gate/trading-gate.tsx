@@ -40,7 +40,8 @@ import {
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
 
-import { placeName, wallTiles } from './venue-wall'
+import { ClosedList } from './closed-list'
+import { isOpen, placeName, wallTiles } from './venue-wall'
 import type { CSSProperties, ReactNode } from 'react'
 import type { WallTile } from './venue-wall'
 import type { TradingGateTrigger } from '@/lib/trading-readiness'
@@ -51,6 +52,7 @@ import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { track } from '@/lib/analytics-events'
 import { COUNTRIES, POPULAR_COUNTRY_CODES, countryName } from '@/lib/countries'
 import { fitTitle } from '@/lib/fit-title'
+import { closedInShort } from '@/lib/venues/closed-here'
 import { suggestCountry } from '@/lib/location/location-suggestion'
 import { openGate, ripple } from '@/lib/motion/open-gate'
 import {
@@ -589,13 +591,11 @@ function Wall({
   )
 
   const total = tiles.length
-  const closed = tiles.filter((tile) => tile.access.kind === 'refused').length
+  const closed = tiles.filter((tile) => !isOpen(tile)).length
   const regional = tiles.filter((tile) => tile.access.kind === 'regional')
-  const look = tiles.filter((tile) => tile.access.kind === 'look')
-  const list = (some: Array<WallTile>) =>
-    new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
-      some.map((tile) => tile.label),
-    )
+  const looks = tiles.some((tile) => tile.access.kind === 'look')
+  const list = (some: Array<string>) =>
+    new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(some)
 
   const title = !country
     ? t('tradingGate.wallNone')
@@ -610,12 +610,10 @@ function Wall({
         regional.length
           ? t('tradingGate.wallRegional', {
               count: regional.length,
-              venues: list(regional),
+              venues: list(regional.map((tile) => tile.label)),
             })
           : t('tradingGate.wallUsual'),
-        look.length
-          ? t('tradingGate.wallLook', { venues: list(look) })
-          : t('tradingGate.wallYourCall'),
+        t(looks ? 'tradingGate.wallLook' : 'tradingGate.wallYourCall'),
       ].join(' ')
 
   return (
@@ -643,6 +641,8 @@ function Wall({
           <Tile key={tile.id} tile={tile} />
         ))}
       </ul>
+      {/* On a phone the tiles are pictures, so the reasons are written here. */}
+      <ClosedList tiles={tiles} className="mt-3.5 md:hidden" />
     </section>
   )
 }
@@ -650,18 +650,17 @@ function Wall({
 function Tile({ tile }: { tile: WallTile }) {
   const { t } = useTranslation()
   const { access, label } = tile
-  const off = access.kind === 'refused'
-  const own = access.kind === 'regional' || access.kind === 'look'
+  const refused = access.kind === 'refused'
+  const off = !isOpen(tile)
+  const own = access.kind === 'regional'
   const says =
-    access.kind === 'refused'
-      ? t('tradingGate.refused')
-      : access.kind === 'look'
-        ? t('tradingGate.lookOnly')
-        : access.kind === 'regional'
-          ? tile.noPerps
-            ? t('tradingGate.noPerps', { host: access.host })
-            : access.host
-          : null
+    access.kind === 'refused' || access.kind === 'look'
+      ? closedInShort(t, access.not)
+      : access.kind === 'regional'
+        ? tile.noPerps
+          ? t('tradingGate.noPerps', { host: access.host })
+          : access.host
+        : null
 
   return (
     <li
@@ -684,7 +683,7 @@ function Tile({ tile }: { tile: WallTile }) {
           off && 'opacity-45 grayscale max-md:opacity-35',
         )}
       />
-      {off && (
+      {refused && (
         <span
           aria-hidden
           className="absolute inset-x-0.5 top-1/2 hidden h-[3px] -translate-y-1/2 -rotate-45 rounded-full bg-foreground max-md:block"
@@ -694,13 +693,13 @@ function Tile({ tile }: { tile: WallTile }) {
         <b
           className={cn(
             'block truncate font-display text-[calc(var(--u)*16.5)] leading-[1.1] font-semibold tracking-[-0.035em]',
-            off && 'line-through decoration-2',
+            refused && 'line-through decoration-2',
           )}
         >
           {label}
         </b>
         {says && (
-          <small className="mt-[calc(var(--u)*3)] block truncate text-[max(10.5px,calc(var(--u)*11.5))] leading-[1.1] font-medium">
+          <small className="mt-[calc(var(--u)*3)] line-clamp-2 text-[max(10.5px,calc(var(--u)*11.5))] leading-[1.1] font-medium">
             {says}
           </small>
         )}

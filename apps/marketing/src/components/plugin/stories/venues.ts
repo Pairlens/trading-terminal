@@ -182,9 +182,9 @@ export const VENUES: Record<string, Written> = {
     faq: [
       CONTRACT,
       {
-        question: 'Can I trade Polymarket from the United States?',
+        question: 'Can I trade on Polymarket where I live?',
         answer:
-          'Not in Pairlens. You can look at every market, but an order is refused if your country is set to the United States. Kalshi is the plugin for that: it is regulated there.',
+          'You can look at every market anywhere. Orders are not for the United States, the United Kingdom, France, Germany, Spain, Italy and about fifty more, where Polymarket or the authorities shut people out. Pairlens tells you when yours is one of them. In the United States, Kalshi is the plugin to use.',
       },
       {
         question: 'Who decides what the answer was?',
@@ -285,6 +285,11 @@ export const VENUES: Record<string, Written> = {
         question: 'Who regulates Kalshi?',
         answer:
           'The CFTC, the United States agency for futures and commodities. That makes it an exchange with rules and supervision. It does not make a bet safe: you can still lose all you put in.',
+      },
+      {
+        question: 'Can I trade on Kalshi where I live?',
+        answer:
+          'In the United States and in many other countries. Its own agreement leaves out some, such as the United Kingdom, France, Italy and Canada, and Spain has blocked it. There you can look at every market, and Pairlens says why it takes no orders.',
       },
       noFee('Kalshi'),
       whereItRuns('Kalshi', { desktopOnly: true }),

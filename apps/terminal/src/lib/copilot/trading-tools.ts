@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { tool } from 'ai'
 import { z } from 'zod'
+import { sayWhyNot } from '@pairlens/plugins/venue-countries'
 import { useLookingAtStore } from '../../stores/looking-at-store'
 import { useTradeConsentStore } from '../../stores/trade-consent-store'
 import { tradesFromWallet } from './order-account'
 import { AUTO_APPROVAL_PAUSED } from './outside-text'
 import { resolveTarget } from './tool-deps'
 import type { CopilotToolDeps } from './tool-deps'
+import { closedToOrder } from '@/lib/venues/closed-here'
 
 // ---------------------------------------------------------------------------
 // Phase 5 — gated execution.
@@ -106,6 +108,19 @@ export function buildTradingTools(deps: CopilotToolDeps) {
           return {
             status: 'invalid',
             error: 'A limit order requires a price.',
+          }
+        }
+        // Asked as paper: where only futures are closed, that is still open.
+        const closed = closedToOrder({
+          market: target.market,
+          pair: target.pair,
+          side: args.side,
+          mode: 'paper',
+        })
+        if (closed) {
+          return {
+            status: 'invalid',
+            error: `${sayWhyNot(closed)} Nothing was prepared or sent. Selling, closing and cancelling still work there.`,
           }
         }
         // Allowed beforehand? The card auto-executes fresh proposals; stale

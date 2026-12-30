@@ -126,8 +126,8 @@ function MultiPricePaneInner({
   }, [comparable])
   const labelFor = (venue: string) => optionByMarket.get(venue)?.label ?? venue
 
-  // Live prices first (cheapest at the top), then prices that have gone
-  // stale, then everything still waiting, then the definite "not here"
+  // Live prices first (cheapest at the top), then prices at venues that are
+  // closed where they live, then prices that have gone stale, then everything still waiting, then the definite "not here"
   // answers — so the actionable part of the board is always the top of it.
   // Ties break on venue id, and a re-sort never shuffles two equal prices.
   const rows = useMemo(() => {
@@ -340,9 +340,17 @@ function Answer({
 
 /** Live prices, then the ones that do not count, then no price at all. */
 function priceBucket(quote: VenueQuote): number {
-  if (quote.last === null) return 3
-  if (quote.status === 'live') return 0
-  return quote.status === 'stray' ? 2 : 1
+  if (quote.last === null) return 4
+  switch (quote.status) {
+    case 'live':
+      return 0
+    case 'closed':
+      return 1
+    case 'stray':
+      return 3
+    default:
+      return 2
+  }
 }
 
 /**
@@ -391,6 +399,7 @@ const VenueRow = memo(function VenueRow({
   const counts = quote.status === 'live'
   const premium = premiumPct(quote.last, reference)
   const unreachable = quote.status === 'desktop-only'
+  const closed = quote.status === 'closed'
   // A venue that does not carry the pair is not somewhere to chart it: the
   // click would land on an empty chart, which is a worse answer than the row
   // already gives.
@@ -416,7 +425,9 @@ const VenueRow = memo(function VenueRow({
             ? t('layout.venueCheck.blocked', { venue: label })
             : absent
               ? t('multiPrice.notListed')
-              : t('multiPrice.switchTo', { venue: label })
+              : closed
+                ? t('venueClosed.title', { venue: label })
+                : t('multiPrice.switchTo', { venue: label })
       }
       className={cn(
         '-mx-2 h-7 w-[calc(100%+16px)] rounded-pick px-2 text-left text-[13px] transition-colors',
@@ -432,14 +443,14 @@ const VenueRow = memo(function VenueRow({
             alt=""
             className={cn(
               'size-4 shrink-0 rounded-[4px]',
-              unreachable && 'opacity-40 grayscale',
+              (unreachable || closed) && 'opacity-40 grayscale',
             )}
           />
         )}
         <span
           className={cn(
             'truncate font-medium',
-            quote.last === null && 'text-muted-foreground',
+            (closed || quote.last === null) && 'text-muted-foreground',
           )}
         >
           {label}
@@ -449,6 +460,11 @@ const VenueRow = memo(function VenueRow({
         {quote.status === 'stale' && (
           <span className="hidden shrink-0 text-xs text-muted-foreground @min-[20rem]/pane:inline">
             {t('multiPrice.stale')}
+          </span>
+        )}
+        {closed && (
+          <span className="hidden min-w-0 shrink-[9] truncate text-xs text-muted-foreground @min-[20rem]/pane:inline">
+            {t('venueClosed.badge')}
           </span>
         )}
         {/* A price that came from the 60s REST snapshot rather than the
