@@ -3,8 +3,6 @@
 /** Keys made of words, and how each finds its number again. */
 import { describe, expect, it } from 'bun:test'
 import { createOutcomeNames, keyOfName, searchesFor } from '../outcome-names'
-import { sanitizeOutcomeKey } from '../../prediction-connector/outcome-keys'
-import { polymarketPredictionVenue } from '../../prediction-connector/venues/polymarket'
 import type { Named, NamesStorage } from '../outcome-names'
 import type {
   Market,
@@ -27,21 +25,28 @@ const NAMES = [
   'x/y/中国',
 ]
 
-/** How the versions with ccxt made them. */
-async function ccxtKeys(): Promise<(name: string) => string> {
-  const Exchange = await polymarketPredictionVenue.loadExchangeClass()
-  const { slugToOutcomeSymbol } = Exchange.prototype as unknown as {
-    slugToOutcomeSymbol: (...parts: Array<string>) => string
-  }
-  const made = new Exchange({})
-  return (name) =>
-    sanitizeOutcomeKey(slugToOutcomeSymbol.apply(made, name.split('/')))
-}
+/**
+ * What they are saved under, in watchlists and on boards. Up to 0.15.0 ccxt made
+ * them, and these were its answers.
+ */
+const SAVED = [
+  'FED-DECISION-JANUARY-NO-CHANGE-FED-RATES-YES',
+  'BITCOIN-REACH-1-M-2030-NO',
+  'BITCOIN-UP-DOWN-DECEMBER-30-2026-11AM-ET-UP',
+  'NBA-LAL-BOS-2026-12-30-NBA-LAL-BOS-2026-12-30-SPREAD-HOME-4PT5-CELTICS',
+  'NBA-LAL-BOS-2026-12-30-NBA-LAL-BOS-2026-12-30-TOTAL-220PT5-OVER',
+  'PRESIDENTIAL-ELECTION-WINNER-2028-GOP-WIN-YES',
+  'PRESIDENTIAL-ELECTION-WINNER-2028-IT-YES',
+  'IT-X-WIN-NO',
+  'LIGUE-1-WINNER-SAINT-TIENNE-WIN-AS-SAINT-TIENNE',
+  'CS2-G2-NAVI-CS2-G2-NAVI-MAP-1-G2-ESPORTS',
+  'DOTA-DOTA-MAP-2-TEAM',
+  'X-Y-中国',
+]
 
 describe('the words of a key', () => {
-  it('are those that people have saved', async () => {
-    const before = await ccxtKeys()
-    expect(NAMES.map(keyOfName)).toEqual(NAMES.map(before))
+  it('are those that people have saved', () => {
+    expect(NAMES.map(keyOfName)).toEqual(SAVED)
   })
 
   it('leave out what says nothing, and never a word of the answer', () => {
@@ -250,7 +255,7 @@ describe('what a device keeps', () => {
     ])
   })
 
-  it('counts from the versions with ccxt too, once it was looked up', async () => {
+  it('counts from the versions up to 0.15.0 too, once it was looked up', async () => {
     const old = () => memory({ [OLD_PLACE]: JSON.stringify({ [KEY]: '7001' }) })
     const right = names({ storage: old(), listed: [HOLD] })
     expect(await right.idOf(KEY)).toBe(HOLD.id)

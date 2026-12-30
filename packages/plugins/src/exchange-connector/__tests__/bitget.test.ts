@@ -2,19 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * Bitget through its connector. What an order looks like is in
- * `bitget-same-as-ccxt.test.ts`; here is everything around it.
+ * `orders-on-the-wire.test.ts`; here is everything around it.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
 import {
-  BITGET_ADAPTER_INFO,
   bitgetMarketConnectorManifest,
   createBitgetMarketConnectorPlugin,
 } from '../bitget'
-import {
-  BITGET_ADAPTER_INFO as infoBefore,
-  bitgetMarketConnectorManifest as manifestBefore,
-} from '../../ccxt-connector/venues/bitget'
 import {
   BITGET_ACCOUNT,
   BITGET_UNIFIED,
@@ -84,13 +79,6 @@ const refusal = (promise: Promise<unknown>): Promise<Error> =>
     },
     (error: Error) => error,
   )
-
-describe('its manifest', () => {
-  it('is the one people have', () => {
-    expect(bitgetMarketConnectorManifest).toEqual(manifestBefore)
-    expect(BITGET_ADAPTER_INFO).toEqual(infoBefore)
-  })
-})
 
 describe('in a web page', () => {
   it('has prices, and no accounts', async () => {

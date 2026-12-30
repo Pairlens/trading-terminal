@@ -1,21 +1,19 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * What the app is made of, by following the imports.
+ * What an exchange is made of, by following the imports.
  *
- * Nothing in it runs on ccxt. The folders that do are here for the nightly
- * comparison and as a way back, for one release, and then somebody deletes
- * them. A line that reaches into one would bring a megabyte per exchange back
- * into the download, and ccxt's broker code onto our orders with it.
+ * Until December 2026 it was ccxt, which put a code of its own on seven
+ * exchanges' orders and was paid for them. So nothing that belongs to somebody
+ * else stands between us and an exchange: our library, our packages, and the
+ * signature a wallet needs.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'bun:test'
 
 const SRC = resolve(import.meta.dir, '..')
 const REPO = resolve(SRC, '../../..')
-const ON_CCXT =
-  /^(ccxt-connector|ccxt-futures-connector|prediction-connector)\//
 
 /** Everything named in a `from` or an `import()`. Types cost nothing. */
 const NAMED =
@@ -29,9 +27,9 @@ function fileOf(path: string): string | null {
   return all.find((each) => /\.tsx?$/.test(each) && existsSync(each)) ?? null
 }
 
-/** The files that come with this one, and the packages they ask for. */
-function behind(entry: string) {
-  const files = new Set([join(SRC, entry)])
+/** The files that come with these, and the packages they ask for. */
+function behind(...entries: Array<string>) {
+  const files = new Set(entries.map((entry) => join(SRC, entry)))
   const packages = new Set<string>()
   for (const file of files) {
     for (const name of namedIn(file)) {
@@ -46,34 +44,22 @@ function behind(entry: string) {
 }
 
 describe('what ships', () => {
-  it('has nothing of ccxt in it', () => {
-    const { files, packages } = behind('index.ts')
-    // The way there has been walked.
-    expect(files).toContain('exchange-connector/polymarket.ts')
-    expect(files.filter((file) => ON_CCXT.test(file))).toEqual([])
-    expect([...packages].filter((name) => name.startsWith('ccxt'))).toEqual([])
-    // And a folder that is on it would have been seen.
-    const old = behind('ccxt-connector/venues/okx.ts')
-    expect([...old.packages]).toContain('ccxt/pro/okx.js')
-  })
-
-  it('is asked for by no app in another place', () => {
-    const sources = ['apps/terminal/src', 'apps/cli/src', 'apps/registry/src']
-    const asked = sources.flatMap((folder) =>
-      readdirSync(join(REPO, folder), { recursive: true, encoding: 'utf8' })
-        .filter((name) => /\.tsx?$/.test(name))
-        .flatMap((name) => namedIn(join(REPO, folder, name))),
+  it('has nobody between us and an exchange', () => {
+    const all = behind('index.ts').files.filter((file) =>
+      file.startsWith('exchange-connector/'),
     )
-    expect(asked).toContain('@pairlens/plugins/exchange-connector/market-lists')
-    const ours = '@pairlens/plugins/'
+    // The way there has been walked.
+    expect(all).toContain('exchange-connector/polymarket.ts')
+    expect(all).toContain('exchange-connector/okx.ts')
     expect(
-      asked.filter(
-        (name) =>
-          name.startsWith('ccxt') ||
-          (name.startsWith(ours) &&
-            ON_CCXT.test(`${name.slice(ours.length)}/`)),
+      [...behind(...all).packages].filter(
+        (name) => !name.startsWith('@pairlens/'),
       ),
     ).toEqual([])
+  })
+
+  it('has no ccxt anywhere, by another way in either', () => {
+    expect(readFileSync(join(REPO, 'bun.lock'), 'utf8')).not.toMatch(/"ccxt/)
   })
 
   it('reads its lists without the code that runs an exchange', () => {

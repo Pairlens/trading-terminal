@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * `orders-at-the-exit.test.ts` for what is not an exchange with a ccxt class:
+ * `orders-at-the-exit.test.ts` for what is not an exchange with a list of pairs:
  * the broker, the prediction markets, and every chain a wallet swaps on.
  *
  * Units go wrong here in a way of their own. A swap spends an amount of one of

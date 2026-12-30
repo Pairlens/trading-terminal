@@ -36,7 +36,6 @@ export const htxNo = (code: string, words: string) => ({
   'err-msg': words,
   data: null,
 })
-export const htxNo2 = (code: number, message: string) => ({ code, message })
 export const htxNo6 = (code: string, msg: string) => ({ code, msg, data: [] })
 
 const tick = (about: object) => ({ status: 'ok', ts: Date.now(), tick: about })

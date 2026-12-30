@@ -62,14 +62,10 @@ const adapters = new Map(
 function codeOf(id: string): string {
   const plugins = 'packages/plugins/src'
   const venue = id.replace(/-market-connector$/, '')
-  // On our own library an exchange and its futures are one file. First, because
-  // the file it had on ccxt stays for a release longer.
+  // An exchange and its futures are one file.
   const exchange = venue.replace(/-futures$/, '')
   const found = [
     `${plugins}/exchange-connector/${exchange}.ts`,
-    `${plugins}/ccxt-connector/venues/${venue}.ts`,
-    `${plugins}/ccxt-futures-connector/venues/${venue}.ts`,
-    `${plugins}/prediction-connector/venues/${venue}.ts`,
     `${plugins}/${id}`,
     `${plugins}/themes/${id}`,
     ...(/-dex-connector$/.test(id) ? [`${plugins}/evm-dex-connector`] : []),

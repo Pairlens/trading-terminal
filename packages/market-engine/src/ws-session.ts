@@ -8,14 +8,10 @@
 import { SocketSession } from '@pairlens/fast-exchange-connectors/core/session'
 import { connectWs } from './ws-adapter'
 import { wakeMonitor } from './wake-monitor'
-import type {
-  SocketSessionOptions,
-  SubscriptionSpec,
-} from '@pairlens/fast-exchange-connectors/core/session'
+import type { SocketSessionOptions } from '@pairlens/fast-exchange-connectors/core/session'
 import type { SocketConnect } from '@pairlens/fast-exchange-connectors'
 
 export type WsSessionConnect = SocketConnect
-export type WsSubscriptionSpec<TState> = SubscriptionSpec<TState>
 export type WsSessionOptions = Omit<SocketSessionOptions, 'connect'> & {
   /** Injectable for tests. Defaults to connectWs. */
   connect?: WsSessionConnect

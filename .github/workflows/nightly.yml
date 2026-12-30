@@ -13,10 +13,9 @@
 # replaced failed every day for four months and only wrote it down.
 #
 # It never gates a merge: a check that is red because an exchange is down
-# teaches people to ignore red. On a pull request that changes the run itself,
-# or the version of ccxt that speaks to the exchanges, it is a rehearsal.
-# Everything runs, a failed check is only printed, and the pull request is red
-# when a part of the run did not finish.
+# teaches people to ignore red. On a pull request that changes the run itself it
+# is a rehearsal. Everything runs, a failed check is only printed, and the pull
+# request is red when a part of the run did not finish.
 #
 # What it cannot see: ByBit, which refuses the American address these machines
 # have, and whatever needs an account or a key (NOT_CHECKED in
@@ -46,8 +45,6 @@ on:
       - packages/plugins/src/__tests__/live/**
       - apps/desktop/scripts/macos-check/**
       - apps/desktop/scripts/windows-check/launch.ps1
-      # The name carries the version, so every update of ccxt touches it.
-      - patches/ccxt@*
 
 concurrency:
   group: nightly-${{ github.ref }}

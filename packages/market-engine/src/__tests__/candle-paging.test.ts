@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, it } from 'bun:test'
 
-import { olderThan, pageEndMs, pageEndSec } from '../candle-paging'
+import { olderThan, pageEndMs } from '../candle-paging'
 import type { Candle } from '../types'
 
 const bar = (ts: number): Candle => ({
@@ -14,16 +14,14 @@ const bar = (ts: number): Candle => ({
   volume: 1,
 })
 
-describe('pageEndMs / pageEndSec', () => {
+describe('pageEndMs', () => {
   it('steps back so an inclusive cursor cannot return the boundary bar', () => {
     expect(pageEndMs(1_700_000_000_000)).toBe(1_699_999_999_999)
-    expect(pageEndSec(1_700_000_000_000)).toBe(1_699_999_999)
   })
 
-  it('floors sub-second cursors rather than emitting a fractional param', () => {
-    // A fractional second in a query string is rejected by several venues.
-    expect(Number.isInteger(pageEndSec(1_700_000_000_499))).toBe(true)
-    expect(pageEndSec(1_700_000_000_499)).toBe(1_699_999_999)
+  it('never hands on a fraction', () => {
+    // One in a query string is rejected by several venues.
+    expect(pageEndMs(1_700_000_000_000.5)).toBe(1_699_999_999_999)
   })
 })
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * Kalshi through its connector: what there is to bet on, and everything around
- * an order. What an order looks like is in `kalshi-same-as-ccxt.test.ts`.
+ * an order. What an order looks like is tested in the library.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'

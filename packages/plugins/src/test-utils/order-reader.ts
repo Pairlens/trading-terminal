@@ -3,7 +3,7 @@
 /**
  * Reads a request the way the exchange that receives it would.
  *
- * `order-wire.ts` hands back what a connector sent. This turns it into one
+ * `tapped-connectors.ts` hands back what a connector sent. This turns it into one
  * shape for every venue: paper or live, buy or sell, how much and of what. So
  * a test can compare what arrived with what a person asked for, without
  * knowing how the venue spells it.
@@ -238,7 +238,6 @@ const binancePair = (o: Fields): ReturnType<Reader['read']> => {
 }
 
 const kucoin = (futures: boolean): Reader => ({
-  // The one ccxt does for coins, and ours for futures as well.
   paper: (m) => m.path.endsWith('/orders/test'),
   read: (o) => ({
     side: sideOf(o['side']),
@@ -256,10 +255,7 @@ const kucoin = (futures: boolean): Reader => ({
   }),
 })
 
-// Its demo account, and the test network that ccxt's connector goes to.
-const BINANCE = binanceSpot(
-  host('demo-api.binance.com', 'testnet.binance.vision'),
-)
+const BINANCE = binanceSpot(host('demo-api.binance.com'))
 
 const MEXC = binanceSpot((m) => m.path.endsWith('/order/test'))
 
@@ -609,13 +605,6 @@ const READERS: Record<string, Reader> = {
       ...terms({ price: o['limit_price'], waitsFor: o['stop_price'] }),
     }),
   },
-}
-
-export const READABLE_VENUES = Object.keys(READERS)
-
-/** What makes a message a paper one at a venue, or null where nothing does. */
-export function paperMarkOf(market: string): Reader['paper'] {
-  return READERS[market].paper
 }
 
 /** Where the order sits inside a frame on the venues that place by socket. */

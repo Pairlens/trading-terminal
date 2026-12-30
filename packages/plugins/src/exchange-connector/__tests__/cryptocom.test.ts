@@ -2,18 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * Crypto.com through its connector. What an order looks like is in
- * `cryptocom-same-as-ccxt.test.ts`; here is everything around it.
+ * `orders-on-the-wire.test.ts`; here is everything around it.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import {
-  CRYPTOCOM_ADAPTER_INFO,
   createCryptocomMarketConnectorPlugin,
   cryptocomMarketConnectorManifest,
 } from '../cryptocom'
-import {
-  CRYPTOCOM_ADAPTER_INFO as infoBefore,
-  cryptocomMarketConnectorManifest as manifestBefore,
-} from '../../ccxt-connector/venues/cryptocom'
 import {
   CRYPTOCOM_ACCOUNT,
   cryptocomNo,
@@ -89,18 +84,6 @@ const refusal = (promise: Promise<unknown>): Promise<Error> =>
     },
     (error: Error) => error,
   )
-
-describe('its manifest', () => {
-  it('is the one people have', () => {
-    expect(cryptocomMarketConnectorManifest).toEqual(manifestBefore)
-    const { supportedTimeframes, ...info } = CRYPTOCOM_ADAPTER_INFO
-    expect(infoBefore).toMatchObject(info)
-    // Weeks, and the three days that are made of single ones.
-    expect(
-      supportedTimeframes.filter((each) => each !== '3d' && each !== '1w'),
-    ).toEqual(infoBefore.supportedTimeframes)
-  })
-})
 
 describe('in a web page', () => {
   it('has prices, the money, orders and stops', async () => {

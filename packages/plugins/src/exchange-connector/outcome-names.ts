@@ -9,9 +9,9 @@
  * undone. So every key is kept with its number, and one this device has never
  * seen is searched for at the exchange.
  *
- * The words are shortened as ccxt does it, because the keys people have saved
- * came from there. `outcome-names.test.ts` holds the two next to each other: a
- * change here would lose what is on somebody's watchlist.
+ * How the words are shortened came from ccxt and may not change: people have
+ * saved these keys, and another one would lose what is on their watchlist.
+ * `outcome-names.test.ts` has some of them.
  */
 
 import type {
@@ -136,7 +136,7 @@ export function searchesFor(key: string): Array<string> {
 // What this device remembers
 
 const placeOf = (marketId: string) => `pairlens:prediction-names:${marketId}`
-/** Where ccxt's connector kept them, as the number alone. */
+/** Where the versions up to 0.15.0 kept them, as the number alone. */
 const oldPlaceOf = (marketId: string) =>
   `pairlens:prediction-outcomes:${marketId}`
 

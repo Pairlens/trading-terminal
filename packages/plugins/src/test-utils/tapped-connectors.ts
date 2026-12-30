@@ -7,10 +7,6 @@
  * ships, with its manifest, its accounts and its checks, and only the last
  * step hands the request back (see `order-wire.ts`).
  */
-import { readdirSync } from 'node:fs'
-import { join } from 'node:path'
-import { createCcxtConnectorPlugin } from '../ccxt-connector'
-import { createCcxtFuturesConnectorPlugin } from '../ccxt-futures-connector'
 import {
   binanceConnector,
   binanceFuturesConnector,
@@ -82,25 +78,6 @@ import {
   okxMarketConnectorManifest,
 } from '../exchange-connector/okx'
 import { createConnectorPlugin } from '../exchange-connector/connector'
-import { binanceCcxtVenue } from '../ccxt-connector/venues/binance'
-import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
-import { krakenCcxtVenue } from '../ccxt-connector/venues/kraken'
-import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
-import { cryptocomCcxtVenue } from '../ccxt-connector/venues/cryptocom'
-import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
-import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
-import { bitfinexCcxtVenue } from '../ccxt-connector/venues/bitfinex'
-import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
-import { bitvavoCcxtVenue } from '../ccxt-connector/venues/bitvavo'
-import { htxCcxtVenue } from '../ccxt-connector/venues/htx'
-import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
-import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
-import { upbitCcxtVenue } from '../ccxt-connector/venues/upbit'
-import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
-import { bybitFuturesCcxtVenue } from '../ccxt-futures-connector/venues/bybit-futures'
-import { krakenFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kraken-futures'
-import { kucoinFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kucoin-futures'
-import { okxFuturesCcxtVenue } from '../ccxt-futures-connector/venues/okx-futures'
 import { BINANCE_ACCOUNT, fakeBinance } from './fake-binance'
 import { BYBIT_ACCOUNT, fakeBybit } from './fake-bybit'
 import { COINBASE_ACCOUNT, fakeCoinbase } from './fake-coinbase'
@@ -116,26 +93,15 @@ import { HTX_ACCOUNT, fakeHtx } from './fake-htx'
 import { MEXC_ACCOUNT, fakeMexc } from './fake-mexc'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import { UPBIT_ACCOUNT, fakeUpbit } from './fake-upbit'
-import {
-  READ_NOT_SENT,
-  WIRE_CONTRACT,
-  WIRE_CREDENTIALS,
-  tapVenue,
-  wireMarket,
-  wirePair,
-} from './order-wire'
+import { WIRE_CONTRACT } from './order-wire'
 import type { Connector } from '../exchange-connector/connector'
 import type { Answer } from './fake-hyperliquid'
 import type { ExchangeAnswer } from './fake-exchange'
 import type { WireMessage } from './order-wire'
-import type { CcxtVenueConfig } from '../ccxt-connector/types'
-import type { CcxtFuturesVenueConfig } from '../ccxt-futures-connector/futures-types'
 import type {
   PluginInstance,
   PluginManifest,
 } from '@pairlens/plugin-system/types'
-
-const SRC = join(import.meta.dir, '..')
 
 /** A paper order goes nowhere here, and never to the real market. */
 export const NO_PAPER = new Set(['bitvavo'])
@@ -157,6 +123,17 @@ export const ONLY_LOOKED_AT = new Set([
   'upbit',
 ])
 
+/** One row of the table of markets the app keeps. */
+type Listing = {
+  id: string
+  symbol: string
+  base: string
+  quote: string
+  active: boolean
+  settle?: string
+  contractSize?: number
+}
+
 export type TappedConnector = {
   market: string
   futures: boolean
@@ -165,62 +142,20 @@ export type TappedConnector = {
   /** The one pair it lists. */
   pair: string
   /** That pair as the app's own table of markets has it. */
-  listing: Partial<ReturnType<typeof wireMarket>>
+  listing: Listing
   /** Coins in one contract of it. */
   contract: number
   /** An account there, in the form this exchange takes. */
   account: { apiKey: string; apiSecret: string; passphrase?: string }
   manifest: PluginManifest
   create: (manifest: PluginManifest) => PluginInstance
-  /** What it says to each question, for one on our own library. */
-  answers?: Record<string, Answer | ExchangeAnswer>
+  /** What it says to each question. */
+  answers: Record<string, Answer | ExchangeAnswer>
   /** What it has sent so far, in order. */
   sent: Array<WireMessage>
 }
 
-/** The venue files, so a new one is picked up without anyone adding it. */
-export function venueFiles(futures: boolean): Array<string> {
-  const dir = futures ? 'ccxt-futures-connector' : 'ccxt-connector'
-  return readdirSync(join(SRC, dir, 'venues'))
-    .filter((file) => !/-(regions|exchange)\.ts$/.test(file))
-    .map((file) => join(SRC, dir, 'venues', file))
-}
-
-async function tap(file: string, futures: boolean): Promise<TappedConnector> {
-  const module = Object.entries((await import(file)) as Record<string, unknown>)
-  const named = (suffix: string) =>
-    module.find(([name]) => name.endsWith(suffix))?.[1]
-  const venue = named('CcxtVenue') as CcxtVenueConfig | CcxtFuturesVenueConfig
-  const { venue: tapped, sent } = tapVenue(venue, {
-    futures,
-    // Leverage is set on the account before the order goes. The order itself
-    // is still read and not sent.
-    answer: (message) => {
-      if (/leverage/i.test(message.path)) return {}
-      throw new Error(READ_NOT_SENT)
-    },
-  })
-  return {
-    market: venue.marketId,
-    futures,
-    exchangeId: venue.exchangeId,
-    pair: wirePair(venue, futures),
-    listing: wireMarket(venue, futures),
-    contract: WIRE_CONTRACT,
-    account: WIRE_CREDENTIALS,
-    manifest: named('ConnectorManifest') as PluginManifest,
-    create: (manifest) =>
-      futures
-        ? createCcxtFuturesConnectorPlugin(
-            tapped as CcxtFuturesVenueConfig,
-            manifest,
-          )
-        : createCcxtConnectorPlugin(tapped, manifest),
-    sent,
-  }
-}
-
-/** The first one on our own library. It counts coins, so a contract is one. */
+/** It counts coins, so a contract is one. */
 function tapHyperliquid(): TappedConnector {
   const { sent, network, answers } = fakeHyperliquid()
   return {
@@ -249,25 +184,61 @@ function tapHyperliquid(): TappedConnector {
   }
 }
 
+/** How each of them spells BTC against its quote, where it is not `BTCUSDT`. */
+const MARKET_IDS: Record<string, string> = {
+  okx: 'BTC-USDT',
+  gate: 'BTC_USDT',
+  kucoin: 'BTC-USDT',
+  bitvavo: 'BTC-EUR',
+  coinbase: 'BTC-USD',
+  cryptocom: 'BTC_USD',
+  htx: 'btcusdt',
+  bitfinex: 'tBTCUST',
+  upbit: 'USDT-BTC',
+  'okx-futures': 'BTC-USDT-SWAP',
+  'kucoin-futures': 'XBTUSDTM',
+  'kraken-futures': 'PF_XBTUSD',
+}
+
+const QUOTES: Record<string, string> = {
+  bitvavo: 'EUR',
+  coinbase: 'USD',
+  cryptocom: 'USD',
+  'kraken-futures': 'USD',
+}
+
+function listingOf(
+  market: string,
+  quote: string,
+  futures: boolean,
+  contractSize: number,
+): Listing {
+  return {
+    id: MARKET_IDS[market] ?? `BTC${quote}`,
+    symbol: futures ? `BTC/${quote}:${quote}` : `BTC/${quote}`,
+    base: 'BTC',
+    quote,
+    active: true,
+    ...(futures ? { settle: quote, contractSize } : {}),
+  }
+}
+
 /** Two on one key, and each lists what the other does not. */
-function tapOurs(
+function tap(
   { sent, network, answers }: ReturnType<typeof fakeBinance>,
-  venue: CcxtVenueConfig | CcxtFuturesVenueConfig,
   connector: Connector,
   manifest: PluginManifest,
   account: TappedConnector['account'],
   contract = WIRE_CONTRACT,
 ): TappedConnector {
   const futures = connector.kind === 'perp'
+  const quote = QUOTES[connector.marketId] ?? 'USDT'
   return {
     market: connector.marketId,
     futures,
     exchangeId: connector.file.id,
-    pair: wirePair(venue, futures),
-    listing: {
-      ...wireMarket(venue, futures),
-      ...(futures ? { contractSize: contract } : {}),
-    },
+    pair: futures ? `BTC-${quote}-${quote}` : `BTC-${quote}`,
+    listing: listingOf(connector.marketId, quote, futures, contract),
     contract,
     account,
     manifest,
@@ -280,41 +251,31 @@ function tapOurs(
 /** Where one contract is one coin. */
 const tapInCoins = (
   fake: ReturnType<typeof fakeBinance>,
-  venue: CcxtVenueConfig | CcxtFuturesVenueConfig,
   connector: Connector,
   manifest: PluginManifest,
   account: TappedConnector['account'],
-) => tapOurs(fake, venue, connector, manifest, account, 1)
+) => tap(fake, connector, manifest, account, 1)
 
 const tapOkx = (futures: boolean): TappedConnector =>
   futures
-    ? tapOurs(
+    ? tap(
         fakeOkx(),
-        okxFuturesCcxtVenue,
         okxFuturesConnector,
         okxFuturesMarketConnectorManifest,
         OKX_ACCOUNT,
       )
-    : tapOurs(
-        fakeOkx(),
-        okxCcxtVenue,
-        okxConnector,
-        okxMarketConnectorManifest,
-        OKX_ACCOUNT,
-      )
+    : tap(fakeOkx(), okxConnector, okxMarketConnectorManifest, OKX_ACCOUNT)
 
 const tapKucoin = (futures: boolean): TappedConnector =>
   futures
-    ? tapOurs(
+    ? tap(
         fakeKucoin(),
-        kucoinFuturesCcxtVenue,
         kucoinFuturesConnector,
         kucoinFuturesMarketConnectorManifest,
         KUCOIN_ACCOUNT,
       )
-    : tapOurs(
+    : tap(
         fakeKucoin(),
-        kucoinCcxtVenue,
         kucoinConnector,
         kucoinMarketConnectorManifest,
         KUCOIN_ACCOUNT,
@@ -324,14 +285,12 @@ const tapBinance = (futures: boolean): TappedConnector =>
   futures
     ? tapInCoins(
         fakeBinance(),
-        binanceFuturesCcxtVenue,
         binanceFuturesConnector,
         binanceFuturesMarketConnectorManifest,
         BINANCE_ACCOUNT,
       )
     : tapInCoins(
         fakeBinance(),
-        binanceCcxtVenue,
         binanceConnector,
         binanceMarketConnectorManifest,
         BINANCE_ACCOUNT,
@@ -341,14 +300,12 @@ const tapBybit = (futures: boolean): TappedConnector =>
   futures
     ? tapInCoins(
         fakeBybit(),
-        bybitFuturesCcxtVenue,
         bybitFuturesConnector,
         bybitFuturesMarketConnectorManifest,
         BYBIT_ACCOUNT,
       )
     : tapInCoins(
         fakeBybit(),
-        bybitCcxtVenue,
         bybitConnector,
         bybitMarketConnectorManifest,
         BYBIT_ACCOUNT,
@@ -358,112 +315,71 @@ const tapKraken = (futures: boolean): TappedConnector =>
   futures
     ? tapInCoins(
         fakeKraken(),
-        krakenFuturesCcxtVenue,
         krakenFuturesConnector,
         krakenFuturesMarketConnectorManifest,
         KRAKEN_ACCOUNT,
       )
     : tapInCoins(
         fakeKraken(),
-        krakenCcxtVenue,
         krakenConnector,
         krakenMarketConnectorManifest,
         KRAKEN_ACCOUNT,
       )
 
 const tapCoinbase = (): TappedConnector =>
-  tapOurs(
+  tap(
     fakeCoinbase(),
-    coinbaseCcxtVenue,
     coinbaseConnector,
     coinbaseMarketConnectorManifest,
     COINBASE_ACCOUNT,
   )
 
 const tapGate = (): TappedConnector =>
-  tapOurs(
-    fakeGate(),
-    gateCcxtVenue,
-    gateConnector,
-    gateMarketConnectorManifest,
-    GATE_ACCOUNT,
-  )
+  tap(fakeGate(), gateConnector, gateMarketConnectorManifest, GATE_ACCOUNT)
 
 const tapMexc = (): TappedConnector =>
-  tapOurs(
-    fakeMexc(),
-    mexcCcxtVenue,
-    mexcConnector,
-    mexcMarketConnectorManifest,
-    MEXC_ACCOUNT,
-  )
+  tap(fakeMexc(), mexcConnector, mexcMarketConnectorManifest, MEXC_ACCOUNT)
 
 const tapBitget = (): TappedConnector =>
-  tapOurs(
+  tap(
     fakeBitget(),
-    bitgetCcxtVenue,
     bitgetConnector,
     bitgetMarketConnectorManifest,
     BITGET_ACCOUNT,
   )
 
 const tapHtx = (): TappedConnector =>
-  tapOurs(
-    fakeHtx(),
-    htxCcxtVenue,
-    htxConnector,
-    htxMarketConnectorManifest,
-    HTX_ACCOUNT,
-  )
+  tap(fakeHtx(), htxConnector, htxMarketConnectorManifest, HTX_ACCOUNT)
 
 const tapCryptocom = (): TappedConnector =>
-  tapOurs(
+  tap(
     fakeCryptocom(),
-    cryptocomCcxtVenue,
     cryptocomConnector,
     cryptocomMarketConnectorManifest,
     CRYPTOCOM_ACCOUNT,
   )
 
 const tapBitfinex = (): TappedConnector =>
-  tapOurs(
+  tap(
     fakeBitfinex(),
-    bitfinexCcxtVenue,
     bitfinexConnector,
     bitfinexMarketConnectorManifest,
     BITFINEX_ACCOUNT,
   )
 
 const tapUpbit = (): TappedConnector =>
-  tapOurs(
-    fakeUpbit(),
-    upbitCcxtVenue,
-    upbitConnector,
-    upbitMarketConnectorManifest,
-    UPBIT_ACCOUNT,
-  )
+  tap(fakeUpbit(), upbitConnector, upbitMarketConnectorManifest, UPBIT_ACCOUNT)
 
 const tapBitvavo = (): TappedConnector =>
-  tapOurs(
+  tap(
     fakeBitvavo(),
-    bitvavoCcxtVenue,
     bitvavoConnector,
     bitvavoMarketConnectorManifest,
     BITVAVO_ACCOUNT,
   )
 
-/** Still there for one more release, and not what the app runs. */
-const REPLACED =
-  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx|cryptocom|bitfinex|upbit|bitvavo)(-futures)?\.ts$/
-
-export async function tapConnectors(): Promise<Array<TappedConnector>> {
-  const onCcxt = [false, true].flatMap((futures) =>
-    venueFiles(futures)
-      .filter((file) => !REPLACED.test(file))
-      .map((file) => tap(file, futures)),
-  )
+export function tapConnectors(): Array<TappedConnector> {
   return [
-    ...(await Promise.all(onCcxt)),
     tapOkx(false),
     tapOkx(true),
     tapBinance(false),

@@ -34,9 +34,9 @@ describe('shipsInInstaller', () => {
     for (const file of [
       'apps/terminal/src/routes/_terminal.tsx',
       'apps/desktop/src-tauri/src/main.rs',
-      'packages/plugins/src/ccxt-connector/venues/okx.ts',
+      'packages/plugins/src/exchange-connector/okx.ts',
       'packages/ui/src/button.tsx',
-      'patches/ccxt@4.5.97.patch',
+      'patches/a-library@1.0.0.patch',
       'package.json',
       'bun.lock',
       'turbo.json',

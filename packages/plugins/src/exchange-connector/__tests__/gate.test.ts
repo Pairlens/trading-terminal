@@ -2,16 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * Gate through its connector. What an order looks like is in
- * `gate-same-as-ccxt.test.ts`; here is everything around it.
+ * `orders-on-the-wire.test.ts`; here is everything around it.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
 import {
-  GATE_ADAPTER_INFO,
   createGateMarketConnectorPlugin,
   gateMarketConnectorManifest,
 } from '../gate'
-import { gateMarketConnectorManifest as before } from '../../ccxt-connector/venues/gate'
 import {
   GATE_ACCOUNT,
   GATE_UNIFIED,
@@ -77,15 +75,6 @@ const refusal = (promise: Promise<unknown>): Promise<Error> =>
     },
     (error: Error) => error,
   )
-
-describe('its manifest', () => {
-  it('is the one people have, and no longer for the desktop app alone', () => {
-    const { requiresDesktop, ...rest } = before.metadata ?? {}
-    expect(requiresDesktop).toBe(true)
-    expect(gateMarketConnectorManifest).toEqual({ ...before, metadata: rest })
-    expect(GATE_ADAPTER_INFO.requiresDesktop).toBeUndefined()
-  })
-})
 
 describe('in a web page', () => {
   it('has prices, and no accounts', async () => {

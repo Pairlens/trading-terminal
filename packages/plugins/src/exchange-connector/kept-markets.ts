@@ -4,11 +4,9 @@
  * What the exchanges of our own library list, kept on the device: so the next
  * start does not wait for it, and so search knows what there is.
  *
- * It lies where ccxt's lists lie, in the same shape, with the library's own
- * market next to it and the address it came from. A list ccxt left there has
- * neither, and counts as no list.
- * The other way round does not work: ccxt cannot place an order with a list of
- * ours. An exchange that goes back to it needs a higher schema version there.
+ * It lies where the versions up to 0.15.0 kept theirs, in the same shape, with
+ * the library's own market next to it and the address it came from. A list of
+ * theirs has neither, and counts as no list.
  *
  * Search reads this on the way to the first screen, so nothing here may need
  * code that runs an exchange: `what-ships.test.ts` holds that.

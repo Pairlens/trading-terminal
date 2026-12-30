@@ -135,7 +135,7 @@ describe('isTransportError', () => {
     expect(isTransportError(new TypeError('Failed to fetch'))).toBe(true)
   })
 
-  it("accepts ccxt's network-layer errors", () => {
+  it('accepts what a library calls the same', () => {
     expect(isTransportError(named('NetworkError'))).toBe(true)
     expect(isTransportError(named('RequestTimeout'))).toBe(true)
     expect(isTransportError(named('ExchangeNotAvailable'))).toBe(true)

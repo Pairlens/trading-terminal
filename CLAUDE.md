@@ -182,13 +182,11 @@ directories included, behind a preload: `bun test --preload
 ./src/test-utils/offline.ts src`. Two things that were true before and must not
 come back:
 
-- It used to run `src/__tests__` alone, so every per-module suite (the
-  `ccxt-connector` ones, `geo-parity.test.ts` among them) was excluded from CI.
-  Two had already rotted unnoticed.
-- The suites leaked live venue calls. A connector built in a test schedules a
-  markets refresh; the test ends, its fetch stub is restored, and ccxt's
-  `loadMarkets` lands on the real exchange afterwards. Thirty requests to seven
-  venues per run, from async continuations with no test frame to blame, and one
+- It used to run `src/__tests__` alone, so every per-module suite was excluded
+  from CI. Two had already rotted unnoticed.
+- The suites leaked live venue calls. A connector built in a test asks for
+  something; the test ends, its fetch stub is restored, and the next question
+  lands on the real exchange. Thirty requests to seven venues per run, from async continuations with no test frame to blame, and one
   of them corrupted an unrelated file's call count.
 
 `src/test-utils/offline.ts` is what closes that: an unstubbed `fetch` throws
@@ -197,43 +195,26 @@ and a test that forgot to stub fails loudly. It stands down when any
 `PAIRLENS_LIVE_*` variable is set, which is how the opt-in suites under
 `src/__tests__/live/` still work.
 
-**Sockets are the other half, and they fail worse.** `fetch` was guarded first;
-a leaked WebSocket went unguarded until it broke CI. `platform-restriction.test.ts`
-subscribed and never tore down, which was invisible because half its cases are
-SUPPOSED to succeed (OKX is deliberately not gated, and nothing is gated outside
-a browser), and a `subscribe` that does not throw has started a stream hub that
-dials the venue. Seven live sockets per run. What makes it worse than a stray
-fetch is ccxt's ordering: `createConnection` arms a ten-second connection
-timeout BEFORE constructing the socket, and the callback dereferences
-`this.connection` unconditionally, so a socket that never came up throws a bare
-`TypeError` on a timer with no test frame on the stack. It lands in whichever
-file is running ten seconds later and fails THAT one. Locally the whole suite
-finishes in twelve seconds, so it never fired; in CI it took
-`geckoterminal-data-provider` down, which has nothing to do with exchanges.
+Sockets are refused the same way. `platform-restriction.test.ts` once subscribed
+and never tore down, which was invisible because half its cases are SUPPOSED to
+succeed (OKX is deliberately not gated, and nothing is gated outside a browser),
+and a `subscribe` that does not throw dials the venue: seven live sockets per
+run, which failed `geckoterminal-data-provider` in CI and never here.
 
-So the guard covers sockets too, via `installOfflineSocketGuard`. It patches
-ccxt's `createConnection` rather than the WebSocket constructor, and that choice
-is the whole point: refusing from inside the constructor would leave the timeout
-already armed and reproduce the bug. It reports through `client.onError`, which
-is how ccxt itself reports a connection failure, so no promise is left unsettled.
+Two rules follow. A test that builds a connector must tear it down; if it also
+subscribed, it must call the unsubscribe AND await `destroy()`. And a test that
+COUNTS requests must filter the stub to its own host, or a foreign continuation
+lands in its window and inflates the count.
 
-Two rules follow. A test that builds a connector must tear it down (
-`CcxtMarketsProvider.dispose()` runs from `CcxtVenueRuntime.destroy`, sets its
-flag synchronously and then drains the in-flight load, bounded at 2s); if it
-also subscribed, it must call the unsubscribe AND await `destroy()`. And a
-test that COUNTS requests must filter the stub to its own host, or a foreign
-continuation lands in its window and inflates the count.
-
-**What an order looks like is tested on the wire, not at the ccxt call.**
-`src/test-utils/order-wire.ts` runs a venue's real ccxt class and hands back the
-message it was about to send; `src/__tests__/order-wire.test.ts` reads it for
-every venue (paper mark, stop loss, take profit) and fails when a venue has no
-entry. A fake exchange that records `createOrder` calls cannot see ccxt drop a
-param, which is how a stop loss on Kraken went out as a market sell and a paper
-order as a real one. Two rules came out of it: never pick a param name from
-`exchange.has` (a param the class does not read is a plain order, not an error),
-and orders that carry a paper flag or a trigger go by REST, never over the
-trading socket.
+**What an order looks like is tested on the wire.**
+`src/__tests__/orders-on-the-wire.test.ts` puts every kind of order through each
+whole connector and compares what leaves, word by word, with what is written down
+in its snapshot. That was recorded on 30 December 2026, while each of them was
+still held next to the order ccxt would have sent. So a line that changes there is
+an order that changes: read it as the exchange would before you update it. No
+header or field may appear that says who sent an order. `manifests.test.ts` does
+the same for what each exchange says it is, which saved boards and connected keys
+are found by.
 
 **An order says everything, and nobody fills in the rest.** Market, account,
 `mode`, `tgtCcy` (coins, money or contracts) and size are stated by whoever
@@ -261,17 +242,12 @@ and is told in band (`OrderFeedState` in `packages/market-engine/src/types.ts`)
 when the feed is refused, cut off, back, or not there at all (Kalshi and
 wallets send no updates, Polymarket does). While nobody tells it anything it asks every 30
 seconds, and what filled in a gap reaches the position ledger and the loss limit
-once. Two traps in ccxt. It never signs in twice on one instance, so a retry after
-a refusal needs a new one, and the balances wait there until the orders are
-listening (`ccxt-connector/private-stream.ts`). And two connectors on one key
-can both hear every order of the account (`ccxt-connector/shared-key.ts`): such
-a pair sets `ownsOrder` in both venue configs. On our own library an order goes
-by its market's kind, and none of that is needed.
+once. Two connectors on one key can both hear every order of the account: each
+keeps those of its own kind of market.
 
 A stop loss and a take profit on the same coins are one order where the venue
-sets the coins aside for the first exit: `bracket` on the order, `placeBracket`
-in the venue config (`takesPairs` in a file of our own library), `brackets` in
-the manifest (Binance, Coinbase, OKX). Refused,
+sets the coins aside for the first exit: `bracket` on the order, `takesPairs` in
+the exchange's file, `brackets` in the manifest (Binance, Coinbase, OKX). Refused,
 the stop goes out alone. The ticket's executor pairs them
 (`lib/workflows/ticket-executor.ts`), and only the coins asked for twice.
 
@@ -298,8 +274,8 @@ source and prediction venue asked live, a chart of each exchange opened in the r
 desktop app on a Windows runner, and the published release installed and opened on
 Windows and macOS. What fails is asked again five minutes later; what fails twice
 is one push to a phone (`ALERT_PUSH_URL` secret) and one rolling issue (label
-`nightly`). It never gates a merge. On a PR that touches its own files, or updates ccxt,
-it is a rehearsal: red only when a part did not finish.
+`nightly`). It never gates a merge. On a PR that touches its own files it is a
+rehearsal: red only when a part did not finish.
 
 - **A new connector or data source must be in it.** `__tests__/live/every-exchange.test.ts`
   runs in CI and fails until the plugin is in `drivers.ts`, in `sources.ts`, or in
@@ -320,7 +296,7 @@ it is a rehearsal: red only when a part did not finish.
 - **TypeScript 7 in there, 6 everywhere else.** The code has to pass both, because `market-engine` and the linter read it with 6.
 - **Written from the exchange's own documentation**, never from ccxt's code, and tested on frames recorded from the exchange.
 - **An order leaves as it was asked for or not at all.** The library rounds nothing and fills nothing in; `accounts.ts` asks `objection` before it changes the leverage, so an order that could not leave changes nothing. An answer is `accepted`, `refused` or `unknown`, and `unknown` only after the exchange was asked for the order by our id.
-- **`packages/plugins/src/exchange-connector/`** makes a connector of it: `connector.ts` for market data and the manifest's half, `accounts.ts` for keys, orders and what a key trades for. An exchange there is one small object (`hyperliquid.ts`), or two on one key (`okx.ts`, `binance.ts`, `bybit.ts`, `kraken.ts` and `kucoin.ts`, spot and futures; `coinbase.ts`, `gate.ts`, `mexc.ts`, `bitget.ts`, `htx.ts`, `cryptocom.ts`, `bitfinex.ts`, `upbit.ts` and `bitvavo.ts` have coins only; `kalshi.ts` has questions, and `predictions.ts` next to it turns them into events). `__tests__/*same-as-ccxt.test.ts` holds each kind of order next to the one ccxt would send. A key that is wrong or has run out is an `AccountKeyError`, whose sentence reaches the screen.
+- **`packages/plugins/src/exchange-connector/`** makes a connector of it: `connector.ts` for market data and the manifest's half, `accounts.ts` for keys, orders and what a key trades for. An exchange there is one small object (`hyperliquid.ts`), or two on one key (`okx.ts`, `binance.ts`, `bybit.ts`, `kraken.ts` and `kucoin.ts`, spot and futures; `coinbase.ts`, `gate.ts`, `mexc.ts`, `bitget.ts`, `htx.ts`, `cryptocom.ts`, `bitfinex.ts`, `upbit.ts` and `bitvavo.ts` have coins only; `kalshi.ts` has questions, and `predictions.ts` next to it turns them into events). `orders-on-the-wire.test.ts` has what each of them sends for every kind of order. A key that is wrong or has run out is an `AccountKeyError`, whose sentence reaches the screen.
 - **Nothing is sent for ourselves either.** No `builder`, `approveBuilderFee` or `setReferrer` at Hyperliquid, and no such field at the next one.
 
 - **OKX is three companies** (`companyOf` in `exchanges/okx-account.ts`): prices come from whichever answers here, an order goes to the one the account is with, and only the global one lets a web page into an account. In a browser a European, US or Australian account gets a sentence that says so. An order over its socket would get around that and is not built.
@@ -367,26 +343,10 @@ it is a rehearsal: red only when a part did not finish.
 - **A market order at Polymarket needs a worst price** (`walksBook`): a tenth of the best one, at least a cent and at most five. What is not there at that price is cancelled.
 - **Polymarket's lists have games on them that are over** and wait for one last answer (`ended`), and the end of a game is often the moment it begins. The first are left out, and a game that is being played has no end (`endOf`).
 - **KuCoin EU** (`api.kucoin.eu`) takes the orders of the EEA, for coins only and with keys of its own. Prices come from the big one for everybody.
-- **A name is not the same coin everywhere.** Kraken's LUNA is what everybody calls LUNC, and its LUNA2 is LUNA (`coinOf` in `kraken-shared.ts`). Gate's BIFI is BitcoinFile and not Beefy (`gate-shared.ts`), and Upbit's MEME2 is Memecoin (`upbit-shared.ts`). Hold a new exchange's list next to ccxt's before it moves: the pairs that only one of them has are the ones to look at.
+- **A name is not the same coin everywhere.** Kraken's LUNA is what everybody calls LUNC, and its LUNA2 is LUNA (`coinOf` in `kraken-shared.ts`). Gate's BIFI is BitcoinFile and not Beefy (`gate-shared.ts`), and Upbit's MEME2 is Memecoin (`upbit-shared.ts`). Hold a new exchange's list next to somebody else's: the pairs that only one of them has are the ones to look at.
 - **The desktop app lets nothing out that is not on its two lists** (`csp.rs` and `capabilities/default.json`). `exchange-connector/__tests__/desktop-reach.test.ts` reads every address our files name and looks it up there: a new connector goes in its `CONNECTORS`.
-- **No exchange moves before real orders have gone through.** `bun run rehearse okx --country ES` sends every kind of order once to its test network, with a demo key from `.env.local` (`rehearsal.ts` in `__tests__/live/`; there is no switch for a real account). A new exchange is a row in `scripts/rehearse-orders.ts`. Where there is no practice site (`onlyLooksOver`: Kraken, KuCoin, Coinbase, MEXC and Upbit) it takes an ordinary key and has every kind of order looked over. Three moved without: OKX Futures, because a demo key of a European account cannot have futures, and Binance and ByBit, because Juani decided so on 30 December 2026. Gate, MEXC, Bitget, HTX, Bitfinex, Upbit and Kalshi (`bun run rehearse kalshi --country US`, a key from demo.kalshi.co) are merged without as well: rehearse them before the release that brings them to the desktop app. Crypto.com, Bitvavo and Polymarket are too, and they cannot be rehearsed: only invited companies get a key for Crypto.com's sandbox, and the other two have none.
-- **Nothing that ships comes from ccxt, and a test holds that** (`packages/plugins/src/__tests__/what-ships.test.ts` follows the imports from the package, the terminal, the command line and the registry). What the app used to take from ccxt's folders is in `exchange-connector/` now: `market-lists.ts` (what each exchange lists, on this device), `futures-manifest.ts`, `prediction-manifest.ts`, `prediction-categories.ts`, `updown.ts`, `funding-request.ts`, `okx-company.ts`, `own-id.ts`.
-
-### CCXT, for one more release
-
-Nothing in the app rides on it. Three folders in `packages/plugins/src/` are left (`ccxt-connector`, `ccxt-futures-connector` and `prediction-connector`, a runtime of its own for Polymarket), on **ccxt@4.5.99, a dev dependency of `packages/plugins`**, for two things: the nightly run asks each exchange through both and compares (`__tests__/live/same-as-ccxt.test.ts`; Polymarket's is in `prediction-connector/__tests__/live-smoke.test.ts`), and they are the way back until a desktop release with our own library has been out for a while.
-
-**When that release has proved itself, delete them in one go**: the three folders, `patches/ccxt@4.5.99.patch` with its line in the root `package.json`, the dependency, the `*same-as-ccxt.test.ts` files with `no-marks.test.ts`, `order-wire.test.ts` and `golden-conformance.test.ts`, ccxt's half of `tapped-connectors.ts`, `order-wire.ts`, `order-reader.ts` and `offline.ts` in `src/test-utils/` (the other half reads the orders of our own library, so keep it), the few cases about ccxt in other tests (`grep -r ccxt- packages/plugins/src` names them), the comparison in `scripts/nightly/live.ts` and `nightly.yml`, the two old places in `scripts/plugin-facts.ts`, and this section.
-
-**To go back with one exchange before then**, export its three names from its old file (`ccxt-connector/venues/<id>.ts`, futures in `ccxt-futures-connector/venues/`) in `packages/plugins/src/index.ts`, point its subpath in `packages/plugins/package.json` there, raise `MARKETS_SCHEMA_VERSION` (both keep their lists under the same names), make ccxt a dependency again and let it through `what-ships.test.ts`. A build needs nothing else (tried with Bitvavo on 30 December 2026). Polymarket can go back for prices only, and Kalshi not at all: ccxt cannot read it after 14 January 2027.
-
-The patch is one item: an `onMessage` fix normalizing browser `ArrayBuffer` frames to `Uint8Array` (ccxt assumes Node Buffers; without it HTX is completely dead in a browser and Upbit's frames parse wrong). Rules while it is here:
-
-- **Never import the ccxt barrel.** Venues load their exchange class with a dynamic deep import (`ccxt/pro/<id>.js`, `ccxt/prediction/<id>.js`, `ccxt/<id>.js` for the base class) so each ~1 MB class is its own chunk. Only `packages/plugins` may import ccxt at all.
-- **The bridge owns liveness.** ccxt's own per-URL redial backoff (new in 4.5.97) is switched off in `exchange-host.ts` (`options.ws.backoff.max = 0`) so it never stacks on the bridge's, and its stall detector cannot fire in a browser; `watch-driver.ts` does reconnect pacing, inbound-silence watchdogs and wake recovery, and `exchange-host.ts` rebuilds instances on region/entity change (`exchange.close()` raced against a 3 s timeout, then discarded). Inbound frames are counted by wrapping ccxt's `routeMessage` (4.5.97's per-client entry point; `wrapInboundEntry` in `exchange-host.ts` falls back to `handleMessage`), because string, array and binary frames no longer pass through `handleMessage` at all: wrapping it there starves the silence watchdog on Bitfinex, OKX/Bitget pongs and MEXC.
-- **Do not update it.** Its venue files put right what this version gets wrong, and some of that turns a value around once ccxt fixes it.
-- **Nothing we send names ccxt.** ccxt puts its own broker code on every order and earns a share of the trading fee with it. `ccxt-connector/no-marks.ts` takes it off in both hosts, and says how it travels (a header, a socket frame, the start of an order id, a field of the order). An order always gets an id of ours, because ccxt makes one with its code when there is none. An empty string in ccxt's options does not switch it off. `__tests__/no-marks.test.ts` reads what each venue is sent and picks up a new venue file on its own.
-- **Geo/regional behavior is pinned** by `ccxt-connector/__tests__/geo-parity.test.ts` (refusals venue×country, host routing public/authed/paper, OKX account-entity override, reactive 451/403 classification). Extend it whenever routing logic changes.
+- **No new exchange ships before real orders have gone through.** `bun run rehearse okx --country ES` sends every kind of order once to its test network, with a demo key from `.env.local` (`rehearsal.ts` in `__tests__/live/`; there is no switch for a real account). A new exchange is a row in `scripts/rehearse-orders.ts`. Where there is no practice site (`onlyLooksOver`: Kraken, KuCoin, Coinbase, MEXC and Upbit) it takes an ordinary key and has every kind of order looked over. Three moved without: OKX Futures, because a demo key of a European account cannot have futures, and Binance and ByBit, because Juani decided so on 30 December 2026. Gate, MEXC, Bitget, HTX, Bitfinex, Upbit and Kalshi (`bun run rehearse kalshi --country US`, a key from demo.kalshi.co) are merged without as well: rehearse them before the release that brings them to the desktop app. Crypto.com, Bitvavo and Polymarket are too, and they cannot be rehearsed: only invited companies get a key for Crypto.com's sandbox, and the other two have none.
+- **Nobody stands between us and an exchange, and a test holds that** (`packages/plugins/src/__tests__/what-ships.test.ts`: `exchange-connector/` asks for nothing but our own packages, and the lock file has no ccxt). ccxt was deleted on 30 December 2026, together with its three folders. What it did for an exchange is in git before that day, and two of its names stay on purpose: the IndexedDB `pairlens-ccxt`, where devices keep their lists, and `ccxtVersion` in the App Server's snapshot, because the Market Data Collector still sweeps with it.
 
 ### Monorepo Layout (Turborepo + Bun workspaces)
 

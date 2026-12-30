@@ -81,8 +81,8 @@ function fillCandidates(
 }
 
 /**
- * The server reads these through ccxt, which files some of their contracts
- * under futures that end: the ones in dollars that Europe trades on OKX.
+ * The server files some of these contracts under futures that end: the ones in
+ * dollars that Europe trades on OKX.
  */
 const ON_SERVER_IN_PART = new Set(['okx-futures'])
 

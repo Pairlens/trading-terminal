@@ -149,7 +149,7 @@ describe('predictionCategoryScope', () => {
       category: 'Science and Technology',
     })
     // A gamma SLUG, and not the label lowercased: the tag labelled 'Culture'
-    // is `pop-culture`, and ccxt slugifies whatever it is handed.
+    // is `pop-culture`.
     expect(predictionCategoryScope('polymarket', 'Culture')).toEqual({
       tags: ['pop-culture'],
     })
@@ -161,8 +161,7 @@ describe('predictionCategoryScope', () => {
 
   it('refuses a scope the venue has no word for', () => {
     // Kalshi files esports under Sports, so there is no category to send —
-    // and a scope that resolves to no series makes ccxt throw rather than
-    // return an empty list.
+    // and one that Kalshi does not know has nothing on it.
     expect(predictionCategoryScope('kalshi', 'Esports')).toBeNull()
     expect(predictionCategoryScope('kalshi', 'Not A Category')).toBeNull()
   })

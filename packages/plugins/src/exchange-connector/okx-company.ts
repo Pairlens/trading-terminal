@@ -58,8 +58,6 @@ export function okxHost(country: string): string {
  * This KEEPS the legal boundary — orders still go to the entity the account
  * belongs to; the override only corrects which entity that is.
  */
-export type OkxEntity = 'global' | 'eea' | 'us' | ''
-
 /**
  * Resolve the routing country for credentialed calls: an explicit account
  * entity wins, otherwise the caller's country. Returns a representative

@@ -207,7 +207,7 @@ describe('StreamThrottle — immediate frames', () => {
     const received: Array<Frame> = []
     const wrapped = throttle.wrap<Frame>('orderbook', (d) => received.push(d))
 
-    // Every ccxt book frame is typed 'snapshot'. Exempting those would leave
+    // Every frame of a book is typed 'snapshot'. Exempting those would leave
     // the heaviest stream in the terminal unthrottled.
     for (let n = 1; n <= 25; n++) wrapped({ type: 'snapshot', n })
 

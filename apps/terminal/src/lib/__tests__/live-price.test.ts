@@ -26,8 +26,8 @@ describe('liveQuotePrice', () => {
   })
 
   it('refuses a price that is exactly the only side the book has', () => {
-    // The observed frame: one 1-cent bid, no asks, and ccxt reporting that
-    // bid as the outcome's price.
+    // The observed frame: one 1-cent bid, no asks, and a connector reporting
+    // that bid as the outcome's price.
     expect(
       liveQuotePrice({
         lastTradePrice: 0.01,

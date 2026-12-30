@@ -55,7 +55,7 @@ export type WsClientLike = {
   ) => () => void
   /**
    * Awaited by every caller. A destroy that is fired and forgotten leaves the
-   * venue's sockets and ccxt's timers running into the NEXT connector's test,
+   * venue's sockets and timers running into the NEXT connector's test,
    * where whatever they throw is charged to a venue that did nothing.
    */
   destroy: () => Promise<void>

@@ -42,11 +42,9 @@ export {
   pairlensEquitiesManifest,
   createPairlensEquitiesPlugin,
 } from './pairlens-equities/index.ts'
-// Every exchange is on our own library (packages/exchange-connectors). Each kept
-// its plugin id, its manifest and the three names it exports when it left ccxt,
-// so a saved workspace and a provisioned credential still resolve. What they were
-// on ccxt is still in ccxt-connector/venues and in ccxt-futures-connector/venues
-// for one more release, with its tests. CLAUDE.md says how to go back.
+// Every exchange is on our own library. A plugin id, a manifest and the three
+// names it exports stay as they are: saved workspaces and the keys people
+// connected are found by them (`__tests__/manifests.test.ts`).
 export {
   okxMarketConnectorManifest,
   createOkxMarketConnectorPlugin,
