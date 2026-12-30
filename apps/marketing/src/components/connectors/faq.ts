@@ -6,7 +6,7 @@ export const FAQ: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: 'Is it ready for real money?',
     answer:
-      'Start on paper. Prices run in the Pairlens terminal every day, and every night a check asks 16 of the 17 for real and puts its report on GitHub (ByBit turns away the American computers it runs on). Orders are younger. OKX’s demo account has taken every kind of order from it, for coins. What the other exchanges get is tested against their documentation, and we have not placed a real order with them ourselves yet. After paper, go on with an amount you can lose.',
+      'We run it in production in Pairlens, with thousands of automated tests and a nightly check that reads prices from real exchanges. Like any other software, it can still have bugs. So start on paper, then move to very small amounts. Never ship a tool or a product built on it, for yourself or for others, before it has passed a full acceptance test of all your requirements. You use the library at your own risk. It is offered as is, without warranties of any kind, and to the fullest extent the law permits its authors and contributors accept no liability for any loss or damage.',
   },
   {
     question: 'Can I use it from Python?',
