@@ -102,7 +102,7 @@ export const CCXT_FUTURES_VENUE_IDS: ReadonlyArray<{
   // Same id as the spot venue — the `:swap:` namespace in the cache key is what
   // keeps these rows from colliding with spot's `okx`.
   { exchangeId: 'okx', marketId: 'okx-futures' },
-  { exchangeId: 'kucoinfutures', marketId: 'kucoin-futures' },
+  { exchangeId: 'kucoin-futures', marketId: 'kucoin-futures' },
   { exchangeId: 'kraken-futures', marketId: 'kraken-futures' },
   { exchangeId: 'hyperliquid', marketId: 'hyperliquid' },
 ]

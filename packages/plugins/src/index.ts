@@ -57,11 +57,6 @@ export {
   MEXC_ADAPTER_INFO,
 } from './ccxt-connector/venues/mexc.ts'
 export {
-  kucoinMarketConnectorManifest,
-  createKucoinMarketConnectorPlugin,
-  KUCOIN_ADAPTER_INFO,
-} from './ccxt-connector/venues/kucoin.ts'
-export {
   gateMarketConnectorManifest,
   createGateMarketConnectorPlugin,
   GATE_ADAPTER_INFO,
@@ -96,20 +91,11 @@ export {
   createUpbitMarketConnectorPlugin,
   UPBIT_ADAPTER_INFO,
 } from './ccxt-connector/venues/upbit.ts'
-// Perpetual futures ride a parallel runtime (packages/plugins/src/
-// ccxt-futures-connector): pair keys carry a settlement leg, the markets table
-// filters and caches under its own namespace, and orders are contract counts —
-// all three of which the spot bridge is written against the opposite of.
-export {
-  kucoinFuturesMarketConnectorManifest,
-  createKucoinFuturesMarketConnectorPlugin,
-  KUCOIN_FUTURES_ADAPTER_INFO,
-} from './ccxt-futures-connector/venues/kucoin-futures.ts'
 // On our own exchange library (packages/exchange-connectors), which takes over
-// from ccxt one exchange at a time. What OKX, Binance, ByBit and Kraken were on
-// ccxt is still in ccxt-connector/venues and ccxt-futures-connector/venues for
-// one more release, with its tests: to go back, export those here, under a
-// higher MARKETS_SCHEMA_VERSION.
+// from ccxt one exchange at a time. What OKX, Binance, ByBit, Kraken and KuCoin
+// were on ccxt is still in ccxt-connector/venues and in
+// ccxt-futures-connector/venues for one more release, with its tests: to go
+// back, export those here, under a higher MARKETS_SCHEMA_VERSION.
 export {
   okxMarketConnectorManifest,
   createOkxMarketConnectorPlugin,
@@ -142,6 +128,14 @@ export {
   createKrakenFuturesMarketConnectorPlugin,
   KRAKEN_FUTURES_ADAPTER_INFO,
 } from './exchange-connector/kraken.ts'
+export {
+  kucoinMarketConnectorManifest,
+  createKucoinMarketConnectorPlugin,
+  KUCOIN_ADAPTER_INFO,
+  kucoinFuturesMarketConnectorManifest,
+  createKucoinFuturesMarketConnectorPlugin,
+  KUCOIN_FUTURES_ADAPTER_INFO,
+} from './exchange-connector/kucoin.ts'
 export {
   hyperliquidMarketConnectorManifest,
   createHyperliquidMarketConnectorPlugin,

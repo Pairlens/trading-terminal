@@ -68,9 +68,11 @@ import {
   mexcMarketConnectorManifest,
 } from '@pairlens/plugins/ccxt-connector/mexc'
 import {
+  createKucoinFuturesMarketConnectorPlugin,
   createKucoinMarketConnectorPlugin,
+  kucoinFuturesMarketConnectorManifest,
   kucoinMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-connector/kucoin'
+} from '@pairlens/plugins/exchange-connector/kucoin'
 import {
   createGateMarketConnectorPlugin,
   gateMarketConnectorManifest,
@@ -118,10 +120,6 @@ import {
 // connector), not the spot bridge — the spot one assumes symbols, base/quote
 // and spot markets throughout. Same `-market-connector` id suffix, so the
 // credential binding and the marketId fallback regex keep working.
-import {
-  createKucoinFuturesMarketConnectorPlugin,
-  kucoinFuturesMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-futures-connector/kucoin-futures'
 // On our own exchange library, which takes over from ccxt one at a time.
 import {
   binanceFuturesMarketConnectorManifest,

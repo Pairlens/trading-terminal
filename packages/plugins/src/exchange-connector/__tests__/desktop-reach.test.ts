@@ -11,6 +11,7 @@ import { binanceConnector, binanceFuturesConnector } from '../binance'
 import { bybitConnector, bybitFuturesConnector } from '../bybit'
 import { hyperliquidConnector } from '../hyperliquid'
 import { krakenConnector, krakenFuturesConnector } from '../kraken'
+import { kucoinConnector, kucoinFuturesConnector } from '../kucoin'
 import { okxConnector, okxFuturesConnector } from '../okx'
 
 const DESKTOP = '../../../../../apps/desktop/src-tauri/'
@@ -41,12 +42,21 @@ const CONNECTORS = [
   hyperliquidConnector,
   krakenConnector,
   krakenFuturesConnector,
+  kucoinConnector,
+  kucoinFuturesConnector,
   okxConnector,
   okxFuturesConnector,
 ]
 
 /** What an exchange answers that hands out the way to an account. */
-const DOOR = { listenKey: 'key', result: { token: 'key' } }
+const DOOR = {
+  listenKey: 'key',
+  result: { token: 'key' },
+  data: {
+    token: 'key',
+    instanceServers: [{ endpoint: 'wss://ws-api-spot.kucoin.com/' }],
+  },
+}
 
 /** Everywhere it goes for somebody, with a paper account and without. */
 const PLACES = [null, 'US', 'ES', 'AU'].flatMap((region) =>

@@ -584,6 +584,12 @@ const INSTEAD: Record<string, Record<string, Array<Said>>> = {
   },
 }
 
+/**
+ * KuCoin looks an order over on paper, and has no way to do that for coins that
+ * wait for a price. It says so, once it has looked at the purchase before them.
+ */
+const LOOKS_AT_NO_TRIGGER = { kucoin: 'not do that for one with a trigger' }
+
 describe.each([
   ...SPOT.map((venue) => [venue.market, venue, SPOT_ASKS] as const),
   ...PERPS.map((venue) => [venue.market, venue, PERP_ASKS] as const),
@@ -604,15 +610,24 @@ describe.each([
           expect(heard(venue)).toEqual([])
           return
         }
-        expect(error).toBeUndefined()
         const onlyLooked = mode === 'paper' && ONLY_LOOKED_AT.has(market)
+        const orders = INSTEAD[market]?.[what] ?? says
+        const waiting = orders.findIndex(({ waitsFor }) => waitsFor)
+        const noTrigger =
+          onlyLooked && waiting >= 0
+            ? (LOOKS_AT_NO_TRIGGER as Record<string, string>)[market]
+            : undefined
+        if (noTrigger) expect(error).toContain(noTrigger)
+        else expect(error).toBeUndefined()
         expect(heard(venue)).toEqual(
-          (INSTEAD[market]?.[what] ?? says).map(({ leverage, ...order }) => ({
-            ...order,
-            // Setting it would change the account it is only looked at with.
-            ...(leverage && !onlyLooked ? { leverage } : {}),
-            paper: mode === 'paper',
-          })),
+          (noTrigger ? orders.slice(0, waiting) : orders).map(
+            ({ leverage, ...order }) => ({
+              ...order,
+              // Setting it would change the account it is only looked at with.
+              ...(leverage && !onlyLooked ? { leverage } : {}),
+              paper: mode === 'paper',
+            }),
+          ),
         )
       },
     )

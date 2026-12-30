@@ -34,6 +34,12 @@ import {
   krakenMarketConnectorManifest,
 } from '../exchange-connector/kraken'
 import {
+  kucoinConnector,
+  kucoinFuturesConnector,
+  kucoinFuturesMarketConnectorManifest,
+  kucoinMarketConnectorManifest,
+} from '../exchange-connector/kucoin'
+import {
   okxConnector,
   okxFuturesConnector,
   okxFuturesMarketConnectorManifest,
@@ -43,15 +49,18 @@ import { createConnectorPlugin } from '../exchange-connector/connector'
 import { binanceCcxtVenue } from '../ccxt-connector/venues/binance'
 import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
 import { krakenCcxtVenue } from '../ccxt-connector/venues/kraken'
+import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
 import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
 import { bybitFuturesCcxtVenue } from '../ccxt-futures-connector/venues/bybit-futures'
 import { krakenFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kraken-futures'
+import { kucoinFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kucoin-futures'
 import { okxFuturesCcxtVenue } from '../ccxt-futures-connector/venues/okx-futures'
 import { BINANCE_ACCOUNT, fakeBinance } from './fake-binance'
 import { BYBIT_ACCOUNT, fakeBybit } from './fake-bybit'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { KRAKEN_ACCOUNT, fakeKraken } from './fake-kraken'
+import { KUCOIN_ACCOUNT, fakeKucoin } from './fake-kucoin'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import {
   READ_NOT_SENT,
@@ -75,14 +84,7 @@ import type {
 const SRC = join(import.meta.dir, '..')
 
 /** A paper order goes nowhere here, and never to the real market. */
-export const NO_PAPER = new Set([
-  'bitfinex',
-  'bitvavo',
-  'htx',
-  'kucoin-futures',
-  'mexc',
-  'upbit',
-])
+export const NO_PAPER = new Set(['bitfinex', 'bitvavo', 'htx', 'mexc', 'upbit'])
 
 /** What each of them says to one. */
 export const NOWHERE_TO_PRACTISE = 'environment: switch this credential to live'
@@ -91,7 +93,12 @@ export const NOWHERE_TO_PRACTISE = 'environment: switch this credential to live'
  * Where a paper order goes to the real exchange, to be looked over and thrown
  * away. Nothing about the account may change for it.
  */
-export const ONLY_LOOKED_AT = new Set(['kraken', 'kraken-futures'])
+export const ONLY_LOOKED_AT = new Set([
+  'kraken',
+  'kraken-futures',
+  'kucoin',
+  'kucoin-futures',
+])
 
 export type TappedConnector = {
   market: string
@@ -186,35 +193,13 @@ function tapHyperliquid(): TappedConnector {
 }
 
 /** Two on one key, and each lists what the other does not. */
-function tapOkx(futures: boolean): TappedConnector {
-  const { sent, network, answers } = fakeOkx()
-  const venue = futures ? okxFuturesCcxtVenue : okxCcxtVenue
-  const connector = futures ? okxFuturesConnector : okxConnector
-  return {
-    market: connector.marketId,
-    futures,
-    exchangeId: connector.file.id,
-    pair: wirePair(venue, futures),
-    listing: wireMarket(venue, futures),
-    contract: WIRE_CONTRACT,
-    account: OKX_ACCOUNT,
-    manifest: futures
-      ? okxFuturesMarketConnectorManifest
-      : okxMarketConnectorManifest,
-    create: (manifest) =>
-      createConnectorPlugin(connector, manifest, { network }),
-    sent,
-    answers,
-  }
-}
-
-/** Two on one key as well, and there a contract is one coin. */
-function tapInCoins(
+function tapOurs(
   { sent, network, answers }: ReturnType<typeof fakeBinance>,
   venue: CcxtVenueConfig | CcxtFuturesVenueConfig,
   connector: Connector,
   manifest: PluginManifest,
   account: TappedConnector['account'],
+  contract = WIRE_CONTRACT,
 ): TappedConnector {
   const futures = connector.kind === 'perp'
   return {
@@ -224,9 +209,9 @@ function tapInCoins(
     pair: wirePair(venue, futures),
     listing: {
       ...wireMarket(venue, futures),
-      ...(futures ? { contractSize: 1 } : {}),
+      ...(futures ? { contractSize: contract } : {}),
     },
-    contract: 1,
+    contract,
     account,
     manifest,
     create: (each) => createConnectorPlugin(connector, each, { network }),
@@ -234,6 +219,49 @@ function tapInCoins(
     answers,
   }
 }
+
+/** Where one contract is one coin. */
+const tapInCoins = (
+  fake: ReturnType<typeof fakeBinance>,
+  venue: CcxtVenueConfig | CcxtFuturesVenueConfig,
+  connector: Connector,
+  manifest: PluginManifest,
+  account: TappedConnector['account'],
+) => tapOurs(fake, venue, connector, manifest, account, 1)
+
+const tapOkx = (futures: boolean): TappedConnector =>
+  futures
+    ? tapOurs(
+        fakeOkx(),
+        okxFuturesCcxtVenue,
+        okxFuturesConnector,
+        okxFuturesMarketConnectorManifest,
+        OKX_ACCOUNT,
+      )
+    : tapOurs(
+        fakeOkx(),
+        okxCcxtVenue,
+        okxConnector,
+        okxMarketConnectorManifest,
+        OKX_ACCOUNT,
+      )
+
+const tapKucoin = (futures: boolean): TappedConnector =>
+  futures
+    ? tapOurs(
+        fakeKucoin(),
+        kucoinFuturesCcxtVenue,
+        kucoinFuturesConnector,
+        kucoinFuturesMarketConnectorManifest,
+        KUCOIN_ACCOUNT,
+      )
+    : tapOurs(
+        fakeKucoin(),
+        kucoinCcxtVenue,
+        kucoinConnector,
+        kucoinMarketConnectorManifest,
+        KUCOIN_ACCOUNT,
+      )
 
 const tapBinance = (futures: boolean): TappedConnector =>
   futures
@@ -287,7 +315,7 @@ const tapKraken = (futures: boolean): TappedConnector =>
       )
 
 /** Still there for one more release, and not what the app runs. */
-const REPLACED = /\/(okx|binance|bybit|kraken)(-futures)?\.ts$/
+const REPLACED = /\/(okx|binance|bybit|kraken|kucoin)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -305,6 +333,8 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapBybit(true),
     tapKraken(false),
     tapKraken(true),
+    tapKucoin(false),
+    tapKucoin(true),
     tapHyperliquid(),
   ]
 }

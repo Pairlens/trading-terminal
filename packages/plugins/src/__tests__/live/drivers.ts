@@ -362,7 +362,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'kucoin',
-    createKucoinMarketConnectorPlugin,
+    (manifest) => createKucoinMarketConnectorPlugin(manifest, FRESH),
     kucoinMarketConnectorManifest,
   ),
   driver('mexc', createMexcMarketConnectorPlugin, mexcMarketConnectorManifest),
@@ -402,7 +402,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'kucoin-futures',
-    createKucoinFuturesMarketConnectorPlugin,
+    (manifest) => createKucoinFuturesMarketConnectorPlugin(manifest, FRESH),
     kucoinFuturesMarketConnectorManifest,
     PERP,
   ),

@@ -13,17 +13,31 @@ import {
   krakenMarketConnectorManifest,
 } from '../../exchange-connector/kraken'
 import {
+  createKucoinFuturesMarketConnectorPlugin,
+  createKucoinMarketConnectorPlugin,
+  kucoinFuturesMarketConnectorManifest,
+  kucoinMarketConnectorManifest,
+} from '../../exchange-connector/kucoin'
+import {
   KRAKEN_ACCOUNT,
   fakeKraken,
   krakenNo,
   krakenSays,
 } from '../../test-utils/fake-kraken'
 import {
+  KUCOIN_ACCOUNT,
+  fakeKucoin,
+  kucoinNo,
+  kucoinSays,
+} from '../../test-utils/fake-kucoin'
+import { readArrived } from '../../test-utils/order-reader'
+import {
   REHEARSAL_ACCOUNT,
   haveLookedOver,
   pairFor,
   rehearse,
 } from './rehearsal'
+import type { ExchangeAnswer } from '../../test-utils/fake-exchange'
 import type {
   NormalizedOrderUpdate,
   OrderParams,
@@ -272,38 +286,52 @@ describe('a rehearsal', () => {
 
 describe('an exchange that only looks orders over', () => {
   const PARTS = {
-    spot: {
-      market: 'kraken',
+    kraken: {
+      kind: 'spot',
       pair: 'BTC-USDT',
       create: createKrakenMarketConnectorPlugin,
       manifest: krakenMarketConnectorManifest,
     },
-    perp: {
-      market: 'kraken-futures',
+    'kraken-futures': {
+      kind: 'perp',
       pair: 'BTC-USD-USD',
       create: createKrakenFuturesMarketConnectorPlugin,
       manifest: krakenFuturesMarketConnectorManifest,
     },
-  }
+    kucoin: {
+      kind: 'spot',
+      pair: 'BTC-USDT',
+      create: createKucoinMarketConnectorPlugin,
+      manifest: kucoinMarketConnectorManifest,
+      noTriggers: true,
+    },
+    'kucoin-futures': {
+      kind: 'perp',
+      pair: 'BTC-USDT-USDT',
+      create: createKucoinFuturesMarketConnectorPlugin,
+      manifest: kucoinFuturesMarketConnectorManifest,
+    },
+  } as const
 
   async function lookOver(
-    kind: keyof typeof PARTS,
-    answers: Parameters<typeof fakeKraken>[0],
+    market: keyof typeof PARTS,
+    answers: Record<string, ExchangeAnswer>,
   ) {
-    const { market, pair, create, manifest } = PARTS[kind]
-    const net = fakeKraken(answers)
+    const { create, manifest, ...about } = PARTS[market]
+    const isKraken = market.startsWith('kraken')
+    const net = (isKraken ? fakeKraken : fakeKucoin)(answers)
     const plugin = create(manifest, {
       network: net.network,
       storage: { read: async () => null, write: async () => {} },
     })
     await plugin.initialize?.({
-      ...KRAKEN_ACCOUNT,
+      ...(isKraken ? KRAKEN_ACCOUNT : KUCOIN_ACCOUNT),
       credentialId: REHEARSAL_ACCOUNT,
       mode: 'paper',
     })
     try {
-      const about = { plugin, market, kind, pair, country: 'ES' }
-      return { steps: await haveLookedOver(about), sent: net.sent }
+      const asked = { ...about, plugin, market, country: 'ES' }
+      return { steps: await haveLookedOver(asked), sent: net.sent }
     } finally {
       await plugin.destroy?.()
     }
@@ -311,29 +339,43 @@ describe('an exchange that only looks orders over', () => {
   const yes = {
     '/0/private/AddOrder': krakenSays({ descr: {} }),
     add_order: { success: true, result: {} },
+    '/api/v1/hf/orders/test': kucoinSays({ orderId: 'x' }),
+    '/api/v1/orders/test': kucoinSays({ orderId: 'x' }),
   }
 
-  it.each(['spot', 'perp'] as const)(
-    'is asked about each: %s',
-    async (kind) => {
-      const { steps, sent } = await lookOver(kind, yes)
-      expect(steps.filter(({ ok }) => !ok)).toEqual([])
-      expect(steps).toHaveLength(6)
-      expect(sent).toHaveLength(5)
-      for (const { body } of sent) {
-        const said = body['params'] ?? body
-        expect(String((said as { validate: unknown }).validate)).toBe('true')
-      }
-    },
-  )
+  it.each([
+    ['kraken', 5],
+    ['kraken-futures', 5],
+    ['kucoin', 3],
+    ['kucoin-futures', 5],
+  ] as const)('is asked about each: %s', async (market, orders) => {
+    const { steps, sent } = await lookOver(market, yes)
+    expect(steps.filter(({ ok }) => !ok)).toEqual([])
+    expect(steps).toHaveLength(orders + 1)
+    expect(sent).toHaveLength(orders)
+    for (const message of sent) {
+      expect(readArrived(market, message).paper).toBe(true)
+    }
+  })
 
   it('may find the account too empty, and nothing else', async () => {
     const answer = (words: string) => ({
       '/0/private/AddOrder': krakenNo(words),
     })
-    const poor = await lookOver('spot', answer('EOrder:Insufficient funds'))
+    const poor = await lookOver('kraken', answer('EOrder:Insufficient funds'))
     expect(poor.steps.every(({ ok }) => ok)).toBe(true)
-    const wrong = await lookOver('spot', answer('EGeneral:Invalid arguments'))
+    const wrong = await lookOver('kraken', answer('EGeneral:Invalid arguments'))
     expect(wrong.steps.filter(({ ok }) => !ok)).toHaveLength(5)
+
+    const kucoin = (code: string, words: string) => ({
+      '/api/v1/hf/orders/test': kucoinNo(code, words),
+    })
+    const empty = await lookOver(
+      'kucoin',
+      kucoin('200004', 'Balance insufficient!'),
+    )
+    expect(empty.steps.every(({ ok }) => ok)).toBe(true)
+    const bad = await lookOver('kucoin', kucoin('400100', 'Parameter Error'))
+    expect(bad.steps.filter(({ ok }) => !ok)).toHaveLength(3)
   })
 })
