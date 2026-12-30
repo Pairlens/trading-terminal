@@ -190,11 +190,12 @@ The full list of capability ids is on the [Plugin SDK](/docs/plugin-sdk) page.
    On a first contribution, GitHub may hold the checks until a maintainer
    approves the run.
 
-6. **Review.** The final submission must pass AI-agent-assisted security code
-   review and the maintainer's acceptance decision against the
-   [community plugin guidelines](/docs/community-plugin-guidelines). Include
-   evidence covering usefulness, error states, data sources and permissions,
-   functionality, and performance. Address blocking findings before merge.
+6. **Review.** Pairlens maintainers review the final submitted code with the
+   help of AI agents and decide whether it meets the
+   [community plugin guidelines](/docs/community-plugin-guidelines). Address
+   blocking findings before merge. The guidelines describe expectations for
+   functionality, error states, transparency and performance; contributors do
+   not need to submit performance benchmarks or a separate security audit.
    This is not a formal independent security audit; the enforced protections
    remain structural, as described in
    [community plugin security](/docs/community-plugin-security).

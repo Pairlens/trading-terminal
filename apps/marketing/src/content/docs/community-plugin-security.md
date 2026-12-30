@@ -9,8 +9,9 @@ updated: 30 DEC 2026
 readTime: 8 min read
 ---
 
-Anyone with a GitHub account can submit a community plugin. Acceptance requires
-AI-agent-assisted security code review and a maintainer decision under the
+Anyone with a GitHub account can submit a community plugin. Pairlens
+maintainers review the code with the help of AI agents before acceptance,
+under the
 [community plugin guidelines](/docs/community-plugin-guidelines). That review
 is not an independent security audit. The enforced boundaries do not depend on
 review catching everything: seven structural checks stand between your pull
@@ -216,8 +217,8 @@ with it, so these are worth knowing:
 - **Delisting is not a kill switch.** Removing a plugin from the registry stops
   new installs and updates. Copies already installed keep running in their
   sandbox until each user uninstalls them.
-- **Review is not a guarantee.** AI-agent-assisted security review and a
-  maintainer decision help catch misconduct and defects before publication;
+- **Review is not a guarantee.** Pairlens maintainers review security with
+  AI agents to help catch misconduct and defects before publication;
   they do not replace the structural safeguards or certify the plugin.
 
 ## Report a plugin

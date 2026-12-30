@@ -1,6 +1,6 @@
 ---
 title: Community plugin guidelines
-description: The quality, transparency, performance and security requirements for publishing a community plugin in Pairlens.
+description: The quality, transparency, performance and security expectations for publishing a community plugin in Pairlens.
 group: builders
 parent: plugin-sdk
 order: 8
@@ -85,12 +85,12 @@ realised profit or cherry-pick data to imply a promise of performance.
 
 ## 4. Protect terminal performance
 
-Pairlens is built for responsive, real-time trading. A community plugin must
-not cause sustained drops below **60 FPS** during ordinary chart interaction
-when the same terminal workspace can sustain 60 FPS without it. On a device
-or workload that cannot meet that baseline, the plugin must not materially
-worsen responsiveness. This is a review requirement, not a promise about
-every device, display refresh rate or combination of plugins.
+Pairlens is built for responsive, real-time trading. Community plugins should
+preserve **60 FPS** during ordinary chart interaction whenever the same
+workspace can sustain 60 FPS without the plugin. On a device or workload that
+cannot meet that baseline, the plugin should not noticeably worsen
+responsiveness. This is a quality guideline, not a universal performance
+promise or a benchmark submission requirement.
 
 - Keep computation in the worker; batch and coalesce updates, avoid sending
   redundant trees or unnecessarily large payloads, and keep renders small.
@@ -106,21 +106,11 @@ every device, display refresh rate or combination of plugins.
   A 30-updates-per-second cap, 2,000 nodes, 256 KB per update and a 64 KB
   compressed pane bundle are ceilings, not targets.
 
-Include reproducible before/after evidence for plugins with panes or
-substantial computation or network activity. Use the same built terminal,
-device, browser or desktop build, workspace, market-data replay (or otherwise
-comparable input), viewport and warm-up with the plugin disabled and enabled.
-Pan and zoom an active chart, switch instruments, and scroll or interact with
-the plugin at a representative data rate. Compare several runs; report
-observed FPS, frame time (including p95 against the approximately 16.7 ms
-60-Hz frame budget), dropped frames, CPU/memory where measurable, and request
-or update rate. Check that closing, switching or disabling the pane stops
-unnecessary work. Include the environment and limitations. Averages alone
-can hide jank, and a passing bundle validator is not a performance test.
-
-For simple plugins, a short relevant smoke test and explanation of why more
-profiling is unnecessary is enough. Maintainers may request more evidence
-when a feature affects responsiveness.
+Pairlens maintainers may investigate performance regressions and request
+changes if a plugin causes noticeable lag, excessive CPU or memory use,
+unnecessary network traffic, or sustained frame drops. Contributors do not
+need to submit FPS measurements, benchmark reports or profiling evidence as
+part of their pull request.
 
 ## 5. Minimise permissions and defend against untrusted input
 
@@ -163,7 +153,7 @@ Include in the PR:
 - Data sources, rights, hosts, permissions, external side effects and costs.
 - Local validator, lint and type/test results, plus reproduction steps and
   representative fixtures for the normal path and applicable failure states.
-- Performance evidence appropriate to the feature, and any untested areas.
+- Any known limitations or untested areas.
 
 Test installation with the local registry, not by asking a user to grant full
 trust. Regression-test updates, including old configuration and existing
@@ -173,19 +163,21 @@ Do not test with real financial transactions.
 ## 7. Review, acceptance and maintenance
 
 Before acceptance, the final submitted revision must pass the applicable
-automated checks, CLA and an AI-agent-assisted security code review. The
-review examines the manifest, source and dependencies or vendored code,
-network destinations and data flow, external actions, input handling,
-privilege boundaries and potential abuse or performance problems. It should
+automated checks and CLA. Pairlens maintainers perform a security code review
+with the help of AI agents; contributors do not need to commission an audit
+or provide an agent review report. Our review examines the manifest, source
+and dependencies or vendored code, network destinations and data flow,
+external actions, input handling, privilege boundaries and potential abuse
+or performance problems. It should
 include targeted negative tests or safe reproductions for relevant findings.
 
-A maintainer evaluates the review, evidence, and unresolved findings and
-makes the acceptance decision. Blocking security, deception, privacy, licence,
-correctness or performance issues must be addressed before merge. Re-review
+Pairlens maintainers evaluate the findings and make the acceptance decision.
+Blocking security, deception, privacy, licence, correctness or performance
+issues must be addressed before merge. We review
 material changes to the submitted source and permissions; do not rely on an
 older green check or report. The review is a publishing requirement, not a
 formal independent security audit or an assurance that the plugin is safe.
-Passing CI or receiving an AI approval alone does not guarantee publication.
+Passing CI or an AI agent's assessment alone does not guarantee publication.
 
 The same standard applies to updates. Maintain accurate metadata and version
 numbers, respond to credible reports and keep the feature working as its

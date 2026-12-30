@@ -19,9 +19,9 @@
  *
  * Security posture: community plugins are validated against a capability
  * denylist (no trading), and terminals treat community-key signatures as
- * permanently sandbox-only. The publishing review (including AI-assisted
- * security code review) is not an independent audit; the sandbox and this
- * lint remain the enforced security boundary.
+ * permanently sandbox-only. Pairlens maintainers review submitted source
+ * with AI-agent assistance; that is not an independent audit. The sandbox
+ * and this lint remain the enforced security boundary.
  *
  * Building is the registry's own exposure: `bun build` can run code from the
  * source it bundles (macros) and copy files it can read into the output. The

@@ -134,8 +134,9 @@ registry refuses any bundle that still imports something at run time. See
 it does with what it is given: the pair a pane follows and the plugin's own
 settings can go to any host the user approved for it. Delisting a plugin stops
 new installs and updates, but copies already installed keep running in their
-sandbox until the user removes them. Submissions require AI-agent-assisted security code review and a maintainer
-acceptance decision under the [community plugin guidelines](/docs/community-plugin-guidelines).
+sandbox until the user removes them. Pairlens maintainers review submitted
+code with the help of AI agents before acceptance under the
+[community plugin guidelines](/docs/community-plugin-guidelines).
 This does not certify the plugin or replace the enforced boundaries.
 [Community plugin security](/docs/community-plugin-security) walks the whole
 path from pull request to pane.
