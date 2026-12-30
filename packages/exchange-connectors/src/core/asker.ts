@@ -104,11 +104,14 @@ export function createAsker(options: AskerOptions): Asker {
       })
       text = await response.text()
     } catch (cause) {
+      const mayBeNo = sign && network.isWebPage && file.account?.hidesNo
       throw trouble(
         'network',
         stop.signal.aborted
           ? `${file.name} did not answer in time`
-          : `${file.name} could not be reached`,
+          : mayBeNo
+            ? `${file.name} could not be reached, or it did not accept the key. A web page cannot tell which`
+            : `${file.name} could not be reached`,
         { cause },
       )
     } finally {

@@ -532,7 +532,7 @@ const REFUSALS: Record<string, Record<string, string>> = {
     ...NO_MONEY_ON_SALE,
     ...refuses('takes no stop or target that goes at market', STOP),
   },
-  cryptocom: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
+  cryptocom: NO_MONEY_ON_SALE,
   gate: NO_MONEY_ON_SALE,
   kraken: NO_MONEY_ON_SALE,
   mexc: {

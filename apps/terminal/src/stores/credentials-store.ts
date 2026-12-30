@@ -198,6 +198,7 @@ export const CREDENTIAL_SCHEMAS: Record<
       { key: 'apiKey', label: 'API Key', required: true },
       { key: 'apiSecret', label: 'API Secret', required: true },
     ],
+    // Paper is its sandbox, for the companies it invites.
     modes: ['paper', 'live'],
   },
   bitfinex: {

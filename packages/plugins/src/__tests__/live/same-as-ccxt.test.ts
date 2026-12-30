@@ -34,6 +34,10 @@ import {
   createBitgetMarketConnectorPlugin as createBitgetOnCcxt,
 } from '../../ccxt-connector/venues/bitget'
 import {
+  createCryptocomMarketConnectorPlugin as createCryptocomOnCcxt,
+  cryptocomMarketConnectorManifest as cryptocomOnCcxt,
+} from '../../ccxt-connector/venues/cryptocom'
+import {
   createHtxMarketConnectorPlugin as createHtxOnCcxt,
   htxMarketConnectorManifest as htxOnCcxt,
 } from '../../ccxt-connector/venues/htx'
@@ -98,6 +102,10 @@ import {
   bitgetMarketConnectorManifest,
   createBitgetMarketConnectorPlugin,
 } from '../../exchange-connector/bitget'
+import {
+  createCryptocomMarketConnectorPlugin,
+  cryptocomMarketConnectorManifest,
+} from '../../exchange-connector/cryptocom'
 import {
   createHtxMarketConnectorPlugin,
   htxMarketConnectorManifest,
@@ -357,6 +365,20 @@ const MOVED: Array<Moved> = [
     // after it, and ccxt asks for another one each time. Ours was held next to
     // HTX's own pictures instead: 25 of 25 were the same on 30 December 2026.
     booksStandStill: true,
+  },
+  {
+    name: 'cryptocom',
+    // Not bitcoin: its book changes a hundred times a second, in parcels that
+    // begin at another moment on each connection, and then a picture that ccxt
+    // gets falls between two of ours.
+    pair: 'LTC-USD',
+    ours: () =>
+      createCryptocomMarketConnectorPlugin(
+        cryptocomMarketConnectorManifest,
+        FRESH,
+      ),
+    ccxt: () => createCryptocomOnCcxt(cryptocomOnCcxt),
+    feed: 'slower',
   },
 ]
 

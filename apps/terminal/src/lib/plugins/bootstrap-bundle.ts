@@ -92,7 +92,7 @@ import {
 import {
   createCryptocomMarketConnectorPlugin,
   cryptocomMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-connector/cryptocom'
+} from '@pairlens/plugins/exchange-connector/cryptocom'
 import {
   bitfinexMarketConnectorManifest,
   createBitfinexMarketConnectorPlugin,

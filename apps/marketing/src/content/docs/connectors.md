@@ -111,7 +111,7 @@ a perpetual order is sized in contracts rather than in the base asset. So the fu
 connectors have a manifest and a market table of their own.
 
 All six of them are on our own exchange library, with the spot connectors of OKX,
-Binance, ByBit, Kraken, KuCoin, Coinbase, Gate, MEXC, Bitget and HTX:
+Binance, ByBit, Kraken, KuCoin, Coinbase, Gate, MEXC, Bitget, HTX and Crypto.com:
 [`packages/exchange-connectors`](https://github.com/Pairlens/trading-terminal/tree/main/packages/exchange-connectors),
 MIT licensed. One file there describes what the exchange says and how its orders are
 signed, and a shared core does the rest: connections, order books, budgets and what

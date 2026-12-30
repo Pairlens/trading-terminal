@@ -166,6 +166,14 @@ account, switch to **Demo Trading** at HTX first and make another key there. A r
 works in a browser too, except for an order that waits for a price, such as a stop loss.
 That takes the desktop app, and so does a paper account.
 
+A Crypto.com key is made at the Exchange, [crypto.com/exchange](https://crypto.com/exchange),
+and not in the app on your phone. Look under **User Center**, then **API**. A new key may
+only read, so allow it to trade and leave withdrawals off. Crypto.com takes orders only from
+addresses that are on the key's list, so add the IP address of your computer there. When
+your internet provider gives you another one, orders stop until you add that too. It works
+in a browser as well, and there a wrong key looks the same as a lost connection: Pairlens
+says so, and the desktop app tells you which it is.
+
 A ByBit account in the European Economic Area is with ByBit EU, so make the key at
 [bybit.eu](https://www.bybit.eu), with **API Transaction** as what it is for and
 **Spot Trading** among its permissions. A key without an IP address runs out there

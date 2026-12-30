@@ -1,0 +1,386 @@
+{
+  "markets": {
+    "id": -1,
+    "method": "public/get-instruments",
+    "code": 0,
+    "result": {
+      "data": [
+        {
+          "symbol": "BTCUSD-PERP",
+          "inst_type": "PERPETUAL_SWAP",
+          "display_name": "BTCUSD Perpetual",
+          "base_ccy": "BTC",
+          "quote_ccy": "USD",
+          "quote_decimals": 1,
+          "quantity_decimals": 4,
+          "price_tick_size": "0.1",
+          "qty_tick_size": "0.0001",
+          "max_leverage": "100",
+          "tradable": true,
+          "expiry_timestamp_ms": 0,
+          "beta_product": false,
+          "underlying_symbol": "BTCUSD-INDEX",
+          "contract_size": "1",
+          "product_type": "DIGITAL_CURRENCIES",
+          "margin_buy_enabled": false,
+          "margin_sell_enabled": false
+        },
+        {
+          "symbol": "BTC_USD",
+          "inst_type": "CCY_PAIR",
+          "display_name": "BTC/USD",
+          "base_ccy": "BTC",
+          "quote_ccy": "USD",
+          "quote_decimals": 2,
+          "quantity_decimals": 5,
+          "price_tick_size": "0.01",
+          "qty_tick_size": "0.00001",
+          "max_leverage": "50",
+          "tradable": true,
+          "expiry_timestamp_ms": 0,
+          "beta_product": false,
+          "product_type": "DIGITAL_CURRENCIES",
+          "margin_buy_enabled": true,
+          "margin_sell_enabled": true
+        },
+        {
+          "symbol": "BTC_USDT",
+          "inst_type": "CCY_PAIR",
+          "display_name": "BTC/USDT",
+          "base_ccy": "BTC",
+          "quote_ccy": "USDT",
+          "quote_decimals": 2,
+          "quantity_decimals": 5,
+          "price_tick_size": "0.01",
+          "qty_tick_size": "0.00001",
+          "max_leverage": "50",
+          "tradable": true,
+          "expiry_timestamp_ms": 0,
+          "beta_product": false,
+          "product_type": "DIGITAL_CURRENCIES",
+          "margin_buy_enabled": true,
+          "margin_sell_enabled": true
+        },
+        {
+          "symbol": "ETH_BTC",
+          "inst_type": "CCY_PAIR",
+          "display_name": "ETH/BTC",
+          "base_ccy": "ETH",
+          "quote_ccy": "BTC",
+          "quote_decimals": 6,
+          "quantity_decimals": 4,
+          "price_tick_size": "0.000001",
+          "qty_tick_size": "0.0001",
+          "max_leverage": "50",
+          "tradable": true,
+          "expiry_timestamp_ms": 0,
+          "beta_product": false,
+          "product_type": "DIGITAL_CURRENCIES",
+          "margin_buy_enabled": true,
+          "margin_sell_enabled": true
+        },
+        {
+          "symbol": "ETH_USD",
+          "inst_type": "CCY_PAIR",
+          "display_name": "ETH/USD",
+          "base_ccy": "ETH",
+          "quote_ccy": "USD",
+          "quote_decimals": 2,
+          "quantity_decimals": 4,
+          "price_tick_size": "0.01",
+          "qty_tick_size": "0.0001",
+          "max_leverage": "50",
+          "tradable": true,
+          "expiry_timestamp_ms": 0,
+          "beta_product": false,
+          "product_type": "DIGITAL_CURRENCIES",
+          "margin_buy_enabled": true,
+          "margin_sell_enabled": true
+        },
+        {
+          "symbol": "SHIB_BTC@OEX_HK",
+          "inst_type": "CCY_PAIR",
+          "display_name": "SHIB/BTC",
+          "base_ccy": "SHIB",
+          "quote_ccy": "BTC",
+          "quote_decimals": 14,
+          "quantity_decimals": 0,
+          "price_tick_size": "0.00000000000001",
+          "qty_tick_size": "10000",
+          "max_leverage": "50",
+          "tradable": true,
+          "expiry_timestamp_ms": 0,
+          "beta_product": false,
+          "margin_buy_enabled": true,
+          "margin_sell_enabled": true
+        },
+        {
+          "symbol": "SOL_USD",
+          "inst_type": "CCY_PAIR",
+          "display_name": "SOL/USD",
+          "base_ccy": "SOL",
+          "quote_ccy": "USD",
+          "quote_decimals": 2,
+          "quantity_decimals": 3,
+          "price_tick_size": "0.01",
+          "qty_tick_size": "0.001",
+          "max_leverage": "50",
+          "tradable": true,
+          "expiry_timestamp_ms": 0,
+          "beta_product": false,
+          "product_type": "DIGITAL_CURRENCIES",
+          "margin_buy_enabled": true,
+          "margin_sell_enabled": true
+        }
+      ]
+    }
+  },
+  "tickers": {
+    "id": -1,
+    "method": "public/get-tickers",
+    "code": 0,
+    "result": {
+      "data": [
+        {
+          "i": "BTC_USD",
+          "h": "49021.40",
+          "l": "47656.56",
+          "a": "48694.08",
+          "v": "4702.9047",
+          "vv": "226610831.76",
+          "c": "-0.0057",
+          "b": "48702.51",
+          "k": "48702.52",
+          "oi": "0",
+          "t": 1798611138985
+        },
+        {
+          "i": "ETH_BTC",
+          "h": "0.032391",
+          "l": "0.031883",
+          "a": "0.032356",
+          "v": "453.2361",
+          "vv": "700547.42",
+          "c": "0.0068",
+          "b": "0.032355",
+          "k": "0.032356",
+          "oi": "0",
+          "t": 1798611139724
+        },
+        {
+          "i": "BTCUSD-PERP",
+          "h": "49014.0",
+          "l": "47648.5",
+          "a": "48688.6",
+          "v": "4815.8258",
+          "vv": "232078460.82",
+          "c": "-0.0057",
+          "b": "48693.4",
+          "k": "48694.6",
+          "oi": "6016.4982",
+          "t": 1798611139741
+        },
+        {
+          "i": "BTC_USDT",
+          "h": "49059.99",
+          "l": "47700.65",
+          "a": "48728.12",
+          "v": "532.5147",
+          "vv": "25651583.38",
+          "c": "-0.0061",
+          "b": "48740.99",
+          "k": "48741.00",
+          "oi": "0",
+          "t": 1798611139506
+        },
+        {
+          "i": "ETH_USD",
+          "h": "1578.80",
+          "l": "1522.17",
+          "a": "1575.96",
+          "v": "30687.3734",
+          "vv": "47375972.31",
+          "c": "0.0022",
+          "b": "1575.99",
+          "k": "1576.00",
+          "oi": "0",
+          "t": 1798611139506
+        },
+        {
+          "i": "SHIB_BTC@OEX_HK",
+          "h": "0.00000000025200",
+          "l": "0.00000000025200",
+          "a": "0.00000000025200",
+          "v": "0",
+          "vv": "0",
+          "c": "0",
+          "b": null,
+          "k": "0.00000000030000",
+          "oi": null,
+          "t": 1798611120985
+        },
+        {
+          "i": "2Z_USD",
+          "h": "0.01242",
+          "l": "0.01242",
+          "a": "0.01242",
+          "v": "0",
+          "vv": "0",
+          "c": "0",
+          "b": "0.01171",
+          "k": "0.01270",
+          "oi": null,
+          "t": 1798611120882
+        },
+        {
+          "i": "SOL_USD",
+          "h": "60.32",
+          "l": "58.62",
+          "a": "60.19",
+          "v": "105430.158",
+          "vv": "6267188.40",
+          "c": "0.0003",
+          "b": "60.19",
+          "k": "60.20",
+          "oi": "0",
+          "t": 1798611139714
+        }
+      ]
+    }
+  },
+  "ticker": {
+    "id": -1,
+    "method": "public/get-tickers",
+    "code": 0,
+    "result": {
+      "data": [
+        {
+          "i": "BTC_USD",
+          "h": "49021.40",
+          "l": "47656.56",
+          "a": "48694.08",
+          "v": "4702.9047",
+          "vv": "226610831.76",
+          "c": "-0.0057",
+          "b": "48702.51",
+          "k": "48702.52",
+          "oi": "0",
+          "t": 1798611139207
+        }
+      ]
+    }
+  },
+  "trades": {
+    "id": -1,
+    "method": "public/get-trades",
+    "code": 0,
+    "result": {
+      "data": [
+        {
+          "d": "1798611135755274893",
+          "t": 1798611135755,
+          "tn": 1798611135755274893,
+          "q": "0.00023",
+          "p": "48694.08",
+          "s": "buy",
+          "i": "BTC_USD",
+          "m": "4611686018767748248"
+        },
+        {
+          "d": "1798611135656539326",
+          "t": 1798611135656,
+          "tn": 1798611135656539325,
+          "q": "0.02886",
+          "p": "48694.08",
+          "s": "buy",
+          "i": "BTC_USD",
+          "m": "4611686018767748247"
+        },
+        {
+          "d": "1798611135656539325",
+          "t": 1798611135656,
+          "tn": 1798611135656539325,
+          "q": "0.00094",
+          "p": "48694.08",
+          "s": "buy",
+          "i": "BTC_USD",
+          "m": "4611686018767748247"
+        },
+        {
+          "d": "1798611135656521748",
+          "t": 1798611135656,
+          "tn": 1798611135656521748,
+          "q": "0.00009",
+          "p": "48694.08",
+          "s": "buy",
+          "i": "BTC_USD",
+          "m": "4611686018767748246"
+        }
+      ]
+    }
+  },
+  "candles": {
+    "id": -1,
+    "method": "public/get-candlestick",
+    "code": 0,
+    "result": {
+      "interval": "1h",
+      "data": [
+        {
+          "o": "47855.16",
+          "h": "48066.74",
+          "l": "47656.56",
+          "c": "47884.25",
+          "v": "155.24213",
+          "t": 1798603200000
+        },
+        {
+          "o": "47887.75",
+          "h": "48777.93",
+          "l": "47879.68",
+          "c": "48634.73",
+          "v": "270.9388",
+          "t": 1798606800000
+        },
+        {
+          "o": "48636.78",
+          "h": "48836.48",
+          "l": "48632.18",
+          "c": "48694.08",
+          "v": "37.07513",
+          "t": 1798610400000
+        }
+      ],
+      "instrument_name": "BTC_USD"
+    }
+  },
+  "book": {
+    "id": -1,
+    "method": "public/get-book",
+    "code": 0,
+    "result": {
+      "depth": 5,
+      "data": [
+        {
+          "bids": [
+            ["1575.99", "1.1340", "2"],
+            ["1575.88", "0.0087", "1"],
+            ["1575.87", "0.5000", "1"],
+            ["1575.86", "1.5949", "1"],
+            ["1575.85", "2.2214", "1"]
+          ],
+          "asks": [
+            ["1576.00", "0.6534", "3"],
+            ["1576.05", "0.2650", "1"],
+            ["1576.10", "0.2650", "1"],
+            ["1576.18", "0.0966", "1"],
+            ["1576.19", "0.1610", "1"]
+          ],
+          "t": 1798611139716
+        }
+      ],
+      "instrument_name": "ETH_USD"
+    }
+  },
+  "unknown": { "code": 40004, "message": "Invalid instrument_name" }
+}

@@ -504,6 +504,14 @@ export class TopicPool {
         this.said.get(each.answers)?.answer(each.said)
       } else if ('denied' in each) {
         this.refuse(wire, each.denied, 'key')
+        this.failAll(
+          new ExchangeError(
+            'key',
+            this.opts.exchange,
+            'The exchange did not accept the key',
+            { said: each.denied },
+          ),
+        )
         return
       } else if ('lost' in each) {
         wire.lastError = new ExchangeError(

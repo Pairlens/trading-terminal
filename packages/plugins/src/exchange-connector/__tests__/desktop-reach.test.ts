@@ -11,6 +11,7 @@ import { binanceConnector, binanceFuturesConnector } from '../binance'
 import { bitgetConnector } from '../bitget'
 import { bybitConnector, bybitFuturesConnector } from '../bybit'
 import { coinbaseConnector } from '../coinbase'
+import { cryptocomConnector } from '../cryptocom'
 import { gateConnector } from '../gate'
 import { htxConnector } from '../htx'
 import { hyperliquidConnector } from '../hyperliquid'
@@ -46,6 +47,7 @@ const CONNECTORS = [
   bybitConnector,
   bybitFuturesConnector,
   coinbaseConnector,
+  cryptocomConnector,
   gateConnector,
   htxConnector,
   hyperliquidConnector,

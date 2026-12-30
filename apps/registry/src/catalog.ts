@@ -295,7 +295,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via Crypto.com exchange',
     longDescription:
-      'Stream live candles, order books, and ticker data from Crypto.com. Place and manage spot orders with full trading support. Uses HMAC-SHA256 authentication. Paper trading supported via Crypto.com UAT sandbox.',
+      'Stream live candles, order books, and ticker data from Crypto.com. Place and manage spot orders with full trading support, with a key from the Crypto.com Exchange. Its sandbox for paper trading is for companies that Crypto.com invites.',
     bundled: true,
   },
   {
