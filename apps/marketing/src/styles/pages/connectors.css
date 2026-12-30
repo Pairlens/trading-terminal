@@ -1,0 +1,1244 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer page {
+  /* ── The first screen: seventeen logos, one piece of code, a live book ── */
+  .conn-top {
+    padding: 26px var(--space-gutter) 56px;
+  }
+  .conn-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px 48px;
+    margin: clamp(22px, 2.9vw, 42px) 0 30px;
+  }
+  .conn-foot > p {
+    flex: 0 1 660px;
+    margin: 0;
+  }
+  .conn-doors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .conn-play {
+    margin-top: 40px;
+    scroll-margin-top: 90px;
+  }
+  .conn-invite {
+    margin: 0 0 14px;
+    font: 700 clamp(24px, 2.4vw, 34px) / 1.05 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+
+  /* Every logo is a key. The solid block under the chosen one travels. */
+  .conn-rail {
+    --in-a-row: 18;
+    --x: var(--x18);
+    --y: 0;
+    --gap: 6px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--in-a-row), minmax(0, 1fr));
+    gap: var(--gap);
+    margin: 0 0 var(--space-tile);
+  }
+  .conn-rail::before {
+    --wide: calc((100% - (var(--in-a-row) - 1) * var(--gap)) / var(--in-a-row));
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--wide);
+    aspect-ratio: 1;
+    border-radius: 22px;
+    background: var(--ink);
+    transform: translate(
+      calc(var(--x) * (100% + var(--gap))),
+      calc(var(--y) * (100% + var(--gap)))
+    );
+    transition: transform var(--time-switch) var(--ease-settle);
+  }
+  .conn-rail > button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: none;
+    color: inherit;
+    font: 700 20px / 1 var(--font-display);
+    letter-spacing: -0.04em;
+    cursor: pointer;
+    transition:
+      transform var(--time-press),
+      color var(--time-move);
+  }
+  .conn-rail > button:active {
+    transform: translateY(var(--press));
+  }
+  .conn-rail .pds-logo {
+    width: calc(100% - 12px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 17px;
+  }
+  .conn-rail-all::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    z-index: -1;
+    border-radius: 17px;
+    background: var(--field-well);
+  }
+  .conn-rail-all[aria-pressed='true'] {
+    color: var(--white);
+  }
+  @media (hover: hover) {
+    .conn-rail > button[aria-pressed='false']:hover {
+      background: var(--field-well);
+    }
+  }
+
+  .conn-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: var(--space-tile);
+  }
+  .conn-stage > * {
+    min-width: 0;
+    height: 520px;
+  }
+  .conn-code {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .conn-code > figcaption {
+    padding: 0 30px 26px;
+    color: var(--field-gold);
+    font: 700 28px / 1.05 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .conn-code pre {
+    padding: 26px 30px 20px;
+    font-variant-ligatures: none;
+    font-size: clamp(14px, 1.18vw, 17px);
+    line-height: 1.75;
+  }
+  /* Its closing quote never stands on a line of its own. */
+  .conn-whole {
+    white-space: nowrap;
+  }
+  /* The word that is another one at another exchange. */
+  .conn-name {
+    display: inline-block;
+    padding: 0 0.3em;
+    margin: 0 -0.05em;
+    border-radius: 5px;
+    background: var(--field-gold);
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.35;
+    /* Not `overflow`, which would move the word off its line. */
+    clip-path: inset(0 round 5px);
+  }
+  .conn-name > span {
+    display: inline-block;
+    animation: conn-arrive var(--time-switch) var(--ease-settle);
+  }
+
+  .conn-screen {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px 22px;
+    border-radius: var(--radius-tile);
+    font: 500 17px / 1.3 var(--font-text);
+  }
+  .conn-screen > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--size-round-small);
+  }
+  .conn-screen > header > p {
+    margin: 0;
+    font: 700 28px / 1.05 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .conn-one {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .conn-about {
+    margin: 2px 0 0;
+    color: var(--ground-quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .conn-about b {
+    color: var(--ground-text);
+  }
+  .conn-best {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 16px 0 14px;
+    color: var(--ground-quiet);
+  }
+  .conn-best b {
+    display: block;
+    margin-bottom: 4px;
+    font: 700 clamp(28px, 3.3vw, 46px) / 1 var(--font-display);
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .conn-best > :first-child b {
+    color: var(--up-text);
+  }
+  .conn-best > :last-child b {
+    color: var(--down-text);
+  }
+
+  .conn-ladder {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+    font: 500 15px / 1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+  .conn-ladder ol {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .conn-ladder li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 28px;
+    padding: 0 10px;
+    overflow: hidden;
+  }
+  .conn-ladder li > * {
+    position: relative;
+  }
+  .conn-ladder b {
+    font-weight: 600;
+  }
+  .conn-ladder li > span {
+    color: var(--ground-quiet);
+  }
+  .conn-bids li {
+    flex-direction: row-reverse;
+  }
+  .conn-ladder li > i {
+    position: absolute;
+    inset: 0;
+    transform: scaleX(var(--share));
+    transition: transform 0.12s linear;
+  }
+  .conn-bids i {
+    background: var(--up-wash);
+    transform-origin: 100% 50%;
+  }
+  .conn-asks i {
+    background: var(--down-wash);
+    transform-origin: 0 50%;
+  }
+  .conn-bids b {
+    color: var(--up-text);
+  }
+  .conn-asks b {
+    color: var(--down-text);
+  }
+  .conn-count {
+    margin: auto 0 0;
+    padding-top: 14px;
+    color: var(--ground-quiet);
+    font-variant-numeric: tabular-nums;
+    text-wrap: pretty;
+  }
+  /* While the next one is asked, the last one stays, and says so. */
+  .conn-waits :is(.conn-best, .conn-ladder) {
+    opacity: 0.32;
+  }
+
+  .conn-refused {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+  .conn-refused > p {
+    max-width: 520px;
+    margin: 0;
+    font: 500 20px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .conn-refused > p:first-child {
+    font: 700 clamp(30px, 3.2vw, 46px) / 1.02 var(--font-display);
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .conn-refused > code {
+    width: fit-content;
+    padding: 10px 14px 11px;
+    border-radius: var(--radius-control);
+    background: var(--well);
+    font: 500 16px / 1.4 var(--font-mono);
+    font-variant-ligatures: none;
+  }
+
+  .conn-everywhere {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .conn-everywhere > ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 18px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .conn-everywhere li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 1px 12px;
+    height: 68px;
+    font: 500 16px / 1.15 var(--font-text);
+  }
+  .conn-everywhere .pds-logo {
+    grid-row: 1 / 3;
+  }
+  .conn-everywhere li > span {
+    align-self: end;
+    color: var(--ground-quiet);
+  }
+  .conn-everywhere li > :last-child {
+    align-self: start;
+    font: 700 23px / 1.05 var(--font-display);
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .conn-everywhere small {
+    font: 500 13px / 1 var(--font-text);
+    letter-spacing: 0;
+    color: var(--ground-quiet);
+  }
+  .conn-everywhere li > em:last-child {
+    font: 500 16px / 1.15 var(--font-text);
+    letter-spacing: 0;
+  }
+  .conn-under {
+    margin: 16px 0 0;
+    font: 500 17px / 1.42 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* ── What if the connection drops? ── */
+  .conn-lead {
+    margin-top: 26px;
+  }
+  .conn-repairs {
+    display: grid;
+    gap: var(--space-tile);
+    margin-top: 40px;
+  }
+  .conn-breaks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-tile);
+  }
+  .conn-breaks > button {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 20px 20px;
+    border: 0;
+    border-radius: var(--radius-tile);
+    background: var(--field-well);
+    color: inherit;
+    font: 500 18px / 1.35 var(--font-text);
+    text-align: left;
+    text-wrap: pretty;
+    cursor: pointer;
+    transition:
+      transform var(--time-press),
+      background-color var(--time-move),
+      color var(--time-move);
+  }
+  .conn-breaks > button:active {
+    transform: translateY(var(--press));
+  }
+  .conn-breaks > [aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .conn-breaks b {
+    font: 700 clamp(26px, 2.6vw, 38px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .conn-bench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 36px;
+    min-height: 430px;
+    padding: 26px 28px 28px;
+    border-radius: var(--radius-tile);
+  }
+  /* The lid of the laptop, with the book on it. */
+  .conn-lid {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+    min-width: 0;
+    transform: perspective(2400px) rotateX(0deg) scaleX(1);
+    transform-origin: 50% 100%;
+    transition:
+      transform var(--time-open) var(--ease-settle),
+      background-color var(--time-open);
+  }
+  .conn-lid > * {
+    transition: opacity var(--time-open);
+  }
+  .conn-asleep .conn-lid {
+    border-radius: 10px;
+    background: var(--raised);
+    /* It comes nearer while it falls, so it is made narrower to stay inside. */
+    transform: perspective(2400px) rotateX(-80deg) scaleX(0.84);
+  }
+  .conn-asleep .conn-lid > * {
+    opacity: 0;
+  }
+  .conn-broken .conn-ladder {
+    opacity: 0.4;
+  }
+  .conn-strip > canvas {
+    display: block;
+    width: 100%;
+    height: 96px;
+  }
+  .conn-strip > p {
+    margin: 12px 0 0;
+    color: var(--ground-quiet);
+    font: 500 17px / 1.3 var(--font-text);
+  }
+  .conn-story {
+    position: relative;
+    min-width: 0;
+  }
+  .conn-story > button {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+  .conn-took {
+    margin: 0 0 20px;
+    font: 700 clamp(34px, 3.5vw, 52px) / 1 var(--font-display);
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+  .conn-idle {
+    max-width: 22em;
+    margin: 0;
+    color: var(--ground-quiet);
+    font: 500 17px / 1.35 var(--font-text);
+    text-wrap: pretty;
+  }
+  .conn-story ol {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 17px / 1.35 var(--font-text);
+  }
+  .conn-story li {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    text-wrap: pretty;
+    animation: conn-line var(--time-switch) var(--ease-arrive);
+  }
+  .conn-story li > span {
+    color: var(--field-gold);
+    font: 500 16px / 1.45 var(--font-mono);
+    letter-spacing: -0.03em;
+  }
+
+  /* ── What do you add to my orders? ── */
+  .conn-orders {
+    margin-top: 40px;
+  }
+  .conn-rail-small {
+    --in-a-row: 17;
+    max-width: 1080px;
+  }
+  .conn-rail-small::before,
+  .conn-rail-small > button {
+    border-radius: 18px;
+  }
+  .conn-rail-small .pds-logo {
+    border-radius: 14px;
+  }
+  .conn-sent {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 40px;
+    min-height: 716px;
+    margin-bottom: 26px;
+    padding: 28px 30px 26px;
+    border-radius: var(--radius-tile);
+  }
+  .conn-sent > * {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+  }
+  .conn-sent h3 {
+    margin: 0 0 22px;
+    font: 700 clamp(30px, 2.9vw, 44px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .conn-sent pre {
+    margin: 0;
+    font: 500 clamp(14px, 1.18vw, 17px) / 2.05 var(--font-mono);
+    font-variant-ligatures: none;
+    white-space: pre-wrap;
+  }
+  .conn-sent figcaption {
+    margin-top: auto;
+    padding-top: 22px;
+    font: 700 28px / 1.05 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .conn-gets > ul {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 16px / 1.4 var(--font-text);
+  }
+  .conn-gets li {
+    display: grid;
+    grid-template-columns: minmax(0, 196px) minmax(0, max-content) minmax(
+        0,
+        1fr
+      );
+    gap: 14px;
+    align-items: baseline;
+  }
+  .conn-gets :is(code, b) {
+    font-family: var(--font-mono);
+    letter-spacing: -0.03em;
+  }
+  .conn-gets li > code {
+    color: var(--ground-quiet);
+    overflow-wrap: anywhere;
+  }
+  .conn-gets b {
+    font-weight: 500;
+  }
+  .conn-gets small {
+    color: var(--ground-quiet);
+    font-size: inherit;
+  }
+  .conn-gets > p {
+    margin: 24px 0 10px;
+    font: 500 18px / 1.35 var(--font-text);
+  }
+  .conn-gets > .conn-asked {
+    gap: 4px;
+    animation: conn-line var(--time-open) 0.3s var(--ease-arrive) backwards;
+  }
+  .conn-gets > footer {
+    display: grid;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 22px;
+    color: var(--ground-quiet);
+    font: 500 16px / 1.4 var(--font-text);
+    overflow-wrap: anywhere;
+  }
+  /* A word of yours, in the same colour on both sides. */
+  .conn-sent [data-of] {
+    position: relative;
+    z-index: 1;
+    padding: 0.18em 0.42em;
+    border-radius: 6px;
+    background: var(--word);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  [data-of='market'] {
+    --word: var(--field-gold);
+  }
+  [data-of='side'] {
+    --word: var(--field-green);
+  }
+  [data-of='type'] {
+    --word: var(--field-magenta);
+  }
+  [data-of='price'] {
+    --word: var(--field-cyan);
+  }
+  [data-of='size'] {
+    --word: var(--field-orange);
+  }
+  [data-of='id'] {
+    --word: var(--field-iris);
+  }
+  [data-of='broker'] {
+    --word: var(--white);
+  }
+  /* What the switch says beside its name, where there is no room beside it. */
+  .conn-broker {
+    display: none;
+    margin: 12px 0 0;
+    font: 500 18px / 1.35 var(--font-text);
+  }
+
+  /* ── How much does it add to my app? ── */
+  .conn-cost {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: var(--space-tile);
+    margin-top: 40px;
+  }
+  .conn-weight {
+    display: flex;
+    flex-direction: column;
+    padding: 28px 30px 30px;
+    border-radius: var(--radius-tile);
+    background: var(--field-well);
+  }
+  .conn-weight-says {
+    margin: 26px 0 auto;
+    font: 700 clamp(26px, 2.6vw, 38px) / 1 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .conn-weight-says b {
+    font-size: clamp(74px, 9.4vw, 148px);
+    line-height: 0.95;
+    letter-spacing: -0.07em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The logos are the track of the slider that lies on top of them. */
+  .conn-pull {
+    position: relative;
+    margin: 48px 0 30px;
+  }
+  .conn-pull > div {
+    display: grid;
+    grid-template-columns: repeat(17, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .conn-pull .pds-logo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 24%;
+    transition:
+      opacity var(--time-move),
+      transform var(--time-switch) var(--ease-settle);
+  }
+  .conn-pull .conn-off {
+    opacity: 0.32;
+    transform: scale(0.82);
+  }
+  .conn-pull::after {
+    content: '';
+    position: absolute;
+    inset: -14px auto -14px
+      calc(var(--share) * 100% + 0.5 * (100% + 6px) / 17 - 13px);
+    width: 20px;
+    border: solid var(--ink);
+    border-width: 20px 9px;
+    border-radius: 10px;
+    background: var(--field-orange);
+    pointer-events: none;
+    transition: left var(--time-press) var(--ease-settle);
+  }
+  .conn-pull > input {
+    position: absolute;
+    inset: -12px 0;
+    width: 100%;
+    height: calc(100% + 24px);
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .conn-pull:has(> input:focus-visible) {
+    outline: var(--focus) solid var(--ink);
+    outline-offset: 16px;
+  }
+  /* The same bytes, drawn to scale. */
+  .conn-scale {
+    display: flex;
+    height: 64px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--field-well);
+  }
+  .conn-scale > i {
+    flex: none;
+    min-width: 0;
+    background: var(--cream);
+    border-left: 2px solid var(--field-orange);
+    transform-origin: 0 50%;
+    transition:
+      transform var(--time-switch) var(--ease-settle),
+      opacity var(--time-move);
+  }
+  .conn-scale > i:first-child {
+    display: grid;
+    align-items: center;
+    padding-left: 16px;
+    border: 0;
+    background: var(--ink);
+    color: var(--white);
+    font: 500 16px / 1.15 var(--font-text);
+  }
+  .conn-scale > .conn-off {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  .conn-scale-end {
+    margin: 12px 0 0;
+    font: 500 17px / 1.4 var(--font-text);
+    text-align: right;
+  }
+  .conn-kb {
+    letter-spacing: -0.02em;
+  }
+
+  .conn-hour {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px 30px 30px;
+    border-radius: var(--radius-tile);
+    font: 500 18px / 1.4 var(--font-text);
+  }
+  .conn-hour > * {
+    margin: 0;
+  }
+  .conn-hour > :first-child {
+    font: 700 clamp(26px, 2.4vw, 34px) / 1.05 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .conn-hour-time {
+    font: 700 clamp(40px, 4vw, 60px) / 1 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+  .conn-hour-time b {
+    font-size: clamp(74px, 7.6vw, 118px);
+    line-height: 0.95;
+    letter-spacing: -0.07em;
+    font-variant-numeric: tabular-nums;
+  }
+  .conn-hour-bar {
+    height: 14px;
+    border-radius: 7px;
+    background: var(--ground-track);
+    overflow: hidden;
+  }
+  .conn-hour-bar::before {
+    content: '';
+    display: block;
+    height: 100%;
+    background: var(--field-orange);
+    transform: scaleX(var(--done));
+    transform-origin: 0 50%;
+  }
+  .conn-hour > p:nth-of-type(3) {
+    min-height: 4.2em;
+    text-wrap: pretty;
+  }
+  .conn-hour > button {
+    align-self: flex-start;
+  }
+  .conn-hour > small {
+    margin-top: auto;
+    color: var(--ground-quiet);
+    font-size: 16px;
+  }
+
+  /* ── Which exchanges does it know? ── */
+  .conn-asks {
+    margin: 40px 0 18px;
+  }
+  .conn-table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 500 18px / 1.35 var(--font-text);
+    text-align: left;
+  }
+  .conn-table thead th {
+    padding: 0 20px 12px 0;
+    color: var(--ground-quiet);
+    font-weight: 500;
+    font-size: 16px;
+  }
+  .conn-table tbody tr {
+    border-top: var(--rule) solid var(--ground-rule);
+    animation: conn-line var(--time-switch) var(--ease-arrive);
+  }
+  .conn-table :is(td, tbody th) {
+    padding: 14px 20px 14px 0;
+    vertical-align: middle;
+    text-wrap: pretty;
+  }
+  .conn-table tbody th {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-weight: 500;
+  }
+  .conn-table b {
+    display: block;
+    margin-bottom: 4px;
+    font: 700 28px / 1 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .conn-table code {
+    margin-right: 12px;
+    color: var(--field-gold);
+    font: 500 15px / 1.3 var(--font-mono);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .conn-table td:nth-child(2) {
+    white-space: nowrap;
+  }
+  .conn-trades::first-letter {
+    text-transform: uppercase;
+  }
+  .conn-trades {
+    display: inline-block;
+  }
+  .conn-table td:last-child {
+    width: 32%;
+    color: var(--ground-quiet);
+  }
+
+  /* ── How do I start? ── */
+  .conn-start {
+    margin-top: 44px;
+  }
+  .conn-install {
+    margin: 20px 0 48px;
+  }
+  .conn-install > figure {
+    margin-top: 14px;
+  }
+  .conn-install pre {
+    padding: 24px 118px 24px 26px;
+    font-size: clamp(16px, 1.9vw, 26px);
+    line-height: 32px;
+  }
+  .conn-install .pds-copy {
+    top: 18px;
+    right: 18px;
+  }
+  .conn-install > p {
+    margin: 14px 0 0;
+    font: 500 18px / 1.45 var(--font-text);
+  }
+  .conn-programs {
+    margin-top: 20px;
+  }
+  .conn-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+    gap: var(--space-tile);
+    margin-top: 14px;
+  }
+  .conn-pair > * {
+    min-height: 340px;
+  }
+  .conn-pair > figure pre {
+    padding: 26px 28px;
+    font-size: clamp(13px, 1.14vw, 17px);
+    line-height: 1.62;
+    font-variant-ligatures: none;
+  }
+  /* One line after the other, the way they come. */
+  .conn-prints > pre span[style] {
+    display: block;
+    animation: conn-line var(--time-move) var(--ease-arrive) backwards;
+    animation-delay: calc(var(--at) * 90ms + 200ms);
+  }
+  .conn-prints {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 20px 24px 22px;
+    border-radius: var(--radius-tile);
+  }
+  .conn-prints > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--size-round-small);
+  }
+  .conn-prints > header > p {
+    margin: 0;
+    font: 700 28px / 1.05 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  .conn-prints > pre {
+    margin: 12px 0 0;
+    font: 500 clamp(14px, 1.14vw, 17px) / 1.62 var(--font-mono);
+    font-variant-ligatures: none;
+    white-space: pre-wrap;
+  }
+  .conn-plot {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 12px -10px -8px;
+  }
+  .conn-plot > div {
+    position: absolute;
+    inset: 0;
+  }
+  .conn-plot canvas {
+    display: block;
+    max-width: none;
+  }
+  .conn-plot > p {
+    margin: 10px;
+    font: 500 18px / 1.4 var(--font-text);
+  }
+  .conn-note {
+    max-width: 860px;
+    min-height: 2.8em;
+    margin: 18px 0 0;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .conn-door-note {
+    margin-top: auto;
+    padding-top: 30px;
+    font: 500 19px / 1.35 var(--font-text);
+  }
+
+  @media (max-width: 1120px) {
+    .conn-rail {
+      --in-a-row: 9;
+      --x: var(--x9);
+      --y: var(--y9);
+    }
+    .conn-sent {
+      gap: 28px;
+      padding: 24px;
+    }
+    .conn-gets li {
+      grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+      gap: 2px 14px;
+    }
+    .conn-gets li > :nth-child(3) {
+      grid-column: 2;
+    }
+    .conn-cost {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .conn-weight-says {
+      margin-bottom: 26px;
+    }
+    /* Every row a card of its own. */
+    .conn-table,
+    .conn-table tbody {
+      display: block;
+    }
+    .conn-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .conn-table tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr));
+      gap: 0 20px;
+      padding: 18px 0;
+    }
+    .conn-table :is(td, tbody th) {
+      padding: 0;
+    }
+    .conn-table td::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--ground-quiet);
+      font-size: 16px;
+    }
+    .conn-table td:last-child {
+      grid-column: 2 / -1;
+      width: auto;
+      margin-top: 8px;
+    }
+    .conn-table td:last-child::before {
+      content: none;
+    }
+    .conn-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .conn-pair > * {
+      min-height: 0;
+    }
+    .conn-plot {
+      flex: none;
+      height: 420px;
+    }
+  }
+  @media (max-width: 860px) {
+    .conn-top {
+      padding-bottom: 40px;
+    }
+    .conn-stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .conn-stage > * {
+      height: auto;
+    }
+    .conn-code pre {
+      padding: 18px 16px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .conn-code > figcaption {
+      padding: 0 16px 18px;
+      font-size: 24px;
+    }
+    .conn-breaks {
+      grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .conn-breaks > button {
+      padding: 14px 12px 15px;
+    }
+    .conn-breaks b {
+      font-size: clamp(16px, 5vw, 22px);
+    }
+    .conn-breaks span {
+      display: none;
+    }
+    .conn-bench {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      padding: 18px 16px 18px;
+    }
+    .conn-story {
+      min-height: 320px;
+    }
+    /* At the end of the list it would lie on the last line of it. */
+    .conn-story > button {
+      top: -6px;
+      bottom: auto;
+    }
+    .conn-took {
+      font-size: clamp(26px, 7.6vw, 34px);
+    }
+    .conn-screen {
+      min-height: 466px;
+      padding: 14px 16px 18px;
+    }
+  }
+  /* The sections under the first two, on a phone. */
+  @media (max-width: 860px) {
+    .conn-sent {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+      min-height: 0;
+      padding: 22px 18px;
+    }
+    .conn-sent pre {
+      font-size: 14px;
+      line-height: 1.95;
+    }
+    .conn-sent figcaption {
+      margin-top: 0;
+      font-size: 24px;
+    }
+    .conn-gets li {
+      grid-template-columns: minmax(0, 112px) minmax(0, 1fr);
+      gap: 2px 14px;
+    }
+    /* The switch comes before what it changes: below, that is off the screen. */
+    .conn-orders {
+      display: flex;
+      flex-direction: column;
+    }
+    .conn-orders > .conn-sent {
+      order: 1;
+      margin: 22px 0 0;
+    }
+    .conn-broker {
+      display: block;
+      min-height: 2.7em;
+    }
+    .conn-weight,
+    .conn-hour {
+      padding: 22px 18px;
+    }
+    .conn-weight-says b {
+      display: block;
+      margin-bottom: 8px;
+    }
+    /* Too narrow to pull the logos themselves: a track of its own is under
+     * them. */
+    .conn-pull {
+      margin: 0 0 26px;
+      padding-bottom: 74px;
+    }
+    .conn-pull > div {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .conn-pull::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 20px;
+      height: 14px;
+      border-radius: 7px;
+      background: var(--field-well);
+    }
+    .conn-pull::after {
+      inset: auto auto 5px calc(var(--share) * (100% - 44px));
+      width: 44px;
+      height: 44px;
+      border-width: 14px;
+      border-radius: 14px;
+    }
+    .conn-pull > input {
+      inset: auto 0 0;
+      height: 54px;
+    }
+    .conn-scale > i:first-child {
+      padding-left: 8px;
+      font-size: 13px;
+    }
+    .conn-scale-end {
+      text-align: left;
+    }
+    .conn-install pre {
+      padding: 18px 18px 72px;
+      font-size: 15px;
+      line-height: 26px;
+      white-space: pre-wrap;
+    }
+    .conn-install .pds-copy {
+      top: auto;
+      right: auto;
+      bottom: 14px;
+      left: 18px;
+    }
+    .conn-pair > figure pre {
+      padding: 68px 18px 20px;
+    }
+    .conn-prints {
+      padding: 16px 18px 20px;
+    }
+    .conn-prints > header > p {
+      font-size: 23px;
+    }
+  }
+  @media (max-width: 600px) {
+    .conn-table tbody tr {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      padding: 18px 0;
+    }
+    .conn-table :is(tbody th, td:nth-child(2), td:last-child) {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+    .conn-table td:nth-child(2)::before {
+      content: none;
+    }
+    .conn-play {
+      margin-top: 30px;
+    }
+    .conn-rail {
+      --in-a-row: 6;
+      --x: var(--x6);
+      --y: var(--y6);
+      --gap: 2px;
+    }
+    .conn-rail::before,
+    .conn-rail > button {
+      border-radius: 17px;
+    }
+    .conn-rail .pds-logo {
+      width: calc(100% - 10px);
+      border-radius: 13px;
+    }
+    .conn-ladder {
+      font-size: 13px;
+    }
+    .conn-ladder li {
+      height: 26px;
+      padding: 0 6px;
+    }
+    .conn-everywhere > ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 10px;
+    }
+    .conn-everywhere li {
+      height: 56px;
+    }
+    .conn-everywhere li > b {
+      font-size: 20px;
+    }
+  }
+}
+@keyframes conn-line {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes conn-arrive {
+  from {
+    transform: translateY(110%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conn-name > span,
+  .conn-ladder li > i,
+  .conn-rail::before,
+  .conn-prints > pre span[style] {
+    animation: none;
+    transition: none;
+  }
+}

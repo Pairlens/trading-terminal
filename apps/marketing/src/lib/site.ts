@@ -12,6 +12,7 @@ export const SITE = {
   repo: 'https://github.com/Pairlens/trading-terminal',
   github: 'https://github.com/Pairlens',
   chartsRepo: 'https://github.com/Pairlens/fast-financial-charts',
+  connectorsRepo: 'https://github.com/Pairlens/fast-exchange-connectors',
   /**
    * The hosted terminal, and the site's first call to action: every "Launch in
    * browser" button points here. /install is the second one.
@@ -80,19 +81,25 @@ export const NAV: ReadonlyArray<NavLink | NavGroup> = [
         label: 'MCP',
         href: '/mcp',
         text: 'Claude Code, Codex or your own agent works in the window on your screen.',
-        span: 5,
+        span: 4,
       },
       {
         label: 'Headless',
         href: '/headless',
         text: 'Pairlens without a window, for scripts and servers.',
-        span: 4,
+        span: 3,
+      },
+      {
+        label: 'Connectors',
+        href: '/connectors',
+        text: 'One free API for 17 exchanges.',
+        span: 3,
       },
       {
         label: 'Charts',
         href: '/charts',
-        text: 'Our charts, free in your app.',
-        span: 3,
+        text: 'Free in your app.',
+        span: 2,
       },
     ],
     more: [
