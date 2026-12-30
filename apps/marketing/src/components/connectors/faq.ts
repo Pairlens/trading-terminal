@@ -26,7 +26,7 @@ export const FAQ: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: 'Can an exchange pay me for the orders I bring?',
     answer:
-      'Yes, where it has a program for that. 11 of the 17 let an order carry a code: join, and set yours with the option broker. It is off until you do, and there is no code of ours to fall back on. Most share a fee with you that people pay anyway. At Hyperliquid and Polymarket your fee comes on top, so tell people before their first order. No order with a real code has been sent yet: what leaves is written from each exchange’s documentation and held in tests.',
+      'Yes, where it has a program for that. 11 of the 17 let an order carry a code: join, and set yours with the option broker. It is off until you do, and there is no code of ours to fall back on. Most share a fee with you that people pay anyway. At Hyperliquid and Polymarket your fee comes on top, so tell people before their first order. How each one wants its code comes from its own documentation, and tests hold what leaves. Before you count on the money, place a very small order and check with the exchange that it was counted as yours.',
   },
   {
     question: 'What if I ask too often?',
