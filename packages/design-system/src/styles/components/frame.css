@@ -203,7 +203,8 @@
     --size-tile: 0;
     /* The same in every panel, whatever its words and pictures need. */
     height: 392px;
-    --type-tile: 700 36px / 1 var(--font-display);
+    /* Small enough for a name of ten letters in the smallest one. */
+    --type-tile: 700 min(36px, 2.9vw) / 1 var(--font-display);
     --type-tile-text: 500 17px / 1.35 var(--font-text);
     border-radius: 18px;
   }
