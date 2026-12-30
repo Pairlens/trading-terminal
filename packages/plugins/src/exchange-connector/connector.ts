@@ -105,7 +105,7 @@ const snapshotOf = (ticker: Ticker): TickerSnapshot => ({
   ask: ticker.ask ?? 0,
   high24h: ticker.high24h ?? 0,
   low24h: ticker.low24h ?? 0,
-  volume24h: ticker.volume24h ?? ticker.worth24h ?? 0,
+  volume24h: ticker.volume24h ?? ticker.quoteVolume24h ?? 0,
   change24h: ticker.change24h ?? 0,
   ts: ticker.ts,
 })
@@ -156,7 +156,7 @@ export function createConnectorPlugin(
           },
         }),
     onLatency: (ms) => latencyMonitor.record(marketId, ms),
-    onTrouble: (error) => warn('stream', error),
+    onError: (error) => warn('stream', error),
   })
 
   /** Its test network, for paper accounts. Nobody needs it before there is one. */
@@ -171,7 +171,7 @@ export function createConnectorPlugin(
     pastIsPerMarket: file.account?.pastOrdersOf !== undefined,
     exchange: (mode) => {
       if (mode === 'live') return exchange
-      if (file.rest({ region: null, paper: true }) === null) {
+      if (file.rest({ region: null, paper: true, broker: null }) === null) {
         throw new Error(
           `${name} has no paper trading environment: switch this credential to live or paper-trade on another venue`,
         )
@@ -180,7 +180,7 @@ export function createConnectorPlugin(
         network,
         kinds: [kind],
         paper: true,
-        onTrouble: (error) => warn('test network', error),
+        onError: (error) => warn('test network', error),
       })
       return testNetwork
     },
@@ -379,7 +379,9 @@ async function allPrices(
       symbol: pairOf(market),
       price: said.last,
       change24h: said.change24h ?? 0,
-      ...(said.worth24h === null ? {} : { volume24h: said.worth24h }),
+      ...(said.quoteVolume24h === null
+        ? {}
+        : { volume24h: said.quoteVolume24h }),
     }
   })
   return { market: marketId, tickers, ts: Date.now() }

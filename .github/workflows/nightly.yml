@@ -1,12 +1,16 @@
-# Every night, the real thing: every exchange, every on-chain source and the
-# desktop app itself.
+# Every night, the real thing: the desktop app with a chart of every exchange,
+# every on-chain source, and what we say about prediction markets.
 #
-# CI proves our code speaks each exchange's protocol. It cannot prove that the
-# exchange still answers the way we think, or that the packaged app opens,
-# because everything in CI is deterministic by design. This is the other half.
-# It drives the real clients against the real exchanges, opens a chart of each
-# one in the desktop app on a Windows machine, and installs the published
-# release to see that it opens on Windows and on a Mac.
+# CI proves our code speaks each protocol. It cannot prove that the other side
+# still answers the way we think, or that the packaged app opens, because
+# everything in CI is deterministic by design. This is the other half. It opens a
+# chart of each exchange in the desktop app on a Windows machine, asks every
+# on-chain source, and installs the published release to see that it opens on
+# Windows and on a Mac.
+#
+# Whether an exchange still speaks the way our library expects is looked at in the
+# library's own repository since 30 December 2026, also every night:
+# https://github.com/Pairlens/fast-exchange-connectors/actions/workflows/nightly.yml
 #
 # When something is wrong it sends one push to a phone (the ALERT_PUSH_URL
 # secret) and keeps one issue open until the next good night. The check this
@@ -30,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       markets:
-        description: 'Exchanges to check, comma-separated (blank = every one)'
+        description: 'Exchanges to open in the app, comma-separated (blank = every one)'
         required: false
         default: ''
       test_push:
@@ -89,7 +93,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [exchanges, switching, sources, predictions]
+        part: [sources, predictions]
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -262,7 +266,7 @@ jobs:
           ALERT_PUSH_URL: ${{ github.event_name != 'pull_request' && secrets.ALERT_PUSH_URL || '' }}
         run: >-
           bun scripts/nightly/report.ts "$OUT"
-          exchanges switching sources predictions desktop release-windows
+          sources predictions desktop release-windows
 
       # One issue that stays open until a good night, not a new one every
       # morning, which would bury the first and most informative report.

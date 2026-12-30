@@ -137,14 +137,14 @@ const marketOf = (
   ...say('imageUrl', said.picture),
   ...say('rules', said.rules),
   outcomes: said.outcomes.map((each) => outcomeOf(each, keyOf)),
-  ...say('volume', said.worth ?? said.volume),
+  ...say('volume', said.quoteVolume ?? said.volume),
   ...say('liquidity', said.liquidity),
   ...say('openInterest', said.openInterest),
   ...say('endMs', said.endsAt),
   ...say('createdMs', said.opensAt),
   ...say('startsMs', said.startsAt),
   // Only in money. A day's count of contracts says little next to it.
-  ...say('volume24h', said.worth24h),
+  ...say('volume24h', said.quoteVolume24h),
   status: STATUS[said.state],
 })
 
@@ -163,7 +163,7 @@ const eventOf = (
   ),
   ...say('imageUrl', said.picture),
   markets: said.markets.map((each) => marketOf(each, keyOf)),
-  ...say('volume', said.worth ?? said.volume),
+  ...say('volume', said.quoteVolume ?? said.volume),
   ...say('liquidity', said.liquidity),
   ...say('endMs', said.endsAt),
   ...(said.oneWinner ? { exclusive: true } : {}),
@@ -279,7 +279,7 @@ function wantedBy(
 }
 
 const busyness = ({ markets }: PredictionEvent): number =>
-  markets.reduce((sum, { worth24h }) => sum + (worth24h ?? 0), 0)
+  markets.reduce((sum, { quoteVolume24h }) => sum + (quoteVolume24h ?? 0), 0)
 
 /** Several lists as one, the busiest first. One event can be on all of them. */
 function together(

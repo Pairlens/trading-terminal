@@ -267,7 +267,7 @@
       "name": "@pairlens/market-engine",
       "version": "0.1.0",
       "dependencies": {
-        "@pairlens/fast-exchange-connectors": "0.1.1",
+        "@pairlens/fast-exchange-connectors": "0.2.1",
         "@pairlens/shared": "workspace:*",
         "@tauri-apps/plugin-http": "^2.10.0",
         "@tauri-apps/plugin-websocket": "^2.5.1",
@@ -341,7 +341,7 @@
         "@ai-sdk/openai": "^4.0.144",
         "@ai-sdk/openai-compatible": "^3.0.112",
         "@ai-sdk/provider": "^4.0.43",
-        "@pairlens/fast-exchange-connectors": "0.1.1",
+        "@pairlens/fast-exchange-connectors": "0.2.1",
         "@pairlens/market-engine": "workspace:*",
         "@pairlens/plugin-system": "workspace:*",
         "@pairlens/shared": "workspace:*",
@@ -868,7 +868,7 @@
 
     "@pairlens/desktop": ["@pairlens/desktop@workspace:apps/desktop"],
 
-    "@pairlens/fast-exchange-connectors": ["@pairlens/fast-exchange-connectors@0.1.1", "", { "dependencies": { "@noble/curves": "^2.5.1", "@noble/hashes": "^2.5.1" } }, "sha512-ejgmoR7qU5up4SAzpXsLL9RjEygU3NA+ThhL/haN0wg8u241iLRJnTKDZsL9drmS+HvGHkKuFrc6BNvjL5F6/w=="],
+    "@pairlens/fast-exchange-connectors": ["@pairlens/fast-exchange-connectors@0.2.1", "", { "dependencies": { "@noble/curves": "^2.5.1", "@noble/hashes": "^2.5.1" } }, "sha512-JosDy6hvQiXo0pz6SUy4PbyPOehorvOLLJnsCBkdnM69cSHvpaARZ6sU20IiTfYpacW6vwQ6SIMB/DtJV5ADwA=="],
 
     "@pairlens/fast-financial-charts": ["@pairlens/fast-financial-charts@3.1.0", "", {}, "sha512-f7tJhJO6hGXVS9do+n/jmCkP7LGDrPJZutofmZdk6z65p9Mwspe6XWNOFwrBxGf6v1C+/R17lMKk0WUUXm+5jw=="],
 
@@ -2539,8 +2539,6 @@
     "@keyv/bigmap/hookified": ["hookified@1.15.1", "", {}, "sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg=="],
 
     "@noble/post-quantum/@noble/hashes": ["@noble/hashes@1.8.0", "", {}, "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="],
-
-    "@pairlens/marketing/@pairlens/fast-exchange-connectors": ["@pairlens/fast-exchange-connectors@0.2.1", "", { "dependencies": { "@noble/curves": "^2.5.1", "@noble/hashes": "^2.5.1" } }, "sha512-JosDy6hvQiXo0pz6SUy4PbyPOehorvOLLJnsCBkdnM69cSHvpaARZ6sU20IiTfYpacW6vwQ6SIMB/DtJV5ADwA=="],
 
     "@posthog/browser-common/fflate": ["fflate@0.4.9", "", {}, "sha512-zdxgIEddhfsyCaWpJ2SdXEP8ZMrKJ6+5jl4OupODcywU0IhRk6gdXuVGcPICyfx2H97hVK7xmJtRLPjkxAX8Vw=="],
 

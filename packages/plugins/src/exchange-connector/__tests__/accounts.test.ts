@@ -626,7 +626,7 @@ describe('a contract of a hundredth', () => {
           id: '1',
           filled: '0.02',
           averagePrice: '10',
-          butNot: null,
+          exitsRefused: null,
         }
       },
     })
@@ -664,7 +664,12 @@ describe('a test network where a contract is something else', () => {
     const account = {
       placeOrder: async ({ size }: Order) => {
         sizes.push(size)
-        return { state: 'accepted', id: '1', filled: '0.03', butNot: null }
+        return {
+          state: 'accepted',
+          id: '1',
+          filled: '0.03',
+          exitsRefused: null,
+        }
       },
       check: async () => null,
       openOrders: async () => [order],

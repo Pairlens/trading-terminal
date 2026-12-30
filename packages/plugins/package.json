@@ -85,7 +85,7 @@
     "@ai-sdk/openai": "^4.0.144",
     "@ai-sdk/openai-compatible": "^3.0.112",
     "@ai-sdk/provider": "^4.0.43",
-    "@pairlens/fast-exchange-connectors": "0.1.1",
+    "@pairlens/fast-exchange-connectors": "0.2.1",
     "@pairlens/market-engine": "workspace:*",
     "@pairlens/plugin-system": "workspace:*",
     "@pairlens/shared": "workspace:*",
