@@ -59,7 +59,7 @@ export type CexFuturesManifestOptions = {
   headerImage?: string
   /**
    * Timeframes this venue's OHLCV endpoint accepts, ascending. Load-bearing:
-   * ccxt throws for an interval a venue does not publish, so a chart offering
+   * a venue refuses an interval it does not publish, so a chart offering
    * `2h` on Kraken Futures would draw nothing and blame the network. The
    * terminal reads it through `metadata.timeframes`.
    */

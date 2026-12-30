@@ -213,7 +213,7 @@ export function providerThrottleFromNetworkError(
 /**
  * True when a rejection came from the TRANSPORT rather than from the venue: a
  * fetch that never produced a response (offline, DNS, connection reset, a CORS
- * block), or ccxt's own network-layer errors.
+ * block), or a library's own word for the same.
  *
  * It matters wherever a rejection settles a question. The chart's availability
  * probe asks "does this venue carry this pair", and reads a rejection as "no" —

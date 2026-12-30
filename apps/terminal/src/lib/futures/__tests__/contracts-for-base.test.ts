@@ -7,9 +7,9 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import {
-  defaultFuturesMarketsStorage,
   futuresMarketsCacheKey,
-} from '@pairlens/plugins/ccxt-futures-connector/listings'
+  writeKept,
+} from '@pairlens/plugins/exchange-connector/market-lists'
 
 import { contractsForBase, warmContractSizes } from '../contract-size'
 
@@ -24,9 +24,9 @@ const seed = (base: string, contractSize: number) => ({
 })
 
 const store = (markets: Array<ReturnType<typeof seed>>) =>
-  defaultFuturesMarketsStorage().set(futuresMarketsCacheKey('okx'), {
+  writeKept(futuresMarketsCacheKey('okx'), {
     savedAt: Date.now(),
-    markets: markets as never,
+    markets,
   })
 
 // Every test file shares this cache, and discovery lists what is in it. The

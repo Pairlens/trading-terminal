@@ -79,7 +79,7 @@ export function splitPairAssets(
 /**
  * True when a pair key names a perpetual future (BASE-QUOTE-SETTLE).
  *
- * The connectors mint these keys from ccxt's `BASE/QUOTE:SETTLE` symbols, so
+ * The connectors put what a contract is settled in at the end, so
  * a genuine perp key always carries the settle leg — and on the linear
  * contracts every v1 venue lists, that leg repeats the quote. The repeat is
  * what `splitPairAssets` tests, and it is what keeps prediction outcome keys

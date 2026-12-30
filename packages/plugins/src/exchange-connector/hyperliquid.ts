@@ -12,7 +12,7 @@
 
 import { GeoRestrictedError } from '@pairlens/market-engine/errors'
 import { hyperliquid } from '@pairlens/fast-exchange-connectors/hyperliquid'
-import { createCexFuturesConnectorManifest } from '../ccxt-futures-connector/manifest'
+import { createCexFuturesConnectorManifest } from './futures-manifest'
 import { createConnectorPlugin } from './connector'
 import type {
   PluginInstance,

@@ -30,10 +30,11 @@
 import {
   mapCcxtOrderStatus,
   normalizeCcxtBalances,
-  redactSecrets,
 } from '../ccxt-connector/orders'
+import { redactSecrets } from '../lib/redact-secrets'
 import { PredictionExchangeHost } from './exchange-host'
 import { sanitizeOutcomeKey } from './outcome-keys'
+import type { NormalizedPredictionPosition } from '../exchange-connector/predictions'
 import type { OutcomeResolver } from './outcomes'
 import type {
   PredictionCredentialSet,
@@ -51,29 +52,6 @@ import type {
 
 /** Orders pulled per `'list'` call. */
 const ORDER_HISTORY_LIMIT = 50
-
-/**
- * One open position on a prediction venue.
- *
- * Deliberately NOT the spot `NormalizedBalance` shape: a prediction position is
- * a contract count on one side of one question, and the fields that make it
- * readable (which question, which outcome, when it resolves, what it paid) have
- * no balance equivalent. The `trading:positions` capability returns these rows.
- */
-export type NormalizedPredictionPosition = {
-  /** The pair key the chart and the ticket address this outcome by. */
-  pairKey: string
-  outcomeLabel: string
-  /** Contract count. Positive; the direction is in `side`. */
-  contracts: string
-  avgPrice?: string
-  side: 'long' | 'short'
-  marketTitle: string
-  endMs?: number
-  resolved?: boolean
-  /** Settlement proceeds in collateral units, once the market has resolved. */
-  payout?: string
-}
 
 // ── Pure mapping ───────────────────────────────────────────────────────────
 

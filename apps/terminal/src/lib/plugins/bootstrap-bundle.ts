@@ -56,9 +56,8 @@ import {
   createPairlensEquitiesPlugin,
   pairlensEquitiesManifest,
 } from '@pairlens/plugins/pairlens-equities'
-// Every other CEX venue runs on the CCXT bridge. Same plugin ids, same manifests —
-// only the subpath moved, and the ccxt exchange class behind each one is a
-// dynamic import, so no venue's chunk is in the entry graph.
+// Every exchange below is on our own library (packages/exchange-connectors),
+// one file each, and its futures are in the same file.
 import {
   bitvavoMarketConnectorManifest,
   createBitvavoMarketConnectorPlugin,
@@ -115,11 +114,6 @@ import {
   createPolymarketMarketConnectorPlugin,
   polymarketMarketConnectorManifest,
 } from '@pairlens/plugins/exchange-connector/polymarket'
-// Perpetual-futures venues ride a sibling ccxt factory (ccxt-futures-
-// connector), not the spot bridge — the spot one assumes symbols, base/quote
-// and spot markets throughout. Same `-market-connector` id suffix, so the
-// credential binding and the marketId fallback regex keep working.
-// On our own exchange library, which takes over from ccxt one at a time.
 import {
   binanceFuturesMarketConnectorManifest,
   binanceMarketConnectorManifest,
@@ -519,7 +513,6 @@ export const BOOTSTRAP_MARKET_CONNECTOR_PLUGINS: Array<BootstrapPlugin> = [
     manifest: krakenFuturesMarketConnectorManifest,
     factory: createKrakenFuturesMarketConnectorPlugin,
   },
-  // The first exchange on our own library instead of ccxt.
   {
     manifest: hyperliquidMarketConnectorManifest,
     factory: createHyperliquidMarketConnectorPlugin,

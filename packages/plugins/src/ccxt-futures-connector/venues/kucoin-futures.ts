@@ -61,7 +61,7 @@ import {
   seedKucoinWsUrls,
   withKucoinQuirks,
 } from '../../ccxt-connector/venues/kucoin-exchange'
-import { createCexFuturesConnectorManifest } from '../manifest'
+import { createCexFuturesConnectorManifest } from '../../exchange-connector/futures-manifest'
 import { createCcxtFuturesConnectorPlugin } from '../index'
 import type {
   CcxtExchangeCtor,

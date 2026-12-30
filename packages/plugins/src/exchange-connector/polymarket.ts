@@ -17,7 +17,7 @@
 
 import { polymarket } from '@pairlens/fast-exchange-connectors/polymarket'
 import { GeoRestrictedError } from '@pairlens/market-engine/errors'
-import { createPredictionConnectorManifest } from '../prediction-connector/manifest'
+import { createPredictionConnectorManifest } from './prediction-manifest'
 import { createConnectorPlugin } from './connector'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {

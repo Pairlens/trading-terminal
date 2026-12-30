@@ -49,11 +49,8 @@ import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { ordersOfKind, patchOkxOrders } from '../shared-key'
 import { okxOrderStands } from '../order-stands'
-import {
-  okxPaperWs,
-  resolveOkxCcxtUrls,
-  resolveOkxTradingCountry,
-} from './okx-regions'
+import { resolveOkxTradingCountry } from '../../exchange-connector/okx-company'
+import { okxPaperWs, resolveOkxCcxtUrls } from './okx-regions'
 import type { CcxtExchangeCtor, CcxtVenueConfig } from '../types'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {

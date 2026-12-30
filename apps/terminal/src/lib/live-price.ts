@@ -12,10 +12,11 @@
  * ticker price IS the mid of its own book, streaming a book that is BUILT
  * incrementally. Polymarket's CLOB socket delivers the book as a run of
  * `price_changes` rather than as one snapshot, so for the first frames after
- * every subscribe and every reconnect the book is half there. ccxt's
- * `watchTicker` computes mid = (bestBid + bestAsk) / 2 and, when only one side
- * exists, falls back to that side — so the ticker publishes a lone resting
- * 1-cent bid as the price of a contract whose real book is 0.203 / 0.231.
+ * every subscribe and every reconnect the book is half there. A connector
+ * that computes mid = (bestBid + bestAsk) / 2 and, when only one side exists,
+ * falls back to that side (ccxt's did, and one from the store may) publishes a
+ * lone resting 1-cent bid as the price of a contract whose real book is
+ * 0.203 / 0.231.
  *
  * That number reached everything downstream: the header's live probability,
  * the ticket's prefilled limit, the phone's headline, and the probability

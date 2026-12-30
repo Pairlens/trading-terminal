@@ -35,7 +35,7 @@ import {
   CcxtExchangeHost,
   toCcxtCredentials,
 } from '../ccxt-connector/exchange-host'
-import { newClientOrderId } from '../ccxt-connector/no-marks'
+import { newClientOrderId } from '../exchange-connector/own-id'
 import {
   exitParams,
   explicitTriggerParams,
@@ -46,10 +46,10 @@ import {
   normalizeCcxtBalances,
   numberOf,
   readVenueOrder,
-  redactSecrets,
   stringOf,
   takesExits,
 } from '../ccxt-connector/orders'
+import { redactSecrets } from '../lib/redact-secrets'
 import {
   fromFuturesSymbol,
   normalizeFuturesPair,

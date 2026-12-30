@@ -101,7 +101,7 @@ export function shortLabelOf(
  * Which side of a binary market an outcome label names, or null.
  *
  * Both venues spell the two sides of a yes/no market 'Yes' and 'No' — Kalshi
- * in its own payload, Polymarket through ccxt's unified outcome — so this is a
+ * in its own payload, Polymarket through the names our connector gives an outcome — so this is a
  * literal match rather than a guess, and a categorical label ('Newsom',
  * 'Above 13.5M') correctly answers null. Callers paint the two sides with the
  * SAME up/down tokens the rest of the terminal uses for long and short, because

@@ -17,7 +17,7 @@ import { GeoRestrictedError } from '@pairlens/market-engine/errors'
 import { binance } from '@pairlens/fast-exchange-connectors/binance'
 import { binanceFutures } from '@pairlens/fast-exchange-connectors/binance-futures'
 import { createCexConnectorManifest } from '../cex-connector'
-import { createCexFuturesConnectorManifest } from '../ccxt-futures-connector/manifest'
+import { createCexFuturesConnectorManifest } from './futures-manifest'
 import { createConnectorPlugin } from './connector'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {

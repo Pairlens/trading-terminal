@@ -8,9 +8,9 @@
  * price is a guess it is the highest one the order can trade at.
  */
 import {
-  CCXT_FUTURES_VENUE_IDS,
+  FUTURES_VENUES,
   readCachedFuturesListings,
-} from '@pairlens/plugins/ccxt-futures-connector/listings'
+} from '@pairlens/plugins/exchange-connector/market-lists'
 import { USD_PEGGED } from '@pairlens/shared/usd-pegged'
 import { CliError } from './output'
 import type { PluginManager } from '@pairlens/plugin-system/manager'
@@ -72,7 +72,7 @@ async function contractSize(
   pair: string,
 ): Promise<number | null> {
   const tables = await readCachedFuturesListings(
-    CCXT_FUTURES_VENUE_IDS.filter(({ marketId }) => marketId === market),
+    FUTURES_VENUES.filter(({ marketId }) => marketId === market),
   )
   const row = tables[0]?.listings.find(({ symbol }) => symbol === pair)
   return row?.contractSize ?? null

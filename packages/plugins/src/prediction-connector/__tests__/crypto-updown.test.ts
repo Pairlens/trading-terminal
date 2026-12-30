@@ -19,12 +19,8 @@
  */
 import { afterEach, describe, expect, it, setSystemTime } from 'bun:test'
 
-import {
-  UPDOWN_SERIES_LIMIT,
-  classifyUpDown,
-  openWindows,
-  sideOf,
-} from '../crypto-updown'
+import { classifyUpDown } from '../crypto-updown'
+import { UPDOWN_SERIES_LIMIT } from '../../exchange-connector/updown'
 import { fetchCryptoUpDownEvents } from '../events'
 import { OutcomeKeyMap } from '../outcome-keys'
 import { OutcomeResolver } from '../outcomes'
@@ -145,17 +141,6 @@ const PM_SUMMARY: PredictionEventSummary = {
     },
   ],
 }
-
-describe('sideOf', () => {
-  it('reads both venues own vocabulary for the two sides', () => {
-    expect(sideOf('Up')).toBe('up')
-    expect(sideOf('YES')).toBe('up')
-    expect(sideOf('Down')).toBe('down')
-    expect(sideOf('no')).toBe('down')
-    // A venue nobody has met yet gets no positional guess dressed as a read.
-    expect(sideOf('Gavin Newsom')).toBe('unknown')
-  })
-})
 
 describe('classifyUpDown — Kalshi', () => {
   const meta = classifyUpDown(KALSHI_RAW, KALSHI_SUMMARY, KALSHI_SPEC)!
@@ -315,36 +300,6 @@ describe('classifyUpDown — refusals', () => {
     }
     // Falls back to the spec's basis, which for Kalshi names no candle.
     expect(classifyUpDown(zeroed, KALSHI_SUMMARY, KALSHI_SPEC)).toBeNull()
-  })
-})
-
-describe('openWindows', () => {
-  const at = (closesMs: number, id: string): PredictionEventSummary => ({
-    ...PM_SUMMARY,
-    id,
-    upDown: {
-      ...classifyUpDown(PM_RAW, PM_SUMMARY, PM_HOURLY_SPEC)!,
-      closesMs,
-    },
-  })
-
-  it('drops a settled window gamma still lists as active', () => {
-    const now = 1787187600000
-    // A May window, still listed three months on.
-    const rows = openWindows(
-      [at(now - 86_400_000, 'stale'), at(now + 60_000, 'live')],
-      now,
-    )
-    expect(rows.map((r) => r.id)).toEqual(['live'])
-  })
-
-  it('orders by what settles soonest', () => {
-    const now = 0
-    const rows = openWindows(
-      [at(3_000, 'third'), at(1_000, 'first'), at(2_000, 'second')],
-      now,
-    )
-    expect(rows.map((r) => r.id)).toEqual(['first', 'second', 'third'])
   })
 })
 

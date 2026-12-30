@@ -6,7 +6,7 @@
  * A ticker channel is supposed to report top of book, and most do. Upbit's does
  * not: it sends 24h statistics with no quote at all. ByBit and MEXC were like
  * that until our own library listened to the second channel their quotes are
- * on, and HTX until its venue spec moved off ccxt's default
+ * on, and HTX until its connector stopped listening to
  * `market.<id>.detail`. Every consumer that ranks on bid and ask therefore saw
  * such a venue as bookless, while the depth pane one column over streamed its
  * spread happily.

@@ -229,7 +229,7 @@ const MarketDataContext = createContext<MarketDataContextValue | null>(null)
 
 /**
  * The list a CEX venue is assumed to serve when its manifest says nothing.
- * Every ccxt-bridge connector accepts all nine, so silence means "the usual".
+ * Silence means "the usual".
  */
 // The full shared union, in chart-toolbar order. This is the fallback for
 // venues that declare no `metadata.timeframes`, and it must stay the FULL

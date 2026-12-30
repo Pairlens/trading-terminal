@@ -7,7 +7,7 @@
  * per event out of a closed list of sixteen ('Elections', 'Science and
  * Technology', 'Climate and Weather', 'Entertainment', 'World', ...).
  * Polymarket publishes none at all: a gamma event carries a `tags[]` array,
- * which ccxt's `parseEvent` flattens to tag LABELS, and that array is a
+ * of which we read the LABELS, and that array is a
  * folksonomy of thousands of strings mixing topics ('Crypto'), subjects
  * ('Jerome Powell'), leagues ('MLS') and editorial markers ('Hide From New').
  *
@@ -48,7 +48,7 @@ export type PredictionCategoryRule = {
   /** Matches a venue category string, or one tag out of a tag array. */
   match: RegExp
   /**
-   * What this id means in each venue's own scope vocabulary, keyed by ccxt
+   * What this id means in each venue's own scope vocabulary, keyed by
    * exchange id.
    *
    * Kalshi scopes by `category` (declared in its `eventScopeParams`) and
@@ -56,7 +56,7 @@ export type PredictionCategoryRule = {
    * sixteen strings it actually publishes.
    *
    * Polymarket scopes by `tags`, and these are gamma SLUGS rather than labels.
-   * ccxt slugifies whatever it is handed (`tagToSlug`), and gamma's slugs are
+   * gamma's slugs are
    * not always the label lowercased: the tag labelled 'Culture' has the slug
    * `pop-culture`, so passing the label would have queried a tag that does not
    * exist and returned an empty board. Several tags to one id are unioned, one
@@ -300,8 +300,8 @@ export function categoryFromTags(value: unknown): string {
   if (!Array.isArray(value)) return ''
   const tags: Array<string> = []
   for (const entry of value) {
-    // ccxt hands over strings; a raw gamma payload that skipped the parser
-    // would hand over `{ label, slug }`, and reading both costs one line.
+    // Our connector hands over strings; a raw gamma payload would hand over
+    // `{ label, slug }`, and reading both costs one line.
     const tag =
       typeof entry === 'string'
         ? entry
@@ -322,8 +322,7 @@ export function categoryFromTags(value: unknown): string {
  * has no word for it.
  *
  * Null is a real answer rather than a failure: Kalshi files esports under
- * Sports, and a scope that resolved to no series makes ccxt throw
- * `ArgumentsRequired` rather than return an empty list.
+ * Sports, and asking for a series that is not there says nothing about it.
  */
 export function predictionCategoryScope(
   exchangeId: string,

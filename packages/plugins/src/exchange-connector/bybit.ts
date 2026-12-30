@@ -18,7 +18,7 @@ import { bybit } from '@pairlens/fast-exchange-connectors/bybit'
 import { bybitFutures } from '@pairlens/fast-exchange-connectors/bybit-futures'
 import { isEuropean } from '@pairlens/fast-exchange-connectors/core/europe'
 import { createCexConnectorManifest } from '../cex-connector'
-import { createCexFuturesConnectorManifest } from '../ccxt-futures-connector/manifest'
+import { createCexFuturesConnectorManifest } from './futures-manifest'
 import { createConnectorPlugin } from './connector'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {

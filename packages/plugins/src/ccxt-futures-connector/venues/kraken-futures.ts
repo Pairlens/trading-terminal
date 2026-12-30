@@ -44,7 +44,7 @@
  */
 
 import { timeframeToMs } from '@pairlens/shared'
-import { createCexFuturesConnectorManifest } from '../manifest'
+import { createCexFuturesConnectorManifest } from '../../exchange-connector/futures-manifest'
 import { createCcxtFuturesConnectorPlugin } from '../index'
 import { withDerivedCandles } from '../../ccxt-connector/derived-candle-plugin'
 import type { LiveCandleSource } from '../../ccxt-connector/derived-candle-plugin'

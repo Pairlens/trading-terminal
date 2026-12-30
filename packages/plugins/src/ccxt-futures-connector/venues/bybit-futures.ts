@@ -51,7 +51,7 @@ import {
 } from '../../ccxt-connector/venues/bybit-regions'
 import { ordersOfKind } from '../../ccxt-connector/shared-key'
 import { bybitOrderStands } from '../../ccxt-connector/order-stands'
-import { createCexFuturesConnectorManifest } from '../manifest'
+import { createCexFuturesConnectorManifest } from '../../exchange-connector/futures-manifest'
 import { createCcxtFuturesConnectorPlugin } from '../index'
 import type { CcxtExchangeCtor } from '../../ccxt-connector/types'
 import type { CcxtFuturesVenueConfig } from '../futures-types'

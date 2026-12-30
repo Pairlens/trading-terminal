@@ -41,7 +41,7 @@
 
 import { GeoRestrictedError } from '@pairlens/market-engine/errors'
 import { pageEndMs } from '@pairlens/market-engine/candle-paging'
-import { createCexFuturesConnectorManifest } from '../manifest'
+import { createCexFuturesConnectorManifest } from '../../exchange-connector/futures-manifest'
 import { createCcxtFuturesConnectorPlugin } from '../index'
 import type { CcxtExchangeCtor } from '../../ccxt-connector/types'
 import type { CcxtFuturesVenueConfig } from '../futures-types'

@@ -36,9 +36,10 @@
  * in the test suite.
  */
 
+import { newClientOrderId } from '../exchange-connector/own-id'
+import { redactSecrets } from '../lib/redact-secrets'
 import { normalizePair, toCcxtSymbol } from './parser'
 import { CcxtExchangeHost, toCcxtCredentials } from './exchange-host'
-import { newClientOrderId } from './no-marks'
 import { exitParams, explicitTriggerParams } from './trigger-params'
 import type { CcxtCredentialSet } from './exchange-host'
 import type { CcxtBracket, CcxtExchangeLike, CcxtVenueConfig } from './types'
@@ -209,28 +210,6 @@ export function normalizeCcxtBalances(
       total: stringOf(value),
       ...(sameAsSpot ? { sameAsSpot } : {}),
     })
-  }
-  return out
-}
-
-/**
- * Strip credential material out of a message before it is returned or logged.
- *
- * ccxt embeds the response body — and on a few venues the echoed request — in
- * its error messages, and the terminal renders a rejection reason verbatim in
- * the order pane. The 8-character floor keeps a short optional passphrase from
- * turning every message into asterisks.
- */
-export function redactSecrets(
-  message: string,
-  credentials: Record<string, string> | null | undefined,
-): string {
-  if (!credentials) return message
-  let out = message
-  for (const value of Object.values(credentials)) {
-    if (typeof value === 'string' && value.length >= 8) {
-      out = out.split(value).join('***')
-    }
   }
   return out
 }

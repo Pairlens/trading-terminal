@@ -28,7 +28,7 @@
  */
 import { useEffect, useSyncExternalStore } from 'react'
 
-import { readCachedFuturesListings } from '@pairlens/plugins/ccxt-futures-connector/listings'
+import { readCachedFuturesListings } from '@pairlens/plugins/exchange-connector/market-lists'
 
 import { isPerpPairKey, normalizePairKey } from '@/lib/pairs'
 

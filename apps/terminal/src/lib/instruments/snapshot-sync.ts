@@ -11,7 +11,10 @@
  * only by whether an App Server is configured at all.
  */
 import { INSTRUMENTS_INDEX_SCHEMA_VERSION } from '@pairlens/shared/instrument-types'
-import { readCcxtKv, writeCcxtKv } from '@pairlens/plugins/ccxt-connector'
+import {
+  readKept,
+  writeKept,
+} from '@pairlens/plugins/exchange-connector/market-lists'
 import {
   INSTRUMENTS_SNAPSHOT_KV_KEY,
   rebuildLocalInstrumentIndex,
@@ -32,7 +35,7 @@ export async function syncInstrumentsSnapshot(
 ): Promise<void> {
   if (!appServerUrl) return
   try {
-    const cached = (await readCcxtKv(
+    const cached = (await readKept(
       INSTRUMENTS_SNAPSHOT_KV_KEY,
     )) as InstrumentsIndexSnapshot | null
     if (
@@ -55,7 +58,7 @@ export async function syncInstrumentsSnapshot(
     const snapshot = (await blobRes.json()) as InstrumentsIndexSnapshot
     if (snapshot.schemaVersion !== INSTRUMENTS_INDEX_SCHEMA_VERSION) return
 
-    await writeCcxtKv(INSTRUMENTS_SNAPSHOT_KV_KEY, snapshot)
+    await writeKept(INSTRUMENTS_SNAPSHOT_KV_KEY, snapshot)
     await rebuildLocalInstrumentIndex(manager)
   } catch {
     // Offline / server down — the local index stands on its own.

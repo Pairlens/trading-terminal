@@ -16,7 +16,22 @@ import type {
   PluginManifest,
 } from '@pairlens/plugin-system/types'
 import type { Timeframe } from '@pairlens/shared/types'
-import type { PredictionMarketOrderSupport } from './types'
+
+/**
+ * Which market-order shapes the venue can actually honour.
+ *
+ * Deliberately two-valued. A third mode for "cost-denominated market buy only"
+ * existed briefly and was removed: no venue shipped it, and its branch handed
+ * `OrderParams.size` — a CONTRACT COUNT — to `createMarketBuyOrderWithCost`,
+ * which reads its argument as COLLATERAL. An order for 10 contracts at 20¢
+ * would have spent $10 and bought roughly 50. Adding it back means converting
+ * count × price at the call site, not passing the count through.
+ */
+export type PredictionMarketOrderSupport =
+  /** Both sides accept `type: 'market'`. */
+  | 'native'
+  /** Limit orders only. */
+  | 'none'
 
 /**
  * Every prediction connector declares the same set, scoped to its own market.
@@ -53,8 +68,7 @@ export type PredictionManifestOptions = {
    * The timeframes this venue's OHLCV endpoint accepts, in ascending order.
    *
    * Load-bearing rather than decorative: the terminal's CEX default list has
-   * nine entries and ccxt's prediction `fetchOHLCV` throws `BadRequest` for a
-   * timeframe the venue does not publish, so a chart offering `15m` on Kalshi
+   * nine entries and a venue refuses a timeframe it does not publish, so a chart offering `15m` on Kalshi
    * would draw nothing and blame the network. The terminal reads this through
    * `metadata.timeframes`.
    */

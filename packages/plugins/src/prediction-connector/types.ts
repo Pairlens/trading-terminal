@@ -13,6 +13,7 @@
  * venue from silently taking a spot code path that returns nothing.
  */
 
+import type { PredictionMarketOrderSupport } from '../exchange-connector/prediction-manifest'
 import type { Timeframe } from '@pairlens/shared/types'
 import type { CryptoUpDownConfig } from './crypto-updown'
 
@@ -212,22 +213,6 @@ export type OutcomeAddressing =
   | 'passthrough'
   /** The pair key is a sanitized handle resolved through the key map. */
   | 'mapped'
-
-/**
- * Which market-order shapes the venue can actually honour.
- *
- * Deliberately two-valued. A third mode for "cost-denominated market buy only"
- * existed briefly and was removed: no venue shipped it, and its branch handed
- * `OrderParams.size` — a CONTRACT COUNT — to `createMarketBuyOrderWithCost`,
- * which reads its argument as COLLATERAL. An order for 10 contracts at 20¢
- * would have spent $10 and bought roughly 50. Adding it back means converting
- * count × price at the call site, not passing the count through.
- */
-export type PredictionMarketOrderSupport =
-  /** Both sides accept `type: 'market'`. */
-  | 'native'
-  /** Limit orders only. */
-  | 'none'
 
 export type PredictionVenueConfig = {
   /** ccxt exchange id, e.g. 'kalshi'. */

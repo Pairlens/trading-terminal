@@ -50,13 +50,13 @@
  *   endpoint, so the second probe stays on.
  */
 
-import { createCexFuturesConnectorManifest } from '../manifest'
+import { createCexFuturesConnectorManifest } from '../../exchange-connector/futures-manifest'
 import { createCcxtFuturesConnectorPlugin } from '../index'
 import {
   okxPaperWs,
   resolveOkxCcxtUrls,
-  resolveOkxTradingCountry,
 } from '../../ccxt-connector/venues/okx-regions'
+import { resolveOkxTradingCountry } from '../../exchange-connector/okx-company'
 import { ordersOfKind, patchOkxOrders } from '../../ccxt-connector/shared-key'
 import { okxOrderStands } from '../../ccxt-connector/order-stands'
 import type { CcxtExchangeCtor } from '../../ccxt-connector/types'

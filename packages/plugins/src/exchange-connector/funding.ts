@@ -5,7 +5,6 @@
  * they all cost: `market-data:funding`, for an exchange of our own library.
  */
 
-import { changeOverSeries } from '../ccxt-futures-connector/funding'
 import { SharedReads } from '../lib/shared-reads'
 import { pairOf } from './kept-markets'
 import type {
@@ -23,7 +22,7 @@ import type {
   OpenInterestEntry,
   OpenInterestResponse,
 } from '@pairlens/shared/instrument-types'
-import type { FundingRequest } from '../ccxt-futures-connector/funding-request'
+import type { FundingRequest } from './funding-request'
 
 /** What an exchange pays is worked out once a minute, on every one of them. */
 const RATES_TTL_MS = 45_000
@@ -232,4 +231,19 @@ export function createFundingReads(
       }
     }
   }
+}
+
+/**
+ * Fractional change between the ends of an open-interest series.
+ *
+ * Null unless both ends are usable: a series with one sample, or one whose
+ * oldest sample is zero, has no change to report — and dividing by it would
+ * publish `Infinity` as a percentage.
+ */
+export function changeOverSeries(values: Array<number>): number | null {
+  if (values.length < 2) return null
+  const first = values[0]
+  const last = values[values.length - 1]
+  if (!(first > 0)) return null
+  return (last - first) / first
 }

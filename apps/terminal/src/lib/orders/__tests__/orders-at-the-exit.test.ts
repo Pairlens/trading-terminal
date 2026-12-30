@@ -23,8 +23,11 @@ import {
   test,
 } from 'bun:test'
 import { PluginManager } from '@pairlens/plugin-system'
-import { readCcxtKv, writeCcxtKv } from '@pairlens/plugins/ccxt-connector'
-import { futuresMarketsCacheKey } from '@pairlens/plugins/ccxt-futures-connector/listings'
+import {
+  futuresMarketsCacheKey,
+  readKept,
+  writeKept,
+} from '@pairlens/plugins/exchange-connector/market-lists'
 import { openCountryFor } from '@pairlens/plugins/test-utils/open-country'
 import {
   readArrived,
@@ -83,8 +86,8 @@ beforeAll(async () => {
   // connector reads it as it starts, and another test may have left its own.
   for (const { exchangeId, listing } of PERPS) {
     const key = futuresMarketsCacheKey(exchangeId)
-    before.set(key, await readCcxtKv(key))
-    await writeCcxtKv(key, { savedAt: Date.now(), markets: [listing] })
+    before.set(key, await readKept(key))
+    await writeKept(key, { savedAt: Date.now(), markets: [listing] })
   }
   // The app also keeps the sizes it has read, and does not read them twice.
   await warmContractSizes()
@@ -108,7 +111,7 @@ afterEach(() => {
 afterAll(async () => {
   closeTheApp()
   for (const { manifest } of connectors) await app.uninstallPlugin(manifest.id)
-  for (const [key, contracts] of before) await writeCcxtKv(key, contracts)
+  for (const [key, contracts] of before) await writeKept(key, contracts)
 })
 
 /** An order in the words of the person who asked for it. */

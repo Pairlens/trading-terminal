@@ -4,7 +4,7 @@
  * Workspace presets shipped by `pairlens-cex-futures`.
  *
  * A leaf data module: plain boards, no runtime dependency on the plugin system
- * or on ccxt. The terminal imports it through its own subpath
+ * or on a connector. The terminal imports it through its own subpath
  * (`@pairlens/plugins/pairlens-cex-futures/workspaces`) to seed the perp class
  * default at boot, so pulling in the futures workspaces never drags a connector
  * runtime into the main bundle.

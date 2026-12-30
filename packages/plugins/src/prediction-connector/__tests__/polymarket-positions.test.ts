@@ -15,7 +15,7 @@ import { OutcomeKeyMap } from '../outcome-keys'
 import { OutcomeResolver } from '../outcomes'
 import { polymarketPredictionVenue } from '../venues/polymarket'
 import { memoryStorage } from './fake-exchange'
-import type { NormalizedPredictionPosition } from '../orders'
+import type { NormalizedPredictionPosition } from '../../exchange-connector/predictions'
 import type { PredictionExchangeHost } from '../exchange-host'
 import type { PredictionExchangeLike, PredictionSlot } from '../types'
 

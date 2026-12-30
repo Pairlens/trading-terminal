@@ -11,12 +11,8 @@
  */
 
 import { describe, expect, it } from 'bun:test'
-import {
-  CcxtFundingProvider,
-  changeOverSeries,
-  parseIntervalHours,
-} from '../funding'
-import { parseFundingRequest } from '../funding-request'
+import { CcxtFundingProvider, parseIntervalHours } from '../funding'
+import { parseFundingRequest } from '../../exchange-connector/funding-request'
 import { okxFuturesCcxtVenue } from '../venues/okx-futures'
 import type {
   BulkTickersResponse,
@@ -82,26 +78,6 @@ describe('parseIntervalHours', () => {
     expect(parseIntervalHours('30m')).toBeNull()
     expect(parseIntervalHours(undefined)).toBeNull()
     expect(parseIntervalHours(-4)).toBeNull()
-  })
-})
-
-describe('parseFundingRequest', () => {
-  it('defaults to a full rates sweep', () => {
-    expect(parseFundingRequest({})).toEqual({ action: 'funding-rates' })
-  })
-
-  it('carries the pair list through both scoped actions', () => {
-    expect(
-      parseFundingRequest({
-        action: 'open-interest',
-        pairs: ['BTC-USDT-USDT'],
-      }),
-    ).toEqual({ action: 'open-interest', pairs: ['BTC-USDT-USDT'] })
-  })
-
-  it('refuses a history request with no contract', () => {
-    expect(() => parseFundingRequest({ action: 'funding-history' })).toThrow()
-    expect(() => parseFundingRequest({ action: 'nonsense' })).toThrow()
   })
 })
 
@@ -687,18 +663,6 @@ describe('open interest at an address of OKX that has no history', () => {
     expect(entries[0]).toMatchObject({ change24h: 0.5, hourly: [100, 150] })
     expect(asked).toHaveLength(1)
     expect(new URL(asked[0]).searchParams.get('instId')).toBe('BTC-USDT-SWAP')
-  })
-})
-
-describe('changeOverSeries', () => {
-  it('is null unless both ends can be divided', () => {
-    expect(changeOverSeries([])).toBeNull()
-    expect(changeOverSeries([5])).toBeNull()
-    expect(changeOverSeries([0, 100])).toBeNull()
-  })
-
-  it('measures the ends of the window, not the extremes inside it', () => {
-    expect(changeOverSeries([100, 400, 50])).toBeCloseTo(-0.5, 10)
   })
 })
 

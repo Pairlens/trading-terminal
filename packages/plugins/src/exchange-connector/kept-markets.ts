@@ -11,15 +11,15 @@
  * ours. An exchange that goes back to it needs a higher schema version there.
  *
  * Search reads this on the way to the first screen, so nothing here may need
- * code that runs an exchange: `listings-graph.test.ts` holds that.
+ * code that runs an exchange: `what-ships.test.ts` holds that.
  */
 
 import {
-  readCcxtKv,
+  futuresMarketsCacheKey,
+  readKept,
   spotMarketsCacheKey,
-  writeCcxtKv,
-} from '../ccxt-connector/markets'
-import { futuresMarketsCacheKey } from '../ccxt-futures-connector/listings'
+  writeKept,
+} from './market-lists'
 import type { KeptMarkets, Market } from '@pairlens/fast-exchange-connectors'
 
 /** What a list is of. Outcomes are too many for one, and are looked up. */
@@ -60,7 +60,7 @@ const row = (market: Market) => {
 
 export const deviceStorage: MarketsStorage = {
   read: async (exchange, kind) => {
-    const kept = (await readCcxtKv(placeOf(exchange, kind))) as {
+    const kept = (await readKept(placeOf(exchange, kind))) as {
       savedAt?: number
       from?: string
       markets?: Array<{ market?: Market }>
@@ -71,7 +71,7 @@ export const deviceStorage: MarketsStorage = {
       : null
   },
   write: (exchange, kind, { list, at, from }) =>
-    writeCcxtKv(placeOf(exchange, kind), {
+    writeKept(placeOf(exchange, kind), {
       savedAt: at,
       from,
       markets: list.map(row),

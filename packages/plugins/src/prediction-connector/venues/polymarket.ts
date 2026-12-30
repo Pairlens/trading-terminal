@@ -43,7 +43,7 @@
  */
 
 import { GeoRestrictedError } from '@pairlens/market-engine/errors'
-import { createPredictionConnectorManifest } from '../manifest'
+import { createPredictionConnectorManifest } from '../../exchange-connector/prediction-manifest'
 import { createPredictionConnectorPlugin } from '../index'
 import { patchPolymarketPositions } from './polymarket-positions'
 import type {

@@ -51,8 +51,8 @@ import { createCcxtPrivateStream } from '../ccxt-connector/private-stream'
 import { fetchCcxtHistory } from '../ccxt-connector/rest'
 import { mapTimeframeToCcxt } from '../ccxt-connector/parser'
 import { CcxtStreamHub } from '../ccxt-connector/watch-driver'
+import { parseFundingRequest } from '../exchange-connector/funding-request'
 import { CcxtFundingProvider } from './funding'
-import { parseFundingRequest } from './funding-request'
 import { CcxtFuturesMarketsProvider } from './futures-markets'
 import { CcxtFuturesTradingRuntime } from './futures-orders'
 import { fromFuturesSymbol, toFuturesSymbol } from './futures-symbols'
@@ -83,7 +83,7 @@ export type {
 export {
   createCexFuturesConnectorManifest,
   type CexFuturesManifestOptions,
-} from './manifest'
+} from '../exchange-connector/futures-manifest'
 export {
   futuresPairSegments,
   fromFuturesSymbol,
@@ -91,19 +91,14 @@ export {
   toFuturesSymbol,
 } from './futures-symbols'
 export {
-  CCXT_FUTURES_VENUE_IDS,
   CcxtFuturesMarketsProvider,
   defaultFuturesMarketsStorage,
-  futuresMarketsCacheKey,
   memoryFuturesMarketsStorage,
-  readCachedFuturesListings,
   trimFuturesMarket,
   trimFuturesMarkets,
 } from './futures-markets'
 export type {
-  CachedFuturesListings,
   CachedFuturesMarkets,
-  FuturesListingRow,
   FuturesMarketsStorage,
 } from './futures-markets'
 export {
@@ -113,11 +108,13 @@ export {
 } from './futures-orders'
 export {
   CcxtFundingProvider,
-  changeOverSeries,
   parseIntervalHours,
   resolveBaseSymbols,
 } from './funding'
-export { parseFundingRequest, type FundingRequest } from './funding-request'
+export {
+  parseFundingRequest,
+  type FundingRequest,
+} from '../exchange-connector/funding-request'
 
 export type CreateCcxtFuturesConnectorOptions = {
   /** Injectable markets cache — the CLI and tests run on an in-memory map. */

@@ -47,6 +47,7 @@
  */
 
 import { isCorsConstrained } from '@pairlens/market-engine/platform'
+import { changeOverSeries } from '../exchange-connector/funding'
 import { SharedReads } from '../lib/shared-reads'
 import { fromFuturesSymbol, toFuturesSymbol } from './futures-symbols'
 import type {
@@ -64,7 +65,7 @@ import type {
   FundingRatesRequest,
   FundingRequest,
   OpenInterestRequest,
-} from './funding-request'
+} from '../exchange-connector/funding-request'
 import type {
   CcxtFuturesExchangeLike,
   CcxtFuturesVenueConfig,
@@ -666,21 +667,6 @@ function toOpenInterestEntry(
     ...(value !== null ? { value } : {}),
     ...optNum('ts', row['timestamp']),
   }
-}
-
-/**
- * Fractional change between the ends of an open-interest series.
- *
- * Null unless both ends are usable: a series with one sample, or one whose
- * oldest sample is zero, has no change to report — and dividing by it would
- * publish `Infinity` as a percentage.
- */
-export function changeOverSeries(values: Array<number>): number | null {
-  if (values.length < 2) return null
-  const first = values[0]
-  const last = values[values.length - 1]
-  if (!(first > 0)) return null
-  return (last - first) / first
 }
 
 /** The readable samples of a venue's series, as it orders them. */
