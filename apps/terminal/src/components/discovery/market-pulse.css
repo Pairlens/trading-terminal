@@ -100,6 +100,23 @@
   }
 }
 
+/* A low column, as in the desktop app's first window: everything moves closer
+   together, or how many pairs go up and down ends below the edge. */
+@container pulse (max-width: 479px) and (max-height: 280px) {
+  .market-pulse-page {
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  .market-pulse-half {
+    gap: 10px;
+  }
+
+  .market-pulse .market-pulse-lead {
+    font-size: 44px;
+  }
+}
+
 /* A sliver of a column: two figures beside each other would touch. */
 @container pulse (max-width: 190px) {
   .market-pulse-pair {
