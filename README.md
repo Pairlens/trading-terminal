@@ -45,7 +45,7 @@ Crypto, perpetual futures, US stocks, prediction markets, on-chain tokens, memec
 
 Three ways in, and none of them asks for an account:
 
-- **In your browser, right now.** [terminal.pairlens.finance](https://terminal.pairlens.finance) runs the full terminal with nothing to install. On a phone, the same URL becomes a chart-centric mobile trading terminal. Seven venues (Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures, Kraken Futures) don't serve browsers and need the desktop app; the other sixteen plus DEXs work everywhere.
+- **In your browser, right now.** [terminal.pairlens.finance](https://terminal.pairlens.finance) runs the full terminal with nothing to install. On a phone, the same URL becomes a chart-centric mobile trading terminal. Six venues (KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures, Kraken Futures) don't serve browsers and need the desktop app; the other seventeen plus DEXs work everywhere.
 - **On your desktop.** The Tauri app for macOS, Windows, and Linux is the primary distribution: OS-keychain credential storage, background bots, and automatic updates. Builds are published on the [Releases page](https://github.com/Pairlens/trading-terminal/releases) as they ship.
 - **From source, in about two minutes.** The only requirement is [Bun](https://bun.sh) ≥ 1.5 (plus the Rust toolchain for the desktop shell):
 
