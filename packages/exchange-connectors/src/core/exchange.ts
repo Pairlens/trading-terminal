@@ -9,8 +9,10 @@ import { SPAN_MS } from '../format'
 import { webNetwork } from '../network'
 import { createAccount } from './account'
 import { askAll, createAsker, inTurn } from './asker'
+import { askedBook, askedCandles, askedTicker, askedTrades } from './asked'
 import { TopicPool } from './pool'
 import { createLater } from './later'
+import { createOutcomes } from './outcomes'
 import { tradedSource } from './traded'
 import {
   Shared,
@@ -45,12 +47,14 @@ import type {
   Book,
   Candle,
   CandleNews,
+  EventsWanted,
   Funding,
   Key,
   Market,
   MarketKind,
   PastFunding,
   PastOpenInterest,
+  PredictionEvent,
   Ticker,
   Timeframe,
   Trade,
@@ -90,8 +94,11 @@ export type ExchangeOptions = {
 
 export type MarketName = { base: string; quote: string; settle?: string }
 
+/** One outcome, by the exchange's own name for it: the `id` of its market. */
+export type OutcomeName = { outcome: string }
+
 /** A market from the list, or its name to look it up. */
-export type MarketLike = Market | MarketName
+export type MarketLike = Market | MarketName | OutcomeName
 
 /** Ends a watch. Calling it twice does no harm. */
 export type Stop = () => void
@@ -104,7 +111,15 @@ export type Exchange = {
   /** Everything it lists. Asks again when the list is older than an hour. */
   markets: () => Promise<Array<Market>>
   /** One market. An `unlisted` error when it does not have it. */
-  market: (name: MarketName) => Promise<Market>
+  market: (name: MarketName | OutcomeName) => Promise<Market>
+  /**
+   * What there is to bet on, the best first. What it says of each outcome is
+   * enough for a list. Everything about one is in its `market`.
+   */
+  events: (
+    wanted: EventsWanted,
+    limit?: number,
+  ) => Promise<Array<PredictionEvent>>
 
   /** Oldest first. `before` is a moment, for the candles that came before it. */
   candles: (
@@ -169,6 +184,7 @@ const HOUR_MS = 3_600_000
 /** A market nobody knows makes the list be fetched again, at most this often. */
 const LIST_AGAIN_MS = 60_000
 const DEFAULT_CANDLES = 300
+const DEFAULT_EVENTS = 40
 /** So many pages in a row with nothing in them, and that is where it began. */
 const QUIET_PAGES = 8
 
@@ -207,6 +223,13 @@ export function createExchange(
     throw trouble('refused', `${file.name} has no test network`)
   }
 
+  const unreadable = (cause: unknown) =>
+    trouble(
+      'unreadable',
+      `${file.name} answered in a way this version does not know`,
+      { cause },
+    )
+
   // Markets
 
   /** By where they came from: in another country that may be another one. */
@@ -224,6 +247,10 @@ export function createExchange(
   } else keep(options.markets ?? null)
 
   const fetchMarkets = (): Promise<Array<Market>> => {
+    if (!file.markets) {
+      const why = `${file.name} has more markets than it lists. Look for its events, or for one outcome`
+      return Promise.reject(trouble('refused', why))
+    }
     const from = listHome()
     const there = listing.get(from)
     if (there) return there
@@ -254,11 +281,33 @@ export function createExchange(
     }
   }
 
-  const nameOf = ({ base, quote, settle }: MarketName) =>
-    settle ? `${base}/${quote}:${settle}` : `${base}/${quote}`
+  /** By country as well, as the list is. */
+  const outcomesAt = new Map<string, ReturnType<typeof createOutcomes>>()
+  const outcomes = () => {
+    const from = listHome()
+    const there = outcomesAt.get(from)
+    if (there) return there
+    const made = createOutcomes(
+      (file.outcomes?.named ?? []).map(
+        (place) => (ids) => askAll(ask, place(ids), unreadable),
+      ),
+    )
+    outcomesAt.set(from, made)
+    return made
+  }
+
+  const nameOf = (name: MarketName | OutcomeName) => {
+    if ('outcome' in name) return name.outcome
+    const { base, quote, settle } = name
+    return settle ? `${base}/${quote}:${settle}` : `${base}/${quote}`
+  }
+
+  const unlisted = (name: MarketName | OutcomeName) =>
+    trouble('unlisted', `${file.name} does not have ${nameOf(name)}`)
 
   /** The market in the list we have. */
-  const known = (name: MarketName): Market | null => {
+  const known = (name: MarketName | OutcomeName): Market | null => {
+    if ('outcome' in name) return outcomes().known(name.outcome)
     const inList = (same: (a: string, b: string) => boolean) =>
       listed()?.list.find(
         (each) =>
@@ -274,7 +323,12 @@ export function createExchange(
     )
   }
 
-  const market = async (name: MarketName): Promise<Market> => {
+  const market = async (name: MarketName | OutcomeName): Promise<Market> => {
+    if ('outcome' in name) {
+      const [here] = await outcomes().find([name.outcome])
+      if (here) return here
+      throw unlisted(name)
+    }
     if (!listed()) await keeping
     const here = known(name)
     const age = Date.now() - (listed()?.at ?? 0)
@@ -286,8 +340,12 @@ export function createExchange(
     if (age > LIST_AGAIN_MS) await fetchMarkets()
     const found = known(name)
     if (found) return found
-    throw trouble('unlisted', `${file.name} does not have ${nameOf(name)}`)
+    throw unlisted(name)
   }
+
+  /** Those of these names that it has, or its whole list where it has one. */
+  const named = (ids: Array<string>): Promise<Array<Market>> =>
+    file.outcomes ? outcomes().find(ids) : markets()
 
   const find = async (which: MarketLike): Promise<Market> =>
     'id' in which ? which : market(which)
@@ -296,8 +354,9 @@ export function createExchange(
    * Good enough to look at: a chart does not wait for the list. The list is on
    * its way all the same, for whatever is asked next.
    */
-  const guess = ({ base, quote, settle }: MarketName): Market | null => {
-    const guessed = listed() ? null : file.guess?.(base, quote, settle)
+  const guess = (name: MarketName | OutcomeName): Market | null => {
+    if ('outcome' in name || listed()) return null
+    const guessed = file.guess?.(name.base, name.quote, name.settle)
     if (!guessed || !kinds.includes(guessed.kind)) return null
     void markets().catch(() => {})
     return guessed
@@ -308,13 +367,6 @@ export function createExchange(
     if (!listed()) await keeping
     return guess(which) ?? market(which)
   }
-
-  const unreadable = (cause: unknown) =>
-    trouble(
-      'unreadable',
-      `${file.name} answered in a way this version does not know`,
-      { cause },
-    )
 
   // Requests
 
@@ -591,7 +643,8 @@ export function createExchange(
         refusal: (answer) => file.refusal?.(200, answer) ?? null,
         sign,
         trouble,
-        markets,
+        named,
+        isAskedEach: file.outcomes !== undefined,
         find,
         book: async (of) =>
           fullBook(await ask({ ...file.book(of), urgent: true }), of, 1),
@@ -631,6 +684,12 @@ export function createExchange(
     ),
     markets,
     market,
+    events: async (wanted, limit = DEFAULT_EVENTS) => {
+      if (!file.outcomes) {
+        throw trouble('refused', `${file.name} has nothing to bet on`)
+      }
+      return askAll(ask, file.outcomes.events(wanted, limit), unreadable)
+    },
     candles,
     ticker: async (which) => {
       const of = await findToRead(which)
@@ -702,7 +761,11 @@ export function createExchange(
           // another request each time somebody looks at it.
           const past = (limit: number) =>
             candlePages(of, source, limit, null, 0)
-          const bars = file.watchCandles ? candleSource : tradedSource
+          const bars = file.asksEveryMs
+            ? askedCandles
+            : file.watchCandles
+              ? candleSource
+              : tradedSource
           return source === timeframe
             ? bars(deps, of, timeframe, past)
             : foldedSource(
@@ -715,18 +778,31 @@ export function createExchange(
       )
     },
     watchTicker: (which, hear, onState) =>
-      watch(which, 'ticker', (of) => tickerSource(deps, of), hear, onState),
+      watch(
+        which,
+        'ticker',
+        (of) =>
+          file.asksEveryMs ? askedTicker(deps, of) : tickerSource(deps, of),
+        hear,
+        onState,
+      ),
     watchTrades: (which, hear, onState) => {
-      const { watchTrades } = file
-      if (!watchTrades) throw cannot('trades')
-      const source = (of: Market) => tradeSource(deps, of, watchTrades(of))
+      const { asksEveryMs, trades, watchTrades } = file
+      if (!watchTrades && !(asksEveryMs && trades)) throw cannot('trades')
+      const source = (of: Market) =>
+        watchTrades
+          ? tradeSource(deps, of, watchTrades(of))
+          : askedTrades(deps, of)
       return watch(which, 'trades', source, hear, onState)
     },
     watchBook: (which, hear, onState) =>
       watch(
         which,
         'book',
-        (of) => bookSource(deps, of, bookLevels),
+        (of) =>
+          file.asksEveryMs
+            ? askedBook(deps, of, bookLevels)
+            : bookSource(deps, of, bookLevels),
         hear,
         onState,
       ),

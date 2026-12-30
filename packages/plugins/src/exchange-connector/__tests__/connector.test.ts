@@ -184,7 +184,7 @@ describe('what is asked', () => {
     ).rejects.toThrow('Hyperliquid does not have NOPE/USDC:USDC')
     expect(
       ask('market-data:history', { pair: PAIR, timeframe: '7m' }),
-    ).rejects.toThrow('Unsupported timeframe: 7m')
+    ).rejects.toThrow('has no candles of 7m. It has ')
   })
 
   it('takes one request for everything four panels want to know', async () => {

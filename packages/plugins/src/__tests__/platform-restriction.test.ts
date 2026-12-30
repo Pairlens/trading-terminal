@@ -45,12 +45,14 @@ import {
   coinbaseMarketConnectorManifest,
   createCoinbaseMarketConnectorPlugin,
   createGateMarketConnectorPlugin,
+  createKalshiMarketConnectorPlugin,
   createKucoinMarketConnectorPlugin,
   createMexcMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
   cryptocomMarketConnectorManifest,
   gateMarketConnectorManifest,
   htxMarketConnectorManifest,
+  kalshiMarketConnectorManifest,
   krakenMarketConnectorManifest,
   kucoinMarketConnectorManifest,
   mexcMarketConnectorManifest,
@@ -79,6 +81,10 @@ const RESTRICTED: Array<[string, () => PluginInstance]> = [
     () => createKucoinMarketConnectorPlugin(kucoinMarketConnectorManifest),
   ],
   ['mexc', () => createMexcMarketConnectorPlugin(mexcMarketConnectorManifest)],
+  [
+    'kalshi',
+    () => createKalshiMarketConnectorPlugin(kalshiMarketConnectorManifest),
+  ],
 ]
 
 const candleSub = (market: string): PluginExecuteParams => ({

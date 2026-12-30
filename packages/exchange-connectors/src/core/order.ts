@@ -61,8 +61,18 @@ function above0(text: unknown, what: string): Decimal {
 function priceOf(text: unknown, what: string, market: Market): string {
   const price = above0(text, what)
   if (!isPrice(price, market.price)) {
-    const near = writeDecimal(fitPrice(price, market.price, 'near'))
-    no(`${what} of ${text} does not fit ${market.id}, ${near} would`)
+    const { below } = market.price
+    if (below !== undefined && compare(price, decimal(below)) >= 0) {
+      no(
+        `${what} of ${text} does not fit ${market.id}, where every price is below ${below}`,
+      )
+    }
+    const near = fitPrice(price, market.price, 'near')
+    const fits =
+      compare(near, ZERO) > 0 ? near : fitPrice(price, market.price, 'up')
+    no(
+      `${what} of ${text} does not fit ${market.id}, ${writeDecimal(fits)} would`,
+    )
   }
   return writeDecimal(price)
 }
@@ -169,11 +179,13 @@ export function readOrder(
   if (out.isMoney && !file.takesMoney?.(shape)) {
     no(`${name} takes no size in money for this order`)
   }
-  if (reduceOnly && market.kind === 'spot') {
-    no('Only a position can be made smaller, and spot has none')
-  }
-  if (order.leverage !== undefined && market.kind === 'spot') {
-    no('Only a position has leverage, and spot has none')
+  if (market.kind !== 'perp') {
+    const here = market.kind === 'spot' ? 'spot' : 'an outcome'
+    if (reduceOnly)
+      no(`Only a position can be made smaller, and ${here} has none`)
+    if (order.leverage !== undefined) {
+      no(`Only a position has leverage, and ${here} has none`)
+    }
   }
 
   if (type === 'limit') {
@@ -183,6 +195,9 @@ export function readOrder(
   } else if (type === 'market') {
     if ('price' in order || 'postOnly' in order) {
       no('A market order has no price of its own')
+    }
+    if (file.onlyLimits) {
+      no(`${name} takes limit orders only. Give this one a price`)
     }
     if (order.worstPrice !== undefined) {
       if (!worst) no(`${name} takes no worst price`)

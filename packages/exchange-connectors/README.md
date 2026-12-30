@@ -2,7 +2,7 @@
 
 One way to talk to every exchange: live prices, order books, trades, candles, accounts and orders, in the browser, on a server and in a desktop app. Its one dependency is [noble](https://paulmillr.com/noble/), for signatures.
 
-Early days. **OKX**, **Binance**, **ByBit**, **Kraken** and **KuCoin** (with spot and perpetual futures), **Hyperliquid**, **Coinbase**, **Gate**, **MEXC**, **Bitget**, **HTX**, **Crypto.com**, **Bitfinex**, **Upbit** and **Bitvavo** work, from their prices to their orders. Every exchange in [Pairlens](https://pairlens.finance) runs on it. Prediction markets come next, and then it gets a repository and an npm package of its own.
+Early days. **OKX**, **Binance**, **ByBit**, **Kraken** and **KuCoin** (with spot and perpetual futures), **Hyperliquid**, **Coinbase**, **Gate**, **MEXC**, **Bitget**, **HTX**, **Crypto.com**, **Bitfinex**, **Upbit** and **Bitvavo** work, from their prices to their orders, and so does **Kalshi**, where people trade on what happens next. Every exchange in [Pairlens](https://pairlens.finance) runs on it. Polymarket comes next, and then it gets a repository and an npm package of its own.
 
 ## A live order book
 
@@ -60,6 +60,25 @@ const answer = await account.placeOrder({
 An answer is one of three. `accepted` has the exchange's number for the order. `refused` says why, in the exchange's own words. `unknown` means that the line went dead and the exchange could not be asked afterwards either, so look before you send it again. Before you get that one, the library has already looked for your order by its id.
 
 `watchOrders` tells you what happens to it from then on.
+
+## What will happen next
+
+A prediction market has more questions than anybody would load, so you search for them. Each answer to a question is a market of its own, with a name you can keep.
+
+```ts
+import { kalshi } from '@pairlens/fast-exchange-connectors/kalshi'
+
+const exchange = createExchange(kalshi)
+const [event] = await exchange.events({ text: 'fed rate' })
+const [question] = event.markets
+const [yes] = question.outcomes
+
+exchange.watchBook({ outcome: yes.id }, ({ asks }) => {
+  console.log(question.title, asks[0])
+})
+```
+
+A price is what one contract costs, between 0 and 1. It pays 1 when that answer turns out to be right, and nothing when it does not. Orders, candles and trades work as they do everywhere else.
 
 ## What it promises
 

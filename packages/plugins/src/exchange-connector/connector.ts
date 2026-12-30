@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * An exchange of our own library as a connector, for coins or for perpetuals.
+ * An exchange of our own library as a connector, for coins, for perpetuals or
+ * for what people bet on.
  *
  * The library talks to the exchange. The shell every exchange connector shares
  * (`cex-connector`) keeps the accounts and answers the terminal. This file is
  * what is in between: pair keys to markets, and their data to the shapes the
- * panels read. What belongs to somebody's account is in `accounts.ts`, and what
- * only a perpetual has in `funding.ts`.
+ * panels read. What belongs to somebody's account is in `accounts.ts`, what only
+ * a perpetual has in `funding.ts`, and what there is to bet on in
+ * `predictions.ts`.
  *
  * An exchange with both kinds has two connectors, and each only knows the
  * markets of its own kind. So with one key in both of them, an order is told of
@@ -23,28 +25,36 @@ import { createAccounts } from './accounts'
 import { createFundingReads } from './funding'
 import { deviceStorage, pairOf } from './kept-markets'
 import { appError, appNetwork } from './network'
+import { createPredictionReads } from './predictions'
 import type {
   Candle,
   Exchange,
   ExchangeFile,
+  MarketKind,
   MarketName,
   Network,
+  OutcomeName,
   Ticker,
   Timeframe,
 } from '@pairlens/fast-exchange-connectors'
 import type { TickerSnapshot } from '@pairlens/market-engine/types'
 import type {
+  PluginExecuteParams,
   PluginInstance,
   PluginManifest,
 } from '@pairlens/plugin-system/types'
-import type { BulkTickersResponse } from '@pairlens/shared/instrument-types'
+import type {
+  BulkTickersResponse,
+  PredictionEventsQuery,
+} from '@pairlens/shared/instrument-types'
 import type { CexConnectorSpec, CexCredentials } from '../cex-connector'
 import type { AccountRules } from './accounts'
-import type { Kind, MarketsStorage } from './kept-markets'
+import type { MarketsStorage } from './kept-markets'
+import type { UpDownSeries } from './predictions'
 
 export type Connector = AccountRules & {
   file: ExchangeFile
-  kind: Kind
+  kind: MarketKind
   marketId: string
   /** What people call it, where that is not the exchange's own name. */
   name?: string
@@ -52,6 +62,10 @@ export type Connector = AccountRules & {
   defaultMode: 'paper' | 'live'
   /** Throws for a country the exchange has nothing for, not even prices. */
   geoCheck?: (country: string) => void
+  /** For outcomes: what a contract pays in. */
+  collateral?: string
+  /** For outcomes: its crypto windows that open again and again. */
+  upDown?: Array<UpDownSeries>
 }
 
 export type ConnectorOptions = {
@@ -64,6 +78,11 @@ export function marketOf(pair: string): MarketName {
   const [base = '', quote = '', settle = ''] = pair.trim().split(/[-/:]/)
   return { base, quote, settle }
 }
+
+/** An outcome has one name, with dashes of its own in it. */
+const outcomeOf = (pair: string): OutcomeName => ({
+  outcome: pair.trim().toUpperCase(),
+})
 
 /** The terminal writes "not said" as 0 here, and the panels know it. */
 const snapshotOf = (ticker: Ticker): TickerSnapshot => ({
@@ -83,6 +102,7 @@ export function createConnectorPlugin(
   options: ConnectorOptions = {},
 ): PluginInstance {
   const { file, kind, marketId, name = file.name } = connector
+  const named = kind === 'outcome' ? outcomeOf : marketOf
   const storage = options.storage ?? deviceStorage
   const warn = (what: string, error: unknown) =>
     console.warn(
@@ -93,13 +113,17 @@ export function createConnectorPlugin(
   const exchange: Exchange = createExchange(file, {
     network,
     kinds: [kind],
-    // Asked for right away, so a chart does not wait for the list.
-    markets: storage.read(file.id, kind).catch(() => null),
-    onMarkets: (kept) => {
-      storage
-        .write(file.id, kind, kept)
-        .catch((error: unknown) => warn('list not kept', error))
-    },
+    ...(kind === 'outcome'
+      ? {}
+      : {
+          // Asked for right away, so a chart does not wait for the list.
+          markets: storage.read(file.id, kind).catch(() => null),
+          onMarkets: (kept) => {
+            storage
+              .write(file.id, kind, kept)
+              .catch((error: unknown) => warn('list not kept', error))
+          },
+        }),
     onLatency: (ms) => latencyMonitor.record(marketId, ms),
     onTrouble: (error) => warn('stream', error),
   })
@@ -109,7 +133,7 @@ export function createConnectorPlugin(
   const accounts = createAccounts({
     ...connector,
     name,
-    marketOf,
+    marketOf: named,
     pastIsPerMarket: file.account?.pastOrdersOf !== undefined,
     exchange: (mode) => {
       if (mode === 'live') return exchange
@@ -142,7 +166,9 @@ export function createConnectorPlugin(
     if (exchange.timeframes.includes(timeframe as Timeframe)) {
       return timeframe as Timeframe
     }
-    throw new Error(`Unsupported timeframe: ${timeframe}`)
+    throw new Error(
+      `${name} has no candles of ${timeframe}. It has ${exchange.timeframes.join(', ')}`,
+    )
   }
 
   /** A stream that ends says so once. One that waits goes on by itself. */
@@ -163,7 +189,7 @@ export function createConnectorPlugin(
       subscribeCandles: (pair, timeframe, country, callback) => {
         exchange.setRegion(country || null)
         return exchange.watchCandles(
-          marketOf(pair),
+          named(pair),
           every(timeframe),
           ({ whole, candles }) =>
             callback({ type: whole ? 'snapshot' : 'update', candles }),
@@ -173,7 +199,7 @@ export function createConnectorPlugin(
       subscribeTicker: (pair, country, callback) => {
         exchange.setRegion(country || null)
         return exchange.watchTicker(
-          marketOf(pair),
+          named(pair),
           (ticker) => callback({ type: 'ticker', ticker: snapshotOf(ticker) }),
           states('ticker', pair),
         )
@@ -181,17 +207,17 @@ export function createConnectorPlugin(
       subscribeOrderbook: (pair, country, callback) => {
         exchange.setRegion(country || null)
         return exchange.watchBook(
-          marketOf(pair),
+          named(pair),
           (book) => callback({ type: 'snapshot', ...book }),
           states('book', pair),
         )
       },
-      ...(file.watchTrades
+      ...(file.watchTrades || (file.asksEveryMs && file.trades)
         ? {
             subscribeTrades: (pair, country, callback) => {
               exchange.setRegion(country || null)
               return exchange.watchTrades(
-                marketOf(pair),
+                named(pair),
                 (trades) => callback({ type: 'update', trades }),
                 states('trades', pair),
               )
@@ -209,33 +235,42 @@ export function createConnectorPlugin(
       endTs,
     ): Promise<Array<Candle>> =>
       from(country, () =>
-        exchange.candles(marketOf(pair), every(timeframe), {
+        exchange.candles(named(pair), every(timeframe), {
           limit,
           ...(endTs !== undefined ? { before: endTs } : {}),
         }),
       ),
     ...accounts,
-    ...(kind === 'spot'
+    ...(kind === 'outcome'
       ? {
-          fetchTickerSnapshot: (country) =>
-            from(country, () => allPrices(exchange, marketId)),
-          orders: {
-            venue: name,
-            units: spotUnits,
-            options: [
-              'trigger',
-              'exits',
-              ...(file.account?.takesPairs ? (['bracket'] as const) : []),
-            ],
-          },
-        }
-      : {
           orders: {
             venue: name,
             units: contractUnits,
-            options: ['trigger', 'exits', 'reduceOnly', 'leverage'],
+            // What it costs on screen, which no limit order needs.
+            options: ['marketPrice'],
           },
-        }),
+        }
+      : kind === 'spot'
+        ? {
+            fetchTickerSnapshot: (country) =>
+              from(country, () => allPrices(exchange, marketId)),
+            orders: {
+              venue: name,
+              units: spotUnits,
+              options: [
+                'trigger',
+                'exits',
+                ...(file.account?.takesPairs ? (['bracket'] as const) : []),
+              ],
+            },
+          }
+        : {
+            orders: {
+              venue: name,
+              units: contractUnits,
+              options: ['trigger', 'exits', 'reduceOnly', 'leverage'],
+            },
+          }),
   }
 
   const instance = createCexConnectorPlugin(spec, manifest)
@@ -248,17 +283,41 @@ export function createConnectorPlugin(
           file.openInterest !== undefined,
         )
       : null
+  const predictions =
+    kind === 'outcome'
+      ? createPredictionReads(exchange, {
+          marketId,
+          collateral: connector.collateral ?? 'USD',
+          upDown: connector.upDown ?? [],
+        })
+      : null
+
+  /** What no coin can be asked, and so no hook of the shell. Null for the rest. */
+  const special = ({
+    capability,
+    params,
+  }: PluginExecuteParams): (() => Promise<unknown>) | null => {
+    if (funding && capability === 'market-data:funding') {
+      return () => funding(parseFundingRequest(params))
+    }
+    if (predictions && capability === 'market-data:events') {
+      return () => predictions.events(params)
+    }
+    if (predictions && capability === 'market-data:discovery:search') {
+      const { query = '', limit } = params as PredictionEventsQuery
+      return () => predictions.search(query, limit)
+    }
+    return null
+  }
 
   return {
     ...instance,
-    // Not a hook of the shell: no coin can be asked this.
     execute: async (params) => {
-      if (!funding || params.capability !== 'market-data:funding') {
-        return instance.execute(params)
-      }
+      const ask = special(params)
+      if (!ask) return instance.execute(params)
       const { country } = params.context
       connector.geoCheck?.(country)
-      return from(country, () => funding(parseFundingRequest(params.params)))
+      return from(country, ask)
     },
     destroy: async () => {
       await instance.destroy?.()

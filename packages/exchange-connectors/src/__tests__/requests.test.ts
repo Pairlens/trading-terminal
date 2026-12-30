@@ -87,10 +87,44 @@ describe('a no', () => {
     await exchange.book(market('B'))
     expect(Date.now() - began).toBeGreaterThanOrEqual(90)
   })
+
+  describe('that is over in a moment', () => {
+    const busyFor = (retryAfterMs: number) =>
+      start({
+        refusal: (status) =>
+          status === 429 ? { kind: 'busy', retryAfterMs } : null,
+      })
+    const book = { bids: [], asks: [] }
+
+    it('is waited for, and nobody hears of it', async () => {
+      const { net, exchange } = busyFor(20)
+      net.answer('AUSD', no(429), no(429), book)
+      const began = Date.now()
+      expect(await kindOf(exchange.book(market('A')))).toBe('fine')
+      expect(Date.now() - began).toBeGreaterThanOrEqual(35)
+      expect(net.asked).toHaveLength(3)
+    })
+
+    it('is told when it goes on', async () => {
+      const { net, exchange } = busyFor(20)
+      net.answer('AUSD', no(429))
+      const busy = ['busy', null, 20]
+      expect(await kindOf(exchange.book(market('A')))).toEqual(busy)
+      expect(net.asked).toHaveLength(4)
+    })
+
+    it('is told at once when it takes longer', async () => {
+      const { net, exchange } = busyFor(60_000)
+      net.answer('AUSD', no(429))
+      const busy = ['busy', null, 60_000]
+      expect(await kindOf(exchange.book(market('A')))).toEqual(busy)
+      expect(net.asked).toHaveLength(1)
+    })
+  })
 })
 
 describe('a no with something behind it', () => {
-  type Ask = ReturnType<ExchangeFile['markets']>[number]
+  type Ask = ReturnType<NonNullable<ExchangeFile['markets']>>[number]
   const waits = ([days, ...shorter]: Array<number>): Ask => ({
     to: `/wait?${days}`,
     read: asIs,

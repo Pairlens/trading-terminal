@@ -150,13 +150,19 @@ account and an order that buys are refused, with the reason.
 
 ### Connecting Kalshi
 
-**Accounts → Connect Account → Kalshi**, in the desktop app. Kalshi signs
-differently from most exchanges, so it asks for two things: your **API Key ID**,
-and the **RSA private key file** it downloads once when you create the key. Paste
-that file whole, `BEGIN` line included.
+Make the key at [kalshi.com/account/profile](https://kalshi.com/account/profile),
+under **API Keys**, and give it both `read` and `write`. With `read` alone you see
+your balance here and every order is refused. Kalshi shows you two things: the
+**API Key ID**, and a **private key**, which it shows only once. Keep that one.
 
-Pick **Paper** and the credential signs against Kalshi's demo environment, which
-is a genuinely separate venue rather than a simulation.
+Then open **Accounts → Connect Account → Kalshi** in the desktop app and paste
+both, the private key whole, with its `BEGIN` and `END` lines. Kalshi makes two
+kinds of private key, **Ed25519** and **RSA**, and either one works.
+
+Kalshi's practice site is an exchange of its own, with other accounts, other keys
+and prices of its own. To practise, sign up at [demo.kalshi.co](https://demo.kalshi.co),
+make a key there and pick **Paper** when you connect it. A key of one site is
+unknown at the other.
 
 ### Connecting Polymarket
 

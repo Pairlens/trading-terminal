@@ -174,6 +174,7 @@ type Overrides = Partial<
     | 'pickQuestion'
     | 'refusesUs'
     | 'minHistory'
+    | 'sharesItsTurns'
   >
 >
 
@@ -277,8 +278,10 @@ function predictionDriver(
   name: string,
   make: MakePlugin,
   manifest: PluginManifest,
+  overrides: Overrides = {},
 ): LiveDriver {
   return driver(name, make, manifest, {
+    ...overrides,
     pickQuestion: busiestQuestion(make, manifest),
     // One-minute bars exist only for minutes somebody traded in.
     minHistory: 1,
@@ -430,6 +433,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
     'kalshi',
     createKalshiMarketConnectorPlugin,
     kalshiMarketConnectorManifest,
+    { sharesItsTurns: true },
   ),
   predictionDriver(
     'polymarket',

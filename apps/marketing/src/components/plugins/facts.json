@@ -2194,7 +2194,7 @@
   "kalshi-market-connector": {
     "name": "Kalshi Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/prediction-connector/venues/kalshi.ts",
+    "code": "packages/plugins/src/exchange-connector/kalshi.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2210,7 +2210,7 @@
     "timeframes": ["1m", "1h", "1d"],
     "stops": false,
     "key": {
-      "fields": ["API Key ID", "RSA Private Key (PEM)"],
+      "fields": ["API Key ID", "Private Key (PEM)"],
       "paper": true
     },
     "look": "AE AF AO AU BE BF BG BO BR BY CA CD CF CH CI CM CN CU CY CZ DZ ES ET FR GB GR HT HU IE IN IQ IR IT KE KP LA LB LV LY MC ML MM MZ NA NE NI NZ PL PT RO RU SD SG SO SS SY TH TW UA VE YE ZW"

@@ -105,12 +105,30 @@ function placesOf(price: Decimal, rule: PriceRule): number {
 const stepOf = (places: number): Decimal =>
   places < 0 ? { digits: power(-places), places: 0 } : { digits: 1n, places }
 
-/** The price nearest to this one that an exchange takes. */
+const isAtTheEnd = (price: Decimal, { below }: PriceRule): boolean =>
+  below !== undefined && compare(price, decimal(below)) >= 0
+
+/**
+ * The price nearest to this one that an exchange takes. One that is too high
+ * for its market stays as it is, for the order to be refused with.
+ */
 export function fitPrice(
   price: Decimal,
   rule: PriceRule,
   how: Rounding,
 ): Decimal {
+  const { below, ladder } = rule
+  const fit = fitStep(price, rule, how)
+  if (below === undefined || !isAtTheEnd(fit, rule)) return fit
+  // What is left under it would be another price, or a worse one.
+  if (how === 'up' || isAtTheEnd(price, rule)) return price
+  const end = decimal(below)
+  const top = ladder?.find(({ from }) => compare(end, decimal(from)) > 0)
+  const { step } = top ?? rule
+  return step === undefined ? fit : minus(end, decimal(step))
+}
+
+function fitStep(price: Decimal, rule: PriceRule, how: Rounding): Decimal {
   const places = placesOf(price, rule)
   const short = Number.isFinite(places)
     ? toStep(price, stepOf(places), how)
@@ -123,4 +141,5 @@ export function fitPrice(
 }
 
 export const isPrice = (price: Decimal, rule: PriceRule): boolean =>
+  !isAtTheEnd(price, rule) &&
   compare(fitPrice(price, rule, 'down'), price) === 0

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // Timing helpers for the connector test suites.
+import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -23,4 +24,25 @@ export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 export const waitFor = async (cond: () => boolean, timeoutMs = 2000) => {
   const deadline = Date.now() + timeoutMs
   while (!cond() && Date.now() < deadline) await sleep(2)
+}
+
+/**
+ * Asks a real venue until it has time for us. A cloud machine shares its
+ * address with strangers, and some venues count by address: Kalshi's allowance
+ * is mostly spent by somebody else when the nightly run gets there. That says
+ * nothing about the connector.
+ */
+export async function onceFree<T>(
+  ask: () => Promise<T>,
+  patienceMs = 25_000,
+): Promise<T> {
+  const deadline = Date.now() + patienceMs
+  for (;;) {
+    try {
+      return await ask()
+    } catch (error) {
+      if (!isProviderThrottledError(error) || Date.now() > deadline) throw error
+      await sleep(1_500)
+    }
+  }
 }

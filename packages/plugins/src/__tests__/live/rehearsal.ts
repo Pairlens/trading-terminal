@@ -33,15 +33,17 @@ import type {
   CapabilityId,
   PluginInstance,
 } from '@pairlens/plugin-system/types'
+import type { PredictionEventsResponse } from '@pairlens/shared/instrument-types'
+import type { NormalizedPredictionPosition } from '../../prediction-connector/orders'
 
 export type Rehearsal = {
   /** A connector whose account is connected as `rehearsal`, on paper. */
   plugin: PluginInstance
   market: string
-  kind: 'spot' | 'perp'
+  kind: 'spot' | 'perp' | 'outcome'
   pair: string
   country: string
-  /** Contracts of a futures position. */
+  /** Contracts of a position. */
   contracts?: string
   /** A stop loss and a take profit as one order on coins that are there. */
   brackets?: boolean
@@ -120,6 +122,33 @@ export async function pairFor(
       held.map((row) => `${row.available} ${row.currency}`).join(', ') ||
       'nothing',
   }
+}
+
+/**
+ * The question about bitcoin that is open now. It is one of the few that people
+ * trade on where nothing is real, and a rehearsal is over long before it is.
+ */
+export async function openQuestion({
+  plugin,
+  market,
+  country,
+}: Account): Promise<string> {
+  const { events } = (await plugin.execute({
+    capability: 'market-data:events',
+    params: { preset: 'crypto-updown' },
+    context: { pair: '', market, timeframe: '1m', mode: 'paper', country },
+  })) as PredictionEventsResponse
+  const windows = events.flatMap(({ upDown }) =>
+    upDown?.asset === 'BTC' ? [upDown] : [],
+  )
+  const last = windows.sort((a, b) => b.closesMs - a.closesMs).at(0)
+  // They follow one another, and the next one opens when this one ends.
+  if (!last || last.closesMs - Date.now() < 3 * 60_000) {
+    throw new Error(
+      'The question about bitcoin is ending right now. Try again in three minutes',
+    )
+  }
+  return last.up.pairKey
 }
 
 /** It read the order and understood it, and the account is too empty for it. */
@@ -252,8 +281,9 @@ export async function haveLookedOver(
 export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
   const { plugin, market, kind, pair, country } = options
   const { say = () => {}, patienceMs = 15_000, everyMs = 500 } = options
-  const [base, quote, settle = quote] = pair.split('-')
   const isPerp = kind === 'perp'
+  const [base, quote, settle = quote] =
+    kind === 'outcome' ? [pair, 'USD'] : pair.split('-')
   const contracts = options.contracts ?? '1'
   const steps: Array<Step> = []
   const news: Array<Row> = []
@@ -442,6 +472,15 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
     await step(
       'The account opens, and there is money in it',
       async () => {
+        const money = await freeOf(settle)
+        sure(
+          money >= NEEDED,
+          `${money} ${settle} is not enough, it takes ${NEEDED}`,
+        )
+        coins = isPerp ? 0 : await freeOf(base)
+        older = new Set((await open()).map(({ orderId }) => orderId))
+        // Every answer has a price between 0 and 1, whatever it is about.
+        if (kind === 'outcome') return `${money} ${settle}`
         const bars = await ask<Array<Candle>>('market-data:history', {
           pair,
           timeframe: '1m',
@@ -449,25 +488,17 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
         })
         price = bars.at(-1)?.close ?? 0
         sure(price > 0, `no price for ${pair}`)
-        const money = await freeOf(settle)
-        sure(
-          money >= NEEDED,
-          `${money} ${settle} is not enough, it takes ${NEEDED}`,
-        )
         if (isPerp) {
           sure(
             !(await position()),
             `there is a position in ${pair} already, close it first`,
           )
         }
-        coins = isPerp ? 0 : await freeOf(base)
-        older = new Set((await open()).map(({ orderId }) => orderId))
         return `${money} ${settle}, and ${base} at ${price}`
       },
       { carries: true },
     )
-    if (isPerp) await perp()
-    else await spot()
+    await { spot, perp, outcome }[kind]()
   } finally {
     // Whatever went wrong, nothing of this run stays behind.
     if (older) {
@@ -492,6 +523,33 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
   }
   return steps
 
+  async function twice(asked: Asked) {
+    await step('The same order twice is one order', async () => {
+      const order: Asked = {
+        ...asked,
+        clientOrderId: `rehearse${Date.now().toString(36)}`,
+      }
+      const orderId = await place(order)
+      const again = await send(order)
+      const rows = await waiting()
+      sure(rows.length === 1, `there are ${rows.length} orders now`)
+      await cancel(await listed(orderId))
+      await gone(orderId)
+      return again.success
+        ? 'the second one was answered with the first'
+        : `the second one was refused: ${again.error}`
+    })
+  }
+
+  async function tooMuch(order: () => Promise<Asked>) {
+    await step('More than there is money for is refused', async () => {
+      const { success, unsure, error } = await send(await order())
+      sure(!success, 'it was taken')
+      sure(!unsure, `nobody could say what became of it: ${error}`)
+      return `${error}`
+    })
+  }
+
   // Coins
 
   async function spot() {
@@ -513,24 +571,12 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
       ),
     )
 
-    await step('The same order twice is one order', async () => {
-      const order: Asked = {
-        side: 'buy',
-        type: 'limit',
-        size: coinsAt(0.8),
-        tgtCcy: 'base_ccy',
-        price: at(0.8),
-        clientOrderId: `rehearse${Date.now().toString(36)}`,
-      }
-      const orderId = await place(order)
-      const again = await send(order)
-      const rows = await waiting()
-      sure(rows.length === 1, `there are ${rows.length} orders now`)
-      await cancel(await listed(orderId))
-      await gone(orderId)
-      return again.success
-        ? 'the second one was answered with the first'
-        : `the second one was refused: ${again.error}`
+    await twice({
+      side: 'buy',
+      type: 'limit',
+      size: coinsAt(0.8),
+      tgtCcy: 'base_ccy',
+      price: at(0.8),
     })
 
     await step(
@@ -633,18 +679,13 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
       ),
     )
 
-    await step('More than there is money for is refused', async () => {
-      const { success, unsure, error } = await send({
-        side: 'buy',
-        type: 'limit',
-        size: String(((await freeOf(quote)) * 3) / price),
-        tgtCcy: 'base_ccy',
-        price: at(0.8),
-      })
-      sure(!success, 'it was taken')
-      sure(!unsure, `nobody could say what became of it: ${error}`)
-      return `${error}`
-    })
+    await tooMuch(async () => ({
+      side: 'buy',
+      type: 'limit',
+      size: String(((await freeOf(quote)) * 3) / price),
+      tgtCcy: 'base_ccy',
+      price: at(0.8),
+    }))
 
     await step('The coins are sold again', async () => {
       const size = await mineToSell()
@@ -672,6 +713,58 @@ export async function rehearse(options: Rehearsal): Promise<Array<Step>> {
         ),
       'is not among the past orders',
     )
+  }
+
+  // Answers to a question
+
+  async function outcome() {
+    const held = async (): Promise<number> => {
+      const { positions } = await ask<{
+        positions: Array<NormalizedPredictionPosition>
+      }>('trading:positions')
+      const row = positions.find((each) => each.pairKey === pair)
+      return Number(row?.contracts ?? 0)
+    }
+    const before = await held().catch(() => 0)
+    /** Next to nothing, which nobody sells it for. */
+    const low: Asked = {
+      side: 'buy',
+      type: 'limit',
+      size: contracts,
+      tgtCcy: 'contracts',
+      price: '0.01',
+    }
+
+    await step('A limit order far from the price, then cancelled', () =>
+      comesAndGoes(low, { type: 'limit', price: '0.01', size: contracts }),
+    )
+    await twice(low)
+    await tooMuch(async () => ({
+      ...low,
+      size: String(Math.ceil((await freeOf(settle)) * 300)),
+    }))
+
+    await step(
+      'A purchase at whatever is asked',
+      async () => {
+        const orderId = await place({ ...low, price: '0.99' })
+        const { fillSize, avgPrice } = await heard(orderId, 'filled')
+        await until(
+          async () => (await held()) >= before + Number(contracts),
+          'it is not among the positions',
+        )
+        return `${fillSize} contracts at ${avgPrice}`
+      },
+      { carries: true },
+    )
+
+    await step('The contracts are sold again', async () => {
+      const orderId = await place({ ...low, side: 'sell' })
+      const { avgPrice } = await heard(orderId, 'filled')
+      await until(async () => (await held()) === before, 'they are still there')
+      await inHistory(orderId)
+      return `at ${avgPrice}, and among the past orders`
+    })
   }
 
   // Contracts

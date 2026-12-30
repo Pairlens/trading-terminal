@@ -22,7 +22,7 @@ import {
 import { futuresMarketsCacheKey } from '../ccxt-futures-connector/listings'
 import type { KeptMarkets, Market } from '@pairlens/fast-exchange-connectors'
 
-/** What a connector is for. An exchange with both has two of them. */
+/** What a list is of. Outcomes are too many for one, and are looked up. */
 export type Kind = 'spot' | 'perp'
 
 export type MarketsStorage = {
@@ -37,12 +37,13 @@ const placeOf = (exchange: string, kind: Kind): string =>
 
 /**
  * `BTC-USDT` for coins, and `BTC-USDT-USDT` for a perpetual: with what it is
- * settled in, or it would be a spot pair.
+ * settled in, or it would be a spot pair. An outcome has one name and no quote.
  */
-export const pairOf = ({ kind, base, quote, settle }: Market): string =>
-  (kind === 'spot' ? [base, quote] : [base, quote, settle ?? quote])
-    .join('-')
-    .toUpperCase()
+export function pairOf({ kind, base, quote, settle }: Market): string {
+  if (kind === 'outcome') return base.toUpperCase()
+  const parts = kind === 'spot' ? [base, quote] : [base, quote, settle ?? quote]
+  return parts.join('-').toUpperCase()
+}
 
 const row = (market: Market) => {
   const [base, quote, settle] = pairOf(market).split('-')

@@ -26,6 +26,7 @@ import { cryptocomConnector } from '../exchange-connector/cryptocom'
 import { gateConnector } from '../exchange-connector/gate'
 import { htxConnector } from '../exchange-connector/htx'
 import { hyperliquidConnector } from '../exchange-connector/hyperliquid'
+import { kalshiConnector } from '../exchange-connector/kalshi'
 import {
   krakenConnector,
   krakenFuturesConnector,
@@ -37,7 +38,6 @@ import {
 import { mexcConnector } from '../exchange-connector/mexc'
 import { okxConnector, okxFuturesConnector } from '../exchange-connector/okx'
 import { upbitConnector } from '../exchange-connector/upbit'
-import { kalshiPredictionVenue } from '../prediction-connector/venues/kalshi'
 import { polymarketPredictionVenue } from '../prediction-connector/venues/polymarket'
 import { hasLiveAccounts, venueAccess } from '../venue-access'
 import { whyNot } from '../venue-countries'
@@ -69,7 +69,7 @@ const VENUES: Record<string, Checked> = {
   'kucoin-futures': kucoinFuturesConnector,
   'okx-futures': okxFuturesConnector,
   hyperliquid: hyperliquidConnector,
-  kalshi: kalshiPredictionVenue,
+  kalshi: kalshiConnector,
   polymarket: polymarketPredictionVenue,
 }
 

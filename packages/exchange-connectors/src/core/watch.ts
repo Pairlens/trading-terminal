@@ -12,7 +12,13 @@ import { isExchangeError, mayPass } from '../errors'
 import { SPAN_MS } from '../format'
 import { BookKeeper } from './book'
 import { CandleBuffer, sortCandlesAscending } from './candle-buffer'
-import type { BookNews, ExchangeFile, Stream, Topic } from '../format'
+import type {
+  BookNews,
+  BookStream,
+  ExchangeFile,
+  Stream,
+  Topic,
+} from '../format'
 import type {
   Book,
   Candle,
@@ -515,7 +521,7 @@ export function tickerSource(deps: Deps, market: Market): Source<Ticker> {
   return {
     now: () => fullTicker(deps.file, said, market),
     start(out) {
-      const stream = deps.file.watchTicker(market)
+      const stream = deps.file.watchTicker?.(market) ?? { topics: [] }
       let live = false
       const tell = (now: Partial<Ticker>): void => {
         said = now
@@ -590,7 +596,7 @@ export function hearPrices(
       const line: Listener['line'] = (state) => {
         if (state.is === 'waiting') over(() => reject(state.error))
       }
-      for (const topic of deps.file.watchTicker(market).topics) {
+      for (const topic of deps.file.watchTicker?.(market).topics ?? []) {
         leave.push(
           deps.pool(topic).listen({ ...topic, anew: true }, { hear, line }),
         )
@@ -642,28 +648,39 @@ export function readTrades(
     .sort((a, b) => a.ts - b.ts)
 }
 
+/** The last trades, and which of those that come in are new. */
+export function keepTrades(market: Market) {
+  const known = new Set<string>()
+  let recent: Array<Trade> = []
+  return {
+    now: () => (recent.length > 0 ? recent : null),
+    add(news: Array<Trade>): Array<Trade> {
+      const trades = readTrades(
+        news.filter((trade) => !known.has(trade.id)),
+        market,
+      )
+      for (const { id } of trades) known.add(id)
+      while (known.size > KEPT_TRADE_IDS) {
+        known.delete(known.values().next().value as string)
+      }
+      recent = [...recent, ...trades].slice(-KEPT_TRADES)
+      return trades
+    },
+  }
+}
+
 export function tradeSource(
   deps: Deps,
   market: Market,
   stream: Stream<Array<Trade>>,
 ): Source<Array<Trade>> {
-  const known = new Set<string>()
-  let recent: Array<Trade> = []
+  const kept = keepTrades(market)
   return {
-    now: () => (recent.length > 0 ? recent : null),
+    now: kept.now,
     start(out) {
       const add = (news: Array<Trade>): void => {
-        const trades = readTrades(
-          news.filter((trade) => !known.has(trade.id)),
-          market,
-        )
-        if (trades.length === 0) return
-        for (const { id } of trades) known.add(id)
-        while (known.size > KEPT_TRADE_IDS) {
-          known.delete(known.values().next().value as string)
-        }
-        recent = [...recent, ...trades].slice(-KEPT_TRADES)
-        out.say(trades)
+        const trades = kept.add(news)
+        if (trades.length > 0) out.say(trades)
       }
       let live = false
       const unseed = seed(deps, stream, (trades) => {
@@ -710,7 +727,7 @@ export function bookSource(
   market: Market,
   levels: number,
 ): Source<Book> {
-  const stream = deps.file.watchBook(market)
+  const stream: BookStream = deps.file.watchBook?.(market) ?? { topics: [] }
   const keeper = new BookKeeper(stream)
   /** The last one told, which stays on screen while a hole is mended. */
   let shown: Book | null = null

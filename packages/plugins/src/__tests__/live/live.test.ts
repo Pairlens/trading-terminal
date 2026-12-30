@@ -23,7 +23,7 @@ import type { ConnectorResults } from './harness'
 const LIVE = process.env.PAIRLENS_LIVE_CONNECTORS === '1'
 
 // Generous ceiling: REST + three stream checks, each with its own timeout.
-const PER_CONNECTOR_TIMEOUT = 150_000
+const PER_CONNECTOR_TIMEOUT = 180_000
 
 describe.skipIf(!LIVE)('live connector conformance', () => {
   const rows: Array<ConnectorResults> = []

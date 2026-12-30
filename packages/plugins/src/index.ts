@@ -142,15 +142,12 @@ export {
   createAlpacaMarketConnectorPlugin,
   ALPACA_ADAPTER_INFO,
 } from './alpaca-market-connector/index.ts'
-// Prediction venues ride a parallel runtime (packages/plugins/src/
-// prediction-connector): ccxt's PredictionExchange is outcome-addressed and
-// its market rows carry no symbol at all, which the spot bridge's markets
-// pipeline, parser and order builder are all written against.
 export {
   kalshiMarketConnectorManifest,
   createKalshiMarketConnectorPlugin,
   KALSHI_ADAPTER_INFO,
-} from './prediction-connector/venues/kalshi.ts'
+} from './exchange-connector/kalshi.ts'
+// The last one on ccxt, on a runtime of its own (prediction-connector).
 export {
   polymarketMarketConnectorManifest,
   createPolymarketMarketConnectorPlugin,

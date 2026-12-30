@@ -227,7 +227,7 @@ export const CREDENTIAL_SCHEMAS: Record<
     label: 'Kalshi',
     fields: [
       { key: 'apiKey', label: 'API Key ID', required: true },
-      { key: 'apiSecret', label: 'RSA Private Key (PEM)', required: true },
+      { key: 'apiSecret', label: 'Private Key (PEM)', required: true },
     ],
     modes: ['paper', 'live'],
   },

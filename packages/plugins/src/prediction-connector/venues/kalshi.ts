@@ -3,6 +3,11 @@
 /**
  * Kalshi, the CFTC-regulated event exchange, backed by ccxt's prediction class.
  *
+ * **Nothing loads this any more.** Kalshi runs on our own library
+ * (`exchange-connector/kalshi.ts`), and this file goes together with ccxt. It is
+ * no way back either: ccxt 4.5.99 reads from an address that Kalshi switches off
+ * on 14 January 2027, and has switched off on its practice site already.
+ *
  * Four venue facts shape everything in this file:
  *
  * - **`pro: false`.** The class has no `watch*` methods at all, so every
