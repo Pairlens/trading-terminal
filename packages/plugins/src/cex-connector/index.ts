@@ -294,6 +294,8 @@ export type CexConnectorSpec<TCredentials extends CexCredentials> = {
      * range queries may ignore it (they simply can't page further back).
      */
     endTs?: number,
+    /** Nothing older than this moment is of any use, however few there are. */
+    startTs?: number,
   ) => Promise<unknown>
   /** Candle count for market-data:history when the caller passes no limit (default 300). */
   defaultHistoryLimit?: number
@@ -426,8 +428,16 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
         typeof p['limit'] === 'number'
           ? p['limit']
           : (spec.defaultHistoryLimit ?? 300)
-      const endTs = typeof p['endTs'] === 'number' ? p['endTs'] : undefined
-      return spec.fetchCandles(pair, timeframe, limit, context.country, endTs)
+      const moment = (name: string) =>
+        typeof p[name] === 'number' ? p[name] : undefined
+      return spec.fetchCandles(
+        pair,
+        timeframe,
+        limit,
+        context.country,
+        moment('endTs'),
+        moment('startTs'),
+      )
     }
 
     if (capability === 'market-data:ticker-snapshot') {

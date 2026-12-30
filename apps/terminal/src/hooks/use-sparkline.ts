@@ -6,6 +6,7 @@ import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 
 import { useMarketData } from '@/lib/market-data-provider'
+import { askSince, closesUntilNow } from '@/lib/predictions/history'
 
 /**
  * The closes behind a discovery row's mini price chart.
@@ -17,7 +18,18 @@ const TIMEFRAME = '1h'
 const LIMIT = 24
 
 /** The window a caller can ask for instead of the default day. */
-export type SparklineWindow = { timeframe: string; limit: number }
+export type SparklineWindow = {
+  timeframe: string
+  limit: number
+  /**
+   * For the answers of a question, and how long each candle is. Such a line
+   * begins that long ago and goes on through the days nobody traded. It does
+   * not queue either: our exchange library knows how much its venue takes, and
+   * makes one request of many lines where that is possible. Four at a time,
+   * the lines of Kalshi's board took twenty seconds.
+   */
+  answerEveryMs?: number
+}
 
 export type SparklineOptions = {
   /**
@@ -40,7 +52,14 @@ export type SparklineOptions = {
  * column of its own, so the line beside it earns its space by showing the arc
  * the day cannot.
  */
-export const MONTH_WINDOW: SparklineWindow = { timeframe: '1d', limit: 30 }
+export const MONTH_WINDOW: SparklineWindow = {
+  timeframe: '1d',
+  limit: 30,
+  answerEveryMs: 86_400_000,
+}
+
+/** The last month of a question that is over, whenever that was. */
+export const LAST_MONTH_WINDOW: SparklineWindow = { timeframe: '1d', limit: 30 }
 
 /** The default: a day of hourly closes. Hoisted so its identity is stable. */
 const DAY_WINDOW: SparklineWindow = { timeframe: TIMEFRAME, limit: LIMIT }
@@ -105,6 +124,7 @@ function sparklineQuery(
   historyWindow: SparklineWindow,
   options?: SparklineOptions,
 ) {
+  const { timeframe, limit, answerEveryMs } = historyWindow
   return queryOptions({
     // The window is part of the key: two panes asking the same pair for
     // different spans are two answers, and sharing one entry would give
@@ -113,8 +133,9 @@ function sparklineQuery(
       'sparkline',
       market,
       pair,
-      historyWindow.timeframe,
-      historyWindow.limit,
+      timeframe,
+      limit,
+      answerEveryMs ? 'until now' : 'as many',
       // Two callers asking the same pair under different resolution rules can
       // get two different answers — one a line, one nothing — so they are two
       // cache entries rather than whichever landed first.
@@ -122,6 +143,18 @@ function sparklineQuery(
       options?.poolAddress ?? null,
     ],
     queryFn: async ({ signal }): Promise<Array<number>> => {
+      if (answerEveryMs) {
+        const span = { limit, intervalMs: answerEveryMs }
+        const { limit: most, startTs } = askSince(span)
+        const candles = await probeVenueHistory(
+          market!,
+          pair!,
+          timeframe,
+          most,
+          { startTs },
+        )
+        return candles ? closesUntilNow(candles, span) : NO_VALUES
+      }
       await acquireSlot()
       try {
         // The row may have scrolled away while this was queued.
@@ -132,18 +165,10 @@ function sparklineQuery(
         // venue does not list means a CORS-blocked round trip per row before
         // arriving at the same "no chart". `allowWildcardProvider` widens WHO
         // may answer for the market; it never adds a second attempt.
-        const request = probeVenueHistory(
-          market!,
-          pair!,
-          historyWindow.timeframe,
-          historyWindow.limit,
-          {
-            allowWildcardProvider: options?.allowWildcardProvider ?? false,
-            ...(options?.poolAddress
-              ? { poolAddress: options.poolAddress }
-              : {}),
-          },
-        )
+        const request = probeVenueHistory(market!, pair!, timeframe, limit, {
+          allowWildcardProvider: options?.allowWildcardProvider ?? false,
+          ...(options?.poolAddress ? { poolAddress: options.poolAddress } : {}),
+        })
         if (!request) return NO_VALUES
         const candles = await request
         return candles

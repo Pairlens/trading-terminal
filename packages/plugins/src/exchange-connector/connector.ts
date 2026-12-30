@@ -268,11 +268,13 @@ export function createConnectorPlugin(
       limit,
       country,
       endTs,
+      startTs,
     ): Promise<Array<Candle>> =>
       from(country, () =>
         exchange.candles(named(pair), every(timeframe), {
           limit,
           ...(endTs !== undefined ? { before: endTs } : {}),
+          ...(startTs !== undefined ? { after: startTs } : {}),
         }),
       ),
     ...accounts,
