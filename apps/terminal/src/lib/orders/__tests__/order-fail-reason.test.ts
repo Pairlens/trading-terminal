@@ -17,11 +17,18 @@ import { installBrowserGlobals } from '@/lib/security/vault/__tests__/test-globa
 installBrowserGlobals()
 
 const { orderFailReason } = await import('@/lib/orders/guarded-order')
+const { VenueClosedError } = await import('@/lib/venues/closed-here')
 const { VaultSealedError } = await import('@/lib/security/vault/vault-errors')
 
 describe('orderFailReason', () => {
   test('a sealed vault gets its own bucket, not `auth`', () => {
     expect(orderFailReason(new VaultSealedError())).toBe('vault-sealed')
+  })
+
+  test('a venue that is closed where they live is not a failure of theirs', () => {
+    expect(orderFailReason(new VenueClosedError('Its key is blocked'))).toBe(
+      'venue-closed',
+    )
   })
 
   test('the typed check wins over the message text', () => {

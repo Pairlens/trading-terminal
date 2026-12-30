@@ -57,6 +57,7 @@ import { PredictionOutcomeStrip } from './prediction-outcome-strip'
 import { TradeOrderbookStrip } from './trade-orderbook-strip'
 import { TradePayoutCard } from './trade-payout-card'
 import { TradeRiskRow, TradeRiskStop } from './trade-risk-row'
+import { ClosedNotice, ClosedStop } from './closed-venue'
 import { TradeSlideConfirm } from './trade-slide-confirm'
 import { PredictionRules } from './prediction-rules'
 import {
@@ -78,6 +79,7 @@ import type { WalletChain } from '@pairlens/market-engine/adapter'
 import { toast } from '@/lib/messages'
 import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
+import { useClosedHere, useClosedToOrder } from '@/hooks/use-closed-here'
 import { useTradeElsewhere } from '@/hooks/use-trade-elsewhere'
 import { track } from '@/lib/analytics-events'
 import { haptic } from '@/lib/haptics'
@@ -423,11 +425,12 @@ export default memo(function MobileTradePanel() {
   // Mirrors the desktop ticket's gate exactly: no key for the venue, no wallet
   // for the chain, or a connector that only streams prices. A SEALED vault is
   // excluded on purpose — the store is empty because it could not be read.
+  const canTrade = marketInfo?.capabilities.includes('trade') ?? false
   const needsConnect =
     marketInfo != null &&
     !(usesWallet ? walletsSealed : credentialsSealed) &&
     (usesWallet ? walletsLoaded : credentialsLoaded) &&
-    (!marketInfo.capabilities.includes('trade') ||
+    (!canTrade ||
       (usesWallet ? chainWallets.length === 0 : marketCreds.length === 0))
 
   // Published for the chart's limit line: the draggable level only renders on
@@ -753,6 +756,19 @@ export default memo(function MobileTradePanel() {
   const [riskBlocks, setRiskBlocks] = useState(false)
 
   const isLiveOrder = usesWallet || selectedCred?.mode === 'live'
+  // On paper, because an account to practise with is one worth connecting.
+  const closedVenue = useClosedHere(focusedVenue, 'paper')
+  const closed = useClosedToOrder(
+    needsConnect
+      ? null
+      : {
+          market: focusedVenue,
+          pair: focusedPair,
+          side,
+          mode: isLiveOrder ? 'live' : 'paper',
+          reduceOnly: isPerp && reduceOnly,
+        },
+  )
   // A stake that buys less than one whole contract is not an order the venue
   // can take, however valid the dollar figure in the field looks. Named rather
   // than inlined into the gate below: `trade-risk-gate.test.ts` reads that
@@ -767,6 +783,7 @@ export default memo(function MobileTradePanel() {
     sizeNumber > 0 &&
     predictionSizeOk &&
     !needsLimit &&
+    !closed &&
     (orderType === 'market' ||
       (isPrediction ? predictionLimitPrice !== null : typedPrice > 0)) &&
     !riskBlocks
@@ -1539,6 +1556,8 @@ export default memo(function MobileTradePanel() {
       </p>
       <VaultUnlockDialog onOpenChange={setUnlockOpen} open={unlockOpen} />
     </>
+  ) : closed && !submitting ? (
+    <ClosedStop closed={closed} />
   ) : riskBlocks && !submitting ? (
     <TradeRiskStop
       {...riskInput}
@@ -1607,7 +1626,13 @@ export default memo(function MobileTradePanel() {
         {isDex || pricesLocked ? null : (
           <TradeOrderbookStrip onOpen={openOrderbook} />
         )}
-        {needsConnect ? (
+        {needsConnect && closedVenue && canTrade ? (
+          <ClosedNotice
+            closed={closedVenue}
+            market={focusedVenue}
+            pairKey={focusedPair}
+          />
+        ) : needsConnect ? (
           <ConnectNotice
             chain={walletChain}
             market={focusedVenue}
@@ -1615,7 +1640,7 @@ export default memo(function MobileTradePanel() {
             pairKey={focusedPair}
             prediction={isPrediction}
             pricesLocked={pricesLocked}
-            readOnly={!marketInfo?.capabilities.includes('trade')}
+            readOnly={!canTrade}
             venueLabel={venueLabel}
           />
         ) : (

@@ -59,6 +59,7 @@ Errors go to stderr as JSON, with exit code 1:
 | `error`          | It could not be answered. No order was sent                                     |
 | `setup-required` | Run `pairlens setup` first                                                      |
 | `live-off`       | Live orders are not allowed on this machine                                     |
+| `closed-here`    | The exchange may not be used in your country. Nothing was sent                  |
 | `over-limit`     | The order is above a limit you set. Nothing was sent                            |
 | `rejected`       | The exchange, or the check in front of it, said no                              |
 | `unknown`        | An order went out and no answer came back. Look at `orders` before you retry it |
@@ -78,7 +79,9 @@ Futures pairs have three parts, `BTC-USDT-USDT`: the coin, the money it is
 priced in, and the money it settles in.
 
 `--country` matters for the same reason it matters in the terminal: several
-exchanges have a different address per region, and some refuse certain countries.
+exchanges have a different address per region, and some are
+[closed in certain countries](/docs/connect-an-exchange#closed-where-you-live). There
+`order` still sells and closes, and refuses to buy or open.
 The account commands use the country you declared in `setup`, and refuse a
 `--country` that names a different one.
 

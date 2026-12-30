@@ -182,6 +182,26 @@ describe('trade geo refusal', () => {
     expect(isGeoRestrictedError(thrown)).toBe(true)
   })
 
+  it('polymarket/US: a sale and a cancel are not refused for the country', async () => {
+    const plugin = polymarket()
+    await plugin.initialize?.({
+      walletId: 'w1',
+      address: '0xabc',
+      country: 'US',
+      mode: 'live',
+    })
+    for (const asked of [
+      { side: 'sell', type: 'limit', size: '10', price: '0.5' },
+      { action: 'cancel', orderId: '1' },
+      { action: 'list' },
+    ]) {
+      const answer = await plugin
+        .execute(params('polymarket', 'US', 'trading:orders', asked))
+        .catch((error: unknown) => error)
+      expect(isGeoRestrictedError(answer)).toBe(false)
+    }
+  })
+
   it('polymarket/US: a MISSING credential reads as missing, not as geo', async () => {
     // tradeGeoCheck runs AFTER slot resolution precisely so this stays true:
     // adding a key is the fix here, and a geo error would send the user to a

@@ -152,8 +152,10 @@ function VenueLadderPaneInner({
   // The two numbers that matter wear their colour: the best place to sell and
   // the best place to buy. A ladder where every bid is green and every ask red
   // says nothing with either.
-  const topBid = Math.max(...rows.map((row) => row.bid ?? -Infinity))
-  const topAsk = Math.min(...rows.map((row) => row.ask ?? Infinity))
+  // Only among the venues that rank: a price nobody can have is not the best.
+  const ranked = rows.filter((row) => row.ranked)
+  const topBid = Math.max(...ranked.map((row) => row.bid ?? -Infinity))
+  const topAsk = Math.min(...ranked.map((row) => row.ask ?? Infinity))
 
   if (rows.length === 0) {
     return (
@@ -261,6 +263,7 @@ const VenueLadderRow = memo(function VenueLadderRow({
   const bidTick = usePriceTick(row.bid)
   const askTick = usePriceTick(row.ask)
   const unreachable = row.status === 'desktop-only'
+  const closed = row.status === 'closed'
   // A venue that does not list the pair is not a routing choice: charting it
   // would answer the click with an empty chart, which is worse than a row
   // that does not move.
@@ -285,7 +288,9 @@ const VenueLadderRow = memo(function VenueLadderRow({
             : unlisted
               ? t('venueLadder.notListed')
               : [
-                  t('venueLadder.switchTo', { venue: label }),
+                  closed
+                    ? t('venueClosed.title', { venue: label })
+                    : t('venueLadder.switchTo', { venue: label }),
                   row.spreadBps === null
                     ? null
                     : `${row.spreadBps.toFixed(1)} ${t('venueLadder.columns.bps')}`,
@@ -309,16 +314,26 @@ const VenueLadderRow = memo(function VenueLadderRow({
             alt=""
             className={cn(
               'size-4 shrink-0 rounded-[4px]',
-              unreachable && 'opacity-40 grayscale',
+              (unreachable || closed) && 'opacity-40 grayscale',
             )}
           />
         )}
-        <span className="truncate font-sans text-[13px] font-medium text-foreground">
+        <span
+          className={cn(
+            'truncate font-sans text-[13px] font-medium',
+            !closed && 'text-foreground',
+          )}
+        >
           {label}
         </span>
         {isCharted && (
           <span className="min-w-0 shrink-[9] truncate font-sans text-[13px]">
             {t('venueLadder.yours')}
+          </span>
+        )}
+        {closed && (
+          <span className="hidden min-w-0 shrink-[9] truncate font-sans text-xs @min-[28rem]/pane:inline">
+            {t('venueClosed.badge')}
           </span>
         )}
       </span>

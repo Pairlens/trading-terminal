@@ -1728,7 +1728,8 @@
     "key": {
       "fields": ["API Key", "API Secret", "Passphrase"],
       "paper": true
-    }
+    },
+    "look": "AF CA CU HK IN IR JP KP MY NP SY UZ"
   },
   "binance-market-connector": {
     "name": "Binance Market Connector",
@@ -1761,7 +1762,8 @@
     "key": {
       "fields": ["API Key", "API Secret"],
       "paper": true
-    }
+    },
+    "look": "AT BE BG CA CU CY CZ DE DK EE ES FI FR GR HR HU IE IR IS IT KP LI LT LU LV MT NL NO PL PT RO SE SI SK"
   },
   "bybit-market-connector": {
     "name": "ByBit Market Connector",
@@ -1794,7 +1796,8 @@
       "fields": ["API Key", "API Secret"],
       "paper": true
     },
-    "refused": ["US"]
+    "refused": "US",
+    "look": "CA CN CU HK IR KP SD SG SY UZ"
   },
   "bitvavo-market-connector": {
     "name": "Bitvavo Market Connector",
@@ -1826,7 +1829,8 @@
       "fields": ["API Key", "API Secret"],
       "paper": false
     },
-    "refused": ["US"]
+    "refused": "US",
+    "look": "AD AE AF AG AL AM AO AR AU AZ BA BB BD BF BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY DJ DM DO DZ EC EG ER ET FJ FM GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT ID IL IN IQ IR JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LY MA MC MD ME MG MH MK ML MM MN MO MR MU MV MW MX MY MZ NA NE NG NI NP NR NZ OM PA PE PG PH PK PS PW PY QA RS RU RW SA SB SC SD SG SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG UY UZ VA VC VE VN VU WS YE ZA ZM ZW"
   },
   "mexc-market-connector": {
     "name": "MEXC Market Connector",
@@ -1858,7 +1862,8 @@
       "fields": ["API Key", "API Secret"],
       "paper": false
     },
-    "refused": ["CA", "CN", "GB", "HK", "SG", "US"]
+    "refused": "CA CN GB HK SG US",
+    "look": "AT BE BG BY CU CY CZ DE DK EE ES FI FR GR HR HU IE IR IS IT JP KP KZ LI LT LU LV MT MY NL NO PL PT RO RU SD SE SI SK"
   },
   "kucoin-market-connector": {
     "name": "KuCoin Market Connector",
@@ -1891,7 +1896,8 @@
       "fields": ["API Key", "API Secret", "Passphrase"],
       "paper": true
     },
-    "refused": ["US"]
+    "refused": "US",
+    "look": "AT BE BG BY CN CY CZ DE DK EE ES FI FR GR HK HR HU IE IS IT KZ LI LT LU LV MT MY NL NO PL PT RO RU SE SG SI SK UZ"
   },
   "gate-market-connector": {
     "name": "Gate.io Market Connector",
@@ -1924,7 +1930,8 @@
     "key": {
       "fields": ["API Key", "API Secret"],
       "paper": true
-    }
+    },
+    "look": "AE AR AT BE BG BY CA CN CU CY CZ DE DK EE ES FI FR GB GR HK HR HU ID IE IN IR IS IT JP KH KP KR LI LT LU LV MM MT MY NL NO PH PK PL PT RO RU SD SE SG SI SK TH US UZ VE VN"
   },
   "coinbase-market-connector": {
     "name": "Coinbase Market Connector",
@@ -1990,7 +1997,8 @@
     "key": {
       "fields": ["API Key", "API Secret", "Passphrase"],
       "paper": true
-    }
+    },
+    "look": "AE AF AT BE BG BY CA CD CF CU CY CZ DE DK EE ES FI FR GR GW HK HR HT HU IE IQ IR IS IT JP KP KZ LB LI LT LU LV LY MT MY NL NO PL PT RO RU SD SE SG SI SK SO SS TH US YE"
   },
   "kraken-market-connector": {
     "name": "Kraken Market Connector",
@@ -2011,7 +2019,8 @@
     "key": {
       "fields": ["API Key", "API Secret"],
       "paper": true
-    }
+    },
+    "look": "AF BY CD CU IQ IR JP KP LY RU SD SS SY"
   },
   "htx-market-connector": {
     "name": "HTX Market Connector",
@@ -2043,7 +2052,8 @@
     "key": {
       "fields": ["API Key", "API Secret"],
       "paper": false
-    }
+    },
+    "look": "AT BE BG CN CU CY CZ DE DK EE ES FI FR GB GR HK HR HU IE IR IS IT KP LI LT LU LV MM MT NL NO PL PT RO RU SD SE SG SI SK SY US VE"
   },
   "cryptocom-market-connector": {
     "name": "Crypto.com Market Connector",
@@ -2064,7 +2074,8 @@
     "key": {
       "fields": ["API Key", "API Secret"],
       "paper": true
-    }
+    },
+    "look": "AF BD BI BO CD CF CN CU EC ER GN GW HK IQ IR KG KP LB LY ML MM MT NA NP PW RU SD SO SS SY VE YE ZW"
   },
   "bitfinex-market-connector": {
     "name": "Bitfinex Market Connector",
@@ -2096,7 +2107,8 @@
     "key": {
       "fields": ["API Key", "API Secret"],
       "paper": false
-    }
+    },
+    "look": "AT BE BG CA CU CY CZ DE DK EE ES FI FR GB GR HR HU IE IR IS IT JP KP LI LT LU LV MT NL NO PL PT RO SE SI SK SY US"
   },
   "upbit-market-connector": {
     "name": "Upbit Market Connector",
@@ -2128,7 +2140,8 @@
     "key": {
       "fields": ["API Key", "API Secret"],
       "paper": false
-    }
+    },
+    "look": "AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IS IT LI LT LU LV MT NL NO PL PT RO SE SI SK"
   },
   "alpaca-market-connector": {
     "name": "Alpaca Market Connector",
@@ -2184,7 +2197,8 @@
     "key": {
       "fields": ["API Key ID", "RSA Private Key (PEM)"],
       "paper": true
-    }
+    },
+    "look": "AE AF AO AU BE BF BG BO BR BY CA CD CF CH CI CM CN CU CY CZ DZ ES ET FR GB GR HT HU IE IN IQ IR IT KE KP LA LB LV LY MC ML MM MZ NA NE NI NZ PL PT RO RU SD SG SO SS SY TH TW UA VE YE ZW"
   },
   "polymarket-market-connector": {
     "name": "Polymarket Market Connector",
@@ -2204,7 +2218,7 @@
     ],
     "timeframes": ["1m", "5m", "1h", "1d"],
     "stops": false,
-    "look": ["US"]
+    "look": "AR AU BE BI BR BY CD CF CH CO CU CY CZ DE ES ET FR GB GR HU ID IE IN IQ IR IT JP KP KR LB LT LV LY MM NI NL NZ PL PT RO RU SD SG SI SK SO SS SY TH TR TW UA US VE YE ZW"
   },
   "binance-futures-market-connector": {
     "name": "Binance Futures Market Connector",
@@ -2241,7 +2255,8 @@
       "paper": true,
       "of": "binance"
     },
-    "refused": ["US"]
+    "refused": "US",
+    "look": "AT AU BE BG CA CU CY CZ DE DK EE ES FI FR GR HK HR HU IE IR IS IT KP LI LT LU LV MT NL NO PL PT RO SE SI SK"
   },
   "bybit-futures-market-connector": {
     "name": "ByBit Futures Market Connector",
@@ -2277,39 +2292,8 @@
       "paper": true,
       "of": "bybit"
     },
-    "refused": ["US"],
-    "look": [
-      "AT",
-      "BE",
-      "BG",
-      "CY",
-      "CZ",
-      "DE",
-      "DK",
-      "EE",
-      "ES",
-      "FI",
-      "FR",
-      "GR",
-      "HR",
-      "HU",
-      "IE",
-      "IS",
-      "IT",
-      "LI",
-      "LT",
-      "LU",
-      "LV",
-      "MT",
-      "NL",
-      "NO",
-      "PL",
-      "PT",
-      "RO",
-      "SE",
-      "SI",
-      "SK"
-    ]
+    "refused": "US",
+    "look": "AT BE BG CA CN CU CY CZ DE DK EE ES FI FR GR HK HR HU IE IR IS IT KP LI LT LU LV MT NL NO PL PT RO SD SE SG SI SK SY UZ"
   },
   "okx-futures-market-connector": {
     "name": "OKX Futures Market Connector",
@@ -2345,7 +2329,8 @@
       "fields": ["API Key", "API Secret", "Passphrase"],
       "paper": true,
       "of": "okx"
-    }
+    },
+    "look": "AF BR CA CU GB HK IN IR JP KP KR MY NP SY UZ"
   },
   "kucoin-futures-market-connector": {
     "name": "KuCoin Futures Market Connector",
@@ -2370,7 +2355,8 @@
       "paper": true,
       "of": "kucoin"
     },
-    "refused": ["US"]
+    "refused": "US",
+    "look": "AT BE BG BY CN CY CZ DE DK EE ES FI FR GR HK HR HU IE IS IT KZ LI LT LU LV MT MY NL NO PL PT RO RU SE SG SI SK UZ"
   },
   "kraken-futures-market-connector": {
     "name": "Kraken Futures Market Connector",
@@ -2394,7 +2380,8 @@
       "fields": ["API Key", "API Secret"],
       "paper": true,
       "of": "kraken"
-    }
+    },
+    "look": "AE AF BY CA CD CU IQ IR JP KP LY RU SD SS SY"
   },
   "hyperliquid-market-connector": {
     "name": "Hyperliquid Market Connector",
@@ -2429,7 +2416,7 @@
       "fields": ["Wallet address", "Private key of an API wallet"],
       "paper": true
     },
-    "look": ["US"]
+    "look": "US"
   },
   "coinglass-liquidations": {
     "name": "Coinglass Liquidations",

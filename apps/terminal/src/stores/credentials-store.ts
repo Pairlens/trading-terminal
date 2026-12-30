@@ -7,6 +7,7 @@ import { deleteCredential, getCredential, saveCredential } from '@/lib/keychain'
 import { isVaultSealed } from '@/lib/security/vault/vault-errors'
 import { assertCanAddCredential } from '@/lib/security/vault/vault-policy'
 import { assertTradingReady } from '@/lib/trading-readiness'
+import { assertMayConnect } from '@/lib/venues/closed-here'
 
 export type ExchangeCredential = {
   id: string
@@ -452,6 +453,8 @@ export const useCredentialsStore = create<CredentialsState>((set, get) => ({
     // profile that is not Trading-ready never holds one at all. Paper and
     // data-only keys included: one rule for every stored credential.
     assertTradingReady()
+    // Not at a venue that may not be used where they live.
+    assertMayConnect(cred.market, cred.mode)
     await assertCanAddCredential()
     await assertListRead(get)
     const id = generateId()

@@ -380,9 +380,7 @@
     "wallRegional_other": "{{venues}} dùng địa chỉ khu vực.",
     "wallUsual": "Mỗi kết nối dùng địa chỉ thông thường của mình.",
     "wallYourCall": "Bạn có mở được tài khoản hay không là do từng sàn quyết định.",
-    "wallLook": "Trên {{venues}} bạn chỉ có thể xem, không thể giao dịch.",
-    "refused": "Không khả dụng",
-    "lookOnly": "Chỉ xem, không giao dịch",
+    "wallLook": "Với các sàn màu xám, bạn chỉ có thể xem, không thể giao dịch.",
     "noPerps": "{{host}}, không có perp",
     "evmChains": "Các chain EVM"
   },
@@ -5944,6 +5942,34 @@
     "notSet": "Chưa đặt",
     "changeRegion": "Đổi khu vực",
     "switchTo": "Chuyển sang {{venue}}"
+  },
+  "venueClosed": {
+    "title": "{{venue}} đóng cửa ở nơi bạn sống",
+    "badge": "Đóng cửa ở nơi bạn sống",
+    "stays": "Những gì bạn có ở đó vẫn có thể bán, đóng hoặc hủy.",
+    "charts": "Biểu đồ và giá của sàn vẫn hoạt động trong Pairlens.",
+    "note": "Không thể kết nối tài khoản mới hay đặt lệnh mới ở đó. Những gì bạn đang có vẫn có thể bán, đóng hoặc hủy.",
+    "order": "{{venue}} đóng cửa ở nơi bạn sống. {{reason}} Chưa có gì được gửi đi. Bán, đóng và hủy vẫn hoạt động.",
+    "account": "{{venue}} đóng cửa ở nơi bạn sống. {{reason}}",
+    "reason": {
+      "sanctionsEu": "Liên minh châu Âu đã trừng phạt {{venue}}, nên không ai ở đó được giao dịch trên sàn này.",
+      "sanctionsUk": "Vương quốc Anh đã trừng phạt {{venue}}, nên không ai ở đó được giao dịch trên sàn này.",
+      "licence": "{{venue}} không có giấy phép theo MiCA, luật tiền mã hóa của EU, nên không được nhận giao dịch mới ở đó.",
+      "elsewhere": "Ở đó có {{name}}, một sàn riêng mà Pairlens chưa kết nối.",
+      "blocked": "Cơ quan chức năng ở đó đã chặn {{venue}}.",
+      "blockedBy": "Cơ quan chức năng ở đó ({{by}}) đã chặn {{venue}}.",
+      "terms": "Điều khoản của {{venue}} không áp dụng cho quốc gia của bạn.",
+      "noFutures": "Tài khoản từ quốc gia của bạn giao dịch được coin ở đó, không có hợp đồng tương lai. Giao dịch giả lập vẫn hoạt động."
+    },
+    "short": {
+      "sanctionsEu": "Bị EU trừng phạt",
+      "sanctionsUk": "Bị Anh trừng phạt",
+      "licence": "Không có giấy phép EU",
+      "elsewhere": "Ở đó là {{name}}",
+      "blocked": "Bị cơ quan chức năng chặn",
+      "terms": "Ngoài điều khoản của sàn",
+      "noFutures": "Không có hợp đồng tương lai"
+    }
   },
   "pairPicker": {
     "popular": "Phổ biến",

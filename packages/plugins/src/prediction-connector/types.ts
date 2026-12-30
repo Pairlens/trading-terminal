@@ -266,7 +266,7 @@ export type PredictionVenueConfig = {
   options?: Record<string, unknown>
   /** Throw `GeoRestrictedError` to refuse market data in a region. */
   geoCheck?: (country: string, capability: string) => void
-  /** Throw `GeoRestrictedError` to refuse ORDER placement for a slot. */
+  /** Throw `GeoRestrictedError` to refuse an order that buys, for a slot. */
   tradeGeoCheck?: (slot: PredictionSlot) => void
   /** Slot fields (plus a resolved wallet key) → ccxt's credential fields. */
   toCcxtCredentials: (

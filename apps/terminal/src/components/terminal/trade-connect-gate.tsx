@@ -3,7 +3,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import { ChevronDown, KeyRound, Plug, Plus, Shield, Wallet } from 'lucide-react'
+import {
+  ChevronDown,
+  KeyRound,
+  MapPin,
+  Plug,
+  Plus,
+  Shield,
+  Wallet,
+} from 'lucide-react'
 
 import {
   DropdownMenu,
@@ -13,6 +21,7 @@ import {
 } from '@pairlens/ui'
 
 import type { WalletChain } from '@pairlens/market-engine/adapter'
+import type { Closed } from '@pairlens/plugins/venue-countries'
 import type { NoticeTile } from '@/components/panes/pane-notice'
 import type { MarketOption } from '@/hooks/use-available-markets'
 import {
@@ -27,12 +36,15 @@ import {
   venueStatusLabel,
 } from '@/components/layout/venue-alternatives'
 import { KeySecurityDialog } from '@/components/security/key-security-dialog'
+import { useClosedHere, useClosedShown } from '@/hooks/use-closed-here'
 import { useSwitchVenue } from '@/hooks/use-switch-venue'
 import { useTradeElsewhere } from '@/hooks/use-trade-elsewhere'
 import { useVenueListings } from '@/hooks/use-venue-listings'
 import { track } from '@/lib/analytics-events'
+import { sayClosed } from '@/lib/venues/closed-here'
 import { hasCredentialForMarket } from '@/lib/venues/credential-alias'
 import { useCredentialsStore } from '@/stores/credentials-store'
+import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 import {
   chainBrand,
   chainPosterSrc,
@@ -93,6 +105,8 @@ export function TradeConnectGate({
   readOnly?: boolean
 }) {
   const { t } = useTranslation()
+  // On paper, because an account to practise with is one worth connecting.
+  const closed = useClosedHere(market, 'paper')
   // The panels beside the ticket leave the button to it.
   useHushed(`${readOnly ? 'readonly' : 'missing'}:${market}`, false)
 
@@ -109,6 +123,10 @@ export function TradeConnectGate({
         title={venueLabel}
       />
     )
+  }
+
+  if (closed) {
+    return <ClosedGate closed={closed} market={market} pairKey={pairKey} />
   }
 
   if (chain == null) {
@@ -202,6 +220,58 @@ function ExchangeGate({
       {all.length > (ready ? 1 : 0) ? (
         <OtherExchanges onTake={take} pairKey={pairKey} venues={all} />
       ) : null}
+    </PaneNotice>
+  )
+}
+
+/**
+ * A venue that may not be used where they live: no account to connect, so the
+ * way on is another exchange, or the country if that is wrong.
+ */
+function ClosedGate({
+  market,
+  pairKey,
+  closed,
+}: {
+  market: string
+  pairKey: string
+  closed: Closed
+}) {
+  const { t } = useTranslation()
+  const { all, ready } = useTradeElsewhere(market, pairKey)
+  const switchVenue = useSwitchVenue()
+  useClosedShown(market)
+
+  const take = (venue: string, status: 'listed' | 'unknown') => {
+    track('venue_alternative_taken', { status, venue })
+    switchVenue(venue)
+  }
+
+  return (
+    <PaneNotice
+      art={
+        <NoticeTiles
+          a={venueTile(market)}
+          b={{ fill: 'bg-raised text-foreground', icon: MapPin }}
+        />
+      }
+      body={sayClosed(t, closed)}
+      title={t('venueClosed.title', { venue: closed.venue })}
+    >
+      {ready ? (
+        <PaneNoticeButton onClick={() => take(ready.value, 'listed')}>
+          {t('terminal.wallet.tradeOn', { venue: ready.label })}
+        </PaneNoticeButton>
+      ) : null}
+      {all.length > (ready ? 1 : 0) ? (
+        <OtherExchanges onTake={take} pairKey={pairKey} venues={all} />
+      ) : null}
+      <PaneNoticeButton
+        onClick={() => useSettingsDialogStore.getState().open('region')}
+        quiet
+      >
+        {t('geoRestriction.changeRegion')}
+      </PaneNoticeButton>
     </PaneNotice>
   )
 }

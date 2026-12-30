@@ -238,6 +238,33 @@ test('a live futures order, and the one that closes it', async ({
   expect(okx.leverage).toHaveLength(1)
 })
 
+// OKX does no business in Japan. Whoever moves there keeps what they have, and
+// the way out of it.
+test('an exchange that is closed where they live only lets them out', async ({
+  page,
+  context,
+}) => {
+  const okx = await fakeOkx(context)
+  await page.goto('/spot/okx/BTC-USDT')
+  await connect(page, 'Paper')
+  await page.getByLabel('Amount', { exact: true }).fill('600')
+  await expect(page.getByRole('button', { name: /^Buy BTC/ })).toBeEnabled()
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Settings' }).click()
+  const settings = page.getByRole('dialog').last()
+  await settings.getByRole('button', { name: 'Country' }).click()
+  await settings.getByRole('radio', { name: 'Japan' }).click()
+  await expect(settings.getByText('Closed where you live')).toBeVisible()
+  await settings.getByRole('button', { name: 'Close' }).click()
+
+  await expect(page.getByText('OKX is closed where you live')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Buy BTC/ })).toBeHidden()
+  await page.getByRole('button', { name: 'Sell', exact: true }).click()
+  await confirm(page, /^Sell BTC/)
+  await expect.poll(() => okx.orders).toHaveLength(1)
+  expect(okx.orders[0]?.body).toMatchObject({ side: 'sell' })
+})
+
 // The first press only asks. After that a press is an order: what the ticket
 // says, on the side of the key.
 test('orders from the keyboard', async ({ page, context }) => {
@@ -342,6 +369,24 @@ test.describe('on a phone', () => {
         sz: '0.012',
       },
     })
+  })
+
+  test('an exchange that is closed where they live says so', async ({
+    page,
+    context,
+  }) => {
+    await fakeOkx(context)
+    await page.goto('/spot/okx/BTC-USDT')
+    await connect(page, 'Paper')
+    await page.evaluate(() => {
+      const [key, newValue] = ['pairlens:country', 'JP']
+      localStorage.setItem(key, newValue)
+      dispatchEvent(new StorageEvent('storage', { key, newValue }))
+    })
+    const stop = page.getByRole('alert')
+    await expect(stop).toContainText('OKX is closed where you live')
+    await stop.getByRole('button', { name: 'Change region' }).click()
+    await expect(page.getByRole('heading', { name: 'Country' })).toBeVisible()
   })
 
   test('a paper futures order', async ({ page, context }) => {

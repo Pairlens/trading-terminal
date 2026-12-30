@@ -13,6 +13,9 @@ import {
   SettingsPage,
   SettingsTitle,
 } from './settings-kit'
+import { ClosedList } from '@/components/trading-gate/closed-list'
+import { isOpen, wallTiles } from '@/components/trading-gate/venue-wall'
+import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import {
   COUNTRIES,
   POPULAR_COUNTRY_CODES,
@@ -68,6 +71,17 @@ export function RegionSection() {
       country && !usual.includes(country) ? [country, ...usual] : usual
     return codes.flatMap((code) => countries.find((c) => c.code === code) ?? [])
   }, [asked, countries, country])
+
+  const { markets } = useAvailableMarkets()
+  const closed = useMemo(
+    () =>
+      country
+        ? wallTiles(markets, country, t('tradingGate.evmChains')).filter(
+            (tile) => !isOpen(tile),
+          )
+        : [],
+    [markets, country, t],
+  )
 
   const mine = countries.find((c) => c.code === country)
   const notSet = t('settings.region.notSet')
@@ -128,6 +142,18 @@ export function RegionSection() {
           {t('settings.region.tradingNote')}
         </SettingsNote>
       )}
+
+      {closed.length > 0 ? (
+        <section className="mt-7">
+          <h3 className="font-display text-lg font-semibold tracking-[-0.03em]">
+            {t('venueClosed.badge')}
+          </h3>
+          <p className="mt-1 max-w-[740px] text-[13.5px] leading-[1.42] text-pretty text-quiet">
+            {t('venueClosed.note')}
+          </p>
+          <ClosedList tiles={closed} className="mt-3.5" />
+        </section>
+      ) : null}
     </SettingsPage>
   )
 }

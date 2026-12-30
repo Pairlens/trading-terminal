@@ -4,7 +4,9 @@
 import { venueAccess } from '@pairlens/plugins/venue-access'
 
 import type { VenueAccess } from '@pairlens/plugins/venue-access'
+import type { TFunction } from 'i18next'
 import type { MarketOption } from '@/hooks/use-available-markets'
+import { closedInShort } from '@/lib/venues/closed-here'
 
 export type WallTile = {
   id: string
@@ -23,6 +25,9 @@ const NOT_CEX: Record<string, string> = {
   jupiter: 'jupiter-dex-connector',
   opensea: 'opensea-nft-connector',
 }
+
+const isOpenTo = ({ kind }: VenueAccess): boolean =>
+  kind === 'open' || kind === 'regional'
 
 const spotOf = (id: string) => id.replace(/-futures$/, '')
 
@@ -52,12 +57,29 @@ export function wallTiles(
         : (NOT_CEX[value] ?? `${value}-market-connector`),
       access,
       noPerps:
-        access.kind !== 'refused' &&
+        isOpenTo(access) &&
         ids.has(perps) &&
-        !['open', 'regional'].includes(venueAccess(perps, country).kind),
+        !isOpenTo(venueAccess(perps, country)),
     })
   }
   return [...tiles.values()]
+}
+
+/** Somebody there can open an account and trade. */
+export const isOpen = ({ access }: WallTile): boolean => isOpenTo(access)
+
+/** The venues that are closed there, together by reason. */
+export function closedByReason(
+  tiles: ReadonlyArray<WallTile>,
+  t: TFunction,
+): Array<{ reason: string; venues: Array<string> }> {
+  const groups = new Map<string, Array<string>>()
+  for (const { access, label } of tiles) {
+    if (access.kind !== 'look' && access.kind !== 'refused') continue
+    const reason = closedInShort(t, access.not)
+    groups.set(reason, [...(groups.get(reason) ?? []), label])
+  }
+  return [...groups].map(([reason, venues]) => ({ reason, venues }))
 }
 
 /** English says "the United States"; other languages build their own way. */

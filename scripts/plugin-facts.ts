@@ -127,7 +127,8 @@ function factsOf(manifest: PluginManifest): Facts {
       ? COUNTRIES.filter(({ code }) => venueAccess(venue, code).kind === kind)
           .map(({ code }) => code)
           .sort()
-      : []
+          .join(' ')
+      : ''
   const refused = access('refused')
   const look = access('look')
   const model = Object.values(manifest.config ?? {}).find(({ label }) =>
@@ -161,8 +162,8 @@ function factsOf(manifest: PluginManifest): Facts {
         ...(alias && { of: alias }),
       },
     }),
-    ...(refused.length > 0 && { refused }),
-    ...(look.length > 0 && { look }),
+    ...(refused && { refused }),
+    ...(look && { look }),
     ...(model !== undefined && { model: String(model) }),
     ...(panels?.length && { panels: panels as Array<Panel> }),
     ...(manifest.contributes?.workspaces?.length && {

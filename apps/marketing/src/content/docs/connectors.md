@@ -132,8 +132,14 @@ Several venues serve different endpoints by region, and some are unavailable in
 some countries. Connectors read the user's country setting and route
 accordingly. OKX, for example, sends US and Australian users to `us.okx.com`
 and EU users to `eea.okx.com`. ByBit has a company of its own for Europe, at
-`api.bybit.eu`, for coins only. Where a venue is blocked in the user's region,
-the terminal says so explicitly rather than failing opaquely.
+`api.bybit.eu`, for coins only.
+
+No connector is ever left out for a country, because the next user may live in
+another one. Where a venue may not be used in the country somebody declared, the
+terminal takes no new account and sends no order that opens anything there, and says
+why. Prices, selling, closing and cancelling go on. The list with its reasons and
+sources is one file, `packages/plugins/src/venue-countries.ts`, and
+[this is what a user sees](/docs/connect-an-exchange#closed-where-you-live).
 
 ## Build your own
 

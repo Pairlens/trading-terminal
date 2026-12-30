@@ -38,9 +38,9 @@ export interface Facts {
     /** It uses the key of another venue. */
     of?: string
   }
-  /** Countries it does not open in, and where it only shows prices. */
-  refused?: ReadonlyArray<string>
-  look?: ReadonlyArray<string>
+  /** Codes of countries it does not open in, and where it only shows prices. */
+  refused?: string
+  look?: string
   /** The AI model it starts with. */
   model?: string
   panels?: ReadonlyArray<Panel>

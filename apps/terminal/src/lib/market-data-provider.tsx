@@ -22,6 +22,7 @@ import { setIndicatorHistorySource } from './indicators/request-data'
 import { setBotOrderSource } from './bots/bot-order-source'
 import { createLossMeter, inTime } from './risk/loss-meter'
 import { sharedLedger } from './risk/shared-ledger'
+import { assertMayOrder } from './venues/closed-here'
 import { readPortfolio } from './risk/read-portfolio'
 import type { ThrottleMode, ThrottleStream } from '@pairlens/market-engine'
 import type { BulkTickersResponse } from '@pairlens/shared/instrument-types'
@@ -1640,6 +1641,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       if (order.reduceOnly !== true && !isTradingReady()) {
         await ensureTradingReady('order', i18n.t('tradingGate.required'))
       }
+      // The country may have been given a moment ago. Said before a password
+      // is asked for.
+      assertMayOrder(order)
       // A sealed vault also resolves `requireUnlockForTrade` to false, but
       // "your order was cancelled" is the wrong explanation for it — let the
       // guarded path below throw the sealed error, which says what to do.

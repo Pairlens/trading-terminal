@@ -55,7 +55,9 @@ Not every venue offers one. On-chain wallets and Polymarket are live only,
 because the contracts being signed against are the real ones. Bitfinex, Bitvavo,
 HTX, MEXC and Upbit have no practice environment either. Asking for a paper
 credential there is refused with a message rather than quietly sent to
-production.
+production. An exchange that is
+[closed where you live](/docs/connect-an-exchange#closed-where-you-live) takes no
+practice account from you either.
 
 ### Exchanges that only look orders over
 

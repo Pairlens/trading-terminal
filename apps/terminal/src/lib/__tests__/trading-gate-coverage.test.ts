@@ -59,6 +59,17 @@ describe('the trading gate covers every write path', () => {
     }
   })
 
+  test('a venue that is closed where they live is asked about everywhere', () => {
+    for (const [path, says] of [
+      ['stores/credentials-store.ts', 'assertMayConnect('],
+      ['lib/orders/guarded-order.ts', 'assertMayOrder('],
+      ['lib/market-data-provider.tsx', 'assertMayOrder('],
+      ['lib/plugin-host-provider.tsx', 'assertMayOrder('],
+    ]) {
+      expect(read(path), path).toContain(says)
+    }
+  })
+
   test('LP increases, bridges and plugin calls are gated too', () => {
     expect(read('hooks/use-lp-write.ts')).toContain(
       "requestTradingSetup('order')",

@@ -380,9 +380,7 @@
     "wallRegional_other": "{{venues}}は地域専用のアドレスを使います。",
     "wallUsual": "それぞれ通常のアドレスを使います。",
     "wallYourCall": "口座を開設できるかどうかは、各取引所の判断になります。",
-    "wallLook": "{{venues}}は閲覧できますが、取引はできません。",
-    "refused": "利用できません",
-    "lookOnly": "閲覧のみ、取引不可",
+    "wallLook": "グレーのものは閲覧できますが、取引はできません。",
     "noPerps": "{{host}}、無期限先物なし",
     "evmChains": "EVMチェーン"
   },
@@ -5944,6 +5942,34 @@
     "notSet": "未設定",
     "changeRegion": "地域を変更",
     "switchTo": "{{venue}}に切り替え"
+  },
+  "venueClosed": {
+    "title": "{{venue}}はお住まいの国では利用できません",
+    "badge": "お住まいの国では利用不可",
+    "stays": "すでにお持ちのものは、引き続き売却、決済、取消ができます。",
+    "charts": "チャートと価格はPairlensで引き続き表示されます。",
+    "note": "新しい口座の接続と新規注文はできません。すでにお持ちのものは、引き続き売却、決済、取消ができます。",
+    "order": "{{venue}}はお住まいの国では利用できません。{{reason}}注文は送信されていません。売却、決済、取消は引き続きできます。",
+    "account": "{{venue}}はお住まいの国では利用できません。{{reason}}",
+    "reason": {
+      "sanctionsEu": "欧州連合が{{venue}}を制裁対象にしているため、域内からの取引は禁止されています。",
+      "sanctionsUk": "英国が{{venue}}を制裁対象にしているため、国内からの取引は禁止されています。",
+      "licence": "{{venue}}はEUの暗号資産規則MiCAの認可を受けていないため、新しい取引を受け付けられません。",
+      "elsewhere": "そこでは{{name}}という別の取引所になり、Pairlensはまだ接続していません。",
+      "blocked": "現地の当局が{{venue}}を遮断しています。",
+      "blockedBy": "現地の当局（{{by}}）が{{venue}}を遮断しています。",
+      "terms": "{{venue}}の利用規約で、お住まいの国は対象外です。",
+      "noFutures": "お住まいの国の口座で取引できるのは現物のみで、先物は取引できません。ペーパートレードは引き続き使えます。"
+    },
+    "short": {
+      "sanctionsEu": "EUの制裁対象",
+      "sanctionsUk": "英国の制裁対象",
+      "licence": "EUの認可なし",
+      "elsewhere": "現地では{{name}}",
+      "blocked": "当局が遮断",
+      "terms": "規約で対象外",
+      "noFutures": "先物は対象外"
+    }
   },
   "pairPicker": {
     "popular": "人気",

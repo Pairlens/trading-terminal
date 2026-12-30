@@ -10,7 +10,9 @@ import { cn } from '@pairlens/ui'
 import { AccountLogo, venueName } from './account-look'
 import type { Account } from '@/lib/accounts/account-values'
 import type { ExchangeCredential } from '@/stores/credentials-store'
+import { useClosedHere } from '@/hooks/use-closed-here'
 import { maskedKey } from '@/lib/accounts/account-values'
+import { sayClosed } from '@/lib/venues/closed-here'
 import {
   CREDENTIAL_SCHEMAS,
   getExpiryStatus,
@@ -142,6 +144,30 @@ export function TakenOver({
         venue,
         other: venueName('exchange', by),
       })}
+    </p>
+  )
+}
+
+/**
+ * For an account that was there before the venue closed, or before somebody
+ * moved. It stays, because what is in it has to be able to come out.
+ */
+export function AccountClosed({
+  credential,
+  className,
+}: {
+  credential: ExchangeCredential
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const closed = useClosedHere(credential.market, credential.mode)
+  if (!closed) return null
+  return (
+    <p className={cn('border-t border-(--pane-rule) leading-[1.4]', className)}>
+      <b className="mb-1 block font-semibold">
+        {t('venueClosed.title', { venue: closed.venue })}
+      </b>
+      {sayClosed(t, closed)} {t('venueClosed.stays')}
     </p>
   )
 }

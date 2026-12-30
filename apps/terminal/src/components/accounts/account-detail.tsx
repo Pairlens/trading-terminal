@@ -11,6 +11,7 @@ import { Button } from '@pairlens/ui/components/ui/button'
 
 import { AccountLogo, venueName } from './account-look'
 import {
+  AccountClosed,
   CopyAddress,
   KeyDays,
   TakenOver,
@@ -132,6 +133,9 @@ export function AccountDetail({
       </dl>
 
       {credential && <KeyDays credential={credential} venue={venue} />}
+      {credential && (
+        <AccountClosed credential={credential} className="py-3 text-[13px]" />
+      )}
       {takenOver ? (
         <TakenOver
           venue={venue}

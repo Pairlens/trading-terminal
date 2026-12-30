@@ -17,6 +17,8 @@ export type Refusal =
   | 'setup-required'
   /** Live orders have not been switched on for this machine. */
   | 'live-off'
+  /** This exchange may not be used from the declared country. Nothing was sent. */
+  | 'closed-here'
   /** A live order above a limit set in `setup`. Nothing was sent. */
   | 'over-limit'
   /** The exchange, or the check in front of it, said no. */

@@ -160,6 +160,7 @@ import { useEquitySessionPhase } from '@/hooks/use-equity-session'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { useCancelWaiting } from '@/hooks/use-cancel-waiting'
 import { useKeybindingLabels } from '@/hooks/use-keybindings'
+import { useClosedToOrder } from '@/hooks/use-closed-here'
 import { useOrderTicket } from '@/hooks/use-order-keys'
 import {
   AMOUNT_COMMANDS,
@@ -168,6 +169,7 @@ import {
 } from '@/lib/orders/order-keys'
 import { followSent } from '@/lib/orders/waiting-orders'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
+import { sayClosed } from '@/lib/venues/closed-here'
 import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 import {
   CREDENTIAL_SCHEMAS,
@@ -889,11 +891,34 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   const wrong = exitsGo ? wrongExits(exits, side, referencePrice) : null
   const exitsWait = exitsGo === 'market-only' || exitsGo === 'never'
 
+  // Whether something that can sign is picked. Without it the ticket has no
+  // mode to wear, and cream would read as "this is paper" about an order
+  // nobody can place.
+  const hasAccount = Boolean(usesWallet ? selectedWallet : selectedCred)
+
+  // Live funds (DEX swaps are always on-chain; CEX honors the credential mode)
+  // get a longer hold + an explicit "funds commit" note.
+  const accountMode = usesWallet ? 'live' : (selectedCred?.mode ?? 'paper')
+  const isLiveOrder = accountMode === 'live'
+
+  const closed = useClosedToOrder(
+    hasAccount
+      ? {
+          market,
+          pair: pairKey,
+          side,
+          mode: accountMode,
+          reduceOnly: isPerp && reduceOnly,
+        }
+      : null,
+  )
+
   const canSubmit =
     (usesWallet ? selectedWallet : selectedCred) &&
     mdStatus === 'connected' &&
     !submitting &&
     Number(size) > 0 &&
+    !closed &&
     !exitsWait &&
     !wrong?.target &&
     !wrong?.stop &&
@@ -909,16 +934,6 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         selectedWorkflowId !== null &&
         !workflowOpensNothing &&
         workflowCompatIssues.length === 0))
-
-  // Something that can sign is picked. Without it the ticket has no mode to
-  // wear, and cream would read as "this is paper" about an order nobody can
-  // place.
-  const hasAccount = Boolean(usesWallet ? selectedWallet : selectedCred)
-
-  // Live funds (DEX swaps are always on-chain; CEX honors the credential mode)
-  // get a longer hold + an explicit "funds commit" note.
-  const accountMode = usesWallet ? 'live' : (selectedCred?.mode ?? 'paper')
-  const isLiveOrder = accountMode === 'live'
 
   // Press & hold by default, single click if the user asked for one. The
   // button applies the gesture; the note under it has to say which one is on,
@@ -2484,6 +2499,17 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
 
         {receipt ? (
           <OrderReceipt receipt={receipt} onNew={handleNewOrder} />
+        ) : closed && !submitting ? (
+          <Slip
+            title={t('venueClosed.title', { venue: closed.venue })}
+            body={`${sayClosed(t, closed)} ${t('venueClosed.stays')}`}
+          >
+            <SlipButton
+              onClick={() => useSettingsDialogStore.getState().open('region')}
+            >
+              {t('geoRestriction.changeRegion')}
+            </SlipButton>
+          </Slip>
         ) : stoppedByLimit && !submitting ? (
           <StoppedSlip
             title={t('terminal.trade.stoppedTitle')}

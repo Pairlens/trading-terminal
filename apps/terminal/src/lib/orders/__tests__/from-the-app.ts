@@ -13,6 +13,7 @@ import {
   clearRegistry,
   registerStepTypes,
 } from '@pairlens/workflow-engine/step-registry'
+import { openCountryFor } from '@pairlens/plugins/test-utils/open-country'
 import { READ_NOT_SENT } from '@pairlens/plugins/test-utils/order-wire'
 import type { OrderResult } from '@pairlens/market-engine/types'
 import type { PluginManager } from '@pairlens/plugin-system'
@@ -79,10 +80,11 @@ export type Place = (order: TerminalOrder) => Promise<OrderResult>
 
 /**
  * The app's own order path. An order that got as far as the network comes back
- * as placed, so a plan carries on to its next one.
+ * as placed, so a plan carries on to its next one. Whoever sends it lives where
+ * that venue takes orders: `closed-here.test.ts` is about the others.
  */
 export function placeWith(manager: PluginManager): Place {
-  return createGuardedOrder(
+  const place = createGuardedOrder(
     {
       execute: async (capability, params, scope) => {
         const result = (await manager.execute(
@@ -98,6 +100,10 @@ export function placeWith(manager: PluginManager): Place {
     () => new Map(),
     () => Promise.resolve(),
   )
+  return (order) => {
+    localStorage.setItem(COUNTRY_KEY, openCountryFor(order.market))
+    return place(order)
+  }
 }
 
 /**

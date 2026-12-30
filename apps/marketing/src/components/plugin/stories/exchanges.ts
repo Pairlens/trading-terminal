@@ -71,6 +71,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
         answer:
           'Yes. If your country is the United States, prices and orders go to Binance.US, and you connect a key you made there. Binance Futures is not open to US customers.',
       },
+      {
+        question: 'Can I use Binance in Europe?',
+        answer:
+          'To look, yes: every chart and order book is there. Binance has no licence under the EU law for crypto and stopped taking new orders from the European Economic Area on 1 July 2026. With a country there set, Pairlens lets you sell what you still have and opens nothing new.',
+      },
     ],
     near: [
       'binance-futures-market-connector',
@@ -194,7 +199,7 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
       {
         question: 'Can I use KuCoin in Europe?',
         answer:
-          'Yes, with an account at KuCoin EU. Make the key at kucoin.eu, because Pairlens sends your orders there. It has fewer pairs than the big one, and no futures.',
+          'To look, yes. The European Union put KuCoin on its sanctions list in December 2026, so with a country there set Pairlens takes no new account and no order that buys. What you already have can still be sold.',
       },
       {
         question: 'Can I use KuCoin in the United States?',
@@ -231,6 +236,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
         answer:
           'The one you made up when you created the key on Bitget. It is not your login password.',
       },
+      {
+        question: 'Where can I trade on Bitget?',
+        answer:
+          'In most countries. Not in the European Economic Area, where Bitget EU is an exchange of its own, and not in the United States, Canada, Japan or Singapore. There Pairlens shows you the charts and says why it takes no orders.',
+      },
     ],
     near: [
       'alpaca-market-connector',
@@ -264,7 +274,7 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
       {
         question: 'Does it work with Gate EU or Gate US?',
         answer:
-          'No. Those are exchanges of their own, with other pairs and other keys. This plugin connects to the one at gate.com.',
+          'No. Those are exchanges of their own, for Europe and for the United States, with other pairs and other keys. This plugin connects to the one at gate.com. If you live where one of the other two is, it shows you the charts and takes no orders.',
       },
     ],
     near: [
@@ -317,7 +327,7 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
       {
         question: 'Which countries can use MEXC in Pairlens?',
         answer:
-          'Everywhere but the United States, the United Kingdom, Canada, mainland China, Hong Kong and Singapore. Pairlens does not open MEXC there.',
+          'Those where MEXC does business. That leaves out the United States, the United Kingdom, Canada, Japan and Singapore, and the European Economic Area, where it has no licence. Pairlens tells you when yours is one of them.',
       },
       {
         question: 'Can I set a stop-loss on MEXC?',
@@ -352,6 +362,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
         answer:
           'Not on HTX, it has no practice mode for spot. Practise on OKX, Binance or Bybit with pretend money, and come back when you are ready.',
       },
+      {
+        question: 'Where can I trade on HTX?',
+        answer:
+          'Not in the European Union or the United Kingdom, which have both sanctioned it, and not in the United States, which its own terms leave out. The charts open there all the same, and Pairlens says why it takes no orders.',
+      },
     ],
     near: [
       'okx-market-connector',
@@ -380,6 +395,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
         answer:
           'Bitfinex does not answer requests that come from another web page. The desktop app talks to it directly, so it works there.',
       },
+      {
+        question: 'Where can I trade on Bitfinex?',
+        answer:
+          'Not in the United States, Canada, the United Kingdom or Japan, by its own terms, and not in the European Economic Area, where it has no licence. There Pairlens shows you the charts and takes no orders.',
+      },
     ],
     near: [
       'kraken-market-connector',
@@ -406,7 +426,7 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
       {
         question: 'Who can use Bitvavo?',
         answer:
-          'It is made for Europe. Pairlens does not open it in the United States, and Bitvavo itself decides about every other country when you open an account.',
+          'People in most of the European Economic Area. Everywhere else Pairlens shows you its charts and takes no orders, except in the United States, where it does not open at all.',
       },
     ],
     near: [
@@ -430,6 +450,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
         question: 'Can I trade Korean won pairs?',
         answer:
           'No. Those are on the Korean Upbit, which only serves residents of Korea. This plugin works with Upbit Singapore, Upbit Indonesia and Upbit Thailand.',
+      },
+      {
+        question: 'Can I trade on Upbit from Europe?',
+        answer:
+          'No. Upbit has no licence under the EU law for crypto. With a country there set you can look at its charts, and Pairlens says why it takes no orders.',
       },
       {
         question: 'Can I set a stop-loss on Upbit?',

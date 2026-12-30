@@ -28,7 +28,7 @@ beforeEach(() => {
   config = join(dir, 'cli.json')
   writeCliSetup(
     {
-      country: 'ES',
+      country: 'CL',
       legal: { version: LEGAL_VERSION, at: new Date().toISOString() },
       live: { maxOrderUsd: 100, maxDayUsd: 150 },
     },

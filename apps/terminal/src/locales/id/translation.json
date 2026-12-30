@@ -380,9 +380,7 @@
     "wallRegional_other": "{{venues}} memakai alamat regionalnya.",
     "wallUsual": "Masing-masing memakai alamat biasanya.",
     "wallYourCall": "Bisa tidaknya Anda membuka akun ditentukan oleh tiap bursa.",
-    "wallLook": "Di {{venues}} Anda bisa melihat, tetapi tidak bisa trading.",
-    "refused": "Tidak tersedia",
-    "lookOnly": "Hanya melihat, tanpa trading",
+    "wallLook": "Di yang abu-abu Anda bisa melihat, tetapi tidak bisa trading.",
     "noPerps": "{{host}}, tanpa perp",
     "evmChains": "Blockchain EVM"
   },
@@ -5944,6 +5942,34 @@
     "notSet": "Tidak diatur",
     "changeRegion": "Ubah wilayah",
     "switchTo": "Beralih ke {{venue}}"
+  },
+  "venueClosed": {
+    "title": "{{venue}} ditutup di tempat Anda tinggal",
+    "badge": "Ditutup di tempat Anda tinggal",
+    "stays": "Yang Anda miliki di sana masih bisa dijual, ditutup, atau dibatalkan.",
+    "charts": "Chart dan harganya tetap berfungsi di Pairlens.",
+    "note": "Tidak ada akun baru dan order baru di sana. Yang sudah Anda miliki masih bisa dijual, ditutup, atau dibatalkan.",
+    "order": "{{venue}} ditutup di tempat Anda tinggal. {{reason}} Tidak ada yang dikirim. Menjual, menutup, dan membatalkan masih bisa.",
+    "account": "{{venue}} ditutup di tempat Anda tinggal. {{reason}}",
+    "reason": {
+      "sanctionsEu": "Uni Eropa menjatuhkan sanksi pada {{venue}}, jadi tidak ada yang boleh trading di sana dari wilayahnya.",
+      "sanctionsUk": "Inggris Raya menjatuhkan sanksi pada {{venue}}, jadi tidak ada yang boleh trading di sana dari wilayahnya.",
+      "licence": "{{venue}} tidak punya izin MiCA, undang-undang kripto Uni Eropa, jadi tidak boleh menerima bisnis baru di sana.",
+      "elsewhere": "Di sana yang ada adalah {{name}}, bursa tersendiri yang belum terhubung dengan Pairlens.",
+      "blocked": "Otoritas di sana telah memblokir {{venue}}.",
+      "blockedBy": "Otoritas di sana ({{by}}) telah memblokir {{venue}}.",
+      "terms": "Ketentuan {{venue}} sendiri tidak mencakup negara Anda.",
+      "noFutures": "Akun dari negara Anda bisa trading koin di sana, bukan futures. Paper trading masih berfungsi."
+    },
+    "short": {
+      "sanctionsEu": "Kena sanksi Uni Eropa",
+      "sanctionsUk": "Kena sanksi Inggris Raya",
+      "licence": "Tanpa izin Uni Eropa",
+      "elsewhere": "Di sana namanya {{name}}",
+      "blocked": "Diblokir otoritas",
+      "terms": "Di luar ketentuannya",
+      "noFutures": "Tidak ada futures di sana"
+    }
   },
   "pairPicker": {
     "popular": "Populer",

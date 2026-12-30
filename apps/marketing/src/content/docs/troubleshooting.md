@@ -18,15 +18,18 @@ not configured, or a socket went quiet. This page is ordered by symptom.
 wrong country sends requests to a host that will not answer for you. OKX sends
 US and Australian traffic to `us.okx.com` and EU traffic to `eea.okx.com`. ByBit
 sends the European Economic Area to `api.bybit.eu`, which only knows keys made at
-bybit.eu, and KuCoin does the same with `api.kucoin.eu`. And several venues refuse some regions entirely. Set it under
-[Settings → Country](/docs/settings#country).
+bybit.eu. Set it under [Settings → Country](/docs/settings#country).
 
-**Some venues refuse some regions outright.** When one does, you get a typed
-refusal and a dialog that names the region and offers venues that will serve
-you, rather than a timeout with no explanation. ByBit and KuCoin refuse the
-US. Bitvavo is EU only. Polymarket and Hyperliquid serve market data everywhere, but an order from a
-US country setting is refused. Others vary. This is the venue's rule, not ours, and no setting
-works around it.
+**"Closed where you live".** Some venues may not be used in some countries, because
+of the law there, a licence they do not have, or their own terms. In place of the
+ticket or the key form you then read which of these it is. Charts keep working, and
+you can still sell, close and cancel what you have there. **Settings → Country**
+lists every venue that is closed to you.
+[What decides it](/docs/connect-an-exchange#closed-where-you-live).
+
+**A few send no prices to some countries either.** ByBit and KuCoin do not in the US,
+and Bitvavo serves Europe only. Their charts say so and offer venues that will
+serve you.
 
 **Six venues need the desktop app.** KuCoin, MEXC, Bitfinex, Kalshi, KuCoin
 Futures and Kraken Futures refuse connections coming from a web
@@ -270,17 +273,20 @@ Work down this list.
    workflow, a plugin) cannot open that sheet, so it fails with "Confirm your
    country and the acknowledgments before trading." until you finish it once.
    Clearing your country in [settings](/docs/settings#country) brings it back
-2. **Risk guardrails.** Check the Risk panel. If it reads Limit hit, Buys
+2. **The exchange is closed where you live.** The ticket names the reason, and an
+   order from a bot or a workflow fails with the same sentence. Selling and closing
+   still work. [What decides it](/docs/connect-an-exchange#closed-where-you-live)
+3. **Risk guardrails.** Check the Risk panel. If it reads Limit hit, Buys
    Locked, or Orders Locked, the cap you configured is doing its job. See
    [risk guardrails](/docs/risk-guardrails)
-3. **Press and hold.** The default submit gesture is a hold, and live orders
+4. **Press and hold.** The default submit gesture is a hold, and live orders
    hold longer than paper. Switch it to a single click in
    [settings](/docs/settings#risk-management)
-4. **The lock.** If you enabled lock-before-order, an order prompts for your
+5. **The lock.** If you enabled lock-before-order, an order prompts for your
    password first
-5. **API key permissions.** A read-only key streams data happily and rejects
+6. **API key permissions.** A read-only key streams data happily and rejects
    every order. Check the key's trade permission on the venue
-6. **The venue rejected it.** Minimum notional, tick size, and lot size are
+7. **The venue rejected it.** Minimum notional, tick size, and lot size are
    venue rules. The rejection message comes straight from the venue
 
 ## Paper trading behaves oddly

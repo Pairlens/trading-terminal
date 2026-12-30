@@ -14,6 +14,7 @@ import { getCountrySetting } from '@/lib/region-settings'
 import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
 import { useMarketData } from '@/lib/market-data-provider'
 import { normalizePairKey } from '@/lib/pairs'
+import { closedHere } from '@/lib/venues/closed-here'
 import { topOfBookState, wantsFallbackBook } from '@/lib/venue-top-of-book'
 
 /**
@@ -61,9 +62,10 @@ import { topOfBookState, wantsFallbackBook } from '@/lib/venue-top-of-book'
  *    pairs genuinely go minutes between prints, so this is worded as silence
  *    rather than absence.
  *
- * And one reason a price that is there does not count: `stray`, a last print
- * nowhere near the rest of the market's (`strayMarkets`). It is shown, and
- * nothing is ranked or measured against it.
+ * And two reasons a price that is there does not count. `stray`: a last print
+ * nowhere near the rest of the market's (`strayMarkets`). `closed`: a venue
+ * that may not be used where they live, so its price is not one they can have.
+ * Both are shown, and nothing is ranked or measured against them.
  */
 
 /** How often the accumulated ticks are published to React. */
@@ -90,6 +92,7 @@ export type VenueQuoteStatus =
   | 'live'
   | 'stale'
   | 'stray'
+  | 'closed'
   | 'unlisted'
   | 'no-data'
   | 'refused'
@@ -434,6 +437,11 @@ export function useVenueQuotes({
       const strays = strayMarkets(found)
       const next = found.map((quote): VenueQuote => {
         if (strays.has(quote.market)) quote.status = 'stray'
+        else if (
+          (quote.status === 'live' || quote.status === 'stale') &&
+          closedHere(quote.market, { country })
+        )
+          quote.status = 'closed'
         const before = byMarket.get(quote.market)
         if (before && sameQuote(before, quote)) return before
         changed = true

@@ -105,6 +105,8 @@ export type TradeFailReason =
   /** The profile was not Trading-ready (no declared country, or the
    * acknowledgments not accepted at the current version). */
   | 'setup-required'
+  /** The venue may not be used in the country the profile declared. */
+  | 'venue-closed'
   | 'unknown'
 
 /** Shared shape of the trade-funnel events. Deliberately excludes the pair
@@ -231,7 +233,9 @@ export interface AnalyticsEvents {
     field_size: number
   }
   watchlist_changed: { action: 'added' | 'removed' }
-  /** A venue was blocked in the user's region — demand we can't serve. */
+  /** A venue was blocked in the user's region — demand we can't serve. Sent by
+   * the window over a chart without prices, and by the notices that stand
+   * where a ticket or a key form would be. */
   geo_restriction_shown: { venue: string }
   command_palette_opened: Record<string, never>
 

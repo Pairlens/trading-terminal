@@ -47,6 +47,7 @@ import { listenForPull } from './stage/sheet-pull'
 import { StageRoot } from './stage/stage-root'
 import { groundTab, isLayer, sheetTab, useStage } from './stage/use-stage'
 import { useOrderDraftStore } from './lib/order-draft-store'
+import { useSettingsLinks } from './use-settings-links'
 import type { ComponentType, LazyExoticComponent, ReactNode } from 'react'
 import type { MobileOverlay, MobileTab } from './mobile-focus-context'
 import type { StageMoves } from './stage/stage-moves'
@@ -394,6 +395,7 @@ export function MobileSurface() {
     () => pushOverlay({ kind: 'settings' }),
     [pushOverlay],
   )
+  useSettingsLinks()
 
   // Pull the sheet down to get back to the chart. Beside the ticket the price
   // grows with it, because that is where it is going.

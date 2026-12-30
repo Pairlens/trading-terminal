@@ -39,7 +39,7 @@ export const FUTURES: Record<string, FuturesStory> = {
       {
         question: 'Can I use Binance Futures in the United States?',
         answer:
-          'No. Binance does not offer futures there, so Pairlens does not open it.',
+          'No. Binance does not offer futures there, so Pairlens does not open it. In the European Economic Area Binance has no licence, so you can look at its futures and not trade them.',
       },
     ],
     near: [
@@ -99,7 +99,7 @@ export const FUTURES: Record<string, FuturesStory> = {
       {
         question: 'Can I trade OKX Futures where I live?',
         answer:
-          'Prices load everywhere. A European account trades the contracts settled in dollars, which OKX calls X-Perps, and not the ones in USDT. Whether you may trade perpetuals at all depends on which OKX your account belongs to, and OKX decides that when the order arrives.',
+          'Prices load everywhere. A European account trades the contracts settled in dollars, which OKX calls X-Perps, and not the ones in USDT. The United Kingdom, Brazil and South Korea get no futures from OKX, so there you can look and practise. Everywhere else OKX decides when the order arrives.',
       },
     ],
     near: [
@@ -134,7 +134,7 @@ export const FUTURES: Record<string, FuturesStory> = {
       {
         question: 'Can I use KuCoin Futures in the United States?',
         answer:
-          'No. KuCoin does not serve the United States, so Pairlens does not open it there. KuCoin EU, the one for Europe, has no futures.',
+          'No. KuCoin does not serve the United States, so Pairlens does not open it there. In the European Union it is sanctioned, so there you can look and not trade.',
       },
     ],
     near: [

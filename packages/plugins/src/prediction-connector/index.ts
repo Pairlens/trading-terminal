@@ -24,7 +24,8 @@
  *   resolves to no slot rather than falling back to the first one — an order
  *   could otherwise hit the wrong account or the wrong mode.
  * - **`tradeGeoCheck` runs AFTER slot resolution**, so a missing credential
- *   still reads as 'No credentials configured' rather than as a geo error.
+ *   still reads as 'No credentials configured' rather than as a geo error. Only
+ *   an order that buys asks it: selling, listing and cancelling always work.
  *
  * ccxt is reached only through `venue.loadExchangeClass()`, which must be a
  * literal `import('ccxt/prediction/<id>.js')`: the barrel would pull
@@ -39,6 +40,7 @@ import { olderThan } from '@pairlens/market-engine/candle-paging'
 import { timeframeToMs } from '@pairlens/shared'
 import { readOrder } from '@pairlens/market-engine/order-request'
 import { contractUnits } from '../lib/order-units'
+import { opensSomething } from '../venue-countries'
 import { PredictionExchangeHost } from './exchange-host'
 import { OutcomeKeyMap, sanitizeOutcomeKey } from './outcome-keys'
 import { OutcomeResolver } from './outcomes'
@@ -331,8 +333,6 @@ export function createPredictionConnectorPlugin(
         }
       }
 
-      venue.tradeGeoCheck?.(slot)
-
       const action = String(p['action'] ?? 'place')
 
       if (action === 'list') {
@@ -347,6 +347,11 @@ export function createPredictionConnectorPlugin(
         const orderId = String(p['orderId'] ?? '')
         const pair = String(p['pair'] ?? slot.currentPair)
         return trading.cancelOrder(orderId, pair, slot)
+      }
+
+      const side = String(p['side'])
+      if (opensSomething({ pair: String(p['pair']), side })) {
+        venue.tradeGeoCheck?.(slot)
       }
 
       const read = readOrder(p, {

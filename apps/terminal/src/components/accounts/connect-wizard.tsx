@@ -13,6 +13,7 @@ import {
   Info,
   KeyRound,
   Lock,
+  MapPin,
   Monitor,
   MonitorDown,
   UserPlus,
@@ -24,6 +25,7 @@ import { Button } from '@pairlens/ui/components/ui/button'
 import { Input } from '@pairlens/ui/components/ui/input'
 import { Label } from '@pairlens/ui/components/ui/label'
 
+import { venueAccess } from '@pairlens/plugins/venue-access'
 import { AccountLogo, KIND_FILL, PAPER_FILL, venueName } from './account-look'
 import {
   CHOICE,
@@ -35,21 +37,31 @@ import {
 import { CreateAccountHint } from './create-account-links'
 import { EntitySelect } from './entity-select'
 import { KeyKeep, useKeySave } from './key-keep'
+
 import type { ReactNode, RefObject } from 'react'
 import type { ConnectFlow } from '@/hooks/use-connect-wizard-state'
 import { FIELD, SecretInput } from '@/components/chrome/secret-input'
 import { useAffiliateLinks } from '@/hooks/use-affiliate-links'
+import { useClosedHere, useClosedShown } from '@/hooks/use-closed-here'
 import { track } from '@/lib/analytics-events'
-import { getRegionLabel, getRegionSetting } from '@/lib/region-settings'
+import { countryName } from '@/lib/countries'
+import {
+  getRegionLabel,
+  getRegionSetting,
+  useCountrySetting,
+} from '@/lib/region-settings'
+import { closedInShort, sayClosed } from '@/lib/venues/closed-here'
 import { CREDENTIAL_SCHEMAS } from '@/stores/credentials-store'
 import { useDesktopCtaStore } from '@/stores/desktop-cta-store'
+import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 
 /**
  * `account` asks whether there is an account at the venue at all, and "not
  * yet" goes to its sign-up page. Skipped when there is no page to go to.
- * `desktop` is where a venue ends that a browser cannot reach.
+ * `desktop` is where a venue ends that a browser cannot reach, and `closed`
+ * where one does that may not be used where the person lives.
  */
-type Step = 'venue' | 'desktop' | 'account' | 'mode' | 'keys'
+type Step = 'venue' | 'desktop' | 'closed' | 'account' | 'mode' | 'keys'
 
 export function ConnectWizard({
   flow,
@@ -68,6 +80,7 @@ export function ConnectWizard({
     formKind,
     wizardMarkets,
     desktopOnlyMarkets,
+    closedMarkets,
     wizardInitialMarket,
     resolvedMarket,
     schema,
@@ -87,7 +100,8 @@ export function ConnectWizard({
   // A venue whose key is never asked for here, so it stays out of the flow.
   const [walled, setWalled] = useState<string | null>(null)
   const isBroker = formKind === 'broker'
-  const market = step === 'desktop' ? walled : resolvedMarket
+  const market =
+    step === 'desktop' || step === 'closed' ? walled : resolvedMarket
   const label = market ? venueName('exchange', market) : ''
   const signupUrl = market ? getSignupUrl(market) : null
   const modes = schema?.modes ?? ['paper', 'live']
@@ -113,6 +127,11 @@ export function ConnectWizard({
     ],
   )
 
+  const showClosed = useCallback((next: string) => {
+    setWalled(next)
+    setStep('closed')
+  }, [])
+
   const startOver = useCallback(() => {
     setFormFields({})
     setWalletName('')
@@ -124,12 +143,14 @@ export function ConnectWizard({
   // Fresh each time it opens, or straight past the venues when the caller
   // knows which one. Read through a ref so this runs on `open` alone: run
   // again when the sign-up links arrive, it would wipe a half-filled form.
-  const openOn = useRef({ market: wizardInitialMarket, selectVenue })
-  openOn.current = { market: wizardInitialMarket, selectVenue }
+  const pick = (next: string) =>
+    closedMarkets.includes(next) ? showClosed(next) : selectVenue(next)
+  const openOn = useRef({ market: wizardInitialMarket, pick })
+  openOn.current = { market: wizardInitialMarket, pick }
   useEffect(() => {
     if (!open) return
-    const { market: known, selectVenue: select } = openOn.current
-    if (known && CREDENTIAL_SCHEMAS[known]) select(known)
+    const { market: known, pick: go } = openOn.current
+    if (known && CREDENTIAL_SCHEMAS[known]) go(known)
     else startOver()
   }, [open, startOver])
 
@@ -242,7 +263,8 @@ export function ConnectWizard({
           <Venues
             markets={wizardMarkets}
             desktopOnly={desktopOnlyMarkets}
-            onPick={selectVenue}
+            closed={closedMarkets}
+            onPick={pick}
             onWall={(next) => {
               setWalled(next)
               setStep('desktop')
@@ -273,6 +295,13 @@ export function ConnectWizard({
             </div>
             {signupUrl && <Disclosure />}
           </>
+        )}
+
+        {step === 'closed' && market && (
+          <ClosedVenue
+            market={market}
+            onLeave={() => flow.closeWizard(false)}
+          />
         )}
 
         {step === 'account' && market && (
@@ -394,6 +423,50 @@ function Disclosure() {
   )
 }
 
+/** Why no key is asked for here, and where the country can be put right. */
+function ClosedVenue({
+  market,
+  onLeave,
+}: {
+  market: string
+  onLeave: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const country = useCountrySetting()
+  const not = useClosedHere(market)
+  const pricesStay = venueAccess(market, country).kind === 'look'
+  useClosedShown(market)
+  if (!not) return null
+
+  return (
+    <>
+      <Question>{t('venueClosed.title', { venue: not.venue })}</Question>
+      <div className="max-w-[56ch] text-[15px] leading-[1.45]">
+        <p>{sayClosed(t, not)}</p>
+        {pricesStay && (
+          <p className="pt-2 text-quiet">{t('venueClosed.charts')}</p>
+        )}
+      </div>
+      <p className="mt-5 flex max-w-[440px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[13px] bg-well py-2.5 pr-2.5 pl-4 text-[15px]">
+        <MapPin className="size-[18px] shrink-0" aria-hidden />
+        <b className="mr-auto font-semibold">
+          {countryName(country, i18n.language)}
+        </b>
+        <Button
+          variant="outline"
+          size="lg"
+          onClick={() => {
+            onLeave()
+            useSettingsDialogStore.getState().open('region')
+          }}
+        >
+          {t('geoRestriction.changeRegion')}
+        </Button>
+      </p>
+    </>
+  )
+}
+
 function SignUpChoice({
   market,
   label,
@@ -433,16 +506,19 @@ function SignUpChoice({
 function Venues({
   markets,
   desktopOnly,
+  closed,
   onPick,
   onWall,
 }: {
   markets: Array<string>
   desktopOnly: Array<string>
+  /** Closed where they live. Pressed, they say why. */
+  closed: Array<string>
   onPick: (market: string) => void
   onWall: (market: string) => void
 }) {
   const { t } = useTranslation()
-  if (markets.length + desktopOnly.length === 0) {
+  if (markets.length + desktopOnly.length + closed.length === 0) {
     return (
       <p className="py-10 text-[15px] text-quiet">
         {t('accounts.noConnectorsDesc')}
@@ -484,6 +560,21 @@ function Venues({
         {markets.map((market) => tile(market, false))}
         {desktopOnly.map((market) => tile(market, true))}
       </div>
+      {closed.length > 0 && (
+        <>
+          <p className="flex items-center gap-2 pt-5 pb-2.5 text-[13px] text-quiet">
+            <MapPin className="size-4" aria-hidden />
+            {t('venueClosed.badge')}
+          </p>
+          <ul className="grid grid-cols-3 gap-2">
+            {closed.map((market) => (
+              <li key={market} className="min-w-0">
+                <ClosedTile market={market} onPick={onPick} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {/* A phone has no desktop app to get, so there they are only named. */}
       {desktopOnly.length > 0 && (
         <div className="pt-5 md:hidden">
@@ -509,6 +600,41 @@ function Venues({
         </div>
       )}
     </>
+  )
+}
+
+function ClosedTile({
+  market,
+  onPick,
+}: {
+  market: string
+  onPick: (market: string) => void
+}) {
+  const { t } = useTranslation()
+  const not = useClosedHere(market)
+  return (
+    <button
+      type="button"
+      onClick={() => onPick(market)}
+      className="flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[11px] py-2 text-left outline-hidden hover:bg-well focus-visible:ring-4 focus-visible:ring-ring md:px-2"
+    >
+      <AccountLogo
+        kind="exchange"
+        venue={market}
+        size={28}
+        className="opacity-55 grayscale"
+      />
+      <span className="grid min-w-0 gap-0.5 leading-tight">
+        <span className="truncate font-display text-[15px] font-semibold tracking-[-0.03em]">
+          {venueName('exchange', market)}
+        </span>
+        {not && (
+          <span className="text-xs text-quiet max-md:hidden">
+            {closedInShort(t, not)}
+          </span>
+        )}
+      </span>
+    </button>
   )
 }
 
