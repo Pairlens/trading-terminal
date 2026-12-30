@@ -63,6 +63,10 @@ const SLOW_REFRESH_MS = 10 * 60_000
 /** A history by the day. Its last point is replaced by the live floor. */
 const SERIES_REFRESH_MS = 30 * 60_000
 
+/** What failed or came without some of its figures is asked for again sooner. */
+const SOON_REFRESH_MS = 60_000
+const INCOMPLETE_REFRESH_MS = 10_000
+
 const THROTTLE_RETRIES = 2
 
 /** One question about the NFTs of a chain, or of none for the whole market. */
@@ -87,6 +91,17 @@ function retryOnThrottle(failureCount: number, error: unknown): boolean {
 function throttleRetryDelay(attempt: number, error: unknown): number {
   const advised = isProviderThrottledError(error) ? error.retryAfterMs : 0
   return Math.min(Math.max(advised, 1_500 * 2 ** attempt), 10_000)
+}
+
+/**
+ * This often, and sooner while there is nothing to show. A card whose history
+ * failed once stood empty for half an hour.
+ */
+function every(ms: number) {
+  return ({ state }: { state: { data: unknown; status: string } }): number =>
+    state.data === undefined && state.status === 'error'
+      ? Math.min(ms, SOON_REFRESH_MS)
+      : ms
 }
 
 /**
@@ -246,7 +261,10 @@ export function useNftCollections({
       }),
     enabled: active,
     staleTime: RANKINGS_REFRESH_MS,
-    refetchInterval: RANKINGS_REFRESH_MS,
+    refetchInterval: (asked) =>
+      asked.state.data?.incomplete
+        ? INCOMPLETE_REFRESH_MS
+        : every(RANKINGS_REFRESH_MS)(asked),
     gcTime: 15 * 60_000,
     retry: retryOnThrottle,
     retryDelay: throttleRetryDelay,
@@ -471,7 +489,7 @@ export function useNftItems(
       }),
     enabled: active,
     staleTime: SLOW_REFRESH_MS,
-    refetchInterval: SLOW_REFRESH_MS,
+    refetchInterval: every(SLOW_REFRESH_MS),
     gcTime: 20 * 60_000,
     retry: retryOnThrottle,
     retryDelay: throttleRetryDelay,
@@ -537,7 +555,7 @@ export function useNftTraits(
       }),
     enabled: active,
     staleTime: SLOW_REFRESH_MS,
-    refetchInterval: SLOW_REFRESH_MS,
+    refetchInterval: every(SLOW_REFRESH_MS),
     gcTime: 20 * 60_000,
     retry: retryOnThrottle,
     retryDelay: throttleRetryDelay,
@@ -573,7 +591,7 @@ function seriesQuery(
       }),
     enabled: enabled && target !== null,
     staleTime: SERIES_REFRESH_MS,
-    refetchInterval: SERIES_REFRESH_MS,
+    refetchInterval: every(SERIES_REFRESH_MS),
     gcTime: 2 * SERIES_REFRESH_MS,
     retry: retryOnThrottle,
     retryDelay: throttleRetryDelay,
@@ -650,7 +668,7 @@ export function useNftOverview(enabled = true): {
       }),
     enabled: active,
     staleTime: RANKINGS_REFRESH_MS,
-    refetchInterval: RANKINGS_REFRESH_MS,
+    refetchInterval: every(RANKINGS_REFRESH_MS),
     gcTime: 15 * 60_000,
     retry: retryOnThrottle,
     retryDelay: throttleRetryDelay,

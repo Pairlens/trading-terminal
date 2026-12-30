@@ -5,29 +5,25 @@
  *
  * Three things it owns that the rest of the package must not duplicate.
  *
- * **The budget.** A free OpenSea key allows on the order of 600 reads an hour,
- * which is tight for a board that can have eight panes open on one collection.
- * The ceiling it is metered against is HOURLY, so a per-minute window cannot
- * express it: 100 a minute is 6000 an hour, ten times the budget, and a limiter
- * that never engages is decoration. So the pacing is two windows over one
- * budget, and a request waits on both.
+ * **The budget.** A free OpenSea key allows 600 reads an hour, which is tight
+ * for a board that can have eight panes open on one collection. It has no limit
+ * by the second: sixty reads in the same moment were all answered within half of
+ * one. So what is counted is the hour, 500 of the 600, because another window
+ * spends from the same key.
  *
- * The hourly window is the ceiling: 500 of the ~600 the key allows. The
- * headroom is real, because a 429's own cool-off and any read this module does
- * not see both spend from the same key.
+ * The short window is a fuse and not a pace. It was twenty reads per five
+ * seconds until December 2026, and the first page of Discovery needs forty: the
+ * ranking, its figures and a history per card. The twenty-first of them was
+ * always Quirkies, which stood empty for four seconds with every card behind it
+ * while OpenSea was answering in a tenth of one. It has to be wider than
+ * anything somebody can open, and only stop a loop.
  *
- * The short window is what keeps a cold open honest. A cold collection board is
- * about twenty reads (slug, detail, book, listings, offers, tape, items,
- * traits, floor series), and pacing those to a request a second would make the
- * board crawl for the sake of a budget the whole burst barely dents. So 20 go
- * out at once and only what follows is spaced, at four a second, which is the
- * sliding window's own promise: full speed until the window is full.
- *
- * The trade that buys: a board's steady state, four 20s pollers plus a 90s
- * candle poller, is already ABOVE 500 an hour on its own, so the hourly window
- * does engage and pollers queue behind each other. That is the point. Queueing
- * a refresh is a stale number for a few seconds; spending the key is throttle
- * banners across every pane, and OpenSea's cool-off is not ours to shorten.
+ * A board's steady state, four 20s pollers plus a 90s candle poller, is above
+ * 500 an hour on its own. So a read that was answered minutes ago and is asked
+ * again may only spend part of the hour, and waits when that is gone: a stale
+ * number for a while. What was not on screen before never stands behind those.
+ * When the whole hour is spent, somebody who opens a page is told so, which
+ * beats a page that loads forever.
  *
  * The live surface does not come through here at all, which is what makes the
  * budget workable: OpenSea's stream is a WebSocket whose events are documented
@@ -50,6 +46,7 @@
  * would not issue us one either" rather than merely "you have not pasted one".
  */
 import {
+  ProviderThrottledError,
   isProviderThrottledError,
   providerThrottleFromNetworkError,
   providerThrottleFromResponse,
@@ -64,27 +61,44 @@ export const OPENSEA_PROVIDER = 'opensea'
 
 export { OPENSEA_API_BASE }
 
-/** Reads an hour, against the ~600 a free key is metered at. */
+/** Reads an hour, against the 600 a free key is metered at. */
 export const HOURLY_BUDGET = 500
 
-/** Reads that may leave at once before anything is spaced. One cold board. */
-export const BURST_BUDGET = 20
+/** How many of them may go to panels that keep themselves fresh. */
+export const REFRESH_BUDGET = 300
 
+/** Reads that may leave at once. See the header: it is a fuse. */
+export const BURST_BUDGET = 120
+
+const HOUR_MS = 3_600_000
 const BURST_WINDOW_MS = 5_000
 
+/** A panel asks again after five minutes at most, all but the histories. */
+const AGAIN_MS = 6 * 60_000
+
+/** Longer than this nobody looks at an empty panel without being told why. */
+const PATIENCE_MS = 60_000
+
+/** How long one read may take. */
+const TIMEOUT_MS = 15_000
+
 export type OpenSeaBudget = {
-  acquire: () => Promise<void>
+  /**
+   * Resolves when a read may leave. `again` is for one that only brings
+   * something on screen up to date. Any other rejects with a throttle when it
+   * would have to wait longer than a minute.
+   */
+  acquire: (again?: boolean) => Promise<void>
   cooldown: (ms: number) => void
   /** Test seam: a shared budget is process-wide. */
   reset: () => void
 }
 
 /**
- * The hourly ceiling and the burst window, as one gate.
+ * The hour, the share of it for refreshes and the fuse, as one gate.
  *
- * Both are acquired, hourly first, and both are FIFO, so the order a caller
- * arrives in is the order it goes out in. A cool-off from a 429 goes to both:
- * OpenSea is telling us to stop, not to slow down.
+ * A cool-off from a 429 goes to all of them: OpenSea is telling us to stop, not
+ * to slow down.
  *
  * The clock is injectable so the shape can be tested against a virtual hour
  * rather than a real one.
@@ -92,26 +106,50 @@ export type OpenSeaBudget = {
 export function createOpenSeaBudget(
   clock: { now?: () => number; delay?: (ms: number) => Promise<void> } = {},
 ): OpenSeaBudget {
-  const hourly = createRequestLimiter({
-    capacity: HOURLY_BUDGET,
-    windowMs: 3_600_000,
-    ...clock,
-  })
-  const burst = createRequestLimiter({
-    capacity: BURST_BUDGET,
-    windowMs: BURST_WINDOW_MS,
-    ...clock,
-  })
+  const now = clock.now ?? Date.now
+  const limiter = (capacity: number, windowMs: number) =>
+    createRequestLimiter({ capacity, windowMs, ...clock })
+  const hourly = limiter(HOURLY_BUDGET, HOUR_MS)
+  const refreshes = limiter(REFRESH_BUDGET, HOUR_MS)
+  const burst = limiter(BURST_BUDGET, BURST_WINDOW_MS)
+  /** When each read of this hour was let in, oldest first. */
+  let spent: Array<number> = []
+  let coolUntil = 0
+
+  /** How long the next one would stand here. */
+  const waitFor = (): number => {
+    const t = now()
+    spent = spent.filter((at) => t - at < HOUR_MS)
+    const tooMany = spent.length + hourly.waiting() - HOURLY_BUDGET
+    const leaves = spent[Math.min(tooMany, spent.length - 1)]
+    const room = tooMany < 0 ? 0 : HOUR_MS - (t - (leaves ?? t))
+    return Math.max(room, coolUntil - t)
+  }
+
   return {
-    async acquire() {
+    async acquire(again = false) {
+      if (again) {
+        await refreshes.acquire()
+      } else {
+        const wait = waitFor()
+        if (wait > PATIENCE_MS) {
+          throw new ProviderThrottledError(OPENSEA_PROVIDER, 429, wait)
+        }
+      }
       await hourly.acquire()
+      spent.push(now())
       await burst.acquire()
     },
     cooldown(ms) {
+      coolUntil = Math.max(coolUntil, now() + ms)
+      refreshes.cooldown(ms)
       hourly.cooldown(ms)
       burst.cooldown(ms)
     },
     reset() {
+      spent = []
+      coolUntil = 0
+      refreshes.reset()
       hourly.reset()
       burst.reset()
     },
@@ -123,6 +161,15 @@ export function createOpenSeaBudget(
  * per-instance limiter would let them spend it twice.
  */
 const limiter = createOpenSeaBudget()
+
+/** When each read was last answered. */
+const answered = new Map<string, number>()
+
+function wasJustAnswered(url: string): boolean {
+  const oldest = Date.now() - AGAIN_MS
+  for (const [each, at] of answered) if (at < oldest) answered.delete(each)
+  return answered.has(url)
+}
 
 export type OpenSeaFetchOptions = {
   method?: string
@@ -155,10 +202,15 @@ async function request<T>(
   mayReplaceKey: boolean,
 ): Promise<T> {
   const { method = 'GET', body, absolute = false } = options
-  await limiter.acquire()
-
   const url = absolute ? path : `${OPENSEA_API_BASE}${path}`
+  const isRead = method === 'GET'
+  await limiter.acquire(isRead && wasJustAnswered(url))
+
+  // Only a read: what became of an order that was given up on, nobody knows.
+  const stop = isRead ? new AbortController() : null
+  const timer = stop && setTimeout(() => stop.abort(), TIMEOUT_MS)
   let response: Response
+  let answer: T | undefined
   try {
     response = await restFetch(url, {
       method,
@@ -168,12 +220,19 @@ async function request<T>(
         ...(body ? { 'content-type': 'application/json' } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
+      ...(stop ? { signal: stop.signal } : {}),
     })
+    if (response.ok) answer = (await response.json()) as T
   } catch (err) {
+    if (stop?.signal.aborted) {
+      throw new ProviderThrottledError(OPENSEA_PROVIDER, 504, 0)
+    }
     // A browser sees a rate limit that arrives without CORS headers as a bare
     // TypeError with no readable status. Classifying it here is what stops a
     // throttle from surfacing as "the collection does not exist".
-    throw providerThrottleFromNetworkError(err, OPENSEA_PROVIDER)
+    throw providerThrottleFromNetworkError(err, OPENSEA_PROVIDER) ?? err
+  } finally {
+    if (timer) clearTimeout(timer)
   }
 
   if (response.status === 401 || response.status === 403) {
@@ -199,13 +258,15 @@ async function request<T>(
   if (!response.ok) {
     const throttled = providerThrottleFromResponse(response, OPENSEA_PROVIDER)
     if (throttled) {
-      limiter.cooldown(throttled.retryAfterMs)
+      // A 5xx is trouble with this one read, and no reason to hold the others.
+      if (throttled.status === 429) limiter.cooldown(throttled.retryAfterMs)
       throw throttled
     }
     throw new Error(`OpenSea REST error: ${response.status}`)
   }
 
-  return (await response.json()) as T
+  if (isRead) answered.set(url, Date.now())
+  return answer as T
 }
 
 /**

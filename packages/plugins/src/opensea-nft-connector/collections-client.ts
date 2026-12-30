@@ -50,8 +50,11 @@ import type { ParsedCollectionDetail } from './parsers'
 const RANKING_STATS_CAP = 15
 /** Rows whose trailing floor move is derived, and only when it is the sort. */
 const RANKING_MOVE_CAP = 12
-/** Requests issued at once inside a join. The limiter paces the rest. */
-const JOIN_CONCURRENCY = 4
+/**
+ * How long a ranking waits for the figures of its rows. One collection that
+ * takes its time holds up fifty otherwise.
+ */
+const JOIN_PATIENCE_MS = 1_500
 
 const STATS_TTL_MS = 120_000
 const DETAIL_TTL_MS = 10 * 60_000
@@ -89,6 +92,7 @@ export function usdRateFor(symbol: string): number | undefined {
 
 export function clearCollectionCaches(): void {
   statsCache.clear()
+  statsUnderway.clear()
   detailCache.clear()
   busiestCache.clear()
   usdRates.clear()
@@ -122,42 +126,49 @@ export async function fetchCollectionDetail(
   return detail
 }
 
-async function fetchStats(apiKey: string, slug: string): Promise<unknown> {
+const statsUnderway = new Map<string, Promise<unknown>>()
+
+function fetchStats(apiKey: string, slug: string): Promise<unknown> {
   const cached = fresh(statsCache, slug, STATS_TTL_MS)
-  if (cached !== undefined) return cached
-  const raw = await openSeaFetch<unknown>(apiKey, `/collections/${slug}/stats`)
-  statsCache.set(slug, { value: raw, at: Date.now() })
-  return raw
+  if (cached !== undefined) return Promise.resolve(cached)
+  const underway = statsUnderway.get(slug)
+  if (underway) return underway
+  const asked = openSeaFetch<unknown>(apiKey, `/collections/${slug}/stats`)
+    .then((raw) => {
+      statsCache.set(slug, { value: raw, at: Date.now() })
+      return raw
+    })
+    .finally(() => statsUnderway.delete(slug))
+  statsUnderway.set(slug, asked)
+  return asked
 }
 
-/** Run `work` over `rows` a few at a time, keeping every result positional. */
-async function mapLimited<T, TResult>(
-  rows: Array<T>,
-  limit: number,
-  work: (row: T, index: number) => Promise<TResult>,
-): Promise<Array<TResult | null>> {
-  const results: Array<TResult | null> = new Array(rows.length).fill(null)
-  let cursor = 0
-  const workers = Array.from(
-    { length: Math.min(limit, rows.length) },
-    async () => {
-      for (;;) {
-        const index = cursor++
-        if (index >= rows.length) return
-        const row = rows[index]
-        if (row === undefined) return
-        try {
-          results[index] = await work(row, index)
-        } catch {
-          // One row's stats failing is one row without numbers, never a failed
-          // ranking: the table is still the answer to what is ranked.
-          results[index] = null
-        }
-      }
-    },
+const LATE = Symbol('late')
+
+/**
+ * One answer per row, all asked at once. Null for a row that has none: one
+ * row's figures failing is one row without numbers, never a failed ranking.
+ * What takes longer than the ranking waits is `late`, and is kept by whoever
+ * fetches it for the next time somebody asks.
+ */
+async function joined<T>(
+  rows: Array<NftCollectionSummary>,
+  ask: (slug: string) => Promise<T>,
+): Promise<{ answers: Array<T | null>; late: boolean }> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const enough = new Promise<typeof LATE>((resolve) => {
+    timer = setTimeout(() => resolve(LATE), JOIN_PATIENCE_MS)
+  })
+  const answers = await Promise.all(
+    rows.map(({ slug }) =>
+      slug ? Promise.race([ask(slug).catch(() => null), enough]) : null,
+    ),
   )
-  await Promise.all(workers)
-  return results
+  clearTimeout(timer)
+  return {
+    answers: answers.map((answer) => (answer === LATE ? null : (answer as T))),
+    late: answers.includes(LATE),
+  }
 }
 
 /**
@@ -271,8 +282,8 @@ export async function fetchCollections(
   }
 
   const head = rows.slice(0, RANKING_STATS_CAP)
-  const stats = await mapLimited(head, JOIN_CONCURRENCY, async (row) =>
-    row.slug ? await fetchStats(apiKey, row.slug) : null,
+  const { answers: stats, late } = await joined(head, (slug) =>
+    fetchStats(apiKey, slug),
   )
   const enriched = rows.map((row, index) => {
     const raw_ = stats[index]
@@ -282,8 +293,8 @@ export async function fetchCollections(
 
   if (sort === 'floorChange24h') {
     const movers = enriched.slice(0, RANKING_MOVE_CAP)
-    const moves = await mapLimited(movers, JOIN_CONCURRENCY, async (row) =>
-      row.slug ? await fetchFloorMove(apiKey, row.slug) : undefined,
+    const { answers: moves } = await joined(movers, (slug) =>
+      fetchFloorMove(apiKey, slug),
     )
     moves.forEach((move, index) => {
       const row = enriched[index]
@@ -292,7 +303,11 @@ export async function fetchCollections(
   }
 
   const collections = reorder(enriched, sort)
-  return cursor ? { collections, cursor } : { collections }
+  return {
+    collections,
+    ...(cursor ? { cursor } : {}),
+    ...(late ? { incomplete: true as const } : {}),
+  }
 }
 
 /**
