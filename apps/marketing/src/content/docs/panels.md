@@ -198,7 +198,7 @@ holding) are called out in their own footnotes rather than estimated. See
 | **Top coins**         | Coins ranked by volume, market cap, and price change                                                                                                                                 |
 | **Heatmap**           | Market performance across sectors at a glance                                                                                                                                        |
 | **Fear & Greed**      | The market sentiment gauge                                                                                                                                                           |
-| **Market pulse**      | The whole market on one card: total cap, volume, BTC dominance, how many pairs are up against down, and Fear & Greed. A strip shows the same as one line                             |
+| **Market pulse**      | The whole crypto market on one card: total market cap, volume, BTC dominance, how many pairs are up against down, and Fear & Greed. A strip shows the same as one line               |
 | **Movers**            | The day's gainers and losers with the volume behind each, perps on a Perps board, plus a New listings tab. Rest on a row to [look into it](/docs/market-discovery#look-into-a-mover) |
 | **Moves together**    | Whether the coins you own or watch are several bets or the same one, from their last 30 days                                                                                         |
 | **Sector tape**       | Every sector as a chip with its move and a breadth bar, so rotation reads in one glance; clicking one narrows the movers table and the markets scanner to it                         |

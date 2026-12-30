@@ -2792,7 +2792,7 @@
     "futuresPositions": "Açık süresiz pozisyonlar, işaret fiyatı ve likidasyon seviyesi",
     "venueLadder": "Bağlı her borsanın bu parite için en iyi alış ve satış fiyatı, en ucuz gerçekleşme en üstte olacak şekilde sıralanır",
     "pairDossier": "Boyutu belirleyen sayılar: günün aralığı, hacim, volatilite ve her borsada spread'in sana maliyeti",
-    "marketPulse": "Tüm piyasa tek kartta: toplam piyasa değeri, hacim, BTC dominansı ve kaç paritenin yükselip düştüğü",
+    "marketPulse": "Tüm kripto piyasası tek kartta: toplam piyasa değeri, hacim, BTC dominansı ve kaç paritenin yükselip düştüğü",
     "movers": "Günün en çok yükselen ve düşenleri, arkalarındaki hacimle birlikte; böylece gerçek bir hareket bir fitilden ayırt edilir",
     "sectorTape": "Her sektör, hareketi ve genişlik çubuğuyla birlikte bir etiket olarak; böylece rotasyon tek bakışta okunur",
     "sectorPeers": "Bu paritenin sektörünün geri kalanı bugün nasıl işlem gördü, paritenin kendisi en üste sabitlenmiş halde",
@@ -2909,7 +2909,7 @@
   "marketPulse": {
     "emptyTitle": "Piyasa verisi yok",
     "emptyBody": "Ne App Server ne de genel yedek kaynak yanıt verdi. Bunlardan biri yanıt verir vermez şerit dolar.",
-    "totalCap": "Toplam piyasa değeri",
+    "totalCap": "Kripto piyasa değeri",
     "window24h": "24s",
     "volume24h": "24s hacim",
     "turnover": "piyasa değerinin %{{pct}} kadarı işlem gördü",
@@ -2926,7 +2926,7 @@
     "assetsCount_other": "{{count}} varlık",
     "breadthLabel": "{{up}} yükseldi, {{down}} düştü, kalanı değişmedi",
     "ofTotalCap": "toplam değerin",
-    "totalCap24h": "toplam piyasa değeri, 24 sa."
+    "totalCap24h": "toplam kripto piyasa değeri, 24 sa."
   },
   "movers": {
     "emptyTitle": "Piyasa verisi yok",

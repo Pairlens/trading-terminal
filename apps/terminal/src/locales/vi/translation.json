@@ -2792,7 +2792,7 @@
     "futuresPositions": "Vị thế vĩnh cửu đang mở, giá đánh dấu và mức thanh lý",
     "venueLadder": "Giá mua và bán tốt nhất của mọi sàn đã kết nối cho cặp này, xếp hạng để mức khớp rẻ nhất nằm ở hàng đầu",
     "pairDossier": "Các số liệu quyết định khối lượng lệnh: biên độ trong ngày, khối lượng, độ biến động và chi phí spread ở từng sàn",
-    "marketPulse": "Toàn thị trường trên một thẻ: tổng vốn hóa, khối lượng, tỷ trọng BTC và bao nhiêu cặp đang tăng hay giảm",
+    "marketPulse": "Toàn thị trường crypto trên một thẻ: tổng vốn hóa, khối lượng, tỷ trọng BTC và bao nhiêu cặp đang tăng hay giảm",
     "movers": "Những mã tăng và giảm mạnh nhất trong ngày cùng khối lượng phía sau, để một biến động thật nổi bật hơn một bóng nến",
     "sectorTape": "Mỗi lĩnh vực hiện thành một thẻ với mức biến động và một thanh độ rộng, để sự xoay vòng dễ đọc trong nháy mắt",
     "sectorPeers": "Phần còn lại của lĩnh vực này giao dịch ra sao hôm nay, với chính cặp này được ghim lên trên cùng",
@@ -2909,7 +2909,7 @@
   "marketPulse": {
     "emptyTitle": "Không có dữ liệu thị trường",
     "emptyBody": "Cả App Server lẫn nguồn dự phòng công khai đều chưa phản hồi. Dải này sẽ hiện ngay khi một trong hai trả lời.",
-    "totalCap": "Tổng vốn hóa",
+    "totalCap": "Vốn hóa crypto",
     "window24h": "24h",
     "volume24h": "Khối lượng 24h",
     "turnover": "{{pct}}% vốn hóa đã giao dịch",
@@ -2926,7 +2926,7 @@
     "assetsCount_other": "{{count}} tài sản",
     "breadthLabel": "{{up}} tăng, {{down}} giảm, còn lại không đổi",
     "ofTotalCap": "tổng vốn hóa",
-    "totalCap24h": "tổng vốn hóa, 24 giờ"
+    "totalCap24h": "tổng vốn hóa crypto, 24 giờ"
   },
   "movers": {
     "emptyTitle": "Không có dữ liệu thị trường",

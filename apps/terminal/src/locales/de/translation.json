@@ -2792,7 +2792,7 @@
     "futuresPositions": "Offene Perpetual-Positionen, ihr Mark-Preis und die Liquidationsschwelle",
     "venueLadder": "Bestes Geld und Brief jeder verbundenen Börse für dieses Paar, gerankt, sodass die günstigste Ausführung in der obersten Zeile steht",
     "pairDossier": "Die Kennzahlen, die eine Positionsgröße bestimmen: Tagesspanne, Volumen, Volatilität und was dich der Spread an jeder Börse kostet",
-    "marketPulse": "Der ganze Markt auf einer Karte: Gesamtkapitalisierung, Volumen, BTC-Dominanz und wie viele Paare steigen oder fallen",
+    "marketPulse": "Der ganze Kryptomarkt auf einer Karte: Gesamtkapitalisierung, Volumen, BTC-Dominanz und wie viele Paare steigen oder fallen",
     "movers": "Die größten Gewinner und Verlierer des Tages mit dem Volumen dahinter, damit sich eine echte Bewegung von einem Docht abhebt",
     "sectorTape": "Jeder Sektor als Chip mit seiner Bewegung und einem Breadth-Balken, sodass Rotation auf einen Blick lesbar ist",
     "sectorPeers": "Wie der Rest des Sektors dieses Paars heute gehandelt hat, mit dem Paar selbst oben angeheftet",
@@ -2909,7 +2909,7 @@
   "marketPulse": {
     "emptyTitle": "Keine Marktdaten",
     "emptyBody": "Weder der App Server noch der öffentliche Ersatz haben geantwortet. Die Leiste füllt sich, sobald einer davon antwortet.",
-    "totalCap": "Gesamtkapitalisierung",
+    "totalCap": "Krypto-Kapitalisierung",
     "window24h": "24h",
     "volume24h": "24h-Volumen",
     "turnover": "{{pct}}% der Kapitalisierung gehandelt",
@@ -2926,7 +2926,7 @@
     "assetsCount_other": "{{count}} Werte",
     "breadthLabel": "{{up}} im Plus, {{down}} im Minus, der Rest unverändert",
     "ofTotalCap": "der Gesamtkapitalisierung",
-    "totalCap24h": "Gesamtkapitalisierung, 24 Std."
+    "totalCap24h": "Krypto-Gesamtkapitalisierung, 24 Std."
   },
   "movers": {
     "emptyTitle": "Keine Marktdaten",

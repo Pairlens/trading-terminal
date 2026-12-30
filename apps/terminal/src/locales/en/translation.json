@@ -2792,7 +2792,7 @@
     "futuresPositions": "Open perpetual positions, their mark price and liquidation level",
     "venueLadder": "Every connected venue's best bid and ask for this pair, ranked so the cheapest fill is the top row",
     "pairDossier": "The stats that decide a size: the day's range, volume, volatility, and what each venue's spread costs you",
-    "marketPulse": "The whole market on one card: total cap, volume, BTC dominance and how many pairs are up or down",
+    "marketPulse": "The whole crypto market on one card: total cap, volume, BTC dominance and how many pairs are up or down",
     "movers": "The day's biggest gainers and losers with the volume behind them, so a real move stands out from a wick",
     "sectorTape": "Every sector as a chip with its move and a breadth bar, so rotation reads in one glance",
     "sectorPeers": "How the rest of this pair's sector traded today, with the pair itself pinned on top",
@@ -2909,7 +2909,7 @@
   "marketPulse": {
     "emptyTitle": "No market snapshot",
     "emptyBody": "Neither the App Server nor the public fallback answered. The strip fills in the moment one of them does.",
-    "totalCap": "Total cap",
+    "totalCap": "Crypto market cap",
     "window24h": "24h",
     "volume24h": "24h volume",
     "turnover": "{{pct}}% of cap traded",
@@ -2926,7 +2926,7 @@
     "assetsCount_other": "{{count}} assets",
     "breadthLabel": "{{up}} up, {{down}} down, the rest did not move",
     "ofTotalCap": "of total cap",
-    "totalCap24h": "total cap, 24h"
+    "totalCap24h": "total crypto market cap, 24h"
   },
   "movers": {
     "emptyTitle": "No market snapshot",

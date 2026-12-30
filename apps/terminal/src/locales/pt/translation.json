@@ -2792,7 +2792,7 @@
     "futuresPositions": "Posições perpétuas abertas, o preço de marcação e o nível de liquidação",
     "venueLadder": "O melhor bid e ask de cada exchange conectada para este par, ranqueados para que a execução mais barata fique na primeira linha",
     "pairDossier": "Os números que decidem um tamanho: variação do dia, volume, volatilidade e quanto o spread custa em cada corretora",
-    "marketPulse": "O mercado inteiro em um cartão: capitalização total, volume, dominância do BTC e quantos pares sobem ou caem",
+    "marketPulse": "O mercado cripto inteiro em um cartão: capitalização total, volume, dominância do BTC e quantos pares sobem ou caem",
     "movers": "Os maiores ganhos e perdas do dia com o volume por trás deles, para que um movimento real se destaque de um pavio",
     "sectorTape": "Cada setor como um chip com seu movimento e uma barra de amplitude, para que a rotação seja lida em um relance",
     "sectorPeers": "Como o resto do setor deste par negociou hoje, com o próprio par fixado no topo",
@@ -2909,7 +2909,7 @@
   "marketPulse": {
     "emptyTitle": "Sem dados de mercado",
     "emptyBody": "Nem o App Server nem a fonte pública de reserva responderam. A faixa se preenche assim que uma delas responder.",
-    "totalCap": "Capitalização total",
+    "totalCap": "Capitalização cripto",
     "window24h": "24h",
     "volume24h": "Volume 24h",
     "turnover": "{{pct}}% da capitalização negociada",
@@ -2926,7 +2926,7 @@
     "assetsCount_other": "{{count}} ativos",
     "breadthLabel": "{{up}} em alta, {{down}} em baixa, o resto não se mexeu",
     "ofTotalCap": "da capitalização total",
-    "totalCap24h": "capitalização total, 24 h"
+    "totalCap24h": "capitalização cripto total, 24 h"
   },
   "movers": {
     "emptyTitle": "Sem dados de mercado",

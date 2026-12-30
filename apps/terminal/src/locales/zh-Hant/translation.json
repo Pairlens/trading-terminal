@@ -2792,7 +2792,7 @@
     "futuresPositions": "未平倉永續部位、標記價格與強平價位",
     "venueLadder": "已連接的每個交易所對這個交易對的最優買賣價，依最優成交價排序，最上一列就是最划算的成交",
     "pairDossier": "決定部位大小的關鍵數據：當日波動區間、成交量、波動率，以及各交易所價差帶來的成本",
-    "marketPulse": "一張卡片看懂整個市場：總市值、成交量、BTC 市占率，以及上漲和下跌的交易對數量",
+    "marketPulse": "一張卡片看懂整個加密貨幣市場：總市值、成交量、BTC 市占率，以及上漲和下跌的交易對數量",
     "movers": "當日漲跌幅最大的商品，連同背後的成交量，讓真實行情和影線一目了然",
     "sectorTape": "把每個產業做成標籤，配上漲跌幅和漲跌比例條，輪動一眼看清",
     "sectorPeers": "這個交易對所屬產業中其他商品的今日表現，交易對本身固定置頂",
@@ -2909,7 +2909,7 @@
   "marketPulse": {
     "emptyTitle": "暫無市場數據",
     "emptyBody": "App Server 與公開備援來源都沒有回應。任一方恢復後，這條概覽會立即填入。",
-    "totalCap": "總市值",
+    "totalCap": "加密貨幣總市值",
     "window24h": "24 小時",
     "volume24h": "24 小時成交額",
     "turnover": "成交額相當於市值的 {{pct}}%",
@@ -2926,7 +2926,7 @@
     "assetsCount_other": "{{count}} 個資產",
     "breadthLabel": "{{up}} 漲，{{down}} 跌，其餘持平",
     "ofTotalCap": "占總市值",
-    "totalCap24h": "總市值，24 小時"
+    "totalCap24h": "加密貨幣總市值，24 小時"
   },
   "movers": {
     "emptyTitle": "暫無市場數據",
