@@ -2540,8 +2540,6 @@
 
     "@noble/post-quantum/@noble/hashes": ["@noble/hashes@1.8.0", "", {}, "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="],
 
-    "@pairlens/marketing/@pairlens/fast-exchange-connectors": ["@pairlens/fast-exchange-connectors@0.2.1", "", { "dependencies": { "@noble/curves": "^2.5.1", "@noble/hashes": "^2.5.1" } }, "sha512-JosDy6hvQiXo0pz6SUy4PbyPOehorvOLLJnsCBkdnM69cSHvpaARZ6sU20IiTfYpacW6vwQ6SIMB/DtJV5ADwA=="],
-
     "@posthog/browser-common/fflate": ["fflate@0.4.9", "", {}, "sha512-zdxgIEddhfsyCaWpJ2SdXEP8ZMrKJ6+5jl4OupODcywU0IhRk6gdXuVGcPICyfx2H97hVK7xmJtRLPjkxAX8Vw=="],
 
     "@posthog/browser-common/preact": ["preact@10.29.8", "", { "peerDependencies": { "preact-render-to-string": ">=5" }, "optionalPeers": ["preact-render-to-string"] }, "sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q=="],
