@@ -216,6 +216,11 @@ export interface CexPrivateWsClient<TCredentials extends CexCredentials> {
 export type CexSlot<TCredentials extends CexCredentials = CexCredentials> = {
   id: string
   credentials: TCredentials
+  /**
+   * The key of a wallet, asked for when something has to be signed. Null when
+   * nobody may have it now, and it throws while the vault is sealed.
+   */
+  privateKey?: () => Promise<string | null>
   mode: 'paper' | 'live'
   country: string
   privateWsClient: CexPrivateWsClient<TCredentials> | null
@@ -233,6 +238,11 @@ export type CexConnectorSpec<TCredentials extends CexCredentials> = {
    * every `required` key is present; optional keys default to ''.
    */
   credentialKeys: Array<{ key: keyof TCredentials & string; required: boolean }>
+  /**
+   * Its accounts are wallets. The terminal hands one over with a `walletId` in
+   * place of a `credentialId`, and with a way to ask for its key.
+   */
+  isWallet?: boolean
   defaultMode: 'paper' | 'live'
   createWsClient: () => CexPublicWsClient
   createPrivateWsClient: (
@@ -359,14 +369,23 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
     return wsClient
   }
 
+  /** The account a call names. What asks for a wallet calls it by either name. */
+  function accountIn({ params: p }: PluginExecuteParams): string {
+    const wallet = spec.isWallet ? p['walletId'] : undefined
+    return String(p['credentialId'] || wallet || '')
+  }
+
   function getSlot(params: PluginExecuteParams): CexSlot<TCredentials> | null {
-    const credId = params.params['credentialId'] as string | undefined
+    const id = accountIn(params)
     // Fail closed: a provided-but-unknown credentialId must never fall
     // back to another slot — an order could hit the wrong account/mode.
-    if (credId) return slots.get(credId) ?? null
-    // Fallback: first slot (backward compat for callers that don't pass credentialId)
-    const first = slots.values().next()
-    return first.done ? null : first.value
+    // Without one it is the first (backward compat for callers that don't pass
+    // a credentialId).
+    const slot = (id ? slots.get(id) : slots.values().next().value) ?? null
+    // A wallet is handed over without a country, and once. A key comes again
+    // when somebody moves.
+    if (slot?.privateKey) slot.country = params.context.country
+    return slot
   }
 
   /**
@@ -421,11 +440,15 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
     if (capability === 'trading:orders') {
       const slot = getSlot(params)
       if (!slot) {
+        const id = accountIn(params)
+        const kind = spec.isWallet ? 'wallet' : 'credential'
         return {
           success: false,
-          error: p['credentialId']
-            ? `Unknown credential '${String(p['credentialId'])}'`
-            : 'No credentials configured',
+          error: id
+            ? `Unknown ${kind} '${id}'`
+            : spec.isWallet
+              ? 'No wallet connected'
+              : 'No credentials configured',
         }
       }
 
@@ -607,7 +630,24 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
     }
   }
 
+  function addWallet(config: Record<string, unknown>): void {
+    const { walletId, address, getPrivateKey } = config as {
+      walletId?: string
+      address?: string
+      getPrivateKey?: (id: string) => Promise<string | null>
+    }
+    // Any connector is initialized once with its settings alone.
+    if (!walletId || !getPrivateKey) return
+    const existing = slots.get(walletId)
+    if (existing) letGo(existing)
+    slots.set(walletId, {
+      ...buildSlot(walletId, { address: address ?? '' } as never, config),
+      privateKey: () => getPrivateKey(walletId),
+    })
+  }
+
   async function initialize(config: Record<string, unknown>): Promise<void> {
+    if (spec.isWallet) return addWallet(config)
     const credentialId = config['credentialId']
       ? String(config['credentialId'])
       : undefined

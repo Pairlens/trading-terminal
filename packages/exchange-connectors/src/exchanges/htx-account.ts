@@ -428,16 +428,18 @@ const MOST = 500
 export const htxAccount: AccountFile = {
   ...common,
   otherKind: { is: ({ paper }) => paper, file: htxUnified },
-  about: () =>
-    signed(
-      '/v1/account/accounts',
-      {},
-      (all: Array<{ id: number | string; type: string }>): Key => {
-        const spot = all.find(({ type }) => type === 'spot')
-        if (!spot) throw new Error('No spot account')
-        return { accountId: String(spot.id) }
-      },
-    ),
+  about: [
+    () =>
+      signed(
+        '/v1/account/accounts',
+        {},
+        (all: Array<{ id: number | string; type: string }>): Key => {
+          const spot = all.find(({ type }) => type === 'spot')
+          if (!spot) throw new Error('No spot account')
+          return { accountId: String(spot.id) }
+        },
+      ),
+  ],
   checkKey: ({ apiKey }) => ({
     asks: [signed('/v2/user/uid', {}, (uid) => uid)],
     more: ([uid]: [number]) => [

@@ -164,8 +164,8 @@ export const VENUES: Record<string, Written> = {
           text: 'Paste its private key in Accounts. It stays on your device. Use a small wallet that is only for this.',
         },
         {
-          title: 'Bring dollars on Polygon',
-          text: 'Bets are paid in dollar coins on the Polygon chain. The Polygon and LI.FI plugins get you there from anywhere else.',
+          title: 'Put money in at Polymarket',
+          text: 'Sign in at polymarket.com with the same wallet and press Deposit. Polymarket keeps the money in an account that only your wallet can move, and Pairlens finds it by itself.',
         },
       ],
       photo: photo(

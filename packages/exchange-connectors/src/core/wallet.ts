@@ -11,14 +11,19 @@
 import { secp256k1 } from '@noble/curves/secp256k1.js'
 import { keccak_256 } from '@noble/hashes/sha3.js'
 
-export type TypedField = {
-  name: string
-  type: 'string' | 'uint256' | 'address' | 'bytes32'
-}
+/** `type` is one of `PLAIN`, or the name of a record that is inside this one. */
+export type TypedField = { name: string; type: string }
 export type TypedRecord = {
   type: string
   fields: Array<TypedField>
-  values: Record<string, string | bigint | Uint8Array>
+  values: Record<string, string | bigint | Uint8Array | TypedRecord>
+}
+/** Who something is signed for. Not everybody has a contract. */
+export type TypedDomain = {
+  name: string
+  version: string
+  chainId: bigint
+  verifyingContract?: string
 }
 export type WalletSignature = { r: string; s: string; v: number }
 
@@ -65,51 +70,75 @@ export function numberBytes(value: number | bigint, size: number): Uint8Array {
 
 const text = (value: string): Uint8Array => new TextEncoder().encode(value)
 
-function fieldBytes(
-  { name, type }: TypedField,
-  values: TypedRecord['values'],
-): Uint8Array {
-  const value = values[name]
-  if (type === 'string') return hash(text(value as string))
-  if (type === 'uint256') return numberBytes(value as bigint, 32)
-  if (type === 'bytes32') return value as Uint8Array
-  return join(new Uint8Array(12), fromHex(value as string))
+/** Each in 32 bytes, whatever it is. */
+const PLAIN: Record<string, (value: any) => Uint8Array> = {
+  string: (value: string) => hash(text(value)),
+  uint256: (value: bigint) => numberBytes(value, 32),
+  uint8: (value: bigint) => numberBytes(value, 32),
+  bytes32: (value: Uint8Array) => value,
+  address: (value: string) => join(new Uint8Array(12), fromHex(value)),
 }
 
-function recordHash({ type, fields, values }: TypedRecord): Uint8Array {
-  const spelled = fields.map((field) => `${field.type} ${field.name}`).join(',')
+const inside = ({ fields, values }: TypedRecord): Array<TypedRecord> =>
+  fields
+    .filter(({ type }) => !(type in PLAIN))
+    .map(({ name }) => values[name] as TypedRecord)
+
+/** What a record looks like, and after it what those inside of it look like. */
+export function typeText(record: TypedRecord): string {
+  const seen = new Map<string, string>()
+  const spell = (each: TypedRecord): string => {
+    const fields = each.fields.map(({ type, name }) => `${type} ${name}`)
+    for (const other of inside(each)) seen.set(other.type, spell(other))
+    return `${each.type}(${fields.join(',')})`
+  }
+  const own = spell(record)
+  return (
+    own +
+    [...seen.keys()]
+      .sort()
+      .map((type) => seen.get(type))
+      .join('')
+  )
+}
+
+export function recordHash(record: TypedRecord): Uint8Array {
   return hash(
     join(
-      hash(text(`${type}(${spelled})`)),
-      ...fields.map((field) => fieldBytes(field, values)),
+      hash(text(typeText(record))),
+      ...record.fields.map(({ name, type }) => {
+        const value = record.values[name]
+        return type in PLAIN
+          ? PLAIN[type](value)
+          : recordHash(value as TypedRecord)
+      }),
     ),
   )
 }
 
+export function domainHash(domain: TypedDomain): Uint8Array {
+  const { verifyingContract, ...rest } = domain
+  return recordHash({
+    type: 'EIP712Domain',
+    fields: [
+      { name: 'name', type: 'string' },
+      { name: 'version', type: 'string' },
+      { name: 'chainId', type: 'uint256' },
+      ...(verifyingContract === undefined
+        ? []
+        : [{ name: 'verifyingContract', type: 'address' }]),
+    ],
+    values:
+      verifyingContract === undefined ? rest : { ...rest, verifyingContract },
+  })
+}
+
 export function typedHash(
-  domain: {
-    name: string
-    version: string
-    chainId: bigint
-    verifyingContract: string
-  },
+  domain: TypedDomain,
   record: TypedRecord,
 ): Uint8Array {
   return hash(
-    join(
-      new Uint8Array([0x19, 0x01]),
-      recordHash({
-        type: 'EIP712Domain',
-        fields: [
-          { name: 'name', type: 'string' },
-          { name: 'version', type: 'string' },
-          { name: 'chainId', type: 'uint256' },
-          { name: 'verifyingContract', type: 'address' },
-        ],
-        values: domain,
-      }),
-      recordHash(record),
-    ),
+    join(new Uint8Array([0x19, 0x01]), domainHash(domain), recordHash(record)),
   )
 }
 
@@ -117,6 +146,18 @@ export function typedHash(
 export function addressOf(privateKey: string): string {
   const point = secp256k1.getPublicKey(fromHex(privateKey), false)
   return toHex(hash(point.slice(1)).slice(-20))
+}
+
+/**
+ * An address the way people write it: which letters are big says whether
+ * somebody made a mistake in it (https://eips.ethereum.org/EIPS/eip-55).
+ */
+export function checksummed(address: string): string {
+  const letters = address.toLowerCase().replace(/^0x/, '')
+  const says = toHex(hash(text(letters))).slice(2)
+  return `0x${[...letters]
+    .map((letter, at) => (says[at] >= '8' ? letter.toUpperCase() : letter))
+    .join('')}`
 }
 
 /** The same key and hash always give the same signature. */

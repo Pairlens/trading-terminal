@@ -147,12 +147,11 @@ export {
   createKalshiMarketConnectorPlugin,
   KALSHI_ADAPTER_INFO,
 } from './exchange-connector/kalshi.ts'
-// The last one on ccxt, on a runtime of its own (prediction-connector).
 export {
   polymarketMarketConnectorManifest,
   createPolymarketMarketConnectorPlugin,
   POLYMARKET_ADAPTER_INFO,
-} from './prediction-connector/venues/polymarket.ts'
+} from './exchange-connector/polymarket.ts'
 export {
   groqInferenceManifest,
   createGroqInferencePlugin,

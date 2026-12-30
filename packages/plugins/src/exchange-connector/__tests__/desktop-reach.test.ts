@@ -22,6 +22,7 @@ import { krakenConnector, krakenFuturesConnector } from '../kraken'
 import { kucoinConnector, kucoinFuturesConnector } from '../kucoin'
 import { mexcConnector } from '../mexc'
 import { okxConnector, okxFuturesConnector } from '../okx'
+import { polymarketConnector } from '../polymarket'
 import { upbitConnector } from '../upbit'
 
 const DESKTOP = '../../../../../apps/desktop/src-tauri/'
@@ -58,6 +59,7 @@ const CONNECTORS = [
   htxConnector,
   hyperliquidConnector,
   kalshiConnector,
+  polymarketConnector,
   krakenConnector,
   krakenFuturesConnector,
   kucoinConnector,

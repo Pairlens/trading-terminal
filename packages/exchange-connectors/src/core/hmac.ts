@@ -8,8 +8,15 @@ import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js'
 export const bytesOf = (text: string): Uint8Array =>
   new TextEncoder().encode(text)
 
-export const hmacSha256 = (secret: string, text: string): Uint8Array =>
-  hmac(sha256, bytesOf(secret), bytesOf(text))
+export const hmacSha256 = (
+  secret: string | Uint8Array,
+  text: string,
+): Uint8Array =>
+  hmac(
+    sha256,
+    typeof secret === 'string' ? bytesOf(secret) : secret,
+    bytesOf(text),
+  )
 
 export const hmacSha384 = (secret: string, text: string): Uint8Array =>
   hmac(sha384, bytesOf(secret), bytesOf(text))

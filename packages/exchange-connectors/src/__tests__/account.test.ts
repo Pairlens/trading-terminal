@@ -77,12 +77,15 @@ describe('an order', () => {
     expect(placed()).toEqual([
       {
         id: 'own-1',
+        at: expect.any(Number),
         market: 'AUSD',
         side: 'buy',
         type: 'limit',
         size: '5',
         isMoney: false,
         price: '10.1',
+        worth: null,
+        gets: null,
         postOnly: true,
         reduceOnly: false,
         trigger: null,
@@ -181,6 +184,116 @@ describe('an order', () => {
     net.answer('/book', { bids: [[9.9, 1]], asks: [] })
     expect(await why(account, atMarket())).toBe('Nobody sells AUSD right now')
     expect(placed()).toEqual([])
+  })
+})
+
+describe('a market order that says how far it goes and what it comes to', () => {
+  const YES = market('YES', {
+    id: 'YES',
+    kind: 'outcome',
+    price: { step: '0.01', below: '1' },
+    size: { step: '0.01' },
+  })
+  const sent = async (
+    more: object,
+    book: object = {
+      bids: [
+        [0.48, 100],
+        [0.44, 100],
+        [0.4, 100],
+      ],
+      asks: [
+        [0.5, 100],
+        [0.53, 100],
+        [0.7, 100],
+      ],
+    },
+  ) => {
+    const { net, account, placed } = start(
+      {
+        walksBook: (best) => Math.min(0.05, best / 5),
+        takesMoney: ({ side }) => side === 'buy',
+      },
+      [YES],
+    )
+    net.answer('/place', { id: '77' }).answer('/book', book)
+    const answer = await account.placeOrder(
+      atMarket({ market: YES, size: { contracts: '10' }, ...more }),
+    )
+    const [order] = placed()
+    return answer.state === 'refused'
+      ? answer.error.message
+      : [order.size, order.price, order.worth, order.gets]
+  }
+
+  it('counts what a purchase costs, level by level', async () => {
+    expect(await sent({})).toEqual(['10', '0.55', '5', '10'])
+    expect(await sent({ size: { contracts: '150' } })).toEqual([
+      '150',
+      '0.55',
+      '76.5',
+      '150',
+    ])
+  })
+
+  it('leaves out what is too far away', async () => {
+    expect(await sent({ size: { contracts: '900' } })).toEqual([
+      '900',
+      '0.55',
+      '103',
+      '200',
+    ])
+  })
+
+  it('takes money for what it is', async () => {
+    expect(await sent({ size: { money: '20' } })).toEqual([
+      '20',
+      '0.55',
+      '20',
+      '40',
+    ])
+    expect(await sent({ size: { money: '900' } })).toEqual([
+      '900',
+      '0.55',
+      '103',
+      '200',
+    ])
+  })
+
+  it('says no cost of what is sold', async () => {
+    expect(await sent({ side: 'sell' })).toEqual(['10', '0.43', null, null])
+  })
+
+  it('goes no further than somebody wants it to', async () => {
+    const worstPrice = '0.52'
+    expect(await sent({ worstPrice, size: { contracts: '150' } })).toEqual([
+      '150',
+      '0.52',
+      '50',
+      '100',
+    ])
+    expect(await sent({ worstPrice: '0.49' })).toBe(
+      'Nobody sells YES at 0.49 or better',
+    )
+  })
+
+  it('stays where a price can be', async () => {
+    const book = {
+      bids: [[0.01, 50]],
+      asks: [
+        [0.98, 5],
+        [0.99, 100],
+      ],
+    }
+    expect(await sent({}, book)).toEqual(['10', '0.99', '9.85', '10'])
+    const tight = { bids: [[0.01, 50]], asks: [] }
+    expect(await sent({ side: 'sell' }, tight)).toEqual([
+      '10',
+      '0.01',
+      null,
+      null,
+    ])
+    expect(await sent({}, tight)).toBe('Nobody sells YES right now')
   })
 })
 
@@ -400,6 +513,17 @@ describe('an answer that got lost', () => {
     expect(await account.placeOrder(limit())).toMatchObject({
       state: 'unknown',
     })
+  })
+
+  it('is looked for by its number where that follows from the order', async () => {
+    const { net, account } = hasty([there], undefined, {
+      numberOf: ({ id, at }, { word }) => `${word}-${id}-${at > 0}`,
+    })
+    expect(await account.placeOrder(limit())).toMatchObject({
+      state: 'accepted',
+      id: '77',
+    })
+    expect(net.asked).toEqual(['/order?AUSD&secret-own-1-true'])
   })
 
   it('stays unknown while nobody can say', async () => {

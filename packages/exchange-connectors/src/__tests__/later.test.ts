@@ -10,11 +10,12 @@ import {
   pretend,
   pretendAccount,
   until,
+  wait,
 } from './pretend'
 import type { Exchange } from '../core/exchange'
 import type { StreamState } from '../core/watch'
 import type { AccountFile } from '../format'
-import type { Order } from '../types'
+import type { Key, Order } from '../types'
 
 let open: Exchange | null = null
 afterEach(() => open?.close())
@@ -149,11 +150,13 @@ describe('an account of one of two kinds', () => {
 })
 
 describe('an account whose requests repeat what only the exchange knows', () => {
-  const about: AccountFile['about'] = () => ({
-    to: '/number',
-    signed: true,
-    read: ({ id }: any) => ({ number: String(id) }),
-  })
+  const about: AccountFile['about'] = [
+    () => ({
+      to: '/number',
+      signed: true,
+      read: ({ id }: any) => ({ number: String(id) }),
+    }),
+  ]
   const place: AccountFile['place'] = (_, { word, number }) => ({
     to: `/other-place?${number}`,
     method: 'POST',
@@ -214,6 +217,129 @@ describe('an account whose requests repeat what only the exchange knows', () => 
     })
     expect((await connect().balances())[0].total).toBe('2')
     expect(asked('/kind')).toBe(0)
+  })
+})
+
+describe('an account that takes several questions', () => {
+  const place: AccountFile['place'] = (_, { word, number, home }) => ({
+    to: `/other-place?${word}&${number}&${home}`,
+    method: 'POST',
+    signed: true,
+    read: ({ id }: any) => ({ id }),
+  })
+  const sign: AccountFile['sign'] = ({ to }, { word, number }) => ({
+    to,
+    headers: { Signed: `${word} ${number}` },
+  })
+  const about: AccountFile['about'] = [
+    () => ({
+      to: '/number',
+      signed: true,
+      read: ({ id }: any) => ({ number: String(id) }),
+    }),
+    ({ number }) => ({
+      asks: [{ to: `/home?${number}`, read: (all: any) => all }],
+      read: ([{ home }]: [{ home?: string }]) =>
+        home ? { home } : 'Nobody lives here',
+    }),
+    ({ home }) =>
+      home === 'known'
+        ? null
+        : { to: '/rest', read: () => ({ home: `${home}!` }) },
+  ]
+  const only = { about, place, sign, otherKind: undefined }
+
+  it('asks one after the other, and each knows what was said before', async () => {
+    const { net, connect, asked } = start(only)
+    net
+      .answer('/number', { id: 7 })
+      .answer('/home?7', { home: 'here' })
+      .answer('/rest', {})
+      .answer('/other-place', { id: '5' })
+    await connect().placeOrder(order())
+    expect(asked('/other-place?secret&7&here!')).toBe(1)
+    const signed = net.sent
+      .filter(({ headers }) => headers.Signed)
+      .map(({ url, headers }) => [url.split('/').at(-1), headers.Signed])
+    // What needs no signature gets none, and what it was told goes in it.
+    expect(signed).toEqual([
+      ['number', 'secret undefined'],
+      ['other-place?secret&7&here!', 'secret 7'],
+    ])
+  })
+
+  it('may have nothing left to ask', async () => {
+    const { net, connect, asked } = start(only)
+    net
+      .answer('/number', { id: 7 })
+      .answer('/home', { home: 'known' })
+      .answer('/other-place', { id: '5' })
+    await connect().placeOrder(order())
+    expect(asked('/rest')).toBe(0)
+    expect(asked('/other-place?secret&7&known')).toBe(1)
+  })
+
+  it('says why it cannot be used, and sends nothing', async () => {
+    const { net, connect } = start(only)
+    net.answer('/number', { id: 7 }).answer('/home', {})
+    expect(await connect().placeOrder(order())).toMatchObject({
+      state: 'refused',
+      error: { kind: 'no-account', message: 'Nobody lives here' },
+    })
+    expect(net.asked.some((url) => url.includes('place'))).toBe(false)
+  })
+})
+
+describe('a key that somebody has to be asked for', () => {
+  const later = (key: () => Promise<Key>) => {
+    const { net } = start({ otherKind: undefined })
+    net.answer('/place', { id: '5' })
+    return { net, account: open!.connect({ key }) }
+  }
+
+  it('is asked for once, before the first thing somebody wants', async () => {
+    let times = 0
+    const { net, account } = later(async () => {
+      times++
+      return { word: 'late' }
+    })
+    await wait(1)
+    expect(times).toBe(0)
+    await Promise.all([account.placeOrder(order()), account.balances()])
+    await account.balances()
+    expect(times).toBe(1)
+    const placed = net.sent.find(({ url }) => url.endsWith('/place'))
+    expect(placed?.headers.Signed).toStartWith('late')
+  })
+
+  it('says why there is none, and asks again the next time', async () => {
+    const keys = [
+      () => Promise.reject(new Error('This wallet is locked')),
+      async () => ({}),
+      async () => ({ word: 'late' }),
+    ]
+    const { account } = later(() => keys.shift()!())
+    const answers = [
+      await account.placeOrder(order()),
+      await account.placeOrder(order()),
+      await account.placeOrder(order()),
+    ]
+    expect(answers).toMatchObject([
+      {
+        state: 'refused',
+        error: { kind: 'key', message: 'This wallet is locked' },
+      },
+      {
+        state: 'refused',
+        error: { kind: 'key', message: 'A key for Pretend needs its word' },
+      },
+      { state: 'accepted' },
+    ])
+    // Whoever has the keys knows its own error again.
+    const [locked] = answers
+    expect(locked.state === 'refused' && locked.error.cause).toMatchObject({
+      message: 'This wallet is locked',
+    })
   })
 })
 

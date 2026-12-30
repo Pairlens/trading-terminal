@@ -353,7 +353,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'predictions',
     tagline: 'Event contracts on the Polymarket CLOB, settled in USDC',
     longDescription:
-      'The largest prediction market, wired straight into the terminal. Streams live outcome prices, order books and trades over WebSocket, and signs orders with your own Polygon wallet. No exchange account and no API keys. Positions and USDC collateral report alongside the rest of your portfolio. Not available for US persons to trade.',
+      'The largest prediction market, wired straight into the terminal. Streams live outcome prices, order books and trades over WebSocket, and signs orders on your device with the wallet you use at Polymarket. No API keys. Your positions and the dollars you deposited there report alongside the rest of your portfolio. Not available for US persons to trade.',
     bundled: true,
   },
   // --- Themes ---

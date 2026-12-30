@@ -15,7 +15,7 @@ import {
   until,
   wait,
 } from './pretend'
-import type { Exchange } from '../core/exchange'
+import type { Exchange, ExchangeOptions } from '../core/exchange'
 import type { StreamState } from '../core/watch'
 import type { ExchangeFile } from '../format'
 import type { AccountOrder, Candle, Market, Outcome } from '../types'
@@ -45,7 +45,10 @@ const asks = (to: string) => ({
   read: ([answer]: [any]) => answer,
 })
 
-function start(more: Partial<ExchangeFile> = {}) {
+function start(
+  more: Partial<ExchangeFile> = {},
+  outcomeId?: ExchangeOptions['outcomeId'],
+) {
   const net = new FakeNet()
     .answer('/named?rain', [rain, outcome('sun')])
     .answer('/named?', [])
@@ -77,7 +80,7 @@ function start(more: Partial<ExchangeFile> = {}) {
       }),
       ...more,
     })
-  const exchange = createExchange(file, { network: net.network })
+  const exchange = createExchange(file, { network: net.network, outcomeId })
   open = exchange
   return {
     net,
@@ -105,6 +108,45 @@ describe('an outcome', () => {
     const found = await exchange.market({ outcome: 'snow' })
     expect(found.outcome?.paid).toBe(1)
     expect(path(net.asked)).toEqual(['/named?snow', '/archive?snow'])
+  })
+
+  it('may go by a name that only the app knows', async () => {
+    const asked: Array<string> = []
+    const { net, exchange } = start({}, (name) => {
+      asked.push(name)
+      if (name === 'WET') return 'rain'
+      return name === 'COLD' ? Promise.resolve('snow') : Promise.resolve(null)
+    })
+    expect((await exchange.market({ outcome: 'WET' })).id).toBe('rain')
+    expect((await exchange.market({ outcome: 'COLD' })).id).toBe('snow')
+    await expect(exchange.market({ outcome: 'ODD' })).rejects.toMatchObject({
+      kind: 'unlisted',
+      message: 'Pretend does not have ODD',
+    })
+    expect(path(net.asked)).toEqual([
+      '/named?rain',
+      '/named?snow',
+      '/archive?snow',
+    ])
+    expect(asked).toEqual(['WET', 'COLD', 'ODD'])
+  })
+
+  it('is watched as soon as somebody can say what it is called', async () => {
+    const answers = [
+      () => Promise.reject(new Error('offline')),
+      () => Promise.reject(new Error('offline')),
+      () => Promise.resolve('rain'),
+    ]
+    const { exchange } = start({}, () => (answers.shift() ?? answers[0])())
+    const states: Array<StreamState['is']> = []
+    const stop = exchange.watchTicker(
+      { outcome: 'WET' },
+      () => {},
+      ({ is }) => states.push(is),
+    )
+    await until(() => states.includes('waiting'))
+    expect(states).toEqual(['starting', 'waiting'])
+    stop()
   })
 
   it('that is nowhere is not asked for again at once', async () => {

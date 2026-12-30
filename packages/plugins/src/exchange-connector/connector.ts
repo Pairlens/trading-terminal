@@ -16,7 +16,10 @@
  * by the one it belongs to.
  */
 
-import { createExchange } from '@pairlens/fast-exchange-connectors'
+import {
+  createExchange,
+  isExchangeError,
+} from '@pairlens/fast-exchange-connectors'
 import { latencyMonitor } from '@pairlens/market-engine/latency'
 import { createCexConnectorPlugin } from '../cex-connector'
 import { parseFundingRequest } from '../ccxt-futures-connector/funding-request'
@@ -25,6 +28,7 @@ import { createAccounts } from './accounts'
 import { createFundingReads } from './funding'
 import { deviceStorage, pairOf } from './kept-markets'
 import { appError, appNetwork } from './network'
+import { createOutcomeNames } from './outcome-names'
 import { createPredictionReads } from './predictions'
 import type {
   Candle,
@@ -50,6 +54,7 @@ import type {
 import type { CexConnectorSpec, CexCredentials } from '../cex-connector'
 import type { AccountRules } from './accounts'
 import type { MarketsStorage } from './kept-markets'
+import type { NamesStorage, OutcomeNames } from './outcome-names'
 import type { UpDownSeries } from './predictions'
 
 export type Connector = AccountRules & {
@@ -58,7 +63,9 @@ export type Connector = AccountRules & {
   marketId: string
   /** What people call it, where that is not the exchange's own name. */
   name?: string
+  /** Empty for one whose accounts are wallets. */
   credentialKeys: CexConnectorSpec<CexCredentials>['credentialKeys']
+  isWallet?: boolean
   defaultMode: 'paper' | 'live'
   /** Throws for a country the exchange has nothing for, not even prices. */
   geoCheck?: (country: string) => void
@@ -66,11 +73,15 @@ export type Connector = AccountRules & {
   collateral?: string
   /** For outcomes: its crypto windows that open again and again. */
   upDown?: Array<UpDownSeries>
+  /** For outcomes: they are only numbers there, so pair keys are made of words. */
+  hasNumbersOnly?: boolean
 }
 
 export type ConnectorOptions = {
   network?: Network
   storage?: MarketsStorage
+  /** Where the names of outcomes are kept. Null for nowhere. */
+  names?: NamesStorage | null
 }
 
 /** Two parts are coins, and three a perpetual with what it is settled in. */
@@ -84,6 +95,9 @@ const outcomeOf = (pair: string): OutcomeName => ({
   outcome: pair.trim().toUpperCase(),
 })
 
+/** Events to look through for one whose name this device does not know. */
+const SEARCHED = 10
+
 /** The terminal writes "not said" as 0 here, and the panels know it. */
 const snapshotOf = (ticker: Ticker): TickerSnapshot => ({
   last: ticker.last,
@@ -91,7 +105,7 @@ const snapshotOf = (ticker: Ticker): TickerSnapshot => ({
   ask: ticker.ask ?? 0,
   high24h: ticker.high24h ?? 0,
   low24h: ticker.low24h ?? 0,
-  volume24h: ticker.volume24h ?? 0,
+  volume24h: ticker.volume24h ?? ticker.worth24h ?? 0,
   change24h: ticker.change24h ?? 0,
   ts: ticker.ts,
 })
@@ -110,9 +124,26 @@ export function createConnectorPlugin(
     )
 
   const network = options.network ?? appNetwork
+  const names: OutcomeNames | null = connector.hasNumbersOnly
+    ? createOutcomeNames({
+        marketId,
+        ...(options.names === undefined ? {} : { storage: options.names }),
+        search: (text) => exchange.events({ text }, SEARCHED),
+        open: (address) => exchange.events({ id: address }, 1),
+        lookUp: async (id) => {
+          try {
+            return await exchange.market({ outcome: id })
+          } catch (error) {
+            if (isExchangeError(error) && error.kind === 'unlisted') return null
+            throw error
+          }
+        },
+      })
+    : null
   const exchange: Exchange = createExchange(file, {
     network,
     kinds: [kind],
+    ...(names ? { outcomeId: names.idOf } : {}),
     ...(kind === 'outcome'
       ? {}
       : {
@@ -134,6 +165,9 @@ export function createConnectorPlugin(
     ...connector,
     name,
     marketOf: named,
+    ...(names
+      ? { pairOf: ({ id, base }) => names.keyOf({ id, name: base }) }
+      : {}),
     pastIsPerMarket: file.account?.pastOrdersOf !== undefined,
     exchange: (mode) => {
       if (mode === 'live') return exchange
@@ -182,6 +216,7 @@ export function createConnectorPlugin(
     id: manifest.id,
     marketId,
     credentialKeys: connector.credentialKeys,
+    ...(connector.isWallet ? { isWallet: true } : {}),
     defaultMode: connector.defaultMode,
     ...(file.needsApp ? { requiresDesktop: true } : {}),
     ...(connector.geoCheck ? { geoCheck: connector.geoCheck } : {}),
@@ -289,6 +324,7 @@ export function createConnectorPlugin(
           marketId,
           collateral: connector.collateral ?? 'USD',
           upDown: connector.upDown ?? [],
+          ...(names ? { keyOf: names.keyOf } : {}),
         })
       : null
 

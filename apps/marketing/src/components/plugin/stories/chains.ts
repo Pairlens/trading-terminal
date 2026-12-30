@@ -189,8 +189,8 @@ export const CHAINS: Record<string, ChainStory> = {
     ask: 'Which chain does Polymarket run on?',
     lead: 'The one where a swap costs less than a cent. Turn what you have into the dollars that prediction markets take, or trade the tokens that live here.',
     quirk: {
-      name: 'Fill up for Polymarket',
-      text: 'Bets on Polymarket are paid from a wallet on Polygon. Swap here, and the same wallet is ready to trade the prediction board.',
+      name: 'Dollars for Polymarket',
+      text: 'Polymarket runs on Polygon. Swap what you have into USDC here, deposit it at polymarket.com, and the same wallet trades the prediction board.',
     },
     faq: [
       {

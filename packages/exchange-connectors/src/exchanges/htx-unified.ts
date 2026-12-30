@@ -248,10 +248,12 @@ const FAR = 0.05
 
 export const htxUnified: AccountFile = {
   ...common,
-  about: () =>
-    config(({ acctLv }): Key => ({
-      tdMode: acctLv === FOR_FUTURES ? 'cash' : 'cross',
-    })),
+  about: [
+    () =>
+      config(({ acctLv }): Key => ({
+        tdMode: acctLv === FOR_FUTURES ? 'cash' : 'cross',
+      })),
+  ],
   checkKey: () =>
     config(({ perm }) =>
       perm.includes('trade')

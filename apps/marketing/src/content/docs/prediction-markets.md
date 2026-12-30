@@ -7,7 +7,7 @@ parent: trading
 order: 6
 eyebrow: For traders
 updated: 30 DEC 2026
-readTime: 18 min read
+readTime: 19 min read
 ---
 
 ## What a prediction market is
@@ -129,7 +129,8 @@ web pages. Collateral is US dollars, and it issues demo credentials so you can
 practise the whole flow.
 
 **Polymarket.** Settled in USDC on the Polygon blockchain, connected with an
-Ethereum wallet rather than an API key. It works in a browser and on a phone.
+Ethereum wallet rather than an API key. It works in a browser and on a phone, and
+it trades for the account you have at polymarket.com.
 
 **Neither is open everywhere.** Both leave out a long list of countries, in
 their own terms or because the authorities there have blocked them. Polymarket
@@ -169,8 +170,23 @@ unknown at the other.
 **Accounts → Connect Account → Crypto Wallet**, with an Ethereum key, the same
 entry the [on-chain chains](/docs/dex-trading) use. That one key does both jobs.
 
-There is no practice mode: the contracts are real, on a real blockchain. Fund a
-hot wallet with what you intend to trade and leave the rest elsewhere.
+**The money goes to Polymarket, not to your wallet.** Polymarket keeps the
+dollars and the contracts in an account of its own, on an address that only your
+wallet can move. So before your first order:
+
+1. Sign in at [polymarket.com](https://polymarket.com) with the same wallet.
+2. Press **Deposit** there and put in what you want to trade with.
+3. Connect the wallet here. Pairlens finds the account that belongs to it.
+
+Dollars on the wallet's own address do not count: Polymarket cannot see them, and
+your balance here stays at zero.
+
+**You signed up with an email address?** Then Polymarket made the wallet for you.
+Get its key at [reveal.magic.link/polymarket](https://reveal.magic.link/polymarket)
+and connect it the same way.
+
+There is no practice mode: the contracts are real, on a real blockchain. Deposit
+what you intend to trade and leave the rest elsewhere.
 
 ## Finding an event
 
@@ -427,6 +443,11 @@ premium you keep, so a 212% risk is never printed as 68%.
 Kalshi has no market orders at all, so the ticket offers Limit only there rather
 than letting you find out from a rejection. Neither venue offers bracket orders,
 because neither has trigger orders.
+
+A market order at Polymarket takes what is there close to the best price: up to a
+tenth of that price away, and never more than 5¢. What nobody sells at those prices
+is cancelled instead of being bought at a bad one, so you can end up with a part of
+what you asked for.
 
 ## Positions and settlement
 

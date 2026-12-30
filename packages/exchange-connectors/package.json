@@ -30,6 +30,7 @@
     "./bitfinex": "./src/exchanges/bitfinex.ts",
     "./hyperliquid": "./src/exchanges/hyperliquid.ts",
     "./kalshi": "./src/exchanges/kalshi.ts",
+    "./polymarket": "./src/exchanges/polymarket.ts",
     "./coinbase": "./src/exchanges/coinbase.ts",
     "./gate": "./src/exchanges/gate.ts",
     "./kraken": "./src/exchanges/kraken.ts",

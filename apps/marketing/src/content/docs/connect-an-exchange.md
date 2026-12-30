@@ -40,8 +40,8 @@ elsewhere. See [DEX and wallets](/docs/dex-trading).
 practice keys in minutes, which makes it the easiest place to rehearse the whole
 flow.
 
-**Prediction market.** Kalshi with an API key, or Polymarket with an Ethereum
-wallet. See [prediction markets](/docs/prediction-markets).
+**Prediction market.** Kalshi with an API key, or Polymarket with the Ethereum
+wallet you sign in with there. See [prediction markets](/docs/prediction-markets).
 
 ## Connecting one
 

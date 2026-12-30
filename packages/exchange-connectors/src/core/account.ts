@@ -27,6 +27,7 @@ import {
   notPassed,
   readOrder,
   shapeOf,
+  walk,
   worstFromBook,
   worstShareOf,
 } from './order'
@@ -150,7 +151,8 @@ export type AccountDeps = {
   /** It knows only those it was asked for, so any order may be of a new one. */
   isAskedEach?: boolean
   find: (which: MarketLike) => Promise<Market>
-  book: (market: Market) => Promise<Book>
+  /** Only the best of each side, unless told to bring more. */
+  book: (market: Market, levels?: number) => Promise<Book>
   /** Whether an answer is a no. */
   refusal: (answer: unknown) => Refusal | null
   /** Sockets that carry nothing but this account. */
@@ -425,6 +427,10 @@ export function createAccount(deps: AccountDeps): Account {
     } else if (file.leverageOnOrder && market.kind === 'perp') {
       out.leverage = await leverage(market)
     }
+    if (file.walksBook && out.type === 'market' && !trigger) {
+      const book = await deps.book(market, Infinity)
+      return { ...out, ...walk(book, out, file.walksBook) }
+    }
     const worst = worstShareOf(file, shapeOf(out))
     if (out.type === 'market' && out.price === null && worst) {
       const share = worst.market
@@ -446,12 +452,15 @@ export function createAccount(deps: AccountDeps): Account {
     if (out.trigger && file.triggersAreNameless) {
       return { state: 'unknown', error: lost }
     }
+    const which = file.numberOf
+      ? { id: file.numberOf(out, key) }
+      : { ownId: out.id }
     let isThere: boolean | null = null
     for (const pause of deps.lookAfterMs ?? LOOK_AFTER_MS) {
       await wait(pause)
       if (closed) break
       try {
-        const found = await findOrder(out.market, { ownId: out.id })
+        const found = await findOrder(out.market, which)
         isThere = found !== null
         if (!found) continue
         if (found.state === 'refused') {

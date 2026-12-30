@@ -19,6 +19,7 @@ import {
   readDecimal,
   writeDecimal,
 } from './decimal'
+import { coins } from './order-keeper'
 import { rises } from './trigger'
 import type { AccountFile, OrderOut, OrderShape } from '../format'
 import type { Book, Market, Order, Side, Trigger } from '../types'
@@ -162,11 +163,14 @@ export function readOrder(
   const { reduceOnly = false } = order
   const out: OrderOut = {
     id: file.ownId(order.id),
+    at: Date.now(),
     market,
     side,
     type,
     ...sizeOf(order.size, market),
     price: null,
+    worth: null,
+    gets: null,
     postOnly: false,
     reduceOnly,
     trigger: null,
@@ -200,7 +204,7 @@ export function readOrder(
       no(`${name} takes limit orders only. Give this one a price`)
     }
     if (order.worstPrice !== undefined) {
-      if (!worst) no(`${name} takes no worst price`)
+      if (!worst && !file.walksBook) no(`${name} takes no worst price`)
       out.price = priceOf(order.worstPrice, 'A worst price', market)
     }
   } else no('An order is a market or a limit order')
@@ -304,6 +308,62 @@ export function worstFromBook(
     )
   }
   return worse(middle, side, share, market)
+}
+
+/**
+ * How far a market order may go and what a purchase comes to, from the book as
+ * it is now. A worst price somebody gave stays as it is.
+ */
+export function walk(
+  book: Book,
+  { market, side, size, isMoney, price }: OrderOut,
+  reach: (best: number) => number,
+): Pick<OrderOut, 'price' | 'worth' | 'gets'> {
+  const isBuy = side === 'buy'
+  const levels = isBuy ? book.asks : book.bids
+  const nobody = (where: string) =>
+    no(`Nobody ${isBuy ? 'sells' : 'buys'} ${market.id} ${where}`)
+  if (levels.length === 0) return nobody('right now')
+  const [[best]] = levels
+  const by = decimal(reach(best))
+  const last = price
+    ? decimal(price)
+    : (isBuy ? plus : minus)(decimal(best), by)
+  const near = levels.filter(([at]) => {
+    const off = compare(decimal(at), last)
+    return isBuy ? off <= 0 : off >= 0
+  })
+  if (near.length === 0) return nobody(`at ${price} or better`)
+
+  let left = decimal(isMoney ? size : coins(size, market))
+  let worth = ZERO
+  let gets = ZERO
+  let end = near[0][0]
+  for (const [at, there] of near) {
+    if (compare(left, ZERO) <= 0) break
+    end = at
+    const all = multiply(decimal(at), decimal(there))
+    const has = isMoney ? all : decimal(there)
+    const isEnough = compare(has, left) >= 0
+    const taken = isEnough ? left : has
+    worth = plus(worth, isMoney ? taken : multiply(taken, decimal(at)))
+    gets = plus(gets, isMoney ? divide(taken, decimal(at)) : taken)
+    left = minus(left, taken)
+  }
+  const fits =
+    compare(last, ZERO) > 0
+      ? fitPrice(last, market.price, isBuy ? 'down' : 'up')
+      : ZERO
+  return {
+    // Past the end of what a price can be, the last one it needs will do.
+    price: writeDecimal(
+      compare(fits, ZERO) > 0 && isPrice(fits, market.price)
+        ? fits
+        : decimal(end),
+    ),
+    worth: isBuy ? writeDecimal(worth) : null,
+    gets: isBuy ? writeDecimal(gets) : null,
+  }
 }
 
 /**

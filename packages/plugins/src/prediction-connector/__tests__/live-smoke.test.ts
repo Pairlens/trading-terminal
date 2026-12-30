@@ -4,7 +4,7 @@
  * Public-REST smoke tests against the real venues.
  *
  * Skipped unless `PAIRLENS_LIVE_TESTS=1`, so CI stays hermetic. Run them by
- * hand after a ccxt bump or a venue-config change:
+ * hand after a change to one of the two connectors:
  *
  *     PAIRLENS_LIVE_TESTS=1 bun test packages/plugins/src/prediction-connector
  *
@@ -19,13 +19,16 @@ import {
   kalshiConnector,
   kalshiMarketConnectorManifest,
 } from '../../exchange-connector/kalshi'
+import { appNetwork } from '../../exchange-connector/network'
 import {
   createPolymarketMarketConnectorPlugin,
+  polymarketConnector,
   polymarketMarketConnectorManifest,
-  polymarketPredictionVenue,
-} from '../venues/polymarket'
-import { createPredictionConnectorPlugin } from '../index'
+} from '../../exchange-connector/polymarket'
 import { onceFree } from '../../test-utils/async'
+import { ACCOUNT, WALLET_KEY } from '../../test-utils/fake-polymarket'
+import { polymarketPredictionVenue } from '../venues/polymarket'
+import { createPredictionConnectorPlugin } from '../index'
 import { memoryStorage } from './fake-exchange'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type {
@@ -147,10 +150,9 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
       const plugin =
         label === 'kalshi'
           ? VENUES.kalshi
-          : createPredictionConnectorPlugin(
-              polymarketPredictionVenue,
+          : createPolymarketMarketConnectorPlugin(
               polymarketMarketConnectorManifest,
-              { outcomeStorage: { getItem: () => null, setItem: () => {} } },
+              { names: null },
             )
       try {
         for (const timeframe of timeframes) {
@@ -240,50 +242,58 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
   it('polymarket: every up/down series still settles where we say', async () => {
     // Regression: the venue moved all eight from Binance candles to a Chainlink
     // average, and the terminal went on naming Binance to people trading them.
-    const plugin = createPredictionConnectorPlugin(
-      polymarketPredictionVenue,
-      polymarketMarketConnectorManifest,
-      { outcomeStorage: memoryStorage() },
-    )
-    try {
-      const { events } = await eventsOf(plugin, 'polymarket', {
-        preset: 'crypto-updown',
-      })
-      for (const spec of polymarketPredictionVenue.cryptoUpDown!.series) {
-        const label = `${spec.asset} ${spec.horizon}`
-        // Soonest first, so this is the window that is trading.
-        const live = events.find(
-          ({ upDown }) =>
-            upDown?.asset === spec.asset && upDown.horizon === spec.horizon,
-        )?.upDown
-        expect(live, `${label} has an open window`).toBeDefined()
-        expect(live!.settlementSource, label).toBe(spec.settlementSource)
-        // Not a placeholder for a window that opens tomorrow.
-        expect(live!.opensMs, `${label} is trading`).toBeLessThan(Date.now())
-        // The opening price lands about two minutes in; ten allows for a slow one.
-        if (Date.now() - live!.opensMs > 10 * 60_000) {
-          expect(live!.referenceBasis, `${label} price to beat`).toBe('venue')
-        }
+    const { events } = await eventsOf(VENUES.polymarket, 'polymarket', {
+      preset: 'crypto-updown',
+    })
+    for (const series of polymarketConnector.upDown!) {
+      const label = `${series.asset} ${series.horizon}`
+      // Soonest first, so this is the window that is trading.
+      const live = events.find(
+        ({ upDown }) =>
+          upDown?.asset === series.asset && upDown.horizon === series.horizon,
+      )?.upDown
+      expect(live, `${label} has an open window`).toBeDefined()
+      expect(live!.settlementSource, label).toBe(series.settlementSource)
+      // Not a placeholder for a window that opens tomorrow.
+      expect(live!.opensMs, `${label} is trading`).toBeLessThan(Date.now())
+      // The opening price lands about two minutes in; ten allows for a slow one.
+      if (Date.now() - live!.opensMs > 10 * 60_000) {
+        expect(live!.referenceBasis, `${label} price to beat`).toBe('venue')
       }
-    } finally {
-      await plugin.destroy?.()
     }
   }, 60_000)
 
   it('polymarket: positions come back named, with a key that opens', async () => {
-    // Nobody holds the key to this address, but it has been sent contracts, so
-    // it reads as an account without using anyone's. Reading positions signs
-    // nothing; the private key only has to exist for the slot to build.
-    const plugin = createPredictionConnectorPlugin(
-      polymarketPredictionVenue,
+    // Nobody holds the key to this address, but it has been sent contracts. So
+    // its positions are asked for, and who we are is answered here: nothing of
+    // ours reaches Polymarket, which would open an account for it.
+    const HELD_BY_NOBODY = `0x${'1'.padStart(40, '0')}`
+    const plugin = createPolymarketMarketConnectorPlugin(
       polymarketMarketConnectorManifest,
-      { outcomeStorage: memoryStorage() },
+      {
+        names: null,
+        network: {
+          ...appNetwork,
+          fetch: async (url, init) => {
+            if (url.includes('/public-profile')) {
+              return Response.json({ proxyWallet: ACCOUNT })
+            }
+            if (url.includes('/auth/')) {
+              return Response.json({
+                apiKey: 'a',
+                secret: 'Yg==',
+                passphrase: 'c',
+              })
+            }
+            return appNetwork.fetch(url.replace(ACCOUNT, HELD_BY_NOBODY), init)
+          },
+        },
+      },
     )
     try {
       await plugin.initialize?.({
         walletId: 'w1',
-        address: `0x${'1'.padStart(40, '0')}`,
-        getPrivateKey: async () => `0x${'1'.repeat(64)}`,
+        getPrivateKey: async () => WALLET_KEY,
       })
       const result = (await plugin.execute({
         capability: 'trading:positions',
@@ -295,11 +305,7 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
           mode: 'live',
           country: 'DE',
         },
-      })) as {
-        positions: Array<{ pairKey: string; marketTitle: string }>
-        error?: string
-      }
-      expect(result.error).toBeUndefined()
+      })) as { positions: Array<{ pairKey: string; marketTitle: string }> }
       expect(result.positions.length).toBeGreaterThan(0)
       for (const position of result.positions) {
         // Digits alone mean the row fell back to its token id.
@@ -308,6 +314,47 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
       }
     } finally {
       await plugin.destroy?.()
+    }
+  }, 60_000)
+
+  // ccxt's file for it stays for a release, and while it does it is the answer
+  // key. Its orders never were one: it signs them for the wrong account.
+  it('polymarket: the same candles as through ccxt, under the same key', async () => {
+    const before = createPredictionConnectorPlugin(
+      polymarketPredictionVenue,
+      polymarketMarketConnectorManifest,
+      { outcomeStorage: memoryStorage() },
+    )
+    try {
+      const { events } = await eventsOf(before, 'polymarket', { limit: 5 })
+      const pair = events[0].markets[0].outcomes[0].pairKey
+      const closes = async (plugin: PluginInstance) => {
+        const candles = (await plugin.execute({
+          capability: 'market-data:history',
+          params: { pair, timeframe: '1m', limit: 100 },
+          context: {
+            pair,
+            market: 'polymarket',
+            timeframe: '1m',
+            mode: 'paper',
+            country: 'DE',
+          },
+        })) as Array<{ ts: number; close: number }>
+        return new Map(candles.map(({ ts, close }) => [ts, close]))
+      }
+      const [ours, theirs] = [
+        await closes(VENUES.polymarket),
+        await closes(before),
+      ]
+      // The last ones are still moving.
+      const shared = [...theirs.keys()]
+        .filter((ts) => ours.has(ts))
+        .slice(0, -3)
+      expect(shared.length).toBeGreaterThan(50)
+      const same = shared.filter((ts) => ours.get(ts) === theirs.get(ts))
+      expect(same.length / shared.length).toBeGreaterThan(0.95)
+    } finally {
+      await before.destroy?.()
     }
   }, 60_000)
 
