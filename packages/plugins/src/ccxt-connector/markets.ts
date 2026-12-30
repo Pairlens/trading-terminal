@@ -32,22 +32,13 @@
  * placement actually read.
  */
 
+import {
+  MARKETS_TTL_MS,
+  readKept,
+  spotMarketsCacheKey,
+  writeKept,
+} from '../exchange-connector/market-lists'
 import type { CcxtExchangeLike, CcxtMarketSeed } from './types'
-
-/**
- * Bump when the trimmed shape changes — it is part of the cache key, so old
- * rows are ignored rather than migrated.
- */
-const MARKETS_SCHEMA_VERSION = 2
-
-export const spotMarketsCacheKey = (exchangeId: string): string =>
-  `${exchangeId}:v${MARKETS_SCHEMA_VERSION}`
-
-/** Refresh a cached table older than this, in the background. */
-export const MARKETS_TTL_MS = 24 * 60 * 60 * 1000
-
-const DB_NAME = 'pairlens-ccxt'
-const STORE_NAME = 'markets'
 
 export type CachedMarkets = {
   savedAt: number
@@ -469,204 +460,11 @@ export function memoryMarketsStorage(): MarketsStorage {
   }
 }
 
-/**
- * IndexedDB, because a trimmed Binance table is ~1 MB of structured data and
- * localStorage would both blow its quota and cost a synchronous JSON parse on
- * the main thread at exactly the moment we are trying to paint.
- */
-export function indexedDbMarketsStorage(): MarketsStorage {
-  let dbPromise: Promise<IDBDatabase> | null = null
-
-  function open(): Promise<IDBDatabase> {
-    if (!dbPromise) {
-      dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, 1)
-        request.onupgradeneeded = () => {
-          if (!request.result.objectStoreNames.contains(STORE_NAME)) {
-            request.result.createObjectStore(STORE_NAME)
-          }
-        }
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error)
-      })
-    }
-    return dbPromise
-  }
-
-  return {
-    get: async (key) => {
-      const db = await open()
-      return new Promise<CachedMarkets | null>((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly')
-        const request = tx.objectStore(STORE_NAME).get(key)
-        request.onsuccess = () =>
-          resolve((request.result as CachedMarkets | undefined) ?? null)
-        request.onerror = () => reject(request.error)
-      })
-    },
-    set: async (key, value) => {
-      const db = await open()
-      await new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite')
-        tx.objectStore(STORE_NAME).put(value, key)
-        tx.oncomplete = () => resolve()
-        tx.onerror = () => reject(tx.error)
-      })
-    },
-  }
-}
-
-/** IndexedDB where it exists, an in-memory map everywhere else. */
-export function defaultMarketsStorage(): MarketsStorage {
-  if (typeof indexedDB === 'undefined') return memoryMarketsStorage()
-  try {
-    return indexedDbMarketsStorage()
-  } catch {
-    return memoryMarketsStorage()
-  }
-}
-
-// ── Cached listings (discovery reads) ────────────────────────────────────
-//
-// The terminal's local instrument index wants "which pairs does each venue
-// list" without constructing exchanges or touching the network. This module
-// owns the cache's key scheme and row shape, so the read lives here rather
-// than leaking `${venue}:v2` knowledge into app code.
-
-/**
- * Every bundled spot exchange, by marketId. For all fourteen, marketId equals
- * the id ccxt and our own library know it by (asserted by a test against the
- * venue configs), which is also the markets-cache key prefix.
- */
-export const CCXT_VENUE_IDS: ReadonlyArray<string> = [
-  'binance',
-  'bitfinex',
-  'bitget',
-  'bitvavo',
-  'bybit',
-  'coinbase',
-  'cryptocom',
-  'gate',
-  'htx',
-  'kraken',
-  'kucoin',
-  'mexc',
-  'okx',
-  'upbit',
-]
-
-export type VenueListingRow = {
-  /** Dash-canonical 'BASE-QUOTE'. */
-  symbol: string
-  base: string
-  quote: string
-  /** Venue-native market id (ccxt `market.id`) — identity without symbol parsing. */
-  marketId: string
-}
-
-export type CachedVenueListings = {
-  venue: string
-  /** Epoch ms the venue's table was last persisted. */
-  savedAt: number
-  listings: Array<VenueListingRow>
-}
-
-/**
- * Read the locally cached market tables for the given venues (default: all
- * bundled venues) and trim them to listing rows. Purely a cache read — never
- * constructs an exchange, never fetches. A venue with no cached table (or an
- * unreadable one) is simply absent from the result: absence means "unknown",
- * not "lists nothing".
- */
-export async function readCachedVenueListings(
-  venues: ReadonlyArray<string> = CCXT_VENUE_IDS,
-  storage: MarketsStorage = defaultMarketsStorage(),
-): Promise<Array<CachedVenueListings>> {
-  const out: Array<CachedVenueListings> = []
-  await Promise.all(
-    venues.map(async (venue) => {
-      try {
-        const cached = await storage.get(spotMarketsCacheKey(venue))
-        if (!cached || cached.markets.length === 0) return
-        const listings: Array<VenueListingRow> = []
-        for (const seed of cached.markets) {
-          if (seed.active === false) continue
-          if (!seed.base || !seed.quote) continue
-          listings.push({
-            symbol: `${seed.base}-${seed.quote}`,
-            base: seed.base,
-            quote: seed.quote,
-            marketId: seed.id,
-          })
-        }
-        out.push({ venue, savedAt: cached.savedAt, listings })
-      } catch {
-        // Unreadable rows degrade to "unknown" for that venue.
-      }
-    }),
-  )
-  return out
-}
-
-// ── Generic KV on the same store ─────────────────────────────────────────
-//
-// The instruments-index snapshot (and anything else that follows the
-// versioned-key pattern) rides the same 'pairlens-ccxt' database. Keys are
-// version-suffixed strings; the DATABASE version is never bumped — an
-// upgrade transaction blocks while any other tab holds the old connection,
-// and this app is explicitly multi-tab.
-
-let kvDbPromise: Promise<IDBDatabase> | null = null
-const kvMemory = new Map<string, unknown>()
-
-function openKvDb(): Promise<IDBDatabase> {
-  if (!kvDbPromise) {
-    kvDbPromise = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, 1)
-      request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(STORE_NAME)) {
-          request.result.createObjectStore(STORE_NAME)
-        }
-      }
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error)
-    })
-  }
-  return kvDbPromise
-}
-
-export async function readCcxtKv(key: string): Promise<unknown> {
-  if (typeof indexedDB === 'undefined') return kvMemory.get(key) ?? null
-  try {
-    const db = await openKvDb()
-    return await new Promise<unknown>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly')
-      const request = tx.objectStore(STORE_NAME).get(key)
-      request.onsuccess = () => resolve(request.result ?? null)
-      request.onerror = () => reject(request.error)
-    })
-  } catch {
-    return null
-  }
-}
-
-export async function writeCcxtKv(key: string, value: unknown): Promise<void> {
-  if (typeof indexedDB === 'undefined') {
-    kvMemory.set(key, value)
-    return
-  }
-  try {
-    const db = await openKvDb()
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite')
-      tx.objectStore(STORE_NAME).put(value, key)
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error)
-    })
-  } catch {
-    // Private browsing / quota — the feature degrades, never throws.
-  }
-}
+/** Where the lists of the app lie too. */
+export const defaultMarketsStorage = (): MarketsStorage => ({
+  get: async (key) => (await readKept(key)) as CachedMarkets | null,
+  set: writeKept,
+})
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 

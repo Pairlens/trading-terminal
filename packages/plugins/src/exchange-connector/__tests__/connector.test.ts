@@ -18,7 +18,7 @@ import {
   hyperliquidMarketConnectorManifest,
 } from '../hyperliquid'
 import { appError } from '../network'
-import { readCachedFuturesListings } from '../../ccxt-futures-connector/listings'
+import { readCachedFuturesListings } from '../market-lists'
 import { fakeHyperliquid } from '../../test-utils/fake-hyperliquid'
 import type { KeptMarkets } from '@pairlens/fast-exchange-connectors'
 import type { MarketsStorage } from '../kept-markets'

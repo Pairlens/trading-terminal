@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
  * The local instrument index: an in-memory reverse index over the curated
- * catalog and the locally cached ccxt venue market tables. Every keystroke
+ * catalog and the lists of every exchange kept on this device. Every keystroke
  * in a picker reads this synchronously — network waves may only append or
  * annotate afterwards, never reorder what is already under the cursor.
  *
@@ -15,10 +15,10 @@ import {
   instrumentIdentityKey,
 } from '@pairlens/shared/instrument-types'
 import {
+  readCachedFuturesListings,
   readCachedVenueListings,
-  readCcxtKv,
-} from '@pairlens/plugins/ccxt-connector'
-import { readCachedFuturesListings } from '@pairlens/plugins/ccxt-futures-connector'
+  readKept,
+} from '@pairlens/plugins/exchange-connector/market-lists'
 import { askCatalog } from './ask-catalog'
 import type {
   Instrument,
@@ -125,7 +125,7 @@ async function fetchCatalog(
 
 async function readSnapshot(): Promise<InstrumentsIndexSnapshot | null> {
   try {
-    const raw = (await readCcxtKv(
+    const raw = (await readKept(
       INSTRUMENTS_SNAPSHOT_KV_KEY,
     )) as InstrumentsIndexSnapshot | null
     // Unknown schema version → discard, never migrate.

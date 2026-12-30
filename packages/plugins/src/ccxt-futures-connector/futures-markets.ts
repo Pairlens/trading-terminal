@@ -28,32 +28,21 @@
  * over in `listings.ts`, which imports no runtime module — see its header.
  */
 
+import { asLimits, asNumberRecord } from '../ccxt-connector/markets'
 import {
   MARKETS_TTL_MS,
-  asLimits,
-  asNumberRecord,
-} from '../ccxt-connector/markets'
-import {
-  defaultFuturesMarketsStorage,
   futuresMarketsCacheKey,
-} from './listings'
+} from '../exchange-connector/market-lists'
+import { defaultFuturesMarketsStorage } from './listings'
 import type { CcxtExchangeLike } from '../ccxt-connector/types'
 import type { CcxtFuturesMarketSeed } from './futures-types'
 import type { CachedFuturesMarkets, FuturesMarketsStorage } from './listings'
 
 export {
-  CCXT_FUTURES_VENUE_IDS,
   defaultFuturesMarketsStorage,
-  futuresMarketsCacheKey,
   memoryFuturesMarketsStorage,
-  readCachedFuturesListings,
 } from './listings'
-export type {
-  CachedFuturesListings,
-  CachedFuturesMarkets,
-  FuturesListingRow,
-  FuturesMarketsStorage,
-} from './listings'
+export type { CachedFuturesMarkets, FuturesMarketsStorage } from './listings'
 
 /** Venue payload keys the order path reads; the rest is the multi-MB part. */
 const INFO_KEYS_KEPT = ['orderTypes', 'filters', 'status', 'contractType']

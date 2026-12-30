@@ -3,7 +3,8 @@
 /**
  * Workspace presets shipped by `pairlens-predictions`.
  *
- * A leaf data module: plain boards, no runtime dependency on the plugin system or on ccxt. The terminal imports it through
+ * A leaf data module: plain boards, no runtime dependency on the plugin system or on
+ * a connector. The terminal imports it through
  * its own subpath (`@pairlens/plugins/pairlens-predictions/workspaces`) to seed
  * the prediction class default at boot.
  */

@@ -33,7 +33,7 @@ import { topOfBookState, wantsFallbackBook } from '@/lib/venue-top-of-book'
  *
  * Top of book is the one field a ticker channel cannot be trusted for. Two of
  * the venues that published none were connector bugs and are fixed where they
- * belong (HTX was on ccxt's `market.<id>.detail`, Binance's batched ticker on
+ * belong (HTX was on `market.<id>.detail`, Binance's batched ticker on
  * `miniTicker`; both venue specs now name the channel that quotes). ByBit and
  * MEXC quote on a second channel, which our own library listens to as well.
  * Upbit is the one left whose own design it is: it sends 24h statistics with

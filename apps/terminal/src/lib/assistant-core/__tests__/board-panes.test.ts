@@ -11,7 +11,7 @@ import {
 } from 'bun:test'
 
 import { INSTRUMENTS_INDEX_SCHEMA_VERSION } from '@pairlens/shared/instrument-types'
-import { writeCcxtKv } from '@pairlens/plugins/ccxt-connector'
+import { writeKept } from '@pairlens/plugins/exchange-connector/market-lists'
 import { findPair, paneReader } from '../board-panes'
 import type { BoardPaneDeps } from '../board-panes'
 import {
@@ -105,7 +105,7 @@ describe('with the list of every exchange', () => {
     }),
   }
   afterAll(async () => {
-    await writeCcxtKv(INSTRUMENTS_SNAPSHOT_KV_KEY, null)
+    await writeKept(INSTRUMENTS_SNAPSHOT_KV_KEY, null)
     await rebuildLocalInstrumentIndex(nobody)
   })
 
@@ -116,7 +116,7 @@ describe('with the list of every exchange', () => {
       quote,
       venues: Object.fromEntries(on.map((id) => [id, `${base}${quote}`])),
     })
-    await writeCcxtKv(INSTRUMENTS_SNAPSHOT_KV_KEY, {
+    await writeKept(INSTRUMENTS_SNAPSHOT_KV_KEY, {
       schemaVersion: INSTRUMENTS_INDEX_SCHEMA_VERSION,
       builtAt: 1_700_000_000_000,
       ccxtVersion: '4.5.99',

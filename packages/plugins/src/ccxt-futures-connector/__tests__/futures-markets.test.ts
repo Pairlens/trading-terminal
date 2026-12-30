@@ -15,12 +15,11 @@ import { describe, expect, it } from 'bun:test'
 import { trimMarkets } from '../../ccxt-connector/markets'
 import {
   CcxtFuturesMarketsProvider,
-  futuresMarketsCacheKey,
   memoryFuturesMarketsStorage,
-  readCachedFuturesListings,
   trimFuturesMarket,
   trimFuturesMarkets,
 } from '../futures-markets'
+import { futuresMarketsCacheKey } from '../../exchange-connector/market-lists'
 import type { CcxtExchangeLike } from '../../ccxt-connector/types'
 import type { CcxtFuturesMarketSeed } from '../futures-types'
 
@@ -322,48 +321,5 @@ describe('refresh retries after a load that throws before it awaits', () => {
     await provider.whenReady(exchange)
     expect(state.calls).toBe(3)
     expect(provider.hasSymbol(exchange, 'BTC/USDT:USDT')).toBe(true)
-  })
-})
-
-describe('readCachedFuturesListings', () => {
-  it('emits three-segment symbols and the contract size, per Pairlens market id', async () => {
-    const storage = memoryFuturesMarketsStorage()
-    await storage.set(futuresMarketsCacheKey('kucoin-futures'), {
-      savedAt: 1_700_000_000_000,
-      markets: [
-        seedOf(
-          perpRow('BTC', 'USDT', 'USDT', {
-            id: 'XBTUSDTM',
-            contractSize: 0.001,
-          }),
-        ),
-        seedOf(perpRow('DOGE', 'USDT', 'USDT', { active: false })),
-      ],
-    })
-
-    const listings = await readCachedFuturesListings(
-      [{ exchangeId: 'kucoin-futures', marketId: 'kucoin-futures' }],
-      storage,
-    )
-    expect(listings).toHaveLength(1)
-    expect(listings[0].venue).toBe('kucoin-futures')
-    // Inactive contracts are not listings.
-    expect(listings[0].listings).toHaveLength(1)
-    expect(listings[0].listings[0]).toEqual({
-      symbol: 'BTC-USDT-USDT',
-      base: 'BTC',
-      quote: 'USDT',
-      settle: 'USDT',
-      marketId: 'XBTUSDTM',
-      contractSize: 0.001,
-    })
-  })
-
-  it('omits a venue with no cached table — absence means unknown', async () => {
-    const listings = await readCachedFuturesListings(
-      [{ exchangeId: 'krakenfutures', marketId: 'kraken-futures' }],
-      memoryFuturesMarketsStorage(),
-    )
-    expect(listings).toHaveLength(0)
   })
 })

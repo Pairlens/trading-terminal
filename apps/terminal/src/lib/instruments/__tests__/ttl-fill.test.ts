@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import { INSTRUMENTS_INDEX_SCHEMA_VERSION } from '@pairlens/shared/instrument-types'
 import { GeoRestrictedError } from '@pairlens/market-engine/errors'
-import { writeCcxtKv } from '@pairlens/plugins/ccxt-connector'
+import { writeKept } from '@pairlens/plugins/exchange-connector/market-lists'
 import {
   INSTRUMENTS_SNAPSHOT_KV_KEY,
   rebuildLocalInstrumentIndex,
@@ -39,7 +39,7 @@ const managerOf = (...plugins: Array<PluginInstance>) => ({
 
 beforeEach(async () => {
   asked = []
-  await writeCcxtKv(INSTRUMENTS_SNAPSHOT_KV_KEY, {
+  await writeKept(INSTRUMENTS_SNAPSHOT_KV_KEY, {
     schemaVersion: INSTRUMENTS_INDEX_SCHEMA_VERSION,
     builtAt: 1,
     ccxtVersion: '',

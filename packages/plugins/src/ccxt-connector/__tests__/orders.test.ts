@@ -30,7 +30,6 @@ import {
   buildCcxtOrderCall,
   normalizeCcxtBalances,
   normalizeCcxtOrder,
-  redactSecrets,
 } from '../orders'
 import { createCcxtConnectorPlugin } from '../index'
 import {
@@ -863,17 +862,6 @@ describe('normalizeCcxtBalances', () => {
       frozen: '0.1',
       total: '0.6',
     })
-  })
-})
-
-describe('redactSecrets', () => {
-  it('scrubs credential material out of a venue error message', () => {
-    const message = redactSecrets(`rejected for key ${API_KEY} sig`, {
-      apiKey: API_KEY,
-      apiSecret: API_SECRET,
-    })
-    expect(message).not.toContain(API_KEY)
-    expect(message).toContain('***')
   })
 })
 

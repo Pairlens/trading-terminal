@@ -13,13 +13,13 @@ import {
   isCanonicalPredictionCategory,
   normalizePredictionCategory,
   predictionCategoryScope,
-} from '../prediction-connector/categories'
+} from './prediction-categories'
 import {
   UPDOWN_SERIES_LIMIT,
   openWindows,
   sideOf,
   statedSource,
-} from '../prediction-connector/crypto-updown'
+} from './updown'
 import type {
   EventsWanted,
   Exchange,
@@ -70,6 +70,29 @@ export type UpDownSeries = {
 export type PredictionReads = {
   events: (query: PredictionEventsQuery) => Promise<PredictionEventsResponse>
   search: (query: string, limit?: number) => Promise<InstrumentPage>
+}
+
+/**
+ * What somebody holds of one answer: a row of `trading:positions`.
+ *
+ * Deliberately NOT the spot `NormalizedBalance` shape: a prediction position is
+ * a contract count on one side of one question, and the fields that make it
+ * readable (which question, which outcome, when it resolves, what it paid) have
+ * no balance equivalent. The `trading:positions` capability returns these rows.
+ */
+export type NormalizedPredictionPosition = {
+  /** The pair key the chart and the ticket address this outcome by. */
+  pairKey: string
+  outcomeLabel: string
+  /** Contract count. Positive; the direction is in `side`. */
+  contracts: string
+  avgPrice?: string
+  side: 'long' | 'short'
+  marketTitle: string
+  endMs?: number
+  resolved?: boolean
+  /** Settlement proceeds in collateral units, once the market has resolved. */
+  payout?: string
 }
 
 /** A key of the answer, only when there is something to say. */

@@ -12,7 +12,7 @@
  */
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { INSTRUMENTS_INDEX_SCHEMA_VERSION } from '@pairlens/shared/instrument-types'
-import { writeCcxtKv } from '@pairlens/plugins/ccxt-connector'
+import { writeKept } from '@pairlens/plugins/exchange-connector/market-lists'
 import {
   INSTRUMENTS_SNAPSHOT_KV_KEY,
   getSymbolListings,
@@ -148,7 +148,7 @@ const manager = {
 }
 
 beforeAll(async () => {
-  await writeCcxtKv(INSTRUMENTS_SNAPSHOT_KV_KEY, SNAPSHOT)
+  await writeKept(INSTRUMENTS_SNAPSHOT_KV_KEY, SNAPSHOT)
   await rebuildLocalInstrumentIndex(manager)
 })
 

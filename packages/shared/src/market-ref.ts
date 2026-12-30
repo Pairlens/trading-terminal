@@ -399,7 +399,7 @@ export function toInstrumentRef(inst: {
         id: normalizeInstrumentId(cls, inst.symbol),
       }
     case 'perp':
-      // ccxt's unified scheme distinguishes the linear perp from spot by its
+      // A pair key distinguishes the linear perp from spot by its
       // settle currency ('BTC/USDT:USDT'). Carry it only when it differs from
       // the quote, which is the inverse-perp case; for a linear perp it is
       // redundant and just makes the URL longer.

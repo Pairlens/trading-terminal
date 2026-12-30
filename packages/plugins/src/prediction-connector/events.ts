@@ -23,7 +23,8 @@ import {
   isCanonicalPredictionCategory,
   normalizePredictionCategory,
   predictionCategoryScope,
-} from './categories'
+} from '../exchange-connector/prediction-categories'
+import { UPDOWN_SERIES_LIMIT, openWindows } from '../exchange-connector/updown'
 import {
   marketChange24h,
   marketCreatedMs,
@@ -33,11 +34,7 @@ import {
   outcomeChange24h,
   outcomeChangeSign,
 } from './derived'
-import {
-  UPDOWN_SERIES_LIMIT,
-  classifyUpDown,
-  openWindows,
-} from './crypto-updown'
+import { classifyUpDown } from './crypto-updown'
 import { sanitizeOutcomeKey } from './outcome-keys'
 import { RECOVERY_SEARCH_LIMIT, outcomeSearchQueries } from './outcomes'
 import type {

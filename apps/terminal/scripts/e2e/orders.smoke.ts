@@ -411,7 +411,9 @@ test.describe('on a phone', () => {
     const stop = page.getByRole('alert')
     await expect(stop).toContainText('OKX is closed where you live')
     await stop.getByRole('button', { name: 'Change region' }).click()
-    await expect(page.getByRole('heading', { name: 'Country' })).toBeVisible()
+    // The page with the countries, and not only the frame it arrives in.
+    const countries = page.getByRole('dialog', { name: 'Country' })
+    await expect(countries.getByRole('radio', { name: 'Japan' })).toBeChecked()
   })
 
   test('a paper futures order', async ({ page, context }) => {

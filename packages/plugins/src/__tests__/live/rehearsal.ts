@@ -34,7 +34,7 @@ import type {
   PluginInstance,
 } from '@pairlens/plugin-system/types'
 import type { PredictionEventsResponse } from '@pairlens/shared/instrument-types'
-import type { NormalizedPredictionPosition } from '../../prediction-connector/orders'
+import type { NormalizedPredictionPosition } from '../../exchange-connector/predictions'
 
 export type Rehearsal = {
   /** A connector whose account is connected as `rehearsal`, on paper. */

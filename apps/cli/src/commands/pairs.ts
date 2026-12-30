@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /** What can be traded on a market, so that nobody has to guess a pair. */
 import {
-  CCXT_FUTURES_VENUE_IDS,
+  FUTURES_VENUES,
   readCachedFuturesListings,
-} from '@pairlens/plugins/ccxt-futures-connector/listings'
+} from '@pairlens/plugins/exchange-connector/market-lists'
 import { USD_PEGGED } from '@pairlens/shared/usd-pegged'
 import { CliError } from '../output'
 import type { PluginManager } from '@pairlens/plugin-system/manager'
@@ -55,7 +55,7 @@ async function futuresPairs(
       trouble = error
     })
   const [table] = await readCachedFuturesListings(
-    CCXT_FUTURES_VENUE_IDS.filter(({ marketId }) => marketId === market),
+    FUTURES_VENUES.filter(({ marketId }) => marketId === market),
   )
   if (table === undefined) {
     throw (

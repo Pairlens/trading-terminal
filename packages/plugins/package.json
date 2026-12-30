@@ -58,10 +58,7 @@
     "./evm-dex-connector/chains": "./src/evm-dex-connector/chains.ts",
     "./evm-dex-connector/lp-math": "./src/evm-dex-connector/lp-math.ts",
     "./all": "./src/index.ts",
-    "./ccxt-connector": "./src/ccxt-connector/index.ts",
     "./exchange-connector/bitvavo": "./src/exchange-connector/bitvavo.ts",
-    "./ccxt-futures-connector": "./src/ccxt-futures-connector/index.ts",
-    "./ccxt-futures-connector/listings": "./src/ccxt-futures-connector/listings.ts",
     "./exchange-connector/hyperliquid": "./src/exchange-connector/hyperliquid.ts",
     "./exchange-connector/okx": "./src/exchange-connector/okx.ts",
     "./exchange-connector/binance": "./src/exchange-connector/binance.ts",
@@ -78,8 +75,9 @@
     "./exchange-connector/mexc": "./src/exchange-connector/mexc.ts",
     "./exchange-connector/kalshi": "./src/exchange-connector/kalshi.ts",
     "./exchange-connector/polymarket": "./src/exchange-connector/polymarket.ts",
-    "./prediction-connector": "./src/prediction-connector/index.ts",
-    "./prediction-connector/categories": "./src/prediction-connector/categories.ts",
+    "./exchange-connector/market-lists": "./src/exchange-connector/market-lists.ts",
+    "./exchange-connector/prediction-categories": "./src/exchange-connector/prediction-categories.ts",
+    "./exchange-connector/predictions": "./src/exchange-connector/predictions.ts",
     "./test-utils/*": "./src/test-utils/*.ts"
   },
   "dependencies": {
@@ -95,11 +93,11 @@
     "@pairlens/workflow-engine": "workspace:*",
     "@solana/web3.js": "^3.2.1",
     "bs58": "^6.0.0",
-    "ccxt": "4.5.99",
     "viem": "^2.58.15"
   },
   "devDependencies": {
     "bun-types": "~1.5.0",
+    "ccxt": "4.5.99",
     "tweetnacl": "^1.0.3",
     "typescript": "^6.0.3"
   }

@@ -17,7 +17,7 @@
 import { kraken } from '@pairlens/fast-exchange-connectors/kraken'
 import { krakenFutures } from '@pairlens/fast-exchange-connectors/kraken-futures'
 import { createCexConnectorManifest } from '../cex-connector'
-import { createCexFuturesConnectorManifest } from '../ccxt-futures-connector/manifest'
+import { createCexFuturesConnectorManifest } from './futures-manifest'
 import { createConnectorPlugin } from './connector'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {

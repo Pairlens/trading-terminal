@@ -32,9 +32,9 @@ import {
   isAccountKeyError,
   isGeoRestrictedError,
 } from '@pairlens/market-engine/errors'
-import { newClientOrderId } from '../ccxt-connector/no-marks'
-import { redactSecrets } from '../ccxt-connector/orders'
+import { redactSecrets } from '../lib/redact-secrets'
 import { opensSomething } from '../venue-countries'
+import { newClientOrderId } from './own-id'
 import { pairOf as pairByList } from './kept-markets'
 import { appError } from './network'
 import type {
@@ -69,7 +69,7 @@ import type {
   CexPrivateWsClient,
   CexSlot,
 } from '../cex-connector'
-import type { NormalizedPredictionPosition } from '../prediction-connector/orders'
+import type { NormalizedPredictionPosition } from './predictions'
 
 /** A feed the exchange refused is asked for again, each time twice as late. */
 const ASK_AGAIN_MS = 2_000

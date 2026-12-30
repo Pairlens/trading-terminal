@@ -61,7 +61,7 @@ export type { PredictionVenueConfig, PredictionExchangeLike } from './types'
 export {
   createPredictionConnectorManifest,
   type PredictionManifestOptions,
-} from './manifest'
+} from '../exchange-connector/prediction-manifest'
 export { OutcomeKeyMap, sanitizeOutcomeKey } from './outcome-keys'
 export { OutcomeResolver, outcomeSearchQueries } from './outcomes'
 export {
@@ -74,7 +74,6 @@ export {
   buildPredictionOrderCall,
   normalizePredictionOrder,
   normalizePredictionPositions,
-  type NormalizedPredictionPosition,
 } from './orders'
 export {
   fetchCryptoUpDownEvents,
@@ -82,10 +81,7 @@ export {
   searchPredictionInstruments,
 } from './events'
 export {
-  UPDOWN_SERIES_LIMIT,
   classifyUpDown,
-  openWindows,
-  sideOf,
   type CryptoUpDownConfig,
   type UpDownSeriesFetch,
   type UpDownSeriesSpec,

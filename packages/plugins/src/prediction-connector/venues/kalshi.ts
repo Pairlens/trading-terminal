@@ -40,7 +40,7 @@
  */
 
 import { timeframeToMs } from '@pairlens/shared'
-import { createPredictionConnectorManifest } from '../manifest'
+import { createPredictionConnectorManifest } from '../../exchange-connector/prediction-manifest'
 import { createPredictionConnectorPlugin } from '../index'
 import type { Timeframe } from '@pairlens/shared/types'
 import type {

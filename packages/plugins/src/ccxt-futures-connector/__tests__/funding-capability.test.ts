@@ -20,7 +20,7 @@ import {
   isPlatformRestrictedError,
 } from '@pairlens/market-engine/errors'
 import { createCcxtFuturesConnectorPlugin } from '../index'
-import { createCexFuturesConnectorManifest } from '../manifest'
+import { createCexFuturesConnectorManifest } from '../../exchange-connector/futures-manifest'
 import { memoryFuturesMarketsStorage } from '../futures-markets'
 import type { FundingSnapshotResponse } from '@pairlens/shared/instrument-types'
 import type { CcxtExchangeCtor } from '../../ccxt-connector/types'

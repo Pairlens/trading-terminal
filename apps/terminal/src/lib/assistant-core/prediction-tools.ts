@@ -25,7 +25,7 @@ import { tool } from 'ai'
 import { z } from 'zod'
 
 import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
-import { PREDICTION_CATEGORY_IDS } from '@pairlens/plugins/prediction-connector/categories'
+import { PREDICTION_CATEGORY_IDS } from '@pairlens/plugins/exchange-connector/prediction-categories'
 import { parseMarketRefPath } from '@pairlens/shared/market-ref'
 import type { ToolSet } from 'ai'
 import type {

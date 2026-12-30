@@ -91,8 +91,3 @@ export function removeCcxtMarks(instance: object): void {
     }
   }
 }
-
-/** An order's own id, in the one spelling every venue takes or shortens. */
-export function newClientOrderId(): string {
-  return crypto.randomUUID().replace(/-/g, '')
-}

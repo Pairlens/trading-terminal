@@ -15,7 +15,7 @@
  */
 
 import { kalshi } from '@pairlens/fast-exchange-connectors/kalshi'
-import { createPredictionConnectorManifest } from '../prediction-connector/manifest'
+import { createPredictionConnectorManifest } from './prediction-manifest'
 import { createConnectorPlugin } from './connector'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {

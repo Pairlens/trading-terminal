@@ -18,14 +18,14 @@
  */
 import {
   MARKETS_TTL_MS,
+  readCachedFuturesListings,
   readCachedVenueListings,
-} from '@pairlens/plugins/ccxt-connector'
+} from '@pairlens/plugins/exchange-connector/market-lists'
 import {
   isGeoRestrictedError,
   isPlatformRestrictedError,
 } from '@pairlens/market-engine/errors'
 import { isCorsConstrained } from '@pairlens/market-engine/platform'
-import { readCachedFuturesListings } from '@pairlens/plugins/ccxt-futures-connector/listings'
 import {
   getLocalInstrumentIndex,
   rebuildLocalInstrumentIndex,

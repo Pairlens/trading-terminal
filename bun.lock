@@ -359,11 +359,11 @@
         "@pairlens/workflow-engine": "workspace:*",
         "@solana/web3.js": "^3.2.1",
         "bs58": "^6.0.0",
-        "ccxt": "4.5.99",
         "viem": "^2.58.15",
       },
       "devDependencies": {
         "bun-types": "~1.5.0",
+        "ccxt": "4.5.99",
         "tweetnacl": "^1.0.3",
         "typescript": "^6.0.3",
       },

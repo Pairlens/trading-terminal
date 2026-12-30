@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { afterAll, describe, expect, it } from 'bun:test'
 import {
-  defaultFuturesMarketsStorage,
   futuresMarketsCacheKey,
-} from '@pairlens/plugins/ccxt-futures-connector/listings'
+  writeKept,
+} from '@pairlens/plugins/exchange-connector/market-lists'
 import { orderWorthUsd } from '../order-worth'
 import type { OrderTerms } from '../order-worth'
-import type { CachedFuturesMarkets } from '@pairlens/plugins/ccxt-futures-connector/listings'
 import type { PluginManager } from '@pairlens/plugin-system/manager'
 
 /** An exchange that knows these last prices and refuses any other pair. */
@@ -30,11 +29,10 @@ const worth = (
     { pair: 'BTC-USDT', side: 'buy', type: 'market', size: '2', ...order },
   )
 
-const storage = defaultFuturesMarketsStorage()
 const table = futuresMarketsCacheKey('kucoin-futures')
 
 // The tables are kept for the whole process, so the next file would read ours.
-afterAll(() => storage.set(table, { savedAt: 0, markets: [] }))
+afterAll(() => writeKept(table, { savedAt: 0, markets: [] }))
 
 describe('orderWorthUsd', () => {
   it('takes a buy limit at its price and the rest at the market', async () => {
@@ -58,7 +56,7 @@ describe('orderWorthUsd', () => {
   })
 
   it('counts a futures contract as the coins in it', async () => {
-    await storage.set(table, {
+    await writeKept(table, {
       savedAt: Date.now(),
       markets: [
         {
@@ -68,7 +66,7 @@ describe('orderWorthUsd', () => {
           quote: 'USDT',
           settle: 'USDT',
           contractSize: 1000,
-        } as CachedFuturesMarkets['markets'][number],
+        },
       ],
     })
     const pair = 'DOGE-USDT-USDT'

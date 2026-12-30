@@ -39,8 +39,9 @@
  */
 
 import { wakeMonitor } from '@pairlens/market-engine/wake-monitor'
+import { redactSecrets } from '../lib/redact-secrets'
 import { CcxtExchangeHost, toCcxtCredentials } from './exchange-host'
-import { normalizeCcxtBalances, readVenueOrder, redactSecrets } from './orders'
+import { normalizeCcxtBalances, readVenueOrder } from './orders'
 import type { CcxtExchangeLike, CcxtVenueConfig } from './types'
 import type { CexCredentials, CexPrivateWsClient } from '../cex-connector'
 import type { OrderFeedState } from '@pairlens/market-engine/types'

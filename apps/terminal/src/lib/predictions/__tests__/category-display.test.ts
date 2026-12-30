@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
-import { PREDICTION_CATEGORY_IDS } from '@pairlens/plugins/prediction-connector/categories'
+import { PREDICTION_CATEGORY_IDS } from '@pairlens/plugins/exchange-connector/prediction-categories'
 
 import {
   PREDICTION_CATEGORY_DISPLAY_IDS,

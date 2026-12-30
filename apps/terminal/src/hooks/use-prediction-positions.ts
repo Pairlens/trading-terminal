@@ -18,7 +18,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
 import type { PluginInstance } from '@pairlens/plugin-system/types'
-import type { NormalizedPredictionPosition } from '@pairlens/plugins/prediction-connector'
+import type { NormalizedPredictionPosition } from '@pairlens/plugins/exchange-connector/predictions'
 
 import { usePairlens } from '@/lib/pairlens-provider'
 import { useMarketData } from '@/lib/market-data-provider'

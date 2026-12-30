@@ -13,7 +13,7 @@
  */
 import { isEuropean } from '@pairlens/fast-exchange-connectors/core/europe'
 import { upbitHost } from '@pairlens/fast-exchange-connectors/upbit-hosts'
-import { okxHost } from './ccxt-connector/venues/okx-regions'
+import { okxHost } from './exchange-connector/okx-company'
 import { whyNot } from './venue-countries'
 import type { Closed } from './venue-countries'
 

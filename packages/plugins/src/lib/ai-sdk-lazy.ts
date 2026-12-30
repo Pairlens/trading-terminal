@@ -14,9 +14,7 @@
 // the right place, because it is called exactly when someone runs the
 // assistant. Hence the async `getLanguageModel` in the plugin contract.
 //
-// Same shape as the ccxt bridge's venue classes, which are deep dynamic
-// imports for the same reason: shipped in the bundle, absent from the boot
-// graph.
+// Shipped in the bundle, absent from the boot graph.
 
 // `import type` and nothing else: it is erased before the bundler sees it, so
 // naming these costs no edge in the module graph. A value import here would

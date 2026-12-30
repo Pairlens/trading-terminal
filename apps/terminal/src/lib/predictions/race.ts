@@ -50,7 +50,7 @@ export type PredictionRunner = {
  * The Yes side of a market, or its first outcome.
  *
  * Label first because both venues spell it, position second because a
- * candidate pair ('Newsom' / 'Field') has no Yes to match and ccxt builds the
+ * candidate pair ('Newsom' / 'Field') has no Yes to match and the connectors put the
  * affirmative leg first on both.
  */
 export function yesOutcomeOf(

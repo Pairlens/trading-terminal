@@ -46,8 +46,7 @@ export {
 // its plugin id, its manifest and the three names it exports when it left ccxt,
 // so a saved workspace and a provisioned credential still resolve. What they were
 // on ccxt is still in ccxt-connector/venues and in ccxt-futures-connector/venues
-// for one more release, with its tests: to go back, export those here, under a
-// higher MARKETS_SCHEMA_VERSION.
+// for one more release, with its tests. CLAUDE.md says how to go back.
 export {
   okxMarketConnectorManifest,
   createOkxMarketConnectorPlugin,

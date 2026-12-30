@@ -46,7 +46,7 @@ import { pageEndMs } from '@pairlens/market-engine/candle-paging'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { binanceOrderStands } from '../order-stands'
-import { newClientOrderId } from '../no-marks'
+import { newClientOrderId } from '../../exchange-connector/own-id'
 import type {
   CcxtBracket,
   CcxtExchangeCtor,

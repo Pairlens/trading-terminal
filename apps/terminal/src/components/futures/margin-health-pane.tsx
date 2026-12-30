@@ -414,7 +414,7 @@ export function accountHealth(
   }
 }
 
-/** ccxt venues disagree: some report a fraction, some a percentage. */
+/** Venues disagree: some report a fraction, some a percentage. */
 function normalizeRatio(value: number): number | null {
   if (!Number.isFinite(value) || value < 0) return null
   return value > 1 ? Math.min(value / 100, 1) : value

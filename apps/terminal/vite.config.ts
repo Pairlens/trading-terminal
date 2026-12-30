@@ -199,15 +199,6 @@ const config = defineConfig({
     // keeps `@/` meaning apps/terminal/src here and packages/ui/src inside
     // the UI package.
     tsconfigPaths: true,
-    alias: {
-      // ccxt support in the browser build. WsClient.js imports 'ws' at module
-      // level but only dereferences it under Node — browsers use
-      // self.WebSocket — so 'ws' maps to a shim exporting the native
-      // WebSocket. Everything else ccxt wants from Node (undici, node:zlib,
-      // node:http) it asks for at run time and only under Node; in a browser
-      // it unpacks compressed frames with fflate.
-      ws: join(import.meta.dirname, 'src/lib/ccxt/ws-shim.ts'),
-    },
   },
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
@@ -216,8 +207,9 @@ const config = defineConfig({
   server: {
     port: Number.isFinite(terminalPort) ? terminalPort : 3000,
     proxy: {
-      // Proxy exchange REST API calls to bypass CORS in browser dev mode.
-      // In Tauri desktop, fetch() has no CORS restrictions.
+      // The hosts of OKX that let no web page read them, fetched by the dev
+      // server for a page of ours. `DEV_SERVER` in the plugins package's
+      // `exchange-connector/network.ts` sends them here.
       '/__okx-global/': {
         target: 'https://www.okx.com',
         changeOrigin: true,
@@ -232,107 +224,6 @@ const config = defineConfig({
         target: 'https://eea.okx.com',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/__okx-eu/, ''),
-      },
-      '/__bitvavo/': {
-        target: 'https://api.bitvavo.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__bitvavo/, ''),
-      },
-      '/__mexc/': {
-        target: 'https://api.mexc.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__mexc/, ''),
-      },
-      '/__mexc-ws': {
-        target: 'wss://wbs-api.mexc.com',
-        ws: true,
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__mexc-ws/, ''),
-      },
-      '/__kucoin-global/': {
-        target: 'https://api.kucoin.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__kucoin-global/, ''),
-      },
-      '/__kucoin-eu/': {
-        target: 'https://api.kucoin.eu',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__kucoin-eu/, ''),
-      },
-      '/__kucoin-sandbox/': {
-        target: 'https://openapi-sandbox.kucoin.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__kucoin-sandbox/, ''),
-      },
-      '/__gate-global/': {
-        target: 'https://api.gateio.ws',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__gate-global/, ''),
-      },
-      '/__gate-testnet/': {
-        target: 'https://api-testnet.gateapi.io',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__gate-testnet/, ''),
-      },
-      '/__bitget/': {
-        target: 'https://api.bitget.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__bitget/, ''),
-      },
-      '/__coinbase/': {
-        target: 'https://api.coinbase.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__coinbase/, ''),
-      },
-      '/__coinbase-sandbox/': {
-        target: 'https://api-sandbox.coinbase.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__coinbase-sandbox/, ''),
-      },
-      '/__kraken/': {
-        target: 'https://api.kraken.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__kraken/, ''),
-      },
-      '/__htx/': {
-        target: 'https://api.huobi.pro',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__htx/, ''),
-      },
-      '/__cryptocom/': {
-        target: 'https://api.crypto.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__cryptocom/, ''),
-      },
-      '/__cryptocom-sandbox/': {
-        target: 'https://uat-api.3ona.co',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__cryptocom-sandbox/, ''),
-      },
-      '/__bitfinex/': {
-        target: 'https://api-pub.bitfinex.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__bitfinex/, ''),
-      },
-      '/__bitfinex-auth/': {
-        target: 'https://api.bitfinex.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__bitfinex-auth/, ''),
-      },
-      '/__upbit/': {
-        target: 'https://sg-api.upbit.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__upbit/, ''),
-      },
-      '/__upbit-id/': {
-        target: 'https://id-api.upbit.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__upbit-id/, ''),
-      },
-      '/__upbit-th/': {
-        target: 'https://th-api.upbit.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/__upbit-th/, ''),
       },
     },
   },

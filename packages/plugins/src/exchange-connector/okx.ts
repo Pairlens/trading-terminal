@@ -20,11 +20,8 @@
 
 import { okx } from '@pairlens/fast-exchange-connectors/okx'
 import { createCexConnectorManifest } from '../cex-connector'
-import { createCexFuturesConnectorManifest } from '../ccxt-futures-connector/manifest'
-import {
-  okxHost,
-  resolveOkxTradingCountry,
-} from '../ccxt-connector/venues/okx-regions'
+import { createCexFuturesConnectorManifest } from './futures-manifest'
+import { okxHost, resolveOkxTradingCountry } from './okx-company'
 import { createConnectorPlugin } from './connector'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {

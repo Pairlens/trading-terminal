@@ -4,7 +4,7 @@
  * Which intervals a venue actually serves, and what to chart when the user's
  * choice is not one of them.
  *
- * Every CEX on the ccxt bridge accepts the nine intervals the terminal offers,
+ * Every CEX used to accept the nine intervals the terminal offers,
  * so for years the toolbar could hardcode the list and the persisted
  * `terminal.timeframe` could be handed straight to the connector. Prediction
  * venues broke that: Kalshi's OHLCV endpoint takes 1m/1h/1d and 400s on
