@@ -79,6 +79,7 @@ export function createAsker(options: AskerOptions): Asker {
     sentBack = 0,
   ): Promise<unknown> => {
     if ((ask.needsApp || file.needsApp) && network.isWebPage) {
+      if (typeof ask.needsApp === 'object') return ask.needsApp.answers
       throw trouble('needs-app', `${file.name} lets no web page read this`)
     }
     if (ask.urgent) budget.spend(ask.weight)

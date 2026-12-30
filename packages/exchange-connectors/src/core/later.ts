@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: MIT
 /**
- * An account of an exchange that has two kinds of them.
+ * An account the exchange has to be asked about before it can be used: which of
+ * two kinds it is, or what its number is.
  *
- * Which kind this one is only the exchange can say, so that is asked before the
- * first thing somebody wants from it. Once it has said it, this is that account
- * and nothing more.
+ * That is asked before the first thing somebody wants from it. Once it is
+ * known, this is that account and nothing more.
  */
 
 import { isExchangeError, mayPass } from '../errors'
@@ -15,9 +15,9 @@ import type { Account } from './account'
 import type { Stop } from './exchange'
 import type { Hear, HearState } from './watch'
 
-export type TwoKindsOptions = {
+export type LaterOptions = {
   mode: Account['mode']
-  /** Asks which one it is, and opens it. */
+  /** Asks, and opens it. */
   open: () => Promise<Account>
   /** What is said to whoever comes after `close`. */
   closed: () => ExchangeError
@@ -26,7 +26,7 @@ export type TwoKindsOptions = {
   onClose: () => void
 }
 
-export function createTwoKinds(options: TwoKindsOptions): Account {
+export function createLater(options: LaterOptions): Account {
   let found: Account | null = null
   let asking: Promise<Account> | null = null
   let closed = false

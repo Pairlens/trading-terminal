@@ -386,6 +386,15 @@ describe('an answer that got lost', () => {
     })
   })
 
+  it('never arrived where one is only forgotten after a while', async () => {
+    const { account } = hasty([{ order: null }], undefined, {
+      forgets: 'later',
+    })
+    expect(await account.placeOrder(limit())).toMatchObject({
+      state: 'refused',
+    })
+  })
+
   it('stays unknown while nobody can say', async () => {
     const { account } = hasty([
       { order: null },

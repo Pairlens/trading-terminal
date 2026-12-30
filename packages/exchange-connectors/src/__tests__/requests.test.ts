@@ -243,8 +243,42 @@ describe('a request', () => {
     expect(inApp.net.asked).toHaveLength(1)
   })
 
+  it('may have an answer for a web page that cannot have the real one', async () => {
+    const more: Partial<ExchangeFile> = {
+      book: (of) => ({
+        to: `/${of.id}`,
+        needsApp: { answers: { all: [] } },
+        read: ({ all }) => ({ bids: all, asks: all }),
+      }),
+    }
+    const { net } = start()
+    const { exchange } = start(more, {
+      network: { ...net.network, isWebPage: true },
+    })
+    expect(await exchange.book(market('A'))).toMatchObject({ bids: [] })
+    expect(net.asked).toEqual([])
+  })
+
   it('has no test network where there is none', () => {
     expect(() => start({}, { paper: true })).toThrow('no test network')
+  })
+
+  it('may ask a test network something else (HTX)', async () => {
+    const site: Partial<ExchangeFile> = {
+      rest: ({ paper }) => (paper ? 'https://try.test' : 'https://real.test'),
+      ticker: () => ({ to: '/old', read: ({ last }) => ({ last }) }),
+      atPractice: {
+        ticker: () => ({ to: '/new', read: ({ px }) => ({ last: px }) }),
+      },
+    }
+    const real = start(site)
+    real.net.answer('/old', { last: 1 })
+    expect(await real.exchange.ticker(market('A'))).toMatchObject({ last: 1 })
+    const practice = start(site, { paper: true })
+    practice.net.answer('https://try.test/new', { px: 2 })
+    expect(await practice.exchange.ticker(market('A'))).toMatchObject({
+      last: 2,
+    })
   })
 })
 

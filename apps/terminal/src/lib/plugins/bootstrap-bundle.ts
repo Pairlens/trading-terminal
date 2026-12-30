@@ -88,7 +88,7 @@ import {
 import {
   createHtxMarketConnectorPlugin,
   htxMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-connector/htx'
+} from '@pairlens/plugins/exchange-connector/htx'
 import {
   createCryptocomMarketConnectorPlugin,
   cryptocomMarketConnectorManifest,

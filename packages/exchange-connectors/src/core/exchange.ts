@@ -10,7 +10,7 @@ import { webNetwork } from '../network'
 import { createAccount } from './account'
 import { askAll, createAsker, inTurn } from './asker'
 import { TopicPool } from './pool'
-import { createTwoKinds } from './two-kinds'
+import { createLater } from './later'
 import { tradedSource } from './traded'
 import {
   Shared,
@@ -173,9 +173,10 @@ const DEFAULT_CANDLES = 300
 const QUIET_PAGES = 8
 
 export function createExchange(
-  file: ExchangeFile,
+  given: ExchangeFile,
   options: ExchangeOptions = {},
 ): Exchange {
+  const file = options.paper ? { ...given, ...given.atPractice } : given
   const network = options.network ?? webNetwork
   const kinds = options.kinds ?? file.kinds
   const bookLevels = options.bookLevels ?? 500
@@ -575,7 +576,7 @@ export function createExchange(
         everyPool.delete(each)
       }
     }
-    const open = (of: AccountFile) => {
+    const open = (of: AccountFile, said?: Key) => {
       if (where.paper && rules.tryOut && !of.tryOut) {
         // It would be a real one.
         throw trouble('refused', `${file.name} takes no paper order from here`)
@@ -583,7 +584,7 @@ export function createExchange(
       return createAccount({
         name: file.name,
         file: of,
-        key,
+        key: { ...key, ...said },
         mode,
         kinds,
         ask: asks,
@@ -600,19 +601,24 @@ export function createExchange(
       })
     }
     const { otherKind } = rules
-    const isOther = otherKind?.is(home)
+    const isOther = otherKind?.is(home) ?? false
+    const ofKind = (other: boolean) =>
+      other && otherKind ? otherKind.file : rules
+    const isClear = typeof isOther === 'boolean'
     const account =
-      otherKind && isOther
-        ? createTwoKinds({
+      !isClear || ofKind(isOther).about
+        ? createLater({
             mode,
-            open: async () =>
-              open((await asks(isOther, sign)) ? otherKind.file : rules),
+            open: async () => {
+              const of = ofKind(isClear ? isOther : await asks(isOther, sign))
+              return open(of, of.about && (await asks(of.about(), sign)))
+            },
             closed: () => trouble('closed', 'This account was closed'),
             odd: (cause) =>
               trouble('refused', `${file.name} was not asked`, { cause }),
             onClose,
           })
-        : open(rules)
+        : open(ofKind(isOther))
     accounts.add(account)
     return account
   }

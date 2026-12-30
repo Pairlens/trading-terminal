@@ -256,7 +256,8 @@ const drawn =
   ): Ask['send'] =>
   async ({ market, pair, manifest, futures, contract }, mode) => {
     const type = typed.limitPrice === undefined ? 'market' : 'limit'
-    const way = exitsWay(getConnectorAdapterInfo({ manifest })!, type, 'base')
+    const venue = getConnectorAdapterInfo({ manifest }, true)!
+    const way = exitsWay(venue, type, 'base')
     const amount = futures ? contractsFor(contract) : '0.01'
     if (way === 'together') {
       const order = {
@@ -533,7 +534,6 @@ const REFUSALS: Record<string, Record<string, string>> = {
   },
   cryptocom: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
   gate: NO_MONEY_ON_SALE,
-  htx: NO_MONEY_SELL,
   kraken: NO_MONEY_ON_SALE,
   mexc: {
     ...NO_STOP,
@@ -542,6 +542,10 @@ const REFUSALS: Record<string, Record<string, string>> = {
   },
   upbit: { ...NO_MONEY_SELL, ...NO_STOP },
   ...Object.fromEntries(PERPS.map(({ market }) => [market, NO_BOTS])),
+}
+/** Its practice accounts are of a newer kind, which takes this one. */
+const REFUSED_LIVE: Record<string, Record<string, string>> = {
+  htx: NO_MONEY_ON_SALE,
 }
 const REFUSED = Object.fromEntries(
   connectors.map(({ market }) => [
@@ -608,6 +612,7 @@ describe.each([
         const error = await send(venue, mode)
         const reasons = [
           REFUSED[market]?.[what],
+          mode === 'live' && REFUSED_LIVE[market]?.[what],
           mode === 'paper' && NO_PAPER.has(market) && NOWHERE_TO_PRACTISE,
         ].filter(Boolean) as Array<string>
         if (reasons.length > 0) {

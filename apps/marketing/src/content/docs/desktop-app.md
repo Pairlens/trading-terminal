@@ -35,7 +35,8 @@ Futures refuse connections from web pages as a security policy of their own. A
 browser cannot reach them at all. The desktop app can, which takes you from 17
 venues to all 23. If a venue looks greyed out in the browser terminal, this is
 why. Binance, Bitget, Coinbase, Gate and Kraken show you their charts in a browser
-and let you trade from the desktop app only.
+and let you trade from the desktop app only. HTX takes your orders from a browser as well,
+and a stop loss only from here.
 
 **Websites next to your chart.** X, Reddit, YouTube or any other site as a panel
 on your board. It follows the coin you are trading, and a video keeps playing in

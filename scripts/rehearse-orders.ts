@@ -60,6 +60,10 @@ import {
   gateMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/gate'
 import {
+  createHtxMarketConnectorPlugin,
+  htxMarketConnectorManifest,
+} from '../packages/plugins/src/exchange-connector/htx'
+import {
   createMexcMarketConnectorPlugin,
   mexcMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/mexc'
@@ -128,6 +132,14 @@ const EXCHANGES = {
       // One contract is one coin there.
       contracts: { 'BTC-USDT-USDT': '0.002' },
       exitsOnOrder: true,
+    },
+  ],
+  htx: [
+    {
+      market: 'htx',
+      kind: 'spot',
+      pairs: ['BTC-USDT'],
+      create: () => createHtxMarketConnectorPlugin(htxMarketConnectorManifest),
     },
   ],
   hyperliquid: [

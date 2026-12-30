@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: MIT
-import { constants, deflateRawSync } from 'node:zlib'
+import { constants, deflateRawSync, gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'bun:test'
-import { inflate, unpackText } from '../core/inflate'
+import { gunzip, inflate, isGzip, unpackText } from '../core/inflate'
 import { readJson } from '../core/json'
 
 describe('unpacking a frame', () => {
@@ -27,6 +27,26 @@ describe('unpacking a frame', () => {
     expect(text(inflate(deflateRawSync(words, how)))).toBe(words)
     expect(inflate(deflateRawSync(noise, how))).toEqual(noise)
     expect(inflate(deflateRawSync('', how)).length).toBe(0)
+  })
+
+  it('reads a gzip file, whatever is written on it', () => {
+    const file = new Uint8Array(gzipSync(words))
+    expect(isGzip(file)).toBe(true)
+    expect(isGzip(new TextEncoder().encode(words))).toBe(false)
+    expect(text(gunzip(file))).toBe(words)
+    const [head, rest] = [file.slice(0, 10), file.slice(10)]
+    const name = new TextEncoder().encode('words.json\0')
+    const marked = (flags: number, ...more: Array<number>) => {
+      const first = head.slice()
+      first[3] = flags
+      return Uint8Array.from([...first, ...more, ...rest])
+    }
+    // Something extra, a name, a word about it, and a sum over all of that.
+    expect(text(gunzip(marked(4, 3, 0, 1, 2, 3)))).toBe(words)
+    expect(text(gunzip(marked(8, ...name)))).toBe(words)
+    expect(text(gunzip(marked(30, 1, 0, 9, ...name, ...name, 1, 2)))).toBe(
+      words,
+    )
   })
 
   it("reads the example in Hyperliquid's manual", () => {

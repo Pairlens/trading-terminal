@@ -96,7 +96,8 @@ One limit is about the account and not the market. The charts of Binance, Bitget
 Kraken and OKX work in every browser, and trading there may take the desktop app. Binance,
 Binance Futures, Bitget, Coinbase, Gate and Kraken let no web page into an account. OKX is
 three companies, and only the global one does, so a European, US or Australian account
-trades from the desktop app.
+trades from the desktop app. HTX lets a page trade, but a stop loss and its practice
+accounts take the desktop app.
 
 Every CEX connector is built from one shared factory,
 `createCexConnectorPlugin`, which is a base class rather than a plugin itself.
@@ -110,7 +111,7 @@ a perpetual order is sized in contracts rather than in the base asset. So the fu
 connectors have a manifest and a market table of their own.
 
 All six of them are on our own exchange library, with the spot connectors of OKX,
-Binance, ByBit, Kraken, KuCoin, Coinbase, Gate, MEXC and Bitget:
+Binance, ByBit, Kraken, KuCoin, Coinbase, Gate, MEXC, Bitget and HTX:
 [`packages/exchange-connectors`](https://github.com/Pairlens/trading-terminal/tree/main/packages/exchange-connectors),
 MIT licensed. One file there describes what the exchange says and how its orders are
 signed, and a shared core does the rest: connections, order books, budgets and what

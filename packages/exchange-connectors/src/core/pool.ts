@@ -12,6 +12,7 @@
  */
 
 import { ExchangeError, isExchangeError, mayPass } from '../errors'
+import { gunzip, isGzip } from './inflate'
 import { readJson } from './json'
 import { createRequestLimiter } from './limiter'
 import { SocketSession } from './session'
@@ -564,6 +565,7 @@ const isJson = (first: number, last: number): boolean =>
 function parse(data: SocketMessage): unknown {
   if (typeof data !== 'string') {
     const bytes = new Uint8Array(data)
+    if (isGzip(bytes)) return parse(utf8.decode(gunzip(bytes)))
     // Some send plain JSON that way (KuCoin). Anything else is packed.
     return isJson(bytes[0], bytes[bytes.length - 1])
       ? readJson(utf8.decode(bytes))

@@ -419,20 +419,47 @@ const READERS: Record<string, Reader> = {
     },
   },
   htx: {
-    paper: null,
+    paper: host('testnet-api.htx.com'),
     read: (o) => {
+      // Its practice accounts are of another generation, with other words.
+      if (o['instId'] !== undefined) {
+        const waitsFor = o['slTrigPx'] ?? o['tpTrigPx']
+        const price = waitsFor ? (o['slOrdPx'] ?? o['tpOrdPx']) : o['px']
+        const isLimit = price !== undefined && price !== '-1'
+        const said = waitsFor ? 'conditional' : isLimit ? 'limit' : 'market'
+        if ((o['algoOrdType'] ?? o['ordType']) !== said) {
+          throw new Error(`not ${said}`)
+        }
+        return {
+          side: sideOf(o['side']),
+          type: isLimit ? L : M,
+          size: Number(o['sz']),
+          // Unsaid it is coins for a limit, and one at market has to say it.
+          counts: isLimit
+            ? 'coins'
+            : typeOf(o['tgtCcy'], { quote_ccy: 'money', base_ccy: 'coins' }),
+          ...terms({ price: isLimit ? price : undefined, waitsFor }),
+        }
+      }
       // An order that waits for a price has an address and words of its own.
       if (o['orderType'] !== undefined) {
+        // So many coins at market are a limit order that waits for nobody.
+        const isNow = o['orderType'] === 'limit' && o['timeInForce'] === 'ioc'
         return {
           side: sideOf(o['orderSide']),
-          type: typeOf(o['orderType'], { market: M, limit: L }),
+          type: isNow ? M : typeOf(o['orderType'], { market: M, limit: L }),
           ...sizeOf(o, { orderSize: 'coins', orderValue: 'money' }),
-          ...terms({ price: o['orderPrice'], waitsFor: o['stopPrice'] }),
+          ...terms({
+            price: isNow ? undefined : o['orderPrice'],
+            waitsFor: o['stopPrice'],
+          }),
         }
       }
       const [side, ...kind] = String(o['type']).split('-')
-      const type = typeOf(kind.join('-'), {
+      const how = kind.join('-')
+      const type = typeOf(how, {
         market: M,
+        ioc: M,
         limit: L,
         'stop-limit': L,
       })
@@ -440,8 +467,11 @@ const READERS: Record<string, Reader> = {
         side: sideOf(side),
         type,
         size: Number(o['amount']),
-        counts: type === M && side === 'buy' ? 'money' : 'coins',
-        ...terms({ price: o['price'], waitsFor: o['stop-price'] }),
+        counts: how === 'market' && side === 'buy' ? 'money' : 'coins',
+        ...terms({
+          price: how === 'ioc' ? undefined : o['price'],
+          waitsFor: o['stop-price'],
+        }),
       }
     },
   },

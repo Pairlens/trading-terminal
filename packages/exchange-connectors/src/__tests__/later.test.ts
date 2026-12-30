@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: MIT
-/** One key, two kinds of account, and only the exchange knows which. */
+/** What only the exchange knows about an account: its kind, or its number. */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { createExchange } from '../core/exchange'
 import {
@@ -49,7 +49,7 @@ function start(
         otherKind: {
           is: ({ region }) =>
             region === 'ES'
-              ? null
+              ? false
               : { to: '/kind', signed: true, read: ({ is }: any) => is },
           file: pretendAccount({
             balances: money('/second'),
@@ -145,6 +145,75 @@ describe('an account of one of two kinds', () => {
     expect(await account.placeOrder(order())).toMatchObject({
       state: 'refused',
     })
+  })
+})
+
+describe('an account whose requests repeat what only the exchange knows', () => {
+  const about: AccountFile['about'] = () => ({
+    to: '/number',
+    signed: true,
+    read: ({ id }: any) => ({ number: String(id) }),
+  })
+  const place: AccountFile['place'] = (_, { word, number }) => ({
+    to: `/other-place?${number}`,
+    method: 'POST',
+    signed: true,
+    read: ({ id }: any) => ({ id: `${word} ${id}` }),
+  })
+
+  it('asks for it once, and has it next to the key from then on', async () => {
+    const { net, connect, asked } = start({
+      about,
+      place,
+      otherKind: undefined,
+    })
+    net.answer('/number', { id: 7 }).answer('/other-place', { id: 5 })
+    const account = connect()
+    const [first, second] = await Promise.all([
+      account.placeOrder(order()),
+      account.placeOrder({ ...order(), id: '2' }),
+    ])
+    expect([first, second]).toMatchObject([
+      { state: 'accepted', id: 'secret 5' },
+      { state: 'accepted', id: 'secret 5' },
+    ])
+    expect(asked('/number')).toBe(1)
+    expect(asked('/other-place?7')).toBe(2)
+  })
+
+  it('sends no order while nobody says it', async () => {
+    const { net, connect } = start({ about, place, otherKind: undefined })
+    expect(await connect().placeOrder(order())).toMatchObject({
+      state: 'refused',
+    })
+    expect(net.asked.some((url) => url.includes('place'))).toBe(false)
+  })
+
+  it('asks for that of the kind it is', async () => {
+    const { net, connect, asked } = start(
+      { about, place },
+      {
+        other: { about, place },
+      },
+    )
+    net
+      .answer('/kind', { is: true })
+      .answer('/number', { id: 8 })
+      .answer('/other-place', { id: 5 })
+    await connect().placeOrder(order())
+    expect(asked('/number')).toBe(1)
+    expect(asked('/other-place?8')).toBe(1)
+  })
+
+  it('needs no question where the place says which kind it is', async () => {
+    const { connect, asked } = start({
+      otherKind: {
+        is: ({ paper }) => !paper,
+        file: pretendAccount({ balances: money('/second') }),
+      },
+    })
+    expect((await connect().balances())[0].total).toBe('2')
+    expect(asked('/kind')).toBe(0)
   })
 })
 

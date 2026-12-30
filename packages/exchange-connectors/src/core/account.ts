@@ -359,7 +359,10 @@ export function createAccount(deps: AccountDeps): Account {
     const listed = await byId()
     const known = news.filter(({ marketId }) => listed.has(marketId))
     const needsFills = known.some(
-      ({ filled = '0', averagePrice }) => Number(filled) > 0 && !averagePrice,
+      ({ filled = '0', averagePrice, fee, quoteFee }) =>
+        Number(filled) > 0 &&
+        // What it cost is left out where only the trades say it.
+        (!averagePrice || (fee === undefined && quoteFee === undefined)),
     )
     const tradesOf = fillsOf(
       file.fills && needsFills ? await ask(file.fills(key)) : [],
@@ -379,7 +382,7 @@ export function createAccount(deps: AccountDeps): Account {
 
   let isKeyFine = file.checkKey === undefined
   const check = async (): Promise<string | null> => {
-    const wrong = file.checkKey ? await ask(file.checkKey(key)) : null
+    const wrong = file.checkKey ? await all(file.checkKey(key)) : null
     isKeyFine = wrong === null
     return wrong
   }

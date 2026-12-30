@@ -45,6 +45,7 @@
         { "url": "https://*.bitget.com/*" },
         { "url": "https://*.kraken.com/*" },
         { "url": "https://*.huobi.pro/*" },
+        { "url": "https://*.htx.com/*" },
         { "url": "https://*.crypto.com/*" },
         { "url": "https://*.3ona.co/*" },
         { "url": "https://*.bitfinex.com/*" },

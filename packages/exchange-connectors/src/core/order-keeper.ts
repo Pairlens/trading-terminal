@@ -139,7 +139,8 @@ export function wholeOrder(
     paired: news.paired ?? false,
     reduceOnly: news.reduceOnly ?? false,
     wholePosition: news.wholePosition ?? false,
-    size,
+    // One for so much money is as big as what it bought.
+    size: compare(decimal(size), ZERO) > 0 ? size : writeDecimal(filled),
     filled: writeDecimal(filled),
     averagePrice: trades?.averagePrice ?? news.averagePrice ?? null,
     fee:
@@ -631,9 +632,10 @@ export class OrderKeeper {
   }
 }
 
-/** Whether it was new. */
+/** Whether it was new. One that says what it cost beats one that does not. */
 function addFill(kept: Kept, fill: Fill): boolean {
-  if (kept.fills.has(fill.id)) return false
+  const known = kept.fills.get(fill.id)
+  if (known && (known.fee || !fill.fee)) return false
   kept.fills.set(fill.id, fill)
   kept.news.updatedAt = Math.max(kept.news.updatedAt ?? 0, fill.ts)
   return true

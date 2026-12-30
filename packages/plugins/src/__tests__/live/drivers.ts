@@ -331,7 +331,11 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
     (manifest) => createGateMarketConnectorPlugin(manifest, FRESH),
     gateMarketConnectorManifest,
   ),
-  driver('htx', createHtxMarketConnectorPlugin, htxMarketConnectorManifest),
+  driver(
+    'htx',
+    (manifest) => createHtxMarketConnectorPlugin(manifest, FRESH),
+    htxMarketConnectorManifest,
+  ),
   // Upbit stays on the default host and pair on purpose. Its forming bar
   // reads IDLE most nights, and no other choice fixes that: every Upbit
   // Global market is thin (measured 2026-12-17: Singapore lists 13 markets

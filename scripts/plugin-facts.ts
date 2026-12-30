@@ -149,7 +149,7 @@ function factsOf(manifest: PluginManifest): Facts {
           (metadata['timeframes'] as MarketAdapterInfo['supportedTimeframes'])),
       ],
       stops:
-        adapter?.triggerOrders === true || metadata['triggerOrders'] === true,
+        adapter?.triggerOrders === true || Boolean(metadata['triggerOrders']),
     }),
     ...(metadata['maxLeverage'] !== undefined && {
       leverage: metadata['maxLeverage'] as number,

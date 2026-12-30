@@ -1,0 +1,90 @@
+{
+  "joined": {
+    "event": "subscribe",
+    "arg": { "channel": "tickers", "instId": "BTC-USDT" },
+    "connId": "56255654",
+    "id": "tickers BTC-USDT"
+  },
+  "ticker": {
+    "arg": { "channel": "tickers", "instId": "BTC-USDT" },
+    "data": [
+      {
+        "instType": "SPOT",
+        "instId": "BTC-USDT",
+        "last": "48683.65",
+        "lastSz": "0.020541",
+        "askPx": "48697.46",
+        "askSz": "0.036268",
+        "bidPx": "48693.28",
+        "bidSz": "0.000259",
+        "open24h": "49111.87",
+        "high24h": "49240.07",
+        "low24h": "47699.24",
+        "volCcy24h": "180755883.49192787780355088",
+        "vol24h": "3747.88655893919701601",
+        "volCcyQuote24h": "66585645.42791628497339995",
+        "count24h": "11395",
+        "ts": "1798607954301522"
+      }
+    ]
+  },
+  "trade": {
+    "arg": { "channel": "trades-all", "instId": "BTC-USDT" },
+    "data": [
+      {
+        "instId": "BTC-USDT",
+        "tradeId": "103671823683",
+        "px": "48683.65",
+        "sz": "0.020541",
+        "side": "buy",
+        "takerId": "1766120427002855",
+        "makerId": "1766120444174277",
+        "ts": "1798607952823000",
+        "isRpiTrade": false
+      }
+    ]
+  },
+  "minute": {
+    "arg": { "channel": "candle1m", "instId": "BTC-USDT" },
+    "data": [
+      [
+        "1798607940",
+        "48689.38",
+        "48694",
+        "48683.65",
+        "48683.65",
+        "4",
+        "0.074187",
+        "3612.15428847",
+        "3612.15428847",
+        "0"
+      ]
+    ]
+  },
+  "week": {
+    "arg": { "channel": "candle1W", "instId": "BTC-USDT" },
+    "data": [
+      [
+        "1798387200",
+        "49866.19",
+        "50287.87",
+        "47692.3",
+        "48683.65",
+        "33225",
+        "8091.633690823526110677",
+        "393112479.260268281204055684",
+        "393112479.260268281204055684",
+        "0"
+      ]
+    ]
+  },
+  "refused": {
+    "id": "tickers NOPE-USDT",
+    "event": "error",
+    "code": "200000",
+    "msg": "invalid instId - NOPE-USDT",
+    "connId": "56255654"
+  },
+  "pong": "H4sIAAAAAAAA/yvIz0sHAE9BWCEEAAAA",
+  "packed": "H4sIAAAAAAAA/2zQu27CMBSA4XfxnFq+ngsjdOlUKtKp6pCGiERECSKmLUV5954Q6NT1869zbF9UcdypxUWVddF1VasWKjXlvjoOKlNNN6SnrdAyXz28bh5zNWZqW6RCLd4u19P8fKjkfLN+zv/tM9UWQ5IiEJDXEKWaZPMjZrRxJgYrVgz79fecMeoAM90rDw5I6KPZ/lVeuxvdK2NcZKn6Q9W5UE/T2FqrCQXrZlff0QXZPGHbf90MgVm7IPbZt6vyPLMlgzGSXFwmsUNCJONjNDStlnLOPAbURCApewnRWDDTq+ZZL6c+VXMJEClCiDo4ZAuOAqP3zDz9S9mfunRbbP2V0iCvsMgEBjkGb2x0To3v4y8AAAD//wMAVKHurbcBAAA="
+}

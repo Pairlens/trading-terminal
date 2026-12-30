@@ -58,8 +58,12 @@ export type Ask<T> = {
   signed?: true
   /** Does not wait for its turn: an order that leaves late is another order. */
   urgent?: true
-  /** No web page may read this answer, though it may read others of theirs. */
-  needsApp?: true
+  /**
+   * No web page may read this answer, though it may read others of theirs. With
+   * `answers` that is what a page gets in its place, for a part of something
+   * that is worth having without it.
+   */
+  needsApp?: true | { answers: unknown }
   /**
    * For a list that comes in pages: where the next one is, and null after the
    * last. `to` is where this one came from, for an exchange that does not say
@@ -252,7 +256,7 @@ export type SocketRule = {
   leave: (asks: Array<any>, badge: Badge) => Array<string>
   /**
    * Reads one frame: parsed when it was JSON, else its text, or its bytes when
-   * it was not text.
+   * it was not text. One that came as a gzip file is unpacked already.
    */
   read: (frame: any, line: Line) => Array<News>
 }
@@ -391,19 +395,25 @@ export type AccountFile = {
   /**
    * For an exchange with two kinds of account under one kind of key, each with
    * requests of its own. `is` asks whether this one is of the other kind, once,
-   * and is null where there is only the first. The key, its signature and its
+   * or says so where nobody has to be asked. The key, its signature and its
    * fields are those of the first.
    */
   otherKind?: {
-    is: (where: Where) => Ask<boolean> | null
+    is: (where: Where) => Ask<boolean> | boolean
     file: AccountFile
   }
+  /**
+   * What only the exchange can say about an account and its requests have to
+   * repeat, such as its number. Asked once, before the first thing somebody
+   * wants. What it answers is in `key` from then on, next to what was there.
+   */
+  about?: () => Ask<Key>
   /** What a key is made of, in the exchange's own words. */
   keyFields: Array<string>
   /** What is wrong with a key by the look of it, as a sentence. */
   keyTrouble?: (key: Key) => string | null
   /** Asks the exchange what a key may do. Reads a sentence when it may not trade. */
-  checkKey?: (key: Key) => Ask<string | null>
+  checkKey?: (key: Key) => Ask<string | null> | Asks<string | null>
   /**
    * On some of its accounts an order like this one would be another order, so
    * `checkKey` is asked before the first of them leaves.
@@ -508,9 +518,10 @@ export type AccountFile = {
   /**
    * An order that is over may be in none of those places, so one that is not
    * found may have been there. With 'waiting' that is only so of one that
-   * waited for a trigger until somebody cancelled it.
+   * waited for a trigger until somebody cancelled it, and with 'later' only
+   * after a while: one that was sent a moment ago would still be there.
    */
-  forgets?: true | 'waiting'
+  forgets?: true | 'waiting' | 'later'
   openOrders: (key: Key) => Asks<Array<OrderNews>> | Look<Array<OrderNews>>
   /** Its stream sends the whole list of open orders, again and again. */
   streamsOpenOrders?: true
@@ -705,6 +716,12 @@ export type ExchangeFile = {
 
   /** Left out where nobody can trade through us. */
   account?: AccountFile
+
+  /**
+   * What is different at its practice site, where that takes other questions
+   * than the real one.
+   */
+  atPractice?: Partial<Omit<ExchangeFile, 'id' | 'name' | 'atPractice'>>
 }
 
 /** How long one candle is. A month is counted as 30 days. */

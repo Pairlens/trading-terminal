@@ -94,6 +94,25 @@ describe('getConnectorAdapterInfo — timeframes', () => {
   })
 })
 
+describe('getConnectorAdapterInfo: orders that wait at the exchange', () => {
+  const stopsAt = (id: string, isDesktop: boolean) => {
+    const { manifest } = BOOTSTRAP_PLUGINS.find((p) => p.manifest.id === id)!
+    return getConnectorAdapterInfo({ manifest }, isDesktop)?.triggerOrders
+  }
+
+  test('HTX takes them from the app and from no web page', () => {
+    expect(stopsAt('htx-market-connector', true)).toBe(true)
+    expect(stopsAt('htx-market-connector', false)).toBe(false)
+  })
+
+  test('elsewhere it does not matter who asks', () => {
+    for (const isDesktop of [true, false]) {
+      expect(stopsAt('okx-market-connector', isDesktop)).toBe(true)
+      expect(stopsAt('mexc-market-connector', isDesktop)).toBe(false)
+    }
+  })
+})
+
 describe('getConnectorAdapterInfo — prediction venues', () => {
   test('the prediction asset class reaches assetClasses', () => {
     expect(infoFor('kalshi-market-connector').assetClasses).toEqual([

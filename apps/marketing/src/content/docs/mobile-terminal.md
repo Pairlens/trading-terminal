@@ -299,7 +299,7 @@ you are missing.
 The other seventeen work fine, so perpetual futures and Polymarket event contracts
 both trade from a phone. On Binance, Bitget, Coinbase, Gate and Kraken you follow the
 market from here and place your orders on the desktop app, because their accounts answer
-no web page.
+no web page. HTX takes orders from your phone, but no stop loss.
 
 When you want the rest, open Settings, tap "The full terminal is on your
 computer" and press **Continue on your computer**. Your phone's own share menu
