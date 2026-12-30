@@ -4,7 +4,7 @@ description: 'Fixes for the problems people actually hit: a venue that will not 
 group: reference
 order: 2
 eyebrow: Reference
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 9 min read
 ---
 
@@ -35,9 +35,13 @@ rather than presenting a dead chart, and on the futures and predictions
 discovery boards the venue's own row says so instead of going blank.
 [Install the desktop app](/docs/desktop-app) or use one of the other fifteen.
 
-OKX and Binance are in between. Their charts work in every browser. Binance lets no
-web page into an account, and OKX none into one from Europe, the US or Australia, so
-those trade from the desktop app.
+OKX, Binance and Kraken are in between. Their charts work in every browser. Binance and
+Kraken let no web page into an account, and OKX none into one from Europe, the US or
+Australia, so those trade from the desktop app.
+
+**Kraken Futures says it does not know your key.** It takes your normal Kraken key now,
+and the ones from futures.kraken.com no longer work.
+[What to do](/docs/cex-futures#kraken).
 
 **Read the signal next to the venue.** Rest on the bars and a card says whether
 data is arriving, how long ago the last update came in, how long a round trip to

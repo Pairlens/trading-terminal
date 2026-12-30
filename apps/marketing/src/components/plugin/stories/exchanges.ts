@@ -117,19 +117,24 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
     practice:
       'Switch to paper and Kraken checks every order without carrying it out. You find out if the key, the size and the price are right, and nothing is bought.',
     quirk: {
-      name: 'It works in any browser',
-      text: 'Kraken answers a web page directly, so there is nothing to download. The desktop app does the same and keeps your key in the keychain of your computer.',
+      name: 'One key, coins and futures',
+      text: 'The key you make at Kraken opens both. Connect it once and Kraken’s perpetuals stand next to your coins, in one window.',
     },
     faq: [
       {
         question: 'Can I trade Kraken Futures too?',
         answer:
-          'Yes, with the Kraken Futures plugin. It is a separate exchange with keys of its own, so you connect it as a second account. Both sit next to each other in the terminal.',
+          'Yes, with the Kraken Futures plugin and the same key. It is in the box already, and there is nothing to connect a second time.',
       },
       {
         question: 'Which box do I tick when I make the key?',
         answer:
-          'On Kraken, allow the key to query funds, to query open and closed orders, and to create, change and cancel orders. Leave withdrawing off.',
+          'Allow the key to query funds, to query open and closed orders, to create, change and cancel orders, and to use the WebSocket API. Leave withdrawing off.',
+      },
+      {
+        question: 'Can I trade on Kraken in the browser?',
+        answer:
+          'You can look at every chart and order book there. Kraken lets no web page into an account, so for your balance and your orders you need the desktop app.',
       },
     ],
     near: [

@@ -1983,7 +1983,7 @@
   "kraken-market-connector": {
     "name": "Kraken Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/kraken.ts",
+    "code": "packages/plugins/src/exchange-connector/kraken.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2363,7 +2363,7 @@
   "kraken-futures-market-connector": {
     "name": "Kraken Futures Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-futures-connector/venues/kraken-futures.ts",
+    "code": "packages/plugins/src/exchange-connector/kraken.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2375,12 +2375,13 @@
       "trading:balances",
       "trading:positions"
     ],
-    "timeframes": ["1m", "5m", "15m", "30m", "1h", "4h", "1d", "1w"],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d", "1w"],
     "stops": true,
-    "leverage": 50,
+    "leverage": 100,
     "key": {
       "fields": ["API Key", "API Secret"],
-      "paper": true
+      "paper": true,
+      "of": "kraken"
     }
   },
   "hyperliquid-market-connector": {

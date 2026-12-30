@@ -127,7 +127,7 @@ export const FUTURES: Record<string, FuturesStory> = {
       {
         question: 'Can I practise on KuCoin Futures?',
         answer:
-          'No, it has no practice mode. OKX, Binance, Bybit, Kraken and Hyperliquid do, so learn there and come back.',
+          'No, it has no practice mode. OKX, Binance, Bybit and Hyperliquid do, so learn there and come back.',
       },
       {
         question: 'Can I use KuCoin Futures in the United States?',
@@ -148,16 +148,16 @@ export const FUTURES: Record<string, FuturesStory> = {
     pair: 'BTC-USD-USD',
     settled: 'US dollars',
     practice:
-      'Kraken runs a demo futures site with pretend money. Make a key there and learn what a liquidation feels like, where it costs nothing.',
+      'Switch to paper and Kraken checks every order without carrying it out. You find out if the key, the size and the price are right, and no position opens.',
     quirk: {
-      name: 'A key of its own',
-      text: 'Kraken Futures is a separate exchange. A key from the normal Kraken does not open it, so you make a second one on its own site.',
+      name: 'Your normal Kraken key',
+      text: 'One key is for your coins and your futures. Connect Kraken once and both are there, on the connection Kraken opened for that in 2026.',
     },
     faq: [
       {
-        question: 'Why does my Kraken key not work here?',
+        question: 'Why does my old Kraken Futures key not work any more?',
         answer:
-          'Because Kraken issues the keys for futures separately. Make one on Kraken Futures and connect it as an account of its own. Your normal Kraken account stays connected next to it.',
+          'Kraken Futures used to give out keys of its own, for a connection that Kraken switches off on 1 March 2027. Make a key at kraken.com, under Settings and API, let it use the WebSocket API, and connect it as Kraken.',
       },
       {
         question: 'Is the size in coins or in contracts?',
