@@ -418,9 +418,8 @@ export function buildMarketTools(deps: CopilotToolDeps) {
           count: newest.length,
           buyVolume,
           sellVolume,
-          // Positive means buyers lifted more than sellers hit, on the side
-          // the venue reports. Coinbase reports the MAKER side, so on that
-          // venue the sign reads inverted against every other tape.
+          // Positive means buyers lifted more than sellers hit. A side here is
+          // always that of whoever took what was there.
           takerImbalance: total > 0 ? (buyVolume - sellVolume) / total : 0,
           trades: newest,
         }

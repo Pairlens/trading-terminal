@@ -80,7 +80,7 @@ import {
 import {
   coinbaseMarketConnectorManifest,
   createCoinbaseMarketConnectorPlugin,
-} from '@pairlens/plugins/ccxt-connector/coinbase'
+} from '@pairlens/plugins/exchange-connector/coinbase'
 import {
   bitgetMarketConnectorManifest,
   createBitgetMarketConnectorPlugin,

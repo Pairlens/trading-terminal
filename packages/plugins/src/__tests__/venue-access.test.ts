@@ -10,7 +10,6 @@ import { describe, expect, test } from 'bun:test'
 import { bitfinexCcxtVenue } from '../ccxt-connector/venues/bitfinex'
 import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
 import { bitvavoCcxtVenue } from '../ccxt-connector/venues/bitvavo'
-import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
 import { cryptocomCcxtVenue } from '../ccxt-connector/venues/cryptocom'
 import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { htxCcxtVenue } from '../ccxt-connector/venues/htx'
@@ -25,6 +24,7 @@ import {
   bybitConnector,
   bybitFuturesConnector,
 } from '../exchange-connector/bybit'
+import { coinbaseConnector } from '../exchange-connector/coinbase'
 import { hyperliquidConnector } from '../exchange-connector/hyperliquid'
 import {
   krakenConnector,
@@ -51,7 +51,7 @@ const VENUES: Record<string, Checked> = {
   bitget: bitgetCcxtVenue,
   bitvavo: bitvavoCcxtVenue,
   bybit: bybitConnector,
-  coinbase: coinbaseCcxtVenue,
+  coinbase: coinbaseConnector,
   cryptocom: cryptocomCcxtVenue,
   gate: gateCcxtVenue,
   htx: htxCcxtVenue,

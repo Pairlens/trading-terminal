@@ -89,10 +89,10 @@ export function isDevProxyAvailable(): boolean {
  *  - OKX reads public data from the CORS-enabled global host (identical
  *    instruments and candles to the regional hosts — verified, they are one
  *    matching engine behind separate legal entities).
- *  - Bitfinex and Coinbase seed history from their WS snapshots instead.
- *  - Gate, KuCoin and MEXC have no reachable public host and no WS history
- *    (KuCoin cannot even open a socket — its WS URL comes from a CORS-blocked
- *    REST POST), so they declare themselves desktop-only here.
+ *  - Coinbase's prices come from Coinbase Exchange, which answers web pages,
+ *    and its accounts only from the desktop app.
+ *  - Bitfinex, Gate, KuCoin and MEXC have no public host that a page may read,
+ *    so they declare themselves desktop-only here.
  *
  * There is deliberately no same-origin proxy in production: it would put
  * Pairlens in the middle of the market-data path, which the product's

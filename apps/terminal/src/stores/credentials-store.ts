@@ -165,8 +165,9 @@ export const CREDENTIAL_SCHEMAS: Record<
     label: 'Coinbase',
     fields: [
       { key: 'apiKey', label: 'API Key', required: true },
-      { key: 'apiSecret', label: 'API Secret (PEM)', required: true },
+      { key: 'apiSecret', label: 'API Secret', required: true },
     ],
+    // No practice site either: on paper it looks an order over, as Kraken does.
     modes: ['paper', 'live'],
   },
   kraken: {

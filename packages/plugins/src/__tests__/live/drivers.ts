@@ -322,7 +322,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'coinbase',
-    createCoinbaseMarketConnectorPlugin,
+    (manifest) => createCoinbaseMarketConnectorPlugin(manifest, FRESH),
     coinbaseMarketConnectorManifest,
     { pair: 'BTC-USD' },
   ),

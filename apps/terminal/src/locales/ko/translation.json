@@ -7050,7 +7050,7 @@
       },
       "venues": {
         "title": "거래소 8곳 더",
-        "body": "Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures, Kraken Futures는 브라우저에 응답하지 않습니다. 데스크톱 앱은 모두 연결됩니다."
+        "body": "Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures, Kraken Futures는 브라우저에 응답하지 않습니다. 데스크톱 앱은 모두 연결됩니다."
       },
       "background": {
         "title": "닫아도 계속 실행됩니다",
