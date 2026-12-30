@@ -51,14 +51,11 @@ export function isGeoRestrictedError(e: unknown): e is GeoRestrictedError {
  * platform one.
  *
  * A browser tab can only make REST calls to hosts that send
- * `Access-Control-Allow-Origin`, and some exchanges send none: api.coinbase.com,
- * api.kucoin.com, api.gateio.ws and api.mexc.com. WebSockets are exempt from
- * CORS, so where a venue streams enough history to seed a chart we use that
- * instead (Bitfinex ships a 240-bar snapshot; OKX reads public data from its
- * CORS-enabled global host). These four can do neither — Coinbase's WS candles
- * are 5-minute-only, Gate's and MEXC's carry no history, and KuCoin cannot even
- * open a socket because its WS URL comes from a REST POST that is itself
- * blocked.
+ * `Access-Control-Allow-Origin`, and some exchanges send none: api.kucoin.com,
+ * api.gateio.ws, api.mexc.com and api-pub.bitfinex.com. WebSockets are exempt
+ * from CORS, but their sockets carry no history to start a chart with. Where an
+ * exchange has another address with the same prices we use that instead (OKX's
+ * global host, Coinbase Exchange).
  *
  * Rather than let that surface as a chart that hangs and then shows one candle,
  * connectors declare it up front and the terminal offers the desktop app, which

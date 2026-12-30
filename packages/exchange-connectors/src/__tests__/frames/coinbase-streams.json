@@ -1,0 +1,57 @@
+{
+  "error": {
+    "type": "error",
+    "message": "Failed to subscribe",
+    "reason": "NOPE-USD is not a valid product"
+  },
+  "subscriptions": {
+    "type": "subscriptions",
+    "channels": [
+      { "name": "ticker", "product_ids": ["BTC-USD"], "account_ids": null },
+      { "name": "matches", "product_ids": ["BTC-USD"], "account_ids": null }
+    ]
+  },
+  "ticker": {
+    "type": "ticker",
+    "sequence": 142942437638,
+    "product_id": "BTC-USD",
+    "price": "48170.94",
+    "open_24h": "48906.92",
+    "volume_24h": "7197.60702360",
+    "low_24h": "47676",
+    "high_24h": "49240",
+    "volume_30d": "569884.85292532",
+    "best_bid": "48170.94",
+    "best_bid_size": "0.00036998",
+    "best_ask": "48170.95",
+    "best_ask_size": "0.63435117",
+    "side": "sell",
+    "time": "2026-12-30T01:39:20.112548Z",
+    "trade_id": 1205806727,
+    "last_size": "0.00000004"
+  },
+  "last_match": {
+    "type": "last_match",
+    "trade_id": 1205806727,
+    "maker_order_id": "2169150e-09d2-481d-85d2-25d623f61c6a",
+    "taker_order_id": "dcb8a841-2d84-433f-9c25-cb46f97075ed",
+    "side": "buy",
+    "size": "0.00000004",
+    "price": "48170.94",
+    "product_id": "BTC-USD",
+    "sequence": 142942437638,
+    "time": "2026-12-30T01:39:20.112548Z"
+  },
+  "match": {
+    "type": "match",
+    "trade_id": 1205806728,
+    "maker_order_id": "481b7029-8bfe-4047-a24b-05fa175faaab",
+    "taker_order_id": "a0683f80-c2e6-4525-8f49-810c939c94b2",
+    "side": "sell",
+    "size": "0.00088159",
+    "price": "48170.95",
+    "product_id": "BTC-USD",
+    "sequence": 142942437660,
+    "time": "2026-12-30T01:39:20.159654Z"
+  }
+}

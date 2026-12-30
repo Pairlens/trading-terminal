@@ -136,6 +136,8 @@ export async function haveLookedOver(
   > & {
     /** It looks at no order that waits for a price. */
     noTriggers?: boolean
+    /** One that waits needs a limit price, and two of them are one order. */
+    stopsAtLimit?: boolean
   },
 ): Promise<Array<Step>> {
   const { plugin, market, kind, pair, country, contracts, say } = options
@@ -214,6 +216,22 @@ export async function haveLookedOver(
       },
     ],
   ]
+  if (options.stopsAtLimit) {
+    const [, stop] = orders[3]
+    orders[3] = [
+      'A stop loss at a limit',
+      { ...stop, type: 'limit', price: at(0.89) },
+    ]
+    orders.push([
+      'A stop loss and a take profit as one',
+      {
+        ...size,
+        side: 'sell',
+        type: 'market',
+        bracket: { stopPrice: at(0.9), targetPrice: at(1.1) },
+      },
+    ])
+  }
   for (const [name, order] of orders) {
     if (order.trigger && options.noTriggers) continue
     await step(name, async () => {

@@ -17,6 +17,8 @@ export interface Plugin {
   note?: string
   /** Its service does not answer a web page, or it needs the keychain. */
   desktopOnly?: boolean
+  /** Its prices answer a web page and its accounts do not. */
+  tradesOnDesktop?: boolean
   /** The colour its page opens on, where that is not the one of its family. */
   on?: Field | `#${string}`
   /** What one of our own family plugins adds to the terminal. */
@@ -48,17 +50,19 @@ export const FAMILIES = {
         id: 'binance-market-connector',
         name: 'Binance',
         logo: '/logos/binance.webp',
+        tradesOnDesktop: true,
       },
       {
         id: 'coinbase-market-connector',
         name: 'Coinbase',
         logo: '/logos/coinbase.webp',
-        desktopOnly: true,
+        tradesOnDesktop: true,
       },
       {
         id: 'kraken-market-connector',
         name: 'Kraken',
         logo: '/logos/kraken.webp',
+        tradesOnDesktop: true,
       },
       {
         id: 'bybit-market-connector',
@@ -122,6 +126,7 @@ export const FAMILIES = {
         id: 'binance-futures-market-connector',
         name: 'Binance Futures',
         logo: '/logos/binance.webp',
+        tradesOnDesktop: true,
       },
       {
         id: 'bybit-futures-market-connector',

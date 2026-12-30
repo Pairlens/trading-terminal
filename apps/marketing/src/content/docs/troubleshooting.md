@@ -28,15 +28,15 @@ US. Bitvavo is EU only. Polymarket and Hyperliquid serve market data everywhere,
 US country setting is refused. Others vary. This is the venue's rule, not ours, and no setting
 works around it.
 
-**Eight venues need the desktop app.** Coinbase, Gate, KuCoin, MEXC, Bitfinex,
-Kalshi, KuCoin Futures and Kraken Futures refuse connections coming from a web
+**Seven venues need the desktop app.** Gate, KuCoin, MEXC, Bitfinex, Kalshi,
+KuCoin Futures and Kraken Futures refuse connections coming from a web
 page, as a policy of their own. No browser can reach them. In a browser they refuse with a clear message
 rather than presenting a dead chart, and on the futures and predictions
 discovery boards the venue's own row says so instead of going blank.
-[Install the desktop app](/docs/desktop-app) or use one of the other fifteen.
+[Install the desktop app](/docs/desktop-app) or use one of the other sixteen.
 
-OKX, Binance and Kraken are in between. Their charts work in every browser. Binance and
-Kraken let no web page into an account, and OKX none into one from Europe, the US or
+OKX, Binance, Coinbase and Kraken are in between. Their charts work in every browser.
+Binance, Coinbase and Kraken let no web page into an account, and OKX none into one from Europe, the US or
 Australia, so those trade from the desktop app.
 
 **Kraken Futures says it does not know your key.** It takes your normal Kraken key now,

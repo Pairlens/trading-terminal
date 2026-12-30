@@ -4,10 +4,10 @@
  * The platform-restriction CONTRACT the terminal relies on.
  *
  * A browser tab can only call REST hosts that send `Access-Control-Allow-Origin`.
- * Coinbase, Gate, KuCoin and MEXC send none, and none of them streams enough
- * candle history to seed a chart from WS instead (Coinbase's WS candles are
- * 5-minute-only, Gate's and MEXC's carry a single bar, and KuCoin cannot even
- * open a socket — its WS URL comes from a REST POST that is itself blocked).
+ * Gate, KuCoin and MEXC send none, and none of them streams enough candle
+ * history to seed a chart from WS instead (Gate's and MEXC's carry a single
+ * bar, and KuCoin's sockets carry no history at all). Coinbase was the fourth
+ * until its prices came from Coinbase Exchange, which answers web pages.
  *
  * Left alone, that surfaces as the original bug: the REST backfill dies
  * silently, the CORS-exempt WS feeds keep streaming, and the chart hangs and
@@ -74,10 +74,6 @@ afterEach(() => {
 })
 
 const RESTRICTED: Array<[string, () => PluginInstance]> = [
-  [
-    'coinbase',
-    () => createCoinbaseMarketConnectorPlugin(coinbaseMarketConnectorManifest),
-  ],
   ['gate', () => createGateMarketConnectorPlugin(gateMarketConnectorManifest)],
   [
     'kucoin',
@@ -164,6 +160,16 @@ describe('desktop-only venues in a browser build', () => {
     expect(isPlatformRestrictedError(thrown)).toBe(false)
   })
 
+  // Its accounts answer no web page, its prices do.
+  it('does not gate the prices of Coinbase', async () => {
+    g.window = {}
+    const thrown = await subscribeError(
+      createCoinbaseMarketConnectorPlugin(coinbaseMarketConnectorManifest),
+      'coinbase',
+    )
+    expect(isPlatformRestrictedError(thrown)).toBe(false)
+  })
+
   it('does not gate anything outside a browser (CLI)', async () => {
     delete g.window
     for (const [market, make] of RESTRICTED) {
@@ -221,19 +227,13 @@ describe('a venue that needs desktop says so in its manifest', () => {
     expect(fromManifest).toEqual(fromAdapterInfo)
   })
 
-  it('marks exactly the five venues a browser cannot reach', () => {
+  it('marks exactly the four venues a browser cannot reach', () => {
     // Bitfinex joined the list with the ccxt bridge: api-pub.bitfinex.com
     // sends no Access-Control-Allow-Origin (measured 2026-08), and ccxt's
     // mandatory loadMarkets is a REST call, so a production browser cannot
     // reach the venue at all. The native connector papered over it by seeding
     // history from a WS snapshot; the honest answer is requiresDesktop.
     const marked = CONNECTORS.filter(([, m]) => declared(m)).map(([v]) => v)
-    expect(marked.sort()).toEqual([
-      'bitfinex',
-      'coinbase',
-      'gate',
-      'kucoin',
-      'mexc',
-    ])
+    expect(marked.sort()).toEqual(['bitfinex', 'gate', 'kucoin', 'mexc'])
   })
 })

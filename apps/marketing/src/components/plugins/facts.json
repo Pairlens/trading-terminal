@@ -1917,7 +1917,7 @@
   "coinbase-market-connector": {
     "name": "Coinbase Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/coinbase.ts",
+    "code": "packages/plugins/src/exchange-connector/coinbase.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -1942,7 +1942,7 @@
     ],
     "stops": true,
     "key": {
-      "fields": ["API Key", "API Secret (PEM)"],
+      "fields": ["API Key", "API Secret"],
       "paper": true
     }
   },

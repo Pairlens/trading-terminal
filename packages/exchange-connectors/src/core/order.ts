@@ -191,6 +191,11 @@ export function readOrder(
       )
     }
     if (out.postOnly) no('An order that waits for a trigger is not post only')
+    if (file.triggersAreLimits && type === 'market' && !otherTrigger) {
+      no(
+        `${name} takes no stop or target that goes at market. Give it a limit price`,
+      )
+    }
     out.trigger = {
       kind: trigger.kind,
       price: priceOf(trigger.price, 'A trigger price', market),

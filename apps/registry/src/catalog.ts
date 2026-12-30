@@ -271,7 +271,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via Coinbase Advanced Trade',
     longDescription:
-      'Stream live candles, order books, and ticker data from Coinbase. Place and manage spot orders with full trading support via the Advanced Trade API. Uses ES256 JWT authentication. Paper trading supported via Coinbase sandbox.',
+      'Stream live candles, order books, and ticker data from Coinbase. Place and manage spot orders with full trading support via the Advanced Trade API, with either kind of key Coinbase hands out (Ed25519 or ECDSA). On paper Coinbase checks an order and does not carry it out.',
     bundled: true,
   },
   {

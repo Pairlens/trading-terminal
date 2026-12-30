@@ -133,8 +133,15 @@ servers by region, and some are unavailable in some countries entirely. OKX
 sends US and Australian users to one address and EU users to another, for
 example. Those two addresses let no web page in, so an OKX account from Europe, the
 US or Australia trades from the desktop app. Its charts work in the browser too.
-Binance and Kraken let no web page into any account, so the same goes for all of their
-traders.
+Binance, Coinbase and Kraken let no web page into any account, so the same goes for all
+of their traders.
+
+A Coinbase key is made at
+[portal.cdp.coinbase.com](https://portal.cdp.coinbase.com/api-keys/secret), under
+**Secret API keys**, with the same sign-in as your Coinbase account. Allow it to view and
+to trade, and leave transfers off. Its name or number goes in the first field and the
+secret in the second. Both kinds of secret work: one long line that ends in `==`, and the
+longer one between `BEGIN` and `END`, which you paste whole.
 
 A ByBit account in the European Economic Area is with ByBit EU, so make the key at
 [bybit.eu](https://www.bybit.eu), with **API Transaction** as what it is for and

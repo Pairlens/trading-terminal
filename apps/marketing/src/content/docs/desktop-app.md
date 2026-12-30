@@ -5,7 +5,7 @@ description: The free desktop app for macOS, Windows and Linux. Why it is the sa
 group: get-started
 order: 4
 eyebrow: Get started
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 4 min read
 ---
 
@@ -30,11 +30,12 @@ when the account is funded. See [connect an exchange](/docs/connect-an-exchange)
 
 ## What else desktop adds
 
-**Eight more venues.** Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin
-Futures and Kraken Futures refuse connections from web pages as a security
-policy of their own. A browser cannot reach them at all. The desktop app can,
-which takes you from 15 venues to all 23. If a venue looks greyed out in the
-browser terminal, this is why.
+**Seven more venues.** Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and
+Kraken Futures refuse connections from web pages as a security policy of their
+own. A browser cannot reach them at all. The desktop app can, which takes you
+from 16 venues to all 23. If a venue looks greyed out in the browser terminal,
+this is why. Binance, Coinbase and Kraken show you their charts in a browser and
+let you trade from the desktop app only.
 
 **Websites next to your chart.** X, Reddit, YouTube or any other site as a panel
 on your board. It follows the coin you are trading, and a video keeps playing in

@@ -429,6 +429,11 @@ export type AccountFile = {
   takesMoney?: (order: OrderShape) => boolean
   /** A stop or a target may only close something there, never open. */
   triggersClose?: true
+  /**
+   * What waits for a trigger goes as a limit order there and never at market.
+   * A pair is one order and may.
+   */
+  triggersAreLimits?: true
   /** It takes a stop and a target for the same size as one order. */
   takesPairs?: true
   /** It takes a stop and a target along with an order like this one. */
@@ -559,8 +564,15 @@ export type ExchangeFile = {
    */
   refusal?: (status: number, answer: any) => Refusal | null
 
-  /** Everything it lists of these kinds. Several requests when it takes several. */
-  markets: (kinds: Array<MarketKind>) => Array<Ask<Array<Market>>>
+  /**
+   * Everything it lists of these kinds. Several requests when it takes several.
+   * `inPage` is for an exchange whose own list no web page may read, and that
+   * has another one it may.
+   */
+  markets: (
+    kinds: Array<MarketKind>,
+    inPage: boolean,
+  ) => Array<Ask<Array<Market>>>
   /**
    * The market somebody means before the list is here, for a faster first look.
    * Never for an order: that waits for the list and its rules. Leave it out
@@ -580,12 +592,22 @@ export type ExchangeFile = {
    * does not, on any exchange, so the core writes them in between.
    */
   writesQuiet?: boolean
+  /**
+   * A page of its past is a stretch of time and not a number of candles, so an
+   * empty one may only have been a quiet night. The core looks further back
+   * before it takes one for the beginning.
+   */
+  pagesAreTime?: true
   candles: (
     market: Market,
     timeframe: Timeframe,
     page: Page,
   ) => Ask<Array<Candle>>
-  watchCandles: (market: Market, timeframe: Timeframe) => Stream<Array<Candle>>
+  /**
+   * Left out where no stream has candles of every length. The core makes them
+   * out of the trades then, on top of what `candles` says.
+   */
+  watchCandles?: (market: Market, timeframe: Timeframe) => Stream<Array<Candle>>
 
   ticker?: (market: Market) => Ask<Partial<Ticker>>
   /** Every market of these kinds at once. */

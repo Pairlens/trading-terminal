@@ -3,10 +3,9 @@
 /**
  * Shown when the selected venue cannot be reached from a browser build.
  *
- * Coinbase, Gate, KuCoin and MEXC serve their public REST without an
+ * Gate, KuCoin and MEXC serve their public REST without an
  * `Access-Control-Allow-Origin` header and stream no candle history, so a
- * browser tab has no way in — KuCoin cannot even open a socket, since its WS
- * URL comes from a REST POST that is itself blocked. Desktop fetches from Rust
+ * browser tab has no way in. Desktop fetches from Rust
  * and is unaffected, which is why this is a platform statement and not a
  * "no data for this pair" one (that is `PaneDataUnavailable`).
  *

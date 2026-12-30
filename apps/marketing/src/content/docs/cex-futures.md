@@ -121,7 +121,7 @@ tell, so that one is on you.
 
 Kraken and KuCoin have no practice site. On paper they look your order over and say
 whether they would take it, and
-[no position opens](/docs/paper-trading#kraken-and-kucoin-look-orders-over).
+[no position opens](/docs/paper-trading#exchanges-that-only-look-orders-over).
 
 ## Connecting
 

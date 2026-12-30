@@ -142,7 +142,7 @@ export function exchange({ plugin, family, slug }: Kin): Drawn {
 
   const common: ReadonlyArray<Question> = [
     noFee(name),
-    whereItRuns(name, desktopOnly),
+    whereItRuns(name, plugin),
     notTheirs(name),
   ]
 

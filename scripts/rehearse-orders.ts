@@ -48,6 +48,10 @@ import {
   kucoinMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/kucoin'
 import {
+  coinbaseMarketConnectorManifest,
+  createCoinbaseMarketConnectorPlugin,
+} from '../packages/plugins/src/exchange-connector/coinbase'
+import {
   createOkxFuturesMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
   okxFuturesMarketConnectorManifest,
@@ -160,6 +164,17 @@ const EXCHANGES = {
           kucoinFuturesMarketConnectorManifest,
         ),
       onlyLooksOver: true,
+    },
+  ],
+  coinbase: [
+    {
+      market: 'coinbase',
+      kind: 'spot',
+      pairs: ['BTC-EUR', 'BTC-USD'],
+      create: () =>
+        createCoinbaseMarketConnectorPlugin(coinbaseMarketConnectorManifest),
+      onlyLooksOver: true,
+      stopsAtLimit: true,
     },
   ],
   okx: [

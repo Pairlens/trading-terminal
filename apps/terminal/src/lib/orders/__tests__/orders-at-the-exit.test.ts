@@ -507,9 +507,10 @@ const NO_MONEY_SELL = refuses(
   'does not accept quote-denominated market sells',
   SELLS_FOR,
 )
-const STOP_NEEDS_LIMIT = refuses(
-  'only accepts trigger orders with a limit price',
-  STOP,
+/** The same in the words of our own library. */
+const NO_MONEY_ON_SALE = refuses(
+  'takes no size in money for this order',
+  SELLS_FOR,
 )
 const NO_STOP = {
   ...refuses('does not support trigger (TP/SL) orders', STOP),
@@ -526,12 +527,14 @@ const NO_BOTS = refuses('takes the size of this order in contracts', PERP_BOT)
 const REFUSALS: Record<string, Record<string, string>> = {
   bitfinex: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
   bitget: NO_MONEY_SELL,
-  coinbase: { ...NO_MONEY_SELL, ...STOP_NEEDS_LIMIT },
+  coinbase: {
+    ...NO_MONEY_ON_SALE,
+    ...refuses('takes no stop or target that goes at market', STOP),
+  },
   cryptocom: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
   gate: NO_MONEY_SELL,
   htx: NO_MONEY_SELL,
-  // Only for a purchase, in its own words.
-  kraken: refuses('takes no size in money for this order', SELLS_FOR),
+  kraken: NO_MONEY_ON_SALE,
   mexc: NO_STOP,
   upbit: { ...NO_MONEY_SELL, ...NO_STOP },
   ...Object.fromEntries(PERPS.map(({ market }) => [market, NO_BOTS])),

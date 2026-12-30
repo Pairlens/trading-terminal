@@ -19,6 +19,8 @@ interface Manifest {
 const NO_CORS = ['dexpaprika-data-provider']
 
 const shipped = new Map<string, Manifest>()
+/** Exchanges that let no web page into an account, wherever it was opened. */
+const closed: Array<string> = []
 
 // Asked in a process of its own, inside the terminal: `@/` means that app's
 // files there and this app's files here.
@@ -30,13 +32,23 @@ beforeAll(() => {
       `const bundle = await import('./src/lib/plugins/bootstrap-bundle.ts')
       // The ChatGPT plugin is only in the list of a desktop build.
       const plugins = [...bundle.BOOTSTRAP_PLUGINS, bundle.CHATGPT_BOOTSTRAP_PLUGIN]
-      console.log(JSON.stringify(plugins.map(({ manifest }) => manifest)))`,
+      const at = '../../packages/plugins/src/exchange-connector/'
+      const files = [...new Bun.Glob('*.ts').scanSync(at)]
+      const all = await Promise.all(files.map((file) => import(at + file)))
+      const closed = all
+        .flatMap((file) => Object.values(file))
+        .filter((it) => it?.file?.account?.needsApp?.({}))
+        .map(({ marketId }) => marketId + '-market-connector')
+      const manifests = plugins.map(({ manifest }) => manifest)
+      console.log(JSON.stringify({ manifests, closed }))`,
     ],
     { cwd: join(MARKETING, '../terminal') },
   )
   if (exitCode !== 0) throw new Error(stderr.toString())
-  const manifests: Array<Manifest> = JSON.parse(stdout.toString())
-  for (const manifest of manifests) shipped.set(manifest.id, manifest)
+  const read: { manifests: Array<Manifest>; closed: Array<string> } =
+    JSON.parse(stdout.toString())
+  for (const manifest of read.manifests) shipped.set(manifest.id, manifest)
+  closed.push(...read.closed)
 })
 
 describe('the plugins on /plugins', () => {
@@ -68,6 +80,14 @@ describe('the plugins on /plugins', () => {
     expect(ours.sort()).toEqual(
       [...new Set([...real, ...NO_CORS, 'chatgpt-inference'])].sort(),
     )
+  })
+
+  test('say it when only their prices work in a browser', () => {
+    const ours = PLUGINS.filter((it) => it.tradesOnDesktop).map(({ id }) => id)
+    const real = closed.filter(
+      (id) => !shipped.get(id)?.metadata?.requiresDesktop,
+    )
+    expect(ours.sort()).toEqual(real.sort())
   })
 
   test('count the panels and boards of our own family plugins', () => {

@@ -5,7 +5,7 @@ description: The same web address on a phone opens a chart-first trading termina
 group: get-started
 order: 5
 eyebrow: Get started
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 13 min read
 ---
 
@@ -290,15 +290,16 @@ watchlists: adding a market to one works on the phone. The other is filling the
 ticket from a long or a short position, because the phone's ticket has no take profit
 and stop loss of its own yet.
 
-**Eight exchanges cannot be reached from any browser**, phone included:
-Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken
-Futures. They block web pages as a policy of their own, and only the
+**Seven exchanges cannot be reached from any browser**, phone included: Gate,
+KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures. They block web pages as a policy of their own, and only the
 [desktop app](/docs/desktop-app) can reach them. They appear in the venue sheet
 under **Needs the desktop app** rather than being hidden, so you can see what
 you are missing.
 
-The other fifteen work fine, so perpetual futures and Polymarket event contracts
-both trade from a phone.
+The other sixteen work fine, so perpetual futures and Polymarket event contracts
+both trade from a phone. On Binance, Coinbase and Kraken you follow the market from
+here and place your orders on the desktop app, because their accounts answer no web
+page.
 
 When you want the rest, open Settings, tap "The full terminal is on your
 computer" and press **Continue on your computer**. Your phone's own share menu

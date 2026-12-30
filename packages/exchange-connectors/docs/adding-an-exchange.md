@@ -35,7 +35,9 @@ Its names are not always everybody's. An exchange may have given a name to one c
 
 Candles it does not have go into `folds`, with the ones they are made of: `{ '2h': '1h' }`. When what it answers about a price is not what its stream says, such as a change since midnight in place of one over 24 hours, `hearsTickers` has the core listen for a moment and not ask.
 
-A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask`, and an exchange that lets no page read anything has it on the file.
+An exchange whose past is asked for by the clock and leaves out every candle without a trade (Coinbase) has `pagesAreTime`. Without it the core takes an empty page for the end of all history, and there it may only be a quiet night. One without a stream of candles leaves `watchCandles` out, and the core makes them of the trades. The history has the last word on each of them.
+
+A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask`, and an exchange that lets no page read anything has it on the file. Where a page may only read another list of the markets (Coinbase), the second thing `markets` gets says whether one is asking.
 
 The core keeps within `budget`, waits when the exchange says it is busy, gives up after 15 seconds and shares one answer between everybody who asked the same thing.
 
@@ -76,6 +78,7 @@ How exchanges differ, and what you write for it:
 | packs its frames                                    | `inflate` or `unpackText` from `src/core/inflate.ts`                     |
 | refuses a topic                                     | `{ on, refused: 'its own words' }`                                       |
 | hangs up for maintenance and says so (OKX)          | `{ lost: 'its own words' }`                                              |
+| counts its messages, and one is missing (Coinbase)  | `{ lost: ... }` too, with the last number in `line.notes`                |
 | wants a signature before anything else (OKX)        | `signIn`, then `'ready'`, or `{ denied: 'why not' }`                     |
 | wants a token in every message (Kraken)             | `token` next to `url`. `join`, `leave` and `frame` get it in their badge |
 | takes one topic of a kind for each pair (Kraken)    | a socket by itself for each, with the same address                       |
@@ -112,8 +115,9 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | has no market orders, only limits that fill at once             | `worstPrice`, and the core works the price out                                              |
 | takes a size in money for some orders                           | `takesMoney`                                                                                |
 | only takes a stop that closes something                         | `triggersClose`                                                                             |
+| has no stop that goes at market (Coinbase)                      | `triggersAreLimits`, and the core asks for a limit price                                    |
 | takes a stop and a target along with the order                  | `takesExits`, and `butNot` when it refuses only those                                       |
-| takes a stop and a target as one order (OKX)                    | `takesPairs`, and `otherTrigger` in `place`                                                 |
+| takes a stop and a target as one order (OKX, Coinbase)          | `takesPairs`, and `otherTrigger` in `place`                                                 |
 | keeps orders that wait on a list of their own (OKX)             | several places in `cancel` and `order`                                                      |
 | gives a stop a new number when it goes off (OKX)                | `nowId`, and `id` stays the first one                                                       |
 | tells of that only a moment later (Binance futures)             | `linksLater` as well                                                                        |

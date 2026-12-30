@@ -60,9 +60,9 @@ export type Deps = {
   refused: (said: string) => ExchangeError
 }
 
-const HISTORY = 300
+export const HISTORY = 300
 /** The most candles kept, and so the most a newcomer is given. */
-const KEPT_CANDLES = 1000
+export const KEPT_CANDLES = 1000
 /** Enough to know a trade again that an exchange sends twice after a reconnect. */
 const KEPT_TRADE_IDS = 500
 const KEPT_TRADES = 100
@@ -119,7 +119,7 @@ export class Shared<T> {
 }
 
 /** Timers of one source, all gone when it stops. */
-function clock() {
+export function clock() {
   const timers = new Set<ReturnType<typeof setTimeout>>()
   return {
     after(ms: number, run: () => void): void {
@@ -177,7 +177,7 @@ export function keepAsking<T>(
 }
 
 /** Joins every topic of a stream, and tells its state. */
-function listen(
+export function listen(
   deps: Deps,
   topics: Array<Topic>,
   out: Out<never>,
@@ -225,7 +225,7 @@ export const times = (contracts: number, size: number): number =>
 // Candles
 
 /** Two views of one candle: a candle only ever grows, so the fuller is newer. */
-function fuller(a: Candle, b: Candle): Candle {
+export function fuller(a: Candle, b: Candle): Candle {
   return b.volume >= a.volume ? b : a
 }
 
@@ -254,7 +254,7 @@ export function scaleCandles(
 const FIRST_MONDAY = 4 * SPAN_MS['1d']
 
 /** When the candle began that this moment is in. Not for months. */
-function startOf(ts: number, timeframe: Timeframe): number {
+export function startOf(ts: number, timeframe: Timeframe): number {
   const span = SPAN_MS[timeframe]
   const first = timeframe === '1w' ? FIRST_MONDAY : 0
   return Math.floor((ts - first) / span) * span + first
@@ -377,7 +377,7 @@ export function candleSource(
 
       const leave = listen(
         deps,
-        deps.file.watchCandles(market, timeframe).topics,
+        deps.file.watchCandles?.(market, timeframe).topics ?? [],
         out,
         {
           asked: () => {
@@ -424,13 +424,10 @@ export function candleSource(
 
 /** Candles an exchange does not have, made of shorter ones that it does. */
 export function foldedSource(
-  deps: Deps,
-  market: Market,
   { timeframe, source }: Record<'timeframe' | 'source', Timeframe>,
-  history: (limit: number) => Promise<Array<Candle>>,
+  of: (wanted: number) => Source<CandleNews>,
 ): Source<CandleNews> {
-  const each = SPAN_MS[timeframe] / SPAN_MS[source]
-  const parts = candleSource(deps, market, source, history, HISTORY * each)
+  const parts = of((HISTORY * SPAN_MS[timeframe]) / SPAN_MS[source])
   /** Those from this moment on. */
   const since = (ts: number): Array<Candle> => {
     const from = startOf(ts, timeframe)

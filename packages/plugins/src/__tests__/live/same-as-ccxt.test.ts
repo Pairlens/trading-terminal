@@ -21,6 +21,10 @@ import {
   bybitMarketConnectorManifest as bybitOnCcxt,
   createBybitMarketConnectorPlugin as createBybitOnCcxt,
 } from '../../ccxt-connector/venues/bybit'
+import {
+  coinbaseMarketConnectorManifest as coinbaseOnCcxt,
+  createCoinbaseMarketConnectorPlugin as createCoinbaseOnCcxt,
+} from '../../ccxt-connector/venues/coinbase'
 import { createCcxtFuturesConnectorPlugin } from '../../ccxt-futures-connector'
 import {
   binanceFuturesCcxtVenue,
@@ -67,6 +71,10 @@ import {
   createBybitMarketConnectorPlugin,
 } from '../../exchange-connector/bybit'
 import {
+  coinbaseMarketConnectorManifest,
+  createCoinbaseMarketConnectorPlugin,
+} from '../../exchange-connector/coinbase'
+import {
   createKrakenFuturesMarketConnectorPlugin,
   createKrakenMarketConnectorPlugin,
   krakenFuturesMarketConnectorManifest,
@@ -104,6 +112,8 @@ const LISTEN_MS = 25_000
 const ENOUGH_BOOKS = 20
 /** How many books of the one have to be books of the other. It is 96% or more. */
 const MOST = 0.85
+/** The same where both get their changes in parcels, each at its own moments. */
+const HALF = 0.5
 
 type Moved = {
   name: string
@@ -117,9 +127,12 @@ type Moved = {
    * moment, and not every one: with two changes in one parcel nobody has the
    * book between. `older` says nothing about how often. A `slower` one is a
    * picture ten times a second, where we hear of each change: there it is
-   * ccxt's books that have to be among ours.
+   * ccxt's books that have to be among ours. With `parcels` each of the two is
+   * a parcel twenty times a second that begins at another moment, and three
+   * quarters of the books are the same. A change that got lost would stay in
+   * the book of one of them, and from there on none would be.
    */
-  feed?: 'older' | 'slower'
+  feed?: 'older' | 'slower' | 'parcels'
   /** What ccxt counts a candle in, where that is not the coin. */
   contractsPerCoin?: number
   /** How far down ccxt's book is whole. 20 unless it says something else. */
@@ -247,6 +260,17 @@ const MOVED: Array<Moved> = [
     // Its feed of fifty levels often has no more than fifteen on a side.
     levels: 5,
   },
+  {
+    name: 'coinbase',
+    pair: 'BTC-USD',
+    ours: () =>
+      createCoinbaseMarketConnectorPlugin(
+        coinbaseMarketConnectorManifest,
+        FRESH,
+      ),
+    ccxt: () => createCoinbaseOnCcxt(coinbaseOnCcxt),
+    feed: 'parcels',
+  },
 ]
 
 /** What a computer adds behind the ninth digit is not a difference. */
@@ -371,11 +395,11 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
           `${name}: books both had at the same millisecond`,
         ).toBeGreaterThan(ENOUGH_BOOKS)
         if (feed) {
-          const { books: all } = feed === 'older' ? mine : theirs
+          const { books: all } = feed === 'slower' ? theirs : mine
           expect(
             books.shared / all.size,
             `${name}: how many of these books the other had`,
-          ).toBeGreaterThan(MOST)
+          ).toBeGreaterThan(feed === 'parcels' ? HALF : MOST)
         }
         expect(books.other, `${name}: books that differ`).toEqual([])
         expect(trades.other, `${name}: trades that differ`).toEqual([])

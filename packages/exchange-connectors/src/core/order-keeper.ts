@@ -250,6 +250,7 @@ export class OrderKeeper {
       type: order.type,
       price: order.type === 'limit' ? order.price : null,
       trigger: order.trigger,
+      otherTrigger: order.otherTrigger,
       reduceOnly: order.reduceOnly,
       wholePosition: false,
       ...(order.isMoney ? {} : { size: order.size }),

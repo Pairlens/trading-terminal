@@ -19,6 +19,10 @@ import {
   kucoinMarketConnectorManifest,
 } from '../../exchange-connector/kucoin'
 import {
+  coinbaseMarketConnectorManifest,
+  createCoinbaseMarketConnectorPlugin,
+} from '../../exchange-connector/coinbase'
+import {
   KRAKEN_ACCOUNT,
   fakeKraken,
   krakenNo,
@@ -30,6 +34,7 @@ import {
   kucoinNo,
   kucoinSays,
 } from '../../test-utils/fake-kucoin'
+import { COINBASE_ACCOUNT, fakeCoinbase } from '../../test-utils/fake-coinbase'
 import { readArrived } from '../../test-utils/order-reader'
 import {
   REHEARSAL_ACCOUNT,
@@ -305,6 +310,13 @@ describe('an exchange that only looks orders over', () => {
       manifest: kucoinMarketConnectorManifest,
       noTriggers: true,
     },
+    coinbase: {
+      kind: 'spot',
+      pair: 'BTC-USD',
+      create: createCoinbaseMarketConnectorPlugin,
+      manifest: coinbaseMarketConnectorManifest,
+      stopsAtLimit: true,
+    },
     'kucoin-futures': {
       kind: 'perp',
       pair: 'BTC-USDT-USDT',
@@ -313,19 +325,25 @@ describe('an exchange that only looks orders over', () => {
     },
   } as const
 
+  const FAKES = {
+    kraken: [fakeKraken, KRAKEN_ACCOUNT],
+    kucoin: [fakeKucoin, KUCOIN_ACCOUNT],
+    coinbase: [fakeCoinbase, COINBASE_ACCOUNT],
+  } as const
+
   async function lookOver(
     market: keyof typeof PARTS,
     answers: Record<string, ExchangeAnswer>,
   ) {
     const { create, manifest, ...about } = PARTS[market]
-    const isKraken = market.startsWith('kraken')
-    const net = (isKraken ? fakeKraken : fakeKucoin)(answers)
+    const [fake, account] = FAKES[market.split('-')[0] as keyof typeof FAKES]
+    const net = fake(answers)
     const plugin = create(manifest, {
       network: net.network,
       storage: { read: async () => null, write: async () => {} },
     })
     await plugin.initialize?.({
-      ...(isKraken ? KRAKEN_ACCOUNT : KUCOIN_ACCOUNT),
+      ...account,
       credentialId: REHEARSAL_ACCOUNT,
       mode: 'paper',
     })
@@ -341,6 +359,7 @@ describe('an exchange that only looks orders over', () => {
     add_order: { success: true, result: {} },
     '/api/v1/hf/orders/test': kucoinSays({ orderId: 'x' }),
     '/api/v1/orders/test': kucoinSays({ orderId: 'x' }),
+    '/orders/preview': { errs: [] },
   }
 
   it.each([
@@ -348,6 +367,7 @@ describe('an exchange that only looks orders over', () => {
     ['kraken-futures', 5],
     ['kucoin', 3],
     ['kucoin-futures', 5],
+    ['coinbase', 6],
   ] as const)('is asked about each: %s', async (market, orders) => {
     const { steps, sent } = await lookOver(market, yes)
     expect(steps.filter(({ ok }) => !ok)).toEqual([])
