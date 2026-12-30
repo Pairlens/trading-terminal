@@ -20,7 +20,7 @@ import {
   fuller,
   keepAsking,
   listen,
-  scaleTrades,
+  readTrades,
   startOf,
 } from './watch'
 import type { Candle, CandleNews, Market, Timeframe, Trade } from '../types'
@@ -85,7 +85,7 @@ export function tradedSource(
   /** The candles these trades change. One from before the last is too late. */
   const count = (trades: Array<Trade>): Array<Candle> => {
     const changed = new Map<number, Candle>()
-    for (const trade of [...trades].sort((a, b) => a.ts - b.ts)) {
+    for (const trade of trades) {
       const ts = startOf(trade.ts, timeframe)
       const last = buffer.last()
       if (last && ts < last.ts) continue
@@ -208,7 +208,7 @@ export function tradedSource(
           },
           news: (news) => {
             if (!('trades' in news)) return
-            const trades = scaleTrades(news.trades, market)
+            const trades = readTrades(news.trades, market)
             if (held) {
               held.push(...trades)
               return

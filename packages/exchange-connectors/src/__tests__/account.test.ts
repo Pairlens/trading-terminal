@@ -133,6 +133,28 @@ describe('an order', () => {
     expect(placed().map(({ price }) => price)).toEqual(['10.5', '9.5', '8.1'])
   })
 
+  it('with a trigger is held to the price where only that is told (Bitget)', async () => {
+    const { net, account, placed } = start({ triggersByPrice: true })
+    net
+      .answer('/place', { id: '77' })
+      .answer('/book', { bids: [[9.9, 1]], asks: [[10.1, 1]] })
+    const send = (side: string, kind: string, price: string) =>
+      why(account, atMarket({ side, trigger: { kind, price } }))
+    expect(await send('sell', 'stop', '9')).toBe('accepted')
+    expect(await send('sell', 'target', '11')).toBe('accepted')
+    expect(await send('buy', 'stop', '11')).toBe('accepted')
+    expect(await send('buy', 'target', '9')).toBe('accepted')
+    expect(placed()).toHaveLength(4)
+    const past = 'The price of AUSD is 10 and past 11 already'
+    expect(await send('sell', 'stop', '11')).toBe(past)
+    expect(await send('buy', 'target', '11')).toBe(past)
+    net.answer('/book', { bids: [], asks: [] })
+    expect(await send('sell', 'stop', '9')).toBe(
+      'Nobody trades AUSD right now, so no trigger can be set',
+    )
+    expect(placed()).toHaveLength(4)
+  })
+
   it('has a worst price only where its file needs one', async () => {
     const { net, account, placed } = start({
       worstPrice: {
@@ -706,6 +728,47 @@ describe('an order that went on under a number nobody said', () => {
       trigger: { kind: 'stop', price: '9' },
       state: 'filled',
       averagePrice: '8.9',
+    })
+  })
+
+  it('is looked up when its number is all they say (Bitget)', async () => {
+    const { net, account } = start({ became })
+    const now = { id: '9', marketId: 'AUSD', side: 'sell' }
+    net
+      .answer('/order?AUSD&1', { order: stop })
+      .answer('/after?', { order: now })
+      .answer('/order?AUSD&9', { order: null }, { order: after })
+    // Younger than their list of orders.
+    expect(await account.order(A, { id: '1' })).toMatchObject({
+      id: '1',
+      state: 'open',
+    })
+    expect(await account.order(A, { id: '1' })).toMatchObject({
+      id: '1',
+      trigger: { kind: 'stop', price: '9' },
+      state: 'filled',
+      averagePrice: '8.9',
+    })
+  })
+
+  it('may take several answers to be told (Bitget)', async () => {
+    const { net, account } = start({
+      order: () => [
+        {
+          asks: [{ to: '/waiting', read: (answer: any) => answer }],
+          more: () => [{ to: '/price', read: (answer: any) => answer }],
+          read: ([order, price]: any) => ({
+            ...order,
+            state: 'open',
+            trigger: { kind: price > 9 ? 'stop' : 'target', price: '9' },
+          }),
+        },
+      ],
+    })
+    net.answer('/waiting', stop).answer('/price', 10)
+    expect(await account.order(A, { id: '1' })).toMatchObject({
+      state: 'open',
+      trigger: { kind: 'stop' },
     })
   })
 

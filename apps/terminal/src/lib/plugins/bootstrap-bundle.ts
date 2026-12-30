@@ -84,7 +84,7 @@ import {
 import {
   bitgetMarketConnectorManifest,
   createBitgetMarketConnectorPlugin,
-} from '@pairlens/plugins/ccxt-connector/bitget'
+} from '@pairlens/plugins/exchange-connector/bitget'
 import {
   createHtxMarketConnectorPlugin,
   htxMarketConnectorManifest,

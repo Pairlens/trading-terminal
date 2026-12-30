@@ -49,7 +49,7 @@ export function fakeExchange({
   /** Its way to refuse an order. */
   notSent: () => object
   /** What every path begins with, and no key of `answers`. */
-  prefix?: string
+  prefix?: string | RegExp
   /** Whether it is only asked, for one that is also asked with a POST. */
   isRead?: (question: Question) => boolean
   /** What it does when somebody connects, for one that speaks first. */

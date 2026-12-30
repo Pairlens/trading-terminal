@@ -263,7 +263,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via Bitget exchange',
     longDescription:
-      'Stream live candles, order books, and ticker data from Bitget. Place and manage spot orders with full trading support. Paper trading supported via Bitget demo mode.',
+      'Stream live candles, order books, and ticker data from Bitget. Place and manage spot orders with full trading support. Paper orders go to the demo mode of Bitget, with a Demo API key.',
     bundled: true,
   },
   {

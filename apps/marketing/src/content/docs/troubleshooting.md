@@ -38,13 +38,18 @@ rather than presenting a dead chart, and on the futures and predictions
 discovery boards the venue's own row says so instead of going blank.
 [Install the desktop app](/docs/desktop-app) or use one of the other seventeen.
 
-OKX, Binance, Coinbase, Gate and Kraken are in between. Their charts work in every
-browser. Binance, Coinbase, Gate and Kraken let no web page into an account, and OKX none
-into one from Europe, the US or Australia, so those trade from the desktop app.
+OKX, Binance, Bitget, Coinbase, Gate and Kraken are in between. Their charts work in every
+browser. Binance, Bitget, Coinbase, Gate and Kraken let no web page into an account, and
+OKX none into one from Europe, the US or Australia, so those trade from the desktop app.
 
 **Gate says it does not know your key.** Pairlens connects to the exchange at gate.com.
 Gate EU and Gate US are exchanges of their own, and their keys do not work here. A key for
 practising is a third kind. [What to do](/docs/connect-an-exchange#regional-endpoints).
+
+**Bitget says that your key does not exist.** Pairlens connects to the exchange at
+bitget.com. Bitget EU is an exchange of its own, and its keys do not work here. A Demo API
+key works for a paper account only, and a normal one for a live account only.
+[What to do](/docs/connect-an-exchange#regional-endpoints).
 
 **Kraken Futures says it does not know your key.** It takes your normal Kraken key now,
 and the ones from futures.kraken.com no longer work.

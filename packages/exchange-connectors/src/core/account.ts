@@ -24,6 +24,7 @@ import {
 } from './order-keeper'
 import {
   UnclearOrder,
+  notPassed,
   readOrder,
   shapeOf,
   worstFromBook,
@@ -168,7 +169,7 @@ const LIST_EVERY_MS = 60_000
 
 type Fills = NonNullable<AccountFile['fills']>
 type FillsOf = NonNullable<AccountFile['fillsOf']>
-type Places<T> = Array<Ask<T> | Say<T> | Look<T>>
+type Places<T> = Array<Ask<T> | Asks<T> | Say<T> | Look<T>>
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -263,6 +264,9 @@ export function createAccount(deps: AccountDeps): Account {
     return deps.ask(question, question.signed ? deps.sign : undefined)
   }
 
+  const all = <T>(asks: Asks<T> | Ask<T> | Say<T> | Look<T>): Promise<T> =>
+    'asks' in asks ? askAll(ask, asks, unreadable) : ask(asks)
+
   const asTrouble = (error: unknown): ExchangeError =>
     isExchangeError(error)
       ? error
@@ -284,7 +288,7 @@ export function createAccount(deps: AccountDeps): Account {
     let gone: unknown = null
     for (const place of places) {
       try {
-        const answer = await ask(place)
+        const answer = await all(place)
         if (answer !== null) return answer
       } catch (error) {
         if (!isGone(error)) throw error
@@ -305,6 +309,18 @@ export function createAccount(deps: AccountDeps): Account {
     }
   }
 
+  /** For an exchange that does not say the new number with the order. */
+  const whatBecame = async (
+    market: Market,
+    before: OrderNews,
+  ): Promise<OrderNews | null> => {
+    const now = await orNothing(file.became?.(before, key) ?? [])
+    if (!now || now.state !== undefined || now.id === before.id) return now
+    // That was only its number. The order may be younger than any list.
+    const found = await findOrder(market, { id: now.id })
+    return found ?? { ...now, state: 'open' }
+  }
+
   const findOrder = async (
     market: Market,
     which: { id: string } | { ownId: string },
@@ -316,14 +332,11 @@ export function createAccount(deps: AccountDeps): Account {
     if (!nowId && !file.became) return found
     const now = nowId
       ? await findOrder(market, { id: nowId })
-      : await orNothing(file.became?.(found, key) ?? [])
+      : await whatBecame(market, found)
     return now
       ? addNews(found, asFirst(now, found.id))
       : { ...found, state: 'cancelled' }
   }
-
-  const all = <T>(asks: Asks<T> | Ask<T> | Look<T>): Promise<T> =>
-    'asks' in asks ? askAll(ask, asks, unreadable) : ask(asks)
 
   const byId = async (): Promise<Map<string, Market>> => {
     const markets = await deps.markets()
@@ -386,7 +399,10 @@ export function createAccount(deps: AccountDeps): Account {
 
   const prepare = async (order: Order): Promise<OrderOut> => {
     const out = await read(order)
-    const { market } = out
+    const { market, trigger } = out
+    if (trigger && file.triggersByPrice) {
+      notPassed(out, trigger, await deps.book(market))
+    }
     // An order that cannot leave has changed nothing until here.
     if (order.leverage !== undefined) {
       out.leverage = (await changeLeverage(market, order.leverage)).to
@@ -720,6 +736,7 @@ function createFeed(deps: FeedDeps) {
       ...(fills ? { fills } : {}),
       ...(fillsOf ? { fillsOf } : {}),
       linksLater: file.linksLater,
+      follows: file.became !== undefined,
       forgets: file.forgets !== undefined,
       say: (order) => {
         for (const hear of [...orders]) hear(order)

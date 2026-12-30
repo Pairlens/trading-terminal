@@ -21,6 +21,7 @@
     "./format": "./src/format.ts",
     "./binance": "./src/exchanges/binance.ts",
     "./binance-futures": "./src/exchanges/binance-futures.ts",
+    "./bitget": "./src/exchanges/bitget.ts",
     "./bybit": "./src/exchanges/bybit.ts",
     "./bybit-futures": "./src/exchanges/bybit-futures.ts",
     "./hyperliquid": "./src/exchanges/hyperliquid.ts",

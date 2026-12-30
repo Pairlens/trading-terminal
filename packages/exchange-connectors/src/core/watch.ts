@@ -253,10 +253,19 @@ export function scaleCandles(
 /** Weeks begin on a Monday, and the first day of 1970 was a Thursday. */
 const FIRST_MONDAY = 4 * SPAN_MS['1d']
 
-/** When the candle began that this moment is in. Not for months. */
-export function startOf(ts: number, timeframe: Timeframe): number {
+/**
+ * When the candle began that this moment is in. Not for months. `daysBegin` is
+ * for an exchange whose days do not begin at midnight UTC.
+ */
+export function startOf(
+  ts: number,
+  timeframe: Timeframe,
+  daysBegin = 0,
+): number {
   const span = SPAN_MS[timeframe]
-  const first = timeframe === '1w' ? FIRST_MONDAY : 0
+  const monday = timeframe === '1w' ? FIRST_MONDAY : 0
+  // A day that begins in the evening is the next one already.
+  const first = daysBegin > 0 ? monday + daysBegin - SPAN_MS['1d'] : monday
   return Math.floor((ts - first) / span) * span + first
 }
 
@@ -267,10 +276,11 @@ export function startOf(ts: number, timeframe: Timeframe): number {
 export function foldCandles(
   parts: Array<Candle>,
   timeframe: Timeframe,
+  daysBegin?: number,
 ): Array<Candle> {
   const folded: Array<Candle> = []
   for (const part of parts) {
-    const ts = startOf(part.ts, timeframe)
+    const ts = startOf(part.ts, timeframe, daysBegin)
     const last = folded.at(-1)
     if (last?.ts !== ts) {
       folded.push({ ...part, ts })
@@ -315,6 +325,9 @@ export function candleSource(
 ): Source<CandleNews> {
   const buffer = new CandleBuffer(KEPT_CANDLES)
   const span = SPAN_MS[timeframe]
+  const { writesQuiet } = deps.file
+  const isFilledIn =
+    typeof writesQuiet === 'function' ? writesQuiet(market) : writesQuiet
   /** History is in, so what is here is whole. */
   let whole = false
   /** What the stream said while history was on its way. */
@@ -403,7 +416,7 @@ export function candleSource(
             }
             fresh = false
             const all =
-              deps.file.writesQuiet && last
+              isFilledIn && last
                 ? [...quietBetween(last, candles[0], span), ...candles]
                 : candles
             for (const candle of all) buffer.push(candle)
@@ -424,17 +437,22 @@ export function candleSource(
 
 /** Candles an exchange does not have, made of shorter ones that it does. */
 export function foldedSource(
-  { timeframe, source }: Record<'timeframe' | 'source', Timeframe>,
+  {
+    timeframe,
+    source,
+    daysBegin,
+  }: Record<'timeframe' | 'source', Timeframe> & { daysBegin?: number },
   of: (wanted: number) => Source<CandleNews>,
 ): Source<CandleNews> {
   const parts = of((HISTORY * SPAN_MS[timeframe]) / SPAN_MS[source])
   /** Those from this moment on. */
   const since = (ts: number): Array<Candle> => {
-    const from = startOf(ts, timeframe)
+    const from = startOf(ts, timeframe, daysBegin)
     const all = parts.now()?.candles ?? []
     return foldCandles(
       all.filter((part) => part.ts >= from),
       timeframe,
+      daysBegin,
     )
   }
   return {
@@ -601,15 +619,23 @@ function seed<T>(
 
 // Trades
 
-export function scaleTrades(
+/**
+ * Oldest first and in coins. One order may trade with several in the same
+ * moment, so a list that came newest first is turned round before it is sorted.
+ */
+export function readTrades(
   trades: Array<Trade>,
-  market: Market,
+  { contractSize }: Market,
 ): Array<Trade> {
-  if (market.contractSize === 1) return trades
-  return trades.map((trade) => ({
-    ...trade,
-    size: times(trade.size, market.contractSize),
-  }))
+  const isTurned =
+    trades.length > 1 && trades[0].ts > trades[trades.length - 1].ts
+  return (isTurned ? [...trades].reverse() : trades)
+    .map((trade) =>
+      contractSize === 1
+        ? trade
+        : { ...trade, size: times(trade.size, contractSize) },
+    )
+    .sort((a, b) => a.ts - b.ts)
 }
 
 export function tradeSource(
@@ -623,10 +649,10 @@ export function tradeSource(
     now: () => (recent.length > 0 ? recent : null),
     start(out) {
       const add = (news: Array<Trade>): void => {
-        const trades = scaleTrades(
+        const trades = readTrades(
           news.filter((trade) => !known.has(trade.id)),
           market,
-        ).sort((a, b) => a.ts - b.ts)
+        )
         if (trades.length === 0) return
         for (const { id } of trades) known.add(id)
         while (known.size > KEPT_TRADE_IDS) {
