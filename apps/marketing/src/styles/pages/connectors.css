@@ -133,6 +133,10 @@
     font-size: clamp(14px, 1.18vw, 17px);
     line-height: 1.75;
   }
+  /* Its closing quote never stands on a line of its own. */
+  .conn-whole {
+    white-space: nowrap;
+  }
   /* The word that is another one at another exchange. */
   .conn-name {
     display: inline-block;
@@ -404,7 +408,6 @@
     min-height: 430px;
     padding: 26px 28px 28px;
     border-radius: var(--radius-tile);
-    perspective: 1600px;
   }
   /* The lid of the laptop, with the book on it. */
   .conn-lid {
@@ -413,14 +416,23 @@
     justify-content: space-between;
     gap: 22px;
     min-width: 0;
+    transform: perspective(2400px) rotateX(0deg) scaleX(1);
     transform-origin: 50% 100%;
     transition:
       transform var(--time-open) var(--ease-settle),
-      opacity var(--time-open);
+      background-color var(--time-open);
+  }
+  .conn-lid > * {
+    transition: opacity var(--time-open);
   }
   .conn-asleep .conn-lid {
-    opacity: 0.25;
-    transform: rotateX(-78deg);
+    border-radius: 10px;
+    background: var(--raised);
+    /* It comes nearer while it falls, so it is made narrower to stay inside. */
+    transform: perspective(2400px) rotateX(-80deg) scaleX(0.84);
+  }
+  .conn-asleep .conn-lid > * {
+    opacity: 0;
   }
   .conn-broken .conn-ladder {
     opacity: 0.4;
@@ -449,6 +461,13 @@
     font: 700 clamp(34px, 3.5vw, 52px) / 1 var(--font-display);
     letter-spacing: -0.06em;
     font-variant-numeric: tabular-nums;
+  }
+  .conn-idle {
+    max-width: 22em;
+    margin: 0;
+    color: var(--ground-quiet);
+    font: 500 17px / 1.35 var(--font-text);
+    text-wrap: pretty;
   }
   .conn-story ol {
     display: grid;
@@ -513,6 +532,7 @@
   }
   .conn-sent figcaption {
     margin-top: auto;
+    padding-top: 22px;
     font: 700 28px / 1.05 var(--font-display);
     letter-spacing: -0.05em;
   }
@@ -961,6 +981,9 @@
     }
     .conn-table thead {
       position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
       clip-path: inset(50%);
     }
     .conn-table tbody tr {
@@ -1018,13 +1041,14 @@
       font-size: 24px;
     }
     .conn-breaks {
+      grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
       gap: 6px;
     }
     .conn-breaks > button {
-      padding: 14px 14px 15px;
+      padding: 14px 12px 15px;
     }
     .conn-breaks b {
-      font-size: 22px;
+      font-size: clamp(16px, 5vw, 22px);
     }
     .conn-breaks span {
       display: none;
@@ -1035,7 +1059,15 @@
       padding: 18px 16px 18px;
     }
     .conn-story {
-      min-height: 280px;
+      min-height: 320px;
+    }
+    /* At the end of the list it would lie on the last line of it. */
+    .conn-story > button {
+      top: -6px;
+      bottom: auto;
+    }
+    .conn-took {
+      font-size: clamp(26px, 7.6vw, 34px);
     }
     .conn-screen {
       min-height: 466px;
@@ -1055,15 +1087,25 @@
       line-height: 1.95;
     }
     .conn-sent figcaption {
-      margin-top: 20px;
+      margin-top: 0;
       font-size: 24px;
     }
     .conn-gets li {
       grid-template-columns: minmax(0, 112px) minmax(0, 1fr);
       gap: 2px 14px;
     }
+    /* The switch comes before what it changes: below, that is off the screen. */
+    .conn-orders {
+      display: flex;
+      flex-direction: column;
+    }
+    .conn-orders > .conn-sent {
+      order: 1;
+      margin: 22px 0 0;
+    }
     .conn-broker {
       display: block;
+      min-height: 2.7em;
     }
     .conn-weight,
     .conn-hour {

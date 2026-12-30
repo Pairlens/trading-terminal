@@ -53,7 +53,7 @@ export const PROGRAMS: ReadonlyArray<Program> = [
   id: '3127094415082577920',
   filled: null,
   averagePrice: null,
-  butNot: null
+  exitsRefused: null
 }`,
     note: 'An order with its stop loss and its target, in OKX’s demo account. The answer is accepted, refused with the reason, or unknown when the line went dead and nobody could say.',
   },

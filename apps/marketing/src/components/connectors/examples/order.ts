@@ -12,7 +12,7 @@ const account = createExchange(okx, { paper: true }).connect({
 })
 
 const answer = await account.placeOrder({
-  id: 'order1',
+  clientOrderId: 'order1',
   mode: 'paper',
   market: { base: 'BTC', quote: 'USDT' },
   side: 'buy',

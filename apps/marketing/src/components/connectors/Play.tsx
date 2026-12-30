@@ -144,8 +144,10 @@ function OneCode({ of, asks }: { of: string; asks: boolean }) {
       <Name>{of}</Name>
       {' }\n  '}
       <K>from</K> <S>'{PACKAGE}/</S>
-      <Name>{of}</Name>
-      <S>'</S>
+      <span className="conn-whole">
+        <Name>{of}</Name>
+        <S>'</S>
+      </span>
       {'\n\n'}
       <K>const</K> exchange = createExchange(
       <Name>{of}</Name>

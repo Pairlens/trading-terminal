@@ -20,6 +20,7 @@ import type {
   ConnectorFacts,
   Leaves,
   Line,
+  MarkLine,
   Of,
 } from '../src/components/connectors/facts'
 
@@ -120,6 +121,20 @@ const HERE: Record<string, Record<string, Partial<Line>>> = {
   },
 }
 
+const CODE = 'YOURCODE'
+/** What somebody with a deal would set, where it is more than a code. */
+const BROKERS: Record<string, Record<string, string>> = {
+  hyperliquid: { address: `0x${'ab'.repeat(20)}`, feeBps: '2.5' },
+  kucoin: { partner: CODE, name: 'YOURNAME', key: 'your-partner-key' },
+  polymarket: { code: `0x${'cd'.repeat(32)}` },
+}
+/** Fields of a mark that do not speak for themselves. */
+const MARKS: Record<string, string> = {
+  'builder.f': 'Your fee, in tenths of a basis point',
+  'kc-api-partner-sign': 'Signed with your partner key',
+  'kc-api-partner-verify': 'It should check that',
+}
+
 /** Different every time, so it is not written down. */
 const EACH_TIME = /^(timestamp|nonce|salt|signature)$/
 
@@ -162,7 +177,8 @@ interface Pretend {
 }
 type Account = { apiKey: string; apiSecret: string; passphrase?: string }
 
-async function whatLeaves(id: string): Promise<Leaves> {
+/** A made-up order, sent to the pretend exchange through the real library. */
+async function send(id: string, broker?: Record<string, string>) {
   const pretend = await import(join(PRETEND, `fake-${id}.ts`))
   const [, start] = Object.entries(pretend).find(([name]) =>
     /^fake[A-Z]/.test(name),
@@ -171,11 +187,11 @@ async function whatLeaves(id: string): Promise<Leaves> {
     pretend.KALSHI_NEW_KEY ??
     Object.entries(pretend).find(([name]) => name.endsWith('_ACCOUNT'))?.[1]
   const { network, sent } = start()
-  const exchange = createExchange(await FILES[id](), { network })
+  const exchange = createExchange(await FILES[id](), { network, broker })
   const asks = !EXCHANGES.find((one) => one.id === id)?.quote
   const quote = QUOTES[id] ?? 'USDT'
   const market = asks
-    ? { outcome: pretend.HOLD_ID ?? pretend.HOLD }
+    ? { outcome: String(pretend.HOLD_ID ?? pretend.HOLD) }
     : { base: 'BTC', quote, ...(id === 'hyperliquid' && { settle: 'USDC' }) }
   const size = asks ? '10' : '0.01'
   const price = asks ? '0.4' : '48000'
@@ -191,7 +207,7 @@ async function whatLeaves(id: string): Promise<Leaves> {
           }
   try {
     await exchange.connect({ key }).placeOrder({
-      id: 'order1',
+      clientOrderId: 'order1',
       mode: 'live',
       market,
       side: 'buy',
@@ -203,7 +219,51 @@ async function whatLeaves(id: string): Promise<Leaves> {
     exchange.close()
   }
   if (sent.length !== 1) throw new Error(`${id} was sent ${sent.length} things`)
-  const [{ host, path, via, body, headers }] = sent
+  return { market, size, price, message: sent[0] }
+}
+
+/** Every value of a message by its whole name, like `meta.aff_code`. */
+function flat(value: unknown, at = ''): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null) return { [at]: value }
+  return Object.assign(
+    {},
+    ...Object.entries(value).map(([name, inner]) =>
+      flat(inner, at ? `${at}.${name}` : name),
+    ),
+  )
+}
+
+/** What a code of one's own adds to the message, and nothing else may change. */
+function markOf(plain: WireMessage, marked: WireMessage): Array<MarkLine> {
+  const lines: Array<MarkLine> = []
+  const add = (name: string, value: string, where: MarkLine['in']) => {
+    const joins = value !== CODE && value.endsWith('order1') ? 'id' : undefined
+    lines.push({
+      name,
+      in: where,
+      value: name.endsWith('-sign') ? '…' : value.replace(/order1$/, ''),
+      ...(joins && { joins }),
+      ...(MARKS[name] && { why: MARKS[name] }),
+    })
+  }
+  for (const [name, value] of Object.entries(marked.headers))
+    if (!(name in plain.headers)) add(name, value, 'headers')
+  const before = flat(plain.body)
+  for (const [path, value] of Object.entries(flat(marked.body))) {
+    const names = path.split('.')
+    if (before[path] === value || names.some((name) => EACH_TIME.test(name)))
+      continue
+    add(path.replace(/^(action|params|order)\./, ''), String(value), 'message')
+  }
+  return lines
+}
+
+async function whatLeaves(id: string): Promise<Leaves> {
+  const { market, size, price, message } = await send(id)
+  const { host, path, via, body, headers } = message
+  const write = (await FILES[id]()).account?.broker && {
+    ...(BROKERS[id] ?? { code: CODE }),
+  }
   return {
     market,
     size,
@@ -212,6 +272,12 @@ async function whatLeaves(id: string): Promise<Leaves> {
     via,
     headers: Object.keys(headers),
     lines: [...leavesOf(body)].map(([name, value]) => lineOf(id, name, value)),
+    ...(write && {
+      broker: {
+        write,
+        lines: markOf(message, (await send(id, write)).message),
+      },
+    }),
   }
 }
 

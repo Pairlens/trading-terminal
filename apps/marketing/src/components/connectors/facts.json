@@ -1,25 +1,25 @@
 {
-  "version": "0.1.1",
+  "version": "0.2.0",
   "sizes": {
-    "core": 25008,
+    "core": 26343,
     "upTo": [
-      32855,
-      35969,
-      39365,
-      59042,
-      63475,
-      69479,
-      73671,
-      76705,
-      81713,
-      84461,
-      87017,
-      91793,
-      94111,
-      96716,
-      100251,
-      108672,
-      113289
+      34282,
+      37448,
+      40900,
+      60649,
+      65067,
+      71218,
+      75446,
+      78513,
+      83638,
+      86425,
+      88836,
+      93667,
+      96007,
+      98673,
+      102304,
+      110730,
+      115438
     ]
   },
   "orders": {
@@ -75,7 +75,19 @@
           "value": "48000",
           "of": "price"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "code": "YOURCODE"
+        },
+        "lines": [
+          {
+            "name": "tag",
+            "in": "message",
+            "value": "YOURCODE"
+          }
+        ]
+      }
     },
     "binance": {
       "market": {
@@ -145,7 +157,20 @@
           "value": "…",
           "why": "Signed with your key"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "code": "YOURCODE"
+        },
+        "lines": [
+          {
+            "name": "newClientOrderId",
+            "in": "message",
+            "value": "x-YOURCODE",
+            "joins": "id"
+          }
+        ]
+      }
     },
     "bybit": {
       "market": {
@@ -204,7 +229,19 @@
           "value": "order1",
           "of": "id"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "code": "YOURCODE"
+        },
+        "lines": [
+          {
+            "name": "x-referer",
+            "in": "headers",
+            "value": "YOURCODE"
+          }
+        ]
+      }
     },
     "coinbase": {
       "market": {
@@ -384,7 +421,26 @@
           "value": "…",
           "why": "Signed with your key"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "address": "0xabababababababababababababababababababab",
+          "feeBps": "2.5"
+        },
+        "lines": [
+          {
+            "name": "builder.b",
+            "in": "message",
+            "value": "0xabababababababababababababababababababab"
+          },
+          {
+            "name": "builder.f",
+            "in": "message",
+            "value": "25",
+            "why": "Your fee, in tenths of a basis point"
+          }
+        ]
+      }
     },
     "bitget": {
       "market": {
@@ -439,7 +495,19 @@
           "value": "48000",
           "of": "price"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "code": "YOURCODE"
+        },
+        "lines": [
+          {
+            "name": "x-channel-api-code",
+            "in": "headers",
+            "value": "YOURCODE"
+          }
+        ]
+      }
     },
     "gate": {
       "market": {
@@ -492,7 +560,19 @@
           "value": "gtc",
           "why": "It waits until it fills"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "code": "YOURCODE"
+        },
+        "lines": [
+          {
+            "name": "x-gate-channel-id",
+            "in": "headers",
+            "value": "YOURCODE"
+          }
+        ]
+      }
     },
     "kucoin": {
       "market": {
@@ -542,7 +622,38 @@
           "value": "48000",
           "of": "price"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "partner": "YOURCODE",
+          "name": "YOURNAME",
+          "key": "your-partner-key"
+        },
+        "lines": [
+          {
+            "name": "kc-api-partner",
+            "in": "headers",
+            "value": "YOURCODE"
+          },
+          {
+            "name": "kc-api-partner-sign",
+            "in": "headers",
+            "value": "…",
+            "why": "Signed with your partner key"
+          },
+          {
+            "name": "kc-api-partner-verify",
+            "in": "headers",
+            "value": "true",
+            "why": "It should check that"
+          },
+          {
+            "name": "kc-broker-name",
+            "in": "headers",
+            "value": "YOURNAME"
+          }
+        ]
+      }
     },
     "cryptocom": {
       "market": {
@@ -610,7 +721,19 @@
           "value": "…",
           "why": "A number used once"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "code": "YOURCODE"
+        },
+        "lines": [
+          {
+            "name": "broker_id",
+            "in": "message",
+            "value": "YOURCODE"
+          }
+        ]
+      }
     },
     "bitvavo": {
       "market": {
@@ -831,7 +954,19 @@
           "value": "…",
           "why": "Signed with your key"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "code": "YOURCODE"
+        },
+        "lines": [
+          {
+            "name": "source",
+            "in": "headers",
+            "value": "YOURCODE"
+          }
+        ]
+      }
     },
     "bitfinex": {
       "market": {
@@ -875,7 +1010,19 @@
           "value": "5484843946005",
           "of": "id"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "code": "YOURCODE"
+        },
+        "lines": [
+          {
+            "name": "meta.aff_code",
+            "in": "message",
+            "value": "YOURCODE"
+          }
+        ]
+      }
     },
     "polymarket": {
       "market": {
@@ -977,7 +1124,19 @@
           "value": "9180014b-33c8-9240-a14b-bdca11c0a465",
           "why": "Your key there"
         }
-      ]
+      ],
+      "broker": {
+        "write": {
+          "code": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+        },
+        "lines": [
+          {
+            "name": "builder",
+            "in": "message",
+            "value": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          }
+        ]
+      }
     },
     "kalshi": {
       "market": {

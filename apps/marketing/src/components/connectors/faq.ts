@@ -24,6 +24,11 @@ export const FAQ: ReadonlyArray<{ question: string; answer: string }> = [
       'Not because of the library. It asks again for prices and balances, and never for an order. When the line goes dead in the middle of one, it looks for your order by the id you gave it. Then it tells you: accepted, refused, or unknown when the exchange could not be asked either.',
   },
   {
+    question: 'Can an exchange pay me for the orders I bring?',
+    answer:
+      'Yes, where it has a program for that. 11 of the 17 let an order carry a code: join, and set yours with the option broker. It is off until you do, and there is no code of ours to fall back on. Most share a fee with you that people pay anyway. At Hyperliquid and Polymarket your fee comes on top, so tell people before their first order. No order with a real code has been sent yet: what leaves is written from each exchange’s documentation and held in tests.',
+  },
+  {
     question: 'What if I ask too often?',
     answer:
       'It knows what each exchange allows and waits its turn. The same question asked twice at the same moment goes out once. If the exchange still says it was too much, the error is of the kind busy, and says when to try again if the exchange did.',

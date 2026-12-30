@@ -16,6 +16,16 @@ export interface Line {
   why?: string
 }
 
+/** One thing that a broker's code puts into an order. */
+export interface MarkLine {
+  name: string
+  value: string
+  in: 'message' | 'headers'
+  /** It stands in front of this word of yours, in a field that is there already. */
+  joins?: Of
+  why?: string
+}
+
 export interface Leaves {
   market: Partial<Record<'base' | 'quote' | 'settle' | 'outcome', string>>
   price: string
@@ -26,12 +36,12 @@ export interface Leaves {
   /** The names of what stands above the message, where there is something. */
   headers: Array<string>
   lines: Array<Line>
-  /** Where a broker's code goes, for somebody who sets one. */
+  /** What a code of your own adds. Left out where an exchange knows no such
+   * thing, and the library takes none. */
   broker?: {
-    name: string
-    value: string
-    in: 'message' | 'headers'
-    note: string
+    /** What you set. */
+    write: Record<string, string>
+    lines: Array<MarkLine>
   }
 }
 

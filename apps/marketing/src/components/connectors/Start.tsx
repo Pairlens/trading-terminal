@@ -38,8 +38,8 @@ export default function Start() {
           <span className={code.key}>{command}</span> {PACKAGE}
         </CodeBlock>
         <p>
-          For browsers, Node 22 and later, Bun and Deno. It brings one
-          dependency, for signatures.
+          For browsers, Node 22 and later, Bun and Deno. It brings two small
+          packages, for signatures.
         </p>
       </div>
       <Step number={2} hue="orange" as="h3">

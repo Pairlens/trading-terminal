@@ -103,6 +103,11 @@ export default function Repairs() {
                   ? 'Live'
                   : `Repaired in ${took.toFixed(2)} s`}
           </p>
+          {how === null && log.length === 0 && (
+            <p className="conn-idle">
+              Nothing to repair. Break it in one of the three ways above.
+            </p>
+          )}
           <ol aria-live="polite">
             {log.map(({ at, text }) => (
               <li key={`${at}${text}`}>

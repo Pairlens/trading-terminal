@@ -50,7 +50,7 @@ describe('what the table says of', () => {
       const wantsApp = file.account?.needsApp
       const account =
         typeof wantsApp === 'function'
-          ? wantsApp({ region: null, paper: false })
+          ? wantsApp({ region: null, paper: false, broker: null })
           : wantsApp
       expect(web).toBe(
         file.needsApp

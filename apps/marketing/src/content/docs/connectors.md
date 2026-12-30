@@ -117,7 +117,8 @@ the two prediction markets:
 build on it without Pairlens. One file there
 describes what the exchange says and how its orders are signed, and a shared core does
 the rest: connections, order books, budgets and what happens after a cut. It adds
-nothing to an order, no broker code and no referral.
+nothing to an order, no broker code and no referral, unless you set a code of your
+own.
 
 A prediction market has no list of pairs. Event contracts have no base and quote asset,
 no spot symbol, and a price that is a probability rather than an amount of money, so

@@ -5,6 +5,8 @@
 // update: `bun run connectors` in apps/marketing, and look at what changed.
 import { describe, expect, test } from 'bun:test'
 import { EXCHANGES } from '../exchanges'
+import { FAQ } from '../faq'
+import { FILES } from '../files'
 import written from '../facts.json'
 import { makeOrders, makeSizes } from '../../../../scripts/connector-facts'
 import type { ConnectorFacts } from '../facts'
@@ -34,6 +36,39 @@ describe('one order', () => {
       )
       expect([id, ...missing]).toEqual([id, MISSING[id] ?? []].flat())
     }
+  })
+})
+
+describe('a code of your own', () => {
+  const taken = Object.entries(facts.orders).filter(([, { broker }]) => broker)
+
+  test('is shown where the library takes one, and nowhere else', async () => {
+    for (const { id } of EXCHANGES) {
+      const { account } = await FILES[id]()
+      const fields = account?.broker ? [...account.broker.fields].sort() : null
+      const { broker } = facts.orders[id]
+      expect([id, broker ? Object.keys(broker.write).sort() : null]).toEqual([
+        id,
+        fields,
+      ])
+    }
+  })
+
+  test('is somewhere in the order, or the page would show nothing', () => {
+    for (const [id, { broker }] of taken) {
+      const code = Object.values(broker!.write)[0]
+      const there = broker!.lines.some(({ value }) => value.includes(code))
+      expect([id, there]).toEqual([id, true])
+    }
+  })
+
+  test('is taken by as many as the questions say', () => {
+    const answer = FAQ.find(({ answer: text }) =>
+      text.includes('option broker'),
+    )
+    expect(answer?.answer).toContain(
+      `${taken.length} of the ${EXCHANGES.length} let an order carry a code`,
+    )
   })
 })
 
