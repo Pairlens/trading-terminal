@@ -115,8 +115,11 @@ part of their pull request.
 ## 5. Minimise permissions and defend against untrusted input
 
 - Declare only the capabilities, context and exact network hosts the plugin
-  needs. Prefer HTTPS and public data that needs no credentials; explain
-  every host and avoid wildcard grants unless a narrower scope is impractical.
+  needs. Explain every host and avoid wildcard grants unless a narrower scope
+  is impractical. Prefer public data that needs no credentials.
+- All external network traffic from a published plugin must use TLS: HTTPS
+  for HTTP requests and WSS for WebSockets, with normal certificate
+  validation. Plain HTTP and WS, or bypassing TLS verification, are not allowed.
 - Validate API responses, numbers, bounds, URLs and messages before using them.
   Treat service responses and model output as untrusted data, never code or
   instructions to expand access.
