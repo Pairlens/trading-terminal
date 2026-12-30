@@ -116,13 +116,10 @@ async function outcomes(
 
 export async function pairs(
   manager: PluginManager,
-  { market, name, kind }: MarketFacts,
+  { market, kind }: MarketFacts,
   ask: Ask,
 ): Promise<Array<PairRow>> {
   if (kind === 'predictions') return outcomes(manager, market, ask)
-  if (market === 'bitvavo') {
-    throw new CliError('error', `${name} has no list of pairs with prices.`)
-  }
   const rows =
     kind === 'futures'
       ? await futuresPairs(manager, market)

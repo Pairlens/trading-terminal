@@ -62,7 +62,7 @@ import {
 import {
   bitvavoMarketConnectorManifest,
   createBitvavoMarketConnectorPlugin,
-} from '@pairlens/plugins/ccxt-connector/bitvavo'
+} from '@pairlens/plugins/exchange-connector/bitvavo'
 import {
   createMexcMarketConnectorPlugin,
   mexcMarketConnectorManifest,

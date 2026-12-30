@@ -56,6 +56,10 @@ import {
   bitfinexMarketConnectorManifest,
 } from '../exchange-connector/bitfinex'
 import {
+  bitvavoConnector,
+  bitvavoMarketConnectorManifest,
+} from '../exchange-connector/bitvavo'
+import {
   cryptocomConnector,
   cryptocomMarketConnectorManifest,
 } from '../exchange-connector/cryptocom'
@@ -87,6 +91,7 @@ import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
 import { bitfinexCcxtVenue } from '../ccxt-connector/venues/bitfinex'
 import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
+import { bitvavoCcxtVenue } from '../ccxt-connector/venues/bitvavo'
 import { htxCcxtVenue } from '../ccxt-connector/venues/htx'
 import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
@@ -105,6 +110,7 @@ import { KRAKEN_ACCOUNT, fakeKraken } from './fake-kraken'
 import { KUCOIN_ACCOUNT, fakeKucoin } from './fake-kucoin'
 import { BITFINEX_ACCOUNT, fakeBitfinex } from './fake-bitfinex'
 import { BITGET_ACCOUNT, fakeBitget } from './fake-bitget'
+import { BITVAVO_ACCOUNT, fakeBitvavo } from './fake-bitvavo'
 import { CRYPTOCOM_ACCOUNT, fakeCryptocom } from './fake-cryptocom'
 import { HTX_ACCOUNT, fakeHtx } from './fake-htx'
 import { MEXC_ACCOUNT, fakeMexc } from './fake-mexc'
@@ -437,9 +443,18 @@ const tapUpbit = (): TappedConnector =>
     UPBIT_ACCOUNT,
   )
 
+const tapBitvavo = (): TappedConnector =>
+  tapOurs(
+    fakeBitvavo(),
+    bitvavoCcxtVenue,
+    bitvavoConnector,
+    bitvavoMarketConnectorManifest,
+    BITVAVO_ACCOUNT,
+  )
+
 /** Still there for one more release, and not what the app runs. */
 const REPLACED =
-  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx|cryptocom|bitfinex|upbit)(-futures)?\.ts$/
+  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx|cryptocom|bitfinex|upbit|bitvavo)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -467,6 +482,7 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapCryptocom(),
     tapBitfinex(),
     tapUpbit(),
+    tapBitvavo(),
     tapHyperliquid(),
   ]
 }

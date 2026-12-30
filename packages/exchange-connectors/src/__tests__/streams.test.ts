@@ -227,6 +227,9 @@ describe('candles', () => {
       ['1w', at(28, 15), at(28, 0), at(27, 16)],
       ['1w', at(27, 17), at(21, 0), at(27, 16)],
       ['4h', at(28, 15), at(28, 12), at(28, 12)],
+      // Months are not all as long, and December's begins on 30 November there.
+      ['1M', at(28, 15), at(1, 0), at(0, 16)],
+      ['1M', at(31, 17), at(1, 0), at(31, 16)],
     ]
     for (const [every, ts, plainly, theirs] of cases) {
       expect(startOf(ts, every)).toBe(plainly)

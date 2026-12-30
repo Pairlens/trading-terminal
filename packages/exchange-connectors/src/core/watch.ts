@@ -254,8 +254,8 @@ export function scaleCandles(
 const FIRST_MONDAY = 4 * SPAN_MS['1d']
 
 /**
- * When the candle began that this moment is in. Not for months. `daysBegin` is
- * for an exchange whose days do not begin at midnight UTC.
+ * When the candle began that this moment is in. `daysBegin` is for an exchange
+ * whose days do not begin at midnight UTC.
  */
 export function startOf(
   ts: number,
@@ -263,9 +263,13 @@ export function startOf(
   daysBegin = 0,
 ): number {
   const span = SPAN_MS[timeframe]
-  const monday = timeframe === '1w' ? FIRST_MONDAY : 0
   // A day that begins in the evening is the next one already.
-  const first = daysBegin > 0 ? monday + daysBegin - SPAN_MS['1d'] : monday
+  const day = daysBegin > 0 ? daysBegin - SPAN_MS['1d'] : 0
+  if (timeframe === '1M') {
+    const date = new Date(ts - day)
+    return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1) + day
+  }
+  const first = timeframe === '1w' ? FIRST_MONDAY + day : day
   return Math.floor((ts - first) / span) * span + first
 }
 

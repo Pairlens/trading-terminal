@@ -44,7 +44,6 @@ export const hasLiveAccounts = (market: string, country: string): boolean =>
 const isTurnedAway = (market: string, code: string): boolean => {
   switch (market) {
     case 'binance-futures':
-    case 'bitvavo':
     case 'bybit':
     case 'bybit-futures':
     case 'kucoin':

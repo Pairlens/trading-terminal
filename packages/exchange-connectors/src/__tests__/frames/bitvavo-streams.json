@@ -1,0 +1,69 @@
+{
+  "subscribed": {
+    "event": "subscribed",
+    "subscriptions": {
+      "ticker": ["BTC-EUR"],
+      "ticker24h": ["BTC-EUR"]
+    }
+  },
+  "ticker24h": {
+    "event": "ticker24h",
+    "data": [
+      {
+        "market": "BTC-EUR",
+        "timestamp": 1798617583455,
+        "open": "45457",
+        "high": "45955",
+        "low": "44861",
+        "last": "45699",
+        "bid": "45718",
+        "bidSize": "0.21053052",
+        "ask": "45719",
+        "askSize": "0.46069356",
+        "volume": "902.46749951",
+        "volumeQuote": "40870878.49"
+      }
+    ]
+  },
+  "unlisted": {
+    "action": "subscribe",
+    "errorCode": 205,
+    "error": "market parameter NOPE-EUR is invalid."
+  },
+  "getTime": {
+    "action": "getTime",
+    "response": {
+      "time": 1798617587909,
+      "timeNs": 1798617587909702400
+    }
+  },
+  "tickerSides": {
+    "event": "ticker",
+    "market": "BTC-EUR",
+    "bestAsk": "45719",
+    "bestAskSize": "0.44924207"
+  },
+  "ticker": {
+    "event": "ticker",
+    "market": "BTC-EUR",
+    "lastPrice": "45719"
+  },
+  "trade": {
+    "event": "trade",
+    "id": "00000000-0000-0431-0000-000003c68483",
+    "amount": "0.02187274",
+    "price": "45719",
+    "timestamp": 1798617589128,
+    "market": "BTC-EUR",
+    "side": "buy",
+    "timestampNs": 1798617589128937700
+  },
+  "candle": {
+    "event": "candle",
+    "market": "BTC-EUR",
+    "interval": "1m",
+    "candle": [
+      [1798617540000, "45699", "45719", "45693", "45719", "0.71946912"]
+    ]
+  }
+}

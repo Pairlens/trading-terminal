@@ -191,6 +191,12 @@ verified account. Tick **View Account**, **View Orders** and **Make Orders**, an
 withdrawals off. Upbit takes orders only from IP addresses that are on the key's list, so add
 the one of your computer there. Upbit works in a browser as well.
 
+At Bitvavo you make a key under **Settings**, then **API**, with two-factor sign-in on. Tick
+**View access** and **Trade digital assets**, and leave withdrawals off. Bitvavo then sends
+you an email, and the key does nothing until you have confirmed it there. If you tie it to IP
+addresses, put the one of your computer on the list. Bitvavo works in a browser as well,
+stop losses included.
+
 A ByBit account in the European Economic Area is with ByBit EU, so make the key at
 [bybit.eu](https://www.bybit.eu), with **API Transaction** as what it is for and
 **Spot Trading** among its permissions. A key without an IP address runs out there

@@ -33,12 +33,12 @@ import {
 import { keepAsking } from './watch'
 import type {
   AccountFile,
-  Ask,
-  Asks,
   Fill,
   Look,
   OrderNews,
   OrderOut,
+  Question,
+  Questions,
   Refusal,
   Say,
   Topic,
@@ -173,7 +173,7 @@ const LIST_AFTER_MS = 300
 
 type Fills = NonNullable<AccountFile['fills']>
 type FillsOf = NonNullable<AccountFile['fillsOf']>
-type Places<T> = Array<Ask<T> | Asks<T> | Say<T> | Look<T>>
+type Places<T> = Array<Question<T> | Questions<T> | Look<T>>
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -191,11 +191,14 @@ export function createAccount(deps: AccountDeps): Account {
       { cause },
     )
 
-  const say = async <T>({ socket, frame, read }: Say<T>): Promise<T> => {
+  const say = async <T>(what: Say<T>): Promise<T> => {
+    const { socket, frame, orElse, read } = what
     const answer = await deps.pool({ socket }).say(frame, ANSWER_MS)
     const no = deps.refusal(answer)
     if (no) {
       const { kind, said, retryAfterMs } = no
+      const other = said === undefined ? null : orElse?.(said)
+      if (other) return other.answer
       throw trouble(kind, sentence(name, kind), { said, retryAfterMs })
     }
     try {
@@ -259,7 +262,7 @@ export function createAccount(deps: AccountDeps): Account {
     return mine
   }
 
-  const ask = <T>(question: Ask<T> | Say<T> | Look<T>): Promise<T> => {
+  const ask = <T>(question: Question<T> | Look<T>): Promise<T> => {
     if (closed) {
       return Promise.reject(trouble('closed', `This account was closed`))
     }
@@ -268,7 +271,7 @@ export function createAccount(deps: AccountDeps): Account {
     return deps.ask(question, question.signed ? deps.sign : undefined)
   }
 
-  const all = <T>(asks: Asks<T> | Ask<T> | Say<T> | Look<T>): Promise<T> =>
+  const all = <T>(asks: Questions<T> | Question<T> | Look<T>): Promise<T> =>
     'asks' in asks ? askAll(ask, asks, unreadable) : ask(asks)
 
   const asTrouble = (error: unknown): ExchangeError =>
@@ -550,7 +553,7 @@ export function createAccount(deps: AccountDeps): Account {
 
   const pastOf = async (
     which: MarketLike | undefined,
-  ): Promise<Asks<Array<OrderNews>> | Look<Array<OrderNews>>> => {
+  ): Promise<Questions<Array<OrderNews>> | Look<Array<OrderNews>>> => {
     if (file.pastOrders) return file.pastOrders(key, deps.kinds)
     if (!file.pastOrdersOf) throw cannot('past orders')
     if (which) return file.pastOrdersOf(await deps.find(which), key)
