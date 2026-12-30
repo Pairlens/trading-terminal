@@ -1,19 +1,21 @@
 ---
 title: Community plugin security
-description: Anyone can submit a community plugin and review is a skim, so safety has to be structural. The seven checks between a pull request and a pane, and what each one means for the code you write.
+description: The structural checks between a community plugin pull request and a pane, independent of the additional publishing review.
 group: builders
 parent: plugin-sdk
 order: 6
 eyebrow: For builders
-updated: 27 DEC 2026
+updated: 30 DEC 2026
 readTime: 8 min read
 ---
 
-Anyone with a GitHub account can submit a community plugin, and the review it
-gets is a maintainer's skim, not an audit. So nothing about a user's safety
-rests on that review. It rests on seven checks between your pull request and the
-user's screen, each written on the assumption that the one before it missed
-something.
+Anyone with a GitHub account can submit a community plugin. Pairlens
+maintainers review the code with the help of AI agents before acceptance,
+under the
+[community plugin guidelines](/docs/community-plugin-guidelines). That review
+is not an independent security audit. The enforced boundaries do not depend on
+review catching everything: seven structural checks stand between your pull
+request and the user's screen, each assuming the one before it missed something.
 
 This page walks that path in order: what each step stops, where it lives in the
 source, and what it means for the code you write. The
@@ -215,7 +217,9 @@ with it, so these are worth knowing:
 - **Delisting is not a kill switch.** Removing a plugin from the registry stops
   new installs and updates. Copies already installed keep running in their
   sandbox until each user uninstalls them.
-- **Review is a skim.** It catches the obvious. It is not what keeps users safe.
+- **Review is not a guarantee.** Pairlens maintainers review security with
+  AI agents to help catch misconduct and defects before publication;
+  they do not replace the structural safeguards or certify the plugin.
 
 ## Report a plugin
 
@@ -232,6 +236,7 @@ not in a public issue.
 
 ## Related
 
+- [Community plugin guidelines](/docs/community-plugin-guidelines)
 - [Submit a community plugin](/docs/submit-a-community-plugin)
 - [Build a plugin pane](/docs/build-a-plugin-pane)
 - [How plugin panes are sandboxed](/docs/plugin-pane-security)
