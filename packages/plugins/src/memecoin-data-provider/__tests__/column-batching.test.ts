@@ -45,6 +45,8 @@ function pool(mint: string, graduated: boolean) {
       liquidity: 50_000,
       holderCount: 100,
       usdPrice: 0.00004,
+      // Graduating shows only what somebody traded within the hour.
+      stats1h: { buyVolume: 900, sellVolume: 300, numBuys: 20, numSells: 9 },
       createdAt: new Date().toISOString(),
       ...(graduated ? { graduatedAt: new Date().toISOString() } : {}),
     },

@@ -118,6 +118,7 @@ export type GemsQuery = {
   minLiquidity?: number
   minHolderCount?: number
   minMcap?: number
+  minVolume1h?: number
   minVolume24h?: number
   minBondingCurve?: number
 }

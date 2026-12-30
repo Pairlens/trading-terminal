@@ -45,15 +45,16 @@ import { noteCoins } from '@/stores/coin-points-store'
 /**
  * How often each column re-reads.
  *
- * New and Graduating are the two a trader actually watches move, so they poll
- * fastest; Graduated changes on the order of minutes; Legendary is a market-cap
- * ranking of coins measured in billions and is polled slowly on purpose, since
- * it is also the one column funded by the tightest budget in the terminal.
+ * New, Graduating and Graduated come in one answer of the feed, so they move
+ * together: a slower beat for one of them would save no request and only show
+ * older figures. Legendary is a market-cap ranking of coins measured in
+ * billions and is polled slowly on purpose, since it is also the one column
+ * funded by the tightest budget in the terminal.
  */
 const REFRESH_MS: Readonly<Record<LaunchpadStage, number>> = {
   new: 20_000,
   graduating: 20_000,
-  graduated: 60_000,
+  graduated: 20_000,
   legendary: 300_000,
 }
 

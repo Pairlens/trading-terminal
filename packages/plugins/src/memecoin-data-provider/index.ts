@@ -125,6 +125,28 @@ const NEW_MIN_HOLDERS = 2
 const GRADUATING_MIN_LIQUIDITY = 3_000
 
 /**
+ * Graduating is for coins that people trade right now.
+ *
+ * One wallet can buy a new coin to 99% of its curve and leave. That coin never
+ * graduates and nobody trades it again, but the feed keeps it for a day, and
+ * the column ranks by progress. So they pile up on top: on 30 December 2026
+ * the first 14 rows were such coins, none of them ever moved, and the column
+ * looked as if it had stopped.
+ *
+ * Both bars are low. A coin that people are buying passes them in a minute.
+ */
+const GRADUATING_MIN_HOLDERS = 10
+const GRADUATING_MIN_VOLUME_1H_USD = 100
+
+function isTradedNow(token: LaunchpadToken): boolean {
+  return (
+    (token.holders ?? 0) >= GRADUATING_MIN_HOLDERS &&
+    // The feed leaves an hour without trades out instead of sending a zero.
+    (token.flow.h1?.volumeUsd ?? 0) >= GRADUATING_MIN_VOLUME_1H_USD
+  )
+}
+
+/**
  * A graduated token has to still be worth something.
  *
  * The bucket includes migrations whose pool was drained within the minute, and
@@ -199,6 +221,7 @@ export async function fallbackColumn(
       if (token.graduatedAt) continue
       if (!isGraduating(token.curveProgress)) continue
       if ((token.liquidityUsd ?? 0) < GRADUATING_MIN_LIQUIDITY) continue
+      if (!isTradedNow(token)) continue
       rows.push(token)
       continue
     }
@@ -240,6 +263,10 @@ const ALL_BUCKETS = {
   aboutToGraduate: {
     timeframe: '24h',
     minLiquidity: GRADUATING_MIN_LIQUIDITY,
+    // Asked of the feed too, because it sends 30 rows: what is left out here
+    // only would leave gaps instead of making room for the next ones.
+    minHolderCount: GRADUATING_MIN_HOLDERS,
+    minVolume1h: GRADUATING_MIN_VOLUME_1H_USD,
   },
   graduated: { timeframe: '24h' },
 } as const
@@ -310,7 +337,7 @@ async function primaryColumn(
 
   if (stage === 'graduating') {
     return (out.aboutToGraduate ?? [])
-      .filter((t) => !t.graduatedAt)
+      .filter((t) => !t.graduatedAt && isTradedNow(t))
       .sort(byCurveProgressDesc)
       .slice(0, COLUMN_LIMIT)
   }
