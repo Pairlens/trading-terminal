@@ -695,6 +695,7 @@ export function createExchange(
         throw trouble(
           'key',
           error instanceof Error ? error.message : String(error),
+          { cause: error },
         )
       }
     }
@@ -707,7 +708,7 @@ export function createExchange(
         const said = await ('asks' in question
           ? askAll(one, question, unreadable)
           : one(question))
-        if (typeof said === 'string') throw trouble('key', said)
+        if (typeof said === 'string') throw trouble('no-account', said)
         key = { ...key, ...said }
       }
     }

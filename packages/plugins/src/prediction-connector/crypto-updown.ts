@@ -174,7 +174,8 @@ export function classifyUpDown(
   return {
     asset: spec.asset,
     spotPair: spec.spotPair,
-    settlementSource: statedSource(info) ?? spec.settlementSource,
+    settlementSource:
+      statedSource(info['resolutionSource']) ?? spec.settlementSource,
     horizon: spec.horizon,
     opensMs: opens,
     closesMs: close,
@@ -284,8 +285,7 @@ const CHAINLINK_STREAM =
  * host, which is less than a trader would like and still true, where a guess
  * from the series would not be.
  */
-function statedSource(info: Record<string, unknown>): string | undefined {
-  const stated = info['resolutionSource']
+export function statedSource(stated: unknown): string | undefined {
   if (typeof stated !== 'string') return undefined
   const address = /^https?:\/\/(?:www\.)?(\S+)$/.exec(stated.trim())?.[1]
   if (!address) return undefined

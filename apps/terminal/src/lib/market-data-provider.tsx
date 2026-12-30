@@ -41,6 +41,7 @@ import type {
   CapabilityId,
   PluginInstance,
   PluginLifecycleListener,
+  PluginManifest,
 } from '@pairlens/plugin-system/types'
 import type { TerminalOrder } from '@/lib/orders/terminal-order'
 import type { FollowedAccount } from '@/lib/orders/account-orders'
@@ -386,6 +387,10 @@ export function manifestWalletChains(
   if (!Array.isArray(declared)) return []
   return declared.filter((chain): chain is string => typeof chain === 'string')
 }
+
+/** Whether a connector says by itself what becomes of an order. */
+export const sendsOrderUpdates = ({ capabilities }: PluginManifest): boolean =>
+  capabilities.some(({ id, streaming }) => id === 'trading:orders' && streaming)
 
 /**
  * Every running connector one credential provisions.
@@ -1080,10 +1085,26 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           if (marketId) refreshWalletBalances(marketId, wallet.id)
         }
         // Resting limit orders (Jupiter Trigger / KyberSwap LO) wait on a
-        // chain that tells nobody when they fill, so they are asked about. No
-        // `tell`: a wallet signs in on every chain, and most of them are empty.
+        // chain that tells nobody when they fill, so they are asked about.
+        // Polymarket does tell. No `tell` of ours: a wallet signs in on every
+        // chain, and most of them are empty.
         const account = followAccount({
           connect,
+          listen:
+            marketId && sendsOrderUpdates(plugin.manifest)
+              ? (hear) =>
+                  pluginManager.subscribe(
+                    'trading:orders',
+                    { walletId: wallet.id },
+                    (data) => {
+                      hear(data)
+                      // It says nothing about the money that took.
+                      const { fillSize } = data as NormalizedOrderUpdate
+                      if (Number(fillSize) > 0) readBalances()
+                    },
+                    { market: marketId },
+                  )
+              : undefined,
           // Seed on-chain balances so the portfolio shows holdings before
           // the user ever opens a trade panel for this venue.
           onConnected: readBalances,

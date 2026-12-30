@@ -203,8 +203,10 @@ export type PredictionMarket = {
   state: 'open' | 'closed' | 'settled'
   opensAt: number | null
   endsAt: number | null
-  /** When the game it is about begins, or the hour it measures. */
+  /** When the game it is about begins. */
   startsAt: number | null
+  /** From when on it measures, when it asks where a price will be by its end. */
+  measuresFrom: number | null
   /** Contracts traded so far, and what they came to, whichever it says. */
   volume: number | null
   worth: number | null

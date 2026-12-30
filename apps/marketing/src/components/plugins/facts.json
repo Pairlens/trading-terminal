@@ -2218,7 +2218,7 @@
   "polymarket-market-connector": {
     "name": "Polymarket Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/prediction-connector/venues/polymarket.ts",
+    "code": "packages/plugins/src/exchange-connector/polymarket.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",

@@ -445,6 +445,7 @@ describe('What there is to bet on at Kalshi', () => {
       opensAt: Date.parse(raw.open_time),
       endsAt: Date.parse(raw.close_time),
       startsAt: null,
+      measuresFrom: null,
       volume: 3851.61,
       worth: null,
       volume24h: 473.82,

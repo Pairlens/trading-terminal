@@ -112,6 +112,8 @@ type RawEvent = {
   /** Only one of its questions ends in a yes. */
   negRisk?: boolean
   endDate?: string
+  /** Of a game: whether it has been played. */
+  ended?: boolean
   volume?: number
   liquidity?: number
   eventMetadata?: { priceToBeat?: number } | null
@@ -330,11 +332,22 @@ function named(ids: Array<string>): Asks<Array<Market>> {
 
 const LONGEST_RULES = 4_000
 
+/**
+ * The end of a game is often the moment it begins. Once it is being played
+ * nobody knows when it ends, and it is traded all the same.
+ */
+function endOf(end?: string, start?: string): number | null {
+  const at = moment(end)
+  const from = moment(start)
+  if (at === null || from === null || at > from) return at
+  return from > Date.now() ? at : null
+}
+
 function market(raw: RawMarket, event: RawEvent): PredictionMarket {
   const ids = idsOf(raw)
   const prices = pricesOf(raw)
   const strike = event.eventMetadata?.priceToBeat ?? 0
-  const { description: rules = '' } = raw
+  const rules = raw.description?.trim() ?? ''
   return {
     id: raw.conditionId,
     question: raw.question || raw.groupItemTitle || event.title,
@@ -357,8 +370,9 @@ function market(raw: RawMarket, event: RawEvent): PredictionMarket {
     }),
     state: stateOf(raw),
     opensAt: moment(raw.createdAt) ?? moment(raw.startDate),
-    endsAt: moment(raw.endDate),
-    startsAt: moment(raw.gameStartTime) ?? moment(raw.eventStartTime),
+    endsAt: endOf(raw.endDate, raw.gameStartTime),
+    startsAt: moment(raw.gameStartTime),
+    measuresFrom: moment(raw.eventStartTime),
     volume: null,
     worth: number(raw.volume),
     volume24h: null,
@@ -380,7 +394,7 @@ function event(raw: RawEvent): PredictionEvent {
     picture: raw.icon || raw.image || null,
     markets: (some.length > 0 ? some : all).map((each) => market(each, raw)),
     oneWinner: raw.negRisk === true,
-    endsAt: moment(raw.endDate),
+    endsAt: endOf(raw.endDate, all.at(0)?.gameStartTime),
     volume: null,
     worth: number(raw.volume),
     liquidity: number(raw.liquidity),
@@ -394,7 +408,10 @@ const isOn = ({ markets = [] }: RawEvent): boolean =>
 const HALF_MINUTE_MS = 30_000
 const MOST_EVENTS = 100
 /** For those that are over and still on the list. */
-const SPARE_EVENTS = 10
+const SPARE_EVENTS = 15
+
+/** A game that has been played has a question or two that pay hours later. */
+const isPlayed = ({ ended }: RawEvent): boolean => ended === true
 
 /** The best ones of those that are on. */
 const list = (
@@ -442,7 +459,7 @@ function asked(wanted: EventsWanted, limit: number): Ask<Array<RawEvent>> {
   }
   const about: Record<string, string> =
     'category' in wanted
-      ? { tag_slug: wanted.category }
+      ? { tag_slug: wanted.category.trim().toLowerCase().replace(/\W+/g, '-') }
       : 'series' in wanted
         ? {
             series_slug: wanted.series,
@@ -454,7 +471,14 @@ function asked(wanted: EventsWanted, limit: number): Ask<Array<RawEvent>> {
           }
         : {}
   const ask = list(about, limit)
-  return { ...ask, read: (all: Array<RawEvent>) => all.filter(isOn) }
+  // An hour that is over stays open until somebody has said how it ended.
+  const isLeft = ({ endDate }: RawEvent) =>
+    !('series' in wanted) || (moment(endDate) ?? Infinity) > Date.now()
+  return {
+    ...ask,
+    read: (all: Array<RawEvent>) =>
+      all.filter((each) => isOn(each) && !isPlayed(each) && isLeft(each)),
+  }
 }
 
 const events = (

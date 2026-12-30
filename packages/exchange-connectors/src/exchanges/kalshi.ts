@@ -353,6 +353,7 @@ function told(
     opensAt: moment(market.opensAt),
     endsAt: moment(market.closesAt),
     startsAt: null,
+    measuresFrom: null,
     volume: number(market.volume),
     worth: null,
     volume24h: null,

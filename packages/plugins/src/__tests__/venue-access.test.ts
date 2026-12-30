@@ -37,8 +37,8 @@ import {
 } from '../exchange-connector/kucoin'
 import { mexcConnector } from '../exchange-connector/mexc'
 import { okxConnector, okxFuturesConnector } from '../exchange-connector/okx'
+import { polymarketConnector } from '../exchange-connector/polymarket'
 import { upbitConnector } from '../exchange-connector/upbit'
-import { polymarketPredictionVenue } from '../prediction-connector/venues/polymarket'
 import { hasLiveAccounts, venueAccess } from '../venue-access'
 import { whyNot } from '../venue-countries'
 
@@ -70,7 +70,7 @@ const VENUES: Record<string, Checked> = {
   'okx-futures': okxFuturesConnector,
   hyperliquid: hyperliquidConnector,
   kalshi: kalshiConnector,
-  polymarket: polymarketPredictionVenue,
+  polymarket: polymarketConnector,
 }
 
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']

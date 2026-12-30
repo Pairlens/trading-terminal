@@ -117,15 +117,16 @@ describe('what there is at Polymarket', () => {
       id: RAW_UP.conditionId,
       source: 'https://data.chain.link/streams/btc-usd-twap-60s-streams',
       strike: 48620.76876289235,
-      startsAt: Date.parse('2026-12-30T10:00:00Z'),
+      startsAt: null,
+      measuresFrom: Date.parse('2026-12-30T10:00:00Z'),
       state: 'open',
       outcomes: [
         { id: UP_ID, label: 'Up', price: 0.235, bid: 0.23, ask: 0.24 },
         { id: DOWN_ID, label: 'Down', price: 0.765, bid: 0.76, ask: 0.77 },
       ],
     })
-    expect(next.markets[0].startsAt).toBeGreaterThan(
-      now.markets[0].startsAt ?? 0,
+    expect(next.markets[0].measuresFrom).toBeGreaterThan(
+      now.markets[0].measuresFrom ?? 0,
     )
     const [{ searchParams }] = asked(net)
     expect(Object.fromEntries(searchParams)).toMatchObject({
@@ -135,6 +136,53 @@ describe('what there is at Polymarket', () => {
       active: 'true',
       closed: 'false',
     })
+  })
+
+  it('tells when a game begins, in the way it writes that', async () => {
+    const { net, exchange } = start()
+    const [raw] = reads.event.markets
+    net.answer('/events/7', {
+      ...reads.event,
+      id: '7',
+      markets: [{ ...raw, gameStartTime: '2026-12-30 19:30:00+00' }],
+    })
+    const [{ markets }] = await exchange.events({ id: '7' }, 1)
+    expect(markets[0]).toMatchObject({
+      startsAt: Date.parse('2026-12-30T19:30:00Z'),
+      measuresFrom: null,
+    })
+  })
+
+  it('knows no end of a game that is being played', async () => {
+    const { net, exchange } = start()
+    const kickOff = '2026-12-30T10:00:00Z'
+    const [raw] = reads.event.markets
+    net.answer('/events/7', {
+      ...reads.event,
+      endDate: kickOff,
+      markets: [{ ...raw, endDate: kickOff, gameStartTime: kickOff }],
+    })
+    setSystemTime(Date.parse(kickOff) - 1)
+    const [before] = await exchange.events({ id: '7' }, 1)
+    expect(before.endsAt).toBe(Date.parse(kickOff))
+    setSystemTime(Date.parse(kickOff) + 60_000)
+    const [during] = await exchange.events({ id: '7' }, 1)
+    expect(during.endsAt).toBeNull()
+    expect(during.markets[0]).toMatchObject({ state: 'open', endsAt: null })
+  })
+
+  it('lists no game that has been played, and nothing that has paid', async () => {
+    const { net, exchange } = start()
+    const played = { ...reads.event, id: '8', ended: true }
+    const paid = {
+      ...reads.event,
+      id: '9',
+      markets: reads.event.markets.map((raw) => ({ ...raw, closed: true })),
+    }
+    net.answer('/events?', [played, paid, reads.event])
+    const busiest = await exchange.events({ busy: true }, 3)
+    expect(busiest.map(({ id }) => id)).toEqual([reads.event.id])
+    expect(asked(net)[0].searchParams.get('order')).toBe('volume24hr')
   })
 
   it('searches, and finds one question by its number', async () => {

@@ -146,6 +146,7 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | tells of an order only with something else next to it (Bitget)                   | an `Asks` in place of an `Ask` in `order`                                                                           |
 | has two kinds of account under one kind of key (KuCoin, Gate)                    | `otherKind`: how to tell, and a second account file for it                                                          |
 | wants the number of the account in its requests (HTX)                            | `about`. What it reads is in `key` from then on                                                                     |
+| has no account yet for a key that is fine (Polymarket)                           | a sentence in place of the answer of `about`. It becomes an error of the kind `no-account`                          |
 | needs several of those, one after the other (Polymarket)                         | a list of them in `about`. Each one sees in `key` what the ones before it read                                      |
 | is signed for with a wallet (Hyperliquid, Polymarket)                            | `signHash` and `typedHash` from `core/wallet.ts`. Whoever uses the library can hand in the key as a function        |
 | gives an order a number that can be worked out before it leaves (Polymarket)     | `numberOf`. An answer that got lost is looked up by it, and `ownId` is not needed                                   |

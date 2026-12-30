@@ -3,6 +3,12 @@
 /**
  * Polymarket's CLOB, backed by ccxt's prediction class.
  *
+ * **Nothing loads this any more but the nightly comparison.** Polymarket runs on
+ * our own library (`exchange-connector/polymarket.ts`), and this file goes
+ * together with ccxt. It is a way back for prices only: an account at Polymarket
+ * is a contract of its own since 2026, and ccxt signs orders and asks for
+ * positions as if it were the wallet itself.
+ *
  * The opposite venue to Kalshi on almost every axis:
  *
  * - **`pro: true`, but no `watchOHLCV`.** Ticker, book and trades stream over

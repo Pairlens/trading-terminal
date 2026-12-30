@@ -114,7 +114,7 @@ import {
 import {
   createPolymarketMarketConnectorPlugin,
   polymarketMarketConnectorManifest,
-} from '@pairlens/plugins/prediction-connector/polymarket'
+} from '@pairlens/plugins/exchange-connector/polymarket'
 // Perpetual-futures venues ride a sibling ccxt factory (ccxt-futures-
 // connector), not the spot bridge — the spot one assumes symbols, base/quote
 // and spot markets throughout. Same `-market-connector` id suffix, so the

@@ -15,41 +15,13 @@
  */
 import { EVM_CHAINS } from '../evm-dex-connector/chains'
 import { kalshiNo, kalshiSays } from './fake-kalshi'
+import { polymarketNo, polymarketSays } from './fake-polymarket'
 import { readArrived } from './order-reader'
 import { READ_NOT_SENT } from './order-wire'
 import type { ArrivedOrder } from './order-reader'
 
 /** What an order of 1 costs on every pair here. */
 export const FAKE_PRICE = 200
-
-/** One event with two outcomes, as Polymarket lists it. */
-export const POLYMARKET_OUTCOMES = { YES: '111', NO: '222' }
-const POLYMARKET_MARKET = {
-  id: '2',
-  question: 'Will BTC hit 150k',
-  conditionId: `0x${'ab'.repeat(32)}`,
-  slug: 'will-btc-hit-150k',
-  outcomes: '["Yes","No"]',
-  outcomePrices: '["0.4","0.6"]',
-  clobTokenIds: JSON.stringify(Object.values(POLYMARKET_OUTCOMES)),
-  active: true,
-  closed: false,
-  enableOrderBook: true,
-  acceptingOrders: true,
-  orderPriceMinTickSize: 0.01,
-  orderMinSize: 5,
-  negRisk: false,
-  endDate: '2099-12-31T00:00:00Z',
-}
-const POLYMARKET_EVENT = {
-  id: '1',
-  slug: POLYMARKET_MARKET.slug,
-  title: POLYMARKET_MARKET.question,
-  active: true,
-  closed: false,
-  endDate: POLYMARKET_MARKET.endDate,
-  markets: [POLYMARKET_MARKET],
-}
 
 const SOLANA_TOKENS = [
   {
@@ -169,38 +141,28 @@ export function fakeInternet() {
       return no
     }
 
-    if (host === 'gamma-api.polymarket.com') {
-      return pathname === '/markets'
-        ? [POLYMARKET_MARKET]
-        : { events: [POLYMARKET_EVENT] }
-    }
-    if (host === 'clob.polymarket.com') {
-      if (pathname.startsWith('/auth/')) {
-        return { apiKey: 'key', secret: 'c2VjcmV0', passphrase: 'pass' }
-      }
-      if (at !== 'POST /order') {
-        return {
-          bids: [{ price: '0.39', size: '1000' }],
-          asks: [{ price: '0.41', size: '1000' }],
-        }
-      }
+    if (host.endsWith('polymarket.com')) {
+      if (method === 'GET') return polymarketSays(url)
+      const no = polymarketNo(400, READ_NOT_SENT)
+      if (at !== 'POST /order') return no
       const { side, tokenId, makerAmount, takerAmount } = body.order
       const buy = side === 'BUY'
       const [money, contracts] = buy
         ? [makerAmount, takerAmount]
         : [takerAmount, makerAmount]
-      return order({
+      sent.push({
         market: 'polymarket',
         outcome: tokenId,
         paper: false,
         side: buy ? 'buy' : 'sell',
-        type: { GTC: 'limit', FOK: 'market', FAK: 'market' }[
+        type: { GTC: 'limit', FAK: 'market' }[
           body.orderType as string
         ] as 'limit',
         size: Number(contracts) / 1e6,
         counts: 'contracts',
         price: money / contracts,
       })
+      return no
     }
 
     if (host === 'lite-api.jup.ag') {

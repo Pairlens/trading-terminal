@@ -17,6 +17,8 @@ export type TroubleKind =
   | 'gone'
   /** The key is wrong, expired, or may not do this. */
   | 'key'
+  /** The key is fine, and nobody has opened an account there with it. */
+  | 'no-account'
   /** Nothing came back, or its server failed. Trying again may help. */
   | 'network'
   /** Something came back that this version does not understand. */

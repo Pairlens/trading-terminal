@@ -34,9 +34,12 @@ import * as evm from '@pairlens/plugins/evm-dex-connector'
 import { EVM_CHAINS } from '@pairlens/plugins/evm-dex-connector/chains'
 import {
   FAKE_PRICE,
-  POLYMARKET_OUTCOMES,
   fakeInternet,
 } from '@pairlens/plugins/test-utils/fake-internet'
+import {
+  HOLD_ID,
+  NOT_HOLD_ID,
+} from '@pairlens/plugins/test-utils/fake-polymarket'
 import {
   account,
   botBuys,
@@ -338,7 +341,7 @@ describe('prediction markets', () => {
     // Somebody opens the event, which is what teaches the app its outcomes.
     const found = (await app.execute(
       'market-data:discovery:search',
-      { query: 'btc' },
+      { query: 'fed' },
       { market },
     )) as { items: Array<{ symbol: string; outcome: string }> }
     const pairOf = (outcome: string) =>
@@ -361,27 +364,32 @@ describe('prediction markets', () => {
       }),
     ).toBeUndefined()
     const [bought, sold, taken] = heard(market)
-    const { YES: yes, NO: no } = POLYMARKET_OUTCOMES
     expect(bought).toEqual({
       ...ten,
       paper: false,
-      outcome: yes,
+      outcome: HOLD_ID,
       side: 'buy',
       price: 0.4,
     })
     expect(sold).toEqual({
       ...ten,
       paper: false,
-      outcome: no,
+      outcome: NOT_HOLD_ID,
       side: 'sell',
       price: 0.4,
     })
-    expect(taken).toMatchObject({
+    // Money leaves for a purchase at market: what ten cost at the best price,
+    // 41 cents. Its worst price is a little above, and there it buys fewer.
+    const { size, price, ...asked } = taken
+    expect(asked).toEqual({
+      paper: false,
       type: 'market',
-      size: 10,
-      outcome: yes,
+      counts: 'contracts',
+      outcome: HOLD_ID,
       side: 'buy',
     })
+    expect(size * price!).toBeCloseTo(10 * 0.41, 4)
+    expect(price).toBeCloseTo(0.45, 4)
   })
 })
 
@@ -470,7 +478,7 @@ describe.each([
 test.each([
   ['alpaca', 'AAPL-USD'],
   ['kalshi', 'KXBTC-26DEC31-T100000'],
-  ['polymarket', POLYMARKET_OUTCOMES.YES],
+  ['polymarket', HOLD_ID],
 ])(
   'an order waiting at %s can be cancelled after a swap',
   async (market, pair) => {

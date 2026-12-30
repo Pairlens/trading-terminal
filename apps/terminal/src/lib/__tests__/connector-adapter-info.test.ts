@@ -22,7 +22,8 @@ import { installBrowserGlobals } from '@/lib/security/vault/__tests__/test-globa
 
 installBrowserGlobals()
 
-const { getConnectorAdapterInfo } = await import('@/lib/market-data-provider')
+const { getConnectorAdapterInfo, manifestWalletChains, sendsOrderUpdates } =
+  await import('@/lib/market-data-provider')
 const { BOOTSTRAP_PLUGINS } = await import('@/lib/plugins/bootstrap-bundle')
 
 /** The struct is built from the manifest alone, so a stub instance suffices. */
@@ -379,4 +380,11 @@ describe('provider egress clamp over real manifests', () => {
       )
     }
   })
+})
+
+test('Polymarket is the one place a wallet hears about its orders', () => {
+  const hears = BOOTSTRAP_PLUGINS.map(({ manifest }) => manifest)
+    .filter(({ metadata }) => manifestWalletChains(metadata).length > 0)
+    .filter(sendsOrderUpdates)
+  expect(hears.map(({ id }) => id)).toEqual(['polymarket-market-connector'])
 })

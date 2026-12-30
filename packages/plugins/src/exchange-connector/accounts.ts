@@ -34,7 +34,8 @@ import {
 } from '@pairlens/market-engine/errors'
 import { newClientOrderId } from '../ccxt-connector/no-marks'
 import { redactSecrets } from '../ccxt-connector/orders'
-import { pairOf } from './kept-markets'
+import { opensSomething } from '../venue-countries'
+import { pairOf as pairByList } from './kept-markets'
 import { appError } from './network'
 import type {
   Account,
@@ -82,7 +83,11 @@ const HAS_A_NAME = new Set<TroubleKind>([
   'network',
 ])
 
+/** Somebody without an account there may open one in the meantime. */
+const NOBODY_THERE_MS = 5 * 60_000
+
 type Slot = CexSlot<CexCredentials>
+type PairOf = (market: Market) => string
 type Closed = Array<NormalizedOrderUpdate>
 type Accepted = Extract<OrderAnswer, { state: 'accepted' }>
 type NotDone = Extract<
@@ -92,7 +97,10 @@ type NotDone = Extract<
 
 /** What an exchange has to say about its accounts. */
 export type AccountRules = {
-  /** What somebody typed in Pairlens as the key the library wants. */
+  /**
+   * What somebody typed in Pairlens as the key the library wants. That of a
+   * wallet has one word, `privateKey`.
+   */
   keyOf: (credentials: CexCredentials) => Key
   /**
    * Where the account was opened, for an exchange that is several companies.
@@ -123,6 +131,8 @@ export type AccountsOptions = AccountRules & {
   /** The exchange itself, or its test network. */
   exchange: (mode: Slot['mode']) => Exchange
   marketOf: (pair: string) => MarketName | OutcomeName
+  /** What we call a market. Left out, it goes by what the exchange calls it. */
+  pairOf?: PairOf
   askAgainMs?: number
 }
 
@@ -146,7 +156,10 @@ const contracts = (coins: number, { contractSize }: Market): number =>
 const inContracts = (coins: string, market: Market): string =>
   market.contractSize === 1 ? coins : String(contracts(Number(coins), market))
 
-export function orderUpdate(order: AccountOrder): NormalizedOrderUpdate {
+export function orderUpdate(
+  order: AccountOrder,
+  pairOf: PairOf = pairByList,
+): NormalizedOrderUpdate {
   const { market, trigger, state, fee } = order
   const isFilling = state === 'open' && Number(order.filled) > 0
   return {
@@ -199,7 +212,7 @@ const positionRow = ({
   market,
   ...position
 }: Position): NormalizedPosition => ({
-  pair: pairOf(market),
+  pair: pairByList(market),
   side: position.side,
   contracts: contracts(position.size, market),
   contractSize: market.contractSize,
@@ -215,12 +228,10 @@ const positionRow = ({
 })
 
 /** What somebody holds of an answer, and what it has paid. */
-export function outcomeRow({
-  market,
-  side,
-  size,
-  entry,
-}: Position): NormalizedPredictionPosition {
+export function outcomeRow(
+  { market, side, size, entry }: Position,
+  pairOf: PairOf = pairByList,
+): NormalizedPredictionPosition {
   const { label, question, endsAt, paid } = market.outcome ?? {
     label: market.id,
     question: market.id,
@@ -328,7 +339,7 @@ export function libraryOrder(
 // The hooks
 
 export function createAccounts(options: AccountsOptions): Accounts {
-  const { name, kind, marketOf, pastIsPerMarket } = options
+  const { name, kind, marketOf, pastIsPerMarket, pairOf = pairByList } = options
   const accounts = new Map<Slot, Account>()
   /** What closed, while it is asked for: the shell asks once for each market. */
   const histories = new Map<Slot, Map<string, Promise<Closed>>>()
@@ -341,8 +352,18 @@ export function createAccounts(options: AccountsOptions): Accounts {
     options.accountGeoCheck?.(slot)
     const exchange = options.exchange(slot.mode)
     exchange.setRegion(slot.country || null)
+    const { credentials, privateKey } = slot
     const account = exchange.connect({
-      key: options.keyOf(slot.credentials),
+      key: privateKey
+        ? async () => {
+            const secret = await privateKey()
+            if (secret)
+              return options.keyOf({ ...credentials, privateKey: secret })
+            throw new Error(
+              'This wallet is locked: unlock it to place or read orders',
+            )
+          }
+        : options.keyOf(credentials),
       ...(options.homeOf ? { region: options.homeOf(slot) } : {}),
     })
     accounts.set(slot, account)
@@ -365,7 +386,7 @@ export function createAccounts(options: AccountsOptions): Accounts {
       ? { ...row, market: { ...row.market, contractSize } }
       : row
   }
-  const orderRow = (order: AccountOrder) => orderUpdate(shown(order))
+  const orderRow = (order: AccountOrder) => orderUpdate(shown(order), pairOf)
 
   /** A sentence for a person, and never with a key in it. */
   const sentence = (error: unknown, slot: Slot): string => {
@@ -379,15 +400,28 @@ export function createAccounts(options: AccountsOptions): Accounts {
     })
   }
 
+  /** Who has no account there, which is normal for a wallet, and until when. */
+  const nobodyThere = new WeakMap<Slot, number>()
+
+  /** `nothing` is what somebody without an account has. */
   const read = async <T>(
     slot: Slot,
+    nothing: NoInfer<T>,
     ask: (account: Account) => Promise<T>,
   ): Promise<T> => {
+    if ((nobodyThere.get(slot) ?? 0) > Date.now()) return nothing
     try {
       return await ask(accountOf(slot))
     } catch (error) {
       if (isGeoRestrictedError(error)) throw error
       const kind = isExchangeError(error) ? error.kind : null
+      if (kind === 'no-account') {
+        nobodyThere.set(slot, Date.now() + NOBODY_THERE_MS)
+        return nothing
+      }
+      // Why there was no key to sign with, in the words of whoever keeps it.
+      const { cause } = error as Error
+      if (slot.privateKey && kind === 'key' && cause) throw cause
       if (kind && HAS_A_NAME.has(kind)) {
         throw appError(error, name, slot.country)
       }
@@ -454,7 +488,7 @@ export function createAccounts(options: AccountsOptions): Accounts {
     const which = market?.id ?? ''
     const there = underway.get(which)
     if (there) return there
-    const asked = read(slot, async (account) => {
+    const asked = read(slot, [], async (account) => {
       await learnSizes(slot)
       return (await account.pastOrders(market)).map(orderRow)
     }).finally(() => underway.delete(which))
@@ -466,7 +500,7 @@ export function createAccounts(options: AccountsOptions): Accounts {
   const listed = (slot: Slot, pair: string): Promise<Market | null> =>
     pair === ''
       ? Promise.resolve(null)
-      : read(slot, async () => {
+      : read(slot, null, async () => {
           try {
             return await options.exchange(slot.mode).market(marketOf(pair))
           } catch (error) {
@@ -477,7 +511,7 @@ export function createAccounts(options: AccountsOptions): Accounts {
 
   return {
     placeOrder: async (order, slot) => {
-      if (!order.reduceOnly) options.tradeGeoCheck?.(slot)
+      if (opensSomething(order)) options.tradeGeoCheck?.(slot)
       slot.currentPair = order.pair
       // Coins that are sold leave nothing behind to protect.
       if (kind === 'spot' && order.exits && order.side === 'sell') {
@@ -493,6 +527,8 @@ export function createAccounts(options: AccountsOptions): Accounts {
         await learnSizes(slot)
         const as = shown({ market }).market
         const answer = await account.placeOrder(libraryOrder(order, market, as))
+        // Signing in is what opened it, or not.
+        nobodyThere.delete(slot)
         switch (answer.state) {
           case 'accepted':
             return placed(answer, as)
@@ -522,18 +558,20 @@ export function createAccounts(options: AccountsOptions): Accounts {
 
     // One list for all markets, whichever was asked for.
     fetchOpenOrders: (slot) =>
-      read(slot, async (account) => {
+      read(slot, [], async (account) => {
         await check(account, slot)
         await learnSizes(slot)
         return (await account.openOrders()).map(orderRow)
       }),
     fetchOrderHistory: historyOf,
     fetchBalances: (slot) =>
-      read(slot, async (account) => (await account.balances()).map(moneyRow)),
+      read(slot, [], async (account) =>
+        (await account.balances()).map(moneyRow),
+      ),
     ...(kind === 'perp'
       ? {
           fetchPositions: (slot) =>
-            read(slot, async (account) => {
+            read(slot, [], async (account) => {
               await learnSizes(slot)
               return (await account.positions()).map(shown).map(positionRow)
             }),
@@ -542,8 +580,10 @@ export function createAccounts(options: AccountsOptions): Accounts {
     ...(kind === 'outcome'
       ? {
           fetchPositions: (slot) =>
-            read(slot, async (account) => ({
-              positions: (await account.positions()).map(outcomeRow),
+            read(slot, { positions: [] }, async (account) => ({
+              positions: (await account.positions()).map((each) =>
+                outcomeRow(each, pairOf),
+              ),
             })),
         }
       : {}),
@@ -619,6 +659,12 @@ function watchAccount(
               ? Date.now()
               : from
         feed('down', since)
+      }
+      // Nobody has an account there, so there is nothing to hear.
+      if (state.is === 'refused' && state.error.kind === 'no-account') {
+        feed('none', since)
+        end()
+        return
       }
       if (state.is === 'refused') {
         const missing = since

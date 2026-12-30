@@ -284,7 +284,7 @@ describe('an account that takes several questions', () => {
     net.answer('/number', { id: 7 }).answer('/home', {})
     expect(await connect().placeOrder(order())).toMatchObject({
       state: 'refused',
-      error: { kind: 'key', message: 'Nobody lives here' },
+      error: { kind: 'no-account', message: 'Nobody lives here' },
     })
     expect(net.asked.some((url) => url.includes('place'))).toBe(false)
   })
@@ -335,6 +335,11 @@ describe('a key that somebody has to be asked for', () => {
       },
       { state: 'accepted' },
     ])
+    // Whoever has the keys knows its own error again.
+    const [locked] = answers
+    expect(locked.state === 'refused' && locked.error.cause).toMatchObject({
+      message: 'This wallet is locked',
+    })
   })
 })
 

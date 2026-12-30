@@ -451,7 +451,7 @@ export type AccountFile = {
    * What only the exchange can say about an account and its requests have to
    * repeat, such as its number. Asked once, before the first thing somebody
    * wants, and one after the other. What it answers is in `key` from then on,
-   * next to what was there. A sentence says why this account cannot be used, and
+   * next to what was there. A sentence says why there is no account to use, and
    * null that there is nothing left to ask.
    */
   about?: Array<(key: Key) => Ask<Key | string> | Asks<Key | string> | null>

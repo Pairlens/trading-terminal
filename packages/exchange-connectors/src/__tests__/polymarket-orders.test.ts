@@ -74,8 +74,7 @@ const limit = {
   price: '0.63',
   size: { coins: '10' },
 } as unknown as Order
-const change = (more: Record<string, unknown>) =>
-  ({ ...limit, ...more }) as unknown as Order
+const change = (more: Record<string, unknown>) => ({ ...limit, ...more })
 const atMarket = (more: Record<string, unknown>) => {
   const { price: _, ...rest } = limit as Order & { price: string }
   return { ...rest, type: 'market', ...more } as unknown as Order
@@ -123,7 +122,7 @@ describe('the account that belongs to a wallet', () => {
       .answer('/public-profile', noProfile)
       .answer('/deployed', { deployed: false })
     await expect(account.balances()).rejects.toMatchObject({
-      kind: 'key',
+      kind: 'no-account',
       message: expect.stringContaining('Sign in at polymarket.com'),
     })
     expect(sent('/auth/derive-api-key')).toEqual([])

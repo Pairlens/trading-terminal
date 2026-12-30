@@ -18,6 +18,7 @@ import {
   UPDOWN_SERIES_LIMIT,
   openWindows,
   sideOf,
+  statedSource,
 } from '../prediction-connector/crypto-updown'
 import type {
   EventsWanted,
@@ -54,10 +55,16 @@ export type UpDownSeries = {
    */
   spotPair: string
   horizon: PredictionUpDown['horizon']
+  /** For a question that does not say itself what it is settled on. */
   settlementSource: string
   /** The exchange's own name for it. */
   series: string
   windowMs: number
+  /**
+   * For an exchange that says only some minutes later what the price was at the
+   * start: the candle that opens there, which is close to it.
+   */
+  opensWithCandle?: string
 }
 
 export type PredictionReads = {
@@ -81,8 +88,13 @@ const atMost = (wanted: number | undefined, otherwise: number): number =>
 
 // The library's shapes as the terminal's
 
-const outcomeOf = (said: PredictionPrice): PredictionOutcomeSummary => ({
-  pairKey: said.id,
+type KeyOf = (said: PredictionPrice) => string
+
+const outcomeOf = (
+  said: PredictionPrice,
+  keyOf: KeyOf,
+): PredictionOutcomeSummary => ({
+  pairKey: keyOf(said),
   label: said.label,
   ...say('price', said.price),
   ...say('bid', said.bid),
@@ -92,13 +104,16 @@ const outcomeOf = (said: PredictionPrice): PredictionOutcomeSummary => ({
 
 const STATUS = { open: 'open', closed: 'closed', settled: 'resolved' } as const
 
-const marketOf = (said: PredictionMarket): PredictionMarketSummary => ({
+const marketOf = (
+  said: PredictionMarket,
+  keyOf: KeyOf,
+): PredictionMarketSummary => ({
   id: said.id,
   title: said.question,
   ...say('shortTitle', said.shortName),
   ...say('imageUrl', said.picture),
   ...say('rules', said.rules),
-  outcomes: said.outcomes.map(outcomeOf),
+  outcomes: said.outcomes.map((each) => outcomeOf(each, keyOf)),
   ...say('volume', said.worth ?? said.volume),
   ...say('liquidity', said.liquidity),
   ...say('openInterest', said.openInterest),
@@ -113,6 +128,7 @@ const marketOf = (said: PredictionMarket): PredictionMarketSummary => ({
 const eventOf = (
   said: PredictionEvent,
   market: string,
+  keyOf: KeyOf,
 ): PredictionEventSummary => ({
   id: said.id,
   market,
@@ -123,7 +139,7 @@ const eventOf = (
       categoryFromTags(said.tags),
   ),
   ...say('imageUrl', said.picture),
-  markets: said.markets.map(marketOf),
+  markets: said.markets.map((each) => marketOf(each, keyOf)),
   ...say('volume', said.worth ?? said.volume),
   ...say('liquidity', said.liquidity),
   ...say('endMs', said.endsAt),
@@ -174,29 +190,41 @@ function legOf(outcome: PredictionOutcomeSummary): PredictionUpDownLeg {
   }
 }
 
-/** Null for what is no such window: more than one question, or no number yet. */
+/** Null for what is no such window: more than one question, or no number. */
 function upDownOf(
   event: PredictionEvent,
   series: UpDownSeries,
+  keyOf: KeyOf,
 ): PredictionUpDown | null {
   const [market] = event.markets
   if (event.markets.length !== 1 || market.outcomes.length !== 2) return null
-  const { strike, endsAt, opensAt } = market
+  const { strike, endsAt, measuresFrom } = market
   // 0 is what an exchange says before it knows.
-  if (!strike || strike < 0 || endsAt === null) return null
-  const [first, second] = market.outcomes.map(outcomeOf)
+  const isKnown = strike !== null && strike > 0
+  const candle = series.opensWithCandle
+  if (endsAt === null || (!isKnown && !candle)) return null
+  const [first, second] = market.outcomes.map((each) => outcomeOf(each, keyOf))
   const [up, down] =
     sideOf(first.label) === 'down' ? [second, first] : [first, second]
   return {
     asset: series.asset,
     spotPair: series.spotPair,
-    settlementSource: series.settlementSource,
+    settlementSource: statedSource(market.source) ?? series.settlementSource,
     horizon: series.horizon,
-    opensMs: opensAt ?? endsAt - series.windowMs,
+    // A day can have 23 hours, so its own word goes first.
+    opensMs: measuresFrom ?? endsAt - series.windowMs,
     closesMs: endsAt,
-    referencePrice: strike,
-    referenceBasis: 'venue',
-    referenceExact: true,
+    ...(isKnown
+      ? {
+          referencePrice: strike,
+          referenceBasis: 'venue',
+          referenceExact: true,
+        }
+      : {
+          referenceBasis: 'candle-open',
+          referenceTimeframe: candle,
+          referenceExact: false,
+        }),
     marketId: market.id,
     up: legOf(up),
     down: legOf(down),
@@ -206,22 +234,40 @@ function upDownOf(
 // What the terminal asks
 
 /**
- * In the exchange's own words. A category it has no word for is left to
- * whoever reads the list, and one we do not know goes out as it is.
+ * In the exchange's own words, which can be several for one of our categories.
+ * One it has no word for is left to whoever reads the list, and one we do not
+ * know goes out as it is.
  */
 function wantedBy(
   { query, category }: PredictionEventsQuery,
   exchange: string,
-): EventsWanted {
+): Array<EventsWanted> {
   const text = query?.trim()
-  if (text) return { text }
+  if (text) return [{ text }]
   const about = category?.trim()
-  if (!about) return { busy: true }
-  const itsWord = predictionCategoryScope(exchange, about)?.category
-  if (itsWord) return { category: itsWord }
+  if (!about) return [{ busy: true }]
+  const { category: itsWord, tags = [] } =
+    predictionCategoryScope(exchange, about) ?? {}
+  const words = itsWord ? [itsWord] : tags
+  if (words.length > 0) return words.map((word) => ({ category: word }))
   return isCanonicalPredictionCategory(about)
-    ? { busy: true }
-    : { category: about }
+    ? [{ busy: true }]
+    : [{ category: about }]
+}
+
+const busyness = ({ markets }: PredictionEvent): number =>
+  markets.reduce((sum, { worth24h }) => sum + (worth24h ?? 0), 0)
+
+/** Several lists as one, the busiest first. One event can be on all of them. */
+function together(
+  lists: Array<Array<PredictionEvent>>,
+  most: number,
+): Array<PredictionEvent> {
+  if (lists.length === 1) return lists[0]
+  const byId = new Map(lists.flat().map((event) => [event.id, event]))
+  return [...byId.values()]
+    .sort((a, b) => busyness(b) - busyness(a))
+    .slice(0, most)
 }
 
 export function createPredictionReads(
@@ -230,10 +276,13 @@ export function createPredictionReads(
     marketId,
     collateral,
     upDown,
+    keyOf = ({ id }) => id,
   }: {
     marketId: string
     collateral: string
     upDown: Array<UpDownSeries>
+    /** What we call an answer, where that is not its name at the exchange. */
+    keyOf?: KeyOf
   },
 ): PredictionReads {
   const answer = (
@@ -271,9 +320,9 @@ export function createPredictionReads(
       each.status === 'rejected'
         ? []
         : each.value.flatMap((event) => {
-            const window = upDownOf(event, upDown[i])
+            const window = upDownOf(event, upDown[i], keyOf)
             return window
-              ? [{ ...eventOf(event, marketId), upDown: window }]
+              ? [{ ...eventOf(event, marketId, keyOf), upDown: window }]
               : []
           }),
     )
@@ -284,14 +333,18 @@ export function createPredictionReads(
     if (query.preset === 'crypto-updown') return answer(await windows())
     const id = query.eventId?.trim()
     const wanted = wantedBy(query, exchange.id)
+    const most = atMost(query.limit, EVENTS)
     const found = id
       ? await byId(id)
-      : await exchange.events(wanted, atMost(query.limit, EVENTS))
+      : together(
+          await Promise.all(wanted.map((each) => exchange.events(each, most))),
+          most,
+        )
     // Something is always busy. Nothing at all is an answer we misread.
-    if (!id && 'busy' in wanted && found.length === 0) {
+    if (!id && 'busy' in wanted[0] && found.length === 0) {
       throw new Error(`${exchange.name} answered with no events`)
     }
-    return answer(found.map((event) => eventOf(event, marketId)))
+    return answer(found.map((event) => eventOf(event, marketId, keyOf)))
   }
 
   return {
