@@ -316,6 +316,7 @@ function outcomes(
   return [
     {
       id: told.ticker,
+      name: told.ticker,
       label: 'Yes',
       price: number(price),
       bid: number(bid),
@@ -324,6 +325,7 @@ function outcomes(
     },
     {
       id: noOf(told.ticker),
+      name: noOf(told.ticker),
       label: 'No',
       price: number(other(price)),
       bid: number(other(ask)),
@@ -344,6 +346,7 @@ function told(
     shortName: market.answer || null,
     picture: null,
     rules: null,
+    source: null,
     strike: null,
     outcomes: outcomes(market, paid, state === 'open'),
     state,

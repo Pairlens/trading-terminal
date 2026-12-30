@@ -42,6 +42,9 @@ const fill = (id: string, more: Partial<Fill> = {}): Fill => ({
 })
 const out = (more: Partial<OrderOut> = {}): OrderOut => ({
   id: 'own-1',
+  at: 100,
+  worth: null,
+  gets: null,
   market: A,
   side: 'buy',
   type: 'market',

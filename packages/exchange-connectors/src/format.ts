@@ -174,10 +174,21 @@ export type BookNews = {
   ts?: number
 }
 
+/** What something cost at a moment, whether anybody traded or not. */
+export type PriceTick = { price: number; ts: number }
+
 /** What a frame said. A file may answer with any number of these. */
+/**
+ * As much of a ticker as an exchange says. `dayAgo` is what it cost 24 hours
+ * ago, for one that says the change once and the price again and again.
+ */
+export type TickerNews = Partial<Ticker> & { dayAgo?: number }
+
 export type News =
-  | { on: string; ticker: Partial<Ticker> }
+  | { on: string; ticker: TickerNews }
   | { on: string; trades: Array<Trade> }
+  /** What it costs now, oldest first. See `ExchangeFile.watchPrices`. */
+  | { on: string; prices: Array<PriceTick> }
   | { on: string; candles: Array<Candle> }
   | { on: string; book: BookNews }
   /** Orders something happened to, or with `whole` all that are open. */
@@ -369,6 +380,8 @@ export type Fill = {
 export type OrderOut = {
   /** After `ownId`. */
   id: string
+  /** When it was read, in milliseconds. */
+  at: number
   market: Market
   side: Side
   type: 'market' | 'limit'
@@ -378,9 +391,16 @@ export type OrderOut = {
   isMoney: boolean
   /**
    * Of a limit order. Of a market order it is the worst price it may fill at,
-   * and only there when the file has `worstPrice` for an order like this one.
+   * and only there when the file has `worstPrice` for an order like this one, or
+   * `walksBook`.
    */
   price: string | null
+  /**
+   * What a purchase at market comes to, and how much it gets for that by the
+   * book of a moment ago. Only where the file has `walksBook`.
+   */
+  worth: string | null
+  gets: string | null
   postOnly: boolean
   reduceOnly: boolean
   trigger: Trigger | null
@@ -430,9 +450,11 @@ export type AccountFile = {
   /**
    * What only the exchange can say about an account and its requests have to
    * repeat, such as its number. Asked once, before the first thing somebody
-   * wants. What it answers is in `key` from then on, next to what was there.
+   * wants, and one after the other. What it answers is in `key` from then on,
+   * next to what was there. A sentence says why this account cannot be used, and
+   * null that there is nothing left to ask.
    */
-  about?: () => Ask<Key>
+  about?: Array<(key: Key) => Ask<Key | string> | Asks<Key | string> | null>
   /** What a key is made of, in the exchange's own words. */
   keyFields: Array<string>
   /** What is wrong with a key by the look of it, as a sentence. */
@@ -488,6 +510,12 @@ export type AccountFile = {
     trigger: number
     for?: (order: OrderShape) => boolean
   }
+  /**
+   * Its market orders say the worst price they take, and a purchase what it
+   * comes to. The core walks the book for that, no further from the best price
+   * than this says, and what is not there is not asked for.
+   */
+  walksBook?: (best: number) => number
   /** It takes a size in money, for an order like this one. */
   takesMoney?: (order: OrderShape) => boolean
   /** It takes nothing that waits for a trigger. */
@@ -515,6 +543,11 @@ export type AccountFile = {
   /** It takes a stop and a target along with an order like this one. */
   takesExits?: (order: OrderShape) => boolean
   place: (order: OrderOut, key: Key) => Question<Placed>
+  /**
+   * The exchange's number for an order, where that follows from what is in it.
+   * When the answer to one got lost it is looked for by this, and not by our id.
+   */
+  numberOf?: (order: OrderOut, key: Key) => string
   /**
    * For an exchange without a test network that looks an order over when asked,
    * and does not take it. On a paper account this goes out instead of `place`.
@@ -735,6 +768,14 @@ export type ExchangeFile = {
    * out of the trades then, on top of what `candles` says.
    */
   watchCandles?: (market: Market, timeframe: Timeframe) => Stream<Array<Candle>>
+  /**
+   * For an exchange whose history is of prices and not of trades, such as the
+   * middle of the book: what the core makes its candles of in place of trades.
+   * They have no volume. The last one that `candles` tells may be of the price
+   * right now and nothing else, and those before it that it does not know yet
+   * are left out.
+   */
+  watchPrices?: (market: Market) => Stream<Array<PriceTick>>
 
   /**
    * For an exchange that streams nothing to somebody without an account, or
@@ -748,13 +789,13 @@ export type ExchangeFile = {
     book: number
   }
 
-  ticker?: (market: Market) => Ask<Partial<Ticker>>
+  ticker?: (market: Market) => Ask<TickerNews>
   /** Every market of these kinds at once. */
   tickers?: (
     kinds: Array<MarketKind>,
-  ) => Asks<Array<{ id: string; ticker: Partial<Ticker> }>>
+  ) => Asks<Array<{ id: string; ticker: TickerNews }>>
   /** This and `watchBook` are there unless `asksEveryMs` is. */
-  watchTicker?: (market: Market) => Stream<Partial<Ticker>>
+  watchTicker?: (market: Market) => Stream<TickerNews>
   /**
    * What it answers to a request is not what its stream says, so a price that
    * is asked for is one the core listens for a moment to. For `ticker` and

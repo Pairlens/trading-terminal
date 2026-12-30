@@ -2,7 +2,7 @@
 
 One way to talk to every exchange: live prices, order books, trades, candles, accounts and orders, in the browser, on a server and in a desktop app. Its one dependency is [noble](https://paulmillr.com/noble/), for signatures.
 
-Early days. **OKX**, **Binance**, **ByBit**, **Kraken** and **KuCoin** (with spot and perpetual futures), **Hyperliquid**, **Coinbase**, **Gate**, **MEXC**, **Bitget**, **HTX**, **Crypto.com**, **Bitfinex**, **Upbit** and **Bitvavo** work, from their prices to their orders, and so does **Kalshi**, where people trade on what happens next. Every exchange in [Pairlens](https://pairlens.finance) runs on it. Polymarket comes next, and then it gets a repository and an npm package of its own.
+Early days. **OKX**, **Binance**, **ByBit**, **Kraken** and **KuCoin** (with spot and perpetual futures), **Hyperliquid**, **Coinbase**, **Gate**, **MEXC**, **Bitget**, **HTX**, **Crypto.com**, **Bitfinex**, **Upbit** and **Bitvavo** work, from their prices to their orders, and so do **Kalshi** and **Polymarket**, where people trade on what happens next. Every exchange in [Pairlens](https://pairlens.finance) runs on it. Next it gets a repository and an npm package of its own.
 
 ## A live order book
 

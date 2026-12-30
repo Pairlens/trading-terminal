@@ -172,6 +172,11 @@ export type CandleNews = { whole: boolean; candles: Array<Candle> }
 export type PredictionPrice = {
   /** The exchange's own name for it, as in `Market`. */
   id: string
+  /**
+   * The `base` of its `Market`, which is the same as `id` unless that is only a
+   * number.
+   */
+  name: string
   label: string
   /** What it traded at last, and what it paid once it is settled. */
   price: number | null
@@ -189,6 +194,8 @@ export type PredictionMarket = {
   picture: string | null
   /** What decides it, in the exchange's own words. */
   rules: string | null
+  /** Where the answer is read, such as an address, where it says so. */
+  source: string | null
   /** The number it is about, such as a price to beat. */
   strike: number | null
   outcomes: Array<PredictionPrice>
@@ -196,7 +203,7 @@ export type PredictionMarket = {
   state: 'open' | 'closed' | 'settled'
   opensAt: number | null
   endsAt: number | null
-  /** When the game it is about begins. */
+  /** When the game it is about begins, or the hour it measures. */
   startsAt: number | null
   /** Contracts traded so far, and what they came to, whichever it says. */
   volume: number | null

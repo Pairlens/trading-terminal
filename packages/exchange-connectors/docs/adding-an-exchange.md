@@ -39,6 +39,8 @@ Candles it does not have go into `folds`, with the ones they are made of: `{ '2h
 
 When the last candles come in bigger pages than the past, or long ones in smaller pages than short ones, `candlesPerAsk` is a function (Bitget). When what it answers about a price is not what its stream says, such as a change since midnight in place of one over 24 hours, `hearsTickers` has the core listen for a moment and not ask.
 
+What a price did in 24 hours is `change24h`. When an exchange tells the price of a day ago in its place, or tells it in a list and never in its stream (Polymarket), give `dayAgo` and the core works out the rest from the newest price.
+
 An exchange whose past is asked for by the clock and leaves out every candle without a trade (Coinbase) has `pagesAreTime`. Without it the core takes an empty page for the end of all history, and there it may only be a quiet night. One without a stream of candles leaves `watchCandles` out, and the core makes them of the trades. The history has the last word on each of them.
 
 A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask` (or what a page should get in its place, when the rest is worth having without it), and an exchange that lets no page read anything has it on the file. One that a page may read, but not when it says no (Crypto.com), has `hidesNo`, and people get a sentence that says both. Where a page may only read another list of the markets (Coinbase), the second thing `markets` gets says whether one is asking.
@@ -144,6 +146,10 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | tells of an order only with something else next to it (Bitget)                   | an `Asks` in place of an `Ask` in `order`                                                                           |
 | has two kinds of account under one kind of key (KuCoin, Gate)                    | `otherKind`: how to tell, and a second account file for it                                                          |
 | wants the number of the account in its requests (HTX)                            | `about`. What it reads is in `key` from then on                                                                     |
+| needs several of those, one after the other (Polymarket)                         | a list of them in `about`. Each one sees in `key` what the ones before it read                                      |
+| is signed for with a wallet (Hyperliquid, Polymarket)                            | `signHash` and `typedHash` from `core/wallet.ts`. Whoever uses the library can hand in the key as a function        |
+| gives an order a number that can be worked out before it leaves (Polymarket)     | `numberOf`. An answer that got lost is looked up by it, and `ownId` is not needed                                   |
+| wants a worst price from whoever buys at market (Polymarket)                     | `walksBook`: how far it may go. `worth` and `gets` in `place` are what the book said a moment ago                   |
 | tells of a trade first and of its fee later (HTX)                                | the fill twice under one `id`, the first time with `fee: null`                                                      |
 | tells of past orders one market at a time (Binance)                              | `pastOrdersOf` and not `pastOrders`                                                                                 |
 | takes several requests to change the leverage                                    | all of them in `setLeverage`, in order                                                                              |
@@ -188,12 +194,14 @@ A prediction market (Kalshi, Polymarket) is an exchange like the others with one
 
 - **Each answer is a market.** "Will it rain?" has two, Yes and No, each with an `id` you make out of the exchange's own names. `outcome` on the market says what it is the answer to, when it ends and what it paid. A price is between 0 and 1, so its rule says `below: '1'`.
 - **`outcomes.named` finds them by those names.** It is a list of places, asked one after the other, because some exchanges put what is over somewhere else. What comes along in an answer is kept, so put everything in it that you have.
-- **`outcomes.events` finds what there is**: what is busy, a word, a category, one event. When it takes several requests and some answers are better than none, say `evenSome: true`.
+- **People keep names of their own.** An app that wrote down another name for an answer long ago hands in `outcomeId`, which turns it into yours.
+- **`outcomes.events` finds what there is**: what is busy, a word, a category, a series, one event. When it takes several requests and some answers are better than none, say `evenSome: true`.
 - **Where only one side has a book** (Kalshi), the other side is worked out from it: a purchase of No at 0.40 is a sale of Yes at 0.60.
 
 | The exchange                                                    | You write                                                                                                            |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | streams nothing to somebody without a key (Kalshi)              | `asksEveryMs`, and none of the `watch...`. The core asks, tells what changed and waits longer when it gets no answer |
+| has a history of prices and not of trades (Polymarket)          | `watchPrices`, and the core makes the newest candles of those. They have no volume                                   |
 | takes limit orders and nothing else (Kalshi)                    | `onlyLimits`                                                                                                         |
 | shows an order in its lists only a while after it came (Kalshi) | `tellsLate`. An answer that got lost is `unknown` then, and never "it did not arrive"                                |
 

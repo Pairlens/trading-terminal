@@ -17,6 +17,7 @@ import type {
   BookStream,
   ExchangeFile,
   Stream,
+  TickerNews,
   Topic,
 } from '../format'
 import type {
@@ -306,7 +307,11 @@ export function foldCandles(
 }
 
 /** The candles of a quiet time, for an exchange that writes them down too. */
-function quietBetween(last: Candle, next: Candle, span: number): Array<Candle> {
+export function quietBetween(
+  last: Candle,
+  next: Candle,
+  span: number,
+): Array<Candle> {
   const candles: Array<Candle> = []
   const { close } = last
   for (
@@ -498,13 +503,16 @@ const NO_TICKER: Omit<Ticker, 'last' | 'ts'> = {
 /** A whole ticker from what an exchange said, or null while there is no price. */
 export function fullTicker(
   { dayInCoins }: Pick<ExchangeFile, 'dayInCoins'>,
-  said: Partial<Ticker>,
+  said: TickerNews,
   market: Market | null,
 ): Ticker | null {
-  const { last } = said
+  const { last, dayAgo, ...rest } = said
   if (last === undefined || !(last > 0)) return null
   const units = market?.contractSize ?? 1
-  const whole: Ticker = { ...NO_TICKER, ts: Date.now(), ...said, last }
+  const whole: Ticker = { ...NO_TICKER, ts: Date.now(), ...rest, last }
+  if (dayAgo !== undefined && dayAgo > 0) {
+    whole.change24h = ((last - dayAgo) / dayAgo) * 100
+  }
   if (units !== 1) {
     if (whole.volume24h !== null && !dayInCoins) {
       whole.volume24h = times(whole.volume24h, units)
@@ -517,13 +525,13 @@ export function fullTicker(
 }
 
 export function tickerSource(deps: Deps, market: Market): Source<Ticker> {
-  let said: Partial<Ticker> = {}
+  let said: TickerNews = {}
   return {
     now: () => fullTicker(deps.file, said, market),
     start(out) {
       const stream = deps.file.watchTicker?.(market) ?? { topics: [] }
       let live = false
-      const tell = (now: Partial<Ticker>): void => {
+      const tell = (now: TickerNews): void => {
         said = now
         const ticker = fullTicker(deps.file, said, market)
         if (ticker) out.say(ticker)
@@ -584,7 +592,7 @@ export function hearPrices(
       quiet = setTimeout(enough, NO_MORE_MS)
     }
     for (const market of markets) {
-      let said: Partial<Ticker> = {}
+      let said: TickerNews = {}
       const hear: Listener['hear'] = (news) => {
         if ('refused' in news) done(market.id)
         if (!('ticker' in news)) return

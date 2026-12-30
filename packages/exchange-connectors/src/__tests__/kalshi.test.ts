@@ -419,10 +419,12 @@ describe('What there is to bet on at Kalshi', () => {
       shortName: 'Above 1.00%',
       picture: null,
       rules: `${raw.rules_primary}\n\n${raw.rules_secondary}`,
+      source: null,
       strike: 1,
       outcomes: [
         {
           id: raw.ticker,
+          name: raw.ticker,
           label: 'Yes',
           price: 0.92,
           bid: 0.92,
@@ -431,6 +433,7 @@ describe('What there is to bet on at Kalshi', () => {
         },
         {
           id: `${raw.ticker}-NO`,
+          name: `${raw.ticker}-NO`,
           label: 'No',
           price: 0.08,
           bid: 0.05,

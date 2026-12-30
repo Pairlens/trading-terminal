@@ -257,6 +257,17 @@ describe('candles', () => {
 })
 
 describe('a ticker', () => {
+  it('works out the change from what the price was a day ago', async () => {
+    const { net, exchange, connected } = start()
+    const heard: Array<number | null> = []
+    exchange.watchTicker(market('A'), (one) => heard.push(one.change24h))
+    await connected()
+    net.socket.says({ on: 'ticker:AUSD', ticker: { last: 10 } })
+    net.socket.says({ on: 'ticker:AUSD', ticker: { dayAgo: 8 } })
+    net.socket.says({ on: 'ticker:AUSD', ticker: { last: 6 } })
+    expect(heard).toEqual([null, 25, -25])
+  })
+
   it('is put together from what changed (OKX, ByBit futures)', async () => {
     const { net, exchange, connected } = start()
     const heard: Array<Ticker> = []

@@ -84,6 +84,12 @@ export type ExchangeOptions = {
   markets?: KeptMarkets | Promise<KeptMarkets | null>
   /** Hears about every new list, to keep it for the next start. */
   onMarkets?: (kept: KeptMarkets) => void
+  /**
+   * What the exchange calls an outcome, for an app that has names of its own for
+   * them. Null when nobody knows. It may have to look, and then it is asked
+   * again whenever that failed.
+   */
+  outcomeId?: (name: string) => string | null | Promise<string | null>
   /** Levels on each side of a book. 500 when left out. */
   bookLevels?: number
   /** The time between a ping and its answer, in milliseconds. */
@@ -168,11 +174,17 @@ export type Exchange = {
    * Somebody's account. On the test network when this exchange is `paper`. A
    * `key` error when the key cannot be one, before anything is asked with it.
    *
+   * A function is asked for the key before the first thing somebody wants from
+   * the account, and what it throws is why it cannot be used.
+   *
    * `region` is where the account was opened, for an exchange that is several
    * companies: a key of one is nobody at the others. The exchange's own when
    * left out.
    */
-  connect: (account: { key: Key; region?: string }) => Account
+  connect: (account: {
+    key: Key | (() => Promise<Key>)
+    region?: string
+  }) => Account
 
   /** Somebody declared another country. Connections move when that matters. */
   setRegion: (region: string | null) => void
@@ -305,9 +317,19 @@ export function createExchange(
   const unlisted = (name: MarketName | OutcomeName) =>
     trouble('unlisted', `${file.name} does not have ${nameOf(name)}`)
 
+  const { outcomeId = (name: string) => name } = options
+
   /** The market in the list we have. */
   const known = (name: MarketName | OutcomeName): Market | null => {
-    if ('outcome' in name) return outcomes().known(name.outcome)
+    if ('outcome' in name) {
+      const id = outcomeId(name.outcome)
+      if (!(id instanceof Promise)) {
+        return id === null ? null : outcomes().known(id)
+      }
+      // `market` asks as well, and hears why it failed.
+      id.catch(() => {})
+      return null
+    }
     const inList = (same: (a: string, b: string) => boolean) =>
       listed()?.list.find(
         (each) =>
@@ -325,7 +347,8 @@ export function createExchange(
 
   const market = async (name: MarketName | OutcomeName): Promise<Market> => {
     if ('outcome' in name) {
-      const [here] = await outcomes().find([name.outcome])
+      const id = await outcomeId(name.outcome)
+      const [here] = id === null ? [] : await outcomes().find([id])
       if (here) return here
       throw unlisted(name)
     }
@@ -563,16 +586,22 @@ export function createExchange(
 
   // Accounts
 
-  const connect: Exchange['connect'] = ({ key, region }) => {
+  const connect: Exchange['connect'] = ({ key: given, region }) => {
     if (closed) throw trouble('closed', `${file.name} was closed`)
     const { account: rules } = file
     if (!rules)
       throw trouble('refused', `${file.name} takes no orders from here`)
-    const missing = rules.keyFields.find((field) => !key[field])
-    const wrong = missing
-      ? `A key for ${file.name} needs its ${missing}`
-      : rules.keyTrouble?.(key)
-    if (wrong) throw trouble('key', wrong)
+    const checked = (one: Key): Key => {
+      const missing = rules.keyFields.find((field) => !one[field])
+      const wrong = missing
+        ? `A key for ${file.name} needs its ${missing}`
+        : rules.keyTrouble?.(one)
+      if (wrong) throw trouble('key', wrong)
+      return one
+    }
+    const isLater = typeof given === 'function'
+    /** With what `about` says, once that was asked. */
+    let key = isLater ? {} : checked(given)
 
     /** Its own country does not move when somebody goes on a trip. */
     const home: Where = region === undefined ? where : { ...where, region }
@@ -628,7 +657,7 @@ export function createExchange(
         everyPool.delete(each)
       }
     }
-    const open = (of: AccountFile, said?: Key) => {
+    const open = (of: AccountFile) => {
       if (where.paper && rules.tryOut && !of.tryOut) {
         // It would be a real one.
         throw trouble('refused', `${file.name} takes no paper order from here`)
@@ -636,7 +665,7 @@ export function createExchange(
       return createAccount({
         name: file.name,
         file: of,
-        key: { ...key, ...said },
+        key,
         mode,
         kinds,
         ask: asks,
@@ -646,8 +675,8 @@ export function createExchange(
         named,
         isAskedEach: file.outcomes !== undefined,
         find,
-        book: async (of) =>
-          fullBook(await ask({ ...file.book(of), urgent: true }), of, 1),
+        book: async (of, levels = 1) =>
+          fullBook(await ask({ ...file.book(of), urgent: true }), of, levels),
         pool: poolIn(own, home, { ask: asks, sign, signIn }),
         onTrouble: options.onTrouble,
         onClose,
@@ -657,14 +686,41 @@ export function createExchange(
     const isOther = otherKind?.is(home) ?? false
     const ofKind = (other: boolean) =>
       other && otherKind ? otherKind.file : rules
+    const askFor = async (): Promise<Key> => {
+      if (typeof given !== 'function') return key
+      try {
+        return checked(await given())
+      } catch (error) {
+        if (isExchangeError(error)) throw error
+        throw trouble(
+          'key',
+          error instanceof Error ? error.message : String(error),
+        )
+      }
+    }
+    /** Asks what its requests have to repeat, each with what was said before. */
+    const learn = async (of: AccountFile): Promise<void> => {
+      for (const about of of.about ?? []) {
+        const question = about(key)
+        if (!question) continue
+        const one = <T>(each: Ask<T>) => asks(each, each.signed && sign)
+        const said = await ('asks' in question
+          ? askAll(one, question, unreadable)
+          : one(question))
+        if (typeof said === 'string') throw trouble('key', said)
+        key = { ...key, ...said }
+      }
+    }
     const isClear = typeof isOther === 'boolean'
     const account =
-      !isClear || ofKind(isOther).about
+      isLater || !isClear || ofKind(isOther).about
         ? createLater({
             mode,
             open: async () => {
+              key = await askFor()
               const of = ofKind(isClear ? isOther : await asks(isOther, sign))
-              return open(of, of.about && (await asks(of.about(), sign)))
+              await learn(of)
+              return open(of)
             },
             closed: () => trouble('closed', 'This account was closed'),
             odd: (cause) =>

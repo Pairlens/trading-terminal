@@ -243,6 +243,112 @@ describe('candles made of trades', () => {
   })
 })
 
+describe('candles made of prices', () => {
+  const at = (minute: number, price: number) => ({
+    ts: noon + minute * MINUTE,
+    price,
+  })
+  const flat = (minute: number, price: number): Candle => ({
+    ts: noon + minute * MINUTE,
+    open: price,
+    high: price,
+    low: price,
+    close: price,
+    volume: 0,
+  })
+  const ours = (
+    minute: number,
+    [open, high, low, close]: [number, number, number, number],
+  ): Candle => ({
+    ts: noon + minute * MINUTE,
+    open,
+    high,
+    low,
+    close,
+    volume: 0,
+  })
+
+  /** History is three minutes behind, and ends in the price of right now. */
+  const quoted = () => {
+    const made = start({
+      watchPrices: ({ id }) => ({
+        topics: [{ name: `trades:${id}`, ask: `trades:${id}` }],
+      }),
+    })
+    made.net.answer('/candles', [ours(-3, [9, 10, 9, 10]), flat(0, 11)])
+    return {
+      ...made,
+      prices: (...prices: Array<{ ts: number; price: number }>) =>
+        made.net.socket.says({ on: 'trades:AUSD', prices }),
+    }
+  }
+
+  it('grow with each price, and say nothing when it stays', async () => {
+    const { watch, prices, trades } = quoted()
+    const { heard } = watch()
+    await pass(100)
+    prices(at(0.6, 12), at(0.7, 10))
+    prices(at(0.8, 10))
+    // What trades is not what the past is made of.
+    trades(trade(0.9, 50))
+    expect(heard.slice(1)).toEqual([
+      { whole: false, candles: [ours(0, [11, 12, 10, 10])] },
+    ])
+  })
+
+  it('open where the one before closed, over a quiet time too', async () => {
+    const { watch, prices } = quoted()
+    const { heard } = watch()
+    await pass(100)
+    prices(at(2.5, 13))
+    expect(heard[1].candles).toEqual([flat(1, 11), ours(2, [11, 13, 11, 13])])
+  })
+
+  it('get what history knew later, and keep how far they went', async () => {
+    const { net, watch, prices } = quoted()
+    const { heard } = watch()
+    await pass(100)
+    prices(at(0.6, 14))
+    net.answer('/candles', [
+      ours(-3, [9, 10, 9, 10]),
+      ours(-2, [10, 12, 10, 12]),
+      ours(-1, [12, 12, 8, 8]),
+      ours(0, [8, 12, 8, 12]),
+      flat(1, 99),
+    ])
+    prices(at(1.1, 12))
+    await pass(SETTLE_MS)
+    expect(heard.at(-1)?.candles).toEqual([
+      ours(-2, [10, 12, 10, 12]),
+      ours(-1, [12, 12, 8, 8]),
+      ours(0, [8, 14, 8, 12]),
+      ours(1, [14, 14, 12, 12]),
+    ])
+  })
+
+  it('stay where history does not know them yet after a cut', async () => {
+    const { net, watch, prices } = quoted()
+    const { heard } = watch()
+    await pass(100)
+    prices(at(0.6, 12), at(1.1, 13))
+    await pass(50_000)
+    net.answer('/candles', [ours(-3, [9, 10, 9, 10]), flat(2, 15)])
+    net.socket.drops()
+    await pass(5_000)
+    prices(at(2.1, 15))
+    await pass(5_000)
+    expect(net.sockets).toHaveLength(2)
+    expect(heard.length).toBeGreaterThan(2)
+    // Whoever comes later is told all of them.
+    expect(watch().heard[0].candles).toEqual([
+      ours(-3, [9, 10, 9, 10]),
+      ours(0, [11, 12, 11, 12]),
+      ours(1, [12, 13, 12, 13]),
+      flat(2, 15),
+    ])
+  })
+})
+
 describe('what a candle does not know yet', () => {
   const said = (close: number, ...trades: Array<Trade>) =>
     after(bar(0, { close }), trades, '1m').map(({ price }) => price)
