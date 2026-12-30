@@ -39,7 +39,7 @@ When the last candles come in bigger pages than the past, or long ones in smalle
 
 An exchange whose past is asked for by the clock and leaves out every candle without a trade (Coinbase) has `pagesAreTime`. Without it the core takes an empty page for the end of all history, and there it may only be a quiet night. One without a stream of candles leaves `watchCandles` out, and the core makes them of the trades. The history has the last word on each of them.
 
-A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask` (or what a page should get in its place, when the rest is worth having without it), and an exchange that lets no page read anything has it on the file. Where a page may only read another list of the markets (Coinbase), the second thing `markets` gets says whether one is asking.
+A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask` (or what a page should get in its place, when the rest is worth having without it), and an exchange that lets no page read anything has it on the file. One that a page may read, but not when it says no (Crypto.com), has `hidesNo`, and people get a sentence that says both. Where a page may only read another list of the markets (Coinbase), the second thing `markets` gets says whether one is asking.
 
 A practice site that takes other questions than the real one (HTX) has them in `atPractice`. Whatever is not in there is as it is everywhere.
 
@@ -144,6 +144,7 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | tells of past orders one market at a time (Binance)             | `pastOrdersOf` and not `pastOrders`                                                         |
 | takes several requests to change the leverage                   | all of them in `setLeverage`, in order                                                      |
 | takes an order over its connection (Kraken Futures)             | a `Say` in place of an `Ask`, in `place`, `cancel` and `setLeverage`                        |
+| answers that an order arrived, and no more (Crypto.com)         | that answer as the number of the order. What became of it comes with the account's news     |
 | answers a question only to whoever listens (Kraken Futures)     | a `Look` in place of an `Ask`: a topic, and what in its news is the answer                  |
 | has no test network, and looks an order over (Kraken)           | `tryOut`. A paper account sends that and nothing else. A sentence in its place says why not |
 | wants a number in every signature that grows (Kraken)           | `inTurn`, and `again: true` on the refusal of one that came too late                        |

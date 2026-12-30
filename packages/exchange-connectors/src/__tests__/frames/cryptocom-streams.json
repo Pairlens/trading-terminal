@@ -1,0 +1,185 @@
+{
+  "refused": {
+    "id": 1,
+    "method": "subscribe",
+    "code": 40003,
+    "channel": "ticker.NOPE_USD",
+    "message": "Unknown symbol"
+  },
+  "ticker": {
+    "id": 1,
+    "method": "subscribe",
+    "code": 0,
+    "result": {
+      "instrument_name": "BTC_USD",
+      "subscription": "ticker.BTC_USD",
+      "channel": "ticker",
+      "data": [
+        {
+          "h": "49021.40",
+          "l": "47656.56",
+          "a": "48652.91",
+          "c": "-0.0070",
+          "b": "48653.98",
+          "bs": "0.10408",
+          "k": "48653.99",
+          "ks": "0.05565",
+          "i": "BTC_USD",
+          "v": "4688.9505",
+          "vv": "225935555.62",
+          "oi": "0",
+          "t": 1798610461508
+        }
+      ]
+    }
+  },
+  "nextTicker": {
+    "id": -1,
+    "method": "subscribe",
+    "code": 0,
+    "result": {
+      "instrument_name": "BTC_USD",
+      "subscription": "ticker.BTC_USD",
+      "channel": "ticker",
+      "data": [
+        {
+          "h": "49021.40",
+          "l": "47656.56",
+          "a": "48656.83",
+          "c": "-0.0069",
+          "b": "48661.69",
+          "bs": "0.18209",
+          "k": "48661.70",
+          "ks": "0.05610",
+          "i": "BTC_USD",
+          "v": "4689.0255",
+          "vv": "225939205.86",
+          "oi": "0",
+          "t": 1798610461821
+        }
+      ]
+    }
+  },
+  "trades": {
+    "id": 1,
+    "method": "subscribe",
+    "code": 0,
+    "result": {
+      "instrument_name": "BTC_USD",
+      "subscription": "trade.BTC_USD",
+      "channel": "trade",
+      "data": [
+        {
+          "d": "1798610459217160218",
+          "t": 1798610459217,
+          "p": "48652.91",
+          "q": "0.03000",
+          "s": "BUY",
+          "i": "BTC_USD",
+          "m": "4611686018767746729"
+        },
+        {
+          "d": "1798610459199810487",
+          "t": 1798610459199,
+          "p": "48652.91",
+          "q": "0.00011",
+          "s": "BUY",
+          "i": "BTC_USD",
+          "m": "4611686018767746728"
+        },
+        {
+          "d": "1798610459199128761",
+          "t": 1798610459199,
+          "p": "48652.91",
+          "q": "0.02990",
+          "s": "BUY",
+          "i": "BTC_USD",
+          "m": "4611686018767746727"
+        }
+      ]
+    }
+  },
+  "nextTrade": {
+    "id": -1,
+    "method": "subscribe",
+    "code": 0,
+    "result": {
+      "instrument_name": "BTC_USD",
+      "subscription": "trade.BTC_USD",
+      "channel": "trade",
+      "data": [
+        {
+          "d": "1798610461562728702",
+          "t": 1798610461562,
+          "p": "48653.99",
+          "q": "0.00005",
+          "s": "BUY",
+          "i": "BTC_USD",
+          "m": "4611686018767746730"
+        }
+      ]
+    }
+  },
+  "candles": {
+    "id": 1,
+    "method": "subscribe",
+    "code": 0,
+    "result": {
+      "instrument_name": "BTC_USD",
+      "subscription": "candlestick.1m.BTC_USD",
+      "channel": "candlestick",
+      "interval": "1m",
+      "data": [
+        {
+          "o": "48627.71",
+          "h": "48636.80",
+          "l": "48600.46",
+          "c": "48634.73",
+          "v": "1.89002",
+          "t": 1798610340000,
+          "ut": 1798610394133
+        },
+        {
+          "o": "48636.78",
+          "h": "48671.22",
+          "l": "48632.18",
+          "c": "48652.91",
+          "v": "4.75112",
+          "t": 1798610400000,
+          "ut": 1798610459217
+        },
+        {
+          "o": "48652.91",
+          "h": "48652.91",
+          "l": "48652.91",
+          "c": "48652.91",
+          "v": "0",
+          "t": 1798610460000,
+          "ut": 1798610460000
+        }
+      ]
+    }
+  },
+  "nextCandle": {
+    "id": -1,
+    "method": "subscribe",
+    "code": 0,
+    "result": {
+      "instrument_name": "BTC_USD",
+      "subscription": "candlestick.1m.BTC_USD",
+      "channel": "candlestick",
+      "interval": "1m",
+      "data": [
+        {
+          "o": "48653.99",
+          "h": "48656.83",
+          "l": "48653.99",
+          "c": "48656.83",
+          "v": "0.07502",
+          "t": 1798610460000,
+          "ut": 1798610461562
+        }
+      ]
+    }
+  }
+}

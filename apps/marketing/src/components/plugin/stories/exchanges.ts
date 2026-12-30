@@ -290,7 +290,7 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
     pair: 'CRO-USD',
     money: 'Dollars, or USDT',
     practice:
-      'The Crypto.com Exchange has a sandbox with pretend money. Connect a sandbox key and practise the whole trade, from the first click to the fill.',
+      'Crypto.com opens its sandbox only to companies it invites. To practise first, connect a demo key from another exchange, such as OKX, and trade the same coins there.',
     quirk: {
       name: 'The exchange, not the app',
       text: 'Crypto.com runs two things: the app with the card, and the Exchange with the order book. Your key comes from the Exchange.',
@@ -300,6 +300,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
         question: 'Does it work with the Crypto.com app?',
         answer:
           'It works with the Crypto.com Exchange, which has its own balance. Move coins from the app to the Exchange first, then make the key in the settings of the Exchange.',
+      },
+      {
+        question: 'What does my key need?',
+        answer:
+          'The permission to trade, and the IP address of your computer on its list. A new key may only read, and Crypto.com takes orders from no address you did not add.',
       },
       {
         question: 'Can I pay with dollars?',

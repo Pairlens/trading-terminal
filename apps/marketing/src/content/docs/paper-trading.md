@@ -51,7 +51,8 @@ which has accounts of its own, and one does for both as well. For Gate, make an 
 at gate.com and choose **Testnet** as its account. For Bitget, switch to **Demo** mode at
 bitget.com and make a **Demo API key** there. For HTX, switch to **Demo Trading** at htx.com
 and make a key there, which works in the desktop app. For Hyperliquid,
-[make an API wallet on its test network](/docs/cex-futures#hyperliquid).
+[make an API wallet on its test network](/docs/cex-futures#hyperliquid). Crypto.com has a
+sandbox too, but only for companies it invites, so most people cannot get a key for it.
 
 Not every venue offers one. On-chain wallets and Polymarket are live only,
 because the contracts being signed against are the real ones. Bitfinex, Bitvavo

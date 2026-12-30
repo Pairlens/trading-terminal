@@ -16,6 +16,7 @@
  *
  * Kraken, KuCoin, Coinbase and MEXC have no test network, so there it is a key
  * of a real account. The orders go there to be looked over, and none of them is placed.
+ * Crypto.com gives a key of its test network to companies it invites, and to nobody else.
  */
 import { parseArgs } from 'node:util'
 import { readKeys } from '../apps/cli/src/keys'
@@ -59,6 +60,10 @@ import {
   createGateMarketConnectorPlugin,
   gateMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/gate'
+import {
+  createCryptocomMarketConnectorPlugin,
+  cryptocomMarketConnectorManifest,
+} from '../packages/plugins/src/exchange-connector/cryptocom'
 import {
   createHtxMarketConnectorPlugin,
   htxMarketConnectorManifest,
@@ -132,6 +137,15 @@ const EXCHANGES = {
       // One contract is one coin there.
       contracts: { 'BTC-USDT-USDT': '0.002' },
       exitsOnOrder: true,
+    },
+  ],
+  cryptocom: [
+    {
+      market: 'cryptocom',
+      kind: 'spot',
+      pairs: ['BTC-USD'],
+      create: () =>
+        createCryptocomMarketConnectorPlugin(cryptocomMarketConnectorManifest),
     },
   ],
   htx: [

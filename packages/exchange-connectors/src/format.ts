@@ -435,6 +435,11 @@ export type AccountFile = {
    * a sentence ends: 'its European accounts'.
    */
   needsApp?: (where: Where) => string | null
+  /**
+   * A web page may read what it answers about an account and not when it says
+   * no. So nobody can tell a key it does not know from a broken connection there.
+   */
+  hidesNo?: true
 
   /**
    * What is signed carries a number that has to be higher every time, so what

@@ -56,6 +56,12 @@ key works for a paper account only, and a normal one for a live account only.
 only, and a normal one for a live account only. A key that you made without an IP address
 stops working after 90 days. [What to do](/docs/connect-an-exchange#regional-endpoints).
 
+**Crypto.com says no to your key.** Pairlens connects to the Exchange, and the app on your
+phone has no keys. The key needs the permission to trade, and the IP address you are at now
+has to be on its list. In a browser Pairlens cannot see what Crypto.com says to a wrong key.
+Try the same key in the desktop app and you get the reason.
+[What to do](/docs/connect-an-exchange#regional-endpoints).
+
 **Kraken Futures says it does not know your key.** It takes your normal Kraken key now,
 and the ones from futures.kraken.com no longer work.
 [What to do](/docs/cex-futures#kraken).

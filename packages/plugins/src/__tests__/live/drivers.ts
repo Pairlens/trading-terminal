@@ -385,7 +385,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'cryptocom',
-    createCryptocomMarketConnectorPlugin,
+    (manifest) => createCryptocomMarketConnectorPlugin(manifest, FRESH),
     cryptocomMarketConnectorManifest,
   ),
   driver(

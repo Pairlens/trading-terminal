@@ -52,6 +52,10 @@ import {
   bitgetMarketConnectorManifest,
 } from '../exchange-connector/bitget'
 import {
+  cryptocomConnector,
+  cryptocomMarketConnectorManifest,
+} from '../exchange-connector/cryptocom'
+import {
   htxConnector,
   htxMarketConnectorManifest,
 } from '../exchange-connector/htx'
@@ -70,6 +74,7 @@ import { binanceCcxtVenue } from '../ccxt-connector/venues/binance'
 import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
 import { krakenCcxtVenue } from '../ccxt-connector/venues/kraken'
 import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
+import { cryptocomCcxtVenue } from '../ccxt-connector/venues/cryptocom'
 import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
 import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
@@ -89,6 +94,7 @@ import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { KRAKEN_ACCOUNT, fakeKraken } from './fake-kraken'
 import { KUCOIN_ACCOUNT, fakeKucoin } from './fake-kucoin'
 import { BITGET_ACCOUNT, fakeBitget } from './fake-bitget'
+import { CRYPTOCOM_ACCOUNT, fakeCryptocom } from './fake-cryptocom'
 import { HTX_ACCOUNT, fakeHtx } from './fake-htx'
 import { MEXC_ACCOUNT, fakeMexc } from './fake-mexc'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
@@ -391,9 +397,18 @@ const tapHtx = (): TappedConnector =>
     HTX_ACCOUNT,
   )
 
+const tapCryptocom = (): TappedConnector =>
+  tapOurs(
+    fakeCryptocom(),
+    cryptocomCcxtVenue,
+    cryptocomConnector,
+    cryptocomMarketConnectorManifest,
+    CRYPTOCOM_ACCOUNT,
+  )
+
 /** Still there for one more release, and not what the app runs. */
 const REPLACED =
-  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx)(-futures)?\.ts$/
+  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget|htx|cryptocom)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -418,6 +433,7 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapMexc(),
     tapBitget(),
     tapHtx(),
+    tapCryptocom(),
     tapHyperliquid(),
   ]
 }

@@ -25,6 +25,7 @@
     "./bybit": "./src/exchanges/bybit.ts",
     "./bybit-futures": "./src/exchanges/bybit-futures.ts",
     "./htx": "./src/exchanges/htx.ts",
+    "./cryptocom": "./src/exchanges/cryptocom.ts",
     "./hyperliquid": "./src/exchanges/hyperliquid.ts",
     "./coinbase": "./src/exchanges/coinbase.ts",
     "./gate": "./src/exchanges/gate.ts",

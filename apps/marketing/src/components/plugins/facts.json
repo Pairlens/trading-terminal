@@ -2058,7 +2058,7 @@
   "cryptocom-market-connector": {
     "name": "Crypto.com Market Connector",
     "version": "0.1.0",
-    "code": "packages/plugins/src/ccxt-connector/venues/cryptocom.ts",
+    "code": "packages/plugins/src/exchange-connector/cryptocom.ts",
     "can": [
       "market-data:candles",
       "market-data:ticker",
@@ -2069,7 +2069,19 @@
       "market-data:ticker-snapshot",
       "market-data:trades"
     ],
-    "timeframes": ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d", "1M"],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "3d",
+      "1w",
+      "1M"
+    ],
     "stops": true,
     "key": {
       "fields": ["API Key", "API Secret"],
