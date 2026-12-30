@@ -97,9 +97,9 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
           'Yes. It is the same account and the same balance. You make the key in the Coinbase Developer Platform and Pairlens trades through Coinbase Advanced, which is where Coinbase keeps its order book.',
       },
       {
-        question: 'Why is the Coinbase secret so long?',
+        question: 'What does a Coinbase key look like?',
         answer:
-          'Coinbase gives you a private key in PEM format, several lines that begin with BEGIN and end with END. Paste all of it, with both of those lines.',
+          'It is made at portal.cdp.coinbase.com, under Secret API keys. You get a name or number and a secret, which is one long line that ends in ==, or several lines from BEGIN to END. Both kinds work. Paste the secret whole.',
       },
     ],
     near: [

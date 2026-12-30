@@ -287,7 +287,7 @@ export const VENUES: Record<string, Written> = {
           'The CFTC, the United States agency for futures and commodities. That makes it an exchange with rules and supervision. It does not make a bet safe: you can still lose all you put in.',
       },
       noFee('Kalshi'),
-      whereItRuns('Kalshi', true),
+      whereItRuns('Kalshi', { desktopOnly: true }),
     ],
     near: [
       'polymarket-market-connector',

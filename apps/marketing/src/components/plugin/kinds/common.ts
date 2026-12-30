@@ -155,16 +155,27 @@ export const notTheirs = (name: string, thing = 'API'): Question => ({
   answer: `No. Pairlens is an independent terminal, and this plugin talks to the public ${thing} of ${name}. We are not part of ${name}, and its name and logo belong to it.`,
 })
 
-export const whereItRuns = (name: string, desktopOnly?: boolean): Question =>
-  desktopOnly
-    ? {
-        question: `Does ${name} work in the browser?`,
-        answer: `Only in the desktop app, which is free for Mac, Windows and Linux. ${name} does not answer requests that come from another web page, and the app talks to it directly.`,
-      }
-    : {
-        question: `Do I need to install anything for ${name}?`,
-        answer: `No. It works in the browser version of Pairlens and in the desktop app, and the plugin is already in both.`,
-      }
+export function whereItRuns(
+  name: string,
+  plugin: Pick<Plugin, 'desktopOnly' | 'tradesOnDesktop'> = {},
+): Question {
+  if (plugin.desktopOnly) {
+    return {
+      question: `Does ${name} work in the browser?`,
+      answer: `Only in the desktop app, which is free for Mac, Windows and Linux. ${name} does not answer requests that come from another web page, and the app talks to it directly.`,
+    }
+  }
+  if (plugin.tradesOnDesktop) {
+    return {
+      question: `Does ${name} work in the browser?`,
+      answer: `Its charts, order book and trades do. To connect your account and place orders you need the desktop app, which is free for Mac, Windows and Linux, because ${name} lets no web page into an account.`,
+    }
+  }
+  return {
+    question: `Do I need to install anything for ${name}?`,
+    answer: `No. It works in the browser version of Pairlens and in the desktop app, and the plugin is already in both.`,
+  }
+}
 
 export interface Kin {
   plugin: Plugin

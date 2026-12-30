@@ -166,7 +166,7 @@ export function futures({ plugin, family, slug }: Kin): Drawn {
           'A contract that follows the price of a coin and never ends. You can bet on the price going down as well as up, and you can borrow to make the bet bigger. If the price goes far enough against you, the exchange closes the position and your money in it is gone.',
       },
       noFee(name),
-      whereItRuns(name, desktopOnly),
+      whereItRuns(name, plugin),
       notTheirs(name),
     ],
     near,

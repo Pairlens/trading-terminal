@@ -6,7 +6,7 @@ group: traders
 parent: market-data
 order: 2
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 30 DEC 2026
 readTime: 6 min read
 ---
 
@@ -48,8 +48,8 @@ That distinction is the whole point. The patient side is not moving price. The
 impatient side is. A run of green rows means buyers are reaching up and paying
 sellers' prices, which is how price rises.
 
-Exchanges do not all report this the same way (Coinbase publishes the patient
-side, the opposite convention), so Pairlens normalises it. Every tape reads the
+Exchanges do not all report this the same way (Coinbase and Binance name the
+patient side, the opposite convention), so Pairlens normalises it. Every tape reads the
 same way here regardless of which exchange it came from.
 
 ## Sorting

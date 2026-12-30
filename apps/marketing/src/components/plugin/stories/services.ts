@@ -261,7 +261,7 @@ export const SERVICES: Record<string, Written> = {
       'DexPaprika',
       'It reads public pool data. It cannot see your wallet, and it cannot trade.',
     ),
-    faq: [whereItRuns('DexPaprika', true)],
+    faq: [whereItRuns('DexPaprika', { desktopOnly: true })],
     near: [
       'geckoterminal-data-provider',
       'dexscreener-data-provider',
@@ -398,7 +398,7 @@ export const SERVICES: Record<string, Written> = {
         answer:
           'No. Binance and Bybit are on the map without any key. Coinglass is for people who already pay for it and want the rest.',
       },
-      whereItRuns('Coinglass', true),
+      whereItRuns('Coinglass', { desktopOnly: true }),
     ],
     near: [
       'pairlens-cex-futures',
@@ -467,7 +467,7 @@ export const SERVICES: Record<string, Written> = {
         answer:
           'Deribit has options on seven coins. On the others nobody trades enough of them to read anything, and the panel says so.',
       },
-      whereItRuns('Deribit Options', false),
+      whereItRuns('Deribit Options'),
     ],
     near: [
       'pairlens-cex-futures',
