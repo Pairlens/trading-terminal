@@ -42,7 +42,7 @@
     "./amount": "./src/amount.ts"
   },
   "dependencies": {
-    "@pairlens/fast-exchange-connectors": "0.2.0",
+    "@pairlens/fast-exchange-connectors": "0.2.1",
     "@pairlens/shared": "workspace:*",
     "@tauri-apps/plugin-http": "^2.10.0",
     "@tauri-apps/plugin-websocket": "^2.5.1"
