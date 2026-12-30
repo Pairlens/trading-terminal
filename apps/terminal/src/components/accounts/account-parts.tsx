@@ -7,11 +7,15 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 
-import { AccountLogo } from './account-look'
+import { AccountLogo, venueName } from './account-look'
 import type { Account } from '@/lib/accounts/account-values'
 import type { ExchangeCredential } from '@/stores/credentials-store'
 import { maskedKey } from '@/lib/accounts/account-values'
-import { getExpiryStatus } from '@/stores/credentials-store'
+import {
+  CREDENTIAL_SCHEMAS,
+  getExpiryStatus,
+  useCredentialsStore,
+} from '@/stores/credentials-store'
 
 /** How long a venue may take before an empty account is worth explaining. */
 const ANSWER_MS = 12_000
@@ -104,6 +108,41 @@ export function KeyDays({
             : t('accounts.keyLife', { venue, limitDays })}
       </p>
     </div>
+  )
+}
+
+/**
+ * A key that Pairlens has stopped using, and the exchange whose key does its
+ * work now. `connected` when that one is here already, for the same money.
+ */
+export function useTakenOver(
+  credential: ExchangeCredential | undefined,
+): { by: string; connected: boolean } | null {
+  const by = credential && CREDENTIAL_SCHEMAS[credential.market]?.takenOverBy
+  const connected = useCredentialsStore((s) =>
+    s.credentials.some((c) => c.market === by && c.mode === credential?.mode),
+  )
+  return by ? { by, connected } : null
+}
+
+/** What somebody with such a key does now. */
+export function TakenOver({
+  venue,
+  takenOver: { by, connected },
+  className,
+}: {
+  venue: string
+  takenOver: { by: string; connected: boolean }
+  className?: string
+}) {
+  const { t } = useTranslation()
+  return (
+    <p className={cn('border-t border-(--pane-rule) leading-[1.4]', className)}>
+      {t(connected ? 'accounts.takenOverConnected' : 'accounts.takenOver', {
+        venue,
+        other: venueName('exchange', by),
+      })}
+    </p>
   )
 }
 

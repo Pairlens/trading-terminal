@@ -4671,6 +4671,8 @@
     "addedLabel": "Added",
     "keySilent": "No balances yet. If this stays empty, check that the key may read them.",
     "walletSilent": "No balances yet. This wallet may be empty.",
+    "takenOver": "Pairlens no longer uses {{venue}} keys. One {{other}} key now trades coins and futures. Connect {{other}}, then disconnect this one. Your positions stay as they are.",
+    "takenOverConnected": "Pairlens no longer uses {{venue}} keys. Your {{other}} key now trades coins and futures, so you can disconnect this one.",
     "tradeOn": "Trade on {{venue}}",
     "copyAddress": "Copy the address",
     "usedToday": "Used today",
@@ -8661,6 +8663,10 @@
     "exitsMissing": {
       "title": "Your order is in, without its stop loss or take profit",
       "detail": "{{venue}} took the {{pair}} order and refused what was to go with it: {{reason}}. If you want it, place it yourself."
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}} would take this order",
+      "detail": "On paper {{venue}} only checks an order. Nothing was placed, so no order or position shows up."
     }
   },
   "aiSwitch": {

@@ -4671,6 +4671,8 @@
     "addedLabel": "已新增",
     "keySilent": "還沒有餘額。如果一直是空的，請檢查金鑰是否有讀取權限。",
     "walletSilent": "還沒有餘額。這個錢包可能是空的。",
+    "takenOver": "Pairlens 不再使用 {{venue}} 的金鑰。現在一個 {{other}} 金鑰就能交易現貨和合約。請先連接 {{other}}，再中斷這個金鑰的連線。你的部位不受影響。",
+    "takenOverConnected": "Pairlens 不再使用 {{venue}} 的金鑰。你的 {{other}} 金鑰現在可以同時交易現貨和合約，所以可以中斷這個金鑰的連線。",
     "tradeOn": "在 {{venue}} 交易",
     "copyAddress": "複製地址",
     "usedToday": "今天用過",
@@ -8661,6 +8663,10 @@
     "exitsMissing": {
       "title": "委託已送出，但沒有帶上停損或停利",
       "detail": "{{venue}} 接受了 {{pair}} 委託，但拒絕了隨單的委託：{{reason}}。如果需要，請自行下單。"
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}} 會接受這筆委託",
+      "detail": "模擬交易時，{{venue}} 只檢查委託。沒有實際下單，因此不會出現委託或部位。"
     }
   },
   "aiSwitch": {

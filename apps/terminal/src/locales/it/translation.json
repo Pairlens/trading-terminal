@@ -4671,6 +4671,8 @@
     "addedLabel": "Aggiunto",
     "keySilent": "Ancora nessun saldo. Se resta vuoto, controlla che la chiave possa leggerli.",
     "walletSilent": "Ancora nessun saldo. Forse questo wallet è vuoto.",
+    "takenOver": "Pairlens non usa più le chiavi di {{venue}}. Ora una sola chiave di {{other}} serve per monete e futures. Collega {{other}}, poi disconnetti questa. Le tue posizioni restano come sono.",
+    "takenOverConnected": "Pairlens non usa più le chiavi di {{venue}}. La tua chiave di {{other}} ora serve per monete e futures, quindi puoi disconnettere questa.",
     "tradeOn": "Fai trading su {{venue}}",
     "copyAddress": "Copia l’indirizzo",
     "usedToday": "Usata oggi",
@@ -8661,6 +8663,10 @@
     "exitsMissing": {
       "title": "Il tuo ordine è entrato, ma senza stop loss o take profit",
       "detail": "{{venue}} ha accettato l’ordine {{pair}} e ha rifiutato ciò che doveva accompagnarlo: {{reason}}. Se lo vuoi, inseriscilo tu."
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}} accetterebbe questo ordine",
+      "detail": "In paper {{venue}} controlla soltanto l’ordine. Non è stato inserito nulla, quindi non comparirà alcun ordine né posizione."
     }
   },
   "aiSwitch": {

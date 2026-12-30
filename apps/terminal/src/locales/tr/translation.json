@@ -4671,6 +4671,8 @@
     "addedLabel": "Eklendi",
     "keySilent": "Henüz bakiye yok. Boş kalırsa anahtarın bakiyeleri okuma izni olup olmadığına bak.",
     "walletSilent": "Henüz bakiye yok. Bu cüzdan boş olabilir.",
+    "takenOver": "Pairlens artık {{venue}} anahtarlarını kullanmıyor. Tek bir {{other}} anahtarı artık hem coin hem vadeli işlem yapıyor. {{other}} hesabını bağla, sonra bunun bağlantısını kes. Pozisyonların olduğu gibi kalır.",
+    "takenOverConnected": "Pairlens artık {{venue}} anahtarlarını kullanmıyor. {{other}} anahtarın artık hem coin hem vadeli işlem yapıyor, bu yüzden bunun bağlantısını kesebilirsin.",
     "tradeOn": "{{venue}} üzerinde işlem yap",
     "copyAddress": "Adresi kopyala",
     "usedToday": "Bugün kullanıldı",
@@ -8661,6 +8663,10 @@
     "exitsMissing": {
       "title": "Emrin alındı, ama zarar durdur veya kâr al emri yok",
       "detail": "{{venue}}, {{pair}} emrini aldı ama onunla gidecek emri reddetti: {{reason}}. İstiyorsan kendin ver."
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}} bu emri kabul ederdi",
+      "detail": "Kağıt üzerinde {{venue}} emri yalnızca kontrol eder. Hiçbir şey verilmedi, bu yüzden ne emir ne de pozisyon görünür."
     }
   },
   "aiSwitch": {

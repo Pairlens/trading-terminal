@@ -103,7 +103,7 @@ export const CCXT_FUTURES_VENUE_IDS: ReadonlyArray<{
   // keeps these rows from colliding with spot's `okx`.
   { exchangeId: 'okx', marketId: 'okx-futures' },
   { exchangeId: 'kucoinfutures', marketId: 'kucoin-futures' },
-  { exchangeId: 'krakenfutures', marketId: 'kraken-futures' },
+  { exchangeId: 'kraken-futures', marketId: 'kraken-futures' },
   { exchangeId: 'hyperliquid', marketId: 'hyperliquid' },
 ]
 

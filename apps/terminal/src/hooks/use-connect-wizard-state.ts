@@ -37,6 +37,7 @@ import {
   CREDENTIAL_SCHEMAS,
   fitsField,
   isBrokerMarket,
+  takesKeys,
   useCredentialsStore,
 } from '@/stores/credentials-store'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -182,17 +183,11 @@ export function useConnectWizardState({
   }, [adapterInfos])
 
   const exchangeSchemaMarkets = useMemo(
-    () =>
-      reachableMarketIds.filter(
-        (m) => m in CREDENTIAL_SCHEMAS && !isBrokerMarket(m),
-      ),
+    () => reachableMarketIds.filter((m) => takesKeys(m) && !isBrokerMarket(m)),
     [reachableMarketIds],
   )
   const brokerSchemaMarkets = useMemo(
-    () =>
-      reachableMarketIds.filter(
-        (m) => m in CREDENTIAL_SCHEMAS && isBrokerMarket(m),
-      ),
+    () => reachableMarketIds.filter((m) => takesKeys(m) && isBrokerMarket(m)),
     [reachableMarketIds],
   )
 
@@ -201,13 +196,11 @@ export function useConnectWizardState({
   // key to from here: opening a Coinbase account in the browser and finishing
   // on the desktop app is a real path, so the signup rails read these.
   const allExchangeSchemaMarkets = useMemo(
-    () =>
-      allMarketIds.filter((m) => m in CREDENTIAL_SCHEMAS && !isBrokerMarket(m)),
+    () => allMarketIds.filter((m) => takesKeys(m) && !isBrokerMarket(m)),
     [allMarketIds],
   )
   const allBrokerSchemaMarkets = useMemo(
-    () =>
-      allMarketIds.filter((m) => m in CREDENTIAL_SCHEMAS && isBrokerMarket(m)),
+    () => allMarketIds.filter((m) => takesKeys(m) && isBrokerMarket(m)),
     [allMarketIds],
   )
 
@@ -282,7 +275,7 @@ export function useConnectWizardState({
         // OKX Futures and its like trade with the key of their spot sibling,
         // so that is the account to connect.
         const account = credentialMarketFor(market)
-        if (!(account in CREDENTIAL_SCHEMAS)) {
+        if (!takesKeys(account)) {
           setShowTypePicker(true)
           return
         }

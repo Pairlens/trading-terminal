@@ -386,12 +386,13 @@ export function manifestWalletChains(
  *
  * Historically exactly one: `${market}-market-connector`. A futures venue may
  * also declare `metadata.credentialAlias` naming the SPOT venue whose key it
- * shares — Binance Futures rides the Binance key, KuCoin Futures the KuCoin
- * one — so a single entry in Accounts lights up both. Two connector slots and
+ * shares, so a single entry in Accounts lights up both. Two connector slots and
  * two authenticated instances, unavoidably, but one thing for the user to
- * paste. Kraken Futures deliberately declares no alias: its API keys are
- * issued separately from spot Kraken's, so it carries its own credential
- * schema instead.
+ * paste.
+ *
+ * A venue with an alias takes that key and no other. Kraken Futures had keys of
+ * its own once, and somebody may still have one: Kraken locks out every key at
+ * an address that goes on trying a wrong one, the good key among them.
  *
  * `active` and not merely installed: a connector that is switched off must not
  * be handed a key. It used to be, which also marked it as holding one, so the
@@ -403,12 +404,11 @@ export function connectorsForCredential(
   market: string,
 ): Array<PluginInstance> {
   const primaryId = `${market}-market-connector`
-  return plugins.filter(
-    (p) =>
-      p.status === 'active' &&
-      (p.manifest.id === primaryId ||
-        p.manifest.metadata?.['credentialAlias'] === market),
-  )
+  return plugins.filter(({ status, manifest }) => {
+    if (status !== 'active') return false
+    const alias = manifest.metadata?.['credentialAlias']
+    return alias ? alias === market : manifest.id === primaryId
+  })
 }
 
 /** Map a normalized connector order update into the local order journal. */

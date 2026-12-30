@@ -14,13 +14,11 @@ import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
 import { cryptocomCcxtVenue } from '../ccxt-connector/venues/cryptocom'
 import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { htxCcxtVenue } from '../ccxt-connector/venues/htx'
-import { krakenCcxtVenue } from '../ccxt-connector/venues/kraken'
 import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
 import { resolveKucoinCcxtUrls } from '../ccxt-connector/venues/kucoin-regions'
 import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
 import { resolveOkxCcxtUrls } from '../ccxt-connector/venues/okx-regions'
 import { upbitCcxtVenue } from '../ccxt-connector/venues/upbit'
-import { krakenFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kraken-futures'
 import { kucoinFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kucoin-futures'
 import {
   binanceConnector,
@@ -31,6 +29,10 @@ import {
   bybitFuturesConnector,
 } from '../exchange-connector/bybit'
 import { hyperliquidConnector } from '../exchange-connector/hyperliquid'
+import {
+  krakenConnector,
+  krakenFuturesConnector,
+} from '../exchange-connector/kraken'
 import { okxConnector, okxFuturesConnector } from '../exchange-connector/okx'
 import { kalshiPredictionVenue } from '../prediction-connector/venues/kalshi'
 import { polymarketPredictionVenue } from '../prediction-connector/venues/polymarket'
@@ -52,13 +54,13 @@ const VENUES: Record<string, Checked> = {
   cryptocom: cryptocomCcxtVenue,
   gate: gateCcxtVenue,
   htx: htxCcxtVenue,
-  kraken: krakenCcxtVenue,
+  kraken: krakenConnector,
   mexc: mexcCcxtVenue,
   okx: okxConnector,
   upbit: upbitCcxtVenue,
   'binance-futures': binanceFuturesConnector,
   'bybit-futures': bybitFuturesConnector,
-  'kraken-futures': krakenFuturesCcxtVenue,
+  'kraken-futures': krakenFuturesConnector,
   'kucoin-futures': kucoinFuturesCcxtVenue,
   'okx-futures': okxFuturesConnector,
   hyperliquid: hyperliquidConnector,

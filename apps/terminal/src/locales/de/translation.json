@@ -4671,6 +4671,8 @@
     "addedLabel": "Hinzugefügt",
     "keySilent": "Noch kein Guthaben. Bleibt das leer, prüfe, ob der Schlüssel es lesen darf.",
     "walletSilent": "Noch kein Guthaben. Diese Wallet ist vielleicht leer.",
+    "takenOver": "Pairlens nutzt keine Schlüssel von {{venue}} mehr. Ein Schlüssel von {{other}} handelt jetzt Coins und Futures. Verbinde {{other}} und trenne dann diesen hier. Deine Positionen bleiben, wie sie sind.",
+    "takenOverConnected": "Pairlens nutzt keine Schlüssel von {{venue}} mehr. Dein Schlüssel von {{other}} handelt jetzt Coins und Futures, diesen hier kannst du also trennen.",
     "tradeOn": "Auf {{venue}} handeln",
     "copyAddress": "Adresse kopieren",
     "usedToday": "Heute benutzt",
@@ -8661,6 +8663,10 @@
     "exitsMissing": {
       "title": "Deine Order ist drin, aber ohne Stop-Loss oder Take-Profit",
       "detail": "{{venue}} hat die {{pair}}-Order angenommen und abgelehnt, was mitgehen sollte: {{reason}}. Wenn du es willst, platziere es selbst."
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}} würde diese Order annehmen",
+      "detail": "Auf Paper prüft {{venue}} eine Order nur. Es wurde nichts platziert, also erscheint weder eine Order noch eine Position."
     }
   },
   "aiSwitch": {

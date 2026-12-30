@@ -26,7 +26,8 @@ export type OrderAsk = {
 }
 
 export type OrderAnswer = {
-  status: 'accepted'
+  /** `checked`: on paper the exchange would take it, and placed nothing. */
+  status: 'accepted' | 'checked'
   market: string
   mode: Mode
   orderId: string | null
@@ -127,7 +128,7 @@ export async function order(ask: OrderAsk): Promise<OrderAnswer> {
   }
 
   return {
-    status: 'accepted',
+    status: result.onlyLookedAt ? 'checked' : 'accepted',
     market,
     mode,
     orderId: result.orderId ?? null,

@@ -94,8 +94,7 @@ export type CexFuturesManifestOptions = {
    * One Binance key covers spot and USD-M futures, so provisioning it must
    * initialize both connectors — without the alias the futures plugin has no
    * credentials and the user is told to add a second, identical key. Absent
-   * where the venue genuinely issues separate keys: Kraken Futures keys are
-   * minted on futures.kraken.com and are not the spot account's.
+   * where the venue genuinely issues separate keys.
    */
   credentialAlias?: string
 }

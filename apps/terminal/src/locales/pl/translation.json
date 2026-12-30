@@ -4769,6 +4769,8 @@
     "addedLabel": "Dodano",
     "keySilent": "Jeszcze nie ma sald. Jeśli nadal będzie pusto, sprawdź, czy klucz może je odczytać.",
     "walletSilent": "Jeszcze nie ma sald. Ten portfel może być pusty.",
+    "takenOver": "Pairlens nie używa już kluczy {{venue}}. Jeden klucz {{other}} obsługuje teraz kryptowaluty i futures. Połącz {{other}}, a potem odłącz ten. Twoje pozycje zostają bez zmian.",
+    "takenOverConnected": "Pairlens nie używa już kluczy {{venue}}. Twój klucz {{other}} obsługuje teraz kryptowaluty i futures, więc ten możesz odłączyć.",
     "tradeOn": "Handluj na {{venue}}",
     "copyAddress": "Kopiuj adres",
     "usedToday": "Użyty dzisiaj",
@@ -8935,6 +8937,10 @@
     "exitsMissing": {
       "title": "Twoje zlecenie przyjęto, ale bez stop loss lub take profit",
       "detail": "{{venue}} przyjęło zlecenie {{pair}}, a odrzuciło to, co miało iść razem z nim: {{reason}}. Jeśli tego chcesz, złóż je samodzielnie."
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}} przyjęłoby to zlecenie",
+      "detail": "W trybie demo {{venue}} tylko sprawdza zlecenie. Nic nie zostało złożone, więc nie pojawi się ani zlecenie, ani pozycja."
     }
   },
   "aiSwitch": {

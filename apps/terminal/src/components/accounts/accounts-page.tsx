@@ -314,6 +314,7 @@ export function AccountsPage() {
                     onEntityChange={(entity) =>
                       void changeEntity(selected.id, entity)
                     }
+                    onConnect={openForMarket}
                     className="flex-1"
                   />
                   {!onlyPaper && paper.length > 0 && (

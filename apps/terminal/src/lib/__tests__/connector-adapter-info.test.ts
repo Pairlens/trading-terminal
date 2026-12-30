@@ -286,9 +286,7 @@ describe('getConnectorAdapterInfo — futures venues', () => {
     expect(alias('bybit-futures-market-connector')).toBe('bybit')
     expect(alias('okx-futures-market-connector')).toBe('okx')
     expect(alias('kucoin-futures-market-connector')).toBe('kucoin')
-    // Kraken issues futures keys separately from spot, so an alias would
-    // silently sign with a key that cannot authenticate on futures.kraken.com.
-    expect(alias('kraken-futures-market-connector')).toBeUndefined()
+    expect(alias('kraken-futures-market-connector')).toBe('kraken')
   })
 })
 

@@ -280,6 +280,11 @@ export type OrderResult = {
    * with `success: false`, and `error` says it too. Never send it again blindly.
    */
   unsure?: true
+  /**
+   * On paper, at an exchange that has no practice site: it read the order and
+   * would take it. That is all it does. No order is there, and none will be.
+   */
+  onlyLookedAt?: true
 }
 
 export type InstrumentFilter = {

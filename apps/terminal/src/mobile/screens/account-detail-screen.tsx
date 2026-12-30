@@ -43,7 +43,9 @@ import {
 import {
   CopyAddress,
   KeyDays,
+  TakenOver,
   useSilence,
+  useTakenOver,
 } from '@/components/accounts/account-parts'
 import { EntitySelect } from '@/components/accounts/entity-select'
 import { StoredLocallyDisclosure } from '@/components/accounts/stored-locally-disclosure'
@@ -131,6 +133,7 @@ function OneAccount({
   const removeCredential = useCredentialsStore((s) => s.removeCredential)
   const removeWallet = useWalletsStore((s) => s.removeWallet)
   const silent = useSilence(account)
+  const takenOver = useTakenOver(credential)
   const [asking, setAsking] = useState(false)
   const [unlockOpen, setUnlockOpen] = useState(false)
   const [moving, setMoving] = useState(false)
@@ -208,7 +211,7 @@ function OneAccount({
         {credential ? (
           <Rename id={id} label={credential.label} onFailure={reportFailure} />
         ) : null}
-        <Permission account={account} venue={venue} />
+        {takenOver ? null : <Permission account={account} venue={venue} />}
 
         <div className="mt-2">
           <FactRows>
@@ -253,7 +256,13 @@ function OneAccount({
           </FactRows>
         </div>
         {credential ? <KeyDays credential={credential} venue={venue} /> : null}
-        {silent ? (
+        {takenOver ? (
+          <TakenOver
+            className="py-3 text-sm"
+            takenOver={takenOver}
+            venue={venue}
+          />
+        ) : silent ? (
           <p className="border-t border-(--pane-rule) py-3 text-sm leading-[1.4] text-quiet">
             {t(wallet ? 'accounts.walletSilent' : 'accounts.keySilent')}
           </p>

@@ -33,6 +33,7 @@ import { WIRE_PRICE } from '@pairlens/plugins/test-utils/order-wire'
 import {
   NOWHERE_TO_PRACTISE,
   NO_PAPER,
+  ONLY_LOOKED_AT,
   tapConnectors,
 } from '@pairlens/plugins/test-utils/tapped-connectors'
 import {
@@ -58,6 +59,7 @@ const { exitsPlan, exitsWay, orderExits } = await import('../ticket-exits')
 const { getConnectorAdapterInfo } = await import('@/lib/market-data-provider')
 const { assistantOrder } = await import('@/lib/copilot/assistant-order')
 const { warmContractSizes } = await import('@/lib/futures/contract-size')
+const { upsertOrderEvent } = await import('@/stores/order-events-store')
 const { agentBuys } = await import('./from-an-agent')
 
 const connectors = await tapConnectors()
@@ -528,6 +530,8 @@ const REFUSALS: Record<string, Record<string, string>> = {
   cryptocom: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
   gate: NO_MONEY_SELL,
   htx: NO_MONEY_SELL,
+  // Only for a purchase, in its own words.
+  kraken: refuses('takes no size in money for this order', SELLS_FOR),
   mexc: NO_STOP,
   upbit: { ...NO_MONEY_SELL, ...NO_STOP },
   ...Object.fromEntries(PERPS.map(({ market }) => [market, NO_BOTS])),
@@ -601,9 +605,12 @@ describe.each([
           return
         }
         expect(error).toBeUndefined()
+        const onlyLooked = mode === 'paper' && ONLY_LOOKED_AT.has(market)
         expect(heard(venue)).toEqual(
-          (INSTEAD[market]?.[what] ?? says).map((order) => ({
+          (INSTEAD[market]?.[what] ?? says).map(({ leverage, ...order }) => ({
             ...order,
+            // Setting it would change the account it is only looked at with.
+            ...(leverage && !onlyLooked ? { leverage } : {}),
             paper: mode === 'paper',
           })),
         )
@@ -616,6 +623,24 @@ test.each(connectors.map((venue) => [venue.market, venue] as const))(
   'an order waiting at %s can be cancelled after a swap',
   async (market, { pair, sent }) => {
     const orderId = '1234567890'
+    // On paper some keep no orders, so there is nothing to take back.
+    upsertOrderEvent({
+      orderId,
+      market,
+      pair,
+      side: 'buy',
+      type: 'limit',
+      size: '0.01',
+      price: '50000',
+      fillSize: '0',
+      avgPrice: '0',
+      mode: 'live',
+      status: 'live',
+      fee: '0',
+      feeCcy: '',
+      ts: Date.now(),
+      account: { credentialId: account('live').id },
+    })
     expect(
       await cancelAfterASwap(app, { market, pair, orderId }),
     ).toBeUndefined()

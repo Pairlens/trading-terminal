@@ -10,7 +10,13 @@ import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 
 import { AccountLogo, venueName } from './account-look'
-import { CopyAddress, KeyDays, useSilence } from './account-parts'
+import {
+  CopyAddress,
+  KeyDays,
+  TakenOver,
+  useSilence,
+  useTakenOver,
+} from './account-parts'
 import { EntitySelect } from './entity-select'
 import type { ReactNode } from 'react'
 import type { Account } from '@/lib/accounts/account-values'
@@ -31,6 +37,7 @@ export function AccountDetail({
   isBusy,
   onRemove,
   onEntityChange,
+  onConnect,
   className,
 }: {
   account: Account
@@ -40,6 +47,8 @@ export function AccountDetail({
   isBusy: boolean
   onRemove: () => void
   onEntityChange: (entity: string) => void
+  /** Starts connecting an account at another exchange. */
+  onConnect: (market: string) => void
   className?: string
 }) {
   const { t, i18n } = useTranslation()
@@ -47,6 +56,7 @@ export function AccountDetail({
   const entity = credential && CREDENTIAL_SCHEMAS[credential.market]?.entity
   const trade = tradeRefFor(account)
   const silent = useSilence(account)
+  const takenOver = useTakenOver(credential)
 
   return (
     <section
@@ -122,22 +132,45 @@ export function AccountDetail({
       </dl>
 
       {credential && <KeyDays credential={credential} venue={venue} />}
-      {silent && (
-        <p className="border-t border-(--pane-rule) pt-3 text-[13px] leading-[1.4] text-quiet">
-          {wallet ? t('accounts.walletSilent') : t('accounts.keySilent')}
-        </p>
+      {takenOver ? (
+        <TakenOver
+          venue={venue}
+          takenOver={takenOver}
+          className="pt-3 text-[13px]"
+        />
+      ) : (
+        silent && (
+          <p className="border-t border-(--pane-rule) pt-3 text-[13px] leading-[1.4] text-quiet">
+            {wallet ? t('accounts.walletSilent') : t('accounts.keySilent')}
+          </p>
+        )
       )}
 
       <div className="mt-auto grid gap-2 pt-6">
-        <Button
-          size="lg"
-          className="h-11 text-[15px]"
-          nativeButton={false}
-          render={trade ? <Link {...chartLinkProps(trade)} /> : <Link to="/" />}
-        >
-          {t('accounts.tradeOn', { venue })}
-          <ArrowRight className="size-[17px]" aria-hidden />
-        </Button>
+        {takenOver && !takenOver.connected ? (
+          <Button
+            size="lg"
+            className="h-11 text-[15px]"
+            onClick={() => onConnect(takenOver.by)}
+          >
+            {t('layout.paneCredentials.connectAction', {
+              venue: venueName('exchange', takenOver.by),
+            })}
+            <ArrowRight className="size-[17px]" aria-hidden />
+          </Button>
+        ) : (
+          <Button
+            size="lg"
+            className="h-11 text-[15px]"
+            nativeButton={false}
+            render={
+              trade ? <Link {...chartLinkProps(trade)} /> : <Link to="/" />
+            }
+          >
+            {t('accounts.tradeOn', { venue })}
+            <ArrowRight className="size-[17px]" aria-hidden />
+          </Button>
+        )}
         <Disconnect
           key={account.id}
           warning={

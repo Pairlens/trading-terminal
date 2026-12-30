@@ -4671,6 +4671,8 @@
     "addedLabel": "추가됨",
     "keySilent": "아직 잔고가 없습니다. 계속 비어 있으면 키에 조회 권한이 있는지 확인하세요.",
     "walletSilent": "아직 잔고가 없습니다. 빈 지갑일 수 있습니다.",
+    "takenOver": "Pairlens는 더 이상 {{venue}} 키를 사용하지 않습니다. 이제 {{other}} 키 하나로 코인과 선물을 모두 거래합니다. {{other}}를 연결한 다음 이 키의 연결을 해제하세요. 포지션은 그대로 유지됩니다.",
+    "takenOverConnected": "Pairlens는 더 이상 {{venue}} 키를 사용하지 않습니다. 이제 연결된 {{other}} 키로 코인과 선물을 모두 거래하므로 이 키는 연결을 해제해도 됩니다.",
     "tradeOn": "{{venue}}에서 거래",
     "copyAddress": "주소 복사",
     "usedToday": "오늘 사용",
@@ -8661,6 +8663,10 @@
     "exitsMissing": {
       "title": "주문은 들어갔지만 손절 또는 익절이 빠졌습니다",
       "detail": "{{venue}}에서 {{pair}} 주문은 받았지만 함께 보낸 주문은 거부했습니다: {{reason}}. 필요하면 직접 주문하세요."
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}}에서 받을 수 있는 주문입니다",
+      "detail": "모의 거래에서 {{venue}}는 주문을 확인만 합니다. 실제로 접수된 것은 없으므로 주문도 포지션도 표시되지 않습니다."
     }
   },
   "aiSwitch": {

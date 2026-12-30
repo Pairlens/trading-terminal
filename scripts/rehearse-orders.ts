@@ -13,6 +13,9 @@
  *
  * It takes the first pair the account has the money for. `--pair` and
  * `--futures-pair` take another, and `--only spot` leaves the futures out.
+ *
+ * Kraken has no test network, so that key is one of a real account. Its orders
+ * go there to be looked over, marked so that Kraken places none of them.
  */
 import { parseArgs } from 'node:util'
 import { readKeys } from '../apps/cli/src/keys'
@@ -33,6 +36,12 @@ import {
   hyperliquidMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/hyperliquid'
 import {
+  createKrakenFuturesMarketConnectorPlugin,
+  createKrakenMarketConnectorPlugin,
+  krakenFuturesMarketConnectorManifest,
+  krakenMarketConnectorManifest,
+} from '../packages/plugins/src/exchange-connector/kraken'
+import {
   createOkxFuturesMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
   okxFuturesMarketConnectorManifest,
@@ -40,6 +49,7 @@ import {
 } from '../packages/plugins/src/exchange-connector/okx'
 import {
   REHEARSAL_ACCOUNT,
+  haveLookedOver,
   pairFor,
   rehearse,
 } from '../packages/plugins/src/__tests__/live/rehearsal'
@@ -101,6 +111,28 @@ const EXCHANGES = {
       // One contract is one coin there.
       contracts: { 'BTC-USDC-USDC': '0.001' },
       exitsOnOrder: true,
+    },
+  ],
+  kraken: [
+    {
+      market: 'kraken',
+      kind: 'spot',
+      pairs: ['BTC-EUR', 'BTC-USD', 'BTC-USDT'],
+      create: () =>
+        createKrakenMarketConnectorPlugin(krakenMarketConnectorManifest),
+      onlyLooksOver: true,
+    },
+    {
+      market: 'kraken-futures',
+      kind: 'perp',
+      pairs: ['BTC-USD-USD'],
+      create: () =>
+        createKrakenFuturesMarketConnectorPlugin(
+          krakenFuturesMarketConnectorManifest,
+        ),
+      // One contract is one coin there.
+      contracts: { 'BTC-USD-USD': '0.001' },
+      onlyLooksOver: true,
     },
   ],
   okx: [
@@ -230,6 +262,19 @@ for (const part of EXCHANGES[exchange as keyof typeof EXCHANGES]) {
     country,
   })
   try {
+    if ('onlyLooksOver' in part) {
+      all.push(
+        ...(await haveLookedOver({
+          ...about,
+          contracts: contracts[chosen ?? pairs[0]],
+          plugin,
+          pair: chosen ?? pairs[0],
+          country,
+          say: console.log,
+        })),
+      )
+      continue
+    }
     const account = { plugin, market: part.market, country }
     const { pair, has } = await pairFor(account, chosen ? [chosen] : pairs)
     console.log(`  In the account: ${has}`)
