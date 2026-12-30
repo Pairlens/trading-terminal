@@ -1,0 +1,323 @@
+{
+  "spot": {
+    "refused": {
+      "error": "Currency pair not supported NOPE/USD",
+      "method": "subscribe",
+      "success": false,
+      "symbol": "NOPE/USD",
+      "time_in": "2026-12-29T23:05:07.981248Z",
+      "time_out": "2026-12-29T23:05:07.981283Z"
+    },
+    "joined": {
+      "method": "subscribe",
+      "result": { "channel": "trade", "snapshot": true, "symbol": "BTC/USD" },
+      "success": true,
+      "time_in": "2026-12-29T23:05:05.983065Z",
+      "time_out": "2026-12-29T23:05:05.983080Z"
+    },
+    "twice": {
+      "error": "Already subscribed",
+      "method": "subscribe",
+      "success": false,
+      "symbol": "BTC/USD",
+      "time_in": "2026-12-29T23:05:09.481729Z",
+      "time_out": "2026-12-29T23:05:09.481767Z"
+    },
+    "pong": {
+      "method": "pong",
+      "time_in": "2026-12-29T23:05:07.484690Z",
+      "time_out": "2026-12-29T23:05:07.484705Z"
+    },
+    "ticker": {
+      "channel": "ticker",
+      "type": "snapshot",
+      "data": [
+        {
+          "symbol": "BTC/USD",
+          "bid": 48136.6,
+          "bid_qty": 0.78186965,
+          "ask": 48136.7,
+          "ask_qty": 0.02824131,
+          "last": 48136.8,
+          "volume": 3079.96856156,
+          "vwap": 48412.3,
+          "low": 47684.0,
+          "high": 49247.9,
+          "change": -463.4,
+          "change_pct": -0.95,
+          "trades": 128252,
+          "timestamp": "2026-12-29T23:05:05.720663Z"
+        }
+      ]
+    },
+    "trades": {
+      "channel": "trade",
+      "type": "snapshot",
+      "data": [
+        {
+          "symbol": "BTC/USD",
+          "side": "buy",
+          "price": 48136.7,
+          "qty": 0.0001,
+          "ord_type": "market",
+          "trade_id": 124018417,
+          "timestamp": "2026-12-29T23:05:04.198817Z"
+        },
+        {
+          "symbol": "BTC/USD",
+          "side": "buy",
+          "price": 48136.7,
+          "qty": 0.02603294,
+          "ord_type": "market",
+          "trade_id": 124018418,
+          "timestamp": "2026-12-29T23:05:04.198817Z"
+        },
+        {
+          "symbol": "BTC/USD",
+          "side": "buy",
+          "price": 48136.8,
+          "qty": 0.01114523,
+          "ord_type": "market",
+          "trade_id": 124018419,
+          "timestamp": "2026-12-29T23:05:04.198817Z"
+        }
+      ]
+    },
+    "trade": {
+      "channel": "trade",
+      "type": "update",
+      "data": [
+        {
+          "symbol": "BTC/USD",
+          "side": "buy",
+          "price": 48136.7,
+          "qty": 0.000525,
+          "ord_type": "limit",
+          "trade_id": 124018420,
+          "timestamp": "2026-12-29T23:05:21.650848Z"
+        },
+        {
+          "symbol": "BTC/USD",
+          "side": "buy",
+          "price": 48136.7,
+          "qty": 0.00152167,
+          "ord_type": "limit",
+          "trade_id": 124018421,
+          "timestamp": "2026-12-29T23:05:21.650848Z"
+        }
+      ]
+    },
+    "candles": {
+      "channel": "ohlc",
+      "type": "snapshot",
+      "timestamp": "2026-12-29T23:05:05.986441281Z",
+      "data": [
+        {
+          "symbol": "BTC/USD",
+          "open": 48119.8,
+          "high": 48161.5,
+          "low": 48119.8,
+          "close": 48161.4,
+          "trades": 45,
+          "volume": 0.11984893,
+          "vwap": 48127.5,
+          "interval_begin": "2026-12-29T23:03:00.000000000Z",
+          "interval": 1,
+          "timestamp": "2026-12-29T23:04:00.000000Z"
+        },
+        {
+          "symbol": "BTC/USD",
+          "open": 48161.5,
+          "high": 48166.3,
+          "low": 48136.6,
+          "close": 48136.6,
+          "trades": 66,
+          "volume": 0.18489756,
+          "vwap": 48152.8,
+          "interval_begin": "2026-12-29T23:04:00.000000000Z",
+          "interval": 1,
+          "timestamp": "2026-12-29T23:05:00.000000Z"
+        },
+        {
+          "symbol": "BTC/USD",
+          "open": 48136.7,
+          "high": 48136.8,
+          "low": 48136.7,
+          "close": 48136.8,
+          "trades": 4,
+          "volume": 0.03780317,
+          "vwap": 48136.7,
+          "interval_begin": "2026-12-29T23:05:00.000000000Z",
+          "interval": 1,
+          "timestamp": "2026-12-29T23:06:00.000000Z"
+        }
+      ]
+    },
+    "candle": {
+      "channel": "ohlc",
+      "type": "update",
+      "timestamp": "2026-12-29T23:05:21.650848124Z",
+      "data": [
+        {
+          "symbol": "BTC/USD",
+          "open": 48136.7,
+          "high": 48136.8,
+          "low": 48136.7,
+          "close": 48136.7,
+          "trades": 6,
+          "volume": 0.03984984,
+          "vwap": 48136.7,
+          "interval_begin": "2026-12-29T23:05:00.000000000Z",
+          "interval": 1,
+          "timestamp": "2026-12-29T23:06:00.000000Z"
+        }
+      ]
+    }
+  },
+  "futures": {
+    "refused": {
+      "error": "Unknown symbol: PF_NOPEUSD",
+      "method": "subscribe",
+      "req_id": 1,
+      "result": { "channel": "ticker", "symbol": "PF_NOPEUSD" },
+      "success": false,
+      "time_in": "2026-12-29T23:25:16.395519Z",
+      "time_out": "2026-12-29T23:25:16.395728Z"
+    },
+    "joined": {
+      "method": "subscribe",
+      "req_id": 1,
+      "result": { "channel": "ticker", "symbol": "PF_ETHUSD" },
+      "success": true,
+      "time_in": "2026-12-29T23:25:16.395519Z",
+      "time_out": "2026-12-29T23:25:16.395728Z"
+    },
+    "twice": {
+      "error": "Already subscribed to PF_ETHUSD",
+      "method": "subscribe",
+      "req_id": 1,
+      "result": { "channel": "ticker", "symbol": "PF_ETHUSD" },
+      "success": false,
+      "time_in": "2026-12-29T23:25:16.395960Z",
+      "time_out": "2026-12-29T23:25:16.396016Z"
+    },
+    "ticker": {
+      "channel": "ticker",
+      "type": "snapshot",
+      "data": [
+        {
+          "symbol": "PF_XBTUSD",
+          "timestamp": "2026-12-29T23:10:47.001817451Z",
+          "volume": 6135.8433,
+          "volume_quote": 296991335.05550003,
+          "suspended": false,
+          "bid": 48135,
+          "ask": 48136,
+          "last": 48134,
+          "low": 47683,
+          "high": 49253,
+          "open": 48684,
+          "mark": 48134.9062195915,
+          "premium": 0.007791,
+          "bid_qty": 0.096,
+          "ask_qty": 0.0007,
+          "vwap": 48402.69226815163,
+          "change": -550,
+          "change_pct": -1.13,
+          "open_interest": 2773.7923,
+          "funding_rate": 0.025580819984358964,
+          "funding_rate_prediction": 0.19249345906,
+          "relative_funding_rate": 5.31770833333e-7,
+          "relative_funding_rate_prediction": 4.00175e-6,
+          "trades": 173701,
+          "next_funding_rate_time": "2026-12-30T00:00:00.000000000Z"
+        }
+      ]
+    },
+    "trade": {
+      "channel": "trade",
+      "type": "update",
+      "data": [
+        {
+          "symbol": "PF_XBTUSD",
+          "side": "buy",
+          "price": 48137,
+          "qty": 0.0004,
+          "ord_type": "limit",
+          "trade_id": 119894676,
+          "timestamp": "2026-12-29T23:10:47.444559313Z"
+        }
+      ]
+    },
+    "candles": {
+      "channel": "ohlc",
+      "type": "snapshot",
+      "timestamp": "2026-12-29T23:10:47.082814595Z",
+      "data": [
+        {
+          "symbol": "PF_XBTUSD",
+          "tick_type": "trade",
+          "open": 48096,
+          "high": 48106,
+          "low": 48081,
+          "close": 48103,
+          "trades": 77,
+          "volume": 0.7846,
+          "vwap": 48093.96558756054,
+          "interval_begin": "2026-12-29T23:08:00.000000000Z",
+          "interval": 1,
+          "timestamp": "2026-12-29T23:09:00.000000Z"
+        },
+        {
+          "symbol": "PF_XBTUSD",
+          "tick_type": "trade",
+          "open": 48103,
+          "high": 48112,
+          "low": 48096,
+          "close": 48109,
+          "trades": 57,
+          "volume": 0.7102,
+          "vwap": 48101.17811883976,
+          "interval_begin": "2026-12-29T23:09:00.000000000Z",
+          "interval": 1,
+          "timestamp": "2026-12-29T23:10:00.000000Z"
+        },
+        {
+          "symbol": "PF_XBTUSD",
+          "tick_type": "trade",
+          "open": 48117,
+          "high": 48135,
+          "low": 48102,
+          "close": 48134,
+          "trades": 50,
+          "volume": 0.4368,
+          "vwap": 48118.89262820512,
+          "interval_begin": "2026-12-29T23:10:00.000000000Z",
+          "interval": 1,
+          "timestamp": "2026-12-29T23:11:00.000000Z"
+        }
+      ]
+    },
+    "candle": {
+      "channel": "ohlc",
+      "type": "update",
+      "timestamp": "2026-12-29T23:10:47.442916043Z",
+      "data": [
+        {
+          "symbol": "PF_XBTUSD",
+          "tick_type": "trade",
+          "open": 48117,
+          "high": 48136,
+          "low": 48102,
+          "close": 48136,
+          "trades": 51,
+          "volume": 0.4371,
+          "vwap": 48118.90436970944,
+          "interval_begin": "2026-12-29T23:10:00.000000000Z",
+          "interval": 1,
+          "timestamp": "2026-12-29T23:11:00.000000Z"
+        }
+      ]
+    }
+  }
+}

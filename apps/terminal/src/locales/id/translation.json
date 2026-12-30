@@ -4671,6 +4671,8 @@
     "addedLabel": "Ditambahkan",
     "keySilent": "Belum ada saldo. Jika tetap kosong, periksa apakah kunci boleh membacanya.",
     "walletSilent": "Belum ada saldo. Dompet ini mungkin kosong.",
+    "takenOver": "Pairlens tidak lagi memakai kunci {{venue}}. Satu kunci {{other}} kini dipakai untuk koin dan futures. Hubungkan {{other}}, lalu putuskan yang ini. Posisi Anda tetap seperti semula.",
+    "takenOverConnected": "Pairlens tidak lagi memakai kunci {{venue}}. Kunci {{other}} Anda kini dipakai untuk koin dan futures, jadi yang ini bisa diputuskan.",
     "tradeOn": "Trading di {{venue}}",
     "copyAddress": "Salin alamat",
     "usedToday": "Dipakai hari ini",
@@ -8661,6 +8663,10 @@
     "exitsMissing": {
       "title": "Order Anda sudah masuk, tanpa stop loss atau take profit-nya",
       "detail": "{{venue}} menerima order {{pair}} dan menolak yang seharusnya menyertainya: {{reason}}. Jika Anda menginginkannya, pasang sendiri."
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}} akan menerima order ini",
+      "detail": "Di mode paper, {{venue}} hanya memeriksa order. Tidak ada yang dipasang, jadi tidak ada order atau posisi yang muncul."
     }
   },
   "aiSwitch": {

@@ -5,7 +5,7 @@ description: Prices, candles, order books, signals, balances and orders from the
 group: builders
 order: 3
 eyebrow: For builders
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 9 min read
 ---
 
@@ -230,7 +230,8 @@ pairlens balances --market kraken --mode live
 ```
 
 OKX, KuCoin and Bitget also need a passphrase, such as `OKX_PASSPHRASE`. Futures
-use the key of the spot exchange where one key opens both. `pairlens markets`
+use the key of the spot exchange where one key opens both, so `KRAKEN_API_KEY` is for
+Kraken Futures too. `pairlens markets`
 lists the exact names. For Hyperliquid they are `HYPERLIQUID_ADDRESS`, the address of
 your account, and `HYPERLIQUID_API_WALLET_KEY`, the private key of an
 [API wallet](/docs/cex-futures#hyperliquid). An OKX account opened in another region than your country
@@ -273,7 +274,8 @@ pairlens order --pair BTC-USDT --side buy --size 0.001
 
 A paper order goes to the exchange's demo account, or to its order check where it
 has one. An exchange with neither refuses it and sends nothing, so a paper order
-never becomes a real one. `pairlens markets` says which ones take paper orders,
+never becomes a real one. After an order check the answer says `"status": "checked"`:
+the exchange would take the order, and none was placed. `pairlens markets` says which ones take paper orders,
 and [paper trading](/docs/paper-trading) explains how they differ.
 
 A live order that was accepted says what it counted as:

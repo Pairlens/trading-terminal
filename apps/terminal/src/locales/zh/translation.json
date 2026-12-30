@@ -4671,6 +4671,8 @@
     "addedLabel": "已添加",
     "keySilent": "还没有余额。如果一直为空，请检查密钥是否有读取权限。",
     "walletSilent": "还没有余额。这个钱包可能是空的。",
+    "takenOver": "Pairlens 不再使用 {{venue}} 的密钥。现在一个 {{other}} 密钥就能交易现货和合约。请先连接 {{other}}，再断开这个密钥。你的持仓不受影响。",
+    "takenOverConnected": "Pairlens 不再使用 {{venue}} 的密钥。你的 {{other}} 密钥现在可以同时交易现货和合约，所以可以断开这个密钥。",
     "tradeOn": "在 {{venue}} 交易",
     "copyAddress": "复制地址",
     "usedToday": "今天用过",
@@ -8661,6 +8663,10 @@
     "exitsMissing": {
       "title": "订单已提交，但没有带上止损或止盈",
       "detail": "{{venue}} 接受了 {{pair}} 订单，但拒绝了随单的委托：{{reason}}。如果需要，请自行下单。"
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}} 会接受这笔订单",
+      "detail": "模拟交易时，{{venue}} 只检查订单。没有实际下单，因此不会出现订单或持仓。"
     }
   },
   "aiSwitch": {

@@ -77,11 +77,6 @@ export {
   BITGET_ADAPTER_INFO,
 } from './ccxt-connector/venues/bitget.ts'
 export {
-  krakenMarketConnectorManifest,
-  createKrakenMarketConnectorPlugin,
-  KRAKEN_ADAPTER_INFO,
-} from './ccxt-connector/venues/kraken.ts'
-export {
   htxMarketConnectorManifest,
   createHtxMarketConnectorPlugin,
   HTX_ADAPTER_INFO,
@@ -110,16 +105,11 @@ export {
   createKucoinFuturesMarketConnectorPlugin,
   KUCOIN_FUTURES_ADAPTER_INFO,
 } from './ccxt-futures-connector/venues/kucoin-futures.ts'
-export {
-  krakenFuturesMarketConnectorManifest,
-  createKrakenFuturesMarketConnectorPlugin,
-  KRAKEN_FUTURES_ADAPTER_INFO,
-} from './ccxt-futures-connector/venues/kraken-futures.ts'
 // On our own exchange library (packages/exchange-connectors), which takes over
-// from ccxt one exchange at a time. What OKX, Binance and ByBit were on ccxt is
-// still in ccxt-connector/venues and ccxt-futures-connector/venues for one more
-// release, with its tests: to go back, export those here, under a higher
-// MARKETS_SCHEMA_VERSION.
+// from ccxt one exchange at a time. What OKX, Binance, ByBit and Kraken were on
+// ccxt is still in ccxt-connector/venues and ccxt-futures-connector/venues for
+// one more release, with its tests: to go back, export those here, under a
+// higher MARKETS_SCHEMA_VERSION.
 export {
   okxMarketConnectorManifest,
   createOkxMarketConnectorPlugin,
@@ -144,6 +134,14 @@ export {
   createBybitFuturesMarketConnectorPlugin,
   BYBIT_FUTURES_ADAPTER_INFO,
 } from './exchange-connector/bybit.ts'
+export {
+  krakenMarketConnectorManifest,
+  createKrakenMarketConnectorPlugin,
+  KRAKEN_ADAPTER_INFO,
+  krakenFuturesMarketConnectorManifest,
+  createKrakenFuturesMarketConnectorPlugin,
+  KRAKEN_FUTURES_ADAPTER_INFO,
+} from './exchange-connector/kraken.ts'
 export {
   hyperliquidMarketConnectorManifest,
   createHyperliquidMarketConnectorPlugin,

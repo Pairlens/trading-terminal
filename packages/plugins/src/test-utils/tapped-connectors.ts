@@ -28,6 +28,12 @@ import {
   hyperliquidMarketConnectorManifest,
 } from '../exchange-connector/hyperliquid'
 import {
+  krakenConnector,
+  krakenFuturesConnector,
+  krakenFuturesMarketConnectorManifest,
+  krakenMarketConnectorManifest,
+} from '../exchange-connector/kraken'
+import {
   okxConnector,
   okxFuturesConnector,
   okxFuturesMarketConnectorManifest,
@@ -36,13 +42,16 @@ import {
 import { createConnectorPlugin } from '../exchange-connector/connector'
 import { binanceCcxtVenue } from '../ccxt-connector/venues/binance'
 import { bybitCcxtVenue } from '../ccxt-connector/venues/bybit'
+import { krakenCcxtVenue } from '../ccxt-connector/venues/kraken'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
 import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
 import { bybitFuturesCcxtVenue } from '../ccxt-futures-connector/venues/bybit-futures'
+import { krakenFuturesCcxtVenue } from '../ccxt-futures-connector/venues/kraken-futures'
 import { okxFuturesCcxtVenue } from '../ccxt-futures-connector/venues/okx-futures'
 import { BINANCE_ACCOUNT, fakeBinance } from './fake-binance'
 import { BYBIT_ACCOUNT, fakeBybit } from './fake-bybit'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
+import { KRAKEN_ACCOUNT, fakeKraken } from './fake-kraken'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import {
   READ_NOT_SENT,
@@ -77,6 +86,12 @@ export const NO_PAPER = new Set([
 
 /** What each of them says to one. */
 export const NOWHERE_TO_PRACTISE = 'environment: switch this credential to live'
+
+/**
+ * Where a paper order goes to the real exchange, to be looked over and thrown
+ * away. Nothing about the account may change for it.
+ */
+export const ONLY_LOOKED_AT = new Set(['kraken', 'kraken-futures'])
 
 export type TappedConnector = {
   market: string
@@ -254,8 +269,25 @@ const tapBybit = (futures: boolean): TappedConnector =>
         BYBIT_ACCOUNT,
       )
 
+const tapKraken = (futures: boolean): TappedConnector =>
+  futures
+    ? tapInCoins(
+        fakeKraken(),
+        krakenFuturesCcxtVenue,
+        krakenFuturesConnector,
+        krakenFuturesMarketConnectorManifest,
+        KRAKEN_ACCOUNT,
+      )
+    : tapInCoins(
+        fakeKraken(),
+        krakenCcxtVenue,
+        krakenConnector,
+        krakenMarketConnectorManifest,
+        KRAKEN_ACCOUNT,
+      )
+
 /** Still there for one more release, and not what the app runs. */
-const REPLACED = /\/(okx|binance|bybit)(-futures)?\.ts$/
+const REPLACED = /\/(okx|binance|bybit|kraken)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -271,6 +303,8 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapBinance(true),
     tapBybit(false),
     tapBybit(true),
+    tapKraken(false),
+    tapKraken(true),
     tapHyperliquid(),
   ]
 }

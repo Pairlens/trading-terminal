@@ -8,7 +8,7 @@
  * go through and waits for your next move, and one that filled later, while
  * you were looking at something else.
  */
-import { OctagonX, ShieldAlert } from 'lucide-react'
+import { OctagonX, SearchCheck, ShieldAlert } from 'lucide-react'
 
 import { isTokenAddress } from '@pairlens/shared/market-ref'
 
@@ -79,6 +79,23 @@ export function sayExitsMissing(
       stays: true,
     },
     `exits-missing:${market}:${pair}`,
+  )
+}
+
+/**
+ * On paper, at an exchange that only looks an order over. The button says that
+ * it went well, and then no order shows up anywhere, which this explains.
+ */
+export function sayOnlyLookedAt(market: string): void {
+  const venue = CREDENTIAL_SCHEMAS[market]?.label ?? market.toUpperCase()
+  say(
+    {
+      look: 'note',
+      icon: SearchCheck,
+      title: i18n.t('messages.onlyLookedAt.title', { venue }),
+      detail: i18n.t('messages.onlyLookedAt.detail', { venue }),
+    },
+    `only-looked-at:${market}`,
   )
 }
 

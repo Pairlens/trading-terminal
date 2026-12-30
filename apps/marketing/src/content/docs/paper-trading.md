@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 4
 eyebrow: For traders
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 4 min read
 ---
 
@@ -34,7 +34,8 @@ they simulate different amounts of reality.
 
 When you connect an exchange, you choose **Paper** or **Live**. **Paper**
 points at that exchange's own practice environment, using demo keys you generate
-on the venue's own site.
+on the venue's own site. Kraken is the one that works differently, and it is
+[further down](#kraken-looks-orders-over).
 
 This is the most faithful rehearsal available, because it is barely a
 simulation. Orders are really submitted, the exchange really matches them, and
@@ -42,7 +43,7 @@ you find out whether your key permissions, minimum order sizes and decimal
 precision are right before real money is involved.
 
 Alpaca is the easiest place to start: free practice keys in minutes. Kalshi has
-a practice environment too, and so do Binance, ByBit, OKX, Hyperliquid and Kraken
+a practice environment too, and so do Binance, ByBit, OKX and Hyperliquid
 for [perpetual futures](/docs/cex-futures). For Binance, create the practice keys in
 its demo trading, at [demo.binance.com](https://demo.binance.com). One key does for
 coins and futures. ByBit's come from [testnet.bybit.com](https://testnet.bybit.com),
@@ -54,6 +55,19 @@ because the contracts being signed against are the real ones. Bitfinex, Bitvavo,
 HTX, KuCoin Futures, MEXC and Upbit have no practice environment either. Asking
 for a paper credential there is refused with a message rather than quietly sent
 to production.
+
+### Kraken looks orders over
+
+Kraken has no practice site. Its demo for futures closed in July 2026. What it does
+have is a check: it reads an order, says whether it would take it, and then does
+nothing with it. A paper account at Kraken uses that, for coins and for futures.
+
+So you connect it with the same kind of key as a live account. Kraken tells you when
+the key, the pair, the size or the price is wrong, or when you do not have the money.
+What you do not get is a fill: no order shows up in your list and no position opens.
+The balance you see is your real one, and nothing touches it.
+
+### Which one am I using?
 
 You can tell the two apart at a glance. With a practice account selected, the
 submit button is cream instead of green or red and says **Buy BTC on paper**, and

@@ -24,6 +24,8 @@
     "./bybit": "./src/exchanges/bybit.ts",
     "./bybit-futures": "./src/exchanges/bybit-futures.ts",
     "./hyperliquid": "./src/exchanges/hyperliquid.ts",
+    "./kraken": "./src/exchanges/kraken.ts",
+    "./kraken-futures": "./src/exchanges/kraken-futures.ts",
     "./okx": "./src/exchanges/okx.ts",
     "./core/europe": "./src/core/europe.ts",
     "./core/session": "./src/core/session.ts",

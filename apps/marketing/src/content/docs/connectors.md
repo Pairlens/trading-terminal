@@ -5,7 +5,7 @@ description: Every exchange connector in the Pairlens crypto trading terminal, 1
 group: builders
 order: 4
 eyebrow: For builders
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 5 min read
 ---
 
@@ -92,9 +92,9 @@ with a typed error rather than presenting a dead chart. Binance, ByBit and
 OKX futures and Hyperliquid all reach a browser, so four of the six perpetual venues
 have their charts in the hosted terminal.
 
-One limit is about the account and not the market. The charts of Binance and OKX work in
-every browser, and trading there may take the desktop app. Binance and Binance Futures
-let no web page into an account. OKX is three companies, and only the global one does, so
+One limit is about the account and not the market. The charts of Binance, Kraken and OKX
+work in every browser, and trading there may take the desktop app. Binance, Binance
+Futures and Kraken let no web page into an account. OKX is three companies, and only the global one does, so
 a European, US or Australian account trades from the desktop app.
 
 Every CEX connector is built from one shared factory,

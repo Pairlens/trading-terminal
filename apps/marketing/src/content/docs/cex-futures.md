@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 8
 eyebrow: For traders
-updated: 29 DEC 2026
+updated: 30 DEC 2026
 readTime: 17 min read
 ---
 
@@ -98,13 +98,13 @@ Inverse futures and futures that end in weeks or months are not supported.
 
 ## Six venues
 
-|               | Binance           | ByBit          | OKX               | Hyperliquid       | KuCoin          | Kraken            |
-| ------------- | ----------------- | -------------- | ----------------- | ----------------- | --------------- | ----------------- |
-| Charts run    | Anywhere          | Anywhere       | Anywhere          | Anywhere          | Desktop app     | Desktop app       |
-| Connects with | Your Binance key  | Your ByBit key | Your OKX key      | An API wallet     | Your KuCoin key | Its own key pair  |
-| Settled in    | USDT              | USDT           | USDT or USD       | USDC              | USDT            | USD               |
-| Max leverage  | 125x              | 100x           | 100x              | 40x               | Per contract    | Per contract      |
-| Practice mode | Yes, demo trading | Yes, testnet   | Yes, demo trading | Yes, test network | No, live only   | Yes, demo futures |
+|               | Binance           | ByBit          | OKX               | Hyperliquid       | KuCoin          | Kraken          |
+| ------------- | ----------------- | -------------- | ----------------- | ----------------- | --------------- | --------------- |
+| Charts run    | Anywhere          | Anywhere       | Anywhere          | Anywhere          | Desktop app     | Desktop app     |
+| Connects with | Your Binance key  | Your ByBit key | Your OKX key      | An API wallet     | Your KuCoin key | Your Kraken key |
+| Settled in    | USDT              | USDT           | USDT or USD       | USDC              | USDT            | USD             |
+| Max leverage  | 125x              | 100x           | 100x              | 40x               | Per contract    | Per contract    |
+| Practice mode | Yes, demo trading | Yes, testnet   | Yes, demo trading | Yes, test network | No, live only   | Checks orders   |
 
 Regional notes: Binance and ByBit do not serve US accounts, and OKX uses whichever
 regional entity your account was registered on. An account in the European Economic
@@ -119,21 +119,20 @@ that out. They rule out Ontario in Canada as well, which a country setting canno
 tell, so that one is on you.
 
 KuCoin runs no futures practice environment, so a paper credential there is
-refused with a clear message rather than quietly sent to production.
+refused with a clear message rather than quietly sent to production. Kraken closed
+its own in July 2026. On paper it looks your order over and says whether it would take
+it, and [no position opens](/docs/paper-trading#kraken-looks-orders-over).
 
 ## Connecting
 
-Four of the six need nothing new. The key you already added for spot Binance,
-ByBit, OKX or KuCoin lights up the futures venue too: one entry in Accounts, two
-venues. Your Binance and KuCoin keys do need Futures permission enabled on the
+Five of the six need nothing new. The key you already added for spot Binance,
+ByBit, OKX, KuCoin or Kraken lights up the futures venue too: one entry in Accounts,
+two venues. Your Binance and KuCoin keys do need Futures permission enabled on the
 exchange's side, or the venue rejects the first request for positions. An OKX key
 needs the futures ticked under **Markets**, or OKX refuses the first order.
 
-Kraken Futures wants a key of its own, because Kraken issues futures keys
-separately from spot ones. Connect it under
-**Accounts → Connect Account → Kraken Futures**.
-
-Hyperliquid has no API keys at all. The next section is about that.
+Hyperliquid has no API keys at all. It has [a section of its own](#hyperliquid), and
+so do [Kraken](#kraken) and [OKX in Europe](#okx-in-europe).
 
 Either way the secret goes into your keychain and never to a Pairlens server.
 See [connect an exchange](/docs/connect-an-exchange).
@@ -164,6 +163,35 @@ are under OKX Futures with everything else, and the pair ends in USD twice: open
 
 Like everything on a European OKX account, orders need the
 [desktop app](/docs/desktop-app). The charts work anywhere.
+
+### Kraken
+
+One key opens both halves of Kraken. Make it at
+[kraken.com](https://www.kraken.com/u/security/api), under **Settings → API**, and
+connect it under **Accounts → Connect Account → Kraken**. It has to be allowed to:
+
+- query funds
+- query open and closed orders and trades
+- create and modify orders
+- cancel and close orders
+- use the WebSocket API. Without this one there are no futures, because that is the way
+  their orders go, and no news of your orders in coins either.
+
+Leave depositing and withdrawing off.
+
+**Keys from futures.kraken.com have stopped working here.** Kraken Futures used to give
+out keys of its own, for a connection that Kraken switches off on 1 March 2027. Pairlens
+is on the new one, which takes a normal Kraken key and no other. If you connected a
+Kraken Futures account before, open it in Accounts: it says so and takes you to the new
+connection. Your positions and orders are not affected, they are at Kraken.
+
+**The money may have to move first.** Many Kraken accounts keep the money for futures
+apart from the rest. If the ticket shows nothing to trade with, transfer some to
+futures on Kraken's own site.
+
+**Leverage makes the position isolated.** When you pick a leverage in the ticket,
+Kraken gives that contract margin of its own, and at worst you lose that part. When you
+leave the row alone, the contract stays the way you set it at Kraken.
 
 ### Hyperliquid
 
@@ -328,8 +356,9 @@ balance, the exchange's maintenance rules at your size, and funding paid since
 entry, none of which exist before the position does. Treat it as "roughly how
 close is this to the chart", not as a level to plan against.
 
-All six venues use cross margin, except for the few contracts that Hyperliquid only
-offers isolated. Choosing isolated margin yourself is not possible yet.
+The venues use cross margin, with two exceptions: a few contracts that Hyperliquid
+only offers isolated, and Kraken, where a contract
+[you pick a leverage for](#kraken) is isolated. Choosing it yourself is not possible yet.
 
 ## Positions
 

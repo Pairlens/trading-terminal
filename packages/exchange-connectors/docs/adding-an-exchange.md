@@ -31,6 +31,10 @@ An exchange with coins and futures says both in `kinds`, and everything that has
 
 A list that comes in pages has a `next` on its `Ask`, which reads where the next page is, and `read` gets all of them. One page that fails is no list, because half of it would look like all of it.
 
+Its names are not always everybody's. An exchange may have given a name to one coin years ago that belongs to another one today, and then the chart of the one stands under the name of the other. Hold your list next to the one of another library: the pairs that only one of them has are the ones to look at. Kraken's `LUNA` was found that way.
+
+Candles it does not have go into `folds`, with the ones they are made of: `{ '2h': '1h' }`. When what it answers about a price is not what its stream says, such as a change since midnight in place of one over 24 hours, `hearsTickers` has the core listen for a moment and not ask.
+
 A header that goes on every request is `headers`. One answer that a web page may not read has `needsApp: true` on its `Ask`, and an exchange that lets no page read anything has it on the file.
 
 The core keeps within `budget`, waits when the exchange says it is busy, gives up after 15 seconds and shares one answer between everybody who asked the same thing.
@@ -60,35 +64,38 @@ sockets: {
 
 How exchanges differ, and what you write for it:
 
-| The exchange                                        | You write                                                |
-| --------------------------------------------------- | -------------------------------------------------------- |
-| hands out an address and a token first (KuCoin)     | `url` answers with an `Ask`                              |
-| hands out one that runs out (Binance futures)       | the same, with `againEveryMs` in what it reads           |
-| wants you to wait for a hello                       | `waits: true`, and `read` answers `'ready'`              |
-| pings you, and hangs up without an answer (HTX)     | `line.answer(...)` in `read`, and `silenceMs`            |
-| takes only so many topics per connection (MEXC: 30) | `room`                                                   |
-| takes only so many messages a second (Binance)      | `pace`, and `perFrame` if topics share one               |
-| speaks in channel numbers (Bitfinex)                | `line.notes`, a map that lives as long as the connection |
-| packs its frames                                    | `inflate` or `unpackText` from `src/core/inflate.ts`     |
-| refuses a topic                                     | `{ on, refused: 'its own words' }`                       |
-| hangs up for maintenance and says so (OKX)          | `{ lost: 'its own words' }`                              |
-| wants a signature before anything else (OKX)        | `signIn`, then `'ready'`, or `{ denied: 'why not' }`     |
+| The exchange                                        | You write                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------ |
+| hands out an address and a token first (KuCoin)     | `url` answers with an `Ask`                                              |
+| hands out one that runs out (Binance futures)       | the same, with `againEveryMs` in what it reads                           |
+| wants you to wait for a hello                       | `waits: true`, and `read` answers `'ready'`                              |
+| pings you, and hangs up without an answer (HTX)     | `line.answer(...)` in `read`, and `silenceMs`                            |
+| takes only so many topics per connection (MEXC: 30) | `room`                                                                   |
+| takes only so many messages a second (Binance)      | `pace`, and `perFrame` if topics share one                               |
+| speaks in channel numbers (Bitfinex)                | `line.notes`, a map that lives as long as the connection                 |
+| packs its frames                                    | `inflate` or `unpackText` from `src/core/inflate.ts`                     |
+| refuses a topic                                     | `{ on, refused: 'its own words' }`                                       |
+| hangs up for maintenance and says so (OKX)          | `{ lost: 'its own words' }`                                              |
+| wants a signature before anything else (OKX)        | `signIn`, then `'ready'`, or `{ denied: 'why not' }`                     |
+| wants a token in every message (Kraken)             | `token` next to `url`. `join`, `leave` and `frame` get it in their badge |
+| takes one topic of a kind for each pair (Kraken)    | a socket by itself for each, with the same address                       |
 
 ## 4. Order books
 
 Books go wrong quietly: a change gets lost, and from then on everybody looks at prices that are not there. So say everything the exchange gives you to check with, and the core does the rest.
 
-| The exchange sends                                   | You write                                              |
-| ---------------------------------------------------- | ------------------------------------------------------ |
-| the whole book every time                            | `whole: true`                                          |
-| the whole book once, then changes                    | `whole: true` on the first                             |
-| only changes (Binance)                               | `whole` in `watchBook`, the request for the whole book |
-| a number for each message                            | `seq`                                                  |
-| the number that came before (OKX, Binance futures)   | `after`                                                |
-| the first and last number a message covers (Binance) | `from` and `seq`                                       |
-| a checksum (Kraken)                                  | `checksum` on the news and in `watchBook`, with `keep` |
-| levels to drop by their place (Hyperliquid)          | `gone`                                                 |
-| changes behind the end of the book you got (Binance) | `upTo`, how many levels that book had at most          |
+| The exchange sends                                      | You write                                              |
+| ------------------------------------------------------- | ------------------------------------------------------ |
+| the whole book every time                               | `whole: true`                                          |
+| the whole book once, then changes                       | `whole: true` on the first                             |
+| only changes (Binance)                                  | `whole` in `watchBook`, the request for the whole book |
+| a number for each message                               | `seq`                                                  |
+| the number that came before (OKX, Binance futures)      | `after`                                                |
+| the first and last number a message covers (Binance)    | `from` and `seq`                                       |
+| a checksum (Kraken)                                     | `checksum` on the news and in `watchBook`, with `keep` |
+| levels to drop by their place (Hyperliquid)             | `gone`                                                 |
+| changes behind the end of the book you got (Binance)    | `upTo`, how many levels that book had at most          |
+| a checksum over digits a computer may not hold (Kraken) | `null` out of `checksum` when it cannot be known       |
 
 When a number is missing, the core asks for the book again and keeps the last good one on screen until it has it.
 
@@ -96,29 +103,38 @@ When a number is missing, the core asks for the book again and keeps the last go
 
 This is the part where a mistake costs somebody money, so the core reads and checks an order before your file sees it. `place` gets an `OrderOut`: the market is found, the size is counted the way the exchange counts it, prices and sizes are text in steps the exchange takes. Write down what is there. When something seems to be missing, never fill it in: the core refuses, or the format grows.
 
-| The exchange                                         | You write                                               |
-| ---------------------------------------------------- | ------------------------------------------------------- |
-| has keys made of other parts than a key and a secret | `keyFields`, and `keyTrouble` for one that looks wrong  |
-| says what a key may do                               | `checkKey`, which reads a sentence when it cannot trade |
-| reads some orders otherwise on old accounts (ByBit)  | `checkFirst`, and `checkKey` is asked before those      |
-| takes our order id only in a form of its own         | `ownId`. The same id has to give the same answer        |
-| has no market orders, only limits that fill at once  | `worstPrice`, and the core works the price out          |
-| takes a size in money for some orders                | `takesMoney`                                            |
-| only takes a stop that closes something              | `triggersClose`                                         |
-| takes a stop and a target along with the order       | `takesExits`, and `butNot` when it refuses only those   |
-| takes a stop and a target as one order (OKX)         | `takesPairs`, and `otherTrigger` in `place`             |
-| keeps orders that wait on a list of their own (OKX)  | several places in `cancel` and `order`                  |
-| gives a stop a new number when it goes off (OKX)     | `nowId`, and `id` stays the first one                   |
-| tells of that only a moment later (Binance futures)  | `linksLater` as well                                    |
-| tells of past orders one market at a time (Binance)  | `pastOrdersOf` and not `pastOrders`                     |
-| takes several requests to change the leverage        | all of them in `setLeverage`, in order                  |
-| sends its open orders again and again                | `streamsOpenOrders`. Without it the core asks for them  |
-| is several companies, and a key belongs to one (OKX) | `where.region` in `sign`, and in the address of sockets |
-| lets no web page read what it answers to a key       | `needsApp`, which may look at the region                |
-| sets isolated or cross on each order                 | `onlyCross`                                             |
-| sets isolated or cross for a whole account (ByBit)   | `isolatesAll`                                           |
-| tells of an order without the price it filled at     | `fills`                                                 |
-| needs several answers to say how much money there is | several `asks` in `balances`, `positions`, `leverage`   |
+| The exchange                                                    | You write                                                                  |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| has keys made of other parts than a key and a secret            | `keyFields`, and `keyTrouble` for one that looks wrong                     |
+| says what a key may do                                          | `checkKey`, which reads a sentence when it cannot trade                    |
+| reads some orders otherwise on old accounts (ByBit)             | `checkFirst`, and `checkKey` is asked before those                         |
+| takes our order id only in a form of its own                    | `ownId`. The same id has to give the same answer                           |
+| has no market orders, only limits that fill at once             | `worstPrice`, and the core works the price out                             |
+| takes a size in money for some orders                           | `takesMoney`                                                               |
+| only takes a stop that closes something                         | `triggersClose`                                                            |
+| takes a stop and a target along with the order                  | `takesExits`, and `butNot` when it refuses only those                      |
+| takes a stop and a target as one order (OKX)                    | `takesPairs`, and `otherTrigger` in `place`                                |
+| keeps orders that wait on a list of their own (OKX)             | several places in `cancel` and `order`                                     |
+| gives a stop a new number when it goes off (OKX)                | `nowId`, and `id` stays the first one                                      |
+| tells of that only a moment later (Binance futures)             | `linksLater` as well                                                       |
+| tells of past orders one market at a time (Binance)             | `pastOrdersOf` and not `pastOrders`                                        |
+| takes several requests to change the leverage                   | all of them in `setLeverage`, in order                                     |
+| takes an order over its connection (Kraken Futures)             | a `Say` in place of an `Ask`, in `place`, `cancel` and `setLeverage`       |
+| answers a question only to whoever listens (Kraken Futures)     | a `Look` in place of an `Ask`: a topic, and what in its news is the answer |
+| has no test network, and looks an order over (Kraken)           | `tryOut`. A paper account sends that and nothing else                      |
+| wants a number in every signature that grows (Kraken)           | `inTurn`, and `again: true` on the refusal of one that came too late       |
+| locks everybody out who goes on trying a wrong key (Kraken)     | `retryAfterMs` on the refusal of that key, and it is left alone until then |
+| calls a market by another name in its answers (Kraken)          | `marketNames`                                                              |
+| says a fee without its currency (Kraken)                        | `quoteFee`, when it is in what the pair is priced in                       |
+| forgets orders that ended without a trade (Kraken Futures)      | `forgets`                                                                  |
+| isolates every position whose leverage was set (Kraken Futures) | `leverageIsolates`                                                         |
+| sends its open orders again and again                           | `streamsOpenOrders`. Without it the core asks for them                     |
+| is several companies, and a key belongs to one (OKX)            | `where.region` in `sign`, and in the address of sockets                    |
+| lets no web page read what it answers to a key                  | `needsApp`, which may look at the region                                   |
+| sets isolated or cross on each order                            | `onlyCross`                                                                |
+| sets isolated or cross for a whole account (ByBit)              | `isolatesAll`                                                              |
+| tells of an order without the price it filled at                | `fills`                                                                    |
+| needs several answers to say how much money there is            | several `asks` in `balances`, `positions`, `leverage`                      |
 
 `sign` puts the signature on a request that has `signed: true`. It gets a time that is never the same twice, so it does for a number that may be used once.
 
@@ -149,4 +165,4 @@ Then watch it live for a while: the number of messages, whether bid and ask ever
 
 Nobody has ever sent the requests you just wrote. Before anybody trades with them, every kind of order goes once to the exchange's test network, with a key of a demo account: placed, found among the open orders, heard of, cancelled, filled, closed again. Believe the exchange and not the answer to your own request.
 
-In the Pairlens repository `bun run rehearse okx --country ES` does all of it and prints what went through. An exchange that has no test network gets the smallest orders it takes, by hand, from somebody who agreed to spend the money.
+In the Pairlens repository `bun run rehearse okx --country ES` does all of it and prints what went through. An exchange that has no test network gets the smallest orders it takes, by hand, from somebody who agreed to spend the money. Where it looks an order over (`tryOut`), have it look at every kind first.

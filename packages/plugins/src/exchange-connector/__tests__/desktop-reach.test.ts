@@ -10,6 +10,7 @@ import { describe, expect, test } from 'bun:test'
 import { binanceConnector, binanceFuturesConnector } from '../binance'
 import { bybitConnector, bybitFuturesConnector } from '../bybit'
 import { hyperliquidConnector } from '../hyperliquid'
+import { krakenConnector, krakenFuturesConnector } from '../kraken'
 import { okxConnector, okxFuturesConnector } from '../okx'
 
 const DESKTOP = '../../../../../apps/desktop/src-tauri/'
@@ -38,9 +39,14 @@ const CONNECTORS = [
   bybitConnector,
   bybitFuturesConnector,
   hyperliquidConnector,
+  krakenConnector,
+  krakenFuturesConnector,
   okxConnector,
   okxFuturesConnector,
 ]
+
+/** What an exchange answers that hands out the way to an account. */
+const DOOR = { listenKey: 'key', result: { token: 'key' } }
 
 /** Everywhere it goes for somebody, with a paper account and without. */
 const PLACES = [null, 'US', 'ES', 'AU'].flatMap((region) =>
@@ -66,7 +72,7 @@ describe.each(CONNECTORS.map((each) => [each.marketId, each.file] as const))(
       const urls = PLACES.flatMap((where) =>
         Object.values(file.sockets).map(({ url }) => {
           const at = url(where)
-          return typeof at === 'string' ? at : at.read({ listenKey: 'key' }).url
+          return typeof at === 'string' ? at : at.read(DOOR).url
         }),
       )
       expect(urls.length).toBeGreaterThan(0)

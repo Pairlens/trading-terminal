@@ -111,6 +111,17 @@ test('an order that went in without its stop loss says so, and stays', async () 
   hush()
 })
 
+test('an order that was only looked at says that nothing was placed', async () => {
+  answer = { success: true, onlyLookedAt: true }
+  await place(
+    order({ market: 'kraken', account: { id: 'mine', mode: 'paper' } }),
+  )
+  const [message] = useMessagesStore.getState().messages
+  expect(message).toMatchObject({ look: 'note' })
+  expect(message.title).toContain('Kraken')
+  hush()
+})
+
 describe('while a loss is still being measured', () => {
   test('an order waits, and then meets the limit', async () => {
     let counted = () => {}

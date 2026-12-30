@@ -6,10 +6,10 @@
  * "Connected" is simpler here than on the prediction family: every v1 futures
  * venue trades from an API credential, so accounts are enumerated from the
  * credential store alone. The alias fan-out in `market-data-provider` is what
- * makes that true for Binance and KuCoin, whose futures connector is
- * provisioned from the SPOT credential — so the account listed here is keyed
- * on `credentialAlias` where the venue declares one, and on its own market id
- * where it does not (Kraken, whose futures keys are separate from spot).
+ * makes that true for most of them, whose futures connector is provisioned
+ * from the SPOT credential — so the account listed here is keyed on
+ * `credentialAlias` where the venue declares one, and on its own market id
+ * where it does not (Hyperliquid).
  *
  * No per-tick subscriptions, by design. Mark price, liquidation price and
  * unrealised PnL all arrive inside the venue's own `fetchPositions` payload,

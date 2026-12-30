@@ -279,7 +279,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via Kraken exchange',
     longDescription:
-      'Stream live candles, order books, and ticker data from Kraken via WebSocket v2. Place and manage spot orders with full trading support. Uses HMAC-SHA512 authentication. Paper trading uses order validation mode.',
+      'Stream live candles, order books, and ticker data from Kraken via WebSocket v2. Place and manage spot orders with full trading support. One key is for coins and futures. On paper Kraken checks an order and does not carry it out.',
     bundled: true,
   },
   {

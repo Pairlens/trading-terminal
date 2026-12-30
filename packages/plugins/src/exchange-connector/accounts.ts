@@ -15,7 +15,8 @@
  *   of its own here, with its own list of markets. No order can change sides.
  *   Contracts are counted as the exchange itself counts them, because that is
  *   the list the screens know: one of bitcoin is 0.0001 at OKX, and a whole one
- *   on its demo.
+ *   on its demo. An exchange without one looks a paper order over and does
+ *   nothing with it, so what comes back is a yes with no order behind it.
  * - Prices and sizes are fitted to the market before they go: a limit price
  *   never gets worse than the one asked for, and a size never gets bigger.
  */
@@ -82,9 +83,9 @@ const HAS_A_NAME = new Set<TroubleKind>([
 type Slot = CexSlot<CexCredentials>
 type Closed = Array<NormalizedOrderUpdate>
 type Accepted = Extract<OrderAnswer, { state: 'accepted' }>
-type NotDone = Exclude<
+type NotDone = Extract<
   OrderAnswer | CancelAnswer,
-  { state: 'accepted' | 'cancelled' }
+  { state: 'refused' | 'unknown' }
 >
 
 /** What an exchange has to say about its accounts. */
@@ -465,9 +466,14 @@ export function createAccounts(options: AccountsOptions): Accounts {
           await account.setLeverage(market, order.leverage)
         }
         const answer = await account.placeOrder(asked)
-        return answer.state === 'accepted'
-          ? placed(answer, as)
-          : notDone(answer, 'place', slot)
+        switch (answer.state) {
+          case 'accepted':
+            return placed(answer, as)
+          case 'checked':
+            return { success: true, onlyLookedAt: true }
+          default:
+            return notDone(answer, 'place', slot)
+        }
       } catch (error) {
         return refuse(sentence(error, slot))
       }

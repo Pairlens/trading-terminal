@@ -43,4 +43,30 @@ describe('which connectors are handed a key', () => {
     expect(served()).toHaveLength(1)
     expect(served()[0]).not.toBe(first)
   })
+
+  test('futures that trade with the key for coins take no other', async () => {
+    const manager = new PluginManager()
+    const futures = {
+      ...kraken,
+      id: 'kraken-futures-market-connector',
+      metadata: { credentialAlias: 'kraken' },
+    } as unknown as PluginManifest
+    for (const each of [kraken, futures]) {
+      await manager.installPlugin(each, (manifest) => ({
+        manifest,
+        status: 'installed',
+        config: {},
+        execute: async () => null,
+      }))
+      await manager.activatePlugin(each.id, {})
+    }
+    const served = (market: string) =>
+      connectorsForCredential(manager.getInstalledPlugins(), market).map(
+        ({ manifest }) => manifest.id,
+      )
+
+    expect(served('kraken')).toEqual([kraken.id, futures.id])
+    // A key from before 0.16, which Kraken would no longer know.
+    expect(served('kraken-futures')).toEqual([])
+  })
 })

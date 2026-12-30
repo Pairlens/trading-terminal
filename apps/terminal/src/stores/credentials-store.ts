@@ -65,6 +65,12 @@ export const CREDENTIAL_SCHEMAS: Record<
     /** If set, the exchange expires API keys after N days of inactivity. */
     inactivityExpiry?: InactivityExpiryPolicy
     /**
+     * Keys of this kind are no longer used, and which exchange's keys do their
+     * work now. Nobody can connect one, and an account that still has one says
+     * what to do.
+     */
+    takenOverBy?: string
+    /**
      * Account-entity selector, for venues whose API keys exist on exactly one
      * regional entity (the one the account was registered with). Rendered as
      * a select in the connect wizard; the choice lands on
@@ -169,9 +175,9 @@ export const CREDENTIAL_SCHEMAS: Record<
       { key: 'apiKey', label: 'API Key', required: true },
       { key: 'apiSecret', label: 'API Secret', required: true },
     ],
-    // Paper rides AddOrder's `validate: true` dry run (no Kraken sandbox
-    // exists) — orders are checked against the real account and never reach
-    // the matching engine.
+    // Kraken has no practice site. On paper it looks an order over with the
+    // key of the real account, says whether it would take it, and places
+    // nothing.
     modes: ['paper', 'live'],
   },
   htx: {
@@ -218,14 +224,10 @@ export const CREDENTIAL_SCHEMAS: Record<
     ],
     modes: ['paper', 'live'],
   },
-  // Kraken Futures is the ONE futures venue with its own entry. Binance
-  // Futures and KuCoin Futures ride the spot key through the connector's
-  // `credentialAlias`, so adding a schema for them would ask the user to paste
-  // the same key twice. Kraken issues futures keys separately from spot ones
-  // (a different account section on a different host), so the spot key cannot
-  // sign here and an alias would silently fail authentication.
-  //
-  // Paper signs against demo-futures.kraken.com, the venue's own sandbox.
+  // Up to 0.15 this was the one futures exchange with keys of its own. Since
+  // then an ordinary Kraken key trades both, the way Binance's does. The entry
+  // stays for whoever still has one of the old ones. It is sent nowhere: Kraken
+  // locks out the good keys too when somebody goes on trying a wrong one.
   'kraken-futures': {
     label: 'Kraken Futures',
     fields: [
@@ -233,6 +235,7 @@ export const CREDENTIAL_SCHEMAS: Record<
       { key: 'apiSecret', label: 'API Secret', required: true },
     ],
     modes: ['paper', 'live'],
+    takenOverBy: 'kraken',
   },
   // The address the money is on, which signs nothing here, and the key of an
   // API wallet. Paper is their test network, with an address of its own.
@@ -283,6 +286,12 @@ export const fitsField = (field: CredentialField, typed: string): boolean =>
 /** True when a market's credentials belong to a stock broker. */
 export function isBrokerMarket(market: string): boolean {
   return CREDENTIAL_SCHEMAS[market]?.kind === 'broker'
+}
+
+/** Whether a key for this market is one that somebody can connect today. */
+export function takesKeys(market: string): boolean {
+  const schema = CREDENTIAL_SCHEMAS[market]
+  return schema !== undefined && !schema.takenOverBy
 }
 
 /** Keychain slot listing every stored credential id. */

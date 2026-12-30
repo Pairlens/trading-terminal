@@ -18,3 +18,12 @@ export function readJson(text: string): unknown {
     return JSON.parse(text)
   }
 }
+
+/**
+ * A number the way it was written, for an exchange that wants no text. A
+ * computer's number would make 1e-8 of 0.00000001.
+ */
+export const exact = (text: string): string => `#${text}`
+
+export const writeJson = (value: unknown): string =>
+  JSON.stringify(value).replace(/"#(-?\d+(?:\.\d+)?)"/g, '$1')

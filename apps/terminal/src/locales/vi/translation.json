@@ -4671,6 +4671,8 @@
     "addedLabel": "Đã thêm",
     "keySilent": "Chưa có số dư. Nếu vẫn trống, hãy kiểm tra xem khóa có quyền đọc số dư không.",
     "walletSilent": "Chưa có số dư. Ví này có thể đang trống.",
+    "takenOver": "Pairlens không còn dùng khóa {{venue}}. Giờ một khóa {{other}} giao dịch được cả coin lẫn hợp đồng tương lai. Hãy kết nối {{other}}, rồi ngắt kết nối khóa này. Các vị thế của bạn vẫn giữ nguyên.",
+    "takenOverConnected": "Pairlens không còn dùng khóa {{venue}}. Khóa {{other}} của bạn giờ giao dịch được cả coin lẫn hợp đồng tương lai, nên bạn có thể ngắt kết nối khóa này.",
     "tradeOn": "Giao dịch trên {{venue}}",
     "copyAddress": "Chép địa chỉ",
     "usedToday": "Dùng hôm nay",
@@ -8661,6 +8663,10 @@
     "exitsMissing": {
       "title": "Lệnh của bạn đã vào, nhưng thiếu lệnh cắt lỗ hoặc chốt lời",
       "detail": "{{venue}} đã nhận lệnh {{pair}} và từ chối lệnh đi kèm: {{reason}}. Nếu bạn cần, hãy tự đặt lệnh đó."
+    },
+    "onlyLookedAt": {
+      "title": "{{venue}} sẽ nhận lệnh này",
+      "detail": "Ở chế độ giả lập, {{venue}} chỉ kiểm tra lệnh. Không có gì được đặt, nên sẽ không có lệnh hay vị thế nào hiện ra."
     }
   },
   "aiSwitch": {

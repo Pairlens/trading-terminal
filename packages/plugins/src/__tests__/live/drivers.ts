@@ -343,7 +343,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'kraken',
-    createKrakenMarketConnectorPlugin,
+    (manifest) => createKrakenMarketConnectorPlugin(manifest, FRESH),
     krakenMarketConnectorManifest,
     {
       // Not the default BTC-USDT, and not a connector quirk — a liquidity one.
@@ -408,7 +408,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'kraken-futures',
-    createKrakenFuturesMarketConnectorPlugin,
+    (manifest) => createKrakenFuturesMarketConnectorPlugin(manifest, FRESH),
     krakenFuturesMarketConnectorManifest,
     { pair: 'BTC-USD-USD' },
   ),

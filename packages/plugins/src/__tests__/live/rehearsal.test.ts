@@ -6,7 +6,24 @@
  * something only if it would have noticed.
  */
 import { describe, expect, it } from 'bun:test'
-import { REHEARSAL_ACCOUNT, pairFor, rehearse } from './rehearsal'
+import {
+  createKrakenFuturesMarketConnectorPlugin,
+  createKrakenMarketConnectorPlugin,
+  krakenFuturesMarketConnectorManifest,
+  krakenMarketConnectorManifest,
+} from '../../exchange-connector/kraken'
+import {
+  KRAKEN_ACCOUNT,
+  fakeKraken,
+  krakenNo,
+  krakenSays,
+} from '../../test-utils/fake-kraken'
+import {
+  REHEARSAL_ACCOUNT,
+  haveLookedOver,
+  pairFor,
+  rehearse,
+} from './rehearsal'
 import type {
   NormalizedOrderUpdate,
   OrderParams,
@@ -250,5 +267,73 @@ describe('a rehearsal', () => {
       pair: null,
       has,
     })
+  })
+})
+
+describe('an exchange that only looks orders over', () => {
+  const PARTS = {
+    spot: {
+      market: 'kraken',
+      pair: 'BTC-USDT',
+      create: createKrakenMarketConnectorPlugin,
+      manifest: krakenMarketConnectorManifest,
+    },
+    perp: {
+      market: 'kraken-futures',
+      pair: 'BTC-USD-USD',
+      create: createKrakenFuturesMarketConnectorPlugin,
+      manifest: krakenFuturesMarketConnectorManifest,
+    },
+  }
+
+  async function lookOver(
+    kind: keyof typeof PARTS,
+    answers: Parameters<typeof fakeKraken>[0],
+  ) {
+    const { market, pair, create, manifest } = PARTS[kind]
+    const net = fakeKraken(answers)
+    const plugin = create(manifest, {
+      network: net.network,
+      storage: { read: async () => null, write: async () => {} },
+    })
+    await plugin.initialize?.({
+      ...KRAKEN_ACCOUNT,
+      credentialId: REHEARSAL_ACCOUNT,
+      mode: 'paper',
+    })
+    try {
+      const about = { plugin, market, kind, pair, country: 'ES' }
+      return { steps: await haveLookedOver(about), sent: net.sent }
+    } finally {
+      await plugin.destroy?.()
+    }
+  }
+  const yes = {
+    '/0/private/AddOrder': krakenSays({ descr: {} }),
+    add_order: { success: true, result: {} },
+  }
+
+  it.each(['spot', 'perp'] as const)(
+    'is asked about each: %s',
+    async (kind) => {
+      const { steps, sent } = await lookOver(kind, yes)
+      expect(steps.filter(({ ok }) => !ok)).toEqual([])
+      expect(steps).toHaveLength(6)
+      expect(sent).toHaveLength(5)
+      for (const { body } of sent) {
+        const said = body['params'] ?? body
+        expect(String((said as { validate: unknown }).validate)).toBe('true')
+      }
+    },
+  )
+
+  it('may find the account too empty, and nothing else', async () => {
+    const answer = (words: string) => ({
+      '/0/private/AddOrder': krakenNo(words),
+    })
+    const poor = await lookOver('spot', answer('EOrder:Insufficient funds'))
+    expect(poor.steps.every(({ ok }) => ok)).toBe(true)
+    const wrong = await lookOver('spot', answer('EGeneral:Invalid arguments'))
+    expect(wrong.steps.filter(({ ok }) => !ok)).toHaveLength(5)
   })
 })

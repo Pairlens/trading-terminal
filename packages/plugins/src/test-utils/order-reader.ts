@@ -110,6 +110,15 @@ function sizeOf(
 const M = 'market' as const
 const L = 'limit' as const
 
+const KRAKEN_TYPES = {
+  market: M,
+  limit: L,
+  'stop-loss': M,
+  'stop-loss-limit': L,
+  'take-profit': M,
+  'take-profit-limit': L,
+}
+
 /** OKX counts by `tgtCcy` on a spot market order, and coins otherwise. */
 const okx = (counts: 'coins' | 'contracts'): Reader => ({
   paper: header('x-simulated-trading'),
@@ -284,30 +293,12 @@ const READERS: Record<string, Reader> = {
     },
   },
   kraken: {
-    // `validate` counts only as a field of the order itself, which a socket
-    // frame has no room for.
-    paper: (m) => m.via === 'rest' && m.body['validate'] === 'true',
+    paper: (m) => m.body['validate'] === 'true',
     read: (o) => {
-      // The socket and the signed request spell everything differently.
-      if (o['order_type'] !== undefined) {
-        return {
-          side: sideOf(o['side']),
-          type: typeOf(o['order_type'], { market: M, limit: L }),
-          ...sizeOf(o, { order_qty: 'coins', cash_order_qty: 'money' }),
-          ...terms({ price: o['limit_price'] }),
-        }
-      }
       const waits = !['market', 'limit'].includes(o['ordertype'])
       return {
         side: sideOf(o['type']),
-        type: typeOf(o['ordertype'], {
-          market: M,
-          limit: L,
-          'stop-loss': M,
-          'stop-loss-limit': L,
-          'take-profit': M,
-          'take-profit-limit': L,
-        }),
+        type: typeOf(o['ordertype'], KRAKEN_TYPES),
         size: Number(o['volume']),
         counts: String(o['oflags']).includes('viqc') ? 'money' : 'coins',
         ...terms({
@@ -495,19 +486,17 @@ const READERS: Record<string, Reader> = {
     }),
   },
   'kraken-futures': {
-    paper: host('demo-futures.kraken.com'),
+    // It counts as a field of the order, and not one beside it.
+    paper: (m) => orderFields(m)['validate'] === true,
     read: (o) => ({
       side: sideOf(o['side']),
-      type:
-        o['orderType'] === 'mkt' || o['limitPrice'] === undefined
-          ? typeOf(o['orderType'], { mkt: M, stp: M, take_profit: M })
-          : typeOf(o['orderType'], { lmt: L, stp: L, take_profit: L }),
-      size: Number(o['size']),
+      type: typeOf(o['order_type'], KRAKEN_TYPES),
+      size: Number(o['order_qty']),
       counts: 'contracts',
       ...terms({
-        price: o['limitPrice'],
-        waitsFor: o['stopPrice'],
-        reduceOnly: o['reduceOnly'],
+        price: o['limit_price'],
+        waitsFor: o['triggers']?.price,
+        reduceOnly: o['reduce_only'],
       }),
     }),
   },
@@ -597,6 +586,8 @@ export function readArrived(
 export function readLeverage(message: WireMessage): number | undefined {
   const action = message.body['action'] as Fields | undefined
   if (action?.['type'] === 'updateLeverage') return action['leverage']
+  const params = message.body['params'] as Fields | undefined
+  if (params?.['leverage_mode']) return params['leverage_mode'].max_leverage
   if (!/leverage/i.test(message.path)) return undefined
   const { body } = message
   const said = ['leverage', 'buyLeverage', 'lever', 'maxLeverage'].filter(

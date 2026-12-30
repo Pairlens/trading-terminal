@@ -15,6 +15,9 @@
  * the account, in the balances or in the positions.
  *
  * Paper is written into it. There is no switch for a real account.
+ *
+ * Kraken has no test network. On paper it looks an order over and throws it
+ * away, and `haveLookedOver` is what can be found out that way.
  */
 import type {
   Candle,
@@ -116,6 +119,111 @@ export async function pairFor(
       held.map((row) => `${row.available} ${row.currency}`).join(', ') ||
       'nothing',
   }
+}
+
+/** It read the order and understood it, and the account is too empty for it. */
+const TOO_EMPTY = /insufficient|not enough|reduce/i
+
+/**
+ * Every kind of order once, for an exchange that only looks them over. The key
+ * is one of a real account, and nothing about that account changes: an order
+ * that got a number was placed, and that is a step that failed.
+ */
+export async function haveLookedOver(
+  options: Pick<
+    Rehearsal,
+    'plugin' | 'market' | 'kind' | 'pair' | 'country' | 'contracts' | 'say'
+  >,
+): Promise<Array<Step>> {
+  const { plugin, market, kind, pair, country, contracts, say } = options
+  const isPerp = kind === 'perp'
+  const steps: Array<Step> = []
+  const ask = <T>(capability: CapabilityId, params: object = {}): Promise<T> =>
+    plugin.execute({
+      capability,
+      params: { credentialId: REHEARSAL_ACCOUNT, ...params },
+      context: { pair, market, timeframe: '1m', mode: 'paper', country },
+    }) as Promise<T>
+
+  async function step(name: string, run: () => Promise<string>) {
+    const [ok, info] = await run().then(
+      (said) => [true, said] as const,
+      (error: unknown) => [false, words(error)] as const,
+    )
+    steps.push({ name, ok, info })
+    say?.(`${ok ? '✓' : '✗'} ${name}\n    ${info}`)
+  }
+
+  let price = 0
+  await step('The account opens', async () => {
+    const [bar] = await ask<Array<Candle>>('market-data:history', {
+      pair,
+      timeframe: '1m',
+      limit: 1,
+    })
+    price = bar?.close ?? 0
+    sure(price > 0, `no price for ${pair}`)
+    const rows = await balancesOf(options, pair)
+    if (!isPerp) return `${rows.length} currencies, and ${pair} at ${price}`
+    const held = await ask<Array<NormalizedPosition>>('trading:positions')
+    return `${held.length} positions, and ${pair} at ${price}`
+  })
+  if (price === 0) return steps
+
+  const at = (share: number) => String(price * share)
+  const size = isPerp
+    ? { size: contracts ?? '1', tgtCcy: 'contracts' as const }
+    : { size: (SPENT / price).toFixed(8), tgtCcy: 'base_ccy' as const }
+  const closes = isPerp ? { reduceOnly: true } : {}
+  const orders: Array<[name: string, order: Asked]> = [
+    ['A limit order', { ...size, side: 'buy', type: 'limit', price: at(0.8) }],
+    ['An order at the market', { ...size, side: 'buy', type: 'market' }],
+    isPerp
+      ? ['A short', { ...size, side: 'sell', type: 'market' }]
+      : [
+          'A purchase for money',
+          {
+            side: 'buy',
+            type: 'market',
+            size: String(SPENT),
+            tgtCcy: 'quote_ccy',
+          },
+        ],
+    [
+      'A stop loss',
+      {
+        ...size,
+        ...closes,
+        side: 'sell',
+        type: 'market',
+        trigger: { triggerPrice: at(0.9), triggerType: 'sl' },
+      },
+    ],
+    [
+      'A take profit at a limit',
+      {
+        ...size,
+        ...closes,
+        side: 'sell',
+        type: 'limit',
+        price: at(1.09),
+        trigger: { triggerPrice: at(1.1), triggerType: 'tp' },
+      },
+    ],
+  ]
+  for (const [name, order] of orders) {
+    await step(name, async () => {
+      const { success, orderId, error } = await ask<OrderResult>(
+        'trading:orders',
+        { action: 'place', market, pair, mode: 'paper', ...order },
+      )
+      sure(!orderId, `it was placed, as order ${orderId}: cancel it there`)
+      if (success) return 'would be taken'
+      sure(TOO_EMPTY.test(error ?? ''), `refused: ${error}`)
+      return `would be taken if the account had more in it (${error})`
+    })
+  }
+  return steps
 }
 
 export async function rehearse(options: Rehearsal): Promise<Array<Step>> {

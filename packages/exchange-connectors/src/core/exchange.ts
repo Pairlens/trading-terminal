@@ -8,14 +8,17 @@ import { ExchangeError, isExchangeError, mayPass } from '../errors'
 import { SPAN_MS } from '../format'
 import { webNetwork } from '../network'
 import { createAccount } from './account'
-import { askAll, createAsker } from './asker'
+import { askAll, createAsker, inTurn } from './asker'
 import { TopicPool } from './pool'
 import {
   Shared,
   bookSource,
   candleSource,
+  foldCandles,
+  foldedSource,
   fullBook,
   fullTicker,
+  hearPrices,
   keepAsking,
   scaleCandles,
   scaleTrades,
@@ -351,12 +354,23 @@ export function createExchange(
       of,
     )
 
+  /** What candles of this length are made of. */
+  const sourceOf = (timeframe: Timeframe): Timeframe => {
+    const source = file.folds?.[timeframe] ?? timeframe
+    if (file.timeframes[source]) return source
+    throw trouble('unlisted', `${file.name} has no ${timeframe} candles`)
+  }
+
   const candles: Exchange['candles'] = async (which, timeframe, range = {}) => {
-    if (!file.timeframes[timeframe]) {
-      throw trouble('unlisted', `${file.name} has no ${timeframe} candles`)
-    }
+    const source = sourceOf(timeframe)
     const { limit = DEFAULT_CANDLES, before = null } = range
-    return candlePages(await findToRead(which), timeframe, limit, before, 2)
+    const of = await findToRead(which)
+    if (source === timeframe) return candlePages(of, source, limit, before, 2)
+    // One more, as the first one may begin before the parts we get.
+    const each = SPAN_MS[timeframe] / SPAN_MS[source]
+    const wanted = (limit + 1) * each
+    const parts = await candlePages(of, source, wanted, before, 2)
+    return foldCandles(parts, timeframe).slice(-limit)
   }
 
   const cannot = (what: string) =>
@@ -369,14 +383,18 @@ export function createExchange(
     (
       among: Map<string, TopicPool>,
       from: Where = where,
-      own: { sign?: Signer; signIn?: (rule: SocketRule) => string } = {},
+      own: {
+        ask?: Asker
+        sign?: Signer
+        signIn?: (rule: SocketRule) => string
+      } = {},
     ) =>
-    (topic: Topic): TopicPool => {
-      const name = topic.socket ?? Object.keys(file.sockets)[0]
+    ({ socket }: Pick<Topic, 'socket'>): TopicPool => {
+      const name = socket ?? Object.keys(file.sockets)[0]
       const there = among.get(name)
       if (there) return there
       const rule = file.sockets[name]
-      const { sign, signIn } = own
+      const { ask: asks = ask, sign, signIn } = own
       const made = new TopicPool({
         exchange: file.id,
         rule,
@@ -385,7 +403,7 @@ export function createExchange(
           const address = rule.url(from)
           return typeof address === 'string'
             ? { url: address }
-            : ask(address, address.signed ? sign : undefined)
+            : asks(address, address.signed ? sign : undefined)
         },
         ...(signIn && rule.signIn ? { signIn: () => signIn(rule) } : {}),
         onLatency: options.onLatency,
@@ -402,6 +420,24 @@ export function createExchange(
     pool: poolIn(pools),
     refused: (said: string) =>
       trouble('refused', `${file.name} will not send this`, { said }),
+  }
+
+  /** Connections for prices that somebody asks for once. */
+  const listening = { ...deps, pool: poolIn(new Map()) }
+  let heard: Promise<unknown> = Promise.resolve()
+  /** One after the other: who is there already does not hear the first word. */
+  const hear = (list: Array<Market>): Promise<Map<string, Ticker>> => {
+    const mine = heard.then(() => {
+      if (closed) throw trouble('closed', `${file.name} was closed`)
+      return hearPrices(listening, list)
+    })
+    heard = mine.catch(() => {})
+    return mine.catch((error: unknown) => {
+      if (isExchangeError(error)) throw error
+      throw trouble('network', `${file.name} could not be reached`, {
+        cause: error,
+      })
+    })
   }
 
   const watch = <T>(
@@ -484,21 +520,39 @@ export function createExchange(
         throw cannotSign()
       }
     }
+    /** What the exchange said of a key it does not want to see again so soon. */
+    let wrongKey: { error: ExchangeError; until: number } | null = null
+    const askWithKey: Asker = async (question, by) => {
+      if (by && wrongKey && Date.now() < wrongKey.until) throw wrongKey.error
+      try {
+        return await ask(question, by)
+      } catch (error) {
+        if (isExchangeError(error) && error.kind === 'key') {
+          const { retryAfterMs } = error
+          if (retryAfterMs) {
+            wrongKey = { error, until: Date.now() + retryAfterMs }
+          }
+        }
+        throw error
+      }
+    }
     const own = new Map<string, TopicPool>()
+    const asks = rules.inTurn ? inTurn(askWithKey) : askWithKey
     const account = createAccount({
       name: file.name,
       file: rules,
       key,
       mode: where.paper ? 'paper' : 'live',
       kinds,
-      ask,
+      ask: asks,
+      refusal: (answer) => file.refusal?.(200, answer) ?? null,
       sign,
       trouble,
       markets,
       find,
       book: async (of) =>
         fullBook(await ask({ ...file.book(of), urgent: true }), of, 1),
-      pool: poolIn(own, home, { sign, signIn }),
+      pool: poolIn(own, home, { ask: asks, sign, signIn }),
       onTrouble: options.onTrouble,
       onClose: () => {
         accounts.delete(account)
@@ -516,13 +570,18 @@ export function createExchange(
     id: file.id,
     name: file.name,
     timeframes: (Object.keys(SPAN_MS) as Array<Timeframe>).filter(
-      (each) => file.timeframes[each] !== undefined,
+      (each) => file.timeframes[file.folds?.[each] ?? each] !== undefined,
     ),
     markets,
     market,
     candles,
     ticker: async (which) => {
       const of = await findToRead(which)
+      if (file.hearsTickers) {
+        const heard = (await hear([of])).get(of.id)
+        if (heard) return heard
+        throw trouble('unlisted', `${file.name} has no price for ${of.id}`)
+      }
       if (!file.ticker) {
         const inAll = (await tickers()).get(of.id)
         if (inAll) return inAll
@@ -577,18 +636,19 @@ export function createExchange(
         .sort((a, b) => a.ts - b.ts)
     },
     watchCandles: (which, timeframe, hear, onState) => {
-      if (!file.timeframes[timeframe]) {
-        throw trouble('unlisted', `${file.name} has no ${timeframe} candles`)
-      }
+      const source = sourceOf(timeframe)
       return watch(
         which,
         `candles ${timeframe}`,
-        (of) =>
+        (of) => {
           // No page more than needed: a chart of a young coin is not worth
           // another request each time somebody looks at it.
-          candleSource(deps, of, timeframe, (limit) =>
-            candlePages(of, timeframe, limit, null, 0),
-          ),
+          const past = (limit: number) =>
+            candlePages(of, source, limit, null, 0)
+          return source === timeframe
+            ? candleSource(deps, of, timeframe, past)
+            : foldedSource(deps, of, { timeframe, source }, past)
+        },
         hear,
         onState,
       )
@@ -629,6 +689,9 @@ export function createExchange(
   }
 
   async function tickers(): Promise<Map<string, Ticker>> {
+    if (file.hearsTickers) {
+      return hear((await markets()).filter(({ open }) => open))
+    }
     if (!file.tickers) throw cannot('prices at once')
     const [said, all] = await Promise.all([
       askAll(ask, file.tickers(kinds), unreadable),

@@ -84,10 +84,6 @@ import {
   createBitgetMarketConnectorPlugin,
 } from '@pairlens/plugins/ccxt-connector/bitget'
 import {
-  createKrakenMarketConnectorPlugin,
-  krakenMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-connector/kraken'
-import {
   createHtxMarketConnectorPlugin,
   htxMarketConnectorManifest,
 } from '@pairlens/plugins/ccxt-connector/htx'
@@ -126,10 +122,6 @@ import {
   createKucoinFuturesMarketConnectorPlugin,
   kucoinFuturesMarketConnectorManifest,
 } from '@pairlens/plugins/ccxt-futures-connector/kucoin-futures'
-import {
-  createKrakenFuturesMarketConnectorPlugin,
-  krakenFuturesMarketConnectorManifest,
-} from '@pairlens/plugins/ccxt-futures-connector/kraken-futures'
 // On our own exchange library, which takes over from ccxt one at a time.
 import {
   binanceFuturesMarketConnectorManifest,
@@ -143,6 +135,12 @@ import {
   createBybitFuturesMarketConnectorPlugin,
   createBybitMarketConnectorPlugin,
 } from '@pairlens/plugins/exchange-connector/bybit'
+import {
+  createKrakenFuturesMarketConnectorPlugin,
+  createKrakenMarketConnectorPlugin,
+  krakenFuturesMarketConnectorManifest,
+  krakenMarketConnectorManifest,
+} from '@pairlens/plugins/exchange-connector/kraken'
 import {
   createHyperliquidMarketConnectorPlugin,
   hyperliquidMarketConnectorManifest,

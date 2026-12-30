@@ -31,9 +31,17 @@ import {
   createBybitFuturesMarketConnectorPlugin as createBybitFuturesOnCcxt,
 } from '../../ccxt-futures-connector/venues/bybit-futures'
 import {
+  createKrakenFuturesMarketConnectorPlugin as createKrakenFuturesOnCcxt,
+  krakenFuturesMarketConnectorManifest as krakenFuturesOnCcxt,
+} from '../../ccxt-futures-connector/venues/kraken-futures'
+import {
   createOkxFuturesMarketConnectorPlugin as createOkxFuturesOnCcxt,
   okxFuturesMarketConnectorManifest as okxFuturesOnCcxt,
 } from '../../ccxt-futures-connector/venues/okx-futures'
+import {
+  createKrakenMarketConnectorPlugin as createKrakenOnCcxt,
+  krakenMarketConnectorManifest as krakenOnCcxt,
+} from '../../ccxt-connector/venues/kraken'
 import {
   createOkxMarketConnectorPlugin as createOkxOnCcxt,
   okxMarketConnectorManifest as okxOnCcxt,
@@ -50,6 +58,12 @@ import {
   createBybitFuturesMarketConnectorPlugin,
   createBybitMarketConnectorPlugin,
 } from '../../exchange-connector/bybit'
+import {
+  createKrakenFuturesMarketConnectorPlugin,
+  createKrakenMarketConnectorPlugin,
+  krakenFuturesMarketConnectorManifest,
+  krakenMarketConnectorManifest,
+} from '../../exchange-connector/kraken'
 import {
   createOkxFuturesMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
@@ -75,12 +89,21 @@ const LISTEN_MS = 25_000
 /** Fewer than this prove nothing. */
 const ENOUGH_BOOKS = 20
 const LEVELS = 20
+/** How many of our books an older connection has to have had. It is 96%. */
+const MOST = 0.85
 
 type Moved = {
   name: string
   pair: string
   ours: () => PluginInstance
   ccxt: () => PluginInstance
+  /**
+   * ccxt hears the same market on an older connection, which has other numbers
+   * for the trades and brings the changes of a book in other parcels. So a book
+   * of ours only has to be one that ccxt had as well, at whichever moment, and
+   * not every one: with two changes in one parcel nobody has the book between.
+   */
+  olderFeed?: true
 }
 
 // ccxt to where Binance answers everybody, as `TO_BINANCE` does for ours.
@@ -163,6 +186,25 @@ const MOVED: Array<Moved> = [
       ),
     ccxt: () => createBybitFuturesOnCcxt(bybitFuturesOnCcxt),
   },
+  {
+    name: 'kraken',
+    pair: 'BTC-USD',
+    ours: () =>
+      createKrakenMarketConnectorPlugin(krakenMarketConnectorManifest, FRESH),
+    ccxt: () => createKrakenOnCcxt(krakenOnCcxt),
+  },
+  {
+    // Until 1 March 2027: that day Kraken ends the connection ccxt is on.
+    name: 'kraken-futures',
+    pair: 'BTC-USD-USD',
+    ours: () =>
+      createKrakenFuturesMarketConnectorPlugin(
+        krakenFuturesMarketConnectorManifest,
+        FRESH,
+      ),
+    ccxt: () => createKrakenFuturesOnCcxt(krakenFuturesOnCcxt),
+    olderFeed: true,
+  },
 ]
 
 /** What a computer adds behind the ninth digit is not a difference. */
@@ -180,7 +222,7 @@ const bookText = ({ bids, asks }: OrderbookUpdate) =>
   )
 
 describe.skipIf(!LIVE)('the same as through ccxt', () => {
-  for (const { name, pair, ours, ccxt } of MOVED) {
+  for (const { name, pair, ours, ccxt, olderFeed } of MOVED) {
     if (!ASKED.has(name)) continue
 
     it(`${name}: candles, trades and order books are the same through both`, async () => {
@@ -224,20 +266,19 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
         }
 
         const heard = plugins.map((plugin) => {
-          const books = new Map<number, string>()
+          const books = new Map<number | string, string>()
           const trades = new Map<string, string>()
           const stops = [
             plugin.subscribe!(about('market-data:orderbook', '1m'), (said) => {
               const book = said as OrderbookUpdate
-              books.set(book.ts, bookText(book))
+              const text = bookText(book)
+              books.set(olderFeed ? text : book.ts, text)
             }),
             plugin.subscribe!(about('market-data:trades', '1m'), (said) => {
               for (const trade of (said as TradesUpdate).trades) {
                 const { id, ts, side, price, size } = trade
-                trades.set(
-                  String(id),
-                  [ts, side, digits(price), digits(size)].join(' '),
-                )
+                const text = [ts, side, digits(price), digits(size)].join(' ')
+                trades.set(olderFeed ? text : String(id), text)
               }
             }),
           ]
@@ -268,6 +309,12 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
           books.shared,
           `${name}: books both had at the same millisecond`,
         ).toBeGreaterThan(ENOUGH_BOOKS)
+        if (olderFeed) {
+          expect(
+            books.shared / mine.books.size,
+            `${name}: how many of our books ccxt had`,
+          ).toBeGreaterThan(MOST)
+        }
         expect(books.other, `${name}: books that differ`).toEqual([])
         expect(trades.other, `${name}: trades that differ`).toEqual([])
       } finally {

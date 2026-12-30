@@ -36,7 +36,7 @@ import {
 const CREDENTIALS = [
   { id: 'c1', market: 'binance' },
   { id: 'c2', market: 'kucoin' },
-  { id: 'c3', market: 'kraken-futures' },
+  { id: 'c3', market: 'hyperliquid' },
 ]
 
 function asPlugin(id: string, market: string, alias?: string): PluginInstance {
@@ -59,8 +59,8 @@ beforeEach(() => {
         'binance',
       ),
       asPlugin('kucoin-futures-market-connector', 'kucoin-futures', 'kucoin'),
-      // Kraken Futures issues its own keys, so it declares no alias.
-      asPlugin('kraken-futures-market-connector', 'kraken-futures'),
+      // Hyperliquid has keys of its own, so it declares no alias.
+      asPlugin('hyperliquid-market-connector', 'hyperliquid'),
     ]),
   )
 })
@@ -73,9 +73,9 @@ describe('credential aliases', () => {
   })
 
   test('a venue with its own keys is the identity function', () => {
-    expect(credentialMarketFor('kraken-futures')).toBe('kraken-futures')
+    expect(credentialMarketFor('hyperliquid')).toBe('hyperliquid')
     expect(credentialMarketFor('okx')).toBe('okx')
-    expect(isAliasedVenue('kraken-futures')).toBe(false)
+    expect(isAliasedVenue('hyperliquid')).toBe(false)
   })
 
   test('the lookup finds the spot key for a futures venue', () => {
