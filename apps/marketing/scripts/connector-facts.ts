@@ -289,10 +289,13 @@ export async function makeOrders(): Promise<ConnectorFacts['orders']> {
 }
 
 /** One file with the library and these exchanges, the way a server sends it. */
-async function weigh(ids: ReadonlyArray<string>): Promise<number> {
+async function weigh(
+  ids: ReadonlyArray<string>,
+  ending: '' | 'Prices',
+): Promise<number> {
   const code = [
     `export { createExchange } from '${PACKAGE}'`,
-    ...ids.map((id) => `export { ${id} } from '${PACKAGE}/${id}'`),
+    ...ids.map((id) => `export { ${id}${ending} } from '${PACKAGE}/${id}'`),
   ].join('\n')
   // It is on no disk, and the package is found from where it would be.
   const entry = join(import.meta.dir, 'entry.ts')
@@ -306,12 +309,17 @@ async function weigh(ids: ReadonlyArray<string>): Promise<number> {
 }
 
 export async function makeSizes(): Promise<ConnectorFacts['sizes']> {
-  const [core, ...upTo] = await Promise.all(
-    [...EXCHANGES, null].map((_, count) =>
-      weigh(EXCHANGES.slice(0, count).map(({ id }) => id)),
-    ),
-  )
-  return { core, upTo }
+  const upTo = (ending: '' | 'Prices') =>
+    Promise.all(
+      EXCHANGES.map((_, index) =>
+        weigh(
+          EXCHANGES.slice(0, index + 1).map(({ id }) => id),
+          ending,
+        ),
+      ),
+    )
+  const [prices, orders] = await Promise.all([upTo('Prices'), upTo('')])
+  return { prices, orders }
 }
 
 export async function makeFacts(): Promise<ConnectorFacts> {

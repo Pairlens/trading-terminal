@@ -73,11 +73,12 @@ describe('a code of your own', () => {
 })
 
 test('it weighs what the page says', async () => {
-  const { core, upTo } = await makeSizes()
+  const sizes = await makeSizes()
   // Another version of Bun may pack a little better or worse.
   const isAbout = (now: number, then: number) =>
     expect(Math.abs(now / then - 1)).toBeLessThan(0.03)
-  isAbout(core, facts.sizes.core)
-  expect(upTo).toHaveLength(EXCHANGES.length)
-  upTo.forEach((size, at) => isAbout(size, facts.sizes.upTo[at]))
+  for (const what of ['prices', 'orders'] as const) {
+    expect(sizes[what]).toHaveLength(EXCHANGES.length)
+    sizes[what].forEach((size, at) => isAbout(size, facts.sizes[what][at]))
+  }
 }, 30_000)

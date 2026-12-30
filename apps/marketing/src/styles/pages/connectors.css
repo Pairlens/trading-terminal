@@ -638,7 +638,7 @@
     background: var(--field-well);
   }
   .conn-weight-says {
-    margin: 0 0 auto;
+    margin: 26px 0 auto;
     font: 700 clamp(26px, 2.6vw, 38px) / 1 var(--font-display);
     letter-spacing: -0.055em;
   }

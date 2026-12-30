@@ -50,10 +50,11 @@ export interface ConnectorFacts {
   version: string
   /** Bytes a browser downloads, minified and with brotli. */
   sizes: {
-    /** Without any exchange. */
-    core: number
-    /** With the first of `EXCHANGES`, the first two, and so on. */
-    upTo: Array<number>
+    /** With the first of `EXCHANGES`, the first two, and so on, for an app that
+     * shows prices and places no orders (`okxPrices`). */
+    prices: Array<number>
+    /** The same with everything (`okx`). */
+    orders: Array<number>
   }
   orders: Record<string, Leaves>
 }

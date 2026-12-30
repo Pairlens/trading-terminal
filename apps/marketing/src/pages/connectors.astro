@@ -96,11 +96,12 @@ const library = {
 
     <Ground on="orange" band aria-labelledby="weight">
       <Answer id="weight" question="How much does it add to my app?">
-        {inKb(facts.sizes.upTo[0])}&nbsp;<Kb /> for one exchange.
+        {inKb(facts.sizes.prices[0])}&nbsp;<Kb /> for live prices.
       </Answer>
       <p class={`${type.lead} conn-lead`}>
-        You load the exchanges you import and no others. They share one core, so
-        the second costs less than the first. Pull the row and see.
+        With orders it is {inKb(facts.sizes.orders[0])} KB. You load the
+        exchanges you import and no others. They share one core, so the second
+        costs less than the first. Pull the row and see.
       </p>
       <div class="conn-cost">
         <Weight client:visible={{ rootMargin: '300px' }} />

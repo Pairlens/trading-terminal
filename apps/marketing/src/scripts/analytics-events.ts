@@ -216,9 +216,9 @@ export interface MarketingAnalyticsEvents {
   /** Another exchange, or the switch for a broker code, under the order that is
    * spelled out. */
   connector_order_viewed: { exchange: string; broker: boolean }
-  /** The slider under "How much does it add to my app?" was let go. `count` is
-   * how many exchanges it stood at. */
-  connector_weighed: { count: number }
+  /** The slider under "How much does it add to my app?" was let go, or what the
+   * app does was changed. `count` is how many exchanges it stood at. */
+  connector_weighed: { count: number; what: 'prices' | 'orders' }
 
   // ── Docs ──────────────────────────────────────────────────────────
   docs_search_opened: { trigger: 'hotkey' | 'field' }
