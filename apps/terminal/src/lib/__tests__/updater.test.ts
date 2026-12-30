@@ -65,7 +65,17 @@ const shown = () =>
     .getState()
     .messages.find((m) => m.id === UPDATE_MESSAGE && !m.leaving)
 
-const settled = () => Bun.sleep(5)
+async function until(done: () => boolean) {
+  while (!done()) await Bun.sleep(1)
+}
+
+/** It restarts, or says how it went. However long this machine takes. */
+const over = () =>
+  until(() =>
+    ['idle', 'not-ready', 'failed'].includes(
+      useUpdateStore.getState().run.step,
+    ),
+  )
 
 /** The app finds `version` and says so. */
 async function offered(version: string) {
@@ -74,9 +84,24 @@ async function offered(version: string) {
   expect(shown()).toMatchObject({ detail: `Pairlens ${version}` })
 }
 
+const pressButton = () => answer(UPDATE_MESSAGE, shown()!.actions[0])
+
 async function press() {
-  answer(UPDATE_MESSAGE, shown()!.actions[0])
-  await settled()
+  pressButton()
+  await over()
+}
+
+/** Presses it and holds back the answer of the feed. */
+async function pressAndLook() {
+  let answered = () => {}
+  shell.slow = new Promise((resolve) => (answered = resolve))
+  const looks = shell.timeouts.length
+  pressButton()
+  await until(() => shell.timeouts.length > looks)
+  return async () => {
+    answered()
+    await over()
+  }
 }
 
 beforeEach(() => {
@@ -147,9 +172,7 @@ describe('pressing "Restart & update"', () => {
 
   test('is busy while it looks, and nothing offers the update a second time', async () => {
     await offered('0.16.0')
-    let answered = () => {}
-    shell.slow = new Promise((resolve) => (answered = resolve))
-    await press()
+    const feedAnswers = await pressAndLook()
     expect(shown()).toMatchObject({ title: 'Update available', actions: [] })
 
     // The check that runs every few hours, right in that moment.
@@ -159,20 +182,16 @@ describe('pressing "Restart & update"', () => {
     expect(shell.timeouts).toHaveLength(looks)
     expect(shown()?.actions).toEqual([])
 
-    answered()
-    await settled()
+    await feedAnswers()
     expect(shell.installed).toEqual(['0.16.0'])
   })
 
   test('closing it while it looks is not "not today"', async () => {
     await offered('0.16.0')
-    let answered = () => {}
-    shell.slow = new Promise((resolve) => (answered = resolve))
-    await press()
+    const feedAnswers = await pressAndLook()
     hush(UPDATE_MESSAGE, 'closed')
     shell.downloads = false
-    answered()
-    await settled()
+    await feedAnswers()
 
     useMessagesStore.setState({ messages: [] })
     shell.slow = null
