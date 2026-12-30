@@ -3,9 +3,8 @@
 /**
  * HTX, once called Huobi, for coins.
  *
- * What HTX says and means is in
- * `packages/exchange-connectors/src/exchanges/htx.ts` and the files next to it.
- * Here is what Pairlens wants to know about it.
+ * What HTX says and means is in `src/exchanges/htx.ts` of our exchange library
+ * and the files next to it. Here is what Pairlens wants to know about it.
  *
  * A web page reads its prices and gets into a real account, all but the orders
  * that wait for a price. Those and paper are for the app. Paper is its Demo

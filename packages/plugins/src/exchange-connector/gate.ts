@@ -3,9 +3,9 @@
 /**
  * Gate, for coins.
  *
- * What Gate says and means is in
- * `packages/exchange-connectors/src/exchanges/gate.ts` and the files next to it.
- * Here is what Pairlens wants to know about it.
+ * What Gate says and means is in `src/exchanges/gate.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * It lets a web page read its prices, and none into an account. It has a test
  * network with prices and keys of its own, and that is what paper is.

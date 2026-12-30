@@ -3,7 +3,7 @@
 /**
  * Polymarket through its connector: what there is to bet on, the wallets that
  * bet, and everything around an order. What an order looks like is in
- * `packages/exchange-connectors/src/__tests__/polymarket-orders.test.ts`.
+ * `src/__tests__/polymarket-orders.test.ts` of our exchange library.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { isGeoRestrictedError } from '@pairlens/market-engine/errors'

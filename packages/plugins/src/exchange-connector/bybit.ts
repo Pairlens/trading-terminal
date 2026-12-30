@@ -3,9 +3,9 @@
 /**
  * ByBit, spot and perpetual futures: two connectors on one key.
  *
- * What ByBit says and means is in
- * `packages/exchange-connectors/src/exchanges/bybit.ts` and the files next to
- * it. Here is what Pairlens wants to know about it.
+ * What ByBit says and means is in `src/exchanges/bybit.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * It takes nobody from the US, not even for prices. Somebody in the European
  * Economic Area is a customer of ByBit EU, a company of its own that has coins

@@ -4,9 +4,9 @@
  * The Crypto.com Exchange, for coins. Not the app with the card, which has
  * accounts of its own.
  *
- * What Crypto.com says and means is in
- * `packages/exchange-connectors/src/exchanges/cryptocom.ts` and the files next
- * to it. Here is what Pairlens wants to know about it.
+ * What Crypto.com says and means is in `src/exchanges/cryptocom.ts` of our
+ * exchange library and the files next to it. Here is what Pairlens wants to
+ * know about it.
  *
  * It works in a web page too. Paper is its UAT sandbox, which it opens for
  * companies it invites and for nobody else.

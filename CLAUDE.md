@@ -289,11 +289,13 @@ rehearsal: red only when a part did not finish.
 
 ### Our own exchange library
 
-`packages/exchange-connectors` (`@pairlens/fast-exchange-connectors`, MIT, a repository of its own later) replaced ccxt for every exchange, Kalshi and Polymarket, one at a time: Juani decided so on 29 December 2026, after ccxt turned out to put its own broker code on our orders. How to add an exchange is in its `docs/adding-an-exchange.md`.
+`@pairlens/fast-exchange-connectors` (MIT, a repository of its own: https://github.com/Pairlens/fast-exchange-connectors) replaced ccxt for every exchange, Kalshi and Polymarket, one at a time: Juani decided so on 29 December 2026, after ccxt turned out to put its own broker code on our orders. How to add an exchange is in its `docs/adding-an-exchange.md`, how a version goes out in its `docs/RELEASING.md`. `packages/plugins` and `packages/market-engine` take it from npm, both at exactly the same version, or there are two of it.
+
+What an exchange says and how an order is signed is changed there, with a test on recorded frames, and never patched here. To try a change here before it is published: `npm pack` in that repository, put `file:/path/to/the.tgz` in both `package.json` files, `bun install`, and take it out again before you commit.
 
 - **One core, written once** (`src/core/`): connections, books, candles, budgets, what happens after a cut. An exchange is one file in `src/exchanges/` that says how its messages are spelled (`src/format.ts` is all it can say). Accounts and orders are in a second file next to it. Neither opens a connection, starts a timer or remembers anything. When one needs something the format cannot say, the format grows for all of them.
-- **It imports nothing of Pairlens** (`eslint.config.js` holds that). The network is handed in, and keys, countries, risk limits and plugins stay on our side. `market-engine` re-exports the four parts that came from there (`ws-session`, `request-limiter`, `wake-monitor`, `candle-buffer`), so change them in the library.
-- **TypeScript 7 in there, 6 everywhere else.** The code has to pass both, because `market-engine` and the linter read it with 6.
+- **It knows nothing of Pairlens.** The network is handed in, and keys, countries, risk limits and plugins stay on our side. `market-engine` re-exports the four parts that came from there (`ws-session`, `request-limiter`, `wake-monitor`, `candle-buffer`), so change them in the library.
+- **TypeScript 7 in there, 6 everywhere else.** Its types have to hold in both, and its own `smoke` test reads them with 5, 6 and 7.
 - **Written from the exchange's own documentation**, never from ccxt's code, and tested on frames recorded from the exchange.
 - **An order leaves as it was asked for or not at all.** The library rounds nothing and fills nothing in; `accounts.ts` asks `objection` before it changes the leverage, so an order that could not leave changes nothing. An answer is `accepted`, `refused` or `unknown`, and `unknown` only after the exchange was asked for the order by our id.
 - **`packages/plugins/src/exchange-connector/`** makes a connector of it: `connector.ts` for market data and the manifest's half, `accounts.ts` for keys, orders and what a key trades for. An exchange there is one small object (`hyperliquid.ts`), or two on one key (`okx.ts`, `binance.ts`, `bybit.ts`, `kraken.ts` and `kucoin.ts`, spot and futures; `coinbase.ts`, `gate.ts`, `mexc.ts`, `bitget.ts`, `htx.ts`, `cryptocom.ts`, `bitfinex.ts`, `upbit.ts` and `bitvavo.ts` have coins only; `kalshi.ts` has questions, and `predictions.ts` next to it turns them into events). `orders-on-the-wire.test.ts` has what each of them sends for every kind of order. A key that is wrong or has run out is an `AccountKeyError`, whose sentence reaches the screen.
@@ -363,7 +365,6 @@ packages/
   design-system/      The look: tokens, components and written rules, sized for the site or the terminal
   shared/             Shared types — the client/server API contract (mirrored into the App Server repo)
   strategy-engine/    Deterministic signal engine (EMA, ATR, breakout, pullback, mean reversion, regime)
-  exchange-connectors/ Our own exchange library, MIT: every exchange runs on it
   market-engine/      MarketAdapter interface, CandleBuffer, StreamThrottle, HMAC signer, WS adapter
   plugin-system/      Plugin manager, capability resolver, types
   plugin-sdk/         SDK for third-party plugin authors (bundled to apps/terminal/public/_sdk/)

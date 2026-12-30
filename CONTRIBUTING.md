@@ -9,7 +9,7 @@ Pairlens is source-available under the [Functional Source License](LICENSE.md) (
 - You can use, modify, and self-host Pairlens freely for yourself or inside your company. The license only forbids selling a competing commercial product or service built from it.
 - Each release automatically converts to [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) two years after it's published. The FSL restriction is temporary by design; the code's long-term home is a classic open-source license.
 - The charting engine, [Fast Financial Charts](https://github.com/Pairlens/fast-financial-charts), lives in its own repo and is plain MIT. Nothing in this section applies there.
-- The exchange library in [`packages/exchange-connectors`](packages/exchange-connectors) is plain MIT as well, and its files carry an MIT header instead of the one below.
+- So does the exchange library, [Fast Exchange Connectors](https://github.com/Pairlens/fast-exchange-connectors). What an exchange says and how an order is signed is changed there.
 
 The reasoning behind this model is written up on [pairlens.finance/licensing](https://pairlens.finance/licensing).
 

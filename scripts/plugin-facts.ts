@@ -13,8 +13,8 @@
 // the code, so a changed connector reminds whoever changed it.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { upbitHost } from '../packages/exchange-connectors/src/exchanges/upbit-hosts'
 import * as connectors from '../packages/plugins/src/index'
+import { upbitHost } from '../packages/plugins/src/exchange-connector/upbit'
 import { venueAccess } from '../packages/plugins/src/venue-access'
 import { COUNTRIES } from '../apps/terminal/src/lib/countries'
 import {

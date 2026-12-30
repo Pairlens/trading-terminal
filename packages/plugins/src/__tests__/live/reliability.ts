@@ -32,9 +32,11 @@ export type ReliabilityResult = {
 }
 
 const SETTLE_TIMEOUT = 15_000
-// Quick switch-back — inside the connectors' disconnect grace period, where the
-// rebuild/reconnect race is most likely.
-const SWITCH_AWAY_MS = 800
+// Quick switch-back, inside the connectors' disconnect grace period, where the
+// rebuild/reconnect race is most likely. The first is in the same moment, as
+// when one page gives way to another that shows the same pair: until 0.1.1 of
+// our library that left the order book empty for good.
+const SWITCH_AWAY_MS = [0, 800]
 
 function delay(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms))
@@ -120,7 +122,8 @@ export async function runReliabilityCheck(
       perCycle.push(got)
       // Switch away.
       unsubscribe()
-      await delay(SWITCH_AWAY_MS)
+      const away = SWITCH_AWAY_MS[i % SWITCH_AWAY_MS.length]
+      if (away > 0) await delay(away)
     }
   } finally {
     await client.destroy()

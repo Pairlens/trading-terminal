@@ -110,18 +110,19 @@ A perpetual symbol carries a settle currency that a spot symbol does not have, a
 a perpetual order is sized in contracts rather than in the base asset. So the futures
 connectors have a manifest and a market table of their own.
 
-All six of them are on our own exchange library, with the fourteen spot connectors:
-[`packages/exchange-connectors`](https://github.com/Pairlens/trading-terminal/tree/main/packages/exchange-connectors),
-MIT licensed. One file there describes what the exchange says and how its orders are
-signed, and a shared core does the rest: connections, order books, budgets and what
-happens after a cut. The two prediction connectors move to it next.
+All six of them are on our own exchange library, with the fourteen spot connectors and
+the two prediction markets:
+[Fast Exchange Connectors](https://github.com/Pairlens/fast-exchange-connectors),
+MIT licensed and on npm, so you can build on it without Pairlens. One file there
+describes what the exchange says and how its orders are signed, and a shared core does
+the rest: connections, order books, budgets and what happens after a cut. It adds
+nothing to an order, no broker code and no referral.
 
-The two prediction connectors ride a separate runtime with the same shape.
-Event contracts have no base and quote asset, no spot symbol, and a price that
-is a probability rather than an amount of money, so they get their own bridge
-instead of bending the spot one.
+A prediction market has no list of pairs. Event contracts have no base and quote asset,
+no spot symbol, and a price that is a probability rather than an amount of money, so
+their questions are looked up when somebody opens them.
 
-OpenSea rides neither. An NFT read is a REST snapshot on a timer rather than a
+OpenSea does not use it. An NFT read is a REST snapshot on a timer rather than a
 stream, sizes are item counts, and an order is an on-chain Seaport transaction
 signed by the user's own wallet key rather than an HMAC over a request body. It
 is closer in shape to the DEX connectors than to any CEX.

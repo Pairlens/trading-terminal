@@ -3,9 +3,9 @@
 /**
  * Bitvavo, for coins.
  *
- * What Bitvavo says and means is in
- * `packages/exchange-connectors/src/exchanges/bitvavo.ts` and the files next to
- * it. Here is what Pairlens wants to know about it.
+ * What Bitvavo says and means is in `src/exchanges/bitvavo.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * It works in a web page, accounts included. It has nowhere to practise, and
  * looks no order over either, so there is no paper account.

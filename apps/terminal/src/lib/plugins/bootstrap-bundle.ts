@@ -56,7 +56,7 @@ import {
   createPairlensEquitiesPlugin,
   pairlensEquitiesManifest,
 } from '@pairlens/plugins/pairlens-equities'
-// Every exchange below is on our own library (packages/exchange-connectors),
+// Every exchange below is on our own library (@pairlens/fast-exchange-connectors),
 // one file each, and its futures are in the same file.
 import {
   bitvavoMarketConnectorManifest,

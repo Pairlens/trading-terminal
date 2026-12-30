@@ -4,8 +4,8 @@
  * Hyperliquid: perpetual futures on a chain of their own, settled in USDC.
  *
  * The first exchange on our own library, so what it says and means is in
- * `packages/exchange-connectors/src/exchanges/hyperliquid.ts`. Here is what
- * Pairlens wants to know about it.
+ * `src/exchanges/hyperliquid.ts` of our exchange library. Here is what Pairlens
+ * wants to know about it.
  *
  * Its host lets any web page read it, so it works in a browser and on a phone.
  */

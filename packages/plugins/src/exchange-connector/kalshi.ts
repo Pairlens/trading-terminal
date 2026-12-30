@@ -3,9 +3,9 @@
 /**
  * Kalshi, where people trade on what will happen.
  *
- * What Kalshi says and means is in
- * `packages/exchange-connectors/src/exchanges/kalshi.ts` and the files next to
- * it. Here is what Pairlens wants to know about it.
+ * What Kalshi says and means is in `src/exchanges/kalshi.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * It lets no web page read it, so it is for the desktop app. Paper is its demo
  * site, which has accounts and keys of its own.

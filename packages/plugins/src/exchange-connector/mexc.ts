@@ -3,9 +3,9 @@
 /**
  * MEXC, for coins.
  *
- * What MEXC says and means is in
- * `packages/exchange-connectors/src/exchanges/mexc.ts` and the files next to it.
- * Here is what Pairlens wants to know about it.
+ * What MEXC says and means is in `src/exchanges/mexc.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * It answers no web page, not even with a price, so all of it is for the
  * desktop app. It has nowhere to practise either: on paper it is handed the

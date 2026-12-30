@@ -3,9 +3,9 @@
 /**
  * Binance, spot and perpetual futures: two connectors on one key.
  *
- * What Binance says and means is in
- * `packages/exchange-connectors/src/exchanges/binance.ts` and the files next to
- * it. Here is what Pairlens wants to know about it.
+ * What Binance says and means is in `src/exchanges/binance.ts` of our exchange
+ * library and the files next to it. Here is what Pairlens wants to know about
+ * it.
  *
  * Somebody in the US gets Binance.US, which has coins and no futures. So the
  * futures connector is not for them at all, and says so before it asks for

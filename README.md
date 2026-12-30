@@ -197,6 +197,6 @@ Pairlens is source-available under the [Functional Source License](LICENSE.md) (
 - **Free for you.** Use it, read it, modify it, and self-host it for yourself, your team, or your company, at no cost. The only thing you can't do is sell a competing commercial product or service built from it.
 - **It becomes open source on a timer.** Each release converts to [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) two years after it ships. Whatever happens to us, the terminal you use stays free and forkable.
 - **Charts are MIT.** The [Fast Financial Charts](https://github.com/Pairlens/fast-financial-charts) engine lives in its own repo under plain MIT, commercial use included.
-- **The exchange library is MIT too.** [`packages/exchange-connectors`](packages/exchange-connectors) talks to the exchanges and knows nothing about Pairlens. It moves into its own repo once more exchanges run on it.
+- **The exchange library is MIT too.** [Fast Exchange Connectors](https://github.com/Pairlens/fast-exchange-connectors) talks to the exchanges, knows nothing about Pairlens and adds nothing to your orders. It lives in its own repo and on npm, so you can build on it as well.
 
 Why not plain MIT for everything? Because the point of Pairlens is to stay a free, transparent alternative to the big trading platforms, and the FSL stops one of them from taking the code and selling it back as a closed product. The reasoning is spelled out in [CONTRIBUTING.md](CONTRIBUTING.md) and on [pairlens.finance](https://pairlens.finance/licensing).

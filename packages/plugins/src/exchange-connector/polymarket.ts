@@ -3,9 +3,9 @@
 /**
  * Polymarket, where people bet on questions with a wallet of their own.
  *
- * What Polymarket says and means is in
- * `packages/exchange-connectors/src/exchanges/polymarket.ts` and the files next
- * to it. Here is what Pairlens wants to know about it.
+ * What Polymarket says and means is in `src/exchanges/polymarket.ts` of our
+ * exchange library and the files next to it. Here is what Pairlens wants to
+ * know about it.
  *
  * There is no key to type in: an Ethereum wallet signs everything, and the one
  * connected in Pairlens is found at Polymarket by its address. There is nowhere

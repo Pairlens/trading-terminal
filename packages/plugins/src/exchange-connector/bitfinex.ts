@@ -3,9 +3,9 @@
 /**
  * Bitfinex, for coins.
  *
- * What Bitfinex says and means is in
- * `packages/exchange-connectors/src/exchanges/bitfinex.ts` and the files next
- * to it. Here is what Pairlens wants to know about it.
+ * What Bitfinex says and means is in `src/exchanges/bitfinex.ts` of our
+ * exchange library and the files next to it. Here is what Pairlens wants to
+ * know about it.
  *
  * It lets no web page read anything over REST, prices included, so all of it
  * takes the desktop app. Paper is a sub-account of the kind it calls paper
