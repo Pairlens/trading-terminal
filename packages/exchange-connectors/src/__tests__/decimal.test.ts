@@ -90,6 +90,22 @@ describe('prices', () => {
     }
   })
 
+  it('fit five figures where whole numbers count as well', () => {
+    const rule = { figures: 5, decimals: 8, wholeToo: true as const }
+    for (const [price, fits] of [
+      ['123456', '123460'],
+      ['100550', '100550'],
+      ['99999.5', '100000'],
+      ['48643', '48643'],
+      ['48643.5', '48644'],
+      ['1234567', '1234600'],
+      ['0.0000030712', '0.00000307'],
+    ]) {
+      expect(w(fitPrice(d(price), rule, 'near'))).toBe(fits)
+      expect(isPrice(d(price), rule)).toBe(price === fits)
+    }
+  })
+
   it('fit a step', () => {
     expect(w(fitPrice(d('100.37'), { step: '0.25' }, 'near'))).toBe('100.25')
     expect(isPrice(d('100.50'), { step: '0.25' })).toBe(true)

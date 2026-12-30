@@ -21,6 +21,8 @@ export type PriceRule = {
   decimals?: number
   /** At most this many digits that count. A whole number is always fine. */
   figures?: number
+  /** Not here: with five figures 123456 is no price, and 123460 is. */
+  wholeToo?: true
 }
 
 /** What an order's size has to be, in the unit the exchange counts orders in. */

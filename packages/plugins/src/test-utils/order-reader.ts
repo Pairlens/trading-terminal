@@ -476,7 +476,8 @@ const READERS: Record<string, Reader> = {
     },
   },
   bitfinex: {
-    paper: null,
+    // The same address, and pairs of its own.
+    paper: (m) => String(orderFields(m)['symbol']).startsWith('tTEST'),
     read: (o) => {
       const amount = Number(o['amount'])
       const waits = String(o['type']).startsWith('EXCHANGE STOP')

@@ -3,13 +3,16 @@
 /** Signing with a secret both sides know, as most exchanges want it. */
 
 import { hmac } from '@noble/hashes/hmac.js'
-import { sha256, sha512 } from '@noble/hashes/sha2.js'
+import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js'
 
 export const bytesOf = (text: string): Uint8Array =>
   new TextEncoder().encode(text)
 
 export const hmacSha256 = (secret: string, text: string): Uint8Array =>
   hmac(sha256, bytesOf(secret), bytesOf(text))
+
+export const hmacSha384 = (secret: string, text: string): Uint8Array =>
+  hmac(sha384, bytesOf(secret), bytesOf(text))
 
 /** For a secret that is more than text, and signs more than text. */
 export const hmacSha512 = (secret: Uint8Array, said: Uint8Array): Uint8Array =>

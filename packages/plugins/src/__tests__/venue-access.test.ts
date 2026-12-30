@@ -9,7 +9,6 @@
  */
 import { describe, expect, test } from 'bun:test'
 
-import { bitfinexCcxtVenue } from '../ccxt-connector/venues/bitfinex'
 import { bitvavoCcxtVenue } from '../ccxt-connector/venues/bitvavo'
 import { resolveOkxCcxtUrls } from '../ccxt-connector/venues/okx-regions'
 import { upbitCcxtVenue } from '../ccxt-connector/venues/upbit'
@@ -22,6 +21,7 @@ import {
   bybitConnector,
   bybitFuturesConnector,
 } from '../exchange-connector/bybit'
+import { bitfinexConnector } from '../exchange-connector/bitfinex'
 import { coinbaseConnector } from '../exchange-connector/coinbase'
 import { cryptocomConnector } from '../exchange-connector/cryptocom'
 import { gateConnector } from '../exchange-connector/gate'
@@ -50,7 +50,7 @@ type Checked = {
 
 const VENUES: Record<string, Checked> = {
   binance: binanceConnector,
-  bitfinex: bitfinexCcxtVenue,
+  bitfinex: bitfinexConnector,
   bitget: bitgetConnector,
   bitvavo: bitvavoCcxtVenue,
   bybit: bybitConnector,

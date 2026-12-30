@@ -303,7 +303,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'exchange',
     tagline: 'Market data and spot trading via Bitfinex exchange',
     longDescription:
-      'Stream live candles, order books, and ticker data from Bitfinex. Place and manage spot orders with full trading support. Uses HMAC-SHA384 authentication with array-based WebSocket protocol.',
+      'Stream live candles, order books, and ticker data from Bitfinex. Place and manage spot orders with full trading support. Paper trading supported with a key from a Bitfinex paper trading sub-account.',
     bundled: true,
   },
   {

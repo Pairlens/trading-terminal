@@ -389,6 +389,8 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
     lead: 'Bitfinex does. Its daily chart starts on 31 March 2013, and in Pairlens you can scroll all the way back to it.',
     pair: 'BTC-USD',
     money: 'Real dollars, or USDT',
+    practice:
+      'Bitfinex has paper trading with pretend money. Make a paper trading sub-account there, connect its key in the desktop app and practise the whole trade, from the first click to the fill.',
     quirk: {
       name: '13 years of candles',
       text: 'Every halving, every crash and every new high since 2013 on one chart. Test a strategy on all of it, not only on the last bull run.',
@@ -398,6 +400,11 @@ export const EXCHANGES: Record<string, ExchangeStory> = {
         question: 'How far back does the Bitcoin chart go?',
         answer:
           'To 31 March 2013, when one Bitcoin cost about 93 dollars. Keep dragging the chart to the right and Pairlens loads older candles as you go.',
+      },
+      {
+        question: 'What does my key need?',
+        answer:
+          'Three permissions: to create and cancel orders, to see your balances, and to see your past trades. Leave withdrawals off. If one is missing, Pairlens tells you which.',
       },
       {
         question: 'Why can my browser not open Bitfinex?',

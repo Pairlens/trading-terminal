@@ -62,6 +62,11 @@ has to be on its list. In a browser Pairlens cannot see what Crypto.com says to 
 Try the same key in the desktop app and you get the reason.
 [What to do](/docs/connect-an-exchange#regional-endpoints).
 
+**Bitfinex says no to your key.** Pairlens names the permission that is missing. When
+Bitfinex does not know the key at all, it says the same to a wrong secret, so paste both
+again. A key from a paper trading sub-account works for a paper account only, and a normal
+one for a live account only. [What to do](/docs/connect-an-exchange#regional-endpoints).
+
 **Kraken Futures says it does not know your key.** It takes your normal Kraken key now,
 and the ones from futures.kraken.com no longer work.
 [What to do](/docs/cex-futures#kraken).

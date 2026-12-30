@@ -251,9 +251,12 @@ export type SocketRule = {
   perFrame?: number
   /** How many frames it takes in how much time. */
   pace?: { frames: number; perMs: number }
-  /** The frames that ask for these topics. */
-  join: (asks: Array<any>, badge: Badge) => Array<string>
-  leave: (asks: Array<any>, badge: Badge) => Array<string>
+  /**
+   * The frames that ask for these topics. `line` is the one that `read` gets,
+   * for an exchange that calls a topic by a number it has told us.
+   */
+  join: (asks: Array<any>, badge: Badge, line: Line) => Array<string>
+  leave: (asks: Array<any>, badge: Badge, line: Line) => Array<string>
   /**
    * Reads one frame: parsed when it was JSON, else its text, or its bytes when
    * it was not text. One that came as a gzip file is unpacked already.

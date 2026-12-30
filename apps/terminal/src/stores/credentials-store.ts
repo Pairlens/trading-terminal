@@ -207,7 +207,8 @@ export const CREDENTIAL_SCHEMAS: Record<
       { key: 'apiKey', label: 'API Key', required: true },
       { key: 'apiSecret', label: 'API Secret', required: true },
     ],
-    modes: ['live'],
+    // Paper is a sub-account for practising, with keys of its own.
+    modes: ['paper', 'live'],
   },
   upbit: {
     label: 'Upbit',

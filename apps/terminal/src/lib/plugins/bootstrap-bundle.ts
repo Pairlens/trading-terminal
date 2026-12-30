@@ -96,7 +96,7 @@ import {
 import {
   bitfinexMarketConnectorManifest,
   createBitfinexMarketConnectorPlugin,
-} from '@pairlens/plugins/ccxt-connector/bitfinex'
+} from '@pairlens/plugins/exchange-connector/bitfinex'
 import {
   createUpbitMarketConnectorPlugin,
   upbitMarketConnectorManifest,

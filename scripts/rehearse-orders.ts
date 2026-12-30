@@ -16,6 +16,7 @@
  *
  * Kraken, KuCoin, Coinbase and MEXC have no test network, so there it is a key
  * of a real account. The orders go there to be looked over, and none of them is placed.
+ * Bitfinex takes a key of a paper trading sub-account, which is made on its site.
  * Crypto.com gives a key of its test network to companies it invites, and to nobody else.
  */
 import { parseArgs } from 'node:util'
@@ -60,6 +61,10 @@ import {
   createGateMarketConnectorPlugin,
   gateMarketConnectorManifest,
 } from '../packages/plugins/src/exchange-connector/gate'
+import {
+  bitfinexMarketConnectorManifest,
+  createBitfinexMarketConnectorPlugin,
+} from '../packages/plugins/src/exchange-connector/bitfinex'
 import {
   createCryptocomMarketConnectorPlugin,
   cryptocomMarketConnectorManifest,
@@ -137,6 +142,15 @@ const EXCHANGES = {
       // One contract is one coin there.
       contracts: { 'BTC-USDT-USDT': '0.002' },
       exitsOnOrder: true,
+    },
+  ],
+  bitfinex: [
+    {
+      market: 'bitfinex',
+      kind: 'spot',
+      pairs: ['BTC-USD', 'BTC-USDT'],
+      create: () =>
+        createBitfinexMarketConnectorPlugin(bitfinexMarketConnectorManifest),
     },
   ],
   cryptocom: [
