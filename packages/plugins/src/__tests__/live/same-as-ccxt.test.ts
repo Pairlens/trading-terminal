@@ -30,6 +30,10 @@ import {
   gateMarketConnectorManifest as gateOnCcxt,
 } from '../../ccxt-connector/venues/gate'
 import {
+  bitgetMarketConnectorManifest as bitgetOnCcxt,
+  createBitgetMarketConnectorPlugin as createBitgetOnCcxt,
+} from '../../ccxt-connector/venues/bitget'
+import {
   createMexcMarketConnectorPlugin as createMexcOnCcxt,
   mexcMarketConnectorManifest as mexcOnCcxt,
 } from '../../ccxt-connector/venues/mexc'
@@ -86,6 +90,10 @@ import {
   createGateMarketConnectorPlugin,
   gateMarketConnectorManifest,
 } from '../../exchange-connector/gate'
+import {
+  bitgetMarketConnectorManifest,
+  createBitgetMarketConnectorPlugin,
+} from '../../exchange-connector/bitget'
 import {
   createMexcMarketConnectorPlugin,
   mexcMarketConnectorManifest,
@@ -146,9 +154,10 @@ type Moved = {
    * book between. `older` says nothing about how often. A `slower` one is a
    * picture ten times a second, where we hear of each change: there it is
    * ccxt's books that have to be among ours. With `parcels` each of the two is
-   * a parcel twenty times a second that begins at another moment, and three
-   * quarters of the books are the same. A change that got lost would stay in
-   * the book of one of them, and from there on none would be.
+   * a parcel ten or twenty times a second that begins at another moment, and
+   * three quarters of the books of the one with fewer of them are the same. A
+   * change that got lost would stay in the book of one of them, and from there
+   * on none would be.
    */
   feed?: 'older' | 'slower' | 'parcels'
   /**
@@ -313,6 +322,16 @@ const MOVED: Array<Moved> = [
     ccxt: () => createMexcOnCcxt(mexcOnCcxt),
     noTape: true,
   },
+  {
+    name: 'bitget',
+    pair: 'BTC-USDT',
+    ours: () =>
+      createBitgetMarketConnectorPlugin(bitgetMarketConnectorManifest, FRESH),
+    ccxt: () => createBitgetOnCcxt(bitgetOnCcxt),
+    // Ours is a parcel twenty times a second, and ccxt's a picture ten times.
+    feed: 'parcels',
+    levels: 5,
+  },
 ]
 
 /** What a computer adds behind the ninth digit is not a difference. */
@@ -443,9 +462,13 @@ describe.skipIf(!LIVE)('the same as through ccxt', () => {
           `${name}: books both had at the same millisecond`,
         ).toBeGreaterThan(ENOUGH_BOOKS)
         if (feed) {
-          const { books: all } = feed === 'slower' ? theirs : mine
+          const all = {
+            older: mine.books.size,
+            slower: theirs.books.size,
+            parcels: Math.min(mine.books.size, theirs.books.size),
+          }
           expect(
-            books.shared / all.size,
+            books.shared / all[feed],
             `${name}: how many of these books the other had`,
           ).toBeGreaterThan(feed === 'parcels' ? HALF : MOST)
         }

@@ -33,6 +33,8 @@ export type OrderKeeperOptions = {
   fillsOf?: (market: Market, id: string) => Promise<Array<Fill>>
   /** See `AccountFile.linksLater`. */
   linksLater?: boolean
+  /** See `AccountFile.became`. `order` finds out what became of one then. */
+  follows?: boolean
   /** See `AccountFile.forgets`. */
   forgets?: boolean
   /** How long an order nobody knows may turn out to be one we do. */
@@ -365,6 +367,8 @@ export class OrderKeeper {
     for (const fill of fills) addFill(kept, fill)
     if (news.nowId && news.nowId !== news.id) this.link(news, news.nowId)
     this.review(place)
+    // Its trigger went off, and nobody says what it became.
+    if (this.opts.follows && !news.state && !news.nowId) this.lookUp(place)
   }
 
   // Orders that go on under another number

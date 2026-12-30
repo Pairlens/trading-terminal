@@ -376,7 +376,7 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver(
     'bitget',
-    createBitgetMarketConnectorPlugin,
+    (manifest) => createBitgetMarketConnectorPlugin(manifest, FRESH),
     bitgetMarketConnectorManifest,
   ),
   driver(

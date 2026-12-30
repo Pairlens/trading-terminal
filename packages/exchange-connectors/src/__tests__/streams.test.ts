@@ -3,10 +3,19 @@
 /** What watching brings, also when history is late or the connection breaks. */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { createExchange } from '../core/exchange'
+import { foldCandles, readTrades, startOf } from '../core/watch'
 import { FakeNet, market, pretend, topic, until, wait } from './pretend'
 import type { Exchange } from '../core/exchange'
 import type { BookNews, ExchangeFile } from '../format'
-import type { Book, Candle, CandleNews, Market, Ticker, Trade } from '../types'
+import type {
+  Book,
+  Candle,
+  CandleNews,
+  Market,
+  Ticker,
+  Timeframe,
+  Trade,
+} from '../types'
 
 const MINUTE = 60_000
 const now = Math.floor(Date.now() / MINUTE) * MINUTE
@@ -148,6 +157,18 @@ describe('candles', () => {
     })
   })
 
+  it('leave them out on a market of which nobody writes them (Bitget)', async () => {
+    const { net, exchange, connected } = start({
+      writesQuiet: ({ id }) => id !== 'AUSD',
+    })
+    net.answer('&300', bars(6, 4))
+    const { heard } = watch(exchange)
+    await connected()
+    await until(() => heard.length > 0)
+    net.socket.says(live(bar(4, 3)), live(bar(1)))
+    expect(minutesAgo(heard[2].candles)).toEqual([1])
+  })
+
   it('count coins, not contracts', async () => {
     const { net, exchange } = start()
     net.answer('&300', bars(1, 0))
@@ -167,6 +188,58 @@ describe('candles', () => {
       before: now,
     })
     expect(minutesAgo(all)).toEqual([5, 4, 3, 2, 1])
+  })
+
+  it('come in pages of another size for the past (Bitget)', async () => {
+    const { net, exchange } = start({
+      candlesPerAsk: (every, before) =>
+        before === null && every === '1m' ? 3 : 2,
+    })
+    net
+      .answer(`&2&before=${now - 2 * MINUTE}`, bars(4, 3))
+      .answer(`&2&before=${now - 4 * MINUTE}`, bars(6, 5))
+      .answer('&3', bars(2, 0))
+    const all = await exchange.candles(market('A'), '1m', { limit: 7 })
+    expect(minutesAgo(all)).toEqual([6, 5, 4, 3, 2, 1, 0])
+    expect(net.asked).toHaveLength(3)
+  })
+
+  it('are made of shorter ones where a market has none (Bitget)', async () => {
+    const { net, exchange } = start({
+      timeframes: { '1m': '1', '5m': '5' },
+      foldsOf: ({ id }) => (id === 'AUSD' ? { '5m': '1m' } : undefined),
+    })
+    net.answer('/candles?', [])
+    await exchange.candles(market('A'), '5m', { limit: 2 })
+    await exchange.candles(market('B'), '5m', { limit: 2 })
+    const [first, second] = net.asked.map((url) => url.split('?')[1])
+    expect(first).toBe('AUSD&15')
+    expect(second).toBe('BUSD&2')
+  })
+
+  it('begin when the days of the exchange do (Bitget)', () => {
+    const HOUR = 60 * MINUTE
+    const at = (day: number, hour: number) => Date.UTC(2026, 11, day, hour)
+    // 28 December 2026 is a Monday.
+    const cases: Array<[Timeframe, number, number, number]> = [
+      ['1d', at(28, 15), at(28, 0), at(27, 16)],
+      ['1d', at(28, 16), at(28, 0), at(28, 16)],
+      ['1w', at(28, 15), at(28, 0), at(27, 16)],
+      ['1w', at(27, 17), at(21, 0), at(27, 16)],
+      ['4h', at(28, 15), at(28, 12), at(28, 12)],
+    ]
+    for (const [every, ts, plainly, theirs] of cases) {
+      expect(startOf(ts, every)).toBe(plainly)
+      expect(startOf(ts, every, 16 * HOUR)).toBe(theirs)
+    }
+    const hours = [14, 15, 16, 17].map((hour) => ({
+      ...bar(0),
+      ts: at(28, hour),
+    }))
+    // The first day is not all here, so it is no day.
+    expect(foldCandles(hours, '1d', 16 * HOUR)).toMatchObject([
+      { ts: at(28, 16), volume: 2 },
+    ])
   })
 
   it('end at the first one there is', async () => {
@@ -274,6 +347,31 @@ describe('trades', () => {
     heard.length = 0
     exchange.watchTrades(market('A'), hear)
     expect(heard).toEqual([['a', 'b', 'c']])
+  })
+})
+
+describe('trades of one moment', () => {
+  const trade = (id: string, ts: number): Trade => ({
+    id,
+    price: 1,
+    size: 2,
+    side: 'buy',
+    ts,
+  })
+  const ids = (trades: Array<Trade>) =>
+    readTrades(trades, market('A')).map(({ id }) => id)
+
+  it('stay in the order they happened in, whichever way they came', () => {
+    const [a, b, c, d] = [
+      trade('a', 1),
+      trade('b', 2),
+      trade('c', 2),
+      trade('d', 3),
+    ]
+    expect(ids([d, c, b, a])).toEqual(['a', 'b', 'c', 'd'])
+    expect(ids([a, b, c, d])).toEqual(['a', 'b', 'c', 'd'])
+    // Of one moment only nobody can say, so they stay as they came.
+    expect(ids([b, c])).toEqual(['b', 'c'])
   })
 })
 

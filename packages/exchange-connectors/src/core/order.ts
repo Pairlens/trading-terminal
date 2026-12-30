@@ -19,8 +19,9 @@ import {
   readDecimal,
   writeDecimal,
 } from './decimal'
+import { rises } from './trigger'
 import type { AccountFile, OrderOut, OrderShape } from '../format'
-import type { Book, Market, Order, Side } from '../types'
+import type { Book, Market, Order, Side, Trigger } from '../types'
 import type { Decimal } from './decimal'
 
 const ZERO = decimal(0)
@@ -266,6 +267,13 @@ export function readOrder(
   return out
 }
 
+/** Between the best of both sides, or the best there is. */
+function middleOf({ bids: [bid], asks: [ask] }: Book): Decimal | null {
+  const best = bid ?? ask
+  if (!best) return null
+  return divide(plus(decimal(best[0]), decimal((ask ?? best)[0])), decimal(2))
+}
+
 /** The worst price for a market order, from the book as it is now. */
 export function worstFromBook(
   book: Book,
@@ -273,12 +281,33 @@ export function worstFromBook(
   share: number,
   market: Market,
 ): string {
-  const bid = book.bids.at(0)?.[0]
-  const ask = book.asks.at(0)?.[0]
-  if (side === 'buy' ? ask === undefined : bid === undefined) {
-    no(`Nobody ${side === 'buy' ? 'sells' : 'buys'} ${market.id} right now`)
+  const others = side === 'buy' ? book.asks : book.bids
+  const middle = middleOf(book)
+  if (others.length === 0 || !middle) {
+    return no(
+      `Nobody ${side === 'buy' ? 'sells' : 'buys'} ${market.id} right now`,
+    )
   }
-  const best = decimal(bid ?? ask ?? 0)
-  const middle = divide(plus(best, decimal(ask ?? bid ?? 0)), decimal(2))
   return worse(middle, side, share, market)
+}
+
+/**
+ * A trigger whose price was passed already would wait for the way back at an
+ * exchange that is not told which way it is meant.
+ */
+export function notPassed(
+  { market, side }: Pick<OrderOut, 'market' | 'side'>,
+  trigger: Trigger,
+  book: Book,
+): void {
+  const middle = middleOf(book)
+  if (!middle) {
+    return no(`Nobody trades ${market.id} right now, so no trigger can be set`)
+  }
+  const isAhead = compare(decimal(trigger.price), middle) > 0
+  if (isAhead !== rises(side, trigger)) {
+    no(
+      `The price of ${market.id} is ${writeDecimal(middle)} and past ${trigger.price} already`,
+    )
+  }
 }

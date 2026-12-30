@@ -397,13 +397,24 @@ const READERS: Record<string, Reader> = {
           ...terms({ price: o['slLimitPrice'] ?? o['tpLimitPrice'], waitsFor }),
         }
       }
-      const type = typeOf(o['orderType'], { market: M, limit: L })
+      // A classic account writes some of it with other words.
+      const said = typeOf(o['orderType'], { market: M, limit: L })
+      const waits = o['triggerPrice'] !== undefined
+      if (waits && o['planType'] !== 'amount') throw new Error('sized in money')
+      // So many coins at market are a limit order that waits for nobody.
+      const isNow = (o['force'] ?? o['timeInForce']) === 'ioc'
       return {
         side,
-        type,
-        size: Number(o['qty']),
-        counts: type === M && side === 'buy' ? 'money' : 'coins',
-        ...terms({ price: o['price'] }),
+        type: isNow ? M : said,
+        ...sizeOf(o, {
+          size: 'coins',
+          qty: 'coins',
+        }),
+        ...(said === M && side === 'buy' && !waits ? { counts: 'money' } : {}),
+        ...terms({
+          price: isNow ? undefined : waits ? o['executePrice'] : o['price'],
+          waitsFor: o['triggerPrice'],
+        }),
       }
     },
   },

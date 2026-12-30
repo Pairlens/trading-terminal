@@ -1,0 +1,112 @@
+{
+  "joined": {
+    "event": "subscribe",
+    "arg": { "instType": "spot", "topic": "ticker", "symbol": "BTCUSDT" },
+    "connId": "1"
+  },
+  "ticker": {
+    "action": "snapshot",
+    "arg": { "instType": "spot", "topic": "ticker", "symbol": "BTCUSDT" },
+    "data": [
+      {
+        "highPrice24h": "49300",
+        "lowPrice24h": "47736.54",
+        "openPrice24h": "48283.42",
+        "lastPrice": "47788.59",
+        "turnover24h": "228651012.336125",
+        "volume24h": "4733.637679",
+        "bid1Price": "47790",
+        "ask1Price": "47790.01",
+        "bid1Size": "0.23121",
+        "ask1Size": "0.933248",
+        "price24hPcnt": "-0.02882"
+      }
+    ],
+    "ts": 1798603467587
+  },
+  "minute": {
+    "action": "update",
+    "arg": {
+      "instType": "spot",
+      "topic": "kline",
+      "symbol": "BTCUSDT",
+      "interval": "1m"
+    },
+    "data": [
+      {
+        "start": "1798603440000",
+        "open": "47827.26",
+        "close": "47792.16",
+        "high": "47827.83",
+        "low": "47780",
+        "volume": "1.905519",
+        "turnover": "91078.43034947"
+      }
+    ],
+    "ts": 1798603468460
+  },
+  "trade": {
+    "action": "update",
+    "arg": { "instType": "SPOT", "channel": "trade", "instId": "BTCUSDT" },
+    "data": [
+      {
+        "ts": "1798604706383",
+        "price": "48088.1",
+        "size": "0.017201",
+        "side": "buy",
+        "tradeId": "1522023942404685824"
+      }
+    ],
+    "ts": 1798604706385
+  },
+  "week": {
+    "action": "update",
+    "arg": { "instType": "SPOT", "channel": "candle1W", "instId": "BTCUSDT" },
+    "data": [
+      [
+        "1798387200000",
+        "49943.41",
+        "50423.04",
+        "47688",
+        "47792.16",
+        "12273.363381",
+        "597418069.77721206",
+        "597418069.77721206"
+      ]
+    ],
+    "ts": 1798603468449
+  },
+  "share": {
+    "action": "snapshot",
+    "arg": { "instType": "spot", "topic": "books1", "symbol": "RTSLAUSDT" },
+    "data": [
+      {
+        "a": [["384.41", "1"]],
+        "b": [["384.18", "0.4522"]],
+        "seq": 1798603868967,
+        "pseq": 0,
+        "ts": "1798603868967"
+      }
+    ],
+    "ts": 1798603869392
+  },
+  "refused": {
+    "event": "error",
+    "code": 30001,
+    "msg": "{\"instType\":\"spot\",\"symbol\":\"BTCUSDT\",\"topic\":\"kline\",\"interval\":\"1W\"} doesn't exist",
+    "connId": "1"
+  },
+  "refusedBefore": {
+    "event": "error",
+    "arg": { "instType": "SPOT", "channel": "candle1m", "instId": "NOPEUSDT" },
+    "code": 30001,
+    "msg": "instType:SPOT,channel:candle1m,instId:NOPEUSDT,precision:null doesn't exist",
+    "op": "subscribe"
+  },
+  "notLetIn": {
+    "event": "error",
+    "code": 30011,
+    "msg": "Invalid ACCESS_KEY",
+    "connId": "1"
+  }
+}

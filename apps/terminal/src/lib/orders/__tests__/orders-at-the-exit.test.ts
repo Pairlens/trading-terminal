@@ -526,7 +526,7 @@ const NO_BOTS = refuses('takes the size of this order in contracts', PERP_BOT)
  */
 const REFUSALS: Record<string, Record<string, string>> = {
   bitfinex: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
-  bitget: NO_MONEY_SELL,
+  bitget: NO_MONEY_ON_SALE,
   coinbase: {
     ...NO_MONEY_ON_SALE,
     ...refuses('takes no stop or target that goes at market', STOP),

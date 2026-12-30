@@ -26,6 +26,10 @@ import {
   createBinanceMarketConnectorPlugin,
 } from '../packages/plugins/src/exchange-connector/binance'
 import {
+  bitgetMarketConnectorManifest,
+  createBitgetMarketConnectorPlugin,
+} from '../packages/plugins/src/exchange-connector/bitget'
+import {
   bybitFuturesMarketConnectorManifest,
   bybitMarketConnectorManifest,
   createBybitFuturesMarketConnectorPlugin,
@@ -93,6 +97,15 @@ const EXCHANGES = {
         ),
       // Coins. An order takes a hundred dollars at least.
       contracts: { 'BTC-USDT-USDT': '0.003', 'BTC-USDC-USDC': '0.003' },
+    },
+  ],
+  bitget: [
+    {
+      market: 'bitget',
+      kind: 'spot',
+      pairs: ['BTC-USDT', 'BTC-USDC'],
+      create: () =>
+        createBitgetMarketConnectorPlugin(bitgetMarketConnectorManifest),
     },
   ],
   bybit: [

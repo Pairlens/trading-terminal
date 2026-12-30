@@ -48,6 +48,10 @@ import {
   kucoinMarketConnectorManifest,
 } from '../exchange-connector/kucoin'
 import {
+  bitgetConnector,
+  bitgetMarketConnectorManifest,
+} from '../exchange-connector/bitget'
+import {
   mexcConnector,
   mexcMarketConnectorManifest,
 } from '../exchange-connector/mexc'
@@ -64,6 +68,7 @@ import { krakenCcxtVenue } from '../ccxt-connector/venues/kraken'
 import { coinbaseCcxtVenue } from '../ccxt-connector/venues/coinbase'
 import { gateCcxtVenue } from '../ccxt-connector/venues/gate'
 import { kucoinCcxtVenue } from '../ccxt-connector/venues/kucoin'
+import { bitgetCcxtVenue } from '../ccxt-connector/venues/bitget'
 import { mexcCcxtVenue } from '../ccxt-connector/venues/mexc'
 import { okxCcxtVenue } from '../ccxt-connector/venues/okx'
 import { binanceFuturesCcxtVenue } from '../ccxt-futures-connector/venues/binance-futures'
@@ -78,6 +83,7 @@ import { GATE_ACCOUNT, fakeGate } from './fake-gate'
 import { HYPERLIQUID_ACCOUNT, fakeHyperliquid } from './fake-hyperliquid'
 import { KRAKEN_ACCOUNT, fakeKraken } from './fake-kraken'
 import { KUCOIN_ACCOUNT, fakeKucoin } from './fake-kucoin'
+import { BITGET_ACCOUNT, fakeBitget } from './fake-bitget'
 import { MEXC_ACCOUNT, fakeMexc } from './fake-mexc'
 import { OKX_ACCOUNT, fakeOkx } from './fake-okx'
 import {
@@ -361,9 +367,18 @@ const tapMexc = (): TappedConnector =>
     MEXC_ACCOUNT,
   )
 
+const tapBitget = (): TappedConnector =>
+  tapOurs(
+    fakeBitget(),
+    bitgetCcxtVenue,
+    bitgetConnector,
+    bitgetMarketConnectorManifest,
+    BITGET_ACCOUNT,
+  )
+
 /** Still there for one more release, and not what the app runs. */
 const REPLACED =
-  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc)(-futures)?\.ts$/
+  /\/(okx|binance|bybit|kraken|kucoin|coinbase|gate|mexc|bitget)(-futures)?\.ts$/
 
 export async function tapConnectors(): Promise<Array<TappedConnector>> {
   const onCcxt = [false, true].flatMap((futures) =>
@@ -386,6 +401,7 @@ export async function tapConnectors(): Promise<Array<TappedConnector>> {
     tapCoinbase(),
     tapGate(),
     tapMexc(),
+    tapBitget(),
     tapHyperliquid(),
   ]
 }

@@ -209,6 +209,25 @@ describe('an order that goes on under another number', () => {
     })
   })
 
+  it('is asked for where nobody ever says the new one (Bitget)', async () => {
+    const answers = [
+      became({ id: '1', nowId: '9', state: 'filled', filled: '2' }),
+    ]
+    const { keeper: at, states } = start(
+      {},
+      {
+        fills: undefined,
+        follows: true,
+        order: async () => answers.shift() ?? null,
+      },
+    )
+    at.takeOrders([waits()])
+    const { state: _, ...wentOff } = waits()
+    at.takeOrders([wentOff])
+    await until(() => states().length > 1)
+    expect(states()).toEqual(['open 0', 'filled 2'])
+  })
+
   it('is told as itself when nobody says where it came from', async () => {
     const { keeper: at, heard } = start({}, later)
     at.takeOrders([waits()])

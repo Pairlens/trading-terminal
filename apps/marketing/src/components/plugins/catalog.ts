@@ -79,6 +79,7 @@ export const FAMILIES = {
         id: 'bitget-market-connector',
         name: 'Bitget',
         logo: '/logos/bitget.webp',
+        tradesOnDesktop: true,
       },
       {
         id: 'gate-market-connector',

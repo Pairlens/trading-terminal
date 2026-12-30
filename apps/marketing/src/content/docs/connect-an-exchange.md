@@ -133,8 +133,8 @@ servers by region, and some are [closed in some countries](#closed-where-you-liv
 OKX sends US and Australian users to one address and EU users to another, for
 example. Those two addresses let no web page in, so an OKX account from Europe, the
 US or Australia trades from the desktop app. Its charts work in the browser too.
-Binance, Coinbase, Gate and Kraken let no web page into any account, so the same goes for
-all of their traders.
+Binance, Bitget, Coinbase, Gate and Kraken let no web page into any account, so the same
+goes for all of their traders.
 
 A Coinbase key is made at
 [portal.cdp.coinbase.com](https://portal.cdp.coinbase.com/api-keys/secret), under
@@ -148,6 +148,13 @@ and to trade spot, and leave withdrawals off. If your Gate account is a unified 
 key read that too, or your balance stays empty here. A key without an IP address runs out
 after 90 days. Gate EU and Gate US are exchanges of their own, with other pairs and other
 keys, and Pairlens does not connect to them.
+
+A Bitget key is made at bitget.com under **API Key Management**, and you make up a
+passphrase for it on the way. The form here asks for that one, and not for the password you
+sign in with. Allow it to read and to trade spot. On a unified account that is **Unified
+account trade** with read and write, and **Unified account management** with read, or your
+balance stays empty here. Leave withdrawals and transfers off. Bitget EU is an exchange of
+its own with other keys, and Pairlens does not connect to it.
 
 A MEXC key is made at mexc.com under **API Management**. Allow it to read the account and
 to trade spot, and leave withdrawals off. A key without an IP address runs out after 90

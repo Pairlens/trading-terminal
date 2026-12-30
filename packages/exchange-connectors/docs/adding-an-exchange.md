@@ -33,7 +33,9 @@ A list that comes in pages has a `next` on its `Ask`, which reads where the next
 
 Its names are not always everybody's. An exchange may have given a name to one coin years ago that belongs to another one today, and then the chart of the one stands under the name of the other. Hold your list next to the one of another library: the pairs that only one of them has are the ones to look at. Kraken's `LUNA` was found that way. It goes the other way too: a name that was once taken may be free by now.
 
-Candles it does not have go into `folds`, with the ones they are made of: `{ '2h': '1h' }`. When what it answers about a price is not what its stream says, such as a change since midnight in place of one over 24 hours, `hearsTickers` has the core listen for a moment and not ask.
+Candles it does not have go into `folds`, with the ones they are made of: `{ '2h': '1h' }`. Where only some markets are without them, such as the shares at Bitget, that is `foldsOf`. When its days do not begin at midnight UTC say so in `daysBegin`, or a day made of its hours begins at another time than its own days do.
+
+When the last candles come in bigger pages than the past, or long ones in smaller pages than short ones, `candlesPerAsk` is a function (Bitget). When what it answers about a price is not what its stream says, such as a change since midnight in place of one over 24 hours, `hearsTickers` has the core listen for a moment and not ask.
 
 An exchange whose past is asked for by the clock and leaves out every candle without a trade (Coinbase) has `pagesAreTime`. Without it the core takes an empty page for the end of all history, and there it may only be a quiet night. One without a stream of candles leaves `watchCandles` out, and the core makes them of the trades. The history has the last word on each of them.
 
@@ -122,6 +124,7 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | takes a size in money for some orders                           | `takesMoney`                                                                                |
 | only takes a stop that closes something                         | `triggersClose`                                                                             |
 | takes no stop and no target at all (MEXC)                       | `noTriggers`                                                                                |
+| is told a price to wait for and not from which side (Bitget)    | `triggersByPrice`. The core looks where the price is, and refuses one that was passed       |
 | has no stop that goes at market (Coinbase)                      | `triggersAreLimits`, and the core asks for a limit price                                    |
 | has one that sells and none that buys (Gate)                    | `triggersAreLimits: 'buy'`                                                                  |
 | gives a stop no id of ours (Gate)                               | `triggersAreNameless`. One whose answer got lost may be there, and nobody can tell          |
@@ -131,6 +134,8 @@ This is the part where a mistake costs somebody money, so the core reads and che
 | gives a stop a new number when it goes off (OKX, Gate)          | `nowId`, and `id` stays the first one                                                       |
 | tells of that only a moment later (Binance futures)             | `linksLater` as well                                                                        |
 | gives it a new number and never says which (KuCoin)             | `became`, the places where our own id may have gone on                                      |
+| says that number in a list of its own (Bitget)                  | `became` as well. An answer without a `state` is only the number, and the core looks it up  |
+| tells of an order only with something else next to it (Bitget)  | an `Asks` in place of an `Ask` in `order`                                                   |
 | has two kinds of account under one kind of key (KuCoin, Gate)   | `otherKind`: how to tell, and a second account file for it                                  |
 | tells of past orders one market at a time (Binance)             | `pastOrdersOf` and not `pastOrders`                                                         |
 | takes several requests to change the leverage                   | all of them in `setLeverage`, in order                                                      |
@@ -167,7 +172,7 @@ Four rules, for every exchange:
 
 ## 6. Things you do not have to do
 
-Turn contracts into coins: give the market a `contractSize`, and say `dayInCoins` when the volume of a day comes in coins already. Sort anything. Drop what came twice. Fill quiet minutes: set `writesQuiet` when the exchange's own history has them. Reconnect. Count requests. Look for an order whose answer got lost. Say that the account's messages stopped, or came back.
+Turn contracts into coins: give the market a `contractSize`, and say `dayInCoins` when the volume of a day comes in coins already. Sort anything. Drop what came twice. Fill quiet minutes: set `writesQuiet` when the exchange's own history has them, or a function when that depends on the market. Reconnect. Count requests. Look for an order whose answer got lost. Say that the account's messages stopped, or came back.
 
 ## 7. Test it on what the exchange really said
 

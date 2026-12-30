@@ -22,8 +22,8 @@ import {
   fullTicker,
   hearPrices,
   keepAsking,
+  readTrades,
   scaleCandles,
-  scaleTrades,
   tickerSource,
   times,
   tradeSource,
@@ -325,7 +325,7 @@ export function createExchange(
    */
   const pagesBack = async <T extends { ts: number }>(
     page: (page: Page) => Ask<Array<T>> | null,
-    perAsk: number,
+    perAsk: (before: number | null) => number,
     limit: number,
     until: number | null,
     more: number,
@@ -333,10 +333,11 @@ export function createExchange(
   ): Promise<Array<T>> => {
     let before = until
     let all: Array<T> = []
-    let pages = Math.ceil(limit / perAsk) + more
+    const afterFirst = Math.max(limit - perAsk(until), 0)
+    let pages = 1 + Math.ceil(afterFirst / perAsk(until ?? 0)) + more
     let quiet = 0
     for (let asked = 0; asked < pages && all.length < limit; asked++) {
-      const wanted = Math.min(limit - all.length, perAsk)
+      const wanted = Math.min(limit - all.length, perAsk(before))
       const question = page({ limit: wanted, before })
       if (!question) break
       const older = (await ask(question))
@@ -362,36 +363,40 @@ export function createExchange(
     limit: number,
     until: number | null,
     more: number,
-  ): Promise<Array<Candle>> =>
-    scaleCandles(
-      await pagesBack(
-        (range) => file.candles(of, timeframe, range),
-        file.candlesPerAsk,
-        limit,
-        until,
-        more,
-        file.pagesAreTime && SPAN_MS[timeframe],
-      ),
-      of,
+  ): Promise<Array<Candle>> => {
+    const { candlesPerAsk } = file
+    const pages = await pagesBack(
+      (range) => file.candles(of, timeframe, range),
+      typeof candlesPerAsk === 'number'
+        ? () => candlesPerAsk
+        : (before) => candlesPerAsk(timeframe, before),
+      limit,
+      until,
+      more,
+      file.pagesAreTime && SPAN_MS[timeframe],
     )
+    return scaleCandles(pages, of)
+  }
 
   /** What candles of this length are made of. */
-  const sourceOf = (timeframe: Timeframe): Timeframe => {
-    const source = file.folds?.[timeframe] ?? timeframe
+  const sourceOf = (timeframe: Timeframe, of?: Market): Timeframe => {
+    const own = of && file.foldsOf?.(of)?.[timeframe]
+    const source = own ?? file.folds?.[timeframe] ?? timeframe
     if (file.timeframes[source]) return source
     throw trouble('unlisted', `${file.name} has no ${timeframe} candles`)
   }
 
   const candles: Exchange['candles'] = async (which, timeframe, range = {}) => {
-    const source = sourceOf(timeframe)
     const { limit = DEFAULT_CANDLES, before = null } = range
+    sourceOf(timeframe)
     const of = await findToRead(which)
+    const source = sourceOf(timeframe, of)
     if (source === timeframe) return candlePages(of, source, limit, before, 2)
     // One more, as the first one may begin before the parts we get.
     const each = SPAN_MS[timeframe] / SPAN_MS[source]
     const wanted = (limit + 1) * each
     const parts = await candlePages(of, source, wanted, before, 2)
-    return foldCandles(parts, timeframe).slice(-limit)
+    return foldCandles(parts, timeframe, file.daysBegin).slice(-limit)
   }
 
   const cannot = (what: string) =>
@@ -645,8 +650,7 @@ export function createExchange(
     trades: async (which) => {
       const of = await findToRead(which)
       if (!file.trades) throw cannot('last trades')
-      const all = await ask(file.trades(of))
-      return scaleTrades(all, of).sort((a, b) => a.ts - b.ts)
+      return readTrades(await ask(file.trades(of)), of)
     },
     fundings: async () => {
       if (!file.fundings) throw cannot('funding')
@@ -658,7 +662,7 @@ export function createExchange(
       const page = file.pastFundings
       return pagesBack(
         (range) => page(of, range),
-        file.pastFundingsPerAsk ?? limit,
+        () => file.pastFundingsPerAsk ?? limit,
         limit,
         null,
         0,
@@ -682,11 +686,12 @@ export function createExchange(
         .sort((a, b) => a.ts - b.ts)
     },
     watchCandles: (which, timeframe, hear, onState) => {
-      const source = sourceOf(timeframe)
+      sourceOf(timeframe)
       return watch(
         which,
         `candles ${timeframe}`,
         (of) => {
+          const source = sourceOf(timeframe, of)
           // No page more than needed: a chart of a young coin is not worth
           // another request each time somebody looks at it.
           const past = (limit: number) =>
@@ -694,8 +699,9 @@ export function createExchange(
           const bars = file.watchCandles ? candleSource : tradedSource
           return source === timeframe
             ? bars(deps, of, timeframe, past)
-            : foldedSource({ timeframe, source }, (wanted) =>
-                bars(deps, of, source, past, wanted),
+            : foldedSource(
+                { timeframe, source, daysBegin: file.daysBegin },
+                (wanted) => bars(deps, of, source, past, wanted),
               )
         },
         hear,

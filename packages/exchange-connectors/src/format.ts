@@ -292,6 +292,9 @@ export type Refusal = {
   again?: true
 }
 
+/** Candles an exchange does not have, and the shorter ones to make them of. */
+export type Folds = Partial<Record<Timeframe, Timeframe>>
+
 /** One page of the past. */
 export type Page = {
   limit: number
@@ -447,6 +450,12 @@ export type AccountFile = {
   takesMoney?: (order: OrderShape) => boolean
   /** It takes nothing that waits for a trigger. */
   noTriggers?: true
+  /**
+   * It is told the price an order waits for and not from which side, and goes by
+   * where the price is then. So the core looks first: a stop that was passed
+   * already would be a target there.
+   */
+  triggersByPrice?: true
   /** A stop or a target may only close something there, never open. */
   triggersClose?: true
   /**
@@ -479,17 +488,21 @@ export type AccountFile = {
   cancel: (market: Market, id: string, key: Key) => Array<Ask<void> | Say<void>>
   /**
    * One order, by its number or by ours, in every place it may be in. Null, or
-   * a refusal that says `gone`, when it is not there.
+   * a refusal that says `gone`, when it is not there. `Asks` for a place that
+   * takes more than one answer to say what it is.
    */
   order: (
     market: Market,
     which: { id: string } | { ownId: string },
     key: Key,
-  ) => Array<Ask<OrderNews | null> | Look<OrderNews | null>>
+  ) => Array<
+    Ask<OrderNews | null> | Asks<OrderNews | null> | Look<OrderNews | null>
+  >
   /**
    * What an order went on as after its trigger, for an exchange that gives it
    * another number and does not say which one. Asked of an order that was told
-   * without a `state` and without `nowId`, one place after the other.
+   * without a `state` and without `nowId`, one place after the other. An answer
+   * without a `state` is only its new number, and the core looks that up.
    */
   became?: (order: OrderNews, key: Key) => Array<Ask<OrderNews | null>>
   /**
@@ -609,14 +622,27 @@ export type ExchangeFile = {
   /** The candles it has, by what it calls them. */
   timeframes: Partial<Record<Timeframe, string>>
   /** Candles it does not have, and the ones the core makes them of. */
-  folds?: Partial<Record<Timeframe, Timeframe>>
-  /** The most candles one request brings. The core asks again for more. */
-  candlesPerAsk: number
+  folds?: Folds
+  /** The same for a market that has fewer of them than the others do. */
+  foldsOf?: (market: Market) => Folds | undefined
+  /**
+   * When its days begin, in milliseconds after midnight UTC. What the core makes
+   * of shorter candles begins with them.
+   */
+  daysBegin?: number
+  /**
+   * The most candles one request brings. The core asks again for more. A
+   * function where it depends on how long they are, or where the last ones
+   * (`before` is null) come in other pages than the past.
+   */
+  candlesPerAsk:
+    number | ((timeframe: Timeframe, before: number | null) => number)
   /**
    * Its history has a candle for a minute in which nothing traded. Its stream
-   * does not, on any exchange, so the core writes them in between.
+   * does not, on any exchange, so the core writes them in between. A function
+   * where some of its markets leave those minutes out.
    */
-  writesQuiet?: boolean
+  writesQuiet?: boolean | ((market: Market) => boolean)
   /**
    * A page of its past is a stretch of time and not a number of candles, so an
    * empty one may only have been a quiet night. The core looks further back
