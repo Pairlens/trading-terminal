@@ -102,6 +102,8 @@ type Body = {
   /** Where it was sent, until it is on its way there. */
   going: string | null
   asked: Promise<void>
+  /** What it is told about its size, one thing after another. */
+  told: Promise<void>
   place: Place | null
   seen: string
   shown: boolean
@@ -253,6 +255,7 @@ export class WebPages {
         born: false,
         going: null,
         asked: Promise.resolve(),
+        told: Promise.resolve(),
         place: null,
         seen: '',
         shown: false,
@@ -279,7 +282,7 @@ export class WebPages {
       if (body.born) {
         body.going = url
         body.zoom = this.zoomFor(body, url)
-        await bridge.zoom(body.id, body.zoom)
+        await this.tell(body, () => bridge.zoom(body.id, body.zoom))
         await bridge.go(body.id, url)
         return
       }
@@ -560,10 +563,24 @@ export class WebPages {
     return Math.round(fits * this.env.zoomOf(hostOf(url)) * 100) / 100
   }
 
+  /**
+   * The desktop app does not keep two calls in order. A page back from the
+   * corner heard of its old size and of the new one at the same moment, and
+   * kept the letters of the old one. So the next call waits for the last one,
+   * and what is out of date by then is left out.
+   */
+  private tell(body: Body, say: () => Promise<void> | void): Promise<void> {
+    const said = body.told.then(say)
+    body.told = said.catch(() => {})
+    return said
+  }
+
   private setZoom(body: Body, zoom: number) {
     if (Math.abs(body.zoom - zoom) < 0.01) return
     body.zoom = zoom
-    void this.env.bridge.zoom(body.id, zoom).catch(() => {})
+    void this.tell(body, () => {
+      if (body.zoom === zoom) return this.env.bridge.zoom(body.id, zoom)
+    }).catch(() => {})
   }
 
   private refit(body: Body) {
@@ -689,7 +706,10 @@ export class WebPages {
 
   private send(body: Body, place: Place, visible?: boolean) {
     body.place = place
-    void this.env.bridge.place(body.id, place, visible).catch((error) => {
+    void this.tell(body, () => {
+      const isOld = body.place !== place && visible === undefined
+      if (!isOld) return this.env.bridge.place(body.id, place, visible)
+    }).catch((error) => {
       if (!String(error).includes('gone')) return
       // Closed behind our back. The next look at it opens a new one.
       body.born = false
@@ -713,7 +733,9 @@ export class WebPages {
       this.send(body, { ...body.place, x: -body.place.width - 50 })
       return
     }
-    void this.env.bridge.place(body.id, null, false).catch(() => {})
+    void this.tell(body, () =>
+      this.env.bridge.place(body.id, null, false),
+    ).catch(() => {})
   }
 
   /** Leave a picture, and only then go: nobody should see a hole. */
