@@ -473,9 +473,9 @@ function RemoteTable({
       </p>
     )
   }
-  // Numbers and end-aligned columns shrink to their content; text columns
-  // share what is left and truncate, so a title column is never squeezed to
-  // the width of a points column.
+  // Leave text columns at auto width so they share the remaining space.
+  // A small minimum on each header keeps dense tables scrollable before
+  // the cells shrink to just their padding.
   const shrinks = (c: Column) =>
     c.format === 'number' ||
     c.format === 'mono' ||
@@ -488,9 +488,13 @@ function RemoteTable({
           {columns.map((c) => (
             <th
               key={c.key}
+              scope="col"
+              title={c.label}
               className={cn(
                 'pr-3 pb-1.5 last:pr-0',
-                shrinks(c) ? 'w-px whitespace-nowrap' : 'w-full max-w-0',
+                shrinks(c)
+                  ? 'w-px whitespace-nowrap'
+                  : 'min-w-10 max-w-0 truncate',
                 PANE_COLUMN_HEADER,
                 c.align === 'end'
                   ? 'text-right'
@@ -522,9 +526,7 @@ function RemoteTable({
                   key={c.key}
                   className={cn(
                     'py-0.5 pr-3 last:pr-0',
-                    shrinks(c)
-                      ? 'whitespace-nowrap'
-                      : 'w-full max-w-0 truncate',
+                    shrinks(c) ? 'whitespace-nowrap' : 'max-w-0 truncate',
                     c.align === 'end'
                       ? 'text-right'
                       : c.align === 'center'
@@ -648,7 +650,7 @@ function RemoteChart({ props }: { props: Props }) {
     return <div style={{ height }} />
   }
   const min = kind === 'bars' ? Math.min(0, ...finite) : Math.min(...finite)
-  const max = Math.max(...finite)
+  const max = kind === 'bars' ? Math.max(0, ...finite) : Math.max(...finite)
   const span = max - min || 1
   const w = 100
   const y = (v: number) => height - ((v - min) / span) * (height - 4) - 2
