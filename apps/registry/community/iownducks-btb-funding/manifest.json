@@ -1,0 +1,32 @@
+{
+  "id": "iownducks-btb-funding",
+  "name": "BTB Funding History",
+  "version": "0.1.0",
+  "author": "BTB Finance",
+  "description": "What a funding spread between two perp venues really earned after fees over 24 hours, 7 and 30 days, next to its rate right now",
+  "homepage": "https://btb.finance/funding",
+  "icon": "Scale",
+  "capabilities": [],
+  "config": {},
+  "network": { "hosts": ["btb.finance"] },
+  "contributes": {
+    "panels": [
+      {
+        "id": "funding-history",
+        "render": "remote",
+        "label": {
+          "en": "Funding after fees",
+          "es": "Funding tras comisiones"
+        },
+        "description": {
+          "en": "Past funding of long and short perp pairs across venues, after estimated fees",
+          "es": "Funding pasado de pares de perpetuos entre mercados, tras comisiones estimadas"
+        },
+        "icon": "Scale",
+        "category": "discovery",
+        "requires": ["workspace:active-pair"],
+        "minHeight": 320
+      }
+    ]
+  }
+}
