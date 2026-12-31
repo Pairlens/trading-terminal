@@ -200,3 +200,7 @@ Pairlens is source-available under the [Functional Source License](LICENSE.md) (
 - **The exchange library is MIT too.** [Fast Exchange Connectors](https://github.com/Pairlens/fast-exchange-connectors) talks to the exchanges, knows nothing about Pairlens and adds nothing to your orders. It lives in its own repo and on npm, so you can build on it as well. [See it run](https://pairlens.finance/connectors).
 
 Why not plain MIT for everything? Because the point of Pairlens is to stay a free, transparent alternative to the big trading platforms, and the FSL stops one of them from taking the code and selling it back as a closed product. The reasoning is spelled out in [CONTRIBUTING.md](CONTRIBUTING.md) and on [pairlens.finance](https://pairlens.finance/licensing).
+
+## Special thanks
+
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
