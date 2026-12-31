@@ -164,7 +164,7 @@ export function ChartTypeMenu() {
           render={<MenubarTrigger className={cn(PICK, 'min-w-0 shrink')} />}
         >
           <activeChartOption.icon className="size-4" />
-          <span className="max-w-32 truncate @max-[1000px]/pane:hidden">
+          <span className="max-w-32 truncate @max-[1120px]/pane:hidden">
             {t(activeChartOption.labelKey)}
           </span>
         </TooltipTrigger>

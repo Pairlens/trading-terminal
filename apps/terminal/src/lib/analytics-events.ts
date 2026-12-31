@@ -244,10 +244,17 @@ export interface AnalyticsEvents {
   /** Which type was picked, and on which asset class — the class is what
    * says whether the per-class default was accepted or rejected. */
   chart_type_changed: { chart_type: string; asset_class: string }
-  /** The chart was switched between price and market cap. The class says
-   * whether memecoins opening in market cap is what people want, and whether
-   * anybody wants it on the others. */
-  chart_value_changed: { value: 'price' | 'marketCap'; asset_class: string }
+  /** What the price axis shows was changed. The class says whether memecoins
+   * opening in market cap is what people want, and whether anybody wants it on
+   * the others. A `price` soon after a `percent` is somebody who did not mean
+   * to be there. */
+  chart_value_changed: {
+    value: 'price' | 'marketCap' | 'percent' | 'index'
+    asset_class: string
+  }
+  /** The price axis was made logarithmic or even. Says whether Log earns its
+   * place in the toolbar. */
+  chart_log_changed: { on: boolean; asset_class: string }
   drawing_tool_selected: { tool: string }
   /** A row of the list of drawings was dropped somewhere else. Says whether
    * anybody wants to choose what lies in front of the candles. */

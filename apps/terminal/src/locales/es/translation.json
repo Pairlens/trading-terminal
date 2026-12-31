@@ -1759,11 +1759,15 @@
       "1M": "1 mes"
     },
     "value": {
-      "label": "Precio o capitalización",
+      "label": "El eje muestra",
       "price": "Precio",
       "marketCap": "Cap. de mercado",
       "short": "Cap.",
-      "hint": "El precio por la oferta de hoy. Más atrás es una estimación, porque la oferta puede haber cambiado desde entonces."
+      "hint": "El precio por la oferta de hoy. Más atrás es una estimación, porque la oferta puede haber cambiado desde entonces.",
+      "log": "Log",
+      "scale": "Escala",
+      "percentHint": "Cuánto se ha movido el precio desde la primera vela en pantalla.",
+      "logHint": "Cada vez que el precio se duplica ocupa la misma altura: de 10 a 20 se ve igual que de 50.000 a 100.000."
     },
     "chartTypes": {
       "candles": "Velas",

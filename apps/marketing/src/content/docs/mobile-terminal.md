@@ -136,9 +136,11 @@ chart and it coasts when you let go.
 1D, 1W), the one you are on always has a place in the row, and the arrow at the end
 opens the rest. Long-press any of them there to pin it.
 
-**MCap** at the end of that row puts the market cap on the chart instead of the
-price, where the supply is known. Memecoins open with it on. See
-[price or market cap](/docs/chart-panel#price-or-market-cap).
+**The button at the end of that row** says what the price axis shows: **Price**, **MCap**
+for the market cap, **%** or **Log**. Tap it to pick another one, or to switch between
+an even and a logarithmic scale. Each choice shows what the axis would say.
+Memecoins open in market cap. See
+[what the price axis shows](/docs/chart-panel#what-the-price-axis-shows).
 
 **The toolbar** above the tabs holds eight buttons: the pointer, the two tools you
 took last, indicators, all the tools, snapping, your drawings and undo. The sheet

@@ -11,10 +11,13 @@ import {
   ContextMenuShortcut,
   ContextMenuTrigger,
 } from '@pairlens/ui/components/ui/context-menu'
-import type { ChartContextMenuPayload } from '@pairlens/fast-financial-charts/types'
+import type { ChartContextMenuState } from '@/hooks/use-chart-terminal-state'
+import { ChartAxisMenu } from '@/components/terminal/chart-axis-menu'
 
 type ChartContextMenuProps = {
-  state: (ChartContextMenuPayload & { clientX: number; clientY: number }) | null
+  state: ChartContextMenuState | null
+  /** An event contract: prices are cents. */
+  isPrediction: boolean
   /** The way the chart writes a price that stands on its own. */
   price: (value: number) => string
   onClose: () => void
@@ -32,6 +35,7 @@ type ChartContextMenuProps = {
 
 export function ChartContextMenu({
   state,
+  isPrediction,
   price,
   onClose,
   onAddIndicator,
@@ -63,6 +67,125 @@ export function ChartContextMenu({
 
   const nearestPrice = state.nearestBar?.close
   const hasSelection = state.selectedDrawingId !== null
+  const items = (
+    <>
+      <ContextMenuItem
+        onClick={() => {
+          onAddIndicator()
+          onClose()
+        }}
+      >
+        {t('chart.contextMenu.addIndicator')}
+        <ContextMenuShortcut>⌘I</ContextMenuShortcut>
+      </ContextMenuItem>
+
+      <ContextMenuSeparator />
+
+      {nearestPrice != null && (
+        <ContextMenuItem
+          onClick={() => {
+            onDrawHLine(nearestPrice)
+            onClose()
+          }}
+        >
+          {t('chart.contextMenu.horizontalLineAt', {
+            price: price(nearestPrice),
+          })}
+          <ContextMenuShortcut>⌥H</ContextMenuShortcut>
+        </ContextMenuItem>
+      )}
+
+      <ContextMenuItem
+        onClick={() => {
+          onDrawTrendLine()
+          onClose()
+        }}
+      >
+        {t('chart.contextMenu.trendLine')}
+        <ContextMenuShortcut>⌥T</ContextMenuShortcut>
+      </ContextMenuItem>
+
+      <ContextMenuItem
+        onClick={() => {
+          onDrawRay()
+          onClose()
+        }}
+      >
+        {t('chart.contextMenu.ray')}
+        <ContextMenuShortcut>⌥Y</ContextMenuShortcut>
+      </ContextMenuItem>
+
+      <ContextMenuItem
+        onClick={() => {
+          onDrawArrow()
+          onClose()
+        }}
+      >
+        {t('chart.contextMenu.arrow')}
+        <ContextMenuShortcut>⌥A</ContextMenuShortcut>
+      </ContextMenuItem>
+
+      <ContextMenuItem
+        onClick={() => {
+          onDrawFibonacci()
+          onClose()
+        }}
+      >
+        {t('chart.contextMenu.fibonacciRetracement')}
+        <ContextMenuShortcut>⌥F</ContextMenuShortcut>
+      </ContextMenuItem>
+
+      {nearestPrice != null && (
+        <ContextMenuItem
+          onClick={() => {
+            onAddAlert(nearestPrice)
+            onClose()
+          }}
+        >
+          {t('chart.contextMenu.addAlertAt', {
+            price: price(nearestPrice),
+          })}
+        </ContextMenuItem>
+      )}
+
+      <ContextMenuSeparator />
+
+      <ContextMenuItem
+        onClick={() => {
+          onFitContent()
+          onClose()
+        }}
+      >
+        {t('chart.contextMenu.fitContent')}
+      </ContextMenuItem>
+
+      <ContextMenuItem
+        onClick={() => {
+          onScrollToLatest()
+          onClose()
+        }}
+      >
+        {t('chart.contextMenu.scrollToLatest')}
+      </ContextMenuItem>
+
+      {hasSelection && (
+        <>
+          <ContextMenuSeparator />
+          <ContextMenuItem
+            onClick={() => {
+              if (state.selectedDrawingId) {
+                onDeleteDrawing(state.selectedDrawingId)
+              }
+              onClose()
+            }}
+          >
+            {t('chart.contextMenu.deleteDrawing')}
+            <ContextMenuShortcut>⌫</ContextMenuShortcut>
+          </ContextMenuItem>
+        </>
+      )}
+    </>
+  )
 
   return (
     <ContextMenu
@@ -82,121 +205,7 @@ export function ChartContextMenu({
         }}
       />
       <ContextMenuContent className="w-auto max-w-80 min-w-52">
-        <ContextMenuItem
-          onClick={() => {
-            onAddIndicator()
-            onClose()
-          }}
-        >
-          {t('chart.contextMenu.addIndicator')}
-          <ContextMenuShortcut>⌘I</ContextMenuShortcut>
-        </ContextMenuItem>
-
-        <ContextMenuSeparator />
-
-        {nearestPrice != null && (
-          <ContextMenuItem
-            onClick={() => {
-              onDrawHLine(nearestPrice)
-              onClose()
-            }}
-          >
-            {t('chart.contextMenu.horizontalLineAt', {
-              price: price(nearestPrice),
-            })}
-            <ContextMenuShortcut>⌥H</ContextMenuShortcut>
-          </ContextMenuItem>
-        )}
-
-        <ContextMenuItem
-          onClick={() => {
-            onDrawTrendLine()
-            onClose()
-          }}
-        >
-          {t('chart.contextMenu.trendLine')}
-          <ContextMenuShortcut>⌥T</ContextMenuShortcut>
-        </ContextMenuItem>
-
-        <ContextMenuItem
-          onClick={() => {
-            onDrawRay()
-            onClose()
-          }}
-        >
-          {t('chart.contextMenu.ray')}
-          <ContextMenuShortcut>⌥Y</ContextMenuShortcut>
-        </ContextMenuItem>
-
-        <ContextMenuItem
-          onClick={() => {
-            onDrawArrow()
-            onClose()
-          }}
-        >
-          {t('chart.contextMenu.arrow')}
-          <ContextMenuShortcut>⌥A</ContextMenuShortcut>
-        </ContextMenuItem>
-
-        <ContextMenuItem
-          onClick={() => {
-            onDrawFibonacci()
-            onClose()
-          }}
-        >
-          {t('chart.contextMenu.fibonacciRetracement')}
-          <ContextMenuShortcut>⌥F</ContextMenuShortcut>
-        </ContextMenuItem>
-
-        {nearestPrice != null && (
-          <ContextMenuItem
-            onClick={() => {
-              onAddAlert(nearestPrice)
-              onClose()
-            }}
-          >
-            {t('chart.contextMenu.addAlertAt', {
-              price: price(nearestPrice),
-            })}
-          </ContextMenuItem>
-        )}
-
-        <ContextMenuSeparator />
-
-        <ContextMenuItem
-          onClick={() => {
-            onFitContent()
-            onClose()
-          }}
-        >
-          {t('chart.contextMenu.fitContent')}
-        </ContextMenuItem>
-
-        <ContextMenuItem
-          onClick={() => {
-            onScrollToLatest()
-            onClose()
-          }}
-        >
-          {t('chart.contextMenu.scrollToLatest')}
-        </ContextMenuItem>
-
-        {hasSelection && (
-          <>
-            <ContextMenuSeparator />
-            <ContextMenuItem
-              onClick={() => {
-                if (state.selectedDrawingId) {
-                  onDeleteDrawing(state.selectedDrawingId)
-                }
-                onClose()
-              }}
-            >
-              {t('chart.contextMenu.deleteDrawing')}
-              <ContextMenuShortcut>⌫</ContextMenuShortcut>
-            </ContextMenuItem>
-          </>
-        )}
+        {state.onAxis ? <ChartAxisMenu isPrediction={isPrediction} /> : items}
       </ContextMenuContent>
     </ContextMenu>
   )

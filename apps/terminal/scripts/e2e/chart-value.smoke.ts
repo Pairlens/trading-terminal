@@ -1,20 +1,17 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * A chart can say what the whole coin is worth instead of what one costs. Read
- * from the line about the candle under the pointer, because the axis is a
- * picture.
+ * What the price axis of a chart shows: the price, what the whole coin is
+ * worth, or how far it moved, and evenly spaced or logarithmic. Read from the
+ * buttons and from the line about the candle under the pointer, because the
+ * axis is a picture.
  */
 import { expect, test } from '@playwright/test'
 import { fakeOkx } from './fake-okx'
+import type { BrowserContext } from '@playwright/test'
 
-test('a chart goes from price to market cap and remembers it', async ({
-  baseURL,
-  context,
-  page,
-}) => {
-  const errors: Array<string> = []
-  page.on('pageerror', (error) => errors.push(String(error)))
+/** A page that knows one coin and one exchange. */
+async function oneCoin(context: BrowserContext, baseURL: string | undefined) {
   await context.routeWebSocket(/.*/, (socket) => socket.close())
   await context.route(
     (url) => url.origin !== baseURL || url.pathname.startsWith('/api/'),
@@ -62,6 +59,16 @@ test('a chart goes from price to market cap and remembers it', async ({
     localStorage.setItem('pairlens:section-tours-disabled', '1')
     localStorage.setItem('pairlens:get-started-dismissed', '1')
   })
+}
+
+test('a chart goes from price to market cap and remembers it', async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const errors: Array<string> = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+  await oneCoin(context, baseURL)
 
   const cap = page.getByRole('button', { name: 'Market cap', exact: true })
   const candle = page.locator('[data-chart-hud]')
@@ -102,5 +109,74 @@ test('a chart goes from price to market cap and remembers it', async ({
   await page.goto('/spot/okx/ETH-USDT')
   await expect(page.getByText('Regime')).toBeVisible()
   await expect(cap).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('one of them is always lit, and Price brings the prices back', async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const errors: Array<string> = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+  await oneCoin(context, baseURL)
+  // Saved by a version that lit "Price" over percentages.
+  await context.addInitScript(() => {
+    localStorage['pairlens:terminal.priceScaleMode'] ??= '"percentage"'
+  })
+
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true })
+  const lit = async (...names: Array<string>) => {
+    for (const name of ['Price', 'Market cap', 'Percentage', 'Logarithmic']) {
+      await expect(button(name)).toHaveAttribute(
+        'aria-pressed',
+        String(names.includes(name)),
+      )
+    }
+  }
+  const open = async () => {
+    await page.goto('/spot/okx/BTC-USDT')
+    await expect(page.getByText('Regime')).toBeVisible()
+  }
+
+  await open()
+  await lit('Percentage')
+  await button('Price').click()
+  await lit('Price')
+
+  // A logarithm belongs to the money, so percentages do not lose it.
+  await button('Logarithmic').click()
+  await lit('Price', 'Logarithmic')
+  await button('Percentage').click()
+  await lit('Percentage')
+  await open()
+  await lit('Percentage')
+  await button('Market cap').click()
+  await lit('Market cap', 'Logarithmic')
+
+  // The prices at the side have a menu of their own.
+  const plot = (await page
+    .getByRole('region', { name: 'Chart', exact: true })
+    .locator('canvas')
+    .first()
+    .boundingBox())!
+  await page.mouse.click(plot.x + plot.width - 30, plot.y + plot.height * 0.4, {
+    button: 'right',
+  })
+  const menu = page.getByRole('menu')
+  await expect(
+    menu.getByRole('menuitemradio', { name: /Market cap/ }),
+  ).toBeChecked()
+  await menu.getByRole('menuitemradio', { name: /Indexed to 100/ }).click()
+  await lit()
+  await expect(
+    page.getByRole('menuitem', { name: 'Price scale: 100', exact: true }),
+  ).toBeVisible()
+
+  await button('Price').click()
+  await lit('Price', 'Logarithmic')
+  await button('Logarithmic').click()
+  await lit('Price')
   expect(errors).toEqual([])
 })

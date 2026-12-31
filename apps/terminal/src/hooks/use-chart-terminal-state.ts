@@ -27,6 +27,12 @@ import type { AssetClass } from '@pairlens/market-engine'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { PluginCandle } from '@/hooks/use-candle-stream'
 import type { ChartValue } from '@/lib/market-cap/cap-scale'
+import type {
+  AxisChoice,
+  AxisReading,
+  AxisSituation,
+  MoneyCompare,
+} from '@/lib/price-axis/price-axis'
 import { useCapScale } from '@/hooks/use-cap-scale'
 import { track } from '@/lib/analytics-events'
 import { bringBack } from '@/lib/compare/bring-back'
@@ -73,6 +79,13 @@ import {
 } from '@/lib/indicators/custom-indicator-registry'
 import { useMarketData } from '@/lib/market-data-provider'
 import { correctStaleMarket } from '@/lib/market-ref/resolve'
+import {
+  applyScaleMode,
+  axisReading,
+  isLogAxis,
+  showOnAxis,
+  spaceAxis,
+} from '@/lib/price-axis/price-axis'
 import { clampTimeframeToVenue } from '@/lib/chart-timeframes'
 import {
   MIN_HEALTHY_SEED_BARS,
@@ -177,6 +190,12 @@ export type CompareFeedState =
   'loading' | 'ready' | 'none' | 'desktop' | 'missing' | 'sealed'
 
 const NO_PREVIEW = { wanted: null, shown: null }
+
+/** Where somebody pressed the right button, and on what. */
+export type ChartContextMenuState = ChartContextMenuPayload & {
+  /** On the prices at the side, which have a menu of their own. */
+  onAxis: boolean
+}
 
 type SidePanel = 'indicators' | 'compare' | 'drawings'
 
@@ -494,13 +513,6 @@ export function useChartTerminalState(
       classScopedChartKey('terminal.chartValue', valueClass, scope),
       defaultChartValueFor(valueClass),
     )
-  const setChartValue = useCallback(
-    (value: ChartValue) => {
-      track('chart_value_changed', { value, asset_class: valueClass })
-      setPersistedChartValue(value)
-    },
-    [valueClass, setPersistedChartValue],
-  )
   const [crosshairMode, setCrosshairMode] = usePersistedState<CrosshairMode>(
     'terminal.crosshairMode',
     'magnet',
@@ -508,6 +520,12 @@ export function useChartTerminalState(
   const [priceScaleMode, setPriceScaleMode] = usePersistedState<PriceScaleMode>(
     scopedKey('terminal.priceScaleMode'),
     'normal',
+  )
+  // The chart library has one setting for percentages and logarithms, so what
+  // prices go back to after percentages is kept beside it.
+  const [logPrices, setLogPrices] = usePersistedState<boolean>(
+    scopedKey('terminal.logPrices'),
+    false,
   )
   // One drawing and back to the pointer, until somebody pins the tool.
   const [drawingToolMode, setDrawingToolMode] =
@@ -663,9 +681,8 @@ export function useChartTerminalState(
     list: Array<IndicatorInstanceInput>
   } | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const [contextMenuState, setContextMenuState] = useState<
-    (ChartContextMenuPayload & { clientX: number; clientY: number }) | null
-  >(null)
+  const [contextMenuState, setContextMenuState] =
+    useState<ChartContextMenuState | null>(null)
 
   const chartRef = useRef<Chart | null>(null)
   // Dev-only debug handle for driving the chart from the browser console.
@@ -1682,6 +1699,55 @@ export function useChartTerminalState(
       ? null
       : knownCapScale
 
+  // What the price axis shows and how it is spaced, see `lib/price-axis`.
+  const moneyCompareRef = useRef<MoneyCompare>('dual-axis')
+  if (compareScaleMode !== 'indexed') moneyCompareRef.current = compareScaleMode
+  const axisChoice: AxisChoice = {
+    scaleMode: priceScaleMode,
+    value: chartValue,
+    compareMode: compareScaleMode,
+    logPrices,
+  }
+  const axisSituation: AxisSituation = {
+    comparing: chartSeries.length > 1,
+    hasCap: capScale !== null,
+    moneyCompare: moneyCompareRef.current,
+  }
+  const reading = axisReading(axisChoice, axisSituation)
+  const isLogScale = isLogAxis(axisChoice, axisSituation)
+  const changeAxis = (next: AxisChoice) => {
+    if (next.scaleMode !== priceScaleMode) setPriceScaleMode(next.scaleMode)
+    if (next.logPrices !== logPrices) setLogPrices(next.logPrices)
+    if (next.value !== chartValue) setPersistedChartValue(next.value)
+    if (next.compareMode !== compareScaleMode) {
+      setCompareScaleMode(next.compareMode)
+    }
+  }
+  const axisRef = useRef({ axisChoice, axisSituation, changeAxis, reading })
+  axisRef.current = { axisChoice, axisSituation, changeAxis, reading }
+  const setAxisReading = useCallback(
+    (wanted: AxisReading) => {
+      const axis = axisRef.current
+      if (wanted === axis.reading) return
+      track('chart_value_changed', { value: wanted, asset_class: valueClass })
+      axis.changeAxis(showOnAxis(axis.axisChoice, wanted, axis.axisSituation))
+    },
+    [valueClass],
+  )
+  const setLogScale = useCallback(
+    (log: boolean) => {
+      const axis = axisRef.current
+      track('chart_log_changed', { on: log, asset_class: valueClass })
+      axis.changeAxis(spaceAxis(axis.axisChoice, log, axis.axisSituation))
+    },
+    [valueClass],
+  )
+  /** The same in the chart library's one word for both, for the assistant. */
+  const applyPriceScale = useCallback((mode: PriceScaleMode) => {
+    const axis = axisRef.current
+    axis.changeAxis(applyScaleMode(axis.axisChoice, mode, axis.axisSituation))
+  }, [])
+
   const chartTimeframe = toChartTimeframe(timeframe)
 
   const runCommand = useCallback((command: ChartCommand) => {
@@ -1933,13 +1999,17 @@ export function useChartTerminalState(
     isTradedAllDay: assetClass !== 'stocks',
     isMemecoin,
     chartValue,
-    setChartValue,
+    /** What the price axis says, and whether it is logarithmic. */
+    axisReading: reading,
+    setAxisReading,
+    isLogScale,
+    setLogScale,
+    applyPriceScale,
     /** What makes a market cap of a price here. Null where nobody knows it. */
     capScale,
     crosshairMode,
     setCrosshairMode,
     priceScaleMode,
-    setPriceScaleMode,
     drawingToolMode,
     setDrawingToolMode,
     showBidAsk,

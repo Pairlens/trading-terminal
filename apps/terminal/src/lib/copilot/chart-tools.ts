@@ -261,7 +261,11 @@ export function buildChartTools(deps: CopilotToolDeps) {
       execute: async ({ chartType }) => `Changed chart type to ${chartType}.`,
     }),
     set_price_scale: tool({
-      description: 'Change the price scale mode.',
+      description:
+        'Change what the price axis shows. "normal" and "logarithmic" show ' +
+        'prices, evenly spaced or on a log scale. "percentage" and ' +
+        '"indexedTo100" count from the first candle on screen and hide the ' +
+        'prices, so use "normal" when the user wants to see prices again.',
       inputSchema: z.object({
         mode: z.enum(['normal', 'logarithmic', 'percentage', 'indexedTo100']),
       }),

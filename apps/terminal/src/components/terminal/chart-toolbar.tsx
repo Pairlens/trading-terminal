@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import {
-  ArrowDownUp,
   Camera,
   ChevronDown,
   Copy,
@@ -11,15 +10,11 @@ import {
   EyeOff,
   FileSpreadsheet,
   GitCompareArrows,
-  Hash,
   History,
   Magnet,
   Maximize2,
   Minimize2,
-  Percent,
-  Scaling,
   SquareFunction,
-  TrendingUp,
   X,
 } from 'lucide-react'
 
@@ -30,7 +25,6 @@ import { cn } from '@pairlens/ui'
 import { Kbd } from '@pairlens/ui/components/ui/kbd'
 import {
   Menubar,
-  MenubarCheckboxItem,
   MenubarContent,
   MenubarGroup,
   MenubarItem,
@@ -46,19 +40,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@pairlens/ui/components/ui/tooltip'
-import type {
-  CrosshairMode,
-  PriceScaleMode,
-} from '@pairlens/fast-financial-charts/types'
+import type { CrosshairMode } from '@pairlens/fast-financial-charts/types'
 import { toast } from '@/lib/messages'
 import { PICK, PICK_ICON, PICK_ON } from '@/components/chrome/picks'
 import {
   TIMEFRAME_OPTIONS,
   supportedTimeframeOptions,
 } from '@/lib/chart-timeframes'
+import { ChartAxisSwitch } from '@/components/terminal/chart-axis-switch'
 import { ChartSymbolChip } from '@/components/terminal/chart-symbol-chip'
 import { ChartTypeMenu } from '@/components/terminal/chart-type-menu'
-import { ChartValueSwitch } from '@/components/terminal/chart-value-switch'
 import { ToolbarTooltip } from '@/components/terminal/toolbar-tooltip'
 import { useClearCompare } from '@/components/terminal/compare/use-clear-compare'
 import { ChartExportDataDialog } from '@/components/terminal/chart-export-data-dialog'
@@ -90,39 +81,12 @@ const CROSSHAIR_MODE_OPTIONS: Array<{
   { value: 'hidden', labelKey: 'chart.crosshairModes.hidden', icon: EyeOff },
 ]
 
-const PRICE_SCALE_MODE_OPTIONS: Array<{
-  value: PriceScaleMode
-  labelKey: string
-  shortLabel: string
-  icon: typeof TrendingUp
-}> = [
-  {
-    value: 'normal',
-    labelKey: 'chart.priceScaleModes.normal',
-    shortLabel: 'Lin',
-    icon: TrendingUp,
-  },
-  {
-    value: 'logarithmic',
-    labelKey: 'chart.priceScaleModes.logarithmic',
-    shortLabel: 'Log',
-    icon: Scaling,
-  },
-  {
-    value: 'percentage',
-    labelKey: 'chart.priceScaleModes.percentage',
-    shortLabel: '%',
-    icon: Percent,
-  },
-  {
-    value: 'indexedTo100',
-    labelKey: 'chart.priceScaleModes.indexedTo100',
-    shortLabel: '100',
-    icon: Hash,
-  },
-]
-
-export function ChartToolbar() {
+export function ChartToolbar({
+  isPrediction,
+}: {
+  /** An event contract: prices are cents. */
+  isPrediction: boolean
+}) {
   const { t } = useTranslation()
   const [exportDataOpen, setExportDataOpen] = useState(false)
   const {
@@ -130,9 +94,7 @@ export function ChartToolbar() {
     timeframe,
     supportedTimeframes,
     crosshairMode,
-    priceScaleMode,
     showBidAsk,
-    invertedScale,
     replayActive,
     isFullscreen,
     indicatorPaletteOpen,
@@ -144,9 +106,7 @@ export function ChartToolbar() {
   const {
     setTimeframe,
     setCrosshairMode,
-    setPriceScaleMode,
     setShowBidAsk,
-    setInvertedScale,
     setIndicatorPaletteOpen,
     setComparePanelOpen,
     setIsFullscreen,
@@ -228,9 +188,6 @@ export function ChartToolbar() {
   const activeCrosshairOption =
     CROSSHAIR_MODE_OPTIONS.find((o) => o.value === crosshairMode) ??
     CROSSHAIR_MODE_OPTIONS[1]
-  const activePriceScaleOption =
-    PRICE_SCALE_MODE_OPTIONS.find((o) => o.value === priceScaleMode) ??
-    PRICE_SCALE_MODE_OPTIONS[0]
 
   const active = TIMEFRAME_OPTIONS.find((o) => o.value === timeframe)
   const quick = timeframeOptions.filter((o) => QUICK_TIMEFRAMES.has(o.value))
@@ -244,7 +201,7 @@ export function ChartToolbar() {
           multi-chart board this is the only place a pane's own symbol can be
           set. */}
       <ChartSymbolChip />
-      <div className="flex gap-0.5 @max-[640px]/pane:hidden">
+      <div className="flex gap-0.5 @max-[730px]/pane:hidden">
         {quick.map((option) => (
           <button
             key={option.value}
@@ -271,7 +228,7 @@ export function ChartToolbar() {
             >
               {/* On a wide pane the row already names the interval, so the
                   menu is only the way to the other five. */}
-              <span className={cn(isQuick && '@min-[640px]/pane:hidden')}>
+              <span className={cn(isQuick && '@min-[730px]/pane:hidden')}>
                 {active?.short ?? timeframe}
               </span>
               <ChevronDown className="size-[13px]" />
@@ -319,7 +276,7 @@ export function ChartToolbar() {
           }
         >
           <SquareFunction className="size-4" />
-          <span className="@max-[560px]/pane:hidden @min-[640px]/pane:@max-[740px]/pane:hidden">
+          <span className="@max-[560px]/pane:hidden @min-[730px]/pane:@max-[810px]/pane:hidden">
             {t('chart.toolbar.indicators')}
           </span>
           <ShortcutHint keys={indicatorsShortcut} />
@@ -350,7 +307,14 @@ export function ChartToolbar() {
             }
           >
             <GitCompareArrows className="size-4" />
-            <span className="@max-[900px]/pane:hidden">
+            <span
+              className={
+                // The count and the way out take its place first.
+                comparing
+                  ? '@max-[1120px]/pane:hidden'
+                  : '@max-[960px]/pane:hidden'
+              }
+            >
               {t('chart.compare.short')}
             </span>
             {comparing ? compareSymbols.length : null}
@@ -392,7 +356,7 @@ export function ChartToolbar() {
           }
         >
           <History className="size-4" />
-          <span className="@max-[900px]/pane:hidden">
+          <span className="@max-[960px]/pane:hidden">
             {t('chart.replay.title')}
           </span>
         </TooltipTrigger>
@@ -401,7 +365,7 @@ export function ChartToolbar() {
 
       <span className="flex-1" />
 
-      <ChartValueSwitch />
+      <ChartAxisSwitch isPrediction={isPrediction} />
 
       {/* How the chart is drawn, and ways to take it with you. Icons only:
           each is set once and left alone. */}
@@ -449,47 +413,6 @@ export function ChartToolbar() {
                 </MenubarRadioItem>
               ))}
             </MenubarRadioGroup>
-          </MenubarContent>
-        </MenubarMenu>
-
-        {/* Price scale */}
-        <MenubarMenu>
-          <ToolbarTooltip>
-            <TooltipTrigger
-              render={
-                <MenubarTrigger
-                  className={cn(PICK, 'px-2 font-mono text-xs')}
-                />
-              }
-            >
-              {activePriceScaleOption.shortLabel}
-            </TooltipTrigger>
-            <TooltipContent>{t('chart.toolbar.priceScale')}</TooltipContent>
-          </ToolbarTooltip>
-          <MenubarContent className="w-44">
-            <MenubarGroup>
-              <MenubarLabel>{t('chart.toolbar.priceScale')}</MenubarLabel>
-            </MenubarGroup>
-            <MenubarSeparator />
-            <MenubarRadioGroup
-              value={priceScaleMode}
-              onValueChange={(v) => setPriceScaleMode(v as PriceScaleMode)}
-            >
-              {PRICE_SCALE_MODE_OPTIONS.map((option) => (
-                <MenubarRadioItem key={option.value} value={option.value}>
-                  <option.icon className="size-4" />
-                  {t(option.labelKey)}
-                </MenubarRadioItem>
-              ))}
-            </MenubarRadioGroup>
-            <MenubarSeparator />
-            <MenubarCheckboxItem
-              checked={invertedScale}
-              onCheckedChange={setInvertedScale}
-            >
-              <ArrowDownUp className="size-4" />
-              {t('chart.toolbar.invertScale')}
-            </MenubarCheckboxItem>
           </MenubarContent>
         </MenubarMenu>
 

@@ -26,6 +26,7 @@ export const TIER1_KEYS: ReadonlySet<string> = new Set([
   'terminal.chartType',
   'terminal.crosshairMode',
   'terminal.priceScaleMode',
+  'terminal.logPrices',
   'terminal.drawingToolMode',
   'terminal.drawingFavorites',
   'terminal.drawingStyleDefaults',
@@ -228,6 +229,7 @@ const CHART_KEYS = new Set([
   'terminal.chartType',
   'terminal.crosshairMode',
   'terminal.priceScaleMode',
+  'terminal.logPrices',
   'terminal.drawingToolMode',
   'terminal.drawingFavorites',
   // The colour and width each tool was last used with.

@@ -58,6 +58,8 @@ export type ChartConfigValue = Pick<
   | 'isTradedAllDay'
   | 'isMemecoin'
   | 'chartValue'
+  | 'axisReading'
+  | 'isLogScale'
   | 'capScale'
   | 'crosshairMode'
   | 'priceScaleMode'
@@ -95,9 +97,10 @@ export type ChartActionsValue = Pick<
   | 'setTimeframe'
   | 'setChartType'
   | 'previewChartType'
-  | 'setChartValue'
+  | 'setAxisReading'
+  | 'setLogScale'
+  | 'applyPriceScale'
   | 'setCrosshairMode'
-  | 'setPriceScaleMode'
   | 'setDrawingToolMode'
   | 'setShowBidAsk'
   | 'setInvertedScale'
@@ -257,6 +260,8 @@ export function ChartTerminalProvider({
       isTradedAllDay: state.isTradedAllDay,
       isMemecoin: state.isMemecoin,
       chartValue: state.chartValue,
+      axisReading: state.axisReading,
+      isLogScale: state.isLogScale,
       capScale: state.capScale,
       crosshairMode: state.crosshairMode,
       priceScaleMode: state.priceScaleMode,
@@ -293,6 +298,8 @@ export function ChartTerminalProvider({
       state.isTradedAllDay,
       state.isMemecoin,
       state.chartValue,
+      state.axisReading,
+      state.isLogScale,
       state.capScale,
       state.crosshairMode,
       state.priceScaleMode,
@@ -328,9 +335,10 @@ export function ChartTerminalProvider({
       setTimeframe: state.setTimeframe,
       setChartType: state.setChartType,
       previewChartType: state.previewChartType,
-      setChartValue: state.setChartValue,
+      setAxisReading: state.setAxisReading,
+      setLogScale: state.setLogScale,
+      applyPriceScale: state.applyPriceScale,
       setCrosshairMode: state.setCrosshairMode,
-      setPriceScaleMode: state.setPriceScaleMode,
       setDrawingToolMode: state.setDrawingToolMode,
       setShowBidAsk: state.setShowBidAsk,
       setInvertedScale: state.setInvertedScale,
@@ -368,9 +376,10 @@ export function ChartTerminalProvider({
       state.setTimeframe,
       state.setChartType,
       state.previewChartType,
-      state.setChartValue,
+      state.setAxisReading,
+      state.setLogScale,
+      state.applyPriceScale,
       state.setCrosshairMode,
-      state.setPriceScaleMode,
       state.setDrawingToolMode,
       state.setShowBidAsk,
       state.setInvertedScale,

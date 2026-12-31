@@ -1759,11 +1759,15 @@
       "1M": "1 mois"
     },
     "value": {
-      "label": "Prix ou capitalisation",
+      "label": "L'axe affiche",
       "price": "Prix",
       "marketCap": "Capitalisation",
       "short": "Cap.",
-      "hint": "Le prix multiplié par l'offre d'aujourd'hui. Plus loin dans le passé, c'est une estimation, car l'offre a pu changer depuis."
+      "hint": "Le prix multiplié par l'offre d'aujourd'hui. Plus loin dans le passé, c'est une estimation, car l'offre a pu changer depuis.",
+      "log": "Log",
+      "scale": "Échelle",
+      "percentHint": "De combien le prix a bougé depuis la première bougie à l'écran.",
+      "logHint": "Chaque doublement a la même hauteur : de 10 à 20 comme de 50 000 à 100 000."
     },
     "chartTypes": {
       "candles": "Chandeliers",

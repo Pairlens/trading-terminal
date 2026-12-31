@@ -371,7 +371,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
         market={chartConfig.market}
         isPrediction={predictionPrices}
       />
-      <ChartToolbar />
+      <ChartToolbar isPrediction={predictionPrices} />
       {/* Backstop only: a venue that DECLARES `requiresDesktop` never gets
           here, because LayoutShell replaced the whole workspace before any
           pane mounted. This catches a connector that refuses without having
@@ -518,6 +518,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
       {/* Context menu */}
       <ChartContextMenu
         state={contextMenuState}
+        isPrediction={predictionPrices}
         price={text.named}
         onClose={() => setContextMenuState(null)}
         onAddIndicator={() => setIndicatorPaletteOpen(true)}
