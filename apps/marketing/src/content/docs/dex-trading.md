@@ -6,7 +6,7 @@ group: traders
 parent: trading
 order: 5
 eyebrow: For traders
-updated: 27 DEC 2026
+updated: 01 JAN 2027
 readTime: 15 min read
 ---
 
@@ -192,6 +192,11 @@ A token trades in many pools at once. The chart, the price and the pool panels
 read the one with the most real trade: the pool where both the day's volume and
 the money inside are high. Volume alone is easy to fake, so a day-old pool with
 painted volume and nothing in it is passed over.
+
+A pool can lead the day's volume long after its liquidity has dried up. That
+can leave you with a single candle for a token that trades every minute. When
+looking up a token by address on DexPaprika, Pairlens compares up to 100 of
+its most liquid pools by volume and reserves.
 
 A pool also names its two tokens in an order of its own. ETH on Arbitrum trades
 mostly in a pool called USDC / WETH. Pairlens turns it around, so the price, the
