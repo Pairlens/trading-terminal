@@ -106,7 +106,7 @@ export function pairCoin(pair: string, network: string): PoolToken {
 }
 
 /**
- * The network's busiest pools, optionally only those holding one token.
+ * A page of the network's pools, optionally only those holding one token.
  *
  * `/pools/search` is the one listing DexPaprika still serves: the per-network
  * and per-token lists it replaced answer 410. Two things about it are not
@@ -235,7 +235,11 @@ async function resolvePoolByTokenAddress(
   try {
     const pools = await searchPools(network, {
       token_address: address,
-      limit: '10',
+      // On 2027-01-01 the top ten SOL pools by volume each held less than
+      // a cent. Start with a full page by liquidity, then let bestPool weigh
+      // both. A fixed minimum would hide small tokens' only pools.
+      order_by: 'liquidity_usd',
+      limit: '100',
     })
     return mostTraded(pools, (p) =>
       (p.tokens ?? []).some(

@@ -96,6 +96,31 @@ describe('resolvePool — majors fast path (symbol scan)', () => {
 })
 
 describe('resolvePool — address-based long-tail path', () => {
+  it('keeps a small pinned pool eligible even below the symbol scan minimum', async () => {
+    const mint = 'So11111111111111111111111111111111111111112'
+    registerToken({ network: 'solana', symbol: 'SOL', address: mint })
+    const { calls } = stubFetchRoutes([
+      page('small', mint, 'USDC'),
+      {
+        match: `token_address=${mint}`,
+        json: {
+          results: [
+            {
+              id: 'small',
+              liquidity_usd: 800,
+              volume_usd_24h: 300,
+              tokens: [{ id: mint }, { symbol: 'USDC' }],
+            },
+          ],
+        },
+      },
+    ])
+    expect((await resolvePool('SOL-USDC'))?.id).toBe('small')
+    const search = new URL(calls[0].url).searchParams
+    expect(search.get('order_by')).toBe('liquidity_usd')
+    expect(search.has('liquidity_usd_min')).toBe(false)
+  })
+
   it('resolves directly by token address when the base IS an address', async () => {
     const address = '0x532f27101965dd16442E59d40670FaF5eBB142E4'
     const { calls } = stubFetchRoutes([
