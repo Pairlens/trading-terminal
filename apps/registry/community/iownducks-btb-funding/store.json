@@ -1,0 +1,7 @@
+{
+  "githubUser": "iownducks",
+  "category": "intelligence",
+  "tagline": "What funding spreads between perp venues really earned after fees, not only the rate right now.",
+  "longDescription": "A funding spread can look huge now and still have lost money over the last day. This read-only pane follows the coin you are looking at and lists pairs of perp venues: long on one, short on the other. For each pair it shows the funding it paid over 24 hours, 7 days or 30 days after estimated fees for opening and closing once, next to the rate right now. Press a pair to see its history as bars, its fees and plain warnings. A second view ranks all coins. Results are past funding only. They leave out the change in the gap between the two prices, and they are not a forecast. The data comes from the public BTB Finance API and needs no account, wallet or key.",
+  "homepage": "https://btb.finance/funding"
+}
